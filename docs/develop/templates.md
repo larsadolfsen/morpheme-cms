@@ -75,8 +75,7 @@ A template is something you place inside a page. A layout is the page that holds
 | `@type` | `WebPageElement` |
 | `@id` | A short ID of the copy, which the page's `::template` line names |
 | `isBasedOn` | The template, as a reference like `{ "@id": "t4k8" }` |
-| `text` | Only when the copy has its own text. Without it, the copy follows the template's text |
-| `hasPart` | The blocks that replace the template's blocks on this copy, each a reference. Without any, every block follows the template |
+| `hasPart` | The local parts: blocks and text that replace the template's own on this copy, each a reference. Without any, every part follows the template |
 
 - **Where:** any text that places blocks can place a copy: a page, a post, an item, a layout, and the header, footer, and sidebar
 - **Owner:** a copy belongs to the text that places it, and is archived with it. When a save leaves out a copy's line, the copy is archived too
@@ -85,12 +84,12 @@ A template is something you place inside a page. A layout is the page that holds
 
 The site shows a copy in four steps:
 
-1. It takes the copy's `text`, or the template's when the copy has none
-2. It looks at each `::block{#id}` line of that text
-3. When the copy has a block whose `isBasedOn` is that `@id`, it shows that block, and otherwise the template's own block
-4. A line that names a block the template no longer has shows nothing, and the site check reports it
+1. It splits the template's `text` at each `::block{#id}` line. The text right above a block is that block's text, and the text after the last block is the template's end text
+2. For each block, it shows the copy's local text for it, if it has one, and otherwise the template's text above it
+3. Then it shows the copy's local block for it, if it has one, and otherwise the template's own block
+4. A local part that names a block the template no longer has shows nothing, and the site check reports it
 
-Nothing of the template is copied into the copy, so a new block in the template shows on every copy that doesn't have its own text.
+Nothing of the template is copied into the copy, so a new block in the template shows on every copy, and so does a changed block that the copy hasn't changed.
 
 ## Edit a copy
 
@@ -104,22 +103,30 @@ When you edit a copy, you choose how far the change goes:
 
 ### Only here
 
-The parts of a copy are its text, and each block of the template. A part follows the template until you change it only here:
+The parts of a copy are the text above each block, the end text, and each block. A part follows the template until you change it only here:
 
 - **A block:** the change saves a block of its own on the copy, a copy of the template's block with the change and an `isBasedOn` that names the template's block. The copy lists it in `hasPart`
-- **The text:** the change saves the copy's own `text`. It replaces the template's text as a whole, and its `::block` lines keep naming the template's blocks
-- **The rest follows:** every part you haven't changed still follows the template. Change a template's other block later, and the copy shows it
-- **Reset:** removing the local block from `hasPart` and archiving it, or removing the copy's `text`, makes that part follow the template again. The local version stays in history, so a reset can be undone
+- **Text:** the change saves a `WebPageElement` with the new `text` and an `isBasedOn` that names the block it sits above. For the end text, `isBasedOn` names the template. The copy lists it in `hasPart`
+- **The rest follows:** every part you haven't changed still follows the template. Change another block or its text in the template later, and the copy shows it
+- **Reset:** removing a local part from `hasPart` and archiving it makes that part follow the template again. The local version stays in history, so a reset can be undone
 
-A copy with a local block and its own text, as JSON:
+A copy with a local text and a local block, as JSON:
 
 ```json
 {
   "@type": "WebPageElement",
   "@id": "u7r2",
   "isBasedOn": { "@id": "t4k8" },
-  "text": "## Ready for the harbor?\n\nTry it free for 14 days.\n\n::block{#b9d2}",
-  "hasPart": [{ "@id": "x3m7" }]
+  "hasPart": [{ "@id": "x5q1" }, { "@id": "x3m7" }]
+}
+```
+
+```json
+{
+  "@type": "WebPageElement",
+  "@id": "x5q1",
+  "isBasedOn": { "@id": "b9d2" },
+  "text": "## Ready for the harbor?\n\nTry it free for 14 days."
 }
 ```
 
@@ -139,7 +146,7 @@ A copy with a local block and its own text, as JSON:
 }
 ```
 
-The page's text still holds only `::template{#u7r2}`. The site shows `x3m7` where the template's text places `b9d2`.
+The page's text still holds only `::template{#u7r2}`. The site shows `x5q1` and `x3m7` where the template has the text above `b9d2` and `b9d2` itself, and every other part still follows the template.
 
 ### Everywhere
 
@@ -149,10 +156,10 @@ A change everywhere is a change to the template, saved as its draft. Every copy 
 
 Unlinking writes what the copy shows into the page:
 
-1. The copy's resolved text replaces the page's `::template` line
+1. What the copy shows, text and blocks in order, replaces the page's `::template` line
 2. A block that followed the template is copied into a new row with a new `@id`, so the page owns it and the template keeps its own
-3. A local block keeps its row and loses its `isBasedOn`
-4. The copy is archived
+3. A local block keeps its row and loses its `isBasedOn`, and a local text is written into the page's text
+4. The copy and its local text parts are archived
 
 The page then has plain blocks. A later change to the template doesn't reach it.
 
@@ -168,7 +175,7 @@ A template is translated like a page. See [Languages](languages.md). A copy on a
 
 ## From an app or a theme
 
-An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards. See [Templates from an app](apps.md#templates-from-an-app) and [Templates from a theme](themes.md#templates-from-a-theme).
+An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards, and they stay when the app or theme is removed, because they're the site's own content. A block of a removed app inside one shows nothing, and shows again when the app is installed again. See [Templates from an app](apps.md#templates-from-an-app) and [Templates from a theme](themes.md#templates-from-a-theme).
 
 ## With an assistant
 
@@ -201,4 +208,4 @@ The assistant's role decides what it may do, as for a person.
 
 ## Open questions
 
-- What happens to the templates an app brought when the app is removed, and to the copies of them on pages?
+None.

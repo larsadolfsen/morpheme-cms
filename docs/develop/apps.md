@@ -211,7 +211,7 @@ An app adds a [template](templates.md) with a file in `templates/`: the template
 ```
 
 - **On install:** the site makes the template and its blocks as rows, with `@id`s its database assigns, and rewrites the `::block` lines to match. The install shows what the app adds, like its blocks and layouts
-- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added
+- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. Removing the app leaves its templates, which are now the site's own, and a block of the app inside one shows nothing until the app is installed again. This is Morpheme's choice, so no page loses a part
 - **Its blocks:** a template's blocks may be the app's own blocks or any other block. The app names the blocks it needs in `requires` when they come from another app
 - **Same for every app:** Morpheme's own apps use `templates/` like any other, with no extra permission and no other path
 - **Themes too:** a theme can ship templates the same way. See [Themes](themes.md#templates-from-a-theme)
