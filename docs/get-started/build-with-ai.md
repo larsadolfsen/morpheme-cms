@@ -39,12 +39,16 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 | Tool | Gives |
 | :--- | :--- |
 | `site_info` | The site's name, language, theme and address, its content types, and how many pages, posts, items of each content type, and apps it has |
-| `list_content` | The documents of one content type, like pages, posts, or recipes, with their title, address, status and language. It also lists templates, collections, and saved blocks, and takes a collection's `filter` |
+| `list_content` | The documents of one content type, like pages, posts, or recipes, with their title, address, status and language. It also lists templates, collections, and saved blocks, and takes a collection's `filter` and an `inLanguage` |
 | `read_content` | One document, like a page, post, recipe, template, collection, or saved block: its fields, its text and its blocks |
 | `list_apps` | The installed apps, with their name, version and whether they're on |
 | `read_app_settings` | One app's settings, without its secrets |
-| `save_content` | Saves a document or a block as a draft, so the live site doesn't change: a page, a post, an item of any content type, a template, a collection, or a saved block |
+| `save_content` | Saves a document or a block as a draft, so the live site doesn't change: a page, a post, an item of any content type, a template, a collection, or a saved block. It can name a `changeSet`, and a `translationOfWork` and `inLanguage` for a translation |
 | `publish_content` | Publishes a draft, so the site shows it |
+| `list_change_sets` | The open change sets, with their name, who started them, and the documents in each |
+| `publish_change_set` | Publishes every document of a change set at once |
+| `discard_change_set` | Puts every document of a change set back as it was, and closes the set |
+| `check_content` | The findings of the content checks for a site, a type, or one document, like a missing description, alt text, or translation, or a broken link |
 | `archive_content` | Archives a document, so the site no longer shows it |
 | `restore_content` | Brings back an archived document |
 | `upload_media` | Uploads an image or a video, and gives back its media record |
@@ -69,6 +73,59 @@ Only a role with the `apps` permission can use these two tools. The site's color
 
 **Settings** › **Assistants** lists the connected assistants, and **Disconnect** removes one.
 
+### Review before it goes live
+
+An assistant that changes many pages saves them into one [change set](../develop/data-model.md#change-sets), so you review the work as a whole and publish it in one step.
+
+1. The assistant saves each page with `save_content` and the same `changeSet`, and nothing on the live site changes
+2. It gives you the change set's name and the preview address of each page, which shows the draft on the site itself, signed in as you
+3. In an assistant that shows MCP apps, like Claude and ChatGPT, a card in the conversation lists the changed pages with a **Publish** button. Where it doesn't, the assistant offers the preview addresses and the editor's list of change sets
+4. You publish the set, or the assistant does when you ask and your role may publish. Either the site shows every page of the set, or none
+5. To undo it, ask the assistant to discard the set, or restore a page from its history. Nothing is deleted
+
+- **Role:** a Writer's assistant saves a change set, and only a role with the `publish` permission publishes it
+- **No half-way:** a document is in one open change set at a time, so two pieces of work never publish each other's pages by accident
+- **The same in the editor:** the editor lists the open change sets and their documents, and a person publishes or discards one there
+
+### Automations
+
+A script, a scheduled job, or a no-code tool can use the MCP server without a person signing in, with an [automation](../develop/content-types.md#automations) of its own.
+
+1. In **Settings** › **Assistants**, an Admin or anyone with the `accounts` permission adds an automation, and chooses its name, its role, and when it expires
+2. Morpheme shows its access token once. Copy it, because Morpheme keeps only its hash
+3. The automation sends the token as `Authorization: Bearer` to the site's `/mcp`
+4. Its changes show in the history under its name, and an expired or deleted token stops working at once
+
+An automation can't hold the permissions that change who may sign in or what code runs: `accounts`, `apps`, `backups`, `settings`, and `delete`. A token works on its own site only.
+
+### Build from a picture
+
+An assistant that can see an image can turn it into blocks. Give it a screenshot of a layout you like, a photo of a menu, or a page of a brochure, and ask for the page.
+
+```text
+Read https://morpheme.dev/llms.txt. Here's a picture of the page I want.
+Build it as a page on my site with Morpheme's blocks, upload the images, and save it into a change set.
+```
+
+1. The assistant picks the block for each part, like a card block for a row of three offers, and a `componentType` for its look
+2. It uploads the images with `upload_media`, and writes their alt text
+3. It saves the page with `save_content`, and you review the draft
+
+It uses only Morpheme's blocks and tokens, so the page looks like the site's theme, never like the picture's colors.
+
+### Check and fix
+
+`check_content` finds what a page is missing, and an assistant fixes it with `save_content`. See [Content checks](../develop/content-checks.md).
+
+```text
+Run check_content on my whole site. Fix every missingDescription and missingAlt,
+save the fixes into one change set, and tell me what you couldn't fix.
+```
+
+### Move from WordPress
+
+`morpheme import wordpress` saves a WordPress export as a change set, and an assistant fixes what the import flagged. See [Import from WordPress](../develop/wordpress-import.md).
+
 ## Published data
 
 Every page publishes its content as schema.org JSON-LD, so search engines and AI answers read what the page is, not only its text. See [Published data](../develop/data-model.md#published-data).
@@ -88,13 +145,19 @@ Morpheme uses the names of the standards it follows, so an AI that knows those s
 - [Your first site](first-site.md), for a site to build on
 - [Data model](../develop/data-model.md), for every type and field a site stores
 - [Data](../develop/data.md), for how a site, theme, or app reads and saves content
+- [Content checks](../develop/content-checks.md), for what `check_content` finds
+- [Import from WordPress](../develop/wordpress-import.md), for moving a site over
+- [Languages](../develop/languages.md), for translating a site
 - [llms.txt](https://llmstxt.org), for the format of the docs' index
 - [Model Context Protocol](https://modelcontextprotocol.io), for the protocol behind the site's MCP server
 
 ## What's missing
 
-- Recordings of the features that need one.
+- Recordings of the features that need one
+- The exact result of a change set's preview: whether one address shows all its drafts together
+- MCP apps: which assistants show the change set's card, which changes with the assistants
 
 ## Open questions
 
 - Which features get a recording?
+- Does an automation also need an allow-list of the content types or addresses it may change?

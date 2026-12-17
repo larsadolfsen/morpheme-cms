@@ -80,7 +80,7 @@ The storage and media contracts have ten operations between them: nine of `gatew
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
-- **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, and saved blocks. A new content type needs no new operation
+- **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, saved blocks, and change sets. A new content type needs no new operation
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
@@ -170,6 +170,8 @@ The editor, the MCP server, and apps save through the gateway's storage contract
 1. Checks that the document hasn't changed since the writer opened it. Every save names the `dateModified` it started from, and when someone else saved in between, the gateway's storage contract refuses the save and nothing is lost
 2. Writes the document's `data`, and the rows of the blocks it places, with a revision of each row that changed, in one transaction
 3. Leaves the live version in `published` alone, so the site doesn't change
+
+A save can name a [change set](data-model.md#change-sets), which groups drafts so one `publish` of the set makes them all live together.
 
 Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](data-model.md#drafts-and-history).
 

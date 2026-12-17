@@ -150,6 +150,29 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
 - **Roles:** each role is a row of its own, a `Role` with a `roleName` and its `permissions`. Every site has three, with fixed `@id`s: `admin`, `editor`, and `writer`. An app can add more. See [Roles](#roles)
 - **Guest author:** a `Person` without those fields, so they can't sign in
 
+### Automations
+
+An automation is a script, a scheduled job, or an assistant that works without a person at the keyboard. It has an account of its own, a `SoftwareApplication` row, so its changes carry its name and a lost token never costs a person's access:
+
+```json
+{
+  "@type": "SoftwareApplication",
+  "@id": "a7m2",
+  "name": "Nightly price sync",
+  "role": { "@id": "writer" },
+  "expires": "2027-03-01"
+}
+```
+
+- **Private:** `role`, `expires`, and `tokenHash`, the hash of its access token, are private, like a person's `email`. See [Public and private](data-model.md#public-and-private)
+- **Made by:** a person with the `accounts` permission, who chooses the name, the role, and the expiry. Morpheme shows the token once, and keeps only its hash
+- **Expiry:** required, and at most one year ahead. Morpheme's choice. An expired token stops working, and an Admin replaces it under the same account, so the history keeps one name
+- **Role:** one of the site's roles, with a limit: an automation never holds `accounts`, `apps`, `backups`, `settings`, or `delete`, so a stolen token can't take over the site, change its code, or delete anything for good. Morpheme's choice
+- **Where it works:** only on its own site's MCP server, as the account of its role. Another site, even one of the same owner, doesn't accept it
+- **In history:** a revision's `saved_by` holds the automation's `@id`, so the editor shows who changed what
+- **No sign-in:** an automation doesn't use the [auth contract](apps.md#the-auth-contract). It sends its token as `Authorization: Bearer`, and the CMS checks the hash, the expiry, and the role on every call
+- **Removing it:** an Admin deletes the account, and its token stops working at once. Its revisions stay
+
 ### Roles
 
 Each account has one role, and the role decides what the person may do. The gateway's storage contract checks it on every operation, so no part of the site, the editor, or an app can go around it.
@@ -320,6 +343,8 @@ A component without a place for the price keeps it but doesn't show it. A card n
 
 - [Data model](data-model.md), for blocks, entries, IDs, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `focusKeyword` and `relatedKeywords`
 - [Media](media.md), for `ImageObject` and `VideoObject`
+- [Languages](languages.md), for a page in several languages
+- [Build with AI](../get-started/build-with-ai.md#automations), for how an automation uses its token
 - [Blocks](blocks.md#where-each-part-shows), for where each component shows the price
 - [WebPage](https://schema.org/WebPage), [BlogPosting](https://schema.org/BlogPosting), [Product](https://schema.org/Product), and [Thing](https://schema.org/Thing) on schema.org
 

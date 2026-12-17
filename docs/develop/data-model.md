@@ -284,6 +284,34 @@ A row keeps two versions, so you can edit a live page without changing the site:
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
+### Change sets
+
+A change set groups the drafts of one piece of work, so a person reviews them together and publishes them in one step. An assistant that edits twelve pages saves them into one change set, and the person publishes the twelve or none.
+
+A change set is a document of its own, a schema.org `UpdateAction`, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "UpdateAction",
+  "@id": "c4w9",
+  "name": "New spring prices",
+  "agent": { "@id": "u5n2" },
+  "actionStatus": "ActiveActionStatus",
+  "startTime": "2026-12-17T09:30:00Z",
+  "object": [{ "@id": "p8x2k" }, { "@id": "p3d1n" }]
+}
+```
+
+- **Fields:** `name` is what a person reads in a list, `agent` is whoever started it, `object` lists the documents in it, and `startTime` is when it started
+- **Status:** `ActiveActionStatus` while it's open, and `CompletedActionStatus`, with an `endTime`, once it's published
+- **Saving into one:** a `save` can name a `changeSet`. The drafts are saved as usual, each with its own revision, and each document is added to `object`. A document is in one open change set at a time, and a save into another one is refused with the name of the set that holds it
+- **Publishing:** `publish` with a change set's `@id` publishes every document in it in one transaction, with their blocks. Either the site shows all of them, or none. It needs the `publish` permission, and the same rights over each document as publishing it alone
+- **Discarding:** a person with the rights to publish it, or its `agent`, can discard a set. The gateway's storage code saves each document's revision from before the set as a new revision, archives the documents the set created, and archives the set. Nothing is deleted
+- **Not scheduled:** a change set publishes when a person publishes it. A scheduled change belongs to one document, as [Scheduled change](#drafts-and-history) says
+- **Reading:** `get` and `list` read a change set like any other document, with `@type` `UpdateAction`. The MCP server's `list_change_sets` and `publish_change_set` are these operations
+
+No new operation: `save`, `publish`, `get`, `list`, and `archive` of the [storage contract](data.md#operations) serve change sets too, so every storage provider already does.
+
 ## Published data
 
 The site writes schema.org JSON-LD for each page from the stored data:
@@ -302,7 +330,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-three fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -347,6 +375,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `backupsKept` | On the `WebSite`: how many encrypted exports a backup destination keeps | It's an instruction to the CMS, not a fact about the content |
 | `backupPublicKey` | On the `WebSite`: the public key that encrypts the exports | It's an instruction to the CMS, not a fact about the content |
 | `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
+| `tokenHash` | On an automation: the hash of its access token, so the token itself is never stored. Private | schema.org has no field for a credential, and Morpheme keeps only its hash |
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
 | `additionalProperty` on any type | A field the type doesn't have, each a `PropertyValue`, like a table's extra column, a content type's extra field, or a sent form's answer on a `Message`. Where schema.org lists `additionalProperty`, like on `Product` and `Place`, it's no deviation and is published | schema.org has `additionalProperty` only on some types, like `Product` and `Place`, not on `Thing`, `Message`, or `Recipe` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or the mobile menu as tabs under the header, `tabs` | It's an instruction to the theme, not a fact about the content |
