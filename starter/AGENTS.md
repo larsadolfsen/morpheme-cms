@@ -6,7 +6,7 @@ This site runs on Morpheme CMS. Read the docs for the installed version before y
 
 ## Where things go
 
-- **Content:** pages, posts, products, and settings are saved through Morpheme's storage gateway, by the editor at
+- **Content:** pages, posts, products, and settings are saved through the gateway's storage contract, by the editor at
   `/editor/` or by an assistant through the site's MCP server at `/mcp`. Don't write content into files.
 - **A new kind of block or a feature:** an app in `src/apps/<id>/`. See `docs/develop/apps.md`.
 - **How the site looks:** the site's colors and tokens are settings. Anything more is the site's own theme in

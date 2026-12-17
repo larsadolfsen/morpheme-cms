@@ -6,7 +6,7 @@ A card block is one `ItemList` document. This page lists every name it stores an
 
 ## Block
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |

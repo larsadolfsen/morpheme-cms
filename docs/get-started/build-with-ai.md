@@ -51,7 +51,7 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 | `save_app` | Sends an app, like one with a new kind of block, and deploys it to a preview of the site |
 | `save_theme` | Sends a theme, or changes to the site's own theme, and deploys it to a preview of the site |
 
-The write tools save through the storage gateway, like the editor:
+The write tools save through the gateway's storage contract, like the editor:
 
 - **Your role decides:** a Writer's assistant saves drafts of its own pages, only a role that may publish can publish, and only a role with the `globals` permission changes a template
 - **Nothing is lost:** every save is a revision, so you can undo any change in the editor's history
@@ -62,7 +62,7 @@ See [Saving](../develop/data.md#saving).
 An app or a theme is code, so `save_app` and `save_theme` never change the live site:
 
 1. Morpheme checks the code, like any app or theme: an app against the app contract, a theme for its accessibility rating
-2. It deploys the site with the new code to a preview through the [deploy gateway](../develop/apps.md#the-deploy-gateway), and the assistant gives you the preview's address
+2. It deploys the site with the new code to a preview through the [deploy contract](../develop/apps.md#the-deploy-contract), and the assistant gives you the preview's address
 3. A person with the `apps` permission, an Admin by default, publishes it in the editor or through the assistant, and the site is deployed again
 
 Only a role with the `apps` permission can use these two tools. The site's colors and token values aren't code: they're site settings, so `save_content` changes them, within your role. See [Apps](../develop/apps.md) and [Themes](../develop/themes.md).
