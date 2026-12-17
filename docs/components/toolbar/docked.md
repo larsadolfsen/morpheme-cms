@@ -81,3 +81,18 @@ None.
 ## Open questions
 
 None.
+
+## The page's toolbar on a phone
+
+A docked toolbar can hold the page's main action in the middle, instead of a floating button (Material 3: "Docked with embedded primary action instead of FAB"). Add `data-page-toolbar` to fix it to the bottom of the window on a phone, and put the main action in the toolbar as its only or middle child. The theme's `Toolbar` does both with `page` and `primary`.
+
+```html
+<div class="mo-toolbar mo-is-docked mo-is-standard mo-is-with-primary" role="toolbar" aria-label="Actions" data-page-toolbar>
+  <a class="mo-button mo-is-filled mo-is-medium" href="/book/">Book an appointment</a>
+</div>
+```
+
+- The toolbar slides out of sight while the page scrolls down and comes back when it scrolls up. Add `data-keep-on-scroll` to keep it in place, for tools that should stay put while someone works. It needs a browser that knows the root's scroll-state query. Elsewhere the toolbar stays.
+- From the medium window the toolbar is not shown. The page's main action is a [FAB](../fab/code.md#place-a-fab-on-the-page) there.
+- With the site's action bar on the page, the action bar is shown instead.
+- The footer's last line leaves room for the toolbar's height while it is on the page.

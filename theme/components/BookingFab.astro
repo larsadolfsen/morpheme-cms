@@ -1,18 +1,31 @@
 ---
-// "Book an appointment" as an extended FAB at the bottom right of the screen (ui/Fab.tsx, m3.material.io/components/extended-fab), which is out of the way while
-// the page scrolls down and back when it scrolls up (ui/fab.css). Not on the booking page and the thank-you page. It stands after the page's content and before the footer in the source (Base.astro), so
-// the keyboard reaches it after the content, not before it; it is fixed to the screen, so its place there is the same. (global.css puts it as the bottom bar's
-// first button on a phone with a bar.)
+// "Book an appointment" as the page's call to action (m3.material.io/components/extended-fab, /components/toolbars). From the medium window an extended FAB at the
+// bottom right of the screen (ui/Fab.tsx), out of the way while the page scrolls down and back when it scrolls up (ui/fab.css). On a phone a docked toolbar at the
+// bottom with the action in the middle (M3, Toolbars: "Docked with embedded primary action instead of FAB"; ui/Toolbar.tsx, styles/ui/toolbar.css), out of the
+// way while the page scrolls down too. Not on the booking page and the thank-you page. It stands after the page's content and before the footer in the source
+// (Base.astro), so the keyboard reaches it after the content, not before it; both are fixed to the screen, so their place there is the same. (With the site's action bar
+// on a phone neither is shown: the bar's first button is the action, styles/material/navigation.css.)
 import Icon from '@theme/components/Icon.astro';
 import { extendedFabClass } from '@theme/ui/Fab';
+import { buttonClass } from '@theme/ui/Button';
+import { toolbarClass } from '@theme/ui/Toolbar';
 import { site } from '@morphemecms/cms/site/site';
+import { siteT } from '@morphemecms/cms/src/i18n';
 
 const fab = !Astro.url.pathname.startsWith(site.bookingPath) && Astro.url.pathname !== '/tak/';
 ---
 
 {fab && (
-  <a href={site.bookingPath} data-open="booking" data-fab class={extendedFabClass()}>
-    <Icon name="calendar_today" size={24} />
-    <span class="mo-extended-fab__label">{site.labels.book}</span>
-  </a>
+  <>
+    <a href={site.bookingPath} data-open="booking" data-fab data-fab-from-medium class={extendedFabClass()}>
+      <Icon name="calendar_today" size={24} />
+      <span class="mo-extended-fab__label">{site.labels.book}</span>
+    </a>
+    <div role="toolbar" aria-label={siteT.theme.actions} data-page-toolbar class={toolbarClass('docked', 'standard', false, true, true)}>
+      <a href={site.bookingPath} data-open="booking" class={buttonClass('filled', 'medium')}>
+        <Icon name="calendar_today" size={24} />
+        <span>{site.labels.book}</span>
+      </a>
+    </div>
+  </>
 )}
