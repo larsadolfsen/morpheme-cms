@@ -32,9 +32,3 @@
     );
   }
 }
-/* In the navigation drawer: at the top, in the secondary container, lowered (as in a Google app): M3's lowered FAB, at
-   the first elevation and the second when pointed at. */
-.mo-navigation-drawer > .mo-extended-fab {
-  --mo-comp-fab-shadow: var(--mo-sys-elevation-level1-shadow);
-  --mo-comp-fab-hover-shadow: var(--mo-sys-elevation-level2-shadow);
-}

@@ -358,6 +358,7 @@ async function checkChevronRows(width) {
     await page.keyboard.press('Space');
     await page.waitForTimeout(500);
     await shut().catch(() => problems.push(`${label} ${name}: Space on the focused row does not close it`));
+    await row.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const edge = await head.boundingBox();
     await page.mouse.click(edge.x + 2, edge.y + edge.height / 2);
     await shown().catch(() => problems.push(`${label} ${name}: a tap on the row's surface does not open it`));

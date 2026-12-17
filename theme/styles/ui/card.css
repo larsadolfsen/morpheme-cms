@@ -81,9 +81,7 @@
   }
   :where(.mo-elevated-card) {
     background: var(--mo-comp-elevated-card-container-color, var(--mo-sys-elevation-level1-color));
-    box-shadow:
-      inset 0 0 0 1px var(--mo-comp-card-elevated-line, transparent),
-      var(--mo-comp-card-shadow);
+    box-shadow: var(--mo-comp-card-shadow);
   }
   :where(.mo-filled-card) {
     background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));
