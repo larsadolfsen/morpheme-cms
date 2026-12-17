@@ -41,3 +41,11 @@ Components: navigation rail, menu.
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
 | A rail's destinations are one level, and sub-levels open in menus | `nesting` can fold sub-pages out in the rail, or open a wide panel of columns from a header link | Sites with many pages need both, and the editor chooses per window size |
+
+## FAB on scroll
+
+Components: FAB, extended FAB.
+
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| "FABs remain in place on scroll" (FAB, Guidelines: Scrolling) | The page's FAB (`data-fab`) scales out while the page scrolls down and back in when it scrolls up, in CSS only (the root's scroll-state query), with only a fade for reduced motion. The footer's last row leaves room for it at its end | Lars: m3.material.io's own pages hide their FAB on scroll down and show it on scroll up, and a FAB in place covers the footer |

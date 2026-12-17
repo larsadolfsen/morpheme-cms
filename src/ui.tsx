@@ -6,6 +6,7 @@ import {
   useCallback,
   useRef,
   useState,
+  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type ChangeEvent,
@@ -98,7 +99,6 @@ import {
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
-import { useRegisterFab } from './fabPresence';
 import { InEditor, type ButtonKind, type IconButtonKind } from './standard/view';
 import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
 import { filterIconNames, ICON_CATEGORIES, iconLabel, inIconCategory } from '../lib/materialIcon.mjs';
@@ -3107,6 +3107,7 @@ function MainRail({ label, onOpen, footer, children }: { label: string; onOpen: 
         menuIcon="left_panel_open"
         expanded={false}
         onExpandedChange={onOpen}
+        fabSlot={fabSlotRef}
         className="mo-editor-main-rail mo-editor-main-rail"
       >
         {children}
@@ -3175,6 +3176,7 @@ function StandardMainDrawer({
         }}
       >
         <MainDrawerMenuButton onClick={() => onOpenChange(false)} header={header} />
+        <div data-fab-slot="" ref={fabSlotRef} />
         <MainDrawerBody label={label} footer={footer}>
           {children}
         </MainDrawerBody>
@@ -4304,17 +4306,37 @@ const fabProps = ({ href, onClick, busy }: FabAction) => ({
   ...(href === undefined ? { 'aria-busy': busy || undefined } : {}),
 });
 
+let fabSlot: HTMLDivElement | null = null;
+const fabSlotWatchers = new Set<() => void>();
+const watchFabSlot = (watcher: () => void) => {
+  fabSlotWatchers.add(watcher);
+  return () => void fabSlotWatchers.delete(watcher);
+};
+
+const setFabSlot = (slot: HTMLDivElement | null) => {
+  fabSlot = slot;
+  fabSlotWatchers.forEach((watcher) => watcher());
+};
+
+export function fabSlotRef(slot: HTMLDivElement | null) {
+  setFabSlot(slot);
+  return () => {
+    if (fabSlot === slot) setFabSlot(null);
+  };
+}
+
 export function FabMenu({ icon: Glyph, label, items }: { icon: Icon; label: string; items: FabAction[] }) {
   const ref = useRef<HTMLDivElement>(null);
+  const slot = useSyncExternalStore(watchFabSlot, () => fabSlot);
+  const inSlot = useAtLeast('expanded') && slot !== null;
   const menu = items.length > 1;
-  useRegisterFab(items.length > 0);
   useEffect(() => {
     const root = ref.current?.querySelector<HTMLElement>('[data-fab-menu]');
     return root ? setUpFabMenu(root) : undefined;
-  }, [menu]);
+  }, [menu, inSlot]);
   if (items.length === 0) return null;
   return createPortal(
-    <div ref={ref} className="mo-editor-fab">
+    <div ref={ref} className="mo-editor-fab" data-fab={inSlot ? undefined : ''}>
       {menu ? (
         <SiteFabMenu
           icon={<Glyph />}
@@ -4326,6 +4348,6 @@ export function FabMenu({ icon: Glyph, label, items }: { icon: Icon; label: stri
         <SiteFab icon={iconOf(items[0])} label={items[0].label} title={items[0].label} {...fabProps(items[0])} />
       )}
     </div>,
-    document.body,
+    inSlot ? slot : document.body,
   );
 }

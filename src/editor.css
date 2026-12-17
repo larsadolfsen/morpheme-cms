@@ -29,9 +29,6 @@
 }
 
 :where(:root) {
-  /* The room a screen leaves under its footer for the FAB (Screen.tsx data-clearance): the FAB's 56 dp and its 16 dp margin. */
-  --mo-comp-fab-room: 4.5rem;
-
   /* How a check went (CheckList: the SEO rating), as PageSpeed shows it: the mark before a check that is fine and one
      that can be done better, and the score's ring (from 90 good, from 50 average, else bad) with its number and the
      light circle in it; the same in every theme. */
@@ -546,22 +543,10 @@
   bottom: calc(max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)) + var(--mo-ref-space-100));
 }
 
-/* The screen's main actions (FabMenu in ui.tsx) at the bottom, at the window's trailing edge (right, in right-to-left text left), above the
-   content; the messages above them. M3 (Floating action button menu, Guidelines): "The FAB menu should be aligned to the trailing edge of the
-   window. In right-to-left (RTL) languages, this means the FAB and FAB menu should be aligned to the left edge". The device's cut-out at that
-   edge is env()'s own physical name, so the one custom property below names it for the direction. */
+/* The screen's main actions (FabMenu in ui.tsx) are the theme's page FAB ([data-fab], ui/fab.css), above a bar that stays at the
+   bottom (the Save bar: its height is measured by useScrollClearance); the messages above them. */
 .mo-editor-fab {
-  --mo-editor-fab-margin: 1rem;
-  --mo-editor-fab-safe-end: env(safe-area-inset-right);
-  position: fixed;
-  inset-inline-end: calc(var(--mo-editor-fab-margin) + var(--mo-editor-fab-safe-end));
-  /* The window's margin above the bottom edge, or above a bar that stays there (the Save bar: its height is measured by useScrollClearance). */
-  bottom: calc(var(--mo-editor-fab-margin) + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
-  z-index: 30;
-}
-
-.mo-editor-fab:dir(rtl) {
-  --mo-editor-fab-safe-end: env(safe-area-inset-left);
+  --mo-comp-fab-clearance-bottom: var(--mo-editor-clearance-bottom, 0px);
 }
 
 /* A FAB whose action runs (FabAction.busy): M3's loading indicator in the icon's place, 24 dp (Loading indicator, Guidelines: "can be
@@ -573,18 +558,8 @@
   --mo-comp-loading-indicator-active-indicator-color: currentColor;
 }
 
-:root:has(.mo-editor-fab) .mo-snackbar__stack {
+:root:has([data-fab]) .mo-snackbar__stack {
   bottom: calc(5rem + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
-}
-
-@media (width >= 37.5rem) {
-  :root {
-    /* The FAB's 56 dp and its 24 dp margin at the window's layout margin. */
-    --mo-comp-fab-room: 5rem;
-  }
-  .mo-editor-fab {
-    --mo-editor-fab-margin: 1.5rem;
-  }
 }
 
 /* From medium the navigation rail stands at the start edge of the window (MainMenu.tsx), so the messages are in the middle of
@@ -711,13 +686,13 @@
   }
   /* The screen's create button stands beside the pane, not on it (a redirect or a new list opens the pane from it). */
   :root[data-side-panel] .mo-editor-fab {
-    inset-inline-end: calc(var(--mo-comp-side-panel-width) + var(--mo-editor-fab-margin) + var(--mo-editor-fab-safe-end));
+    --mo-comp-fab-end-offset: var(--mo-comp-side-panel-width);
   }
   /* The same for a standard side sheet in the page's own layout (the details in Files), while it reaches (nearly) the window's edge: the button
      stands beside it, not on it. The column stops growing at 73.5rem, and from there the button has room at its end. */
   @media (width < 73.5rem) {
     :root:has(main :where(.mo-sheet__container).mo-is-side:not([hidden])) .mo-editor-fab {
-      inset-inline-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 2.5rem + var(--mo-editor-fab-safe-end));
+      --mo-comp-fab-end-offset: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 1rem);
     }
   }
   .mo-editor-side-sheet {

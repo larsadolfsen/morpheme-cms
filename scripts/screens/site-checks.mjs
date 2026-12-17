@@ -299,11 +299,57 @@ async function checkImageSkeletonCorners() {
   }
 }
 
+async function checkPageToolbar(width) {
+  const label = `${width}px page toolbar`;
+  const touch = width < 600;
+  const page = await browser.newPage({ viewport: { width, height: 800 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.goto(`${site}/`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.querySelector('.mo-action-bar')?.remove());
+  const state = () =>
+    page.evaluate(() => {
+      const shown = (el) => {
+        if (!el) return false;
+        const c = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return c.display !== 'none' && c.visibility === 'visible' && Number(c.opacity) > 0.99 && r.top < innerHeight;
+      };
+      const bar = document.querySelector('[data-page-toolbar]');
+      const row = bar?.getBoundingClientRect();
+      const action = bar?.querySelector('a, button')?.getBoundingClientRect();
+      return {
+        bar: shown(bar),
+        fab: shown(document.querySelector('[data-fab]')),
+        centred: action && row ? Math.abs(action.left + action.width / 2 - (row.left + row.width / 2)) < 1 : false,
+      };
+    });
+  await page.waitForTimeout(600);
+  const top = await state();
+  if (touch) {
+    if (!top.bar) problems.push(`${label}: the toolbar is not shown at the top of the page`);
+    if (!top.centred) problems.push(`${label}: the main action is not in the middle of the toolbar`);
+    if (top.fab) problems.push(`${label}: the FAB is shown with the toolbar`);
+    await page.mouse.move(width / 2, 400);
+    for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(900);
+    if ((await state()).bar) problems.push(`${label}: the toolbar is still shown after scrolling down`);
+    await page.mouse.wheel(0, -80);
+    await page.waitForTimeout(900);
+    if (!(await state()).bar) problems.push(`${label}: the toolbar did not come back when scrolling up`);
+  } else {
+    if (top.bar) problems.push(`${label}: the toolbar is shown on a wide window`);
+    if (!top.fab) problems.push(`${label}: the FAB is not shown on a wide window`);
+  }
+  await page.close();
+}
+
 export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
   unit('checkHints', () => checkHints());
+  unit('checkPageToolbar 390', () => checkPageToolbar(390));
+  unit('checkPageToolbar 1280', () => checkPageToolbar(1280));
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));
   unit('checkFooterTargets 320', () => checkFooterTargets(320, true));

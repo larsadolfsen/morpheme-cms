@@ -1889,7 +1889,7 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
           `${label}: the new screen starts (${incoming.delay} ms) before the old one has faded out (${out.delay + out.duration} ms)`,
         );
     }
-    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+    for (const a of move.animations.filter((a) => !a.at.includes('group') && !a.at.includes('(mo-fab)')))
       if (a.properties.some((p) => p !== 'opacity') || !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at))
         problems.push(`${label}: ${a.at} animates ${a.properties.join(', ')}: a clean fade moves and groups nothing`);
   }
@@ -2029,7 +2029,7 @@ async function checkForwardBackwardTransition(width, height, dir, reduced, scena
           `${label}: ${what}: the quick fade is not on the fast effects spring (${fast} ms) at the start (${of?.delay}+${of?.duration}, ${nf?.delay}+${nf?.duration})`,
         );
     }
-    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+    for (const a of move.animations.filter((a) => !a.at.includes('group') && !a.at.includes('(mo-fab)')))
       if (
         !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at) ||
         a.properties.some((p) => !['opacity', 'transform'].includes(p))
@@ -2128,7 +2128,7 @@ async function checkFabTrailingEdge(width, height, dir) {
     probe.remove();
     document.documentElement.setAttribute('data-side-panel', '');
     const besidePanel = box(document.querySelector('.mo-editor-fab'));
-    return { parts, labels, fab, frames, besidePanel, panelWidth, vw: innerWidth };
+    return { parts, labels, fab, frames, besidePanel, panelWidth, vw: innerWidth, floating: !!document.querySelector('[data-fab]') };
   });
   const rtl = dir === 'rtl';
   for (const p of got.parts)
@@ -2136,12 +2136,22 @@ async function checkFabTrailingEdge(width, height, dir) {
       problems.push(
         `${label}: a part of the button or its list is outside the window (${Math.round(p.left)}–${Math.round(p.right)} of ${got.vw})`,
       );
-  for (const f of got.frames)
-    for (const p of got.parts)
-      if (p.left < f.right - 0.5 && p.right > f.left + 0.5)
-        problems.push(
-          `${label}: the button or its list covers the navigation (${Math.round(p.left)}–${Math.round(p.right)} on ${Math.round(f.left)}–${Math.round(f.right)})`,
-        );
+  const expanded = got.vw >= 840;
+  if (!expanded)
+    for (const f of got.frames)
+      for (const p of got.parts)
+        if (p.left < f.right - 0.5 && p.right > f.left + 0.5)
+          problems.push(
+            `${label}: the button or its list covers the navigation (${Math.round(p.left)}–${Math.round(p.right)} on ${Math.round(f.left)}–${Math.round(f.right)})`,
+          );
+  if (expanded) {
+    const inside = got.frames.some((f) => got.fab.left >= f.left - 0.5 && got.fab.right <= f.right + 0.5);
+    if (!inside)
+      problems.push(
+        `${label}: from the expanded window the button is not at the top of the navigation rail or drawer (${Math.round(got.fab.left)}–${Math.round(got.fab.right)})`,
+      );
+    if (got.floating) problems.push(`${label}: from the expanded window the button is also fixed at the window's edge`);
+  }
   if (!got.labels.length) problems.push(`${label}: no action label was found in the open list`);
   for (const l of got.labels) {
     const [gap, other] = rtl ? [l.right, l.left] : [l.left, l.right];
@@ -2150,11 +2160,11 @@ async function checkFabTrailingEdge(width, height, dir) {
         `${label}: the gap between an action's icon and label is not on the icon's trailing side (padding left ${l.left}, right ${l.right})`,
       );
   }
-  if (rtl ? got.fab.left > got.vw / 2 : got.fab.right < got.vw / 2)
+  if (!expanded && (rtl ? got.fab.left > got.vw / 2 : got.fab.right < got.vw / 2))
     problems.push(
       `${label}: the button is not at the ${rtl ? 'left' : 'right'} (trailing) edge (${Math.round(got.fab.left)}–${Math.round(got.fab.right)} of ${got.vw})`,
     );
-  if (!phone) {
+  if (!phone && !expanded) {
     const side = rtl ? got.besidePanel.left - got.panelWidth : got.vw - got.panelWidth - got.besidePanel.right;
     if (side < 0.5)
       problems.push(

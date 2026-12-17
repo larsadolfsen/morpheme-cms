@@ -767,31 +767,56 @@ async function checkEmptyHint() {
 }
 
 async function checkFabAboveFooter(width) {
-  const label = `${width}px FAB above the footer`;
+  const label = `${width}px FAB and the footer`;
   const touch = width < 600;
   const page = await browser.newPage({ viewport: { width, height: 740 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
+  const fabNow = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('.mo-editor-fab');
+      if (!el) return null;
+      const c = getComputedStyle(el);
+      const fab = el.getBoundingClientRect();
+      const row = document.querySelector('footer.mo-footer .mo-footer__bottom')?.getBoundingClientRect();
+      const parts = [...document.querySelectorAll('footer.mo-footer a, footer.mo-footer span')].map((e) => e.getBoundingClientRect());
+      return {
+        shown: c.visibility === 'visible' && Number(c.opacity) > 0.99 && (c.scale === 'none' || c.scale === '1'),
+        hidden: c.visibility === 'hidden',
+        fab,
+        row,
+        overlap: parts.some((r) => r.width && r.left < fab.right && r.right > fab.left && r.top < fab.bottom && r.bottom > fab.top),
+      };
+    });
   let seen = 0;
   for (const route of ['#', '#seo/redirects/all', '#media', '#links']) {
     await page.evaluate((r) => (location.hash = r), route);
     await page.waitForTimeout(1200);
-    for (const at of [0, 0.5, 1]) {
-      await page.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), at);
-      await page.waitForTimeout(250);
-      const m = await page.evaluate(() => {
-        const fab = document.querySelector('.mo-editor-fab')?.getBoundingClientRect();
-        const footer = document.querySelector('footer.mo-footer')?.getBoundingClientRect();
-        if (!fab || !footer) return null;
-        return { fabTop: fab.top, fabBottom: fab.bottom, footerTop: footer.top, footerBottom: footer.bottom, h: innerHeight };
-      });
-      if (!m) continue;
-      seen++;
-      if (at === 1 && m.fabBottom > m.footerTop + 0.5 && m.fabTop < m.footerBottom - 1)
-        problems.push(
-          `${label}: on ${route} (scrolled to ${at * 100}%) the FAB (${Math.round(m.fabTop)}–${Math.round(m.fabBottom)}) overlaps the footer (${Math.round(m.footerTop)}–${Math.round(m.footerBottom)})`,
-        );
+    const scrollable = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 200);
+    if (!scrollable) continue;
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(250);
+    const top = await fabNow();
+    if (!top) continue;
+    seen++;
+    if (!top.shown) problems.push(`${label}: on ${route} the FAB is not shown at the top of the page`);
+    if (width >= 840) {
+      await page.mouse.move(width / 2, 300);
+      for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(900);
+      if (!(await fabNow()).shown) problems.push(`${label}: on ${route} the FAB in the navigation went away when the page scrolled down`);
+      continue;
     }
+    await page.mouse.move(width / 2, 300);
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(900);
+    const down = await fabNow();
+    if (!down.hidden) problems.push(`${label}: on ${route} the FAB is still shown after the page scrolled down`);
+    await page.mouse.wheel(0, -60);
+    await page.waitForTimeout(900);
+    const up = await fabNow();
+    if (!up.shown) problems.push(`${label}: on ${route} the FAB did not come back when the page scrolled up`);
+    if (up.overlap) problems.push(`${label}: on ${route} the FAB covers a link or the copyright of the footer's last row`);
   }
   if (!seen) problems.push(`${label}: no screen with both a FAB and the footer was found`);
   await page.close();
