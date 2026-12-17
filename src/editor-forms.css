@@ -556,6 +556,15 @@
   .mo-editor-contain-carousel {
     max-inline-size: 20rem;
   }
+  /* SearchSketch.tsx */
+  .mo-editor-search-sketch {
+    display: grid;
+    gap: var(--mo-comp-editor-rhythm-200);
+  }
+  .mo-editor-search-sketch > section {
+    display: grid;
+    gap: var(--mo-ref-space-100);
+  }
   /* NavigationParts.tsx */
   :where(.mo-editor-nav-bars > :not(:last-child)) {
     margin-block-end: var(--mo-ref-space-200);
