@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import EditorSketch from './EditorSketch';
 import {
   AuthError,
   commit,
@@ -452,7 +453,7 @@ function Editor() {
     const what = changesText(waitingFor.current);
     setBuildState('updating');
     const onServer = waitOnServer(saved.commit, t.app.siteUpdated(what), t.app.siteNotUpdated(what));
-    stopWaiting.current = waitForSite(saved.commit, async (online, buildUrl) => {
+    stopWaiting.current = waitForSite(saved.commit, async (online) => {
       waitingFor.current = [];
       setBuildState('idle');
       const text = online ? t.app.siteUpdated(what) : t.app.siteNotUpdated(what);
@@ -790,6 +791,7 @@ function Page({ route, files, env, user, builtAt, onLogout }: PageProps) {
   if (ownScreen && activeApps(files).includes(ownScreen.id)) return <AppScreenPage key={route} app={ownScreen} id={screenId} env={env} />;
   if (route === 'developer/parts') return <PartsHome />;
   if (route === 'developer/parts/editor') return <Parts env={env} />;
+  if (route === 'developer/parts/editor-sketch') return <EditorSketch />;
   if (route === 'developer/parts/ui') return <ComponentParts />;
   if (route === 'developer/parts/blocks') return <BlocksParts />;
   if (route.startsWith('developer/parts/list/')) return <KindParts key={route} id={route.slice('developer/parts/list/'.length)} />;
