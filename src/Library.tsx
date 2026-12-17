@@ -569,7 +569,6 @@ export function PartsHome() {
     { id: 'editor', label: t.parts.screens.editor, icon: icons.parts },
     { id: 'ui', label: t.parts.screens.components, icon: icons.appearance },
     { id: 'blocks', label: t.parts.screens.blocks, icon: icons.blocks },
-    { id: 'start-sketch', label: t.parts.screens.startSketch.title, icon: icons.parts },
     ...kindLists().map((c) => ({ id: `list/${c.id}`, label: c.label, icon: icons[c.id] ?? icons.lists })),
   ];
   return <Parts title={t.common.parts.editorParts} route="developer/parts" parts={parts} back={backFrom('components')} />;

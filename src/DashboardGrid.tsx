@@ -7,10 +7,10 @@ import { valuesOf } from './widgetValues.mjs';
 import type { Placement } from './dashboard.mjs';
 import type { Env } from './App';
 import type { RepoFile } from './github';
-import { EditableCards, saveErrorText, type DashboardEditing } from './DashboardEdit';
+import { EditableCards, saveErrorText, WidgetTile, type DashboardEditing } from './DashboardEdit';
 import { AddWidget } from './AddWidget';
 import { WidgetSettings } from './WidgetSettings';
-import { spanClass, widgetGroups, type WidgetDefinition } from './widgets';
+import { widgetGroups, type WidgetDefinition } from './widgets';
 import { Icon, materialIcon, type IconComponent as PhosphorIcon } from './icon';
 import { Button, Notice } from './ui';
 import StartLoading from './StartLoading';
@@ -98,11 +98,11 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
           )}
         </>
       ) : (
-        <div className="mo-staggered-grid mo-editor-dashboard-grid">
+        <div className="mo-editor-widgets mo-editor-dashboard-grid">
           {dash.shown.map(({ placement, definition }) => (
-            <div key={placement.id} className={`${spanClass(definition.span)} mo-editor-widget-slot`}>
+            <WidgetTile key={placement.id} definition={definition}>
               {draw(placement, definition)}
-            </div>
+            </WidgetTile>
           ))}
         </div>
       )}

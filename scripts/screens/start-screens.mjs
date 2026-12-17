@@ -240,7 +240,7 @@ const SURFACE_ROLES = [
   ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
   ['Page', 'body', 'surface', ''],
   ['Search bar', '.mo-search-bar', 'surface-container-high', ''],
-  ['Dashboard widget (outlined card)', '.mo-editor-widget-list.mo-is-outlined, .mo-editor-widget-text.mo-is-outlined', 'surface', ''],
+  ['Dashboard widget (filled card)', '.mo-editor-widget.mo-is-filled:not([data-tone])', 'surface-container-highest', ''],
   ['Card, filled', '.mo-card.mo-is-filled', 'surface-container-highest', 'developer/parts/ui'],
   ['Card, elevated', '.mo-card.mo-is-elevated', 'surface-container-low', 'developer/parts/ui'],
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
@@ -412,13 +412,13 @@ async function checkStartSubtitle() {
       page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
       await page.route('**/editor/version.json', (r) => r.fulfill({ json: { commit: 'a'.repeat(40), builtAt: builtAt.toISOString() } }));
       await openEditor(page, site);
-      const subtitle = await page.waitForSelector('[data-subtitle]', { timeout: 30_000 });
+      const subtitle = await page.waitForSelector('[data-subtitle]:visible', { timeout: 30_000 });
       await page.waitForFunction((e) => /\d/.test(e.textContent), subtitle, { timeout: 10_000 }).catch(() => {});
       const got = await subtitle.evaluate((e) => ({ text: e.innerText.trim(), scroll: e.scrollWidth, client: e.clientWidth }));
       if (got.scroll > got.client) problems.push(`${label}: "${got.text}" is cut off (${got.scroll} > ${got.client})`);
       if (/yesterday|today|\bat\b/i.test(got.text)) problems.push(`${label}: the long form is back: "${got.text}"`);
       const name = await page.evaluate(() => {
-        const h = [...document.querySelectorAll('header h1')].find((e) => e.getClientRects().length > 0);
+        const h = [...document.querySelectorAll('h1[data-screen-title]')].find((e) => e.getClientRects().length > 0);
         return h ? { text: h.textContent.trim(), scroll: h.scrollWidth, client: h.clientWidth } : null;
       });
       if (name && name.scroll > name.client)
