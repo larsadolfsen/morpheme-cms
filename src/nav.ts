@@ -10,11 +10,13 @@ export function screenOf(hash: string) {
   }
 }
 
+history.scrollRestoration = 'manual';
+const scrolls = new Map<number, number>();
 let at = step()?.at ?? 0;
 let undoing: number | null = null;
 if (!step()) history.replaceState({ at, prev: null } satisfies Step, '');
 
-export function arrived(from: string): { undo: () => void; redo: () => void; back: boolean } | null {
+export function arrived(from: string): { undo: () => void; redo: () => void; back: boolean; scroll: number } | null {
   const now = step();
   if (undoing !== null && now?.at === undoing) {
     at = undoing;
@@ -23,9 +25,11 @@ export function arrived(from: string): { undo: () => void; redo: () => void; bac
   }
   undoing = null;
   const before = at;
+  scrolls.set(before, scrollY);
   if (now) {
     at = now.at;
     return {
+      scroll: now.at < before ? (scrolls.get(now.at) ?? 0) : 0,
       undo: () => ((undoing = before), history.go(before - now.at)),
       redo: () => history.go(now.at - before),
       back: now.at < before,
@@ -38,6 +42,7 @@ export function arrived(from: string): { undo: () => void; redo: () => void; bac
     undo: () => ((undoing = before), history.back()),
     redo: () => (location.hash = href),
     back: false,
+    scroll: 0,
   };
 }
 
@@ -49,4 +54,27 @@ export function replace(href: string) {
 export function up(href: string) {
   if (step()?.prev === screenOf(href)) history.back();
   else replace(href);
+}
+
+const GIVE_UP = 3000;
+let stopRestore: (() => void) | null = null;
+
+export function restoreScroll(top: number) {
+  stopRestore?.();
+  scrollTo(0, top);
+  if (top <= 0) return;
+  const grown = new ResizeObserver(() => {
+    scrollTo(0, top);
+    if (Math.abs(scrollY - top) < 1) stop();
+  });
+  const stop = () => {
+    clearTimeout(timer);
+    grown.disconnect();
+    for (const type of ['wheel', 'touchstart', 'keydown'] as const) removeEventListener(type, stop);
+    if (stopRestore === stop) stopRestore = null;
+  };
+  const timer = setTimeout(stop, GIVE_UP);
+  for (const type of ['wheel', 'touchstart', 'keydown'] as const) addEventListener(type, stop, { passive: true, once: true });
+  grown.observe(document.documentElement);
+  stopRestore = stop;
 }
