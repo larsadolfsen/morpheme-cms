@@ -2092,19 +2092,7 @@ main[tabindex='-1']:focus {
 
 .mo-editor-sketch {
   display: grid;
-  gap: var(--mo-ref-space-200);
-  padding: var(--mo-ref-space-200) var(--mo-ref-space-200) 5rem;
-}
-
-@media (width >= 37.5rem) {
-  .mo-editor-sketch {
-    padding-inline: var(--mo-ref-space-300);
-  }
-}
-
-.mo-editor-sketch-intro {
-  margin: 0;
-  color: var(--mo-sys-color-on-surface-variant);
+  padding-block-end: 5rem;
 }
 
 .mo-editor-sketch-ruler-only {
@@ -2128,14 +2116,13 @@ main[tabindex='-1']:focus {
 }
 
 .mo-editor-sketch-handle-grip {
-  inline-size: var(--mo-ref-space-50);
+  inline-size: var(--mo-ref-space-100);
   block-size: 3rem;
-  border-radius: var(--mo-sys-shape-corner-full);
-  background: var(--mo-sys-color-outline);
+  border-inline: var(--mo-ref-space-25) solid var(--mo-sys-color-outline);
 }
 
 .mo-editor-sketch-handle:is(:hover, :focus-visible, :active) .mo-editor-sketch-handle-grip {
-  background: var(--mo-sys-color-primary);
+  border-color: var(--mo-sys-color-primary);
 }
 
 .mo-editor-sketch-bar-size {
@@ -2153,14 +2140,14 @@ main[tabindex='-1']:focus {
   container-type: inline-size;
   min-inline-size: 0;
   overflow-x: auto;
-  padding-block: var(--mo-ref-space-200);
+  padding: var(--mo-ref-space-200) var(--mo-ref-space-400);
   background: var(--mo-sys-color-surface-container-low);
 }
 
 .mo-editor-sketch-scaler {
   overflow: hidden;
   margin-inline: auto;
-  box-shadow: var(--mo-sys-elevation-level2-rest-shadow);
+  box-shadow: var(--mo-sys-elevation-level3-shadow);
 }
 
 .mo-editor-sketch-frame {
@@ -2188,11 +2175,6 @@ main[tabindex='-1']:focus {
   border-end-start-radius: var(--mo-sys-shape-corner-medium);
   background: var(--mo-sys-color-tertiary-container);
   color: var(--mo-sys-color-on-tertiary-container);
-  font-family: var(--mo-sys-typescale-label-small-font);
-  font-size: var(--mo-sys-typescale-label-small-size);
-  font-weight: var(--mo-sys-typescale-label-small-weight);
-  line-height: var(--mo-sys-typescale-label-small-line-height);
-  letter-spacing: var(--mo-sys-typescale-label-small-tracking);
 }
 
 .mo-editor-sketch-ghost {
@@ -2346,15 +2328,13 @@ main[tabindex='-1']:focus {
 
 .mo-editor-sketch-ruler {
   position: relative;
-  block-size: var(--mo-ref-space-300);
-  margin-block-start: var(--mo-ref-space-100);
-  background: var(--mo-sys-color-surface-container-low);
-  border-block: var(--mo-ref-space-25) solid var(--mo-sys-color-outline-variant);
+  block-size: var(--mo-ref-space-400);
+  background: var(--mo-sys-color-surface-container-lowest);
+  border-block-end: var(--mo-ref-space-25) solid var(--mo-sys-color-outline-variant);
 }
 
 .mo-editor-sketch-band,
-.mo-editor-sketch-tick,
-.mo-editor-sketch-dot {
+.mo-editor-sketch-tick {
   position: absolute;
   inset-block: 0;
 }
@@ -2365,10 +2345,6 @@ main[tabindex='-1']:focus {
   border: 0;
   background: transparent;
   cursor: pointer;
-}
-
-.mo-editor-sketch-band[data-current] {
-  background: var(--mo-sys-color-secondary-container);
 }
 
 .mo-editor-sketch-range:is(:hover, :has(:focus-visible)) .mo-editor-sketch-band {
@@ -2383,11 +2359,6 @@ main[tabindex='-1']:focus {
   align-items: center;
   transform: translateX(-50%);
   color: var(--mo-sys-color-on-surface);
-  font-family: var(--mo-sys-typescale-label-large-font);
-  font-size: var(--mo-sys-typescale-label-large-size);
-  font-weight: var(--mo-sys-typescale-label-large-weight);
-  line-height: var(--mo-sys-typescale-label-large-line-height);
-  letter-spacing: var(--mo-sys-typescale-label-large-tracking);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -2400,15 +2371,5 @@ main[tabindex='-1']:focus {
   z-index: 1;
   pointer-events: none;
   inline-size: var(--mo-ref-space-25);
-  background: var(--mo-sys-color-primary);
-}
-
-.mo-editor-sketch-dot {
-  z-index: 1;
-  pointer-events: none;
-  inset-block: var(--mo-ref-space-75);
-  inline-size: var(--mo-ref-space-100);
-  block-size: var(--mo-ref-space-100);
-  border-radius: var(--mo-sys-shape-corner-full);
-  background: var(--mo-sys-color-tertiary);
+  background: var(--mo-sys-color-primary-container);
 }

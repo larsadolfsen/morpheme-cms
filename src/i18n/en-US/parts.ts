@@ -442,8 +442,6 @@ export const parts = {
     editorSketch: {
       title: 'Editor sketch',
       status: 'Draft',
-      intro:
-        'The open page as one screen, shown as the site shows it at the size you pick. A change applies to that size range and larger ones. A dot marks a range with changes of its own. Only a sketch: nothing is saved.',
       ruler: 'Window size',
       rangeUpTo: (name: string, to: number) => `${name} – up to ${to}px`,
       rangeBetween: (name: string, from: number, to: number) => `${name} – ${from} to ${to}px`,

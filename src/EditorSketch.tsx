@@ -90,7 +90,6 @@ function Ruler({
 }) {
   const centre = avail / 2;
   const reach = (px: number) => Math.min(centre, (px / 2) * scale);
-  const current = rangeAt(width);
   return (
     <div className="mo-editor-sketch-ruler" role="group" aria-label={say.ruler}>
       {ranges.map((r, i) => {
@@ -102,7 +101,6 @@ function Ruler({
           <button
             type="button"
             className="mo-editor-sketch-band"
-            data-current={r.id === current || undefined}
             style={{
               insetInlineStart: edge === 'start' ? centre - outer : centre + inner,
               inlineSize: i === 0 ? outer * 2 : outer - inner,
@@ -116,10 +114,11 @@ function Ruler({
           <span key={r.id} className="mo-editor-sketch-range">
             {side('start')}
             {i > 0 && side('end')}
-            <span className="mo-editor-sketch-range-label">{rangeText(i)}</span>
+            <span className="mo-editor-sketch-range-label mo-type-body-large">
+              {n > 0 ? `${rangeText(i)} · ${say.changes(n)}` : rangeText(i)}
+            </span>
             {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre - inner }} />}
             {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre + inner }} />}
-            {n > 0 && <span className="mo-editor-sketch-dot" style={{ insetInlineStart: centre - outer + 8 }} />}
           </span>
         );
       })}
@@ -436,7 +435,7 @@ export default function EditorSketch() {
           />
         )}
         {own > 0 && (
-          <span className="mo-editor-sketch-mark" data-own>
+          <span className="mo-editor-sketch-mark mo-type-label-small" data-own>
             {say.changedOn(rangeName(range))}
           </span>
         )}
@@ -453,7 +452,7 @@ export default function EditorSketch() {
     intro: (
       <>
         <h2 className="mo-type-headline-small">{say.heading}</h2>
-        <p>{say.paragraph}</p>
+        <p className="mo-type-body-large">{say.paragraph}</p>
       </>
     ),
     services: (
@@ -492,7 +491,6 @@ export default function EditorSketch() {
       }
     >
       <div className="mo-editor-sketch" data-sheet={sheet && selected ? '' : undefined}>
-        <p className="mo-editor-sketch-intro">{say.intro}</p>
         <div className="mo-editor-sketch-ruler-only">
           <Ruler width={width} scale={scale} avail={avail} onWidth={setWidth} changes={changes} />
         </div>
@@ -507,7 +505,9 @@ export default function EditorSketch() {
                       <span className="mo-type-title-medium">{say.site}</span>
                       <nav className="mo-editor-sketch-nav" aria-label={say.menu}>
                         {say.nav.map((n) => (
-                          <span key={n}>{n}</span>
+                          <span key={n} className="mo-type-label-large">
+                            {n}
+                          </span>
                         ))}
                       </nav>
                       <SiteIconButton className="mo-editor-sketch-menu-button" icon={'menu'} label={say.menu} />
@@ -519,7 +519,7 @@ export default function EditorSketch() {
                       'aside',
                       <>
                         <h3 className="mo-type-title-medium">{say.asideTitle}</h3>
-                        <p>{say.asideText}</p>
+                        <p className="mo-type-body-medium">{say.asideText}</p>
                       </>,
                       'mo-editor-sketch-aside',
                     )}
@@ -527,8 +527,8 @@ export default function EditorSketch() {
                   {wrap(
                     'footer',
                     <div className="mo-editor-sketch-footer" style={{ '--sketch-cols': cols('footer') } as React.CSSProperties}>
-                      <p>{say.footerText}</p>
-                      <p>{say.footerLinks.join(' · ')}</p>
+                      <p className="mo-type-body-medium">{say.footerText}</p>
+                      <p className="mo-type-body-medium">{say.footerLinks.join(' · ')}</p>
                     </div>,
                   )}
                 </div>
