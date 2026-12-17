@@ -373,7 +373,7 @@ export function partsOf(ctx) {
     run = [];
   };
   doc.forEach((node) => {
-    if (node.type.name === 'siteBlock' && node.attrs.type !== HTML) {
+    if (node.type.name === 'siteBlock' && !(node.attrs.type === HTML && node.attrs.props.raw)) {
       flush();
       parts.push({ block: { type: node.attrs.type, props: node.attrs.props } });
     } else if (node.type.name === 'heading' && node.attrs.level === 2) {
