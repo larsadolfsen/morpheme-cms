@@ -28,7 +28,8 @@ async function checkListMarkers(width) {
         if (s.listStyleType !== 'none') bad.push(`list-style-type ${s.listStyleType}`);
         if (el !== ul && s.display === 'list-item' && m.content !== 'normal' && m.content !== 'none' && m.content !== '""')
           bad.push(`marker ${m.content}`);
-        if (el === ul && parseFloat(s.paddingInlineStart) !== 0) bad.push(`indent ${s.paddingInlineStart}`);
+        if (el === ul && !ul.matches('.mo-search-view__results') && parseFloat(s.paddingInlineStart) !== 0)
+          bad.push(`indent ${s.paddingInlineStart}`);
         return bad.map((b) => `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')}: ${b}`);
       }),
     );

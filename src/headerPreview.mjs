@@ -14,7 +14,7 @@ import { headerOf, sortedNav } from '../site/header.mjs';
  * no menu button); `mobileNav` empty: no bar; `cta`: the call to action, when its button or phone number changed
  * (`button` null: no button).
  * @typedef {{ button: Button | null, phone: boolean }} HeaderCta
- * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', cta?: HeaderCta }} HeaderDraft
+ * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', cta?: HeaderCta, search?: string | null }} HeaderDraft
  */
 
 /** @param {Record<string, any>} menu */
@@ -43,6 +43,7 @@ export function headerDraft(saved, now) {
   if (!same(mobileNav, mobileBefore)) draft.mobileNav = mobileNav;
   const [header, before] = [headerOf(now.header), headerOf(saved.header)];
   if (header.menuSide !== before.menuSide) draft.menuSide = header.menuSide;
+  if (header.search !== before.search) draft.search = header.search;
   if (!same(header.button, before.button) || header.phone !== before.phone) draft.cta = { button: header.button, phone: header.phone };
   return draft;
 }
@@ -51,7 +52,7 @@ export function headerDraft(saved, now) {
  * How the theme draws what the page may not have: the menu button's classes on each side, the call to action as HTML
  * (when `cta` changed; with data-editor="header-cta"), an empty bar of "Mobile menu" with one tab (for a page without
  * one), the name of an item's sub-pages button, and the page's address (for the open page's item).
- * @typedef {{ menuClass: Record<'start' | 'end', string>, cta?: string, mobileNav: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
+ * @typedef {{ menuClass: Record<'start' | 'end', string>, cta?: string, search?: string, mobileNav: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
  */
 
 /** @param {ParentNode} doc @param {string} name @returns {HTMLElement | null} */
@@ -148,6 +149,7 @@ export function swapHeader(doc, draft, theme) {
     menu?.remove();
   } else if (draft.nav && nav) drawNav(nav, draft.nav, theme);
   if (draft.mobileNav) drawMobileNav(doc, draft.mobileNav, theme);
+  if (draft.search !== undefined && theme.search !== undefined) part(doc, 'header-search')?.replaceWith(fromHtml(doc, theme.search));
   if (draft.cta && theme.cta !== undefined) part(doc, 'header-cta')?.replaceWith(fromHtml(doc, theme.cta));
   if (draft.menuSide && menu?.isConnected && menu.parentElement) {
     menu.className = theme.menuClass[draft.menuSide];

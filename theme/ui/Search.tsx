@@ -28,6 +28,8 @@ export default function Search({
   open,
   query,
   kind,
+  opener = 'bar',
+  source,
   className,
   ...rest
 }: {
@@ -39,6 +41,8 @@ export default function Search({
   leadingIcon?: string;
   trailing?: ReactNode;
   kind?: SearchKind;
+  opener?: 'bar' | 'icon';
+  source?: string;
   open?: boolean;
   query?: string;
   className?: string;
@@ -47,10 +51,20 @@ export default function Search({
   const view = `${id}-view`;
   const list = `${id}-results`;
   const onSite = useOnSite();
-  const listbox = results.length > 0 && onSite;
+  const listbox = (results.length > 0 || !!source) && onSite;
   return (
-    <div className={[searchClasses(kind), className].filter(Boolean).join(' ')} data-search="" {...rest}>
-      {!open && (
+    <div className={[searchClasses(kind), className].filter(Boolean).join(' ')} data-search="" data-search-source={source} {...rest}>
+      {!open && opener === 'icon' && (
+        <IconButton
+          icon={leadingIcon}
+          label={label}
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls={view}
+          data-search-open=""
+        />
+      )}
+      {!open && opener === 'bar' && (
         <div className="mo-search-bar">
           <button
             type="button"
@@ -103,6 +117,19 @@ export default function Search({
             />
           ))}
         </List>
+        {source && (
+          <template data-search-template="">
+            <ListItem
+              href="/"
+              headline={<span data-search-name="" />}
+              supporting={<span data-search-description="" />}
+              presentation
+              role="option"
+              aria-selected="false"
+              data-search-option=""
+            />
+          </template>
+        )}
         <p className="mo-search-view__empty" hidden data-search-empty="">
           {emptyText}
         </p>

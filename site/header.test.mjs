@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
-  assert.deepEqual(headerOf(undefined), { button: null, phone: true, menuSide: 'start' });
+  assert.deepEqual(headerOf(undefined), { button: null, phone: true, menuSide: 'start', search: null });
 });
 
 test('button off', () => {
@@ -23,6 +23,12 @@ test('phone number on by default, off when turned off', () => {
   assert.equal(headerOf({ button: { enabled: true, phone: false, to: 'booking' } }).button?.phone, undefined);
 });
 
+test('search: off by default, on with its hint text or without', () => {
+  assert.equal(headerOf({ search: { enabled: false, label: 'Find' } }).search, null);
+  assert.equal(headerOf({ search: { enabled: true, label: ' Find a page ' } }).search, 'Find a page');
+  assert.equal(headerOf({ search: { enabled: true } }).search, '');
+});
+
 test('menu at the end', () => {
   assert.equal(headerOf({ menuSide: 'end' }).menuSide, 'end');
 });
@@ -32,7 +38,7 @@ test('wrong menu side', () => {
 });
 
 test('wrong shapes', () => {
-  assert.deepEqual(headerOf('x'), { button: null, phone: true, menuSide: 'start' });
+  assert.deepEqual(headerOf('x'), { button: null, phone: true, menuSide: 'start', search: null });
   assert.equal(headerOf({ button: 'x' }).button, null);
 });
 

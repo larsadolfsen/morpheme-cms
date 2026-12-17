@@ -14,6 +14,7 @@ A search app bar, with `componentType: SearchAppBar`, is a header that's one wid
 
 - **The bar:** a search bar fills the app bar, with its hint text centered
 - **Icons:** the menu button and other icon buttons can sit inside the search bar or beside it
+- **The Search block:** the bar is the header's [Search block](../search/overview.md). In a small or flexible app bar the same block is a search icon button instead
 - **Search view:** selecting the bar opens the search view, where a visitor types and sees results
 - **Colors and sizes:** the app bar's search tokens and the Search component's tokens
 
@@ -100,7 +101,7 @@ To change the search app bar in your theme, set these tokens in its `styles/glob
 
 ## What's missing
 
-- The full HTML. It waits for site search, which comes with the header's own editor. The Search block's data is on the [Search data](../search/data.md) page.
+- The full HTML. It waits for the header's own editor, which adds the Search block. The block's data is on the [Search data](../search/data.md) page.
 
 ## Open questions
 
