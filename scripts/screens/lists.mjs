@@ -364,9 +364,14 @@ async function checkChevronRows(width) {
       const diag = await page.evaluate(
         ([x, y, h]) => {
           const hit = document.elementFromPoint(x, y);
+          const all = document
+            .elementsFromPoint(x, y)
+            .slice(0, 6)
+            .map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}`);
           const d = document.querySelectorAll('.mo-editor-inline-list-host')[h].querySelectorAll('div.mo-list__item-expand')[1];
           return JSON.stringify({
             hit: hit && `${hit.tagName}.${hit.className}`.slice(0, 120),
+            all,
             open: d.hasAttribute('open'),
             box: d.getBoundingClientRect().toJSON(),
             scrollY,
