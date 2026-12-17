@@ -148,15 +148,17 @@ async function checkListColumns(width) {
     block('expand', { design: 'segmented', faq: true, columns: false, items: rows }),
   ].join('\n\n');
   const measure = () =>
-    [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')].map((ul) => {
-      const w = Math.round(ul.getBoundingClientRect().width);
-      return {
-        name: ul.className.split(' ').find((c) => c.startsWith('block-')),
-        one: ul.dataset.columns === 'one',
-        width: w,
-        columns: getComputedStyle(ul).gridTemplateColumns.split(' ').length,
-      };
-    });
+    [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')]
+      .filter((ul) => !ul.closest('footer'))
+      .map((ul) => {
+        const w = Math.round(ul.getBoundingClientRect().width);
+        return {
+          name: ul.className.split(' ').find((c) => c.startsWith('block-')),
+          one: ul.dataset.columns === 'one',
+          width: w,
+          columns: getComputedStyle(ul).gridTemplateColumns.split(' ').length,
+        };
+      });
   const verify = (where, found) => {
     if (found.filter((b) => b.one).length !== 3 || found.filter((b) => !b.one).length !== 3)
       return problems.push(

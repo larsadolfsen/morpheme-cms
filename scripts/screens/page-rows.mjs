@@ -778,8 +778,8 @@ async function checkFabAboveFooter(width) {
       if (!el) return null;
       const c = getComputedStyle(el);
       const fab = el.getBoundingClientRect();
-      const row = document.querySelector('footer.mo-editor-footer .mo-editor-footer-row')?.getBoundingClientRect();
-      const parts = [...document.querySelectorAll('footer.mo-editor-footer a, footer.mo-editor-footer span')].map((e) =>
+      const row = document.querySelector('footer.mo-footer .mo-footer__bottom')?.getBoundingClientRect();
+      const parts = [...document.querySelectorAll('footer.mo-footer a, footer.mo-footer span')].map((e) =>
         e.getBoundingClientRect(),
       );
       return {

@@ -1,98 +1,87 @@
 ---
-// The footer in Material: a surface container with extra-large corners at the top, the business as a headline, how to
-// reach it as a list with leading icons, the practical links (footer.json, Globals › Footer in the editor) or
-// what a page puts in the slot `footer-column` instead (a blog post's related posts), and at the bottom the cookie
-// settings and the colour scheme (Light, Auto, Dark) as a connected button group. data-editor marks the footer and the parts its form changes (the editor's
-// preview of Globals › Footer, src/footerPreview.mjs).
+// The footer in Material: a surface container with extra-large corners at the top. It is built from the site's blocks: the business
+// (mark, name, how to reach it as a list block with leading icons) and the footer's text (footer.json, Globals › Footer in the
+// editor), Markdown with blocks like a page's text, which it places by its structure: the text before the first heading is the
+// lead, each heading with what follows it is a column (a link column is a heading and a list block), and what follows the last
+// thematic break is the bottom row. Beneath that, the cookie settings and the colour scheme (Light, Auto, Dark) as a
+// connected button group. What a page puts in the slot `footer-column` (a blog post's related posts) is one more column.
+// data-editor marks the footer (the editor's preview of Globals › Footer).
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { footerParts } from '@morphemecms/cms/lib/text-sections.mjs';
 import Icon from '@theme/components/Icon.astro';
 import Container from '@theme/components/Container.astro';
 import LogoMark from '@theme/components/LogoMark.astro';
+import RichText from '@theme/components/RichText.astro';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
+import Block from '@morphemecms/cms/src/standard/Block.astro';
 import footer from '@data/footer.json';
 import { site } from '@morphemecms/cms/site/site';
 import { cookieBanner } from '@morphemecms/cms/site/consent';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
-// "Cookie settings": when the cookie banner is on and there is something to ask about (as in Base.astro).
 const banner = cookieBanner;
-const contactLinks = [
-  { href: site.phoneHref, icon: 'call', lines: [site.phone] },
-  { href: `mailto:${site.email}`, icon: 'mail', lines: [site.email] },
-  { href: `${site.contactPath}#${site.contactAnchor}`, icon: 'location_on', lines: [site.address.street, site.address.city] },
+const contact = [
+  { href: site.phoneHref, icon: 'call', title: site.phone },
+  { href: `mailto:${site.email}`, icon: 'mail', title: site.email },
+  { href: `${site.contactPath}#${site.contactAnchor}`, icon: 'location_on', title: `${site.address.street}, ${site.address.city}` },
 ];
+const { lead, columns, bottom } = footerParts((await (await createMarkdownProcessor()).render(footer.text ?? '')).code);
 ---
 
 <footer class="mo-footer" data-editor="footer">
-  <Container as="div" class="mo-footer__grid">
-    <div class="mo-footer__about">
-      <LogoMark class="mo-footer__mark" />
-      <p class="mo-footer__name">{site.name}</p>
-      <p class="mo-footer__text" data-editor="footer-text">
-        {footer.text}
-      </p>
-    </div>
-    <div class="mo-footer__contact">
-      <p class="mo-footer__heading" data-editor="footer-contact-heading">
-        {footer.contactHeading}
-      </p>
-      <ul class="mo-footer__list">
-        {contactLinks.map((c) => (
-          <li>
-            <a href={c.href} class="mo-footer__item">
-              <Icon name={c.icon} size={24} />
-              <span>
-                {c.lines.map((line, i) => (
-                  <>
-                    {i > 0 && <br />}
-                    {line}
-                  </>
-                ))}
-              </span>
-            </a>
-          </li>
+  <Container as="div" class="mo-footer__content">
+    <div class="mo-footer__grid">
+      <div class="mo-footer__about">
+        <LogoMark class="mo-footer__mark" />
+        <p class="mo-footer__name">{site.name}</p>
+        {lead && (
+          <div class="mo-footer__text" data-editor="footer-text">
+            <RichText html={lead} />
+          </div>
+        )}
+        <Block type="list" props={{ items: contact, columns: false }} />
+      </div>
+      <div class="mo-footer__columns">
+        {columns.map((c, i) => (
+          <nav class="mo-footer__column" aria-labelledby={`footer-column-${i}`}>
+            <p class="mo-footer__heading" id={`footer-column-${i}`} set:html={c.heading} />
+            <RichText html={c.html} />
+          </nav>
         ))}
-      </ul>
-    </div>
-    <div class="mo-footer__column mo-footer__links">
-      <slot name="footer-column">
-        <p class="mo-footer__heading" data-editor="footer-links-heading">
-          {footer.linksHeading}
-        </p>
-        <ul class="mo-footer__list" data-editor="footer-links">
-          {footer.links.map((l) => (
-            <li>
-              <a href={l.href} class="mo-footer__item">
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </slot>
+        <slot name="footer-column" />
+      </div>
     </div>
     <div class="mo-footer__bottom">
-      <span>
-        © {new Date().getFullYear()} {site.name}
-        {site.cvr && <> · CVR {site.cvr}</>}
-      </span>
-      <div class="mo-row mo-row-wrap">
-        {banner && (
-          <button type="button" data-cookie-settings class="mo-button mo-is-text">
-            <Icon name="cookie" size={18} />
-            {siteT.theme.cookieSettings}
-          </button>
-        )}
-        <ButtonGroup kind="connected" label={siteT.theme.colorScheme} data-scheme-choice>
-          <Button kind="outlined" size="xsmall" selected={false} data-scheme="light" tabIndex={-1}>
-            {siteT.theme.schemeLight}
-          </Button>
-          <Button kind="outlined" size="xsmall" selected data-scheme="auto" tabIndex={0}>
-            {siteT.theme.schemeAuto}
-          </Button>
-          <Button kind="outlined" size="xsmall" selected={false} data-scheme="dark" tabIndex={-1}>
-            {siteT.theme.schemeDark}
-          </Button>
-        </ButtonGroup>
+      {bottom && (
+        <div class="mo-footer__legal">
+          <RichText html={bottom} />
+        </div>
+      )}
+      <div class="mo-footer__settings">
+        <span>
+          © {new Date().getFullYear()} {site.name}
+          {site.cvr && <> · CVR {site.cvr}</>}
+        </span>
+        <div class="mo-row mo-row-wrap">
+          {banner && (
+            <button type="button" data-cookie-settings class="mo-button mo-is-text">
+              <Icon name="cookie" size={18} />
+              {siteT.theme.cookieSettings}
+            </button>
+          )}
+          <ButtonGroup kind="connected" label={siteT.theme.colorScheme} data-scheme-choice>
+            <Button kind="outlined" size="xsmall" selected={false} data-scheme="light" tabIndex={-1}>
+              {siteT.theme.schemeLight}
+            </Button>
+            <Button kind="outlined" size="xsmall" selected data-scheme="auto" tabIndex={0}>
+              {siteT.theme.schemeAuto}
+            </Button>
+            <Button kind="outlined" size="xsmall" selected={false} data-scheme="dark" tabIndex={-1}>
+              {siteT.theme.schemeDark}
+            </Button>
+          </ButtonGroup>
+        </div>
       </div>
     </div>
   </Container>

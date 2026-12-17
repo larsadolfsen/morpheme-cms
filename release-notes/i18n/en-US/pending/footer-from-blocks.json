@@ -1,0 +1,6 @@
+{
+  "id": "footer-from-blocks",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The footer is built from blocks: link columns, a bottom row, and room for the floating button"
+}
