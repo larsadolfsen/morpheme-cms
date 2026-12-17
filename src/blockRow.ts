@@ -7,7 +7,7 @@ const POINTED_MIN = 400;
 
 let shown: { host: HTMLElement; el: HTMLElement; item?: () => HTMLElement | null } | null = null;
 let pointedAt: { host: HTMLElement; el: HTMLElement } | null = null;
-const drawn = new WeakMap<HTMLElement, unknown>();
+const drawn = new WeakMap<HTMLElement, { key: string; items: Tool[] }>();
 
 const SHIFT = '--mo-editor-row-shift';
 const PLACE = '--mo-editor-row-place';
@@ -78,8 +78,11 @@ function toolsFor(state: BlockBarState, row: BlockRow): Tool[] {
 }
 
 function draw(el: HTMLElement, row: { items: Tool[] }, name: string) {
-  if (drawn.get(el) === row) return;
-  drawn.set(el, row);
+  const key = JSON.stringify([name, row.items.map((i) => [i.kind, i.label, i.icon, i.disabled?.reason, i.pressed])]);
+  const before = drawn.get(el);
+  const current = { key, items: row.items };
+  drawn.set(el, current);
+  if (before?.key === key) return;
   el.setAttribute('aria-label', name);
   const inner = el.querySelector<HTMLElement>('.mo-site-block-row-inner')!;
   inner.replaceChildren(
@@ -97,7 +100,10 @@ function draw(el: HTMLElement, row: { items: Tool[] }, name: string) {
       if (item.pressed !== undefined) button.setAttribute('aria-pressed', String(item.pressed));
       button.innerHTML = item.icon;
       button.addEventListener('mousedown', (e) => e.preventDefault());
-      button.addEventListener('click', (e) => !item.disabled && item.action(e.detail === 0));
+      button.addEventListener('click', (e) => {
+        const live = drawn.get(el)?.items.find((i) => i.kind === item.kind) ?? item;
+        if (!live.disabled) live.action(e.detail === 0);
+      });
       return button;
     }),
   );

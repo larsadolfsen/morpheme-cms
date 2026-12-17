@@ -20,6 +20,7 @@ import {
   saveOrClose,
   chooseKind,
   leaveBlock,
+  toBlock,
 } from './support/shared.mjs';
 
 const markOffset = (page) =>
@@ -156,6 +157,7 @@ async function checkBlockRow(width, options = {}) {
       return { background: c.backgroundColor, radius: c.borderTopLeftRadius, w: e.getBoundingClientRect().width };
     });
   };
+  await toBlock(page);
   const probeIcon = page.locator('[data-probe="icon"]');
   await page.evaluate(() => {
     const probe = document.createElement('button');

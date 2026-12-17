@@ -349,6 +349,7 @@ type CardHost = HTMLElement & {
   refresh?: () => void;
   describe?: (focus?: EditFocus) => void;
   activeRow?: () => number | null;
+  blockSelected?: () => boolean;
 };
 function reopen(view: EditorView, k: number) {
   const el = partDOM(view, k);
@@ -402,12 +403,16 @@ const moves = (view: EditorView, place: () => number | null, locked: string[] = 
     if (i === null) return;
     const name = cardName(view, i);
     const part = partDOM(view, i);
-    const was =
-      ((part?.matches('.mo-site-block') ? part : part?.querySelector('.mo-site-block')) as CardHost | null)?.activeRow?.() ?? null;
+    const host = (part?.matches('.mo-site-block') ? part : part?.querySelector('.mo-site-block')) as CardHost | null;
+    const was = host?.activeRow?.() ?? null;
     const props = view.state.doc.child(i).attrs.props;
     if (was !== null && props) fresh.set(props, was);
+    else if (props && host?.blockSelected?.()) pickedBlocks.add(props);
     const at = move(view, i, by);
-    if (props) fresh.delete(props);
+    if (props) {
+      fresh.delete(props);
+      pickedBlocks.delete(props);
+    }
     if (at === null) return;
     reopen(view, at);
     const spot = spotOf(view.state.doc, at);
@@ -1524,6 +1529,7 @@ function undoSnackbar(text: string, undo: () => void) {
 }
 
 const fresh = new WeakMap<object, number>();
+const pickedBlocks = new WeakSet<object>();
 
 function blockCard(
   first: Node,
@@ -1950,12 +1956,30 @@ function blockCard(
         const target = e.target;
         if (!(target instanceof Element) || target.closest('.mo-site-block-row, .mo-site-block-handle, .mo-site-block-mark')) return;
         if (single || !card.contains(target)) return;
-        if (!target.closest('[data-row]')) return pickBlock();
+        if (!target.closest('[data-row]')) {
+          if (target.closest('button, a, input, textarea, select')) return;
+          return pickBlock();
+        }
         level = 'item';
         setTimeout(() => bar?.refresh(active !== null || dynSelected));
       },
       true,
     );
+    let tabbed = false;
+    const tabbing = (e: KeyboardEvent) => void (tabbed = e.key === 'Tab');
+    const pointing = () => void (tabbed = false);
+    document.addEventListener('keydown', tabbing, true);
+    document.addEventListener('pointerdown', pointing, true);
+    dom.addEventListener('focusin', (e) => {
+      const target = e.target;
+      if (!tabbed || single || !(target instanceof Element) || !target.closest('[data-row]') || level === 'item') return;
+      level = 'item';
+      setTimeout(() => bar?.refresh(active !== null || dynSelected));
+    });
+    if (pickedBlocks.has(node.attrs.props)) {
+      pickedBlocks.delete(node.attrs.props);
+      setTimeout(pickBlock);
+    }
     const rowActions = (): BarAction[] => itemActions();
     const itemActions = (): BarAction[] => {
       const list = rows();
@@ -2122,6 +2146,7 @@ function blockCard(
     };
     (dom as CardHost).refresh = () => bar?.refresh(active !== null || dynSelected);
     (dom as CardHost).activeRow = () => active;
+    (dom as CardHost).blockSelected = () => dynSelected && active === null && level === 'block';
     syncRow = (open) => {
       const sheet = asker();
       if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null)))
@@ -2293,6 +2318,8 @@ function blockCard(
     stopAway = () => {
       document.removeEventListener('pointerdown', away, true);
       document.removeEventListener('focusin', away, true);
+      document.removeEventListener('keydown', tabbing, true);
+      document.removeEventListener('pointerdown', pointing, true);
     };
   }
   const pointer = {};

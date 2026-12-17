@@ -8,6 +8,29 @@ import { BUILT_PAGE, ROOT, problems, site } from './context.mjs';
 export const rowButton = (page, name) =>
   page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][aria-label="${name}"]:visible`);
 
+const BLOCK_TOOLS = ['Move up', 'Move down', 'Hide', 'Show', 'Block settings', 'Duplicate', 'Delete'];
+
+export async function toBlock(page) {
+  const up = rowButton(page, 'Select block');
+  if (!(await up.count())) return;
+  await up.first().click();
+  await page.waitForTimeout(250);
+}
+
+export async function toItem(page) {
+  const field = page.locator('.mo-editor-inline-list-row [data-field]').first();
+  const box = await field.boundingBox();
+  await field.click({ position: { x: Math.min(8, box.width / 2), y: box.height - 4 } });
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(250);
+}
+
+async function inBlockRow(page, name, blockLevel = BLOCK_TOOLS.includes(name)) {
+  const inRow = rowButton(page, name);
+  if (!(await inRow.count()) && blockLevel) await toBlock(page);
+  return inRow;
+}
+
 export async function leaveBlock(page, how = 'click', selector = '.ProseMirror > p') {
   const text = page.locator(selector).first();
   const box = await text.boundingBox();
@@ -15,7 +38,7 @@ export async function leaveBlock(page, how = 'click', selector = '.ProseMirror >
 }
 
 export async function pressTool(page, name, how = 'click') {
-  const inRow = rowButton(page, name);
+  const inRow = await inBlockRow(page, name, BLOCK_TOOLS.includes(name));
   if (await inRow.count()) return void (await inRow.first()[how]());
   const direct = page.locator(`.mo-editor-tools button[aria-label="${name}"]:visible`);
   if (await direct.count()) return void (await direct.first()[how]());
@@ -25,7 +48,7 @@ export async function pressTool(page, name, how = 'click') {
 }
 
 export async function pressMore(page, name, how = 'click', which = 'last') {
-  const inRow = rowButton(page, name);
+  const inRow = await inBlockRow(page, name, BLOCK_TOOLS.includes(name) || (name === 'Edit' && which === 'last'));
   if (await inRow.count()) return void (await inRow.first()[how]());
   const settings = name === 'Edit' && which === 'last' ? rowButton(page, 'Block settings') : null;
   if (settings && (await settings.count())) return void (await settings.first()[how]());
@@ -76,7 +99,7 @@ export async function barSmallTargets(page, phone) {
 }
 
 export function barOrMore(page, name) {
-  const bar = page.locator('.mo-editor-tools').getByRole('button', { name });
+  const bar = page.locator('.mo-editor-tools, .mo-site-block-row-item:not(.mo-site-block-row-hover)').getByRole('button', { name });
   const more = page.locator('.mo-editor-tools [aria-label="More"]:visible');
   const item = page.locator('[role=menu][aria-label="More"]').getByRole('menuitem', { name });
   const close = async () => {
@@ -121,7 +144,11 @@ export function barOrMore(page, name) {
 
 export async function barTools(page) {
   const bar = await page.evaluate(() =>
-    [...document.querySelectorAll('.mo-editor-tools button:not([hidden])')].map((b) => {
+    [
+      ...document.querySelectorAll(
+        '.mo-editor-tools button:not([hidden]), .mo-site-block-row-item:not(.mo-site-block-row-hover) button:not([data-row="select-block"])',
+      ),
+    ].map((b) => {
       const r = b.getBoundingClientRect();
       return {
         label: b.getAttribute('aria-label'),

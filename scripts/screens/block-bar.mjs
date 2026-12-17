@@ -13,6 +13,7 @@ import {
   pressMore,
   pressTool,
   leaveBlock,
+  toBlock,
 } from './support/shared.mjs';
 
 async function checkCardBar(width, height = 800) {
@@ -1439,6 +1440,7 @@ async function checkBlockRowMove() {
     await target.scrollIntoViewIfNeeded();
     await target.locator('[data-field]').first().click();
     await page.waitForTimeout(600);
+    await toBlock(page);
   };
   const press = async (page, dir, keyboard) => {
     const button = page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row="${dir}"]`);

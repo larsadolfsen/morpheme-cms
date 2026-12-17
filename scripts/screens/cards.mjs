@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, has, problems, shots, site } from './support/context.mjs';
-import { chooseKind, onTestPage, pressInsert, leaveBlock } from './support/shared.mjs';
+import { chooseKind, onTestPage, pressInsert, leaveBlock, toBlock } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { shortfall } from './support/statement.mjs';
 
@@ -98,6 +98,7 @@ async function checkCardImage(width, height = 800) {
   const first = await picture();
   if (!first?.img) problems.push(`${label}: the card has no image`);
   else if (first.ratio !== 1.5) problems.push(`${label}: a Cards block without a ratio draws its image in ${first.ratio}, not 3:2`);
+  await toBlock(page);
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
