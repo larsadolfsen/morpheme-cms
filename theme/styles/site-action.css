@@ -9,10 +9,32 @@
      Base.astro). Not from the medium width (a tablet in portrait, a computer): the display rules name both classes, so
      they win over the sheet's own display and its data-wide="side-sheet" whatever the order of the files. */
   .mo-action-bar {
-    transition: transform var(--mo-sys-motion-spring-slow-spatial);
+    transition:
+      transform var(--mo-sys-motion-spring-slow-spatial),
+      opacity var(--mo-sys-motion-spring-fast-effects);
   }
   .mo-action-bar[data-hidden] {
     transform: translateY(100%);
+  }
+  /* Out of the way while the page scrolls down and back when it scrolls up, like the FAB (ui/fab.css): the root's scroll-state query knows
+     the direction of the last scroll, so it needs no script. Where it is not known the bar stays, and the footer's own room keeps the last
+     row clear of it. It moves down out of sight; with reduced motion it only fades. */
+  @supports (container-type: scroll-state) {
+    :root {
+      container-type: scroll-state;
+    }
+    @container scroll-state(scrolled: block-end) {
+      .mo-action-bar {
+        transform: translateY(100%);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mo-action-bar {
+          transform: none;
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
+    }
   }
   :where(.mo-sheet__standard).mo-is-bottom.mo-action-bar ~ :where(.mo-sheet__standard).mo-is-bottom.mo-action-bar {
     display: none;
