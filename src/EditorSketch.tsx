@@ -1,0 +1,497 @@
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
+import Screen from './Screen';
+import { useFocusWhile } from './focus';
+import {
+  SiteButton,
+  SiteButtonGroup,
+  SiteCard,
+  SiteChip,
+  SiteIconButton,
+  SiteList,
+  SiteListItem,
+  SiteSideSheet,
+  SiteSlider,
+  SiteSwitch,
+  SiteToolbar,
+} from './themeUi';
+import { Menu, MenuItem, ToolbarButton } from './ui';
+import { Glyph, materialIcon } from './icon';
+import { t } from './i18n';
+
+const say = t.parts.screens.editorSketch;
+const back = { href: '#developer/parts', label: t.common.parts.editorParts };
+
+const ranges = [
+  { id: 'compact', min: 320, width: 390, icon: 'phone_enabled' },
+  { id: 'medium', min: 600, width: 720, icon: 'tablet' },
+  { id: 'expanded', min: 840, width: 1000, icon: 'laptop_mac' },
+  { id: 'large', min: 1200, width: 1360, icon: 'desktop_windows' },
+  { id: 'extraLarge', min: 1600, width: 1760, icon: 'tv' },
+] as const;
+type Range = (typeof ranges)[number]['id'];
+const MIN = 320;
+const MAX = 1920;
+const rangeAt = (width: number): Range => [...ranges].reverse().find((r) => width >= r.min)!.id;
+const rangeName = (id: Range) => say.ranges[id];
+const before = (id: Range) => ranges[Math.max(0, ranges.findIndex((r) => r.id === id) - 1)]!.id;
+
+type Part = 'header' | 'intro' | 'services' | 'hours' | 'aside' | 'footer';
+type Values = { columns?: number; shown?: boolean };
+type Changes = Record<Part, Partial<Record<Range, Values>>>;
+const fieldsOf: Record<Part, { columns?: number[]; shown: boolean }> = {
+  header: { shown: false },
+  intro: { shown: true },
+  services: { columns: [1, 2, 3, 4], shown: true },
+  hours: { columns: [1, 2], shown: true },
+  aside: { shown: true },
+  footer: { columns: [1, 2, 3], shown: true },
+};
+const blockOrder: Part[] = ['intro', 'services', 'hours'];
+
+const start: Changes = {
+  header: {},
+  intro: {},
+  services: { compact: { columns: 1 }, medium: { columns: 2 }, large: { columns: 4 } },
+  hours: { compact: { columns: 1 } },
+  aside: { compact: { shown: false }, expanded: { shown: true } },
+  footer: { compact: { columns: 1 }, medium: { columns: 2 } },
+};
+
+const valueAt = <K extends keyof Values>(changes: Changes, part: Part, range: Range, key: K): { value: Values[K]; from: Range } => {
+  const at = ranges.findIndex((r) => r.id === range);
+  for (let i = at; i >= 0; i--) {
+    const own = changes[part][ranges[i]!.id];
+    if (own && own[key] !== undefined) return { value: own[key], from: ranges[i]!.id };
+  }
+  return { value: undefined, from: 'compact' };
+};
+const ownAt = (changes: Changes, part: Part, range: Range) => Object.keys(changes[part][range] ?? {}).length;
+const countOn = (changes: Changes, range: Range) => (Object.keys(changes) as Part[]).reduce((n, p) => n + ownAt(changes, p, range), 0);
+
+function Ruler({ width, onWidth, changes }: { width: number; onWidth: (w: number) => void; changes: Changes }) {
+  const current = rangeAt(width);
+  return (
+    <div className="mo-editor-sketch-ruler">
+      <div className="mo-editor-sketch-ruler-ranges" role="group" aria-label={say.ruler}>
+        {ranges.map((r, i) => {
+          const next = ranges[i + 1]?.min ?? MAX;
+          const n = countOn(changes, r.id);
+          return (
+            <SiteChip
+              key={r.id}
+              kind="filter"
+              selected={r.id === current}
+              label={rangeName(r.id)}
+              icon={r.icon}
+              badge={n > 0 || undefined}
+              title={n ? say.changes(n) : say.noChanges}
+              style={{ flexGrow: next - r.min, flexBasis: 'max-content' }}
+              onClick={() => onWidth(r.width)}
+            />
+          );
+        })}
+      </div>
+      <SiteSlider
+        label={say.rulerLabel(rangeName(current), width)}
+        hideLabel
+        min={MIN}
+        max={MAX}
+        step={10}
+        value={width}
+        valueLabel="always"
+        onChange={onWidth}
+      />
+    </div>
+  );
+}
+
+function SizeSwitch({ width, onWidth, changes }: { width: number; onWidth: (w: number) => void; changes: Changes }) {
+  const current = rangeAt(width);
+  return (
+    <SiteButtonGroup
+      kind="connected"
+      label={say.ruler}
+      selection="required"
+      value={[current]}
+      onChange={([id]) => {
+        const r = ranges.find((x) => x.id === id);
+        if (r) onWidth(r.width);
+      }}
+    >
+      {ranges.map((r) => {
+        const n = countOn(changes, r.id);
+        return (
+          <SiteIconButton
+            key={r.id}
+            kind="tonal"
+            value={r.id}
+            icon={r.icon}
+            label={`${rangeName(r.id)}${n ? `, ${say.changes(n)}` : ''}`}
+            title={rangeName(r.id)}
+            badge={n > 0 || undefined}
+            selected={r.id === current}
+          />
+        );
+      })}
+    </SiteButtonGroup>
+  );
+}
+
+function Bar({
+  part,
+  range,
+  changes,
+  place,
+  moveBy,
+  toggleShown,
+  reset,
+  openSettings,
+}: {
+  part: Part;
+  range: Range;
+  changes: Changes;
+  place: number;
+  moveBy: (steps: number) => void;
+  toggleShown: () => void;
+  reset: () => void;
+  openSettings: () => void;
+}) {
+  const [moreAt, setMoreAt] = useState<HTMLElement | null>(null);
+  const name = say.parts[part];
+  const shown = valueAt(changes, part, range, 'shown').value !== false;
+  const own = ownAt(changes, part, range);
+  const moves = blockOrder.includes(part);
+  return (
+    <SiteToolbar label={say.toolsOf(name)} kind="floating" className="mo-editor-sketch-bar">
+      {moves && (
+        <>
+          <ToolbarButton
+            icon={materialIcon('keyboard_arrow_up') as never}
+            label={say.moveUp(name)}
+            disabled={place === 0}
+            onClick={() => moveBy(-1)}
+          />
+          <ToolbarButton
+            icon={materialIcon('keyboard_arrow_down') as never}
+            label={say.moveDown(name)}
+            disabled={place === blockOrder.length - 1}
+            onClick={() => moveBy(1)}
+          />
+        </>
+      )}
+      <ToolbarButton icon={materialIcon('tune') as never} label={say.settings(name)} onClick={openSettings} />
+      {fieldsOf[part].shown && (
+        <ToolbarButton
+          icon={materialIcon(shown ? 'visibility_off' : 'visibility') as never}
+          label={shown ? say.hide(rangeName(range)) : say.show(rangeName(range))}
+          onClick={toggleShown}
+        />
+      )}
+      {own > 0 && range !== 'compact' && (
+        <ToolbarButton icon={materialIcon('restart_alt') as never} label={say.reset(rangeName(before(range)))} onClick={reset} />
+      )}
+      <ToolbarButton
+        icon={materialIcon('more_vert') as never}
+        label={say.more}
+        popup={!!moreAt}
+        onClick={(e) => setMoreAt(moreAt ? null : e.currentTarget)}
+      />
+      <span className="mo-editor-sketch-menu" onClick={(e) => e.stopPropagation()}>
+        <Menu popup="end" anchor={moreAt} label={say.more} onClose={() => setMoreAt(null)}>
+          <MenuItem icon={materialIcon('content_copy') as never} onClick={() => setMoreAt(null)}>
+            {say.duplicate}
+          </MenuItem>
+          <MenuItem icon={materialIcon('delete') as never} onClick={() => setMoreAt(null)}>
+            {say.remove}
+          </MenuItem>
+        </Menu>
+      </span>
+    </SiteToolbar>
+  );
+}
+
+function Settings({
+  part,
+  range,
+  changes,
+  setValue,
+  reset,
+  goTo,
+  onClose,
+}: {
+  part: Part;
+  range: Range;
+  changes: Changes;
+  setValue: (key: keyof Values, value: number | boolean) => void;
+  reset: (key: keyof Values) => void;
+  goTo: (range: Range) => void;
+  onClose: () => void;
+}) {
+  const name = say.parts[part];
+  const fields = fieldsOf[part];
+  const also = ranges.filter((r) => r.id !== range && ownAt(changes, part, r.id) > 0);
+  const note = (key: keyof Values) => {
+    const { from } = valueAt(changes, part, range, key);
+    const mine = changes[part][range]?.[key] !== undefined;
+    return (
+      <p className="mo-type-body-small mo-editor-sketch-note" data-changed={mine || undefined}>
+        {mine ? say.ownValue(rangeName(range)) : say.inheritedFrom(rangeName(from))}
+        {mine && range !== 'compact' && (
+          <SiteButton kind="text" size="xsmall" onClick={() => reset(key)}>
+            {say.reset(rangeName(before(range)))}
+          </SiteButton>
+        )}
+      </p>
+    );
+  };
+  return (
+    <SiteSideSheet
+      kind="standard"
+      headline={say.settings(name)}
+      closeLabel={say.closeSettings}
+      onClose={onClose}
+      className="mo-editor-sketch-sheet"
+    >
+      <p className="mo-type-body-medium">{say.editingFor(rangeName(range))}</p>
+      {fields.columns && (
+        <div className="mo-editor-sketch-field">
+          <span className="mo-type-label-large">{say.columns}</span>
+          <SiteButtonGroup
+            kind="connected"
+            label={say.columns}
+            selection="required"
+            value={[String(valueAt(changes, part, range, 'columns').value ?? 1)]}
+            onChange={([v]) => v && setValue('columns', Number(v))}
+          >
+            {fields.columns.map((n) => (
+              <SiteButton key={n} kind="tonal" value={String(n)}>
+                {n}
+              </SiteButton>
+            ))}
+          </SiteButtonGroup>
+          {note('columns')}
+        </div>
+      )}
+      {fields.shown && (
+        <div className="mo-editor-sketch-field">
+          <SiteSwitch
+            label={say.shown}
+            checked={valueAt(changes, part, range, 'shown').value !== false}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setValue('shown', e.target.checked)}
+          />
+          {note('shown')}
+        </div>
+      )}
+      {also.length > 0 && (
+        <div className="mo-editor-sketch-field">
+          <span className="mo-type-label-large">{say.changedIn}</span>
+          <div className="mo-editor-sketch-variants">
+            {also.map((r) => (
+              <SiteChip key={r.id} kind="assist" label={rangeName(r.id)} icon={r.icon} onClick={() => goTo(r.id)} />
+            ))}
+          </div>
+        </div>
+      )}
+    </SiteSideSheet>
+  );
+}
+
+export default function EditorSketch() {
+  useFocusWhile(true);
+  const [width, setWidth] = useState(390);
+  const [changes, setChanges] = useState(start);
+  const [order, setOrder] = useState<Part[]>(blockOrder);
+  const [selected, setSelected] = useState<Part | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const range = rangeAt(width);
+  const stage = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [height, setHeight] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const s = stage.current;
+      const f = frame.current;
+      if (!s || !f) return;
+      const k = Math.min(1, s.clientWidth / width);
+      setScale(k);
+      setHeight(f.offsetHeight * k);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    if (stage.current) watch.observe(stage.current);
+    if (frame.current) watch.observe(frame.current);
+    return () => watch.disconnect();
+  }, [width, sheet]);
+
+  const set = (part: Part, key: keyof Values, value: number | boolean | undefined) =>
+    setChanges((was) => {
+      const own = { ...(was[part][range] ?? {}) } as Record<string, unknown>;
+      if (value === undefined) delete own[key];
+      else own[key] = value;
+      return { ...was, [part]: { ...was[part], [range]: own } };
+    });
+  const toggleShown = (part: Part) => set(part, 'shown', !(valueAt(changes, part, range, 'shown').value !== false));
+  const resetAll = (part: Part) => setChanges((was) => ({ ...was, [part]: { ...was[part], [range]: {} } }));
+  const moveBy = (part: Part, steps: number) =>
+    setOrder((was) => {
+      const from = was.indexOf(part);
+      const to = Math.max(0, Math.min(was.length - 1, from + steps));
+      const next = [...was];
+      next.splice(to, 0, ...next.splice(from, 1));
+      return next;
+    });
+  const open = (part: Part) => {
+    setSelected(part);
+    setSheet(true);
+  };
+
+  const wrap = (part: Part, children: React.ReactNode, className = '') => {
+    const shown = valueAt(changes, part, range, 'shown').value !== false;
+    const own = ownAt(changes, part, range);
+    const isSelected = selected === part;
+    return (
+      <div
+        key={part}
+        className={`mo-editor-sketch-part ${className}`}
+        role="group"
+        aria-label={say.parts[part]}
+        data-selected={isSelected || undefined}
+        data-hidden={!shown || undefined}
+        onClick={(e) => {
+          e.stopPropagation();
+          setSelected(part);
+        }}
+      >
+        {isSelected && (
+          <Bar
+            part={part}
+            range={range}
+            changes={changes}
+            place={order.indexOf(part)}
+            moveBy={(n) => moveBy(part, n)}
+            toggleShown={() => toggleShown(part)}
+            reset={() => resetAll(part)}
+            openSettings={() => setSheet(true)}
+          />
+        )}
+        {own > 0 && (
+          <span className="mo-editor-sketch-mark" data-own>
+            {say.changedOn(rangeName(range))}
+          </span>
+        )}
+        {shown ? children : <p className="mo-editor-sketch-ghost mo-type-label-large">{say.hiddenOn(rangeName(range))}</p>}
+      </div>
+    );
+  };
+
+  const cols = (part: Part) => valueAt(changes, part, range, 'columns').value ?? 1;
+  const content: Record<Part, React.ReactNode> = {
+    header: null,
+    aside: null,
+    footer: null,
+    intro: (
+      <>
+        <h2 className="mo-type-headline-small">{say.heading}</h2>
+        <p>{say.paragraph}</p>
+      </>
+    ),
+    services: (
+      <div className="mo-editor-sketch-grid" style={{ '--sketch-cols': cols('services') } as React.CSSProperties}>
+        {say.services.map(([name, icon]) => (
+          <SiteCard key={name} kind="filled" headline={name} icon={<Glyph icon={icon!} />}>
+            {say.itemText}
+          </SiteCard>
+        ))}
+      </div>
+    ),
+    hours: (
+      <SiteList className="mo-editor-sketch-grid" style={{ '--sketch-cols': cols('hours') } as React.CSSProperties}>
+        {say.hours.map(([name, text]) => (
+          <SiteListItem key={name} headline={name} supporting={text} leadingIcon={'schedule'} />
+        ))}
+      </SiteList>
+    ),
+  };
+  const asideShown = valueAt(changes, 'aside', range, 'shown').value !== false;
+
+  return (
+    <Screen
+      full
+      title={say.title}
+      status={say.status}
+      back={back}
+      actions={
+        <>
+          <span className="mo-editor-sketch-bar-size">
+            <SizeSwitch width={width} onWidth={setWidth} changes={changes} />
+          </span>
+          <SiteIconButton icon={'save'} label={say.save} />
+          <SiteIconButton icon={'publish'} label={say.publish} kind="filled" />
+        </>
+      }
+    >
+      <div className="mo-editor-sketch" data-sheet={sheet && selected ? '' : undefined}>
+        <p className="mo-editor-sketch-intro">{say.intro}</p>
+        <div className="mo-editor-sketch-ruler-only">
+          <Ruler width={width} onWidth={setWidth} changes={changes} />
+        </div>
+        <div className="mo-editor-sketch-layout">
+          <div ref={stage} className="mo-editor-sketch-stage" onClick={() => setSelected(null)}>
+            <div className="mo-editor-sketch-scaler" style={{ height, inlineSize: width * scale }}>
+              <div ref={frame} className="mo-editor-sketch-frame" style={{ inlineSize: width, transform: `scale(${scale})` }}>
+                {wrap(
+                  'header',
+                  <div className="mo-editor-sketch-header">
+                    <span className="mo-type-title-medium">{say.site}</span>
+                    <nav className="mo-editor-sketch-nav" aria-label={say.menu}>
+                      {say.nav.map((n) => (
+                        <span key={n}>{n}</span>
+                      ))}
+                    </nav>
+                    <SiteIconButton className="mo-editor-sketch-menu-button" icon={'menu'} label={say.menu} />
+                  </div>,
+                )}
+                <div className="mo-editor-sketch-main" data-aside={asideShown || undefined}>
+                  <div className="mo-editor-sketch-content">{order.map((p) => wrap(p, content[p]))}</div>
+                  {wrap(
+                    'aside',
+                    <>
+                      <h3 className="mo-type-title-medium">{say.asideTitle}</h3>
+                      <p>{say.asideText}</p>
+                    </>,
+                    'mo-editor-sketch-aside',
+                  )}
+                </div>
+                {wrap(
+                  'footer',
+                  <div className="mo-editor-sketch-footer" style={{ '--sketch-cols': cols('footer') } as React.CSSProperties}>
+                    <p>{say.footerText}</p>
+                    <p>{say.footerLinks.join(' · ')}</p>
+                  </div>,
+                )}
+              </div>
+            </div>
+          </div>
+          {sheet && selected && (
+            <Settings
+              part={selected}
+              range={range}
+              changes={changes}
+              setValue={(key, value) => set(selected, key, value)}
+              reset={(key) => set(selected, key, undefined)}
+              goTo={(r) => setWidth(ranges.find((x) => x.id === r)!.width)}
+              onClose={() => setSheet(false)}
+            />
+          )}
+        </div>
+      </div>
+      <SiteToolbar label={say.dockedLabel} kind="docked" className="mo-editor-sketch-docked">
+        <ToolbarButton icon={materialIcon('add_box') as never} label={say.add} onClick={() => undefined} />
+        <ToolbarButton icon={materialIcon('undo') as never} label={say.undo} onClick={() => undefined} />
+        <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
+        <SizeSwitch width={width} onWidth={setWidth} changes={changes} />
+      </SiteToolbar>
+    </Screen>
+  );
+}
