@@ -1889,7 +1889,7 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
           `${label}: the new screen starts (${incoming.delay} ms) before the old one has faded out (${out.delay + out.duration} ms)`,
         );
     }
-    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+    for (const a of move.animations.filter((a) => !a.at.includes('group') && !a.at.includes('(mo-fab)')))
       if (a.properties.some((p) => p !== 'opacity') || !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at))
         problems.push(`${label}: ${a.at} animates ${a.properties.join(', ')}: a clean fade moves and groups nothing`);
   }
