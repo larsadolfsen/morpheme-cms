@@ -441,18 +441,20 @@ export const parts = {
     remove: (label: string) => `Remove ${label}`,
     toolbarSketch: {
       title: 'Toolbar sketch',
-      intro: 'Three ways to show the actions of a block and of an item inside it. Tap the block, then an item. Only a sketch: no button does anything.',
+      intro:
+        'Three ways to show the actions of a block and of an item inside it. Tap the block, then an item. Only a sketch: no button does anything.',
       variants: 'Sketch',
       variant: { switch: 'One bar that switches', two: 'Two places', both: 'One bar with both' },
       variantHint: {
-        switch: 'The floating bar shows the block’s tools. Tap an item and it shows the item’s tools, with a first button that goes back up to the block.',
+        switch:
+          'The floating bar shows the block’s tools. Tap an item and it shows the item’s tools, with a first button that goes back up to the block.',
         two: 'The floating bar always shows the block’s tools. The item’s tools stand under the item, as the row buttons do today.',
         both: 'One floating bar with the block’s tools, a divider, and the item’s tools. What doesn’t fit is in More.',
       },
-      heading: 'Our services',
+      heading: 'Services',
       paragraph: 'A paragraph of the page. Tap outside the block to select nothing.',
       blockName: 'Cards block',
-      items: ['Haircut', 'Colour', 'Styling'],
+      items: ['Haircut', 'Color', 'Styling'],
       itemText: 'A short text about the service.',
       floatingLabel: 'Block and item tools',
       dockedLabel: 'Page tools',
