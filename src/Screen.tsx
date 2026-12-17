@@ -271,12 +271,7 @@ export default function Screen<T extends string>({
       {slot ? createPortal(bar, slot) : bar}
       <div className="mo-editor-screen-row">
         <main id="main-content" data-clearance={fabs.count > 0} className={`mo-editor-screen mo-editor-screen-main ${width}`}>
-          {searchBar && (
-            <div className="mo-editor-screen-search-bar">
-              <PaletteBar className="mo-editor-palette-bar-fill" />
-            </div>
-          )}
-          <div className={`mo-editor-screen-heading ${searchBar ? 'mo-editor-screen-show-medium' : 'mo-editor-screen-show-expanded'}`}>
+          <div className={`mo-editor-screen-heading ${searchBar ? 'mo-editor-screen-heading-shown' : 'mo-editor-screen-show-expanded'}`}>
             {crumbs.length > 0 && (
               <nav aria-label={t.library.breadcrumbs} className="mo-row mo-keep mo-editor-screen-breadcrumbs">
                 {crumbs.map((c) => (
