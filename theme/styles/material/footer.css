@@ -47,7 +47,7 @@
   .mo-footer__settings > div > [data-cookie-settings] {
     margin-inline-start: -0.75rem;
   }
-  .mo-footer__legal :where(.mo-button.mo-is-text):first-child {
+  .mo-footer__legal:has(.mo-button.mo-is-text) {
     margin-inline-start: -1rem;
   }
   /* Room under the footer's last line for the bar at the bottom of the screen on a phone (site-action.css), in the footer so it reaches the bar. */
