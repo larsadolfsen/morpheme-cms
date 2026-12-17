@@ -102,7 +102,6 @@ import SideColumn from './SideColumn';
 import HeaderSettings from './HeaderSettings';
 import FooterSettings from './FooterSettings';
 import { apps, notOffered } from './registry';
-import ToolbarSketch from './ToolbarSketch';
 import {
   Account,
   Blocks,
@@ -796,7 +795,6 @@ function Page({ route, files, env, user, builtAt, onLogout }: PageProps) {
   if (route === 'developer/parts') return <PartsHome />;
   if (route === 'developer/parts/editor') return <Parts env={env} />;
   if (route === 'developer/parts/ui') return <ComponentParts />;
-  if (route === 'developer/parts/toolbar-sketch') return <ToolbarSketch />;
   if (route === 'developer/parts/blocks') return <BlocksParts />;
   if (route.startsWith('developer/parts/list/')) return <KindParts key={route} id={route.slice('developer/parts/list/'.length)} />;
   if (route.startsWith('deleted/')) return <Deleted id={route.slice('deleted/'.length)} files={files} env={env} />;
