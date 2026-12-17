@@ -14,7 +14,7 @@ A text button, with `componentType: TextButton`, is a button with only its label
 
 The site renders it as this HTML:
 
-```html
+```html live
 <a class="mo-button mo-is-text" href="/buy/pro/">Buy Pro</a>
 ```
 

@@ -18,6 +18,7 @@ import { rehypeChecklistNames } from './lib/rehype-checklist-names.mjs';
 import { remarkChecklists } from './lib/remark-checklist.mjs';
 import { remarkListHeads } from './lib/remark-list-head.mjs';
 import { remarkBlockLabels } from './lib/remark-block-label.mjs';
+import { remarkLiveExamples } from './lib/remark-live-example.mjs';
 import { csp, joined } from './lib/csp.mjs';
 import { criticalCss } from './lib/criticalCss.mjs';
 import { imageLoading } from './lib/imageLoadingBuild.mjs';
@@ -102,7 +103,7 @@ export async function siteConfig() {
     build: { format: 'directory', inlineStylesheets: 'never' },
     markdown: {
       processor: unified({
-        remarkPlugins: [remarkChecklists, remarkListHeads, remarkBlockLabels],
+        remarkPlugins: [remarkChecklists, remarkListHeads, remarkBlockLabels, remarkLiveExamples],
         rehypePlugins: [
           rehypeSanitize,
           rehypeEmphasize,

@@ -14,7 +14,7 @@ An elevated button, with `componentType: ElevatedButton`, is a button on a tonal
 
 The site renders it as this HTML:
 
-```html
+```html live
 <a class="mo-button mo-is-elevated" href="/buy/pro/">Buy Pro</a>
 ```
 

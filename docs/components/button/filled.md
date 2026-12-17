@@ -14,7 +14,7 @@ A filled button, with `componentType: FilledButton`, is a button on a container 
 
 The site renders it as this HTML:
 
-```html
+```html live
 <a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>
 ```
 

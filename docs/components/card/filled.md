@@ -14,7 +14,7 @@ A filled card block, with `componentType: FilledCard`, shows each entry as a car
 
 The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
 
-```html
+```html live
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>

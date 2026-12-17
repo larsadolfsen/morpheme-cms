@@ -14,7 +14,7 @@ An outlined card block, with `componentType: OutlinedCard`, shows each entry as 
 
 The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
 
-```html
+```html live
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>

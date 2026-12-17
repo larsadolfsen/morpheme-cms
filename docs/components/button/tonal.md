@@ -14,7 +14,7 @@ A tonal button, with `componentType: FilledTonalButton`, is a button on a contai
 
 The site renders it as this HTML:
 
-```html
+```html live
 <a class="mo-button mo-is-tonal" href="/buy/pro/">Buy Pro</a>
 ```
 
