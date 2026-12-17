@@ -1,19 +1,21 @@
-/* The Material theme's footer (components/Footer.astro): the surface with its corners, the headline, the lists with their state layer, the bottom row
-   and the room under it for the FAB or the action bar.
-   Moved here from global.css with its rules unchanged and in their order; imported by global.css (never by base.css: a theme that imports only base.css
-   must not get Material's values) after the rules that stayed. No rule left in global.css sets the same property on these parts at the same specificity,
-   so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md). */
+/* The Material theme's footer (components/Footer.astro): the surface with its corners, the name, the text, the headings of the columns, the
+   rows at the bottom and the room in the last row for the FAB. The lists, buttons and texts in it are the blocks' own.
+   Imported by global.css (never by base.css: a theme that imports only base.css must not get Material's values). */
 @layer fallback {
-  /* The footer: a surface container with extra-large corners at the top, a headline, lists with leading icons and a
-   state layer, and text buttons at the bottom. */
   .mo-footer {
     margin-top: 6rem;
     border-radius: var(--mo-sys-shape-corner-extra-large) var(--mo-sys-shape-corner-extra-large) var(--mo-sys-shape-corner-none)
       var(--mo-sys-shape-corner-none);
     background: var(--mo-sys-color-surface-container);
+    color: var(--mo-sys-color-on-surface);
+  }
+  .mo-footer {
+    --mo-comp-list-list-item-container-height: 2.5rem;
+  }
+  .mo-footer .mo-is-in-text {
+    margin-block: 0;
   }
   .mo-footer__name {
-    margin-top: 0.75rem;
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);
@@ -28,94 +30,39 @@
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
-  .mo-footer__heading,
-  .mo-footer__column > p {
-    color: var(--mo-sys-color-on-surface);
+  .mo-footer__heading {
+    color: var(--mo-sys-color-on-surface-variant);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
     letter-spacing: var(--mo-sys-typescale-label-large-tracking);
   }
-  .mo-footer__list,
-  .mo-footer__column > ul {
-    margin: 0.5rem -1rem 0;
-  }
-  .mo-footer__item,
-  .mo-footer__column > ul a {
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    gap: 1rem;
-    border-radius: var(--mo-sys-shape-corner-full);
-    padding: 0.5rem 1rem;
-    color: var(--mo-sys-color-on-surface-variant);
-    font-size: var(--mo-sys-typescale-body-medium-size);
-    line-height: var(--mo-sys-typescale-body-medium-line-height);
-    font-weight: var(--mo-sys-typescale-body-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-    transition: background-color var(--mo-sys-motion-spring-default-effects);
-  }
-  .mo-footer__item:hover,
-  .mo-footer__column > ul a:hover {
-    background: var(--mo-sys-state-hover-state-layer-color);
-    color: var(--mo-sys-color-on-surface);
-  }
-  .mo-footer__item:focus-visible,
-  .mo-footer__item:active,
-  .mo-footer__column > ul a:focus-visible,
-  .mo-footer__column > ul a:active {
-    background: var(--mo-sys-state-pressed-state-layer-color);
-    color: var(--mo-sys-color-on-surface);
-  }
-  .mo-footer__column > ul > li {
-    margin-block: 0;
-  }
-  .mo-footer__item > svg {
-    flex-shrink: 0;
-  }
-  .mo-footer__column > a {
-    margin-top: 0.5rem;
-    font-weight: 500;
-  }
-  /* On a phone the practical links are two equal columns of the grid (compact: 4 columns, 2 each) with the grid's gutter between,
-     in reading order across, then down (the document order, so the tab order and a screen reader follow what is seen). The
-     rows keep their height and target (the item's 3rem). From the medium width the list is one column as before. */
-  @media (width < 37.5rem) {
-    .mo-footer__column > .mo-footer__list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--mo-sys-grid-gutter);
-    }
-  }
-}
-@layer fallback {
   .mo-footer__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-sys-color-outline-variant));
-    padding-top: 1rem;
     color: var(--mo-sys-color-on-surface-variant);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
-  /* Only the text button's own padding is pulled out, so its text starts on the margin; the button group sits on the content
-     edges. */
-  .mo-footer__bottom > div > [data-cookie-settings] {
+  .mo-footer__settings > div > [data-cookie-settings] {
     margin-inline-start: -0.75rem;
   }
-  /* Room under the footer's last line for the FAB, or for the bar at the bottom of the screen: in the footer instead of
-   under the page (site-action.css), so the footer reaches the bar. */
+  .mo-footer__legal:has(.mo-button.mo-is-text) {
+    margin-inline-start: -1rem;
+  }
+  /* Room under the footer's last line for the bar at the bottom of the screen on a phone (site-action.css), in the footer so it reaches the bar. */
   @media (width < 37.5rem) {
     body:has(.mo-action-bar):has(.mo-footer) {
       padding-bottom: 0;
     }
-    body:has(.mo-action-bar, [data-fab]) .mo-footer {
+    body:has(.mo-action-bar) .mo-footer {
       padding-bottom: 5rem;
+    }
+  }
+  /* Room at the inline end of the last row for the FAB, which floats over the page's bottom corner (from expanded it sits in the rail). */
+  @media (width < 52.5rem) {
+    body:has([data-fab]) .mo-footer__bottom {
+      padding-inline-end: var(--mo-comp-fab-room, 5rem);
     }
   }
 }

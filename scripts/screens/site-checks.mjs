@@ -102,7 +102,10 @@ async function checkFooterTargets(width, touch) {
       const range = document.createRange();
       const text = [...a.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
       range.selectNodeContents(text);
-      return { name: a.textContent.trim(), ...box(a), labelWidth: range.getBoundingClientRect().width };
+      const after = getComputedStyle(a, '::after');
+      const reach = after.position === 'absolute' ? -(parseFloat(after.top) || 0) - (parseFloat(after.bottom) || 0) : 0;
+      const target = box(a);
+      return { name: a.textContent.trim(), ...target, height: target.height + reach, labelWidth: range.getBoundingClientRect().width };
     });
     const dividers = document.querySelectorAll('footer nav [data-divider], footer nav [role=separator], footer nav hr').length;
     return { links, dividers, scrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth };
