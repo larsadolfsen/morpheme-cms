@@ -118,8 +118,8 @@ async function checkCustomColors(width, height) {
   await page.close();
 }
 
-async function checkBottomSheetBar(width, height, keyboard = 0, keyboardUp = false) {
-  const label = `${width}px bottom sheet bar${keyboardUp ? ' with keyboard' : ''}`;
+async function checkTopBarActions(width, height) {
+  const label = `${width}px Save and Publish in the top bar`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
@@ -127,66 +127,17 @@ async function checkBottomSheetBar(width, height, keyboard = 0, keyboardUp = fal
   await page.waitForSelector('.ProseMirror');
   await page.click('.ProseMirror');
   await page.keyboard.type('Hello');
-  await page.waitForTimeout(500);
-  if (keyboardUp) {
-    await page.evaluate((h) => {
-      Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => h });
-      visualViewport.dispatchEvent(new Event('resize'));
-    }, height - keyboard);
-    await page.waitForTimeout(400);
-  }
-  const got = await page.evaluate(() => {
-    const bar = document.querySelector('.mo-editor-save-bar');
-    if (!bar) return null;
-    const ref = document.body.appendChild(document.createElement('div'));
-    ref.className = 'mo-sheet__container mo-is-bottom';
-    const refStyle = getComputedStyle(ref);
-    const style = getComputedStyle(bar);
-    const out = {
-      standard:
-        bar.classList.contains('mo-sheet__container') &&
-        bar.classList.contains('mo-is-bottom') &&
-        bar.classList.contains('mo-sheet__standard'),
-      background: style.backgroundColor,
-      refBackground: refStyle.backgroundColor,
-      radius: style.borderTopLeftRadius,
-      refRadius: refStyle.borderTopLeftRadius,
-      position: style.position,
-      bottomRight: style.borderTopRightRadius,
-      rect: bar.getBoundingClientRect().toJSON(),
-      visible: visualViewport.height,
-      buttons: [...bar.querySelectorAll('button')].map((b) => b.textContent.trim()),
-    };
-    ref.remove();
-    scrollTo(0, document.documentElement.scrollHeight);
-    return out;
-  });
-  if (!got) problems.push(`${label}: the page form has no bar`);
-  else {
-    if (!got.standard) problems.push(`${label}: the bottom surface is not the theme's standard bottom sheet`);
-    if (got.background !== got.refBackground)
-      problems.push(`${label}: its surface ${got.background} is not a bottom sheet's ${got.refBackground}`);
-    if (got.radius !== got.refRadius || got.radius === '0px')
-      problems.push(`${label}: its top radius is ${got.radius}, a bottom sheet's is ${got.refRadius}`);
-    if (got.position !== 'fixed') problems.push(`${label}: it is ${got.position}, not fixed`);
-    if (!got.buttons.includes('Publish')) problems.push(`${label}: Publish is not in it (${got.buttons.join('|')})`);
-    if (got.rect.bottom > got.visible + 1 || (keyboardUp && Math.abs(got.rect.bottom - got.visible) > 1))
-      problems.push(`${label}: it ends at ${got.rect.bottom}, not at the visible screen's end (${got.visible})`);
-    await page.waitForTimeout(300);
-    const clear = await page.evaluate(() => {
-      const bar = document.querySelector('.mo-editor-save-bar').getBoundingClientRect();
-      const fields = [
-        ...document.querySelectorAll(
-          '.mo-editor-screen input, .mo-editor-screen textarea, .mo-editor-screen select, .mo-editor-screen .ProseMirror',
-        ),
-      ];
-      const last = fields.filter((f) => f.getBoundingClientRect().height > 0).pop();
-      return last ? { bottom: last.getBoundingClientRect().bottom, top: bar.top } : null;
-    });
-    if (!clear) problems.push(`${label}: the form has no field`);
-    else if (clear.bottom > clear.top + 1)
-      problems.push(`${label}: the last field (bottom ${clear.bottom}) stays behind the sheet (top ${clear.top})`);
-  }
+  const actions = page.locator('.mo-editor-screen-bar-actions');
+  await actions.getByRole('button', { name: /^Publish/ }).waitFor({ timeout: 10_000 });
+  const got = await actions.evaluate((bar) => ({
+    top: bar.getBoundingClientRect().top,
+    buttons: [...bar.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()),
+    bottomBar: !!document.querySelector('.mo-editor-save-bar'),
+  }));
+  if (got.top > 80) problems.push(`${label}: the actions start ${got.top}px down, not in the top bar`);
+  if (!got.buttons.some((b) => /^Save/.test(b)) || !got.buttons.includes('Publish'))
+    problems.push(`${label}: the top bar has ${got.buttons.join('|')}, not Save and Publish`);
+  if (got.bottomBar) problems.push(`${label}: a bottom save bar still shows`);
   await page.close();
 }
 
@@ -475,7 +426,7 @@ async function checkComputerRestore(width = 1280, height = 900) {
   const described = await card.getAttribute('aria-description');
   if (described !== 'The Moon, restored') problems.push(`${label}: the restored value was not written to the image (${described})`);
   const dirty = await page
-    .locator('button', { hasText: /^Publish/ })
+    .locator('.mo-editor-screen-bar-actions button[aria-label="Publish"]')
     .first()
     .isVisible()
     .catch(() => false);
@@ -1741,9 +1692,8 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkCustomColors ${width}`, () => checkCustomColors(width, height));
-  unit('checkBottomSheetBar 375', () => checkBottomSheetBar(375, 740));
-  unit('checkBottomSheetBar 375 keyboard', () => checkBottomSheetBar(375, 740, 300, true));
-  unit('checkBottomSheetBar 1280', () => checkBottomSheetBar(1280, 900));
+  unit('checkTopBarActions 375', () => checkTopBarActions(375, 740));
+  unit('checkTopBarActions 1280', () => checkTopBarActions(1280, 900));
   for (const width of [375, 768, 1280]) unit(`checkListAndRedirectPanes ${width}`, () => checkListAndRedirectPanes(width));
   for (const width of [375, 768, 1280]) unit(`checkLinkAndItemPanes ${width}`, () => checkLinkAndItemPanes(width));
   for (const width of [375, 768, 1280]) unit(`checkBlockSettingsPane ${width}`, () => checkBlockSettingsPane(width));

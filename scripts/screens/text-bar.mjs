@@ -801,17 +801,17 @@ async function checkDiscardInBar(width) {
   await page.route('**/api/autosave**', (r) =>
     r.request().method() === 'GET' ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ contentType: 'application/json', body: '{}' }),
   );
-  const bar = page.locator('.mo-editor-save-bar');
+  const bar = page.locator('.mo-editor-screen-bar-actions');
   const tap = (loc) => (phone ? loc.tap() : loc.click());
   const text = () => page.locator('.ProseMirror').first().innerText();
   const danger = page.locator('section[data-fold-section]', { hasText: 'Danger' }).last();
   const rows = async () =>
     bar.evaluate((b) =>
       [...b.querySelectorAll('button')]
-        .filter((x) => x.getClientRects().length)
+        .filter((x) => x.getClientRects().length && /^(Save|Publish)/.test(x.getAttribute('aria-label') ?? ''))
         .map((x) => {
           const r = x.getBoundingClientRect();
-          return { name: x.textContent.trim(), x: r.x, y: r.y, w: r.width, h: r.height, right: r.right };
+          return { name: x.getAttribute('aria-label'), x: r.x, y: r.y, w: r.width, h: r.height, right: r.right };
         }),
     );
   const dialog = page.locator('dialog[open]');
@@ -825,12 +825,13 @@ async function checkDiscardInBar(width) {
     await page.goto(`${site}/editor/#${path}`);
     await page.waitForSelector('.ProseMirror p', { timeout: 30_000 });
     if (!draft) {
-      if (await bar.count()) problems.push(`${at}: a published page with no changes has a bar`);
+      if (await bar.getByRole('button', { name: /^(Save|Publish)/ }).count())
+        problems.push(`${at}: a published page with no changes has Save or Publish`);
       await page.click('.ProseMirror p');
       await page.keyboard.press('End');
       await page.keyboard.type(' typed here');
     }
-    await bar.waitFor({ timeout: 10_000 });
+    await bar.getByRole('button', { name: /^Publish/ }).waitFor({ timeout: 10_000 });
     const names = (await rows()).map((b) => b.name).filter((n) => n !== 'Preview');
     const want = draft ? ['Publish'] : ['Save', 'Publish'];
     if (names.join() !== want.join()) problems.push(`${at}: the bar has ${names.join(', ')}, not ${want.join(', ')}`);
@@ -888,7 +889,8 @@ async function checkDiscardInBar(width) {
     await page.keyboard.press('Control+z');
     if (/typed here|waiting text/.test(await text())) problems.push(`${at}: undo brought the discarded text back`);
     await page.waitForTimeout(300);
-    if (await bar.count()) problems.push(`${at}: the bar is still there after Discard`);
+    if (await bar.getByRole('button', { name: /^(Save|Publish)/ }).count())
+      problems.push(`${at}: Save or Publish is still there after Discard`);
   }
   for (const f of ['zz-discard-plain', 'zz-discard-waiting']) removeVirtualFile(`src/content/pages/${f}.md`);
   removeVirtualFile('src/drafts/pages/zz-discard-waiting.md');
@@ -1185,12 +1187,6 @@ async function checkPreviewIcon(width) {
       [scope],
     );
   const found = await drawn('.mo-editor-tools button[aria-label="Preview"]');
-  const saveBar = await page.evaluate(() =>
-    [...document.querySelectorAll('.mo-editor-save-bar button')]
-      .filter((b) => b.textContent?.trim() === 'Preview' && b.getBoundingClientRect().width > 0)
-      .map((b) => b.querySelector('svg')?.innerHTML ?? ''),
-  );
-  found.push(...saveBar);
   const more = page.locator('.mo-editor-tools button[aria-label="More"]').first();
   if (await more.count()) await more.click();
   found.push(

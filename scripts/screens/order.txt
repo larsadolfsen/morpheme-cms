@@ -94,9 +94,8 @@ checkSheetKeyboard 375
 checkSheetKeyboard 375 Custom
 checkCustomColors 375
 checkCustomColors 1280
-checkBottomSheetBar 375
-checkBottomSheetBar 375 keyboard
-checkBottomSheetBar 1280
+checkTopBarActions 375
+checkTopBarActions 1280
 checkDraftsCard 360
 checkDraftsCard 375
 checkDraftsCard 1280

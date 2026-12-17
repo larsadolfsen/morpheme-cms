@@ -1,0 +1,6 @@
+{
+  "id": "editor-save-top-bar",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Save and Publish are in the top bar of the editor at every window size"
+}

@@ -235,11 +235,9 @@ async function checkTableAlign(width, height) {
   await page.waitForTimeout(300);
   const saved = async () => {
     const before = commits.length;
-    if (!(await page.locator('button', { hasText: /^Save$/ }).count())) return [];
-    await page
-      .locator('button', { hasText: /^Save$/ })
-      .first()
-      .evaluate((b) => b.click());
+    const save = page.locator('.mo-editor-screen-bar-actions button[aria-label="Save"]');
+    if (!(await save.count())) return [];
+    await save.first().evaluate((b) => b.click());
     await page.waitForTimeout(900);
     return commits.slice(before).flatMap((c) => c.changes.map((x) => Buffer.from(x.content ?? '', 'base64').toString('utf8')));
   };
