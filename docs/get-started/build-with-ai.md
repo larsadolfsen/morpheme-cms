@@ -39,11 +39,13 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 | Tool | Gives |
 | :--- | :--- |
 | `site_info` | The site's name, language, theme and address, its content types, and how many pages, posts, items of each content type, and apps it has |
-| `list_content` | The documents of one content type, like pages, posts, or recipes, with their title, address, status and language. It also lists templates, collections, and saved blocks, and takes a collection's `filter` and an `inLanguage` |
-| `read_content` | One document, like a page, post, recipe, template, collection, or saved block: its fields, its text and its blocks |
+| `list_content` | The documents of one content type, like pages, posts, or recipes, with their title, address, status and language. It also lists layouts, templates, collections, and takes a collection's `filter` and an `inLanguage` |
+| `read_content` | One document, like a page, post, recipe, layout, template, or collection: its fields, its text and its blocks. For a page with template copies, it also gives each copy's parts and which are changed there |
 | `list_apps` | The installed apps, with their name, version and whether they're on |
 | `read_app_settings` | One app's settings, without its secrets |
-| `save_content` | Saves a document or a block as a draft, so the live site doesn't change: a page, a post, an item of any content type, a template, a collection, or a saved block. It can name a `changeSet`, and a `translationOfWork` and `inLanguage` for a translation |
+| `save_content` | Saves a document or a block as a draft, so the live site doesn't change: a page, a post, an item of any content type, a layout, a template, or a collection. It can name a `changeSet`, a `copy` to change a template only on that copy of it, and a `translationOfWork` and `inLanguage` for a translation |
+| `place_template` | Places a copy of a [template](../develop/templates.md) on a page, before or after a block or a line of text |
+| `unlink_template` | Turns a template's copy on a page into plain text and blocks, so it no longer follows the template |
 | `publish_content` | Publishes a draft, so the site shows it |
 | `list_change_sets` | The open change sets, with their name, who started them, and the documents in each |
 | `publish_change_set` | Publishes every document of a change set at once |
@@ -57,7 +59,7 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 
 The write tools save through the gateway's storage contract, like the editor:
 
-- **Your role decides:** a Writer's assistant saves drafts of its own pages, only a role that may publish can publish, and only a role with the `globals` permission changes a template
+- **Your role decides:** a Writer's assistant saves drafts of its own pages, only a role that may publish can publish, and only a role with the `globals` permission changes a layout, or a template everywhere
 - **Nothing is lost:** every save is a revision, so you can undo any change in the editor's history
 - **No deleting for good:** an assistant can archive, but only a person in the editor deletes for good
 

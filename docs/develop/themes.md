@@ -26,6 +26,8 @@ A theme is a folder, `src/themes/<id>/`, and the folder's name is the theme's id
 | `theme.json` | The theme's `name`, `version`, `author`, and `icon` |
 | `styles/global.css` | The [design tokens](../foundations/design-tokens.md) the theme changes |
 
+A theme may also have `icons/` and `templates/`.
+
 The tokens a theme changes, in its `styles/global.css`:
 
 ```css
@@ -39,6 +41,14 @@ The tokens a theme changes, in its `styles/global.css`:
 - **Mobile navigation:** a theme may replace how phones show the main menu, like a bar with more items. The menu's data stays the same, so switching back to the base theme always works
 - **What you leave out:** a token the theme doesn't set keeps the base theme's value, and so does every file the theme doesn't have
 - **A site's own values:** a site can change its colors and tokens without a theme of its own, with `colorSource` and `tokenValues` on its `WebSite` row. They win over the theme's values. See [The site and the business](content-types.md#the-site-and-the-business)
+
+## Templates from a theme
+
+A theme can ship [templates](templates.md) that suit its look, like a call to action with its colors or a hero. They're files in `src/themes/<id>/templates/`, in the same format as an [app's templates](apps.md#templates-from-an-app).
+
+- **On install:** the site gets the theme's templates when the theme is installed, as ordinary templates it can change
+- **Not the look:** a template stores content and blocks, never colors or tokens. A theme's look stays in its tokens, so a template shows in any theme
+- **Same for every theme:** Morpheme's own themes use the folder like any other
 
 ## Icons
 

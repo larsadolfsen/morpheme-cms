@@ -64,7 +64,7 @@ Only Entries blocks change into one another:
 | `breakpoints` | Changes from a breakpoint upward, like another `componentType` on wider screens |
 | `url` | A path to a page with all the entries |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Read entries](#read-entries) |
+| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Dynamic blocks](#dynamic-blocks) |
 | `numberOfItems` | How many entries the site reads from the `source` |
 
 A block stores no heading or intro of its own. You write them as the page's own text, right above the block, and the site names the list for screen readers from that heading with `aria-labelledby`.
@@ -118,9 +118,9 @@ Each component shows the parts of an entry in its own places. A `-` means the co
 | Carousel | Media | The item | Thumbnail, or the full item | Brief text | Subhead | Supporting text | - | - | Whole item | Action area, when the item has no `url` |
 | Data table | Media column | Media column | Circle in the media column | A column | A column | A column | A column | A column | On the `name` cell | Last column |
 
-## Read entries
+## Dynamic blocks
 
-A block can read its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags), instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Any entries block is dynamic when it has a `source`, which reads its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags), instead of storing them. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -132,13 +132,15 @@ A block can read its entries from a content type, like the blog's posts or an ap
 }
 ```
 
-- A block has either `source` or `itemListElement`, never both
-- It switches to any other component, just like a block with stored entries
-- The site reads only the fields a list shows from the entries' rows, with SQL
+- **One or the other:** a block has either `source` or `itemListElement`, never both
+- **Same components:** it switches to any other component, just like a block with stored entries
+- **Only what it shows:** the site reads only the fields a list shows from the entries' rows, with SQL
+- **Other dynamic blocks:** a block that stores no entries and builds them from the page, like [breadcrumbs](content-types.md#breadcrumbs), is dynamic too
+- **In a template:** a dynamic block in a [template](templates.md) reads from the page that shows it, so one template works on every page
 
 ### Sources that read the page or the site
 
-A `source` that starts with `page:` reads from the page the block is on, so one block works on every page of a template. One that starts with `site:` reads the site's own data:
+A `source` that starts with `page:` reads from the page the block is on, so one block works on every page of a layout. One that starts with `site:` reads the site's own data:
 
 | `source` | Entries |
 | :--- | :--- |
@@ -153,23 +155,25 @@ A block whose `page:` or `site:` source gives no entries shows nothing, not even
 
 ## Where a block may go
 
-Each block names the templates it may be placed on, and a template can require a block:
+Each block names the layouts it may be placed on, and a layout can require a block. A [template](templates.md) may hold only blocks that may go on the page that shows it:
 
 | Block | May go on | Required on |
 | :--- | :--- | :--- |
-| Filled card, list, table, and every other entries block | Every page and template | |
+| Filled card, list, table, and every other entries block | Every page and layout | |
 | The [Blog](../apps/blog.md) app's blog block | The blog's collection page | The blog's collection page |
-| An app's "Add to cart" block | The product template | |
+| An app's "Add to cart" block | The product layout | |
 | An app's checkout block | The checkout page | The checkout page |
-| Buttons and Search | Every page and template, and the [header](../components/app-bar/data.md#fields) | |
+| Buttons and Search | Every page and layout, and the [header](../components/app-bar/data.md#fields) | |
 
-- **No list:** a block that names no template may go on every page
-- **Insert menu:** offers only the blocks that may go on the template you edit
+- **No list:** a block that names no layout may go on every page
+- **Insert menu:** offers only the blocks that may go on the layout you edit
 - **Header:** only the blocks that name the header may go there
 - **Required:** the editor never removes a required block, so you can change everything around a checkout without breaking it
+- **Templates:** the insert menu offers a template only where every block in it may go
 
 ## Read more
 
+- [Templates](templates.md), for blocks you save once and reuse on many pages
 - [Data model](data-model.md), for every field of a block and an entry, the item types, and where each component shows each part
 - [Data](data.md), for how each block is stored as a row and how a site reads it
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org, for the types behind a block and its entries

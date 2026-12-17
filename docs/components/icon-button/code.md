@@ -96,7 +96,7 @@ A new block can reuse the icon button's classes, so every theme styles it. A sha
 
 ## What's missing
 
-- The file names inside an app's `blocks/<type>/` folder, and how a block declares the templates it may go on
+- The file names inside an app's `blocks/<type>/` folder, and how a block declares the layouts it may go on
 - Which `componentType` an app's own block stores, when it isn't one of the components in [Blocks](../../develop/blocks.md#components)
 
 ## Open questions
