@@ -105,9 +105,9 @@ A block stores no heading or intro. They're the page's own text, written right a
 
 [Blocks](blocks.md#kinds-of-blocks) lists the five kinds of blocks, and which change into one another.
 
-### Dynamic blocks
+### Make a block dynamic
 
-A block can read its entries from the site instead of storing them, like the three newest posts. Its `source` points to where they come from, and it has no `itemListElement`. See [Dynamic blocks](blocks.md#dynamic-blocks).
+Any entries block can read its entries from the site instead of storing them, like the three newest posts. You turn on Dynamic in its settings, its `source` points to where the entries come from, and it has no `itemListElement`. See [Make a block dynamic](blocks.md#make-a-block-dynamic).
 
 A `FilledCard` block that shows the three newest posts, as JSON in the `data` column of its row:
 
@@ -125,8 +125,8 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 - **An Entries block:** it changes into any Entries component, and its items' parts show as they do on stored entries
 - **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
 - **One or the other:** a block has either `source` or `itemListElement`, never both
-- **Never silent:** before you change from stored to dynamic entries, the editor asks, and the stored entries stay in the data
-- **What it reads:** a content type, like the blog's posts or an app's recipes, or one of its [collections](content-types.md#collections-categories-and-tags). A block that reads one is a dynamic block
+- **Never silent:** before you turn Dynamic on for a block with stored entries, the editor asks, and the stored entries stay in the data, so turning it off brings them back
+- **What it reads:** a content type, like the blog's posts or an app's recipes, or one of its [collections](content-types.md#collections-categories-and-tags). A block with one is dynamic
 
 ## Entries
 
