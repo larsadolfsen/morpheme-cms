@@ -17,6 +17,7 @@ import MobileNav from '@theme/components/MobileNav.astro';
 import TopAppBar from '@theme/ui/TopAppBar';
 import { menuClass, menuItemClass } from '@theme/ui/Menu';
 import HeaderCta from '@theme/components/HeaderCta';
+import HeaderSearch from '@theme/components/HeaderSearch';
 import { headerMenuClass } from '@theme/components/headerParts';
 import { loadButtons } from '@morphemecms/cms/src/standard/buttons/load';
 import { site, nav, navShown, header } from '@morphemecms/cms/site/site';
@@ -117,6 +118,7 @@ const menuProps = {
       </nav>
     )}
 
+    <HeaderSearch label={header.search} />
     <HeaderCta button={button} phone={phone} />
     {navShown && menuEnd && (
       <div data-editor="header-menu" class={headerMenuClass('end')}>

@@ -16,9 +16,10 @@ test('the Publish button is busy while the website updates and stays until then'
   assert.match(frame, /publish\?\.label \|\| publishing/);
 });
 
-test('only a failed update is a message, with a link to System status', () => {
+test('only a failed update is a message: a snackbar with one action that stays until dismissed', () => {
   const app = read('./App.tsx');
   assert.match(app, /setBuildState\('updating'\)/);
-  assert.match(app, /to: 'status' \} \},\s*!byServer,\s*!online,?\s*\)/);
+  assert.match(app, /to: 'status' \} \},\s*!byServer,\s*false,?\s*\)/);
+  assert.match(app, /if \(!online\) buildFailedSnackbar\(/);
   assert.doesNotMatch(app, /progress: true/);
 });

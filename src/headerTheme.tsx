@@ -1,4 +1,5 @@
 import HeaderCta from '@theme/components/HeaderCta';
+import HeaderSearch from '@theme/components/HeaderSearch';
 import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 import { tabClass } from '@theme/ui/Tabs';
 import { headerMenuClass, mobileNavClass, mobileNavListClass } from '@theme/components/headerParts';
@@ -6,9 +7,9 @@ import { buttonsOf } from './standard/buttons/view';
 import type { BlockData } from './blocks';
 import { htmlOf } from './pagePreview';
 import { siteT } from './i18n';
-import type { HeaderCta as Cta, HeaderTheme } from './headerPreview.mjs';
+import type { HeaderDraft, HeaderTheme } from './headerPreview.mjs';
 
-function ctaOf({ button, phone }: Cta, data: BlockData) {
+function ctaOf({ button, phone }: NonNullable<HeaderDraft['cta']>, data: BlockData) {
   const number = data.site.contact.phone;
   return (
     <HeaderCta
@@ -31,10 +32,11 @@ const mobileNavHtml = () =>
     </nav>,
   );
 
-export function headerThemeOf(cta: Cta | undefined, data: BlockData): HeaderTheme {
+export function headerThemeOf({ cta, search }: HeaderDraft, data: BlockData): HeaderTheme {
   return {
     menuClass: { start: headerMenuClass('start'), end: headerMenuClass('end') },
     cta: cta === undefined ? undefined : htmlOf(ctaOf(cta, data)),
+    search: search === undefined ? undefined : htmlOf(<HeaderSearch label={search} />),
     readingProgress: htmlOf(
       <LinearProgressIndicator label="" value={0} aria-hidden="true" className="mo-top-app-bar__progress mo-top-app-bar__reading" />,
     ),

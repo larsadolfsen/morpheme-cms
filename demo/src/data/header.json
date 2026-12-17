@@ -1,7 +1,13 @@
 {
   "button": {
     "enabled": false,
-    "to": "booking"
+    "to": "booking",
+    "phone": true
   },
+  "search": {
+    "enabled": true,
+    "label": "Search Morpheme"
+  },
+  "menuSide": "start",
   "readingProgress": true
 }

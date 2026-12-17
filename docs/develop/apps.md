@@ -240,6 +240,20 @@ The [card](../components/card/code.md#override-a-token-for-your-block) has the s
 
 An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The app's `editor.ts` registers the sheet with a name and the app's block that fills it. The app also adds a Button block that a writer places in the header's trailing slot, and the button opens the sheet. The sheet is the theme's side sheet, so the app adds no component. On a compact window only one modal is open at a time: opening the cart closes the menu, and the other way round. The menu stays the navigation rail, which opens from the side its `openFrom` names.
 
+### A widget from an app
+
+An app can add widgets to the editor's start screen. Its `editor.ts` lists each one under `widgets`:
+
+| Field | Holds |
+| :--- | :--- |
+| `label`, `hint`, `icon` | What the person sees when they add the widget |
+| `size` | `small` for one cell of the grid, square on a phone and twice as wide from a medium window, or `full` (default) for the whole width |
+| `tone` | `primary`, `secondary` or `tertiary`: the widget takes that color role's container and its on-container color. Leave it out for the surface color |
+| `settings` | The fields a person sets when they add the widget, like an app's settings |
+| `component` | Draws the widget's content |
+
+The editor draws the widget's [filled card](../components/card/filled.md), so every widget has the same corners, spacing and colors. The component draws only the content: a title, one fact in a large type size, and the one action that comes next as a [button](../components/button/overview.md), not a text link. A widget shows the site's own data. It never shows advertising: no ads, no sponsored content, and no promotion of the app, its publisher, or anyone else. Each person decides which widgets their start screen has, and in which order.
+
 ### A backup destination
 
 An app with the job `backup-destination` says where the site's [encrypted exports](backups.md#encrypted-exports) go, like Dropbox, S3, or a WebDAV server. It runs no code on the site's server. It only declares a destination in `app.json`, and Morpheme's backup contract does the work: it pushes each encrypted archive to the destination, and lists, gets, and deletes archives through the protocol the app declares.

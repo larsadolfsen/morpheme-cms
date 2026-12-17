@@ -38,6 +38,7 @@ const PAGES = {
   '/blog/tags/[category]': 'blog/tags/[category].astro',
   '/new': 'new.astro',
   '/rss.xml': 'rss.xml.js',
+  '/search.json': 'search.json.js',
   '/robots.txt': 'robots.txt.js',
   '/_headers': 'headers.js',
   '/editor': 'editor/index.astro',

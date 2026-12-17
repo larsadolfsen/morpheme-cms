@@ -22,11 +22,31 @@ Search finds pages, posts, other items, and list entries on a site from a Search
 | Hint text | `name` | The text inside the bar, and its name |
 | Search view | `target` | The results: each match with its name and description |
 
+## Where the block shows
+
+The block is the same on the website and in the editor. Its place decides how it shows:
+
+| Where | Shown as |
+| :--- | :--- |
+| A [search app bar](../app-bar/search.md) | The search bar, in place of the headline |
+| A small or flexible [app bar](../app-bar/overview.md) | A search icon button at the end of the bar, because search is a secondary action there |
+| The editor's top bar | The search bar, in a search app bar, or the icon button on a narrow window |
+
+- **Search view:** each of them opens the same search view, full screen on a compact window and docked under the bar from medium up
+- **Results:** on the website the view lists the matches of the site's search. In the editor it is the command palette, with the same keys as Ctrl+K
+- **One block:** a theme or an app that styles the Search block styles it in both places
+- **The editor's lists:** a list screen's search field is the same search bar. The tools that narrow or order the results, like filter and sort, are its trailing icons, at most two, and the tools that change how the screen looks stay beside it
+- **On a compact window:** a list's search bar is first a search icon button, and pressing it opens the bar with a back button, as Material 3's search icon button does. The bar also has a clear icon once something is typed
+- **Before anything is typed:** the docked view shows only the search bar, and the full-screen view an empty container. The site's search waits for a query before it lists matches, because Material 3 allows an empty container and lists suggestions, not the whole site
+- **Docked from medium:** the bar stays where it was, with the results in a second container 2dp below it, and a scrim over the page. The container is 360 to 720dp wide and at most two thirds of the window high, with a thin scrollbar
+
 ## Add search to the header
 
 1. Save a `SearchAction` row with `componentType: SearchBar`. See [Data](data.md)
 2. Place its `@id` in the header's `text`, as `::block{#id}`. See [App bar](../app-bar/data.md)
 3. Write the search bar's hint text in `name`, like `Search the menu`
+
+In the editor, open the header, choose Add at the end of the bar, and choose Search. The editor writes the row and the line for you, and offers only the blocks an app bar may hold.
 
 ## Example
 
@@ -51,7 +71,7 @@ The Search block, as JSON in the `data` column of its row:
 
 ## What's missing
 
-- The header's own editor, which the Search block needs
+- The header's own editor, which adds the block. The editor's top bar shares the block's markup, and the command palette fills its search view
 
 ## Open questions
 

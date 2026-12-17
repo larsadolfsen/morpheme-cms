@@ -690,6 +690,7 @@ export function useBlockDialog(
         {open?.step === 'choose' && (
           <>
             <SearchRow
+              collapse={false}
               inputRef={search}
               value={query}
               onChange={setQuery}

@@ -24,11 +24,11 @@ The footer, as JSON in the `data` column of its row:
 {
   "@type": "WPFooter",
   "@id": "footer",
-  "text": "Coffee and lunch by the old harbor since 1998.\n\n## Practical information\n\n::block{#g3f9}"
+  "text": "Coffee and lunch by the old harbor since 1998.\n\n## Practical information\n\n::block{#g3f9}\n\n---\n\n::block{#k7d2}"
 }
 ```
 
-The block `g3f9` is a list block, an `ItemList` whose entries are the links, each a `ListItem` with a `name` and a `url`. See [List](../list/data.md).
+The block `g3f9` is a list block, an `ItemList` whose entries are the links, each a `ListItem` with a `name` and a `url`. See [List](../list/data.md). The block `k7d2` is a buttons block with the legal links as text buttons, shown in the bottom row because it follows the divider.
 
 ## Fields
 
@@ -36,12 +36,12 @@ The footer is a `WPFooter` global. [Content types](../../develop/content-types.m
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `text` | `WPFooter` | A short text under the business's name, and the link columns: each a heading with a list block of links right below it |
+| `text` | `WPFooter` | The lead under the business's name (the text before the first heading), the link columns (each a heading with a list block of links right below it), and the bottom row (what follows the last `---`) |
 | `breakpoints` | `WPFooter` | The changes from a window size upward, like other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 | `name` | `organization` | The business's name, as a headline |
 | `address`, `telephone`, `email` | `organization` | How to reach the business, as a list with leading icons |
 
-The editor edits the footer like a page. A link column is a heading and a block. A page can put its own column in place of the links, like a post's related posts.
+The editor edits the footer like a page. A link column is a heading and a block. A page can add its own column after the others, like a post's related posts.
 
 ## Read more
 

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import EditorSketch from './EditorSketch';
 import {
   AuthError,
   commit,
@@ -157,10 +156,11 @@ import { rowSources } from './standard/rows/view';
 import { type ListRows, type Option, type TestimonialRow } from './fields';
 import { endOf, entriesOf, lookup, readAll } from './redirectData';
 import { inForm, leaveTo, type Status } from './FormFrame';
-import { arrived, screenOf, up } from './nav';
+import { arrived, restoreScroll, screenOf, up } from './nav';
 import { moveScreen, type Move } from './transitions';
 import { siteT, siteText, t } from './i18n';
 import { setBuildState } from './buildState';
+import { buildFailedSnackbar } from './buildFailed';
 import { snackbar } from '../lib/snackbar';
 import { ensureAnnouncer } from '../lib/announce';
 import { appRouteOf } from '../lib/appRoute.mjs';
@@ -327,7 +327,7 @@ function Editor() {
         setRoute(next);
         setVisit((v) => v + 1);
         setMove(kind);
-        scrollTo(0, 0);
+        restoreScroll(step.scroll);
       });
     };
     window.addEventListener('hashchange', onHash);
@@ -452,17 +452,14 @@ function Editor() {
     const what = changesText(waitingFor.current);
     setBuildState('updating');
     const onServer = waitOnServer(saved.commit, t.app.siteUpdated(what), t.app.siteNotUpdated(what));
-    stopWaiting.current = waitForSite(saved.commit, async (online) => {
+    stopWaiting.current = waitForSite(saved.commit, async (online, buildUrl) => {
       waitingFor.current = [];
       setBuildState('idle');
       const text = online ? t.app.siteUpdated(what) : t.app.siteNotUpdated(what);
       const byServer = document.visibilityState !== 'visible' && (await onServer);
       if (!byServer) stopServerWait();
-      notify(
-        { text, error: !online, kind: 'site', edit: online ? undefined : { text: t.footer.status, to: 'status' } },
-        !byServer,
-        !online,
-      );
+      notify({ text, error: !online, kind: 'site', edit: online ? undefined : { text: t.footer.status, to: 'status' } }, !byServer, false);
+      if (!online) buildFailedSnackbar(buildUrl ?? null);
     });
     return saved.blobs;
   }
@@ -658,13 +655,13 @@ function Editor() {
       <TopBarLayout
         aside={<MainMenu route={route} files={files} user={user} />}
         above={
-          <>
-            {files && user && !user.canSave && (
-              <SiteCard kind="outlined" role="status" className="mo-type-body-medium mo-editor-read-only-bar">
-                {t.app.cannotSave(user.login)}
-              </SiteCard>
-            )}
-          </>
+          files &&
+          user &&
+          !user.canSave && (
+            <SiteCard kind="outlined" role="status" className="mo-type-body-medium mo-editor-read-only-bar">
+              {t.app.cannotSave(user.login)}
+            </SiteCard>
+          )
         }
       >
         <>
@@ -793,7 +790,6 @@ function Page({ route, files, env, user, builtAt, onLogout }: PageProps) {
   if (ownScreen && activeApps(files).includes(ownScreen.id)) return <AppScreenPage key={route} app={ownScreen} id={screenId} env={env} />;
   if (route === 'developer/parts') return <PartsHome />;
   if (route === 'developer/parts/editor') return <Parts env={env} />;
-  if (route === 'developer/parts/editor-sketch') return <EditorSketch />;
   if (route === 'developer/parts/ui') return <ComponentParts />;
   if (route === 'developer/parts/blocks') return <BlocksParts />;
   if (route.startsWith('developer/parts/list/')) return <KindParts key={route} id={route.slice('developer/parts/list/'.length)} />;

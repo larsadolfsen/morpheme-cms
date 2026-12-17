@@ -1,0 +1,6 @@
+{
+  "id": "search-view-docked",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The site's search opens as a bar with the results below it, and lists matches only once you type"
+}

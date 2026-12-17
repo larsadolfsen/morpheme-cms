@@ -28,7 +28,8 @@ async function checkListMarkers(width) {
         if (s.listStyleType !== 'none') bad.push(`list-style-type ${s.listStyleType}`);
         if (el !== ul && s.display === 'list-item' && m.content !== 'normal' && m.content !== 'none' && m.content !== '""')
           bad.push(`marker ${m.content}`);
-        if (el === ul && parseFloat(s.paddingInlineStart) !== 0) bad.push(`indent ${s.paddingInlineStart}`);
+        if (el === ul && !ul.matches('.mo-search-view__results') && parseFloat(s.paddingInlineStart) !== 0)
+          bad.push(`indent ${s.paddingInlineStart}`);
         return bad.map((b) => `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')}: ${b}`);
       }),
     );
@@ -147,15 +148,17 @@ async function checkListColumns(width) {
     block('expand', { design: 'segmented', faq: true, columns: false, items: rows }),
   ].join('\n\n');
   const measure = () =>
-    [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')].map((ul) => {
-      const w = Math.round(ul.getBoundingClientRect().width);
-      return {
-        name: ul.className.split(' ').find((c) => c.startsWith('block-')),
-        one: ul.dataset.columns === 'one',
-        width: w,
-        columns: getComputedStyle(ul).gridTemplateColumns.split(' ').length,
-      };
-    });
+    [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')]
+      .filter((ul) => !ul.closest('footer'))
+      .map((ul) => {
+        const w = Math.round(ul.getBoundingClientRect().width);
+        return {
+          name: ul.className.split(' ').find((c) => c.startsWith('block-')),
+          one: ul.dataset.columns === 'one',
+          width: w,
+          columns: getComputedStyle(ul).gridTemplateColumns.split(' ').length,
+        };
+      });
   const verify = (where, found) => {
     if (found.filter((b) => b.one).length !== 3 || found.filter((b) => !b.one).length !== 3)
       return problems.push(

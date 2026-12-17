@@ -240,17 +240,17 @@ const SURFACE_ROLES = [
   ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
   ['Page', 'body', 'surface', ''],
   ['Search bar', '.mo-search-bar', 'surface-container-high', ''],
-  ['Dashboard widget (outlined card)', '.mo-editor-widget-list.mo-outlined-card, .mo-editor-widget-text.mo-outlined-card', 'surface', ''],
-  ['Card, filled', '.mo-filled-card', 'surface-container-highest', 'developer/parts/ui'],
-  ['Card, elevated', '.mo-elevated-card', 'surface-container-low', 'developer/parts/ui'],
+  ['Dashboard widget (filled card)', '.mo-editor-widget.mo-is-filled:not([data-tone])', 'surface-container-highest', ''],
+  ['Card, filled', '.mo-card.mo-is-filled', 'surface-container-highest', 'developer/parts/ui'],
+  ['Card, elevated', '.mo-card.mo-is-elevated', 'surface-container-low', 'developer/parts/ui'],
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
   ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
   ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container-low', 'developer/parts/ui'],
   ['Top app bar, scrolled', '.mo-top-app-bar[data-stuck]', 'surface-container', 'developer/parts/ui'],
   ['Navigation bar', '.mo-nav-bar', 'surface-container', 'developer/parts/ui'],
   ['Toolbar, docked', '.mo-toolbar.mo-is-standard', 'surface-container', 'developer/parts/ui'],
-  ['Card, outlined (not selected)', '.mo-outlined-card:not(.mo-is-selected)', 'surface', 'developer/parts/ui'],
-  ['Card, outlined selected', '.mo-outlined-card.mo-is-selected', 'secondary-container', 'developer/parts/ui'],
+  ['Card, outlined (not selected)', '.mo-card.mo-is-outlined:not(.mo-is-selected)', 'surface', 'developer/parts/ui'],
+  ['Card, outlined selected', '.mo-card.mo-is-outlined.mo-is-selected', 'secondary-container', 'developer/parts/ui'],
   ['Side sheet, standard', '.mo-sheet__container.mo-is-side:not(.mo-sheet__modal)', 'surface', 'developer/parts/ui'],
   ['Side sheet, modal', '.mo-sheet__modal', 'surface-container-low', 'developer/parts/ui'],
   ['Bottom sheet', '.mo-sheet__container.mo-is-bottom:not([data-wide="side-sheet"])', 'surface-container-low', 'developer/parts/ui'],
@@ -412,13 +412,13 @@ async function checkStartSubtitle() {
       page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
       await page.route('**/editor/version.json', (r) => r.fulfill({ json: { commit: 'a'.repeat(40), builtAt: builtAt.toISOString() } }));
       await openEditor(page, site);
-      const subtitle = await page.waitForSelector('[data-subtitle]', { timeout: 30_000 });
+      const subtitle = await page.waitForSelector('[data-subtitle]:visible', { timeout: 30_000 });
       await page.waitForFunction((e) => /\d/.test(e.textContent), subtitle, { timeout: 10_000 }).catch(() => {});
       const got = await subtitle.evaluate((e) => ({ text: e.innerText.trim(), scroll: e.scrollWidth, client: e.clientWidth }));
       if (got.scroll > got.client) problems.push(`${label}: "${got.text}" is cut off (${got.scroll} > ${got.client})`);
       if (/yesterday|today|\bat\b/i.test(got.text)) problems.push(`${label}: the long form is back: "${got.text}"`);
       const name = await page.evaluate(() => {
-        const h = [...document.querySelectorAll('header h1')].find((e) => e.getClientRects().length > 0);
+        const h = [...document.querySelectorAll('h1[data-screen-title]')].find((e) => e.getClientRects().length > 0);
         return h ? { text: h.textContent.trim(), scroll: h.scrollWidth, client: h.clientWidth } : null;
       });
       if (name && name.scroll > name.client)
@@ -1313,12 +1313,33 @@ async function checkBuildProgress(width, outcome) {
       .first()
       .waitFor({ state: 'detached', timeout: 30_000 })
       .catch(() => problems.push(`${label}: the progress bar stays after the build`));
-  } else {
-    const result = page.locator('.mo-snackbar__stack .mo-snackbar', { hasText: /wasn’t updated/ });
-    await result.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: no message after the build for ${outcome}`));
-    if (await bar.count()) problems.push(`${label}: the progress bar stays after the build`);
-    if (!(await result.locator('a[href="#status"]').count())) problems.push(`${label}: the failure message has no link to System status`);
+    if (await page.locator('.mo-snackbar', { hasText: text.notLive }).count())
+      problems.push(`${label}: a live site shows the "not live" snackbar`);
+    await page.close();
+    return;
   }
+  const failed = page.locator('.mo-snackbar', { hasText: text.notLive });
+  await failed.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: after a failed build no snackbar says Not live`));
+  if (!(await failed.count())) return page.close();
+  if (await bar.count()) problems.push(`${label}: the progress bar stays after the build`);
+  if ((await failed.count()) !== 1) problems.push(`${label}: ${await failed.count()} failed-build snackbars`);
+  const got = await failed.first().evaluate((el) => ({
+    links: [...el.querySelectorAll('a[href]')].map((a) => [a.textContent, a.getAttribute('href')]),
+    buttons: [...el.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') || b.textContent),
+    icons: el.querySelectorAll('.mo-snackbar__supporting-text svg').length,
+    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+  }));
+  if (got.links.length !== 1 || got.links[0][0] !== text.seeBuild || !/\/commit\/saved-commit\/checks$/.test(got.links[0][1]))
+    problems.push(`${label}: the one action is not "${text.seeBuild}" to the build's checks (${JSON.stringify(got.links)})`);
+  if (!got.buttons.includes(text.dismiss)) problems.push(`${label}: no ${text.dismiss} button`);
+  if (got.icons) problems.push(`${label}: the snackbar has an icon; M3 says to avoid icons in snackbars`);
+  if (got.wide) problems.push(`${label}: the snackbar scrolls the page sideways`);
+  await page.waitForTimeout(9000);
+  if (!(await failed.count())) problems.push(`${label}: the snackbar went away by itself; with an action it stays until dismissed`);
+  await failed.first().getByRole('button', { name: text.dismiss, exact: true }).click();
+  await failed
+    .waitFor({ state: 'detached', timeout: 3000 })
+    .catch(() => problems.push(`${label}: ${text.dismiss} does not close the snackbar`));
   await page.close();
 }
 

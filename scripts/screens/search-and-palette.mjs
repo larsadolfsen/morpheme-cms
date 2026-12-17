@@ -245,13 +245,14 @@ async function checkCommandPalette(width) {
       bar: !!r && r.width > 0,
       height: own?.height ?? 0,
       left: own?.left ?? 0,
+      inAppBar: !!bar?.closest('header'),
       icon: [...document.querySelectorAll('header button[aria-label="Search"]')].some((b) => b.getClientRects().length > 0),
     };
   });
   if (!homeBar.bar || (isMaterialTheme() && Math.abs(homeBar.height - 56) > 0.5))
     problems.push(`${label}: the start screen has no 56 px search bar (${JSON.stringify(homeBar)})`);
-  if (isMaterialTheme() && touch && Math.abs(homeBar.left - 16) > 0.5)
-    problems.push(`${label}: the phone's search bar is ${homeBar.left} dp from the edge, not 16 (the page margin, SV6)`);
+  if (isMaterialTheme() && touch && !homeBar.inAppBar)
+    problems.push(`${label}: the phone's search bar is not part of the top app bar (M3 search app bar)`);
   if (homeBar.icon) problems.push(`${label}: the start screen also has the search icon button`);
   const view = page.locator('[data-search-controlled] [data-search-view-open]');
   const input = view.locator('input[role=combobox]');

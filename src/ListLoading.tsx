@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { GroupTitle, SkeletonLoader, SkeletonRegion } from './ui';
+import { GroupTitle, SkeletonLoader, SkeletonRegion, useAtLeast } from './ui';
 import { useSkeletonLeave } from './useSkeletonLeave';
 
 const PROBE_ROWS = 2;
@@ -7,6 +7,7 @@ const PROBE_TILES = 8;
 
 export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
+  const icon = !useAtLeast('medium');
   const [count, setCount] = useState(tiles ? PROBE_TILES : PROBE_ROWS);
   useLayoutEffect(() => {
     const list = root.current?.querySelector('ul');
@@ -26,7 +27,10 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
         skeleton={
           <>
             <div className={tiles ? 'mo-editor-search-row' : 'mo-editor-search-row mo-editor-library-toolbar'}>
-              <SkeletonLoader shape="rectangle" className="mo-editor-list-loading-search" />
+              <SkeletonLoader
+                shape={icon ? 'circle' : 'rectangle'}
+                className={icon ? 'mo-editor-list-loading-search-icon' : 'mo-editor-list-loading-search'}
+              />
             </div>
             <section className={tiles ? 'mo-editor-media-group' : 'mo-editor-section'}>
               <GroupTitle>

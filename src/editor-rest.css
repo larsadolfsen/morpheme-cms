@@ -214,9 +214,6 @@
     padding-inline: var(--mo-ref-space-200);
     padding-block-end: var(--mo-ref-space-100);
   }
-  .mo-editor-widget-title {
-    padding-block-end: var(--mo-ref-space-100);
-  }
   .mo-editor-widget-empty {
     padding-inline: var(--mo-ref-space-200);
     padding-block-end: var(--mo-ref-space-100);
@@ -225,6 +222,66 @@
   /* The widget's own box in the dashboard: empty, it leaves no gutter. */
   .mo-editor-widget-slot:empty {
     display: none;
+  }
+  /* The widgets are filled cards (M3 Cards: collections in a grid, 8dp apart) on a grid the Android Home screen's way: two columns on compact and four from medium (M3's
+     layout grid has 4 and 8). A small widget is one cell wide and square (two cells wide from medium, 2:1); a full widget crosses the grid. The widget draws its content;
+     the frame, the corners, the color and the size are the host's (WidgetTile). A tone is a Material color pair: the container and its on-container. */
+  .mo-editor-widgets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mo-comp-card-gap, 0.5rem);
+    @media (width >= 37.5rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    & > .mo-is-full {
+      grid-column: 1 / -1;
+    }
+    & > .mo-is-small {
+      @media (width >= 37.5rem) {
+        grid-column: span 2;
+      }
+    }
+  }
+  .mo-editor-widget {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-ref-space-100);
+    overflow: hidden;
+    & :is(h2, p) {
+      margin: 0;
+    }
+    &.mo-editor-widget-slot.mo-is-small {
+      justify-content: space-between;
+      aspect-ratio: 1;
+      @media (width >= 37.5rem) {
+        aspect-ratio: 2;
+      }
+    }
+  }
+  .mo-editor-widget-slot.mo-is-small:not(.mo-editor-widget) {
+    aspect-ratio: 1;
+    @media (width >= 37.5rem) {
+      aspect-ratio: 2;
+    }
+  }
+  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone] {
+    --mo-comp-filled-card-container-color: var(--mo-editor-tone-container);
+    --mo-comp-card-headline-color: var(--mo-editor-tone-on-container);
+    --mo-comp-card-subhead-color: var(--mo-editor-tone-on-container);
+    --mo-comp-card-supporting-color: var(--mo-editor-tone-on-container);
+    color: var(--mo-editor-tone-on-container);
+  }
+  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone='primary'] {
+    --mo-editor-tone-container: var(--mo-sys-color-primary-container);
+    --mo-editor-tone-on-container: var(--mo-sys-color-on-primary-container);
+  }
+  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone='secondary'] {
+    --mo-editor-tone-container: var(--mo-sys-color-secondary-container);
+    --mo-editor-tone-on-container: var(--mo-sys-color-on-secondary-container);
+  }
+  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone='tertiary'] {
+    --mo-editor-tone-container: var(--mo-sys-color-tertiary-container);
+    --mo-editor-tone-on-container: var(--mo-sys-color-on-tertiary-container);
   }
   /* The start screen's cards (the notices, the first-run card and the dashboard's grid): one gap between all of them, the cards' own
      (M3 Cards, Specs: "Padding between cards 8dp max"); the grid keeps the same gap inside. */
@@ -266,41 +323,7 @@
   }
   .mo-editor-footer-spacing {
     margin-block-start: auto;
-    padding-block-start: var(--mo-ref-space-300);
-  }
-  .mo-editor-footer-row {
-    padding-block-start: var(--mo-ref-space-50);
-  }
-  .mo-editor-footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    row-gap: var(--mo-ref-space-100);
-  }
-  .mo-editor-footer-link {
-    display: inline-flex;
-    min-block-size: 3rem;
-    align-items: center;
-    justify-content: center;
-    gap: var(--mo-ref-space-50);
-    padding-inline: var(--mo-ref-space-150);
-    color: var(--mo-sys-color-on-surface);
-    @media (hover: hover) {
-      &:hover {
-        text-decoration-line: underline;
-      }
-    }
-    &:focus-visible {
-      text-decoration-line: underline;
-    }
-  }
-  .mo-editor-footer-copyright {
-    display: inline-flex;
-    min-block-size: 3rem;
-    align-items: center;
-    padding-inline: var(--mo-ref-space-150);
-    color: var(--mo-sys-color-on-surface-variant);
+    padding: var(--mo-ref-space-300) var(--mo-sys-grid-margin);
   }
   .mo-editor-logo-link {
     display: flex;

@@ -3,14 +3,14 @@ import { t } from './i18n';
 import { useAnnounce } from './useAnnounce';
 import { apps } from './site';
 import { activeApps } from './apps';
-import { allWidgets, spanClass, type WidgetDefinition } from './widgets';
+import { allWidgets, sizeClass, type WidgetDefinition } from './widgets';
 import { cmsWidgets } from './cmsWidgets';
 import { DashboardSaveError, loadDashboard, placementsOf, saveDashboard } from './dashboardStore';
 import { addWidget, removeWidget, setSettings as setPlacementSettings, withoutMissing } from './dashboard.mjs';
 import type { Placement, StoredDashboard } from './dashboard.mjs';
 import { cardAt, moveBy, moveOnto } from './dashboardMoves.mjs';
 import type { RepoFile } from './github';
-import { SiteCard, SiteMenuDivider } from './themeUi';
+import { SiteCard, SiteMenuDivider, siteCardClass } from './themeUi';
 import { Button, IconButton, Menu, MenuItem } from './ui';
 import { materialIcon } from './icon';
 
@@ -136,6 +136,18 @@ export const saveErrorText = {
   failed: t.dashboard.notSavedFailed,
 } satisfies Record<DashboardSaveError['kind'], string>;
 
+export function WidgetTile({ definition, children }: { definition: WidgetDefinition; children: ReactNode }) {
+  return (
+    <section
+      aria-label={definition.label}
+      data-tone={definition.tone}
+      className={`${siteCardClass('filled')} mo-editor-widget mo-editor-widget-slot ${sizeClass(definition.size)}`}
+    >
+      {children}
+    </section>
+  );
+}
+
 type Drag = { id: string; dx: number; dy: number; over: string | null };
 
 export function EditableCards({
@@ -200,7 +212,7 @@ export function EditableCards({
   const open = at === -1 ? null : shown[at];
   return (
     <>
-      <div ref={grid} className="mo-staggered-grid mo-editor-settings-dashboard-grid">
+      <div ref={grid} className="mo-editor-widgets mo-editor-settings-dashboard-grid">
         {shown.map(({ placement, definition }) => {
           const dragging = drag?.id === placement.id;
           return (
@@ -212,7 +224,7 @@ export function EditableCards({
               aria-label={definition.label}
               data-card={placement.id}
               style={dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
-              className={`${spanClass(definition.span)} mo-editor-widget-card ${
+              className={`${sizeClass(definition.size)} mo-editor-widget-card ${
                 drag?.over === placement.id ? 'mo-editor-widget-target' : ''
               }`}
             >
@@ -232,7 +244,9 @@ export function EditableCards({
                   onClick={(e) => setMenu(menu?.id === placement.id ? null : { id: placement.id, anchor: e.currentTarget })}
                 />
               </div>
-              <div className="mo-editor-widget-body">{draw(placement, definition)}</div>
+              <div className="mo-editor-widget-body">
+                <WidgetTile definition={definition}>{draw(placement, definition)}</WidgetTile>
+              </div>
             </SiteCard>
           );
         })}
