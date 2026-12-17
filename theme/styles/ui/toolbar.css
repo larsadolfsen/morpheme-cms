@@ -197,6 +197,12 @@
       translate var(--mo-sys-motion-spring-fast-spatial),
       visibility var(--mo-sys-motion-spring-fast-spatial);
   }
+  /* Its own transition part, so it does not slide or fade with the page between screens: it stays where it is (the old and the new one are the same picture). */
+  ::view-transition-old(mo-page-toolbar),
+  ::view-transition-new(mo-page-toolbar) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
   /* Only on a phone unless [data-all-sizes]; with the site's action bar on the page (a phone) it is the action bar that stands there (site-action.css). */
   @media (width >= 37.5rem) {
     [data-page-toolbar]:not([data-all-sizes]) {
