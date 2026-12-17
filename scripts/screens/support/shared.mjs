@@ -41,7 +41,12 @@ async function inBlockRow(page, name, blockLevel = BLOCK_TOOLS.includes(name)) {
 export async function leaveBlock(page, how = 'click', selector = '.ProseMirror > p') {
   const text = page.locator(selector).first();
   const box = await text.boundingBox();
-  await text[how]({ position: { x: box.width - 4, y: box.height / 2 } });
+  const right = { x: box.width - 4, y: box.height / 2 };
+  const covered = await page.evaluate(
+    ([x, y]) => !!document.elementFromPoint(x, y)?.closest('.mo-site-block-row'),
+    [box.x + right.x, box.y + right.y],
+  );
+  await text[how]({ position: covered ? { x: 4, y: right.y } : right });
 }
 
 export async function pressTool(page, name, how = 'click') {

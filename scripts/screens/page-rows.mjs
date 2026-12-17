@@ -1194,9 +1194,9 @@ async function checkChangeTo(width, height) {
   await page.waitForTimeout(500);
   if (!(await page.locator('.mo-editor-inline-list').count()) || !(await hasIcon()))
     problems.push(`${label}: Ctrl+Z after Change type did not give the List back with its icon`);
-  await page.locator('[data-row="0"] [data-field="title"]').click();
+  await page.locator('[data-row="0"] [data-field="title"]').focus();
   await changeTo('Steps');
-  await page.locator('[data-row="0"] [data-field="title"]').click();
+  await page.locator('[data-row="0"] [data-field="title"]').focus();
   await changeTo('List');
   if (!(await hasIcon())) problems.push(`${label}: List → Steps → List lost the first row's icon`);
   if (JSON.stringify(await rows('title')) !== was)
