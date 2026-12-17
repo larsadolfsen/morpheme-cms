@@ -22,7 +22,7 @@ A card is a link or a container:
 
 The cards are items of a `ul`, named by the heading right above the block:
 
-```html
+```html live
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>

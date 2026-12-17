@@ -16,8 +16,11 @@ Its names in the markup and the theme:
 
 A button with a `target` is an `a` element. A button that does something on the page, like a cookie banner's answer, is a `button` element:
 
-```html
+```html live
 <a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>
+```
+
+```html
 <button type="button" class="mo-button mo-is-outlined">No, thanks</button>
 ```
 

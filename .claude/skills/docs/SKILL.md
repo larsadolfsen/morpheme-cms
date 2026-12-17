@@ -69,6 +69,7 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Write for every site and every theme: never write "the theme draws" or "the theme chooses". Examples use made-up, neutral content and names, never a real person or site.
 - A variant file has a complete example of its own: the HTML it renders and the tokens a theme overrides. Never show one variant's code on another variant's page.
 - Describe how the CMS works or should work, never one site's content.
+- A copyable HTML example that renders from Morpheme's own markup is a fence with the language `html live`. morpheme.dev shows it as the live HTML block, then as its source, and any other reader sees an ordinary `html` fence, so there is one copy. It is cleaned like any text, so leave out what is removed (`button`, `script`, `style`, `iframe`, `svg`, `dialog`) and show those in a plain `html` fence. Never put a Material 3 deviation or the editor's markup in one.
 - A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
 - Check every page against the live m3.material.io tabs. Record each departure, with its reason, in `.claude/skills/material-3/deviations.md`, never on morpheme.dev: Morpheme builds on Material 3, but its design is its own. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
