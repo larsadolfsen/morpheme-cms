@@ -13,6 +13,8 @@ import {
   pressMore,
   pressTool,
   leaveBlock,
+  toBlock,
+  toItem,
 } from './support/shared.mjs';
 
 async function checkCardBar(width, height = 800) {
@@ -120,6 +122,7 @@ async function checkBlockBar(width, height = 800) {
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await page.keyboard.type('Typed row');
   await page.waitForTimeout(300);
+  await toItem(page);
   const { bar, more, names } = await barTools(page);
   const group = await page.evaluate(() =>
     [...document.querySelectorAll('.mo-editor-tools [role=group]')].map((g) => g.getAttribute('aria-label')),
@@ -132,10 +135,12 @@ async function checkBlockBar(width, height = 800) {
   const small = await barSmallTargets(page, width < 600);
   if (small.length) problems.push(`${label}: a target of the block's bar is under 48 dp (${small})`);
   const order = ['Add below', 'Add above', 'Edit'];
-  const seen = names.filter((n) => order.includes(n));
+  const seen = [...bar.filter((b) => !b.floating).map((b) => b.label), ...more.map((m) => m.label)].filter((n) => order.includes(n));
   if (seen.join() !== order.filter((n) => seen.includes(n)).join())
     problems.push(`${label}: the block's tools read ${seen.join(', ')}, not in the order ${order.join(', ')}`);
-  if (names.indexOf('Add below') > names.indexOf('Add above')) problems.push(`${label}: Add below does not come before Add above`);
+  const own = [...bar.filter((b) => !b.floating).map((b) => b.label), ...more.map((m) => m.label)];
+  if (own.indexOf('Add below') > own.indexOf('Add above')) problems.push(`${label}: Add below does not come before Add above`);
+  await toBlock(page);
   const listRow = await page
     .locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
@@ -1197,7 +1202,7 @@ async function checkSelectionBox() {
     if (small) problems.push(`${label}: ${small} selection boxes are smaller than 48 x 48`);
     await page.waitForTimeout(900);
     const look = await rows.nth(1).evaluate((r) => {
-      const own = r.closest('.mo-list__segmented > li') ?? r;
+      const own = r.closest('.mo-is-segmented > li') ?? r;
       const segmented = own !== r;
       const probe = document.createElement('div');
       probe.style.background = segmented
@@ -1330,7 +1335,7 @@ async function checkRowSwipeScrolls(width = 375) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   await page.evaluate(() => (location.hash = '#src/content/pages/blocks-lists.md'));
-  const rows = page.locator('.mo-site-block-card ul.mo-list__expand .mo-list__item-expand-summary');
+  const rows = page.locator('.mo-site-block-card ul.mo-is-expand .mo-list__item-expand-summary');
   await rows.first().waitFor({ timeout: 30_000 });
   await rows.first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
@@ -1439,6 +1444,7 @@ async function checkBlockRowMove() {
     await target.scrollIntoViewIfNeeded();
     await target.locator('[data-field]').first().click();
     await page.waitForTimeout(600);
+    await toBlock(page);
   };
   const press = async (page, dir, keyboard) => {
     const button = page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row="${dir}"]`);

@@ -1,5 +1,5 @@
 /*
-  Cards: the Card component (.mo-card, its three kinds and the media), the Cards block, the Price cards (Plans) block, the card grid
+  Cards: the Card component (.mo-elevated-card, .mo-filled-card, .mo-outlined-card and the media), the Cards block, the Price cards (Plans) block, the card grid
   (.mo-staggered-grid, one gutter apart) and the Carousel. Moved here from ui.css and blocks.css with their rules unchanged and in the
   order they had; imported by base.css between ui.css and blocks.css, in the same layer, so the Card's rules still come before the blocks' (a block's rule wins over the Card's, as it did).
 */
@@ -193,7 +193,7 @@
     /* Its text's layout (padding that follows the clip) stays inside it. */
     contain: layout;
     border-radius: var(--mo-comp-carousel-item-container-shape, var(--mo-comp-block-radius));
-    background: var(--mo-comp-carousel-item-surface, var(--mo-comp-block-tint));
+    background: var(--mo-comp-carousel-item-container-color, var(--mo-comp-block-tint));
     clip-path: inset(
       0 var(--mo-comp-carousel-mask-inset, 0px) round var(--mo-comp-carousel-item-container-shape, var(--mo-comp-block-radius))
     );
@@ -264,7 +264,7 @@
     }
   }
 
-  /* "Cards": Material 3's cards (.mo-card in ui.css: outlined, filled or elevated), each with an icon, an image, a video or nothing at
+  /* "Cards": Material 3's cards (the card, ui.css: outlined, filled or elevated), each with an icon, an image, a video or nothing at
      the top and either a link (the whole card) or buttons, two side by side from small screens (cards/LinkCards.tsx). */
   .mo-block-cards {
     display: grid;
@@ -288,19 +288,21 @@
       border-color var(--mo-sys-motion-spring-default-effects),
       box-shadow var(--mo-sys-motion-spring-default-effects);
   }
-  .mo-block-cards__card:where(.mo-card).mo-is-outlined {
+  .mo-block-cards__card:where(.mo-outlined-card) {
     border-color: var(--mo-comp-outlined-card-outline-color, var(--mo-comp-block-line));
   }
   /* A card of the Cards block on the Card's parts (LinkCards.tsx): its text fills the card, so the link at the end and the buttons are at the bottom
      and the cards of a row are as high as the tallest. */
-  .mo-block-cards__card > .mo-card__body {
+  .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
     flex: 1;
   }
-  .mo-block-cards__card > .mo-card__body > .mo-card__content {
+  .mo-block-cards__card
+    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+    > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) {
     margin-top: auto;
     padding-top: var(--mo-comp-card-action-gap, 1rem);
   }
-  .mo-block-cards__card .mo-card__content > .mo-block-cards__card-more {
+  .mo-block-cards__card :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) > .mo-block-cards__card-more {
     margin-top: 0;
     padding-top: 0;
   }
@@ -351,7 +353,7 @@
     background: var(--mo-comp-block-tint);
     aspect-ratio: 3 / 2;
   }
-  .mo-block-cards__card .mo-card__media img,
+  .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img,
   .mo-block-cards__card-picture img {
     display: block;
     width: 100%;
@@ -393,16 +395,7 @@
     line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem);
     color: var(--mo-comp-block-muted);
   }
-  .mo-block-cards__primary .mo-block-cards__card {
-    color: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-  }
-  .mo-block-cards__secondary .mo-block-cards__card {
-    color: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-  }
-  .mo-block-cards__tertiary .mo-block-cards__card {
-    color: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-  }
-  :is(.mo-block-cards__primary, .mo-block-cards__secondary, .mo-block-cards__tertiary)
+  .mo-block-cards.mo-is-colored
     :is(.mo-block-cards__card-icon, .mo-block-cards__card-text, .mo-block-cards__card-subhead, .mo-block-cards__card-more) {
     color: inherit;
   }
@@ -410,7 +403,7 @@
     display: grid;
     gap: var(--mo-comp-card-gap);
   }
-  /* A big price, an elevated card (.mo-card in ui.css). */
+  /* A big price, an elevated card (the card, ui.css). */
   .mo-block-pricecards__card {
     display: flex;
     flex-direction: column;
@@ -470,7 +463,9 @@
     a.mo-block-cards__card:hover .mo-block-cards__card-arrow {
       translate: 0.25rem 0;
     }
-    a.mo-block-cards__card:hover :is(.mo-block-cards__card-picture, .mo-card__media) img {
+    a.mo-block-cards__card:hover
+      :is(.mo-block-cards__card-picture, :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media))
+      img {
       scale: 1.03;
     }
   }
@@ -497,7 +492,7 @@
 
   /* "Price cards" (pricecards/View.tsx): the cards side by side, as many columns as there are cards where the block has
      room for them (it is a container: two from 34rem, three from 40rem, four from 56rem; four two by two before that),
-     else under each other. Each card an outlined card (.mo-card in ui.css): its name, its price large with what it is for
+     else under each other. Each card an outlined card (the card, ui.css): its name, its price large with what it is for
      beside it, its text, what is included under a line (.mo-block-checklist) and its button at the bottom in the card's
      width, so the buttons of cards side by side are in line; the highlighted one with an edge in the accent and its
      label in a pill in the accent over its name. */
@@ -540,13 +535,17 @@
   }
   /* On the Card's parts (pricecards/View.tsx): the text fills the card so the buttons are at the bottom, in the card's width; the label is the card's
      icon part, the price its subhead (in the price's own type). */
-  .mo-block-pricecards__plan > .mo-card__body {
+  .mo-block-pricecards__plan > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
     flex: 1;
   }
-  .mo-block-pricecards__plan .mo-card__icon > .mo-block-pricecards__plan-badge {
+  .mo-block-pricecards__plan
+    :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon)
+    > .mo-block-pricecards__plan-badge {
     margin-bottom: 0;
   }
-  .mo-block-pricecards__plan .mo-card__subhead > .mo-block-pricecards__plan-price {
+  .mo-block-pricecards__plan
+    :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead)
+    > .mo-block-pricecards__plan-price {
     margin: 0;
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
@@ -556,7 +555,9 @@
   .mo-block-pricecards__plan .mo-block-pricecards__plan-amount {
     color: var(--mo-comp-block-text);
   }
-  .mo-block-pricecards__plan .mo-card__actions > .mo-block-pricecards__plan-buttons {
+  .mo-block-pricecards__plan
+    :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions)
+    > .mo-block-pricecards__plan-buttons {
     flex: 1 1 100%;
   }
   .mo-is-featured {
@@ -626,7 +627,7 @@
   @media (prefers-reduced-motion: reduce) {
     .mo-block-cards__card,
     .mo-block-cards__card-arrow,
-    .mo-block-cards__card .mo-card__media img,
+    .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img,
     .mo-block-cards__card-picture img {
       transition: none;
     }

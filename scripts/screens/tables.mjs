@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, shots, site } from './support/context.mjs';
-import { barTools, onTestPage, pressInsert, pressMore, pressTool, saveOrClose, leaveBlock } from './support/shared.mjs';
+import { barTools, onTestPage, pressInsert, pressMore, pressTool, saveOrClose, leaveBlock, toItem } from './support/shared.mjs';
 
 async function checkInlineTable(width, height) {
   const label = `${width}px inline table`;
@@ -51,6 +51,7 @@ async function checkInlineTable(width, height) {
   if (one.header !== 1) problems.push(`${label}: expected a header row of 1 th cell, got ${one.header}`);
   if (one.extra || one.faded) problems.push(`${label}: the table has "Next row", "Next column" or "Add row" in it`);
   if (one.outline !== 'dotted') problems.push(`${label}: the active cell has outline ${one.outline}, not dotted`);
+  await toItem(page);
   const tableTools = await barTools(page);
   for (const name of ['Add row above', 'Add row below', 'Add column before', 'Add column after'])
     if (!tableTools.names.includes(name)) problems.push(`${label}: the bar and its ⋮ have no "${name}"`);
@@ -256,7 +257,7 @@ async function checkTableRadius(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const got = await page.evaluate(() => {
-    const card = document.querySelector('.mo-card.mo-block-cards__card');
+    const card = document.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card).mo-block-cards__card');
     const host = card?.parentElement;
     if (!host) return null;
     const box = document.createElement('div');

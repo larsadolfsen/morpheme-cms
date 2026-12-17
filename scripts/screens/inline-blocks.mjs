@@ -13,6 +13,7 @@ import {
   ratioOf,
   saveOrClose,
   leaveBlock,
+  toItem,
 } from './support/shared.mjs';
 import { shortfall } from './support/statement.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
@@ -116,7 +117,7 @@ async function checkIconSlots(width, height, { name, hint, field = 'title' }) {
     problems.push(`${label}: the second row is not active`);
   if ((await controlOf(0).count()) !== 1) problems.push(`${label}: a row with an icon that is not active has no icon control`);
   else {
-    await controlOf(0).click();
+    await controlOf(0).click({ position: { x: 3, y: 12 } });
     await page.waitForTimeout(400);
     const opened =
       name === 'buttons' ? page.getByRole('group', { name: 'Icon', exact: true }).last() : page.locator('.mo-editor-media-panel').last();
@@ -271,7 +272,7 @@ async function checkListDesigns(width, height) {
       await pressMore(page, 'Edit');
       await chooseOption(page, 'Segmented');
       await saveOrClose(page, 'last');
-      await page.locator('.mo-list__segmented, .mo-block-accordion__segmented').first().waitFor({ timeout: 8000 });
+      await page.locator('.mo-is-segmented').first().waitFor({ timeout: 8000 });
     }
     await page.locator('[data-add-row]').waitFor({ timeout: 8000 });
     const got = await page.evaluate(
@@ -526,6 +527,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
   }
   await page.keyboard.type('First');
   await page.waitForTimeout(300);
+  await toItem(page);
   const state = () =>
     page.evaluate(() => ({
       rows: document.querySelectorAll('.mo-editor-inline-list-row[data-row]:not(.mo-editor-inline-list-row-next)').length,
@@ -534,10 +536,12 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       outline: getComputedStyle(document.querySelector('.mo-editor-inline-list-row-active')).outlineStyle,
       background: getComputedStyle(document.querySelector('.mo-editor-inline-list-row-active')).backgroundColor,
       activeRow: document.querySelector('.mo-editor-inline-list-row-active').dataset.row,
-      bar: [...document.querySelectorAll('.mo-editor-tools button')].map((b) => ({
-        label: b.getAttribute('aria-label'),
-        svg: !!b.querySelector('svg path'),
-      })),
+      bar: [...document.querySelectorAll('.mo-editor-tools button, .mo-site-block-row-item:not(.mo-site-block-row-hover) button')].map(
+        (b) => ({
+          label: b.getAttribute('aria-label'),
+          svg: !!b.querySelector('svg path'),
+        }),
+      ),
       dropdowns: [...document.querySelectorAll('.mo-editor-tools button')]
         .filter((b) => b.textContent.trim() || b.querySelector('svg[width="12"]'))
         .map((b) => b.getAttribute('aria-label')),
@@ -557,7 +561,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       const out = {};
       const row = document.querySelector('.mo-editor-inline-list-row-active');
       const top = row.closest('.ProseMirror > *');
-      for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+      for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
         top.setAttribute('data-section-color', color);
         top.setAttribute('data-section-box', 'only');
         const field = row.querySelector('.mo-editor-inline-list-field');
@@ -760,6 +764,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
   }
+  if (!(await page.locator('[data-add-row], [data-add-button], [data-add-feature]').count())) await toItem(page);
   const adds = await page.locator('[data-add-row], [data-add-button], [data-add-feature]').evaluateAll((bs) =>
     bs.map((b) => {
       const r = b.getBoundingClientRect();
@@ -790,6 +795,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       problems.push(`${label}: "${add}" tapped on a touch screen is not quiet on a touch screen (${JSON.stringify(sticky)})`);
     await session.send('Emulation.setEmulatedMedia', { features: [] });
   }
+  if (!(await page.locator('[data-add-row]').count())) await toItem(page);
   await page.click('[data-add-row]');
   await page.waitForTimeout(300);
   const two = await state();

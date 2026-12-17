@@ -1,12 +1,17 @@
 import type { EditorAction } from './actions';
 import type { BlockBarState } from './blockBar';
 
+const FLOATING_TOOLS_MAX = 4;
+export const floatsAbove = (actions: readonly { kind: string }[]) =>
+  actions.length > 0 && actions.length <= FLOATING_TOOLS_MAX && !actions.some((a) => TABLE.has(a.kind));
+
 const ICONS: Record<string, string | undefined> = {
   up: 'arrow_upward',
   down: 'arrow_downward',
   above: 'vertical_align_top',
   below: 'vertical_align_bottom',
   link: 'link',
+  type: 'category',
   'align-left': 'format_align_left',
   'align-center': 'format_align_center',
   'align-right': 'format_align_right',
@@ -64,6 +69,7 @@ export function blockActionsOf(state: BlockBarState, order: readonly string[]): 
       run: () => item.action(false),
     });
   });
+  const floating = floatsAbove(state.actions);
   const tools: { order: number; make: () => EditorAction }[] = [];
   for (const a of state.actions) {
     const kind = a.kind as string;
@@ -76,7 +82,9 @@ export function blockActionsOf(state: BlockBarState, order: readonly string[]): 
         label: a.label,
         icon: ICONS[kind],
         group,
-        where: { bar: { context: 'block', order: Math.max(0, order.indexOf(kind)) } },
+        where: floating
+          ? { row: { order: 10 + Math.max(0, order.indexOf(kind)) } }
+          : { bar: { context: 'block', order: Math.max(0, order.indexOf(kind)) } },
         pressed: a.pressed === undefined ? undefined : () => !!a.pressed,
         state: () => (a.disabled ? 'disabled' : 'enabled'),
         reason: () => a.reason,

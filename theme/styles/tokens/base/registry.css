@@ -93,137 +93,137 @@
 @property --mo-sys-color-error {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ba1a1a;
+  initial-value: #a83836;
 }
 @property --mo-sys-color-error-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffdad6;
+  initial-value: #fa746f;
 }
 @property --mo-sys-color-inverse-on-surface {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f0f0f7;
+  initial-value: #9c9ca2;
 }
 @property --mo-sys-color-inverse-primary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #adc7ff;
+  initial-value: #b0c7f9;
 }
 @property --mo-sys-color-inverse-surface {
   syntax: '<color>';
   inherits: true;
-  initial-value: #2f3036;
+  initial-value: #0d0e12;
 }
 @property --mo-sys-color-on-error {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #fff7f6;
 }
 @property --mo-sys-color-on-error-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #93000a;
+  initial-value: #6e0a12;
 }
 @property --mo-sys-color-on-primary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #f9f8ff;
 }
 @property --mo-sys-color-on-primary-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #2a4678;
+  initial-value: #29406a;
 }
 @property --mo-sys-color-on-primary-fixed {
   syntax: '<color>';
   inherits: true;
-  initial-value: #001a41;
+  initial-value: #122b54;
 }
 @property --mo-sys-color-on-primary-fixed-variant {
   syntax: '<color>';
   inherits: true;
-  initial-value: #2a4678;
+  initial-value: #324973;
 }
 @property --mo-sys-color-on-secondary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #f9f8ff;
 }
 @property --mo-sys-color-on-secondary-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3f4759;
+  initial-value: #4a5264;
 }
 @property --mo-sys-color-on-secondary-fixed {
   syntax: '<color>';
   inherits: true;
-  initial-value: #131b2c;
+  initial-value: #373f51;
 }
 @property --mo-sys-color-on-secondary-fixed-variant {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3f4759;
+  initial-value: #545b6e;
 }
 @property --mo-sys-color-on-surface {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1a1b20;
+  initial-value: #2f323a;
 }
 @property --mo-sys-color-on-surface-variant {
   syntax: '<color>';
   inherits: true;
-  initial-value: #44474f;
+  initial-value: #5c5f68;
 }
 @property --mo-sys-color-on-tertiary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #fef7ff;
 }
 @property --mo-sys-color-on-tertiary-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #583e5b;
+  initial-value: #54436b;
 }
 @property --mo-sys-color-on-tertiary-fixed {
   syntax: '<color>';
   inherits: true;
-  initial-value: #29132d;
+  initial-value: #403157;
 }
 @property --mo-sys-color-on-tertiary-fixed-variant {
   syntax: '<color>';
   inherits: true;
-  initial-value: #583e5b;
+  initial-value: #5d4d75;
 }
 @property --mo-sys-color-outline {
   syntax: '<color>';
   inherits: true;
-  initial-value: #74777f;
+  initial-value: #787a84;
 }
 @property --mo-sys-color-outline-variant {
   syntax: '<color>';
   inherits: true;
-  initial-value: #c4c6d0;
+  initial-value: #afb1bc;
 }
 @property --mo-sys-color-primary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #435e91;
+  initial-value: #495f8b;
 }
 @property --mo-sys-color-primary-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d8e2ff;
+  initial-value: #b0c7f9;
 }
 @property --mo-sys-color-primary-fixed {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d8e2ff;
+  initial-value: #b0c7f9;
 }
 @property --mo-sys-color-primary-fixed-dim {
   syntax: '<color>';
   inherits: true;
-  initial-value: #adc7ff;
+  initial-value: #a2b9ea;
 }
 @property --mo-sys-color-scrim {
   syntax: '<color>';
@@ -233,7 +233,7 @@
 @property --mo-sys-color-secondary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #565e71;
+  initial-value: #575f72;
 }
 @property --mo-sys-color-secondary-container {
   syntax: '<color>';
@@ -248,7 +248,7 @@
 @property --mo-sys-color-secondary-fixed-dim {
   syntax: '<color>';
   inherits: true;
-  initial-value: #bfc6dc;
+  initial-value: #ccd4ea;
 }
 @property --mo-sys-color-shadow {
   syntax: '<color>';
@@ -258,27 +258,27 @@
 @property --mo-sys-color-surface {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f9f9ff;
+  initial-value: #faf9fe;
 }
 @property --mo-sys-color-surface-bright {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f9f9ff;
+  initial-value: #faf9fe;
 }
 @property --mo-sys-color-surface-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ededf4;
+  initial-value: #ededf6;
 }
 @property --mo-sys-color-surface-container-high {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e8e7ee;
+  initial-value: #e7e8f1;
 }
 @property --mo-sys-color-surface-container-highest {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e2e2e9;
+  initial-value: #e0e2ed;
 }
 @property --mo-sys-color-surface-container-low {
   syntax: '<color>';
@@ -293,27 +293,27 @@
 @property --mo-sys-color-surface-dim {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d9d9e0;
+  initial-value: #d8d9e4;
 }
 @property --mo-sys-color-tertiary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #715574;
+  initial-value: #685781;
 }
 @property --mo-sys-color-tertiary-container {
   syntax: '<color>';
   inherits: true;
-  initial-value: #fbd7fc;
+  initial-value: #e4ceff;
 }
 @property --mo-sys-color-tertiary-fixed {
   syntax: '<color>';
   inherits: true;
-  initial-value: #fbd7fc;
+  initial-value: #e4ceff;
 }
 @property --mo-sys-color-tertiary-fixed-dim {
   syntax: '<color>';
   inherits: true;
-  initial-value: #debcdf;
+  initial-value: #d6c0f1;
 }
 @property --mo-sys-density-step {
   syntax: '<length>';

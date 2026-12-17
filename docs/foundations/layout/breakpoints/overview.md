@@ -94,7 +94,7 @@ The header, footer, and sidebar globals, and the menu, have `breakpoints` too, w
 }
 ```
 
-The sidebar shows only on a template that has `sidebar: true`. See [Templates](../../../develop/content-types.md#templates).
+The sidebar shows only on a layout that has `sidebar: true`. See [Layouts](../../../develop/content-types.md#layouts).
 
 ## Read more
 

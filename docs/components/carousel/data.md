@@ -20,7 +20,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
 | `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `bolt` |
 | `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
-| `containerColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary-container` |
+| `containerColor` | `ListItem` | Text | No | A container color from [Color pairs](../../develop/data-model.md#color-pairs), like `tertiary-container` |
 | `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
 | `name` | `item` | Text | Yes | The brief text, as plain text |
 | `disambiguatingDescription` | `item` | Text | No | The subhead, one short line |

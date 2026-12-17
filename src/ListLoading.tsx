@@ -45,7 +45,7 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
                   ))}
                 </ul>
               ) : (
-                <ul className="mo-list mo-is-not-prose mo-list__segmented mo-list__dividers-none">
+                <ul className="mo-list mo-is-not-prose mo-is-segmented mo-list__dividers-none">
                   {Array.from({ length: count }, (_, i) => (
                     <li key={i}>
                       <div className="mo-list__item-container mo-list__item-two-line">

@@ -20,6 +20,7 @@ import {
   saveOrClose,
   chooseKind,
   leaveBlock,
+  toBlock,
 } from './support/shared.mjs';
 
 const markOffset = (page) =>
@@ -109,7 +110,7 @@ async function checkBlockRow(width, options = {}) {
     const r = card.getBoundingClientRect();
     const rowEl = card.querySelector(':scope > .mo-site-block-row');
     const probe = document.createElement('div');
-    probe.className = 'mo-card mo-is-outlined';
+    probe.className = 'mo-outlined-card';
     card.parentElement.append(probe);
     const want = getComputedStyle(probe);
     const have = getComputedStyle(card);
@@ -156,6 +157,7 @@ async function checkBlockRow(width, options = {}) {
       return { background: c.backgroundColor, radius: c.borderTopLeftRadius, w: e.getBoundingClientRect().width };
     });
   };
+  await toBlock(page);
   const probeIcon = page.locator('[data-probe="icon"]');
   await page.evaluate(() => {
     const probe = document.createElement('button');
@@ -717,9 +719,9 @@ async function checkEmptyHint() {
             problems.push(`${name}: the Main heading's Section settings offer a background image`);
           if (!(await sheet.getByText('Width', { exact: true }).count()))
             problems.push(`${name}: the Main heading's Section settings have no Width`);
-          await page.getByText('Primary', { exact: true }).first().click();
+          await page.getByText('Primary container', { exact: true }).first().click();
           await saveOrClose(page);
-          await page.waitForSelector('.ProseMirror [data-section-color="primary"]', { timeout: 10_000 });
+          await page.waitForSelector('.ProseMirror [data-section-color="primary-container"]', { timeout: 10_000 });
           await page.waitForTimeout(300);
         }
         const line = await page.evaluate(() => {
@@ -1217,9 +1219,9 @@ async function checkChangeTo(width, height) {
   await page.waitForTimeout(500);
   if (!(await page.locator('.mo-editor-inline-list').count()) || !(await hasIcon()))
     problems.push(`${label}: Ctrl+Z after Change type did not give the List back with its icon`);
-  await page.locator('[data-row="0"] [data-field="title"]').click();
+  await page.locator('[data-row="0"] [data-field="title"]').focus();
   await changeTo('Steps');
-  await page.locator('[data-row="0"] [data-field="title"]').click();
+  await page.locator('[data-row="0"] [data-field="title"]').focus();
   await changeTo('List');
   if (!(await hasIcon())) problems.push(`${label}: List → Steps → List lost the first row's icon`);
   if (JSON.stringify(await rows('title')) !== was)
@@ -1301,7 +1303,7 @@ async function checkPageLeftEdge(width) {
           range.selectNodeContents(n);
           first = n.textContent.trim() ? ([...range.getClientRects()].find((q) => q.width) ?? null) : null;
         }
-        if (c.matches('.mo-block-list:not(.mo-list__segmented), .mo-block-accordion:not(.mo-block-accordion__segmented)')) {
+        if (c.matches('.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-is-segmented)')) {
           if (Math.abs(left - (text - 16)) > 1)
             out.push(`plain list ${c.className.toString().slice(0, 30)} at ${left}, not 16 dp before the text column ${text}`);
           continue;

@@ -67,7 +67,7 @@ test('each entry is in one place only, with the order of that place', () => {
   const all = blockActionsOf(list(), ORDER);
   for (const a of all) assert.equal(Object.keys(a.where).filter((k) => ['bar', 'more', 'row'].includes(k)).length, 1, a.id);
   assert.equal(all.find((a) => a.id === 'block.move-down').where.row.order, 1);
-  assert.equal(all.find((a) => a.id === 'block.below').where.bar.order, ORDER.indexOf('below'));
+  assert.equal(all.find((a) => a.id === 'block.below').where.row.order, 10 + ORDER.indexOf('below'));
   assert.equal(all.find((a) => a.id === 'block.menu.remove').where.more.order, 1);
 });
 

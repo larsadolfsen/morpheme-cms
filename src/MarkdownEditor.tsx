@@ -349,6 +349,7 @@ type CardHost = HTMLElement & {
   refresh?: () => void;
   describe?: (focus?: EditFocus) => void;
   activeRow?: () => number | null;
+  blockSelected?: () => boolean;
 };
 function reopen(view: EditorView, k: number) {
   const el = partDOM(view, k);
@@ -402,12 +403,16 @@ const moves = (view: EditorView, place: () => number | null, locked: string[] = 
     if (i === null) return;
     const name = cardName(view, i);
     const part = partDOM(view, i);
-    const was =
-      ((part?.matches('.mo-site-block') ? part : part?.querySelector('.mo-site-block')) as CardHost | null)?.activeRow?.() ?? null;
+    const host = (part?.matches('.mo-site-block') ? part : part?.querySelector('.mo-site-block')) as CardHost | null;
+    const was = host?.activeRow?.() ?? null;
     const props = view.state.doc.child(i).attrs.props;
     if (was !== null && props) fresh.set(props, was);
+    else if (props && host?.blockSelected?.()) pickedBlocks.add(props);
     const at = move(view, i, by);
-    if (props) fresh.delete(props);
+    if (props) {
+      fresh.delete(props);
+      pickedBlocks.delete(props);
+    }
     if (at === null) return;
     reopen(view, at);
     const spot = spotOf(view.state.doc, at);
@@ -1524,6 +1529,7 @@ function undoSnackbar(text: string, undo: () => void) {
 }
 
 const fresh = new WeakMap<object, number>();
+const pickedBlocks = new WeakSet<object>();
 
 function blockCard(
   first: Node,
@@ -1581,13 +1587,16 @@ function blockCard(
   let mediaIsSet: (row: number) => boolean = () => true;
   let linkTo: ((row: number) => void) | null = null;
   let iconOf: number | null = null;
+  let typeOf: number | null = null;
   let mediaMode: 'panel' | 'kinds' | 'pick' | 'alt' = 'panel';
   const settings = () => {
     iconOf = null;
+    typeOf = null;
     dynOpen = false;
     syncRow(true);
   };
   let dynSelected = false;
+  let level: 'item' | 'block' = 'block';
   let dynOpen = false;
   let dropped = false;
   let stopAway = () => {};
@@ -1618,7 +1627,10 @@ function blockCard(
     }
   };
   const change = (c: Change) => {
-    if ('active' in c) active = c.active ?? null;
+    if ('active' in c) {
+      if ((c.active ?? null) !== typeOf) typeOf = null;
+      active = c.active ?? null;
+    }
     if (active !== null) dynOpen = false;
     if ('focus' in c) focus = c.focus ?? null;
     if ('col' in c) col = c.col ?? null;
@@ -1687,6 +1699,7 @@ function blockCard(
             }}
             onIcon={(row) => {
               iconOf = row;
+              typeOf = null;
               mediaMode = mediaIsSet(row) ? 'panel' : 'kinds';
               if (active !== row) change({ active: row, focus: null });
               syncRow(true);
@@ -1837,6 +1850,8 @@ function blockCard(
     const linkName = spec!.settings ? undefined : spec!.link;
     const slotNames = spec!.media ?? (spec!.icon ? [spec!.icon] : []);
     const itemFields = rowFieldsOf(itemNames);
+    const typedNames = spec!.typed ?? [];
+    const typedFields = rowFieldsOf(typedNames);
     const iconFields = rowFieldsOf(slotNames.filter((n) => n !== spec!.itemMedia)).map((f) => ({ ...f, iconsOpen: true }));
     const blockNames = spec!.blockMedia ?? [];
     const blockFields = (block?.fields ?? []).filter((f) => blockNames.includes(f.name));
@@ -1933,6 +1948,46 @@ function blockCard(
           : []),
       ];
     };
+    const pickBlock = () => {
+      level = 'block';
+      active = null;
+      col = null;
+      focus = null;
+      iconOf = null;
+      dynSelected = true;
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      draw();
+    };
+    dom.addEventListener(
+      'pointerdown',
+      (e) => {
+        const target = e.target;
+        if (!(target instanceof Element) || target.closest('.mo-site-block-row, .mo-site-block-handle, .mo-site-block-mark')) return;
+        if (single || !card.contains(target)) return;
+        if (!target.closest('[data-row]')) {
+          if (target.closest('button, a, input, textarea, select')) return;
+          return pickBlock();
+        }
+        level = 'item';
+        setTimeout(() => bar?.refresh(active !== null || dynSelected));
+      },
+      true,
+    );
+    let tabbed = false;
+    const tabbing = (e: KeyboardEvent) => void (tabbed = e.key === 'Tab');
+    const pointing = () => void (tabbed = false);
+    document.addEventListener('keydown', tabbing, true);
+    document.addEventListener('pointerdown', pointing, true);
+    dom.addEventListener('focusin', (e) => {
+      const target = e.target;
+      if (!tabbed || single || !(target instanceof Element) || !target.closest('[data-row]') || level === 'item') return;
+      level = 'item';
+      setTimeout(() => bar?.refresh(active !== null || dynSelected));
+    });
+    if (pickedBlocks.has(node.attrs.props)) {
+      pickedBlocks.delete(node.attrs.props);
+      setTimeout(pickBlock);
+    }
     const rowActions = (): BarAction[] => itemActions();
     const itemActions = (): BarAction[] => {
       const list = rows();
@@ -1963,6 +2018,20 @@ function blockCard(
       return [
         ...((itemNames.length || linkName) && spec!.barLink !== false
           ? [{ kind: 'link' as const, label: spec!.texts.link ?? '', action: itemNames.length ? settings : () => void pickLink(i) }]
+          : []),
+        ...(typedNames.length
+          ? [
+              {
+                kind: 'type' as const,
+                label: spec!.texts.type ?? '',
+                action: () => {
+                  iconOf = null;
+                  typeOf = i;
+                  dynOpen = false;
+                  syncRow(true);
+                },
+              },
+            ]
           : []),
         ...(spec!.max === undefined || list.length < spec!.max
           ? [
@@ -2013,6 +2082,7 @@ function blockCard(
     };
     const openDynamic = () => {
       iconOf = null;
+      typeOf = null;
       active = null;
       focus = null;
       dynSelected = true;
@@ -2031,6 +2101,7 @@ function blockCard(
       if (!info) return;
       const none = part !== 'title' ? [{ label: t.blocks.rows.noField, value: '' }] : [];
       iconOf = null;
+      typeOf = null;
       dynSelected = true;
       dynOpen = false;
       asker()?.row(
@@ -2081,7 +2152,10 @@ function blockCard(
         const split = splitRow(menuItems().filter((it): it is CardItem => !!it));
         const state: BlockBarState = {
           name,
-          actions: rowActions(),
+          actions: single || level === 'item' ? rowActions() : [],
+          level: single ? 'item' : level,
+          item: () => dom.querySelector<HTMLElement>(`[data-row="${active}"]`),
+          selectBlock: single ? undefined : { label: t.text.selectThisBlock, action: pickBlock },
           edit: action && { label: t.common.edit, action },
           dynamic: canDynamic ? { label: t.blocks.rows.dynamicTip, on: isDynamic(), action: openDynamic } : undefined,
           row: { host: dom, items: split.row },
@@ -2096,9 +2170,10 @@ function blockCard(
     };
     (dom as CardHost).refresh = () => bar?.refresh(active !== null || dynSelected);
     (dom as CardHost).activeRow = () => active;
+    (dom as CardHost).blockSelected = () => dynSelected && active === null && level === 'block';
     syncRow = (open) => {
       const sheet = asker();
-      if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null)))
+      if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null) || typeOf === active))
         sheet.row(specOf(active), open || !compact());
     };
     const kindField = spec!.itemMedia ? rowFieldsOf([spec!.itemMedia])[0] : blockFields[0];
@@ -2216,6 +2291,13 @@ function blockCard(
     };
     const specOf = (i: number) => {
       const row = rows()[i] ?? {};
+      if (typeOf === i)
+        return {
+          headline: spec!.texts.type ?? '',
+          fields: typedFields,
+          value: valueOf(row, typedNames),
+          onChange: (v: BlockProps) => setItems(setFields(rows(), i, typedNames, v)),
+        };
       if (iconOf === i && spec!.media && kindField) return mediaSpecOf(i);
       if (iconOf === i)
         return {
@@ -2246,8 +2328,10 @@ function blockCard(
       active = null;
       col = null;
       iconOf = null;
+      typeOf = null;
       focus = null;
       dynSelected = false;
+      level = 'block';
       dynOpen = false;
       asker()?.row(null);
       const list = rows();
@@ -2266,6 +2350,8 @@ function blockCard(
     stopAway = () => {
       document.removeEventListener('pointerdown', away, true);
       document.removeEventListener('focusin', away, true);
+      document.removeEventListener('keydown', tabbing, true);
+      document.removeEventListener('pointerdown', pointing, true);
     };
   }
   const pointer = {};

@@ -6,7 +6,7 @@ A side sheet holds extra content at the side of the screen, like the sidebar bes
 - Two variants: standard, modal
 - On the site, the sidebar is a standard side sheet, stored once as the `sidebar` global
 - On a narrow screen, the sidebar follows the text
-- The sidebar shows only on a template with `sidebar: true`, and the editor changes it at every window size
+- The sidebar shows only on a layout with `sidebar: true`, and the editor changes it at every window size
 
 ## Variants
 

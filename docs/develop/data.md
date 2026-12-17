@@ -68,7 +68,7 @@ The storage and media contracts have ten operations between them: nine of `gatew
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
 | `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
-| `publish` | An `@id` | The published document and its blocks, once the cache is cleared. Publishing a template changes every page that uses it |
+| `publish` | An `@id` | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
 | `archive` | An `@id` | Done. Its blocks are archived with it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
@@ -79,8 +79,8 @@ The storage and media contracts have ten operations between them: nine of `gatew
 - **Errors:** a conflict on `save`, and the gateway's `denied` and `failed`, which any operation can return. See [A fixed shape](gateway.md#a-fixed-shape)
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
-- **Filter:** `list` takes the same `filter` a [collection](content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
-- **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, and saved blocks. A new content type needs no new operation
+- **Filter:** `list` takes the same `filter` a [collection](content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic block, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
+- **Every content type:** the same operations serve pages, posts, every app's content type, layouts, templates, collections, and change sets. A new content type needs no new operation
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
@@ -119,7 +119,7 @@ The provider doesn't implement the ten operations. It gives Morpheme a connectio
 
 A media provider is an app that connects Morpheme's media contract to a place for files, like Dropbox, a bucket, or an image service. An app for R2, a folder on the disk, or S3 is one. It's declared like a [storage provider](#storage-providers) and runs no code on the site: the gateway makes each request.
 
-| Operation | The provider's template | Does |
+| Operation | The provider's request template | Does |
 | :--- | :--- | :--- |
 | `put` | `put` | Saves a file under a path |
 | `delete` | `delete` | Removes the file at a path |
@@ -127,7 +127,7 @@ A media provider is an app that connects Morpheme's media contract to a place fo
 | `address` | `address` | The address the browser fetches a file from, like a CDN's, for a path. Without one, the site serves the file |
 | `transform` | `transform` | Optional. An address for the file at a width and a format |
 
-- **Transform:** a template that may use `{path}`, `{width}`, `{height}`, `{format}`, `{quality}`, and `{fit}`, like `https://cdn.example.com/{path}?w={width}&f={format}`. With one, the site asks for the sizes a block needs, from its `columnSpan` and `breakpoints`, in `avif` or `webp`, and writes them as `srcset`. Nothing is stored for them
+- **Transform:** a URL template that may use `{path}`, `{width}`, `{height}`, `{format}`, `{quality}`, and `{fit}`, like `https://cdn.example.com/{path}?w={width}&f={format}`. With one, the site asks for the sizes a block needs, from its `columnSpan` and `breakpoints`, in `avif` or `webp`, and writes them as `srcset`. Nothing is stored for them
 - **Without a transform:** Morpheme makes the smaller sizes itself when a file is uploaded, as WebP at the widths the layouts use, and saves them next to the original with `put`. The browser never has to downsize a file for the provider
 - **Originals stay:** the file a person uploaded is never changed. A transform reads it, and a copy is always a copy
 - **Permissions at install:** the editor lists the provider's hosts and says it reads and writes all of the site's files, public and private. Morpheme shows the permissions and takes no responsibility for the platform
@@ -137,7 +137,7 @@ A media provider is an app that connects Morpheme's media contract to a place fo
 ## Setup
 
 - **Choosing services:** the site's `src/site/config.ts` names the apps that fill in the gateway's contracts: its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: 'cloudflare'`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy contract](apps.md#the-deploy-contract). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
-- **Tables:** `morpheme setup` creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`. It records the data model's version in the `site` row, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
+- **Tables:** `morpheme setup` creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`. It records the data model's version in `schemaVersion` on the `site` row, like `"1"`, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
 - **Changes to the data model:** `morpheme setup` changes the tables, and `morpheme migrate` rewrites the documents that use an older form of a block. Both run before the new version of the site goes live
 - **On your computer:** `morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`, so you need no account at a host
 
@@ -171,7 +171,9 @@ The editor, the MCP server, and apps save through the gateway's storage contract
 2. Writes the document's `data`, and the rows of the blocks it places, with a revision of each row that changed, in one transaction
 3. Leaves the live version in `published` alone, so the site doesn't change
 
-Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](data-model.md#drafts-and-history).
+A save can name a [change set](data-model.md#change-sets), which groups drafts so one `publish` of the set makes them all live together.
+
+Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. Publishing a layout or a [template](templates.md) clears every page that uses it. See [Drafts and history](data-model.md#drafts-and-history).
 
 Nothing writes content any other way, and an app saves its own content types through the gateway's storage contract too.
 

@@ -11,7 +11,7 @@
 ## Before you changed code
 
 - [ ] Docs page read, and followed or discussed with the owner
-- [ ] Modern Web Guidance, then the live m3.material.io pages in full, then Material 2
+- [ ] Modern Web Guidance for code, the live m3.material.io pages in full for UI
 - [ ] schema.org names and JSON-LD
 - [ ] Existing `mo-` components, classes and tokens reused
 - [ ] Every value from a `--mo-` token, at the right tier: component, then system, then reference
