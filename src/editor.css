@@ -2091,8 +2091,10 @@ main[tabindex='-1']:focus {
 }
 
 .mo-editor-sketch {
-  display: grid;
-  padding-block-end: 5rem;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
 }
 
 .mo-editor-sketch-ruler-only {
@@ -2131,16 +2133,16 @@ main[tabindex='-1']:focus {
 
 .mo-editor-sketch-layout {
   display: grid;
+  flex: 1;
   gap: var(--mo-ref-space-200);
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
 }
 
 .mo-editor-sketch-stage {
   container-type: inline-size;
   min-inline-size: 0;
   overflow-x: auto;
-  padding: var(--mo-ref-space-200) var(--mo-ref-space-400);
+  padding: var(--mo-ref-space-200) var(--mo-ref-space-400) 5rem;
   background: var(--mo-sys-color-surface-container-low);
 }
 
