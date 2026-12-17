@@ -12,6 +12,7 @@ import {
   pressInsert,
   pressMore,
   pressTool,
+  leaveBlock,
 } from './support/shared.mjs';
 
 async function checkCardBar(width, height = 800) {
@@ -89,7 +90,7 @@ async function checkCardBar(width, height = 800) {
   if (!moved.first) problems.push(`${label}: Move up in the ⋮ did not move the card above the text`);
   if (moved.pressed !== 1 || moved.group === 'Text tools')
     problems.push(`${label}: the moved card is not selected with its tools on the bar (${JSON.stringify(moved)})`);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(500);
   const back = await page.evaluate(() => ({
     pressed: document.querySelectorAll('.mo-site-block-card[aria-pressed="true"], .mo-site-block-card-button[aria-pressed="true"]').length,
@@ -157,7 +158,7 @@ async function checkBlockBar(width, height = 800) {
   if (state.scrolls || state.pageScrolls) problems.push(`${label}: the bar or the page scrolls sideways`);
   await pressTool(page, 'Undo', phone ? 'tap' : 'click');
   await page.waitForTimeout(200);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(300);
   const back = await page.evaluate(() =>
     [...document.querySelectorAll('.mo-editor-tools button')].map((b) => b.getAttribute('aria-label')),
@@ -663,7 +664,7 @@ async function checkBlockHandleCorner(width) {
       });
       if (seen.has(name)) continue;
       seen.add(name);
-      await page.locator('.ProseMirror > p').first().click();
+      await leaveBlock(page);
       await page
         .waitForFunction(() => !document.querySelector('.ProseMirror .mo-site-block-has-row'), null, { timeout: 8000 })
         .catch(() => {});

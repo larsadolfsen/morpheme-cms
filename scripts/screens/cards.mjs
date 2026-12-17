@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, has, problems, shots, site } from './support/context.mjs';
-import { chooseKind, onTestPage, pressInsert } from './support/shared.mjs';
+import { chooseKind, onTestPage, pressInsert, leaveBlock } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { shortfall } from './support/statement.mjs';
 
@@ -1128,7 +1128,7 @@ async function checkIconColor(width, height, scheme = 'light') {
     .click({ timeout: 2000 })
     .catch(() => {});
   await page.waitForTimeout(300);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(400);
   const drawn = await page.evaluate(() => {
     const row = document.querySelector('.mo-editor-inline-list-row[data-icon-color="secondary"]');

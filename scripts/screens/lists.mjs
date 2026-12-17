@@ -14,6 +14,7 @@ import {
   pressTool,
   ratioOf,
   saveOrClose,
+  leaveBlock,
 } from './support/shared.mjs';
 
 async function checkListMarkers(width) {
@@ -203,7 +204,7 @@ async function checkChevronUnderHoverRow(width) {
   await openEditor(page, site, { [BUILT_PAGE]: src });
   await page.goto(`${site}/editor/#${BUILT_PAGE}`);
   await page.waitForSelector('.mo-editor-inline-list-host div.mo-list__item-expand', { timeout: 30_000 });
-  await page.locator('.ProseMirror > p').first().click();
+  await leaveBlock(page);
   await page.waitForFunction(() => !document.querySelector('.mo-editor-inline-list-row-active'), null, { timeout: 8000 });
   const first = page.locator('.mo-editor-inline-list-host div.mo-list__item-expand').first();
   const icon = await first.locator('.mo-list__item-expand-icon').boundingBox();
@@ -266,7 +267,7 @@ async function checkChevronRows(width) {
     [0, 'Expandable list'],
     [1, 'Questions and answers'],
   ]) {
-    await page.locator('.ProseMirror > p').first().click();
+    await leaveBlock(page);
     await page.waitForFunction(
       () =>
         !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
@@ -303,7 +304,7 @@ async function checkChevronRows(width) {
     await row.locator('.mo-list__item-expand-icon').click();
     await shown().catch(() => problems.push(`${label} ${name}: a tap on the chevron does not open the row and show its text`));
     if ((await state()) !== 'true') problems.push(`${label} ${name}: the open row has aria-expanded ${await state()}`);
-    await page.locator('.ProseMirror > p').first().click();
+    await leaveBlock(page);
     await page.waitForFunction(
       () =>
         !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
@@ -365,7 +366,7 @@ async function checkChevronRows(width) {
     await shut().catch(() => problems.push(`${label} ${name}: a second tap on the row's surface does not close it`));
     await row.locator('.mo-list__item-expand-icon').click();
     await shown();
-    await page.locator('.ProseMirror > p').first().click();
+    await leaveBlock(page);
     await page.keyboard.type('abc');
     await page.waitForTimeout(400);
     if ((await state()) !== 'true') problems.push(`${label} ${name}: typing in the page's text collapsed the open row`);
@@ -383,7 +384,7 @@ async function checkChevronRows(width) {
   await fresh.waitForSelector('.mo-editor-inline-list-host div.mo-list__item-expand', { timeout: 30_000 });
   const undoBefore = await fresh.locator('.mo-editor-tools button[aria-label="Undo"]').first().isDisabled();
   for (let h = 0; h < 2; h++) {
-    await fresh.locator('.ProseMirror > p').first().click();
+    await leaveBlock(fresh);
     await fresh.waitForFunction(
       () =>
         !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
@@ -528,7 +529,7 @@ async function checkLiveList(width, height, { name, hint, items }) {
   await page.screenshot({ path: join(shots, `live-list-settings-${name}-${width}.png`) });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(300);
   const drawn = await page.evaluate(
     (sel) => ({

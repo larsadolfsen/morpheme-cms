@@ -8,6 +8,12 @@ import { BUILT_PAGE, ROOT, problems, site } from './context.mjs';
 export const rowButton = (page, name) =>
   page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][aria-label="${name}"]:visible`);
 
+export async function leaveBlock(page, how = 'click') {
+  const text = page.locator('.ProseMirror > p').first();
+  const box = await text.boundingBox();
+  await text[how]({ position: { x: box.width - 4, y: box.height / 2 } });
+}
+
 export async function pressTool(page, name, how = 'click') {
   const inRow = rowButton(page, name);
   if (await inRow.count()) return void (await inRow.first()[how]());

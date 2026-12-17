@@ -19,6 +19,7 @@ import {
   pressInsert,
   saveOrClose,
   chooseKind,
+  leaveBlock,
 } from './support/shared.mjs';
 
 const markOffset = (page) =>
@@ -249,7 +250,7 @@ async function checkBlockRow(width, options = {}) {
   await page.waitForTimeout(500);
   if (await page.locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][tabindex="-1"]').count())
     problems.push(`${label}: a button of the row is not reachable with Tab`);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(reduced ? 200 : 900);
   if (await page.locator('.mo-site-block-row').count()) problems.push(`${label}: the row stays after the block is left`);
   if (phone) await page.locator('.mo-editor-inline-list-row').first().tap();
@@ -274,7 +275,7 @@ async function checkBlockRow(width, options = {}) {
     const tops = await page.evaluate(() => (cancelAnimationFrame(window.__raf), window.__tops));
     return { start, drift: Math.max(...tops.map((t) => Math.abs(t - start))), end: Math.abs(tops.at(-1) - start) };
   };
-  const closed = await sample(() => page.click('.ProseMirror > p'));
+  const closed = await sample(() => leaveBlock(page));
   const still = height >= 500;
   if (still && (closed.drift > 2 || closed.end > 1))
     problems.push(`${label}: closing the row moves the block's content (${JSON.stringify(closed)})`);
@@ -388,7 +389,7 @@ async function checkBlockVisibility(width) {
       problems.push(`${label}: ${name} ${hovering ? 'shows its handle while only pointed at' : 'shows no handle'} (${state.handle})`);
   };
 
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.mouse.move(2, 2);
   await page.waitForTimeout(1000);
   let now = await read();
@@ -442,7 +443,7 @@ async function checkBlockVisibility(width) {
   if (active !== 1) problems.push(`${label}: ${active} blocks show a row after a drag ended, not 1 (${JSON.stringify(now)})`);
   now.forEach((state, i) => state.row || plain(state, `block ${i + 1} (after a drag ended)`));
   if (!phone) {
-    await page.click('.ProseMirror > p');
+    await leaveBlock(page);
     await page.waitForTimeout(1000);
     await blocks.nth(0).hover({ position: { x: 20, y: 20 } });
     await page.waitForTimeout(400);
@@ -474,7 +475,7 @@ async function checkBlockRowNarrow() {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
   await insertBlock(page, 'Show text and images in a list.', 1, 0);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(900);
   await page.locator('.mo-site-block-card').first().hover();
   await page.waitForTimeout(400);
@@ -988,7 +989,7 @@ async function checkEmptyRow(width, height) {
   }
   const first = commits.length;
   const makeList = async () => {
-    await page.click('.ProseMirror > p');
+    await leaveBlock(page);
     await page.keyboard.press('Enter');
     await pressInsert(page, 'tap');
     await page.locator('dialog[open] button', { hasText: 'Show list items that expand and collapse.' }).first().click();

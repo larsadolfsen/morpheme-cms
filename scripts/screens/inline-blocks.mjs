@@ -12,6 +12,7 @@ import {
   pressTool,
   ratioOf,
   saveOrClose,
+  leaveBlock,
 } from './support/shared.mjs';
 import { shortfall } from './support/statement.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
@@ -800,7 +801,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       problems.push(`${label}: no answer field in the open item`);
     if ((await state()).bar.some((b) => b.label === 'Link')) problems.push(`${label}: the toolbar has a Link button`);
   }
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(300);
   if ((await page.locator('[data-add-row]').count()) > 0)
     problems.push(`${label}: the button "${add}" stays after the cursor left the block`);
@@ -1222,7 +1223,7 @@ async function checkExpandSelect(width, height) {
     });
   for (const found of await edges()) problems.push(`${label}: ${found}`);
   const away = async () => {
-    await page.click('.ProseMirror > p');
+    await leaveBlock(page);
     await page.waitForTimeout(300);
   };
   const selected = (row) => page.locator(`[data-row="${row}"].mo-editor-inline-list-row-active`).count();

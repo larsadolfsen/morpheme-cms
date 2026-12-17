@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, shots, site } from './support/context.mjs';
-import { barTools, onTestPage, pressInsert, pressMore, pressTool, saveOrClose } from './support/shared.mjs';
+import { barTools, onTestPage, pressInsert, pressMore, pressTool, saveOrClose, leaveBlock } from './support/shared.mjs';
 
 async function checkInlineTable(width, height) {
   const label = `${width}px inline table`;
@@ -114,7 +114,7 @@ async function checkInlineTable(width, height) {
   if (striped.length < 2 || striped[0] === striped[1])
     problems.push(`${label}: with "Striped rows" on, the second body row has no background of its own (${striped})`);
   await page.locator('.mo-editor-inline-table-box th textarea').first().click();
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({
     menu: [...document.querySelectorAll('.mo-editor-tools [aria-label="Add row above"]')].filter(
@@ -231,7 +231,7 @@ async function checkTableAlign(width, height) {
     problems.push(`${label}: Align column automatically did not bring back the right alignment of numbers`);
   await cellField(0, 0).click();
   await press('Center column');
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(300);
   const saved = async () => {
     const before = commits.length;
