@@ -25,11 +25,25 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 - **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. The header, footer, and sidebar are edited the same way, on the page
 - **Focus:** while a page is open for editing, the main navigation rail is hidden at every window size, so the page has the whole window. A back button in the top app bar returns to the content list, where the menu is
 - **Insert menu:** adds a block. Each [component](../../../docs/develop/blocks.md#components) is its own choice, such as Filled card or Data table
-- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there. Settings open in a [standard side sheet](../../../docs/components/side-sheet/standard.md) beside the page from medium up, so the page stays visible and shows the result as you change it. On compact they open in a [full-screen dialog](../../../docs/components/dialog/full-screen.md)
+- **Settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there. See [Screen](#screen)
 - **Move:** a block has a handle. Drag it to move the block, or press Move up or Move down, which also work from the keyboard and tell a screen reader the block's new place, such as "Card moved to place 2 of 5"
 - **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the template allows another), Hide or Show on the site, Remove, Copy style and Paste style, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks. Copy style takes a block's settings, such as its `componentType`, `columnSpan`, and the changes in `breakpoints`, and Paste style puts them on the selected blocks of the same kind. Neither touches the blocks' content
 - **First run:** while the site has no page or post, the start screen shows a card with the first things to do, such as writing a page or a post. It goes away when one exists, and you can close it
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../../../docs/develop/media.md#every-image-is-an-imageobject)
+
+## Screen
+
+An open page has five parts: the **header**, a **Blocks** side sheet on the left, the **screen view** in the centre, a **Settings** side sheet on the right, and a **docked toolbar** at the bottom. The design spec is the Claude Doc "Open page editor: design spec"; this is what it settles.
+
+- **Header:** a small top app bar with Back, the page name and its save status, Save, and Publish. Publish is a split button whose menu has Schedule change. On compact, Save is an icon button that opens a menu with Save and Save and close. Nothing else sits there
+- **Blocks (left):** a side sheet holding a list: Page, the header, each block with its items, the aside and the footer. A row selects its block or item, and has a drag handle and a menu with Move up, Move down and Remove
+- **Screen view (centre):** the page at the chosen screen size, in the site's own theme, scaled down to fit. At the top right a small floating toolbar holds the View menu (screen size, view, page colours) and the Show helpers toggle. Show helpers hides the selection, the floating bar, the changed markers and hidden blocks
+- **Selecting:** a tint and a checkbox, never an outline. A long press selects on touch. The first tap in a block selects the block and its items grow to 48 dp, a second tap selects an item. Unselected blocks look exactly like the page. A floating toolbar above the selection holds its actions and a More menu
+- **Settings (right):** tabs at the top, Page, Block and Item, of which only the ones that apply show, and the tab of the most specific selection is open. Page settings have secondary tabs Page, Search, Social and History. With several elements selected, only the fields with the same value show. Dynamic is a setting on any block (Written here or Filled from data), not a block
+- **Docked toolbar:** Blocks, Undo, Insert (the filled button, in the middle), Redo, Settings, at every window size. It stays on screen while scrolling
+- **Panels:** below 840 px they are modal side sheets, full screen on compact, and one is open at a time. From 840 px they are standard side sheets, one at a time on expanded and both from 1200 px. Both collapse, and a collapsed panel leaves an expand icon at the centre's edge from medium up
+- **Shared items:** the first edit in a template block, or in the header, footer or aside, asks whether to edit the template (or all pages) or just this block (or page)
+- **Targets:** 48 dp on touch and 44 dp with a pointer, from `--mo-sys-target-size`. Items grow when their block is selected
 
 ## Content
 
@@ -57,9 +71,9 @@ A list of entries belongs to its block, so the menu has no item for lists. Redir
 
 ## Window sizes
 
-You edit every window size, mobile first. A window-size switcher above the page starts at compact, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.
+You edit every window size, mobile first. The View menu at the top right of the screen view starts at Compact - Phone, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.
 
-- **Marked:** a field changed at the selected size is marked, and the switcher shows which sizes hold changes
+- **Marked:** a field changed at the selected size is marked, and the View menu shows how many changes each size holds
 - **Reset:** a marked field has a Reset to inherited action, which removes the change and shows the value from the size below
 
 This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Breakpoints](../../../docs/foundations/layout/breakpoints/overview.md#block-breakpoints).
@@ -126,12 +140,8 @@ Each content type's **Templates** lists its [templates](../../../docs/develop/co
 
 ## What's missing
 
-- A guided first-run tour, planned for much later: steps that point at the insert menu, a block's handle, and the window-size switcher.
+- A guided first-run tour, planned for much later: steps that point at the insert menu, a block's handle, and the View menu.
 - Live teamwork, planned after 1.0: you see who's editing the page, and the block or paragraph someone is editing is locked with their name until they leave it.
-
-## Proposals
-
-- **Contextual toolbar:** a docked toolbar along the bottom on compact holds the active block's tools (add, move, duplicate, settings, `⋮`, undo) and the window-size switcher. A floating toolbar anchored to the selected block does the same from medium up, with settings in the standard side sheet. Save and publish stay in the top app bar at every size. The navigation bar is for destinations, so it isn't used for these actions.
 
 ## Open questions
 
