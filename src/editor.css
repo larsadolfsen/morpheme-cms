@@ -1959,7 +1959,7 @@ main[tabindex='-1']:focus {
   display: flex;
   flex-direction: column;
   gap: var(--mo-ref-space-200);
-  padding-block-end: 12rem;
+  padding-block-end: 8rem;
 }
 
 .mo-editor-sketch-variants {
@@ -1977,6 +1977,21 @@ main[tabindex='-1']:focus {
   background: var(--mo-sys-color-surface-container-low);
 }
 
+.mo-editor-sketch-text {
+  border-radius: var(--mo-sys-shape-corner-large);
+}
+
+.mo-editor-sketch-block,
+.mo-editor-sketch-item {
+  position: relative;
+}
+
+.mo-editor-sketch-head {
+  display: flex;
+  align-items: center;
+  gap: var(--mo-ref-space-100);
+}
+
 .mo-editor-sketch-items {
   display: flex;
   flex-direction: column;
@@ -1986,29 +2001,33 @@ main[tabindex='-1']:focus {
   list-style: none;
 }
 
-.mo-editor-sketch-row {
+.mo-editor-sketch-item {
   display: flex;
-  justify-content: flex-end;
-  margin-block-start: var(--mo-ref-space-100);
+  align-items: flex-start;
+  gap: var(--mo-ref-space-100);
 }
 
-.mo-editor-sketch-divider {
-  align-self: stretch;
-  inline-size: var(--mo-comp-divider-thickness, 1px);
-  background: var(--mo-sys-color-outline-variant);
+.mo-editor-sketch-card {
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
-.mo-editor-sketch-floating {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: calc(4rem + var(--mo-ref-space-200));
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+.mo-editor-sketch-handle,
+.mo-editor-sketch-handle button {
+  flex: none;
+  touch-action: none;
 }
 
-.mo-editor-sketch-floating > * {
-  pointer-events: auto;
+.mo-editor-sketch-above {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  z-index: 3;
+  margin-block-end: var(--mo-ref-space-100);
+}
+
+.mo-editor-sketch-inside {
+  margin-block-end: var(--mo-ref-space-100);
 }
 
 .mo-editor-sketch-docked {
@@ -2017,12 +2036,35 @@ main[tabindex='-1']:focus {
   inset-block-end: 0;
 }
 
+.mo-editor-sketch-side {
+  display: none;
+}
+
+.mo-editor-sketch-wide {
+  display: contents;
+}
+
+.mo-editor-sketch-text-line[data-selected] {
+  outline: var(--mo-ref-space-25, 2px) solid var(--mo-sys-color-primary);
+  outline-offset: var(--mo-ref-space-50);
+}
+
+@media (width < 37.5rem) {
+  .mo-editor-sketch-wide {
+    display: none;
+  }
+}
+
 @media (width >= 37.5rem) {
   .mo-editor-sketch-docked {
     display: none;
   }
 
-  .mo-editor-sketch-floating {
-    inset-block-end: var(--mo-ref-space-300);
+  .mo-editor-sketch-side {
+    display: inline-flex;
+    position: fixed;
+    inset-inline-end: var(--mo-ref-space-300);
+    inset-block-start: 50%;
+    translate: 0 -50%;
   }
 }
