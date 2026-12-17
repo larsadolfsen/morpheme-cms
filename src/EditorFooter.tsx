@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SiteDivider } from './themeUi';
+import FooterCopyright from './FooterCopyright';
 import FooterLinks from './FooterLinks';
 import { serviceStatus } from './statusReport';
 import type { ServiceState } from '../lib/serviceStatus.mjs';
@@ -15,10 +15,12 @@ export default function EditorFooter() {
   }, []);
 
   return (
-    <footer className="mo-editor-footer mo-editor-footer-spacing">
-      <SiteDivider />
-      <div className="mo-editor-footer-row">
+    <footer className="mo-footer mo-editor-footer-spacing">
+      <div className="mo-footer__bottom">
         <FooterLinks state={state} />
+        <div className="mo-footer__settings">
+          <FooterCopyright />
+        </div>
       </div>
     </footer>
   );
