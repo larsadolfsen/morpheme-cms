@@ -18,6 +18,9 @@
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
 - [Data model](develop/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
 - [Content types](develop/content-types.md): Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
+- [Languages](develop/languages.md): A site can have each page in several languages, every translation is a page of its own, and a visitor, a writer, and an assistant all find the translations through schema.org's `translationOfWork`
+- [Content checks](develop/content-checks.md): Content checks find what a page is missing before a visitor or a search engine does, like a description, an image's alt text, a translation, or a link that leads nowhere, and an assistant can run them through the MCP server
+- [Import from WordPress](develop/wordpress-import.md): `morpheme import wordpress` turns a WordPress export into drafts in one change set, and an assistant then fixes what the import flagged, so a site moves over without a rebuild
 - [Media](develop/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 - [Security](develop/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
 - [Performance](develop/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
