@@ -358,29 +358,10 @@ async function checkChevronRows(width) {
     await page.keyboard.press('Space');
     await page.waitForTimeout(500);
     await shut().catch(() => problems.push(`${label} ${name}: Space on the focused row does not close it`));
+    await row.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const edge = await head.boundingBox();
     await page.mouse.click(edge.x + 2, edge.y + edge.height / 2);
-    await shown().catch(async () => {
-      const diag = await page.evaluate(
-        ([x, y, h]) => {
-          const hit = document.elementFromPoint(x, y);
-          const all = document
-            .elementsFromPoint(x, y)
-            .slice(0, 6)
-            .map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}`);
-          const d = document.querySelectorAll('.mo-editor-inline-list-host')[h].querySelectorAll('div.mo-list__item-expand')[1];
-          return JSON.stringify({
-            hit: hit && `${hit.tagName}.${hit.className}`.slice(0, 120),
-            all,
-            open: d.hasAttribute('open'),
-            box: d.getBoundingClientRect().toJSON(),
-            scrollY,
-          });
-        },
-        [edge.x + 2, edge.y + edge.height / 2, at],
-      );
-      problems.push(`${label} ${name}: a tap on the row's surface does not open it DEBUG ${diag} edge ${JSON.stringify(edge)}`);
-    });
+    await shown().catch(() => problems.push(`${label} ${name}: a tap on the row's surface does not open it`));
     await page.mouse.click(edge.x + 2, edge.y + edge.height / 2);
     await shut().catch(() => problems.push(`${label} ${name}: a second tap on the row's surface does not close it`));
     await row.locator('.mo-list__item-expand-icon').click();
