@@ -49,8 +49,8 @@ Every decision follows a source. A deviation from a source needs my yes. Where o
 ## Product
 
 - **Who uses it:** the same audience as WordPress. Developers and vibe coders build apps, blocks and themes. Editors work through the editor and the MCP, from Claude, ChatGPT or anywhere, and the two have full parity. The editor installs with each site.
-- **Launch:** regular business sites. No visitor sign-in and no shop at launch. Visitor sign-in comes later through the auth gateway.
-- **Gateways** are the working layers in the CMS that carry all outside traffic: storage, media, email, deploy, auth and backup. A developer extends Morpheme by implementing one, for example a new sign-in option. Sites run anywhere through them, so nothing hard-codes Cloudflare or any other host.
+- **Launch:** regular business sites. No visitor sign-in and no shop at launch. Visitor sign-in comes later through the gateway's auth contract.
+- **The gateway:** each site's CMS has one gateway, the one place that carries all outside traffic, with one enforcement layer for permissions (as declared at install), secrets, logging and rate limits. It is one API with a namespace per typed contract: `gateway.storage.*`, `media`, `auth`, `backup`, `deploy`, `email`, and `gateway.api.fetch()` for every other outside call by connectors and apps, so no app calls out directly. Each contract always returns a fixed shape. Morpheme keeps no per-provider code: a developer extends Morpheme with an app that fills in a contract, for example a new sign-in option. Sites run anywhere through it, so nothing hard-codes Cloudflare or any other host.
 - **Nothing runs on Morpheme's servers except the app store.** Everything else runs in each site's own deployment.
 - **The app store is the business model,** though it isn't the focus now. Outside developers sell apps, connectors (the main point), blocks, icon packs, themes, fonts and later colour schemes, and Morpheme takes a commission.
 

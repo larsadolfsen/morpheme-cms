@@ -27,7 +27,7 @@ Morpheme's own components, the editor, and blocks use Material Symbols names, so
 
 ## Icon sets
 
-An icon set is installed from the Appstore into the site's `src/icon-packs/<id>/` folder. Like an app, it's files in the site's code, so installing it goes through the [deploy gateway](../develop/apps.md#the-deploy-gateway). Each set has:
+An icon set is installed from the Appstore into the site's `src/icon-packs/<id>/` folder. Like an app, it's files in the site's code, so installing it goes through the [deploy contract](../develop/apps.md#the-deploy-contract). Each set has:
 
 - **A manifest, `pack.json`:** its name, author, license, its prefix, like `fa`, and its pairs
 - **Its pairs:** the set's icons that match a Material Symbols icon, like `"house": "home"`
@@ -89,7 +89,7 @@ A block's `iconColor` gives an icon one of the site's color roles: `primary`, `s
 ## Read more
 
 - [Themes](../develop/themes.md#icons), for a theme's own icons
-- [Apps](../develop/apps.md), for the Appstore and the deploy gateway
+- [Apps](../develop/apps.md), for the Appstore and the deploy contract
 - [Data model](../develop/data-model.md#deviations-from-schemaorg), for the `icon` and `iconColor` fields
 - [Icons](https://m3.material.io/styles/icons/overview) in Material 3, for how to use icons
 - [Material Symbols](https://fonts.google.com/icons), for the names

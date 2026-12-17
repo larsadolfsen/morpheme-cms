@@ -30,8 +30,8 @@ An installed app has an id, like `a4k9`, that the site's database assigns on its
 - **The list:** `src/data/apps.json` lists the installed apps by folder and the ones that are turned off, and each has an install record in the database with its id. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
 - **Preinstalled:** every new site has the [Blog](../apps/blog.md), [Redirects](../apps/redirects.md), [Link checker](../apps/link-checker.md), and [Cookie banner](../apps/cookie-banner.md) apps. Like every app, each can be replaced or removed. What they build on is [core](#core-and-apps)
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
-- **Saving:** an app saves its content through Morpheme's saving gateway, like the editor. See [Saving](data.md#saving)
-- **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy gateway](#the-deploy-gateway). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
+- **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](data.md#saving)
+- **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy contract](#the-deploy-contract). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
 
 ## Content types from apps
@@ -95,21 +95,22 @@ What other apps build on is Morpheme's core, and everything else is an app:
 | The sitemap | Every content type with pages, whose pages it lists |
 | Redirects from `previousUrls` | A redirects app that shows and edits them |
 
-- **Core can't be removed,** because apps depend on it. Where it stores or sends something, it does so through a gateway with one implementation per service, like files on R2 or S3
+- **Core can't be removed,** because apps depend on it. Where it stores, sends, or calls something outside, it does so through the [gateway](gateway.md), whatever service sits behind it
 - **Every app can be removed,** the preinstalled ones too
 
-## Gateways
+## The gateway
 
-A gateway is a working layer in each site's CMS that carries all communication between the CMS and outside sources: the database, the file storage, the email service, the host, the sign-in provider, and backup destinations. Permissions, secrets, and checks are enforced in one place, and an app never talks to the CMS or to an outside source directly.
+A site has one [gateway](gateway.md), the one place where its CMS and its apps reach anything outside themselves. It's one API with a namespace for each contract: `gateway.storage.*`, `gateway.media.*`, `gateway.auth.*`, `gateway.backup.*`, `gateway.deploy.*`, `gateway.email.*`, and `gateway.api.*`.
 
-- **Where they run:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
-- **The contract:** each gateway defines the operations an app or a connector fills in to add a provider. Adding one never changes the rest of the CMS
-- **Permissions:** an app shows the permissions it needs when a person installs it, and a gateway refuses everything else
-- **The gateways:** [storage](data.md#storage-gateway), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-gateway), [auth](#the-auth-gateway), and [backup](backups.md#the-backup-gateway)
+- **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
+- **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits, and the gateway enforces permissions, secrets, logging, and rate limits for every call
+- **The contracts:** [storage](data.md#storage-contract), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-contract), [auth](#the-auth-contract), [backup](backups.md#the-backup-contract), and [API](gateway.md#the-api-contract). Each has fixed operations and a fixed shape for what they return
+- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider
+- **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
-## The deploy gateway
+## The deploy contract
 
-Code reaches a site only through the deploy gateway, the same way content reaches its service only through the storage gateway. Morpheme defines its operations, and each host implements them:
+Code reaches a site only through the deploy contract, the same way content reaches its service only through the storage contract. Morpheme defines its operations, and an app for each host fills them in:
 
 | Operation | Does |
 | :--- | :--- |
@@ -117,18 +118,18 @@ Code reaches a site only through the deploy gateway, the same way content reache
 | `publish` | Makes a preview the live site |
 | `discard` | Removes a preview that wasn't published |
 
-- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the storage gateway and show within seconds, with no deploy. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
+- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and show within seconds, with no deploy. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
 - **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
 - **Who sees a failure:** whoever made the change. An Admin sees the reason in the editor, an assistant gets it in `save_app`'s result, a developer sees it in the deploy's output, and the Appstore refuses an author's version with the reason. When a Morpheme update no longer fits an installed app, the site keeps running the old version
 - **Who may publish:** a person with the `apps` permission. A preview never changes the live site
-- **Hosts:** Cloudflare is the first implementation. Running Morpheme on another host means implementing the storage gateway and the deploy gateway for it, and nothing else
-- **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side, on Cloudflare the site's Worker, calls the gateway, and only the host's implementation knows how that host builds and publishes
+- **Hosts:** a host app fills in the deploy contract. Running Morpheme on another host means installing the apps that fill in the storage and deploy contracts for it, and nothing else
+- **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side calls the gateway, and only the host's app knows how that host builds and publishes
 
-## The auth gateway
+## The auth contract
 
-People sign in to the editor and the MCP server only through the auth gateway. A proven provider checks who they are, and Morpheme never keeps passwords. Morpheme defines the operations, and each provider implements them:
+People sign in to the editor and the MCP server only through the auth contract. A proven provider checks who they are, and Morpheme never keeps passwords. Morpheme defines the operations, and a sign-in app fills them in for each provider:
 
 | Operation | Does |
 | :--- | :--- |
@@ -138,7 +139,7 @@ People sign in to the editor and the MCP server only through the auth gateway. A
 
 - **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](content-types.md#roles)
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
-- **Providers:** GitHub is the first implementation. A developer adds a sign-in option by implementing this gateway. Another provider, like Google, or passkeys, is a new implementation, and nothing else in the CMS changes
+- **Providers:** a developer adds a sign-in option, like GitHub, Google, or passkeys, by writing an app that fills in this contract, and nothing else in the CMS changes
 - **Passkeys:** a provider can check a passkey instead of sending the person elsewhere. Its `start` asks the browser for the passkey, and its `finish` returns the passkey's user ID and the person's email, so roles work the same
 - **Choosing the provider:** the site's `src/site/config.ts` names it, like `signIn: 'github'`, next to its host and storage services. The provider doesn't depend on the host, so any provider works on any cloud
 
@@ -160,12 +161,13 @@ People sign in to the editor and the MCP server only through the auth gateway. A
 | `emailSender` | no | How the site sends email, for an app with the job `email-sender`: its hosts, authentication, and one request. It needs no code. See [An email sender](#an-email-sender) |
 | `mediaProvider` | no | Where the site's files live, for an app with the job `media-provider`: its hosts, authentication, and requests. It needs no code. See [Media providers](data.md#media-providers) |
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
-| `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
+| `hosts` | no | Every host its server code may call through [`gateway.api.fetch`](gateway.md#the-api-contract). A call to any other host returns `denied`. Connectors only |
+| `csp` | no | The hosts a visitor's browser needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
 | `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
 | `requires` | no | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](#small-apps) |
 | `contentTypes` | no | The content types it needs, each a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Content types from apps](#content-types-from-apps) |
-| `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage gateway keeps them from readers who may not see them. See [Public and private](data-model.md#public-and-private) |
+| `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The gateway's storage contract keeps them from readers who may not see them. See [Public and private](data-model.md#public-and-private) |
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
 
@@ -211,14 +213,14 @@ An app can open its own [modal side sheet](../components/side-sheet/modal.md), s
 
 ### A backup destination
 
-An app with the job `backup-destination` says where the site's [encrypted exports](backups.md#encrypted-exports) go, like Dropbox, S3, or a WebDAV server. It runs no code on the site's server. It only declares a destination in `app.json`, and Morpheme's backup gateway does the work: it pushes each encrypted archive to the destination, and lists, gets, and deletes archives through the protocol the app declares.
+An app with the job `backup-destination` says where the site's [encrypted exports](backups.md#encrypted-exports) go, like Dropbox, S3, or a WebDAV server. It runs no code on the site's server. It only declares a destination in `app.json`, and Morpheme's backup contract does the work: it pushes each encrypted archive to the destination, and lists, gets, and deletes archives through the protocol the app declares.
 
 The `backupDestination` field has four parts:
 
 | Part | Holds |
 | :--- | :--- |
 | `protocol` | How Morpheme talks to the service: `s3` for an S3-compatible API, `webdav`, or `http` for a service's own API, described by the app |
-| `hosts` | Every host the gateway may call for this app. A call to any other host is refused |
+| `hosts` | Every host the gateway may call for this app. A call to any other host returns `denied` |
 | `auth` | How the admin connects the service: `oauth2`, with its URLs and `scopes`, or `credentials`, with the setting fields it needs |
 | `requests` | With `protocol: "http"` only: a template for each of `put`, `list`, `get`, and `delete` |
 
@@ -286,14 +288,14 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 - **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the service never sees a document, a file, or the key. A destination can lose or refuse an archive, but never read one
 - **Third parties allowed:** because the app runs no code and sees only encrypted data, any publisher may make one. The store's rule that full code comes only from first-party publishers doesn't apply to it
 - **The admin sees what it does:** before it's installed, the editor lists the app's hosts and scopes, like "Sends encrypted backups to api.dropboxapi.com and content.dropboxapi.com, and can read and write files in your Dropbox"
-- **Private credentials:** a token or key is a settings field with `secret: true`. It shows in the editor only as set, never reaches a browser, and is left out of the `apps` [read scope](#reads). Only the backup gateway reads it
+- **Private credentials:** a token or key is a settings field with `secret: true`. It shows in the editor only as set, never reaches a browser, and is left out of the `apps` [read scope](#reads). Only the backup contract reads it
 - **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox that's an app folder, `Apps/<app name>/`, never the whole account. Where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
 - **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
 - **Failing:** a destination that fails never fails an export to the others. **Settings › Backups** shows which one failed and when it last worked. See [Checks](backups.md#checks)
 
 ### A storage provider
 
-An app with the job `storage-provider` connects the site's [storage gateway](data.md#storage-providers) to a database, like a hosted SQLite service. It runs no code on the site. It declares a connection, and Morpheme's storage code runs every operation through it.
+An app with the job `storage-provider` connects the site's [storage contract](data.md#storage-providers) to a database, like a hosted SQLite service. It runs no code on the site. It declares a connection, and Morpheme's storage code runs every operation through it.
 
 The `storageProvider` field has four parts:
 
@@ -346,7 +348,7 @@ The `storageProvider` field has four parts:
 
 ### An email sender
 
-An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email gateway sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. Everything else, like a newsletter, is an app's own job, through its own connector.
+An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email contract sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. Everything else, like a newsletter, is an app's own job, through its own connector.
 
 The `emailSender` field has three parts:
 
@@ -412,10 +414,10 @@ Sandboxed code gets only the data it lists in `reads`:
 
 ## Roles
 
-- **Plugin:** has no outside access. It lists no host in `csp`, and its code may not fetch
-- **Connector:** sends data to, or loads code from, an outside service. It lists every host in `csp`, and may call an MCP server and add an image source to the editor's image picker
+- **Plugin:** has no outside access. It lists no host in `hosts` or `csp`, and its code may not call the gateway's `api` contract
+- **Connector:** sends data to, or loads code from, an outside service. It lists every host its server code calls in `hosts`, and every host the browser needs in `csp`, and may call an MCP server and add an image source to the editor's image picker
 
-The site's Content Security Policy is built from the active apps' `csp`, so the browser refuses any host an app didn't list.
+The gateway refuses any host an app didn't list in `hosts`, and the site's Content Security Policy is built from the active apps' `csp`, so the browser refuses any host an app didn't list there.
 
 ## Read more
 
