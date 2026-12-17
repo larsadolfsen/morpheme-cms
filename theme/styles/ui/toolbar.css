@@ -197,14 +197,16 @@
       translate var(--mo-sys-motion-spring-fast-spatial),
       visibility var(--mo-sys-motion-spring-fast-spatial);
   }
-  /* Only on a phone: from the medium window the page's call to action is the FAB, and with the site's action bar on the page it is the action bar that stands there (site-action.css). */
+  /* Only on a phone unless [data-all-sizes]; with the site's action bar on the page (a phone) it is the action bar that stands there (site-action.css). */
   @media (width >= 37.5rem) {
     [data-page-toolbar]:not([data-all-sizes]) {
       display: none;
     }
   }
-  body:has(.mo-action-bar) [data-page-toolbar] {
-    display: none;
+  @media (width < 37.5rem) {
+    body:has(.mo-action-bar) [data-page-toolbar] {
+      display: none;
+    }
   }
   /* Out of the way while the page scrolls down, back when it scrolls up: only CSS, the root's scroll-state query knows the direction of the last
      scroll (as for the FAB, fab.css); where it is not known the toolbar stays. It slides out, with reduced motion it fades. */
@@ -239,7 +241,7 @@
     }
   }
   @media (width >= 37.5rem) {
-    body:has([data-page-toolbar][data-all-sizes]):not(:has(.mo-action-bar)) .mo-footer {
+    body:has([data-page-toolbar][data-all-sizes]) .mo-footer {
       padding-block-end: calc(4rem + env(safe-area-inset-bottom));
     }
   }
