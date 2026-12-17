@@ -43,11 +43,11 @@ A page places a copy of it with a `::template` line. The copy is a row of its ow
 | Name | What it is | Stored |
 | :--- | :--- | :--- |
 | Block | One piece of content on a page | A row of its own, placed by a `::block` line |
-| Dynamic block | A block the site fills from data, like the three newest posts. See [Dynamic blocks](blocks.md#dynamic-blocks) | An `ItemList` with a `source` |
+| Dynamic | A setting of a block, not a block of its own: the site fills the block from data, like the three newest posts. See [Make a block dynamic](blocks.md#make-a-block-dynamic) | `source` on the block's `ItemList` |
 | Template | One or more blocks saved to reuse | A `CreativeWork` row with `text` |
 | Layout | A page you build once for every page of one kind, like every post. See [Layouts](content-types.md#layouts) | A `WebPage` row with `layoutFor` |
 
-A template is something you place inside a page. A layout is the page that holds the page's own content. A template can sit in a layout, and a dynamic block can sit in a template.
+A template is something you place inside a page. A layout is the page that holds the page's own content. A template can sit in a layout, and a block in a template can be dynamic.
 
 ## The template
 
@@ -194,7 +194,7 @@ The assistant's role decides what it may do, as for a person.
 
 ## Read more
 
-- [Blocks](blocks.md), for what a block is, the dynamic blocks, and where a block may go
+- [Blocks](blocks.md), for what a block is, the Dynamic setting, and where a block may go
 - [Data model](data-model.md#page-text), for page text and the `::block` and `::template` lines
 - [Apps](apps.md#templates-from-an-app) and [Themes](themes.md#templates-from-a-theme), for the templates they ship
 - [Content types](content-types.md#layouts), for layouts, the pages a template can sit in
