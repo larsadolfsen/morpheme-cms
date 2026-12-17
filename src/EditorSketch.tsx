@@ -22,7 +22,7 @@ const say = t.parts.screens.editorSketch;
 const back = { href: '#developer/parts', label: t.common.parts.editorParts };
 
 const ranges = [
-  { id: 'compact', min: 320, width: 390, height: 844, icon: 'phone_enabled' },
+  { id: 'compact', min: 320, width: 393, height: 852, icon: 'phone_enabled' },
   { id: 'medium', min: 600, width: 720, height: 1024, icon: 'tablet' },
   { id: 'expanded', min: 840, width: 1000, height: 800, icon: 'laptop_mac' },
   { id: 'large', min: 1200, width: 1360, height: 900, icon: 'desktop_windows' },
@@ -357,7 +357,7 @@ function Settings({
 
 export default function EditorSketch() {
   useFocusWhile(true);
-  const [width, setWidth] = useState(window.innerWidth >= 600 ? 599 : 390);
+  const [width, setWidth] = useState(window.innerWidth >= 600 ? 599 : 393);
   const [changes, setChanges] = useState(start);
   const [order, setOrder] = useState<Part[]>(blockOrder);
   const [selected, setSelected] = useState<Part | null>(null);
