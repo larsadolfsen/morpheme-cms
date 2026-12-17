@@ -1588,6 +1588,7 @@ function blockCard(
     syncRow(true);
   };
   let dynSelected = false;
+  let level: 'item' | 'block' = 'block';
   let dynOpen = false;
   let dropped = false;
   let stopAway = () => {};
@@ -1933,6 +1934,28 @@ function blockCard(
           : []),
       ];
     };
+    const pickBlock = () => {
+      level = 'block';
+      active = null;
+      col = null;
+      focus = null;
+      iconOf = null;
+      dynSelected = true;
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      draw();
+    };
+    dom.addEventListener(
+      'pointerdown',
+      (e) => {
+        const target = e.target;
+        if (!(target instanceof Element) || target.closest('.mo-site-block-row, .mo-site-block-handle, .mo-site-block-mark')) return;
+        if (single || !card.contains(target)) return;
+        if (!target.closest('[data-row]')) return pickBlock();
+        level = 'item';
+        setTimeout(() => bar?.refresh(active !== null || dynSelected));
+      },
+      true,
+    );
     const rowActions = (): BarAction[] => itemActions();
     const itemActions = (): BarAction[] => {
       const list = rows();
@@ -2081,7 +2104,10 @@ function blockCard(
         const split = splitRow(menuItems().filter((it): it is CardItem => !!it));
         const state: BlockBarState = {
           name,
-          actions: rowActions(),
+          actions: single || level === 'item' ? rowActions() : [],
+          level: single ? 'item' : level,
+          item: () => dom.querySelector<HTMLElement>(`[data-row="${active}"]`),
+          selectBlock: single ? undefined : { label: t.text.selectThisBlock, action: pickBlock },
           edit: action && { label: t.common.edit, action },
           dynamic: canDynamic ? { label: t.blocks.rows.dynamicTip, on: isDynamic(), action: openDynamic } : undefined,
           row: { host: dom, items: split.row },
@@ -2248,6 +2274,7 @@ function blockCard(
       iconOf = null;
       focus = null;
       dynSelected = false;
+      level = 'block';
       dynOpen = false;
       asker()?.row(null);
       const list = rows();

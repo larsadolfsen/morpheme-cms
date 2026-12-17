@@ -84,6 +84,7 @@ export const text = {
   toolsHint: 'Alt+F10 moves to the formatting tools',
   clearBlockSelection: (count: number) => `Clear selection, ${count === 1 ? '1 block selected' : `${count} blocks selected`}`,
   selectBlock: 'Select',
+  selectThisBlock: 'Select block',
   selectAllBlocks: 'Select all',
   duplicateBlock: 'Duplicate',
   removeBlocks: (count: number, names: string[], kept: string[]) =>

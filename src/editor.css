@@ -837,7 +837,7 @@ html {
   position: absolute;
   z-index: 3;
   inset-block-end: calc(100% + var(--mo-ref-space-100));
-  translate: 0 var(--mo-editor-row-shift, 0px);
+  translate: 0 var(--mo-editor-row-place, 0px);
   inset-inline-start: calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 1.5rem);
 }
 
@@ -915,6 +915,10 @@ html {
 
 .mo-editor-text .mo-site-block-row-hover .mo-site-block-row-inner {
   block-size: 3rem;
+}
+
+.mo-editor-text .mo-site-block-row-item:not(.mo-site-block-row-hover) .mo-site-block-row-inner {
+  padding-inline-start: 0;
 }
 
 /* A hidden block's badge (32 dp, 16 dp from the frame's top and right) lies at the row's end: the buttons stop short of it. */

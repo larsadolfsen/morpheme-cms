@@ -24,6 +24,9 @@ export type BlockBarState = {
   count?: { n: number; label: string; action: () => void };
   row?: BlockRow;
   menu: CardRow[];
+  level?: 'item' | 'block';
+  item?: () => HTMLElement | null;
+  selectBlock?: { label: string; action: () => void };
 };
 
 let current: { owner: object; state: BlockBarState } | null = null;

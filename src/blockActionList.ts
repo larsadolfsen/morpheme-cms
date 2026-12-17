@@ -76,7 +76,7 @@ export function blockActionsOf(state: BlockBarState, order: readonly string[]): 
         label: a.label,
         icon: ICONS[kind],
         group,
-        where: { bar: { context: 'block', order: Math.max(0, order.indexOf(kind)) } },
+        where: { row: { order: 10 + Math.max(0, order.indexOf(kind)) } },
         pressed: a.pressed === undefined ? undefined : () => !!a.pressed,
         state: () => (a.disabled ? 'disabled' : 'enabled'),
         reason: () => a.reason,
