@@ -22,7 +22,7 @@ const say = t.parts.screens.editorSketch;
 const back = { href: '#developer/parts', label: t.common.parts.editorParts };
 
 const ranges = [
-  { id: 'compact', min: 320, width: 393, height: 852, icon: 'phone_enabled' },
+  { id: 'compact', min: 320, width: PHONE, height: 852, icon: 'phone_enabled' },
   { id: 'medium', min: 600, width: 720, height: 1024, icon: 'tablet' },
   { id: 'expanded', min: 840, width: 1000, height: 800, icon: 'laptop_mac' },
   { id: 'large', min: 1200, width: 1360, height: 900, icon: 'desktop_windows' },
@@ -30,6 +30,7 @@ const ranges = [
 ] as const;
 type Range = (typeof ranges)[number]['id'];
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+const PHONE = 393;
 const MIN = 320;
 const MAX = 1920;
 const rangeAt = (width: number): Range => [...ranges].reverse().find((r) => width >= r.min)!.id;
@@ -96,8 +97,18 @@ function Ruler({
   const reach = (px: number) => Math.min(centre, (px / 2) * scale);
   return (
     <div className="mo-editor-sketch-ruler" role="group" aria-label={say.ruler}>
+      <span className="mo-editor-sketch-range">
+        <button
+          type="button"
+          className="mo-editor-sketch-band"
+          style={{ insetInlineStart: centre - reach(PHONE), inlineSize: reach(PHONE) * 2 }}
+          aria-label={say.phone(PHONE)}
+          onClick={() => onWidth(PHONE)}
+        />
+        <span className="mo-editor-sketch-range-label mo-type-label-large">{say.phone(PHONE)}</span>
+      </span>
       {ranges.map((r, i) => {
-        const inner = i === 0 ? 0 : reach(r.min);
+        const inner = reach(i === 0 ? PHONE : r.min);
         const outer = reach(ranges[i + 1]?.min ?? MAX);
         const n = countOn(changes, r.id);
         if (outer <= inner) return null;
@@ -107,7 +118,7 @@ function Ruler({
             className="mo-editor-sketch-band"
             style={{
               insetInlineStart: edge === 'start' ? centre - outer : centre + inner,
-              inlineSize: i === 0 ? outer * 2 : outer - inner,
+              inlineSize: outer - inner,
             }}
             aria-label={`${rangeText(i)}${n ? `, ${say.changes(n)}` : ''}`}
             tabIndex={edge === 'start' ? 0 : -1}
@@ -117,10 +128,10 @@ function Ruler({
         return (
           <span key={r.id} className="mo-editor-sketch-range">
             {side('start')}
-            {i > 0 && side('end')}
+            {side('end')}
             <span className="mo-editor-sketch-range-label mo-type-label-large">{rangeText(i)}</span>
-            {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre - inner }} />}
-            {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre + inner }} />}
+            <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre - inner }} />
+            <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre + inner }} />
           </span>
         );
       })}
@@ -357,7 +368,7 @@ function Settings({
 
 export default function EditorSketch() {
   useFocusWhile(true);
-  const [width, setWidth] = useState(window.innerWidth >= 600 ? 599 : 393);
+  const [width, setWidth] = useState(window.innerWidth >= 600 ? PHONE : 393);
   const [changes, setChanges] = useState(start);
   const [order, setOrder] = useState<Part[]>(blockOrder);
   const [selected, setSelected] = useState<Part | null>(null);

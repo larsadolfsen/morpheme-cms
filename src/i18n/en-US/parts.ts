@@ -443,6 +443,7 @@ export const parts = {
       title: 'Editor sketch',
       status: 'Draft',
       ruler: 'Window size',
+      phone: (width: number) => `Phone – ${width}px`,
       rangeUpTo: (name: string, to: number) => `${name} – up to ${to}px`,
       rangeBetween: (name: string, from: number, to: number) => `${name} – ${from} to ${to}px`,
       rangeFrom: (name: string, from: number) => `${name} – ${from}px and up`,
