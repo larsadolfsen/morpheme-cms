@@ -2153,12 +2153,14 @@ main[tabindex='-1']:focus {
   container-type: inline-size;
   min-inline-size: 0;
   overflow-x: auto;
-  padding-block-start: var(--mo-ref-space-200);
+  padding-block: var(--mo-ref-space-200);
+  background: var(--mo-sys-color-surface-container-low);
 }
 
 .mo-editor-sketch-scaler {
   overflow: hidden;
   margin-inline: auto;
+  box-shadow: var(--mo-sys-elevation-level2-rest-shadow);
 }
 
 .mo-editor-sketch-frame {
@@ -2338,18 +2340,6 @@ main[tabindex='-1']:focus {
   outline: none;
 }
 
-.mo-editor-sketch-dimensions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--mo-ref-space-200);
-}
-
-.mo-editor-sketch-dimensions .mo-text-field {
-  inline-size: 12rem;
-}
-
 .mo-editor-sketch-ruler {
   position: relative;
   block-size: var(--mo-ref-space-300);
@@ -2358,41 +2348,44 @@ main[tabindex='-1']:focus {
   border-block: var(--mo-ref-space-25) solid var(--mo-sys-color-outline-variant);
 }
 
-.mo-editor-sketch-segment,
+.mo-editor-sketch-band,
 .mo-editor-sketch-tick,
 .mo-editor-sketch-dot {
   position: absolute;
   inset-block: 0;
 }
 
-.mo-editor-sketch-segment {
-  display: grid;
-  place-items: center;
+.mo-editor-sketch-band {
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--mo-sys-color-on-surface);
-  font: var(--mo-sys-typescale-label-large);
-  white-space: nowrap;
-  overflow: hidden;
   cursor: pointer;
 }
 
-.mo-editor-sketch-segment[data-current] {
+.mo-editor-sketch-band[data-current] {
   background: var(--mo-sys-color-secondary-container);
 }
 
-.mo-editor-sketch-segment > span {
-  opacity: 0;
-}
-
-.mo-editor-sketch-segment:is(:hover, :focus-visible) {
+.mo-editor-sketch-range:is(:hover, :has(:focus-visible)) .mo-editor-sketch-band {
   background: var(--mo-sys-color-surface-container-highest);
 }
 
-.mo-editor-sketch-segment:is(:hover, :focus-visible) > span {
-  opacity: 1;
+.mo-editor-sketch-range-label {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  display: none;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--mo-sys-color-on-surface);
+  font: var(--mo-sys-typescale-label-large);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mo-editor-sketch-range:is(:hover, :has(:focus-visible)) .mo-editor-sketch-range-label {
+  display: flex;
 }
 
 .mo-editor-sketch-tick {
