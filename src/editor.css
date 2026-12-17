@@ -2153,6 +2153,8 @@ main[tabindex='-1']:focus {
 }
 
 .mo-editor-sketch-frame {
+  display: flex;
+  flex-direction: column;
   container-type: inline-size;
   transform-origin: top left;
   background: var(--mo-sys-color-surface);
@@ -2209,6 +2211,8 @@ main[tabindex='-1']:focus {
 
 .mo-editor-sketch-main {
   display: grid;
+  flex: 1;
+  align-content: start;
   gap: var(--mo-ref-space-200);
   padding: var(--mo-ref-space-200);
 }

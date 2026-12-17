@@ -22,11 +22,11 @@ const say = t.parts.screens.editorSketch;
 const back = { href: '#developer/parts', label: t.common.parts.editorParts };
 
 const ranges = [
-  { id: 'compact', min: 320, width: 390, icon: 'phone_enabled' },
-  { id: 'medium', min: 600, width: 720, icon: 'tablet' },
-  { id: 'expanded', min: 840, width: 1000, icon: 'laptop_mac' },
-  { id: 'large', min: 1200, width: 1360, icon: 'desktop_windows' },
-  { id: 'extraLarge', min: 1600, width: 1760, icon: 'tv' },
+  { id: 'compact', min: 320, width: 390, height: 844, icon: 'phone_enabled' },
+  { id: 'medium', min: 600, width: 720, height: 1024, icon: 'tablet' },
+  { id: 'expanded', min: 840, width: 1000, height: 800, icon: 'laptop_mac' },
+  { id: 'large', min: 1200, width: 1360, height: 900, icon: 'desktop_windows' },
+  { id: 'extraLarge', min: 1600, width: 1760, height: 1080, icon: 'tv' },
 ] as const;
 type Range = (typeof ranges)[number]['id'];
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -363,6 +363,7 @@ export default function EditorSketch() {
   const [selected, setSelected] = useState<Part | null>(null);
   const [sheet, setSheet] = useState(false);
   const range = rangeAt(width);
+  const deviceHeight = ranges.find((r) => r.id === range)!.height;
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState(0);
@@ -521,7 +522,11 @@ export default function EditorSketch() {
           <div ref={stage} className="mo-editor-sketch-stage" onClick={() => setSelected(null)}>
             <div className="mo-editor-sketch-viewport" style={{ inlineSize: width * scale }} onClick={(e) => e.stopPropagation()}>
               <div className="mo-editor-sketch-scaler" style={{ height, inlineSize: width * scale }}>
-                <div ref={frame} className="mo-editor-sketch-frame" style={{ inlineSize: width, transform: `scale(${scale})` }}>
+                <div
+                  ref={frame}
+                  className="mo-editor-sketch-frame"
+                  style={{ inlineSize: width, minBlockSize: deviceHeight, transform: `scale(${scale})` }}
+                >
                   {wrap(
                     'header',
                     <div className="mo-editor-sketch-header">
