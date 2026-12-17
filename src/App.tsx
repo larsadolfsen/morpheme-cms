@@ -452,7 +452,7 @@ function Editor() {
     const what = changesText(waitingFor.current);
     setBuildState('updating');
     const onServer = waitOnServer(saved.commit, t.app.siteUpdated(what), t.app.siteNotUpdated(what));
-    stopWaiting.current = waitForSite(saved.commit, async (online) => {
+    stopWaiting.current = waitForSite(saved.commit, async (online, buildUrl) => {
       waitingFor.current = [];
       setBuildState('idle');
       const text = online ? t.app.siteUpdated(what) : t.app.siteNotUpdated(what);
