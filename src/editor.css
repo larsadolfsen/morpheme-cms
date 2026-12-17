@@ -1945,3 +1945,75 @@ main[tabindex='-1']:focus {
   z-index: 1;
   margin: 0.5rem;
 }
+
+.mo-editor-sketch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-ref-space-200);
+}
+.mo-editor-sketch p {
+  margin: 0;
+}
+.mo-editor-sketch-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mo-ref-space-100);
+}
+
+.mo-editor-widgets-sketch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mo-comp-card-gap);
+}
+@media (width >= 37.5rem) {
+  .mo-editor-widgets-sketch {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.mo-editor-widget-sketch {
+  --mo-comp-elevated-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-ref-space-100);
+  overflow: hidden;
+}
+.mo-editor-widget-sketch.mo-is-small {
+  justify-content: space-between;
+  aspect-ratio: 1;
+}
+.mo-editor-widget-sketch.mo-is-full {
+  grid-column: 1 / -1;
+}
+.mo-editor-widget-sketch .mo-card__media-slot img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 2;
+  object-fit: cover;
+}
+@media (width >= 37.5rem) {
+  .mo-editor-widget-sketch.mo-is-small {
+    grid-column: span 2;
+    aspect-ratio: 2;
+  }
+  .mo-editor-widget-sketch .mo-card__media-slot img {
+    aspect-ratio: 3;
+  }
+}
+.mo-editor-widget-sketch p {
+  margin: 0;
+}
+.mo-editor-widget-sketch[data-tone] {
+  --mo-comp-filled-card-container-color: var(--mo-editor-widget-container);
+  --mo-comp-card-headline-color: var(--mo-editor-widget-on-container);
+  --mo-comp-card-subhead-color: var(--mo-editor-widget-on-container);
+  --mo-comp-card-supporting-color: var(--mo-editor-widget-on-container);
+  color: var(--mo-editor-widget-on-container);
+}
+.mo-editor-widget-sketch[data-tone='primary'] {
+  --mo-editor-widget-container: var(--mo-sys-color-primary-container);
+  --mo-editor-widget-on-container: var(--mo-sys-color-on-primary-container);
+}
+.mo-editor-widget-sketch[data-tone='tertiary'] {
+  --mo-editor-widget-container: var(--mo-sys-color-tertiary-container);
+  --mo-editor-widget-on-container: var(--mo-sys-color-on-tertiary-container);
+}

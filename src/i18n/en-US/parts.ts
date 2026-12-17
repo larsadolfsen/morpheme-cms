@@ -439,6 +439,37 @@ export const parts = {
     withAvatar: 'With image',
     dragged: 'Dragged',
     remove: (label: string) => `Remove ${label}`,
+    startSketch: {
+      title: 'Start screen sketch',
+      intro:
+        'The start screen as widgets, like the Home screen of an Android phone: one subject each, one glanceable fact, and a button for the one thing to do next. Only a sketch: no button does anything.',
+      variants: 'Sketch',
+      variant: { tonal: 'Tonal colors', neutral: 'Neutral' },
+      variantHint: {
+        tonal: 'Each widget takes a Material color role, like widgets that follow the wallpaper on Android.',
+        neutral: 'All widgets share one surface color; only the buttons carry color.',
+      },
+      groupLabel: 'Widgets',
+      releaseTitle: 'Morpheme New Zealand 0.20.0',
+      releasePlace: 'Sheep in the mist, New Zealand',
+      releaseCount: '9 improvements',
+      readMore: 'Read more',
+      close: 'Close',
+      statusLabel: 'Site status',
+      statusValue: 'Dec 14',
+      statusLine: 'Last published, 8:09 PM',
+      statusVersion: 'Morpheme 0.20.0',
+      blogLabel: 'Blog rhythm',
+      blogValue: '7 weeks',
+      blogLine: 'since your last post',
+      writePost: 'Write post',
+      continueTitle: 'Continue where you left off',
+      rows: [
+        { headline: 'Home page', supporting: 'Page · Edited Nov 24 at 10:51 AM' },
+        { headline: 'New page 3', supporting: 'Page · Edited Nov 21 at 5:18 AM' },
+        { headline: 'New blog post', supporting: 'Blog post · Edited Nov 21 at 5:17 AM' },
+      ],
+    },
     containment: {
       title: 'Dialogs, sheets and carousel',
       dialog:
