@@ -572,7 +572,7 @@ async function checkBlockDrag(width) {
     if ((await opacity('0')) !== '0') problems.push(`${label}: a touch sees the handle of a block that is not active`);
     const field = page.locator('.ProseMirror .mo-site-block').nth(1).locator('.mo-editor-inline-list-row [data-field]').first();
     for (let tries = 0; tries < 3; tries++) {
-      await field.tap({ position: { x: 8, y: 8 } });
+      await field.tap({ position: { x: 8, y: (await field.boundingBox()).height - 4 } });
       if ((await opacity('1')) === '1') break;
     }
     if ((await opacity('1')) !== '1') problems.push(`${label}: a touch does not see the handle of the active block`);
@@ -587,7 +587,7 @@ async function checkBlockDrag(width) {
     if ((await opacity('0')) !== '0')
       problems.push(`${label}: a mouse sees the handle of a block it only points at, where it covers the block's first item`);
     for (let tries = 0; tries < 3; tries++) {
-      await field.click();
+      await field.click({ position: { x: 8, y: b.height - 4 } });
       if ((await opacity('1')) === '1') break;
     }
     if ((await opacity('1')) !== '1') problems.push(`${label}: a mouse does not see the handle of the active block`);
