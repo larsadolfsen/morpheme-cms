@@ -120,7 +120,7 @@ Each component shows the parts of an entry in its own places. A `-` means the co
 
 ## Make a block dynamic
 
-Dynamic isn't a block of its own. It's a setting that any entries block has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `source`, which reads its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags), instead of storing them. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+Dynamic isn't a block of its own. It's a setting that every block has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `source`, which reads its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags), instead of storing them. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -132,11 +132,12 @@ Dynamic isn't a block of its own. It's a setting that any entries block has, and
 }
 ```
 
-- **One or the other:** a block has either `source` or `itemListElement`, never both
+- **One or the other:** an entries block has either `source` or `itemListElement`, never both
 - **Same components:** it switches to any other component, just like a block with stored entries
 - **Only what it shows:** the site reads only the fields a list shows from the entries' rows, with SQL
 - **A setting, not a kind:** the block keeps its `componentType` and its place, and turning Dynamic off brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
-- **Built from the page:** a block that builds itself from the page, like [breadcrumbs](content-types.md#breadcrumbs), has no Dynamic setting, because it stores no entries to switch
+- **Any block:** a block that isn't an entries block, like a video, a form, or a special block, has the same setting. Its `source` names the document the block reads its fields from, and every field the document doesn't have stays as the block stores it
+- **Built from the page:** [breadcrumbs](content-types.md#breadcrumbs) are dynamic by nature, because the site builds them from the page's address, so their Dynamic setting is on and fixed
 - **In a template:** a dynamic block in a [template](templates.md) reads from the page that shows it, so one template works on every page
 
 ### Sources that read the page or the site
@@ -182,8 +183,8 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 
 ## What's missing
 
-None.
+- Which `source` values a block that isn't an entries block takes, and which of its fields they fill
 
 ## Open questions
 
-- May a block that isn't an entries block, like a form, be dynamic too?
+None.
