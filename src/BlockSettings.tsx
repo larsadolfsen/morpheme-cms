@@ -24,7 +24,6 @@ import type { FolderCollection } from './schema';
 import type { Env } from './App';
 import { kindAndName, lower, savedText } from './deploy';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
-import { HTML } from './markdown.mjs';
 import { byText } from './schema';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { blocksIn } from '../lib/blocks.mjs';
@@ -43,14 +42,9 @@ const blocks = [...siteBlocks].sort((a, b) => byText(a.label, b.label));
 const siteLabel = (b: SiteBlock) =>
   (b.standard ? (siteT.blocks as Record<string, { label?: string }>)[b.type]?.label : undefined) ?? asWritten(b).label;
 
-const HTML_LINE = /^<(?!div data-block)(iframe|table|div|figure|script|section|details|video|audio|form|style|center|blockquote)\b/m;
-
 export function pagesWith(type: string, files: RepoFile[]): { path: string; title: string }[] {
   return files
-    .filter(
-      (f) =>
-        f.path.endsWith('.md') && (type === HTML ? HTML_LINE.test(splitFrontmatter(f.text).body) : f.text.includes(`data-block="${type}"`)),
-    )
+    .filter((f) => f.path.endsWith('.md') && f.text.includes(`data-block="${type}"`))
     .map((f) => ({ path: f.path, title: String(readFields(splitFrontmatter(f.text).yaml).title ?? f.path) }))
     .sort((a, b) => byText(a.title, b.title));
 }

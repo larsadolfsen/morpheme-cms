@@ -316,3 +316,10 @@ test('a size chosen in a list sizes the touched items and keeps the list; medium
   assert.ok(!out.none.includes('<span'), out.none);
   assert.equal(out.kinds, 'bullet_list');
 });
+
+test('an HTML block is saved as a block with its code, so Markdown never reads the code', async () => {
+  const code = '<a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>\n\n<a class="mo-button" href="/x/">More</a>';
+  const { saved, nodes } = await through(`Intro\n\n${blockHtml('html', { code })}\n\nOutro`);
+  assert.deepEqual(nodes, ['paragraph', 'siteBlock', 'paragraph']);
+  assert.ok(saved.includes(blockHtml('html', { code })), saved);
+});

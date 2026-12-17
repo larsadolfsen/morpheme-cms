@@ -5,7 +5,7 @@ import { $markSchema, $nodeSchema, $prose, $remark, $useKeymap } from '@milkdown
 import { NodeSelection, Plugin, TextSelection } from '@milkdown/kit/prose/state';
 import { canSplit } from '@milkdown/kit/prose/transform';
 import { liftListItem } from '@milkdown/kit/prose/schema-list';
-import { blockHtml, parseBlock } from '../lib/blocks.mjs';
+import { blockHtml, HTML, parseBlock } from '../lib/blocks.mjs';
 import { COLOR_CLOSE, TEXT_COLORS, colorClass, colorOpen, colorOpened } from '../lib/text-colors.mjs';
 import { SIZE_CLOSE, TEXT_SIZES, sizeClass, sizeOpen, sizeOpened } from '../lib/text-sizes.mjs';
 import { isLabelLine, markerHtml, parseMarker } from '../lib/section-marker.mjs';
@@ -24,7 +24,7 @@ import { eyebrowKeymap, eyebrowSchema } from './eyebrow.mjs';
 
 const stringify = { bullet: '-', listItemIndent: 'tab', rule: '-', ruleSpaces: false };
 
-export const HTML = 'html';
+export { HTML };
 const remarkSiteBlocks = $remark('remarkSiteBlocks', () => () => (tree) => {
   tree.children = tree.children.map((child, i) => {
     const only = child.type === 'paragraph' && child.children?.length === 1 ? child.children[0] : child;
@@ -38,7 +38,7 @@ const remarkSiteBlocks = $remark('remarkSiteBlocks', () => () => (tree) => {
     const block = parseBlock(String(only.value), null);
     return block
       ? { type: 'siteBlock', blockType: block.type, props: block.props }
-      : { type: 'siteBlock', blockType: HTML, props: { code: String(only.value) } };
+      : { type: 'siteBlock', blockType: HTML, props: { code: String(only.value), raw: true } };
   });
 });
 
@@ -91,7 +91,7 @@ export const siteBlockSchema = $nodeSchema('siteBlock', () => ({
     match: (node) => node.type.name === 'siteBlock',
     runner: (state, node) => {
       const { type, props } = node.attrs;
-      state.addNode('html', undefined, type === HTML ? String(props.code ?? '') : blockHtml(type, props));
+      state.addNode('html', undefined, type === HTML && props.raw ? String(props.code ?? '') : blockHtml(type, props));
     },
   },
 }));

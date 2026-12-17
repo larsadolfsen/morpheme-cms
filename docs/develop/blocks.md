@@ -46,12 +46,14 @@ A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](d
 | Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
 | Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](data-model.md#page-text) | No |
 | Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
+| HTML | A `WebPageElement` whose `text` is HTML, with `encodingFormat` `text/html`, for markup no other block has, like a live example of a component | No |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
 
 Only Entries blocks change into one another:
 
 - **Special:** a special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block
+- **HTML:** an HTML block keeps its markup in its own data, so the site shows it as written and Markdown never reads it. See [An HTML block](#an-html-block)
 - **Forms and tools:** they follow their own data and never change into another block either. A form is Morpheme's own [Form](../components/form/overview.md) block. Tools aren't published as JSON-LD
 
 ## An entries block
@@ -167,6 +169,28 @@ Each block names the templates it may be placed on, and a template can require a
 - **Insert menu:** offers only the blocks that may go on the template you edit
 - **Header:** only the blocks that name the header may go there
 - **Required:** the editor never removes a required block, so you can change everything around a checkout without breaking it
+
+## An HTML block
+
+An HTML block shows markup that no other block has, like a link that looks like a button or a live example of a component. Its markup is a field of the block, not part of the page's text, so the site draws it exactly as written: Markdown adds no paragraph around it, and a blank line inside it ends nothing.
+
+An HTML block with two buttons, as JSON in the `data` column of its [row](data.md#rows):
+
+```json
+{
+  "@type": "WebPageElement",
+  "@id": "b7k2",
+  "componentType": "Html",
+  "encodingFormat": "text/html",
+  "text": "<a class=\"mo-button mo-is-filled\" href=\"/buy/pro/\">Buy Pro</a>\n<a class=\"mo-button mo-is-text\" href=\"/pricing/\">Compare plans</a>"
+}
+```
+
+The site cleans the markup like any text a person writes. See [Content from people](security.md#content-from-people):
+
+- **Kept:** elements like `div`, `a`, `ul`, `li`, `table`, `img`, and their `class`, so an HTML block can use any Morpheme component that is made of them
+- **Removed:** `script`, `style`, `iframe`, `svg`, `button`, `dialog`, event attributes like `onclick`, and addresses that run code
+- **Outside the text's style:** the block sits outside the page's text style, so a link with the class `mo-button` looks like a button and not like a link in a paragraph
 
 ## Read more
 
