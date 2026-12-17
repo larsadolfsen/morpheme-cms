@@ -854,19 +854,42 @@ export function SearchBar({
   label,
   className = '',
   inputRef,
+  leading,
+  trailing,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   className?: string;
   inputRef?: Ref<HTMLInputElement>;
+  leading?: ReactNode;
+  trailing?: ReactNode;
 }) {
+  const own = useRef<HTMLInputElement | null>(null);
+  const clear = value ? (
+    <SiteIconButton
+      icon="close"
+      label={t.common.clearSearch}
+      onMouseDown={(e: MouseEvent) => e.preventDefault()}
+      onClick={() => {
+        onChange('');
+        own.current?.focus();
+      }}
+    />
+  ) : undefined;
+  const tools = [clear, trailing].filter(Boolean);
   return (
     <SiteSearchBar
       label={label}
+      leading={leading}
+      trailing={tools.length ? tools : undefined}
       placeholder={t.common.search}
       className={`mo-editor-search-field ${className}`}
-      ref={inputRef}
+      ref={(node: HTMLInputElement | null) => {
+        own.current = node;
+        if (typeof inputRef === 'function') inputRef(node);
+        else if (inputRef) inputRef.current = node;
+      }}
       value={value}
       onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
     />
@@ -906,20 +929,75 @@ export function SearchRow({
   date,
   seo,
   view,
+  collapse = true,
   className = '',
   ...search
-}: Omit<Parameters<typeof SearchBar>[0], 'className'> & {
+}: Omit<Parameters<typeof SearchBar>[0], 'className' | 'leading'> & {
   sort?: ReactNode;
   filter?: ReactNode;
   date?: ReactNode;
   seo?: ReactNode;
   view?: ReactNode;
+  collapse?: boolean;
   className?: string;
 }) {
+  const compact = !useAtLeast('medium');
+  const [open, setOpen] = useState(false);
+  const field = useRef<HTMLInputElement | null>(null);
+  const icon = collapse && compact && !open && !search.value;
+  useEffect(() => {
+    if (open) field.current?.focus();
+  }, [open]);
+  const inBar = [filter, sort].filter(Boolean);
+  const beside = [date, seo, view];
+  const tools = (list: ReactNode[]) =>
+    list.map(
+      (tool, i) =>
+        tool && (
+          <span key={i} className="mo-keep">
+            {tool}
+          </span>
+        ),
+    );
+  if (icon)
+    return (
+      <div className={`mo-editor-search-row ${className}`}>
+        <IconButton
+          icon="search"
+          label={search.label}
+          aria-haspopup="true"
+          aria-expanded={false}
+          data-keeps-block=""
+          onClick={() => setOpen(true)}
+        />
+        {tools([filter, sort, ...beside])}
+      </div>
+    );
   return (
     <div className={`mo-editor-search-row ${className}`}>
-      <SearchBar {...search} className="mo-editor-search-fill" />
-      {[sort, filter, date, seo, view].map(
+      <SearchBar
+        {...search}
+        inputRef={(node) => {
+          field.current = node;
+          if (typeof search.inputRef === 'function') search.inputRef(node);
+          else if (search.inputRef) search.inputRef.current = node;
+        }}
+        leading={
+          collapse && compact ? (
+            <SiteIconButton
+              icon="arrow_back"
+              label={t.common.closeSearch}
+              onClick={() => {
+                search.onChange('');
+                setOpen(false);
+              }}
+            />
+          ) : undefined
+        }
+        className="mo-editor-search-fill"
+        trailing={inBar.length ? inBar.map((tool, i) => <span key={i}>{tool}</span>) : undefined}
+      />
+      {[date, seo, view].map(
         (tool, i) =>
           tool && (
             <span key={i} className="mo-keep">

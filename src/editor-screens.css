@@ -598,6 +598,10 @@
     flex: 1;
     block-size: var(--mo-comp-search-bar-container-height);
   }
+  .mo-editor-list-loading-search-icon {
+    inline-size: var(--mo-comp-icon-button-small-container-height);
+    block-size: var(--mo-comp-icon-button-small-container-height);
+  }
   .mo-editor-list-loading-group {
     block-size: var(--mo-sys-typescale-title-small-line-height);
   }

@@ -69,6 +69,7 @@ function usePageSheet({ value, groups, required, title, hint, onChange, onClosed
       <SheetTitle title={title ?? t.forms.pickPage} onClose={() => dialog.current?.close()} />
       {hint && <SupportingText className="mo-editor-picker-hint">{hint}</SupportingText>}
       <SearchRow
+        collapse={false}
         inputRef={search}
         value={query}
         onChange={setQuery}

@@ -101,38 +101,40 @@ export default function Search({
           />
           <IconButton icon="close" label={clearLabel} className="mo-search-view__clear" data-search-clear="" />
         </div>
-        <List id={list} role={listbox ? 'listbox' : undefined} aria-label={label} className="mo-search-view__results">
-          {results.map((r, i) => (
-            <ListItem
-              key={i}
-              href={r.href}
-              leading={r.icon ? <Svg name={r.icon} size={24} /> : undefined}
-              headline={r.headline}
-              supporting={r.supporting}
-              presentation={listbox}
-              role={listbox ? 'option' : undefined}
-              id={`${list}-${i}`}
-              aria-selected={listbox ? 'false' : undefined}
-              data-search-option=""
-            />
-          ))}
-        </List>
-        {source && (
-          <template data-search-template="">
-            <ListItem
-              href="/"
-              headline={<span data-search-name="" />}
-              supporting={<span data-search-description="" />}
-              presentation
-              role="option"
-              aria-selected="false"
-              data-search-option=""
-            />
-          </template>
-        )}
-        <p className="mo-search-view__empty" hidden data-search-empty="">
-          {emptyText}
-        </p>
+        <div className="mo-search-view__body" hidden={!!source} data-search-body="">
+          <List id={list} role={listbox ? 'listbox' : undefined} aria-label={label} className="mo-search-view__results">
+            {results.map((r, i) => (
+              <ListItem
+                key={i}
+                href={r.href}
+                leading={r.icon ? <Svg name={r.icon} size={24} /> : undefined}
+                headline={r.headline}
+                supporting={r.supporting}
+                presentation={listbox}
+                role={listbox ? 'option' : undefined}
+                id={`${list}-${i}`}
+                aria-selected={listbox ? 'false' : undefined}
+                data-search-option=""
+              />
+            ))}
+          </List>
+          {source && (
+            <template data-search-template="">
+              <ListItem
+                href="/"
+                headline={<span data-search-name="" />}
+                supporting={<span data-search-description="" />}
+                presentation
+                role="option"
+                aria-selected="false"
+                data-search-option=""
+              />
+            </template>
+          )}
+          <p className="mo-search-view__empty" hidden data-search-empty="">
+            {emptyText}
+          </p>
+        </div>
       </dialog>
     </div>
   );
@@ -162,19 +164,25 @@ export function SearchGroupLabel({ id, children, className }: { id?: string; chi
 export function SearchBar({
   label,
   leadingIcon = 'search',
+  leading,
+  trailing,
   className,
   ...rest
-}: { label: string; leadingIcon?: string; className?: string } & Record<string, unknown>) {
+}: { label: string; leadingIcon?: string; leading?: ReactNode; trailing?: ReactNode; className?: string } & Record<string, unknown>) {
   useEffect(trackInputModality, []);
   return (
-    <label className={['mo-search-bar', className].filter(Boolean).join(' ')}>
-      <span className="mo-search-bar__field">
-        <span className="mo-search-bar__leading">
-          <Svg name={leadingIcon} size={24} />
-        </span>
+    <div className={['mo-search-bar', className].filter(Boolean).join(' ')}>
+      {leading && <span className="mo-search-bar__leading">{leading}</span>}
+      <label className="mo-search-bar__field">
+        {!leading && (
+          <span className="mo-search-bar__leading">
+            <Svg name={leadingIcon} size={24} />
+          </span>
+        )}
         <input type="search" className="mo-search-bar__input" aria-label={label} placeholder={label} {...rest} />
-      </span>
-    </label>
+      </label>
+      {trailing && <span className="mo-search-bar__trailing">{trailing}</span>}
+    </div>
   );
 }
 

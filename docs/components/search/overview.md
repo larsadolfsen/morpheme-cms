@@ -35,6 +35,10 @@ The block is the same on the website and in the editor. Its place decides how it
 - **Search view:** each of them opens the same search view, full screen on a compact window and docked under the bar from medium up
 - **Results:** on the website the view lists the matches of the site's search. In the editor it is the command palette, with the same keys as Ctrl+K
 - **One block:** a theme or an app that styles the Search block styles it in both places
+- **The editor's lists:** a list screen's search field is the same search bar. The tools that narrow or order the results, like filter and sort, are its trailing icons, at most two, and the tools that change how the screen looks stay beside it
+- **On a compact window:** a list's search bar is first a search icon button, and pressing it opens the bar with a back button, as Material 3's search icon button does. The bar also has a clear icon once something is typed
+- **Before anything is typed:** the docked view shows only the search bar, and the full-screen view an empty container. The site's search waits for a query before it lists matches, because Material 3 allows an empty container and lists suggestions, not the whole site
+- **Docked from medium:** the bar stays where it was, with the results in a second container 2dp below it, and a scrim over the page. The container is 360 to 720dp wide and at most two thirds of the window high, with a thin scrollbar
 
 ## Add search to the header
 

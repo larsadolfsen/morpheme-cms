@@ -15,6 +15,7 @@ export default function search() {
     const view = search.querySelector<HTMLDialogElement>('[data-search-view]');
     const input = view?.querySelector<HTMLInputElement>('[data-search-input]');
     const empty = view?.querySelector<HTMLElement>('[data-search-empty]');
+    const body = view?.querySelector<HTMLElement>('[data-search-body]');
     if (!bar || !opener || !view || !input) return;
     const results = view.querySelector<HTMLElement>('.mo-search-view__results');
     const template = view.querySelector<HTMLTemplateElement>('[data-search-template]');
@@ -47,6 +48,7 @@ export default function search() {
     const narrow = () => {
       const q = fold(input.value);
       for (const o of options) o.closest('li')!.hidden = !!q && !fold(o.textContent ?? '').includes(q);
+      if (body) body.hidden = !!source && !q;
       if (empty) empty.hidden = !ready || shown().length > 0;
       choose(undefined);
     };

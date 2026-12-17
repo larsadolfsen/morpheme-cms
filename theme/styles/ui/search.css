@@ -86,6 +86,7 @@
   .mo-search-bar__input {
     min-width: 0;
     flex: 1;
+    align-self: stretch;
     border: 0;
     padding: 0;
     background: transparent;
@@ -97,6 +98,9 @@
   }
   .mo-search-bar__input:focus {
     outline: none;
+  }
+  .mo-search-bar__input::-webkit-search-cancel-button {
+    appearance: none;
   }
   :root[data-mo-input='keyboard'] .mo-search-bar:has(.mo-search-bar__input:focus-visible) {
     box-shadow:
@@ -152,6 +156,8 @@
     z-index: 70;
     display: flex;
     flex-direction: column;
+  }
+  :is(div, dialog).mo-search-view.mo-search-view__docked {
     overflow: visible;
     border-radius: 0;
     background: transparent;
@@ -166,10 +172,10 @@
   }
   /* M3 specs, tokens (contained, read 15 Nov 2026): "Search view contained docked bar results gap 2dp": the bar, where the bar was, and the results container
      under it. The bar has no margin of its own then (Compose and Material Web keep the bar where it was). Shapes, from Material Web's tokens (`search-view`): bar `contained-docked-bar-shape` corner-full, results `contained-docked-results-shape` corner-medium (12dp, as Compose's `dockedDropdownShape`); 28dp (`docked-container-shape`, extra large) is the divided style's one container. */
-  div.mo-search-view__docked .mo-search-view__header {
+  :is(div, dialog).mo-search-view__docked .mo-search-view__header {
     margin: 0;
   }
-  div.mo-search-view__docked .mo-search-view__body {
+  :is(div, dialog).mo-search-view__docked .mo-search-view__body {
     margin-top: var(--mo-comp-search-view-docked-gap, 0.125rem);
     overflow: hidden;
     border-radius: var(--mo-comp-search-view-contained-docked-results-shape, var(--mo-sys-shape-corner-medium));
@@ -177,7 +183,7 @@
     box-shadow: var(--mo-comp-search-view-docked-shadow, none);
   }
   /* The chips are 12dp from the container's top edge (the chip set's own 8dp room for the focus ring and 4dp): M3 prints no space for the row. */
-  div.mo-search-view__docked .mo-search-view__filters {
+  :is(div, dialog).mo-search-view__docked .mo-search-view__filters {
     margin-top: 0.25rem;
   }
   div.mo-search-view.mo-search-view__docked[hidden] {
@@ -280,6 +286,8 @@
     min-height: 0;
     flex: 1;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mo-sys-color-outline) transparent;
     padding: var(--mo-comp-search-view-results-padding, 0.5rem 0);
   }
   .mo-search-view__results [role='option'][aria-selected='true'] {
@@ -297,7 +305,7 @@
     background: transparent;
   }
   /* Full screen: the bar clears the notch. */
-  .mo-search-view:modal .mo-search-view__header {
+  .mo-search-view:modal:not(.mo-search-view__docked) .mo-search-view__header {
     margin-top: max(var(--mo-comp-search-view-header-margin, 0.75rem), env(safe-area-inset-top));
   }
   .mo-search-view__empty {
@@ -326,6 +334,9 @@
     width: min(var(--mo-comp-search-view-width-default, 36rem), calc(100dvw - 2rem));
     min-height: var(--mo-comp-search-view-min-height);
     max-height: var(--mo-comp-search-view-max-height);
+  }
+  .mo-search-view__docked:not(:has(> .mo-search-view__body:not([hidden]))) {
+    min-height: 0;
   }
   .mo-search-view__live {
     position: absolute;
@@ -358,15 +369,15 @@
     margin-top: 0;
     padding-top: env(safe-area-inset-top);
   }
-  .mo-search.mo-is-divided div.mo-search-view__docked .mo-search-view__header {
+  .mo-search.mo-is-divided :is(div, dialog).mo-search-view__docked .mo-search-view__header {
     min-height: var(--mo-comp-search-view-divided-docked-header-height, 3.5rem);
   }
   /* Docked: the one container (the panel is transparent in the contained style, with the bar and the results as two containers). */
-  .mo-search.mo-is-divided div.mo-search-view.mo-search-view__docked {
+  .mo-search.mo-is-divided :is(div, dialog).mo-search-view.mo-search-view__docked {
     border-radius: var(--mo-comp-search-view-docked-container-shape, var(--mo-sys-shape-corner-extra-large));
     background: var(--mo-comp-search-view-divided-container-surface, var(--mo-sys-color-surface-container-high));
   }
-  .mo-search.mo-is-divided div.mo-search-view__docked .mo-search-view__body {
+  .mo-search.mo-is-divided :is(div, dialog).mo-search-view__docked .mo-search-view__body {
     margin-top: 0;
     border-radius: 0 0 var(--mo-comp-search-view-docked-container-shape, var(--mo-sys-shape-corner-extra-large))
       var(--mo-comp-search-view-docked-container-shape, var(--mo-sys-shape-corner-extra-large));
