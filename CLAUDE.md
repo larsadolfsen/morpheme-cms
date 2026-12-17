@@ -11,7 +11,7 @@ You work directly with me, the owner. One session plans, builds, tests and opens
 Work through this list for every change, before you implement it, and tick it off in the pull request description. Read each source itself, never your memory of it.
 
 - [ ] **Docs:** read the morpheme.dev page for the thing you change (skill `docs`). The docs are the source of truth. Follow them, or discuss the change with me first, with the reason.
-- [ ] **Sources, in this order:** [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) (skill `modern-web-guidance`), then the live [m3.material.io](https://m3.material.io) pages in full (skill `material-3`), then Material 2. Decide from them and report what you applied. Ask me only about a product choice or a deliberate deviation from Material 3, never about something the pages settle.
+- [ ] **Sources, by area:** [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) for how code is built (skill `modern-web-guidance`), the live [m3.material.io](https://m3.material.io) pages in full for UI design (skill `material-3`; Material 2 only where Material 3 is silent). Decide from them and report what you applied. Ask me only about a product choice or a deliberate deviation from Material 3, never about something the pages settle.
 - [ ] **Data names:** [schema.org](https://schema.org) names and conventions, and schema.org JSON-LD on every page. Note a name schema.org lacks in the pull request.
 - [ ] **Reuse:** existing Morpheme components, `mo-` classes and `--mo-` tokens. A custom component, one-off CSS or token needs my yes first.
 - [ ] **Tokens:** every value comes from a `--mo-` token, never a raw value. Use the highest tier that has the token: component (`--mo-comp-`), then system (`--mo-sys-`), then reference (`--mo-ref-`).
@@ -34,7 +34,7 @@ After the change:
 
 ## Sources
 
-Every decision follows a source. A deviation from a source needs my yes. Where one source is silent, use the next in the order Modern Web Guidance, Material 3, Material 2.
+Every decision follows the source for its area below. A deviation from a source needs my yes.
 
 | Area | Source |
 | :--- | :--- |
