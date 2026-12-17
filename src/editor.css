@@ -2188,7 +2188,11 @@ main[tabindex='-1']:focus {
   border-end-start-radius: var(--mo-sys-shape-corner-medium);
   background: var(--mo-sys-color-tertiary-container);
   color: var(--mo-sys-color-on-tertiary-container);
-  font: var(--mo-sys-typescale-label-small);
+  font-family: var(--mo-sys-typescale-label-small-font);
+  font-size: var(--mo-sys-typescale-label-small-size);
+  font-weight: var(--mo-sys-typescale-label-small-weight);
+  line-height: var(--mo-sys-typescale-label-small-line-height);
+  letter-spacing: var(--mo-sys-typescale-label-small-tracking);
 }
 
 .mo-editor-sketch-ghost {
@@ -2379,7 +2383,11 @@ main[tabindex='-1']:focus {
   align-items: center;
   transform: translateX(-50%);
   color: var(--mo-sys-color-on-surface);
-  font: var(--mo-sys-typescale-label-large);
+  font-family: var(--mo-sys-typescale-label-large-font);
+  font-size: var(--mo-sys-typescale-label-large-size);
+  font-weight: var(--mo-sys-typescale-label-large-weight);
+  line-height: var(--mo-sys-typescale-label-large-line-height);
+  letter-spacing: var(--mo-sys-typescale-label-large-tracking);
   white-space: nowrap;
   pointer-events: none;
 }
