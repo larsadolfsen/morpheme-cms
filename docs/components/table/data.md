@@ -92,12 +92,13 @@ A data table reads the entry's `ListItem` and its `item`, as [Data model](../../
 | Text | `name`, a link when the `item` has a `url` | `item` |
 | Text | `disambiguatingDescription` | `item` |
 | Text | `description` | `item` |
+| Text | The fields the item's type adds, in this order: `startDate`, `datePublished`, `location`, `author` | `item` |
 | Text | The price, from `offers` | `item` |
 | Text | The unit, from `offers.priceSpecification.unitText` | `item` |
 | Text | Each `additionalProperty`, with its `name` as the column header, in the order of the first entry | `item` |
 | Last | `potentialAction`, the buttons | `item` |
 
-The first column is the row header: its `name` names the row, and `firstColumnHeader` heads the column. A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`.
+The first column is the row header: its `name` names the row, and `firstColumnHeader` heads the column. A column that's empty in every row is left out, and an entry shows only what its own type adds, so a table of a `Product` and an `Event` has a cell only where the entry's type has that field. The header of each such column is the label of the field, like "Price" or "Starts". The table's accessible name is the heading right above it, with `aria-labelledby`.
 
 Every table on a page is a data table. A table the writer pastes or types becomes one, with each row an entry, the first column its `name`, and every other column an `additionalProperty`. The header cell of the first column is `firstColumnHeader`, and the other header cells are the `name` of each `additionalProperty`. A table without a header row has neither.
 
