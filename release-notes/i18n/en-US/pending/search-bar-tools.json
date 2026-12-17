@@ -1,0 +1,6 @@
+{
+  "id": "search-bar-tools",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Filter and sort sit inside the search bar on every list in the editor"
+}
