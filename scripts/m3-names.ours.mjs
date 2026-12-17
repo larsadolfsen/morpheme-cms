@@ -860,6 +860,16 @@ export const ours = {
     { token: '--mo-comp-checkbox-offset', reason: "The checkbox's offset in its target; M3 prints it on the specs page." },
     { token: '--mo-comp-fab-primary-container-hover', reason: 'A hover colour; M3 uses a state layer.' },
     { token: '--mo-comp-fab-room', reason: 'The room a FAB keeps at the screen edge.' },
+    {
+      token: '--mo-comp-fab-margin',
+      reason: "The page FAB's distance to the window's edge; M3 prints it in its layout guidance, not as a FAB token.",
+    },
+    {
+      token: '--mo-comp-fab-clearance-bottom',
+      reason: 'The height of a bar that stays at the bottom of the screen, above which the page FAB stands.',
+    },
+    { token: '--mo-comp-fab-end-offset', reason: "How far a panel at the window's end pushes the page FAB in from the edge." },
+    { token: '--mo-comp-fab-safe-end', reason: "The device cut-out at the page FAB's end edge, by the text direction." },
     { token: '--mo-comp-grid-columns', reason: 'The columns of the staggered grid (docs/theme-grid.md).' },
     { token: '--mo-comp-icon-color', reason: "The colour of an icon in its part's context." },
     {
