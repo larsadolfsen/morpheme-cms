@@ -8,8 +8,8 @@ import { BUILT_PAGE, ROOT, problems, site } from './context.mjs';
 export const rowButton = (page, name) =>
   page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][aria-label="${name}"]:visible`);
 
-export async function leaveBlock(page, how = 'click') {
-  const text = page.locator('.ProseMirror > p').first();
+export async function leaveBlock(page, how = 'click', selector = '.ProseMirror > p') {
+  const text = page.locator(selector).first();
   const box = await text.boundingBox();
   await text[how]({ position: { x: box.width - 4, y: box.height / 2 } });
 }
@@ -260,7 +260,8 @@ export async function newLineUnder(page, text) {
         window.__newLineLog.entries = [];
       }
     });
-    await line.click();
+    const box = await line.boundingBox();
+    await line.click({ position: { x: box.width - 4, y: box.height / 2 } });
     await page.waitForFunction(
       (t) => {
         const at = getSelection()?.anchorNode;

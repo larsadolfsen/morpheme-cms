@@ -1325,7 +1325,7 @@ async function checkPageLeftEdge(width) {
   if (!['plain design', 'expandable list as a faq'].every((h) => h in editorPads))
     problems.push(`${label}: a List and an Expandable list have no row to measure (${Object.keys(editorPads)})`);
   for (const cursor of [false, true]) {
-    if (cursor) await page.locator('.ProseMirror p').first().click();
+    if (cursor) await leaveBlock(page, 'click', '.ProseMirror p');
     const got = await page.evaluate(() => {
       const field = document.querySelector('.mo-editor-text').getBoundingClientRect();
       const pm = document.querySelector('.ProseMirror');

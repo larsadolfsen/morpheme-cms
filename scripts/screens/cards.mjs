@@ -191,7 +191,7 @@ async function checkMediaSheet(width, height = 800) {
   };
   const names = async () => (await sheet().locator('button').allTextContents()).map((b) => b.trim()).filter(Boolean);
   await close();
-  await page.locator('.ProseMirror p').first().click();
+  await leaveBlock(page, 'click', '.ProseMirror p');
   await page.waitForTimeout(400);
   const media = page.locator('.mo-editor-inline-card-media').first();
   await media[phone ? 'tap' : 'click']();
@@ -291,7 +291,7 @@ async function checkCardClickActivates(width, height, how) {
     focus: document.activeElement?.closest('[data-field]')?.getAttribute('data-field') ?? document.activeElement?.className ?? '',
   }));
   if (!state.active) problems.push(`${label}: the card is not active after it (focus is in "${state.focus}")`);
-  await page.locator('.ProseMirror p').first().click();
+  await leaveBlock(page, 'click', '.ProseMirror p');
   await page.waitForTimeout(300);
   const second = page.locator('.mo-editor-inline-cards [data-row="1"] [data-field="title"]').first();
   await second.scrollIntoViewIfNeeded();
