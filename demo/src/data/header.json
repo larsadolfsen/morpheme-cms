@@ -8,5 +8,6 @@
     "enabled": true,
     "label": "Search Morpheme"
   },
-  "menuSide": "start"
+  "menuSide": "start",
+  "readingProgress": true
 }

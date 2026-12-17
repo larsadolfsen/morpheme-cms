@@ -31,6 +31,7 @@ import { safeHref } from '../lib/safe-url.mjs';
 import { pageTitle } from '../lib/pageTitle.mjs';
 import { siteName } from '@site/editor';
 import { Icon, materialIcon } from './icon';
+import { useBuildState } from './buildState';
 
 export type Back = { href: string; label: string; guard?: (go: () => void) => void };
 
@@ -179,10 +180,11 @@ export default function Screen<T extends string>({
     if (!hidden) document.title = pageTitle(title, siteName);
   }, [title, hidden]);
   const fabs = useCountFabs();
+  const publishing = useBuildState() === 'updating';
   const crumbs = back && back.href !== '#' && !focus ? [back] : [];
   const searchBar = home && !selection;
   const bar = (
-    <TopAppBar>
+    <TopAppBar progress={publishing ? { label: t.app.buildProgress.label } : undefined}>
       <div className={`mo-editor-screen-bar ${home ? 'mo-editor-screen-bar-home' : 'mo-editor-screen-bar-sub'}`}>
         {menuButtonInTopBar && !back && !focus && (
           <MenuButton
@@ -271,12 +273,7 @@ export default function Screen<T extends string>({
       {slot ? createPortal(bar, slot) : bar}
       <div className="mo-editor-screen-row">
         <main id="main-content" data-clearance={fabs.count > 0} className={`mo-editor-screen mo-editor-screen-main ${width}`}>
-          {searchBar && (
-            <div className="mo-editor-screen-search-bar">
-              <PaletteBar className="mo-editor-palette-bar-fill" />
-            </div>
-          )}
-          <div className={`mo-editor-screen-heading ${searchBar ? 'mo-editor-screen-show-medium' : 'mo-editor-screen-show-expanded'}`}>
+          <div className={`mo-editor-screen-heading ${searchBar ? 'mo-editor-screen-heading-shown' : 'mo-editor-screen-show-expanded'}`}>
             {crumbs.length > 0 && (
               <nav aria-label={t.library.breadcrumbs} className="mo-row mo-keep mo-editor-screen-breadcrumbs">
                 {crumbs.map((c) => (

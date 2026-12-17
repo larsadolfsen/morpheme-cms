@@ -295,9 +295,7 @@
     flex-direction: column;
   }
   .mo-editor-screen-title-search {
-    @media (width >= 37.5rem) {
-      display: none;
-    }
+    display: none;
   }
   .mo-editor-screen-title-home {
     @media (width >= 37.5rem) {
@@ -385,35 +383,24 @@
       --mo-sys-column-width: 72rem;
     }
   }
-  .mo-editor-screen-search-bar {
-    /* The bar stands at the column's own margin, the grid's 16 dp: the margins win over the 360 dp minimum width (owner, 21 Nov 2026). */
-    margin-block-end: var(--mo-ref-space-300);
-    display: flex;
-    @media (width >= 37.5rem) {
-      display: none;
-    }
-  }
   .mo-editor-palette-bar {
     min-inline-size: 0;
     flex: 1;
-  }
-  .mo-editor-palette-bar-fill {
-    max-inline-size: none;
   }
   .mo-editor-palette-bar-wide {
     /* The search app bar's field: at most 720 dp wide, and 8 dp from the buttons outside it (the bar's own 4 dp end padding and the row's 4 dp gap leave 4 more to add). */
     max-inline-size: 45rem;
     margin-inline-end: var(--mo-ref-space-50);
-    display: none;
-    @media (width >= 37.5rem) {
-      display: flex;
-    }
+    display: flex;
   }
   .mo-editor-screen-heading {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
     min-inline-size: 0;
     align-items: center;
     column-gap: var(--mo-ref-space-100);
+  }
+  .mo-editor-screen-heading-shown {
+    display: flex;
   }
   .mo-editor-screen-breadcrumbs {
     color: var(--mo-sys-color-on-surface-variant);

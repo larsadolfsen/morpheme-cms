@@ -1,5 +1,5 @@
 /** @typedef {import('../src/standard/buttons/fields').Button} Button */
-/** @typedef {{ button: Button | null, phone: boolean, menuSide: 'start' | 'end', search: string | null }} Header */
+/** @typedef {{ button: Button | null, phone: boolean, menuSide: 'start' | 'end', search: string | null, readingProgress: boolean }} Header */
 
 /**
  * Reads src/data/header.json's content. Missing or wrong → defaults.
@@ -15,6 +15,7 @@ export function headerOf(raw) {
     button: enabled === true ? button : null,
     phone: phone !== false,
     menuSide: data.menuSide === 'end' ? 'end' : 'start',
+    readingProgress: data.readingProgress === true,
   };
 }
 

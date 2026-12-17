@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { t } from '../i18n';
 import { collections, icons } from '../site';
 import { when } from '../when';
@@ -6,7 +5,6 @@ import { entriesOf } from '../entries.mjs';
 import { unfinishedOf } from '../unfinished.mjs';
 import { useStartData } from '../startData';
 import type { WidgetProps } from '../widgets';
-import { SiteCard } from '../themeUi';
 import { ListItem, LinkButton, keep, segmentedListClass } from '../ui';
 
 const shown = 3;
@@ -26,26 +24,11 @@ const statusText = (status: string, at: number | null) =>
 
 export function UnfinishedWidget({ editing }: WidgetProps) {
   const { files } = useStartData();
-  const titleId = useId();
   const rows = unfinishedOf(entriesOf(files, lists));
   if (!rows.length && !editing) return null;
   return (
-    <SiteCard
-      kind="outlined"
-      as="section"
-      aria-labelledby={titleId}
-      className="mo-editor-widget-list"
-      actions={
-        rows.length > shown ? (
-          <LinkButton kind="text" href={`#list/${rows[0].collection}`} onClick={() => keep(`${rows[0].collection}-status`, 'unfinished')}>
-            {t.library.unfinishedShowAll}
-          </LinkButton>
-        ) : undefined
-      }
-    >
-      <h2 id={titleId} className="mo-type-title-medium mo-editor-widget-list-title">
-        {t.library.unfinishedTitle}
-      </h2>
+    <>
+      <h2 className="mo-type-title-medium mo-editor-widget-list-title">{t.library.unfinishedTitle}</h2>
       {rows.length ? (
         <ul className={segmentedListClass}>
           {rows.slice(0, shown).map((row) => (
@@ -62,6 +45,11 @@ export function UnfinishedWidget({ editing }: WidgetProps) {
       ) : (
         <p className="mo-type-body-medium mo-editor-widget-empty">{t.library.unfinishedEmpty}</p>
       )}
-    </SiteCard>
+      {rows.length > shown && (
+        <LinkButton kind="tonal" href={`#list/${rows[0].collection}`} onClick={() => keep(`${rows[0].collection}-status`, 'unfinished')}>
+          {t.library.unfinishedShowAll}
+        </LinkButton>
+      )}
+    </>
   );
 }

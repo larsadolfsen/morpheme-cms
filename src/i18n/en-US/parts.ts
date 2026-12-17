@@ -528,6 +528,13 @@ export const parts = {
         empty: 'Nothing fits the search',
         favourite: 'Save',
         profile: 'Profile',
+        progress: {
+          label: 'Publishing your changes to the website',
+          indeterminate: 'With a progress bar while a task runs',
+          partway: 'With a progress bar at 40%',
+          empty: 'With a progress bar at 0%: nothing shows',
+          reading: 'With reading progress: the bar fills as this page scrolls',
+        },
       },
       menu: 'Choices on a surface: the pages under an item in the bar, or actions with an icon, a shortcut, text under them, a check mark, and a submenu, in groups with a gap or a line between them, on the surface or in the accent.',
       dropdownMenu: 'A menu a button opens: the arrow keys move in it, Escape closes it.',
