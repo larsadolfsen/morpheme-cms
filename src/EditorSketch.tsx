@@ -10,7 +10,6 @@ import {
   SiteList,
   SiteListItem,
   SiteSideSheet,
-  SiteSlider,
   SiteSwitch,
   SiteToolbar,
 } from './themeUi';
@@ -68,39 +67,64 @@ const valueAt = <K extends keyof Values>(changes: Changes, part: Part, range: Ra
 const ownAt = (changes: Changes, part: Part, range: Range) => Object.keys(changes[part][range] ?? {}).length;
 const countOn = (changes: Changes, range: Range) => (Object.keys(changes) as Part[]).reduce((n, p) => n + ownAt(changes, p, range), 0);
 
-function Ruler({ width, onWidth, changes }: { width: number; onWidth: (w: number) => void; changes: Changes }) {
+function Ruler({ width, scale, onWidth, changes }: { width: number; scale: number; onWidth: (w: number) => void; changes: Changes }) {
   const current = rangeAt(width);
+  const shown = ranges.filter((r, i) => i === 0 || r.min < width);
   return (
-    <div className="mo-editor-sketch-ruler">
-      <div className="mo-editor-sketch-ruler-ranges" role="group" aria-label={say.ruler}>
-        {ranges.map((r, i) => {
-          const next = ranges[i + 1]?.min ?? MAX;
-          const n = countOn(changes, r.id);
-          return (
-            <SiteChip
-              key={r.id}
-              kind="filter"
-              selected={r.id === current}
-              label={rangeName(r.id)}
-              icon={r.icon}
-              badge={n > 0 || undefined}
-              title={n ? say.changes(n) : say.noChanges}
-              style={{ flexGrow: next - r.min, flexBasis: 'max-content' }}
-              onClick={() => onWidth(r.width)}
-            />
-          );
-        })}
-      </div>
-      <SiteSlider
-        label={say.rulerLabel(rangeName(current), width)}
-        hideLabel
-        min={MIN}
-        max={MAX}
-        step={10}
-        value={width}
-        valueLabel="always"
-        onChange={onWidth}
-      />
+    <div className="mo-editor-sketch-ruler" role="group" aria-label={say.ruler}>
+      {shown.map((r, i) => {
+        const start = i === 0 ? 0 : r.min;
+        const end = Math.min(shown[i + 1]?.min ?? width, width);
+        const n = countOn(changes, r.id);
+        return (
+          <SiteChip
+            key={r.id}
+            kind="filter"
+            selected={r.id === current}
+            label={rangeName(r.id)}
+            badge={n > 0 || undefined}
+            title={`${rangeName(r.id)}, ${start} px${n ? `, ${say.changes(n)}` : ''}`}
+            style={{ flex: `0 0 ${(end - start) * scale}px` }}
+            onClick={() => onWidth(r.width)}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function Handle({ width, scale, onWidth }: { width: number; scale: number; onWidth: (w: number) => void }) {
+  const drag = useRef<{ x: number; width: number } | null>(null);
+  const clamp = (w: number) => Math.min(MAX, Math.max(MIN, Math.round(w / 10) * 10));
+  return (
+    <div
+      className="mo-editor-sketch-handle mo-editor-sketch-ruler-only"
+      role="slider"
+      tabIndex={0}
+      aria-label={say.ruler}
+      aria-orientation="horizontal"
+      aria-valuemin={MIN}
+      aria-valuemax={MAX}
+      aria-valuenow={width}
+      aria-valuetext={say.rulerLabel(rangeName(rangeAt(width)), width)}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { x: e.clientX, width };
+      }}
+      onPointerMove={(e) => {
+        if (drag.current) onWidth(clamp(drag.current.width + (e.clientX - drag.current.x) / scale));
+      }}
+      onPointerUp={() => {
+        drag.current = null;
+      }}
+      onKeyDown={(e) => {
+        const step = e.key === 'ArrowRight' ? 10 : e.key === 'ArrowLeft' ? -10 : 0;
+        if (!step) return;
+        e.preventDefault();
+        onWidth(clamp(width + step));
+      }}
+    >
+      <span className="mo-editor-sketch-handle-grip" aria-hidden="true" />
     </div>
   );
 }
@@ -313,7 +337,7 @@ export default function EditorSketch() {
       const s = stage.current;
       const f = frame.current;
       if (!s || !f) return;
-      const k = Math.min(1, s.clientWidth / width);
+      const k = Math.min(1, (s.clientWidth - 48) / width);
       setScale(k);
       setHeight(f.offsetHeight * k);
     };
@@ -433,44 +457,50 @@ export default function EditorSketch() {
     >
       <div className="mo-editor-sketch" data-sheet={sheet && selected ? '' : undefined}>
         <p className="mo-editor-sketch-intro">{say.intro}</p>
-        <div className="mo-editor-sketch-ruler-only">
-          <Ruler width={width} onWidth={setWidth} changes={changes} />
-        </div>
         <div className="mo-editor-sketch-layout">
           <div ref={stage} className="mo-editor-sketch-stage" onClick={() => setSelected(null)}>
-            <div className="mo-editor-sketch-scaler" style={{ height, inlineSize: width * scale }}>
-              <div ref={frame} className="mo-editor-sketch-frame" style={{ inlineSize: width, transform: `scale(${scale})` }}>
-                {wrap(
-                  'header',
-                  <div className="mo-editor-sketch-header">
-                    <span className="mo-type-title-medium">{say.site}</span>
-                    <nav className="mo-editor-sketch-nav" aria-label={say.menu}>
-                      {say.nav.map((n) => (
-                        <span key={n}>{n}</span>
-                      ))}
-                    </nav>
-                    <SiteIconButton className="mo-editor-sketch-menu-button" icon={'menu'} label={say.menu} />
-                  </div>,
-                )}
-                <div className="mo-editor-sketch-main" data-aside={asideShown || undefined}>
-                  <div className="mo-editor-sketch-content">{order.map((p) => wrap(p, content[p]))}</div>
+            <div className="mo-editor-sketch-viewport" style={{ inlineSize: width * scale }} onClick={(e) => e.stopPropagation()}>
+              <p className="mo-editor-sketch-size mo-type-label-large mo-editor-sketch-ruler-only">
+                {say.rulerLabel(rangeName(range), width)}
+              </p>
+              <div className="mo-editor-sketch-ruler-only">
+                <Ruler width={width} scale={scale} onWidth={setWidth} changes={changes} />
+              </div>
+              <div className="mo-editor-sketch-scaler" style={{ height, inlineSize: width * scale }}>
+                <div ref={frame} className="mo-editor-sketch-frame" style={{ inlineSize: width, transform: `scale(${scale})` }}>
                   {wrap(
-                    'aside',
-                    <>
-                      <h3 className="mo-type-title-medium">{say.asideTitle}</h3>
-                      <p>{say.asideText}</p>
-                    </>,
-                    'mo-editor-sketch-aside',
+                    'header',
+                    <div className="mo-editor-sketch-header">
+                      <span className="mo-type-title-medium">{say.site}</span>
+                      <nav className="mo-editor-sketch-nav" aria-label={say.menu}>
+                        {say.nav.map((n) => (
+                          <span key={n}>{n}</span>
+                        ))}
+                      </nav>
+                      <SiteIconButton className="mo-editor-sketch-menu-button" icon={'menu'} label={say.menu} />
+                    </div>,
+                  )}
+                  <div className="mo-editor-sketch-main" data-aside={asideShown || undefined}>
+                    <div className="mo-editor-sketch-content">{order.map((p) => wrap(p, content[p]))}</div>
+                    {wrap(
+                      'aside',
+                      <>
+                        <h3 className="mo-type-title-medium">{say.asideTitle}</h3>
+                        <p>{say.asideText}</p>
+                      </>,
+                      'mo-editor-sketch-aside',
+                    )}
+                  </div>
+                  {wrap(
+                    'footer',
+                    <div className="mo-editor-sketch-footer" style={{ '--sketch-cols': cols('footer') } as React.CSSProperties}>
+                      <p>{say.footerText}</p>
+                      <p>{say.footerLinks.join(' · ')}</p>
+                    </div>,
                   )}
                 </div>
-                {wrap(
-                  'footer',
-                  <div className="mo-editor-sketch-footer" style={{ '--sketch-cols': cols('footer') } as React.CSSProperties}>
-                    <p>{say.footerText}</p>
-                    <p>{say.footerLinks.join(' · ')}</p>
-                  </div>,
-                )}
               </div>
+              <Handle width={width} scale={scale} onWidth={setWidth} />
             </div>
           </div>
           {sheet && selected && (
