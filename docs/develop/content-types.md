@@ -51,28 +51,28 @@ Items of a content type are grouped in three ways, each its own thing:
 - **The main collection:** a content type with a `path` has one collection page with all its items, like the blog page for posts
 
 
-### Templates
+### Layouts
 
-Every page is editable, including the pages that show one item. A template is a page you build from blocks in the editor, like any page, and every page of its kind uses it:
+Every page is editable, including the pages that show one item. A layout is a page you build from blocks in the editor, like any page, and every page of its kind uses it. A layout is for a kind of page. For blocks you reuse inside pages, see [Templates](templates.md):
 
-| Content type | Item template | Collection page |
+| Content type | Item layout | Collection page |
 | :--- | :--- | :--- |
 | Posts, from the Blog app | Post | Blog page at `/blog/` |
 | Products, from an app | Product | Shop page and its collections |
 | Recipes, from an app | Recipe | Recipes page |
 
-- **Built in:** the page template. Posts, from the Blog app, follow the same rules as every other content type
-- **From an app's content type:** a content type with a `path` adds an item template and a collection page, which every collection of it uses
-- **From an app:** a page the app needs once, like a cart or a checkout, is a template too, and you edit it the same way
-- **Stored:** a template is a row like any page, a `WebPage` with `templateFor` naming what it shows, like `Product` or `CollectionPage`
-- **No address of its own:** a template has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that use it, and each publishes its own type, like `Product`
-- **Drafts and publishing:** a template has a draft and a published version, like a page. Publishing it changes every page that uses it at once
-- **Preview:** the editor shows a template with one of its items filled in, so you see a real page while you edit
-- **Several per type:** a type can have more than one template, like a product template for clothing with a size chart and one for gift cards. One of them is the default
-- **Each item picks one:** an item's `template` refers to its template by `@id`. An item without one uses the default. A template that items use can't be deleted, and when it's archived, its items use the default
-- **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
-- **Sidebar:** a template with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
-- **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
+- **Built in:** the page layout. Posts, from the Blog app, follow the same rules as every other content type
+- **From an app's content type:** a content type with a `path` adds an item layout and a collection page, which every collection of it uses
+- **From an app:** a page the app needs once, like a cart or a checkout, is a layout too, and you edit it the same way
+- **Stored:** a layout is a row like any page, a `WebPage` with `layoutFor` naming what it shows, like `Product` or `CollectionPage`
+- **No address of its own:** a layout has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that use it, and each publishes its own type, like `Product`
+- **Drafts and publishing:** a layout has a draft and a published version, like a page. Publishing it changes every page that uses it at once
+- **Preview:** the editor shows a layout with one of its items filled in, so you see a real page while you edit
+- **Several per type:** a type can have more than one layout, like a product layout for clothing with a size chart and one for gift cards. One of them is the default
+- **Each item picks one:** an item's `layout` refers to its layout by `@id`. An item without one uses the default. A layout that items use can't be deleted, and when it's archived, its items use the default
+- **Item fields:** blocks on an item layout show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the layout places it
+- **Sidebar:** a layout with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
+- **Which blocks:** the editor offers only the blocks that may go on the layout you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
 
 ### Breadcrumbs
 
@@ -85,7 +85,7 @@ A `BreadcrumbList` block shows where a page sits in the site, like **Home › Re
 - **Shown as:** an ordered list of text buttons with a chevron icon between them, in a `nav` with `aria-label="Breadcrumb"`. The last entry is the page itself, plain text with `aria-current="page"`
 - **Compact:** only the parent, with a back arrow, like **‹ Recipes**
 - **Same data as the JSON-LD:** the site writes the same entries as the page's `BreadcrumbList` in structured data. See [Data](data.md#json-ld)
-- **Where:** a new site's item templates and collection pages have it under the header. A writer adds it to any template, and it needs no settings
+- **Where:** a new site's item layouts and collection pages have it under the header. A writer adds it to any layout, and it needs no settings
 
 ### Table of contents
 
@@ -96,7 +96,7 @@ A table of contents is a list block with `source` set to `page:headings`, so it 
 ```
 
 - **In the sidebar:** the sidebar is stored once, so one block there gives every page its own table of contents. It stays beside the text while the page scrolls, and the entry for the heading in view has `aria-current="location"`
-- **On compact:** the sidebar follows the text, so the table sits after it. A template can also place it before the text
+- **On compact:** the sidebar follows the text, so the table sits after it. A layout can also place it before the text
 - **No headings:** a page with fewer than three headings shows nothing, not even the block's own heading
 - **Anchors:** each heading's `id` is its text in lowercase with dashes, and the site keeps it when a heading is reworded, so a shared link keeps working
 
@@ -194,7 +194,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `publish` | Publish and schedule content |
 | `archive` | Archive and restore content |
 | `delete` | Delete archived content for good |
-| `globals` | Edit the header, menus, footer, notice, promotions, and templates |
+| `globals` | Edit the header, menus, footer, notice, promotions, layouts, and [templates](templates.md) |
 | `messages` | Read and delete messages from forms |
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |
@@ -367,6 +367,7 @@ A component without a place for the price keeps it but doesn't show it. A card n
 ## Read more
 
 - [Data model](data-model.md), for blocks, entries, IDs, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `focusKeyword` and `relatedKeywords`
+- [Templates](templates.md), for blocks saved to reuse on many pages
 - [Media](media.md), for `ImageObject` and `VideoObject`
 - [Languages](languages.md), for a page in several languages
 - [Build with AI](../get-started/build-with-ai.md#automations), for how an automation uses its token

@@ -25,8 +25,8 @@ The Products app adds products and services, each with a page of its own, and an
 | Part | What it is |
 | :--- | :--- |
 | Content types | `Product` and `Service`, each with a `name`, `description`, `image`, and a price in `offers`, at an address under `/products/` or `/services/` |
-| Templates | An item template and a collection page for each type. Installing the app adds them as pages you edit in the editor |
-| Menu | **Products** in the editor, with All products, All services, Templates, and Collections |
+| Layouts | An item layout and a collection page for each type. Installing the app adds them as pages you edit in the editor |
+| Menu | **Products** in the editor, with All products, All services, Layouts, and Collections |
 
 The app has no block of its own. It manages the data, and every block that reads a list of entries shows it. A product also works as any other `item`, so a block can hold a `Product` next to an `Event` or a `Thing`. See [Item types](../develop/content-types.md#item-types).
 
@@ -74,7 +74,7 @@ The Products app's job is `products`, and one app does it at a time. Another pro
 
 - **Same types:** it names `Product` and `Service` in `contentTypes`, so it uses the products that are there
 - **Same address:** it keeps `/products/` and `/services/`, or the old addresses redirect
-- **Its own parts:** it brings its own blocks and templates. The products' text, images, prices, and collections stay as they are
+- **Its own parts:** it brings its own blocks and layouts. The products' text, images, prices, and collections stay as they are
 
 Removing the Products app without another one archives the products, and installing it again brings them back.
 

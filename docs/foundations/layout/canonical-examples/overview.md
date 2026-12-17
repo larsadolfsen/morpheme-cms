@@ -32,7 +32,7 @@ A page that mixes two layouts: a feed of cards in the primary pane, and a sideba
 }
 ```
 
-The `sidebar` global fills the supporting pane, on a template with `sidebar: true`.
+The `sidebar` global fills the supporting pane, on a layout with `sidebar: true`.
 
 ## Read more
 

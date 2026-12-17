@@ -40,7 +40,7 @@ Pages are built in. Every other content type comes from an app, like posts from 
 
 - **Items:** each item is a row of its own, with `Draft`, `Published`, and `Archived`, scheduling, tags, and search, as for a post
 - **Pages:** optional. A content type with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. Team members can be a content type with no pages
-- **Showing it:** any entries block [reads its entries](blocks.md#read-entries) from the content type, or from one of its [collections](content-types.md#collections-categories-and-tags), as cards, a list, a carousel, or a table. That block is a dynamic list. An entry in any list can also [refer to](data-model.md#references) one item by `@id`
+- **Showing it:** any entries block [reads its entries](blocks.md#dynamic-blocks) from the content type, or from one of its [collections](content-types.md#collections-categories-and-tags), as cards, a list, a carousel, or a table. That block is a dynamic list. An entry in any list can also [refer to](data-model.md#references) one item by `@id`
 - **Editor:** each content type has its own screen, where a person makes, edits, and archives its items
 - **Stored entries:** a block's own entries, typed in on the page, need no content type
 
@@ -89,7 +89,7 @@ What other apps build on is Morpheme's core, and everything else is an app:
 | :--- | :--- |
 | Files and media records | A stock photo library, a form upload, a digital asset manager |
 | Forms and messages | Email for new messages, a form upload |
-| Content types, templates, collections, tags, and filtering by tag and category | Blog, a recipe app, a shop |
+| Content types, layouts, collections, tags, and filtering by tag and category | Blog, a recipe app, a shop |
 | Cookies: the list of each app's `cookies`, the cookies a scanner adds to it, and the visitor's consent | A cookie banner, a cookie scanner that finds cookies no app listed |
 | Search | Every content type, whose items it finds |
 | The sitemap | Every content type with pages, whose pages it lists |
@@ -176,8 +176,9 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 
 | Folder or file | Adds |
 | :--- | :--- |
-| `blocks/<type>/` | A block, with its markup, its editor form, and the templates it may go on or is required on. See [Where a block may go](blocks.md#where-a-block-may-go). Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
-| `pages/` | The [templates](content-types.md#templates) it adds: an item template and a collection page for each content type with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
+| `blocks/<type>/` | A block, with its markup, its editor form, and the layouts it may go on or is required on. See [Where a block may go](blocks.md#where-a-block-may-go). Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
+| `pages/` | The [layouts](content-types.md#layouts) it adds: an item layout and a collection page for each content type with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
+| `templates/<name>.json` | A [template](templates.md): blocks saved to reuse, like opening hours or a call to action. See [Templates from an app](#templates-from-an-app) |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
 | `after-build.ts` | Code the build runs once in the sandbox, which writes JSON files for the Worker |
 | `worker.js` | Routes under `/api/<id>/` on the site's Worker, and tasks it runs each hour |
@@ -187,6 +188,33 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 An app draws with the theme's components, like `FilledCard`, and reads only the [design tokens](../foundations/design-tokens.md), like `--mo-sys-color-primary`. It uses no utility classes, and its CSS is scoped to its own blocks.
 
 Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. The Products app, which manages products and services for any block to show, and testimonials are two of them.
+
+### Templates from an app
+
+An app adds a [template](templates.md) with a file in `templates/`: the template's `name` and `text`, and the blocks its `::block` lines place, each with a local `@id`:
+
+```json
+{
+  "name": "Opening hours",
+  "text": "## Opening hours\n\n::block{#hours}",
+  "blocks": [
+    {
+      "@type": "ItemList",
+      "@id": "hours",
+      "componentType": "StandardList",
+      "itemListElement": [
+        { "@type": "ListItem", "@id": "mon", "item": { "@type": "Thing", "name": "Monday", "description": "9 to 17" } }
+      ]
+    }
+  ]
+}
+```
+
+- **On install:** the site makes the template and its blocks as rows, with `@id`s its database assigns, and rewrites the `::block` lines to match. The install shows what the app adds, like its blocks and layouts
+- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added
+- **Its blocks:** a template's blocks may be the app's own blocks or any other block. The app names the blocks it needs in `requires` when they come from another app
+- **Same for every app:** Morpheme's own apps use `templates/` like any other, with no extra permission and no other path
+- **Themes too:** a theme can ship templates the same way. See [Themes](themes.md#templates-from-a-theme)
 
 ### Override a token for a block
 
@@ -223,9 +251,9 @@ The `backupDestination` field has four parts:
 | `protocol` | How Morpheme talks to the service: `s3` for an S3-compatible API, `webdav`, or `http` for a service's own API, described by the app |
 | `hosts` | Every host the gateway may call for this app. A call to any other host returns `denied` |
 | `auth` | How the admin connects the service: `oauth2`, with its URLs and `scopes`, or `credentials`, with the setting fields it needs |
-| `requests` | With `protocol: "http"` only: a template for each of `put`, `list`, `get`, and `delete` |
+| `requests` | With `protocol: "http"` only: a request template for each of `put`, `list`, `get`, and `delete` |
 
-With `s3` and `webdav` the app needs no `requests`: Morpheme already speaks the protocol, and the app declares the service's address and the settings the admin fills in. With `http`, a template has a `method`, a `url`, `headers`, and an optional `body`, and may use only `{name}`, the archive's name, and `{token}`, the access token. A `list` template also says where the names, sizes, and times are in the answer. A template is data, never code, so it can't do anything but one declared request.
+With `s3` and `webdav` the app needs no `requests`: Morpheme already speaks the protocol, and the app declares the service's address and the settings the admin fills in. With `http`, a request template has a `method`, a `url`, `headers`, and an optional `body`, and may use only `{name}`, the archive's name, and `{token}`, the access token. A `list` request template also says where the names, sizes, and times are in the answer. A request template is data, never code, so it can't do anything but one declared request.
 
 A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 
@@ -285,7 +313,7 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 }
 ```
 
-- **No server code:** the app has no `worker.js`, so nothing of it runs on the site. Morpheme's own code makes the request the template describes, and the app is data a person can read in a minute
+- **No server code:** the app has no `worker.js`, so nothing of it runs on the site. Morpheme's own code makes the request the request template describes, and the app is data a person can read in a minute
 - **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the service never sees a document, a file, or the key. A destination can lose or refuse an archive, but never read one
 - **Third parties allowed:** because the app runs no code and sees only encrypted data, any publisher may make one. The store's rule that full code comes only from first-party publishers doesn't apply to it
 - **The admin sees what it does:** before it's installed, the editor lists the app's hosts and scopes, like "Sends encrypted backups to api.dropboxapi.com and content.dropboxapi.com, and can read and write files in your Dropbox"
@@ -305,7 +333,7 @@ The `storageProvider` field has four parts:
 | `dialect` | The SQL the database speaks, like `sqlite` |
 | `hosts` | Every host the storage code may call for this app. A call to any other host is refused |
 | `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
-| `requests` | A template for `run`, one statement with its arguments, and for `batch`, several statements that succeed or fail together. It may use only `{statements}` and `{token}` |
+| `requests` | A request template for `run`, one statement with its arguments, and for `batch`, several statements that succeed or fail together. It may use only `{statements}` and `{token}` |
 
 ```json
 {
@@ -388,7 +416,7 @@ The `emailSender` field has three parts:
 ```
 
 - **One at a time:** a site has one email sender. Without one, the core sends no email, and new messages are only kept as private messages, which people with the `messages` permission read in the editor
-- **Values are escaped:** Morpheme puts each value into the template as data, so a visitor's message can't change the request
+- **Values are escaped:** Morpheme puts each value into the request template as data, so a visitor's message can't change the request
 - **No visitor address as sender:** `{from}` is always the site's own address and `{replyTo}` the visitor's, so a form can't send mail as someone else
 - **Permissions at install:** the editor lists the app's hosts and says it sends the text of every form message to them. Morpheme shows the permissions and takes no responsibility for the platform
 - **Failing:** a failed send is tried again, and the message is kept as a private message whether the email was sent or not
@@ -431,7 +459,7 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 
 - SQL dialects other than `sqlite` for storage providers.
 - How an app moves to another site with its id, when the id is the site's own.
-- Whether a media provider needs a template to read a file back, for backups of files.
+- Whether a media provider needs a request template to read a file back, for backups of files.
 
 ## Open questions
 

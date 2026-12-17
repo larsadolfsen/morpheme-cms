@@ -53,7 +53,7 @@ A translation is a row of the same type as its original, with these fields:
 - **Own blocks:** a translation's blocks are rows of its own. Translating a page copies its blocks into new rows with new `@id`s, because their text changes and a shared block would change both pages
 - **Own state:** each translation is saved, published, scheduled, and archived on its own, and has its own revisions
 - **Outdated:** a translation is outdated when its original's `dateModified` is newer than its own. Nothing stores this: the editor and the content checks work it out
-- **Items too:** a post and an item of an app's content type are translated the same way, and so are a template, a collection, and a saved block
+- **Items too:** a post and an item of an app's content type are translated the same way, and so are a layout, a [template](templates.md), and a collection
 
 ## Globals
 

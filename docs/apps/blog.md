@@ -1,6 +1,6 @@
 # Blog
 
-The Blog app adds posts, the blog page, the post template, and the feed, and every new site has it installed, though you can remove it
+The Blog app adds posts, the blog page, the post layout, and the feed, and every new site has it installed, though you can remove it
 
 ```json
 {
@@ -22,16 +22,16 @@ The Blog app adds posts, the blog page, the post template, and the feed, and eve
 | Part | What it is |
 | :--- | :--- |
 | Content type | Posts, each a `BlogPosting` with `datePublished` and `author`, at an address under `/blog/` |
-| Templates | The post template and the blog page, a `CollectionPage` with the `Blog` as its `mainEntity` |
+| Layouts | The post layout and the blog page, a `CollectionPage` with the `Blog` as its `mainEntity` |
 | Block | The blog block, which shows the newest posts and is required on the blog page |
 | Feed | The posts as an RSS feed at `/rss.xml`, linked from the `head` of every page |
-| Menu | **Blog** in the editor, with All posts, Templates, and Collections |
+| Menu | **Blog** in the editor, with All posts, Layouts, and Collections |
 
-Posts use what every content type shares: tags in `keywords`, collections, templates, search, and old addresses that redirect. See [Content types from apps](../develop/apps.md#content-types-from-apps).
+Posts use what every content type shares: tags in `keywords`, collections, layouts, search, and old addresses that redirect. See [Content types from apps](../develop/apps.md#content-types-from-apps).
 
-## The post template
+## The post layout
 
-The post template is a page like any other, so a writer can change every part of it. A new site's template places these parts in this order:
+The post layout is a page like any other, so a writer can change every part of it. A new site's layout places these parts in this order:
 
 | Part | Stored as | Shown by |
 | :--- | :--- | :--- |
@@ -43,7 +43,7 @@ The post template is a page like any other, so a writer can change every part of
 - **Reading time:** `timeRequired` is an ISO 8601 duration like `PT4M`. The CMS counts the words in `text` when it saves, at 200 words a minute, and a writer can set another value. A post under a minute says "1 min read"
 - **Share row:** each button is an entry whose `url` holds a placeholder, `{url}` for the post's full address and `{title}` for its `name`, which the site fills in and encodes. A new site has Facebook, LinkedIn, and a **Copy link** button, which copies the address and shows "Link copied" in a [snackbar](../components/snackbar/overview.md). An icon button's `aria-label` names the network: "Share on LinkedIn"
 - **Native share:** where the browser has the share sheet, the first button is **Share**, which opens it with the post's `name`, `description`, and address. The network buttons stay after it
-- **Related posts:** `page:related` reads the posts that share a tag or collection with this one, never this post, with the most shared first and the newest first among equals. See [Read entries](../develop/blocks.md#read-entries). A post without any shows no block, and no empty heading
+- **Related posts:** `page:related` reads the posts that share a tag or collection with this one, never this post, with the most shared first and the newest first among equals. See [Dynamic blocks](../develop/blocks.md#dynamic-blocks). A post without any shows no block, and no empty heading
 
 A share row with two buttons, as JSON in the `data` column of its row:
 
@@ -98,14 +98,14 @@ The Blog app's job is `blog`, and one app does it at a time. Another blog app ca
 
 - **Same type:** it names `BlogPosting` in `contentTypes`, so it uses the posts that are there
 - **Same address:** it keeps `/blog/`, or the old addresses redirect
-- **Its own parts:** it brings its own blocks and templates. The posts' text, tags, and collections stay as they are
+- **Its own parts:** it brings its own blocks and layouts. The posts' text, tags, and collections stay as they are
 
 Removing the Blog app without another one archives the posts, and installing it again brings them back.
 
 ## Read more
 
 - [Apps](../develop/apps.md), for how an app is built, installed, and replaced
-- [Content types](../develop/content-types.md), for templates, collections, categories, and tags
+- [Content types](../develop/content-types.md), for layouts, collections, categories, and tags
 - [BlogPosting](https://schema.org/BlogPosting) and [Blog](https://schema.org/Blog) on schema.org
 
 ## What's missing
