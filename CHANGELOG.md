@@ -1,5 +1,165 @@
 # @morphemecms/cms
 
+## 0.19.9
+
+### Patch Changes
+
+- e4a7edd: "Open billing at Cloudflare" under Caching and builds is a link, not a button.
+- e4a7edd: The text of a fixed page's section in the editor is drawn in body-medium, 14/20 px, as on the site.
+- 50cb2ba: A bottom sheet slides in from the bottom and slides out again, with no fade.
+- 76612b2: The theme has Material 3's two typefaces, brand and plain, as tokens: display, headline and title large read the brand typeface, the other styles the plain one. The Typography page lists both.
+- 9ac145a: The theme's accessibility checks name the connected button group "Button group", not "Segmented button".
+  
+  <!-- release-note: none: its note, theme-accessibility-score, was released in 0.19.8 -->
+- c88cdc5: A button's trailing icon and the footer's cookie settings icon are 20 dp, as large as a leading icon, and small buttons use Material 3's label line height.
+- e4a7edd: Button labels use Material 3's label line height, so a small button's text is no longer cramped.
+- eb2bb01: A text button's pull-out reads the padding of the button's own size, so its label lines up at every button size.
+  
+  <!-- release-note: none: at the small size every text button has today the pull-out is the same 16 px, so no site owner sees a change -->
+- 6e84048: A pressed button shows one 10% state layer, as Material 3 prints, instead of the 8% pointed-at layer under it.
+- f8ac3ea: <!-- release-note: none: a screens check only, no site owner sees it -->
+  
+  Screens check: the Media button and the Card buttons of a card in Cards and Carousel are never covered in the page editor, at 390, 840 and 1280, selected or not, after a tap and after Tab.
+- 55e1edd: A text button at the start of a card's buttons lines up with the card's text.
+- e2a6fa3: A carousel item's photo grows into the page it opens when that page shows the same photo first, and shrinks back with Back.
+- bfd602e: A carousel item that links to a page shows Material 3's focus and pressed state layers as well as the hover one, and a theme sets each with the carousel's own tokens.
+- ced0fac: A carousel's Show all page slides in from the end of the line and slides out with Back, with a quick fade; with reduced motion it only fades.
+- e4a7edd: A chip's remove button and the arrows to the newer and older version line have a 48 dp target.
+- a277f1d: Text on your pages can no longer carry scripts or links that run code, and the editor stays signed in for 7 days instead of 400.
+- 4617aa3: Your site's colors now follow the 2025 version of Material 3's color algorithm, which changes the surface, container, outline and error colors, and the color schemes are now Tonal spot, Neutral, Vibrant and Expressive
+- 0aef084: A page's inline critical CSS is only its first screen's rules and tokens, 7 to 111 KB (2 to 15 KB with Brotli) instead of about 550 KB, so the first paint no longer waits for the whole stylesheet.
+  
+  <!-- release-note: none: build output only, nothing a site owner sees changes -->
+- e4a7edd: The crop view's header is 56 px high, and page rows with an image are 72 px high.
+- 32a187e: The demo build turns the developer manual (`docs/manual/`) into pages under `/developer/`, with a Developer menu entry, in the build copy only.
+  
+  <!-- release-note: none: demo build only, no site owner sees it -->
+- e4a7edd: A question such as "Save the changes?" now shows its short buttons side by side at the end, and stacks them only when the labels do not fit.
+- 3e07b7c: A dialog slides in a little and fades in, and fades out when it closes, on the scheme's springs; with reduced motion it only fades.
+- 73a7c91: A dialog is at least 280 dp and at most 560 dp wide, as Material 3 prints, not at most 448 dp.
+- f36ac5f: A block's drag handle is dimmed while several blocks are selected.
+- e4a7edd: The navigation drawer is in Material's surface container low.
+- 7df7a11: The navigation drawer slides in from its edge and slides out again when it closes, on the site and in the editor.
+- 2617ab6: The site's menu drawer also closes when it is swiped toward its edge, as Material 3 prints.
+- 6eeaf0e: The editor's navigation drawer also closes when it is swiped toward its edge on a touch screen, as Material 3 prints.
+  
+  <!-- release-note: drawer-swipe-close -->
+- 2a43cbc: On a phone, opening a page or post from its list slides it in from the end of the line, and going back slides it out, with a quick fade; with reduced motion it only fades.
+- 31e7f0f: On a phone, opening a screen from Settings slides it in from the end of the line, and going back slides it out, with a quick fade; with reduced motion it only fades.
+- 15b9734: The editor no longer logs a view transition error when it loads or reloads.
+  
+  <!-- release-note: none: nothing a site owner sees; a page error in the console on load -->
+- a8bafdf: In the editor, moving between the tabs of a screen slides the content in the direction of the tab you chose, with no fade; with reduced motion it only fades.
+- e17c82d: Moving between the editor's main menu destinations fades the old screen out and then the new screen in.
+- 2da4af9: The theme has Material 3's 15 emphasized type styles as tokens; the prominent label weights and the lead tokens are removed.
+  
+  <!-- release-note: none: theme tokens only, no component reads them -->
+- e4a7edd: The headline of an expanding list item is body large (weight 400), and its trailing icon is 24 px, in line with the row's padding.
+- 9698a85: The extended FAB's label is Label large, 14 with a 20 line height in weight 500, as Material 3 prints.
+- 4dbe22f: The floating action button in the navigation drawer now has the same shadow as every other floating action button.
+- e4a7edd: A floating action button is never greyed out: it is left out until its action is possible, and shows a loading indicator while the action runs.
+- 58068a1: The Create button and its menu stand at the left edge in right-to-left languages, clear of the navigation.
+- f794fcf: A FAB menu's actions slide up and fade in above the button, and fade and slide down again when it closes.
+- b0645dc: A filled card in the cards block or the carousel can now take any of Material's matching color pairs, and the former Primary, Secondary and Tertiary cards are now Primary container, Secondary container and Tertiary container.
+- 08a3f4a: The filled text field's leading and trailing icons are 24 dp, as Material 3 prints.
+- e87c4b8: Moving between two pages of the main menu fades the old page out and then the new page in, instead of cross-fading them.
+- 7f9788e: The header preview in the editor shows the reading progress bar when you turn it on.
+- c4e3832: The header's sub-menu has the roles Material 3 prints for a menu: the list is a menu, its links are menu items, and its button says it opens a menu.
+- fe7f38a: The medium icon button is 56 dp high, with 16 dp beside its icon, and its pressed shape is 12 dp, as Material 3 prints.
+- e4a7edd: Icon buttons show Material's 10% pressed layer and a disabled icon button is on-surface at 38%.
+- e4a7edd: Every icon button, and the block's drag handle, has a 48 dp touch target also with a mouse.
+- bccc5e2: The extra small icon button is 32 dp high, with 6 dp beside its icon, and the small and extra small icon buttons take 8 dp corners when pressed, as Material 3 prints.
+  
+  <!-- release-note: icon-button-medium-m3 -->
+- 81bafa9: Every image on the site sits in a frame that shows a skeleton while it loads and fades the image in when it arrives.
+- 6ec52f0: An input chip with an image is 32 dp high, as Material 3 prints, not 36 dp.
+- 7d12645: The large extended FAB's label is Headline small, 24 with a 32 line height, as Material 3 prints.
+  
+  <!-- release-note: extended-fab-label -->
+- 4bca9d3: The large and extra large icon buttons change to Material 3's large corner (16) while pressed.
+  
+  <!-- release-note: icon-button-medium-m3 -->
+- 4491add: An image or video opens full screen from the item you tapped in a carousel, an image grid or a carousel's Show all page, and closing it shrinks it back into the item; with reduced motion, or when the item is off screen, it only fades.
+- 43b5c2c: The Lightbox's corners now change shape with its image when it opens from an item and closes into it, instead of staying square.
+- aa40b43: The Lightbox keeps an image's sharp copy while it is open, so zooming in again shows it at once.
+- cebfeab: In the Lightbox, Previous, Next, the arrow keys, Home and End slide the images sideways as one group, the next one in from the end and the previous one from the start (mirrored in right-to-left text), and with reduced motion the image only fades; a swipe still scrolls as before.
+- f9adc2f: The page behind the Lightbox now stays still when it opens and closes; only the dark scrim fades in and out, where the whole page used to fade out and back in.
+- af30664: In the Lightbox, a double tap or a double click on an image zooms it in round the point tapped, never beyond its own size, and another double tap or click zooms it out; moving to another image or closing puts the zoom back to fit, and with reduced motion the zoom has no motion.
+- eff35e4: In the Lightbox, the plus and minus keys and two buttons, Zoom in and Zoom out, zoom the image in one step, the one a double tap makes, and back; Zoom in is disabled at that step and Zoom out at the fitted image, and the zoomed image keeps its edges at the window's.
+  
+  <!-- release-note: lightbox-zoom-double-tap -->
+- 7a15739: In the Lightbox, a drag of a finger or a mouse moves a zoomed image, as far as its edges meet the window's and no further, with no swipe to the next image and no scroll of the page behind it; zooming out or moving to another image puts the image back in the middle.
+  
+  <!-- release-note: lightbox-zoom-double-tap -->
+- a6ffd8f: In the Lightbox, a pinch of two fingers or of a touchpad zooms the image round the centre of the pinch, from fit to the image's own size, and moves with the centre as the fingers move, with no gap at the window's edges; zooming out to fit puts the image back in the middle, and a pinch brings no swipe to the next image and no scroll of the page behind it. Portrait images zoom too: the zoom's limit, the point it grows from and the edges that leave no gap are those of the image as it is drawn, not of its box, which is wider than a portrait image.
+  
+  <!-- release-note: lightbox-zoom-double-tap -->
+- 548cbb5: In the Lightbox, a zoomed image shows the largest copy of the image once it has loaded, so it is sharp, and goes back to the normal copy at the fitted size.
+  
+  <!-- release-note: lightbox-zoom-double-tap -->
+- 6440d03: An inset divider in a list starts 16 dp from the list's start edge and ends 24 dp from its end edge, as Material 3 prints
+- 84597b2: Pages, Posts and Files show a loading skeleton while the site's files load
+- f77e7b2: The medium extended FAB's label is Title large, 22 with a 28 line height, as Material 3 prints.
+  
+  <!-- release-note: extended-fab-label -->
+- 45217a7: A menu fades and slides in under its button and fades and slides out again when it closes.
+- 6f69ed9: A block moved with its row's Move up or Move down moves one place per press and stays selected.
+- fbc99ff: The active item of the navigation bar has a secondary container indicator, an icon on it and a secondary label, as Material 3 prints.
+- 74a5896: The active item of the navigation rail has a secondary container indicator and an icon on it, as Material 3 prints.
+- 909b768: The outlined button's hovered and focused states use Material 3's state layers: On surface variant at 8 and 10 percent, and Inverse on surface for a toggle that is on.
+  
+  <!-- release-note: button-pressed-state-layer -->
+- 8dd0468: The outlined icon button, when it is on, is Inverse surface with its icon in Inverse on surface, as Material 3 prints.
+  
+  <!-- release-note: tonal-icon-button-icon-color -->
+- dffd7dd: The outlined text field's leading and trailing icons are 24 dp, as Material 3 prints.
+- e0d5444: An outlined toggle button that is on uses Inverse surface with Inverse on surface text and icon, as Material 3 prints.
+- 0e71e1a: A card whose link opens a page that shows the card's photo first moves the photo into the page, and back with Back.
+- bae5f84: A link to a deeper page slides the new page in from the side, and Back slides it out again, on every site page.
+- 39e6842: A post card whose post shows the card's photo first moves the photo into the post, and back with Back.
+- fdfd248: While your website publishes a save, the editor shows a progress bar on the edge of the top bar instead of a banner.
+- 9b2698b: The reading progress bar in the header uses the theme's primary color with a track, as Material 3's progress indicator does.
+- 34c837e: With reduced motion on, a page fades out and the next page fades in when a visitor moves between pages, with no sliding or scaling.
+- Images no longer show a blurred preview while they load; a skeleton shows instead.
+- 46f4aee: The Notice block is removed from Insert; the site-wide banner takes its place.
+- e4a7edd: The rich tooltip has Material's padding, and the photo tooltip on the start screen stays 8 px inside the window.
+- e4a7edd: The icon in the strip that follows a save is 24 px.
+- 795f67c: A docked search view is at least 240 dp high and at most two thirds of the window high, wherever its bar stands, as Material 3 prints.
+- 61edbdd: A search view that is not full screen is at least 360 dp and at most 720 dp wide, as Material 3 prints.
+- 1adf54f: The tonal secondary FAB and extended FAB are painted in Material 3's secondary container, with on-secondary-container for the icon and label.
+- 0545d33: A section can now take any of Material's matching colour pairs, such as Primary container, Tertiary or Inverse surface, and the old Primary, Secondary and Tertiary are now Primary container, Secondary container and Tertiary container.
+- e4a7edd: On a Primary, Secondary or Tertiary section, the keyboard focus ring takes the section's text colour.
+- e4a7edd: On a Primary, Secondary or Tertiary section, the hint on the free line between blocks takes the section's text colour.
+- e4a7edd: The "See all" under a list and a FAQ list is a link when it has a page.
+- 4d24c38: The arrow of a select field is 24 dp and 12 dp from the field's end, as Material 3 prints.
+- 7a2e41f: A side sheet slides in from the edge and out again on the scheme's springs, and the scrim fades with it; with reduced motion it only fades.
+- e4a7edd: Opening a side sheet from a button with the keyboard moves the focus into it, and Escape closes it and returns the focus to the button.
+- d117a0a: The theme has a skeleton loader (`SkeletonLoader`, `SkeletonRegion`) for lists that are still loading, shown in the component gallery; no list uses it yet.
+  
+  <!-- release-note: none: a theme component shown only in the developer gallery, no list uses it yet -->
+- 4430b79: The slider's value label uses Material 3's inverse surface colours.
+- 30bd3ed: A snackbar slides up and fades in from the bottom of the screen, and fades and slides down again when it goes.
+- 9bcd583: The start screen shows a loading skeleton of its widgets while the dashboard loads
+- b2ec85c: A new site has an AGENTS.md, so an AI that opens the site's folder finds Morpheme's docs and rules.
+- d76c438: A new site's home page stores its buttons block in the new data model, so saving it in the editor changes nothing.
+- b4fc470: The numbers of a steps block are 40 px circles in the primary container, like the avatar of a Material 3 list item, and the line between them is the divider's.
+- 39ee197: A theme's accessibility ring in the Theme store has a 4 dp stroke at every size.
+- ed6355b: The site check now fails on an SVG file in your public folder, a theme or an app that holds a script, an event handler or a link to another site.
+- 719a254: A table now shows the price, date, place, or author an entry's type adds as columns.
+- 2986606: A new Tabs block links a few related pages as tabs, each with a label and an icon, with the open page's tab chosen.
+- 9b1d6d0: The text bar's More menu opens under its button and takes the focus when you open it with the keyboard
+- d161334: A divider in a page's text is now Material 3's divider, so a theme styles it once for the whole site.
+- 69f2427: A text field's error text now has the alert role, so a screen reader announces it when it appears, as Material 3 prints.
+- d1ab3ed: The space between a text field's icon and its text is 16 dp, as Material 3 prints.
+- 5f4601f: The tonal icon button, as a toggle, is Secondary container with its icon in On secondary container when it is off, and Secondary with its icon in On secondary when it is on, as Material 3 prints.
+- b8edd8c: A selected toggle on a standard toolbar keeps its hover, focus and pressed state layers, in On secondary container as Material 3 prints.
+  
+  <!-- release-note: toolbar-vibrant-colours -->
+- 5a9479f: The vibrant toolbar is painted in Primary container with On primary container icons and labels, and its unselected buttons keep On primary container state layers, as Material 3 prints.
+- d952e5e: A selected toggle on a vibrant toolbar is painted in Surface container with On surface, and keeps its hover, focus and pressed state layers, as Material 3 prints.
+  
+  <!-- release-note: toolbar-vibrant-colours -->
+
 ## 0.19.8
 
 ### Patch Changes

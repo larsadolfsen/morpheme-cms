@@ -1,6 +1,0 @@
-{
-  "id": "reading-progress-md3-colors",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "The reading progress bar in the header is now in your theme's primary color, with a track behind it, so it shows in dark mode too"
-}

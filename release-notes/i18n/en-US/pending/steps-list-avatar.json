@@ -1,6 +1,0 @@
-{
-  "id": "steps-list-avatar",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "The numbers of a steps block are 40 px circles in the primary container, like a list item's avatar"
-}

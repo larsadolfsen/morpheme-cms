@@ -1,6 +1,0 @@
-{
-  "id": "side-sheet-keyboard-focus",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "A side sheet opened with the keyboard takes the focus and closes with Escape"
-}
