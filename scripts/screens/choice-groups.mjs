@@ -159,7 +159,7 @@ async function checkChoiceGroupFields(width, locale) {
     }
     if (!(await sheet().count())) {
       const active = rowButton(page, say.block);
-      let button = (await active.count()) ? active : page.locator(`.mo-site-block-row [data-row][aria-label="${say.block}"]:visible`);
+      let button = active;
       if (!(await button.count()) && !touch && (await card.locator('[data-field]').count())) {
         await card.locator('[data-field]').first().click();
         await page.waitForTimeout(800);
