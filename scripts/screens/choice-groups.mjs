@@ -1,7 +1,7 @@
 import { openEditor } from '../built-site.mjs';
 import { block, browser, enApps, has, problems, site } from './support/context.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
-import { pressTool, rowButton } from './support/shared.mjs';
+import { pressTool, rowButton, toBlock } from './support/shared.mjs';
 
 function choiceGroupsIn(root) {
   return [...root.querySelectorAll('.mo-choice-group')]
@@ -158,11 +158,13 @@ async function checkChoiceGroupFields(width, locale) {
       isOpen = await opened();
     }
     if (!(await sheet().count())) {
+      await toBlock(page);
       const active = rowButton(page, say.block);
       let button = active;
       if (!(await button.count()) && !touch && (await card.locator('[data-field]').count())) {
         await card.locator('[data-field]').first().click();
         await page.waitForTimeout(800);
+        await toBlock(page);
         button = rowButton(page, say.block);
       }
       if (!(await button.count()) && touch) {

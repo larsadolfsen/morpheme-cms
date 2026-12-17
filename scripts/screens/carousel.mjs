@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { EAGER_IMAGES, sizesOf } from '../../theme/blocks/carousel/sizes.mjs';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, enBlocks, has, problems, shots, site } from './support/context.mjs';
-import { chooseKind, onTestPage, pressInsert } from './support/shared.mjs';
+import { chooseKind, onTestPage, pressInsert, toBlock, toItem } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { pageLanguage } from './support/page-language.mjs';
 
@@ -3098,6 +3098,7 @@ async function checkCarouselMediaSheet(width, height) {
     .click({ timeout: 2000 })
     .catch(() => {});
   await page.waitForTimeout(500);
+  await toBlock(page);
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   await page
@@ -3140,6 +3141,7 @@ async function checkCarouselCardSwitch(width, height) {
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   const slot = (name) => page.locator(`.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="${name}"]`);
   if ((await slot('Card').count()) > 0) problems.push(`${label}: Multi-browse has a Card button, which only the uncontained layouts have`);
+  await toBlock(page);
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   await page
@@ -3168,6 +3170,7 @@ async function checkCarouselCardSwitch(width, height) {
     ['Elevated', 'mo-is-elevated'],
     ['Outlined', 'mo-is-outlined'],
   ]) {
+    await toBlock(page);
     await page.getByRole('button', { name: 'Block settings' }).first().click();
     await page.waitForTimeout(700);
     await page.getByRole('radio', { name, exact: true }).dispatchEvent('click');
@@ -3177,6 +3180,7 @@ async function checkCarouselCardSwitch(width, height) {
     if ((await page.locator(`.mo-editor-inline-carousel .mo-card.${cls}`).count()) === 0)
       problems.push(`${label}: ${name} does not change the card`);
   }
+  await toItem(page);
   for (const kind of ['Video', 'Image']) {
     await slot(kind).dispatchEvent('click');
     await page.waitForTimeout(400);
