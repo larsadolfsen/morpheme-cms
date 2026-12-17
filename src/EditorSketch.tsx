@@ -123,24 +123,51 @@ function Dimensions({
   );
 }
 
-function Ruler({ width, scale, avail, changes }: { width: number; scale: number; avail: number; changes: Changes }) {
+const rangeText = (i: number) => {
+  const r = ranges[i]!;
+  const next = ranges[i + 1];
+  if (!next) return say.rangeFrom(rangeName(r.id), r.min);
+  if (i === 0) return say.rangeUpTo(rangeName(r.id), next.min - 1);
+  return say.rangeBetween(rangeName(r.id), r.min, next.min - 1);
+};
+
+function Ruler({
+  width,
+  scale,
+  avail,
+  onWidth,
+  changes,
+}: {
+  width: number;
+  scale: number;
+  avail: number;
+  onWidth: (w: number) => void;
+  changes: Changes;
+}) {
   const left = Math.max(0, (avail - width * scale) / 2);
   const current = rangeAt(width);
   return (
-    <div className="mo-editor-sketch-ruler" aria-hidden="true">
+    <div className="mo-editor-sketch-ruler" role="group" aria-label={say.ruler}>
       {ranges.map((r, i) => {
         const start = i === 0 ? 0 : r.min;
+        const x0 = left + start * scale;
+        const x1 = Math.min(avail, left + (ranges[i + 1]?.min ?? MAX) * scale);
         const n = countOn(changes, r.id);
+        if (x0 >= avail || x1 <= x0) return null;
         return (
           <span key={r.id}>
-            {r.id === current && (
-              <span
-                className="mo-editor-sketch-band"
-                style={{ insetInlineStart: left + start * scale, inlineSize: ((ranges[i + 1]?.min ?? MAX) - start) * scale }}
-              />
-            )}
-            {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: left + start * scale }} />}
-            {n > 0 && <span className="mo-editor-sketch-dot" style={{ insetInlineStart: left + start * scale + 8 }} />}
+            <button
+              type="button"
+              className="mo-editor-sketch-segment"
+              data-current={r.id === current || undefined}
+              style={{ insetInlineStart: x0, inlineSize: x1 - x0 }}
+              aria-label={`${rangeText(i)}${n ? `, ${say.changes(n)}` : ''}`}
+              onClick={() => onWidth(r.width)}
+            >
+              <span>{rangeText(i)}</span>
+            </button>
+            {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: x0 }} />}
+            {n > 0 && <span className="mo-editor-sketch-dot" style={{ insetInlineStart: x0 + 8 }} />}
           </span>
         );
       })}
@@ -517,7 +544,7 @@ export default function EditorSketch() {
         <p className="mo-editor-sketch-intro">{say.intro}</p>
         <div className="mo-editor-sketch-ruler-only">
           <Dimensions width={width} onWidth={setWidth} zoom={zoom} onZoom={setZoom} />
-          <Ruler width={width} scale={scale} avail={avail} changes={changes} />
+          <Ruler width={width} scale={scale} avail={avail} onWidth={setWidth} changes={changes} />
         </div>
         <div className="mo-editor-sketch-layout">
           <div ref={stage} className="mo-editor-sketch-stage" onClick={() => setSelected(null)}>

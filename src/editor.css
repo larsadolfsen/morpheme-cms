@@ -2214,24 +2214,53 @@ main[tabindex='-1']:focus {
   border-block: var(--mo-ref-space-25) solid var(--mo-sys-color-outline-variant);
 }
 
-.mo-editor-sketch-band,
+.mo-editor-sketch-segment,
 .mo-editor-sketch-tick,
 .mo-editor-sketch-dot {
   position: absolute;
   inset-block: 0;
 }
 
-.mo-editor-sketch-band {
-  background: var(--mo-sys-color-primary-container);
-  opacity: 0.4;
+.mo-editor-sketch-segment {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mo-sys-color-on-surface);
+  font: var(--mo-sys-typescale-label-large);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mo-editor-sketch-segment[data-current] {
+  background: var(--mo-sys-color-secondary-container);
+}
+
+.mo-editor-sketch-segment > span {
+  opacity: 0;
+}
+
+.mo-editor-sketch-segment:is(:hover, :focus-visible) {
+  background: var(--mo-sys-color-surface-container-highest);
+}
+
+.mo-editor-sketch-segment:is(:hover, :focus-visible) > span {
+  opacity: 1;
 }
 
 .mo-editor-sketch-tick {
+  z-index: 1;
+  pointer-events: none;
   inline-size: var(--mo-ref-space-25);
   background: var(--mo-sys-color-primary);
 }
 
 .mo-editor-sketch-dot {
+  z-index: 1;
+  pointer-events: none;
   inset-block: var(--mo-ref-space-75);
   inline-size: var(--mo-ref-space-100);
   block-size: var(--mo-ref-space-100);
