@@ -853,16 +853,19 @@ export function SearchBar({
   label,
   className = '',
   inputRef,
+  trailing,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   className?: string;
   inputRef?: Ref<HTMLInputElement>;
+  trailing?: ReactNode;
 }) {
   return (
     <SiteSearchBar
       label={label}
+      trailing={trailing}
       placeholder={t.common.search}
       className={`mo-editor-search-field ${className}`}
       ref={inputRef}
@@ -915,10 +918,15 @@ export function SearchRow({
   view?: ReactNode;
   className?: string;
 }) {
+  const inBar = [filter, sort].filter(Boolean);
   return (
     <div className={`mo-editor-search-row ${className}`}>
-      <SearchBar {...search} className="mo-editor-search-fill" />
-      {[sort, filter, date, seo, view].map(
+      <SearchBar
+        {...search}
+        className="mo-editor-search-fill"
+        trailing={inBar.length ? inBar.map((tool, i) => <span key={i}>{tool}</span>) : undefined}
+      />
+      {[date, seo, view].map(
         (tool, i) =>
           tool && (
             <span key={i} className="mo-keep">

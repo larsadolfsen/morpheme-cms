@@ -35,6 +35,7 @@ The block is the same on the website and in the editor. Its place decides how it
 - **Search view:** each of them opens the same search view, full screen on a compact window and docked under the bar from medium up
 - **Results:** on the website the view lists the matches of the site's search. In the editor it is the command palette, with the same keys as Ctrl+K
 - **One block:** a theme or an app that styles the Search block styles it in both places
+- **The editor's lists:** a list screen's search field is the same search bar. The tools that narrow or order the results, like filter and sort, are its trailing icons, at most two, and the tools that change how the screen looks stay beside it
 
 ## Add search to the header
 
