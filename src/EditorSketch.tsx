@@ -28,6 +28,7 @@ const ranges = [
   { id: 'extraLarge', min: 1600, width: 1760, icon: 'tv' },
 ] as const;
 type Range = (typeof ranges)[number]['id'];
+const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
 const MIN = 320;
 const MAX = 1920;
 const rangeAt = (width: number): Range => [...ranges].reverse().find((r) => width >= r.min)!.id;
@@ -364,7 +365,9 @@ export default function EditorSketch() {
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState(0);
-  const [scale, setScale] = useState(1);
+  const [fit, setFit] = useState(1);
+  const [zoom, setZoom] = useState<number | null>(null);
+  const scale = zoom ?? fit;
   const [height, setHeight] = useState<number | undefined>(undefined);
   useLayoutEffect(() => {
     const measure = () => {
@@ -373,15 +376,16 @@ export default function EditorSketch() {
       if (!s || !f) return;
       const k = Math.min(1, (s.clientWidth - 48) / width);
       setAvail(s.clientWidth);
-      setScale(k);
-      setHeight(f.offsetHeight * k);
+      setFit(k);
+      setHeight(f.offsetHeight * (zoom ?? k));
     };
     measure();
     const watch = new ResizeObserver(measure);
     if (stage.current) watch.observe(stage.current);
     if (frame.current) watch.observe(frame.current);
     return () => watch.disconnect();
-  }, [width, sheet]);
+  }, [width, sheet, zoom]);
+  const [zoomAt, setZoomAt] = useState<HTMLElement | null>(null);
 
   const set = (part: Part, key: keyof Values, value: number | boolean | undefined) =>
     setChanges((was) => {
@@ -485,6 +489,24 @@ export default function EditorSketch() {
           <span className="mo-editor-sketch-bar-size">
             <SizeSwitch width={width} onWidth={setWidth} changes={changes} />
           </span>
+          <span className="mo-editor-sketch-zoom" onClick={(e) => e.stopPropagation()}>
+            <SiteButton
+              kind="text"
+              trailingIcon="arrow_drop_down"
+              aria-haspopup="menu"
+              onClick={(e) => setZoomAt(zoomAt ? null : e.currentTarget)}
+            >
+              {Math.round(scale * 100)}%
+            </SiteButton>
+            <Menu popup="end" anchor={zoomAt} label={say.zoom} onClose={() => setZoomAt(null)}>
+              <MenuItem onClick={() => (setZoom(null), setZoomAt(null))}>{say.zoomFit}</MenuItem>
+              {ZOOMS.map((z) => (
+                <MenuItem key={z} onClick={() => (setZoom(z), setZoomAt(null))}>
+                  {`${z * 100}%`}
+                </MenuItem>
+              ))}
+            </Menu>
+          </span>
           <SiteIconButton icon={'save'} label={say.save} />
           <SiteIconButton icon={'publish'} label={say.publish} kind="filled" />
         </>
@@ -555,6 +577,17 @@ export default function EditorSketch() {
         <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
         <SizeSwitch width={width} onWidth={setWidth} changes={changes} />
       </SiteToolbar>
+      <div className="mo-editor-sketch-split">
+        <SiteToolbar label={say.historyLabel} kind="floating">
+          <ToolbarButton icon={materialIcon('undo') as never} label={say.undo} onClick={() => undefined} />
+          <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
+        </SiteToolbar>
+        <SiteToolbar label={say.dockedLabel} kind="floating" color="vibrant">
+          <ToolbarButton icon={materialIcon('add_box') as never} label={say.add} onClick={() => undefined} />
+          <ToolbarButton icon={materialIcon('format_list_bulleted') as never} label={say.outline} onClick={() => undefined} />
+          <ToolbarButton icon={materialIcon('more_vert') as never} label={say.more} onClick={() => undefined} />
+        </SiteToolbar>
+      </div>
     </Screen>
   );
 }

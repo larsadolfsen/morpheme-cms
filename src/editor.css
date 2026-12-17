@@ -937,7 +937,7 @@ html {
 .mo-editor-text .mo-site-block-card:hover,
 .mo-editor-text .mo-site-block-card[aria-pressed='true'],
 .mo-editor-text .mo-site-block-card:has(> .mo-site-block-card-button[aria-pressed='true']) {
-  border-color: var(--mo-sys-color-primary);
+  background: var(--mo-sys-color-primary);
 }
 
 /* The button of a block that is not typed in place lies over its frame and its preview, which only draws the block (MarkdownEditor.tsx blockCard): it holds no
@@ -2107,18 +2107,18 @@ main[tabindex='-1']:focus {
 .mo-editor-sketch-handle {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: 100%;
-  inline-size: var(--mo-ref-space-300);
-  align-items: center;
-  justify-content: center;
+  inset-inline-start: calc(100% - var(--mo-sys-target-size) / 2);
+  display: grid;
+  justify-items: center;
+  inline-size: var(--mo-sys-target-size);
   cursor: ew-resize;
   touch-action: none;
 }
 
 .mo-editor-sketch-handle-grip {
-  inline-size: var(--mo-ref-space-100);
-  block-size: 3rem;
-  border-inline: var(--mo-ref-space-25) solid var(--mo-sys-color-outline);
+  inline-size: var(--mo-ref-space-50);
+  block-size: 100%;
+  background: var(--mo-sys-color-outline);
 }
 
 .mo-editor-sketch-handle:is(:hover, :focus-visible, :active) .mo-editor-sketch-handle-grip {
@@ -2245,6 +2245,21 @@ main[tabindex='-1']:focus {
   inline-size: 100%;
 }
 
+.mo-editor-sketch-split {
+  position: fixed;
+  inset-inline: var(--mo-ref-space-400);
+  inset-block-end: var(--mo-ref-space-400);
+  z-index: 3;
+  display: none;
+  justify-content: space-between;
+  align-items: end;
+  pointer-events: none;
+}
+
+.mo-editor-sketch-split > * {
+  pointer-events: auto;
+}
+
 .mo-editor-sketch-docked {
   position: fixed;
   inset-inline: 0;
@@ -2279,13 +2294,13 @@ main[tabindex='-1']:focus {
     display: block;
   }
 
-  .mo-editor-sketch-handle.mo-editor-sketch-ruler-only {
-    display: flex;
-  }
-
   .mo-editor-sketch-bar-size,
   .mo-editor-sketch-docked {
     display: none;
+  }
+
+  .mo-editor-sketch-split {
+    display: flex;
   }
 
   .mo-editor-sketch[data-sheet] .mo-editor-sketch-layout {
@@ -2328,15 +2343,22 @@ main[tabindex='-1']:focus {
 
 .mo-editor-sketch-ruler {
   position: relative;
-  block-size: var(--mo-ref-space-400);
-  background: var(--mo-sys-color-surface-container-lowest);
-  border-block-end: var(--mo-ref-space-25) solid var(--mo-sys-color-outline-variant);
+  block-size: var(--mo-ref-space-250);
+  background: var(--mo-sys-color-surface);
 }
 
 .mo-editor-sketch-band,
 .mo-editor-sketch-tick {
   position: absolute;
   inset-block: 0;
+}
+
+.mo-editor-sketch-band::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--mo-sys-target-size);
 }
 
 .mo-editor-sketch-band {
