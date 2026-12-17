@@ -36,6 +36,7 @@ The block is the same on the website and in the editor. Its place decides how it
 - **Results:** on the website the view lists the matches of the site's search. In the editor it is the command palette, with the same keys as Ctrl+K
 - **One block:** a theme or an app that styles the Search block styles it in both places
 - **The editor's lists:** a list screen's search field is the same search bar. The tools that narrow or order the results, like filter and sort, are its trailing icons, at most two, and the tools that change how the screen looks stay beside it
+- **On a compact window:** a list's search bar is first a search icon button, and pressing it opens the bar with a back button, as Material 3's search icon button does. The bar also has a clear icon once something is typed
 
 ## Add search to the header
 

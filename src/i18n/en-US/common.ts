@@ -26,6 +26,8 @@ export const common = {
   notSaved: (error: string) => `Couldn’t save: ${error}`,
   backTo: (to: string) => `Back to ${to}`,
   back: 'Back',
+  clearSearch: 'Clear search',
+  closeSearch: 'Close search',
   pickColor: (name: string) => `${name}: select a color`,
   lockColor: (name: string) => `Lock ${name.toLowerCase()}`,
   notAColor: 'Write the color as # and 6 characters, for example, #a3345a.',

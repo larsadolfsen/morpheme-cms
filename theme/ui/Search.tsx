@@ -162,17 +162,21 @@ export function SearchGroupLabel({ id, children, className }: { id?: string; chi
 export function SearchBar({
   label,
   leadingIcon = 'search',
+  leading,
   trailing,
   className,
   ...rest
-}: { label: string; leadingIcon?: string; trailing?: ReactNode; className?: string } & Record<string, unknown>) {
+}: { label: string; leadingIcon?: string; leading?: ReactNode; trailing?: ReactNode; className?: string } & Record<string, unknown>) {
   useEffect(trackInputModality, []);
   return (
     <div className={['mo-search-bar', className].filter(Boolean).join(' ')}>
+      {leading && <span className="mo-search-bar__leading">{leading}</span>}
       <label className="mo-search-bar__field">
-        <span className="mo-search-bar__leading">
-          <Svg name={leadingIcon} size={24} />
-        </span>
+        {!leading && (
+          <span className="mo-search-bar__leading">
+            <Svg name={leadingIcon} size={24} />
+          </span>
+        )}
         <input type="search" className="mo-search-bar__input" aria-label={label} placeholder={label} {...rest} />
       </label>
       {trailing && <span className="mo-search-bar__trailing">{trailing}</span>}
