@@ -1,0 +1,6 @@
+{
+  "id": "action-bar-scroll",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The phone's bottom bar hides while you scroll down and returns when you scroll up, and the footer leaves less empty space under it"
+}
