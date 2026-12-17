@@ -1,6 +1,0 @@
-{
-  "id": "expand-list-item-body-large",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "The headline of an expanding list item is body large (weight 400), and its trailing icon is 24 px, in line with the row's padding"
-}

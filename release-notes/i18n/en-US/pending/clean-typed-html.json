@@ -1,6 +1,0 @@
-{
-  "id": "clean-typed-html",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "Text on your pages can no longer carry scripts, and the editor signs you out after 7 days"
-}
