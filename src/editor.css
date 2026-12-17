@@ -2245,6 +2245,10 @@ main[tabindex='-1']:focus {
   inline-size: 100%;
 }
 
+.mo-editor-sketch-zoom {
+  display: none;
+}
+
 .mo-editor-sketch-split {
   position: fixed;
   inset-inline: var(--mo-ref-space-400);
@@ -2301,6 +2305,10 @@ main[tabindex='-1']:focus {
 
   .mo-editor-sketch-split {
     display: flex;
+  }
+
+  .mo-editor-sketch-zoom {
+    display: inline-flex;
   }
 
   .mo-editor-sketch[data-sheet] .mo-editor-sketch-layout {

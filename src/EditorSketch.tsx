@@ -572,8 +572,12 @@ export default function EditorSketch() {
           )}
         </div>
       </div>
-      <SiteToolbar label={say.dockedLabel} kind="docked" className="mo-editor-sketch-docked">
-        <ToolbarButton icon={materialIcon('add_box') as never} label={say.add} onClick={() => undefined} />
+      <SiteToolbar
+        label={say.dockedLabel}
+        kind="docked"
+        className="mo-editor-sketch-docked"
+        primary={<SiteIconButton icon="add" label={say.add} kind="filled" shape="square" />}
+      >
         <ToolbarButton icon={materialIcon('undo') as never} label={say.undo} onClick={() => undefined} />
         <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
         <SizeSwitch width={width} onWidth={setWidth} changes={changes} />
