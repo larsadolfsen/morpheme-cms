@@ -259,19 +259,9 @@
 
   /* A word in the accent's or the quiet text's colour (above) on a section with the accent as its background would not
    be read: there it has the section's text colour. */
-  :is(
-      :where(.mo-text-section).mo-is-primary,
-      :where(.mo-text-section).mo-is-secondary,
-      :where(.mo-text-section).mo-is-tertiary,
-      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
-    )
+  :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface))
     :is(.mo-has-accent-color, .mo-has-muted-color),
-  :is(
-      :where(.mo-text-section).mo-is-primary,
-      :where(.mo-text-section).mo-is-secondary,
-      :where(.mo-text-section).mo-is-tertiary,
-      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
-    )
+  :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface))
     :is(.mo-has-accent-color, .mo-has-muted-color)
     :is(strong, em, a) {
     color: inherit;

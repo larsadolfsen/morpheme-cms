@@ -2460,7 +2460,7 @@ async function checkCarouselRest(width, height) {
         for (let i = 0; i < items.length; i++) {
           const want = Math.round(items[i].offsetLeft - items[0].offsetLeft);
           row.scrollLeft = Math.min(room, want);
-          await settle(250);
+          await settle();
           const own = shown(items[i]);
           const grows = (li) => !!li && parseFloat(getComputedStyle(li).getPropertyValue('--mo-comp-carousel-mask-grow')) > 0;
           const grown = grows(items[i]) && !grows(items[i - 1]);

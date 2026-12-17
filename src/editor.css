@@ -99,13 +99,52 @@
 }
 /* The line under a focused section on a colour is the next section's line, in the focused section's own on-colour, as the line above it is. */
 .mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary']::before {
-  border-block-start-color: var(--mo-sys-color-on-primary-container);
+  border-block-start-color: var(--mo-comp-block-page-on-primary);
 }
 .mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary']::before {
-  border-block-start-color: var(--mo-sys-color-on-secondary-container);
+  border-block-start-color: var(--mo-sys-color-on-secondary);
 }
 .mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='error']::before {
+  border-block-start-color: var(--mo-sys-color-on-error);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary-container']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary-container']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary-container']::before {
   border-block-start-color: var(--mo-sys-color-on-tertiary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='error-container']::before {
+  border-block-start-color: var(--mo-sys-color-on-error-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='inverse-surface']::before {
+  border-block-start-color: var(--mo-sys-color-inverse-primary);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary-fixed']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary-fixed-dim']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary-fixed']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary-fixed-dim']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary-fixed']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary-fixed-dim']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-part='start'][data-section-focus][data-section-color='primary']::before {
+  border-block-start-color: var(--mo-comp-block-page-on-primary);
 }
 .mo-editor-text .ProseMirror:focus-visible > [data-section-bottom] {
   position: relative;
@@ -287,7 +326,7 @@
   background: var(--mo-comp-block-surface);
 }
 
-.mo-editor-text .ProseMirror > :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary']) {
+.mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface']))) {
   --mo-comp-prose-body: var(--mo-sys-section-on);
   --mo-comp-prose-headings: var(--mo-sys-section-on);
   --mo-comp-prose-bold: var(--mo-sys-section-on);
@@ -306,18 +345,113 @@
 }
 
 .mo-editor-text .ProseMirror > [data-section-color='primary'] {
+  --mo-sys-section-fill: var(--mo-comp-block-page-primary);
+  --mo-sys-section-on: var(--mo-comp-block-page-on-primary);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='secondary'] {
+  --mo-sys-section-fill: var(--mo-sys-color-secondary);
+  --mo-sys-section-on: var(--mo-sys-color-on-secondary);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='tertiary'] {
+  --mo-sys-section-fill: var(--mo-sys-color-tertiary);
+  --mo-sys-section-on: var(--mo-sys-color-on-tertiary);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='error'] {
+  --mo-sys-section-fill: var(--mo-sys-color-error);
+  --mo-sys-section-on: var(--mo-sys-color-on-error);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='primary-container'] {
   --mo-sys-section-fill: var(--mo-sys-color-primary-container);
   --mo-sys-section-on: var(--mo-sys-color-on-primary-container);
 }
 
-.mo-editor-text .ProseMirror > [data-section-color='secondary'] {
+.mo-editor-text .ProseMirror > [data-section-color='secondary-container'] {
   --mo-sys-section-fill: var(--mo-sys-color-secondary-container);
   --mo-sys-section-on: var(--mo-sys-color-on-secondary-container);
 }
 
-.mo-editor-text .ProseMirror > [data-section-color='tertiary'] {
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-container'] {
   --mo-sys-section-fill: var(--mo-sys-color-tertiary-container);
   --mo-sys-section-on: var(--mo-sys-color-on-tertiary-container);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='error-container'] {
+  --mo-sys-section-fill: var(--mo-sys-color-error-container);
+  --mo-sys-section-on: var(--mo-sys-color-on-error-container);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-bright'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-bright);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-lowest'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-lowest);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-low'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-low);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-high'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-high);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-highest'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-highest);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='inverse-surface'] {
+  --mo-sys-section-fill: var(--mo-sys-color-inverse-surface);
+  --mo-sys-section-on: var(--mo-sys-color-inverse-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed'] {
+  --mo-sys-section-fill: var(--mo-sys-color-primary-fixed);
+  --mo-sys-section-on: var(--mo-sys-color-on-primary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-primary-fixed-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-primary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed'] {
+  --mo-sys-section-fill: var(--mo-sys-color-secondary-fixed);
+  --mo-sys-section-on: var(--mo-sys-color-on-secondary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-secondary-fixed-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-secondary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed'] {
+  --mo-sys-section-fill: var(--mo-sys-color-tertiary-fixed);
+  --mo-sys-section-on: var(--mo-sys-color-on-tertiary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-tertiary-fixed-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-tertiary-fixed);
 }
 
 /* The image behind a section (the widget before its first part, placed over the section's parts by sectionFrame.ts): it fills

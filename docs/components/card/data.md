@@ -36,7 +36,7 @@ Every entry is a `ListItem` with an `item` that holds its content.
 | `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
 | `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `shield` |
 | `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
-| `containerColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary-container` |
+| `containerColor` | `ListItem` | Text | No | A container color from [Color pairs](../../develop/data-model.md#color-pairs), like `tertiary-container`. Only the filled card uses it |
 | `divider` | `ListItem` | Boolean | No | A line above the entry's buttons |
 | `name` | `item` | Text | See below | The headline, as plain text |
 | `disambiguatingDescription` | `item` | Text | No | The subhead, one short line |
@@ -103,7 +103,7 @@ A card reads the entry's `ListItem` and its `item`. See [Data model](../../devel
 | `moreText` | `ItemList` | The label of the text button that opens the `url`. With it, the card isn't a link |
 | `potentialAction` | `item` | The buttons in the action area, when the card has no `url` |
 | `divider` | `ListItem` | A line above the buttons |
-| `containerColor` | `ListItem` | The card's container color. Text and icons take the matching content color |
+| `containerColor` | `ListItem` | The filled card's container color. Text and icons take the matching content color. Elevated and outlined cards keep their surface colors |
 
 A card never drops data it doesn't show:
 

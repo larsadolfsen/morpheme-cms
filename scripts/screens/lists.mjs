@@ -358,6 +358,7 @@ async function checkChevronRows(width) {
     await page.keyboard.press('Space');
     await page.waitForTimeout(500);
     await shut().catch(() => problems.push(`${label} ${name}: Space on the focused row does not close it`));
+    await row.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const edge = await head.boundingBox();
     await page.mouse.click(edge.x + 2, edge.y + edge.height / 2);
     await shown().catch(() => problems.push(`${label} ${name}: a tap on the row's surface does not open it`));
@@ -1201,9 +1202,9 @@ async function checkListRowColors() {
       await page.goto(`${site}/`);
       const got = await page.evaluate(() => {
         const out = {};
-        for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+        for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
-          section.className = 'mo-text-section mo-is-' + color;
+          section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML =
             '<div class="mo-prose"><h1>H1</h1><p>Text</p></div><div class="mo-list mo-block-list"><a class="mo-list__item-container" href="#"><span class="mo-list__item-leading mo-list__item-leading-icon"><svg viewBox="0 0 10 10"></svg></span><span class="mo-list__item-content"><span class="mo-list__item-headline">Heading</span><span class="mo-list__item-supporting">Text</span></span><span class="mo-list__item-trailing"><svg viewBox="0 0 10 10"></svg></span></a></div>';
           document.querySelector('main').append(section);
@@ -1241,7 +1242,7 @@ async function checkChecklistMarks() {
       const page = await browser.newPage({ viewport: { width, height: 740 }, colorScheme: scheme, locale: 'en-US' });
       page.on('pageerror', (e) => problems.push(`${width}px ${scheme} check list: ${e.message}`));
       const path = 'src/content/pages/check-list-marks.md';
-      const text = ['surface', 'primary', 'secondary', 'tertiary']
+      const text = ['surface', 'primary-container', 'secondary-container', 'tertiary-container']
         .map(
           (c) =>
             `<div data-section="${c}"></div>\n\n## ${c} section\n\n- [x] Photos are resized for every screen\n- [x] Every page has a Content Security Policy`,
@@ -1270,9 +1271,9 @@ async function checkChecklistMarks() {
       await page.goto(`${site}/`);
       const onSite = await page.evaluate(`(() => { ${ratioOf}
         const out = {};
-        for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+        for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
-          section.className = 'mo-text-section mo-is-' + color;
+          section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML = '<div class="mo-prose"><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> Photos are resized</li></ul></div>';
           document.querySelector('main').append(section);
           const mark = section.querySelector('input');

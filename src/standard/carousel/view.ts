@@ -2,6 +2,7 @@ import type { BlockData } from '../../blocks';
 import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
+import { containerColorOf } from '../../containerColor';
 import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
 import { textOf, type Button } from '../buttons/fields';
@@ -146,7 +147,7 @@ export const viewOf: ViewOf<CarouselView> = (props, data) => {
     layout,
     header: headerOf(props),
     design: props.design || undefined,
-    color: props.design === 'filled' ? props.color || undefined : undefined,
+    color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
     more: sharedIn(data.site, 'carousel', shared.values).more,
     items: shownItems(props.items ?? [], data, layout, ratioProp(props)),
   };

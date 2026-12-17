@@ -157,9 +157,27 @@ Every component reads these same fields. A field a component doesn't know is kep
 
 ### Color
 
-- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is a color role, like `tertiary-container`. Only components with a container use it, and the others keep it
+- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is one of the container colors in [Color pairs](#color-pairs). Only a filled card uses it. Elevated and outlined cards keep their Material 3 surface colors, and components without a container ignore it
 - **Content color:** the CSS `color` of the text and icons isn't stored. It follows from the container color, the way the color roles pair them, so `tertiary-container` gets `on-tertiary-container`. Text stays readable, and the base theme keeps WCAG 2.2 AA contrast
 - **Icon color:** `iconColor` is the one exception. An icon that should stand out takes its own color role
+
+### Color pairs
+
+A container color always comes with its content color, the pair Material 3 guarantees to be readable. The value is the container color's role name, so `tertiary-container` is stored and `on-tertiary-container` follows from it. A section's color takes the same values. No other value is allowed, and the site check refuses one.
+
+| Container color | Content color | Quieter content color |
+| :--- | :--- | :--- |
+| `primary`, `secondary`, `tertiary`, `error` | `on-primary`, `on-secondary`, `on-tertiary`, `on-error` | None |
+| `primary-container`, `secondary-container`, `tertiary-container`, `error-container` | `on-primary-container`, `on-secondary-container`, `on-tertiary-container`, `on-error-container` | None |
+| `surface-dim`, `surface`, `surface-bright`, `surface-container-lowest`, `surface-container-low`, `surface-container`, `surface-container-high`, `surface-container-highest` | `on-surface` | `on-surface-variant` |
+| `inverse-surface` | `inverse-on-surface` | `inverse-primary`, for actions |
+| `primary-fixed`, `primary-fixed-dim` | `on-primary-fixed` | `on-primary-fixed-variant` |
+| `secondary-fixed`, `secondary-fixed-dim` | `on-secondary-fixed` | `on-secondary-fixed-variant` |
+| `tertiary-fixed`, `tertiary-fixed-dim` | `on-tertiary-fixed` | `on-tertiary-fixed-variant` |
+
+- **Readable:** each pair is at least 4.5:1 in light and dark, at every contrast level
+- **Roles only:** a color is never mixed or tinted from two roles. A card on a colored section is its own pair, or a surface pair
+- **Cards in a section:** a section on a color other than a surface keeps the page's surface pair for the cards inside it, so their text stays readable. A filled card with a color of its own keeps that pair in any section, and its buttons, icons and links read on it. A card whose color equals its section's has no visible edge, so give it another
 
 ### References
 
@@ -366,7 +384,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
-| `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
+| `containerColor` | On a `ListItem`: the background's container color from [Color pairs](#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |

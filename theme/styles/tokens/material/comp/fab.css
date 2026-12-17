@@ -1,9 +1,10 @@
 /* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
 
 :root,
-:is(:where(.mo-text-section).mo-is-primary, :where(.mo-text-section).mo-is-secondary, :where(.mo-text-section).mo-is-tertiary, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
-.mo-editor-text .ProseMirror > :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary'], [data-section-picture]:not([data-section-color])) {
+.mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   --mo-comp-fab-shadow: var(--mo-sys-elevation-level3-shadow);
   --mo-comp-fab-hover-shadow: var(--mo-sys-elevation-level4-shadow);
   /* FABs: 56px high with large corners, the medium (80px) large increased, the large (96px) extra-large; the third
@@ -30,10 +31,4 @@
       var(--mo-sys-color-surface-container-high)
     );
   }
-}
-/* In the navigation drawer: at the top, in the secondary container, lowered (as in a Google app): M3's lowered FAB, at
-   the first elevation and the second when pointed at. */
-.mo-navigation-drawer > .mo-extended-fab {
-  --mo-comp-fab-shadow: var(--mo-sys-elevation-level1-shadow);
-  --mo-comp-fab-hover-shadow: var(--mo-sys-elevation-level2-shadow);
 }
