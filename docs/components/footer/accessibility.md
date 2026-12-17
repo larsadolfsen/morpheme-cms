@@ -7,6 +7,7 @@ What a footer's markup and keys do for people who use a screen reader, a keyboar
 - **Landmarks:** the footer is the page's `contentinfo` landmark. Each link column is a `navigation` landmark named by its heading
 - **Color scheme:** the buttons are one radio group named "Color scheme". The arrow keys move between them
 - **Cookie settings:** the button shows only when the cookie banner is on and has something to ask
+- **Floating action button:** the last row leaves room at its end, so the button never covers a link there
 
 ## Keep it when you extend it
 
@@ -19,15 +20,16 @@ A block or part built on the footer keeps these guarantees when it follows these
 
 ```html
 <footer class="mo-footer">
-  <p class="mo-footer__name">Harbor Café</p>
-  <p class="mo-footer__text">Coffee and lunch by the old harbor since 1998.</p>
-  <ul class="mo-list">
-    <li><a class="mo-list__item" href="tel:+4512345678"><svg aria-hidden="true">…</svg>+45 12 34 56 78</a></li>
-  </ul>
-  <nav aria-labelledby="footer-links">
+  <div class="mo-footer__about">
+    <p class="mo-footer__name">Harbor Café</p>
+    <ul class="mo-list">
+      <li><a class="mo-list__item-container" href="tel:+4512345678">+45 12 34 56 78</a></li>
+    </ul>
+  </div>
+  <nav class="mo-footer__column" aria-labelledby="footer-links">
     <p id="footer-links" class="mo-footer__heading">Practical information</p>
     <ul class="mo-list">
-      <li><a class="mo-list__item" href="/delivery/">Delivery</a></li>
+      <li><a class="mo-list__item-container" href="/delivery/">Delivery</a></li>
     </ul>
   </nav>
   <div class="mo-footer__bottom">
