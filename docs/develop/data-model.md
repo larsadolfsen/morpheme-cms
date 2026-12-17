@@ -107,7 +107,7 @@ A block stores no heading or intro. They're the page's own text, written right a
 
 ### Make a block dynamic
 
-Any entries block can read its entries from the site instead of storing them, like the three newest posts. You turn on Dynamic in its settings, its `source` points to where the entries come from, and it has no `itemListElement`. See [Make a block dynamic](blocks.md#make-a-block-dynamic).
+Any block can read its content from the site instead of storing it. An entries block reads entries, like the three newest posts. You turn on Dynamic in the block's settings, its `source` points to where the content comes from, and an entries block then has no `itemListElement`. See [Make a block dynamic](blocks.md#make-a-block-dynamic).
 
 A `FilledCard` block that shows the three newest posts, as JSON in the `data` column of its row:
 
