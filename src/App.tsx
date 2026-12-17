@@ -157,7 +157,7 @@ import { rowSources } from './standard/rows/view';
 import { type ListRows, type Option, type TestimonialRow } from './fields';
 import { endOf, entriesOf, lookup, readAll } from './redirectData';
 import { inForm, leaveTo, type Status } from './FormFrame';
-import { arrived, screenOf, up } from './nav';
+import { arrived, restoreScroll, screenOf, up } from './nav';
 import { moveScreen, type Move } from './transitions';
 import { siteT, siteText, t } from './i18n';
 import { setBuildResult, setBuildState } from './buildState';
@@ -327,7 +327,7 @@ function Editor() {
         setRoute(next);
         setVisit((v) => v + 1);
         setMove(kind);
-        scrollTo(0, 0);
+        restoreScroll(step.scroll);
       });
     };
     window.addEventListener('hashchange', onHash);
