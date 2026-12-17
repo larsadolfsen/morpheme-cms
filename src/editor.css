@@ -1986,6 +1986,10 @@ main[tabindex='-1']:focus {
   position: relative;
 }
 
+.mo-editor-sketch-block[data-selected] > .mo-card {
+  outline: var(--mo-ref-space-25, 2px) solid var(--mo-sys-color-primary);
+}
+
 .mo-editor-sketch-head {
   display: flex;
   align-items: center;

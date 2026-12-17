@@ -338,6 +338,7 @@ function BlockView({
     <div
       ref={order.part(block.id)}
       className="mo-editor-sketch-block"
+      data-selected={blockSelected || undefined}
       role="group"
       aria-label={block.name}
       style={lifted === null ? undefined : { transform: `translateY(${lifted}px)`, zIndex: 2 }}
@@ -347,7 +348,7 @@ function BlockView({
       }}
     >
       {blockSelected && variant === 'bar' && bar(blockLevel, say.toolsOf(block.name), true)}
-      <SiteCard kind="outlined" selected={blockSelected} dragged={lifted !== null}>
+      <SiteCard kind="outlined" dragged={lifted !== null}>
         <div className="mo-editor-sketch-head">
           {handle(block.id, blockLevel, order, pickBlock)}
           <span className="mo-type-title-small">{block.name}</span>
