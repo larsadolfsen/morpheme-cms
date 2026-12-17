@@ -11,7 +11,7 @@ You work directly with me, the owner. One session plans, builds, tests and opens
 Work through this list for every change, before you implement it, and tick it off in the pull request description. Read each source itself, never your memory of it.
 
 - [ ] **Docs:** read the morpheme.dev page for the thing you change (skill `docs`). The docs are the source of truth. Follow them, or discuss the change with me first, with the reason.
-- [ ] **Sources, in this order:** Modern Web Guidance, then the live m3.material.io pages in full (skill `material-3`), then Material 2. Decide from them. Ask me only when they truly don't settle it.
+- [ ] **Sources, in this order:** Modern Web Guidance, then the live m3.material.io pages in full (skill `material-3`), then Material 2. Decide from them and report what you applied. Ask me only about a product choice or a deliberate deviation from Material 3, never about something the pages settle.
 - [ ] **Data names:** [schema.org](https://schema.org) names and conventions, and schema.org JSON-LD on every page. Note a name schema.org lacks in the pull request.
 - [ ] **Reuse:** existing Morpheme components, `mo-` classes and `--mo-` tokens. A custom component, one-off CSS or token needs my yes first.
 - [ ] **Tokens:** every value comes from a `--mo-` token, never a raw value. Use the highest tier that has the token: component (`--mo-comp-`), then system (`--mo-sys-`), then reference (`--mo-ref-`).
