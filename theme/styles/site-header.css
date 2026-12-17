@@ -75,6 +75,11 @@
   .mo-header__menu.mo-is-end {
     margin-inline: 0.25rem -0.5rem;
   }
+  .mo-header__search {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
   /* The call to action: the phone and the button in a row, from 600 dp up (on a phone they are in the navigation drawer). */
   .mo-header__cta {
     display: none;

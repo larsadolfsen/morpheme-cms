@@ -16,6 +16,8 @@ The Search block is a row of its own, a schema.org `SearchAction`, which the [he
 | `target` | Path | Yes | The address of the results, with the search words in `{q}`, like `/search/?q={q}` |
 | `query-input` | Text | Yes | `required name=q` |
 
+The editor's top bar uses the same block, with `target` set to the command palette. It isn't a row, because it's the editor's, and it can't be changed.
+
 See [SearchAction](https://schema.org/SearchAction) on schema.org and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
