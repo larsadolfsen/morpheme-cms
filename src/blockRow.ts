@@ -1,5 +1,6 @@
 import { iconButtonClass } from '@theme/ui/IconButton';
 import { blockBar, type BlockBarState, type BlockRow } from './blockBar';
+import { floatsAbove } from './blockActionList';
 import { selectAllBlocksIcon } from './blockHandleIcon';
 import { barIcons } from './contextualMenu';
 
@@ -56,7 +57,7 @@ type Tool = {
 };
 
 const toolsOf = (state: BlockBarState): Tool[] =>
-  state.actions
+  (floatsAbove(state.actions) ? state.actions : [])
     .filter((a) => barIcons[a.kind])
     .map((a) => ({
       kind: a.kind,

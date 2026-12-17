@@ -14,6 +14,7 @@ import {
   pressTool,
   leaveBlock,
   toBlock,
+  toItem,
 } from './support/shared.mjs';
 
 async function checkCardBar(width, height = 800) {
@@ -121,6 +122,7 @@ async function checkBlockBar(width, height = 800) {
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await page.keyboard.type('Typed row');
   await page.waitForTimeout(300);
+  await toItem(page);
   const { bar, more, names } = await barTools(page);
   const group = await page.evaluate(() =>
     [...document.querySelectorAll('.mo-editor-tools [role=group]')].map((g) => g.getAttribute('aria-label')),
@@ -133,10 +135,12 @@ async function checkBlockBar(width, height = 800) {
   const small = await barSmallTargets(page, width < 600);
   if (small.length) problems.push(`${label}: a target of the block's bar is under 48 dp (${small})`);
   const order = ['Add below', 'Add above', 'Edit'];
-  const seen = names.filter((n) => order.includes(n));
+  const seen = [...bar.filter((b) => !b.floating).map((b) => b.label), ...more.map((m) => m.label)].filter((n) => order.includes(n));
   if (seen.join() !== order.filter((n) => seen.includes(n)).join())
     problems.push(`${label}: the block's tools read ${seen.join(', ')}, not in the order ${order.join(', ')}`);
-  if (names.indexOf('Add below') > names.indexOf('Add above')) problems.push(`${label}: Add below does not come before Add above`);
+  const own = [...bar.filter((b) => !b.floating).map((b) => b.label), ...more.map((m) => m.label)];
+  if (own.indexOf('Add below') > own.indexOf('Add above')) problems.push(`${label}: Add below does not come before Add above`);
+  await toBlock(page);
   const listRow = await page
     .locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));

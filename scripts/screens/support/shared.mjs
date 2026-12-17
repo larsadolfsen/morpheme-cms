@@ -18,7 +18,7 @@ export async function toBlock(page) {
 }
 
 export async function toItem(page) {
-  const field = page.locator('.mo-editor-inline-list-row [data-field]').first();
+  const field = page.locator('.mo-editor-inline-list-row [data-field], .mo-editor-inline-table-cell-active textarea').first();
   const box = await field.boundingBox();
   await field.click({ position: { x: Math.min(8, box.width / 2), y: box.height - 4 } });
   await page.mouse.move(0, 0);
@@ -27,7 +27,14 @@ export async function toItem(page) {
 
 async function inBlockRow(page, name, blockLevel = BLOCK_TOOLS.includes(name)) {
   const inRow = rowButton(page, name);
-  if (!(await inRow.count()) && blockLevel) await toBlock(page);
+  if (await inRow.count()) return inRow;
+  if (blockLevel) await toBlock(page);
+  else if (
+    !(await page.locator(`.mo-editor-tools button[aria-label="${name}"]:visible`).count()) &&
+    (await page.locator('.mo-site-block-row:not(.mo-site-block-row-hover):not(.mo-site-block-row-item)').count()) &&
+    (await page.locator('.mo-editor-inline-list-row [data-field], .mo-editor-inline-table-cell-active textarea').count())
+  )
+    await toItem(page);
   return inRow;
 }
 
@@ -152,6 +159,7 @@ export async function barTools(page) {
       const r = b.getBoundingClientRect();
       return {
         label: b.getAttribute('aria-label'),
+        floating: !!b.closest('.mo-site-block-row'),
         title: b.title,
         svg: !!b.querySelector('svg path'),
         icon: [...b.querySelectorAll('svg path')].map((p) => p.getAttribute('d')).join('|'),

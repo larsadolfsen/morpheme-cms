@@ -917,10 +917,6 @@ html {
   block-size: 3rem;
 }
 
-.mo-editor-text .mo-site-block-row-item:not(.mo-site-block-row-hover) .mo-site-block-row-inner {
-  padding-inline-start: 0;
-}
-
 /* A hidden block's badge (32 dp, 16 dp from the frame's top and right) lies at the row's end: the buttons stop short of it. */
 .mo-editor-text .mo-site-block-hidden .mo-site-block-row-inner {
   padding-inline-end: calc(3rem - var(--mo-comp-editor-frame-outset));
