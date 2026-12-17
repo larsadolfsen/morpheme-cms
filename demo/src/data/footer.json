@@ -1,31 +1,3 @@
 {
-  "text": "The website editor for people who would rather run their business than their website. Free and open source.",
-  "contactHeading": "Contact",
-  "linksHeading": "Explore",
-  "links": [
-    {
-      "label": "Blocks",
-      "href": "/blocks/"
-    },
-    {
-      "label": "Typography",
-      "href": "/typography/"
-    },
-    {
-      "label": "App store",
-      "href": "/app-store/"
-    },
-    {
-      "label": "About",
-      "href": "/about/"
-    },
-    {
-      "label": "Blog",
-      "href": "/blog/"
-    },
-    {
-      "label": "Privacy policy",
-      "href": "/privacy-policy/"
-    }
-  ]
+  "text": "The website editor for people who would rather run their business than their website. Free and open source.\n\n## Explore\n\n<div data-block=\"list\" data-props=\"{&quot;items&quot;:[{&quot;title&quot;:&quot;Blocks&quot;,&quot;href&quot;:&quot;/blocks/&quot;},{&quot;title&quot;:&quot;Typography&quot;,&quot;href&quot;:&quot;/typography/&quot;},{&quot;title&quot;:&quot;App store&quot;,&quot;href&quot;:&quot;/app-store/&quot;},{&quot;title&quot;:&quot;About&quot;,&quot;href&quot;:&quot;/about/&quot;},{&quot;title&quot;:&quot;Blog&quot;,&quot;href&quot;:&quot;/blog/&quot;}],&quot;columns&quot;:false}\"></div>\n\n---\n\n<div data-block=\"buttons\" data-props=\"{&quot;items&quot;:[{&quot;label&quot;:&quot;Privacy policy&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;/privacy-policy/&quot;,&quot;kind&quot;:&quot;text&quot;}]}\"></div>"
 }

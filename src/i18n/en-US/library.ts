@@ -164,7 +164,7 @@ export const library = {
   motionSaved: (change: string) => `${change}. The website gets the new motion in a few minutes.`,
   motionCommit: (name: string) => `Editor: change motion to ${name}`,
   headerMenuButton: 'Menu button',
-  footerSections: { text: 'Text', contact: 'Contact', links: 'Links' },
+  footerSections: { text: 'Text' },
   sideNone: 'None',
   sideNoneHint: 'The pages have no sidebar',
   sideEmpty: 'No installed block can be drawn beside the text of a page.',
