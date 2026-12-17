@@ -105,7 +105,7 @@ function Ruler({
           aria-label={say.phone(PHONE)}
           onClick={() => onWidth(PHONE)}
         />
-        <span className="mo-editor-sketch-range-label mo-type-label-large">{say.phone(PHONE)}</span>
+        <span className="mo-editor-sketch-range-label mo-type-label-medium">{say.phone(PHONE)}</span>
       </span>
       {ranges.map((r, i) => {
         const inner = reach(i === 0 ? PHONE : r.min);
@@ -130,7 +130,7 @@ function Ruler({
             {i > 0 && <span className="mo-editor-sketch-inner" style={{ insetInlineStart: centre - inner, inlineSize: inner * 2 }} />}
             {side('start')}
             {side('end')}
-            <span className="mo-editor-sketch-range-label mo-type-label-large">{rangeText(i)}</span>
+            <span className="mo-editor-sketch-range-label mo-type-label-medium">{rangeText(i)}</span>
             <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre - inner }} />
             <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre + inner }} />
           </span>
