@@ -1972,21 +1972,6 @@ main[tabindex='-1']:focus {
   margin-inline: auto;
 }
 
-.mo-editor-sketch-size {
-  margin: 0 0 var(--mo-ref-space-50);
-  text-align: center;
-}
-
-.mo-editor-sketch-ruler {
-  display: flex;
-  margin-block-end: var(--mo-ref-space-50);
-}
-
-.mo-editor-sketch-ruler > * {
-  min-inline-size: 0;
-  overflow: hidden;
-}
-
 .mo-editor-sketch-handle {
   position: absolute;
   inset-block: 0;
@@ -2023,9 +2008,8 @@ main[tabindex='-1']:focus {
 .mo-editor-sketch-stage {
   container-type: inline-size;
   min-inline-size: 0;
-  overflow: hidden;
-  border-radius: var(--mo-sys-shape-corner-large);
-  background: var(--mo-sys-color-surface-container-low);
+  overflow-x: auto;
+  padding-block-start: var(--mo-ref-space-200);
 }
 
 .mo-editor-sketch-scaler {
@@ -2206,12 +2190,51 @@ main[tabindex='-1']:focus {
   gap: var(--mo-ref-space-100);
 }
 
-.mo-editor-sketch-ruler > * {
-  block-size: var(--mo-ref-space-300);
-  padding-inline: var(--mo-ref-space-100);
-  border-radius: 0;
-}
-
 .mo-editor-sketch-handle:focus-visible {
   outline: none;
+}
+
+.mo-editor-sketch-dimensions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mo-ref-space-200);
+}
+
+.mo-editor-sketch-dimensions .mo-text-field {
+  inline-size: 12rem;
+}
+
+.mo-editor-sketch-ruler {
+  position: relative;
+  block-size: var(--mo-ref-space-300);
+  margin-block-start: var(--mo-ref-space-100);
+  background: var(--mo-sys-color-surface-container-low);
+  border-block: var(--mo-ref-space-25) solid var(--mo-sys-color-outline-variant);
+}
+
+.mo-editor-sketch-band,
+.mo-editor-sketch-tick,
+.mo-editor-sketch-dot {
+  position: absolute;
+  inset-block: 0;
+}
+
+.mo-editor-sketch-band {
+  background: var(--mo-sys-color-primary-container);
+  opacity: 0.4;
+}
+
+.mo-editor-sketch-tick {
+  inline-size: var(--mo-ref-space-25);
+  background: var(--mo-sys-color-primary);
+}
+
+.mo-editor-sketch-dot {
+  inset-block: var(--mo-ref-space-75);
+  inline-size: var(--mo-ref-space-100);
+  block-size: var(--mo-ref-space-100);
+  border-radius: var(--mo-sys-shape-corner-full);
+  background: var(--mo-sys-color-tertiary);
 }

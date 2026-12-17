@@ -11,6 +11,8 @@ import {
   SiteListItem,
   SiteSideSheet,
   SiteSwitch,
+  SiteTextField,
+  SiteTextFieldMenu,
   SiteToolbar,
 } from './themeUi';
 import { Menu, MenuItem, ToolbarButton } from './ui';
@@ -67,26 +69,79 @@ const valueAt = <K extends keyof Values>(changes: Changes, part: Part, range: Ra
 const ownAt = (changes: Changes, part: Part, range: Range) => Object.keys(changes[part][range] ?? {}).length;
 const countOn = (changes: Changes, range: Range) => (Object.keys(changes) as Part[]).reduce((n, p) => n + ownAt(changes, p, range), 0);
 
-function Ruler({ width, scale, onWidth, changes }: { width: number; scale: number; onWidth: (w: number) => void; changes: Changes }) {
-  const current = rangeAt(width);
-  const shown = ranges.filter((r, i) => i === 0 || r.min < width);
+type Zoom = 'fit' | number;
+
+function Dimensions({
+  width,
+  onWidth,
+  zoom,
+  onZoom,
+}: {
+  width: number;
+  onWidth: (w: number) => void;
+  zoom: Zoom;
+  onZoom: (z: Zoom) => void;
+}) {
+  const preset = ranges.find((r) => r.width === width)?.id ?? 'responsive';
   return (
-    <div className="mo-editor-sketch-ruler" role="group" aria-label={say.ruler}>
-      {shown.map((r, i) => {
+    <div className="mo-editor-sketch-dimensions" role="group" aria-label={say.dimensions}>
+      <span className="mo-type-body-medium">{say.dimensions}</span>
+      <SiteTextFieldMenu
+        key={preset}
+        label={say.device}
+        value={preset}
+        options={[
+          { value: 'responsive', label: say.responsive },
+          ...ranges.map((r) => ({ value: r.id, label: `${rangeName(r.id)} (${r.width})` })),
+        ]}
+        onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+          const r = ranges.find((x) => x.id === e.target.value);
+          if (r) onWidth(r.width);
+        }}
+      />
+      <SiteTextField
+        label={say.width}
+        type="number"
+        min={MIN}
+        max={MAX}
+        step={10}
+        value={width}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => onWidth(Math.min(MAX, Math.max(MIN, Number(e.target.value) || MIN)))}
+      />
+      <span className="mo-type-body-medium" aria-hidden="true">
+        ×
+      </span>
+      <SiteTextField label={say.height} value={say.auto} readOnly />
+      <SiteTextFieldMenu
+        key={String(zoom)}
+        label={say.zoom}
+        value={String(zoom)}
+        options={[{ value: 'fit', label: say.fit }, ...[1, 0.75, 0.5].map((z) => ({ value: String(z), label: `${z * 100}%` }))]}
+        onChange={(e: ChangeEvent<HTMLSelectElement>) => onZoom(e.target.value === 'fit' ? 'fit' : Number(e.target.value))}
+      />
+    </div>
+  );
+}
+
+function Ruler({ width, scale, avail, changes }: { width: number; scale: number; avail: number; changes: Changes }) {
+  const left = Math.max(0, (avail - width * scale) / 2);
+  const current = rangeAt(width);
+  return (
+    <div className="mo-editor-sketch-ruler" aria-hidden="true">
+      {ranges.map((r, i) => {
         const start = i === 0 ? 0 : r.min;
-        const end = Math.min(shown[i + 1]?.min ?? width, width);
         const n = countOn(changes, r.id);
         return (
-          <SiteChip
-            key={r.id}
-            kind="filter"
-            selected={r.id === current}
-            label={rangeName(r.id)}
-            badge={n > 0 || undefined}
-            title={`${rangeName(r.id)}, ${start} px${n ? `, ${say.changes(n)}` : ''}`}
-            style={{ flex: `0 0 ${(end - start) * scale}px` }}
-            onClick={() => onWidth(r.width)}
-          />
+          <span key={r.id}>
+            {r.id === current && (
+              <span
+                className="mo-editor-sketch-band"
+                style={{ insetInlineStart: left + start * scale, inlineSize: ((ranges[i + 1]?.min ?? MAX) - start) * scale }}
+              />
+            )}
+            {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: left + start * scale }} />}
+            {n > 0 && <span className="mo-editor-sketch-dot" style={{ insetInlineStart: left + start * scale + 8 }} />}
+          </span>
         );
       })}
     </div>
@@ -330,6 +385,8 @@ export default function EditorSketch() {
   const range = rangeAt(width);
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState<Zoom>('fit');
+  const [avail, setAvail] = useState(0);
   const [scale, setScale] = useState(1);
   const [height, setHeight] = useState<number | undefined>(undefined);
   useLayoutEffect(() => {
@@ -337,7 +394,8 @@ export default function EditorSketch() {
       const s = stage.current;
       const f = frame.current;
       if (!s || !f) return;
-      const k = Math.min(1, (s.clientWidth - 48) / width);
+      const k = zoom === 'fit' ? Math.min(1, (s.clientWidth - 48) / width) : zoom;
+      setAvail(s.clientWidth);
       setScale(k);
       setHeight(f.offsetHeight * k);
     };
@@ -346,7 +404,7 @@ export default function EditorSketch() {
     if (stage.current) watch.observe(stage.current);
     if (frame.current) watch.observe(frame.current);
     return () => watch.disconnect();
-  }, [width, sheet]);
+  }, [width, sheet, zoom]);
 
   const set = (part: Part, key: keyof Values, value: number | boolean | undefined) =>
     setChanges((was) => {
@@ -457,15 +515,13 @@ export default function EditorSketch() {
     >
       <div className="mo-editor-sketch" data-sheet={sheet && selected ? '' : undefined}>
         <p className="mo-editor-sketch-intro">{say.intro}</p>
+        <div className="mo-editor-sketch-ruler-only">
+          <Dimensions width={width} onWidth={setWidth} zoom={zoom} onZoom={setZoom} />
+          <Ruler width={width} scale={scale} avail={avail} changes={changes} />
+        </div>
         <div className="mo-editor-sketch-layout">
           <div ref={stage} className="mo-editor-sketch-stage" onClick={() => setSelected(null)}>
             <div className="mo-editor-sketch-viewport" style={{ inlineSize: width * scale }} onClick={(e) => e.stopPropagation()}>
-              <p className="mo-editor-sketch-size mo-type-label-large mo-editor-sketch-ruler-only">
-                {say.rulerLabel(rangeName(range), width)}
-              </p>
-              <div className="mo-editor-sketch-ruler-only">
-                <Ruler width={width} scale={scale} onWidth={setWidth} changes={changes} />
-              </div>
               <div className="mo-editor-sketch-scaler" style={{ height, inlineSize: width * scale }}>
                 <div ref={frame} className="mo-editor-sketch-frame" style={{ inlineSize: width, transform: `scale(${scale})` }}>
                   {wrap(
