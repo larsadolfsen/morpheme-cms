@@ -93,6 +93,6 @@ A docked toolbar can hold the page's main action in the middle, instead of a flo
 ```
 
 - The toolbar slides out of sight while the page scrolls down and comes back when it scrolls up. Add `data-keep-on-scroll` to keep it in place, for tools that should stay put while someone works. It needs a browser that knows the root's scroll-state query. Elsewhere the toolbar stays.
-- From the medium window the toolbar is not shown. The page's main action is a [FAB](../fab/code.md#place-a-fab-on-the-page) there.
+- From the medium window the toolbar is not shown. The page's main action is a [FAB](../fab/code.md#place-a-fab-on-the-page) there. Add `data-all-sizes` to show it at every window size, for an app whose tools stay at the bottom everywhere (the theme's `Toolbar` has `allSizes`).
 - With the site's action bar on the page, the action bar is shown instead.
 - The footer's last line leaves room for the toolbar's height while it is on the page.
