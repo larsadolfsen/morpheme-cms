@@ -147,7 +147,6 @@ import { useFocus } from './focus';
 import { MainMenu } from './MainMenu';
 import { CommandPalette } from './CommandPalette';
 import { TopBarLayout } from './topBarSlot';
-import BuildProgress from './BuildProgress';
 import { rememberEdit } from './startStorage';
 import { bulkDeletion } from './bulkDelete.mjs';
 import { Ask, ask } from './ask';
@@ -157,10 +156,11 @@ import { rowSources } from './standard/rows/view';
 import { type ListRows, type Option, type TestimonialRow } from './fields';
 import { endOf, entriesOf, lookup, readAll } from './redirectData';
 import { inForm, leaveTo, type Status } from './FormFrame';
-import { arrived, screenOf, up } from './nav';
+import { arrived, restoreScroll, screenOf, up } from './nav';
 import { moveScreen, type Move } from './transitions';
 import { siteT, siteText, t } from './i18n';
-import { setBuildResult, setBuildState } from './buildState';
+import { setBuildState } from './buildState';
+import { buildFailedSnackbar } from './buildFailed';
 import { snackbar } from '../lib/snackbar';
 import { ensureAnnouncer } from '../lib/announce';
 import { appRouteOf } from '../lib/appRoute.mjs';
@@ -327,7 +327,7 @@ function Editor() {
         setRoute(next);
         setVisit((v) => v + 1);
         setMove(kind);
-        scrollTo(0, 0);
+        restoreScroll(step.scroll);
       });
     };
     window.addEventListener('hashchange', onHash);
@@ -454,15 +454,12 @@ function Editor() {
     const onServer = waitOnServer(saved.commit, t.app.siteUpdated(what), t.app.siteNotUpdated(what));
     stopWaiting.current = waitForSite(saved.commit, async (online, buildUrl) => {
       waitingFor.current = [];
-      setBuildResult(online, buildUrl ?? null);
+      setBuildState('idle');
       const text = online ? t.app.siteUpdated(what) : t.app.siteNotUpdated(what);
       const byServer = document.visibilityState !== 'visible' && (await onServer);
       if (!byServer) stopServerWait();
-      notify(
-        { text, error: !online, kind: 'site', edit: online ? undefined : { text: t.footer.status, to: 'status' } },
-        !byServer,
-        !online,
-      );
+      notify({ text, error: !online, kind: 'site', edit: online ? undefined : { text: t.footer.status, to: 'status' } }, !byServer, false);
+      if (!online) buildFailedSnackbar(buildUrl ?? null);
     });
     return saved.blobs;
   }
@@ -658,14 +655,13 @@ function Editor() {
       <TopBarLayout
         aside={<MainMenu route={route} files={files} user={user} />}
         above={
-          <>
-            {files && user && !user.canSave && (
-              <SiteCard kind="outlined" role="status" className="mo-type-body-medium mo-editor-read-only-bar">
-                {t.app.cannotSave(user.login)}
-              </SiteCard>
-            )}
-            <BuildProgress />
-          </>
+          files &&
+          user &&
+          !user.canSave && (
+            <SiteCard kind="outlined" role="status" className="mo-type-body-medium mo-editor-read-only-bar">
+              {t.app.cannotSave(user.login)}
+            </SiteCard>
+          )
         }
       >
         <>

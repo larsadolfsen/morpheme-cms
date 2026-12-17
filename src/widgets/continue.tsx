@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { locale, t } from '../i18n';
 import { nameOf } from '../deploy';
 import { icons } from '../site';
@@ -7,7 +7,6 @@ import { loadSavedTimes, saved } from '../savedTimes';
 import { latestEdits } from '../startView.mjs';
 import { startListOf, storedEdits } from '../startStorage';
 import { useStartData } from '../startData';
-import { SiteCard } from '../themeUi';
 import { ListItem, segmentedListClass } from '../ui';
 
 const SHOWN = 3;
@@ -16,7 +15,6 @@ const capital = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1
 
 export function ContinueWidget() {
   const { files, savedAt } = useStartData();
-  const titleId = useId();
   const [edits] = useState(storedEdits);
   const startFiles = files.filter((f) => startListOf(f.path));
   const [history, setHistory] = useState<Record<string, number> | null>(null);
@@ -38,10 +36,8 @@ export function ContinueWidget() {
     return collection && file ? [{ edit, collection, file }] : [];
   });
   return (
-    <SiteCard kind="outlined" as="section" aria-labelledby={titleId} className="mo-editor-widget-list">
-      <h2 id={titleId} className="mo-type-title-medium mo-editor-widget-list-title">
-        {t.library.continueTitle}
-      </h2>
+    <>
+      <h2 className="mo-type-title-medium mo-editor-widget-list-title">{t.library.continueTitle}</h2>
       {rows.length ? (
         <ul className={segmentedListClass}>
           {rows.slice(0, SHOWN).map(({ edit, collection, file }) => (
@@ -58,6 +54,6 @@ export function ContinueWidget() {
       ) : (
         <p className="mo-type-body-medium mo-editor-widget-empty">{history ? t.library.continueEmpty : t.app.loading}</p>
       )}
-    </SiteCard>
+    </>
   );
 }

@@ -24,6 +24,8 @@ export const cmsWidgets: Record<string, WidgetDefinition> = {
     label: t.library.blogRhythmWidgetLabel,
     hint: t.library.blogRhythmWidgetHint,
     icon: materialIcon('calendar_today'),
+    size: 'small',
+    tone: 'tertiary',
     settings: defineSettings({
       fields: [
         {
@@ -46,6 +48,7 @@ export const cmsWidgets: Record<string, WidgetDefinition> = {
     label: t.library.statusWidgetLabel,
     hint: t.library.statusWidgetHint,
     icon: materialIcon('check_circle'),
+    size: 'small',
     component: StatusWidget,
   },
 };

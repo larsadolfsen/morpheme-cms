@@ -7,7 +7,7 @@ import { changesSince, versioned, type Versions } from './startView.mjs';
 import { keepStored, SEEN, storedSeen } from './startStorage';
 import type { RepoFile } from './github';
 import { SiteCard, SiteDivider, SiteIconButton, SiteTooltip } from './themeUi';
-import { ArrowLink, Button, ListItem, segmentedListClass } from './ui';
+import { Button, LinkButton, ListItem, segmentedListClass } from './ui';
 import { materialIcon } from './icon';
 import { CMS_ROUTE } from './CmsPage';
 import { LICENSES_ROUTE } from './Licenses';
@@ -90,7 +90,14 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
       : t.library.cmsVersion(cms.version)
     : t.library.appsUpdated(updatedApps.length);
   return (
-    <SiteCard kind="outlined" as="section" role="status" aria-labelledby="updates-title" className="mo-editor-updates-notice">
+    <SiteCard
+      kind="filled"
+      as="section"
+      role="status"
+      aria-labelledby="updates-title"
+      data-tone="primary"
+      className="mo-editor-updates-notice"
+    >
       <div className="mo-editor-updates-notice-body">
         {edition && (
           <div className="mo-editor-updates-notice-photo">
@@ -111,14 +118,14 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
             <p className="mo-type-body-medium mo-editor-updates-notice-counts">{t.library.noteCounts(features, improvements)}</p>
           )}
           <div className="mo-editor-updates-notice-actions">
-            <Button kind="outlined" onClick={close}>
+            {cms && (
+              <LinkButton kind="filled" href={`#${CMS_ROUTE}`} aria-label={t.library.readMoreOn(title)}>
+                {t.library.readMore}
+              </LinkButton>
+            )}
+            <Button kind="text" onClick={close}>
               {t.common.close}
             </Button>
-            {cms && (
-              <ArrowLink href={`#${CMS_ROUTE}`} aria-label={t.library.readMoreOn(title)}>
-                {t.library.readMore}
-              </ArrowLink>
-            )}
           </div>
         </div>
       </div>

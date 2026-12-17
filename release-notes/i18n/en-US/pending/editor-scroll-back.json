@@ -1,0 +1,6 @@
+{
+  "id": "editor-scroll-back",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Going back in the editor returns you to where you were on the previous screen"
+}

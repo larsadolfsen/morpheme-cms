@@ -10,13 +10,19 @@ export default function search() {
   const wide = matchMedia(atLeast('medium'));
 
   document.querySelectorAll<HTMLElement>('[data-search]').forEach((search) => {
-    const bar = search.querySelector<HTMLElement>('.mo-search-bar');
     const opener = search.querySelector<HTMLButtonElement>('[data-search-open]');
+    const bar = search.querySelector<HTMLElement>('.mo-search-bar') ?? opener;
     const view = search.querySelector<HTMLDialogElement>('[data-search-view]');
     const input = view?.querySelector<HTMLInputElement>('[data-search-input]');
     const empty = view?.querySelector<HTMLElement>('[data-search-empty]');
+    const body = view?.querySelector<HTMLElement>('[data-search-body]');
     if (!bar || !opener || !view || !input) return;
-    const options = [...view.querySelectorAll<HTMLElement>('[data-search-option]')];
+    const results = view.querySelector<HTMLElement>('.mo-search-view__results');
+    const template = view.querySelector<HTMLTemplateElement>('[data-search-template]');
+    const source = search.dataset.searchSource;
+    let options = [...view.querySelectorAll<HTMLElement>('[data-search-option]:not(template *)')];
+    let loaded = !source;
+    let ready = !source;
     const shown = () => options.filter((o) => !o.closest('li')!.hidden);
     let active: HTMLElement | undefined;
 
@@ -24,9 +30,11 @@ export default function search() {
       view.classList.toggle('mo-search-view__docked', wide.matches);
       if (!wide.matches) return;
       const at = bar.getBoundingClientRect();
+      const width = bar === opener ? Math.min(576, innerWidth - 16) : at.width;
+      const left = bar === opener ? Math.max(8, at.right - width) : at.left;
       view.style.setProperty('--mo-comp-search-view-top', `${at.top}px`);
-      view.style.setProperty('--mo-comp-search-view-left', `${at.left}px`);
-      view.style.setProperty('--mo-comp-search-view-width', `${at.width}px`);
+      view.style.setProperty('--mo-comp-search-view-left', `${left}px`);
+      view.style.setProperty('--mo-comp-search-view-width', `${width}px`);
     };
     const choose = (option?: HTMLElement) => {
       active?.setAttribute('aria-selected', 'false');
@@ -40,12 +48,32 @@ export default function search() {
     const narrow = () => {
       const q = fold(input.value);
       for (const o of options) o.closest('li')!.hidden = !!q && !fold(o.textContent ?? '').includes(q);
-      if (empty) empty.hidden = shown().length > 0;
+      if (body) body.hidden = !!source && !q;
+      if (empty) empty.hidden = !ready || shown().length > 0;
       choose(undefined);
     };
 
+    const load = async () => {
+      if (loaded || !source || !template || !results) return;
+      loaded = true;
+      const found: { name: string; description: string; url: string }[] = await fetch(source).then((r) => r.json());
+      const rows = found.map((f, i) => {
+        const row = template.content.cloneNode(true) as DocumentFragment;
+        const option = row.querySelector<HTMLElement>('[data-search-option]')!;
+        option.setAttribute('href', f.url);
+        option.id = `${results.id}-${i}`;
+        row.querySelector('[data-search-name]')!.textContent = f.name;
+        row.querySelector('[data-search-description]')!.textContent = f.description;
+        return row;
+      });
+      results.replaceChildren(...rows);
+      ready = true;
+      options = [...results.querySelectorAll<HTMLElement>('[data-search-option]')];
+      narrow();
+    };
     const open = () => {
       if (view.open) return;
+      void load();
       place();
       view.showModal();
       opener.setAttribute('aria-expanded', 'true');
@@ -79,7 +107,7 @@ export default function search() {
       const at = active ? list.indexOf(active) : -1;
       if (e.key === 'ArrowDown') choose(list[(at + 1) % list.length]);
       else if (e.key === 'ArrowUp') choose(list[at <= 0 ? list.length - 1 : at - 1]);
-      else if (isActionEnter(e) && active) active.click();
+      else if (isActionEnter(e) && (active ?? list[0])) (active ?? list[0]).click();
       else return;
       e.preventDefault();
     });

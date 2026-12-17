@@ -13,14 +13,16 @@ export type WidgetDefinition = {
   hint: string;
   icon: Icon;
   settings?: AppSettings;
-  span?: WidgetSpan;
+  size?: WidgetSize;
+  tone?: WidgetTone;
   component: ComponentType<WidgetProps>;
 };
 
-export type WidgetSpan = 'full' | 'column';
+export type WidgetSize = 'small' | 'full';
 
-export const spanClass = (span?: WidgetSpan) =>
-  span === 'full' ? 'mo-staggered-grid__span-full' : span === 'column' ? '' : 'mo-staggered-grid__span-compact';
+export type WidgetTone = 'primary' | 'secondary' | 'tertiary';
+
+export const sizeClass = (size?: WidgetSize) => (size === 'small' ? 'mo-is-small' : 'mo-is-full');
 
 export function allWidgets(
   apps: Pick<SiteApp, 'id' | 'widgets'>[],

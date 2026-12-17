@@ -55,7 +55,7 @@ export default function HeaderSettings({ env }: { env: Env }) {
 
   const swap = useMemo(() => {
     const draft = headerDraft(shapeOf(form.initial), shapeOf(form.values));
-    return (doc: Document) => swapHeader(doc, draft, headerThemeOf(draft.cta, data));
+    return (doc: Document) => swapHeader(doc, draft, headerThemeOf(draft, data));
   }, [form.initial, form.values]);
 
   const fieldsOf = ({ file, field }: Place): ReactNode => {
