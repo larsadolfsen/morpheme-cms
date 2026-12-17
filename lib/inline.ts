@@ -1,11 +1,12 @@
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import { inlineOf } from './markdown';
+import { htmlFragment } from './html-fragment.mjs';
 import { rehypeSanitize } from './rehype-sanitize.mjs';
 import { rehypeEmphasize } from './rehype-emphasize.mjs';
 import { rehypeAlign } from './text-align.mjs';
 import { rehypeChecklistNames } from './rehype-checklist-names.mjs';
 
-export { rehypeSanitize };
+export { htmlFragment, rehypeSanitize };
 
 let processor: ReturnType<typeof createMarkdownProcessor> | undefined;
 
