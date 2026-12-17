@@ -15,10 +15,12 @@ const say = t.parts.screens.toolbarSketch;
 const back = { href: '#developer/parts', label: t.common.parts.editorParts };
 
 type Item = { id: string; name: string; text: string; icon: string };
-type Block = { id: string; name: string; kind: 'cards' | 'list'; items: Item[] };
-type Selection = { kind: 'text' } | { kind: 'block'; block: string } | { kind: 'item'; block: string; item: string } | null;
+type Block = { id: string; name: string; kind: 'cards' | 'list' | 'text' | 'heading'; items: Item[]; text?: string };
+type Selection = { kind: 'block'; block: string } | { kind: 'item'; block: string; item: string } | null;
 
 const start: Block[] = [
+  { id: 'title', name: say.blocks.heading, kind: 'heading', items: [], text: say.heading },
+  { id: 'intro', name: say.blocks.paragraph, kind: 'text', items: [], text: say.paragraph },
   {
     id: 'services',
     name: say.blocks.services,
@@ -31,6 +33,7 @@ const start: Block[] = [
     kind: 'list',
     items: say.items.hours.map(([name, text]) => ({ id: name, name, icon: 'schedule', text })),
   },
+  { id: 'outro', name: say.blocks.paragraph, kind: 'text', items: [], text: say.paragraphAfter },
 ];
 
 const none = () => undefined;
@@ -187,27 +190,6 @@ function Tool({ icon, label }: { icon: string; label: string }) {
   return <ToolbarButton icon={materialIcon(icon)} label={label} onClick={none} />;
 }
 
-function TextTools() {
-  return (
-    <>
-      <Tool icon="format_bold" label={say.bold} />
-      <Tool icon="format_italic" label={say.italic} />
-      <span className="mo-editor-sketch-wide">
-        <Tool icon="text_fields" label={say.textStyle} />
-      </span>
-      <Tool icon="format_list_bulleted" label={say.list} />
-      <span className="mo-editor-sketch-wide">
-        <Tool icon="format_align_left" label={say.align} />
-      </span>
-      <Tool icon="link" label={say.link} />
-      <span className="mo-editor-sketch-wide">
-        <Tool icon="palette" label={say.color} />
-      </span>
-      <Tool icon="more_vert" label={say.more} />
-    </>
-  );
-}
-
 function PageTools({ outline, onOutline }: { outline: boolean; onOutline: () => void }) {
   return (
     <>
@@ -223,7 +205,7 @@ function PageTools({ outline, onOutline }: { outline: boolean; onOutline: () => 
 
 type Level = {
   name: string;
-  kind: 'block' | 'item';
+  kind: 'block' | 'item' | 'text';
   place: number;
   of: number;
   up: () => void;
@@ -240,6 +222,13 @@ function LevelBar({ level }: { level: Level }) {
       <span className="mo-editor-sketch-handle" {...level.handle}>
         <ToolbarButton icon={materialIcon('drag_indicator')} label={say.dragLabel(name)} onClick={none} />
       </span>
+      {kind === 'text' && (
+        <>
+          <Tool icon="format_bold" label={say.bold} />
+          <Tool icon="format_italic" label={say.italic} />
+          <Tool icon="link" label={say.link} />
+        </>
+      )}
       {level.parent && (
         <ToolbarButton
           icon={materialIcon('subdirectory_arrow_left')}
@@ -254,7 +243,7 @@ function LevelBar({ level }: { level: Level }) {
         disabled={level.place === level.of}
         onClick={level.down}
       />
-      <Tool icon="tune" label={say.settings(name)} />
+      {kind !== 'text' && <Tool icon="tune" label={say.settings(name)} />}
       <ToolbarButton
         icon={materialIcon('more_vert')}
         label={say.more}
@@ -263,8 +252,21 @@ function LevelBar({ level }: { level: Level }) {
       />
       <span className="mo-editor-sketch-menu" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
         <Menu popup="end" anchor={moreAt} label={say.more} onClose={() => setMoreAt(null)}>
-          <MenuItem icon={materialIcon(kind === 'block' ? 'content_copy' : 'visibility_off')} onClick={() => setMoreAt(null)}>
-            {kind === 'block' ? say.duplicate(name) : say.hide(name)}
+          {kind === 'text' &&
+            (
+              [
+                ['text_fields', say.textStyle],
+                ['format_list_bulleted', say.list],
+                ['format_align_left', say.align],
+                ['palette', say.color],
+              ] as const
+            ).map(([icon, label]) => (
+              <MenuItem key={icon} icon={materialIcon(icon)} onClick={() => setMoreAt(null)}>
+                {label}
+              </MenuItem>
+            ))}
+          <MenuItem icon={materialIcon(kind === 'item' ? 'visibility_off' : 'content_copy')} onClick={() => setMoreAt(null)}>
+            {kind === 'item' ? say.hide(name) : say.duplicate(name)}
           </MenuItem>
           <MenuItem icon={materialIcon('delete')} onClick={() => setMoreAt(null)}>
             {say.remove(name)}
@@ -343,20 +345,6 @@ export default function ToolbarSketch() {
           </SiteList>
         )}
         <div className="mo-editor-sketch-page" onClick={clear}>
-          <SiteToolbar label={say.textToolsLabel} kind="docked" className="mo-editor-sketch-text">
-            <TextTools />
-          </SiteToolbar>
-          <h2 className="mo-type-headline-small">{say.heading}</h2>
-          <p
-            className="mo-editor-sketch-text-line"
-            data-selected={selection?.kind === 'text' || undefined}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelection({ kind: 'text' });
-            }}
-          >
-            {say.paragraph}
-          </p>
           {blocks.map((block, bi) => (
             <BlockView
               key={block.id}
@@ -370,7 +358,6 @@ export default function ToolbarSketch() {
               moveItem={moveItem}
             />
           ))}
-          <p>{say.paragraph}</p>
         </div>
       </div>
       <SiteToolbar label={say.dockedLabel} kind="docked" className="mo-editor-sketch-docked">
@@ -445,7 +432,7 @@ function BlockView({
   });
   const blockLevel: Level = {
     name: block.name,
-    kind: 'block',
+    kind: block.kind === 'text' || block.kind === 'heading' ? 'text' : 'block',
     place,
     of,
     up: () => moveBlock(block.id, -1),
@@ -499,7 +486,11 @@ function BlockView({
       {blockSelected && <LevelBar level={blockLevel} />}
       {host && selectedIndex >= 0 && createPortal(<LevelBar level={itemLevel(block.items[selectedIndex]!, selectedIndex)} />, host)}
       <div ref={body} className="mo-editor-sketch-body">
-        {block.kind === 'cards' ? (
+        {block.kind === 'heading' ? (
+          <h2 className="mo-type-headline-small">{block.text}</h2>
+        ) : block.kind === 'text' ? (
+          <p>{block.text}</p>
+        ) : block.kind === 'cards' ? (
           <LinkCards
             more=""
             items={block.items.map((i) => ({ media: 'icon' as const, icon: i.icon, title: i.name, text: i.text, buttons: [] }))}

@@ -1977,10 +1977,6 @@ main[tabindex='-1']:focus {
   background: var(--mo-sys-color-surface-container-low);
 }
 
-.mo-editor-sketch-text {
-  border-radius: var(--mo-sys-shape-corner-large);
-}
-
 .mo-editor-sketch-block {
   position: relative;
   border-radius: var(--mo-sys-shape-corner-large);
@@ -2057,21 +2053,6 @@ main[tabindex='-1']:focus {
 
 .mo-editor-sketch-side {
   display: none;
-}
-
-.mo-editor-sketch-wide {
-  display: contents;
-}
-
-.mo-editor-sketch-text-line[data-selected] {
-  outline: var(--mo-ref-space-25, 2px) solid var(--mo-sys-color-primary);
-  outline-offset: var(--mo-ref-space-50);
-}
-
-@media (width < 37.5rem) {
-  .mo-editor-sketch-wide {
-    display: none;
-  }
 }
 
 @media (width >= 37.5rem) {

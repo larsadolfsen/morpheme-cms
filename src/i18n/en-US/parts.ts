@@ -442,10 +442,11 @@ export const parts = {
     toolbarSketch: {
       title: 'Toolbar sketch',
       intro:
-        'Blocks look exactly like the page until you select one. Tap an item to select it, or tap between items to select the block. Touch and hold an item or a block to pick it up and drag it. A floating bar appears above the selection: its handle also drags, and Select block goes up a level. Outline lists the blocks to drag in a short list. Only a sketch: apart from moving, no button does anything.',
+        'Everything looks like the page until you select it. Tap a paragraph, a heading, or an item to select it, or tap between items to select the block. Touch and hold an item or a block to pick it up and drag it. A floating bar appears above the selection: its handle also drags, and Select block goes up a level. Outline lists the blocks to drag in a short list. Only a sketch: apart from moving, no button does anything.',
       heading: 'Services',
-      paragraph: 'A paragraph of the page. Tap it to select the text, or tap outside the blocks to select nothing.',
-      blocks: { services: 'Services block', hours: 'Opening hours block' },
+      paragraph: 'A paragraph of the page. Tap it to select it, and the same bar shows the text tools.',
+      paragraphAfter: 'Another paragraph, after the blocks. Tap outside the page content to select nothing.',
+      blocks: { services: 'Services block', hours: 'Opening hours block', heading: 'Heading', paragraph: 'Paragraph' },
       items: {
         services: [
           ['Haircut', 'content_cut'],
