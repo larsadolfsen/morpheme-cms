@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
 import { ExtendedFab } from '@theme/ui/Fab';
@@ -29,6 +29,7 @@ export default function NavigationRail({
   modality = 'standard',
   expandedBehavior = 'collapse',
   fab,
+  fabSlot,
   header,
   scrim = true,
   onExpandedChange,
@@ -43,6 +44,7 @@ export default function NavigationRail({
   modality?: NavigationRailModality;
   expandedBehavior?: NavigationRailExpandedBehavior;
   fab?: { icon: string; label: string; href?: string } & Record<string, unknown>;
+  fabSlot?: Ref<HTMLDivElement>;
   header?: ReactNode;
   scrim?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
@@ -70,6 +72,7 @@ export default function NavigationRail({
           <Svg name="keyboard_arrow_left" size={24} />
         </button>
         {fab && <ExtendedFab {...fab} collapsed={!expanded} />}
+        {fabSlot && <div data-fab-slot="" ref={fabSlot} />}
         {header != null && <div className="mo-nav-rail__header-content">{header}</div>}
       </div>
       <div className="mo-nav-rail__items">{children}</div>

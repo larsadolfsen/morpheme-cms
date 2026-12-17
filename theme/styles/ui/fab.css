@@ -281,4 +281,148 @@
       transition: none;
     }
   }
+
+  /* The page's FAB ([data-fab]: a site's call to action, the editor's create button): fixed at the window's trailing edge, a margin
+     above the bottom edge or above a bar that stays there (--mo-comp-fab-clearance-bottom). */
+  [data-fab] {
+    --mo-comp-fab-safe-end: env(safe-area-inset-right);
+    position: fixed;
+    inset-inline-end: calc(var(--mo-comp-fab-end-offset, 0px) + max(var(--mo-comp-fab-margin), var(--mo-comp-fab-safe-end)));
+    bottom: calc(var(--mo-comp-fab-margin) + max(env(safe-area-inset-bottom), var(--mo-comp-fab-clearance-bottom, 0px)));
+    z-index: 30;
+  }
+  [data-fab]:dir(rtl) {
+    --mo-comp-fab-safe-end: env(safe-area-inset-left);
+  }
+  /* Out of the way while the page scrolls down and back when it scrolls up, as on m3.material.io's own pages (a deviation from
+     "FABs remain in place on scroll": .claude/skills/material-3/deviations.md). Only CSS: the root's scroll-state query knows
+     the direction of the last scroll. Where it is not known the FAB stays, and the last footer row leaves its room (the
+     footer's own rules). It scales out and fades on the fast springs; with reduced motion it only fades. */
+  @supports (container-type: scroll-state) {
+    :root {
+      container-type: scroll-state;
+    }
+    @container scroll-state(scrolled: block-end) {
+      [data-fab] {
+        animation:
+          mo-fab-scale-out var(--mo-sys-motion-spring-fast-spatial) both,
+          mo-fab-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+      }
+    }
+    @container scroll-state(scrolled: block-start) {
+      [data-fab] {
+        animation:
+          mo-fab-scale-in var(--mo-sys-motion-spring-fast-spatial) both,
+          mo-fab-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      @container scroll-state(scrolled: block-end) {
+        [data-fab] {
+          animation: mo-fab-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+        }
+      }
+      @container scroll-state(scrolled: block-start) {
+        [data-fab] {
+          animation: mo-fab-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+        }
+      }
+    }
+  }
+  /* From the expanded window the page's FAB stands at the top of the navigation rail, or of the standard drawer, over the destinations
+     (M3, FAB, Adaptive design: "In expanded breakpoints, consider placing the FAB in the upper left corner, like in the navigation
+     rail"; Navigation rail, Guidelines), at its resting level 0, as a FAB nested in another component. [data-fab-slot] is
+     the place (NavigationRail's fabSlot); a FAB menu opens downwards from it, over the page (fixed, so the rail's edge doesn't cut it). */
+  [data-fab-slot] {
+    position: relative;
+    z-index: 1;
+    --mo-comp-fab-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-fab-hover-shadow: var(--mo-sys-elevation-level1-shadow);
+    display: flex;
+    justify-content: center;
+  }
+  [data-fab-slot]:empty {
+    display: none;
+  }
+  .mo-nav-rail[data-expanded] [data-fab-slot],
+  .mo-navigation-drawer [data-fab-slot] {
+    justify-content: flex-start;
+  }
+  [data-fab-slot] .mo-fab-menu {
+    anchor-name: --mo-fab-slot;
+    align-items: flex-start;
+  }
+  [data-fab-slot] .mo-fab-menu__list {
+    position: fixed;
+    position-anchor: --mo-fab-slot;
+    inset: auto;
+    top: calc(anchor(bottom) + var(--mo-comp-fab-menu-gap, 0.5rem));
+    inset-inline-start: anchor(start);
+    align-items: flex-start;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-fab-slot] .mo-fab-menu__list[hidden] > li {
+      translate: 0 -1rem;
+    }
+    @starting-style {
+      [data-fab-slot] .mo-fab-menu__list:not([hidden]) > li {
+        translate: 0 -1rem;
+      }
+    }
+  }
+  /* A named part of a screen change: it does not slide or fade with the page (transitions.css), except while the lightbox or a lateral move runs over a page that stays. */
+  :root:not(:active-view-transition-type(container-transform-in-page, lateral-next, lateral-previous))
+    :is([data-fab], [data-fab-slot] > *) {
+    view-transition-name: mo-fab;
+  }
+  /* The page's FAB between screens (M3, FAB, Guidelines, Screen transitions: "the FAB should disappear and reappear during the transition"; Reappearance: "in the same
+     position, if possible"; Appearing: "it expands outward from a central point"): named `mo-fab` (below), so it is not part of the page that slides or fades. The old one
+     scales to nothing from its centre and fades, the new one scales up from its centre and fades in after it, on the fast springs (a FAB is small); a screen without a FAB only
+     lets the old one go, and a screen with one only shows the new one. With reduced motion only the fades. */
+  ::view-transition-old(mo-fab),
+  ::view-transition-new(mo-fab) {
+    mix-blend-mode: normal;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(mo-fab) {
+      animation:
+        mo-fab-scale-out var(--mo-sys-motion-spring-fast-spatial) both,
+        mo-fab-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-fab) {
+      animation:
+        mo-fab-scale-in var(--mo-sys-motion-spring-fast-spatial) var(--mo-sys-motion-spring-fast-effects-duration) both,
+        mo-fab-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(mo-fab) {
+      animation: mo-fab-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-fab) {
+      animation: mo-fab-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @keyframes mo-fab-scale-out {
+    to {
+      scale: 0;
+    }
+  }
+  @keyframes mo-fab-scale-in {
+    from {
+      scale: 0;
+    }
+  }
+  @keyframes mo-fab-fade-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes mo-fab-fade-in {
+    from {
+      opacity: 0;
+      visibility: visible;
+    }
+  }
 }

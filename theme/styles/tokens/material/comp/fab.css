@@ -18,6 +18,14 @@
     var(--mo-sys-color-primary)
   );
   --mo-comp-fab-menu-close-radius: var(--mo-sys-shape-corner-full);
+  /* The FAB's margin to the window's edge (M3: 16dp, 24dp from medium) and the room it takes at the end of a row: its size and both margins. */
+  --mo-comp-fab-margin: 1rem;
+  --mo-comp-fab-room: calc(var(--mo-comp-fab-size, 3.5rem) + var(--mo-comp-fab-margin) * 2);
+}
+@media (width >= 37.5rem) {
+  :root {
+    --mo-comp-fab-margin: 1.5rem;
+  }
 }
 @layer components {
   .mo-fab-menu__list {

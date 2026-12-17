@@ -328,6 +328,9 @@
   .mo-editor-footer-row {
     padding-block-start: var(--mo-ref-space-50);
   }
+  :root:has([data-fab]) .mo-editor-footer-row {
+    padding-inline-end: var(--mo-comp-fab-room);
+  }
   .mo-editor-footer-links {
     display: flex;
     flex-wrap: wrap;

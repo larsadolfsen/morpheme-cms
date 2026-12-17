@@ -103,18 +103,22 @@
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
+  /* The last row leaves room at its end for the page's FAB, which stands over the footer when the page is scrolled up (ui/fab.css). */
+  body:has([data-fab]) .mo-footer__bottom {
+    padding-inline-end: var(--mo-comp-fab-room);
+  }
   /* Only the text button's own padding is pulled out, so its text starts on the margin; the button group sits on the content
      edges. */
   .mo-footer__bottom > div > [data-cookie-settings] {
     margin-inline-start: -0.75rem;
   }
-  /* Room under the footer's last line for the FAB, or for the bar at the bottom of the screen: in the footer instead of
-   under the page (site-action.css), so the footer reaches the bar. */
+  /* Room under the footer's last line for the bar at the bottom of the screen: in the footer instead of under the page
+   (site-action.css), so the footer reaches the bar. The FAB's room is at the end of the last row (ui/fab.css). */
   @media (width < 37.5rem) {
     body:has(.mo-action-bar):has(.mo-footer) {
       padding-bottom: 0;
     }
-    body:has(.mo-action-bar, [data-fab]) .mo-footer {
+    body:has(.mo-action-bar) .mo-footer {
       padding-bottom: 5rem;
     }
   }

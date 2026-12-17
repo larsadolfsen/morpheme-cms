@@ -16,7 +16,6 @@ import {
 import { up } from './nav';
 import { moveTab, tabArrived } from './transitions';
 import EditorFooter from './EditorFooter';
-import { FabPresenceContext, useCountFabs } from './fabPresence';
 import { useMenuOpen } from './menuOpen';
 import { useFocus } from './focus';
 import { unseen, useNotifications } from './notificationData';
@@ -179,7 +178,6 @@ export default function Screen<T extends string>({
   useEffect(() => {
     if (!hidden) document.title = pageTitle(title, siteName);
   }, [title, hidden]);
-  const fabs = useCountFabs();
   const publishing = useBuildState() === 'updating';
   const crumbs = back && back.href !== '#' && !focus ? [back] : [];
   const searchBar = home && !selection;
@@ -272,7 +270,7 @@ export default function Screen<T extends string>({
     <div className={`mo-editor-screen-frame ${slot ? 'mo-editor-screen-frame-slot' : 'mo-editor-screen-frame-page'}`}>
       {slot ? createPortal(bar, slot) : bar}
       <div className="mo-editor-screen-row">
-        <main id="main-content" data-clearance={fabs.count > 0} className={`mo-editor-screen mo-editor-screen-main ${width}`}>
+        <main id="main-content" className={`mo-editor-screen mo-editor-screen-main ${width}`}>
           <div className={`mo-editor-screen-heading ${searchBar ? 'mo-editor-screen-heading-shown' : 'mo-editor-screen-show-expanded'}`}>
             {crumbs.length > 0 && (
               <nav aria-label={t.library.breadcrumbs} className="mo-row mo-keep mo-editor-screen-breadcrumbs">
@@ -305,17 +303,15 @@ export default function Screen<T extends string>({
             )}
             {pageActions && <div className="mo-row mo-keep mo-editor-screen-title-actions">{pageActions}</div>}
           </div>
-          <FabPresenceContext.Provider value={fabs.report}>
-            <div className="mo-editor-screen-content" data-clearance={fabs.count > 0}>
-              {tabs ? (
-                <TabPanel id={id} value={tabs.value}>
-                  {children}
-                </TabPanel>
-              ) : (
-                children
-              )}
-            </div>
-          </FabPresenceContext.Provider>
+          <div className="mo-editor-screen-content">
+            {tabs ? (
+              <TabPanel id={id} value={tabs.value}>
+                {children}
+              </TabPanel>
+            ) : (
+              children
+            )}
+          </div>
           <EditorFooter />
         </main>
       </div>
