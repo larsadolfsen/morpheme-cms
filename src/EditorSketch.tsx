@@ -3,6 +3,7 @@ import Screen from './Screen';
 import { useFocusWhile } from './focus';
 import {
   SiteButton,
+  SiteFab,
   SiteButtonGroup,
   SiteCard,
   SiteChip,
@@ -582,8 +583,7 @@ export default function EditorSketch() {
           <ToolbarButton icon={materialIcon('undo') as never} label={say.undo} onClick={() => undefined} />
           <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
         </SiteToolbar>
-        <SiteToolbar label={say.dockedLabel} kind="floating" color="vibrant">
-          <ToolbarButton icon={materialIcon('add_box') as never} label={say.add} onClick={() => undefined} />
+        <SiteToolbar label={say.dockedLabel} kind="floating" fab={<SiteFab icon="add" label={say.add} kind="primary" />}>
           <ToolbarButton icon={materialIcon('format_list_bulleted') as never} label={say.outline} onClick={() => undefined} />
           <ToolbarButton icon={materialIcon('more_vert') as never} label={say.more} onClick={() => undefined} />
         </SiteToolbar>
