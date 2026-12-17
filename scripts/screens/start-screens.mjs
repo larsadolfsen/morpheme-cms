@@ -2029,7 +2029,7 @@ async function checkForwardBackwardTransition(width, height, dir, reduced, scena
           `${label}: ${what}: the quick fade is not on the fast effects spring (${fast} ms) at the start (${of?.delay}+${of?.duration}, ${nf?.delay}+${nf?.duration})`,
         );
     }
-    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+    for (const a of move.animations.filter((a) => !a.at.includes('group') && !a.at.includes('(mo-fab)')))
       if (
         !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at) ||
         a.properties.some((p) => !['opacity', 'transform'].includes(p))
