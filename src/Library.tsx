@@ -567,7 +567,6 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
 export function PartsHome() {
   const parts: Part[] = [
     { id: 'editor', label: t.parts.screens.editor, icon: icons.parts },
-    { id: 'editor-sketch', label: t.parts.screens.editorSketch.title, icon: icons.parts },
     { id: 'ui', label: t.parts.screens.components, icon: icons.appearance },
     { id: 'blocks', label: t.parts.screens.blocks, icon: icons.blocks },
     ...kindLists().map((c) => ({ id: `list/${c.id}`, label: c.label, icon: icons[c.id] ?? icons.lists })),
