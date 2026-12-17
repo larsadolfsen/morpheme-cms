@@ -2223,10 +2223,8 @@ main[tabindex='-1']:focus {
   min-inline-size: 0;
 }
 
-.mo-editor-sketch-aside {
-  padding: var(--mo-ref-space-200);
-  border-radius: var(--mo-sys-shape-corner-large);
-  background: var(--mo-sys-color-surface-container-low);
+.mo-editor-sketch-aside .mo-sheet__container {
+  inline-size: auto;
 }
 
 .mo-editor-sketch-grid {
@@ -2255,19 +2253,8 @@ main[tabindex='-1']:focus {
   display: none;
 }
 
-.mo-editor-sketch-split {
-  position: fixed;
-  inset-inline: var(--mo-ref-space-400);
-  inset-block-end: var(--mo-ref-space-400);
-  z-index: 3;
+.mo-editor-sketch-docked-wide {
   display: none;
-  justify-content: space-between;
-  align-items: end;
-  pointer-events: none;
-}
-
-.mo-editor-sketch-split > * {
-  pointer-events: auto;
 }
 
 .mo-editor-sketch-docked {
@@ -2305,12 +2292,14 @@ main[tabindex='-1']:focus {
   }
 
   .mo-editor-sketch-bar-size,
-  .mo-editor-sketch-docked {
+  .mo-editor-sketch-docked-compact {
     display: none;
   }
 
-  .mo-editor-sketch-split {
+  .mo-editor-sketch-docked-wide {
     display: flex;
+    justify-content: center;
+    gap: var(--mo-ref-space-400);
   }
 
   .mo-editor-sketch-zoom {
@@ -2362,6 +2351,7 @@ main[tabindex='-1']:focus {
 }
 
 .mo-editor-sketch-band,
+.mo-editor-sketch-inner,
 .mo-editor-sketch-tick {
   position: absolute;
   inset-block: 0;
@@ -2385,6 +2375,14 @@ main[tabindex='-1']:focus {
 
 .mo-editor-sketch-range:is(:hover, :has(:focus-visible)) .mo-editor-sketch-band {
   background: var(--mo-sys-color-surface-container-high);
+}
+
+.mo-editor-sketch-inner {
+  pointer-events: none;
+}
+
+.mo-editor-sketch-range:is(:hover, :has(:focus-visible)) .mo-editor-sketch-inner {
+  background: var(--mo-sys-color-surface-container);
 }
 
 .mo-editor-sketch-range-label {

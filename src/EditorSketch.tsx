@@ -127,6 +127,7 @@ function Ruler({
         );
         return (
           <span key={r.id} className="mo-editor-sketch-range">
+            {i > 0 && <span className="mo-editor-sketch-inner" style={{ insetInlineStart: centre - inner, inlineSize: inner * 2 }} />}
             {side('start')}
             {side('end')}
             <span className="mo-editor-sketch-range-label mo-type-label-large">{rangeText(i)}</span>
@@ -556,10 +557,9 @@ export default function EditorSketch() {
                     <div className="mo-editor-sketch-content">{order.map((p) => wrap(p, content[p]))}</div>
                     {wrap(
                       'aside',
-                      <>
-                        <h3 className="mo-type-title-medium">{say.asideTitle}</h3>
+                      <SiteSideSheet kind="standard" headline={say.asideTitle}>
                         <p className="mo-type-body-medium">{say.asideText}</p>
-                      </>,
+                      </SiteSideSheet>,
                       'mo-editor-sketch-aside',
                     )}
                   </div>
@@ -591,23 +591,24 @@ export default function EditorSketch() {
       <SiteToolbar
         label={say.dockedLabel}
         kind="docked"
-        className="mo-editor-sketch-docked"
+        className="mo-editor-sketch-docked mo-editor-sketch-docked-compact"
         primary={<SiteIconButton icon="add" label={say.add} kind="filled" shape="square" />}
       >
         <ToolbarButton icon={materialIcon('undo') as never} label={say.undo} onClick={() => undefined} />
         <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
         <SizeSwitch width={width} onWidth={setWidth} changes={changes} />
       </SiteToolbar>
-      <div className="mo-editor-sketch-split">
-        <SiteToolbar label={say.historyLabel} kind="floating">
-          <ToolbarButton icon={materialIcon('undo') as never} label={say.undo} onClick={() => undefined} />
-          <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
-        </SiteToolbar>
-        <SiteToolbar label={say.dockedLabel} kind="floating" fab={<SiteFab icon="add" label={say.add} kind="primary" />}>
-          <ToolbarButton icon={materialIcon('format_list_bulleted') as never} label={say.outline} onClick={() => undefined} />
-          <ToolbarButton icon={materialIcon('more_vert') as never} label={say.more} onClick={() => undefined} />
-        </SiteToolbar>
-      </div>
+      <SiteToolbar
+        label={say.dockedLabel}
+        kind="docked"
+        className="mo-editor-sketch-docked mo-editor-sketch-docked-wide"
+        primary={<SiteIconButton icon="add" label={say.add} kind="filled" shape="square" />}
+      >
+        <ToolbarButton icon={materialIcon('undo') as never} label={say.undo} onClick={() => undefined} />
+        <ToolbarButton icon={materialIcon('redo') as never} label={say.redo} onClick={() => undefined} />
+        <ToolbarButton icon={materialIcon('format_list_bulleted') as never} label={say.outline} onClick={() => undefined} />
+        <ToolbarButton icon={materialIcon('more_vert') as never} label={say.more} onClick={() => undefined} />
+      </SiteToolbar>
     </Screen>
   );
 }
