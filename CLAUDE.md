@@ -11,7 +11,7 @@ You work directly with me, the owner. One session plans, builds, tests and opens
 Work through this list for every change, before you implement it, and tick it off in the pull request description. Read each source itself, never your memory of it.
 
 - [ ] **Docs:** read the morpheme.dev page for the thing you change (skill `docs`). The docs are the source of truth. Follow them, or discuss the change with me first, with the reason.
-- [ ] **Sources, in this order:** Modern Web Guidance, then the live m3.material.io pages in full (skill `material-3`), then Material 2. Decide from them. Ask me only when they truly don't settle it.
+- [ ] **Sources, by area:** [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) for how code is built (skill `modern-web-guidance`), the live [m3.material.io](https://m3.material.io) pages in full for UI design (skill `material-3`; Material 2 only where Material 3 is silent). Decide from them and report what you applied. Ask me only about a product choice or a deliberate deviation from Material 3, never about something the pages settle.
 - [ ] **Data names:** [schema.org](https://schema.org) names and conventions, and schema.org JSON-LD on every page. Note a name schema.org lacks in the pull request.
 - [ ] **Reuse:** existing Morpheme components, `mo-` classes and `--mo-` tokens. A custom component, one-off CSS or token needs my yes first.
 - [ ] **Tokens:** every value comes from a `--mo-` token, never a raw value. Use the highest tier that has the token: component (`--mo-comp-`), then system (`--mo-sys-`), then reference (`--mo-ref-`).
@@ -34,13 +34,13 @@ After the change:
 
 ## Sources
 
-Every decision follows a source. A deviation from a source needs my yes. Where one source is silent, use the next in the order Modern Web Guidance, Material 3, Material 2.
+Every decision follows the source for its area below. A deviation from a source needs my yes.
 
 | Area | Source |
 | :--- | :--- |
 | Product facts: data model, components, themes, apps | morpheme.dev, the Markdown in `docs/` (skill `docs`). The docs are the source of truth: where the code differs, the code gets fixed. To change a page I have seen, discuss it with me first, with the reason. They never hold a Material 3 deviation (skill `material-3`) or the editor's spec (skill `editor`) |
 | Components, UI, CSS and token names | Material 3, Expressive where a component has an Expressive version. Names are Material 3's with the `mo` prefix: `md.comp.x` becomes `--mo-comp-x` |
-| How code is built: HTML, CSS, client-side JavaScript, performance and security | Google's Modern Web Guidance (skill `modern-web-guidance`) |
+| How code is built: HTML, CSS, client-side JavaScript, performance and security | Google's [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) (skill `modern-web-guidance`) |
 | Data names: content, component data, APIs | [schema.org](https://schema.org), typed with `schema-dts` (type imports only). Where it has no name, use its lowerCamelCase style and note the choice in the pull request |
 | Code names: files, functions and types | [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html) |
 | Writing: docs, pull requests and reports | [Google developer documentation style guide](https://developers.google.com/style) |

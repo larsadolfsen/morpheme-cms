@@ -73,6 +73,7 @@ export const BLOCK_TOOL_ORDER = [
   'column-before',
   'gear',
   'link',
+  'type',
   'dynamic',
   'up',
   'down',

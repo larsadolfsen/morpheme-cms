@@ -8,13 +8,13 @@
      and selected 16 dp; the item at rest is square, "Baseline list items have square corners"); the 16 Nov 2026 owner rule "No border radius when full width" went on
      21 Nov 2026, because M3 prints no square layer for a full-width list. */
 @layer components {
-  .mo-block-list:not(.mo-list__segmented) {
+  .mo-block-list:not(.mo-is-segmented) {
     --mo-comp-list-list-item-leading-space: var(--mo-comp-block-list-layer-room);
     --mo-comp-list-list-item-trailing-space: var(--mo-comp-block-list-layer-room);
   }
 }
 @layer components {
-  .mo-block-accordion:not(.mo-block-accordion__segmented) {
+  .mo-block-accordion:not(.mo-is-segmented) {
     --mo-comp-list-expand-padding-inline: var(--mo-comp-block-list-layer-room);
   }
 }

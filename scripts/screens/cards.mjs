@@ -91,7 +91,9 @@ async function checkCardImage(width, height = 800) {
   await page.waitForTimeout(400);
   const picture = () =>
     page.evaluate(() => {
-      const box = document.querySelector('.mo-block-cards__card-picture, .mo-block-cards__card .mo-card__media');
+      const box = document.querySelector(
+        '.mo-block-cards__card-picture, .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)',
+      );
       const r = box?.getBoundingClientRect();
       return box ? { ratio: Math.round((r.width / r.height) * 100) / 100, img: !!box.querySelector('img') } : null;
     });
@@ -144,7 +146,11 @@ async function checkCardImage(width, height = 800) {
   await page.waitForTimeout(800);
   const cut = await page.evaluate(
     () =>
-      document.querySelector('.mo-block-cards__card-picture img, .mo-block-cards__card .mo-card__media img')?.getAttribute('style') ?? '',
+      document
+        .querySelector(
+          '.mo-block-cards__card-picture img, .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img',
+        )
+        ?.getAttribute('style') ?? '',
   );
   if (!/transform/.test(cut)) problems.push(`${label}: the saved crop is not drawn on the card (style "${cut}")`);
   await page.screenshot({ path: join(shots, `card-image-${width}.png`) });
@@ -346,13 +352,17 @@ async function checkCardHeadline(width, height) {
   sitePage.on('pageerror', (e) => problems.push(`${label} (site): ${e.message}`));
   if (!(await onTestPage(sitePage, label))) return sitePage.close();
   const card = await sitePage.evaluate(() => {
-    const title = [...document.querySelectorAll('.mo-block-cards__card-title, .mo-block-cards__card .mo-card__headline')].find(
-      (t) => t.textContent.trim() === 'Only a headline',
-    );
+    const title = [
+      ...document.querySelectorAll(
+        '.mo-block-cards__card-title, .mo-block-cards__card :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)',
+      ),
+    ].find((t) => t.textContent.trim() === 'Only a headline');
     const card = title?.closest('.mo-block-cards__card');
     return card
       ? {
-          text: !!card.querySelector('.mo-block-cards__card-text, .mo-block-cards__card .mo-card__supporting'),
+          text: !!card.querySelector(
+            '.mo-block-cards__card-text, .mo-block-cards__card :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting)',
+          ),
           height: card.getBoundingClientRect().height,
         }
       : null;
@@ -381,12 +391,14 @@ async function checkImageGrid(width, height) {
   const m = await page.evaluate(() => {
     const grid = document.querySelector('ul.mo-staggered-grid');
     const gs = getComputedStyle(grid);
-    const tiles = [...grid.querySelectorAll('button.mo-card')];
-    const media = tiles.map((t) => t.querySelector('.mo-card__media')).filter(Boolean);
+    const tiles = [...grid.querySelectorAll('button:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)')];
+    const media = tiles
+      .map((t) => t.querySelector(':is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)'))
+      .filter(Boolean);
     const plain = document.createElement('div');
-    plain.className = 'mo-card mo-is-filled';
+    plain.className = 'mo-filled-card';
     const chosen = document.createElement('div');
-    chosen.className = 'mo-card mo-is-filled mo-is-selected';
+    chosen.className = 'mo-filled-card mo-is-selected';
     document.body.append(plain, chosen);
     const surfaces = [getComputedStyle(plain).backgroundColor, getComputedStyle(chosen).backgroundColor];
     plain.remove();
@@ -395,7 +407,7 @@ async function checkImageGrid(width, height) {
       columns: gs.columnCount,
       gap: gs.columnGap,
       tiles: tiles.length,
-      cards: tiles.filter((t) => t.classList.contains('mo-is-filled') && t.classList.contains('mo-has-media')).length,
+      cards: tiles.filter((t) => t.classList.contains('mo-filled-card') && t.classList.contains('mo-has-media')).length,
       ratios: media.filter((el) => el.style.aspectRatio).length,
       forced: media.filter((el) => !el.style.aspectRatio && getComputedStyle(el).aspectRatio !== 'auto').length,
       heights: [...new Set(tiles.map((t) => Math.round(t.getBoundingClientRect().height)))].length,
@@ -458,13 +470,17 @@ async function checkCardIconText(width, height, scheme) {
     for (const card of document.querySelectorAll('.mo-block-cards__card')) {
       const icon = card.querySelector('.mo-block-cards__card-icon');
       if (!icon || icon.hasAttribute('data-icon-color')) continue;
-      const design = ['outlined', 'filled', 'elevated'].find((c) => card.classList.contains(`mo-is-${c}`)) ?? 'other';
+      const design = ['outlined', 'filled', 'elevated'].find((c) => card.classList.contains(`mo-${c}-card`)) ?? 'other';
       designs.add(design);
       const [a, b] = [lum(pixel(getComputedStyle(icon).color)), lum(pixel(behind(icon)))].sort((x, y) => y - x);
       out.push({
         design,
         icon: getComputedStyle(icon).color,
-        title: getComputedStyle(card.querySelector('.mo-block-cards__card-title, .mo-block-cards__card .mo-card__headline')).color,
+        title: getComputedStyle(
+          card.querySelector(
+            '.mo-block-cards__card-title, .mo-block-cards__card :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)',
+          ),
+        ).color,
         contrast: (a + 0.05) / (b + 0.05),
       });
     }
@@ -543,9 +559,15 @@ async function checkCardsSpacing(width, height) {
       const c = r(card);
       const q = (sel) => card.querySelector(sel);
       const icon = q('.mo-block-cards__card-icon');
-      const title = q('.mo-block-cards__card-title, .mo-block-cards__card .mo-card__headline');
-      const subhead = q('.mo-block-cards__card-subhead, .mo-block-cards__card .mo-card__subhead');
-      const text = q('.mo-block-cards__card-text, .mo-block-cards__card .mo-card__supporting');
+      const title = q(
+        '.mo-block-cards__card-title, .mo-block-cards__card :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)',
+      );
+      const subhead = q(
+        '.mo-block-cards__card-subhead, .mo-block-cards__card :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead)',
+      );
+      const text = q(
+        '.mo-block-cards__card-text, .mo-block-cards__card :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting)',
+      );
       const more = q('.mo-block-cards__card-more');
       const border = parseFloat(getComputedStyle(card).borderTopWidth);
       return {
@@ -559,7 +581,11 @@ async function checkCardsSpacing(width, height) {
         top: px(r(title).top - c.top - border),
       };
     };
-    const subheadCard = cards.find((c) => c.querySelector('.mo-block-cards__card-subhead, .mo-block-cards__card .mo-card__subhead'));
+    const subheadCard = cards.find((c) =>
+      c.querySelector(
+        '.mo-block-cards__card-subhead, .mo-block-cards__card :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead)',
+      ),
+    );
     const linkCard = cards.find((c) => c.querySelector('.mo-block-cards__card-more'));
     const iconCard = cards.find((c) => c.querySelector('.mo-block-cards__card-icon'));
     const colGap = cards.length > 1 ? px(r(cards[1]).left - r(cards[0]).right) : null;
@@ -613,7 +639,7 @@ async function checkCardMediaCorners(width, height) {
   const media = await page.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.mo-block-cards__card-picture, .mo-block-cards__card-video, .mo-block-cards__card .mo-card__media-slot',
+        '.mo-block-cards__card-picture, .mo-block-cards__card-video, .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)',
       ),
     ].map((m) => {
       const card = m.closest('.mo-block-cards__card');
@@ -661,7 +687,11 @@ async function checkCardVideoPlay(width, height) {
     problems.push(`${label}: /blocks/cards/ did not open`);
     return page.close();
   }
-  const facade = page.locator('.mo-block-cards__card .mo-card__media-slot a.mo-block-video__facade').first();
+  const facade = page
+    .locator(
+      '.mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) a.mo-block-video__facade',
+    )
+    .first();
   if (!(await facade.count())) {
     problems.push(`${label}: the Cards page has no video card`);
     return page.close();
@@ -670,10 +700,12 @@ async function checkCardVideoPlay(width, height) {
   const box = () =>
     page.evaluate(() => {
       const card = document
-        .querySelector('.mo-block-cards__card .mo-card__media-slot:has(.mo-block-video__facade, iframe)')
+        .querySelector(
+          '.mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot):has(.mo-block-video__facade, iframe)',
+        )
         .closest('.mo-block-cards__card');
       const media = document.querySelector(
-        '.mo-block-cards__card .mo-card__media-slot:has(.mo-block-video__facade, iframe)',
+        '.mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot):has(.mo-block-video__facade, iframe)',
       ).firstElementChild;
       const r = (e) => e.getBoundingClientRect();
       const cs = getComputedStyle(media);
@@ -688,7 +720,10 @@ async function checkCardVideoPlay(width, height) {
     });
   const before = await box();
   await facade.click();
-  await page.waitForSelector('.mo-block-cards__card .mo-card__media-slot iframe', { timeout: 8000 });
+  await page.waitForSelector(
+    '.mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) iframe',
+    { timeout: 8000 },
+  );
   const after = await box();
   if (after.tag !== 'IFRAME') problems.push(`${label}: the video did not replace the still (${after.tag})`);
   if (after.card !== before.card) problems.push(`${label}: the card is ${after.card}px tall after the video starts, was ${before.card}px`);
@@ -757,9 +792,12 @@ async function checkCardsEditorSpacing(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   await page.evaluate(() => (location.hash = '#src/content/pages/blocks-cards.md'));
-  await page.waitForSelector('ul.mo-block-cards .mo-block-cards__card-title, ul.mo-block-cards .mo-block-cards__card .mo-card__headline', {
-    timeout: 30_000,
-  });
+  await page.waitForSelector(
+    'ul.mo-block-cards .mo-block-cards__card-title, ul.mo-block-cards .mo-block-cards__card :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)',
+    {
+      timeout: 30_000,
+    },
+  );
   const measure = (index) =>
     page.evaluate((i) => {
       const r = (e) => e.getBoundingClientRect();
@@ -770,9 +808,15 @@ async function checkCardsEditorSpacing(width, height) {
       const c = r(card);
       const border = parseFloat(getComputedStyle(card).borderTopWidth);
       const media = card.querySelector('.mo-block-cards__card-icon');
-      const title = card.querySelector('.mo-block-cards__card-title, .mo-block-cards__card .mo-card__headline');
-      const sub = card.querySelector('.mo-block-cards__card-subhead, .mo-block-cards__card .mo-card__subhead');
-      const text = card.querySelector('.mo-block-cards__card-text, .mo-block-cards__card .mo-card__supporting');
+      const title = card.querySelector(
+        '.mo-block-cards__card-title, .mo-block-cards__card :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)',
+      );
+      const sub = card.querySelector(
+        '.mo-block-cards__card-subhead, .mo-block-cards__card :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead)',
+      );
+      const text = card.querySelector(
+        '.mo-block-cards__card-text, .mo-block-cards__card :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting)',
+      );
       const cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
       return {
         sub: !!sub,
@@ -783,8 +827,9 @@ async function checkCardsEditorSpacing(width, height) {
           c.bottom -
             border -
             r(
-              card.querySelector('.mo-block-cards__card-more, .mo-block-cards__card-actions, .mo-block-cards__card .mo-card__actions') ??
-                text,
+              card.querySelector(
+                '.mo-block-cards__card-more, .mo-block-cards__card-actions, .mo-block-cards__card :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions)',
+              ) ?? text,
             ).bottom,
         ),
         cols,
@@ -814,7 +859,7 @@ async function checkCardsEditorSpacing(width, height) {
   await page.locator('ul.mo-block-cards .mo-block-cards__card').first().locator('[data-field="title"]').focus();
   await page
     .waitForSelector(
-      'ul.mo-block-cards .mo-block-cards__card:first-child .mo-block-cards__card-subhead, ul.mo-block-cards .mo-block-cards__card:first-child .mo-card__subhead',
+      'ul.mo-block-cards .mo-block-cards__card:first-child .mo-block-cards__card-subhead, ul.mo-block-cards .mo-block-cards__card:first-child :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead)',
       {
         timeout: 10_000,
       },
@@ -835,10 +880,10 @@ async function checkCardsElevation(width, height) {
   const read = () =>
     Object.fromEntries(
       [
-        ['elevated', 'ul.mo-block-cards .mo-block-cards__card.mo-card.mo-is-elevated'],
-        ['filled', 'ul.mo-block-cards .mo-block-cards__card.mo-card.mo-is-filled'],
-        ['outlined', 'ul.mo-block-cards .mo-block-cards__card.mo-card.mo-is-outlined'],
-        ['gridElevated', '.mo-block-imagegrid__grid .mo-card.mo-is-elevated'],
+        ['elevated', 'ul.mo-block-cards .mo-block-cards__card.mo-elevated-card'],
+        ['filled', 'ul.mo-block-cards .mo-block-cards__card.mo-filled-card'],
+        ['outlined', 'ul.mo-block-cards .mo-block-cards__card.mo-outlined-card'],
+        ['gridElevated', '.mo-block-imagegrid__grid .mo-elevated-card'],
       ].map(([kind, selector]) => {
         const card = document.querySelector(selector);
         return [kind, card ? getComputedStyle(card).boxShadow : null];
@@ -867,7 +912,7 @@ async function checkCardsElevation(width, height) {
   await openEditor(inEditor, site);
   await inEditor.evaluate(() => (location.hash = '#src/content/pages/blocks-cards.md'));
   await inEditor.waitForSelector(
-    'ul.mo-block-cards .mo-block-cards__card-title, ul.mo-block-cards .mo-block-cards__card .mo-card__headline',
+    'ul.mo-block-cards .mo-block-cards__card-title, ul.mo-block-cards .mo-block-cards__card :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)',
     {
       timeout: 30_000,
     },
@@ -884,7 +929,9 @@ async function checkCardDivider(width, height) {
   const read = () =>
     [...document.querySelectorAll('ul.mo-block-cards .mo-block-cards__card')].map((card) => {
       const line = card.querySelector('.mo-divider');
-      const actions = card.querySelector('.mo-card__actions, .mo-block-cards__card-actions');
+      const actions = card.querySelector(
+        ':is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions), .mo-block-cards__card-actions',
+      );
       const box = card.getBoundingClientRect();
       const l = line?.getBoundingClientRect();
       return {

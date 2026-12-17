@@ -148,7 +148,6 @@ import { useFocus } from './focus';
 import { MainMenu } from './MainMenu';
 import { CommandPalette } from './CommandPalette';
 import { TopBarLayout } from './topBarSlot';
-import BuildProgress from './BuildProgress';
 import { rememberEdit } from './startStorage';
 import { bulkDeletion } from './bulkDelete.mjs';
 import { Ask, ask } from './ask';
@@ -161,7 +160,7 @@ import { inForm, leaveTo, type Status } from './FormFrame';
 import { arrived, screenOf, up } from './nav';
 import { moveScreen, type Move } from './transitions';
 import { siteT, siteText, t } from './i18n';
-import { setBuildResult, setBuildState } from './buildState';
+import { setBuildState } from './buildState';
 import { snackbar } from '../lib/snackbar';
 import { ensureAnnouncer } from '../lib/announce';
 import { appRouteOf } from '../lib/appRoute.mjs';
@@ -453,9 +452,9 @@ function Editor() {
     const what = changesText(waitingFor.current);
     setBuildState('updating');
     const onServer = waitOnServer(saved.commit, t.app.siteUpdated(what), t.app.siteNotUpdated(what));
-    stopWaiting.current = waitForSite(saved.commit, async (online, buildUrl) => {
+    stopWaiting.current = waitForSite(saved.commit, async (online) => {
       waitingFor.current = [];
-      setBuildResult(online, buildUrl ?? null);
+      setBuildState('idle');
       const text = online ? t.app.siteUpdated(what) : t.app.siteNotUpdated(what);
       const byServer = document.visibilityState !== 'visible' && (await onServer);
       if (!byServer) stopServerWait();
@@ -665,7 +664,6 @@ function Editor() {
                 {t.app.cannotSave(user.login)}
               </SiteCard>
             )}
-            <BuildProgress />
           </>
         }
       >

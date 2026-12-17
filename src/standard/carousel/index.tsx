@@ -1,6 +1,8 @@
+import { itemTypeFields, itemTypeNames } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
+import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
@@ -22,12 +24,14 @@ export default defineBlock({
     itemMedia: 'media',
     link: 'href',
     onItem: ['buttons', 'divider', 'card'],
+    typed: itemTypeNames,
     barLink: false,
     blockSettings: true,
     texts: {
       addAbove: t.blocks.carousel.addAbove,
       addBelow: t.blocks.carousel.addBelow,
       link: t.blocks.carousel.link,
+      type: t.blocks.itemType.action,
       row: t.blocks.carousel.itemMenu,
       icon: t.blocks.carousel.media,
     },
@@ -76,19 +80,7 @@ export default defineBlock({
         { label: t.blocks.cards.designElevated, value: 'elevated', icon: materialIcon('shapes') },
       ],
     },
-    {
-      name: 'color',
-      label: t.blocks.cards.color,
-      type: 'select',
-      segments: true,
-      only: { field: 'design', is: ['filled'] },
-      options: [
-        { label: t.blocks.cards.colorSurface, value: '' },
-        { label: t.blocks.cards.colorPrimary, value: 'primary' },
-        { label: t.blocks.cards.colorSecondary, value: 'secondary' },
-        { label: t.blocks.cards.colorTertiary, value: 'tertiary' },
-      ],
-    },
+    containerColorField,
     {
       name: 'ratio',
       label: t.blocks.cards.ratio,
@@ -173,6 +165,7 @@ export default defineBlock({
         { name: 'title', label: t.blocks.cards.title, type: 'string' },
         { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
         { name: 'text', label: t.blocks.cards.text, type: 'text' },
+        ...itemTypeFields,
         {
           name: 'href',
           label: t.blocks.cards.href,

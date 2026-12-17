@@ -144,12 +144,12 @@
   }
 }
 @layer components {
-  .mo-list__segmented > li {
+  .mo-is-segmented > li {
     --mo-comp-list-item-shape: var(--mo-comp-list-segmented-inner-radius, 0.25rem);
   }
 }
 @layer components {
-  .mo-list__segmented
+  .mo-is-segmented
     > li:has(
       > :is(a, button:enabled).mo-list__item-container:hover,
       > .mo-list__item-with-control:not(.mo-list__item-disabled):hover,
@@ -159,7 +159,7 @@
   }
 }
 @layer components {
-  .mo-list__segmented
+  .mo-is-segmented
     > li:has(
       > :is(a, button:enabled).mo-list__item-container:is(:active, :focus-visible),
       > .mo-list__item-with-control:not(.mo-list__item-disabled):active,
@@ -173,7 +173,7 @@
   }
 }
 @layer components {
-  .mo-list__segmented > li:has(> .mo-list__item-selected, > .mo-list__item-with-control :checked) {
+  .mo-is-segmented > li:has(> .mo-list__item-selected, > .mo-list__item-with-control :checked) {
     --mo-comp-list-item-shape: var(
       --mo-comp-list-segmented-selected-radius,
       var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small))
@@ -182,7 +182,7 @@
 }
 /* Selected stays at its corners (Material: 16dp) also while pointed at, pressed or focused. */
 @layer components {
-  .mo-list__segmented
+  .mo-is-segmented
     > li:has(> .mo-list__item-selected):has(> :is(a, button:enabled).mo-list__item-container:is(:hover, :active, :focus-visible)) {
     --mo-comp-list-item-shape: var(
       --mo-comp-list-segmented-selected-radius,

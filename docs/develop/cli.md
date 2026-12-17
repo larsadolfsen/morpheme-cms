@@ -39,6 +39,7 @@ See [Backups](backups.md).
 | :--- | :--- |
 | `morpheme export <folder>` | Writes every document as a JSON file, by its `@id`, and copies the media. Private documents, like messages, stay out unless you add `--private` |
 | `morpheme import <folder>` | Saves the documents in a folder through the gateway's storage contract, like an export from another site. Markdown pages with front matter become pages, with their text in `text` |
+| `morpheme import wordpress <file>` | Saves a WordPress export as drafts in one change set, with a report of what moved and what needs a look. `--check` writes the report and saves nothing. See [Import from WordPress](wordpress-import.md) |
 
 ### Check
 
@@ -73,6 +74,7 @@ The starter's `package.json` runs these commands:
 ## Read more
 
 - [Data](data.md), for the gateway's storage contract, the services, and how setup creates the tables
+- [Import from WordPress](wordpress-import.md), for moving a site from WordPress
 - [Accessibility](../foundations/accessibility.md), for what the base theme guarantees
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), for the standard, at level AA, that `morpheme accessibility` measures a theme against
 

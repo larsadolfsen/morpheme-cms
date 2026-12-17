@@ -2460,7 +2460,7 @@ async function checkCarouselRest(width, height) {
         for (let i = 0; i < items.length; i++) {
           const want = Math.round(items[i].offsetLeft - items[0].offsetLeft);
           row.scrollLeft = Math.min(room, want);
-          await settle(250);
+          await settle();
           const own = shown(items[i]);
           const grows = (li) => !!li && parseFloat(getComputedStyle(li).getPropertyValue('--mo-comp-carousel-mask-grow')) > 0;
           const grown = grows(items[i]) && !grows(items[i - 1]);
@@ -2605,7 +2605,7 @@ async function checkCarousel(width, height) {
         return {
           border: s.borderTopWidth,
           shadow: s.boxShadow,
-          card: !!i.querySelector('.mo-card'),
+          card: !!i.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)'),
           labelInside: !!label && label.left >= b.left - 1 && label.right <= b.right + 1 && label.bottom <= b.bottom + 1,
           mediaFills: !media || (Math.abs(media.width - b.width) < 1 && Math.abs(media.height - b.height) < 1),
           height: Math.round(b.height),
@@ -2933,14 +2933,18 @@ async function checkCarousel(width, height) {
   }
   const flush = await page.evaluate(() =>
     [...document.querySelectorAll('.mo-block-carousel__card')].flatMap((card) => {
-      const media = card.querySelector('.mo-block-carousel__card .mo-card__media-slot');
+      const media = card.querySelector(
+        '.mo-block-carousel__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)',
+      );
       if (!media) return [];
       const c = card.getBoundingClientRect();
       const m = media.getBoundingClientRect();
       const border = parseFloat(getComputedStyle(card).borderTopWidth);
       const gaps = [m.top - c.top - border, m.left - c.left - border, c.right - border - m.right].map((n) => Math.round(n * 10) / 10);
       return gaps.some((g) => Math.abs(g) > 0.5)
-        ? [`${card.querySelector('.mo-block-carousel__card .mo-card__headline')?.textContent}: top, left, right gaps ${gaps}`]
+        ? [
+            `${card.querySelector('.mo-block-carousel__card :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)')?.textContent}: top, left, right gaps ${gaps}`,
+          ]
         : [];
     }),
   );
@@ -3158,7 +3162,10 @@ async function checkCarouselCardSwitch(width, height) {
   await page.waitForTimeout(400);
   const isCard = () =>
     page.evaluate(
-      () => !!document.querySelector('.mo-editor-inline-carousel .mo-card, .mo-editor-inline-carousel [class*="mo-block-carousel__card"]'),
+      () =>
+        !!document.querySelector(
+          '.mo-editor-inline-carousel :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card), .mo-editor-inline-carousel [class*="mo-block-carousel__card"]',
+        ),
     );
   if (await isCard()) problems.push(`${label}: a plain item is drawn as a card before the Card button is pressed`);
   await slot('Card').click();
@@ -3166,9 +3173,9 @@ async function checkCarouselCardSwitch(width, height) {
   if (!(await isCard())) problems.push(`${label}: the Card button does not make the item a card in the Uncontained layout`);
   if ((await slot('Card').getAttribute('aria-pressed')) !== 'true') problems.push(`${label}: the Card button is not pressed on a card`);
   for (const [name, cls] of [
-    ['Filled', 'mo-is-filled'],
-    ['Elevated', 'mo-is-elevated'],
-    ['Outlined', 'mo-is-outlined'],
+    ['Filled', 'mo-filled-card'],
+    ['Elevated', 'mo-elevated-card'],
+    ['Outlined', 'mo-outlined-card'],
   ]) {
     await toBlock(page);
     await page.getByRole('button', { name: 'Block settings' }).first().click();
@@ -3177,7 +3184,7 @@ async function checkCarouselCardSwitch(width, height) {
     await page.waitForTimeout(300);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
-    if ((await page.locator(`.mo-editor-inline-carousel .mo-card.${cls}`).count()) === 0)
+    if ((await page.locator(`.mo-editor-inline-carousel .${cls}`).count()) === 0)
       problems.push(`${label}: ${name} does not change the card`);
   }
   await toItem(page);
@@ -3203,11 +3210,15 @@ async function checkCarouselEditorFrames(width, height) {
         const editor = root.classList.contains('mo-editor-inline-carousel');
         const items = [...root.querySelectorAll(editor ? ':scope > li > *' : '.mo-carousel__item')].map((el) => {
           const r = el.getBoundingClientRect();
-          const media = el.querySelector('.mo-card__media')?.getBoundingClientRect();
+          const media = el
+            .querySelector(':is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)')
+            ?.getBoundingClientRect();
           return {
             w: r.width,
             h: r.height,
-            card: !!el.querySelector('.mo-card__media') || el.classList.contains('mo-card'),
+            card:
+              !!el.querySelector(':is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)') ||
+              el.matches(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)'),
             media: media && { w: media.width, h: media.height },
           };
         });

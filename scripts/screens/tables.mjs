@@ -257,7 +257,7 @@ async function checkTableRadius(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const got = await page.evaluate(() => {
-    const card = document.querySelector('.mo-card.mo-block-cards__card');
+    const card = document.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card).mo-block-cards__card');
     const host = card?.parentElement;
     if (!host) return null;
     const box = document.createElement('div');

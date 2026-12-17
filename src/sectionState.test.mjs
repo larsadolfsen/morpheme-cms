@@ -75,8 +75,8 @@ test('sets a colour on an H1', () => {
   assert.equal(view.state.doc.child(3).attrs.level, 1);
 });
 test('the colour of a section is its H1’s', () => {
-  const kids = [node('heading', 'Top', { level: 1, section: 'primary' }), node('paragraph', 'x')];
-  assert.equal(sectionColorOf(kids, { from: 0, to: 1 }), 'primary');
+  const kids = [node('heading', 'Top', { level: 1, section: 'primary-container' }), node('paragraph', 'x')];
+  assert.equal(sectionColorOf(kids, { from: 0, to: 1 }), 'primary-container');
 });
 test('the colour of a section is its H2’s, also after a label', () => {
   const kids = [node('eyebrow', 'Label'), node('heading', 'Hours', { level: 2, section: 'surface' }), node('paragraph', 'x')];

@@ -47,32 +47,32 @@ Items of a content type are grouped in three ways, each its own thing:
 | Tag | A loose word on the item. It has no page. Every filter can use it | `keywords` on the item | vegan, summer |
 
 - **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
-- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with rules, each a field, a comparison, and a value, like `offers.price` less than `20`. The filter matches all rules or any rule
+- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with a `match` of `all` or `any`, and `rules`, each a `field`, a `comparison`, and a `value`, like `{ "field": "offers.price", "comparison": "lessThan", "value": 20 }`. A comparison is `equals`, `lessThan`, `greaterThan`, or `contains`, which finds a value in a list like `keywords`
 - **The main collection:** a content type with a `path` has one collection page with all its items, like the blog page for posts
 
 
-### Templates
+### Layouts
 
-Every page is editable, including the pages that show one item. A template is a page you build from blocks in the editor, like any page, and every page of its kind uses it:
+Every page is editable, including the pages that show one item. A layout is a page you build from blocks in the editor, like any page, and every page of its kind uses it. A layout is for a kind of page. For blocks you reuse inside pages, see [Templates](templates.md):
 
-| Content type | Item template | Collection page |
+| Content type | Item layout | Collection page |
 | :--- | :--- | :--- |
 | Posts, from the Blog app | Post | Blog page at `/blog/` |
 | Products, from an app | Product | Shop page and its collections |
 | Recipes, from an app | Recipe | Recipes page |
 
-- **Built in:** the page template. Posts, from the Blog app, follow the same rules as every other content type
-- **From an app's content type:** a content type with a `path` adds an item template and a collection page, which every collection of it uses
-- **From an app:** a page the app needs once, like a cart or a checkout, is a template too, and you edit it the same way
-- **Stored:** a template is a row like any page, a `WebPage` with `templateFor` naming what it shows, like `Product` or `CollectionPage`
-- **No address of its own:** a template has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that use it, and each publishes its own type, like `Product`
-- **Drafts and publishing:** a template has a draft and a published version, like a page. Publishing it changes every page that uses it at once
-- **Preview:** the editor shows a template with one of its items filled in, so you see a real page while you edit
-- **Several per type:** a type can have more than one template, like a product template for clothing with a size chart and one for gift cards. One of them is the default
-- **Each item picks one:** an item's `template` refers to its template by `@id`. An item without one uses the default. A template that items use can't be deleted, and when it's archived, its items use the default
-- **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
-- **Sidebar:** a template with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
-- **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
+- **Built in:** the page layout. Posts, from the Blog app, follow the same rules as every other content type
+- **From an app's content type:** a content type with a `path` adds an item layout and a collection page, which every collection of it uses
+- **From an app:** a page the app needs once, like a cart or a checkout, is a layout too, and you edit it the same way
+- **Stored:** a layout is a row like any page, a `WebPage` with `layoutFor` naming what it shows, like `Product` or `CollectionPage`
+- **No address of its own:** a layout has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that use it, and each publishes its own type, like `Product`
+- **Drafts and publishing:** a layout has a draft and a published version, like a page. Publishing it changes every page that uses it at once
+- **Preview:** the editor shows a layout with one of its items filled in, so you see a real page while you edit
+- **Several per type:** a type can have more than one layout, like a product layout for clothing with a size chart and one for gift cards. One of them is the default
+- **Each item picks one:** an item's `layout` refers to its layout by `@id`. An item without one uses the default. A layout that items use can't be deleted, and when it's archived, its items use the default
+- **Item fields:** blocks on an item layout show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the layout places it
+- **Sidebar:** a layout with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
+- **Which blocks:** the editor offers only the blocks that may go on the layout you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
 
 ### Breadcrumbs
 
@@ -85,7 +85,7 @@ A `BreadcrumbList` block shows where a page sits in the site, like **Home › Re
 - **Shown as:** an ordered list of text buttons with a chevron icon between them, in a `nav` with `aria-label="Breadcrumb"`. The last entry is the page itself, plain text with `aria-current="page"`
 - **Compact:** only the parent, with a back arrow, like **‹ Recipes**
 - **Same data as the JSON-LD:** the site writes the same entries as the page's `BreadcrumbList` in structured data. See [Data](data.md#json-ld)
-- **Where:** a new site's item templates and collection pages have it under the header. A writer adds it to any template, and it needs no settings
+- **Where:** a new site's item layouts and collection pages have it under the header. A writer adds it to any layout, and it needs no settings
 
 ### Table of contents
 
@@ -96,7 +96,7 @@ A table of contents is a list block with `source` set to `page:headings`, so it 
 ```
 
 - **In the sidebar:** the sidebar is stored once, so one block there gives every page its own table of contents. It stays beside the text while the page scrolls, and the entry for the heading in view has `aria-current="location"`
-- **On compact:** the sidebar follows the text, so the table sits after it. A template can also place it before the text
+- **On compact:** the sidebar follows the text, so the table sits after it. A layout can also place it before the text
 - **No headings:** a page with fewer than three headings shows nothing, not even the block's own heading
 - **Anchors:** each heading's `id` is its text in lowercase with dashes, and the site keeps it when a heading is reworded, so a shared link keeps working
 
@@ -150,6 +150,29 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
 - **Roles:** each role is a row of its own, a `Role` with a `roleName` and its `permissions`. Every site has three, with fixed `@id`s: `admin`, `editor`, and `writer`. An app can add more. See [Roles](#roles)
 - **Guest author:** a `Person` without those fields, so they can't sign in
 
+### Automations
+
+An automation is a script, a scheduled job, or an assistant that works without a person at the keyboard. It has an account of its own, a `SoftwareApplication` row, so its changes carry its name and a lost token never costs a person's access:
+
+```json
+{
+  "@type": "SoftwareApplication",
+  "@id": "a7m2",
+  "name": "Nightly price sync",
+  "role": { "@id": "writer" },
+  "expires": "2027-03-01"
+}
+```
+
+- **Private:** `role`, `expires`, and `tokenHash`, the hash of its access token, are private, like a person's `email`. See [Public and private](data-model.md#public-and-private)
+- **Made by:** a person with the `accounts` permission, who chooses the name, the role, and the expiry. Morpheme shows the token once, and keeps only its hash
+- **Expiry:** required, and at most one year ahead. Morpheme's choice. An expired token stops working, and an Admin replaces it under the same account, so the history keeps one name
+- **Role:** one of the site's roles, with a limit: an automation never holds `accounts`, `apps`, `backups`, `settings`, or `delete`, so a stolen token can't take over the site, change its code, or delete anything for good. Morpheme's choice
+- **Where it works:** only on its own site's MCP server, as the account of its role. Another site, even one of the same owner, doesn't accept it
+- **In history:** a revision's `saved_by` holds the automation's `@id`, so the editor shows who changed what
+- **No sign-in:** an automation doesn't use the [auth contract](apps.md#the-auth-contract). It sends its token as `Authorization: Bearer`, and the CMS checks the hash, the expiry, and the role on every call
+- **Removing it:** an Admin deletes the account, and its token stops working at once. Its revisions stay
+
 ### Roles
 
 Each account has one role, and the role decides what the person may do. The gateway's storage contract checks it on every operation, so no part of the site, the editor, or an app can go around it.
@@ -171,7 +194,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `publish` | Publish and schedule content |
 | `archive` | Archive and restore content |
 | `delete` | Delete archived content for good |
-| `globals` | Edit the header, menus, footer, notice, promotions, and templates |
+| `globals` | Edit the header, menus, footer, notice, promotions, layouts, and [templates](templates.md) |
 | `messages` | Read and delete messages from forms |
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |
@@ -209,12 +232,13 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 
 ### The site and the business
 
-The site's own settings and the business behind it are a row each, too:
+The site's own settings, the business behind it, and each installed app are a row each, too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
 | The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation` |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
+| An installed app | `SoftwareApplication` | A short ID the database assigns when the app is installed | `name`, `softwareVersion`, whether it's turned off, `identifier` (the Appstore's permanent id, none for an app written for one site), and the app's settings. Private |
 
 The site, as JSON in the `data` column of its row:
 
@@ -259,6 +283,30 @@ The site, as JSON in the `data` column of its row:
 A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
 
 The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
+
+### What a display shows
+
+The type also decides what a display shows by default, so every component, a card, a list row, or a table, shows an entry of that type the same way, and a block that changes its `componentType` keeps showing the same fields:
+
+| Type | Shown by default |
+| :--- | :--- |
+| `Thing` | The headline, the subhead, the supporting text, the image, the link, and the buttons: the base every type builds on |
+| `Product`, `Service` | The base, and the price from `offers`, with its currency and unit |
+| `Event` | The base, and the time from `startDate` and `location`, as [Event times](#event-times) shows |
+| `BlogPosting` | The base, and `datePublished` and the `author`'s name |
+| `Review` | The base, and the `author`'s name and the [rating](#rating) |
+
+- **Secondary line:** a card or a list row shows the fields a type adds in its secondary line, after the subhead. A table shows each as a column
+- **Not all of it:** a display needn't show every field of an entry. It shows the base and what its type adds, and the rest stays stored
+- **Mixed list:** each entry shows what its own type adds, so a list can hold a `Product` and an `Event`
+
+### Change the type
+
+An item's `@type` can be changed in its settings in the editor, and through the MCP, which has the same power: `save_content` saves the block with the new `@type`, as a draft. See [Build with AI](../get-started/build-with-ai.md):
+
+- **Fields stay:** every stored field stays, so changing a `Thing` to a `Product` and back loses nothing
+- **New fields appear:** the fields the new type adds, like the price of a `Product`, show up in the entry's settings to fill in, and the display shows them
+- **Fields the type lacks:** a field the new type doesn't take, like `offers` on an `Event` without a price, stays stored and isn't shown or published. See [Published data](data-model.md#published-data)
 
 ## Rating
 
@@ -319,7 +367,10 @@ A component without a place for the price keeps it but doesn't show it. A card n
 ## Read more
 
 - [Data model](data-model.md), for blocks, entries, IDs, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `focusKeyword` and `relatedKeywords`
+- [Templates](templates.md), for blocks saved to reuse on many pages
 - [Media](media.md), for `ImageObject` and `VideoObject`
+- [Languages](languages.md), for a page in several languages
+- [Build with AI](../get-started/build-with-ai.md#automations), for how an automation uses its token
 - [Blocks](blocks.md#where-each-part-shows), for where each component shows the price
 - [WebPage](https://schema.org/WebPage), [BlogPosting](https://schema.org/BlogPosting), [Product](https://schema.org/Product), and [Thing](https://schema.org/Thing) on schema.org
 

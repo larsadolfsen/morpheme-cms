@@ -128,7 +128,35 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 }
 ```
 
-4. Name the templates the block may go on in the block's folder. See [Where a block may go](../../develop/blocks.md#where-a-block-may-go)
+4. Name the layouts the block may go on in the block's folder. See [Where a block may go](../../develop/blocks.md#where-a-block-may-go)
+
+## Override a token for your block
+
+A block can change a card's token for its own cards only. Set the token on the class of the block's outer element, and the cards inside inherit it. Every other card on the site keeps the theme's value.
+
+1. Open a CSS file in the app, like `src/apps/events/styles.css`
+2. Set the card's tokens on the block's own class, never on `:root`, `html`, or `body`
+3. Point each value at another `--mo-` token, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. Use no hard-coded colors, spacing, corner radii, type sizes, elevations, durations, or easing
+4. Use only Material 3 token names with the `--mo-` prefix. See [Design tokens](../../foundations/design-tokens.md)
+
+```css
+.event-list {
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-container);
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
+Structural values that aren't design choices stay as they are, like `0`, `auto`, `100%`, `1fr`, and an aspect ratio such as `16 / 9`. When no token fits, define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-a4k9-gap`, so another app's `--mo-gap` never clashes with it.
+
+A token set on the block's outer element is inherited by everything inside it, including a block from another app that sits in yours. To change only your own cards, set the token on the card's class instead. The build stops that rule at the boundary of another app's block:
+
+```css
+.mo-filled-card {
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
+The build adds `:where([data-mo-app="a4k9"])` before the selector, so the rule reaches only the elements inside the app's own blocks. A rule on `:root`, `html`, or `body` is refused.
 
 ## Read more
 
@@ -140,7 +168,7 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 
 ## What's missing
 
-- The file names inside an app's `blocks/<type>/` folder, and how a block declares the templates it may go on
+- The file names inside an app's `blocks/<type>/` folder, and how a block declares the layouts it may go on
 
 ## Open questions
 

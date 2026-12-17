@@ -30,7 +30,7 @@ test('a panel with a colour takes away the header space, none gives it back', ()
 
 test('without an intro the panel holds the header only', () => {
   const doc = PAGE(PLAIN);
-  setH1Panel(doc, { color: 'primary' }, '  ');
+  setH1Panel(doc, { color: 'primary-container' }, '  ');
   assert.ok(doc.querySelector('[data-editor="h1-section"] h1'));
   assert.equal(doc.querySelector('[data-editor="intro"]'), null);
 });
@@ -49,9 +49,9 @@ test('another colour replaces the panel of the site', () => {
   const doc = PAGE(
     `<section data-editor="h1-section" class="mo-text-section mo-is-surface">${PLAIN}<div data-editor="intro">a</div></section>`,
   );
-  setH1Panel(doc, { color: 'primary' }, '<p>b</p>');
+  setH1Panel(doc, { color: 'primary-container' }, '<p>b</p>');
   assert.equal(doc.querySelectorAll('[data-editor="h1-section"]').length, 1);
-  assert.ok(doc.querySelector('.mo-text-section.mo-is-primary'));
+  assert.ok(doc.querySelector('.mo-text-section.mo-is-primary-container'));
   assert.equal(doc.querySelector('.mo-text-section.mo-is-surface'), null);
   assert.equal(doc.querySelector('[data-editor="intro"]').innerHTML, '<p>b</p>');
 });

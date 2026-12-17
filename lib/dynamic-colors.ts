@@ -3,13 +3,8 @@ import {
   DynamicScheme,
   Hct,
   QuantizerCelebi,
-  SchemeContent,
   SchemeExpressive,
-  SchemeFidelity,
-  SchemeFruitSalad,
-  SchemeMonochrome,
   SchemeNeutral,
-  SchemeRainbow,
   SchemeTonalSpot,
   SchemeVibrant,
   Score,
@@ -19,32 +14,20 @@ import {
   hexFromArgb,
   sanitizeDegreesDouble,
 } from '@material/material-color-utilities';
-import { contrast, isColor, MODES, type ColorSet, type Colors, type Mode } from './colors';
+import { contrast, declarations, isColor, MODES, type ColorSet, type Colors, type Mode } from './colors';
+import { neutralVariant20, primaryTones } from './ref-palette';
 
-export const VARIANTS = [
-  'tonalSpot',
-  'neutral',
-  'vibrant',
-  'expressive',
-  'fidelity',
-  'content',
-  'monochrome',
-  'rainbow',
-  'fruitSalad',
-] as const;
+export const VARIANTS = ['tonalSpot', 'neutral', 'vibrant', 'expressive'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
-const SCHEMES: Record<Variant, new (source: Hct, isDark: boolean, contrast: number) => DynamicScheme> = {
+const SCHEMES: Record<Variant, new (source: Hct, isDark: boolean, contrast: number, specVersion: '2025') => DynamicScheme> = {
   tonalSpot: SchemeTonalSpot,
   neutral: SchemeNeutral,
   vibrant: SchemeVibrant,
   expressive: SchemeExpressive,
-  fidelity: SchemeFidelity,
-  content: SchemeContent,
-  monochrome: SchemeMonochrome,
-  rainbow: SchemeRainbow,
-  fruitSalad: SchemeFruitSalad,
 };
+
+const SPEC_VERSION = '2025' as const;
 
 export const CONTRASTS = { standard: 0, medium: 0.5, high: 1 } as const;
 export type Contrast = keyof typeof CONTRASTS;
@@ -68,8 +51,6 @@ export type Dynamic = {
 };
 
 export type ContentBased = { variant: Variant; contrast: Contrast };
-
-export const CONTENT_VARIANT: Variant = 'content';
 
 export type Role =
   | 'surface'
@@ -131,17 +112,18 @@ const variantOf = (dynamic: Dynamic): Variant => (dynamic.harmony === undefined 
 function schemeOf(dynamic: Dynamic, isDark: boolean): DynamicScheme {
   const source = Hct.fromInt(argbFromHex(dynamic.source));
   const contrastLevel = CONTRASTS[dynamic.contrast];
-  if (dynamic.harmony !== CUSTOM) return new SCHEMES[variantOf(dynamic)](source, isDark, contrastLevel);
+  if (dynamic.harmony !== CUSTOM) return new SCHEMES[variantOf(dynamic)](source, isDark, contrastLevel, SPEC_VERSION);
   const core = (hex: string) => {
     const own = Hct.fromInt(argbFromHex(hex));
     return TonalPalette.fromHueAndChroma(own.hue, own.chroma);
   };
-  const tonal = new SchemeTonalSpot(source, isDark, contrastLevel);
+  const tonal = new SchemeTonalSpot(source, isDark, contrastLevel, SPEC_VERSION);
   return new DynamicScheme({
-    sourceColorArgb: source.toInt(),
+    sourceColorHct: source,
     variant: tonal.variant,
     contrastLevel,
     isDark,
+    specVersion: SPEC_VERSION,
     primaryPalette: core(dynamic.source),
     secondaryPalette: core(dynamic.secondary ?? dynamic.source),
     tertiaryPalette: core(dynamic.tertiary ?? dynamic.source),
@@ -160,46 +142,6 @@ export function dynamicColors(dynamic: Dynamic, roles: ColorRoles): Colors {
   return { light: set('light'), dark: set('dark') };
 }
 
-const MIXED: Record<string, (set: ColorSet, mode: Mode) => string | undefined> = {
-  'surface-dim': (c, mode) => (mode === 'light' ? mix(c['on-surface'], 0.12, c.surface) : c.surface),
-  'surface-bright': (c, mode) => (mode === 'dark' ? mix(c['on-surface'], 0.15, c.surface) : c.surface),
-  'surface-container-lowest': (c) => c.surface,
-  'surface-container-low': (c) => mix(c['on-surface'], 0.03, c.surface),
-  'surface-container': (c) => mix(c['on-surface'], 0.05, c.surface),
-  'surface-container-high': (c) => mix(c['on-surface'], 0.08, c.surface),
-  'surface-container-highest': (c) => mix(c['on-surface'], 0.11, c.surface),
-  outline: (c) => mix(c['on-surface-variant'], 0.7, c.surface),
-  'inverse-surface': (c) => c['on-surface'],
-  'inverse-on-surface': (c) => c.surface,
-  'inverse-primary': (c) => c['primary-container'],
-  error: (c) => c.primary,
-  'on-error': (c) => c['on-primary'],
-  'error-container': (c) => c['primary-container'],
-  'on-error-container': (c) => c['on-primary-container'],
-  scrim: () => '#000000',
-  shadow: () => '#000000',
-  ...Object.fromEntries(
-    ['primary', 'secondary', 'tertiary'].flatMap((f) => [
-      [`${f}-fixed`, (c: ColorSet) => c[`${f}-container`]],
-      [`${f}-fixed-dim`, (c: ColorSet) => mix(c[`on-${f}-container`], 0.1, c[`${f}-container`])],
-      [`on-${f}-fixed`, (c: ColorSet) => c[`on-${f}-container`]],
-      [`on-${f}-fixed-variant`, (c: ColorSet) => c[`on-${f}-container`]],
-    ]),
-  ),
-};
-
-function mix(a: string | undefined, share: number, b: string | undefined): string | undefined {
-  if (!isColor(a) || !isColor(b)) return undefined;
-  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
-  return `#${[1, 3, 5]
-    .map((i) =>
-      Math.round(channel(a, i) * share + channel(b, i) * (1 - share))
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
-}
-
 export function completeColors(colors: Colors, roles: ColorRoles): Colors {
   const missing = (set: ColorSet | undefined) => !!set && Object.keys(roles).some((name) => !isColor(set[name]));
   if (!MODES.some((mode) => missing(colors[mode]))) return colors;
@@ -207,7 +149,7 @@ export function completeColors(colors: Colors, roles: ColorRoles): Colors {
   const complete = (mode: Mode): ColorSet => {
     const set = colors[mode];
     if (!missing(set)) return set;
-    const from = (name: string) => (made ? made[mode][name] : MIXED[name]?.(set, mode));
+    const from = (name: string) => made?.[mode][name];
     const added = Object.keys(roles)
       .filter((name) => !isColor(set[name]))
       .map((name) => [name, from(name)])
@@ -344,4 +286,20 @@ export function wheelColorAt(x: number, y: number, tone: number): string {
 export function wheelColors(steps = 36): { edge: string[]; middle: string } {
   const edge = Array.from({ length: steps }, (_, i) => onWheel((i * 360) / steps, 200).color);
   return { edge, middle: hexFromArgb(Hct.from(0, 0, 70).toInt()) };
+}
+
+export function colorsCss(colors: Colors): string {
+  const dark = declarations(colors.dark);
+  const nv20 = neutralVariant20(colors.dynamic?.source);
+  const primary = primaryTones(colors.dynamic?.source);
+  const primaryDeclarations = primary
+    ? Object.entries(primary)
+        .map(([tone, hex]) => `--mo-ref-palette-primary${tone}:${hex};`)
+        .join('')
+    : '';
+  return (
+    `:root{${declarations(colors.light)}${nv20 ? `--mo-ref-palette-neutral-variant20:${nv20};` : ''}${primaryDeclarations}}` +
+    `@media (prefers-color-scheme: dark){:root:not([data-theme='light']){${dark}}}` +
+    `:root[data-theme='dark']{${dark}}`
+  );
 }

@@ -337,7 +337,7 @@ A second paragraph follows the first, with the space the theme puts between para
 
 #### Heading 4: **bold**, *italic*, [link](/about/), `code`, <span class="mo-has-accent-color">accent</span>, <span class="mo-has-muted-color">muted</span>
 
-<div data-section="primary"></div>
+<div data-section="primary-container"></div>
 
 <p class="mo-type-label-medium">Label on primary</p>
 
@@ -353,7 +353,7 @@ A second paragraph follows the first, with the space the theme puts between para
 
 #### Heading 4: **bold**, *italic*, [link](/about/), `code`, <span class="mo-has-accent-color">accent</span>, <span class="mo-has-muted-color">muted</span>
 
-<div data-section="secondary"></div>
+<div data-section="secondary-container"></div>
 
 <p class="mo-type-label-medium">Label on secondary</p>
 
@@ -369,7 +369,7 @@ A second paragraph follows the first, with the space the theme puts between para
 
 #### Heading 4: **bold**, *italic*, [link](/about/), `code`, <span class="mo-has-accent-color">accent</span>, <span class="mo-has-muted-color">muted</span>
 
-<div data-section="tertiary"></div>
+<div data-section="tertiary-container"></div>
 
 <p class="mo-type-label-medium">Label on tertiary</p>
 

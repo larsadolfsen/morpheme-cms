@@ -11,6 +11,7 @@ const ICONS: Record<string, string | undefined> = {
   above: 'vertical_align_top',
   below: 'vertical_align_bottom',
   link: 'link',
+  type: 'category',
   'align-left': 'format_align_left',
   'align-center': 'format_align_center',
   'align-right': 'format_align_right',

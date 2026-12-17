@@ -272,7 +272,7 @@ async function checkListDesigns(width, height) {
       await pressMore(page, 'Edit');
       await chooseOption(page, 'Segmented');
       await saveOrClose(page, 'last');
-      await page.locator('.mo-list__segmented, .mo-block-accordion__segmented').first().waitFor({ timeout: 8000 });
+      await page.locator('.mo-is-segmented').first().waitFor({ timeout: 8000 });
     }
     await page.locator('[data-add-row]').waitFor({ timeout: 8000 });
     const got = await page.evaluate(
@@ -561,7 +561,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       const out = {};
       const row = document.querySelector('.mo-editor-inline-list-row-active');
       const top = row.closest('.ProseMirror > *');
-      for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+      for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
         top.setAttribute('data-section-color', color);
         top.setAttribute('data-section-box', 'only');
         const field = row.querySelector('.mo-editor-inline-list-field');

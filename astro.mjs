@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 import { unified } from '@astrojs/markdown-remark';
-import rehypeRaw from 'rehype-raw';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,6 +10,7 @@ import { withSiteModules } from './site/siteModules.mjs';
 import { rehypeResponsiveImages } from './site/images.mjs';
 import { linksDigest, rehypeAutoLinks } from './site/autolinks.mjs';
 import { rehypeVideo } from './lib/video.mjs';
+import { rehypeSanitize } from './lib/rehype-sanitize.mjs';
 import { rehypeEmphasize } from './lib/rehype-emphasize.mjs';
 import { rehypeDivider } from './lib/rehype-divider.mjs';
 import { rehypeAlign } from './lib/text-align.mjs';
@@ -25,7 +25,7 @@ import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';
 import { appCss } from './site/appCss.mjs';
 import { isNoindex } from './site/noindex.mjs';
-import { activeTheme, aliases, iconPackLicenses, STANDARD_THEME, themeIcon, themePlugin } from './site/theme.mjs';
+import { activeTheme, aliases, ssr, iconPackLicenses, STANDARD_THEME, themeIcon, themePlugin } from './site/theme.mjs';
 import { licensesIntegration, siteOwners } from './lib/licenses.mjs';
 
 const ROOT = `${process.cwd()}/`;
@@ -104,7 +104,7 @@ export async function siteConfig() {
       processor: unified({
         remarkPlugins: [remarkChecklists, remarkListHeads, remarkBlockLabels],
         rehypePlugins: [
-          rehypeRaw,
+          rehypeSanitize,
           rehypeEmphasize,
           rehypeChecklistNames,
           rehypeAlign,
@@ -140,7 +140,8 @@ export async function siteConfig() {
     ],
     vite: {
       plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss()],
-      resolve: { alias: aliases() },
+      resolve: { alias: aliases(), noExternal: ssr.noExternal },
+      ssr,
     },
   });
 }

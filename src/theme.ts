@@ -1,4 +1,5 @@
-import { colorsCss, isColor, pageColor, type Colors } from '../lib/colors';
+import { isColor, pageColor, type Colors } from '../lib/colors';
+import { colorsCss } from '../lib/dynamic-colors';
 import { motionCss, type MotionScheme } from '../lib/motion';
 
 export type Theme = 'light' | 'auto' | 'dark';
