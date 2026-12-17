@@ -164,6 +164,7 @@ People sign in to the editor and the MCP server only through the auth contract. 
 | `hosts` | no | Every host its server code may call through [`gateway.api.fetch`](gateway.md#the-api-contract). A call to any other host returns `denied`. Connectors only |
 | `csp` | no | The hosts a visitor's browser needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
+| `writes` | no | The documents it may save, a list of types, like `[{ "type": "WebPage", "fields": ["previousUrls"] }, { "type": "Product" }]`. The editor lists each one at install. See [Saving documents](#saving-documents) |
 | `capabilities` | no | What only the host has and its server code needs, like a browser for scanning a site. The editor lists each one at install, and the app's `ctx` holds only these. See [App contract](app-contract.md) |
 | `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
 | `requires` | no | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](#small-apps) |
@@ -392,6 +393,22 @@ The `emailSender` field has three parts:
 - **No visitor address as sender:** `{from}` is always the site's own address and `{replyTo}` the visitor's, so a form can't send mail as someone else
 - **Permissions at install:** the editor lists the app's hosts and says it sends the text of every form message to them. Morpheme shows the permissions and takes no responsibility for the platform
 - **Failing:** a failed send is tried again, and the message is kept as a private message whether the email was sent or not
+
+## Saving documents
+
+An app saves only the documents its `writes` lists, through the [gateway's storage contract](data.md#storage-contract), and the gateway refuses the rest. Without `writes`, an app reads what a visitor reads and saves nothing:
+
+| Entry | The app may |
+| :--- | :--- |
+| `{ "type": "Product" }` | Make, read as drafts, save, publish, archive, restore, delete, and read the history of every document of that type, and of the blocks they place. This is how an app owns a content type, like the Blog's posts |
+| `{ "type": "WebPage", "fields": ["previousUrls"] }` | Change those fields of a page that exists, and nothing else of it. It can't make a page, publish it, or delete it. This is how the Redirects app edits old addresses |
+
+- **Same for every app:** Morpheme's own apps list what they write like any other app. None has a private way to save
+- **Shown at install:** the editor lists each entry, like "Changes the old addresses of every page". Morpheme shows the permissions and takes no responsibility for the platform
+- **Never:** an app can't write `SoftwareApplication`, the install records and settings, `AgreeAction` and `ReserveAction`, what visitors create, or `Person`, the accounts. The manifest check refuses a `writes` that names one
+- **Fields the gateway sets:** `dateModified`, `datePublished`, and `creativeWorkStatus` can't be listed. A save sets them, and publishing is a separate operation
+- **Blocks:** publishing, archiving, or deleting a document reaches the blocks it places, so the gateway refuses it when one is a type the app doesn't write
+- **History:** a revision an app saved names it as `app:<id>`
 
 ## Places and access
 

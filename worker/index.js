@@ -41,7 +41,7 @@ const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).fi
 const appAccess = Object.fromEntries(
   Object.entries(appGateway)
     .filter(([id]) => active.includes(id))
-    .map(([id, declared]) => [id, { hosts: declared.hosts, secrets: declared.secrets }]),
+    .map(([id, declared]) => [id, { hosts: declared.hosts, secrets: declared.secrets, writes: declared.writes }]),
 );
 const gateway = configureGateway({ apps: appAccess, secretOf: (app, name, env) => secretOf(env, app, name) });
 const secrets = Object.fromEntries(Object.entries(appAccess).map(([id, declared]) => [id, declared.secrets]));
