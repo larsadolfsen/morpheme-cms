@@ -3,8 +3,8 @@ import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkSmartypants from 'remark-smartypants';
 import remarkRehype from 'remark-rehype';
-import rehypeRaw from 'rehype-raw';
 import rehypeStringify from 'rehype-stringify';
+import { rehypeSanitize } from './rehype-sanitize.mjs';
 import { rehypeEmphasize } from './rehype-emphasize.mjs';
 import { rehypeDivider } from './rehype-divider.mjs';
 import { rehypeAlign } from './text-align.mjs';
@@ -21,7 +21,7 @@ export const processor = unified()
   .use(remarkBlockLabels)
   .use(remarkSmartypants)
   .use(remarkRehype, { allowDangerousHtml: true })
-  .use(rehypeRaw)
+  .use(rehypeSanitize)
   .use(rehypeEmphasize)
   .use(rehypeDivider)
   .use(rehypeChecklistNames)

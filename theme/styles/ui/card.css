@@ -208,6 +208,11 @@
     margin-top: auto;
     padding-top: var(--mo-comp-card-action-gap, var(--mo-ref-space-200));
   }
+  /* A text button has no container, so its label stands in from its edge by the button's own side padding (M3, Cards, Specs: label text start-aligned): the first one moves out
+     by that much and its label lines up with the card's text. */
+  :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions) > :where(.mo-button).mo-is-text:first-child {
+    margin-inline-start: calc(-1 * var(--mo-comp-button-inline));
+  }
   /* The divider above the action area (Card `divider`): full width, edge to edge of the card (M3, Divider, Guidelines: "Use full-width divider lines to
      separate interactive and non-interactive areas of a container such as a card"), so it takes back the card's padding on both sides. */
   :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)

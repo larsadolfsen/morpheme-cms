@@ -77,6 +77,8 @@ The storage and media contracts have ten operations between them: nine of `gatew
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 
 - **Errors:** a conflict on `save`, and the gateway's `denied` and `failed`, which any operation can return. See [A fixed shape](gateway.md#a-fixed-shape)
+- **Shape:** every call returns `{ ok: true }` with the result named after what it is, `document`, `documents`, `revisions`, or `size` and `limit` for `usage`. A failed call returns `{ ok: false, error: { code, message } }`, and a `conflict` also names the `documents` someone else saved. The `message` is the gateway's own and never a database's
+- **Who asks:** the gateway knows the caller, never the call. The site's own code names the reader, a visitor by default, and only a signed-in account may `save`, `publish`, `archive`, `restore`, `delete`, or read `history` and `usage`. An app reads as a visitor does, so it gets published, public documents, and it can't write yet. An app is limited to 600 calls a minute
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect

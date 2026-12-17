@@ -1,7 +1,7 @@
 import { config } from '@site/config';
 
 const COOKIE = 'editor_session';
-const KEEP = 400 * 24 * 60 * 60;
+const KEEP = 7 * 24 * 60 * 60;
 
 export const sessionCookie = (token) => `${COOKIE}=${token}; Path=/api/; Max-Age=${KEEP}; HttpOnly; Secure; SameSite=Strict`;
 
