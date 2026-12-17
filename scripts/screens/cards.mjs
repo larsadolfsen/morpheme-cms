@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, has, problems, shots, site } from './support/context.mjs';
-import { chooseKind, onTestPage, pressInsert } from './support/shared.mjs';
+import { chooseKind, onTestPage, pressInsert, leaveBlock } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { shortfall } from './support/statement.mjs';
 
@@ -191,7 +191,7 @@ async function checkMediaSheet(width, height = 800) {
   };
   const names = async () => (await sheet().locator('button').allTextContents()).map((b) => b.trim()).filter(Boolean);
   await close();
-  await page.locator('.ProseMirror p').first().click();
+  await leaveBlock(page, 'click', '.ProseMirror p');
   await page.waitForTimeout(400);
   const media = page.locator('.mo-editor-inline-card-media').first();
   await media[phone ? 'tap' : 'click']();
@@ -291,7 +291,7 @@ async function checkCardClickActivates(width, height, how) {
     focus: document.activeElement?.closest('[data-field]')?.getAttribute('data-field') ?? document.activeElement?.className ?? '',
   }));
   if (!state.active) problems.push(`${label}: the card is not active after it (focus is in "${state.focus}")`);
-  await page.locator('.ProseMirror p').first().click();
+  await leaveBlock(page, 'click', '.ProseMirror p');
   await page.waitForTimeout(300);
   const second = page.locator('.mo-editor-inline-cards [data-row="1"] [data-field="title"]').first();
   await second.scrollIntoViewIfNeeded();
@@ -1128,7 +1128,7 @@ async function checkIconColor(width, height, scheme = 'light') {
     .click({ timeout: 2000 })
     .catch(() => {});
   await page.waitForTimeout(300);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(400);
   const drawn = await page.evaluate(() => {
     const row = document.querySelector('.mo-editor-inline-list-row[data-icon-color="secondary"]');
@@ -1148,12 +1148,13 @@ async function checkIconColor(width, height, scheme = 'light') {
 }
 
 async function coveredControls(page, index) {
-  return page.evaluate((index) => {
+  return page.evaluate(async (index) => {
     const out = [];
     const tested = { media: 0, button: 0, add: 0 };
     for (const block of [document.querySelectorAll('.ProseMirror > .mo-site-block')[index]]) {
       for (const el of block.querySelectorAll('.mo-editor-inline-card-media, .mo-editor-inline-card-button, [data-add-button]')) {
         el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) continue;
         const x = r.left + r.width / 2;

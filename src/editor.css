@@ -834,8 +834,11 @@ html {
 }
 
 .mo-editor-text .mo-site-block-row:not(.mo-site-block-row-hover) {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(100% + var(--mo-ref-space-100));
+  translate: 0 var(--mo-editor-row-shift, 0px);
+  inset-inline-start: calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 1.5rem);
 }
 
 .mo-editor-text .mo-site-block-handle {
@@ -871,19 +874,9 @@ html {
   inset: calc((100% - 3rem) / 2);
 }
 
-/* The active block's action row (blockRow.ts): inside the block's dotted outline (the card), at the top of its padding, 48 dp high, with the drag handle at its start, in the card's flow so
-   the block makes room for it (its height opens with the spatial spring). Its buttons are the theme's standard icon buttons (iconButtonClass), no style of their own here.
-   The block's drag handle is at the row's start, in the block's top left corner, 48 dp like the row (the row is as high as the handle's touch target). */
 .mo-editor-text .mo-site-block-row {
   display: block;
   box-sizing: border-box;
-  block-size: 3rem;
-}
-
-/* The row hugs the top of the outline: it is pulled up into the card's padding, so the space above it is the Card's gap (the theme's small step), not its full padding; the
-   sides and the space below the content keep the Card's padding. Its margin opens with its height (blockRow.ts), so the block below moves by one smooth amount. */
-.mo-editor-text .mo-site-block-row:not(.mo-site-block-row-hover) {
-  margin-block-start: calc(var(--mo-comp-card-gap, 0.5rem) - var(--mo-comp-card-padding, 1rem));
 }
 
 /* The row of a block a mouse points at (not the active one): over the top of the block's content, inside its outline, in no flow, so pointing at a block never moves the page.
@@ -911,20 +904,17 @@ html {
   padding-inline-start: 0;
 }
 
-.mo-editor-text .mo-site-block-row-moving {
-  overflow: clip;
-}
-
 .mo-editor-text .mo-site-block-row-inner {
-  display: flex;
   justify-content: flex-end;
   align-items: center;
+}
+
+.mo-editor-text .mo-site-block-row:not(.mo-site-block-row-hover) .mo-site-block-row-inner {
+  padding-inline-start: 3rem;
+}
+
+.mo-editor-text .mo-site-block-row-hover .mo-site-block-row-inner {
   block-size: 3rem;
-  /* Room for the handle at the start: it ends 4.5 rem past the selection mark's centre; the buttons stay clear of it. */
-  padding-inline-start: calc(
-    var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 4.5rem -
-      var(--mo-comp-editor-frame-outset)
-  );
 }
 
 /* A hidden block's badge (32 dp, 16 dp from the frame's top and right) lies at the row's end: the buttons stop short of it. */
@@ -940,12 +930,13 @@ html {
 }
 
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
-  /* In the row's start: the row's own height, below the card's border and gap from its top edge. */
-  top: calc(1.5px + var(--mo-comp-card-gap, 0.5rem) + 0.25rem);
+  top: -3.5rem;
+  translate: 0 var(--mo-editor-row-shift, 0px);
+  left: calc(
+    var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 2rem - var(--mo-comp-editor-frame-outset)
+  );
+  z-index: 4;
   opacity: 1;
-}
-
-.mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   background: transparent;
 }
 

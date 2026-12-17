@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { BUILT_PAGE, browser, has, problems, shots, site } from './support/context.mjs';
-import { barTools, cancelOf, pressInsert, pressTool } from './support/shared.mjs';
+import { barTools, cancelOf, pressInsert, pressTool, leaveBlock } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 
 async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, custom = false) {
@@ -492,7 +492,7 @@ async function checkLiveSideSheet(width = 1280) {
   await page.waitForTimeout(300);
   const tools = await barTools(page);
   if (!tools.names.includes('Remove')) problems.push(`${label}: the block's ⋮ has no Remove (${tools.names})`);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(300);
   await card.click();
   await sheet
@@ -1174,7 +1174,7 @@ async function checkAltSheet(width, height = 800) {
   if (await page.locator('.ProseMirror .mo-site-picture .mo-site-picture__crop').count())
     problems.push(`${label}: a new image is not Original`);
 
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await insert();
@@ -1183,7 +1183,7 @@ async function checkAltSheet(width, height = 800) {
   if ((await pics().count()) !== 2) problems.push(`${label}: Skip did not keep the image (${await pics().count()} images)`);
   else if ((await texts()).filter(Boolean).join('|') !== 'A ringed planet')
     problems.push(`${label}: Skip gave the image a text of its own (${(await texts()).join('|')})`);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await insert();
@@ -1430,7 +1430,7 @@ async function checkVideoChangeLink(width, height = 800) {
   await page.keyboard.type('My film');
   await page.waitForTimeout(300);
   const tap = (loc) => (phone ? loc.tap() : loc.click());
-  await tap(page.locator('.ProseMirror > p').first());
+  await leaveBlock(page, phone ? 'tap' : 'click');
   await page.waitForTimeout(400);
   if (await page.locator('.mo-editor-tools-context button[aria-label="Change link"]').count())
     problems.push(`${label}: Change link is on the bar while the video is not selected`);

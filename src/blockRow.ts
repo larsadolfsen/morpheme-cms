@@ -1,86 +1,35 @@
-import { motionReduced, motionTiming } from '../lib/motion';
 import { iconButtonClass } from '@theme/ui/IconButton';
 import { blockBar, type BlockRow } from './blockBar';
 
 const POINTED_MIN = 400;
 
-const SIZE = 48;
-
 let shown: { host: HTMLElement; el: HTMLElement } | null = null;
 let pointedAt: { host: HTMLElement; el: HTMLElement } | null = null;
 const drawn = new WeakMap<HTMLElement, unknown>();
 
-const anchorOf = (host: HTMLElement) =>
-  host.querySelector<HTMLElement>(':scope > .mo-site-block-card > .mo-site-block-preview') ??
-  host.querySelector<HTMLElement>(':scope > .mo-site-block-card');
+const SHIFT = '--mo-editor-row-shift';
 
-const scrollerOf = (el: HTMLElement) => {
-  for (let box = el.parentElement; box && box !== document.body; box = box.parentElement)
-    if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight) return box;
-  return null;
-};
-
-let holding: { anchor: HTMLElement; top: number; el: HTMLElement } | null = null;
-const SCROLLING = ['touchmove', 'wheel'] as const;
-const letGo = () => {
-  holding = null;
-  for (const type of SCROLLING) removeEventListener(type, letGo);
-};
-const adjust = () => {
-  if (!holding) return;
-  if (!holding.anchor.isConnected) return letGo();
-  const by = holding.anchor.getBoundingClientRect().top - holding.top;
-  if (Math.abs(by) < 0.5) return;
-  const box = scrollerOf(holding.anchor);
-  if (box) box.scrollBy({ top: by, behavior: 'instant' });
-  else window.scrollBy({ top: by, behavior: 'instant' });
-};
-const hold = (anchor: HTMLElement | null, top: number | undefined, el: HTMLElement) => {
-  if (!anchor || top === undefined) return;
-  holding = { anchor, top, el };
-  for (const type of SCROLLING) addEventListener(type, letGo, { passive: true, once: true });
-  adjust();
-  const step = () => {
-    if (holding?.el !== el) return;
-    adjust();
-    if (el.getAnimations().length) requestAnimationFrame(step);
-    else letGo();
-  };
-  requestAnimationFrame(step);
-};
-
-const grow = (el: HTMLElement, from: number, to: number, done?: () => void) => {
-  const opening = to > 0;
-  const current = parseFloat(getComputedStyle(el).marginBlockStart) || 0;
-  for (const running of el.getAnimations()) running.cancel();
-  el.style.height = `${to}px`;
-  el.style.marginBlockStart = opening ? '' : '0px';
-  const pulled = opening ? parseFloat(getComputedStyle(el).marginBlockStart) || 0 : 0;
-  if (motionReduced() || from === to) return done?.();
-  el.classList.add('mo-site-block-row-moving');
-  const run = el.animate(
-    [
-      { height: `${from}px`, marginBlockStart: `${opening && from === 0 ? 0 : current}px` },
-      { height: `${to}px`, marginBlockStart: `${pulled}px` },
-    ],
-    motionTiming('spatial', 'fast'),
-  );
-  const end = () => {
-    el.classList.remove('mo-site-block-row-moving');
-    done?.();
-  };
-  run.finished.then(end, () => {});
+const clearOfBar = () => {
+  if (!shown) return;
+  const { host, el } = shown;
+  host.style.removeProperty(SHIFT);
+  const bar = document.querySelector('.mo-editor-tools')?.getBoundingClientRect();
+  const card = host.querySelector(':scope > .mo-site-block-card')?.getBoundingClientRect();
+  if (!bar || !card) return;
+  const box = el.getBoundingClientRect();
+  if (bar.bottom <= box.top) return;
+  const below = card.bottom + (card.top - box.bottom);
+  const shift =
+    below >= bar.bottom && below + box.height <= innerHeight
+      ? below - box.top
+      : Math.min(bar.bottom - box.top, Math.max(0, card.height - box.height));
+  if (shift) host.style.setProperty(SHIFT, `${shift}px`);
 };
 
 const close = (it: { host: HTMLElement; el: HTMLElement }) => {
-  const { el } = it;
-  const now = el.getBoundingClientRect().height;
-  const anchor = anchorOf(it.host);
-  const top = anchor?.getBoundingClientRect().top;
   it.host.classList.remove('mo-site-block-has-row');
-  el.setAttribute('inert', '');
-  grow(el, now, 0, () => el.remove());
-  hold(anchor, top, el);
+  it.host.style.removeProperty(SHIFT);
+  it.el.remove();
 };
 
 function draw(el: HTMLElement, row: BlockRow, name: string) {
@@ -139,18 +88,17 @@ function syncActive() {
     const el = document.createElement('div');
     el.className = 'mo-site-block-row';
     el.setAttribute('role', 'group');
-    el.innerHTML = '<div class="mo-site-block-row-inner"></div>';
-    const anchor = anchorOf(row.host);
-    const top = anchor?.getBoundingClientRect().top;
+    el.innerHTML = '<div class="mo-site-block-row-inner mo-toolbar mo-is-floating mo-is-standard"></div>';
+    el.addEventListener('mousedown', (e) => e.preventDefault());
     (row.host.querySelector<HTMLElement>(':scope > .mo-site-block-card') ?? row.host).prepend(el);
     row.host.classList.add('mo-site-block-has-row');
     shown = { host: row.host, el };
     draw(el, row, state.name);
-    grow(el, 0, SIZE);
-    hold(anchor, top, el);
+    clearOfBar();
     return;
   }
   draw(shown.el, row, state.name);
+  clearOfBar();
 }
 
 function syncPointed() {
@@ -208,3 +156,7 @@ function sync() {
 }
 
 blockBar.subscribe(sync);
+if (typeof document !== 'undefined') {
+  document.addEventListener('scroll', clearOfBar, { capture: true, passive: true });
+  addEventListener('resize', clearOfBar);
+}

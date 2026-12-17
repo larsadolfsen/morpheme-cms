@@ -1,0 +1,6 @@
+{
+  "id": "floating-block-bar",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A selected block's tools float above it instead of pushing the page down"
+}

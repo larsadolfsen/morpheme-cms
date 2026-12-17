@@ -12,6 +12,7 @@ import {
   pressInsert,
   pressMore,
   pressTool,
+  leaveBlock,
 } from './support/shared.mjs';
 
 async function checkCardBar(width, height = 800) {
@@ -89,7 +90,7 @@ async function checkCardBar(width, height = 800) {
   if (!moved.first) problems.push(`${label}: Move up in the ⋮ did not move the card above the text`);
   if (moved.pressed !== 1 || moved.group === 'Text tools')
     problems.push(`${label}: the moved card is not selected with its tools on the bar (${JSON.stringify(moved)})`);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(500);
   const back = await page.evaluate(() => ({
     pressed: document.querySelectorAll('.mo-site-block-card[aria-pressed="true"], .mo-site-block-card-button[aria-pressed="true"]').length,
@@ -157,7 +158,7 @@ async function checkBlockBar(width, height = 800) {
   if (state.scrolls || state.pageScrolls) problems.push(`${label}: the bar or the page scrolls sideways`);
   await pressTool(page, 'Undo', phone ? 'tap' : 'click');
   await page.waitForTimeout(200);
-  await page.click('.ProseMirror > p');
+  await leaveBlock(page);
   await page.waitForTimeout(300);
   const back = await page.evaluate(() =>
     [...document.querySelectorAll('.mo-editor-tools button')].map((b) => b.getAttribute('aria-label')),
@@ -571,7 +572,7 @@ async function checkBlockDrag(width) {
     if ((await opacity('0')) !== '0') problems.push(`${label}: a touch sees the handle of a block that is not active`);
     const field = page.locator('.ProseMirror .mo-site-block').nth(1).locator('.mo-editor-inline-list-row [data-field]').first();
     for (let tries = 0; tries < 3; tries++) {
-      await field.tap({ position: { x: 8, y: 8 } });
+      await field.tap({ position: { x: 8, y: (await field.boundingBox()).height - 4 } });
       if ((await opacity('1')) === '1') break;
     }
     if ((await opacity('1')) !== '1') problems.push(`${label}: a touch does not see the handle of the active block`);
@@ -586,7 +587,7 @@ async function checkBlockDrag(width) {
     if ((await opacity('0')) !== '0')
       problems.push(`${label}: a mouse sees the handle of a block it only points at, where it covers the block's first item`);
     for (let tries = 0; tries < 3; tries++) {
-      await field.click();
+      await field.click({ position: { x: 8, y: b.height - 4 } });
       if ((await opacity('1')) === '1') break;
     }
     if ((await opacity('1')) !== '1') problems.push(`${label}: a mouse does not see the handle of the active block`);
@@ -663,7 +664,7 @@ async function checkBlockHandleCorner(width) {
       });
       if (seen.has(name)) continue;
       seen.add(name);
-      await page.locator('.ProseMirror > p').first().click();
+      await leaveBlock(page);
       await page
         .waitForFunction(() => !document.querySelector('.ProseMirror .mo-site-block-has-row'), null, { timeout: 8000 })
         .catch(() => {});
@@ -737,6 +738,9 @@ async function checkBlockHandleCorner(width) {
         .evaluate(
           (el) =>
             new Promise((done) => {
+              el.style.scrollMarginTop = '200px';
+              el.scrollIntoView({ block: 'start' });
+              el.style.removeProperty('scroll-margin-top');
               const handle = el.querySelector(':scope > .mo-site-block-handle');
               const settled = () => getComputedStyle(handle).opacity === '1' && el.getAnimations({ subtree: true }).length === 0;
               const look = () => (settled() ? done(true) : requestAnimationFrame(look));
