@@ -1954,3 +1954,75 @@ main[tabindex='-1']:focus {
   z-index: 1;
   margin: 0.5rem;
 }
+
+.mo-editor-sketch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-ref-space-200);
+  padding-block-end: 12rem;
+}
+
+.mo-editor-sketch-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mo-ref-space-100);
+}
+
+.mo-editor-sketch-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-ref-space-200);
+  padding: var(--mo-ref-space-200);
+  border-radius: var(--mo-sys-shape-corner-large);
+  background: var(--mo-sys-color-surface-container-low);
+}
+
+.mo-editor-sketch-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-ref-space-150);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mo-editor-sketch-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--mo-ref-space-100);
+}
+
+.mo-editor-sketch-divider {
+  align-self: stretch;
+  inline-size: var(--mo-comp-divider-thickness, 1px);
+  background: var(--mo-sys-color-outline-variant);
+}
+
+.mo-editor-sketch-floating {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: calc(4rem + var(--mo-ref-space-200));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mo-editor-sketch-floating > * {
+  pointer-events: auto;
+}
+
+.mo-editor-sketch-docked {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+}
+
+@media (width >= 37.5rem) {
+  .mo-editor-sketch-docked {
+    display: none;
+  }
+
+  .mo-editor-sketch-floating {
+    inset-block-end: var(--mo-ref-space-300);
+  }
+}
