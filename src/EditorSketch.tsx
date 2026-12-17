@@ -69,6 +69,8 @@ const valueAt = <K extends keyof Values>(changes: Changes, part: Part, range: Ra
 const ownAt = (changes: Changes, part: Part, range: Range) => Object.keys(changes[part][range] ?? {}).length;
 const countOn = (changes: Changes, range: Range) => (Object.keys(changes) as Part[]).reduce((n, p) => n + ownAt(changes, p, range), 0);
 
+const edgeOf = (i: number) => (ranges[i + 1] ? ranges[i + 1]!.min - 1 : MAX);
+
 const rangeText = (i: number) => {
   const r = ranges[i]!;
   const next = ranges[i + 1];
@@ -109,16 +111,14 @@ function Ruler({
             }}
             aria-label={`${rangeText(i)}${n ? `, ${say.changes(n)}` : ''}`}
             tabIndex={edge === 'start' ? 0 : -1}
-            onClick={() => onWidth(r.width)}
+            onClick={() => onWidth(edgeOf(i))}
           />
         );
         return (
           <span key={r.id} className="mo-editor-sketch-range">
             {side('start')}
             {i > 0 && side('end')}
-            <span className="mo-editor-sketch-range-label mo-type-body-large">
-              {n > 0 ? `${rangeText(i)} · ${say.changes(n)}` : rangeText(i)}
-            </span>
+            <span className="mo-editor-sketch-range-label mo-type-label-large">{rangeText(i)}</span>
             {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre - inner }} />}
             {i > 0 && <span className="mo-editor-sketch-tick" style={{ insetInlineStart: centre + inner }} />}
           </span>
@@ -357,7 +357,7 @@ function Settings({
 
 export default function EditorSketch() {
   useFocusWhile(true);
-  const [width, setWidth] = useState(390);
+  const [width, setWidth] = useState(window.innerWidth >= 600 ? 599 : 390);
   const [changes, setChanges] = useState(start);
   const [order, setOrder] = useState<Part[]>(blockOrder);
   const [selected, setSelected] = useState<Part | null>(null);

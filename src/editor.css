@@ -2378,7 +2378,7 @@ main[tabindex='-1']:focus {
 }
 
 .mo-editor-sketch-range:is(:hover, :has(:focus-visible)) .mo-editor-sketch-band {
-  background: var(--mo-sys-color-surface-container-highest);
+  background: var(--mo-sys-color-surface-container-high);
 }
 
 .mo-editor-sketch-range-label {
