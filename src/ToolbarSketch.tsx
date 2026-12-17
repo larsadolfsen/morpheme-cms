@@ -124,8 +124,8 @@ export default function ToolbarSketch() {
                       aria-label={name}
                       onClick={(e) => {
                         e.stopPropagation();
+                        setItem(block ? i : null);
                         setBlock(true);
-                        setItem(i);
                       }}
                     >
                       <SiteCard kind="filled" selected={item === i} headline={name} supporting={say.itemText} />

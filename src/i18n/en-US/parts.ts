@@ -442,7 +442,7 @@ export const parts = {
     toolbarSketch: {
       title: 'Toolbar sketch',
       intro:
-        'Three ways to show the actions of a block and of an item inside it. Tap the block, then an item. Only a sketch: no button does anything.',
+        'Three ways to show the actions of a block and of an item inside it. Tap an item once to select its block, and tap it again to select the item. Only a sketch: no button does anything.',
       variants: 'Sketch',
       variant: { switch: 'One bar that switches', two: 'Two places', both: 'One bar with both' },
       variantHint: {
