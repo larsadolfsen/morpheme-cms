@@ -40,7 +40,7 @@ Pages are built in. Every other content type comes from an app, like posts from 
 
 - **Items:** each item is a row of its own, with `Draft`, `Published`, and `Archived`, scheduling, tags, and search, as for a post
 - **Pages:** optional. A content type with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. Team members can be a content type with no pages
-- **Showing it:** any entries block [reads its entries](blocks.md#make-a-block-dynamic) when its Dynamic setting is on from the content type, or from one of its [collections](content-types.md#collections-categories-and-tags), as cards, a list, a carousel, or a table. That block is a dynamic list. An entry in any list can also [refer to](data-model.md#references) one item by `@id`
+- **Showing it:** any entries block [reads its entries](blocks.md#make-a-block-dynamic) from the content type, or from one of its [collections](content-types.md#collections-categories-and-tags), when its Dynamic setting is on, as cards, a list, a carousel, or a table. An entry in any list can also [refer to](data-model.md#references) one item by `@id`
 - **Editor:** each content type has its own screen, where a person makes, edits, and archives its items
 - **Stored entries:** a block's own entries, typed in on the page, need no content type
 
