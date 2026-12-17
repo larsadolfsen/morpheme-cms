@@ -116,7 +116,7 @@ The first restore returns a restore point of the site as it was just before, her
 - Which hosts other than Cloudflare and Turso offer restore points, and the source for each
 - A test of how long an export of a large site takes, to set the time of the daily task
 - Archives over a service's size limit, like Dropbox's 150 MB for one upload, need the service's upload sessions, which a request template can't describe yet
-- A `list` that comes in pages, which the template can't follow yet
+- A `list` that comes in pages, which the request template can't follow yet
 
 ## Open questions
 

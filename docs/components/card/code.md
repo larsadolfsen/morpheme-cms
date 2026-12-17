@@ -128,7 +128,7 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 }
 ```
 
-4. Name the templates the block may go on in the block's folder. See [Where a block may go](../../develop/blocks.md#where-a-block-may-go)
+4. Name the layouts the block may go on in the block's folder. See [Where a block may go](../../develop/blocks.md#where-a-block-may-go)
 
 ## Override a token for your block
 
@@ -168,7 +168,7 @@ The build adds `:where([data-mo-app="a4k9"])` before the selector, so the rule r
 
 ## What's missing
 
-- The file names inside an app's `blocks/<type>/` folder, and how a block declares the templates it may go on
+- The file names inside an app's `blocks/<type>/` folder, and how a block declares the layouts it may go on
 
 ## Open questions
 

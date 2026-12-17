@@ -94,7 +94,7 @@ A page in Arabic, which a theme mirrors without changing a block:
 
 - How a site stores a page's language and direction, and how the `inLanguage` field reaches `dir`
 - Which icons have a mirrored version
-- The sidebar's side as leading or trailing, where a template stores left or right today
+- The sidebar's side as leading or trailing, where a layout stores left or right today
 
 ## Open questions
 

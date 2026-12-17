@@ -40,7 +40,7 @@ The sidebar is a `WPSideBar` global. [Content types](../../develop/content-types
 | `text` | `WPSideBar` | The content: text and blocks, like a page |
 | `breakpoints` | `WPSideBar` | The changes from a window size upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 
-The sidebar shows only on a template with `sidebar: true`. See [Templates](../../develop/content-types.md#templates).
+The sidebar shows only on a layout with `sidebar: true`. See [Layouts](../../develop/content-types.md#layouts).
 
 ## Read more
 
