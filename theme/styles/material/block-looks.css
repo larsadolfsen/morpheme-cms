@@ -3,11 +3,6 @@
    must not get Material's values) after material/icon-buttons.css, in the old order of the rules. Imported one after the other in the old order, the rules
    keep their place in the layer (docs/superpowers/plans/2026-11-16-css-split.md). */
 @layer components {
-  /* "Steps": the numbers in the primary container. */
-  .mo-block-steps__step-number {
-    background: var(--mo-sys-color-surface-container-high);
-    color: var(--mo-sys-color-primary);
-  }
   .mo-block-cards__card-picture {
     border-radius: var(--mo-comp-elevated-card-container-shape);
   }
@@ -17,7 +12,13 @@
 
   /* Panels and the cards of testimonials and prices: outlined, filled and elevated cards (their variables above). A
      list in a panel reaches out to its sides, so its items' text is in line with the panel's. */
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-list {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-list {
     margin-inline: -1rem;
   }
   /* No quotation mark: a glyph of the font, not one of the theme's icons. */

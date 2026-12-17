@@ -1,0 +1,6 @@
+{
+  "id": "item-bar",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An item's tools float above it, and Select block goes up to the whole block"
+}

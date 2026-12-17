@@ -19,7 +19,7 @@ const SECTIONS = process.env.CONTRAST_SECTIONS
   ? process.env.CONTRAST_SECTIONS.split(',')
   : TARGET_ONLY
     ? ['surface']
-    : ['surface', 'primary', 'secondary', 'tertiary'];
+    : ['surface', 'primary-container', 'secondary-container', 'tertiary-container'];
 const SIZES = [
   [375, 740],
   [1280, 900],
@@ -151,7 +151,7 @@ const scan = `(root) => {
   const push = (el, kind, front, back, min, extra) => {
     const blockEl = el.closest('[data-block], .mo-is-in-text, .mo-site-block-inline');
     const r = extra.ratioOverride ?? ratio(over(front, back), back);
-    records.push({ block: blockOf(el), variant: variantOf(el, blockEl), section: sectionOf(el), kind, fg: hex(over(front, back)), bg: hex(back), ratio: r, min, text: (extra.text ?? '').slice(0, 40), manual: extra.manual, part: extra.part, card: !!el.closest('.mo-card'), tag: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.split(/\\s+/)[0] : '') });
+    records.push({ block: blockOf(el), variant: variantOf(el, blockEl), section: sectionOf(el), kind, fg: hex(over(front, back)), bg: hex(back), ratio: r, min, text: (extra.text ?? '').slice(0, 40), manual: extra.manual, part: extra.part, card: !!el.closest(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)'), tag: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.split(/\\s+/)[0] : '') });
   };
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const seen = new Set();
@@ -407,13 +407,13 @@ try {
             await openEditor(editor, site);
             await editor.goto(`${site}/editor/#${PAGE}`);
             if (density) await editor.evaluate(setDensity, density);
-            await editor.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 60_000 }).catch(() => {});
+            await editor.waitForSelector('.ProseMirror [data-section-color="tertiary-container"]', { timeout: 60_000 }).catch(() => {});
             await editor.addStyleTag({
               content: '*,*::before,*::after{transition:none!important;animation:none!important}',
             });
             if (!(await editor.$('.ProseMirror'))) {
               await editor.reload();
-              await editor.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 120_000 });
+              await editor.waitForSelector('.ProseMirror [data-section-color="tertiary-container"]', { timeout: 120_000 });
             }
             await editor.mouse.move(0, 0);
             await settled(editor);

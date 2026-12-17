@@ -31,7 +31,7 @@ The header is a `header` element, so it's the page's banner landmark. The main m
 </header>
 ```
 
-While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. Inside another component, the active indicator takes the text color and the track and stop indicator are left out:
+While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. The bar keeps the progress indicator's Material 3 colors: the active indicator is primary and the track is secondary container.
 
 ```html
 <header class="mo-app-bar mo-is-small">

@@ -20,6 +20,7 @@ The Link checker app shows the links between a site's pages and the ones that ar
 
 - **Its page in the editor:** for each page, the pages that link to it, and every link that leads nowhere
 - **Data:** it reads the published pages and their links, and stores nothing of its own
+- **Content checks:** it fills in the `brokenLink` check, so an assistant finds broken links with the MCP server's `check_content`. See [Content checks](../develop/content-checks.md)
 
 ## Replace it
 
@@ -28,6 +29,7 @@ The job is `link-checker`, and one app does it at a time. A link checker keeps n
 ## Read more
 
 - [Apps](../develop/apps.md), for how an app is built, installed, and replaced
+- [Content checks](../develop/content-checks.md), for the checks an assistant can run, broken links included
 
 ## What's missing
 

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { blockHtml } from '../lib/blocks.mjs';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
 globalThis.window = dom.window;
@@ -76,8 +77,7 @@ test('the marker comes before a label above the H1', async () => {
 });
 
 test('a label before a block stays a label and comes back byte for byte', async () => {
-  const text =
-    '<p class="mo-type-label-medium">How it works</p>\n\n<div data-block="steps" data-props="{&quot;items&quot;:[{&quot;title&quot;:&quot;One&quot;}]}"></div>\n';
+  const text = `<p class="mo-type-label-medium">How it works</p>\n\n${blockHtml('steps', { items: [{ title: 'One' }] })}\n`;
   const { saved, nodes } = await through(text);
   assert.equal(saved, text);
   assert.ok(nodes.includes('eyebrow'));
@@ -95,7 +95,7 @@ test('a block with a label of its own is read as a label line before the block, 
   const old =
     '<div data-block="steps" data-props="{&quot;eyebrow&quot;:&quot;How it works&quot;,&quot;heading&quot;:&quot;Three steps&quot;}"></div>\n';
   const { saved, nodes } = await through(old);
-  assert.equal(saved, '<p class="mo-type-label-medium">How it works</p>\n\n## Three steps\n\n<div data-block="steps"></div>\n');
+  assert.equal(saved, `<p class="mo-type-label-medium">How it works</p>\n\n## Three steps\n\n${blockHtml('steps')}\n`);
   assert.ok(nodes.includes('eyebrow'));
 });
 

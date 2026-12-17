@@ -66,7 +66,7 @@ async function checkListLeftEdge(width) {
       const row = ul.querySelector('.mo-list__item-container');
       if (!row) continue;
       const lead = row.querySelector('.mo-list__item-leading-icon, .mo-list__item-leading') ?? row.querySelector('.mo-list__item-content');
-      const filled = ul.classList.contains('mo-list__segmented');
+      const filled = ul.classList.contains('mo-is-segmented');
       out.rows.push({
         kind: filled ? 'segmented' : 'plain',
         container: (filled ? ul.querySelector('li') : row).getBoundingClientRect().left,
@@ -111,7 +111,7 @@ async function checkListLeftEdge(width) {
     await animationsSettled(page);
     verify('on the site', await page.evaluate(measure, 'main .mo-prose'));
     if (width < 600) {
-      const row = page.locator('main .mo-prose ul.mo-block-list:not(.mo-list__segmented) a.mo-list__item-container').first();
+      const row = page.locator('main .mo-prose ul.mo-block-list:not(.mo-is-segmented) a.mo-list__item-container').first();
       await row.hover();
       await page.waitForTimeout(400);
       const radius = await row.evaluate(
@@ -318,7 +318,7 @@ async function checkChevronRows(width) {
     const corners = await page
       .waitForFunction(
         ([h]) => {
-          const lis = [...document.querySelectorAll('.mo-editor-inline-list-host')[h].querySelectorAll('.mo-list__expand > li')];
+          const lis = [...document.querySelectorAll('.mo-editor-inline-list-host')[h].querySelectorAll('.mo-is-expand > li')];
           const r = (li) => {
             const c = getComputedStyle(li);
             return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius].map(parseFloat);
@@ -362,6 +362,7 @@ async function checkChevronRows(width) {
     await page.keyboard.press('Space');
     await page.waitForTimeout(500);
     await shut().catch(() => problems.push(`${label} ${name}: Space on the focused row does not close it`));
+    await row.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const edge = await head.boundingBox();
     await page.mouse.click(edge.x + 2, edge.y + edge.height / 2);
     await shown().catch(() => problems.push(`${label} ${name}: a tap on the row's surface does not open it`));
@@ -1205,9 +1206,9 @@ async function checkListRowColors() {
       await page.goto(`${site}/`);
       const got = await page.evaluate(() => {
         const out = {};
-        for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+        for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
-          section.className = 'mo-text-section mo-is-' + color;
+          section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML =
             '<div class="mo-prose"><h1>H1</h1><p>Text</p></div><div class="mo-list mo-block-list"><a class="mo-list__item-container" href="#"><span class="mo-list__item-leading mo-list__item-leading-icon"><svg viewBox="0 0 10 10"></svg></span><span class="mo-list__item-content"><span class="mo-list__item-headline">Heading</span><span class="mo-list__item-supporting">Text</span></span><span class="mo-list__item-trailing"><svg viewBox="0 0 10 10"></svg></span></a></div>';
           document.querySelector('main').append(section);
@@ -1245,7 +1246,7 @@ async function checkChecklistMarks() {
       const page = await browser.newPage({ viewport: { width, height: 740 }, colorScheme: scheme, locale: 'en-US' });
       page.on('pageerror', (e) => problems.push(`${width}px ${scheme} check list: ${e.message}`));
       const path = 'src/content/pages/check-list-marks.md';
-      const text = ['surface', 'primary', 'secondary', 'tertiary']
+      const text = ['surface', 'primary-container', 'secondary-container', 'tertiary-container']
         .map(
           (c) =>
             `<div data-section="${c}"></div>\n\n## ${c} section\n\n- [x] Photos are resized for every screen\n- [x] Every page has a Content Security Policy`,
@@ -1274,9 +1275,9 @@ async function checkChecklistMarks() {
       await page.goto(`${site}/`);
       const onSite = await page.evaluate(`(() => { ${ratioOf}
         const out = {};
-        for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+        for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
-          section.className = 'mo-text-section mo-is-' + color;
+          section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML = '<div class="mo-prose"><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> Photos are resized</li></ul></div>';
           document.querySelector('main').append(section);
           const mark = section.querySelector('input');
@@ -1300,7 +1301,7 @@ async function checkExpandList(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const list = page.locator('ul.mo-list.mo-list__expand.mo-block-accordion__segmented:has(> li:nth-child(2))').first();
+  const list = page.locator('ul.mo-list.mo-is-expand.mo-is-segmented:has(> li:nth-child(2))').first();
   if (!(await list.count())) {
     problems.push(`${label}: no segmented List with expand and two items on the Blocks pages`);
     return page.close();
@@ -1372,7 +1373,7 @@ async function checkSectionsOnLoad(width, height) {
     const sections = await page.$$eval('section[data-fold-section]', (els) =>
       els.map((el) => {
         const head = document.getElementById(el.getAttribute('aria-labelledby') ?? '');
-        const button = el.querySelector(':scope > ul.mo-list__expand button[aria-expanded]');
+        const button = el.querySelector(':scope > ul.mo-is-expand button[aria-expanded]');
         return {
           title: head?.textContent.trim() ?? '',
           button: !!button,
@@ -1456,13 +1457,13 @@ async function checkOpenPlainExpand(width) {
     problems.push(`${label}: the demo's Lists page (/blocks/lists/) did not open`);
     return page.close();
   }
-  const plain = page.locator('.mo-block-accordion:not(.mo-block-accordion__segmented):has(> li:nth-child(3))').first();
+  const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) {
     problems.push(`${label}: no plain Expandable list with three items on the Lists page`);
     return page.close();
   }
   const segmentedSurface = await page.evaluate(() => {
-    const li = document.querySelector('.mo-block-accordion__segmented > li');
+    const li = document.querySelector('.mo-is-expand.mo-is-segmented > li');
     return li ? getComputedStyle(li).backgroundColor : null;
   });
   const items = plain.locator(':scope > li > details.mo-list__item-expand');
@@ -1504,7 +1505,7 @@ async function checkListColumnsLook(width) {
     return page.close();
   }
   const columns = await page.evaluate(() => {
-    const list = document.querySelector('.mo-list__segmented.mo-block-list:not([data-columns="one"]):has(> li:nth-child(3))');
+    const list = document.querySelector('.mo-is-segmented.mo-block-list:not([data-columns="one"]):has(> li:nth-child(3))');
     if (!list) return null;
     const tops = [...list.children].map((li) => Math.round(li.getBoundingClientRect().top));
     return {
@@ -1536,7 +1537,7 @@ async function checkListColumnsLook(width) {
         problems.push(`${label}: with ${columns.count} columns, row ${i + 1}'s top and bottom left corners are ${r}, not ${want[i]}`);
     });
   }
-  const plain = page.locator('.mo-block-accordion:not(.mo-block-accordion__segmented):has(> li:nth-child(3))').first();
+  const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) problems.push(`${label}: no plain Expandable list with three items`);
   else {
     await plain.scrollIntoViewIfNeeded();
@@ -1660,7 +1661,7 @@ async function checkPageRowsList(width, height) {
         const first = items[0] && getComputedStyle(items[0]);
         const last = items.at(-1) && getComputedStyle(items.at(-1));
         return {
-          segmented: ul.classList.contains('mo-list__segmented'),
+          segmented: ul.classList.contains('mo-is-segmented'),
           divided: ul.classList.contains('mo-list__dividers-middle-inset'),
           gap: parseFloat(s.rowGap) || 0,
           count: items.length,
@@ -1773,7 +1774,7 @@ async function checkPageRowsList(width, height) {
         .map((li) => li.querySelector('.mo-list__item-container'))
         .filter((c) => c && c !== parent && left(c) > left(parent) - 1 && left(c) !== null);
       const plainLists = [...document.querySelectorAll('main .mo-editor-section > ul')].filter(
-        (ul) => !ul.classList.contains('mo-list__segmented') || ul.classList.contains('mo-list__dividers-middle-inset'),
+        (ul) => !ul.classList.contains('mo-is-segmented') || ul.classList.contains('mo-list__dividers-middle-inset'),
       ).length;
       return parent ? { parent: left(parent), child: kids.length ? left(kids[0]) : null, plainLists } : null;
     });

@@ -24,11 +24,6 @@ const tokens = {
   '--mo-sys-elevation-level3-color': 'var(--mo-sys-color-surface-container-high, var(--mo-comp-block-surface))',
   '--mo-sys-elevation-level4-color': 'var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-surface))',
   '--mo-sys-elevation-level5-color': 'var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-surface))',
-  '--mo-sys-elevation-level1-rest-shadow': 'var(--mo-sys-elevation-level0-shadow)',
-  '--mo-sys-elevation-level2-rest-shadow': 'var(--mo-sys-elevation-level0-shadow)',
-  '--mo-sys-elevation-level3-rest-shadow': 'var(--mo-sys-elevation-level0-shadow)',
-  '--mo-sys-elevation-level4-rest-shadow': 'var(--mo-sys-elevation-level0-shadow)',
-  '--mo-sys-elevation-level5-rest-shadow': 'var(--mo-sys-elevation-level0-shadow)',
 };
 
 for (const [name, value] of Object.entries(tokens)) {
@@ -37,10 +32,22 @@ for (const [name, value] of Object.entries(tokens)) {
   });
 }
 
+const materialRef = read('./tokens/material/ref.css');
+for (let level = 0; level <= 5; level++) {
+  test(`Material's tokens declare level ${level}'s shadow once, and ui's tokens none`, () => {
+    assert.equal(count(materialRef, `  --mo-sys-elevation-level${level}-shadow:`), 1);
+    assert.equal(count(read('./tokens/ui/ref.css'), `--mo-sys-elevation-level${level}-shadow:`), 0);
+  });
+  if (level > 0)
+    test(`Material's tokens declare level ${level}'s rest shadow once, as no shadow`, () => {
+      assert.equal(count(materialRef, `  --mo-sys-elevation-level${level}-rest-shadow: var(--mo-sys-elevation-level0-shadow);\n`), 1);
+    });
+}
+
 const surfaces = [
   ['elevated button', 'background: var(--mo-comp-button-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
   ['elevated chip', 'background: var(--mo-comp-chip-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
-  ['elevated card', 'background: var(--mo-comp-card-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
+  ['elevated card', 'background: var(--mo-comp-elevated-card-container-color, var(--mo-sys-elevation-level1-color));', 1],
   ['outlined card', 'background: var(--mo-comp-outlined-card-container-color, var(--mo-sys-elevation-level0-color));', 1],
   ['dialog (also date and time picker)', 'background: var(--mo-comp-dialog-surface, var(--mo-sys-elevation-level3-color));', 1],
   [
@@ -218,14 +225,10 @@ test('global.css puts the menu on the lowest surface container with the level 2 
   assert.equal(count(globalCss, '  --mo-comp-menu-container-elevation: var(--mo-sys-elevation-level2-shadow);\n'), 1);
 });
 
-test('global.css keeps the extended FAB lines in the navigation drawer', () => {
-  assert.equal(
-    count(
-      globalCss,
-      '  --mo-comp-fab-shadow: var(--mo-sys-elevation-level1-shadow);\n  --mo-comp-fab-hover-shadow: var(--mo-sys-elevation-level2-shadow);\n',
-    ),
-    1,
-  );
+test('the extended FAB in the navigation drawer has no shadow of its own: level 3, and 4 when pointed at, as everywhere', () => {
+  assert.equal(count(globalCss, '.mo-navigation-drawer > .mo-extended-fab {\n  --mo-comp-fab-shadow'), 0);
+  assert.equal(count(globalCss, '  --mo-comp-fab-shadow: var(--mo-sys-elevation-level3-shadow);\n'), 1);
+  assert.equal(count(globalCss, '  --mo-comp-fab-hover-shadow: var(--mo-sys-elevation-level4-shadow);\n'), 1);
 });
 
 const classCss = read('./elevation.css');

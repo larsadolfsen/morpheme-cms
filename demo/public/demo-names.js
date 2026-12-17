@@ -34,7 +34,7 @@
     ['.mo-chip__set', () => 'ChipSet'],
     ['.mo-chip', named('Chip', 'chip')],
     ['.mo-list__item-container', (el) => `ListItem · ${[...el.classList].find((c) => /^mo-list__item-(one|two|three)-line$/.test(c))?.slice(14) ?? 'one-line'}`],
-    ['.mo-list', (el) => (el.classList.contains('mo-list__segmented') ? 'List · segmented' : 'List')],
+    ['.mo-list', (el) => (el.classList.contains('mo-is-segmented') ? 'List · segmented' : 'List')],
     ['.mo-carousel', () => 'Carousel'],
     ['.mo-text-field', named('TextField', 'text-field')],
     ['.mo-switch', () => 'Switch'],

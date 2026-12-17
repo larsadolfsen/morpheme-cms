@@ -1,7 +1,10 @@
+import { factsOf } from '../../../lib/itemFacts.mjs';
+import { siteLocale } from '../../i18n';
 import type { BlockData } from '../../blocks';
 import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
+import { containerColorOf } from '../../containerColor';
 import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
 import { textOf, type Button } from '../buttons/fields';
@@ -34,6 +37,8 @@ export type CardsView = {
   items: LinkCard[];
 };
 
+const secondaryLine = (card: LinkCardProps) => [card.subhead, ...factsOf(card.itemType, card, siteLocale)].filter(Boolean).join(' · ');
+
 export type LinkCardProps = {
   icon?: string;
   iconColor?: string;
@@ -44,6 +49,14 @@ export type LinkCardProps = {
   subhead?: string;
   text?: string;
   href?: string;
+  itemType?: string;
+  price?: number;
+  priceCurrency?: string;
+  unitText?: string;
+  startDate?: string;
+  location?: string;
+  datePublished?: string;
+  author?: string;
   buttons?: Button[];
   divider?: boolean;
 };
@@ -75,7 +88,7 @@ export const cardsOf = (
       ...(media === 'image' && card.image ? { image: imageOfCard(card, blockRatio, how.image), ratio: blockRatio } : {}),
       ...(video ? { video } : {}),
       title: card.title,
-      ...(card.subhead ? { subhead: card.subhead } : {}),
+      ...(secondaryLine(card) ? { subhead: secondaryLine(card) } : {}),
       text: card.text ?? '',
       ...(media !== 'video' && card.href ? { href: card.href } : {}),
       buttons,
@@ -93,7 +106,7 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unkn
 
 export const viewOf: ViewOf<CardsView> = (props, data) => ({
   design: props.design || undefined,
-  color: props.design === 'filled' ? props.color || undefined : undefined,
+  color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
   more: sharedIn(data.site, 'cards', shared.values).more,
   items: shownCards(props.items ?? [], data, props.media, ratioProp(props)),
 });

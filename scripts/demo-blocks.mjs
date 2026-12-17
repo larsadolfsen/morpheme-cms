@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fromItemList, isItemList } from '../lib/itemList.mjs';
+import { CONTAINER_COLORS } from '../lib/color-pairs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -54,7 +56,7 @@ export function offeredValues(source, name) {
 
 export const styleChecks = [
   ['cards', 'design', ''],
-  ['cards', 'color', ''],
+  ['cards', 'color', '', undefined, ['', ...CONTAINER_COLORS]],
   ['cards', 'media', 'icon'],
   ['carousel', 'layout', 'multi-browse'],
   ['carousel', 'design', ''],
@@ -69,7 +71,8 @@ export const styleChecks = [
 const propsOf = (text, type) =>
   [...text.matchAll(/data-block="([^"]+)" data-props="([^"]*)"/g)]
     .filter((m) => m[1] === type)
-    .map((m) => JSON.parse(m[2].replaceAll('&quot;', '"').replaceAll('&amp;', '&')));
+    .map((m) => JSON.parse(m[2].replaceAll('&quot;', '"').replaceAll('&amp;', '&')))
+    .map((props) => (isItemList(props) ? fromItemList(type, props) : props));
 
 export function styleProblems(text, dir = join(root, 'src/standard')) {
   const problems = [];
@@ -80,9 +83,9 @@ export function styleProblems(text, dir = join(root, 'src/standard')) {
   for (const k of kinds) {
     if (!buttons.some((b) => (b.kind ?? 'filled') === k)) problems.push(`The Buttons example shows no "${k}" button.`);
   }
-  for (const [type, prop, empty, source] of styleChecks) {
+  for (const [type, prop, empty, source, offered] of styleChecks) {
     const file = join(dir, source ?? join(type, 'index.tsx'));
-    const values = existsSync(file) ? offeredValues(readFileSync(file, 'utf8'), prop) : [];
+    const values = offered ?? (existsSync(file) ? offeredValues(readFileSync(file, 'utf8'), prop) : []);
     if (!values.length) {
       problems.push(`No options found for "${prop}" of "${type}" in its code; fix styleChecks (scripts/demo-blocks.mjs).`);
       continue;
@@ -113,6 +116,7 @@ export const blockPages = {
   'image-grid': { title: 'Image grid', kind: 'special', types: ['imagegrid'] },
   video: { title: 'Video', kind: 'special', types: ['video'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
+  'item-types': { title: 'Item types', kind: 'sections', types: [] },
 };
 
 const pagesDir = join(root, 'demo/src/content/pages');
@@ -203,7 +207,7 @@ export function pageProblems({ index, pages }, registry = blockPages, check = { 
     if (!index.includes(`/blocks/${slug}/`))
       problems.push(`The Blocks index does not list the "${registry[slug].title}" page (/blocks/${slug}/).`);
   for (const [, type, props = ''] of examplesOf(index)) {
-    const hrefs = [...props.matchAll(/&quot;href&quot;:&quot;([^&]*)&quot;/g)].map((m) => m[1]);
+    const hrefs = [...props.matchAll(/&quot;(?:href|url)&quot;:&quot;([^&]*)&quot;/g)].map((m) => m[1]);
     if (type !== 'list' || !hrefs.length || hrefs.some((href) => !slugs.some((slug) => href === `/blocks/${slug}/`)))
       problems.push(`The Blocks index shows an example of "${type}"; it only lists the pages (a List of links).`);
   }

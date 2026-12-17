@@ -50,6 +50,7 @@ export type InlineSpec = {
   blockMedia?: string[];
   itemMedia?: string;
   onItem?: string[];
+  typed?: string[];
   kept?: string[];
   settings?: string[];
   barLink?: boolean;
@@ -73,6 +74,7 @@ export type InlineSpec = {
     settings?: string;
     icon?: string;
     changeLink?: string;
+    type?: string;
   };
 };
 

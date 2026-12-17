@@ -27,7 +27,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 - **Insert menu:** adds a block. Each [component](../../../docs/develop/blocks.md#components) is its own choice, such as Filled card or Data table
 - **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there. Settings open in a [standard side sheet](../../../docs/components/side-sheet/standard.md) beside the page from medium up, so the page stays visible and shows the result as you change it. On compact they open in a [full-screen dialog](../../../docs/components/dialog/full-screen.md)
 - **Move:** a block has a handle. Drag it to move the block, or press Move up or Move down, which also work from the keyboard and tell a screen reader the block's new place, such as "Card moved to place 2 of 5"
-- **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the template allows another), Hide or Show on the site, Remove, Copy style and Paste style, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks. Copy style takes a block's settings, such as its `componentType`, `columnSpan`, and the changes in `breakpoints`, and Paste style puts them on the selected blocks of the same kind. Neither touches the blocks' content
+- **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the layout allows another), Hide or Show on the site, Remove, Copy style and Paste style, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks. Copy style takes a block's settings, such as its `componentType`, `columnSpan`, and the changes in `breakpoints`, and Paste style puts them on the selected blocks of the same kind. Neither touches the blocks' content
 - **First run:** while the site has no page or post, the start screen shows a card with the first things to do, such as writing a page or a post. It goes away when one exists, and you can close it
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../../../docs/develop/media.md#every-image-is-an-imageobject)
 
@@ -38,17 +38,17 @@ The editor's main menu:
 | Menu | Opens |
 | :--- | :--- |
 | Dashboard | The start screen |
-| Content | Pages (All pages, Templates), Promotion, Tags, Files |
-| One menu per [content type from an app](../../../docs/develop/apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Templates, Collections, and Categories when its type has them |
+| Content | Pages (All pages, Layouts), Promotion, Tags, Files |
+| One menu per [content type from an app](../../../docs/develop/apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Layouts, Collections, and Categories when its type has them |
 | Business | The business's details |
 | Style | The theme, colors, and icons |
-| Globals | Header, Menu, Mobile menu, Footer, Sidebar, FAB, [Saved blocks](#saved-blocks) |
+| Globals | Header, Menu, Mobile menu, Footer, Sidebar, FAB, [Templates](#templates) |
 | Apps | Store, Connectors, Plugins, Themes |
 | Settings | The site's settings, and Backups |
 
 - **Content types:** each one, like Blog from the [Blog](../../../docs/apps/blog.md) app, has its own menu, which comes and goes with its app
 
-- **Templates:** a type's [templates](../../../docs/develop/content-types.md#templates), and the pages an app adds once, like a checkout under Products
+- **Layouts:** a type's [layouts](../../../docs/develop/content-types.md#layouts), and the pages an app adds once, like a checkout under Products
 - **Collections:** a type's [collections](../../../docs/develop/content-types.md#collections-categories-and-tags), each with its own page
 - **Categories:** only for a type that schema.org gives a category, in `category`, like `Product`, or `recipeCategory` on `Recipe`. A post has none
 - **Tags:** one list for the whole site, so a tag like "vegan" can be on posts and recipes alike
@@ -64,26 +64,29 @@ You edit every window size, mobile first. A window-size switcher above the page 
 
 This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Breakpoints](../../../docs/foundations/layout/breakpoints/overview.md#block-breakpoints).
 
-- **Sidebar:** you can edit it, but it shows only on a template with `sidebar: true`. The template's settings have the switch
+- **Sidebar:** you can edit it, but it shows only on a layout with `sidebar: true`. The layout's settings have the switch
+
+## Layouts
+
+Each content type's **Layouts** lists its [layouts](../../../docs/develop/content-types.md#layouts), like **Recipes › Layouts**.
+
+- **Edit:** a layout opens like a page, with one of its items filled in
+- **Default:** you choose one layout per type as the default
+- **New:** you add another layout for a type, like one for gift cards
+- **In use:** each layout shows how many items use it
+- **Who may edit:** a person with the `globals` permission, because a layout changes every page that uses it. A writer can still pick a layout for their own item
 
 ## Templates
 
-Each content type's **Templates** lists its [templates](../../../docs/develop/content-types.md#templates), like **Recipes › Templates**.
+**Globals › Templates** holds [templates](../../../docs/develop/templates.md): one or more blocks saved to reuse, like "Opening hours" or "Pricing cards". Apps and themes can add some too.
 
-- **Edit:** a template opens like a page, with one of its items filled in
-- **Default:** you choose one template per type as the default
-- **New:** you add another template for a type, like one for gift cards
-- **In use:** each template shows how many items use it
-- **Who may edit:** a person with the `globals` permission, because a template changes every page that uses it. A writer can still pick a template for their own item
-
-## Saved blocks
-
-**Globals › Saved blocks** holds blocks you saved with their content, like "Opening hours" or "Pricing cards".
-
-- **Save:** any block on a page can be saved under a name
-- **Insert:** a saved block is offered in the insert menu, and inserting it places a copy that you change on that page alone
-- **Stored:** a saved block is a block row of its own, with no page
-- **Where it may go:** the same templates as the block it was made from. See [Where a block may go](../../../docs/develop/blocks.md#where-a-block-may-go)
+- **Save:** select one or more blocks and choose **Save as template**, which asks for a name and replaces the blocks on the page with a copy of the new template. Only a person with `globals` can
+- **Insert:** the insert menu offers templates beside the blocks, and only where every block in the template may go. Inserting places a linked copy
+- **Marker:** a copy shows a small link badge with the template's name, and a block or the text that is changed only on this copy shows a changed marker
+- **Editing a copy:** the first edit of a part asks **Only here** or **Everywhere**, and remembers the choice for the rest of the editing session. The block menu has **Edit template**, **Reset to template** on a marked part, and **Unlink**
+- **Everywhere:** needs `globals`. A writer without it sees only **Only here** and **Unlink**
+- **In use:** each template shows how many pages have a copy, with their names, and can't be archived until none do
+- **Stored:** see the [Templates](../../../docs/develop/templates.md) page
 
 ## Save and publish
 
@@ -92,7 +95,7 @@ Each content type's **Templates** lists its [templates](../../../docs/develop/co
 - **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good
 - **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/develop/data-model.md#status)
 - **Publish:** puts your latest version on the site, and the change shows within seconds
-- **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
+- **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a layout, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
 - **Scheduled:** a published page with a future `datePublished` appears at that time
 - **Scheduled change:** on a live page, **Schedule** saves your changes to publish at a date and time you pick, like new prices from 1 January. The page lists its scheduled changes, and you can move or cancel each one. See [Drafts and history](../../../docs/develop/data-model.md#drafts-and-history)
 

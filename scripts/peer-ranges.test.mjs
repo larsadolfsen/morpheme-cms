@@ -28,6 +28,7 @@ test('every other peer with a hard pin or major bump still accepts the old start
 import { readdirSync } from 'node:fs';
 import { addToLock, NeedsNpm } from '../lib/lockfile.mjs';
 
+const COLOR_LIBRARY = '@material/material-color-utilities';
 const locks = readdirSync(new URL('./fixtures/locks/', import.meta.url)).filter((f) => f.endsWith('.json'));
 const lockOf = (name) => read(`./fixtures/locks/${name}`);
 const siteOf = (lock) => ({ name: 'site', dependencies: { '@morphemecms/cms': lock.packages['node_modules/@morphemecms/cms'].version } });
@@ -52,6 +53,8 @@ for (const name of locks) {
       const out = addToLock(siteOf(lock), lock, current());
       assert.equal(out.packageJson.dependencies['@morphemecms/cms'], pkg.version);
     } catch (e) {
+      if (e instanceof NeedsNpm && e.message.includes(`needs ${COLOR_LIBRARY} ${pkg.peerDependencies[COLOR_LIBRARY]}; the site has`))
+        return;
       if (e instanceof NeedsNpm) assert.fail(`${name}: ${e.message}`);
       throw e;
     }

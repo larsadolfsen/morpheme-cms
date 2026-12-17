@@ -37,21 +37,34 @@
   /* A video without a still has no tint of its own in a card: the card's surface is already a tone (in a coloured section a veil), and two veils
      over each other left the title at 3.8:1. */
   .mo-prose
-    :is(.mo-block-cards__card-video, .mo-block-cards__card .mo-card__media-slot)
+    :is(
+      .mo-block-cards__card-video,
+      .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)
+    )
     .mo-block-video__facade:not(.mo-block-video__facade-still) {
     background: transparent;
   }
   /* In a card the video is its media: flush against the card's top and sides (the card's wrapper clips the corners), none of the text's margin
      above or below it, which left a gap over the still. */
   .mo-prose
-    :is(.mo-block-cards__card-video, .mo-block-cards__card .mo-card__media-slot, .mo-block-carousel__item-media)
+    :is(
+      .mo-block-cards__card-video,
+      .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot),
+      .mo-block-carousel__item-media
+    )
     .mo-block-video__facade {
     margin-block: 0;
     border-radius: 0;
   }
   /* The played video (the iframe that takes the link's place, Base.astro) keeps the still's box: the text's margin around an iframe and its corners
      (.mo-prose iframe, base.css and global.css) would make the card grow when the video starts. */
-  .mo-prose :is(.mo-block-cards__card-video, .mo-block-cards__card .mo-card__media-slot, .mo-block-carousel__item-media) iframe {
+  .mo-prose
+    :is(
+      .mo-block-cards__card-video,
+      .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot),
+      .mo-block-carousel__item-media
+    )
+    iframe {
     display: block;
     margin-block: 0;
     border-radius: 0;
@@ -246,19 +259,9 @@
 
   /* A word in the accent's or the quiet text's colour (above) on a section with the accent as its background would not
    be read: there it has the section's text colour. */
-  :is(
-      :where(.mo-text-section).mo-is-primary,
-      :where(.mo-text-section).mo-is-secondary,
-      :where(.mo-text-section).mo-is-tertiary,
-      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
-    )
+  :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface))
     :is(.mo-has-accent-color, .mo-has-muted-color),
-  :is(
-      :where(.mo-text-section).mo-is-primary,
-      :where(.mo-text-section).mo-is-secondary,
-      :where(.mo-text-section).mo-is-tertiary,
-      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
-    )
+  :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface))
     :is(.mo-has-accent-color, .mo-has-muted-color)
     :is(strong, em, a) {
     color: inherit;

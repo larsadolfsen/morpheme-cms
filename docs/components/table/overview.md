@@ -30,8 +30,8 @@ There is one data table variant.
 
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
-| Column header | The part's name | A `th` with `scope="col"` |
-| Name | `name` | A column, linked when the `item` has a `url` |
+| Column header | The part's name, and `firstColumnHeader` for the first column | A `th` with `scope="col"` |
+| Name | `name` | The first column and the row header, a `th` with `scope="row"`, linked when the `item` has a `url` |
 | Description | `description` | A column |
 | Price | `offers` | The price, the unit, and the currency |
 | Extra values | `additionalProperty` | One column each |

@@ -141,7 +141,7 @@ export default function InlineCarousel({
     return () => removeEventListener('resize', read);
   }, [layout, items.length, widest]);
   const type: CardKind = cardKinds.find((k) => k === props.design) ?? 'outlined';
-  const colored = type === 'filled' && props.color ? `mo-block-carousel__${props.color}` : undefined;
+  const colored = type === 'filled' && props.color ? `mo-block-carousel__${props.color} mo-is-colored` : undefined;
   const more = String(sharedIn(data.site, 'carousel', shared.values).more);
   const patch = (i: number, p: Item) =>
     onChange({
@@ -309,7 +309,7 @@ export default function InlineCarousel({
           );
           const cardMedia =
             one?.media === 'image' && one.image ? (
-              <CardMedia ratio={ratioOf(one.ratio)}>
+              <CardMedia kind={type} ratio={ratioOf(one.ratio)}>
                 <img
                   src={one.image.src}
                   srcSet={one.image.srcset}

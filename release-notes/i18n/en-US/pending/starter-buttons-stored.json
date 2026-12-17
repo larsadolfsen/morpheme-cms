@@ -1,0 +1,6 @@
+{
+  "id": "starter-buttons-stored",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A new site's home page stores its buttons in the new data model, so saving it in the editor changes nothing"
+}

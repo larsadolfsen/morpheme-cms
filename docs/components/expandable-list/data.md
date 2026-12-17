@@ -22,7 +22,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
 | `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `bolt` |
 | `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
-| `containerColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary-container` |
+| `containerColor` | `ListItem` | Text | No | A container color from [Color pairs](../../develop/data-model.md#color-pairs), like `tertiary-container` |
 | `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Question` for a question with its answer in `description` |
 | `name` | `item` | Text | Yes | The label text, as plain text |
 | `disambiguatingDescription` | `item` | Text | No | The overline, one short line |

@@ -8,4 +8,4 @@ title: "Home"
 
 A short text about the site goes here.
 
-<div data-block="buttons"></div>
+<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;}"></div>

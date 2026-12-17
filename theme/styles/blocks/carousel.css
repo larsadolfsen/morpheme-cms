@@ -89,7 +89,7 @@
     height: 100%;
     overflow: hidden;
     border-radius: var(--mo-comp-carousel-item-container-shape, var(--mo-sys-shape-corner-extra-large));
-    background: var(--mo-comp-carousel-item-surface, var(--mo-comp-block-tint));
+    background: var(--mo-comp-carousel-item-container-color, var(--mo-comp-block-tint));
     color: var(--mo-comp-theme-on-scrim-colour);
     text-decoration: none;
   }
@@ -189,7 +189,28 @@
     transition: background-color var(--mo-sys-motion-spring-default-effects);
   }
   a.mo-block-carousel__item:hover::after {
-    background: var(--mo-sys-state-hover-state-layer-color, transparent);
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-carousel-item-hover-state-layer-color, var(--mo-sys-color-on-surface))
+        calc(var(--mo-comp-carousel-item-hover-state-layer-opacity, var(--mo-sys-state-hover-state-layer-opacity)) * 100%),
+      transparent
+    );
+  }
+  a.mo-block-carousel__item:focus-visible::after {
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-carousel-item-focus-state-layer-color, var(--mo-sys-color-on-surface))
+        calc(var(--mo-comp-carousel-item-focus-state-layer-opacity, var(--mo-sys-state-focus-state-layer-opacity)) * 100%),
+      transparent
+    );
+  }
+  a.mo-block-carousel__item:active::after {
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-carousel-item-pressed-state-layer-color, var(--mo-sys-color-on-surface))
+        calc(var(--mo-comp-carousel-item-pressed-state-layer-opacity, var(--mo-sys-state-pressed-state-layer-opacity)) * 100%),
+      transparent
+    );
   }
   @media (width < 37.5rem) {
     .mo-block-carousel .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__items {
@@ -229,8 +250,9 @@
     outline: none;
   }
   .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item:focus-visible > .mo-carousel__item-ring {
-    outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
-    outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    outline: var(--mo-comp-carousel-item-focus-indicator-thickness, var(--mo-sys-state-focus-indicator-thickness)) solid
+      var(--mo-comp-carousel-item-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
+    outline-offset: var(--mo-comp-carousel-item-focus-indicator-outline-offset, var(--mo-sys-state-focus-indicator-outer-offset));
   }
   /* From 600 px (owner, 1 Dec 2026: "when resting it should have 16px padding to the sides", the same on every screen): every carousel but a full-screen one reaches out of the page's
      column to the screen's edges (--mo-sys-section-inset, the distance from the screen's edge to the text, as a full-width section uses it), its items rest 16 dp in from each edge and
@@ -427,7 +449,7 @@
 
   /* A card item (uncontained layouts only; M3, Guidelines, Uncontained: "this layout can be customized to show more text or other UI above or below each item
      without the text being masked or cropped"): the Card component in the variant the block says, so it has no fixed height: the row is as high as the tallest card
-     and the cards stretch to it. Its parts are the Card's own (.mo-card in ui.css); only the media, the icon, the link's end and the action area are placed here. */
+     and the cards stretch to it. Its parts are the Card's own (the card, ui.css); only the media, the icon, the link's end and the action area are placed here. */
   .mo-block-carousel.mo-has-cards .mo-carousel__items {
     align-items: stretch;
     height: auto;
@@ -445,24 +467,28 @@
     color: inherit;
     text-decoration: none;
   }
-  .mo-block-carousel__card:where(.mo-card).mo-is-outlined {
+  .mo-block-carousel__card:where(.mo-outlined-card) {
     border-color: var(--mo-comp-outlined-card-outline-color, var(--mo-sys-color-outline-variant));
   }
-  .mo-block-carousel__card > .mo-card__body {
+  .mo-block-carousel__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
     flex: 1;
   }
-  .mo-block-carousel__card > .mo-card__body > .mo-card__content {
+  .mo-block-carousel__card
+    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+    > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) {
     margin-top: auto;
     padding-top: var(--mo-comp-card-action-gap, 1rem);
   }
-  .mo-block-carousel__card .mo-card__content > .mo-block-carousel__card-more {
+  .mo-block-carousel__card
+    :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    > .mo-block-carousel__card-more {
     margin-top: 0;
     padding-top: 0;
   }
   .mo-block-carousel__card-icon {
     color: var(--mo-sys-color-on-surface);
   }
-  .mo-block-carousel__card .mo-card__media img {
+  .mo-block-carousel__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img {
     display: block;
     width: 100%;
     height: 100%;
@@ -477,17 +503,7 @@
     font-weight: 500;
     color: var(--mo-sys-color-primary);
   }
-  .mo-block-carousel__primary .mo-block-carousel__card {
-    color: var(--mo-sys-color-on-primary-container);
-  }
-  .mo-block-carousel__secondary .mo-block-carousel__card {
-    color: var(--mo-sys-color-on-secondary-container);
-  }
-  .mo-block-carousel__tertiary .mo-block-carousel__card {
-    color: var(--mo-sys-color-on-tertiary-container);
-  }
-  :is(.mo-block-carousel__primary, .mo-block-carousel__secondary, .mo-block-carousel__tertiary)
-    :is(.mo-block-carousel__card-icon, .mo-block-carousel__card-more) {
+  .mo-block-carousel.mo-is-colored :is(.mo-block-carousel__card-icon, .mo-block-carousel__card-more) {
     color: inherit;
   }
   /* A Multi-browse or Hero row is shaped by carouselLayout.ts (a large, a medium and a small item from the width it has): before that its items are all as wide as a large one, and the first paint

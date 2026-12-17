@@ -20,6 +20,7 @@ const PAGE = `<!doctype html><html><body>
 
 const THEME = {
   menuClass: { start: 'start-class', end: 'end-class' },
+  readingProgress: '<div role="progressbar" class="mo-top-app-bar__progress mo-top-app-bar__reading"></div>',
   mobileNav: '<nav data-editor="mobile-nav" class="bar"><ul class="mo-tabs"><li><a href="/" class="mo-tabs__tab"></a></li></ul></nav>',
   subpagesOf: (label) => `Pages under ${label}`,
   current: '/',
@@ -199,4 +200,16 @@ test('swapHeader: the menu button at the end and back at the start', () => {
   swapHeader(doc, { menuSide: 'start' }, THEME);
   assert.equal(menu.className, 'start-class');
   assert.equal(menu.parentElement.firstElementChild, menu);
+});
+
+test('reading progress turned on adds the bar to the header, turned off takes it away', () => {
+  const on = withChange({ header: { menuSide: 'start', readingProgress: true } });
+  const draft = headerDraft(SAVED, on);
+  assert.deepEqual(draft, { readingProgress: true });
+  const doc = page();
+  swapHeader(doc, draft, THEME);
+  swapHeader(doc, draft, THEME);
+  assert.equal(doc.querySelectorAll('header .mo-top-app-bar__reading').length, 1);
+  swapHeader(doc, headerDraft(on, SAVED), THEME);
+  assert.equal(doc.querySelectorAll('.mo-top-app-bar__reading').length, 0);
 });
