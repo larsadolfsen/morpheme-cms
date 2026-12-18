@@ -157,7 +157,7 @@ function Editable({ path, store, placeholder }: { path: string; store: Store; pl
 
 const css = `
 [data-mo-field]:empty::before, [data-mo-field][data-empty]::before { content: attr(data-placeholder); opacity: 0.5; }
-[data-mo-field]:focus { outline: 2px solid var(--mo-sys-color-primary, #06c); outline-offset: 2px; }
+[data-mo-field]:focus { outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color); outline-offset: var(--mo-sys-state-focus-indicator-outer-offset); }
 `;
 
 type Mode = 'site' | 'plain' | 'editable';
