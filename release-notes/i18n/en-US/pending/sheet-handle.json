@@ -1,0 +1,6 @@
+{
+  "id": "sheet-handle",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A bottom sheet's handle opens it to full height or back when you tap it or press Enter or Space"
+}

@@ -4,10 +4,11 @@ import { ask } from './ask';
 import { assistants, disconnect, type Assistants as State, type Connection } from './assistantList';
 import { lastUsedOf } from './assistantsCall';
 import { backFrom } from './site';
-import { Button, EmptyNote, Group, GroupTitle, ListItem, segmentedListClass, ProblemNote, SupportingText } from './ui';
+import { EmptyNote, Group, segmentedListClass, ProblemNote, SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import { locale, t } from './i18n';
 import { snackbar } from '../lib/snackbar';
-import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export const ASSISTANTS_ROUTE = 'assistants';
 
@@ -64,7 +65,7 @@ export default function Assistants() {
       )}
       {state?.ready && (
         <section className="mo-editor-settings-section">
-          <GroupTitle>{t.assistants.connectTitle}</GroupTitle>
+          <h2 className="mo-type-label-large mo-editor-group-title">{t.assistants.connectTitle}</h2>
           <div className="mo-editor-settings-inset">
             <SupportingText>{t.assistants.connectText}</SupportingText>
             <ul className={segmentedListClass}>
@@ -72,7 +73,7 @@ export default function Assistants() {
                 headline={<code aria-label={t.assistants.address}>{state.address}</code>}
                 truncate
                 actions={
-                  <Button kind="text" icon={materialIcon('content_copy')} onClick={() => copy(state.address)}>
+                  <Button kind="text" icon="content_copy" onClick={() => copy(state.address)}>
                     {t.assistants.copy}
                   </Button>
                 }
@@ -83,7 +84,7 @@ export default function Assistants() {
       )}
       {state && (
         <section className="mo-editor-settings-section">
-          <GroupTitle>{t.assistants.connectedTitle}</GroupTitle>
+          <h2 className="mo-type-label-large mo-editor-group-title">{t.assistants.connectedTitle}</h2>
           {state.connections.length === 0 ? (
             <EmptyNote>{t.assistants.none}</EmptyNote>
           ) : (
@@ -93,7 +94,7 @@ export default function Assistants() {
                 return (
                   <ListItem
                     key={c.id}
-                    icon={materialIcon('forum')}
+                    leadingIcon="forum"
                     headline={c.name}
                     supporting={`${t.assistants.by(c.login)} · ${used ? t.assistants.lastUsed(when(used)) : t.assistants.neverUsed}`}
                     actions={

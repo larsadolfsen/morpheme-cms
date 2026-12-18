@@ -7,16 +7,12 @@ import { dateName, headed, letterOf } from './Sheet';
 import { CreateFab } from './CreateFab';
 import Screen from './Screen';
 import {
-  Button,
   ChipSet,
   InputChip,
   Choice,
   Filters,
   IconButton,
   Group,
-  GroupTitle,
-  Checkbox,
-  TextField,
   listClass,
   SupportingText,
   SearchRow,
@@ -30,10 +26,12 @@ import {
   FilterChip,
   Notice,
   SheetBody,
-  ListItem,
   type Pickable,
   useScrollClearance,
 } from './ui';
+import Button from '@theme/ui/Button';
+import TextField from '@theme/ui/TextField';
+import Checkbox from '@theme/ui/Checkbox';
 import type { Env } from './App';
 import type { RepoFile } from './github';
 import { fixedName, slugify } from './schema';
@@ -54,12 +52,13 @@ import { kindAndName, savedText } from './deploy';
 import { locale, siteT, t } from './i18n';
 import { settings } from '../site/settings';
 import { useLongPress } from '@theme/behaviors/long-press/longPress';
-import { useSelection } from './useSelection';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { mediaDeletion } from './mediaDelete.mjs';
 import { AnyIcon, materialIcon } from './icon';
 import { SiteChip } from './themeUi';
 import { safeImageSrc } from '../lib/safe-url.mjs';
+import { ListItem } from '@theme/ui/List';
 
 export const MEDIA = config.folders.media;
 
@@ -423,7 +422,7 @@ function Gallery({
       )}
       {groups.map((g) => (
         <section key={g.key ?? 'all'} className="mo-editor-media-group">
-          {g.key !== null && <GroupTitle>{sort === 'name' ? g.key : dateName(g.key)}</GroupTitle>}
+          {g.key !== null && <h2 className="mo-type-label-large mo-editor-group-title">{sort === 'name' ? g.key : dateName(g.key)}</h2>}
           <Grid srcs={g.items} picked={picked} onPick={onPick} selection={selection} />
         </section>
       ))}
@@ -548,7 +547,7 @@ export function useMediaPicker(
           <>
             <Button
               kind="outlined"
-              icon={materialIcon('upload')}
+              icon="upload"
               busy={images.uploading}
               onClick={async () => {
                 const added = await images.upload();
@@ -837,14 +836,14 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         </Group>
       ) : (
         <div>
-          <GroupTitle>{t.media.usedOn}</GroupTitle>
+          <h2 className="mo-type-label-large mo-editor-group-title">{t.media.usedOn}</h2>
           <p className="mo-type-body-medium mo-editor-media-muted">{t.media.noPages}</p>
         </div>
       )}
       {kindOf(src) === 'image' && <MediaAlt key={src} src={src} files={files} env={env} />}
       <MediaTags key={src} src={src} files={files} env={env} />
       {code && !used.has(src) && (
-        <Button kind="outlined" icon={materialIcon('delete')} busy={deleting} disabled={deleting} onClick={() => remove(src)}>
+        <Button kind="outlined" icon="delete" busy={deleting} disabled={deleting} onClick={() => remove(src)}>
           {t.media.kinds[kindOf(src)].delete}
         </Button>
       )}

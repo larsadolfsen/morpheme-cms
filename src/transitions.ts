@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { transitionDocument } from '@theme/ui/transitions';
 import { destinationOf } from '../lib/menu.mjs';
@@ -49,6 +50,18 @@ export function moveTab<T extends string>(values: T[], from: T, to: T, change: (
       change(to);
     });
   transitionDocument(b > a ? 'tab-next' : 'tab-previous', update)?.finished.catch(() => {});
+}
+
+export function tabKeys<T extends string>(values: T[], value: T, change: (to: T) => void) {
+  return (e: KeyboardEvent<HTMLElement>) => {
+    const at = values.indexOf(value);
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: values.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = values[(to + values.length) % values.length];
+    change(next);
+    e.currentTarget.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
+  };
 }
 
 export function tabArrived(): void {

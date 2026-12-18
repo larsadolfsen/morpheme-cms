@@ -1,0 +1,6 @@
+{
+  "id": "tooltip-md3",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Tooltips show after a short pause, stay a moment after you move away, show on press and hold on a touch screen, and are no longer cut off by the box they are in"
+}

@@ -425,6 +425,7 @@ async function checkDanger(width, height) {
     if ((await danger.locator('button.mo-list__item-expand-button').getAttribute('aria-expanded')) === 'true')
       problems.push(`${label}: Danger is open on load`);
     await openDanger();
+    await rows().first().waitFor();
     const idle = (await rows().allTextContents()).map((n) => n.trim()).join();
     if (idle !== 'Delete page') problems.push(`${label}: Danger has "${idle}" with nothing changed, not only Delete page`);
     if (await page.getByRole('button', { name: /^Discard/ }).count()) problems.push(`${label}: a Discard shows with nothing changed`);
@@ -501,6 +502,8 @@ async function checkDangerAlign(width, height, dir) {
     await danger.waitFor({ timeout: 10_000 });
     const toggle = danger.locator('button.mo-list__item-expand-button');
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+    await danger.locator('.mo-editor-danger-buttons').getByRole('button').first().waitFor();
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
     const rows = await danger
       .locator('.mo-editor-danger-buttons')
       .getByRole('button')

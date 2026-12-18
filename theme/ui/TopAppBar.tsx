@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import trackOnScroll from '@theme/behaviors/on-scroll/onScroll';
 import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 
 export type TopAppBarKind = 'search' | 'small' | 'medium-flexible' | 'large-flexible';
@@ -30,6 +31,7 @@ export default function TopAppBar({
   search,
   collapsed,
   progress,
+  trackScroll,
   className,
   children,
   ...rest
@@ -44,13 +46,17 @@ export default function TopAppBar({
   search?: ReactNode;
   collapsed?: boolean;
   progress?: TopAppBarProgress;
+  trackScroll?: boolean;
   className?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => (trackScroll && bar.current ? trackOnScroll(bar.current) : undefined), [trackScroll]);
   const Heading = headingLevel ? (`h${headingLevel}` as const) : 'p';
   const flexible = kind === 'medium-flexible' || kind === 'large-flexible';
   return (
     <header
+      ref={bar}
       className={[topAppBarClasses(kind, align), className].filter(Boolean).join(' ')}
       data-collapsed={(flexible && collapsed) || undefined}
       {...rest}

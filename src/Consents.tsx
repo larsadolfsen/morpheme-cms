@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ask } from './ask';
 import Screen from './Screen';
 import {
-  Button,
   Choice,
   EmptyNote,
   Group,
@@ -15,9 +14,9 @@ import {
   SupportingText,
   BottomSheet,
   useKept,
-  ListItem,
   atLeastNow,
 } from './ui';
+import Button from '@theme/ui/Button';
 import { usePane } from './PaneHost';
 import type { Env } from './App';
 import { CONSENT_API, deleteConsents, loadConsents, type ConsentAnswer } from './consentData';
@@ -25,6 +24,7 @@ import { CONSENT_CATEGORIES } from '../lib/cookieCategories.mjs';
 import { when } from './when';
 import { t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 type Sort = 'newest' | 'oldest';
 const SORTS: Sort[] = ['newest', 'oldest'];
@@ -117,7 +117,7 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
       <SupportingText>{t.consents.answered(when(new Date(open.at)))}</SupportingText>
       <SupportingText>{summary(open)}</SupportingText>
       {open.version && <SupportingText>{t.consents.version(open.version.slice(0, 7))}</SupportingText>}
-      <Button kind="outlined" icon={materialIcon('delete')} disabled={deleting} onClick={() => remove(open.id)}>
+      <Button kind="outlined" icon="delete" disabled={deleting} onClick={() => remove(open.id)}>
         {t.consents.deleteAll}
       </Button>
     </>

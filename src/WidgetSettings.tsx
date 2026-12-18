@@ -10,7 +10,8 @@ import { useWrongField, type FieldContext } from './fields';
 import { clean, problemAt } from './check';
 import type { Part } from './schema';
 import type { WidgetDefinition } from './widgets';
-import { BottomSheet, Button, SheetActions, SheetBody, SheetTitle, atLeastNow } from './ui';
+import { BottomSheet, SheetActions, SheetBody, SheetTitle, atLeastNow } from './ui';
+import Button from '@theme/ui/Button';
 import { usePane } from './PaneHost';
 import { siteSheetLeft } from './themeUi';
 

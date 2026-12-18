@@ -1,5 +1,6 @@
-import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, type ReactElement, type ReactNode } from 'react';
 import Button from '@theme/ui/Button';
+import tooltips from '@theme/ui/tooltip.script';
 
 export type TooltipAction = { label: string; href?: string } & Record<string, unknown>;
 
@@ -23,12 +24,18 @@ export default function Tooltip({
   children: ReactElement<{ 'aria-describedby'?: string }>;
 }) {
   const id = useId();
+  useEffect(() => tooltips(), []);
   const rich = text === undefined;
   const { label, ...actionRest } = action ?? { label: '' };
   return (
     <span className={['mo-tooltip__anchor', className].filter(Boolean).join(' ')} data-tooltip="" data-tooltip-open={open || undefined}>
       {isValidElement(children) ? cloneElement(children, { 'aria-describedby': id }) : children}
-      <span id={id} role={action ? undefined : 'tooltip'} className={tooltipClass(rich)}>
+      <span
+        id={id}
+        role={action ? undefined : 'tooltip'}
+        popover={open === undefined ? 'manual' : undefined}
+        className={tooltipClass(rich)}
+      >
         {rich ? (
           <>
             {subhead && <span className="mo-tooltip__subhead">{subhead}</span>}

@@ -45,6 +45,7 @@ When the menu's `tabs` is `Header`, the app bar shows a row of [tabs](../tabs/ov
 - **Static:** `Static` lets the header scroll away with the page
 - **Setting:** `scrollBehavior` sets one of these, and `breakpoints` can set another from a larger window up, like a sticky header on compact and a static one from expanded
 - **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, and grows back at the top. Its container takes the on-scroll color
+- **On-scroll color:** a bar sits flat on the page's color at the top and takes the on-scroll container color once the page scrolls under it. The [on scroll](../../develop/behaviors/on-scroll.md) behavior sets it, the same in a site's header and in the editor
 - **Motion:** with `prefers-reduced-motion`, the header changes at once and doesn't animate
 
 ## Where it's used

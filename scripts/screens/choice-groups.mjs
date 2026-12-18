@@ -240,7 +240,7 @@ async function checkButtonStyleSamples(width, locale) {
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
     await openEditor(page, site, {});
     await page.goto(`${site}/editor/#blocks/buttons`);
-    await page.getByText(/^(button|knap) 1$/).click({ timeout: 30_000 });
+    await page.getByRole('button', { name: /^(button|knap) 1$/ }).click({ timeout: 30_000 });
     await page.waitForTimeout(500);
     await page.getByRole('textbox').first().fill(text);
     await page.waitForTimeout(500);
