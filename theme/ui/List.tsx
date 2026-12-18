@@ -5,7 +5,7 @@ import Avatar from '@theme/ui/Avatar';
 import Checkbox from '@theme/ui/Checkbox';
 import RadioButton from '@theme/ui/RadioButton';
 import Switch, { type SwitchIcons } from '@theme/ui/Switch';
-import { useLongPress } from '@theme/ui/longPress';
+import { useLongPress } from '@theme/behaviors/long-press/longPress';
 
 export type ListKind = 'standard' | 'segmented';
 export type ListDividers = 'full-width' | 'inset' | 'middle-inset' | 'none';
