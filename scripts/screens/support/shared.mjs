@@ -5,6 +5,34 @@ import { CORE_PAGE_ID, coreTestSite } from '../../core-blocks-page.mjs';
 import { buildTestSite } from '../../test-site.mjs';
 import { BUILT_PAGE, ROOT, problems, site } from './context.mjs';
 
+export async function pickChoice(page, current, next, listed) {
+  const selects = page.locator('dialog[open] select.mo-select__select, .mo-editor-side-sheet:not([hidden]) select.mo-select__select');
+  for (let i = 0, n = await selects.count(); i < n; i++) {
+    const one = selects.nth(i);
+    if ((await one.evaluate((e) => e.selectedOptions[0]?.textContent.trim())) !== current) continue;
+    if (listed) listed.push(...(await one.locator('option').allTextContents()));
+    await one.selectOption({ label: next });
+    return;
+  }
+  await page
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: new RegExp(`^${current}$`) })
+    .first()
+    .click();
+  await page.waitForTimeout(300);
+  if (listed)
+    listed.push(
+      ...(await page.evaluate(() =>
+        [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-editor-menu button, [role="listbox"] *')].map((o) =>
+          o.textContent.trim(),
+        ),
+      )),
+    );
+  await page
+    .locator('dialog[open] *, .mo-editor-menu *, [role="listbox"] *', { hasText: new RegExp(`^${next}$`) })
+    .last()
+    .click();
+}
+
 export const rowButton = (page, name) =>
   page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][aria-label="${name}"]:visible`);
 
