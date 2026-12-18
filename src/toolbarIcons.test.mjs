@@ -25,7 +25,7 @@ test('a resting tool is the theme icon button, its colours come from the theme (
 });
 
 test('a tool with a menu rests in the same colour as the other tools, not the text button accent', () => {
-  assert.match(ui, /className="mo-toolbar__menu-button"/);
+  assert.match(editor, /className="mo-toolbar__menu-button"/);
   assert.match(css, /\.mo-toolbar__menu-button[^{]*\{[^}]*color: var\(--mo-comp-icon-button-standard-icon-color,/);
 });
 
