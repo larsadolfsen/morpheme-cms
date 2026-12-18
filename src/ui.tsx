@@ -39,8 +39,6 @@ import {
   siteListClasses,
   SiteList,
   SiteListItem,
-  SiteMenuItem,
-  SiteMenuDivider,
   SiteCarousel,
   SiteDivider,
   SiteDatePicker,
@@ -65,7 +63,6 @@ import {
   SiteRadioButton,
   SiteSideSheet,
   siteSheetLeft,
-  SiteSettingRow,
   SiteTextField,
   SiteAppBar,
   SiteTextFieldButton,
@@ -74,7 +71,7 @@ import {
   setUpFabMenu,
   siteRipples,
 } from './themeUi';
-import { Menu } from '@theme/ui/Menu';
+import { Menu, MenuItem } from '@theme/ui/Menu';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
@@ -1437,52 +1434,6 @@ const anchorNames = (anchor: HTMLElement) =>
     .split(',')
     .map((n) => n.trim())
     .filter(Boolean);
-
-export const MenuDivider = SiteMenuDivider;
-
-export function MenuItem({
-  icon: Glyph,
-  selected,
-  disabled,
-  submenu,
-  onClick,
-  children,
-}: {
-  icon?: Icon;
-  selected?: boolean;
-  disabled?: boolean;
-  submenu?: ReactNode;
-  onClick?: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <SiteMenuItem icon={Glyph && <Glyph />} selected={selected} disabled={disabled} submenu={submenu} onClick={onClick}>
-      {children}
-    </SiteMenuItem>
-  );
-}
-
-export function MenuRow<T extends string>({
-  label,
-  hint,
-  value,
-  options,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  hint?: ReactNode;
-  value: T;
-  options: { value: T; label: string }[];
-  disabled?: boolean;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <SiteSettingRow label={label} supporting={hint}>
-      <ChoiceMenu size="small" aria-label={label} title={label} value={value} options={options} disabled={disabled} onChange={onChange} />
-    </SiteSettingRow>
-  );
-}
 
 export function SheetBody({ onSubmit, children }: { onSubmit?: (e: FormEvent<HTMLFormElement>) => void; children: ReactNode }) {
   const className = 'mo-editor-rhythm-250 mo-editor-sheet-body';
@@ -3069,7 +3020,7 @@ export function PhoneField({ code, onCode, children }: { code: string; onCode: (
   );
 }
 
-function ChoiceMenu<T extends string>({
+export function ChoiceMenu<T extends string>({
   title,
   value,
   options,

@@ -50,9 +50,9 @@ import { cropView } from './CropView';
 import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
-import { Menu } from '@theme/ui/Menu';
+import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import Toolbar from '@theme/ui/Toolbar';
-import { atLeastNow, MenuDivider, MenuItem, ToolbarButton } from './ui';
+import { atLeastNow, ToolbarButton } from './ui';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
@@ -1433,6 +1433,7 @@ function textButtonWidth(label: string): number {
   }
   return width;
 }
+const glyph = (Face: IconComponent) => <Face />;
 const rawIcons = new Map<string, IconComponent>();
 function rawIcon(svg: string): IconComponent {
   let icon = rawIcons.get(svg);
@@ -3396,31 +3397,36 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     };
     if (id === 'style')
       return (
-        <MenuItem key={id} icon={styleFace.icon} onClick={under(() => setKindsAt({ at: moreButton.current!, group: 'style' }))}>
+        <MenuItem key={id} icon={<styleFace.icon />} onClick={under(() => setKindsAt({ at: moreButton.current!, group: 'style' }))}>
           {styleLabel}
         </MenuItem>
       );
     if (id === 'list')
       return lists.map((kind) => (
-        <MenuItem key={kind} icon={LIST_FACES[kind].icon} selected={active.includes(kind)} onClick={() => setKind(kind)}>
+        <MenuItem key={kind} icon={glyph(LIST_FACES[kind].icon)} selected={active.includes(kind)} onClick={() => setKind(kind)}>
           {LIST_FACES[kind].label}
         </MenuItem>
       ));
     if (id === 'align')
       return (
-        <MenuItem key={id} icon={ALIGN_FACES[alignNow].node} disabled={!alignOn} onClick={under(() => setAlignAt(moreButton.current))}>
+        <MenuItem
+          key={id}
+          icon={glyph(ALIGN_FACES[alignNow].node)}
+          disabled={!alignOn}
+          onClick={under(() => setAlignAt(moreButton.current))}
+        >
           {alignLabel(alignNow)}
         </MenuItem>
       );
     if (id === 'color')
       return (
-        <MenuItem key={id} icon={materialIcon('palette')} disabled={noColor} onClick={under(() => setColorAt(moreButton.current))}>
+        <MenuItem key={id} icon="palette" disabled={noColor} onClick={under(() => setColorAt(moreButton.current))}>
           {t.text.color}
         </MenuItem>
       );
-    const { label, icon, action, on, pressed, disabled } = toolOf(id);
+    const { label, icon: Glyph, action, on, pressed, disabled } = toolOf(id);
     return (
-      <MenuItem key={id} icon={icon} selected={on ? active.includes(on) : pressed} disabled={disabled} onClick={action}>
+      <MenuItem key={id} icon={Glyph && <Glyph />} selected={on ? active.includes(on) : pressed} disabled={disabled} onClick={action}>
         {label}
       </MenuItem>
     );
@@ -3484,9 +3490,9 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         {blockMenu.map((row) => (
           <MenuItem
             key={row.label}
-            icon={rawIcon(row.icon)}
+            icon={glyph(rawIcon(row.icon))}
             submenu={row.submenu?.map((sub) => (
-              <MenuItem key={sub.label} icon={sub.icon} onClick={sub.action}>
+              <MenuItem key={sub.label} icon={<sub.icon />} onClick={sub.action}>
                 {sub.label}
               </MenuItem>
             ))}
@@ -3497,7 +3503,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         ))}
         {viewOnSite && moreGroups > 0 && <MenuDivider />}
         {viewOnSite && (
-          <MenuItem icon={ViewOnSiteIcon} onClick={() => void window.open(viewOnSite, '_blank', 'noopener')}>
+          <MenuItem icon={<ViewOnSiteIcon />} onClick={() => void window.open(viewOnSite, '_blank', 'noopener')}>
             {t.app.viewOnSite}
           </MenuItem>
         )}
@@ -3506,7 +3512,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         {(Object.keys(ALIGN_FACES) as Align[]).map((align) => (
           <MenuItem
             key={align}
-            icon={ALIGN_FACES[align].node}
+            icon={glyph(ALIGN_FACES[align].node)}
             selected={alignNow === align}
             onClick={() => {
               setAlignAt(null);
@@ -3538,14 +3544,14 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
             row === '-' ? (
               <MenuDivider key={`-${i}`} />
             ) : (
-              <MenuItem key={row} icon={rowIcon(row)} selected={active.includes(row)} onClick={() => setKind(row)}>
+              <MenuItem key={row} icon={glyph(rowIcon(row))} selected={active.includes(row)} onClick={() => setKind(row)}>
                 {STYLE_FACES[row].label}
               </MenuItem>
             ),
           )}
         {kindsAt?.group === 'list' &&
           lists.map((kind) => (
-            <MenuItem key={kind} icon={LIST_FACES[kind].icon} selected={active.includes(kind)} onClick={() => setKind(kind)}>
+            <MenuItem key={kind} icon={glyph(LIST_FACES[kind].icon)} selected={active.includes(kind)} onClick={() => setKind(kind)}>
               {LIST_FACES[kind].label}
             </MenuItem>
           ))}

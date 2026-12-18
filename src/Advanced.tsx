@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import Screen from './Screen';
-import { ArrowLink, EmptyNote, MenuRow, Notice, ProblemNote, SupportingText } from './ui';
+import { ArrowLink, ChoiceMenu, EmptyNote, Notice, ProblemNote, SupportingText } from './ui';
+import SettingRow from '@theme/ui/SettingRow';
 import Switch from '@theme/ui/Switch';
 import { DRAFTS } from '../lib/versions.mjs';
 import { ConflictError, type RepoFile } from './github';
@@ -183,14 +184,17 @@ export default function Advanced({ env }: { env: Env }) {
             <ProblemNote>{t.advanced.noLine}</ProblemNote>
           ) : (
             <>
-              <MenuRow
-                label={t.advanced.place}
-                hint={t.advanced.placeHint}
-                value={jurisdiction ?? AUTO}
-                options={places.map((p) => ({ value: p, label: p === AUTO ? t.advanced.placeAuto : jurisdictionName(p) }))}
-                disabled={saving || on}
-                onChange={place}
-              />
+              <SettingRow label={t.advanced.place} supporting={t.advanced.placeHint}>
+                <ChoiceMenu
+                  size="small"
+                  aria-label={t.advanced.place}
+                  title={t.advanced.place}
+                  value={jurisdiction ?? AUTO}
+                  options={places.map((p) => ({ value: p, label: p === AUTO ? t.advanced.placeAuto : jurisdictionName(p) }))}
+                  disabled={saving || on}
+                  onChange={place}
+                />
+              </SettingRow>
               <Switch
                 label={t.advanced.r2Caching}
                 supporting={note}

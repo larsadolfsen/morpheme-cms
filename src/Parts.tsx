@@ -48,7 +48,7 @@ import {
   ColorsPreview,
   ChoiceRow,
   IconSwatches,
-  MenuRow,
+  ChoiceMenu,
   SectionPane,
   SupportingText,
 } from './ui';
@@ -72,6 +72,7 @@ import type { Env } from './App';
 import { t } from './i18n';
 import { ListItemLeadingIcon, ListItem } from '@theme/ui/List';
 import Badge from '@theme/ui/Badge';
+import SettingRow from '@theme/ui/SettingRow';
 
 const { use, sample, examples } = t.parts;
 
@@ -450,27 +451,34 @@ export default function Parts({ env }: { env: Env }) {
               <SelectableSample />
             </Part>
 
-            <Part name="MenuRow" use={use.menuRow}>
+            <Part name="SettingRow, ChoiceMenu" use={use.settingChoice}>
               <Example label={t.parts.screens.example(1)} flat>
-                <MenuRow
-                  label={t.advanced.place}
-                  hint={t.advanced.placeHint}
-                  value={menuPick}
-                  options={[
-                    { value: 'auto', label: t.advanced.placeAuto },
-                    { value: 'eu', label: jurisdictionName('eu') },
-                  ]}
-                  onChange={setMenuPick}
-                />
+                <SettingRow label={t.advanced.place} supporting={t.advanced.placeHint}>
+                  <ChoiceMenu
+                    size="small"
+                    aria-label={t.advanced.place}
+                    title={t.advanced.place}
+                    value={menuPick}
+                    options={[
+                      { value: 'auto', label: t.advanced.placeAuto },
+                      { value: 'eu', label: jurisdictionName('eu') },
+                    ]}
+                    onChange={setMenuPick}
+                  />
+                </SettingRow>
               </Example>
               <Example label={t.parts.screens.example(2)} flat>
-                <MenuRow
-                  label={t.advanced.place}
-                  value="auto"
-                  options={[{ value: 'auto', label: t.advanced.placeAuto }]}
-                  disabled
-                  onChange={() => {}}
-                />
+                <SettingRow label={t.advanced.place}>
+                  <ChoiceMenu
+                    size="small"
+                    aria-label={t.advanced.place}
+                    title={t.advanced.place}
+                    value="auto"
+                    options={[{ value: 'auto', label: t.advanced.placeAuto }]}
+                    disabled
+                    onChange={() => {}}
+                  />
+                </SettingRow>
               </Example>
             </Part>
 

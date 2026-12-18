@@ -33,7 +33,7 @@ export const parts = {
       'Things that were checked: a score from 0 to 100 in a ring, a red mark by what could be better (with how to fix it under it), and a green mark by what is fine.',
     scoreRing:
       'A score from 0 to 100 in a small ring at the start of a row, in the colors of the ring of checked things: green from 90, orange from 50, else red.',
-    menuRow:
+    settingChoice:
       'A setting in the same row as a switch: its name and what it does at the left, and at the right the selected one in a menu with a dropdown icon. It opens the choices under it (a bottom sheet on a phone), the selected one checked. Gray while the setting cannot be changed.',
     unfold:
       'At the right of a row: how many rows are under it, and the expand icon that shows them. The rows under it are indented along a line.',
