@@ -55,7 +55,7 @@ A team block built from the card component, with the token it changes and the la
 - **Blocks are the open part:** a developer or an AI can build a block that looks nothing like Morpheme's own, as long as it draws with the components. Every theme then styles it, with no work from the block's author
 - **One block, several components:** a card block uses the card, the media, and the buttons. A block names the components it uses, and a component never needs to know which block uses it
 - **Interaction is a component too:** drag and drop, selecting, and moving are components, so a block on a site can use them like any other
-- **Editor tools are the same system:** the canvas, cropping, the color picker, and the selection bar are components and blocks like any other, with no code path of their own. A component or block can be left out of sites, so it shows only in the editor. That is a setting of the component or block, never a separate kind
+- **Editor tools are the same system:** the canvas, cropping, the color picker, and the selection bar are components and blocks like any other, with no code path of their own. A component or block that only the editor uses lives in the backend folder and carries a backend marker, and nothing from there ever ships to a site. Shared components and blocks stay in the shared folders
 - **Reuse first:** because every component and block is in one system, a new part starts from the ones that exist, and there is no separate place to invent one
 - **The editor is built the same way:** a block looks and behaves the same on the site and in the editor, because both draw it with the same components
 
@@ -110,8 +110,10 @@ An app adds to the editor through the same parts:
 One system for sites and the editor means more small parts and one more layer between a screen and its components. Three rules keep that cheap and safe:
 
 - **A block is a pattern for a person:** a block exists to give a writer or an editor one clear way to do something, like a certain header or cards that simplify a list. It is never a technical split of code. Keep the code small in the components, and keep each block to one pattern, so a block never grows into a mega-block with a long list of settings
-- **Load only what a screen shows:** a screen loads its own blocks and no others, so the editor doesn't carry the code of a block it doesn't show, and a site doesn't carry the code of the editor's blocks
-- **Left out of sites means left out:** the build refuses a block that is left out of sites wherever a site could render it, so a block meant for the editor can never reach a visitor
+- **One recognisable thing:** the test for a block is that people meet it as one thing they recognise. One search-and-filter block, reused on every list screen in the editor, passes it. Two screens that each draw their own search row fail it
+- **Load only what a screen shows:** each block loads as its own chunk, only when a screen shows it. The build fails when a screen's first load grows past its budget, so the editor stays fast as blocks are added
+- **Nothing backend ships to a site:** two locks that don't depend on each other keep it that way. The folder lock: site code never imports from the backend folder, and sites build from their own bundle. The marker lock: each backend component and block says in its own definition that it is for the backend only. Moving a part by hand therefore breaks a check, and the person who moves it must change the guard too
+- **The build checks both, and that they match:** it fails when site code imports from the backend folder, when a part marked backend is outside the backend folder, and when a part without the marker is inside it
 
 ## Build on the layers
 
@@ -138,7 +140,7 @@ If a block needs a look that no token reaches, define a token of its own and poi
 ## What's missing
 
 - A floating action button block, with the layouts it may go on and the component it uses
-- The setting that exposes a component or block to sites, its name, and where it is stored
+- The name of the backend folder and of the backend marker, and the page budget for a screen's first load
 - The settings layout: its panes, and which field types a settings schema may use
 - Which blocks an editor screen uses for lists, forms, and tables, and how a block's data reaches it from a screen's code
 
