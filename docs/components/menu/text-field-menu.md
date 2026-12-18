@@ -14,8 +14,8 @@ A text field menu is a text field that opens a menu of choices, like a select in
 ## Behavior
 
 - **Native `select`:** the choices are `option` elements in a `select`, so the browser handles the keys, the form value, and the picker. Where it supports `appearance: base-select`, the picker is drawn as a menu with the menu tokens. Elsewhere the operating system's own picker opens, which is the right picker on a phone
-- **Empty:** a field with no chosen value shows its label in the field, like an empty text field. Give it a choice with the value `''` when the person may choose nothing, such as "No choice"
-- **Uncontrolled:** with `value` and no `onChange`, `value` is the first choice and the browser keeps the rest
+- **Empty:** the component adds a hidden choice with the value `''` (`mo-select__empty`) unless you give one. A field whose `value` is empty or matches no choice shows its label in the field, like an empty text field. Give a choice the value `''` when the person may choose nothing, such as "No choice"
+- **Uncontrolled:** with no `onChange`, `value` is the choice shown first, and the browser keeps what the person chooses after that
 - **Controlled:** with `onChange`, `value` is the chosen choice, and `onChange` gets the new value as a string. Keep it in your state
 - **Long lists:** the browser's type-ahead finds a choice by its first letters. A list a person must search is a different pattern, a combo box, which this component doesn't cover
 
@@ -49,6 +49,7 @@ The HTML it renders:
 <div class="mo-text-field mo-select">
   <div class="mo-text-field__container">
     <select id="placement" class="mo-text-field__input mo-select__select">
+      <option value="" hidden class="mo-select__empty"></option>
       <option value="top" class="mo-select__option">At the top</option>
       <option value="list" class="mo-select__option">In the list</option>
     </select>
