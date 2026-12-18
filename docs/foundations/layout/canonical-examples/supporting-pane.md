@@ -24,7 +24,7 @@ On compact, a [bottom sheet](../../../components/bottom-sheet/overview.md) can k
 
 ## On a site
 
-The `sidebar` global fills the supporting pane. It shows only on a layout with `sidebar: true`, and a writer places blocks in it, like a table of contents that stays beside the text as the page scrolls. A layout can place it on either side of the text.
+The `supportingPane` global fills the supporting pane. It shows only on a layout with `supportingPane: true`, and a writer places blocks in it, like a table of contents that stays beside the text as the page scrolls. A layout can place it on either side of the text.
 
 ## Example
 
@@ -33,7 +33,7 @@ A supporting pane with a heading and two blocks, as JSON in the `data` column of
 ```json
 {
   "@type": "WPSideBar",
-  "@id": "sidebar",
+  "@id": "supportingPane",
   "componentType": "StandardSideSheet",
   "text": "## Opening hours\n\n::block{#b4m9}\n\n::block{#b5k2}"
 }
@@ -43,7 +43,7 @@ A supporting pane with a heading and two blocks, as JSON in the `data` column of
 
 - [Overview](overview.md), [Feed](feed.md), and [List-detail](list-detail.md), the other pages of this section
 - [Side sheet](../../../components/side-sheet/overview.md), for the component in the supporting pane
-- [Layouts](../../../develop/content-types.md#layouts), for `sidebar: true`
+- [Layouts](../../../develop/content-types.md#layouts), for `supportingPane: true`
 - [Supporting pane](https://m3.material.io/foundations/layout/canonical-examples/supporting-pane) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

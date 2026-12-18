@@ -71,7 +71,7 @@ Every page is editable, including the pages that show one item. A layout is a pa
 - **Several per type:** a type can have more than one layout, like a product layout for clothing with a size chart and one for gift cards. One of them is the default
 - **Each item picks one:** an item's `layout` refers to its layout by `@id`. An item without one uses the default. A layout that items use can't be archived or deleted, and the editor and the MCP server list the items that use it. Move them to another layout first
 - **Item fields:** blocks on an item layout show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the layout places it
-- **Supporting pane:** a layout with `sidebar: true` can show the [supporting pane](../components/side-sheet/overview.md). Without it, the supporting pane isn't shown on its pages, and the editor doesn't offer it there
+- **Supporting pane:** a layout with `supportingPane: true` can show the [supporting pane](../components/side-sheet/overview.md). Without it, the supporting pane isn't shown on its pages, and the editor doesn't offer it there
 - **Which blocks:** the editor offers only the blocks that may go on the layout you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
 
 ### Breadcrumbs
@@ -215,7 +215,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
 | Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
-| Supporting pane | `WPSideBar` | `sidebar` | [Side sheet](../components/side-sheet/overview.md) |
+| Supporting pane | `WPSideBar` | `supportingPane` | [Side sheet](../components/side-sheet/overview.md) |
 | FAB | `WebPageElement` | `fab` | [Extended FAB](../components/extended-fab/overview.md) or [FAB menu](../components/fab-menu/overview.md) |
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
