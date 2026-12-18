@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import {
   InputChip,
@@ -12,13 +12,13 @@ import {
   SearchRow,
   BottomSheet,
   SheetTitle,
-  SwitchRow,
   SheetBody,
   ListItem,
   SideSheet,
   EmptyNote,
   useAtLeast,
 } from './ui';
+import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './github';
 import type { FolderCollection } from './schema';
 import type { Env } from './App';
@@ -155,7 +155,13 @@ function OnOffSwitch({ id, count, texts, env, files }: { id: string; count: numb
   const { on, stuck, saving, turn } = useOnOff(id, count, texts, env, files);
   return (
     <div>
-      <SwitchRow label={texts.label} selected={on} disabled={stuck || saving} onChange={turn} />
+      <Switch
+        label={texts.label}
+        icons="both"
+        checked={on}
+        disabled={stuck || saving}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
+      />
       <SupportingText className="mo-editor-hint-space">{stuck ? texts.stuck : on ? texts.onHint : texts.offHint}</SupportingText>
     </div>
   );
