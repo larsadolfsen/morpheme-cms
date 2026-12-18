@@ -842,19 +842,21 @@ export function ListInput({
                 </>
               }
             >
-              <div className="mo-editor-rhythm-200">
-                <PathHere.Provider value={joined(path, i)}>
-                  {field.field ? (
-                    <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
-                  ) : (
-                    <FieldList
-                      fields={field.fields!}
-                      value={(item ?? {}) as Item}
-                      onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
-                    />
-                  )}
-                </PathHere.Provider>
-              </div>
+              {open === i && (
+                <div className="mo-editor-rhythm-200">
+                  <PathHere.Provider value={joined(path, i)}>
+                    {field.field ? (
+                      <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
+                    ) : (
+                      <FieldList
+                        fields={field.fields!}
+                        value={(item ?? {}) as Item}
+                        onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
+                      />
+                    )}
+                  </PathHere.Provider>
+                </div>
+              )}
             </SiteListItem>
           );
         })}
