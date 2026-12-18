@@ -19,7 +19,6 @@ import {
   DateTimeField,
   FormField,
   type InField,
-  IconButton,
   ChoiceCards,
   IconPicker,
   ImagePick,
@@ -41,6 +40,8 @@ import {
   type Pickable,
   atLeastNow,
 } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { SiteList, SiteListItem } from './themeUi';
 import Checkbox from '@theme/ui/Checkbox';
@@ -68,7 +69,7 @@ import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import { iconColorOf, iconColorOptions } from './iconColor';
 import { choiceSample, sampleTextOf } from './choiceSamples';
 import { clean, fieldProblem, inPairs, inUse, newItem, phoneParts, phoneText, problemAt, type Around, type Problem } from './check';
-import { Icon, useAllIconNames, materialIcon } from './icon';
+import { Icon, useAllIconNames } from './icon';
 import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
 import type { ImageItem } from './standard/imagegrid/view';
@@ -886,7 +887,9 @@ export function ListInput({
               actions={
                 <>
                   <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={name} />
-                  <IconButton icon={materialIcon('delete')} label={t.common.removeItem(name)} onClick={() => remove(i)} />
+                  <Tooltip text={t.common.removeItem(name)}>
+                    <IconButton icon={'delete'} label={t.common.removeItem(name)} onClick={() => remove(i)} />
+                  </Tooltip>
                 </>
               }
             >
@@ -1061,16 +1064,20 @@ export function MenuList({
               truncate
               actions={
                 <span className="mo-keep mo-editor-field-item-actions">
-                  <IconButton icon={materialIcon('edit')} label={t.forms.editOne(nameOf(item))} onClick={() => edit(i)} />
+                  <Tooltip text={t.forms.editOne(nameOf(item))}>
+                    <IconButton icon={'edit'} label={t.forms.editOne(nameOf(item))} onClick={() => edit(i)} />
+                  </Tooltip>
                   <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={nameOf(item) || t.forms.empty} />
                   {sub && (
-                    <IconButton
-                      icon={materialIcon('keyboard_arrow_down')}
-                      label={open === i ? t.forms.hideChildrenOf(nameOf(item)) : t.forms.showChildrenOf(nameOf(item))}
-                      aria-expanded={open === i}
-                      className={`mo-editor-field-item-toggle ${open === i ? 'mo-editor-field-item-toggle-open' : ''}`}
-                      onClick={() => setOpen(open === i ? null : i)}
-                    />
+                    <Tooltip text={open === i ? t.forms.hideChildrenOf(nameOf(item)) : t.forms.showChildrenOf(nameOf(item))}>
+                      <IconButton
+                        icon={'keyboard_arrow_down'}
+                        label={open === i ? t.forms.hideChildrenOf(nameOf(item)) : t.forms.showChildrenOf(nameOf(item))}
+                        aria-expanded={open === i}
+                        className={`mo-editor-field-item-toggle ${open === i ? 'mo-editor-field-item-toggle-open' : ''}`}
+                        onClick={() => setOpen(open === i ? null : i)}
+                      />
+                    </Tooltip>
                   )}
                 </span>
               }

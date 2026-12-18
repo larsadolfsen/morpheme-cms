@@ -1,12 +1,13 @@
 import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { EmptyNote, IconButton, listClass, Notice, BottomSheet, SheetTitle, SheetBody, ProblemNote } from './ui';
+import { EmptyNote, listClass, Notice, BottomSheet, SheetTitle, SheetBody, ProblemNote } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { mayLeave } from './FormFrame';
 import { when } from './when';
 import type { Env } from './App';
 import type { Version } from './github';
 import { locale, siteLocale, t } from './i18n';
-import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 
 export type ShownVersion = { text: string; at: Date };
@@ -131,7 +132,9 @@ export function VersionsButton({ env, path, onPick }: { env: Env; path: string; 
 
   return (
     <>
-      <IconButton icon={materialIcon('history')} label={t.history.versions} aria-haspopup="dialog" onClick={open} />
+      <Tooltip text={t.history.versions}>
+        <IconButton icon={'history'} label={t.history.versions} aria-haspopup="dialog" onClick={open} />
+      </Tooltip>
       <BottomSheet ref={dialog} aria-label={t.history.versions} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
         <SheetTitle title={t.history.versions} onClose={() => dialog.current?.close()} />
         <SheetBody>

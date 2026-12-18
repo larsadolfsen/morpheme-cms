@@ -9,7 +9,9 @@ import {
   timePickerTexts,
 } from './themeUi';
 import { Example, Part } from './PartsShown';
-import { IconButton, Preview } from './ui';
+import { Preview } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import { t } from './i18n';
 
 const say = t.parts.screens.pickers;
@@ -28,11 +30,13 @@ function ScrollFieldWithInput({
   return (
     <div className="mo-editor-picker-row">
       <SiteScrollField {...field} mode={mode} invalidText={say.scrollInvalid} />
-      <IconButton
-        icon={mode === 'scroll' ? 'keyboard' : 'swipe_vertical'}
-        label={mode === 'scroll' ? typedLabel : scrollLabel}
-        onClick={() => setMode(mode === 'scroll' ? 'input' : 'scroll')}
-      />
+      <Tooltip text={mode === 'scroll' ? typedLabel : scrollLabel}>
+        <IconButton
+          icon={mode === 'scroll' ? 'keyboard' : 'swipe_vertical'}
+          label={mode === 'scroll' ? typedLabel : scrollLabel}
+          onClick={() => setMode(mode === 'scroll' ? 'input' : 'scroll')}
+        />
+      </Tooltip>
     </div>
   );
 }

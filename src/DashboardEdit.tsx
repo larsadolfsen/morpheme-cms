@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { t } from './i18n';
 import { useAnnounce } from './useAnnounce';
 import { apps } from './site';
@@ -11,7 +11,9 @@ import type { Placement, StoredDashboard } from './dashboard.mjs';
 import { cardAt, moveBy, moveOnto } from './dashboardMoves.mjs';
 import type { RepoFile } from './github';
 import { SiteCard, SiteMenuDivider, siteCardClass } from './themeUi';
-import { IconButton, Menu, MenuItem } from './ui';
+import { Menu, MenuItem } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { materialIcon } from './icon';
 
@@ -230,20 +232,26 @@ export function EditableCards({
               }`}
             >
               <div className="mo-editor-widget-bar">
-                <IconButton
-                  icon={materialIcon('drag_indicator')}
-                  label={t.dashboard.dragCard(definition.label)}
-                  className="mo-editor-grab"
-                  {...handle(placement.id)}
-                />
-                <IconButton
-                  icon={materialIcon('more_vert')}
-                  label={t.dashboard.cardMenu(definition.label)}
-                  aria-haspopup="menu"
-                  aria-expanded={menu?.id === placement.id}
-                  data-card-menu={placement.id}
-                  onClick={(e) => setMenu(menu?.id === placement.id ? null : { id: placement.id, anchor: e.currentTarget })}
-                />
+                <Tooltip text={t.dashboard.dragCard(definition.label)}>
+                  <IconButton
+                    icon={'drag_indicator'}
+                    label={t.dashboard.dragCard(definition.label)}
+                    className="mo-editor-grab"
+                    {...handle(placement.id)}
+                  />
+                </Tooltip>
+                <Tooltip text={t.dashboard.cardMenu(definition.label)}>
+                  <IconButton
+                    icon={'more_vert'}
+                    label={t.dashboard.cardMenu(definition.label)}
+                    aria-haspopup="menu"
+                    aria-expanded={menu?.id === placement.id}
+                    data-card-menu={placement.id}
+                    onClick={(e: MouseEvent<HTMLButtonElement>) =>
+                      setMenu(menu?.id === placement.id ? null : { id: placement.id, anchor: e.currentTarget })
+                    }
+                  />
+                </Tooltip>
               </div>
               <div className="mo-editor-widget-body">
                 <WidgetTile definition={definition}>{draw(placement, definition)}</WidgetTile>

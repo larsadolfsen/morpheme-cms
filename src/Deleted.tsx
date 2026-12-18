@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Screen from './Screen';
-import { IconButton, listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote } from './ui';
+import { listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
@@ -17,7 +19,6 @@ import { when } from './when';
 import { kindAndName, nameOf, savedText } from './deploy';
 import { config, siteName } from '@site/editor';
 import { locale, siteT, t } from './i18n';
-import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 
 export const restorable = (c: Collection) => c.kind !== 'files' && !!c.deletable;
@@ -218,13 +219,15 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
                 {t.history.preview}
               </Button>
             )}
-            <IconButton
-              icon={materialIcon('undo')}
-              label={t.history.restoreSelected(selection.count)}
-              disabled={busy}
-              busy={restoringMany}
-              onClick={restoreSelected}
-            />
+            <Tooltip text={t.history.restoreSelected(selection.count)}>
+              <IconButton
+                icon={'undo'}
+                label={t.history.restoreSelected(selection.count)}
+                disabled={busy}
+                busy={restoringMany}
+                onClick={restoreSelected}
+              />
+            </Tooltip>
           </SelectionBar>
         ) : undefined
       }

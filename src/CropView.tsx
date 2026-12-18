@@ -11,7 +11,9 @@ import {
 import { FORMATS, middleCrop, ratioOf } from '../lib/crop.mjs';
 import { closeChanged } from './ask';
 import { shownAt } from './images';
-import { ActionSheet, FilterChip, IconButton, TopAppBar, useAtLeast } from './ui';
+import { ActionSheet, FilterChip, TopAppBar, useAtLeast } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import Slider from '@theme/ui/Slider';
 import { useSheetBack } from './useSheetBack';
@@ -289,7 +291,9 @@ function CropDialog({
         </div>
       )}
       <div className="mo-editor-crop-view-zoom">
-        <IconButton icon="remove" label={t.media.crop.zoomOut} disabled={!crop} onClick={() => zoomBy(zoom - 0.25)} />
+        <Tooltip text={t.media.crop.zoomOut}>
+          <IconButton icon="remove" label={t.media.crop.zoomOut} disabled={!crop} onClick={() => zoomBy(zoom - 0.25)} />
+        </Tooltip>
         <Slider
           label={t.media.crop.zoom}
           hideLabel
@@ -301,7 +305,9 @@ function CropDialog({
           disabled={!crop || !whole}
           onChange={(z) => zoomBy(z)}
         />
-        <IconButton icon="add" label={t.media.crop.zoomIn} disabled={!crop} onClick={() => zoomBy(zoom + 0.25)} />
+        <Tooltip text={t.media.crop.zoomIn}>
+          <IconButton icon="add" label={t.media.crop.zoomIn} disabled={!crop} onClick={() => zoomBy(zoom + 0.25)} />
+        </Tooltip>
       </div>
     </div>
   );
@@ -322,7 +328,9 @@ function CropDialog({
         <>
           <TopAppBar>
             <div className="mo-editor-crop-bar">
-              <IconButton icon="arrow_back" label={t.common.backTo(t.text.image)} onClick={() => void leave()} />
+              <Tooltip text={t.common.backTo(t.text.image)}>
+                <IconButton icon="arrow_back" label={t.common.backTo(t.text.image)} onClick={() => void leave()} />
+              </Tooltip>
               <h1 id={headline} className="mo-fill mo-truncate mo-type-title-large">
                 {t.media.crop.title}
               </h1>

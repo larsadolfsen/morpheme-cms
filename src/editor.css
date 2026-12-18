@@ -579,29 +579,6 @@
   animation: none;
 }
 
-/* An element's name as the theme's plain tooltip (useTooltip in ui.tsx): a popover over everything, placed by the
-   script under or over the element; its look is the theme's .mo-tooltip.mo-is-plain. */
-.mo-editor-tooltip {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  border: 0;
-  width: max-content;
-  pointer-events: none;
-}
-
-/* Where the browser has CSS anchor positioning it places the tooltip: under its element, in the middle, and over it when there is no
-   room under it (flip-block); a centred box stays 0.5rem inside the window by itself. The element has the anchor name while the
-   tooltip is open (useTooltip in ui.tsx); without anchor positioning the script places it. */
-@supports (anchor-name: --a) and (position-area: top) {
-  .mo-editor-tooltip {
-    position-anchor: --editor-tooltip;
-    position-area: block-end;
-    inset: var(--mo-comp-tooltip-gap, var(--mo-ref-space-50)) 0.5rem 0.5rem;
-    position-try-fallbacks: flip-block;
-  }
-}
-
 /* A block of the text that keeps a page from being saved (an empty block, showBlock in MarkdownEditor.tsx) is marked by the error
    role, as a text field's edge is in its error state; it stays until the next try. A field of a form is the field's own error state. */
 .mo-editor-wrong {

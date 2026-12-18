@@ -12,9 +12,7 @@ import {
   type ChangeEvent,
   type CSSProperties,
   type DialogHTMLAttributes,
-  type DOMAttributes,
   type KeyboardEvent,
-  type FocusEvent,
   type FormEvent,
   type MouseEvent,
   type PointerEvent,
@@ -54,6 +52,7 @@ import {
   SiteFab,
   SiteFabMenu,
   SiteIconButton,
+  SiteTooltip,
   SiteLoadingIndicator,
   SiteCircularProgressIndicator,
   SiteSearchBar,
@@ -84,7 +83,7 @@ import {
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
-import { InEditor, type IconButtonKind } from './standard/view';
+import { InEditor } from './standard/view';
 import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
 import { filterIconNames, ICON_CATEGORIES, iconLabel, inIconCategory } from '../lib/materialIcon.mjs';
 import { countries, countryName, dialCodes, flagOf, regionOf } from './countries';
@@ -96,233 +95,11 @@ import { atLeast, type Breakpoint } from '../lib/breakpoints.mjs';
 import { swipeCloses } from '../lib/drawer-swipe.mjs';
 import { menuLayout } from '../lib/menu-layout.mjs';
 import { nextInMenu } from '../lib/menuTypeAhead.mjs';
-import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { scoreOf } from '../lib/score.mjs';
 import { useFocus } from './focus';
 import { ListItem, ListItemLeadingIcon } from '@theme/ui/List';
 import { statusTones, toneOf } from './editor/components/ScoreRing';
-
-type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> & {
-  icon: Icon | string;
-  label: string;
-  shortcut?: string;
-  kind?: IconButtonKind;
-  selected?: boolean;
-  badge?: number | boolean;
-  busy?: boolean;
-  type?: 'button' | 'submit';
-};
-
-export function IconButton({ icon: Glyph, label, shortcut, ...rest }: IconButtonProps) {
-  const tooltip = useTooltip(shortcut ? `${label}  ${shortcut}` : label, rest);
-  return (
-    <>
-      <SiteIconButton icon={typeof Glyph === 'string' ? Glyph : <Glyph />} label={label} {...rest} {...tooltip.on} />
-      {tooltip.tip}
-    </>
-  );
-}
-
-export function IconLink({
-  icon: Glyph,
-  label,
-  href = '',
-  ...rest
-}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'type'> & {
-  icon: Icon | string;
-  label: string;
-  kind?: IconButtonKind;
-  selected?: boolean;
-  badge?: number | boolean;
-}) {
-  const tooltip = useTooltip(label, rest);
-  return (
-    <>
-      <SiteIconButton icon={typeof Glyph === 'string' ? Glyph : <Glyph />} label={label} href={href} {...rest} {...tooltip.on} />
-      {tooltip.tip}
-    </>
-  );
-}
-
-export function ToolbarButton({
-  ref,
-  icon: Glyph,
-  label,
-  selected,
-  menu,
-  popup,
-  count,
-  text,
-  disabled,
-  reason,
-  shortcutKey,
-  onClick,
-}: {
-  ref?: Ref<HTMLButtonElement>;
-  icon?: Icon;
-  label: string;
-  shortcutKey?: string;
-  text?: { width: number };
-  count?: number;
-  selected?: boolean;
-  menu?: boolean;
-  popup?: boolean;
-  disabled?: boolean;
-  reason?: string;
-  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
-}) {
-  const tooltip = useTooltip(shortcutKey ? `${label}  ${shortcutText(shortcutKey)}` : label);
-  const own = {
-    'aria-keyshortcuts': shortcutKey ? ariaShortcut(shortcutKey) : undefined,
-    'aria-pressed': selected,
-    'aria-expanded': menu ?? popup,
-    'aria-haspopup': popup === undefined && menu === undefined ? undefined : ('menu' as const),
-    disabled,
-    ...(disabled && reason ? { 'aria-description': reason, title: reason } : {}),
-    onMouseDown: (e: MouseEvent) => e.preventDefault(),
-    onClick,
-    ...tooltip.on,
-  };
-  if (text)
-    return (
-      <>
-        <SiteButton
-          ref={ref}
-          kind="text"
-          size="xsmall"
-          aria-label={label}
-          className="mo-toolbar__text-button"
-          style={{ ...toolbarTextSize, width: `${text.width / 16}rem` }}
-          {...own}
-        >
-          {label}
-        </SiteButton>
-        {tooltip.tip}
-      </>
-    );
-  if (count !== undefined)
-    return (
-      <>
-        <SiteButton
-          kind="text"
-          size="xsmall"
-          icon={Glyph && <Glyph />}
-          aria-label={label}
-          className="mo-toolbar__count-button"
-          style={toolbarMenuSize}
-          {...own}
-        >
-          {count}
-        </SiteButton>
-        {tooltip.tip}
-      </>
-    );
-  return (
-    <>
-      {menu === undefined ? (
-        <SiteIconButton ref={ref} icon={Glyph ? <Glyph /> : <></>} label={label} selected={selected} {...own} />
-      ) : (
-        <SiteButton
-          kind="text"
-          size="xsmall"
-          icon={Glyph && <Glyph />}
-          trailingIcon={<MaterialIcon name="keyboard_arrow_down" size={18} />}
-          aria-label={label}
-          className="mo-toolbar__menu-button"
-          style={toolbarMenuSize}
-          {...own}
-        >
-          {null}
-        </SiteButton>
-      )}
-      {tooltip.tip}
-    </>
-  );
-}
-
-const toolbarTextSize = { minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', whiteSpace: 'nowrap' } as CSSProperties;
-const toolbarMenuSize = { width: '3rem', minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', gap: '0' } as CSSProperties;
-
-type TooltipHandlers = Pick<
-  DOMAttributes<HTMLElement>,
-  'onPointerEnter' | 'onPointerLeave' | 'onPointerDown' | 'onFocus' | 'onBlur' | 'onKeyDown'
->;
-
-function placeTip(tip: HTMLElement, anchor: Element) {
-  const at = anchor.getBoundingClientRect();
-  const gap = 4;
-  const below = at.bottom + gap + tip.offsetHeight <= innerHeight - 8;
-  tip.style.top = `${below ? at.bottom + gap : at.top - gap - tip.offsetHeight}px`;
-  tip.style.left = `${Math.max(8, Math.min(at.left + at.width / 2 - tip.offsetWidth / 2, innerWidth - tip.offsetWidth - 8))}px`;
-}
-
-function useTooltip(text: string, own: TooltipHandlers = {}) {
-  const tip = useRef<HTMLSpanElement>(null);
-  const timer = useRef<number>(undefined);
-  const shownAt = useRef<HTMLElement | null>(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const show = (anchor: Element) => {
-    const el = tip.current;
-    if (!el?.showPopover || !anchor.isConnected) return;
-    try {
-      if (!el.matches(':popover-open')) el.showPopover();
-      if (anchoredByCss) setAnchorNames(anchor as HTMLElement, [...anchorNames(anchor as HTMLElement), '--editor-tooltip']);
-      else placeTip(el, anchor);
-      shownAt.current = anchor as HTMLElement;
-    } catch {}
-  };
-  const hide = () => {
-    clearTimeout(timer.current);
-    const el = tip.current;
-    if (shownAt.current)
-      setAnchorNames(
-        shownAt.current,
-        anchorNames(shownAt.current).filter((n) => n !== '--editor-tooltip'),
-      );
-    shownAt.current = null;
-    try {
-      if (el?.matches(':popover-open')) el.hidePopover();
-    } catch {}
-  };
-  const on: TooltipHandlers = {
-    onPointerEnter: (e) => {
-      own.onPointerEnter?.(e);
-      if (e.pointerType === 'touch') return;
-      const anchor = e.currentTarget;
-      clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => show(anchor), 500);
-    },
-    onPointerLeave: (e) => {
-      own.onPointerLeave?.(e);
-      hide();
-    },
-    onPointerDown: (e) => {
-      own.onPointerDown?.(e);
-      hide();
-    },
-    onFocus: (e: FocusEvent<HTMLElement>) => {
-      own.onFocus?.(e);
-      if (e.currentTarget.matches(':focus-visible')) show(e.currentTarget);
-    },
-    onBlur: (e) => {
-      own.onBlur?.(e);
-      hide();
-    },
-    onKeyDown: (e) => {
-      own.onKeyDown?.(e);
-      if (['Escape', 'Enter', ' '].includes(e.key)) hide();
-    },
-  };
-  return {
-    on,
-    tip: (
-      <span ref={tip} popover="manual" role="tooltip" aria-hidden className="mo-is-plain mo-editor-tooltip">
-        {text}
-      </span>
-    ),
-  };
-}
 
 export const editorDatePickerTexts = { locale, ...t.common.datePicker };
 
@@ -679,7 +456,11 @@ export function SupportingText({
 }
 
 export function CloseButton({ onClick }: { onClick: () => void }) {
-  return <IconButton icon={materialIcon('close')} label={t.common.close} onClick={onClick} className="mo-editor-close-button" />;
+  return (
+    <SiteTooltip text={t.common.close}>
+      <SiteIconButton icon={'close'} label={t.common.close} onClick={onClick} className="mo-editor-close-button" />
+    </SiteTooltip>
+  );
 }
 
 export function Notice({
@@ -797,14 +578,16 @@ export function SearchRow({
   if (icon)
     return (
       <div className={`mo-editor-search-row ${className}`}>
-        <IconButton
-          icon="search"
-          label={search.label}
-          aria-haspopup="true"
-          aria-expanded={false}
-          data-keeps-block=""
-          onClick={() => setOpen(true)}
-        />
+        <SiteTooltip text={search.label}>
+          <SiteIconButton
+            icon="search"
+            label={search.label}
+            aria-haspopup="true"
+            aria-expanded={false}
+            data-keeps-block=""
+            onClick={() => setOpen(true)}
+          />
+        </SiteTooltip>
         {tools([filter, sort, ...beside])}
       </div>
     );
@@ -1664,10 +1447,6 @@ export function Menu({
   );
 }
 
-const setAnchorNames = (anchor: HTMLElement, names: string[]) => {
-  if (names.length) anchor.style.setProperty('anchor-name', [...new Set(names)].join(', '));
-  else anchor.style.removeProperty('anchor-name');
-};
 const anchorNames = (anchor: HTMLElement) =>
   anchor.style
     .getPropertyValue('anchor-name')
@@ -1941,25 +1720,29 @@ export function ColorTiles({ colors, label }: { colors: ColorTile[]; label: stri
               <span className="mo-truncate mo-editor-color-tile-value">{color}</span>
               <span className="mo-editor-color-tile-actions">
                 {onChange && (
-                  <IconButton
-                    icon={materialIcon('edit')}
-                    label={t.common.pickColor(name)}
-                    aria-haspopup="dialog"
-                    disabled={disabled}
-                    onClick={() => {
-                      setEditing((e) => ({ tile: i, opened: e.opened + 1 }));
-                      dialog.current?.showModal();
-                      dialog.current?.focus();
-                    }}
-                  />
+                  <SiteTooltip text={t.common.pickColor(name)}>
+                    <SiteIconButton
+                      icon={'edit'}
+                      label={t.common.pickColor(name)}
+                      aria-haspopup="dialog"
+                      disabled={disabled}
+                      onClick={() => {
+                        setEditing((e) => ({ tile: i, opened: e.opened + 1 }));
+                        dialog.current?.showModal();
+                        dialog.current?.focus();
+                      }}
+                    />
+                  </SiteTooltip>
                 )}
                 {onLock && (
-                  <IconButton
-                    icon={locked ? materialIcon('lock') : materialIcon('lock_open')}
-                    label={t.common.lockColor(name)}
-                    selected={!!locked}
-                    onClick={() => onLock(!locked)}
-                  />
+                  <SiteTooltip text={t.common.lockColor(name)}>
+                    <SiteIconButton
+                      icon={<MaterialIcon name={locked ? 'lock' : 'lock_open'} />}
+                      label={t.common.lockColor(name)}
+                      selected={!!locked}
+                      onClick={() => onLock(!locked)}
+                    />
+                  </SiteTooltip>
                 )}
               </span>
             </li>
@@ -2894,13 +2677,15 @@ export function MenuButton({
   className?: string;
 }) {
   return (
-    <IconButton
-      icon={open ? materialIcon('left_panel_close') : materialIcon('left_panel_open')}
-      label={label}
-      aria-expanded={open}
-      className={className}
-      onClick={onClick}
-    />
+    <SiteTooltip text={label}>
+      <SiteIconButton
+        icon={open ? 'left_panel_close' : 'left_panel_open'}
+        label={label}
+        aria-expanded={open}
+        className={className}
+        onClick={onClick}
+      />
+    </SiteTooltip>
   );
 }
 
@@ -3309,7 +3094,7 @@ function ChoiceSheet<T extends string>({
 
 export function Choice<T extends string>({
   title,
-  icon,
+  icon: Glyph,
   value,
   selected,
   disabled,
@@ -3329,14 +3114,16 @@ export function Choice<T extends string>({
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <IconButton
-        icon={icon}
-        label={title}
-        selected={selected}
-        disabled={disabled}
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      />
+      <SiteTooltip text={title}>
+        <SiteIconButton
+          icon={<Glyph />}
+          label={title}
+          selected={selected}
+          disabled={disabled}
+          aria-haspopup="dialog"
+          onClick={() => dialog.current?.showModal()}
+        />
+      </SiteTooltip>
       <ChoiceSheet dialog={dialog} title={title} value={value} options={options} search={search} onChange={onChange} />
     </>
   );
@@ -3369,16 +3156,18 @@ export function Filters({
   }
   return (
     <>
-      <IconButton
-        icon={materialIcon('filter_alt')}
-        label={title}
-        selected={selected}
-        aria-haspopup="dialog"
-        onClick={() => {
-          dialog.current?.showModal();
-          dialog.current?.focus();
-        }}
-      />
+      <SiteTooltip text={title}>
+        <SiteIconButton
+          icon={<MaterialIcon name="filter_alt" />}
+          label={title}
+          selected={selected}
+          aria-haspopup="dialog"
+          onClick={() => {
+            dialog.current?.showModal();
+            dialog.current?.focus();
+          }}
+        />
+      </SiteTooltip>
       <BottomSheet
         ref={dialog}
         tabIndex={-1}
@@ -3657,7 +3446,9 @@ export function NewChoice<T extends string>({
   const close = () => dialog.current?.close();
   return (
     <>
-      <IconButton icon={materialIcon('add')} label={title} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
+      <SiteTooltip text={title}>
+        <SiteIconButton icon={'add'} label={title} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
+      </SiteTooltip>
       <BottomSheet ref={dialog} aria-label={title} onClick={(e) => e.target === dialog.current && close()}>
         <SheetTitle title={title} onClose={close} />
         <SheetList>

@@ -39,7 +39,7 @@
     }
   }
   /* Plain: a short label on the text's colour. */
-  :where(.mo-tooltip, .mo-editor-tooltip).mo-is-plain {
+  .mo-tooltip.mo-is-plain {
     box-sizing: border-box;
     min-width: var(--mo-comp-plain-tooltip-min-width, 2.5rem);
     min-height: var(--mo-comp-plain-tooltip-min-height, 1.5rem);

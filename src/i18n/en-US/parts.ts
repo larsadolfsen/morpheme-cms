@@ -4,8 +4,6 @@ export const parts = {
   use: {
     emptyNote: 'What a list or a screen says when there is nothing in it, or while something is fetched: gray, in the middle.',
     problemNote: 'What is wrong, in the primary color: why a sheet can’t be saved, or what couldn’t be read.',
-    toolbarButton:
-      'A tool in the text’s toolbar: a little smaller, so the bar fits on a phone. With an arrow it opens a menu (the kind of text, when the bar is too narrow).',
     fields:
       'The theme’s text fields with the label on their edge and supporting text below. A choice opens a menu right under the text field on a computer, or the bottom sheet on a phone, or a page of its own with what each choice gives (the dropdown icon points there).',
     formField: 'A field that says what is wrong with what was typed, and the number of characters out of the most allowed.',
@@ -82,8 +80,6 @@ export const parts = {
     domain: 'example.com',
     status: 'Status',
     addTag: 'Add tag',
-    bold: 'Bold',
-    insert: 'Insert',
     cookieBanner: 'The cookie banner',
     address: 'URL',
     addressHint: 'For example, /about/.',
