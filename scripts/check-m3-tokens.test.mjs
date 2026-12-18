@@ -13,7 +13,7 @@ import {
   unmapped,
 } from './check-m3-tokens.mjs';
 import { RENAMES } from './m3-tokens.renames.mjs';
-import { ours } from './m3-tokens.ours.mjs';
+import { customCompTokens as ours } from './allowed.mjs';
 import { readFileSync } from 'node:fs';
 import { allow } from './m3-tokens.allow.mjs';
 
