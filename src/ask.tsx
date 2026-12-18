@@ -104,26 +104,30 @@ export function Ask() {
             </>
           }
         >
-          {!!question?.notes?.length && (
-            <div className="mo-editor-ask-notes">
-              {question.notes.map((n) => (
-                <section key={n.title}>
-                  <h3 className="mo-editor-settings-strong">{n.title}</h3>
-                  {n.text.split(/\n\s*\n/).map((p, i) => (
-                    <p key={i} className="mo-editor-ask-note">
-                      {p}
-                    </p>
+          {(!!question?.notes?.length || !!question?.input) && (
+            <>
+              {!!question?.notes?.length && (
+                <div className="mo-editor-ask-notes">
+                  {question.notes.map((n) => (
+                    <section key={n.title}>
+                      <h3 className="mo-editor-settings-strong">{n.title}</h3>
+                      {n.text.split(/\n\s*\n/).map((p, i) => (
+                        <p key={i} className="mo-editor-ask-note">
+                          {p}
+                        </p>
+                      ))}
+                    </section>
                   ))}
-                </section>
-              ))}
-            </div>
+                </div>
+              )}
+              {question?.input &&
+                (question.input.type === 'datetime' ? (
+                  <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
+                ) : (
+                  <TextField id="ask-input" label={question.input.label} value={text} onChange={(e) => setText(e.target.value)} />
+                ))}
+            </>
           )}
-          {question?.input &&
-            (question.input.type === 'datetime' ? (
-              <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
-            ) : (
-              <TextField id="ask-input" label={question.input.label} value={text} onChange={(e) => setText(e.target.value)} />
-            ))}
         </SiteDialog>
       </form>
     </dialog>
