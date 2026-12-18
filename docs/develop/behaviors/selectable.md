@@ -91,10 +91,9 @@ The rules sit in `blockSelectionRules.mjs`, and they are pure functions so a tes
 
 | Rule | What it gives |
 | :--- | :--- |
-| `toggle(places, place)`, `range(places, parts, from, to)`, `allOf(parts)` | The places after a toggle, after a Shift range, and for Select all |
-| `hideChoice(parts)` | Whether the action is Hide or Show for the selected parts, which parts it changes, and which stay shown |
-| `removeChoice(parts)` | The parts that may go, and the parts that stay and remain selected |
-| `groupMove(parts, places, by)` | Whether the selected parts can move up or down together, and where they are afterwards. They must be next to each other, and the part they move past must exist and not be locked |
+| `toggle(places, place)` | The places after a toggle, in the order of the text |
+| `range(places, parts, from, to)` | The places after a Shift range, in either direction |
+| `allOf(parts)` | The places for Select all |
 
 ## Code
 
