@@ -1,0 +1,6 @@
+{
+  "id": "text-wrap-balance-pretty",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Headings break into lines of even length, and a paragraph no longer ends on a single word"
+}

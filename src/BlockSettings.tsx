@@ -12,7 +12,6 @@ import {
   BottomSheet,
   SheetTitle,
   SheetBody,
-  ListItem,
   SideSheet,
   EmptyNote,
   useAtLeast,
@@ -37,6 +36,7 @@ import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 const blocks = [...siteBlocks].sort((a, b) => byText(a.label, b.label));
 
@@ -252,10 +252,10 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           setOpen({ block: b });
           if (!pane) dialog.current?.showModal();
         }}
-        icon={b.icon}
+        leadingIcon={<b.icon />}
         headline={b.label}
-        count={off.includes(b.type) ? t.blockSettings.inactive : pages[b.type].length}
-        arrow
+        trailingSupporting={off.includes(b.type) ? t.blockSettings.inactive : pages[b.type].length}
+        trailingIcon="keyboard_arrow_right"
       />
     ),
   });
@@ -285,10 +285,10 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
                   setOpen({ app: a, list: k.key });
                   if (!pane) dialog.current?.showModal();
                 }}
-                icon={k.icon}
+                leadingIcon={<k.icon />}
                 headline={k.label}
-                count={on ? n : t.blockSettings.inactive}
-                arrow
+                trailingSupporting={on ? n : t.blockSettings.inactive}
+                trailingIcon="keyboard_arrow_right"
               />
             ),
           };
@@ -408,7 +408,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
       <ul className={segmentedListClass}>
-        <ListItem icon={shown.icon} headline={shown.about} lines={3} />
+        <ListItem leadingIcon={<shown.icon />} headline={shown.about} lines={3} />
       </ul>
       {shown.looks}
       {shown.toggle}

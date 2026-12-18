@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
-import { EmptyNote, Group, ListItem } from './ui';
+import { EmptyNote, Group } from './ui';
 import { SiteBadge } from './themeUi';
 import { backFrom } from './site';
 import { t } from './i18n';
 import { serviceStatus } from './statusReport';
 import type { StatusReport } from '../lib/serviceStatus.mjs';
-import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export const STATUS_ROUTE = 'status';
 
@@ -45,7 +45,7 @@ export default function ServiceStatus() {
               href={provider.page}
               target="_blank"
               rel="noopener noreferrer"
-              arrow={materialIcon('open_in_new')}
+              trailingIcon="open_in_new"
             />
           </Group>
         ))

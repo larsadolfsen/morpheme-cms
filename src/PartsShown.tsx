@@ -1,5 +1,5 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Choice, EmptyNote, Filters, FormHeading, SearchRow, SupportingText, useKept } from './ui';
+import { Choice, EmptyNote, Filters, SearchRow, SupportingText, useKept } from './ui';
 import Chip from '@theme/ui/Chip';
 import { byText } from './schema';
 import { CoverageBadge } from './CoverageBadge';
@@ -141,7 +141,7 @@ export function PartsShown({
         <div ref={list} className={sort === 'group' ? 'mo-editor-flow-10' : 'mo-editor-settings-parts-list'}>
           {headings.map((h) => (
             <div key={h.key} style={{ order: h.order }}>
-              <FormHeading>{h.key}</FormHeading>
+              <h2 className="mo-type-title-large mo-editor-form-heading">{h.key}</h2>
             </div>
           ))}
           {children}
@@ -158,7 +158,9 @@ export function PartGroup({ group, title, children }: { group: string; title?: s
   if (shown.sort !== 'group') return <div className="mo-contents">{children}</div>;
   return (
     <div className="mo-editor-parts-group">
-      {!shown.group && <FormHeading>{shown.groups.find((g) => g.id === group)?.title ?? title}</FormHeading>}
+      {!shown.group && (
+        <h2 className="mo-type-title-large mo-editor-form-heading">{shown.groups.find((g) => g.id === group)?.title ?? title}</h2>
+      )}
       {children}
     </div>
   );

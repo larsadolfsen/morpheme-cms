@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { FoldSection, FormColumns, type NavigationItem, SectionList, SectionPane, useAtLeast } from './ui';
+import { FoldSection, FormColumns, type NavigationItem, SectionPane, SheetList, useAtLeast } from './ui';
 import { useFormSections } from './formSections';
 import { t } from './i18n';
+import { ListItem } from '@theme/ui/List';
+import Badge from '@theme/ui/Badge';
 
 export type SettingsSection = NavigationItem & { content: ReactNode };
 
@@ -39,7 +41,21 @@ export function SettingsSections({
       }
       pane={
         <SectionPane title={title}>
-          <SectionList title={t.forms.sections.title} items={sections} value={state.section} onChange={state.pick} />
+          <nav aria-label={t.forms.sections.title}>
+            <SheetList>
+              {sections.map(({ id, label, badge }) => (
+                <ListItem
+                  key={id}
+                  headline={label}
+                  truncate
+                  selected={id === state.section}
+                  aria-current={id === state.section ? 'location' : undefined}
+                  trailingSupporting={badge ? <Badge count={badge === true ? undefined : badge} /> : undefined}
+                  onClick={() => state.pick(id)}
+                />
+              ))}
+            </SheetList>
+          </nav>
         </SectionPane>
       }
     />

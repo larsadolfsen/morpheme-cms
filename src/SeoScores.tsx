@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import Screen from './Screen';
-import { Choice, EmptyNote, Filters, Group, listClass, scoreOf, SearchRow, useKept, ListItem } from './ui';
+import { Choice, EmptyNote, Filters, Group, listClass, scoreOf, SearchRow, useKept } from './ui';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import ScoreRing from './editor/components/ScoreRing';
@@ -13,6 +13,7 @@ import { collections } from './site';
 import { byText, type Collection, type MarkdownCollection } from './schema';
 import { t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export const SEO_SCORES_ROUTE = 'seo/rating';
 
@@ -157,7 +158,7 @@ export default function SeoScores({ files, env }: { files: RepoFile[]; env: Env 
                 headline={r.title}
                 supporting={r.keyword || t.seo.noKeyword}
                 truncate
-                arrow
+                trailingIcon="keyboard_arrow_right"
               />
             ))}
           </Group>

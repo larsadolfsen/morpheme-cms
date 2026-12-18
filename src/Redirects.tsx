@@ -16,7 +16,6 @@ import {
   EmptyNote,
   SheetBody,
   ProblemNote,
-  ListItem,
   IconButton,
   atLeastNow,
 } from './ui';
@@ -38,6 +37,7 @@ import { backFrom } from './site';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { Icon, materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 function targetOf(typed: string): string {
   const text = typed.trim();
@@ -258,7 +258,14 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
         {problem && <ProblemNote>{problem}</ProblemNote>}
         <Group>
           {rows.map((r) => (
-            <ListItem key={r.tab} href={`#${TAB_ROUTES[r.tab]}`} icon={r.icon} headline={r.label} count={r.count} arrow />
+            <ListItem
+              key={r.tab}
+              href={`#${TAB_ROUTES[r.tab]}`}
+              leadingIcon={<r.icon />}
+              headline={r.label}
+              trailingSupporting={r.count}
+              trailingIcon="keyboard_arrow_right"
+            />
           ))}
         </Group>
       </Screen>
