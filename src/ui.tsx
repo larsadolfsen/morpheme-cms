@@ -383,10 +383,13 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
   };
 }
 
-export const datePickerTexts = { locale, ...t.common.datePicker };
+export const editorDatePickerTexts = { locale, ...t.common.datePicker };
 
 export type InField = { label?: string; hint?: ReactNode; problem?: string; limit?: number };
 
+const [am, pm] = dayPeriods(locale);
+const { time: timePickerLabel, ...timePickerRest } = t.common.timePicker;
+const timePickerTexts = { locale, am, pm, ...timePickerRest };
 const hour12 = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12 ?? false;
 
 export function DateTimeField({
@@ -399,8 +402,6 @@ export function DateTimeField({
 }: InField & { id: string; value: string; onChange: (value: string) => void }) {
   const [day = '', time = ''] = value.split('T');
   const join = (d: string, h: string) => (d ? `${d}T${h || '00:00'}` : '');
-  const [am, pm] = dayPeriods(locale);
-  const { time: timeLabel, ...timeTexts } = t.common.timePicker;
   return (
     <div className="mo-editor-date-time-field">
       <div className="mo-editor-date-time-field-row">
@@ -411,16 +412,16 @@ export function DateTimeField({
           supporting={hint}
           error={problem}
           value={day}
-          texts={datePickerTexts}
+          texts={editorDatePickerTexts}
           onChange={(d: string) => onChange(join(d, time))}
         />
         <SiteTimePicker
           id={`${id}-time`}
           name={`${id}-time`}
-          label={timeLabel}
+          label={timePickerLabel}
           value={time.slice(0, 5)}
           timeFormat={hour12 ? '12h' : '24h'}
-          texts={{ locale, am, pm, ...timeTexts }}
+          texts={timePickerTexts}
           onChange={(h: string) => onChange(join(day, h))}
         />
       </div>

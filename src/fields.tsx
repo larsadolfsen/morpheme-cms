@@ -15,7 +15,7 @@ import {
   ArrowLink,
   Button,
   ChipField,
-  datePickerTexts,
+  editorDatePickerTexts,
   FieldGroup,
   FoldItem,
   FoldList,
@@ -400,7 +400,7 @@ function FieldControl({ field, value, onChange }: Props) {
           label={field.label}
           supporting={inField.hint}
           value={text}
-          texts={datePickerTexts}
+          texts={editorDatePickerTexts}
           onChange={onChange}
         />
       );
