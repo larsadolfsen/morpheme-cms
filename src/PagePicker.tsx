@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
 import type { Option } from './fields';
+import { TextFieldButton } from '@theme/ui/TextField';
 import {
-  ChoiceField,
   type InField,
   Option as Choice,
   SearchRow,
@@ -14,7 +14,6 @@ import {
   usePickTools,
 } from './ui';
 import { t } from './i18n';
-import { materialIcon } from './icon';
 
 export type Group = { title: string; options: Option[] };
 
@@ -110,9 +109,16 @@ export default function PagePicker({ id, inField, ...props }: Sheet & { id: stri
   const { page, shown, show, sheet } = usePageSheet(props);
   return (
     <>
-      <ChoiceField id={id} arrow={materialIcon('keyboard_arrow_right')} onClick={show} {...inField}>
+      <TextFieldButton
+        id={id}
+        trailingIcon="keyboard_arrow_right"
+        label={inField?.label}
+        supporting={inField?.hint}
+        error={inField?.problem}
+        onClick={show}
+      >
         <span className={`mo-fill mo-truncate ${page ? '' : 'mo-editor-placeholder'}`}>{shown}</span>
-      </ChoiceField>
+      </TextFieldButton>
       {sheet}
     </>
   );

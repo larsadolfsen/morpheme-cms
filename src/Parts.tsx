@@ -24,7 +24,6 @@ import {
   Filters,
   FormColumns,
   ChoiceListItem,
-  ChoiceTile,
   ColorField,
   PhoneField,
   Group,
@@ -104,7 +103,7 @@ function SelectableSample() {
   );
 }
 
-const GROUPS = (['buttons', 'fields', 'choices', 'lists', 'sheets', 'messages', 'layout', 'fieldTypes'] as const).map((id) => ({
+const GROUPS = (['buttons', 'fields', 'lists', 'sheets', 'messages', 'layout', 'fieldTypes'] as const).map((id) => ({
   id,
   title: t.parts.filter.group[id],
 }));
@@ -128,7 +127,6 @@ export default function Parts({ env }: { env: Env }) {
   const [color, setColor] = useState('#3f6db3');
   const [wheel, setWheel] = useState<Dynamic>({ source: '#3f6db3', harmony: 'triadic', contrast: 'standard', sourceLocked: true });
   const [phone, setPhone] = useState({ code: '+45', number: examples.contact.phone });
-  const [tile, setTile] = useState(0);
   const [placement, setPlacement] = useState('top');
   const [menuPick, setMenuPick] = useState('auto');
   const [unfolded, setUnfolded] = useState(false);
@@ -174,7 +172,7 @@ export default function Parts({ env }: { env: Env }) {
           </PartGroup>
 
           <PartGroup group="fields">
-            <Part name="InField, Select, ChoiceField" use={use.fields}>
+            <Part name="InField, Select" use={use.fields}>
               <TextField id="parts-text" label={sample.address} supporting={sample.sendsTo} defaultValue={page} />
               <div>
                 <Select
@@ -372,18 +370,6 @@ export default function Parts({ env }: { env: Env }) {
                   />
                 }
               />
-            </Part>
-          </PartGroup>
-
-          <PartGroup group="choices">
-            <Part name="ChoiceTile" use={use.choiceTile}>
-              <div role="radiogroup" aria-label={sample.icon} className="mo-editor-icon-grid">
-                {[materialIcon('favorite'), materialIcon('eco'), materialIcon('light_mode')].map((Glyph, i) => (
-                  <ChoiceTile key={sample.icons[i]} selected={tile === i} label={sample.icons[i]} onClick={() => setTile(i)}>
-                    <Glyph size={24} />
-                  </ChoiceTile>
-                ))}
-              </div>
             </Part>
           </PartGroup>
 

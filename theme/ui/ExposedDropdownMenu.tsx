@@ -1,4 +1,4 @@
-import { useId, type ChangeEvent } from 'react';
+import { useId, type ChangeEvent, type ReactNode } from 'react';
 import { Svg } from '@morphemecms/cms/src/icon';
 import { textFieldClass, type TextFieldKind } from '@theme/ui/TextField';
 
@@ -22,7 +22,7 @@ export default function ExposedDropdownMenu({
   options: ExposedDropdownMenuOption[];
   value?: string;
   onChange?: (value: string) => void;
-  supporting?: string;
+  supporting?: ReactNode;
   error?: string;
   kind?: TextFieldKind;
   id?: string;
