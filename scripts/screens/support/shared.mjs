@@ -182,11 +182,13 @@ export async function barTools(page) {
     await button.first().click();
     await menusSettled(page);
     more = await page.evaluate(() =>
-      [...document.querySelectorAll('[role=menu][aria-label="More"] [role^=menuitem]')].map((x) => ({
-        label: x.textContent.trim(),
-        pressed: x.getAttribute('aria-checked'),
-        height: x.getBoundingClientRect().height,
-      })),
+      [...document.querySelectorAll('[role=menu][aria-label="More"]:popover-open [role^=menuitem]')]
+        .filter((x) => x.getClientRects().length)
+        .map((x) => ({
+          label: x.textContent.trim(),
+          pressed: x.getAttribute('aria-checked'),
+          height: x.getBoundingClientRect().height,
+        })),
     );
     const menu = page.locator('[role=menu][aria-label="More"]');
     await button.first().click();
