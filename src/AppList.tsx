@@ -1,17 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
-import {
-  Button,
-  EmptyNote,
-  Group,
-  LeadingIcon,
-  SupportingText,
-  SearchRow,
-  useKept,
-  ListItem,
-  segmentedListClass,
-  type TabChoice,
-} from './ui';
+import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass, type TabChoice } from './ui';
+import Button from '@theme/ui/Button';
 import { pagesWith } from './BlockSettings';
 import { ConflictError, type Change, type RepoFile } from './github';
 import { cookieChanges, inCookieList } from './cookieList';
@@ -23,7 +13,7 @@ import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { filterByRole, mcpOf, serviceOf } from './sectionChoice.mjs';
-import { AnyIcon, materialIcon, type IconComponent as Icon } from './icon';
+import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
   appFolder,
@@ -65,6 +55,7 @@ import AppSettingsTab from './AppSettingsTab';
 import AppEnabledSwitch from './AppEnabledSwitch';
 import { INFO_KEY } from '../lib/appRoute.mjs';
 import { busyFor } from './busyAction.mjs';
+import { ListItem } from '@theme/ui/List';
 
 export const appHref = (app: SiteApp) => `#apps/${app.id}`;
 
@@ -196,7 +187,7 @@ const updateOf = (app: SiteApp, catalog: ShownApp[] | null | 'failed') => {
   return found && newer(found.version, versionOf(app)) ? found : undefined;
 };
 
-const storeIcon = (name?: string) => <LeadingIcon>{name && <AnyIcon name={name} size={24} />}</LeadingIcon>;
+const storeIcon = (name?: string) => (name ? <AnyIcon name={name} /> : undefined);
 
 export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?: Role }) {
   const installed = installedApps(files);
@@ -215,7 +206,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
         publisher: a.publisher,
         hint: a.hint,
         role: roleOf(store.find((x) => x.id === a.id) ?? {}) ?? 'plugin',
-        icon: <LeadingIcon icon={a.icon} />,
+        icon: <a.icon />,
         status: liveStatus(off.includes(a.id), !!updateOf(a, catalog)) ?? '',
       })),
     ...installed
@@ -257,11 +248,11 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
               <ListItem
                 key={a.id}
                 href={`#apps/${a.id}`}
-                leading={a.icon}
+                leadingIcon={a.icon}
                 headline={a.label}
                 supporting={[a.publisher, t.apps.roles[a.role]].filter(Boolean).join(' · ')}
-                count={a.status}
-                arrow
+                trailingSupporting={a.status}
+                trailingIcon="keyboard_arrow_right"
               />
             ))}
           </Group>
@@ -292,7 +283,7 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
         role: undefined,
         needs: undefined,
         words: [a.label, a.hint, a.publisher, ...(a.keywords ?? [])].join(' ').toLowerCase(),
-        glyph: <LeadingIcon icon={a.icon} />,
+        glyph: <a.icon />,
       })),
   ];
 }
@@ -311,11 +302,11 @@ function AppRow({ app, installed, off }: { app: ReturnType<typeof allApps>[numbe
   return (
     <ListItem
       href={`#apps/${app.id}`}
-      leading={app.glyph}
+      leadingIcon={app.glyph}
       headline={app.label}
       supporting={connects ? `${app.hint} · ${connects}` : app.hint}
-      count={installed && (liveStatus(off, false) ?? t.apps.installed)}
-      arrow
+      trailingSupporting={installed && (liveStatus(off, false) ?? t.apps.installed)}
+      trailingIcon="keyboard_arrow_right"
     />
   );
 }
@@ -337,7 +328,7 @@ export function DeveloperPage({ slug, env, files }: { slug: string; env: Env; fi
       {name && (
         <ul className={segmentedListClass}>
           <ListItem
-            icon={materialIcon('account_circle')}
+            leadingIcon="account_circle"
             headline={name}
             supporting={[theirs.length && t.apps.appCount(theirs.length), theirThemes.length && t.library.themeCount(theirThemes.length)]
               .filter(Boolean)
@@ -373,7 +364,7 @@ export function DeveloperPage({ slug, env, files }: { slug: string; env: Env; fi
 export function DeveloperRow({ name }: { name: string }) {
   return (
     <Group title={t.apps.developer}>
-      <ListItem href={developerHref(name)} icon={materialIcon('account_circle')} headline={name} arrow />
+      <ListItem href={developerHref(name)} leadingIcon="account_circle" headline={name} trailingIcon="keyboard_arrow_right" />
     </Group>
   );
 }
@@ -719,13 +710,15 @@ const newsOf = (notes: Record<string, string> | undefined, version: string) => n
 
 function AppHead({
   icon,
+  iconSelected,
   label,
   publisher,
   status,
   version,
   hint,
 }: {
-  icon: ReactNode;
+  icon?: IconRef;
+  iconSelected?: boolean;
   label: string;
   publisher: string;
   status: string;
@@ -736,7 +729,8 @@ function AppHead({
     <div className="mo-editor-app-list-heading">
       <ul className={segmentedListClass}>
         <ListItem
-          leading={icon}
+          leadingIcon={icon}
+          leadingIconSelected={iconSelected}
           headline={label}
           supporting={[t.apps.publisher(publisher), status, version && t.apps.version(version)].filter(Boolean).join(' · ')}
           lines={3}
@@ -773,7 +767,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
 
-  const row = (a: StoreAdd, key: string) => <ListItem key={key} leading={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
+  const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
   const kinds = app?.adds.kinds ?? [];
   const listName = (list: string) => collections.find((c) => c.id === list)?.label ?? list;
 
@@ -960,7 +954,8 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   return (
     <div>
       <AppHead
-        icon={<LeadingIcon icon={app.icon} selected={on} />}
+        icon={<app.icon />}
+        iconSelected={on}
         label={app.label}
         publisher={app.publisher}
         status={(on && liveStatus(off, !!update)) || statusOf(on)}

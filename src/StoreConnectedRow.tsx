@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
 import { disconnect } from './storeConnection';
-import { Button, LeadingIcon, ListItem, segmentedListClass } from './ui';
+import { segmentedListClass } from './ui';
+import Button from '@theme/ui/Button';
 import { MorphemeLogo } from './MorphemeLogo';
 import { t } from './i18n';
+import { ListItem } from '@theme/ui/List';
 
 export function StoreConnectedRow({ site, onDisconnected }: { site: string; onDisconnected: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -22,15 +24,7 @@ export function StoreConnectedRow({ site, onDisconnected }: { site: string; onDi
   return (
     <>
       <ul className={segmentedListClass}>
-        <ListItem
-          leading={
-            <LeadingIcon>
-              <MorphemeLogo />
-            </LeadingIcon>
-          }
-          headline={t.apps.connected}
-          supporting={site}
-        />
+        <ListItem leadingIcon={<MorphemeLogo />} headline={t.apps.connected} supporting={site} />
       </ul>
       <Button kind="text" disabled={busy} onClick={disconnectNow}>
         {t.apps.disconnect}

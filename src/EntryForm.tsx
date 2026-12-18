@@ -35,18 +35,17 @@ import { BLOCK_PROBLEM, FieldInput, Fields, HeadImage, HeadTitle, useWrongField,
 import { SearchPreview } from './SearchPreview';
 import { searchedAs } from './googleResult.mjs';
 import {
-  Button,
   CheckList,
   FoldSection,
   FormColumns,
   LoadingIndicator,
   type NavigationItem,
-  SectionList,
   SectionPane,
   SharePreview,
+  SheetList,
   useInView,
 } from './ui';
-import { materialIcon } from './icon';
+import Button from '@theme/ui/Button';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
 import { askToNotify } from './notificationData';
 import {
@@ -80,6 +79,8 @@ import type { Env } from './App';
 import { kindAndName, savedText } from './deploy';
 import { siteT, siteText, t } from './i18n';
 import { firstImage, SEO_FIELDS, seoInputOf, seoRating, SHARE_FIELDS, sharedAs, type SeoCheck } from './seo';
+import { ListItem } from '@theme/ui/List';
+import Badge from '@theme/ui/Badge';
 
 const TOP = ['title', 'heading'];
 const POST_HEAD = ['title', 'image', 'imageDecorative', 'imageAlt', 'date', 'categories'];
@@ -1259,7 +1260,7 @@ function Form({
                             key={a.label}
                             kind={a.filled ? 'filled' : 'outlined'}
                             tone="error"
-                            icon={materialIcon(a.icon ?? 'delete')}
+                            icon={a.icon ?? 'delete'}
                             disabled={saving || deleting}
                             onClick={a.onClick}
                           >
@@ -1273,7 +1274,21 @@ function Form({
               }
               pane={
                 <SectionPane title={formTitle}>
-                  <SectionList title={t.forms.sections.title} items={sections} value={section} onChange={pick} />
+                  <nav aria-label={t.forms.sections.title}>
+                    <SheetList>
+                      {sections.map(({ id, label, badge }) => (
+                        <ListItem
+                          key={id}
+                          headline={label}
+                          truncate
+                          selected={id === section}
+                          aria-current={id === section ? 'location' : undefined}
+                          trailingSupporting={badge ? <Badge count={badge === true ? undefined : badge} /> : undefined}
+                          onClick={() => pick(id)}
+                        />
+                      ))}
+                    </SheetList>
+                  </nav>
                 </SectionPane>
               }
             />

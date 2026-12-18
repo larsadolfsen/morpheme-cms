@@ -13,7 +13,6 @@ import {
   type CSSProperties,
   type DialogHTMLAttributes,
   type DOMAttributes,
-  type InputHTMLAttributes,
   type KeyboardEvent,
   type FocusEvent,
   type FormEvent,
@@ -25,11 +24,9 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
-  type TextareaHTMLAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  SiteBadge,
   SiteBottomSheet,
   SiteBottomSheetHeader,
   siteFollowKeyboard,
@@ -43,13 +40,11 @@ import {
   siteListClasses,
   SiteList,
   SiteListItem,
-  SiteListItemLeadingIcon,
   SiteMenu,
   SiteMenuItem,
   SiteMenuDivider,
   sitePlaceMenu,
   SiteCarousel,
-  SiteCheckbox,
   SiteChip,
   SiteChipSet,
   SiteDivider,
@@ -62,7 +57,6 @@ import {
   SiteLoadingIndicator,
   SiteCircularProgressIndicator,
   SiteSearchBar,
-  SiteSearchBarButton,
   SiteNavigationDrawer,
   SiteNavigationRail,
   SiteNavigationRailItem,
@@ -75,17 +69,10 @@ import {
   siteNavigationDrawerBleedClass,
   siteNavigationDrawerDialogClass,
   siteFocusNavigationDrawerItem,
-  SiteButtonGroup,
-  SiteChoiceGroup,
   SiteSideSheet,
   siteSheetLeft,
-  SiteTab,
-  SiteTabs,
-  SiteSlider,
   SiteSettingRow,
-  SiteSwitch,
   SiteTextField,
-  SiteToolbar,
   SiteAppBar,
   SiteTextFieldButton,
   SiteTextFieldMenu,
@@ -97,7 +84,7 @@ import {
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
-import { InEditor, type ButtonKind, type IconButtonKind } from './standard/view';
+import { InEditor, type IconButtonKind } from './standard/view';
 import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
 import { filterIconNames, ICON_CATEGORIES, iconLabel, inIconCategory } from '../lib/materialIcon.mjs';
 import { countries, countryName, dialCodes, flagOf, regionOf } from './countries';
@@ -113,41 +100,8 @@ import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { scoreOf } from '../lib/score.mjs';
 import { useFocus } from './focus';
+import { ListItem, ListItemLeadingIcon } from '@theme/ui/List';
 import { statusTones, toneOf } from './editor/components/ScoreRing';
-
-export type { ButtonKind };
-export type ButtonSize = 'small';
-
-type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
-  kind?: ButtonKind;
-  size?: ButtonSize;
-  tone?: 'error';
-  icon?: Icon;
-  busy?: boolean;
-  type?: 'button' | 'submit';
-};
-
-export function Button({ icon: Glyph, className, children, ...rest }: ButtonProps) {
-  return (
-    <SiteButton icon={Glyph && <Glyph />} className={className} {...rest}>
-      {children}
-    </SiteButton>
-  );
-}
-
-export function LinkButton({
-  icon: Glyph,
-  className,
-  href = '',
-  children,
-  ...rest
-}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'type'> & { kind?: ButtonKind; size?: ButtonSize; icon?: Icon }) {
-  return (
-    <SiteButton href={href} icon={Glyph && <Glyph />} className={className} {...rest}>
-      {children}
-    </SiteButton>
-  );
-}
 
 type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> & {
   icon: Icon | string;
@@ -287,24 +241,6 @@ export function ToolbarButton({
   );
 }
 
-export function Toolbar({
-  ref,
-  label,
-  className,
-  children,
-}: {
-  ref?: Ref<HTMLDivElement>;
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <SiteToolbar ref={ref} label={label} kind="docked" className={className}>
-      {children}
-    </SiteToolbar>
-  );
-}
-
 const toolbarTextSize = { minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', whiteSpace: 'nowrap' } as CSSProperties;
 const toolbarMenuSize = { width: '3rem', minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', gap: '0' } as CSSProperties;
 
@@ -388,120 +324,47 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
   };
 }
 
+export const editorDatePickerTexts = { locale, ...t.common.datePicker };
+
 export type InField = { label?: string; hint?: ReactNode; problem?: string; limit?: number };
 
-const error = (problem: string | undefined, invalid: unknown) => problem || (invalid ? true : undefined);
-
-export type Invalid = { invalid?: string };
-
-export function TextField({
-  label,
-  hint,
-  problem,
-  limit,
-  invalid,
-  invalidFallback,
-  ...rest
-}: InputHTMLAttributes<HTMLInputElement> &
-  InField &
-  Invalid & { invalidFallback?: string; suffix?: string; trailing?: ReactNode; ref?: Ref<HTMLInputElement> }) {
-  return (
-    <SiteTextField
-      label={label}
-      supporting={hint}
-      error={error(problem, rest['aria-invalid'])}
-      invalid={!!invalid}
-      invalidText={invalid ?? invalidFallback}
-      limit={limit}
-      {...rest}
-    />
-  );
-}
-
-export function TextArea({
-  label,
-  hint,
-  problem,
-  limit,
-  invalid,
-  ...rest
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & InField & Invalid) {
-  return (
-    <SiteTextField
-      multiline
-      label={label}
-      supporting={hint}
-      error={error(problem, rest['aria-invalid'])}
-      invalid={!!invalid}
-      invalidText={invalid}
-      limit={limit}
-      {...rest}
-    />
-  );
-}
-
-export function DatePicker({
-  id,
-  label = '',
-  hint,
-  problem,
-  value,
-  onChange,
-}: InField & { id: string; value: string; onChange: (value: string) => void }) {
-  return (
-    <SiteDatePicker
-      id={id}
-      name={id}
-      label={label}
-      supporting={hint}
-      error={problem}
-      value={value}
-      texts={{ locale, ...t.common.datePicker }}
-      onChange={(day: string) => onChange(day)}
-    />
-  );
-}
-
-export function TimePicker({
-  id,
-  label = '',
-  hint,
-  problem,
-  value,
-  onChange,
-}: InField & { id: string; value: string; onChange: (value: string) => void }) {
-  const [am, pm] = dayPeriods(locale);
-  const { time, ...texts } = t.common.timePicker;
-  return (
-    <SiteTimePicker
-      id={id}
-      name={id}
-      label={label || time}
-      supporting={hint}
-      error={problem}
-      value={value}
-      timeFormat={hour12 ? '12h' : '24h'}
-      texts={{ locale, am, pm, ...texts }}
-      onChange={onChange}
-    />
-  );
-}
-
+const [am, pm] = dayPeriods(locale);
+const { time: timePickerLabel, ...timePickerRest } = t.common.timePicker;
+const timePickerTexts = { locale, am, pm, ...timePickerRest };
 const hour12 = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12 ?? false;
 
 export function DateTimeField({
   id,
   value,
   onChange,
-  ...field
+  label = '',
+  hint,
+  problem,
 }: InField & { id: string; value: string; onChange: (value: string) => void }) {
   const [day = '', time = ''] = value.split('T');
   const join = (d: string, h: string) => (d ? `${d}T${h || '00:00'}` : '');
   return (
     <div className="mo-editor-date-time-field">
       <div className="mo-editor-date-time-field-row">
-        <DatePicker id={id} {...field} value={day} onChange={(d) => onChange(join(d, time))} />
-        <TimePicker id={`${id}-time`} value={time.slice(0, 5)} onChange={(h) => onChange(join(day, h))} />
+        <SiteDatePicker
+          id={id}
+          name={id}
+          label={label}
+          supporting={hint}
+          error={problem}
+          value={day}
+          texts={editorDatePickerTexts}
+          onChange={(d: string) => onChange(join(d, time))}
+        />
+        <SiteTimePicker
+          id={`${id}-time`}
+          name={`${id}-time`}
+          label={timePickerLabel}
+          value={time.slice(0, 5)}
+          timeFormat={hour12 ? '12h' : '24h'}
+          texts={timePickerTexts}
+          onChange={(h: string) => onChange(join(day, h))}
+        />
       </div>
     </div>
   );
@@ -715,7 +578,7 @@ function ColorSheet({
         done={s.use}
         start={
           onLock && (
-            <Button
+            <SiteButton
               kind="outlined"
               onClick={() => {
                 onLock(color);
@@ -723,7 +586,7 @@ function ColorSheet({
               }}
             >
               {s.useAndLock}
-            </Button>
+            </SiteButton>
           )
         }
       />
@@ -885,33 +748,6 @@ export function SearchBar({
   );
 }
 
-export function SearchBarButton({
-  label,
-  open,
-  keys,
-  onOpen,
-  className = '',
-}: {
-  label: string;
-  open: boolean;
-  keys?: string;
-  onOpen: (button: HTMLButtonElement) => void;
-  className?: string;
-}) {
-  return (
-    <SiteSearchBarButton
-      label={label}
-      className={className}
-      aria-expanded={open}
-      aria-keyshortcuts={keys}
-      data-search-bar-button=""
-      data-keeps-block=""
-      onMouseDown={(e: MouseEvent) => e.preventDefault()}
-      onClick={(e: MouseEvent<HTMLButtonElement>) => onOpen(e.currentTarget)}
-    />
-  );
-}
-
 export function SearchRow({
   sort,
   filter,
@@ -998,20 +834,6 @@ export function SearchRow({
   );
 }
 
-export function Slider(props: {
-  label: string;
-  hideLabel?: boolean;
-  min: number;
-  max: number;
-  step?: number;
-  value: number;
-  disabled?: boolean;
-  className?: string;
-  onChange: (value: number) => void;
-}) {
-  return <SiteSlider {...props} />;
-}
-
 export function FormField({
   label,
   htmlFor,
@@ -1043,39 +865,6 @@ export function FormField({
   );
 }
 
-export function Checkbox({
-  label,
-  hideLabel,
-  hint,
-  checked,
-  indeterminate,
-  className,
-  tabIndex,
-  onChange,
-}: {
-  label: string;
-  hideLabel?: boolean;
-  hint?: ReactNode;
-  checked: boolean;
-  indeterminate?: boolean;
-  className?: string;
-  tabIndex?: -1;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <SiteCheckbox
-      label={label}
-      hideLabel={hideLabel}
-      supporting={hint}
-      checked={checked}
-      indeterminate={indeterminate}
-      className={className}
-      tabIndex={tabIndex}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
-    />
-  );
-}
-
 export function FieldGroup({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
@@ -1089,10 +878,10 @@ export function FieldGroup({ label, hint, children }: { label: string; hint?: Re
   );
 }
 
-export function ShownValue({ id, icon, muted, children }: { id?: string; icon?: Icon; muted?: boolean; children: ReactNode }) {
+export function ShownValue({ id, icon: Glyph, muted, children }: { id?: string; icon?: Icon; muted?: boolean; children: ReactNode }) {
   return (
     <p id={id} className={`mo-row mo-editor-choice-row ${muted ? 'mo-editor-muted-text' : ''}`}>
-      {icon && <LeadingIcon icon={icon} />}
+      {Glyph && <ListItemLeadingIcon icon={<Glyph />} />}
       <span className="mo-fill">{children}</span>
     </p>
   );
@@ -1205,13 +994,13 @@ export function IconPicker({
       {open && (
         <div id={grid} className="mo-editor-reveal mo-editor-icon-picker-panel">
           {onSearch && (
-            <TextField
+            <SiteTextField
               type="search"
               label={t.forms.searchIcons}
               value={query}
               autoComplete="off"
               onFocus={onSearch}
-              onChange={(e) => {
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
                 onSearch();
                 setQuery(e.target.value);
               }}
@@ -1257,9 +1046,9 @@ export function IconPicker({
           </div>
           {hits.length > shown && (
             <div ref={more} className="mo-editor-icon-picker-more">
-              <Button kind="text" onClick={() => setShown((n) => n + PAGE)}>
+              <SiteButton kind="text" onClick={() => setShown((n) => n + PAGE)}>
                 {t.forms.showMoreIcons}
-              </Button>
+              </SiteButton>
             </div>
           )}
           {searching && !loading && hits.every((o) => !o.value) && (
@@ -1279,56 +1068,15 @@ export function ImagePick({ id, src, onPick, onRemove }: { id?: string; src?: st
   return (
     <div className="mo-row mo-editor-image-pick">
       {safeImageSrc(src) && <img src={safeImageSrc(src)} alt="" className="mo-keep mo-editor-image-pick-thumb" />}
-      <Button id={id} kind="outlined" onClick={onPick}>
+      <SiteButton id={id} kind="outlined" onClick={onPick}>
         {src ? t.forms.changeImage : t.forms.pickImage}
-      </Button>
+      </SiteButton>
       {src && onRemove && (
-        <Button kind="text" onClick={onRemove}>
+        <SiteButton kind="text" onClick={onRemove}>
           {t.common.remove}
-        </Button>
+        </SiteButton>
       )}
     </div>
-  );
-}
-
-export function FoldList({ ref, children }: { ref?: Ref<HTMLUListElement>; children: ReactNode }) {
-  return (
-    <ul ref={ref} className={segmentedListClass}>
-      {children}
-    </ul>
-  );
-}
-
-export function FoldItem({
-  title,
-  open,
-  onToggle,
-  tools,
-  children,
-}: {
-  title: string;
-  open: boolean;
-  onToggle: () => void;
-  tools?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <ListItem
-      onClick={onToggle}
-      aria-expanded={open}
-      leading={
-        <MaterialIcon
-          name="keyboard_arrow_right"
-          size={20}
-          className={`mo-keep mo-editor-fold-arrow ${open ? 'mo-editor-fold-arrow-open' : ''}`}
-        />
-      }
-      headline={title}
-      truncate
-      actions={tools && <span className="mo-keep mo-editor-fold-tools">{tools}</span>}
-    >
-      {open && <div className="mo-editor-rhythm-200 mo-editor-reveal mo-editor-fold-body">{children}</div>}
-    </ListItem>
   );
 }
 
@@ -1457,9 +1205,9 @@ export function MultiChoice({
           </InputChip>
         ))}
         {!full && (
-          <Button
+          <SiteButton
             kind="text"
-            icon={materialIcon('add')}
+            icon="add"
             aria-haspopup="dialog"
             onClick={() => {
               setQuery('');
@@ -1467,7 +1215,7 @@ export function MultiChoice({
             }}
           >
             {add ?? t.forms.add}
-          </Button>
+          </SiteButton>
         )}
       </div>
       <BottomSheet ref={dialog} aria-label={label} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
@@ -1510,42 +1258,6 @@ export function ArrowLink({ className = '', children, ...rest }: Omit<AnchorHTML
   );
 }
 
-export function Switch({
-  selected,
-  label,
-  disabled,
-  onChange,
-}: {
-  selected: boolean;
-  label: string;
-  disabled?: boolean;
-  onChange: (selected: boolean) => void;
-}) {
-  return (
-    <SiteSwitch
-      label={label}
-      hideLabel
-      icons="both"
-      checked={selected}
-      disabled={disabled}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
-    />
-  );
-}
-
-export function SwitchRow({ label, hint, selected, disabled, onChange }: Parameters<typeof Switch>[0] & { hint?: ReactNode }) {
-  return (
-    <SiteSwitch
-      label={label}
-      supporting={hint}
-      icons="both"
-      checked={selected}
-      disabled={disabled}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
-    />
-  );
-}
-
 export function InputChip({ children, onRemove, removeLabel }: { children: ReactNode; onRemove: () => void; removeLabel: string }) {
   return <SiteChip kind="input" label={children} removeLabel={removeLabel} onRemove={onRemove} />;
 }
@@ -1584,13 +1296,13 @@ export function ChipField({
     if (one) requestAnimationFrame(() => input.current?.focus());
   };
   const field = !(one && chips.length) && (
-    <TextField
+    <SiteTextField
       ref={input}
       id={id}
       value={typing ? draft : ''}
       enterKeyHint="done"
-      onChange={(e) => type(e.target.value)}
-      onKeyDown={(e) => {
+      onChange={(e: ChangeEvent<HTMLInputElement>) => type(e.target.value)}
+      onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
         if (isActionEnter(e)) {
           e.preventDefault();
           done();
@@ -1627,163 +1339,7 @@ export function FilterChip({ selected, onClick, children }: { selected: boolean;
   return <SiteChip kind="filter" label={children} selected={selected} onClick={onClick} />;
 }
 
-export function ConnectedButtons<T extends string>({
-  label,
-  value,
-  options,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string; icon?: Icon }[];
-  disabled?: boolean;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <SiteButtonGroup kind="connected" label={label} selection="required" value={[value]} onChange={([v]) => v && onChange(v as T)}>
-      {options.map(({ value: v, label: name, icon: Glyph }) => (
-        <SiteButton key={v} kind="filled" value={v} icon={Glyph && <Glyph />} disabled={disabled}>
-          {name}
-        </SiteButton>
-      ))}
-    </SiteButtonGroup>
-  );
-}
-
-export function ChoiceGroup<T extends string>({
-  label,
-  value,
-  options,
-  disabled,
-  dots,
-  labelHidden,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string; icon?: Icon; swatch?: string; sample?: ReactNode; disabled?: boolean }[];
-  disabled?: boolean;
-  dots?: boolean;
-  labelHidden?: boolean;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <SiteChoiceGroup
-      label={label}
-      value={value}
-      disabled={disabled}
-      dots={dots}
-      labelHidden={labelHidden}
-      onChange={(v: string) => onChange(v as T)}
-      choices={options.map(({ value: v, label: name, icon: Glyph, swatch, sample, disabled: off }) => ({
-        value: v,
-        label: name,
-        icon: Glyph && <Glyph />,
-        swatch,
-        sample,
-        disabled: off,
-      }))}
-    />
-  );
-}
-
 export const subListClass = siteListClass;
-
-export function ListItem({
-  icon: shownIcon,
-  iconSelected: shownSelected,
-  arrow,
-  count,
-  ...item
-}: {
-  icon?: Icon | ReactElement<{ size?: number; className?: string }>;
-  iconSelected?: boolean;
-  leading?: ReactNode;
-  headline: ReactNode;
-  supporting?: ReactNode;
-  truncate?: boolean;
-  count?: ReactNode;
-  arrow?: boolean | Icon;
-  trailing?: ReactNode;
-  actions?: ReactNode;
-  children?: ReactNode;
-  href?: string;
-  onClick?: () => void;
-  disabled?: boolean;
-  selected?: boolean;
-  selectable?: boolean;
-  selecting?: boolean;
-  onSelectedChange?: (selected: boolean) => void;
-} & Record<string, unknown>) {
-  let icon = shownIcon;
-  let iconSelected = shownSelected;
-  const Arrow = arrow === true ? materialIcon('keyboard_arrow_right') : arrow || null;
-  const made =
-    isValidElement(item.leading) && item.leading.type === LeadingIcon
-      ? (item.leading.props as { icon?: Icon; selected?: boolean; children?: ReactNode })
-      : null;
-  if (made) {
-    icon = made.icon ?? (made.children as ReactElement<{ size?: number }> | undefined);
-    iconSelected = made.selected;
-    item.leading = undefined;
-  }
-  if (isValidElement(item.leading) && item.leading.type === LeadingImage) {
-    item.leadingImage = {
-      src: safeImageSrc((item.leading.props as { src: string }).src),
-      alt: (item.leading.props as { alt?: string }).alt,
-    };
-    item.leading = undefined;
-  } else if (isValidElement(item.leading) && item.leading.type === LeadingToken) {
-    item.leadingMedia = item.leading;
-    item.leading = undefined;
-  }
-  const Lead = icon && !isValidElement(icon) ? (icon as Icon) : null;
-  const some = (v: ReactNode) => (v === false || v === '' || v == null ? undefined : v);
-  return (
-    <SiteListItem
-      {...item}
-      leading={some(item.leading)}
-      supporting={some(item.supporting)}
-      trailing={some(item.trailing)}
-      actions={some(item.actions)}
-      leadingIcon={Lead ? <Lead /> : (icon as ReactElement | undefined)}
-      leadingIconSelected={iconSelected}
-      trailingSupporting={some(count)}
-      trailingIcon={Arrow ? <Arrow /> : undefined}
-    />
-  );
-}
-
-export function UnfoldButton({
-  open,
-  count,
-  label,
-  title,
-  className = '',
-  onClick,
-}: {
-  open: boolean;
-  count: number;
-  label: string;
-  title: string;
-  className?: string;
-  onClick: () => void;
-}) {
-  return (
-    <SiteButton
-      kind="text"
-      trailingIcon={open ? <MaterialIcon name="keyboard_arrow_up" /> : <MaterialIcon name="keyboard_arrow_down" />}
-      aria-expanded={open}
-      aria-label={t.library.unfoldName(count, label)}
-      title={title}
-      className={`mo-keep ${className}`}
-      onClick={onClick}
-    >
-      {count}
-    </SiteButton>
-  );
-}
 
 export function Option({
   selected = false,
@@ -1791,7 +1347,6 @@ export function Option({
   onClick,
   children,
   role,
-  icon,
   supporting,
   lang,
 }: {
@@ -1800,7 +1355,6 @@ export function Option({
   onClick: () => void;
   children: ReactNode;
   role?: string;
-  icon?: Icon;
   supporting?: ReactNode;
   lang?: string;
 }) {
@@ -1810,12 +1364,11 @@ export function Option({
       lang={lang}
       aria-pressed={role ? undefined : selected}
       aria-selected={role === 'option' ? selected : undefined}
-      icon={icon}
       headline={children}
       supporting={supporting}
       selected={selected}
       disabled={disabled}
-      trailing={selected && <MaterialIcon name="check" size={20} aria-hidden />}
+      trailing={selected ? <MaterialIcon name="check" size={20} aria-hidden /> : undefined}
       onClick={onClick}
     />
   );
@@ -2197,10 +1750,6 @@ export function SheetList({ div, children }: { div?: boolean; children: ReactNod
   return div ? <div className={className}>{children}</div> : <ul className={className}>{children}</ul>;
 }
 
-export function SheetGroupTitle({ children }: { children: ReactNode }) {
-  return <h3 className="mo-editor-sheet-group-title">{children}</h3>;
-}
-
 export function SheetLink({
   href,
   onClick,
@@ -2242,12 +1791,12 @@ export function SheetActions({
       <SiteDivider />
       <div className="mo-row mo-editor-sheet-actions">
         {start}
-        <Button kind="outlined" className="mo-editor-push-end" onClick={onCancel}>
+        <SiteButton kind="outlined" className="mo-editor-push-end" onClick={onCancel}>
           {cancel ?? t.common.cancel}
-        </Button>
-        <Button disabled={disabled} onClick={onDone}>
+        </SiteButton>
+        <SiteButton disabled={disabled} onClick={onDone}>
           {done}
-        </Button>
+        </SiteButton>
       </div>
     </div>
   );
@@ -2552,10 +2101,6 @@ export const listClass = segmentedListClass;
 
 export const plainListClass = standardListClass;
 
-export function GroupTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mo-type-title-small mo-editor-group-title">{children}</h2>;
-}
-
 export const startRipples = siteRipples;
 
 export function LoadingIndicator({ children }: { children: ReactNode }) {
@@ -2606,10 +2151,6 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
   );
 }
 
-export function FormHeading({ first, children }: { first?: boolean; children: ReactNode }) {
-  return <h2 className={`mo-type-title-large mo-editor-form-heading ${first ? 'mo-editor-form-heading-first' : ''}`}>{children}</h2>;
-}
-
 export function FoldSection({
   ref,
   title,
@@ -2626,37 +2167,26 @@ export function FoldSection({
   children: ReactNode;
 }) {
   const id = useId();
-  if (fixed) open = true;
   return (
     <section ref={ref} aria-labelledby={`${id}-title`} data-fold-section="" className="mo-editor-fold-section">
       {fixed ? (
-        <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
-          {title}
-        </h2>
+        <>
+          <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
+            {title}
+          </h2>
+          <div className="mo-editor-rhythm-300 mo-editor-section-body">{children}</div>
+        </>
       ) : (
         <SiteList expand kind="standard" aria-label={title}>
           <SiteListItem
             expand
             expandOpen={open}
-            expandToggle={{ label: title, onToggle }}
-            expandProps={{
-              onClick: (e: MouseEvent<HTMLElement>) => {
-                const target = e.target instanceof Element ? e.target : null;
-                if (target?.closest('.mo-list__item-expand-summary') && !target.closest('.mo-list__item-expand-button')) onToggle();
-              },
-            }}
+            expandToggle={{ label: title, onToggle, row: true }}
             headline={<span id={`${id}-title`}>{title}</span>}
           >
-            <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
-              {children}
-            </div>
+            <div className="mo-editor-rhythm-300 mo-editor-section-body">{children}</div>
           </SiteListItem>
         </SiteList>
-      )}
-      {fixed && (
-        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-section-body">
-          {children}
-        </div>
       )}
       <SiteDivider />
     </section>
@@ -2666,7 +2196,7 @@ export function FoldSection({
 export function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="mo-editor-section">
-      {title && <GroupTitle>{title}</GroupTitle>}
+      {title && <h2 className="mo-type-label-large mo-editor-group-title">{title}</h2>}
       <ul className={segmentedListClass}>{children}</ul>
     </section>
   );
@@ -2677,7 +2207,6 @@ export type Check = { ok: boolean; text: string; fix?: string };
 export { scoreOf };
 
 export function CheckList({ title, items }: { title?: string; items: Check[] }) {
-  const [open, setOpen] = useState<string | null>(null);
   const ring = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -2696,35 +2225,19 @@ export function CheckList({ title, items }: { title?: string; items: Check[] }) 
     const own = statusTones[ok ? 'good' : 'bad'];
     return <MaterialIcon name={own.icon} size={20} className={`mo-keep ${own.mark}`} />;
   };
-  const row = (item: Check) => {
-    const shown = open === item.text;
-    const text = (
-      <span className="mo-fill">
-        <span className="mo-visually-hidden">{`${item.ok ? t.common.check.ok : t.common.check.notOk}: `}</span>
-        {item.text}
-      </span>
-    );
-    return item.fix ? (
-      <ListItem
-        key={item.text}
-        onClick={() => setOpen(shown ? null : item.text)}
-        aria-expanded={shown}
-        leading={mark(item.ok)}
-        headline={text}
-        trailing={
-          <MaterialIcon
-            name="keyboard_arrow_down"
-            size={20}
-            className={`mo-keep mo-editor-fold-arrow ${shown ? 'mo-editor-arrow-flipped' : ''}`}
-          />
-        }
-      >
-        {shown && <p className="mo-editor-reveal mo-editor-check-fix">{item.fix}</p>}
-      </ListItem>
-    ) : (
-      <ListItem key={item.text} leading={mark(item.ok)} headline={text} />
-    );
-  };
+  const row = (item: Check) => (
+    <ListItem
+      key={item.text}
+      leading={mark(item.ok)}
+      headline={
+        <span className="mo-fill">
+          <span className="mo-visually-hidden">{`${item.ok ? t.common.check.ok : t.common.check.notOk}: `}</span>
+          {item.text}
+        </span>
+      }
+      supporting={item.fix}
+    />
+  );
   return (
     <div>
       <div className="mo-stack mo-editor-score">
@@ -2936,36 +2449,6 @@ export function SideSheet({
 }
 
 export type NavigationItem = { id: string; label: string; badge?: number | boolean };
-
-export function SectionList({
-  title,
-  items,
-  value,
-  onChange,
-}: {
-  title: string;
-  items: NavigationItem[];
-  value: string;
-  onChange: (id: string) => void;
-}) {
-  return (
-    <nav aria-label={title}>
-      <SheetList>
-        {items.map(({ id, label, badge }) => (
-          <ListItem
-            key={id}
-            headline={label}
-            truncate
-            selected={id === value}
-            aria-current={id === value ? 'location' : undefined}
-            count={badge ? <SiteBadge count={badge === true ? undefined : badge} /> : undefined}
-            onClick={() => onChange(id)}
-          />
-        ))}
-      </SheetList>
-    </nav>
-  );
-}
 
 export function SectionPane({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -3379,35 +2862,6 @@ export type TabChoice<T extends string> = {
   onChange: (v: T) => void;
 };
 
-export function TabRow<T extends string>({ id, label, value, kind = 'primary', options, onChange }: TabChoice<T> & { id: string }) {
-  const keys = (e: KeyboardEvent<HTMLElement>) => {
-    const at = options.findIndex((o) => o.value === value);
-    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: options.length - 1 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    const next = options[(to + options.length) % options.length];
-    onChange(next.value);
-    e.currentTarget.querySelector<HTMLElement>(`[data-tab="${next.value}"]`)?.focus();
-  };
-  return (
-    <SiteTabs kind={kind} scrollable={false} label={label} onKeyDown={keys}>
-      {options.map(({ value: v, label: name, icon: Glyph }) => (
-        <SiteTab
-          key={v}
-          id={`${id}-tab-${v}`}
-          data-tab={v}
-          controls={`${id}-panel`}
-          selected={v === value}
-          icon={Glyph && kind === 'primary' ? <Glyph /> : undefined}
-          onClick={() => onChange(v)}
-        >
-          <span className="mo-truncate">{name}</span>
-        </SiteTab>
-      ))}
-    </SiteTabs>
-  );
-}
-
 export function FormColumns({
   first,
   main,
@@ -3439,18 +2893,6 @@ export function FormColumns({
   );
 }
 
-export function LeadingIcon({ icon: Glyph, selected = false, children }: { icon?: Icon; selected?: boolean; children?: ReactNode }) {
-  return (
-    <SiteListItemLeadingIcon icon={Glyph && <Glyph />} selected={selected}>
-      {children}
-    </SiteListItemLeadingIcon>
-  );
-}
-
-export function LeadingImage(_: { src: string; alt?: string }) {
-  return null;
-}
-
 export type TokenKind = 'shape' | 'elevation' | 'font' | 'color';
 
 export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: string; weight?: string }) {
@@ -3469,16 +2911,9 @@ export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: 
 }
 
 export function TopAppBar({ children, progress }: { children: ReactNode; progress?: TopAppBarProgress }) {
-  const [stuck, setStuck] = useState(false);
   useScrollClearance('top', '.mo-editor-app-bar-inset');
-  useEffect(() => {
-    const check = () => setStuck(scrollY > 0);
-    check();
-    addEventListener('scroll', check, { passive: true });
-    return () => removeEventListener('scroll', check);
-  }, []);
   return (
-    <SiteAppBar className="mo-editor-app-bar-inset" data-stuck={stuck || undefined} progress={progress}>
+    <SiteAppBar className="mo-editor-app-bar-inset" trackScroll progress={progress}>
       {children}
     </SiteAppBar>
   );
@@ -3795,7 +3230,7 @@ function ChoiceSheet<T extends string>({
           <Fragment key={o.value}>
             {o.group && o.group !== shown[i - 1]?.group && (
               <li>
-                <SheetGroupTitle>{o.group}</SheetGroupTitle>
+                <h3 className="mo-type-label-large mo-editor-sheet-group-title">{o.group}</h3>
               </li>
             )}
             <Option
@@ -3912,14 +3347,14 @@ export function Filters({
             return (
               <section key={g.title}>
                 {lone ? (
-                  <SheetGroupTitle>{g.title}</SheetGroupTitle>
+                  <h3 className="mo-type-label-large mo-editor-sheet-group-title">{g.title}</h3>
                 ) : (
                   <ul>
                     <ListItem
                       aria-expanded={unfolded}
                       headline={g.title}
                       trailingSupporting={g.options.find((o) => o.value === g.value)?.label}
-                      arrow={unfolded ? materialIcon('keyboard_arrow_up') : materialIcon('keyboard_arrow_down')}
+                      trailingIcon={unfolded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
                       onClick={() => toggle(g.title)}
                     />
                   </ul>
@@ -3930,7 +3365,7 @@ export function Filters({
                       <Fragment key={o.value}>
                         {o.group && o.group !== g.options[i - 1]?.group && (
                           <li>
-                            <SheetGroupTitle>{o.group}</SheetGroupTitle>
+                            <h3 className="mo-type-label-large mo-editor-sheet-group-title">{o.group}</h3>
                           </li>
                         )}
                         <Option lang={o.lang} selected={o.value === g.value} onClick={() => g.onChange(o.value)}>
@@ -3948,9 +3383,9 @@ export function Filters({
           <div className="mo-keep">
             <SiteDivider />
             <div className="mo-row mo-row-end mo-editor-sheet-footer">
-              <Button kind="text" disabled={!selected} onClick={onClearAll}>
+              <SiteButton kind="text" disabled={!selected} onClick={onClearAll}>
                 {clearAll}
-              </Button>
+              </SiteButton>
             </div>
           </div>
         )}
@@ -4094,7 +3529,7 @@ export function PickListItem({
           {chosen}
         </span>
       }
-      arrow
+      trailingIcon="keyboard_arrow_right"
     >
       {children}
     </ListItem>
@@ -4143,7 +3578,7 @@ export function NewChoice<T extends string>({
           {options.map((o) => (
             <ListItem
               key={o.value}
-              icon={o.icon}
+              leadingIcon={o.icon && <o.icon />}
               headline={o.label}
               supporting={o.hint}
               onClick={() => {

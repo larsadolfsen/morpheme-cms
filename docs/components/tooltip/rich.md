@@ -14,13 +14,16 @@ A rich tooltip tells more, with an optional subhead, links, and text buttons
 The HTML of a rich tooltip:
 
 ```html
-<div id="tip-updates" class="mo-tooltip mo-tooltip--rich" popover>
-  <p class="mo-tooltip__subhead">Updates</p>
-  <p class="mo-tooltip__supporting-text">A new version is ready. <a href="/editor/updates/">See what's new</a></p>
-  <div class="mo-tooltip__actions">
-    <button type="button" class="mo-button mo-button--text">Update now</button>
+<span class="mo-tooltip__anchor" data-tooltip>
+  <a href="/editor/updates/" aria-describedby="tip-updates">Updates</a>
+  <div id="tip-updates" class="mo-tooltip mo-tooltip--rich" popover="manual">
+    <p class="mo-tooltip__subhead">Updates</p>
+    <p class="mo-tooltip__supporting-text">A new version is ready.</p>
+    <div class="mo-tooltip__actions">
+      <button type="button" class="mo-button mo-button--text">Update now</button>
+    </div>
   </div>
-</div>
+</span>
 ```
 
 ## Tokens

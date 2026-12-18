@@ -1,27 +1,30 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import { networkOf, type NetworkId } from '../site/social.mjs';
 import { nameOf, problemOf, shownAddress, typedLink } from './linkAddress.mjs';
 import { CreateFab } from './CreateFab';
 import { MoveButtons } from './MoveButtons';
 import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import type { Field } from './schema';
-import { BottomSheet, Button, EmptyNote, Label, ListItem, listClass, SheetBody, SheetTitle, TextField, atLeastNow } from './ui';
+import { BottomSheet, EmptyNote, Label, listClass, SheetBody, SheetTitle, atLeastNow } from './ui';
+import Button from '@theme/ui/Button';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import { t } from './i18n';
-import { brandIcon, materialIcon, type IconComponent as Icon } from './icon';
+import { type IconRef } from './icon';
+import { ListItem } from '@theme/ui/List';
 
-export const networkIcons: Record<NetworkId, Icon> = {
-  facebook: brandIcon('facebook'),
-  x: brandIcon('x'),
-  linkedin: brandIcon('linkedin'),
-  pinterest: brandIcon('pinterest'),
+const networkIcons: Record<NetworkId, IconRef> = {
+  facebook: 'facebook-logo',
+  x: 'x-logo',
+  linkedin: 'linkedin-logo',
+  pinterest: 'pinterest-logo',
 };
 
 type Link = { url?: string } & Record<string, unknown>;
 
-const iconOf = (url: string): Icon => {
+const iconOf = (url: string): IconRef => {
   const network = networkOf(url);
-  return network ? networkIcons[network.id] : materialIcon('globe');
+  return network ? networkIcons[network.id] : 'globe';
 };
 export function LinkList({
   field,
@@ -94,7 +97,7 @@ export function LinkList({
     <>
       <Button type="submit">{editing?.index === null ? t.forms.links.addButton : t.forms.links.done}</Button>
       {editing && editing.index !== null && (
-        <Button kind="outlined" icon={materialIcon('delete')} onClick={() => remove(editing.index!)}>
+        <Button kind="outlined" icon="delete" onClick={() => remove(editing.index!)}>
           {t.forms.links.remove}
         </Button>
       )}
@@ -124,14 +127,14 @@ export function LinkList({
                 <TextField
                   id="link-url"
                   label={address?.label ?? t.forms.links.address}
-                  hint={network ? t.forms.links.found(network.name) : t.forms.links.hint}
-                  problem={problem || undefined}
+                  supporting={network ? t.forms.links.found(network.name) : t.forms.links.hint}
+                  error={problem || undefined}
                   value={editing.typed}
                   inputMode="url"
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  onChange={(e) => {
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     setEditing({ ...editing, typed: e.target.value });
                     setProblem('');
                   }}
@@ -153,7 +156,7 @@ export function LinkList({
             return (
               <ListItem
                 key={i}
-                icon={iconOf(url)}
+                leadingIcon={iconOf(url)}
                 headline={nameOf(url) || t.forms.empty}
                 supporting={shownAddress(url)}
                 truncate
@@ -189,14 +192,14 @@ export function LinkList({
               <TextField
                 id="link-url"
                 label={address?.label ?? t.forms.links.address}
-                hint={network ? t.forms.links.found(network.name) : t.forms.links.hint}
-                problem={problem || undefined}
+                supporting={network ? t.forms.links.found(network.name) : t.forms.links.hint}
+                error={problem || undefined}
                 value={editing.typed}
                 inputMode="url"
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                onChange={(e) => {
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   setEditing({ ...editing, typed: e.target.value });
                   setProblem('');
                 }}

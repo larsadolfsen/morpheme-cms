@@ -1,13 +1,21 @@
-import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type ChangeEvent,
+} from 'react';
 import {
   ArrowLink,
-  Button,
-  Checkbox,
   ChipField,
+  editorDatePickerTexts,
   FieldGroup,
-  FoldItem,
-  FoldList,
-  DatePicker,
   DateTimeField,
   FormField,
   type InField,
@@ -20,7 +28,6 @@ import {
   MultiChoice,
   SupportingText,
   PhoneField,
-  ChoiceGroup,
   Select,
   SheetActions,
   SheetBody,
@@ -29,15 +36,18 @@ import {
   SheetTitle,
   ShownValue,
   subListClass,
-  SwitchRow,
-  TextArea,
-  TextField,
   ProblemNote,
   type Pickable,
-  ListItem,
   atLeastNow,
 } from './ui';
 import SingleSelectList from '@theme/ui/SingleSelectList';
+import Button from '@theme/ui/Button';
+import { SiteList, SiteListItem } from './themeUi';
+import Checkbox from '@theme/ui/Checkbox';
+import ChoiceGroup from '@theme/ui/ChoiceGroup';
+import DatePicker from '@theme/ui/DatePicker';
+import Switch from '@theme/ui/Switch';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import type { Edit, Field, Relation, Template } from './schema';
 import type { SiteData } from '@site/editor';
@@ -63,6 +73,7 @@ import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
 import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
+import { ListItem } from '@theme/ui/List';
 
 export type Option = Pickable & { on?: { everywhere: boolean; pages: string[] }; text?: string; as?: string };
 export type { PageState } from './ui';
@@ -311,6 +322,14 @@ function FieldControl({ field, value, onChange }: Props) {
     hint: fromLibrary ? t.media.altUsing : hintOf(field, text),
     limit: field.max,
   };
+  const textProps = {
+    label: field.label,
+    supporting: inField.hint,
+    limit: inField.limit,
+    error: wrong.problem,
+    invalid: !!wrong.invalid,
+    invalidText: wrong.invalid,
+  };
   let inside = false;
   let control;
 
@@ -318,9 +337,24 @@ function FieldControl({ field, value, onChange }: Props) {
     case 'boolean':
       if (field.toggle) {
         const on = value === true;
-        return <SwitchRow label={field.label} hint={hintOf(field)} selected={on} onChange={onChange} />;
+        return (
+          <Switch
+            label={field.label}
+            supporting={hintOf(field)}
+            icons="both"
+            checked={on}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
+          />
+        );
       }
-      return <Checkbox label={field.label} hint={hintOf(field)} checked={value === true} onChange={onChange} />;
+      return (
+        <Checkbox
+          label={field.label}
+          supporting={hintOf(field)}
+          checked={value === true}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
+        />
+      );
     case 'object':
       return (
         <FieldGroup label={field.label} hint={hintOf(field)}>
@@ -345,20 +379,30 @@ function FieldControl({ field, value, onChange }: Props) {
     case 'text':
       inside = true;
       control = (
-        <TextArea
+        <TextField
+          multiline
           id={id}
-          {...inField}
-          {...wrong}
+          {...textProps}
           rows={4}
           value={text}
           placeholder={fromLibrary ?? field.placeholder?.(context.site)}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e: ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
         />
       );
       break;
     case 'date':
       inside = true;
-      control = <DatePicker id={id} {...inField} value={text} onChange={onChange} />;
+      control = (
+        <DatePicker
+          id={id}
+          name={id}
+          label={field.label}
+          supporting={inField.hint}
+          value={text}
+          texts={editorDatePickerTexts}
+          onChange={onChange}
+        />
+      );
       break;
     case 'datetime':
       inside = true;
@@ -369,13 +413,12 @@ function FieldControl({ field, value, onChange }: Props) {
       control = (
         <TextField
           id={id}
-          {...inField}
-          {...wrong}
-          invalidFallback={t.check.notANumber}
+          {...textProps}
+          invalidText={wrong.invalid ?? t.check.notANumber}
           type="number"
           inputMode="numeric"
           value={text}
-          onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
         />
       );
       break;
@@ -402,10 +445,15 @@ function FieldControl({ field, value, onChange }: Props) {
       if (field.segments) {
         const shown = text || String(field.default ?? '');
         const sampleLabel = field.sample ? sampleTextOf(field.sample, around?.value, context) : undefined;
-        const choices = field.sample
-          ? offered.map((o) => ({ ...o, sample: choiceSample(field.sample!, o.value, { label: sampleLabel }) }))
-          : offered;
-        control = <ChoiceGroup label={field.label} value={shown} options={choices} dots={field.dots} labelHidden onChange={onChange} />;
+        const choices = offered.map(({ value, label, icon: Glyph, swatch, disabled }) => ({
+          value,
+          label,
+          icon: Glyph && <Glyph />,
+          swatch,
+          disabled,
+          sample: field.sample ? choiceSample(field.sample, value, { label: sampleLabel }) : undefined,
+        }));
+        control = <ChoiceGroup label={field.label} value={shown} choices={choices} dots={field.dots} labelHidden onChange={onChange} />;
         if (colored?.low)
           control = (
             <>
@@ -536,12 +584,11 @@ function FieldControl({ field, value, onChange }: Props) {
       control = (
         <TextField
           id={id}
-          {...inField}
-          {...wrong}
+          {...textProps}
           value={number}
           placeholder={fromLibrary ?? field.placeholder?.(context.site)}
           inputMode={field.digitsInPairs ? 'tel' : field.type === 'string' && field.name === 'email' ? 'email' : undefined}
-          onChange={(e) => {
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
             const typed = full(e.target.value);
             onChange(typed);
             if (field.phone && typed.trim()) setPickedCode(phoneParts(field, typed)[0]);
@@ -837,40 +884,45 @@ export function ListInput({
   return (
     <div>
       <Label hint={hintOf(field)}>{field.label}</Label>
-      <FoldList ref={list}>
-        {value.map((item, i) => (
-          <FoldItem
-            key={i}
-            title={title(item, i) || t.forms.empty}
-            open={open === i}
-            onToggle={() => setOpen(open === i ? null : i)}
-            tools={
-              <>
-                <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={title(item, i) || t.forms.empty} />
-                <IconButton
-                  icon={materialIcon('delete')}
-                  label={t.common.removeItem(title(item, i) || t.forms.empty)}
-                  onClick={() => remove(i)}
-                />
-              </>
-            }
-          >
-            <PathHere.Provider value={joined(path, i)}>
-              {field.field ? (
-                <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
-              ) : (
-                <FieldList
-                  fields={field.fields!}
-                  value={(item ?? {}) as Item}
-                  onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
-                />
+      <SiteList ref={list} kind="segmented" expand>
+        {value.map((item, i) => {
+          const name = title(item, i) || t.forms.empty;
+          return (
+            <SiteListItem
+              key={i}
+              expand
+              expandOpen={open === i}
+              expandToggle={{ label: name, onToggle: () => setOpen(open === i ? null : i), row: true }}
+              headline={name}
+              truncate
+              actions={
+                <>
+                  <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={name} />
+                  <IconButton icon={materialIcon('delete')} label={t.common.removeItem(name)} onClick={() => remove(i)} />
+                </>
+              }
+            >
+              {open === i && (
+                <div className="mo-editor-rhythm-200">
+                  <PathHere.Provider value={joined(path, i)}>
+                    {field.field ? (
+                      <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
+                    ) : (
+                      <FieldList
+                        fields={field.fields!}
+                        value={(item ?? {}) as Item}
+                        onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
+                      />
+                    )}
+                  </PathHere.Provider>
+                </div>
               )}
-            </PathHere.Provider>
-          </FoldItem>
-        ))}
-      </FoldList>
+            </SiteListItem>
+          );
+        })}
+      </SiteList>
       {canAdd && !(field.maxItems !== undefined && value.length >= field.maxItems) && (
-        <Button kind="text" icon={materialIcon('add')} className="mo-editor-field-add" onClick={add}>
+        <Button kind="text" icon="add" className="mo-editor-field-add" onClick={add}>
           {t.forms.addOne(field.singular ?? t.forms.item)}
         </Button>
       )}
@@ -998,7 +1050,7 @@ export function MenuList({
                 {t.common.cancel}
               </Button>
               {!editing.fresh && (
-                <Button kind="text" icon={materialIcon('delete')} onClick={remove}>
+                <Button kind="text" icon="delete" onClick={remove}>
                   {t.common.remove}
                 </Button>
               )}
@@ -1077,7 +1129,7 @@ export function MenuList({
               done={editing.fresh ? t.forms.add : t.common.save}
               start={
                 !editing.fresh && (
-                  <Button kind="text" icon={materialIcon('delete')} onClick={remove}>
+                  <Button kind="text" icon="delete" onClick={remove}>
                     {t.common.remove}
                   </Button>
                 )
@@ -1096,7 +1148,7 @@ function AddItem({ field, sub = false, onClick }: { field: Field; sub?: boolean;
     <Button
       kind="text"
 
-      icon={materialIcon('add')}
+      icon="add"
       className={sub ? 'mo-editor-field-add-nested' : 'mo-editor-field-add-text'}
       onClick={onClick}
     >

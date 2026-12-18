@@ -8,7 +8,6 @@ import {
   BottomSheet,
   SheetTitle,
   EmptyNote,
-  SheetGroupTitle,
   SheetList,
   PickListItem,
   SupportingText,
@@ -88,7 +87,7 @@ function usePageSheet({ value, groups, required, title, hint, onChange, onClosed
         )}
         {found.map((g) => (
           <section key={g.title} className="mo-editor-sheet-group">
-            {groups.length > 1 && <SheetGroupTitle>{g.title}</SheetGroupTitle>}
+            {groups.length > 1 && <h3 className="mo-type-label-large mo-editor-sheet-group-title">{g.title}</h3>}
             <ul>
               {g.options.map((o) => (
                 <Choice key={o.value} role="option" selected={o.value === value} onClick={() => pick(o.value)}>

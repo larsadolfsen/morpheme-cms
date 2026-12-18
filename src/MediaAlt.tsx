@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement, type ChangeEvent } from 'react';
 import { config } from '@site/editor';
 import type { Env } from './App';
 import { kindAndName, savedText } from './deploy';
@@ -7,7 +7,8 @@ import { recordFor, recordsIn, writeRecords, type StoredRecord } from './fileRec
 import { withAltText } from './fileTags.mjs';
 import type { RepoFile } from './github';
 import { siteT, t } from './i18n';
-import { SwitchRow, TextField } from './ui';
+import Switch from '@theme/ui/Switch';
+import TextField from '@theme/ui/TextField';
 
 const fileName = (src: string) => src.split('/').pop() ?? '';
 
@@ -66,19 +67,20 @@ export default function MediaAlt({ src, files, env }: { src: string; files: Repo
     <div className="mo-editor-fields">
       <TextField
         label={t.media.alt}
-        hint={t.media.altHint}
+        supporting={t.media.altHint}
         value={values.alt}
         autoComplete="off"
         disabled={values.decorative}
-        onChange={(e) => setValues({ ...values, alt: e.target.value })}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setValues({ ...values, alt: e.target.value })}
         onBlur={() => request(values)}
       />
-      <SwitchRow
+      <Switch
         label={t.media.decorative}
-        hint={t.media.decorativeHint}
-        selected={values.decorative}
-        onChange={(decorative) => {
-          const next = { ...values, decorative };
+        supporting={t.media.decorativeHint}
+        icons="both"
+        checked={values.decorative}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => {
+          const next = { ...values, decorative: e.target.checked };
           setValues(next);
           request(next);
         }}
@@ -87,7 +89,7 @@ export default function MediaAlt({ src, files, env }: { src: string; files: Repo
         label={t.media.caption}
         value={values.caption}
         autoComplete="off"
-        onChange={(e) => setValues({ ...values, caption: e.target.value })}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setValues({ ...values, caption: e.target.value })}
         onBlur={() => request(values)}
       />
     </div>

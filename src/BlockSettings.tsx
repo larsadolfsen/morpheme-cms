@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import {
   InputChip,
@@ -12,13 +12,12 @@ import {
   SearchRow,
   BottomSheet,
   SheetTitle,
-  SwitchRow,
   SheetBody,
-  ListItem,
   SideSheet,
   EmptyNote,
   useAtLeast,
 } from './ui';
+import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './github';
 import type { FolderCollection } from './schema';
 import type { Env } from './App';
@@ -37,6 +36,7 @@ import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 const blocks = [...siteBlocks].sort((a, b) => byText(a.label, b.label));
 
@@ -155,7 +155,13 @@ function OnOffSwitch({ id, count, texts, env, files }: { id: string; count: numb
   const { on, stuck, saving, turn } = useOnOff(id, count, texts, env, files);
   return (
     <div>
-      <SwitchRow label={texts.label} selected={on} disabled={stuck || saving} onChange={turn} />
+      <Switch
+        label={texts.label}
+        icons="both"
+        checked={on}
+        disabled={stuck || saving}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
+      />
       <SupportingText className="mo-editor-hint-space">{stuck ? texts.stuck : on ? texts.onHint : texts.offHint}</SupportingText>
     </div>
   );
@@ -246,10 +252,10 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           setOpen({ block: b });
           if (!pane) dialog.current?.showModal();
         }}
-        icon={b.icon}
+        leadingIcon={<b.icon />}
         headline={b.label}
-        count={off.includes(b.type) ? t.blockSettings.inactive : pages[b.type].length}
-        arrow
+        trailingSupporting={off.includes(b.type) ? t.blockSettings.inactive : pages[b.type].length}
+        trailingIcon="keyboard_arrow_right"
       />
     ),
   });
@@ -279,10 +285,10 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
                   setOpen({ app: a, list: k.key });
                   if (!pane) dialog.current?.showModal();
                 }}
-                icon={k.icon}
+                leadingIcon={<k.icon />}
                 headline={k.label}
-                count={on ? n : t.blockSettings.inactive}
-                arrow
+                trailingSupporting={on ? n : t.blockSettings.inactive}
+                trailingIcon="keyboard_arrow_right"
               />
             ),
           };
@@ -402,7 +408,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
       <ul className={segmentedListClass}>
-        <ListItem icon={shown.icon} headline={shown.about} lines={3} />
+        <ListItem leadingIcon={<shown.icon />} headline={shown.about} lines={3} />
       </ul>
       {shown.looks}
       {shown.toggle}

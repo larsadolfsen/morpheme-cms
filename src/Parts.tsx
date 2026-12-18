@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import EditorFooter from './EditorFooter';
 import { MainDrawerSample } from './MainDrawerParts';
@@ -7,18 +7,11 @@ import {
   EmptyNote,
   FoldSection,
   SharePreview,
-  FormHeading,
-  GroupTitle,
   ProblemNote,
-  SheetGroupTitle,
   SheetList,
   ArrowLink,
-  Button,
-  Checkbox,
   CheckList,
   FieldGroup,
-  FoldItem,
-  FoldList,
   IconPicker,
   ImagePick,
   MultiChoice,
@@ -35,8 +28,6 @@ import {
   PhoneField,
   Group,
   IconButton,
-  LeadingIcon,
-  LeadingImage,
   LeadingToken,
   Label,
   listClass,
@@ -49,34 +40,23 @@ import {
   BottomSheet,
   SheetActions,
   SheetTitle,
-  TextArea,
-  TextField,
   ToolbarButton,
-  UnfoldButton,
   ColorSwatches,
   ColorTiles,
   ColorWheel,
   ColorsPreview,
   ChoiceRow,
   IconSwatches,
-  ListItem,
   MenuRow,
-  SectionList,
   SectionPane,
   SupportingText,
 } from './ui';
+import Button from '@theme/ui/Button';
+import TextField from '@theme/ui/TextField';
+import Checkbox from '@theme/ui/Checkbox';
 import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
 import { newValue, problemAt } from './check';
-import {
-  Icon,
-  iconOptions,
-  useAllIconNames,
-  AddBlockIcon,
-  brandIcon,
-  Icon as MaterialIcon,
-  materialIcon,
-  type IconComponent,
-} from './icon';
+import { Icon, iconOptions, useAllIconNames, AddBlockIcon, brandIcon, materialIcon, type IconComponent } from './icon';
 import { exampleImage, exampleData } from './examples';
 import { exampleOf } from './blocks';
 import { siteBlocks } from './registry';
@@ -89,6 +69,8 @@ import ScoreRing from './editor/components/ScoreRing';
 import { jurisdictionName } from './r2Caching';
 import type { Env } from './App';
 import { t } from './i18n';
+import { ListItemLeadingIcon, ListItem } from '@theme/ui/List';
+import Badge from '@theme/ui/Badge';
 
 const { use, sample, examples } = t.parts;
 
@@ -106,10 +88,10 @@ function SelectableSample() {
       {rows.map((r) => (
         <ListItem
           key={r.key}
-          icon={r.icon}
+          leadingIcon={r.icon && <r.icon />}
           headline={r.label}
-          count={r.icon ? 12 : undefined}
-          arrow={!!r.icon}
+          trailingSupporting={r.icon ? 12 : undefined}
+          trailingIcon={r.icon ? 'keyboard_arrow_right' : undefined}
           href="#developer/parts/editor"
           selectable
           selecting={selecting}
@@ -155,7 +137,6 @@ export default function Parts({ env }: { env: Env }) {
   const [searchIcons, setSearchIcons] = useState(false);
   const allIcons = useAllIconNames(searchIcons);
   const [image, setImage] = useState(exampleImage);
-  const [folded, setFolded] = useState<number | null>(0);
   const [foldedRow, setFoldedRow] = useState<number | null>(0);
   const [sectionOpen, setSectionOpen] = useState<number | null>(0);
   const [sectionPicked, setSectionPicked] = useState('content');
@@ -192,7 +173,7 @@ export default function Parts({ env }: { env: Env }) {
 
           <PartGroup group="fields">
             <Part name="InField, Select" use={use.fields}>
-              <TextField id="parts-text" label={sample.address} hint={sample.sendsTo} defaultValue={page} />
+              <TextField id="parts-text" label={sample.address} supporting={sample.sendsTo} defaultValue={page} />
               <div>
                 <Select
                   label={sample.placement}
@@ -226,11 +207,11 @@ export default function Parts({ env }: { env: Env }) {
               <TextField
                 id="parts-field"
                 label={t.parts.fields.email}
-                problem={mailWrong ? t.parts.fields.emailForm : undefined}
+                error={mailWrong ? t.parts.fields.emailForm : undefined}
                 limit={30}
                 inputMode="email"
                 value={mail}
-                onChange={(e) => setMail(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setMail(e.target.value)}
               />
             </Part>
 
@@ -261,36 +242,6 @@ export default function Parts({ env }: { env: Env }) {
               <ImagePick src={image || undefined} onPick={() => setImage(exampleImage)} onRemove={() => setImage('')} />
             </Part>
 
-            <Part name="FoldList, FoldItem" use={use.foldList}>
-              <FoldList>
-                {[1, 2].map((n, i) => (
-                  <FoldItem
-                    key={n}
-                    title={sample.question(n)}
-                    open={folded === i}
-                    onToggle={() => setFolded(folded === i ? null : i)}
-                    tools={
-                      <>
-                        <IconButton
-                          icon={materialIcon('arrow_upward')}
-                          label={t.common.moveUpItem(sample.question(n))}
-                          disabled={i === 0}
-                        />
-                        <IconButton
-                          icon={materialIcon('arrow_downward')}
-                          label={t.common.moveDownItem(sample.question(n))}
-                          disabled={i === 1}
-                        />
-                        <IconButton icon={materialIcon('delete')} label={t.common.removeItem(sample.question(n))} />
-                      </>
-                    }
-                  >
-                    <TextArea id={`parts-answer-${n}`} label={sample.answer} rows={2} />
-                  </FoldItem>
-                ))}
-              </FoldList>
-            </Part>
-
             <Part name="ListItem expand with actions" use={use.expandRow}>
               <SiteList kind="segmented" expand>
                 {[1, 2].map((n, i) => (
@@ -306,7 +257,7 @@ export default function Parts({ env }: { env: Env }) {
                     headline={sample.question(n)}
                     actions={<IconButton icon={materialIcon('delete')} label={t.common.removeItem(sample.question(n))} />}
                   >
-                    <TextArea id={`parts-row-answer-${n}`} label={sample.answer} rows={2} />
+                    <TextField multiline id={`parts-row-answer-${n}`} label={sample.answer} rows={2} />
                   </SiteListItem>
                 ))}
               </SiteList>
@@ -357,7 +308,7 @@ export default function Parts({ env }: { env: Env }) {
                     label={sample.phone}
                     inputMode="tel"
                     value={phone.number}
-                    onChange={(e) => setPhone({ ...phone, number: e.target.value })}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => setPhone({ ...phone, number: e.target.value })}
                   />
                 </PhoneField>
               </div>
@@ -423,23 +374,30 @@ export default function Parts({ env }: { env: Env }) {
           </PartGroup>
 
           <PartGroup group="lists">
-            <Part name="ListItem, Group, GroupTitle, LeadingIcon, LeadingImage, LeadingToken" use={use.group}>
+            <Part name="ListItem, Group, ListItemLeadingIcon, LeadingToken" use={use.group}>
               <Group title={sample.group}>
                 {[
-                  { icon: materialIcon('folder'), label: sample.media, count: 42 },
-                  { icon: materialIcon('edit'), label: sample.pages, count: 12 },
+                  { icon: 'folder', label: sample.media, count: 42 },
+                  { icon: 'edit', label: sample.pages, count: 12 },
                 ].map((p) => (
-                  <ListItem key={p.label} href="#developer/parts/editor" icon={p.icon} headline={p.label} count={p.count} arrow />
+                  <ListItem
+                    key={p.label}
+                    href="#developer/parts/editor"
+                    leadingIcon={p.icon}
+                    headline={p.label}
+                    trailingSupporting={p.count}
+                    trailingIcon="keyboard_arrow_right"
+                  />
                 ))}
                 <ListItem
                   href="#developer/parts/editor"
-                  icon={materialIcon('settings')}
+                  leadingIcon="settings"
                   headline={sample.cookieBanner}
                   supporting={sample.cookieHint}
-                  arrow
+                  trailingIcon="keyboard_arrow_right"
                 />
                 <ListItem
-                  leading={<LeadingImage src={exampleImage} />}
+                  leadingImage={{ src: exampleImage }}
                   headline={sample.pages}
                   supporting="/"
                   trailing={
@@ -455,21 +413,21 @@ export default function Parts({ env }: { env: Env }) {
                   }
                 />
                 <ListItem
-                  leading={<LeadingToken kind="shape" value="var(--mo-sys-shape-corner-medium)" />}
+                  leadingMedia={<LeadingToken kind="shape" value="var(--mo-sys-shape-corner-medium)" />}
                   headline={sample.corners}
                   supporting="--mo-sys-shape-corner-medium"
                 />
               </Group>
               <div className={row}>
-                <LeadingIcon icon={materialIcon('folder')} />
-                <LeadingIcon icon={materialIcon('edit')} selected />
+                <ListItemLeadingIcon icon="folder" />
+                <ListItemLeadingIcon icon="edit" selected />
               </div>
               <section>
-                <GroupTitle>{sample.rows}</GroupTitle>
+                <h2 className="mo-type-label-large mo-editor-group-title">{sample.rows}</h2>
                 <ul className={listClass}>
                   <ListItem headline={sample.versionNow} />
                   <ListItem disabled headline={t.library.pageGone} />
-                  <ListItem onClick={() => {}} leading={<MaterialIcon name="logout" size={20} />} headline={t.library.logOut} />
+                  <ListItem onClick={() => {}} leadingIcon="logout" headline={t.library.logOut} />
                 </ul>
               </section>
             </Part>
@@ -502,20 +460,27 @@ export default function Parts({ env }: { env: Env }) {
               </Example>
             </Part>
 
-            <Part name="UnfoldButton, subListClass" use={use.unfold}>
+            <Part name="subListClass" use={use.unfold}>
               <ul className={listClass}>
                 <ListItem
                   href="#developer/parts/editor"
                   headline={sample.pages}
                   actions={
                     <>
-                      <UnfoldButton
-                        open={unfolded}
-                        count={3}
-                        label={unfolded ? t.library.hideSubpagesOf(sample.pages) : t.library.showSubpagesOf(sample.pages)}
+                      <Button
+                        kind="text"
+                        trailingIcon={unfolded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
+                        aria-expanded={unfolded}
+                        aria-label={t.library.unfoldName(
+                          3,
+                          unfolded ? t.library.hideSubpagesOf(sample.pages) : t.library.showSubpagesOf(sample.pages),
+                        )}
                         title={unfolded ? t.library.hideSubpages : t.library.showSubpages}
+                        className="mo-keep"
                         onClick={() => setUnfolded(!unfolded)}
-                      />
+                      >
+                        3
+                      </Button>
                     </>
                   }
                 />
@@ -557,7 +522,7 @@ export default function Parts({ env }: { env: Env }) {
 
           <PartGroup group="sheets">
             <Part
-              name="sheet, SheetTitle, SheetList, SheetGroupTitle, Option, SheetBody, SheetActions, Choice, ChoiceListItem, PickListItem, Filters, NewChoice"
+              name="sheet, SheetTitle, SheetList, Option, SheetBody, SheetActions, Choice, ChoiceListItem, PickListItem, Filters, NewChoice"
               use={`${use.sheet} ${use.sheetBody}`}
             >
               <div className={row}>
@@ -627,7 +592,7 @@ export default function Parts({ env }: { env: Env }) {
               <BottomSheet ref={dialog} aria-label={sample.aSheet} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
                 <SheetTitle title={sample.aSheet} onClose={() => dialog.current?.close()} />
                 <SheetList div>
-                  <SheetGroupTitle>{sample.group}</SheetGroupTitle>
+                  <h3 className="mo-type-label-large mo-editor-sheet-group-title">{sample.group}</h3>
                   <ul className={listClass}>
                     {['a', 'b', 'c'].map((v) => (
                       <Option key={v} selected={picked === v} onClick={() => setPicked(v)}>
@@ -641,7 +606,7 @@ export default function Parts({ env }: { env: Env }) {
                   onDone={() => dialog.current?.close()}
                   done={t.common.save}
                   start={
-                    <Button kind="text" icon={materialIcon('delete')}>
+                    <Button kind="text" icon="delete">
                       {t.common.remove}
                     </Button>
                   }
@@ -656,7 +621,11 @@ export default function Parts({ env }: { env: Env }) {
               <SheetTitle title={sample.withFields} onClose={() => fieldsDialog.current?.close()} />
               <SheetBody>
                 <TextField id="parts-sheet-text" label={sample.name} defaultValue={examples.contact.name} />
-                <Checkbox label={sample.showOnFront} checked={front} onChange={setFront} />
+                <Checkbox
+                  label={sample.showOnFront}
+                  checked={front}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setFront(e.target.checked)}
+                />
               </SheetBody>
               <SheetActions
                 onCancel={() => fieldsDialog.current?.close()}
@@ -707,11 +676,11 @@ export default function Parts({ env }: { env: Env }) {
           </PartGroup>
 
           <PartGroup group="layout">
-            <Part name="FormColumns, FormHeading" use={use.formColumns}>
+            <Part name="FormColumns" use={use.formColumns}>
               <FormColumns
                 first={<Label>{sample.status}</Label>}
-                main={<TextArea id="parts-columns" label={t.forms.text} rows={4} />}
-                side={<FormHeading first>{t.forms.otherFields}</FormHeading>}
+                main={<TextField multiline id="parts-columns" label={t.forms.text} rows={4} />}
+                side={<h2 className="mo-type-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>}
               />
             </Part>
 
@@ -738,10 +707,24 @@ export default function Parts({ env }: { env: Env }) {
               </div>
             </Part>
 
-            <Part name="SectionList, SectionPane" use={use.sectionList}>
+            <Part name="SectionPane" use={use.sectionList}>
               <div className="mo-editor-narrow-xs">
                 <SectionPane title={examples.pages[0]}>
-                  <SectionList title={t.forms.sections.title} items={sectionItems} value={sectionPicked} onChange={setSectionPicked} />
+                  <nav aria-label={t.forms.sections.title}>
+                    <SheetList>
+                      {sectionItems.map(({ id, label, badge }) => (
+                        <ListItem
+                          key={id}
+                          headline={label}
+                          truncate
+                          selected={id === sectionPicked}
+                          aria-current={id === sectionPicked ? 'location' : undefined}
+                          trailingSupporting={badge ? <Badge count={badge} /> : undefined}
+                          onClick={() => setSectionPicked(id)}
+                        />
+                      ))}
+                    </SheetList>
+                  </nav>
                 </SectionPane>
               </div>
             </Part>

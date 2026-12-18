@@ -1,11 +1,13 @@
 import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, EmptyNote, IconButton, listClass, Notice, BottomSheet, SheetTitle, SheetBody, ProblemNote, ListItem } from './ui';
+import { EmptyNote, IconButton, listClass, Notice, BottomSheet, SheetTitle, SheetBody, ProblemNote } from './ui';
+import Button from '@theme/ui/Button';
 import { mayLeave } from './FormFrame';
 import { when } from './when';
 import type { Env } from './App';
 import type { Version } from './github';
 import { locale, siteLocale, t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export type ShownVersion = { text: string; at: Date };
 

@@ -1,5 +1,7 @@
 import type { Version } from '../lib/versions.mjs';
-import { Notice, ConnectedButtons, type TabChoice } from './ui';
+import { Notice, type TabChoice } from './ui';
+import Button from '@theme/ui/Button';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import { t } from './i18n';
 
 export type VersionSwitchProps = {
@@ -43,16 +45,20 @@ export default function VersionSwitch({ versions, editing, busy, onEdit }: Versi
   const waiting = versions.find((v) => v.id !== 'live');
   if (!waiting) return null;
   return (
-    <ConnectedButtons
+    <ButtonGroup
+      kind="connected"
       label={t.forms.versions.switchLabel}
-      value={editing === 'live' ? 'live' : waiting.id}
-      disabled={busy}
-      options={[
-        { value: 'live', label: t.forms.versions.live },
-        { value: waiting.id, label: waiting.publishAt ? t.forms.versions.scheduled : t.forms.versions.draft },
-      ]}
-      onChange={onEdit}
-    />
+      selection="required"
+      value={[editing === 'live' ? 'live' : waiting.id]}
+      onChange={([next]) => next && onEdit(next)}
+    >
+      <Button kind="filled" value="live" disabled={busy}>
+        {t.forms.versions.live}
+      </Button>
+      <Button kind="filled" value={waiting.id} disabled={busy}>
+        {waiting.publishAt ? t.forms.versions.scheduled : t.forms.versions.draft}
+      </Button>
+    </ButtonGroup>
   );
 }
 

@@ -1351,7 +1351,8 @@ async function checkRowSwipeScrolls(width = 375) {
   if (below === null || below > 650) return (problems.push(`${label}: no open block with room below it to start the swipe`), page.close());
   await page.evaluate(() => {
     window.__ys = [];
-    const f = () => (window.__ys.push(scrollY), requestAnimationFrame(f));
+    window.__heights = [];
+    const f = () => (window.__ys.push(scrollY), window.__heights.push(document.documentElement.scrollHeight), requestAnimationFrame(f));
     f();
   });
   const cdp = await page.context().newCDPSession(page);
@@ -1365,13 +1366,14 @@ async function checkRowSwipeScrolls(width = 375) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(600);
   const ys = (await page.evaluate(() => window.__ys)).slice(0, down);
+  const heights = (await page.evaluate(() => window.__heights)).slice(0, down);
   let back = 0;
   let low = ys[0];
   let rising = false;
   for (let i = 1; i < ys.length; i++) {
     low = Math.min(low, ys[i]);
     if (ys[i] > low + 5) rising = true;
-    if (rising && ys[i] < ys[i - 1] - 1) back++;
+    if (rising && ys[i] < ys[i - 1] - 1 && heights[i] >= heights[i - 1]) back++;
   }
   const net = ys.at(-1) - low;
   if (back > 0 || net < 150)

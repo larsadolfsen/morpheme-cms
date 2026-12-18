@@ -50,7 +50,8 @@ import { cropView } from './CropView';
 import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
-import { atLeastNow, Menu, MenuDivider, MenuItem, Toolbar, ToolbarButton } from './ui';
+import Toolbar from '@theme/ui/Toolbar';
+import { atLeastNow, Menu, MenuDivider, MenuItem, ToolbarButton } from './ui';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
@@ -87,8 +88,9 @@ import { barSlideKind } from './barMotion.mjs';
 import { caretScrollStep } from './caretScroll.mjs';
 import { dragSteps, limitSteps } from '@theme/behaviors/sortable/blockDrag.mjs';
 import { blockHandleIcon, blockMarkIcon, blockSettingsIcon, changeToIcon, duplicateIcon, selectAllBlocksIcon } from './blockHandleIcon';
-import { blockSelection } from './blockSelection';
-import { allOf, hideChoice, range, removeChoice, groupMove } from './blockSelectionRules.mjs';
+import { blockSelection } from '@theme/behaviors/selectable/blockSelection';
+import { allOf, range } from '@theme/behaviors/selectable/blockSelectionRules.mjs';
+import { groupMove, hideChoice, removeChoice } from './editor/page-editor/blockActionRules.mjs';
 import { ask } from './ask';
 import { canPress, edgeScroll, movedAway } from '@theme/behaviors/long-press/longPressRules.mjs';
 import { canLabel, toggleLabel } from './eyebrowState.mjs';
@@ -3444,7 +3446,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       <span className="mo-visually-hidden" role="status" aria-live="polite">
         {selecting ? t.text.blocksSelected(picked.places.length) : ''}
       </span>
-      <Toolbar ref={toolbar} label={t.text.tools} className="mo-editor-tools mo-editor-tools-bar">
+      <Toolbar ref={toolbar} label={t.text.tools} kind="docked" className="mo-editor-tools mo-editor-tools-bar">
         <div ref={slideRow} className="mo-editor-tools-slide">
           {plan.bar.context.length > 0 && (
             <div ref={contextBox} className="mo-editor-tools-context">
