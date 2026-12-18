@@ -103,7 +103,7 @@ If a block needs a look that no token reaches, define a token of its own and poi
 
 ## What's missing
 
-- Where a floating action button, a banner, and a dialog block may go, and whether each is a block of its own or a setting of the Buttons block
+- A floating action button block, with the layouts it may go on and the component it uses
 
 ## Open questions
 
