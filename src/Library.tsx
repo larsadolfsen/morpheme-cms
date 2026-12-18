@@ -69,7 +69,7 @@ import { fileRating, firstImage } from './seo';
 import { dateName, headed, letterOf } from './Sheet';
 import type { Env } from './App';
 import { kindAndName, savedText } from './deploy';
-import { useSelection } from './useSelection';
+import { useSelection } from '../theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { shortDate, when } from './when';
 import { isEntryPath } from '../lib/ownList.mjs';

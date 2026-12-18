@@ -35,7 +35,7 @@ import { savedText } from './deploy';
 import { config, whatIsAt } from '@site/editor';
 import { siteT, t } from './i18n';
 import { backFrom } from './site';
-import { useSelection } from './useSelection';
+import { useSelection } from '../theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { Icon, materialIcon } from './icon';
 
