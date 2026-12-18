@@ -102,7 +102,7 @@ Going from one page of the site to another, the old page fades into the new one 
     m3: 'https://m3.material.io/styles/typography/overview',
     after: `## Line breaks
 
-Headlines, titles, and labels use \`text-wrap: balance\`, so a heading that wraps gets lines of nearly equal length and no single word alone on the last line. Body text keeps the browser's default wrapping.
+Display, headline, and title styles use \`text-wrap: balance\`, so a heading that wraps gets lines of nearly equal length. Body styles use \`text-wrap: pretty\`, so a paragraph does not end on a single word alone. Label styles keep the browser's default wrapping. A browser that does not support a value wraps the text as usual.
 
 `,
     example:
