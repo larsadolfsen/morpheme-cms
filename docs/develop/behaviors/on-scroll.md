@@ -15,7 +15,6 @@ At the top of the page the bar has no `data-stuck` attribute and sits flat on th
 - A behavior with no look of its own: the on-scroll color, line, and elevation are the app bar's tokens
 - The same code runs in a site's header and in the editor's app bar
 - The bar gets `data-stuck` when the page has scrolled, and loses it at the top again
-- With reduced motion the bar changes at once, without the color transition
 
 ## How it works
 
