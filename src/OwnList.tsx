@@ -6,8 +6,8 @@ import Screen from './Screen';
 import { SaveBar, useFormPages, useUnsavedGuard } from './FormFrame';
 import OwnListSheet from './OwnListSheet';
 import AddFieldMenu from './AddFieldMenu';
-import { Menu } from '@theme/ui/Menu';
-import { IconButton, LoadingIndicator, MenuItem, SupportingText } from './ui';
+import { Menu, MenuItem } from '@theme/ui/Menu';
+import { IconButton, LoadingIndicator, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import { ConflictError, type RepoFile } from './github';
 import { siteT, t } from './i18n';
@@ -104,7 +104,7 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
     <>
       <Menu anchor={menu} label={t.ownList.menu} onClose={() => setMenu(null)}>
         <MenuItem
-          icon={PencilSimple}
+          icon={<PencilSimple />}
           onClick={() => {
             setMenu(null);
             setEditing(true);
@@ -113,7 +113,7 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
           {t.ownList.edit}
         </MenuItem>
         <MenuItem
-          icon={Trash}
+          icon={<Trash />}
           onClick={() => {
             setMenu(null);
             sheet.current?.remove();

@@ -1,7 +1,6 @@
 import { KINDS } from '../lib/ownList.mjs';
 import { t } from './i18n';
-import { Menu } from '@theme/ui/Menu';
-import { MenuItem } from './ui';
+import { Menu, MenuItem } from '@theme/ui/Menu';
 import { materialIcon, type IconComponent as Icon } from './icon';
 
 const ICONS: Record<string, Icon> = {
@@ -24,18 +23,21 @@ export default function AddFieldMenu({
 }) {
   return (
     <Menu anchor={anchor} label={t.ownList.addField} onClose={onClose}>
-      {KINDS.map((k: { id: string }) => (
-        <MenuItem
-          key={k.id}
-          icon={ICONS[k.id]}
-          onClick={() => {
-            onClose();
-            onPick(k.id);
-          }}
-        >
-          {t.ownList[k.id as 'icon']}
-        </MenuItem>
-      ))}
+      {KINDS.map((k: { id: string }) => {
+        const Glyph = ICONS[k.id];
+        return (
+          <MenuItem
+            key={k.id}
+            icon={<Glyph />}
+            onClick={() => {
+              onClose();
+              onPick(k.id);
+            }}
+          >
+            {t.ownList[k.id as 'icon']}
+          </MenuItem>
+        );
+      })}
     </Menu>
   );
 }

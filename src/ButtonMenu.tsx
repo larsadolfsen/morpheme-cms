@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
-import { materialIcon } from './icon';
 import { t } from './i18n';
-import { Menu } from '@theme/ui/Menu';
-import { MenuDivider, MenuItem } from './ui';
+import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import { buttonList, type Button } from './standard/buttons/fields';
 import type { Field } from './schema';
 
@@ -45,11 +43,11 @@ export default function ButtonMenu({
   };
   return (
     <Menu keepFocus anchor={anchor} label={t.blocks.buttons.button} onClose={() => setTimeout(onClose)}>
-      <MenuItem icon={materialIcon('add_link')} selected={to === 'page'} onClick={() => void page()}>
+      <MenuItem icon="add_link" selected={to === 'page'} onClick={() => void page()}>
         {t.blocks.buttons.menuPage}
       </MenuItem>
       {targets.map((o) => (
-        <MenuItem key={o.value} icon={materialIcon('link')} selected={to === o.value} onClick={() => void target(o.value)}>
+        <MenuItem key={o.value} icon="link" selected={to === o.value} onClick={() => void target(o.value)}>
           {o.label}
         </MenuItem>
       ))}
@@ -57,7 +55,7 @@ export default function ButtonMenu({
       {kinds.map((k) => (
         <MenuItem
           key={k.value}
-          icon={materialIcon('palette')}
+          icon="palette"
           selected={kind === k.value}
           onClick={() => {
             onClose();
@@ -69,7 +67,7 @@ export default function ButtonMenu({
       ))}
       <MenuDivider />
       <MenuItem
-        icon={materialIcon('shapes')}
+        icon="shapes"
         onClick={() => {
           onClose();
           onIcon();
@@ -78,7 +76,7 @@ export default function ButtonMenu({
         {t.blocks.buttons.menuIcon}
       </MenuItem>
       <MenuItem
-        icon={materialIcon('delete')}
+        icon="delete"
         onClick={() => {
           onClose();
           onRemove();

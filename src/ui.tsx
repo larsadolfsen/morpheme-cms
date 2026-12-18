@@ -37,8 +37,6 @@ import {
   siteListClasses,
   SiteList,
   SiteListItem,
-  SiteMenuItem,
-  SiteMenuDivider,
   SiteDivider,
   SiteDatePicker,
   SiteIconButton,
@@ -58,8 +56,8 @@ import {
   siteNavigationDrawerDialogClass,
   siteFocusNavigationDrawerItem,
   SiteSideSheet,
-  siteSheetLeft,
   SiteSettingRow,
+  siteSheetLeft,
   SiteTextField,
   SiteTextFieldButton,
   SiteTextFieldMenu,
@@ -67,7 +65,7 @@ import {
   dayPeriods,
   siteRipples,
 } from './themeUi';
-import { Menu } from '@theme/ui/Menu';
+import { Menu, MenuItem } from '@theme/ui/Menu';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import { locale, t } from './i18n';
@@ -1352,30 +1350,6 @@ const anchorNames = (anchor: HTMLElement) =>
     .split(',')
     .map((n) => n.trim())
     .filter(Boolean);
-
-export const MenuDivider = SiteMenuDivider;
-
-export function MenuItem({
-  icon: Glyph,
-  selected,
-  disabled,
-  submenu,
-  onClick,
-  children,
-}: {
-  icon?: Icon;
-  selected?: boolean;
-  disabled?: boolean;
-  submenu?: ReactNode;
-  onClick?: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <SiteMenuItem icon={Glyph && <Glyph />} selected={selected} disabled={disabled} submenu={submenu} onClick={onClick}>
-      {children}
-    </SiteMenuItem>
-  );
-}
 
 export function MenuRow<T extends string>({
   label,
