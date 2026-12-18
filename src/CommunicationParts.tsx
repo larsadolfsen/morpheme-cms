@@ -11,11 +11,10 @@ import {
   SiteNavigationDrawer,
   SiteNavigationDrawerItem,
   SiteNavigationDrawerRow,
-  SiteSkeletonLoader,
-  SiteSkeletonRegion,
   SiteSnackbar,
   SiteTooltip,
 } from './themeUi';
+import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { Svg } from './icon';
 import { Example as Group, named, Part } from './PartsShown';
 import { Preview } from './ui';
@@ -40,25 +39,25 @@ function SkeletonExample() {
       </SiteButton>
       <div className="mo-editor-comm-examples">
         <Example name={say.listRow}>
-          <SiteSkeletonRegion
+          <SkeletonRegion
             loading={loading}
             skeleton={
               <div className="mo-editor-comm-skeleton-row mo-list__item-container mo-list__item-two-line">
-                <SiteSkeletonLoader shape="circle" />
+                <SkeletonLoader shape="circle" />
                 <div className="mo-editor-comm-skeleton-lines">
-                  <SiteSkeletonLoader shape="text" width="60%" />
-                  <SiteSkeletonLoader shape="text" width="40%" />
+                  <SkeletonLoader shape="text" width="60%" />
+                  <SkeletonLoader shape="text" width="40%" />
                 </div>
               </div>
             }
           >
             <SiteListItem leadingAvatar={say.rowTitle.slice(0, 1)} headline={say.rowTitle} supporting={say.rowText} />
-          </SiteSkeletonRegion>
+          </SkeletonRegion>
         </Example>
         <Example name={say.block}>
-          <SiteSkeletonRegion loading={loading} skeleton={<SiteSkeletonLoader shape="rectangle" />}>
+          <SkeletonRegion loading={loading} skeleton={<SkeletonLoader shape="rectangle" />}>
             <SiteCard kind="filled" headline={say.loadedContent} />
-          </SiteSkeletonRegion>
+          </SkeletonRegion>
         </Example>
       </div>
     </div>
