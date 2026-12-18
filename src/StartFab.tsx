@@ -1,7 +1,7 @@
 import { t } from './i18n';
 import { START_FAB } from './fabScreens';
 import { collections, icons } from './site';
-import { FabMenu, type FabAction } from './ui';
+import { ScreenFab, type FabAction } from './editor/shell/ScreenFab';
 import { materialIcon } from './icon';
 
 export function newOnStart(): FabAction[] {
@@ -12,5 +12,5 @@ export function newOnStart(): FabAction[] {
 }
 
 export function StartFab() {
-  return <FabMenu icon={materialIcon('add')} label={t.library.createNew} items={newOnStart()} />;
+  return <ScreenFab icon={materialIcon('add')} label={t.library.createNew} items={newOnStart()} />;
 }
