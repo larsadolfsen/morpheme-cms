@@ -30,6 +30,7 @@
 - [Focus ring](develop/behaviors/focus-ring.md): The focus ring shows a keyboard user which part has the focus, and it stays hidden for a mouse or a touch, so a click never leaves a ring behind
 - [Long press](develop/behaviors/long-press.md): A long press is the behavior that lets a person hold a finger on a row, a card, or a tile to select it, and keep dragging to select more
 - [Ripple](develop/behaviors/ripple.md): The ripple is a behavior that draws a wave of the pressed state from where a person pressed a component until it covers the component
+- [Sortable](develop/behaviors/sortable.md): Sortable is the behavior that lets a person change the order of the parts in a list by dragging one, or by moving it up or down with a button
 
 ## Foundations
 
