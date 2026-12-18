@@ -32,18 +32,11 @@ export default function navigationRail() {
         set(expanded);
         if (expanded && !modal && menu !== inside) inside?.focus();
       });
-    rail.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const toggle = target.closest<HTMLElement>('.mo-nav-rail__toggle');
-      if (toggle) {
-        const open = toggle.getAttribute('aria-expanded') !== 'true';
-        toggle.setAttribute('aria-expanded', String(open));
-        const group = toggle.closest('.mo-nav-rail__row')?.nextElementSibling;
-        if (group instanceof HTMLElement) group.hidden = !open;
-      } else if (modal && target.closest('.mo-nav-rail__item, .mo-nav-rail__subitem')) set(false);
-    });
     if (!modal) return;
     scrim?.addEventListener('click', () => set(false));
+    rail.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.mo-nav-rail__item, a[href]')) set(false);
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && rail.hasAttribute('data-expanded')) set(false);
     });

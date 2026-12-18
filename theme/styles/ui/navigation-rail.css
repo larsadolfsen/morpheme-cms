@@ -202,66 +202,12 @@
     display: none;
     flex-shrink: 0;
     margin-inline-start: auto;
-    transition: rotate var(--mo-sys-motion-spring-default-spatial);
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__indicator > svg {
     display: block;
   }
   .mo-nav-rail__indicator > svg:dir(rtl) {
     scale: -1 1;
-  }
-  .mo-nav-rail__row {
-    display: flex;
-    align-items: center;
-    gap: var(--mo-ref-space-50);
-  }
-  .mo-nav-rail__row > .mo-nav-rail__item {
-    min-width: 0;
-    flex: 1;
-  }
-  .mo-nav-rail__toggle {
-    display: none;
-    width: var(--mo-sys-target-size);
-    height: var(--mo-sys-target-size);
-    flex-shrink: 0;
-    place-items: center;
-    border-radius: var(--mo-sys-shape-corner-full);
-    cursor: pointer;
-    transition: background-color var(--mo-sys-motion-spring-fast-effects);
-  }
-  .mo-nav-rail[data-expanded] .mo-nav-rail__toggle {
-    display: grid;
-  }
-  .mo-nav-rail__toggle:hover {
-    background: var(
-      --mo-comp-nav-rail-indicator-hover,
-      color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
-  }
-  .mo-nav-rail__toggle > svg {
-    transition: rotate var(--mo-sys-motion-spring-default-spatial);
-  }
-  .mo-nav-rail__toggle[aria-expanded='true'] > svg {
-    rotate: 180deg;
-  }
-  .mo-nav-rail__subitem {
-    display: none;
-    align-items: center;
-    margin-inline-start: var(--mo-ref-space-450);
-    border-inline-start: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
-    padding: var(--mo-ref-space-125) var(--mo-ref-space-150) var(--mo-ref-space-125) var(--mo-ref-space-200);
-    color: var(--mo-comp-navigation-rail-inactive-label-text-color, var(--mo-comp-block-muted));
-    font-size: var(--mo-sys-typescale-body-medium-size);
-    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-    text-decoration: none;
-    transition: color var(--mo-sys-motion-spring-fast-effects);
-  }
-  .mo-nav-rail[data-expanded] .mo-nav-rail__subitem {
-    display: flex;
-  }
-  .mo-nav-rail__subitem:hover,
-  .mo-nav-rail__subitem[aria-current] {
-    color: var(--mo-comp-nav-rail-indicator-text, var(--mo-comp-block-accent));
   }
   .mo-nav-rail__item {
     display: flex;

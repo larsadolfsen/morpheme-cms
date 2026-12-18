@@ -1,7 +1,7 @@
 import { drawerKeyTarget } from '@morphemecms/cms/lib/drawerKeys.mjs';
 
-const itemSelector = '.mo-nav-rail__item, .mo-nav-rail__subitem';
-const focusableSelector = `${itemSelector}, .mo-nav-rail__toggle, .mo-nav-rail__header button, .mo-nav-rail__headline[href]`;
+const itemSelector = '.mo-nav-rail__item, a.mo-list__item-container, .mo-list__item-expand-button';
+const focusableSelector = `${itemSelector}, .mo-nav-rail__header button, .mo-nav-rail__headline[href]`;
 
 const arrowKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
 import { ExtendedFab } from '@theme/ui/Fab';
@@ -177,54 +177,6 @@ export function NavigationRailHeadline({ href, children }: { href?: string; chil
     <span className="mo-nav-rail__headline">{children}</span>
   ) : (
     <Link href={href} className="mo-nav-rail__headline">
-      {children}
-    </Link>
-  );
-}
-
-export function NavigationRailFold({
-  href,
-  icon,
-  label,
-  selected,
-  badge,
-  open,
-  toggleLabel,
-  children,
-}: {
-  href: string;
-  icon: IconRef;
-  label: ReactNode;
-  selected?: boolean;
-  badge?: true | number;
-  open?: boolean;
-  toggleLabel: string;
-  children: ReactNode;
-}) {
-  const [unfolded, setUnfolded] = useState(!!open);
-  if (open && !unfolded) setUnfolded(true);
-  return (
-    <>
-      <div className="mo-nav-rail__row">
-        <NavigationRailItem href={href} icon={icon} label={label} selected={selected} badge={badge} />
-        <button
-          type="button"
-          className="mo-nav-rail__toggle"
-          aria-expanded={unfolded}
-          aria-label={toggleLabel}
-          onClick={() => setUnfolded(!unfolded)}
-        >
-          <Svg name="keyboard_arrow_down" size={20} />
-        </button>
-      </div>
-      <div hidden={!unfolded}>{children}</div>
-    </>
-  );
-}
-
-export function NavigationRailSubitem({ href, selected, children }: { href: string; selected?: boolean; children: ReactNode }) {
-  return (
-    <Link href={href} className="mo-nav-rail__subitem" aria-current={selected ? 'page' : undefined}>
       {children}
     </Link>
   );

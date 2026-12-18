@@ -1,14 +1,14 @@
 import {
   SiteFab,
   SiteIconButton,
+  SiteList,
+  SiteListItem,
   SiteNavigationBar,
   SiteNavigationBarItem,
   SiteNavigationRail,
   SiteNavigationRailBack,
-  SiteNavigationRailFold,
   SiteNavigationRailHeadline,
   SiteNavigationRailItem,
-  SiteNavigationRailSubitem,
   SiteNavigationRailSection,
   SiteSearch,
   SiteSearchView,
@@ -34,6 +34,30 @@ function Destinations({ rail }: { rail?: boolean }) {
         <Item key={label} href="" icon={icons[i]} label={label} selected={i === 0} badge={i === 2 ? 3 : i === 3 ? true : undefined} />
       ))}
     </>
+  );
+}
+
+function FoldOutRailExample() {
+  const [folded, setFolded] = useState(true);
+  return (
+    <SiteNavigationRail label={say.name} menuLabel={say.menu} expanded>
+      <SiteNavigationRailItem href="" icon={icons[0]} label={say.destinations[0]} />
+      <SiteList expand>
+        <SiteListItem
+          expand
+          expandOpen={folded}
+          expandToggle={{ label: say.foldLabel, onToggle: () => setFolded(!folded), row: true }}
+          leadingIcon={icons[2]}
+          headline={say.destinations[2]}
+        >
+          <SiteList>
+            {say.levelItems.map((label) => (
+              <SiteListItem key={label} href="" headline={label} />
+            ))}
+          </SiteList>
+        </SiteListItem>
+      </SiteList>
+    </SiteNavigationRail>
   );
 }
 
@@ -184,16 +208,7 @@ export default function NavigationRestParts() {
                 </SiteNavigationRail>
               </Example>
               <Example label={eg(8)} flat>
-                <SiteNavigationRail label={say.name} menuLabel={say.menu} expanded>
-                  <SiteNavigationRailItem href="" icon={icons[0]} label={say.destinations[0]} />
-                  <SiteNavigationRailFold href="" icon={icons[2]} label={say.destinations[2]} selected open toggleLabel={say.foldLabel}>
-                    {say.levelItems.map((label, i) => (
-                      <SiteNavigationRailSubitem key={label} href="" selected={i === 0}>
-                        {label}
-                      </SiteNavigationRailSubitem>
-                    ))}
-                  </SiteNavigationRailFold>
-                </SiteNavigationRail>
+                <FoldOutRailExample />
               </Example>
             </div>
             <Example label={eg(9)} flat>

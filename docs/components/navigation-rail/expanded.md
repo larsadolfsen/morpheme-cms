@@ -52,28 +52,6 @@ The HTML of the level of a page with sub-pages:
 </nav>
 ```
 
-## Fold-out
-
-A menu with `nesting: FoldOut` shows the sub-pages under their page, in the same list. The page's row has a fold button after it that opens and closes the sub-pages, and the rail keeps what you opened. A collapsed rail hides the fold button and the sub-pages:
-
-- **Row:** `mo-nav-rail__row` holds the page's `mo-nav-rail__item` and its `mo-nav-rail__toggle`. The button has `aria-expanded` and a name like "Sub-pages of Dinner". The theme's script flips `aria-expanded` and the sub-pages' `hidden`
-- **Sub-pages:** each is an `a` with `mo-nav-rail__subitem`, indented under the page, with `aria-current` on the open one
-
-```html
-<nav class="mo-nav-rail mo-nav-rail--expanded" aria-label="Main menu">
-  <div class="mo-nav-rail__row">
-    <a class="mo-nav-rail__item" href="/menu/dinner/" aria-current="page"><svg aria-hidden="true">…</svg>Dinner</a>
-    <button type="button" class="mo-nav-rail__toggle" aria-expanded="true" aria-label="Sub-pages of Dinner">
-      <svg aria-hidden="true">…</svg>
-    </button>
-  </div>
-  <div>
-    <a class="mo-nav-rail__subitem" href="/menu/dinner/starters/" aria-current="page">Starters</a>
-    <a class="mo-nav-rail__subitem" href="/menu/dinner/mains/">Mains</a>
-  </div>
-</nav>
-```
-
 ## As a block
 
 The expanded navigation rail is also a block, so an editor can place a menu anywhere a block goes, like in the aside, a side sheet. This is what a navigation drawer is in other design systems, so there is no separate component for it.
