@@ -3542,16 +3542,9 @@ export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: 
 }
 
 export function TopAppBar({ children, progress }: { children: ReactNode; progress?: TopAppBarProgress }) {
-  const [stuck, setStuck] = useState(false);
   useScrollClearance('top', '.mo-editor-app-bar-inset');
-  useEffect(() => {
-    const check = () => setStuck(scrollY > 0);
-    check();
-    addEventListener('scroll', check, { passive: true });
-    return () => removeEventListener('scroll', check);
-  }, []);
   return (
-    <SiteAppBar className="mo-editor-app-bar-inset" data-stuck={stuck || undefined} progress={progress}>
+    <SiteAppBar className="mo-editor-app-bar-inset" trackScroll progress={progress}>
       {children}
     </SiteAppBar>
   );
