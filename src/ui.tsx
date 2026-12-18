@@ -55,8 +55,6 @@ import {
   siteDialogModalClass,
   SiteIconButton,
   SiteLoadingIndicator,
-  SiteSkeletonLoader,
-  SiteSkeletonRegion,
   SiteCircularProgressIndicator,
   SiteSearchBar,
   SiteSearchBarButton,
@@ -110,6 +108,7 @@ import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { scoreOf } from '../lib/score.mjs';
 import { useFocus } from './focus';
+import { statusTones, toneOf } from './editor/components/ScoreRing';
 
 export type { ButtonKind };
 export type ButtonSize = 'small';
@@ -2613,9 +2612,6 @@ export function LoadingIndicator({ children }: { children: ReactNode }) {
   );
 }
 
-export const SkeletonLoader = SiteSkeletonLoader;
-export const SkeletonRegion = SiteSkeletonRegion;
-
 const nodeText = (node: ReactNode): string =>
   typeof node === 'string' || typeof node === 'number'
     ? String(node)
@@ -2723,26 +2719,7 @@ export function Group({ title, children }: { title?: string; children: ReactNode
 
 export type Check = { ok: boolean; text: string; fix?: string };
 
-const statusTones = {
-  good: { ring: 'mo-editor-score-good', mark: 'mo-editor-check-good-mark', icon: 'check_circle' },
-  average: { ring: 'mo-editor-score-average', mark: 'mo-editor-check-average-mark', icon: 'warning' },
-  bad: { ring: 'mo-editor-score-bad', mark: 'mo-editor-check-bad-mark', icon: 'error' },
-};
-
 export { scoreOf };
-const toneOf = (score: number) => statusTones[score >= 90 ? 'good' : score >= 50 ? 'average' : 'bad'];
-
-export function ScoreRing({ score, label, onClick }: { score: number; label: string; onClick?: () => void }) {
-  const tone = toneOf(score);
-  return (
-    <span onClick={onClick} className={`mo-keep mo-editor-score-ring ${tone.ring}`}>
-      <SiteCircularProgressIndicator value={score / 100} label={label} />
-      <span aria-hidden="true" className="mo-type-label-large mo-editor-score-ring-value">
-        {score}
-      </span>
-    </span>
-  );
-}
 
 export function CheckList({ title, items }: { title?: string; items: Check[] }) {
   const [open, setOpen] = useState<string | null>(null);

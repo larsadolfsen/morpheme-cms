@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { GroupTitle, SkeletonLoader, SkeletonRegion, useAtLeast } from './ui';
+import { GroupTitle, useAtLeast } from './ui';
+import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { useSkeletonLeave } from './useSkeletonLeave';
 
 const PROBE_ROWS = 2;
