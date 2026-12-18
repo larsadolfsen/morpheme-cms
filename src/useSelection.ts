@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { keyAction, neighbourKey, pruneKeys, rangeKeys, selectAllKeys, setRange, toggleKey } from './selectionRules.mjs';
-import { edgeScroll } from '@theme/ui/longPressRules.mjs';
+import { edgeScroll } from '@theme/behaviors/long-press/longPressRules.mjs';
 
 const typing = (el: Element | null) => !!el?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
 const modalOpen = () => {

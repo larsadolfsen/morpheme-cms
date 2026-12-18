@@ -53,7 +53,7 @@ import { tagFilterOptions, tagIndex, withTag } from './fileTagFilter.mjs';
 import { kindAndName, savedText } from './deploy';
 import { locale, siteT, t } from './i18n';
 import { settings } from '../site/settings';
-import { useLongPress } from '@theme/ui/longPress';
+import { useLongPress } from '@theme/behaviors/long-press/longPress';
 import { useSelection } from './useSelection';
 import SelectionBar from './SelectionBar';
 import { mediaDeletion } from './mediaDelete.mjs';
