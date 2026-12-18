@@ -1,9 +1,11 @@
-import { createContext, useContext, useId, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link, type ButtonKind } from '@morphemecms/cms/src/standard/view';
 import Button, { type ButtonSize } from '@theme/ui/Button';
 import IconButton from '@theme/ui/IconButton';
 import Divider from '@theme/ui/Divider';
+import { anchoredMenu } from '@theme/ui/anchoredMenu';
+import { left } from '@theme/ui/sideSheetControl';
 
 export type MenuColor = 'standard' | 'vibrant';
 export type MenuGroups = 'gap' | 'divider';
@@ -22,6 +24,31 @@ export function Menu({
   color,
   groups,
   className,
+  anchor,
+  label,
+  keepFocus,
+  onClose,
+  children,
+  ...rest
+}: {
+  color?: MenuColor;
+  groups?: MenuGroups;
+  className?: string;
+  anchor?: HTMLElement | null;
+  label?: string;
+  keepFocus?: boolean;
+  onClose?: () => void;
+  children: ReactNode;
+} & Record<string, unknown>) {
+  if (anchor !== undefined)
+    return <AnchoredMenu {...{ color, groups, className, anchor, label: label!, keepFocus, onClose: onClose!, children }} />;
+  return <MenuList {...{ color, groups, className, ...rest }}>{children}</MenuList>;
+}
+
+function MenuList({
+  color,
+  groups,
+  className,
   children,
   ...rest
 }: { color?: MenuColor; groups?: MenuGroups; className?: string; children: ReactNode } & Record<string, unknown>) {
@@ -32,6 +59,65 @@ export function Menu({
         {children}
       </ul>
     </InMenu.Provider>
+  );
+}
+
+function AnchoredMenu({
+  color,
+  groups,
+  className,
+  anchor,
+  label,
+  keepFocus,
+  onClose,
+  children,
+}: {
+  color?: MenuColor;
+  groups?: MenuGroups;
+  className?: string;
+  anchor: HTMLElement | null;
+  label: string;
+  keepFocus?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const menu = useRef<HTMLUListElement>(null);
+  const name = anchorOf(useId());
+  const close = useRef(onClose);
+  close.current = onClose;
+  const last = useRef({ label, children });
+  if (anchor) last.current = { label, children };
+  const shown = anchor ? { label, children } : last.current;
+  const [drawn, setDrawn] = useState(false);
+  if (anchor && !drawn) setDrawn(true);
+  useLayoutEffect(() => {
+    if (anchor && menu.current) return anchoredMenu(menu.current, { anchor, name, keepFocus, onClose: () => close.current() });
+  }, [anchor, name, keepFocus]);
+  useEffect(() => {
+    if (anchor || !drawn) return;
+    let waiting = true;
+    void (menu.current ? left(menu.current) : Promise.resolve()).then(() => waiting && setDrawn(false));
+    return () => {
+      waiting = false;
+    };
+  }, [anchor, drawn]);
+  if (!drawn) return null;
+  return (
+    <Menu
+      ref={menu}
+      role={anchor ? 'menu' : undefined}
+      aria-label={anchor ? shown.label : undefined}
+      aria-hidden={anchor ? undefined : true}
+      inert={!anchor}
+      color={color}
+      groups={groups}
+      className={['mo-dropdown-menu__menu', className].filter(Boolean).join(' ')}
+      popover="manual"
+      tabIndex={-1}
+      style={{ positionAnchor: name } as CSSProperties}
+    >
+      {shown.children}
+    </Menu>
   );
 }
 

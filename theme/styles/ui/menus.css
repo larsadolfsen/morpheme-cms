@@ -240,6 +240,8 @@
     border: 0;
     color: var(--mo-comp-block-text);
     opacity: 0;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
     /* Enter and exit (M3, Transition patterns, Enter and exit: "Android components expand and collapse along the x or y axis as they enter and exit. Scale and
        z-axis motion is avoided since they imply elevation change, which doesn't match M3's reduced elevation model"; "The direction a component enters is informed by
        their location on screen, expanding away from the device edge. A menu at the top of the screen expands downwards"; Menus, Guidelines, Motion: "Menus use an

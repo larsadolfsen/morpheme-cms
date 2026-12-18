@@ -1404,13 +1404,6 @@ html {
   align-items: center;
 }
 
-/* A menu of the bar, the `⋮` or Text style, on a phone: when it is too long for the room it scrolls, with the scrollbar kept in view where the platform
-   allows (M3: "In this state, menus show a persistent scrollbar"); a phone's overlay scrollbar cannot be forced. */
-.mo-editor-menu {
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
-}
-
 /* A tool with a menu in the top toolbar (ToolbarButton in ui.tsx) is the theme's text button, which is in the accent; it
    rests as the other tools do, in the standard icon button's colour (never the accent: only a tool that is on has it). */
 .mo-toolbar__menu-button,
