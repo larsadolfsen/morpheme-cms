@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { config } from '@site/editor';
-import { Button, Dialog, atLeastNow } from './ui';
+import { Dialog, atLeastNow } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import type { RepoFile } from './github';

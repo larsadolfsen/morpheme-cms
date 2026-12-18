@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import {
   ActionSheet,
-  Button,
   Choice,
   Filters,
   InputChip,
@@ -19,6 +18,7 @@ import {
   atLeastNow,
   listClass,
 } from './ui';
+import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './check';
 import { BLOCK_PROBLEM, EditLink, FieldList, FieldPageSheet, useWrongField, WrongField } from './fields';

@@ -5,11 +5,12 @@ import { CreateFab } from './CreateFab';
 import { MoveButtons } from './MoveButtons';
 import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import type { Field } from './schema';
-import { BottomSheet, Button, EmptyNote, Label, listClass, SheetBody, SheetTitle, atLeastNow } from './ui';
+import { BottomSheet, EmptyNote, Label, listClass, SheetBody, SheetTitle, atLeastNow } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import { t } from './i18n';
-import { materialIcon, type IconRef } from './icon';
+import { type IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';
 
 const networkIcons: Record<NetworkId, IconRef> = {
@@ -96,7 +97,7 @@ export function LinkList({
     <>
       <Button type="submit">{editing?.index === null ? t.forms.links.addButton : t.forms.links.done}</Button>
       {editing && editing.index !== null && (
-        <Button kind="outlined" icon={materialIcon('delete')} onClick={() => remove(editing.index!)}>
+        <Button kind="outlined" icon="delete" onClick={() => remove(editing.index!)}>
           {t.forms.links.remove}
         </Button>
       )}

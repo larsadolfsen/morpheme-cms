@@ -1,4 +1,5 @@
-import { Button, SupportingText } from './ui';
+import { SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import AppAdds from './AppAdds';
 import AppConnection from './AppConnection';
 import AppNotificationSwitches from './AppNotificationSwitches';

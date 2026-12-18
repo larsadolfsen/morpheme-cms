@@ -10,7 +10,6 @@ import {
   ProblemNote,
   SheetList,
   ArrowLink,
-  Button,
   CheckList,
   FieldGroup,
   IconPicker,
@@ -43,7 +42,6 @@ import {
   SheetActions,
   SheetTitle,
   ToolbarButton,
-  UnfoldButton,
   ColorSwatches,
   ColorTiles,
   ColorWheel,
@@ -54,6 +52,7 @@ import {
   SectionPane,
   SupportingText,
 } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import Checkbox from '@theme/ui/Checkbox';
 import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
@@ -475,20 +474,27 @@ export default function Parts({ env }: { env: Env }) {
               </Example>
             </Part>
 
-            <Part name="UnfoldButton, subListClass" use={use.unfold}>
+            <Part name="subListClass" use={use.unfold}>
               <ul className={listClass}>
                 <ListItem
                   href="#developer/parts/editor"
                   headline={sample.pages}
                   actions={
                     <>
-                      <UnfoldButton
-                        open={unfolded}
-                        count={3}
-                        label={unfolded ? t.library.hideSubpagesOf(sample.pages) : t.library.showSubpagesOf(sample.pages)}
+                      <Button
+                        kind="text"
+                        trailingIcon={unfolded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
+                        aria-expanded={unfolded}
+                        aria-label={t.library.unfoldName(
+                          3,
+                          unfolded ? t.library.hideSubpagesOf(sample.pages) : t.library.showSubpagesOf(sample.pages),
+                        )}
                         title={unfolded ? t.library.hideSubpages : t.library.showSubpages}
+                        className="mo-keep"
                         onClick={() => setUnfolded(!unfolded)}
-                      />
+                      >
+                        3
+                      </Button>
                     </>
                   }
                 />
@@ -614,7 +620,7 @@ export default function Parts({ env }: { env: Env }) {
                   onDone={() => dialog.current?.close()}
                   done={t.common.save}
                   start={
-                    <Button kind="text" icon={materialIcon('delete')}>
+                    <Button kind="text" icon="delete">
                       {t.common.remove}
                     </Button>
                   }

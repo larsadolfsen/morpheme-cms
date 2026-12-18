@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactElement, type ChangeEvent } from 'react';
-import { Button, EmptyNote, Notice, SearchBar, SupportingText } from './ui';
+import { EmptyNote, Notice, SearchBar, SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { SiteImageTile } from './themeUi';
 import { t } from './i18n';
