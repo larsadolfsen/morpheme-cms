@@ -16,7 +16,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `itemListElement` | List of `ListItem` | One of this or `source` | The entries, in order |
 | `source` | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/` |
 | `numberOfItems` | Number | No | How many entries the site reads from `source`, like `3` |
-| `supportingTextLines` | Number | No | How many lines of supporting text a card shows, `1`, `2`, or `3`. The default is `3` |
+| `supportingTextLines` | Number | No | How many lines of supporting text a card shows, `1`, `2`, or `3`. The default is `2`, and the headline doesn't count toward them |
 | `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
 | `moreText` | Text | No | The label of the text button that opens each card's `url` or detail view, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
@@ -120,16 +120,19 @@ A card never drops data it doesn't show:
 
 ### Detail view
 
-A card with a `text` and no `url` opens a detail view when a visitor chooses it. The detail view is a [dialog](../dialog/overview.md) that shows the whole entry:
+A card with a `text` and no `url` opens a detail view when a visitor chooses it. The detail view is a [dialog](../dialog/overview.md) that shows the whole entry. It has no transition of its own: it opens the way any dialog does.
 
-- **Compact window:** a [full-screen dialog](../dialog/full-screen.md). The card grows into it with a container transform, and shrinks back when it closes
+- **Address:** the site publishes each entry's `text` as a page of its own, with the entry's media, headline, subhead, `text`, and buttons. The card is a link to it, like a card with a `url`
+- **With JavaScript:** choosing the card loads that page and shows the entry in the dialog instead of leaving the page. This is one request when a visitor opens a card, and it's the only cost: the long text isn't in the page, so the page stays small
+- **Without JavaScript:** the link works as it is and opens the entry's page
+- **Compact window:** a [full-screen dialog](../dialog/full-screen.md)
 - **Medium window and wider:** a [basic dialog](../dialog/basic.md) over the page, which scrolls inside when the text is long
-- **Content:** the entry's media at full size, its headline and subhead, its `text` as Markdown, and its buttons from `potentialAction`. A card with a `text` shows no buttons of its own, because the whole card is the one that opens, so the buttons sit in the detail view
+- **Content:** the entry's media at full size, its headline and subhead, its `text` as Markdown, and its buttons from `potentialAction`. A card with a `text` shows no buttons of its own, because it's one link, so the buttons sit in the detail view
 - **Close:** a close icon button in the dialog's header, and Escape. Focus returns to the card that opened it
-- **`moreText`:** in a block with `moreText`, a card with a `text` shows a text button with that label that opens the detail view, and the card itself doesn't open
+- **`moreText`:** in a block with `moreText`, a card with a `text` shows a text button with that label that opens the detail view the same way, and the card itself isn't a link
 - **Without a `text`:** an entry with a `url` or buttons works as before, and an entry with neither is a plain card that doesn't open
 
-The detail view's HTML is in the page, closed, so it opens at once and needs no request. See [Markup](code.md#detail-view-markup).
+See [Detail view markup](code.md#detail-view-markup).
 
 ### Cards on the grid
 

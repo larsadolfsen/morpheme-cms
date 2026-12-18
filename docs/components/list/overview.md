@@ -56,7 +56,7 @@ A `StandardList` block with one entry, as JSON in the `data` column of its row:
 
 A row has a label and, when the entry has a `description`, supporting text below it. Both can wrap or be cut off, and Material 3 limits supporting text to one to three lines, so the block sets the limit.
 
-- **Setting:** the block's `supportingTextLines` is how many lines of supporting text a row shows: `1`, `2`, or `3`. The default is `2`. `breakpoints` can change it, like 1 line on a phone and 3 on a computer
+- **Setting:** the block's `supportingTextLines` is how many lines of supporting text a row shows: `1`, `2`, or `3`. The default is `2`, and the label doesn't count. `breakpoints` can change it, like 1 line on a phone and 3 on a computer
 - **Cut off, not cut short:** the text is cut off only where it's shown, with an ellipsis. The entry keeps all of its `description`, and a screen reader reads all of it
 - **Alignment:** a row with more than one line of supporting text, or an overline, aligns its leading and trailing parts to the top
 
