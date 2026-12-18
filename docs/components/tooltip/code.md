@@ -7,7 +7,7 @@ The markup, classes, and tokens of a tooltip, and how to use and extend them in 
 The HTML of a plain tooltip on an icon button:
 
 ```html
-<button type="button" class="mo-icon-button mo-is-standard" aria-label="Copy link" aria-describedby="tip-copy">
+<button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Copy link" aria-describedby="tip-copy">
   <svg aria-hidden="true">…</svg>
 </button>
 <span id="tip-copy" class="mo-plain-tooltip" role="tooltip" popover="hint">Copy link</span>

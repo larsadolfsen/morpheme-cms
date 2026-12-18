@@ -7,15 +7,15 @@ A segmented expandable list block, with `componentType: SegmentedExpandableList`
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `SegmentedExpandableList` |
-| Class | `mo-list mo-is-expand mo-is-segmented` |
+| Class | `mo-list mo-list--expand mo-list--segmented` |
 | Tokens | `--mo-comp-list-expand-*` |
 
 ## HTML
 
-Each row is a native `details` with a `summary`, on a surface of its own, and the `ul` has `mo-is-segmented`. This example has `singleOpen` set to `true`, so its rows share one `name`:
+Each row is a native `details` with a `summary`, on a surface of its own, and the `ul` has `mo-list--segmented`. This example has `singleOpen` set to `true`, so its rows share one `name`:
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-is-expand mo-is-segmented mo-block-accordion">
+<ul class="mo-list mo-list--not-prose mo-list--expand mo-list--segmented mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">

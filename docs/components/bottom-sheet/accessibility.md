@@ -18,11 +18,11 @@ A block or part built on the bottom sheet keeps these guarantees when it follows
 4. Close a modal sheet with Escape
 
 ```html
-<dialog class="mo-sheet mo-is-bottom mo-is-modal" aria-labelledby="promo-title">
+<dialog class="mo-sheet mo-sheet--bottom mo-sheet--modal" aria-labelledby="promo-title">
   <button type="button" class="mo-sheet__drag-handle" aria-label="Resize"></button>
   <h2 id="promo-title">10% off your first order</h2>
   <p>Sign up and save on your first order.</p>
-  <a class="mo-button mo-is-filled" href="/shop/">Shop now</a>
+  <a class="mo-button mo-button--filled" href="/shop/">Shop now</a>
 </dialog>
 ```
 

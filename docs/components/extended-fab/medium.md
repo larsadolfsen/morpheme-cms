@@ -6,7 +6,7 @@ A medium extended FAB is the middle size of extended FAB, 80 pixels high, with a
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-extended-fab` `mo-is-medium` |
+| Class | `mo-extended-fab` `mo-extended-fab--medium` |
 | Tokens | `--mo-comp-extended-fab-medium-*`, `--mo-comp-extended-fab-primary-container-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A medium extended FAB is the middle size of extended FAB, 80 pixels high, with a
 The HTML of a medium extended FAB:
 
 ```html
-<a class="mo-extended-fab mo-is-medium mo-is-primary-container" href="/book/">
+<a class="mo-extended-fab mo-extended-fab--medium mo-extended-fab--primary-container" href="/book/">
   <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>

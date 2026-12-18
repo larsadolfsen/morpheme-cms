@@ -20,9 +20,9 @@ A block built on the button group keeps these guarantees when it follows these r
 
 ```html
 <h2 id="next-steps">Next steps</h2>
-<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-is-standard">
-  <a class="mo-button mo-is-filled" href="/get-started/">Get started</a>
-  <a class="mo-button mo-is-outlined" href="/pricing/">Pricing</a>
+<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-button-group--standard">
+  <a class="mo-button mo-button--filled" href="/get-started/">Get started</a>
+  <a class="mo-button mo-button--outlined" href="/pricing/">Pricing</a>
 </div>
 ```
 

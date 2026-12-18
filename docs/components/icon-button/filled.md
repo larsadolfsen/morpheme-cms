@@ -6,7 +6,7 @@ A filled icon button sets its icon on a primary-color container, so it stands ou
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-icon-button` `mo-is-filled` |
+| Class | `mo-icon-button` `mo-icon-button--filled` |
 | Tokens | `--mo-comp-icon-button-filled-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A filled icon button sets its icon on a primary-color container, so it stands ou
 The HTML of a filled icon button:
 
 ```html
-<button type="button" class="mo-icon-button mo-is-filled" aria-label="Next">
+<button type="button" class="mo-icon-button mo-icon-button--filled" aria-label="Next">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

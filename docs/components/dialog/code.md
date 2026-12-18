@@ -20,8 +20,8 @@ A dialog is a `dialog` element, named by its headline. A basic dialog has the `a
 <div class="mo-dialog" role="region" aria-label="Cookies">
   <p class="mo-dialog__headline">We use cookies</p>
   <div class="mo-dialog__actions">
-    <button type="button" class="mo-button mo-is-outlined">No, thanks</button>
-    <button type="button" class="mo-button mo-is-filled">Yes, thanks</button>
+    <button type="button" class="mo-button mo-button--outlined">No, thanks</button>
+    <button type="button" class="mo-button mo-button--filled">Yes, thanks</button>
   </div>
 </div>
 ```

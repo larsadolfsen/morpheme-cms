@@ -15,14 +15,14 @@ The HTML of a basic dialog:
 
 ```html
 <dialog class="mo-dialog" role="alertdialog" aria-labelledby="promo-title" aria-describedby="promo-text">
-  <button type="button" class="mo-icon-button mo-is-standard mo-dialog__close" aria-label="Close">
+  <button type="button" class="mo-icon-button mo-icon-button--standard mo-dialog__close" aria-label="Close">
     <svg aria-hidden="true">…</svg>
   </button>
   <img src="/media/coffee.webp" alt="A cup of coffee on the harbor wall" width="560" height="315">
   <h2 id="promo-title" class="mo-dialog__headline">10% off your first order</h2>
   <p id="promo-text" class="mo-dialog__supporting-text">Sign up and save on your first order.</p>
   <div class="mo-dialog__actions">
-    <a class="mo-button mo-is-filled" href="/shop/">Shop now</a>
+    <a class="mo-button mo-button--filled" href="/shop/">Shop now</a>
   </div>
 </dialog>
 ```

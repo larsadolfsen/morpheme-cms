@@ -16,7 +16,7 @@ The `h2` is the page's own text right above the block, and names the list with `
 
 ```html
 <h2 id="guides">Guides</h2>
-<ul class="mo-list mo-is-not-prose mo-block-list" aria-labelledby="guides">
+<ul class="mo-list mo-list--not-prose mo-block-list" aria-labelledby="guides">
   <li>
     <a class="mo-list__item-container mo-list__item-two-line" href="/get-started/">
       <span class="mo-list__item-leading mo-list__item-leading-image">

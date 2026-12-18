@@ -6,7 +6,7 @@ A modal date picker shows a calendar in a dialog, on a phone
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-date-picker` `mo-is-modal` |
+| Class | `mo-date-picker` `mo-date-picker--modal` |
 | Tokens | `--mo-comp-date-picker-modal-*` |
 
 ## Example
@@ -14,12 +14,12 @@ A modal date picker shows a calendar in a dialog, on a phone
 The HTML of a modal date picker:
 
 ```html
-<dialog class="mo-date-picker mo-is-modal" aria-label="Publish on">
+<dialog class="mo-date-picker mo-date-picker--modal" aria-label="Publish on">
   <p class="mo-date-picker__headline">Thu, Dec 24</p>
   <div role="grid" aria-label="December 2026">…</div>
   <div class="mo-date-picker__actions">
-    <button type="button" class="mo-button mo-is-text">Cancel</button>
-    <button type="button" class="mo-button mo-is-text">OK</button>
+    <button type="button" class="mo-button mo-button--text">Cancel</button>
+    <button type="button" class="mo-button mo-button--text">OK</button>
   </div>
 </dialog>
 ```

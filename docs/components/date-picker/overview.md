@@ -37,7 +37,7 @@ There are three date picker variants. Each sets the same date, so the variant yo
 A docked date picker for when a post is published:
 
 ```html
-<div class="mo-date-picker mo-is-docked">
+<div class="mo-date-picker mo-date-picker--docked">
   <label class="mo-outlined-text-field">
     <span class="mo-outlined-text-field__label">Publish on</span>
     <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026" aria-describedby="date-format">

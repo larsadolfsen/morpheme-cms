@@ -46,7 +46,7 @@ A card in a block with `moreText` set to "Read more":
       <div class="mo-outlined-card__supporting">Pages are served from the edge.</div>
     </div>
     <div class="mo-outlined-card__actions">
-      <a class="mo-button mo-is-text" href="/speed/">Read more</a>
+      <a class="mo-button mo-button--text" href="/speed/">Read more</a>
     </div>
   </div>
 </li>

@@ -67,7 +67,7 @@ A primary pane with a fixed supporting pane, which reflows below the text when t
 }
 
 @media (width >= 52.5rem) {
-  .mo-scaffold__panes:has(.mo-is-supporting) {
+  .mo-scaffold__panes:has(.mo-pane--supporting) {
     grid-template-columns: minmax(0, 1fr) 22.5rem;
   }
 }

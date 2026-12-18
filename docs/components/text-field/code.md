@@ -28,7 +28,7 @@ Its names in the markup and the theme:
 A text field is an `input`, or a `textarea` for more than one line, with its label in a `label`. Supporting text and errors are tied to it with `aria-describedby`:
 
 ```html
-<label class="mo-outlined-text-field mo-is-error">
+<label class="mo-outlined-text-field">
   <span class="mo-outlined-text-field__label">Address</span>
   <input class="mo-outlined-text-field__input" name="url" aria-invalid="true" aria-describedby="url-error">
 </label>

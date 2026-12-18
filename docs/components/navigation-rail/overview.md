@@ -34,7 +34,7 @@ A navigation rail is the sidebar: it holds the main destinations in a column at 
 
 ## Nesting and tabs
 
-The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per window size, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar).
+The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per breakpoint, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar).
 
 | Setting | Values | What the rail shows |
 | :--- | :--- | :--- |
@@ -45,8 +45,8 @@ The editor chooses how the menu shows sub-pages and whether it groups its pages 
 | | `Rail` | The same tabs at the top of the rail, above the pages of the selected tab |
 
 - **Fold-out in a collapsed rail:** a collapsed rail shows only icons, so a fold-out page opens its sub-pages in a menu beside its icon
-- **Panel on a narrow screen:** a panel needs room, so below the expanded window size a page with `Panel` drills down
-- **Default:** a menu with tabs shows them in the `Rail` on a compact window, where the header has no room, and in the `Header` from a medium window up, so the rail has all its height for the pages. The editor sets both with `breakpoints`: `"tabs": "Rail"` as the base and `"medium": { "tabs": "Header" }`, and can choose either place at any window size
+- **Panel on a narrow screen:** a panel needs room, so below the expanded breakpoint a page with `Panel` drills down
+- **Default:** a menu with tabs shows them in the `Rail` on a compact window, where the header has no room, and in the `Header` from a medium window up, so the rail has all its height for the pages. The editor sets both with `breakpoints`: `"tabs": "Rail"` as the base and `"medium": { "tabs": "Header" }`, and can choose either place at any breakpoint
 - **Tabs:** the tab that holds the current page is selected when the page opens, and choosing another tab changes only what the rail lists, not the page. A tab has a label and, in a collapsed rail, only its icon. The tabs and the list below follow each setting of `nesting`
 - **One level of tabs:** a tab's own sub-pages are the first level of its list
 

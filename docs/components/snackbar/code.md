@@ -29,8 +29,8 @@ A snackbar is a `popover="manual"`, so it stays in the top layer until it is dis
 <div role="region" aria-label="Notifications">
   <div id="published" class="mo-snackbar" popover="manual">
     <p class="mo-snackbar__supporting-text">Page published</p>
-    <button type="button" class="mo-button mo-is-text">View</button>
-    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close" popovertarget="published" popovertargetaction="hide"><svg aria-hidden="true">…</svg></button>
+    <button type="button" class="mo-button mo-button--text">View</button>
+    <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close" popovertarget="published" popovertargetaction="hide"><svg aria-hidden="true">…</svg></button>
   </div>
 </div>
 ```

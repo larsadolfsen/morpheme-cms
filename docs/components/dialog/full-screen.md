@@ -16,11 +16,11 @@ The HTML of a full-screen dialog:
 ```html
 <dialog class="mo-full-screen-dialog" aria-labelledby="new-event-title">
   <header class="mo-dialog__header">
-    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
+    <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close">
       <svg aria-hidden="true">…</svg>
     </button>
     <h2 id="new-event-title" class="mo-dialog__headline">New event</h2>
-    <button type="button" class="mo-button mo-is-text">Save</button>
+    <button type="button" class="mo-button mo-button--text">Save</button>
   </header>
   <form method="dialog">…</form>
 </dialog>

@@ -15,7 +15,7 @@ The header is a global. Store these names and values exactly. The site, themes, 
 | `text` | Text | No | The blocks at the end of the bar, as Markdown with each block on a line of its own as `::block{#b2k5}`, like [a page's text](../../develop/data-model.md#page-text). Only [Buttons](../button-group/data.md) and [Search](../search/data.md) blocks |
 | `scrollBehavior` | Text | No | `Sticky`, `Static`, or `HideOnScroll`. Without it, `Sticky`. See [Scroll behavior](overview.md#scroll-behavior) |
 | `readingProgress` | Boolean | No | `true` shows a thin bar at the header's lower edge that fills as the page scrolls. Without it, `false`. See [Scroll effects](../../styles/motion.md#scroll-effects) |
-| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType`, `text`, `scrollBehavior`, and `readingProgress`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
+| `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `componentType`, `text`, `scrollBehavior`, and `readingProgress`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 
 See [WPHeader](https://schema.org/WPHeader) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
@@ -40,7 +40,7 @@ The header is a `WPHeader` global. [Content types](../../develop/content-types.m
 | :--- | :--- | :--- |
 | `componentType` | `WPHeader` | The app bar variant |
 | `text` | `WPHeader` | The header's blocks, at the end of the bar and at the bottom of the navigation rail |
-| `breakpoints` | `WPHeader` | The changes from a window size upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
+| `breakpoints` | `WPHeader` | The changes from a breakpoint upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 | `name` | The site | The title, a link to the home page, beside the site's logo |
 
 - **Slots:** Material 3 fixes the app bar's slots. The navigation button and the title are the site's. The blocks in `text` go in the trailing slot, and only Buttons and Search blocks may. The editor offers only those

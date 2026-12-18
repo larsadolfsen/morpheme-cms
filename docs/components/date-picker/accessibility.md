@@ -18,7 +18,7 @@ A block or part built on the date picker keeps these guarantees when it follows 
 4. Say the date format in supporting text
 
 ```html
-<div class="mo-date-picker mo-is-docked">
+<div class="mo-date-picker mo-date-picker--docked">
   <label class="mo-outlined-text-field">
     <span class="mo-outlined-text-field__label">Publish on</span>
     <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026" aria-describedby="date-format">

@@ -7,7 +7,7 @@ A full-screen carousel, with `componentType: FullScreenCarousel`, shows as a her
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `FullScreenCarousel` |
-| Class | `mo-carousel mo-is-contained mo-is-full-screen` |
+| Class | `mo-carousel mo-carousel--contained mo-carousel--full-screen` |
 | Tokens | `--mo-comp-carousel-item-*` |
 
 ## HTML
@@ -22,7 +22,7 @@ The site renders the block as this HTML. To keep the example short, it leaves ou
 The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
-<div class="mo-carousel mo-is-contained mo-is-full-screen" role="region" aria-roledescription="carousel" aria-label="Features">
+<div class="mo-carousel mo-carousel--contained mo-carousel--full-screen" role="region" aria-roledescription="carousel" aria-label="Features">
   <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 3">
       <div class="mo-carousel__item-mask">

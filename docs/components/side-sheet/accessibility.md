@@ -18,7 +18,7 @@ A block or part built on the side sheet keeps these guarantees when it follows t
 4. Keep the order of the content as the order of the keys
 
 ```html
-<aside class="mo-sheet mo-is-side mo-is-standard" aria-labelledby="side-heading">
+<aside class="mo-sheet mo-sheet--side mo-sheet--standard" aria-labelledby="side-heading">
   <h2 id="side-heading">Opening hours</h2>
   <ul class="mo-list">…</ul>
 </aside>

@@ -7,9 +7,9 @@ The markup, classes, and tokens of a toolbar, and how to use and extend them in 
 The HTML of a docked toolbar:
 
 ```html
-<div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-  <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
-  <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
+<div class="mo-toolbar mo-toolbar--docked" role="toolbar" aria-label="Book">
+  <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+  <a class="mo-button mo-button--outlined" href="tel:+4512345678">Call</a>
 </div>
 ```
 
@@ -20,7 +20,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-toolbar` |
-| Variant classes | Docked toolbar: `mo-is-docked`<br>Floating toolbar: `mo-is-floating` |
+| Variant classes | Docked toolbar: `mo-toolbar--docked`<br>Floating toolbar: `mo-toolbar--floating` |
 | Tokens | `--mo-comp-toolbar-docked-*`, `--mo-comp-toolbar-standard-*`, `--mo-comp-toolbar-floating-*` |
 
 ## Markup
@@ -28,7 +28,7 @@ Its names in the markup and the theme:
 A toolbar has the `toolbar` role and a name:
 
 ```html
-<div class="mo-toolbar mo-is-floating" role="toolbar" aria-label="Text">…</div>
+<div class="mo-toolbar mo-toolbar--floating" role="toolbar" aria-label="Text">…</div>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -37,7 +37,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `div` with `mo-toolbar`, `mo-is-docked` or `mo-is-floating`, `role="toolbar"`, and a name with `aria-label`
+1. Render a `div` with `mo-toolbar`, `mo-toolbar--docked` or `mo-toolbar--floating`, `role="toolbar"`, and a name with `aria-label`
 2. Put the controls inside, as [buttons](../button/overview.md) or [icon buttons](../icon-button/overview.md)
 3. Keep the actions to what acts on what's on screen
 

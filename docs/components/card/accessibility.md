@@ -27,7 +27,7 @@ A block built on the card keeps these guarantees when it follows these rules:
       <div class="mo-filled-card__headline">Ada Lovelace</div>
     </div>
     <div class="mo-filled-card__actions">
-      <a class="mo-button mo-is-text" href="/team/ada/">Read more</a>
+      <a class="mo-button mo-button--text" href="/team/ada/">Read more</a>
     </div>
   </div>
 </li>

@@ -24,7 +24,7 @@ A form is a `form` element that sends to `/api/forms/<@id>`, where `<@id>` is th
   </label>
   <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
   <p>We use your answers only to reply to you. <a href="/privacy/">Privacy policy</a></p>
-  <button class="mo-button mo-is-filled" type="submit">Send</button>
+  <button class="mo-button mo-button--filled" type="submit">Send</button>
 </form>
 ```
 
@@ -99,7 +99,7 @@ A new block can send the same way as a form. A booking request block adds a date
     <span class="mo-outlined-text-field__label">Date</span>
     <input class="mo-outlined-text-field__input" name="date" required>
   </label>
-  <button class="mo-button mo-is-filled" type="submit">Request a table</button>
+  <button class="mo-button mo-button--filled" type="submit">Request a table</button>
 </form>
 ```
 

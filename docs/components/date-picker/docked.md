@@ -6,7 +6,7 @@ A docked date picker opens a calendar under its text field, on a screen wide eno
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-date-picker` `mo-is-docked` |
+| Class | `mo-date-picker` `mo-date-picker--docked` |
 | Tokens | `--mo-comp-date-picker-docked-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A docked date picker opens a calendar under its text field, on a screen wide eno
 The HTML of a docked date picker:
 
 ```html
-<div class="mo-date-picker mo-is-docked">
+<div class="mo-date-picker mo-date-picker--docked">
   <label class="mo-outlined-text-field">
     <span class="mo-outlined-text-field__label">Publish on</span>
     <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026">

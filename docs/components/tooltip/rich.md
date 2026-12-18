@@ -18,7 +18,7 @@ The HTML of a rich tooltip:
   <p class="mo-rich-tooltip__subhead">Updates</p>
   <p class="mo-rich-tooltip__supporting-text">A new version is ready. <a href="/editor/updates/">See what's new</a></p>
   <div class="mo-rich-tooltip__actions">
-    <button type="button" class="mo-button mo-is-text">Update now</button>
+    <button type="button" class="mo-button mo-button--text">Update now</button>
   </div>
 </div>
 ```

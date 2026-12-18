@@ -29,7 +29,7 @@ A block or part built on the form keeps these guarantees when it follows these r
   </label>
   <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
   <p>We use your answers only to reply to you. <a href="/privacy/">Privacy policy</a></p>
-  <button class="mo-button mo-is-filled" type="submit">Send</button>
+  <button class="mo-button mo-button--filled" type="submit">Send</button>
 </form>
 ```
 
