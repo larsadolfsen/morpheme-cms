@@ -171,7 +171,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 ## Line breaks
 
-Headlines, titles, and labels use `text-wrap: balance`, so a heading that wraps gets lines of nearly equal length and no single word alone on the last line. Body text keeps the browser's default wrapping.
+Display, headline, and title styles use `text-wrap: balance`, so a heading that wraps gets lines of nearly equal length. Body styles use `text-wrap: pretty`, so a paragraph does not end on a single word alone. Label styles keep the browser's default wrapping. A browser that does not support a value wraps the text as usual.
 
 ## Read more
 
