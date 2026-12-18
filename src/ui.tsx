@@ -27,7 +27,6 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  SiteBadge,
   SiteBottomSheet,
   SiteBottomSheetHeader,
   siteFollowKeyboard,
@@ -41,7 +40,6 @@ import {
   siteListClasses,
   SiteList,
   SiteListItem,
-  SiteListItemLeadingIcon,
   SiteMenu,
   SiteMenuItem,
   SiteMenuDivider,
@@ -74,8 +72,6 @@ import {
   SiteRadioButton,
   SiteSideSheet,
   siteSheetLeft,
-  SiteTab,
-  SiteTabs,
   SiteSettingRow,
   SiteTextField,
   SiteToolbar,
@@ -105,6 +101,7 @@ import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { scoreOf } from '../lib/score.mjs';
 import { useFocus } from './focus';
+import { ListItem, ListItemLeadingIcon } from '@theme/ui/List';
 import { statusTones, toneOf } from './editor/components/ScoreRing';
 
 export type { ButtonKind };
@@ -971,10 +968,10 @@ export function FieldGroup({ label, hint, children }: { label: string; hint?: Re
   );
 }
 
-export function ShownValue({ id, icon, muted, children }: { id?: string; icon?: Icon; muted?: boolean; children: ReactNode }) {
+export function ShownValue({ id, icon: Glyph, muted, children }: { id?: string; icon?: Icon; muted?: boolean; children: ReactNode }) {
   return (
     <p id={id} className={`mo-row mo-editor-choice-row ${muted ? 'mo-editor-muted-text' : ''}`}>
-      {icon && <LeadingIcon icon={icon} />}
+      {Glyph && <ListItemLeadingIcon icon={<Glyph />} />}
       <span className="mo-fill">{children}</span>
     </p>
   );
@@ -1567,71 +1564,6 @@ export function ChoiceCards<T extends string>({
 
 export const subListClass = siteListClass;
 
-export function ListItem({
-  icon: shownIcon,
-  iconSelected: shownSelected,
-  arrow,
-  count,
-  ...item
-}: {
-  icon?: Icon | ReactElement<{ size?: number; className?: string }>;
-  iconSelected?: boolean;
-  leading?: ReactNode;
-  headline: ReactNode;
-  supporting?: ReactNode;
-  truncate?: boolean;
-  count?: ReactNode;
-  arrow?: boolean | Icon;
-  trailing?: ReactNode;
-  actions?: ReactNode;
-  children?: ReactNode;
-  href?: string;
-  onClick?: () => void;
-  disabled?: boolean;
-  selected?: boolean;
-  selectable?: boolean;
-  selecting?: boolean;
-  onSelectedChange?: (selected: boolean) => void;
-} & Record<string, unknown>) {
-  let icon = shownIcon;
-  let iconSelected = shownSelected;
-  const Arrow = arrow === true ? materialIcon('keyboard_arrow_right') : arrow || null;
-  const made =
-    isValidElement(item.leading) && item.leading.type === LeadingIcon
-      ? (item.leading.props as { icon?: Icon; selected?: boolean; children?: ReactNode })
-      : null;
-  if (made) {
-    icon = made.icon ?? (made.children as ReactElement<{ size?: number }> | undefined);
-    iconSelected = made.selected;
-    item.leading = undefined;
-  }
-  if (isValidElement(item.leading) && item.leading.type === LeadingImage) {
-    item.leadingImage = {
-      src: safeImageSrc((item.leading.props as { src: string }).src),
-      alt: (item.leading.props as { alt?: string }).alt,
-    };
-    item.leading = undefined;
-  } else if (isValidElement(item.leading) && item.leading.type === LeadingToken) {
-    item.leadingMedia = item.leading;
-    item.leading = undefined;
-  }
-  const Lead = icon && !isValidElement(icon) ? (icon as Icon) : null;
-  const some = (v: ReactNode) => (v === false || v === '' || v == null ? undefined : v);
-  return (
-    <SiteListItem
-      {...item}
-      leading={some(item.leading)}
-      supporting={some(item.supporting)}
-      trailing={some(item.trailing)}
-      actions={some(item.actions)}
-      leadingIcon={Lead ? <Lead /> : (icon as ReactElement | undefined)}
-      leadingIconSelected={iconSelected}
-      trailingSupporting={some(count)}
-      trailingIcon={Arrow ? <Arrow /> : undefined}
-    />
-  );
-}
-
 export function UnfoldButton({
   open,
   count,
@@ -1668,7 +1600,6 @@ export function Option({
   onClick,
   children,
   role,
-  icon,
   supporting,
   lang,
 }: {
@@ -1677,7 +1608,6 @@ export function Option({
   onClick: () => void;
   children: ReactNode;
   role?: string;
-  icon?: Icon;
   supporting?: ReactNode;
   lang?: string;
 }) {
@@ -1687,12 +1617,11 @@ export function Option({
       lang={lang}
       aria-pressed={role ? undefined : selected}
       aria-selected={role === 'option' ? selected : undefined}
-      icon={icon}
       headline={children}
       supporting={supporting}
       selected={selected}
       disabled={disabled}
-      trailing={selected && <MaterialIcon name="check" size={20} aria-hidden />}
+      trailing={selected ? <MaterialIcon name="check" size={20} aria-hidden /> : undefined}
       onClick={onClick}
     />
   );
@@ -2046,10 +1975,6 @@ export function SheetList({ div, children }: { div?: boolean; children: ReactNod
   return div ? <div className={className}>{children}</div> : <ul className={className}>{children}</ul>;
 }
 
-export function SheetGroupTitle({ children }: { children: ReactNode }) {
-  return <h3 className="mo-editor-sheet-group-title">{children}</h3>;
-}
-
 export function SheetLink({
   href,
   onClick,
@@ -2401,10 +2326,6 @@ export const listClass = segmentedListClass;
 
 export const plainListClass = standardListClass;
 
-export function GroupTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mo-type-title-small mo-editor-group-title">{children}</h2>;
-}
-
 export const startRipples = siteRipples;
 
 export function LoadingIndicator({ children }: { children: ReactNode }) {
@@ -2453,10 +2374,6 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
       {children}
     </div>
   );
-}
-
-export function FormHeading({ first, children }: { first?: boolean; children: ReactNode }) {
-  return <h2 className={`mo-type-title-large mo-editor-form-heading ${first ? 'mo-editor-form-heading-first' : ''}`}>{children}</h2>;
 }
 
 export function FoldSection({
@@ -2515,7 +2432,7 @@ export function FoldSection({
 export function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="mo-editor-section">
-      {title && <GroupTitle>{title}</GroupTitle>}
+      {title && <h2 className="mo-type-label-large mo-editor-group-title">{title}</h2>}
       <ul className={segmentedListClass}>{children}</ul>
     </section>
   );
@@ -2707,36 +2624,6 @@ export function useKept<T>(key: string | null, first: T): [T, (value: T) => void
 }
 
 export type NavigationItem = { id: string; label: string; badge?: number | boolean };
-
-export function SectionList({
-  title,
-  items,
-  value,
-  onChange,
-}: {
-  title: string;
-  items: NavigationItem[];
-  value: string;
-  onChange: (id: string) => void;
-}) {
-  return (
-    <nav aria-label={title}>
-      <SheetList>
-        {items.map(({ id, label, badge }) => (
-          <ListItem
-            key={id}
-            headline={label}
-            truncate
-            selected={id === value}
-            aria-current={id === value ? 'location' : undefined}
-            count={badge ? <SiteBadge count={badge === true ? undefined : badge} /> : undefined}
-            onClick={() => onChange(id)}
-          />
-        ))}
-      </SheetList>
-    </nav>
-  );
-}
 
 export function SectionPane({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -3150,35 +3037,6 @@ export type TabChoice<T extends string> = {
   onChange: (v: T) => void;
 };
 
-export function TabRow<T extends string>({ id, label, value, kind = 'primary', options, onChange }: TabChoice<T> & { id: string }) {
-  const keys = (e: KeyboardEvent<HTMLElement>) => {
-    const at = options.findIndex((o) => o.value === value);
-    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: options.length - 1 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    const next = options[(to + options.length) % options.length];
-    onChange(next.value);
-    e.currentTarget.querySelector<HTMLElement>(`[data-tab="${next.value}"]`)?.focus();
-  };
-  return (
-    <SiteTabs kind={kind} scrollable={false} label={label} onKeyDown={keys}>
-      {options.map(({ value: v, label: name, icon: Glyph }) => (
-        <SiteTab
-          key={v}
-          id={`${id}-tab-${v}`}
-          data-tab={v}
-          controls={`${id}-panel`}
-          selected={v === value}
-          icon={Glyph && kind === 'primary' ? <Glyph /> : undefined}
-          onClick={() => onChange(v)}
-        >
-          <span className="mo-truncate">{name}</span>
-        </SiteTab>
-      ))}
-    </SiteTabs>
-  );
-}
-
 export function FormColumns({
   first,
   main,
@@ -3208,18 +3066,6 @@ export function FormColumns({
       )}
     </div>
   );
-}
-
-export function LeadingIcon({ icon: Glyph, selected = false, children }: { icon?: Icon; selected?: boolean; children?: ReactNode }) {
-  return (
-    <SiteListItemLeadingIcon icon={Glyph && <Glyph />} selected={selected}>
-      {children}
-    </SiteListItemLeadingIcon>
-  );
-}
-
-export function LeadingImage(_: { src: string; alt?: string }) {
-  return null;
 }
 
 export type TokenKind = 'shape' | 'elevation' | 'font' | 'color';
@@ -3521,7 +3367,7 @@ function ChoiceSheet<T extends string>({
           <Fragment key={o.value}>
             {o.group && o.group !== shown[i - 1]?.group && (
               <li>
-                <SheetGroupTitle>{o.group}</SheetGroupTitle>
+                <h3 className="mo-type-label-large mo-editor-sheet-group-title">{o.group}</h3>
               </li>
             )}
             <Option
@@ -3638,14 +3484,14 @@ export function Filters({
             return (
               <section key={g.title}>
                 {lone ? (
-                  <SheetGroupTitle>{g.title}</SheetGroupTitle>
+                  <h3 className="mo-type-label-large mo-editor-sheet-group-title">{g.title}</h3>
                 ) : (
                   <ul>
                     <ListItem
                       aria-expanded={unfolded}
                       headline={g.title}
                       trailingSupporting={g.options.find((o) => o.value === g.value)?.label}
-                      arrow={unfolded ? materialIcon('keyboard_arrow_up') : materialIcon('keyboard_arrow_down')}
+                      trailingIcon={unfolded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
                       onClick={() => toggle(g.title)}
                     />
                   </ul>
@@ -3656,7 +3502,7 @@ export function Filters({
                       <Fragment key={o.value}>
                         {o.group && o.group !== g.options[i - 1]?.group && (
                           <li>
-                            <SheetGroupTitle>{o.group}</SheetGroupTitle>
+                            <h3 className="mo-type-label-large mo-editor-sheet-group-title">{o.group}</h3>
                           </li>
                         )}
                         <Option lang={o.lang} selected={o.value === g.value} onClick={() => g.onChange(o.value)}>
@@ -3856,7 +3702,7 @@ export function PickListItem({
           {chosen}
         </span>
       }
-      arrow
+      trailingIcon="keyboard_arrow_right"
     >
       {children}
     </ListItem>
@@ -3905,7 +3751,7 @@ export function NewChoice<T extends string>({
           {options.map((o) => (
             <ListItem
               key={o.value}
-              icon={o.icon}
+              leadingIcon={o.icon && <o.icon />}
               headline={o.label}
               supporting={o.hint}
               onClick={() => {

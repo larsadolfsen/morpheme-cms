@@ -6,8 +6,8 @@ import { entriesOf } from './entries.mjs';
 import { keepStored, readStored } from './startStorage';
 import type { RepoFile } from './github';
 import { SiteCard } from './themeUi';
-import { CloseButton, ListItem, segmentedListClass } from './ui';
-import { materialIcon } from './icon';
+import { CloseButton, segmentedListClass } from './ui';
+import { ListItem } from '@theme/ui/List';
 
 export const FIRST_RUN_CLOSED = 'editor-first-run-closed';
 
@@ -36,9 +36,9 @@ export function FirstRunCard({ files }: { files: RepoFile[] }) {
       />
       <ul className={segmentedListClass}>
         {rows.map((r) => (
-          <ListItem key={r.key} href={r.href} icon={r.icon} headline={r.label} arrow />
+          <ListItem key={r.key} href={r.href} leadingIcon={<r.icon />} headline={r.label} trailingIcon="keyboard_arrow_right" />
         ))}
-        <ListItem href="#files" icon={materialIcon('image')} headline={t.library.firstRunImage} arrow />
+        <ListItem href="#files" leadingIcon="image" headline={t.library.firstRunImage} trailingIcon="keyboard_arrow_right" />
       </ul>
     </SiteCard>
   );

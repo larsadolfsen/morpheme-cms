@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { siteText, t } from './i18n';
 import type { WidgetGroup } from './widgets';
-import { BottomSheet, ListItem, SheetGroupTitle, SheetList, SheetTitle } from './ui';
+import { BottomSheet, SheetList, SheetTitle } from './ui';
+import { ListItem } from '@theme/ui/List';
 
 export function AddWidget({
   open,
@@ -32,12 +33,12 @@ export function AddWidget({
       <SheetList div>
         {groups.map((group) => (
           <section key={group.source} className="mo-editor-sheet-group">
-            {groups.length > 1 && <SheetGroupTitle>{group.label}</SheetGroupTitle>}
+            {groups.length > 1 && <h3 className="mo-type-label-large mo-editor-sheet-group-title">{group.label}</h3>}
             <SheetList>
               {group.items.map(({ id, definition }) => (
                 <ListItem
                   key={id}
-                  icon={definition.icon}
+                  leadingIcon={<definition.icon />}
                   headline={group.source === 'cms' ? definition.label : siteText(definition.label)}
                   supporting={group.source === 'cms' ? definition.hint : siteText(definition.hint)}
                   onClick={() => {

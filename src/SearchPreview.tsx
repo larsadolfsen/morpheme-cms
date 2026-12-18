@@ -1,12 +1,14 @@
 import { useId, useState } from 'react';
 import { boldParts, searchCrumbs } from './googleResult.mjs';
-import { TabPanel } from '@theme/ui/Tabs';
-import { TabRow } from './ui';
+import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
+import { tabKeys } from './transitions';
 import { shortDate } from './when';
 import { t } from './i18n';
 import { Icon } from './icon';
 
 type Device = 'mobile' | 'desktop';
+
+const devices: Device[] = ['mobile', 'desktop'];
 
 export function SearchPreview({
   domain,
@@ -31,17 +33,13 @@ export function SearchPreview({
   const menu = <Icon name="more_vert" aria-hidden="true" className="mo-keep mo-editor-search-menu" />;
   return (
     <div className="mo-editor-search-preview">
-      <TabRow
-        id={id}
-        kind="secondary"
-        label={t.forms.searchPreview.on}
-        value={device}
-        options={[
-          { value: 'mobile', label: t.forms.searchPreview.mobile },
-          { value: 'desktop', label: t.forms.searchPreview.desktop },
-        ]}
-        onChange={setDevice}
-      />
+      <Tabs kind="secondary" scrollable={false} label={t.forms.searchPreview.on} onKeyDown={tabKeys(devices, device, setDevice)}>
+        {devices.map((value) => (
+          <Tab key={value} id={`${id}-tab-${value}`} data-tab={value} selected={value === device} onClick={() => setDevice(value)}>
+            <span className="mo-truncate">{t.forms.searchPreview[value]}</span>
+          </Tab>
+        ))}
+      </Tabs>
       <TabPanel id={id} value={device}>
         <figure
           aria-label={t.forms.searchPreview.result}
