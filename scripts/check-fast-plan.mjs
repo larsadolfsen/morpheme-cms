@@ -108,12 +108,13 @@ export function planFast(paths, env = {}) {
   const buildNeeded = doubt || needsStarterDemo(changed);
   let areas = 'all';
   if (docsOnly || !buildNeeded) {
-    for (const id of ['build', 'check:site-types', 'check:editor', 'screens'])
+    for (const id of ['build', 'check:site-types', 'check:editor', 'check:editor-size', 'screens'])
       skip(id, docsOnly ? 'docs only: CI skips them too' : 'no changed file is read by the build (tests, check scripts, agent files)');
   } else {
     doRun('build', 'npm run build', why);
     doRun('check:site-types', 'npm run check:site-types', 'the built package');
     doRun('check:editor', 'npm run check:editor', 'the built editor');
+    doRun('check:editor-size', 'npm run check:editor-size', 'the built editor');
     areas = doubt ? 'all' : areasArg(changed);
     if (areas === 'all') {
       doRun('screens', 'screens --areas none', 'the core set only');
