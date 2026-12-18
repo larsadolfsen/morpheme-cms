@@ -1194,7 +1194,7 @@ test('the lateral slide is the track’s own width, from tokens, mirrored for ri
     );
   }
   assert.ok(!/calc\(/.test(css));
-  for (const file of ['../../scripts/m3-names.ours.mjs', '../../scripts/m3-tokens.ours.mjs']) {
+  for (const file of ['../../scripts/allowed.mjs', '../../scripts/m3-tokens.ours.mjs']) {
     for (const token of ['end', 'start'])
       assert.ok(read(file).includes(`'--mo-comp-theme-lateral-slide-${token}'`), `${file} lists ${token}`);
   }

@@ -76,6 +76,16 @@ export function inList(name, list, key) {
   return list.some((e) => (e[key].endsWith('*') ? name.startsWith(e[key].slice(0, -1)) : e[key] === name));
 }
 
+/** The names the check allows: scripts/allowed.mjs, and the names of scripts/names.known.json that existed when the lists began, frozen (the list can only shrink). */
+export async function allowedNames() {
+  const { customComponents, customTokens } = await import('./allowed.mjs');
+  const known = JSON.parse(readFileSync(join(root, 'scripts/names.known.json'), 'utf8'));
+  return {
+    tokens: [...customTokens, ...known.tokens.map((token) => ({ token }))],
+    classes: [...customComponents, ...known.classes.map((c) => ({ class: c }))],
+  };
+}
+
 export const FAMILIES = {
   button: ['button', 'filled-button', 'elevated-button', 'outlined-button', 'text-button', 'filled-tonal-button'],
   'icon-button': ['icon-button', 'filled-icon-button', 'filled-tonal-icon-button', 'outlined-icon-button'],
@@ -94,16 +104,15 @@ export const FAMILIES = {
 };
 
 /**
- * Sorts every declared token into: `m3` (an M3 token's name), `renamed` (the map names its new one), `ours` (listed with its reason), `editor` (`--mo-comp-editor-*`: the page
- * and post editor is outside Material 3) or `unknown` (none of these: the Architect reviews it).
+ * Sorts every declared token into: `m3` (an M3 token's name), `renamed` (the map names its new one), `ours` (listed in scripts/allowed.mjs with its reason, or in scripts/names.known.json) or
+ * `unknown` (none of these: the owner approves a new name by approving scripts/allowed.mjs).
  * @param {Iterable<string>} names @param {{ tokens: Set<string> }} m3 @param {{ tokens: Record<string, unknown> }} map @param {{ tokens: { token: string }[] }} ours
  */
 export function classifyTokens(names, m3, map, ours) {
-  const out = { m3: [], renamed: [], ours: [], editor: [], unknown: [] };
+  const out = { m3: [], renamed: [], ours: [], unknown: [] };
   for (const n of [...names].sort()) {
     if (Object.hasOwn(map.tokens, n)) out.renamed.push(n);
     else if (m3.tokens.has(n)) out.m3.push(n);
-    else if (n.startsWith('--mo-comp-editor-')) out.editor.push(n);
     else if (inList(n, ours.tokens, 'token')) out.ours.push(n);
     else out.unknown.push(n);
   }
@@ -139,13 +148,13 @@ export function staleOurs(m3, ours) {
  */
 export function problems({ tokens, classes, stale }, m3) {
   const out = [];
-  for (const n of tokens.unknown) out.push(`token ${n}: neither M3's, renamed nor on the ours list (scripts/m3-names.ours.mjs)`);
+  for (const n of tokens.unknown) out.push(`token ${n}: neither M3's, renamed nor a custom token of scripts/allowed.mjs`);
   for (const n of classes.unknown)
     out.push(`class ${n}: not a component of scripts/allowed.mjs; a new one needs the owner's approval of that file`);
   for (const n of tokens.renamed)
     if (!m3.tokens.has(n)) out.push(`token ${n}: the map renames it (scripts/m3-names.json) but it is still declared`);
   for (const n of classes.renamed) out.push(`class ${n}: the map renames it (scripts/m3-names.json) but it is still written`);
-  for (const n of stale) out.push(`ours entry ${n}: M3 has a token for it now, so it leaves scripts/m3-names.ours.mjs`);
+  for (const n of stale) out.push(`ours entry ${n}: M3 has a token for it now, so it leaves scripts/allowed.mjs`);
   return out;
 }
 
@@ -160,9 +169,7 @@ export function formatReport({ tokens, classes, map, ours, stale }) {
   lines.push(
     `The map (scripts/m3-names.json): ${Object.keys(map.tokens).length} tokens, ${Object.keys(map.classes).length} classes, ${Object.keys(map.props).length} components with props, ${map.reused.length} reused names.`,
   );
-  lines.push(
-    `Ours: ${ours.tokens.length} token entries (scripts/m3-names.ours.mjs), ${ours.classes.length} custom components (scripts/allowed.mjs).`,
-  );
+  lines.push(`Ours: ${ours.tokens.length} custom tokens, ${ours.classes.length} custom components (scripts/allowed.mjs).`);
   if (stale.length) lines.push(`\n${stale.length} ours entries M3 has a token for now:\n${stale.join('\n')}`);
   if (tokens.unknown.length)
     lines.push(`\n${tokens.unknown.length} tokens that are neither M3's, renamed nor ours:\n${tokens.unknown.join('\n')}`);
@@ -183,9 +190,8 @@ async function main() {
   const texts = Object.fromEntries(sourceFiles().map((f) => [relative(root, f), readFileSync(f, 'utf8')]));
   const m3 = loadM3Names();
   const map = JSON.parse(readFileSync(join(root, 'scripts/m3-names.json'), 'utf8'));
-  const { ours: tokenOurs } = await import('./m3-names.ours.mjs');
-  const { m3Components, customComponents } = await import('./allowed.mjs');
-  const ours = { tokens: tokenOurs.tokens, classes: customComponents };
+  const { m3Components } = await import('./allowed.mjs');
+  const ours = await allowedNames();
   const tokens = classifyTokens(declaredTokens(texts).keys(), m3, map, ours);
   const classes = classifyClasses(selectorClasses(texts).keys(), { sets: new Set(m3Components) }, map, ours);
   const stale = staleOurs(m3, ours);
@@ -196,7 +202,7 @@ async function main() {
     console.error(`\ncheck:m3-names failed (${found.length}):\n${found.join('\n')}`);
     process.exit(1);
   }
-  console.log("\ncheck:m3-names: every name is M3's, the editor's or ours.");
+  console.log("\ncheck:m3-names: every name is M3's, on the allowed list or frozen in the known list.");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

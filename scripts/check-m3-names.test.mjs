@@ -4,6 +4,7 @@ import { relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  allowedNames,
   classifyClasses,
   classifyTokens,
   componentOf,
@@ -17,13 +18,12 @@ import {
   sourceFiles,
   staleOurs,
 } from './check-m3-names.mjs';
-import { ours as tokenOurs } from './m3-names.ours.mjs';
-import { customComponents, m3Components } from './allowed.mjs';
+import { customComponents, customTokens, m3Components } from './allowed.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const map = JSON.parse(readFileSync(new URL('./m3-names.json', import.meta.url), 'utf8'));
 const m3 = loadM3Names();
-const ours = { tokens: tokenOurs.tokens, classes: customComponents };
+const ours = await allowedNames();
 const m3Classes = { sets: new Set(m3Components) };
 
 test('plainName: M3 dots become dashes under --mo-', () => {
@@ -46,7 +46,7 @@ test('componentOf and inList', () => {
   assert.ok(!inList('--mo-ref-spaces', [{ token: '--mo-ref-space' }], 'token'));
 });
 
-test('classifyTokens sorts M3, renamed, ours, editor and unknown names', () => {
+test('classifyTokens sorts M3, renamed, ours and unknown names', () => {
   const fake = { tokens: new Set(['--mo-sys-color-primary']) };
   const r = classifyTokens(
     ['--mo-sys-color-primary', '--mo-comp-a', '--mo-comp-editor-x', '--mo-comp-b', '--mo-comp-c'],
@@ -58,8 +58,7 @@ test('classifyTokens sorts M3, renamed, ours, editor and unknown names', () => {
     m3: ['--mo-sys-color-primary'],
     renamed: ['--mo-comp-a'],
     ours: ['--mo-comp-b'],
-    editor: ['--mo-comp-editor-x'],
-    unknown: ['--mo-comp-c'],
+    unknown: ['--mo-comp-c', '--mo-comp-editor-x'],
   });
 });
 
@@ -123,7 +122,7 @@ test('every kind written as a part maps to mo-is-<kind>', () => {
 });
 
 test('the ours list has a reason for each entry and none M3 now names', () => {
-  for (const e of [...ours.tokens, ...ours.classes]) assert.ok(e.reason.length > 5, JSON.stringify(e));
+  for (const e of [...customTokens, ...customComponents]) assert.ok(e.reason.length > 5, JSON.stringify(e));
   assert.deepEqual(staleOurs(m3, ours), []);
 });
 
