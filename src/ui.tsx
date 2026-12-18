@@ -71,7 +71,6 @@ import {
 import { Menu } from '@theme/ui/Menu';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
-import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { fabSlotRef } from './editor/shell/fabSlot';
 import { Announce, LoadAnnounce } from './useAnnounce';
@@ -2475,15 +2474,6 @@ export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: 
       )}
       {kind === 'color' && <span className="mo-editor-token-color" style={{ background: value }} />}
     </span>
-  );
-}
-
-export function TopAppBar({ children, progress }: { children: ReactNode; progress?: TopAppBarProgress }) {
-  useScrollClearance('top', '.mo-editor-app-bar-inset');
-  return (
-    <SiteAppBar className="mo-editor-app-bar-inset" trackScroll progress={progress}>
-      {children}
-    </SiteAppBar>
   );
 }
 
