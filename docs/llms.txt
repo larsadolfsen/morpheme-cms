@@ -27,6 +27,7 @@
 - [Performance](develop/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
 - [Focus ring](develop/behaviors/focus-ring.md): The focus ring shows a keyboard user which part has the focus, and it stays hidden for a mouse or a touch, so a click never leaves a ring behind
 - [Long press](develop/behaviors/long-press.md): A long press is the behavior that lets a person hold a finger on a row, a card, or a tile to select it, and keep dragging to select more
+- [Ripple](develop/behaviors/ripple.md): The ripple is a behavior that draws a wave of the pressed state from where a person pressed a component until it covers the component
 
 ## Foundations
 
