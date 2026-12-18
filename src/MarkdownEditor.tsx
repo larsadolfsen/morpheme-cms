@@ -85,7 +85,7 @@ import { t } from './i18n';
 import { inTransition, motionReduced, motionTiming } from '../lib/motion';
 import { barSlideKind } from './barMotion.mjs';
 import { caretScrollStep } from './caretScroll.mjs';
-import { dragSteps, limitSteps } from './blockDrag.mjs';
+import { dragSteps, limitSteps } from '@theme/behaviors/sortable/blockDrag.mjs';
 import { blockHandleIcon, blockMarkIcon, blockSettingsIcon, changeToIcon, duplicateIcon, selectAllBlocksIcon } from './blockHandleIcon';
 import { blockSelection } from './blockSelection';
 import { allOf, hideChoice, range, removeChoice, groupMove } from './blockSelectionRules.mjs';

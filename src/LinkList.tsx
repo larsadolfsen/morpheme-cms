@@ -3,7 +3,7 @@ import { networkOf, type NetworkId } from '../site/social.mjs';
 import { nameOf, problemOf, shownAddress, typedLink } from './linkAddress.mjs';
 import { CreateFab } from './CreateFab';
 import { MoveButtons } from './MoveButtons';
-import { movedList } from './moveItem.mjs';
+import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import type { Field } from './schema';
 import { BottomSheet, Button, EmptyNote, Label, ListItem, listClass, SheetBody, SheetTitle, TextField, atLeastNow } from './ui';
 import { usePane } from './PaneHost';
