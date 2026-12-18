@@ -61,6 +61,7 @@ export function Ask() {
   };
 
   const choices = question?.choices ?? [];
+  const confirm = choices[0];
   const showCancel = question?.confirmLast ? false : choices.length > 1 ? question?.cancel !== false : true;
   return (
     <dialog
@@ -69,13 +70,13 @@ export function Ask() {
       aria-labelledby={question?.title ? titleId : question?.text ? textId : undefined}
       aria-describedby={question?.title && question.text ? textId : undefined}
       onCancel={() => answer(null)}
-      className={`${siteDialogModalClass} mo-editor-ask-dialog`}
+      className={`${siteDialogModalClass} mo-editor-quiet-focus`}
     >
       <form
         method="dialog"
         onSubmit={(e) => {
           e.preventDefault();
-          if (choices[0]) answer(choices[0].value);
+          if (confirm) answer(confirm.value);
         }}
       >
         <SiteDialog
@@ -93,8 +94,8 @@ export function Ask() {
                 <Button
                   key={c.value}
                   kind="text"
-                  tone={question?.danger && c === choices[0] ? 'error' : undefined}
-                  data-ask-confirm={c === choices[0] ? '' : undefined}
+                  tone={question?.danger && c === confirm ? 'error' : undefined}
+                  data-ask-confirm={c === confirm ? '' : undefined}
                   onClick={() => answer(c.value)}
                 >
                   {c.label}
@@ -121,7 +122,7 @@ export function Ask() {
             (question.input.type === 'datetime' ? (
               <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
             ) : (
-              <TextField id="ask-input" label={question.input.label} autoFocus value={text} onChange={(e) => setText(e.target.value)} />
+              <TextField id="ask-input" label={question.input.label} value={text} onChange={(e) => setText(e.target.value)} />
             ))}
         </SiteDialog>
       </form>

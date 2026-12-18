@@ -472,14 +472,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           )}
         </div>
         {pane && (
-          <SiteSideSheet
-            id={sidePane.id}
-            headlineId={sidePane.headlineId}
-            hidden={sidePane.hidden}
-            headline={sidePane.shown?.label ?? ''}
-            closeLabel={t.common.close}
-            className="mo-editor-selection-pane"
-          >
+          <SiteSideSheet {...sidePane.sheetProps} headline={sidePane.shown?.label ?? ''}>
             {sidePane.shown && sheetBody(sidePane.shown)}
           </SiteSideSheet>
         )}

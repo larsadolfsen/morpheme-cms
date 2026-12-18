@@ -901,14 +901,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           />
         </div>
         {wide && (
-          <SiteSideSheet
-            id={filePane.id}
-            headlineId={filePane.headlineId}
-            hidden={filePane.hidden}
-            headline={filePane.shown ? fileName(filePane.shown) : ''}
-            closeLabel={t.common.close}
-            className="mo-editor-selection-pane"
-          >
+          <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
             {filePane.shown && <div className="mo-editor-rhythm-250">{details(filePane.shown)}</div>}
           </SiteSideSheet>
         )}

@@ -4,12 +4,6 @@
    theme/styles/layout.css. The vertical rhythm reads the shared tokens of src/editor-density.css (--mo-comp-editor-rhythm-*); the space-y rules keep the
    exemptions src/editor.css gave their Tailwind class names. They sit in @layer utilities, where the utility classes were, so the cascade does not change. */
 @layer utilities {
-  .mo-editor-ask-dialog {
-    &:focus {
-      outline-style: none;
-    }
-  }
-
   /* Material 3, dialogs: the supporting text is body medium in on-surface-variant. */
   .mo-editor-ask-note {
     font-size: var(--mo-sys-typescale-body-medium-size);
