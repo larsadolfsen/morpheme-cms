@@ -25,6 +25,7 @@
 - [Media](develop/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 - [Security](develop/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
 - [Performance](develop/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
+- [Long press](develop/behaviors/long-press.md): A long press is the behavior that lets a person hold a finger on a row, a card, or a tile to select it, and keep dragging to select more
 
 ## Foundations
 

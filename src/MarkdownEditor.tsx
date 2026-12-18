@@ -90,7 +90,7 @@ import { blockHandleIcon, blockMarkIcon, blockSettingsIcon, changeToIcon, duplic
 import { blockSelection } from './blockSelection';
 import { allOf, hideChoice, range, removeChoice, groupMove } from './blockSelectionRules.mjs';
 import { ask } from './ask';
-import { canPress, edgeScroll, movedAway } from '@theme/ui/longPressRules.mjs';
+import { canPress, edgeScroll, movedAway } from '@theme/behaviors/long-press/longPressRules.mjs';
 import { canLabel, toggleLabel } from './eyebrowState.mjs';
 import {
   AaIcon,
