@@ -74,7 +74,7 @@ The build enforces the block's side of this: it scopes a block's CSS to the bloc
 
 ## Behaviors
 
-A behavior is one way a component acts, kept in its own code so that any component can use it. Selecting, dragging to reorder, editing in place, the ripple, and the focus ring are behaviors. A behavior has no look of its own: a component attaches it, and what it shows comes from Material 3's states, like hovered, focused, pressed, and dragged.
+A behavior is one way a component acts, kept in its own code so that any component can use it. Selecting, dragging to reorder, editing in place, opening an entry in a detail view (a [card](../components/card/data.md#detail-view) does), the ripple, and the focus ring are behaviors. A behavior has no look of its own: a component attaches it, and what it shows comes from Material 3's states, like hovered, focused, pressed, and dragged.
 
 - **Own code unit:** each behavior has its own folder and its own docs page
 - **Attached by components:** a component names the behaviors it uses, and the same behavior works on a card, a list row, or a table row

@@ -19,6 +19,7 @@ A card is a link or a container:
 - **Link:** a card with a `url` is an `a` element, and the whole card opens the page
 - **Container:** a card without a `url` is a `div`, and holds its own buttons
 - **Action area:** when the block has `moreText`, a card is never a link. It's a `div` with a text button at its end that opens the `url`
+- **Detail view:** a card with a `text` is an `a` element to the entry's `url`, and a script opens that page's main content in a dialog. See [Detail view markup](#detail-view-markup)
 
 The cards are items of a `ul`, named by the heading right above the block:
 
@@ -54,12 +55,45 @@ A card in a block with `moreText` set to "Read more":
 
 Each variant page has the full markup and the tokens a theme fills.
 
+### Detail view markup
+
+A card with a `text` is a link to the entry's `url`, so it works without JavaScript. With JavaScript, choosing it loads the main content of that page and shows it in the block's one `dialog`. The dialog sits after the list and is empty until a card fills it, so the page holds no copy of any long text:
+
+```html
+<h2 id="features">Features</h2>
+<ul class="mo-block-cards" aria-labelledby="features">
+  <li>
+    <a class="mo-outlined-card mo-block-cards__card" href="/features/safe/" aria-haspopup="dialog">
+      <div class="mo-outlined-card__body">
+        <div class="mo-outlined-card__headline">Safe</div>
+        <div class="mo-outlined-card__supporting">There's no plugin to attack.</div>
+      </div>
+    </a>
+  </li>
+</ul>
+<dialog id="b4m9-detail" class="mo-full-screen-dialog mo-block-cards__detail" aria-labelledby="b4m9-detail-title">
+  <header class="mo-dialog__header">
+    <button type="button" class="mo-icon-button mo-is-standard" command="close" commandfor="b4m9-detail" aria-label="Close">
+      <svg aria-hidden="true">…</svg>
+    </button>
+    <h1 id="b4m9-detail-title" class="mo-dialog__headline"></h1>
+  </header>
+  <div class="mo-block-cards__detail-text"></div>
+</dialog>
+```
+
+- **Opening:** the script that does this is the card's [behavior](../../develop/layers.md#behaviors). It finds the cards with `aria-haspopup="dialog"`, loads the `href` on a click, puts the page's headline in the heading and its main content in the text, and calls `showModal()`. A click with a modifier key, like opening in a new tab, follows the link
+- **Breakpoint:** the dialog is a full-screen dialog at the compact breakpoint and a [basic dialog](../dialog/basic.md) from the medium breakpoint up, with a body that scrolls inside it
+- **Supporting text:** the block's `supportingTextLines` is set on the block as `--mo-comp-card-supporting-text-lines`, and the supporting text reads it as its `line-clamp`. The default is `2`, and the headline doesn't count. The HTML keeps every line
+- **Closing:** a modal `dialog` closes with Escape, and the browser returns focus to the card. The close button uses `command="close"`
+- **Older browsers:** invoker commands are newly available, so a page loads the `invokers-polyfill` only when `commandForElement` is missing from `HTMLButtonElement.prototype`
+
 ## Use a card in an app
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes, and its CSS is scoped to its own blocks. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Save a block with a card `componentType`, or let the site read one from a content type with `source`. See [Data](data.md)
-2. Render each entry with the card's classes, as in the markup above
+2. Render each entry with the card's classes, as in the markup above. Render an entry with a `text` as a link to its `url`, with the detail view's dialog after the list
 3. Put any extra style in a class of the app's own block, and read only `--mo-` tokens in it
 
 ## Use a card in a theme
@@ -169,6 +203,7 @@ The build adds `:where([data-mo-app="a4k9"])` before the selector, so the rule r
 ## What's missing
 
 - The file names inside an app's `blocks/<type>/` folder, and how a block declares the layouts it may go on
+- How one detail dialog is drawn as a full-screen dialog at the compact breakpoint and as a basic dialog from the medium breakpoint up
 
 ## Open questions
 
