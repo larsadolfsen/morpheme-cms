@@ -1,52 +1,44 @@
 /*
-  Tooltips (Tooltip, tooltipClass; m3.material.io/components/tooltips): .mo-tooltip__anchor ([data-tooltip], shown with
-  [data-tooltip-open] by ../ui/tooltip.script.ts, placed by CSS anchor positioning, and where the browser lacks it by the script, which puts [data-tooltip-below] under its anchor) with what it is about and
-  its .mo-tooltip, .mo-tooltip.mo-is-plain (a short label, in the middle over it) or .mo-tooltip.mo-is-rich (.mo-tooltip__subhead,
-  .mo-tooltip__supporting-text and optionally .mo-tooltip__actions with a text button, .mo-tooltip__action; from its anchor's start).
+  Tooltips (Tooltip, tooltipClass; m3.material.io/components/tooltips): .mo-tooltip__anchor ([data-tooltip]) with what it is about and its
+  .mo-tooltip (popover="manual", shown by ../ui/tooltip.script.ts; without popover it is drawn in the flow), .mo-tooltip.mo-is-plain (a short label) or .mo-tooltip.mo-is-rich
+  (.mo-tooltip__subhead, .mo-tooltip__supporting-text and optionally .mo-tooltip__actions with a text button, .mo-tooltip__action).
     --mo-comp-tooltip-gap (between it and its anchor)
     --mo-comp-plain-tooltip-container-color, -text, -radius, -padding, -font-size, -weight, -max-width
     --mo-comp-tooltip-rich-surface, -text, -subhead, -subhead-weight, -radius, -padding, -line, -shadow, -max-width
-  Moved here from ui.css with its rules unchanged; imported by base.css right after ui.css, in the same layer. Only the reduced-motion
-  `.mo-tooltip { transition: none }` is in reduced-motion.css (it shares a list with the progress indicators, in @layer fallback). No other rule sets
-  the same property on a tooltip at the same specificity, so the position does not change what wins
-  (docs/superpowers/plans/2026-11-16-css-split.md).
 */
 @layer components {
-  /* Tooltips (m3.material.io/components/tooltips): over their anchor, shown while it is pointed at or has focus. */
   .mo-tooltip__anchor {
-    position: relative;
     display: inline-flex;
     vertical-align: middle;
   }
   .mo-tooltip {
-    position: absolute;
-    bottom: calc(100% + var(--mo-comp-tooltip-gap, 0.25rem));
-    left: 50%;
-    z-index: 48;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 0;
+    overflow: visible;
     width: max-content;
-    translate: calc(-50% + var(--mo-comp-tooltip-shift, 0px)) 0;
-    visibility: hidden;
     opacity: 0;
     pointer-events: none;
     text-align: start;
     transition:
       opacity var(--mo-sys-motion-spring-fast-effects),
-      visibility var(--mo-sys-motion-spring-fast-effects);
-  }
-  [data-tooltip-below] > .mo-tooltip {
-    top: calc(100% + var(--mo-comp-tooltip-gap, 0.25rem));
-    bottom: auto;
-  }
-  [data-tooltip-open] > .mo-tooltip,
-  :root:not(.mo-js) .mo-tooltip__anchor:is(:hover, :focus-within) > .mo-tooltip {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
+      overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+      display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    &:is(:popover-open, :not([popover])) {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
   }
   /* Plain: a short label on the text's colour. */
   :where(.mo-tooltip, .mo-editor-tooltip).mo-is-plain {
-    max-width: var(--mo-comp-tooltip-plain-max-width, 12.5rem);
-    border-radius: var(--mo-comp-plain-tooltip-container-shape, 0.5rem);
+    box-sizing: border-box;
+    min-width: var(--mo-comp-plain-tooltip-min-width, 2.5rem);
+    min-height: var(--mo-comp-plain-tooltip-min-height, 1.5rem);
+    max-width: var(--mo-comp-tooltip-plain-max-width, 20rem);
+    border-radius: var(--mo-comp-plain-tooltip-container-shape, var(--mo-sys-shape-corner-extra-small));
     background: var(--mo-comp-plain-tooltip-container-color, var(--mo-comp-block-text));
     padding: var(--mo-comp-tooltip-plain-padding, 0.25rem 0.5rem);
     color: var(--mo-comp-plain-tooltip-supporting-text-color, var(--mo-sys-color-surface));
@@ -55,15 +47,14 @@
     font-weight: var(--mo-comp-tooltip-plain-weight, var(--mo-sys-typescale-body-small-weight));
     line-height: var(--mo-sys-typescale-body-small-line-height);
   }
-  /* Rich: a subhead, a text and optionally an action on a surface, from the anchor's start. */
+  /* Rich: a subhead, a text and optionally an action on a surface. The pointer can move onto it. */
   :where(.mo-tooltip).mo-is-rich {
-    left: 0;
-    display: flex;
+    display: none;
     max-width: var(--mo-comp-tooltip-rich-max-width, 20rem);
     flex-direction: column;
     gap: 0.25rem;
-    translate: var(--mo-comp-tooltip-shift, 0px) 0;
-    border-radius: var(--mo-comp-rich-tooltip-container-shape, var(--mo-comp-block-radius-small));
+    pointer-events: auto;
+    border-radius: var(--mo-comp-rich-tooltip-container-shape, var(--mo-sys-shape-corner-medium));
     background: var(--mo-comp-tooltip-rich-surface, var(--mo-sys-elevation-level2-color));
     padding: 0.75rem 1rem 0.5rem;
     color: var(--mo-comp-rich-tooltip-supporting-text-color, var(--mo-comp-block-muted));
@@ -74,6 +65,9 @@
     box-shadow:
       0 0 0 1px var(--mo-comp-tooltip-rich-line, var(--mo-comp-block-line)),
       var(--mo-comp-tooltip-rich-shadow, var(--mo-sys-elevation-level2-shadow));
+    &:is(:popover-open, :not([popover])) {
+      display: flex;
+    }
   }
   .mo-tooltip__subhead {
     color: var(--mo-comp-rich-tooltip-subhead-color, var(--mo-comp-block-text));
@@ -86,40 +80,43 @@
     display: flex;
     margin: 0.25rem 0 -0.25rem calc(-1 * var(--mo-comp-button-small-leading-space));
   }
-  /* Anchor positioning (css-layout §5, position-aware-tooltips): where the browser has it, the browser places the tooltip
-     and ui/tooltip.script.ts does not. Plain: over its anchor, in the middle; rich: over it from its start. Both go under
-     the anchor when there is no room above (flip-block), then hang from the anchor's other side, then sit in the middle of
-     the window, always 0.5rem inside it (the tooltip's insets; the one on the anchor's side is the gap). Without it the rules above and the script do the same.
-     Same look, sizes and motion. */
+  /* Anchor positioning (position-aware-tooltips): plain over its anchor, in the middle, and under it in an app bar; rich under it from its
+     start. Each flips to the other side of the anchor when there is no room, then hangs from the anchor's other side, then sits in the
+     middle of the window, always 0.5rem inside it. Without anchor positioning the script places it. */
   @supports (anchor-name: --a) and (anchor-scope: --a) and (position-area: top) {
     .mo-tooltip__anchor {
       anchor-scope: --tooltip;
       anchor-name: --tooltip;
     }
     .mo-tooltip {
-      position: fixed;
       position-anchor: --tooltip;
       position-area: block-start;
       inset: 0.5rem;
       inset-block-end: var(--mo-comp-tooltip-gap, 0.25rem);
-      margin: 0;
-      translate: none;
       position-try-fallbacks:
         flip-block, --tooltip-top-end, --tooltip-top-start, --tooltip-bottom-end, --tooltip-bottom-start, --tooltip-top-window,
         --tooltip-bottom-window;
     }
+    .mo-top-app-bar .mo-tooltip:where(.mo-is-plain) {
+      position-area: block-end;
+      inset-block: var(--mo-comp-tooltip-gap, 0.25rem) 0.5rem;
+    }
     :where(.mo-tooltip).mo-is-rich {
-      position-area: block-start span-inline-end;
+      position-area: block-end span-inline-end;
+      inset-block: var(--mo-comp-tooltip-gap, 0.25rem) 0.5rem;
       inset-inline: 0 0.5rem;
-      position-try-fallbacks: flip-block, --tooltip-top-start, --tooltip-bottom-start, --tooltip-top-window, --tooltip-bottom-window;
+      position-try-fallbacks:
+        flip-block, --tooltip-bottom-start, --tooltip-top-end, --tooltip-top-start, --tooltip-bottom-window, --tooltip-top-window;
     }
     @position-try --tooltip-top-end {
       position-area: block-start span-inline-end;
       inset-inline: 0 0.5rem;
+      inset-block: 0.5rem var(--mo-comp-tooltip-gap, 0.25rem);
     }
     @position-try --tooltip-top-start {
       position-area: block-start span-inline-start;
       inset-inline: 0.5rem 0;
+      inset-block: 0.5rem var(--mo-comp-tooltip-gap, 0.25rem);
     }
     @position-try --tooltip-bottom-end {
       position-area: block-end span-inline-end;
@@ -134,13 +131,14 @@
     @position-try --tooltip-top-window {
       position-area: block-start;
       inset-inline: 0.5rem;
+      inset-block: 0.5rem var(--mo-comp-tooltip-gap, 0.25rem);
       justify-self: center;
     }
     @position-try --tooltip-bottom-window {
       position-area: block-end;
       inset-inline: 0.5rem;
-      justify-self: center;
       inset-block: var(--mo-comp-tooltip-gap, 0.25rem) 0.5rem;
+      justify-self: center;
     }
   }
 }
