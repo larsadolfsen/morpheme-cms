@@ -6,7 +6,7 @@ A circular progress indicator shows progress as a ring that fills clockwise
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-progress-indicator` `mo-is-circular` |
+| Class | `mo-progress-indicator` `mo-progress-indicator--circular` |
 | Tokens | `--mo-comp-progress-indicator-*`, `--mo-comp-progress-indicator-circular-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A circular progress indicator shows progress as a ring that fills clockwise
 The HTML of a circular progress indicator:
 
 ```html
-<progress class="mo-progress-indicator mo-is-circular" aria-label="Uploading lasagne.jpg" max="100" value="40"></progress>
+<progress class="mo-progress-indicator mo-progress-indicator--circular" aria-label="Uploading lasagne.jpg" max="100" value="40"></progress>
 ```
 
 ## Tokens

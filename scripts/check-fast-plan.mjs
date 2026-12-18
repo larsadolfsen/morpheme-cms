@@ -16,10 +16,17 @@ const STATIC = [
   { name: 'check:density', reads: /\.(css|mjs)$|^(theme|docs)\// },
   { name: 'check:phosphor', reads: /^(src|theme|lib|pages|site|scripts\/check-phosphor\.mjs)/ },
   { name: 'check:web', reads: /^(src|theme|pages|lib|worker|starter|demo|scripts\/(check-web\.mjs|web-allowlist\.json))/ },
-  { name: 'check:editor-colors', reads: /^(src\/(editor\.css|Inline\w*)|scripts\/check-editor-colors\.mjs|theme\/styles)/ },
-  { name: 'check:color-roles', reads: /^(src\/[^/]*\.(css|tsx)|theme\/styles|defaults\/colors\.ts|scripts\/(check-)?color-roles)/ },
+  { name: 'check:editor-colors', reads: /^(src\/(editor\.css|Inline\w*|editor\/.+\.css)|scripts\/check-editor-colors\.mjs|theme\/styles)/ },
+  {
+    name: 'check:color-roles',
+    reads: /^(src\/(editor\/.+|[^/]*)\.(css|tsx)|theme\/styles|defaults\/colors\.ts|scripts\/(check-)?color-roles)/,
+  },
   { name: 'check:colors', reads: /^(src|theme|demo|starter|scripts\/check-colors)/ },
   { name: 'check:css-values', reads: /^(src|theme|demo|starter|scripts\/check-css-values)/ },
+  {
+    name: 'check:type-scale',
+    reads: /^(src|theme|pages|defaults|demo|starter|site|lib|scripts\/(check-type-scale|allowed|type-scale\.known|m3-tokens\/))/,
+  },
   { name: 'check:token-registry', reads: /^(theme\/styles\/tokens|scripts\/gen-token-registry\.mjs)/ },
   {
     name: 'check:release-notes',
@@ -105,12 +112,13 @@ export function planFast(paths, env = {}) {
   const buildNeeded = doubt || needsStarterDemo(changed);
   let areas = 'all';
   if (docsOnly || !buildNeeded) {
-    for (const id of ['build', 'check:site-types', 'check:editor', 'screens'])
+    for (const id of ['build', 'check:site-types', 'check:editor', 'check:editor-size', 'screens'])
       skip(id, docsOnly ? 'docs only: CI skips them too' : 'no changed file is read by the build (tests, check scripts, agent files)');
   } else {
     doRun('build', 'npm run build', why);
     doRun('check:site-types', 'npm run check:site-types', 'the built package');
     doRun('check:editor', 'npm run check:editor', 'the built editor');
+    doRun('check:editor-size', 'npm run check:editor-size', 'the built editor');
     areas = doubt ? 'all' : areasArg(changed);
     if (areas === 'all') {
       doRun('screens', 'screens --areas none', 'the core set only');

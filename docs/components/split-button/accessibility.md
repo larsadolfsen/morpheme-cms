@@ -17,7 +17,7 @@ A split button you build keeps these guarantees when it follows these rules:
 4. Keep two tab stops, one for each button
 
 ```html
-<button type="button" class="mo-button mo-is-filled mo-split-button__trailing" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
+<button type="button" class="mo-button mo-button--filled mo-split-button__trailing" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

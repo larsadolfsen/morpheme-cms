@@ -8,8 +8,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-list mo-is-expand`, with `mo-block-accordion` on the block |
-| Variant classes | Standard expandable list: none<br>Segmented expandable list: `mo-is-segmented` |
+| Class | `mo-list mo-list--expand`, with `mo-block-accordion` on the block |
+| Variant classes | Standard expandable list: none<br>Segmented expandable list: `mo-list--segmented` |
 | Tokens | `--mo-comp-list-expand-*` |
 
 ## Markup
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 Each row is a native `details` with a `summary`, in a `ul`. When `singleOpen` is `true`, every `details` in the list has the same `name`, so the browser keeps one row open at a time. When it's `false`, the `details` have no `name`, and any number of rows can be open. This example has `singleOpen` set to `true`:
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-is-expand mo-block-accordion">
+<ul class="mo-list mo-list--expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">
@@ -46,7 +46,7 @@ Each row is a native `details` with a `summary`, in a `ul`. When `singleOpen` is
           <p>Yes. One site with a Morpheme address is free.</p>
         </div>
         <div class="mo-block-accordion__row-links">
-          <a class="mo-button mo-is-text" href="/pricing/">Read more</a>
+          <a class="mo-button mo-button--text" href="/pricing/">Read more</a>
         </div>
       </div>
     </details>
@@ -77,7 +77,7 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Read the block's `componentType`, `singleOpen`, and each entry. See [Data](data.md)
-2. Render a `ul` with `mo-list`, `mo-is-expand`, and `mo-block-accordion`
+2. Render a `ul` with `mo-list`, `mo-list--expand`, and `mo-block-accordion`
 3. Render each entry as an `li` with a `details` element and a `summary` that holds the `name`
 4. Put the `description` in the part that opens, and give the `details` elements the same `name` when `singleOpen` is `true`
 
@@ -116,7 +116,7 @@ A new block can reuse the expandable list's classes, so every theme styles it. A
 3. Render each entry with the expandable list's classes, and a class of the block's own for anything extra:
 
 ```html
-<ul class="mo-list mo-is-expand mo-block-accordion mo-block-faq">
+<ul class="mo-list mo-list--expand mo-block-accordion mo-block-faq">
   <li>
     <details class="mo-list__item-expand" name="faq">
       <summary class="mo-list__item-container mo-list__item-expand-summary">
@@ -131,6 +131,43 @@ A new block can reuse the expandable list's classes, so every theme styles it. A
   </li>
 </ul>
 ```
+
+## Add actions to a row
+
+A `summary` can't hold a button or a field, so a row with actions in its head keeps its open state in your code instead of in a `details`. The row is a `div`, and the caret is a `button` with `aria-expanded`. The caret's target covers the whole head, and the actions sit above it, so a tap on the name opens the row and a tap on an action runs the action. A closed row has no `open` attribute and its body has `hidden`. On the `div`, `open` does nothing in the browser: it is the attribute the theme's styles read for an open row. Use it for rows people edit, such as a list of questions where each row can move or be removed:
+
+```html
+<ul class="mo-list mo-is-not-prose mo-is-segmented mo-is-expand">
+  <li>
+    <div class="mo-list__item-expand" open>
+      <div class="mo-list__item-container mo-list__item-expand-summary">
+        <span class="mo-list__item-content">
+          <span class="mo-list__item-headline">Can I use my own domain?</span>
+        </span>
+        <span class="mo-list__item-expand-actions">
+          <button type="button" class="mo-icon-button mo-is-standard" aria-label="Remove Can I use my own domain?"><svg></svg></button>
+        </span>
+        <button
+          type="button"
+          class="mo-list__item-expand-icon mo-list__item-expand-button mo-list__item-expand-button--row"
+          aria-expanded="true"
+          aria-label="Can I use my own domain?"
+        >
+          <svg></svg>
+        </button>
+      </div>
+      <div class="mo-list__item-expand-body">
+        <p>Yes. Add it in the site's settings and point its DNS to Morpheme.</p>
+      </div>
+    </div>
+  </li>
+</ul>
+```
+
+1. Keep the open state in your code, and set `open` on the row and `aria-expanded` on the caret together
+2. Put the actions in `mo-list__item-expand-actions`, before the caret
+3. Add `mo-list__item-expand-button--row` to the caret when the whole head should open the row. Leave it off when the head holds fields, so the caret alone opens the row
+4. Give the caret the row's name as its `aria-label`
 
 ## Read more
 

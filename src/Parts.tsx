@@ -16,7 +16,6 @@ import {
   Button,
   Checkbox,
   CheckList,
-  ScoreRing,
   FieldGroup,
   FoldItem,
   FoldList,
@@ -87,6 +86,7 @@ import { defaultColors } from '@site/editor';
 import { BASE_COLORS, canSetBaseColor, wheelColor, wheelColors, wheelDots, withBaseColor, type Dynamic } from '../lib/dynamic-colors';
 import { iconPacks } from './iconPacks';
 import { SiteList, SiteListItem } from './themeUi';
+import ScoreRing from './editor/components/ScoreRing';
 import { jurisdictionName } from './r2Caching';
 import type { Env } from './App';
 import { t } from './i18n';
@@ -158,6 +158,7 @@ export default function Parts({ env }: { env: Env }) {
   const allIcons = useAllIconNames(searchIcons);
   const [image, setImage] = useState(exampleImage);
   const [folded, setFolded] = useState<number | null>(0);
+  const [foldedRow, setFoldedRow] = useState<number | null>(0);
   const [sectionOpen, setSectionOpen] = useState<number | null>(0);
   const [sectionPicked, setSectionPicked] = useState('content');
   const sectionItems = [
@@ -290,6 +291,27 @@ export default function Parts({ env }: { env: Env }) {
                   </FoldItem>
                 ))}
               </FoldList>
+            </Part>
+
+            <Part name="ListItem expand with actions" use={use.expandRow}>
+              <SiteList kind="segmented" expand>
+                {[1, 2].map((n, i) => (
+                  <SiteListItem
+                    key={n}
+                    expand
+                    expandOpen={foldedRow === i}
+                    expandToggle={{
+                      label: sample.question(n),
+                      onToggle: () => setFoldedRow(foldedRow === i ? null : i),
+                      row: true,
+                    }}
+                    headline={sample.question(n)}
+                    actions={<IconButton icon={materialIcon('delete')} label={t.common.removeItem(sample.question(n))} />}
+                  >
+                    <TextArea id={`parts-row-answer-${n}`} label={sample.answer} rows={2} />
+                  </SiteListItem>
+                ))}
+              </SiteList>
             </Part>
 
             <Part name="MultiChoice, SheetLink" use={use.multiChoice}>

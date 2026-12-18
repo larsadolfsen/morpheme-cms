@@ -10,7 +10,7 @@ Its names in the markup and the theme:
 | :--- | :--- |
 | Class | `mo-nav-bar` |
 | Item classes | `mo-nav-bar__item`, with `mo-nav-bar__indicator`, `mo-nav-bar__icon`, and `mo-nav-bar__label` inside it, and `mo-nav-bar__badge` on a badge |
-| Variant classes | Vertical navigation items: `mo-is-vertical`, the default<br>Horizontal navigation items: `mo-is-horizontal` |
+| Variant classes | Vertical navigation items: `mo-nav-bar--vertical`, the default<br>Horizontal navigation items: `mo-nav-bar--horizontal` |
 | Tokens | `--mo-comp-nav-bar-*`, `--mo-comp-nav-bar-item-*`, `--mo-comp-nav-bar-item-vertical-*`, `--mo-comp-nav-bar-item-horizontal-*` |
 
 ## Markup
@@ -35,7 +35,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Read the `SiteNavigationElement` the bar shows. See [Data](data.md)
 2. Render a `nav` with `mo-nav-bar`, named by its `name`, at the bottom of the window across its full width
 3. Render each item as an `a` with `mo-nav-bar__item`, its icon with `mo-nav-bar__icon`, and its label with `mo-nav-bar__label`, and `aria-current="page"` on the open page
-4. Add `mo-is-horizontal` from a medium window up. A compact window keeps `mo-is-vertical`
+4. Add `mo-nav-bar--horizontal` from a medium window up. A compact window keeps `mo-nav-bar--vertical`
 5. Show it only on a compact or medium window. From an expanded window up, draw a [navigation rail](../navigation-rail/code.md) instead
 6. Put a [badge](../badge/code.md) with `mo-nav-bar__badge` on an icon that has news
 
@@ -58,7 +58,7 @@ A theme changes a navigation bar by setting its tokens. A token it leaves out ke
 A shop app adds a Cart destination with a count. Its `blocks/shop-bar/` reads the bar's items and draws the bar with the theme's classes:
 
 ```html
-<nav class="mo-nav-bar mo-is-vertical" aria-label="Shop">
+<nav class="mo-nav-bar mo-nav-bar--vertical" aria-label="Shop">
   <a class="mo-nav-bar__item" href="/shop/" aria-current="page">
     <span class="mo-nav-bar__indicator">
       <span class="mo-nav-bar__icon"><svg aria-hidden="true">…</svg></span>

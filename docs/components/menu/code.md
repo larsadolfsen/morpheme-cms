@@ -23,7 +23,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-menu` |
-| Variant classes | Standard colors: none<br>Vibrant colors: `mo-is-vibrant`, which fills the menu with the tertiary container color |
+| Variant classes | Standard colors: none<br>Vibrant colors: `mo-menu--vibrant`, which fills the menu with the tertiary container color |
 | Tokens | `--mo-comp-menus-*`, `--mo-comp-menus-standard-*` |
 
 ## Markup
@@ -202,7 +202,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Render a `button` with `aria-expanded` and `aria-controls` that names the list
 2. Render the list as a `ul` with `mo-menu`, and each item as a link or a button with `mo-menu__item`
-3. Add `mo-is-vibrant` for the tertiary container colors
+3. Add `mo-menu--vibrant` for the tertiary container colors
 4. Open the menu on the button, and on hover for a menu in the header
 
 ## Use a menu in a theme

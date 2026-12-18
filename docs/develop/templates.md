@@ -43,11 +43,11 @@ A page places a copy of it with a `::template` line. The copy is a row of its ow
 | Name | What it is | Stored |
 | :--- | :--- | :--- |
 | Block | One piece of content on a page | A row of its own, placed by a `::block` line |
-| Dynamic block | A block the site fills from data, like the three newest posts. See [Dynamic blocks](blocks.md#dynamic-blocks) | An `ItemList` with a `source` |
+| Dynamic | A setting of a block, not a block of its own: the site fills the block from data, like the three newest posts. See [Make a block dynamic](blocks.md#make-a-block-dynamic) | `source` on the block's `ItemList` |
 | Template | One or more blocks saved to reuse | A `CreativeWork` row with `text` |
 | Layout | A page you build once for every page of one kind, like every post. See [Layouts](content-types.md#layouts) | A `WebPage` row with `layoutFor` |
 
-A template is something you place inside a page. A layout is the page that holds the page's own content. A template can sit in a layout, and a dynamic block can sit in a template.
+A template is something you place inside a page. A layout is the page that holds the page's own content. A template can sit in a layout, and a block in a template can be dynamic.
 
 ## The template
 
@@ -77,7 +77,7 @@ A template is something you place inside a page. A layout is the page that holds
 | `isBasedOn` | The template, as a reference like `{ "@id": "t4k8" }` |
 | `hasPart` | The local parts: blocks and text that replace the template's own on this copy, each a reference. Without any, every part follows the template |
 
-- **Where:** any text that places blocks can place a copy: a page, a post, an item, a layout, and the header, footer, and sidebar
+- **Where:** any text that places blocks can place a copy: a page, a post, an item, a layout, and the header, footer, and supporting pane
 - **Owner:** a copy belongs to the text that places it, and is archived with it. When a save leaves out a copy's line, the copy is archived too
 - **Several copies:** a page can have more than one copy, even of the same template, each with its own changes
 - **Who:** anyone who may edit the page may place a copy, change it only here, reset it, and unlink it
@@ -165,7 +165,7 @@ The page then has plain blocks. A later change to the template doesn't reach it.
 
 ## Delete and archive
 
-- **In use:** a template with copies can't be archived, and the editor and the MCP server name the pages that have them. Unlink the copies first
+- **In use:** a template with copies can't be archived, and the editor and the MCP server name the pages that have them. Unlink the copies first. The same rule holds for [apps](apps.md#install) and [layouts](content-types.md#layouts): nothing that is in use can be archived or deleted, and the thing that is used lists every usage
 - **Archived page:** a page's copies are archived with it. When the page is restored, the copies are restored and still follow the template
 - **Permanent delete:** only an archived template with no copies can be deleted for good
 
@@ -175,7 +175,7 @@ A template is translated like a page. See [Languages](languages.md). A copy on a
 
 ## From an app or a theme
 
-An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards, and they stay when the app or theme is removed, because they're the site's own content. A block of a removed app inside one shows nothing, and shows again when the app is installed again. See [Templates from an app](apps.md#templates-from-an-app) and [Templates from a theme](themes.md#templates-from-a-theme).
+An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards, and an app that is in use can't be removed. A template with copies, or a template that holds one of the app's blocks, counts as a usage, and the app's page lists it. A template of the app with no copies is archived with the app. A theme's templates are the site's own, and removing the theme leaves them. See [Templates from an app](apps.md#templates-from-an-app) and [Templates from a theme](themes.md#templates-from-a-theme).
 
 ## With an assistant
 
@@ -194,7 +194,7 @@ The assistant's role decides what it may do, as for a person.
 
 ## Read more
 
-- [Blocks](blocks.md), for what a block is, the dynamic blocks, and where a block may go
+- [Blocks](blocks.md), for what a block is, the Dynamic setting, and where a block may go
 - [Data model](data-model.md#page-text), for page text and the `::block` and `::template` lines
 - [Apps](apps.md#templates-from-an-app) and [Themes](themes.md#templates-from-a-theme), for the templates they ship
 - [Content types](content-types.md#layouts), for layouts, the pages a template can sit in

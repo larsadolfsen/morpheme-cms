@@ -14,7 +14,7 @@ A FAB is the base size of floating action button, 56 pixels square, with a 24-pi
 The HTML of a FAB:
 
 ```html
-<button type="button" class="mo-fab mo-is-primary-container" aria-label="New page">
+<button type="button" class="mo-fab mo-fab--primary-container" aria-label="New page">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

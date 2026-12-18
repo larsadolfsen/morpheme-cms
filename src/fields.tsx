@@ -54,7 +54,7 @@ import { addressOf } from './addresses';
 import { LinkList } from './LinkList';
 import { ToolSelect } from './ToolSelect';
 import { MoveButtons } from './MoveButtons';
-import { movedList } from './moveItem.mjs';
+import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import { iconColorOf, iconColorOptions } from './iconColor';
 import { choiceSample, sampleTextOf } from './choiceSamples';
 import { clean, fieldProblem, inPairs, inUse, newItem, phoneParts, phoneText, problemAt, type Around, type Problem } from './check';

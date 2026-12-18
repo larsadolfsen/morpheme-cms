@@ -6,7 +6,7 @@ A large extended FAB is the tallest extended FAB, 96 pixels high, with a 36-pixe
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-extended-fab` `mo-is-large` |
+| Class | `mo-extended-fab` `mo-extended-fab--large` |
 | Tokens | `--mo-comp-extended-fab-large-*`, `--mo-comp-extended-fab-primary-container-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A large extended FAB is the tallest extended FAB, 96 pixels high, with a 36-pixe
 The HTML of a large extended FAB:
 
 ```html
-<a class="mo-extended-fab mo-is-large mo-is-primary-container" href="/book/">
+<a class="mo-extended-fab mo-extended-fab--large mo-extended-fab--primary-container" href="/book/">
   <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>

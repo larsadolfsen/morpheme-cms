@@ -36,7 +36,7 @@ There are two progress indicator variants. Each reads the same value, so the var
 A linear progress indicator while a site builds:
 
 ```html
-<progress class="mo-progress-indicator mo-is-linear" aria-label="Publishing" max="100" value="40"></progress>
+<progress class="mo-progress-indicator mo-progress-indicator--linear" aria-label="Publishing" max="100" value="40"></progress>
 ```
 
 ## Read more

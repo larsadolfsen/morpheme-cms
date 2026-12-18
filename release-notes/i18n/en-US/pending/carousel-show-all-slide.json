@@ -1,6 +1,0 @@
-{
-  "id": "carousel-show-all-slide",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "A carousel's Show all page slides in and out with Back, and only fades with reduced motion"
-}

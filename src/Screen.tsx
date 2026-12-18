@@ -1,18 +1,8 @@
 import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
-import {
-  IconButton,
-  IconLink,
-  MenuButton,
-  SearchBarButton,
-  TabPanel,
-  TabRow,
-  TopAppBar,
-  useAtLeast,
-  useMenuLayout,
-  type TabChoice,
-} from './ui';
+import { IconButton, IconLink, MenuButton, SearchBarButton, TabRow, TopAppBar, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import { TabPanel } from '@theme/ui/Tabs';
 import { up } from './nav';
 import { moveTab, tabArrived } from './transitions';
 import EditorFooter from './EditorFooter';

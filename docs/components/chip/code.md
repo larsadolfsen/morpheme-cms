@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | Assist chip: `mo-assist-chip`<br>Filter chip: `mo-filter-chip`<br>Input chip: `mo-input-chip`<br>Suggestion chip: `mo-suggestion-chip` |
+| Class | Assist chip: `mo-chip mo-chip--assist`<br>Filter chip: `mo-chip mo-chip--filter`<br>Input chip: `mo-chip mo-chip--input`<br>Suggestion chip: `mo-chip mo-chip--suggestion` |
 | Variant classes | None |
 | Tokens | `--mo-comp-assist-chip-*`, `--mo-comp-filter-chip-*`, `--mo-comp-input-chip-*`, `--mo-comp-suggestion-chip-*` |
 
@@ -18,8 +18,8 @@ A chip that opens a page is an `a` element. A chip that does something on the pa
 
 ```html
 <div class="mo-chip-set" role="group" aria-label="Filter images">
-  <button type="button" class="mo-filter-chip" aria-pressed="true">Food</button>
-  <button type="button" class="mo-filter-chip" aria-pressed="false">Harbor</button>
+  <button type="button" class="mo-chip mo-chip--filter" aria-pressed="true">Food</button>
+  <button type="button" class="mo-chip mo-chip--filter" aria-pressed="false">Harbor</button>
 </div>
 ```
 
@@ -31,7 +31,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the entry's `keywords`, `category`, or `recipeCategory`. See [Data](data.md)
 2. Render a `div` with `mo-chip-set`, `role="group"`, and a name, around the chips
-3. Render each tag as a `button` with the variant's class, such as `mo-filter-chip`, and `aria-pressed` for a filter
+3. Render each tag as a `button` with the variant's class, such as `mo-chip mo-chip--filter`, and `aria-pressed` for a filter
 4. Give an input chip a remove button with its own name
 
 ## Use a chip in a theme

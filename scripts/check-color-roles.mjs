@@ -13,7 +13,7 @@ export function roleNames(colorsTs) {
 
 /** Files the check reads. @param {string[]} paths */
 export function inScope(paths) {
-  return paths.filter((f) => (/^theme\/styles\/.*\.css$/.test(f) || /^src\/[^/]*\.(css|tsx)$/.test(f)) && !/\.test\./.test(f));
+  return paths.filter((f) => (/^theme\/styles\/.*\.css$/.test(f) || /^src\/(editor\/.+|[^/]*)\.(css|tsx)$/.test(f)) && !/\.test\./.test(f));
 }
 
 const SHADOW_FILES = /^theme\/styles\/tokens\/(ui|material)\/ref\.css$/;

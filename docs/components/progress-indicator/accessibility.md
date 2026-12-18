@@ -19,7 +19,7 @@ A block or part built on the progress indicator keeps these guarantees when it f
 4. Keep contrast of 3:1 or more between the active indicator and its track
 
 ```html
-<progress class="mo-progress-indicator mo-is-linear" aria-label="Publishing" max="100" value="40"></progress>
+<progress class="mo-progress-indicator mo-progress-indicator--linear" aria-label="Publishing" max="100" value="40"></progress>
 ```
 
 Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).

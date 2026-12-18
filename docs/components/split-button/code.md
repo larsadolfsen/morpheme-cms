@@ -8,8 +8,8 @@ The HTML of a split button that publishes a page:
 
 ```html
 <div class="mo-split-button">
-  <button type="button" class="mo-button mo-is-filled mo-split-button__leading">Publish</button>
-  <button type="button" class="mo-button mo-is-filled mo-split-button__trailing" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
+  <button type="button" class="mo-button mo-button--filled mo-split-button__leading">Publish</button>
+  <button type="button" class="mo-button mo-button--filled mo-split-button__trailing" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
     <svg aria-hidden="true">…</svg>
   </button>
   <ul id="publish-menu" class="mo-menu mo-split-button__menu" role="menu" aria-label="More ways to publish" hidden>
@@ -25,7 +25,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-split-button`, with `mo-split-button__leading` and `mo-split-button__trailing` on its two buttons |
-| Variant classes | On both buttons, the button's color and size: `mo-is-filled`, `mo-is-tonal`, `mo-is-elevated`, or `mo-is-outlined`, and `mo-is-xsmall`, `mo-is-medium`, `mo-is-large`, or `mo-is-xlarge`. Small has no size class |
+| Variant classes | On both buttons, the button's color and size: `mo-split-button--filled`, `mo-split-button--tonal`, `mo-split-button--elevated`, or `mo-split-button--outlined`, and `mo-split-button--xsmall`, `mo-split-button--medium`, `mo-split-button--large`, or `mo-split-button--xlarge`. Small has no size class |
 | Tokens | `--mo-comp-split-button-xsmall-*`, `--mo-comp-split-button-small-*`, `--mo-comp-split-button-medium-*`, `--mo-comp-split-button-large-*`, `--mo-comp-split-button-xlarge-*` |
 
 ## Markup

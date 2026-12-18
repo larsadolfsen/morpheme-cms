@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_IMPORTS, publicImportOf } from '../lib/public-imports.mjs';
-import { docList, docProblems, nearest, problemsOf, specifiers } from './check-imports.mjs';
+import { docList, docProblems, editorFolderProblems, nearest, problemsOf, specifiers } from './check-imports.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -104,6 +104,40 @@ test('a made-up app: a dynamic import and a glob into the package are caught; a 
         'outside src/apps/demo/View.tsx:2 @morphemecms/cms/pages/*',
         'sandbox src/apps/demo/after-build.ts:1 node:fs',
         'sandbox src/apps/demo/hooks/seo.ts:2 @morphemecms/cms/src/icon',
+      ].sort(),
+    );
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('an app: src/editor/ parts only from editor.ts and editor/, anywhere else is an editor problem', () => {
+  const line = "import { Fields } from '@morphemecms/cms/src/editor/blocks/fields';\n";
+  const dir = folder({ 'editor.ts': line, 'editor/page.tsx': line, 'View.tsx': line, 'blocks/x/View.tsx': line });
+  try {
+    const found = problemsOf(dir, 'app', 'src/apps/demo').filter((p) => p.kind === 'editor');
+    assert.deepEqual(found.map((p) => p.file).sort(), ['src/apps/demo/View.tsx', 'src/apps/demo/blocks/x/View.tsx']);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('site code never reaches src/editor/: a direct import and one through a shared file are found, the editor itself is free', () => {
+  const dir = folder({
+    'theme/ui/A.tsx': "import { s } from '../../src/shared';\n",
+    'src/shared.ts': "import { b } from './editor/blocks/b';\nexport const s = 1;\n",
+    'src/standard/x/view.tsx': "import { c } from '@morphemecms/cms/src/editor/c';\n",
+    'src/editor/blocks/b.ts': "import { s } from '../../shared';\nexport const b = s;\n",
+    'src/editor/c.ts': 'export const c = 1;\n',
+    'src/App.tsx': "import { b } from './editor/blocks/b';\n",
+  });
+  try {
+    const found = editorFolderProblems(dir);
+    assert.deepEqual(
+      found.map((p) => `${p.file}:${p.line} ${p.spec} <- ${p.root}`).sort(),
+      [
+        'src/shared.ts:1 ./editor/blocks/b <- theme/ui/A.tsx',
+        'src/standard/x/view.tsx:1 @morphemecms/cms/src/editor/c <- src/standard/x/view.tsx',
       ].sort(),
     );
   } finally {

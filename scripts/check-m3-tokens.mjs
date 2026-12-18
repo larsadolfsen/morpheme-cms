@@ -339,20 +339,17 @@ export function judgeOurs(map, m3, ours, renames = RENAMES) {
       const p = e.token.slice(0, -1);
       prefixes.push(p);
       if (![...un].some((n) => n.startsWith(p)))
-        problems.push(
-          `${e.token}: named as ours but no declared token of it maps to no M3 token; remove it from scripts/m3-tokens.ours.mjs`,
-        );
+        problems.push(`${e.token}: named as ours but no declared token of it maps to no M3 token; remove it from scripts/allowed.mjs`);
       continue;
     }
-    if (!map.has(e.token))
-      problems.push(`${e.token}: named as ours but no longer declared on :root; remove it from scripts/m3-tokens.ours.mjs`);
+    if (!map.has(e.token)) problems.push(`${e.token}: named as ours but no longer declared on :root; remove it from scripts/allowed.mjs`);
     else if (!un.has(e.token))
-      problems.push(`${e.token}: named as ours but it maps to an M3 token now; remove it from scripts/m3-tokens.ours.mjs`);
+      problems.push(`${e.token}: named as ours but it maps to an M3 token now; remove it from scripts/allowed.mjs`);
   }
   for (const n of un)
     if (!named.has(n) && !prefixes.some((p) => n.startsWith(p)))
       problems.push(
-        `${n}: maps to no M3 token. Name it in scripts/m3-tokens.renames.mjs (its M3 token) or in scripts/m3-tokens.ours.mjs (with the reason M3 has none)`,
+        `${n}: maps to no M3 token. Name it in scripts/m3-tokens.renames.mjs (its M3 token) or in scripts/allowed.mjs (with the reason M3 has none)`,
       );
   for (const [theme, targets] of Object.entries(renames))
     for (const t of targets) if (!m3.has(t)) problems.push(`rename ${theme} -> ${t}: no such token in scripts/m3-tokens/`);
@@ -410,12 +407,12 @@ async function main() {
   const m3 = loadM3();
   const stats = { compared: new Set() };
   const found = compare(map, m3, stats);
-  const { ours } = await import('./m3-tokens.ours.mjs');
+  const { customCompTokens: ours } = await import('./allowed.mjs');
   if (args.includes('--report')) {
     const names = missing(map, m3);
     const un = unmapped(map, m3);
     console.log(`${stats.compared.size} theme tokens are compared with an M3 token (${found.length} differ).`);
-    console.log(`${un.length} --mo-comp-* tokens map to no M3 token; ${ours.length} are named as ours (scripts/m3-tokens.ours.mjs):`);
+    console.log(`${un.length} --mo-comp-* tokens map to no M3 token; ${ours.length} are named as ours (scripts/allowed.mjs):`);
     console.log(un.map((n) => `${n}${ours.some((e) => e.token === n) ? '' : '   <- NOT NAMED'}`).join('\n'));
     console.log(`\n${names.length} Material 3 tokens have no --mo- token of that name on :root (they are not compared):`);
     console.log(names.join('\n'));

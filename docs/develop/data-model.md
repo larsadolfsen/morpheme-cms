@@ -74,7 +74,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 - **Owner:** a block or a copy belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
 - **Same on every type:** a post and an app's content type, like a recipe, keep their text in `text` too
 - **Template:** `::template{#u7r2}` places a copy of a [template](templates.md), a group of blocks saved to reuse. The `@id` is the copy's, and the copy names the template. Same directive syntax as `::block`
-- **Same on the header, footer, and sidebar:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
+- **Same on the header, footer, and supporting pane:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
 
 ## Blocks
 
@@ -89,8 +89,9 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `cardMedia` | How a card shows its entry's `image`: `Thumbnail`, a small avatar, or `Image`, the full image |
 | `listMedia` | How a list row shows its entry's `image`: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `numberOfItemsShown` | How many entries a list or an expandable list shows before its **Show more** button |
+| `supportingTextLines` | How many lines of supporting text a card or a list row shows, from `1` to `3`. The text is cut off at that line, and the data keeps all of it |
 | `singleOpen` | `true` when an expandable list keeps only one row open at a time |
-| `moreText` | The label of the text button that opens each card's `url`, like "Read more". Without it, the whole card is the link |
+| `moreText` | The label of the text button that opens each card's `url` or detail view, like "Read more". Without it, the whole card is the link or opens the detail view |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
@@ -105,9 +106,9 @@ A block stores no heading or intro. They're the page's own text, written right a
 
 [Blocks](blocks.md#kinds-of-blocks) lists the five kinds of blocks, and which change into one another.
 
-### Dynamic blocks
+### Make a block dynamic
 
-A block can read its entries from the site instead of storing them, like the three newest posts. Its `source` points to where they come from, and it has no `itemListElement`. See [Dynamic blocks](blocks.md#dynamic-blocks).
+Any block can read its content from the site instead of storing it. An entries block reads entries, like the three newest posts. You turn on Dynamic in the block's settings, its `source` points to where the content comes from, and an entries block then has no `itemListElement`. See [Make a block dynamic](blocks.md#make-a-block-dynamic).
 
 A `FilledCard` block that shows the three newest posts, as JSON in the `data` column of its row:
 
@@ -125,8 +126,8 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 - **An Entries block:** it changes into any Entries component, and its items' parts show as they do on stored entries
 - **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
 - **One or the other:** a block has either `source` or `itemListElement`, never both
-- **Never silent:** before you change from stored to dynamic entries, the editor asks, and the stored entries stay in the data
-- **What it reads:** a content type, like the blog's posts or an app's recipes, or one of its [collections](content-types.md#collections-categories-and-tags). A block that reads one is a dynamic block
+- **Never silent:** before you turn Dynamic on for a block with stored entries, the editor asks, and the stored entries stay in the data, so turning it off brings them back
+- **What it reads:** a content type, like the blog's posts or an app's recipes, or one of its [collections](content-types.md#collections-categories-and-tags). A block with one is dynamic
 
 ## Entries
 
@@ -145,7 +146,8 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 | `item` | `@type` | What the content is |
 | `item` | `name` | The headline |
 | `item` | `disambiguatingDescription` | The subhead, one short line |
-| `item` | `description` | The supporting text |
+| `item` | `description` | The supporting text, a short summary |
+| `item` | `text` | The long text, in Markdown, that a card opens in its detail view |
 | `item` | `url` | The page the entry opens |
 | `item` | `image` | An image. A card shows it as a thumbnail or a full image, as the block's `cardMedia` says |
 | `item` | `video` | A video |
@@ -360,9 +362,10 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `cardMedia` | On the `ItemList`: whether a card shows its image as a `Thumbnail` or an `Image`, Material 3's names for the two card elements | schema.org has no field for how a list is laid out |
 | `listMedia` | On the `ItemList`: whether a list row leads with an `Avatar`, an `Image`, or a `Video` thumbnail, Material 3's names for a list's leading elements | schema.org has no field for how a list is laid out |
 | `numberOfItemsShown` | On the `ItemList`: how many entries show before **Show more** | schema.org's `numberOfItems` is how many the list has, not how many it shows |
+| `supportingTextLines` | On the `ItemList`: how many lines of supporting text a card or list row shows before it's cut off, Material 3's "one to three lines" | schema.org has no field for how many lines a text shows |
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
-| `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
-| `breakpoints` | On the `ItemList` and on the header, footer, sidebar, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
+| `moreText` | On the `ItemList`: the label of a card's text button to its `url` or detail view | schema.org has no field for a button's label on a list |
+| `breakpoints` | On the `ItemList` and on the header, footer, supporting pane, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `nesting` | On the `menu` global and on an expanded navigation rail block: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the `menu` global and on an expanded navigation rail block: `Header` or `Rail`, where its top-level items show as tabs | schema.org has no field for how a menu groups its items |
 | `openFrom` | On the `menu` global: `Left` or `Right`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
@@ -371,7 +374,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `lightbox` | On the `ItemList`: `true` opens an entry's image full size in a full-screen dialog when a visitor chooses it, with the other entries' images one swipe away | schema.org has no field for how a list opens its images |
-| `sidebar` | On a layout: `true` when its pages can show the sidebar | schema.org has no field for where a page may show an aside |
+| `supportingPane` | On a layout: `true` when its pages can show the supporting pane | schema.org has no field for where a page may show an aside |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |

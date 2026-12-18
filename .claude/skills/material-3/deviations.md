@@ -41,3 +41,11 @@ Components: navigation rail, menu.
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
 | A rail's destinations are one level, and sub-levels open in menus | `nesting` can fold sub-pages out in the rail, or open a wide panel of columns from a header link | Sites with many pages need both, and the editor chooses per window size |
+
+## Tap selects in the editor
+
+Components: the editor's page selection (selection state, checkbox).
+
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| On touch, a long press enters selection mode and a tap adds more items (Foundations, Selection) | In the page editor, a tap selects: the first tap selects the block, the second tap selects the item. A long press stays free for pick up and move | Lars (2026-12-18): page blocks have no other tap action in the editor, and Material 3 reserves long press and drag for moving content |

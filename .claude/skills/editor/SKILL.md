@@ -22,10 +22,10 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 
 ## Write
 
-- **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. The header, footer, and sidebar are edited the same way, on the page
+- **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. On a card, the headline, subhead, supporting text, and button labels are edited right on the card, and its long `text` is edited in its detail view, which opens like it does for a visitor. The header, footer, and supporting pane are edited the same way, on the page
 - **Focus:** while a page is open for editing, the main navigation rail is hidden at every window size, so the page has the whole window. A back button in the top app bar returns to the content list, where the menu is
 - **Insert menu:** adds a block. Each [component](../../../docs/develop/blocks.md#components) is its own choice, such as Filled card or Data table
-- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there. Settings open in a [standard side sheet](../../../docs/components/side-sheet/standard.md) beside the page from medium up, so the page stays visible and shows the result as you change it. On compact they open in a [full-screen dialog](../../../docs/components/dialog/full-screen.md)
+- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType`, `numberOfItemsShown`, or **Dynamic**. Dynamic is a switch on every block, not a block in the insert menu. Turning it on asks where the entries come from, and the block keeps its component. Anything you can see on the page is edited there. Settings open in a [standard side sheet](../../../docs/components/side-sheet/standard.md) beside the page from medium up, so the page stays visible and shows the result as you change it. On compact they open in a [full-screen dialog](../../../docs/components/dialog/full-screen.md)
 - **Move:** a block has a handle. Drag it to move the block, or press Move up or Move down, which also work from the keyboard and tell a screen reader the block's new place, such as "Card moved to place 2 of 5"
 - **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the layout allows another), Hide or Show on the site, Remove, Copy style and Paste style, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks. Copy style takes a block's settings, such as its `componentType`, `columnSpan`, and the changes in `breakpoints`, and Paste style puts them on the selected blocks of the same kind. Neither touches the blocks' content
 - **First run:** while the site has no page or post, the start screen shows a card with the first things to do, such as writing a page or a post. It goes away when one exists, and you can close it
@@ -42,7 +42,7 @@ The editor's main menu:
 | One menu per [content type from an app](../../../docs/develop/apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Layouts, Collections, and Categories when its type has them |
 | Business | The business's details |
 | Style | The theme, colors, and icons |
-| Globals | Header, Menu, Mobile menu, Footer, Sidebar, FAB, [Templates](#templates) |
+| Globals | Header, Menu, Mobile menu, Footer, Supporting pane, FAB, [Templates](#templates) |
 | Apps | Store, Connectors, Plugins, Themes |
 | Settings | The site's settings, and Backups |
 
@@ -55,6 +55,8 @@ The editor's main menu:
 
 A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/redirects.md) and [Link checker](../../../docs/apps/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
+An app's page has a **Usage** list: every page, layout, template and app that uses it, each a link. Remove and Turn off are disabled while the list isn't empty, and say what to change. See [In use](../../../docs/develop/apps.md#install).
+
 ## Window sizes
 
 You edit every window size, mobile first. A window-size switcher above the page starts at compact, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.
@@ -62,9 +64,9 @@ You edit every window size, mobile first. A window-size switcher above the page 
 - **Marked:** a field changed at the selected size is marked, and the switcher shows which sizes hold changes
 - **Reset:** a marked field has a Reset to inherited action, which removes the change and shows the value from the size below
 
-This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Breakpoints](../../../docs/foundations/layout/breakpoints/overview.md#block-breakpoints).
+This works for every block and for the header, footer, and supporting pane, which you edit like a page: text and blocks, including their buttons and links. See [Breakpoints](../../../docs/foundations/layout/breakpoints/overview.md#block-breakpoints).
 
-- **Sidebar:** you can edit it, but it shows only on a layout with `sidebar: true`. The layout's settings have the switch
+- **Supporting pane:** you can edit it, but it shows only on a layout with `supportingPane: true`. The layout's settings have the switch
 
 ## Layouts
 

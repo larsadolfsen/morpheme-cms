@@ -6,7 +6,7 @@ Vertical navigation items stack the icon over its label, and each destination is
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-nav-bar` `mo-is-vertical` |
+| Class | `mo-nav-bar` `mo-nav-bar--vertical` |
 | Tokens | `--mo-comp-nav-bar-*`, `--mo-comp-nav-bar-item-*`, `--mo-comp-nav-bar-item-vertical-*` |
 
 ## Example
@@ -14,7 +14,7 @@ Vertical navigation items stack the icon over its label, and each destination is
 The HTML of vertical navigation items:
 
 ```html
-<nav class="mo-nav-bar mo-is-vertical" aria-label="Shop">
+<nav class="mo-nav-bar mo-nav-bar--vertical" aria-label="Shop">
   <a class="mo-nav-bar__item" href="/shop/" aria-current="page">
     <span class="mo-nav-bar__indicator">
       <span class="mo-nav-bar__icon"><svg aria-hidden="true">…</svg></span>

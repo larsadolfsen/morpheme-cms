@@ -8,6 +8,7 @@ What an expandable list's markup and keys do for people who use a screen reader,
 - **Name:** the `summary` text is the `item`'s `name`, so a screen reader announces the name people see. The trailing icon is hidden from screen readers
 - **Find in page:** the text of a closed row is in the page, with `hidden="until-found"`, so the browser finds it and opens the row that holds it. Searching with the browser's own search works on every row
 - **Read more:** the Read more button in an open row is a native link
+- **Rows with actions:** a row that keeps its open state in your code has a `button` for the caret with `aria-expanded` and the row's name as its `aria-label`. The actions are separate buttons with their own names, so each is a tab stop and nothing is nested in the caret
 
 ## Keep it when you extend it
 
@@ -17,9 +18,10 @@ A block or part built on the expandable list keeps these guarantees when it foll
 2. Show more than a color change between closed and open
 3. Give each `summary` a 48 by 48 pixel target and a visible focus indicator
 4. Use no motion when a person asks for less
+5. Keep an action out of a `summary` and out of the caret. A head that needs actions or fields is a code-controlled row, with the actions in `mo-list__item-expand-actions`
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-is-expand mo-block-accordion">
+<ul class="mo-list mo-list--expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">

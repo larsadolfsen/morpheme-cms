@@ -85,12 +85,12 @@ import { t } from './i18n';
 import { inTransition, motionReduced, motionTiming } from '../lib/motion';
 import { barSlideKind } from './barMotion.mjs';
 import { caretScrollStep } from './caretScroll.mjs';
-import { dragSteps, limitSteps } from './blockDrag.mjs';
+import { dragSteps, limitSteps } from '@theme/behaviors/sortable/blockDrag.mjs';
 import { blockHandleIcon, blockMarkIcon, blockSettingsIcon, changeToIcon, duplicateIcon, selectAllBlocksIcon } from './blockHandleIcon';
 import { blockSelection } from './blockSelection';
 import { allOf, hideChoice, range, removeChoice, groupMove } from './blockSelectionRules.mjs';
 import { ask } from './ask';
-import { canPress, edgeScroll, movedAway } from '@theme/ui/longPressRules.mjs';
+import { canPress, edgeScroll, movedAway } from '@theme/behaviors/long-press/longPressRules.mjs';
 import { canLabel, toggleLabel } from './eyebrowState.mjs';
 import {
   AaIcon,

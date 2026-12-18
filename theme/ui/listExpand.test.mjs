@@ -64,3 +64,14 @@ test('the glide script finds the part', () => {
 test('the reduced-motion rule stops the caret from turning', () => {
   assert.match(ui, /prefers-reduced-motion: reduce\)\s*\{\s*\.mo-list__item-expand-icon\s*\{\s*transition: none/);
 });
+
+test('a row kept open by code carries its actions beside the caret, and the caret covers the head on request', () => {
+  assert.match(
+    list,
+    /<span className="mo-list__item-expand-actions">\{actions\}<\/span>[\s\S]*?<button[\s\S]*?mo-list__item-expand-button--row/,
+  );
+  assert.match(list, /expandToggle\?: \{ label: string; onToggle: \(\) => void; row\?: boolean \}/);
+  assert.match(ui, /\.mo-list__item-expand-button--row::before\s*\{\s*inset: 0/);
+  assert.match(ui, /\.mo-list__item-expand-actions\s*\{[^}]*z-index: 1/);
+  assert.match(ui, /\.mo-list__item-expand-summary:has\(> \.mo-list__item-expand-button--row\)\s*\{\s*position: relative/);
+});

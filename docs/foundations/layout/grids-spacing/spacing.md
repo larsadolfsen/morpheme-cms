@@ -32,11 +32,11 @@ Space groups related content, draws the eye to what matters, and gives a layout 
 A group where the title and its text sit close together, and more space separates the group from the next:
 
 ```css
-.mo-outlined-card__headline {
+.mo-card__headline {
   margin-block-end: var(--mo-ref-space-100);
 }
 
-.mo-outlined-card {
+.mo-card--outlined {
   margin-block-end: var(--mo-ref-space-400);
 }
 ```

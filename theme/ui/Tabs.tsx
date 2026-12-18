@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Glyph, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link, useOnSite } from '@morphemecms/cms/src/standard/view';
 import Badge from '@theme/ui/Badge';
@@ -94,5 +94,34 @@ export function Tab({
         {content}
       </Link>
     </li>
+  );
+}
+
+const focusable = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+export function TabPanel({ id, value, className, children }: { id: string; value: string; className?: string; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [stop, setStop] = useState(false);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const check = () =>
+      setStop(![...el.querySelectorAll<HTMLElement>(focusable)].some((c) => !c.hasAttribute('disabled') && !c.closest('[inert]')));
+    check();
+    const watch = new MutationObserver(check);
+    watch.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'tabindex', 'href', 'inert'] });
+    return () => watch.disconnect();
+  }, [value]);
+  return (
+    <div
+      ref={panel}
+      role="tabpanel"
+      id={`${id}-panel`}
+      aria-labelledby={`${id}-tab-${value}`}
+      tabIndex={stop ? 0 : undefined}
+      className={className}
+    >
+      {children}
+    </div>
   );
 }

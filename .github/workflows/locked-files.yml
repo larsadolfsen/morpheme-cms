@@ -1,0 +1,53 @@
+# The lists of allowed names and text styles and the scripts that read them change only with the owner's approval. A pull request that
+# touches one of them waits in the job `approve` until the owner approves the run of the environment `locked-files` (Settings >
+# Environments: required reviewer is the owner, "Prevent self-review" off). The trigger is pull_request_target, so the pull request cannot
+# change this workflow's rules for itself: GitHub runs the version on the base branch, and the job reads the file list from the API and checks out nothing.
+name: Locked files
+
+on:
+  pull_request_target:
+    branches: [main, '0.17', '0.18', '0.19', 'feature/**']
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      locked: ${{ steps.files.outputs.locked }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          locked=(
+            scripts/allowed.mjs
+            scripts/names.known.json
+            scripts/type-scale.known.json
+            scripts/check-type-scale.mjs
+            scripts/check-m3-names.mjs
+            scripts/check-known-shrink.mjs
+            scripts/gen-allowed.mjs
+            .github/workflows/locked-files.yml
+          )
+          touched=()
+          for page in $(seq 1 30); do
+            files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$page" --jq '.[] | .filename, (.previous_filename // empty)')
+            [ -z "$files" ] && break
+            for f in "${locked[@]}"; do
+              grep -qxF "$f" <<<"$files" && touched+=("$f")
+            done
+          done
+          echo "locked=$([ ${#touched[@]} -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          printf 'Locked files in this pull request: %s\n' "${touched[*]:-none}"
+
+  approve:
+    needs: changes
+    if: needs.changes.outputs.locked == 'true'
+    runs-on: ubuntu-latest
+    environment: locked-files
+    steps:
+      - run: echo "The owner approved the change to the locked files."
