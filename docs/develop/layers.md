@@ -1,6 +1,6 @@
 # Layers
 
-A site is built in four layers: a theme changes tokens, Morpheme's components read them, anyone builds blocks from the components, and editors, themes, and apps place the blocks
+A site is built in layers: a theme changes tokens, Morpheme's components and behaviors read them, anyone builds blocks from those, and editors, themes, and apps place the blocks
 
 A team block built from the card component, with the token it changes and the layout line that places it:
 
@@ -35,18 +35,19 @@ A team block built from the card component, with the token it changes and the la
 
 ## Overview
 
-- Four layers: tokens, components, blocks, placement
+- Layers: tokens, components and behaviors, blocks, placement
 - Each layer builds on the one before it and never changes it
 - Components are fixed, and blocks are open: anyone can build a new one
 - A site never shows a raw component, only a block placed by someone
 - The editor follows the same layers: every screen is a layout, and its content is blocks
 
-## The four layers
+## The layers
 
 | Layer | What it is | Who changes it |
 | :--- | :--- | :--- |
 | Tokens | The `--mo-` values that give every component its color, shape, type, and motion. See [Design tokens](../foundations/design-tokens.md) | A theme, an app's block for its own elements, and a site's own `tokenValues` |
 | Components | Morpheme's own code for each Material 3 component, like the card, the button, and the navigation rail | Morpheme only. A theme, an app, and a site read them and never edit them |
+| Behaviors | Morpheme's own code for one way a component acts, like selecting, dragging to reorder, editing in place, the ripple, and the focus ring. A behavior has no look of its own. See [Behaviors](#behaviors) | Morpheme only. A theme, an app, and a site read them and never edit them |
 | Blocks | What a writer places: a block holds data, and it shows that data with components. See [Blocks](blocks.md) | Anyone builds one: Morpheme, a theme, or an app |
 | Placement | Where a block goes: in a page, a layout, a template, the header, the footer, or the supporting pane | An editor, a theme through its layouts and templates, and an app through the layouts and templates it ships |
 
@@ -54,7 +55,7 @@ A team block built from the card component, with the token it changes and the la
 - **Components stay the same everywhere:** the same card looks the same wherever a block puts it, and the same in every theme except for the tokens
 - **Blocks are the open part:** a developer or an AI can build a block that looks nothing like Morpheme's own, as long as it draws with the components. Every theme then styles it, with no work from the block's author
 - **One block, several components:** a card block uses the card, the media, and the buttons. A block names the components it uses, and a component never needs to know which block uses it
-- **Interaction is a component too:** drag and drop, selecting, and moving are components, so a block on a site can use them like any other
+- **Interaction is a behavior:** drag and drop, selecting, and editing in place are behaviors, so a block on a site can use them like any other part of the system
 - **Editor tools are the same system:** the canvas, cropping, the color picker, and the selection bar are components and blocks like any other, with no code path of their own. A component or block that only the editor uses lives in the backend folder and carries a backend marker, and nothing from there ever ships to a site. Shared components and blocks stay in the shared folders
 - **Reuse first:** because every component and block is in one system, a new part starts from the ones that exist, and there is no separate place to invent one
 - **The editor is built the same way:** a block looks and behaves the same on the site and in the editor, because both draw it with the same components
@@ -64,11 +65,21 @@ A team block built from the card component, with the token it changes and the la
 | Layer | May | May not |
 | :--- | :--- | :--- |
 | A theme | Fill tokens. Ship layouts and templates that place blocks | Write a color, duration, or easing of its own. Name an app. Change a component's rules |
-| A component | Read tokens. Take its data from a block | Know a block, a theme, or an app. Place itself on a page |
+| A component | Read tokens. Take its data from a block. Attach behaviors | Know a block, a theme, or an app. Place itself on a page |
+| A behavior | Act on the component that attaches it. Take its look from Material 3's states | Draw anything of its own. Know a block |
 | A block | Draw with components. Set tokens on its own class. Name the layouts it may go on | Set a token on `:root`, `html`, or `body`. Hard-code a design value. Copy or override a component's own rules |
 | Placement | Put any block where its layouts allow, and save the result as a template | Place a component that no block wraps |
 
 The build enforces the block's side of this: it scopes a block's CSS to the block, refuses hard-coded design values, and refuses a rule on `:root`, `html`, or `body`. See [Override a token for a block](apps.md#override-a-token-for-a-block).
+
+## Behaviors
+
+A behavior is one way a component acts, kept in its own code so that any component can use it. Selecting, dragging to reorder, editing in place, the ripple, and the focus ring are behaviors. A behavior has no look of its own: a component attaches it, and what it shows comes from Material 3's states, like hovered, focused, pressed, and dragged.
+
+- **Own code unit:** each behavior has its own folder and its own docs page
+- **Attached by components:** a component names the behaviors it uses, and the same behavior works on a card, a list row, or a table row
+- **Switched on per block:** a block's settings turn a behavior on or off, like letting a person reorder the entries of a list
+- **Tokens, not styles:** a behavior reads the same tokens as the component it acts on, so every theme styles it
 
 ## The page frame
 
@@ -139,6 +150,7 @@ If a block needs a look that no token reaches, define a token of its own and poi
 
 ## What's missing
 
+- A docs page for each behavior, and which behaviors Material 3 already defines, like the ripple and the focus ring
 - A floating action button block, with the layouts it may go on and the component it uses
 - The name of the backend folder and of the backend marker, and the page budget for a screen's first load
 - The settings layout: its panes, and which field types a settings schema may use
