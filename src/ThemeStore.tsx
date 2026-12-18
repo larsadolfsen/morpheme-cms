@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { busyFor } from './busyAction.mjs';
-import { EmptyNote, Group, ImageCarousel, SupportingText, segmentedListClass } from './ui';
+import { EmptyNote, Group, SupportingText, segmentedListClass } from './ui';
+import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import Button from '@theme/ui/Button';
 import { ringScoreOf, statementOf } from './themeAccessibility.mjs';
 import ScoreRing from './editor/components/ScoreRing';
@@ -281,7 +282,7 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
           {images.length > 0 && (
             <section className="mo-editor-settings-section">
               <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
-              <ImageCarousel label={t.library.themeLooks} images={images.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
+              <ScreenshotCarousel label={t.library.themeLooks} images={images.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
             </section>
           )}
           {of.description && (
