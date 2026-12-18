@@ -5,7 +5,8 @@ import { entriesOf } from '../entries.mjs';
 import { unfinishedOf } from '../unfinished.mjs';
 import { useStartData } from '../startData';
 import type { WidgetProps } from '../widgets';
-import { ListItem, LinkButton, keep, segmentedListClass } from '../ui';
+import { ListItem, keep, segmentedListClass } from '../ui';
+import Button from '@theme/ui/Button';
 
 const shown = 3;
 
@@ -46,9 +47,9 @@ export function UnfinishedWidget({ editing }: WidgetProps) {
         <p className="mo-type-body-medium mo-editor-widget-empty">{t.library.unfinishedEmpty}</p>
       )}
       {rows.length > shown && (
-        <LinkButton kind="tonal" href={`#list/${rows[0].collection}`} onClick={() => keep(`${rows[0].collection}-status`, 'unfinished')}>
+        <Button kind="tonal" href={`#list/${rows[0].collection}`} onClick={() => keep(`${rows[0].collection}-status`, 'unfinished')}>
           {t.library.unfinishedShowAll}
-        </LinkButton>
+        </Button>
       )}
     </>
   );

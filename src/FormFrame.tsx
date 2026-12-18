@@ -2,7 +2,8 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { materialIcon } from './icon';
 import Screen, { type Back } from './Screen';
 import { ScreenHidden } from './screenHidden';
-import { ActionSheet, Button, Group, IconButton, IconLink, LoadingIndicator, type TabChoice, ListItem } from './ui';
+import { ActionSheet, Group, IconButton, IconLink, LoadingIndicator, type TabChoice, ListItem } from './ui';
+import Button from '@theme/ui/Button';
 import { hasUnsaved, setUnsaved } from './deploy';
 import { useBuildState } from './buildState';
 import { askToNotify } from './notificationData';
@@ -258,7 +259,7 @@ export default function FormFrame<T extends string>({
           )}
           {onDelete && (
             <div className="mo-editor-danger-buttons">
-              <Button kind="filled" tone="error" icon={materialIcon('delete')} disabled={saving} onClick={onDelete}>
+              <Button kind="filled" tone="error" icon="delete" disabled={saving} onClick={onDelete}>
                 {deleting ? <LoadingIndicator>{t.app.busy.deleting}</LoadingIndicator> : (deleteLabel ?? t.common.delete)}
               </Button>
             </div>

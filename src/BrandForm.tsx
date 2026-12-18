@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ConflictError, type RepoFile } from './github';
 import FormFrame from './FormFrame';
-import { Button, SupportingText } from './ui';
+import { SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import { SiteCard, SiteLoadingIndicator } from './themeUi';
 import { pickImage } from './images';
 import { BRAND_FILES, FAVICON, iconFiles, LOGO, logoFile, openImage, solid, type Image } from './brand';

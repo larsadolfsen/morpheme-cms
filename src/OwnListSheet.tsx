@@ -1,5 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { BottomSheet, Button, SheetBody, SheetTitle, SwitchRow, SupportingText, TextField, atLeastNow } from './ui';
+import { BottomSheet, SheetBody, SheetTitle, SwitchRow, SupportingText, TextField, atLeastNow } from './ui';
+import Button from '@theme/ui/Button';
 import { usePane } from './PaneHost';
 import AddFieldMenu from './AddFieldMenu';
 import { kindNames } from './ownLists';

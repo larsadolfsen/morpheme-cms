@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
 import { disconnect } from './storeConnection';
-import { Button, LeadingIcon, ListItem, segmentedListClass } from './ui';
+import { LeadingIcon, ListItem, segmentedListClass } from './ui';
+import Button from '@theme/ui/Button';
 import { MorphemeLogo } from './MorphemeLogo';
 import { t } from './i18n';
 

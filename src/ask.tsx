@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, DateTimeField, Dialog, TextField } from './ui';
+import { DateTimeField, Dialog, TextField } from './ui';
+import Button from '@theme/ui/Button';
 import { t } from './i18n';
 
 type Choice = { value: string; label: string };

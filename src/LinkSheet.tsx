@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import PagePicker, { type Group } from './PagePicker';
-import { Button, ConnectedButtons, BottomSheet, SheetActions, SheetBody, SheetTitle, TextField, atLeastNow } from './ui';
+import { BottomSheet, SheetActions, SheetBody, SheetTitle, TextField, atLeastNow } from './ui';
+import Button from '@theme/ui/Button';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import { usePane } from './PaneHost';
 import { closeChanged } from './ask';
 import { t } from './i18n';
 import { isActionEnter } from '../lib/enterKey.mjs';
-import { materialIcon } from './icon';
 
 export type LinkAnswer = { href: string; text: string } | null;
 
@@ -78,15 +79,20 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
 
   const fields = (
     <>
-      <ConnectedButtons
+      <ButtonGroup
+        kind="connected"
         label={t.text.linkTo}
-        value={kind}
-        options={[
-          { value: 'page', label: t.text.linkPage },
-          { value: 'address', label: t.text.linkAddress },
-        ]}
-        onChange={setKind}
-      />
+        selection="required"
+        value={[kind]}
+        onChange={([next]) => next && setKind(next as typeof kind)}
+      >
+        <Button kind="filled" value="page">
+          {t.text.linkPage}
+        </Button>
+        <Button kind="filled" value="address">
+          {t.text.linkAddress}
+        </Button>
+      </ButtonGroup>
       {kind === 'page' ? (
         <PagePicker id="link-page" inField={{ label: t.text.linkPage }} value={page} groups={groups} required onChange={setPage} />
       ) : (
@@ -105,7 +111,7 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
     </>
   );
   const remove = old && (
-    <Button kind="text" icon={materialIcon('delete')} onClick={() => done({ href: '', text: '' })}>
+    <Button kind="text" icon="delete" onClick={() => done({ href: '', text: '' })}>
       {t.text.removeLink}
     </Button>
   );
