@@ -89,12 +89,8 @@ export const RULES = [
   [s('Library|Media\\w*|File\\w*|Redirects|Deleted|file\\w*|tagUses|mediaDelete|redirectData|bulkDelete'), ['files', 'sheets']],
   [s('CommandPalette|ShortcutsSheet|palette\\w*|shortcuts\\w*'), ['search-and-palette']],
   [s('textBar|textActions|styleMenu|styleKind|ToolSelect|TextSizeIcons'), ['text-bar']],
-  [
-    s(
-      'blockBar|blockActions\\w*|blockDrag|blockRow|blockSelection\\w*|SelectionBar|SelectionParts|useSelection|selectionRules|MoveButtons|moveItem',
-    ),
-    ['block-bar', 'page-rows'],
-  ],
+  [s('blockBar|blockActions\\w*|blockDrag|blockRow|SelectionBar|SelectionParts|MoveButtons|moveItem'), ['block-bar', 'page-rows']],
+  [/^theme\/behaviors\/selectable\/(?!.*\.test\.)[^/]+\.(?:tsx?|mjs)$/, ['block-bar', 'page-rows']],
   [s('Section\\w*|section\\w*'), ['sections', 'page-rows']],
   [
     s('Sheet|CropView|LinkSheet|OwnListSheet|BlockSettings|liveSheet|sheetPlacement|sheetCopy|useSheetBack'),

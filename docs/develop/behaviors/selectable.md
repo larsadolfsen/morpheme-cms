@@ -125,7 +125,7 @@ A block sets them on its own class, like any other token.
 
 ## Accessibility
 
-- Keep another way: a part that selects on a long press must offer a checkbox or a key for the same action, so selecting never depends on touch. Every part that selects does
+- Keep another way: a part that selects on a long press must offer a checkbox or a key for the same action, so selecting never depends on touch
 - A selecting list item is a checkbox for a screen reader: it gets `role="checkbox"` and `aria-checked`, and its own role comes back when nothing is selected
 - Announce the count: show how many parts are selected in text, not in color alone, so a screen reader reads it when it changes
 - Focus stays where it is while a person selects, and moves only when the selection is cleared or the selected parts are removed, so a keyboard user never loses their place
