@@ -55,7 +55,7 @@
   }
   /* Rich: a subhead, a text and optionally an action on a surface. The pointer can move onto it. */
   :where(.mo-tooltip).mo-is-rich {
-    display: none;
+    display: flex;
     max-width: var(--mo-comp-tooltip-rich-max-width, 20rem);
     flex-direction: column;
     gap: 0.25rem;
@@ -71,8 +71,8 @@
     box-shadow:
       0 0 0 1px var(--mo-comp-tooltip-rich-line, var(--mo-comp-block-line)),
       var(--mo-comp-tooltip-rich-shadow, var(--mo-sys-elevation-level2-shadow));
-    &:is(:popover-open, [data-tooltip-open] > *) {
-      display: flex;
+    &[popover]:not(:popover-open) {
+      display: none;
     }
   }
   .mo-tooltip__subhead {
