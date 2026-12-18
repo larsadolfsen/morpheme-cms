@@ -24,7 +24,6 @@ export default function Toolbar({
   fab,
   primary,
   page,
-  allSizes,
   hideOnScroll = true,
   expanded = true,
   className,
@@ -38,7 +37,6 @@ export default function Toolbar({
   fab?: ReactNode;
   primary?: ReactNode;
   page?: boolean;
-  allSizes?: boolean;
   hideOnScroll?: boolean;
   expanded?: boolean;
   className?: string;
@@ -58,7 +56,6 @@ export default function Toolbar({
       className={[toolbarClass(kind, color, vertical, !paired || expanded, !!embedded), !paired && className].filter(Boolean).join(' ')}
       inert={paired && !expanded ? true : undefined}
       data-page-toolbar={page && !floating ? '' : undefined}
-      data-all-sizes={page && allSizes ? '' : undefined}
       data-keep-on-scroll={page && !hideOnScroll ? '' : undefined}
       {...rest}
     >
