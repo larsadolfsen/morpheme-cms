@@ -17,6 +17,7 @@ A text field menu is a text field that opens a menu of choices, like a select in
 - **Empty:** the component adds a hidden choice with the value `''` (`mo-select__empty`) unless you give one. A field whose `value` is empty or matches no choice shows its label in the field, like an empty text field. Give a choice the value `''` when the person may choose nothing, such as "No choice"
 - **Uncontrolled:** with no `onChange`, `value` is the choice shown first, and the browser keeps what the person chooses after that
 - **Controlled:** with `onChange`, `value` is the chosen choice, and `onChange` gets the new value as a string. Keep it in your state
+- **Supporting text:** `supporting` is text or an element, shown under the field. `error` is text that replaces it and marks the field as wrong
 - **Long lists:** the browser's type-ahead finds a choice by its first letters. A list a person must search is a different pattern, a combo box, which this component doesn't cover
 
 ## Example

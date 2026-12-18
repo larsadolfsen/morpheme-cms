@@ -29,7 +29,6 @@
       .mo-editor-date-time-field-row,
       .mo-editor-swatch-grid,
       .mo-editor-icon-picker-grid,
-      .mo-editor-choice-cards,
       .mo-editor-colors-preview-pair,
       .mo-editor-color-tiles,
       .mo-editor-score-ring-value,
@@ -344,6 +343,26 @@
     grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
     gap: var(--mo-ref-space-100);
   }
+  .mo-editor-icon-picker-grid[data-icon-color] .mo-icon-button {
+    --mo-comp-icon-button-outlined-icon-color: var(--mo-comp-icon-color);
+  }
+  .mo-editor-icon-picker-grid[data-icon-color='primary'] {
+    --mo-comp-icon-button-outlined-selected-container-color: var(--mo-sys-color-primary);
+    --mo-comp-icon-button-outlined-selected-icon-color: var(--mo-sys-color-on-primary);
+  }
+  .mo-editor-icon-picker-grid[data-icon-color='secondary'] {
+    --mo-comp-icon-button-outlined-selected-container-color: var(--mo-sys-color-secondary);
+    --mo-comp-icon-button-outlined-selected-icon-color: var(--mo-sys-color-on-secondary);
+  }
+  .mo-editor-icon-picker-grid[data-icon-color='tertiary'] {
+    --mo-comp-icon-button-outlined-selected-container-color: var(--mo-sys-color-tertiary);
+    --mo-comp-icon-button-outlined-selected-icon-color: var(--mo-sys-color-on-tertiary);
+  }
+  :is(.mo-editor-icon-picker-grid, .mo-editor-swatch-grid) .mo-icon-button {
+    aspect-ratio: 1 / 1;
+    block-size: auto;
+    inline-size: 100%;
+  }
   .mo-editor-icon-picker-more {
     display: flex;
     justify-content: center;
@@ -416,25 +435,6 @@
   .mo-editor-sheet-search {
     margin-inline: var(--mo-ref-space-200);
     margin-block-end: var(--mo-ref-space-100);
-  }
-  .mo-editor-choice-tile-image {
-    aspect-ratio: 1 / 1;
-    block-size: auto;
-    inline-size: 100%;
-  }
-  .mo-editor-choice-hint {
-    margin-block-end: var(--mo-ref-space-100);
-  }
-  .mo-editor-choice-cards {
-    --mo-comp-grid-columns: 4;
-    --mo-comp-grid-gap: var(--mo-ref-space-100);
-  }
-  .mo-editor-choice-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--mo-ref-space-100);
-    cursor: pointer;
   }
 
   /* Lists and rows. */
@@ -893,7 +893,6 @@
     .mo-editor-swatches-title,
     .mo-editor-sheet-chips,
     .mo-editor-sheet-search,
-    .mo-editor-choice-hint,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-main-drawer-divider,
@@ -911,7 +910,6 @@
     .mo-editor-swatches-title,
     .mo-editor-sheet-chips,
     .mo-editor-sheet-search,
-    .mo-editor-choice-hint,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-main-drawer-divider,
@@ -929,7 +927,6 @@
     .mo-editor-swatches-title,
     .mo-editor-sheet-chips,
     .mo-editor-sheet-search,
-    .mo-editor-choice-hint,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-main-drawer-divider,
@@ -947,7 +944,6 @@
     .mo-editor-swatches-title,
     .mo-editor-sheet-chips,
     .mo-editor-sheet-search,
-    .mo-editor-choice-hint,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-main-drawer-divider,

@@ -12,7 +12,6 @@ import {
   FormField,
   type InField,
   IconButton,
-  ChoiceCards,
   IconPicker,
   ImagePick,
   Label,
@@ -38,6 +37,7 @@ import {
   ListItem,
   atLeastNow,
 } from './ui';
+import SingleSelectList from '@theme/ui/SingleSelectList';
 import { usePane } from './PaneHost';
 import type { Edit, Field, Relation, Template } from './schema';
 import type { SiteData } from '@site/editor';
@@ -416,8 +416,20 @@ function FieldControl({ field, value, onChange }: Props) {
         break;
       }
       if (field.cards) {
-        const shown = text || String(field.default ?? '');
-        return <ChoiceCards label={field.label} hint={hintOf(field)} value={shown} options={offered} onChange={onChange} />;
+        control = (
+          <SingleSelectList
+            label={field.label}
+            value={text || String(field.default ?? '')}
+            items={offered.map(({ value: v, label: name, icon: Glyph, disabled }) => ({
+              value: v,
+              headline: name,
+              trailing: Glyph && <Glyph size={24} aria-hidden="true" />,
+              disabled,
+            }))}
+            onChange={onChange}
+          />
+        );
+        break;
       }
       if (field.icons) {
         control = <IconField id={id} field={field} text={text} onChange={onChange} />;

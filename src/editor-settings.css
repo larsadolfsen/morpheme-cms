@@ -52,7 +52,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -213,7 +212,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -286,7 +284,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -354,7 +351,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -422,7 +418,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -490,7 +485,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -563,15 +557,6 @@
 
   .mo-editor-hint-space {
     margin-block-start: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
-    gap: var(--mo-ref-space-100);
-    & > * {
-      min-inline-size: 0;
-    }
   }
 
   .mo-editor-image-results {
@@ -665,7 +650,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -744,7 +728,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -820,7 +803,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -920,7 +902,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -1022,7 +1003,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -1145,7 +1125,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
@@ -1216,7 +1195,6 @@
       .mo-editor-app-text,
       .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
