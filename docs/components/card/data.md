@@ -20,7 +20,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
 | `moreText` | Text | No | The label of the text button that opens each card's `url` or detail view, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
-| `lightbox` | Boolean | No | `true` opens a card's image in the [lightbox](../dialog/full-screen.md#lightbox) when a visitor chooses it. Without it, the image does nothing. A card with a `url` follows its `url`, and a card with a `text` opens its detail view, instead |
+| `lightbox` | Boolean | No | `true` opens a card's image in the [lightbox](../dialog/full-screen.md#lightbox) when a visitor chooses it. Without it, the image does nothing. A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
 | `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
 
 The `type` column of the block's row is `ItemList`. See [Rows](../../develop/data-model.md#rows) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
@@ -100,7 +100,7 @@ A card reads the entry's `ListItem` and its `item`. See [Data model](../../devel
 | `name` | `item` | The headline |
 | `disambiguatingDescription` | `item` | The subhead |
 | `description` | `item` | The supporting text, cut off after the block's `supportingTextLines` |
-| `text` | `item` | The detail view's content. A card with a `text` and no `url` opens it |
+| `text` | `item` | The detail view's content. A card with a `text` opens it |
 | `image` | `item` | The media: a thumbnail or the full image, as the block's `cardMedia` says. See [Breakpoints](../../foundations/layout/breakpoints/overview.md#block-breakpoints) |
 | `video` | `item` | The media |
 | `icon`, `iconColor` | `ListItem` | The media: a Material Symbols icon in its color role |
@@ -115,22 +115,21 @@ A card never drops data it doesn't show:
 - It keeps the `item`'s price without showing it
 - A card with a `url` keeps its buttons without showing them, because the whole card is one link
 - In a block with `moreText`, a card with a `url` shows a text button with that label
-- A card with a `url` keeps its `text` without opening it, because the whole card is one link
 - The supporting text keeps every line of `description` when it's cut off. Only what shows on the card changes
 
 ### Detail view
 
-A card with a `text` and no `url` opens a detail view when a visitor chooses it. The detail view is a [dialog](../dialog/overview.md) that shows the whole entry. It has no transition of its own: it opens the way any dialog does.
+A card with a `text` opens a detail view when a visitor chooses it. The detail view is a [dialog](../dialog/overview.md) that shows the whole entry. It has no transition of its own: it opens the way any dialog does.
 
-- **Address:** the site publishes each entry's `text` as a page of its own, with the entry's media, headline, subhead, `text`, and buttons. The card is a link to it, like a card with a `url`
-- **With JavaScript:** choosing the card loads that page and shows the entry in the dialog instead of leaving the page. This is one request when a visitor opens a card, and it's the only cost: the long text isn't in the page, so the page stays small
+- **Address:** the card is a link to the entry's own `url`, whose page shows the entry's media, headline, subhead, `text`, and buttons. An entry with a `text` and no `url` gets a page of its own, and that page's address is its `url`, so a card has one address for the dialog and for the link
+- **With JavaScript:** choosing the card loads the main content of that page and shows it in the dialog instead of leaving the page. This is one request when a visitor opens a card, and it's the only cost: the long text isn't in the page, so the page stays small
 - **Without JavaScript:** the link works as it is and opens the entry's page
 - **Compact window:** a [full-screen dialog](../dialog/full-screen.md)
 - **Medium window and wider:** a [basic dialog](../dialog/basic.md) over the page, which scrolls inside when the text is long
 - **Content:** the entry's media at full size, its headline and subhead, its `text` as Markdown, and its buttons from `potentialAction`. A card with a `text` shows no buttons of its own, because it's one link, so the buttons sit in the detail view
 - **Close:** a close icon button in the dialog's header, and Escape. Focus returns to the card that opened it
 - **`moreText`:** in a block with `moreText`, a card with a `text` shows a text button with that label that opens the detail view the same way, and the card itself isn't a link
-- **Without a `text`:** an entry with a `url` or buttons works as before, and an entry with neither is a plain card that doesn't open
+- **Without a `text`:** an entry with a `url` is a link, an entry with buttons holds them, and an entry with neither is a plain card that doesn't open
 
 See [Detail view markup](code.md#detail-view-markup).
 
