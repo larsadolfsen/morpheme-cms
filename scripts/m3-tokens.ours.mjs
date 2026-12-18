@@ -256,10 +256,6 @@ export const ours = [
     reason: 'An elevation shadow; M3 has only the level in dp (the elevation tokens, specs/2026-11-20-elevation-design.md).',
   },
   {
-    token: '--mo-comp-fab-margin',
-    reason: "The page FAB's distance to the window's edge; M3 prints 16 dp (24 dp from medium) in its layout guidance, not as a FAB token.",
-  },
-  {
     token: '--mo-comp-fab-menu-close-radius',
     reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
   },
@@ -267,11 +263,6 @@ export const ours = [
     token: '--mo-comp-fab-primary-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-fab-room',
-    reason:
-      'The room the end of a footer row leaves for the page FAB: its size and both margins; M3 has no token for the space beside a FAB.',
   },
   {
     token: '--mo-comp-fab-shadow',

@@ -44,15 +44,6 @@
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
-  /* The last row leaves room at its end for the page's FAB, which stands over the footer when the page is scrolled up (ui/fab.css). */
-  body:has([data-fab]:not([data-fab-from-medium])) .mo-footer__bottom {
-    padding-inline-end: var(--mo-comp-fab-room);
-  }
-  @media (width >= 37.5rem) {
-    body:has([data-fab-from-medium]) .mo-footer__bottom {
-      padding-inline-end: var(--mo-comp-fab-room);
-    }
-  }
   .mo-footer__settings > div > [data-cookie-settings] {
     margin-inline-start: -0.75rem;
   }
@@ -63,6 +54,12 @@
   @media (width < 37.5rem) {
     body:has(.mo-action-bar):has(.mo-footer) {
       padding-bottom: 0;
+    }
+  }
+  /* Room at the inline end of the last row for the FAB, which floats over the page's bottom corner (from expanded it sits in the rail). */
+  @media (width < 52.5rem) {
+    body:has([data-fab]) .mo-footer__bottom {
+      padding-inline-end: var(--mo-comp-fab-room, 5rem);
     }
   }
 }

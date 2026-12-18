@@ -23,8 +23,6 @@ export default function Toolbar({
   vertical,
   fab,
   primary,
-  page,
-  hideOnScroll = true,
   expanded = true,
   className,
   children,
@@ -36,8 +34,6 @@ export default function Toolbar({
   vertical?: boolean;
   fab?: ReactNode;
   primary?: ReactNode;
-  page?: boolean;
-  hideOnScroll?: boolean;
   expanded?: boolean;
   className?: string;
   children: ReactNode;
@@ -55,8 +51,6 @@ export default function Toolbar({
       aria-orientation={across ? undefined : 'vertical'}
       className={[toolbarClass(kind, color, vertical, !paired || expanded, !!embedded), !paired && className].filter(Boolean).join(' ')}
       inert={paired && !expanded ? true : undefined}
-      data-page-toolbar={page && !floating ? '' : undefined}
-      data-keep-on-scroll={page && !hideOnScroll ? '' : undefined}
       {...rest}
     >
       {embedded ? [...actions.slice(0, middle), <Fragment key="primary">{primary}</Fragment>, ...actions.slice(middle)] : children}

@@ -2174,7 +2174,7 @@ async function checkCarouselShowAllSlide(width, height, rtl) {
         problems.push(`${label}: ${mode}: ${at}: the new page starts at ${newer.start}, not from the inline ${from}`);
       if (!entry.animations.some((a) => a.properties.join() === 'opacity'))
         problems.push(`${label}: ${mode}: ${at} has no quick fade with the slide`);
-      if (entry.animations.some((a) => !a.at.includes('(mo-fab)') && a.properties.some((p) => !['opacity', 'transform'].includes(p))))
+      if (entry.animations.some((a) => a.properties.some((p) => !['opacity', 'transform'].includes(p))))
         problems.push(`${label}: ${mode}: ${at} animates more than opacity and transform (${JSON.stringify(entry.animations)})`);
     };
     for (const closeBy of ['Back', 'the back arrow']) {
