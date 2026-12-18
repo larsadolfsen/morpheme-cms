@@ -54,7 +54,7 @@ import { kindAndName, savedText } from './deploy';
 import { locale, siteT, t } from './i18n';
 import { settings } from '../site/settings';
 import { useLongPress } from '@theme/behaviors/long-press/longPress';
-import { useSelection } from './useSelection';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { mediaDeletion } from './mediaDelete.mjs';
 import { AnyIcon, materialIcon } from './icon';
