@@ -2157,6 +2157,7 @@ export function MenuRow<T extends string>({
       <SiteTextFieldButton
         size="small"
         aria-label={label}
+        title={label}
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         disabled={disabled}
