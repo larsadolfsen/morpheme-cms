@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import {
-  InputChip,
   Choice,
   Filters,
   Group,
@@ -16,6 +15,7 @@ import {
   EmptyNote,
   useAtLeast,
 } from './ui';
+import Chip from '@theme/ui/Chip';
 import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './github';
 import type { FolderCollection } from './schema';
@@ -450,9 +450,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       {chips.length > 0 && (
         <div className="mo-editor-filter-row">
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </div>
       )}

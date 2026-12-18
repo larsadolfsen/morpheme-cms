@@ -45,8 +45,6 @@ import {
   SiteMenuDivider,
   sitePlaceMenu,
   SiteCarousel,
-  SiteChip,
-  SiteChipSet,
   SiteDivider,
   SiteDatePicker,
   SiteFab,
@@ -79,6 +77,8 @@ import {
   setUpFabMenu,
   siteRipples,
 } from './themeUi';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
@@ -1016,21 +1016,21 @@ export function IconPicker({
           )}
           {onSearch && (
             <div className="mo-editor-icon-picker-search">
-              <ChipSet label={t.forms.iconCategory} scroll>
+              <ChipSet label={t.forms.iconCategory} layout="scroll">
                 {[
                   ['', t.forms.iconCategories.suggested] as const,
                   ...(Object.keys(ICON_CATEGORIES) as (keyof typeof ICON_CATEGORIES)[]).map((c) => [c, t.forms.iconCategories[c]] as const),
                 ].map(([c, name]) => (
-                  <FilterChip
+                  <Chip
+                    kind="filter"
                     key={c || 'suggested'}
                     selected={category === c}
                     onClick={() => {
                       onSearch();
                       setCategory(c);
                     }}
-                  >
-                    {name}
-                  </FilterChip>
+                    label={name}
+                  />
                 ))}
               </ChipSet>
             </div>
@@ -1162,9 +1162,7 @@ export function usePickTools(all: Pickable[], keep: string) {
     chips: chosen.length > 0 && (
       <div className="mo-keep mo-editor-sheet-chips">
         {chosen.map((c) => (
-          <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-            {c.label}
-          </InputChip>
+          <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
         ))}
       </div>
     ),
@@ -1207,9 +1205,7 @@ export function MultiChoice({
     <>
       <div className="mo-editor-chip-row">
         {value.map((v) => (
-          <InputChip key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)}>
-            {labelOf(v)}
-          </InputChip>
+          <Chip kind="input" key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)} label={labelOf(v)} />
         ))}
         {!full && (
           <SiteButton
@@ -1263,10 +1259,6 @@ export function ArrowLink({ className = '', children, ...rest }: Omit<AnchorHTML
       {children}
     </a>
   );
-}
-
-export function InputChip({ children, onRemove, removeLabel }: { children: ReactNode; onRemove: () => void; removeLabel: string }) {
-  return <SiteChip kind="input" label={children} removeLabel={removeLabel} onRemove={onRemove} />;
 }
 
 export function ChipField({
@@ -1323,27 +1315,13 @@ export function ChipField({
       {chips.length > 0 && (
         <div className="mo-editor-chip-row">
           {chips.map((w) => (
-            <InputChip key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)}>
-              {w}
-            </InputChip>
+            <Chip kind="input" key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)} label={w} />
           ))}
         </div>
       )}
       {field}
     </div>
   );
-}
-
-export function ChipSet({ label, scroll = false, children }: { label: string; scroll?: boolean; children: ReactNode }) {
-  return (
-    <SiteChipSet layout={scroll ? 'scroll' : 'wrap'} label={label}>
-      {children}
-    </SiteChipSet>
-  );
-}
-
-export function FilterChip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
-  return <SiteChip kind="filter" label={children} selected={selected} onClick={onClick} />;
 }
 
 export function ChoiceTile({
