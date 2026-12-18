@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-carousel` |
-| Variant classes | Multi-browse carousel: `mo-is-contained mo-is-multi-browse`<br>Uncontained carousel: none<br>Uncontained multi-aspect ratio carousel: `mo-is-multi-aspect`<br>Hero carousel: `mo-is-contained mo-is-hero`<br>Center-aligned hero carousel: `mo-is-contained mo-is-hero mo-carousel__center`<br>Full-screen carousel: `mo-is-contained mo-is-full-screen` |
+| Variant classes | Multi-browse carousel: `mo-carousel--contained mo-carousel--multi-browse`<br>Uncontained carousel: none<br>Uncontained multi-aspect ratio carousel: `mo-carousel--multi-aspect`<br>Hero carousel: `mo-carousel--contained mo-carousel--hero`<br>Center-aligned hero carousel: `mo-carousel--contained mo-carousel--hero mo-carousel__center`<br>Full-screen carousel: `mo-carousel--contained mo-carousel--full-screen` |
 | Tokens | `--mo-comp-carousel-item-*` |
 
 ## Markup
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 The carousel is a region with a name. Its items are a `ul`, each item a slide, and an item with a `url` is an `a`. The markup leaves out the images and the Show all button's content:
 
 ```html
-<div class="mo-carousel mo-is-contained" role="region" aria-roledescription="carousel" aria-label="Features">
+<div class="mo-carousel mo-carousel--contained" role="region" aria-roledescription="carousel" aria-label="Features">
   <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 2">
       <div class="mo-carousel__item-mask">
@@ -85,7 +85,7 @@ A new block can reuse the carousel's classes, so every theme styles it. A team m
 3. Render each entry with the carousel's classes, and a class of the block's own for anything extra:
 
 ```html
-<div class="mo-carousel mo-is-contained mo-is-multi-browse mo-block-team" role="region" aria-roledescription="carousel" aria-label="Team">
+<div class="mo-carousel mo-carousel--contained mo-carousel--multi-browse mo-block-team" role="region" aria-roledescription="carousel" aria-label="Team">
   <ul class="mo-carousel__items" aria-label="Team">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 1">
       <div class="mo-carousel__item-mask">…</div>

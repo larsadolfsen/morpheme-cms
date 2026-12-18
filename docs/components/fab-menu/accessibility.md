@@ -18,7 +18,7 @@ A FAB menu you build keeps these guarantees when it follows these rules:
 4. Close the menu with Escape and return the focus to the FAB
 
 ```html
-<button type="button" class="mo-fab mo-is-primary" aria-expanded="true" aria-controls="create" aria-label="Close menu">
+<button type="button" class="mo-fab mo-fab--primary" aria-expanded="true" aria-controls="create" aria-label="Close menu">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

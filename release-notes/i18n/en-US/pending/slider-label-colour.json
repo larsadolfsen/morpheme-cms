@@ -1,6 +1,0 @@
-{
-  "id": "slider-label-colour",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "The value label above a slider handle is dark on a light page and light on a dark page"
-}

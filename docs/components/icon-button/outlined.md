@@ -6,7 +6,7 @@ An outlined icon button draws an outline around its icon, with no container
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-icon-button` `mo-is-outlined` |
+| Class | `mo-icon-button` `mo-icon-button--outlined` |
 | Tokens | `--mo-comp-icon-button-outlined-*` |
 
 ## Example
@@ -14,7 +14,7 @@ An outlined icon button draws an outline around its icon, with no container
 The HTML of an outlined icon button:
 
 ```html
-<button type="button" class="mo-icon-button mo-is-outlined" aria-label="Next">
+<button type="button" class="mo-icon-button mo-icon-button--outlined" aria-label="Next">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

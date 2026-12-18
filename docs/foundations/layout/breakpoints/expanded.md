@@ -27,12 +27,12 @@ An expanded layout must change to compact or medium when a foldable folds, a tab
 
 ## Example
 
-The sidebar that sits in a fixed pane beside the page's text, from expanded:
+The supporting pane that sits in a fixed pane beside the page's text, from expanded:
 
 ```json
 {
   "@type": "WPSideBar",
-  "@id": "sidebar",
+  "@id": "supportingPane",
   "componentType": "StandardSideSheet",
   "text": "## Opening hours\n\n::block{#b4m9}"
 }
@@ -41,7 +41,7 @@ The sidebar that sits in a fixed pane beside the page's text, from expanded:
 ## Read more
 
 - [Overview](overview.md), [Compact](compact.md), [Medium](medium.md), and [Large and extra-large](large-extra-large.md), the other pages of this section
-- [Supporting pane](../canonical-examples/supporting-pane.md), for the sidebar beside the text
+- [Supporting pane](../canonical-examples/supporting-pane.md), for the supporting pane beside the text
 - [Expanded](https://m3.material.io/foundations/layout/breakpoints/expanded) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

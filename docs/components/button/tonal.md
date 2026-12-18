@@ -7,7 +7,7 @@ A tonal button, with `componentType: FilledTonalButton`, is a button on a contai
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `FilledTonalButton` |
-| Class | `mo-button` `mo-is-tonal` |
+| Class | `mo-button` `mo-button--tonal` |
 | Tokens | `--mo-comp-button-tonal-*` |
 
 ## HTML
@@ -15,7 +15,7 @@ A tonal button, with `componentType: FilledTonalButton`, is a button on a contai
 The site renders it as this HTML:
 
 ```html
-<a class="mo-button mo-is-tonal" href="/buy/pro/">Buy Pro</a>
+<a class="mo-button mo-button--tonal" href="/buy/pro/">Buy Pro</a>
 ```
 
 ## Tokens

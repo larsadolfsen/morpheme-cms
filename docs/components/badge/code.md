@@ -9,7 +9,7 @@ The HTML of a large badge with a count on a navigation item:
 ```html
 <a class="mo-nav-rail__item" href="/editor/comments/">
   <svg aria-hidden="true">…</svg>
-  <span class="mo-badge mo-is-large" aria-hidden="true">3</span>
+  <span class="mo-badge mo-badge--large" aria-hidden="true">3</span>
   Comments<span class="mo-visually-hidden">, 3 new</span>
 </a>
 ```
@@ -21,7 +21,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-badge` |
-| Variant classes | Small badge: `mo-is-small`<br>Large badge: `mo-is-large` |
+| Variant classes | Small badge: `mo-badge--small`<br>Large badge: `mo-badge--large` |
 | Tokens | `--mo-comp-badge-*` |
 
 ## Markup
@@ -29,7 +29,7 @@ Its names in the markup and the theme:
 A badge is a `span`, hidden from screen readers. The item it sits on says the same in text, so a screen reader reads it after the item's name:
 
 ```html
-<span class="mo-badge mo-is-small" aria-hidden="true"></span><span class="mo-visually-hidden">, new</span>
+<span class="mo-badge mo-badge--small" aria-hidden="true"></span><span class="mo-visually-hidden">, new</span>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -38,7 +38,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `span` with `mo-badge` and `mo-is-small` or `mo-is-large`, hidden with `aria-hidden="true"`
+1. Render a `span` with `mo-badge` and `mo-badge--small` or `mo-badge--large`, hidden with `aria-hidden="true"`
 2. Put the same count or status in text that is visually hidden, after the item's name
 3. Place the badge on the item it marks
 

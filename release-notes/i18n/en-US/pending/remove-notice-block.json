@@ -1,6 +1,0 @@
-{
-  "id": "remove-notice-block",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "The Notice block is removed from Insert; the site-wide banner takes its place"
-}

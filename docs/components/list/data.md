@@ -13,6 +13,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `@id` | Block | ID | Yes | A short ID from the editor, like `b7k3`. Never changes. The `id` column |
 | `componentType` | Block | Text | Yes | `StandardList` or `SegmentedList` |
 | `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
+| `supportingTextLines` | Block | Number | No | How many lines of supporting text a row shows before it's cut off: `1`, `2`, or `3`. The default is `2` |
 | `listMedia` | Block | Text | No | `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `numberOfItemsShown` | Block | Number | No | How many entries show before the **Show more** button, like `3` |
 | `columnSpan` | Block | Number | No | How many grid columns each row is wide. Without it, the full width |
@@ -83,13 +84,13 @@ A list reads the entry's `ListItem` and its `item`, as [Data model](../../develo
 | `video` | `item` | The leading media |
 | `disambiguatingDescription` | `item` | The overline |
 | `name` | `item` | The label text |
-| `description` | `item` | The supporting text |
+| `description` | `item` | The supporting text, cut off after the block's `supportingTextLines` |
 | `offers` | `item` | The trailing text: the price |
 | `url` | `item` | The whole row is a link to it |
 | `potentialAction` | `item` | One trailing icon button, or a menu when there are several |
 | `containerColor` | `ListItem` | The row's container color. The text and icons take the matching content color |
 
-The block's `listMedia` sets what leads a row with an image: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail. `breakpoints` can change it for larger windows. The block's `numberOfItemsShown` sets how many rows show before a **Show more** button, and `breakpoints` can change it, like 3 rows on a phone and 6 on a computer.
+The block's `supportingTextLines` sets how many lines of supporting text a row shows, and `breakpoints` can change it for larger windows. The rest of the text is cut off with an ellipsis where it shows, and the entry keeps it. The block's `listMedia` sets what leads a row with an image: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail. `breakpoints` can change it for larger windows. The block's `numberOfItemsShown` sets how many rows show before a **Show more** button, and `breakpoints` can change it, like 3 rows on a phone and 6 on a computer.
 
 Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 

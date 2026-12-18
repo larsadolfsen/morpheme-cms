@@ -1,6 +1,0 @@
-{
-  "id": "svg-file-check",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "The site check now fails on an SVG file with a script or a link to another site"
-}

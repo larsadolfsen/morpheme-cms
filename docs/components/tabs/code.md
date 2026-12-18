@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-tabs` |
-| Variant classes | Primary tabs: `mo-is-primary`<br>Secondary tabs: `mo-is-secondary` |
+| Variant classes | Primary tabs: `mo-tabs--primary`<br>Secondary tabs: `mo-tabs--secondary` |
 | Tokens | `--mo-comp-primary-navigation-tab-*`, `--mo-comp-secondary-navigation-tab-*` |
 
 ## Markup
@@ -32,7 +32,7 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Read the `mobile-menu` global, or the tabs block's entries. See [Data](data.md)
-2. For tabs that open pages, render a `nav` with `mo-tabs` and `mo-is-primary`, and each tab as an `a` with `aria-current="page"` on the open page
+2. For tabs that open pages, render a `nav` with `mo-tabs` and `mo-tabs--primary`, and each tab as an `a` with `aria-current="page"` on the open page
 3. For tabs that switch views on one screen, use `focusgroup="tablist nomemory"` with `focusgroupstart` on the selected tab, `aria-selected` on the selected tab, and `role="tabpanel"` with `aria-labelledby` on each panel. Hide the other panels with `hidden="until-found"`, and don't add `aria-controls`
 4. Scroll the row sideways when the tabs don't fit, and scroll the chosen tab into view
 
@@ -71,7 +71,7 @@ A new block can reuse the tabs' classes, so every theme styles it. A "Next steps
 3. Render it with the tabs' classes, and a class of the block's own:
 
 ```html
-<nav class="mo-tabs mo-is-primary mo-block-guide-steps" aria-label="Guide">
+<nav class="mo-tabs mo-tabs--primary mo-block-guide-steps" aria-label="Guide">
   <a href="/guide/prepare/" aria-current="page">Prepare</a>
 </nav>
 ```

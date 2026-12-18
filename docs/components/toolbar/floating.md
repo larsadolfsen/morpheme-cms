@@ -6,7 +6,7 @@ A floating toolbar is a rounded bar that floats over the content
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-toolbar` `mo-is-floating` |
+| Class | `mo-toolbar` `mo-toolbar--floating` |
 | Tokens | `--mo-comp-toolbar-floating-*`, `--mo-comp-toolbar-standard-*` |
 
 ## Example
@@ -14,9 +14,9 @@ A floating toolbar is a rounded bar that floats over the content
 The HTML of a floating toolbar:
 
 ```html
-<div class="mo-toolbar mo-is-floating" role="toolbar" aria-label="Image">
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Crop"><svg aria-hidden="true">…</svg></button>
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Alt text"><svg aria-hidden="true">…</svg></button>
+<div class="mo-toolbar mo-toolbar--floating" role="toolbar" aria-label="Image">
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Crop"><svg aria-hidden="true">…</svg></button>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Alt text"><svg aria-hidden="true">…</svg></button>
 </div>
 ```
 

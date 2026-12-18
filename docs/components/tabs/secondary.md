@@ -7,7 +7,7 @@ Secondary tabs, with `componentType: SecondaryTabs`, switch between related view
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `SecondaryTabs` |
-| Class | `mo-tabs` `mo-is-secondary` |
+| Class | `mo-tabs` `mo-tabs--secondary` |
 | Tokens | `--mo-comp-secondary-navigation-tab-*` |
 
 ## Example
@@ -15,7 +15,7 @@ Secondary tabs, with `componentType: SecondaryTabs`, switch between related view
 The HTML of secondary tabs:
 
 ```html
-<div class="mo-tabs mo-is-secondary" focusgroup="tablist nomemory" aria-label="Media">
+<div class="mo-tabs mo-tabs--secondary" focusgroup="tablist nomemory" aria-label="Media">
   <button type="button" class="mo-tabs__tab" id="images-tab" aria-selected="true" focusgroupstart>Images</button>
   <button type="button" class="mo-tabs__tab" id="videos-tab" aria-selected="false">Videos</button>
 </div>

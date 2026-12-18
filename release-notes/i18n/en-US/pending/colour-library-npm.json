@@ -1,6 +1,0 @@
-{
-  "id": "colour-library-npm",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "Updating to 0.19.9 needs npm once, because the colour library is now version 0.4: Morpheme shows the command to run"
-}

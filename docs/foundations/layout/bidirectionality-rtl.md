@@ -55,7 +55,7 @@ Mirror an icon that points a direction, like back, forward, and send. Some icons
 
 1. Set `dir` and `lang` on the `html` element from the page's `inLanguage`
 2. Write layout with logical properties: `margin-inline-start`, `padding-inline`, `inset-inline-end`, `text-align: start`
-3. Place a rail, a sidebar, or an icon on a leading or trailing side, never a left or a right one
+3. Place a rail, a supporting pane, or an icon on a leading or trailing side, never a left or a right one
 4. Flip a directional icon with `:dir(rtl)`, and leave the rest alone
 5. Keep the DOM in reading order, so focus follows the visual order in both directions
 
@@ -94,7 +94,7 @@ A page in Arabic, which a theme mirrors without changing a block:
 
 - How a site stores a page's language and direction, and how the `inLanguage` field reaches `dir`
 - Which icons have a mirrored version
-- The sidebar's side as leading or trailing, where a layout stores left or right today
+- The supporting pane's side as leading or trailing, where a layout stores left or right today
 
 ## Open questions
 

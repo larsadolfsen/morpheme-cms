@@ -39,13 +39,13 @@ The footer is a `footer` element, so it's the page's `contentinfo` landmark. Eac
     </div>
     <div class="mo-footer__bottom">
       <div class="mo-footer__legal">
-        <div class="mo-block-buttons"><a class="mo-button mo-is-text" href="/privacy-policy/">Privacy policy</a></div>
+        <div class="mo-block-buttons"><a class="mo-button mo-button--text" href="/privacy-policy/">Privacy policy</a></div>
       </div>
       <div class="mo-footer__settings">
         <span>© 2026 Harbor Café</span>
         <div class="mo-row mo-row-wrap">
-          <button type="button" class="mo-button mo-is-text">Cookie settings</button>
-          <div class="mo-button-group mo-is-connected" role="radiogroup" aria-label="Color scheme">…</div>
+          <button type="button" class="mo-button mo-button--text">Cookie settings</button>
+          <div class="mo-button-group mo-button-group--connected" role="radiogroup" aria-label="Color scheme">…</div>
         </div>
       </div>
     </div>

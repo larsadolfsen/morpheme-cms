@@ -6,7 +6,7 @@ A standard icon button shows only its icon, with no container, for actions that 
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-icon-button` `mo-is-standard` |
+| Class | `mo-icon-button` `mo-icon-button--standard` |
 | Tokens | `--mo-comp-icon-button-standard-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A standard icon button shows only its icon, with no container, for actions that 
 The HTML of a standard icon button:
 
 ```html
-<button type="button" class="mo-icon-button mo-is-standard" aria-label="Share on LinkedIn">
+<button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Share on LinkedIn">
   <svg aria-hidden="true">…</svg>
 </button>
 ```
