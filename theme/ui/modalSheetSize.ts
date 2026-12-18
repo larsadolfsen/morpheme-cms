@@ -1,7 +1,7 @@
 import { animate } from 'motion';
 import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
-import { modalRestAfterDrag, modalStartHeight } from '@morphemecms/cms/lib/sheet-stops.mjs';
+import { modalRestAfterDrag, modalRestOnTap, modalStartHeight } from '@morphemecms/cms/lib/sheet-stops.mjs';
 
 export type ModalSheetSize = {
   managed: () => boolean;
@@ -15,10 +15,11 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
   const header = panel.querySelector<HTMLElement>('.mo-is-bottom .mo-sheet__header');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = matchMedia(atLeast('medium'));
-  const own = dialog.classList.contains('mo-sheet__fit') || dialog.classList.contains('mo-sheet__full');
-  const managed = () => !own && !wide.matches;
+  const managed = () => !wide.matches;
 
   let sizes: { start: number; full: number } | undefined;
+  let rests: number | undefined;
+  let draggedAt = -Infinity;
   let anim: { stop: () => void } | undefined;
   let run = 0;
 
@@ -40,13 +41,17 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
   }
 
   function settle(px: number) {
+    rests = px;
+    const full = !!sizes && px >= sizes.full - 1;
     dialog.style.height = `${px}px`;
-    panel.toggleAttribute('data-full', !!sizes && px >= sizes.full - 1);
+    panel.toggleAttribute('data-full', full);
+    handle?.setAttribute('aria-expanded', String(full));
     delete panel.dataset.moving;
   }
 
   async function go(px: number) {
     const id = ++run;
+    rests = px;
     anim?.stop();
     const from = dialog.offsetHeight;
     if (reduce || from === px) return settle(px);
@@ -62,9 +67,11 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
   }
 
   function open() {
+    handle?.toggleAttribute('inert', !managed());
     if (!managed()) return;
     sizes = measure();
     panel.setAttribute('data-sized', '');
+    dialog.style.maxHeight = 'var(--mo-comp-bottom-sheet-visual-height, none)';
     run++;
     settle(sizes.start);
   }
@@ -73,9 +80,12 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     run++;
     anim?.stop();
     drag = pending = undefined;
-    sizes = undefined;
+    sizes = rests = undefined;
+    handle?.toggleAttribute('inert', true);
     for (const name of ['data-sized', 'data-full', 'data-moving']) panel.removeAttribute(name);
     dialog.style.height = '';
+    dialog.style.maxHeight = '';
+    handle?.removeAttribute('aria-expanded');
     panel.style.transform = '';
   }
 
@@ -105,6 +115,7 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
   function end() {
     pending = undefined;
     if (!drag || !sizes) return;
+    draggedAt = performance.now();
     const { raw, v } = drag;
     drag = undefined;
     const rest = modalRestAfterDrag(sizes.start, sizes.full, raw, v);
@@ -121,7 +132,7 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
   for (const el of [handle, header]) {
     el?.addEventListener('pointerdown', (e) => {
       const target = e.target as Element;
-      if (!managed() || !sizes || e.button !== 0 || target.closest('button, a')) return;
+      if (!managed() || !sizes || e.button !== 0 || (target.closest('button, a') && !target.closest('[data-bottom-sheet-handle]'))) return;
       pending = { y: e.clientY };
       el.setPointerCapture(e.pointerId);
     });
@@ -136,6 +147,11 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     el?.addEventListener('pointerup', end);
     el?.addEventListener('pointercancel', end);
   }
+
+  handle?.addEventListener('click', (e) => {
+    if (e.timeStamp - draggedAt < 300 || !managed() || !sizes || rests === undefined) return;
+    go(modalRestOnTap(sizes.start, sizes.full, rests) === 'full' ? sizes.full : sizes.start);
+  });
 
   content?.addEventListener('touchstart', (e) => {
     if (managed() && sizes && e.touches.length === 1) pending = { y: e.touches[0].clientY };
