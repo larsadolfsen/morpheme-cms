@@ -37,7 +37,6 @@ import { AccountRow } from './AccountRow';
 import Screen from './Screen';
 import {
   ImageCarousel,
-  InputChip,
   Choice,
   Filters,
   ChoiceListItem,
@@ -52,10 +51,11 @@ import {
   ColorSwatches,
   IconSwatches,
   useAtLeast,
-  ChipSet,
 } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import Button from '@theme/ui/Button';
 import Switch from '@theme/ui/Switch';
@@ -688,9 +688,7 @@ export function Blocks({ files }: { files: RepoFile[] }) {
       {chips.length > 0 && (
         <ChipSet label={t.library.filter}>
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}
@@ -1573,9 +1571,7 @@ export function List({
       {!appTab && chips.length > 0 && (
         <ChipSet label={t.library.filter}>
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}

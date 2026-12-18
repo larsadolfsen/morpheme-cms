@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { config } from '@site/editor';
-import { Dialog, atLeastNow } from './ui';
+import { atLeastNow } from './ui';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
+import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { usePane } from './PaneHost';
 import type { RepoFile } from './github';
 import { t } from './i18n';
@@ -103,7 +104,13 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
 
   return (
     <>
-      <Dialog ref={dialog} tabIndex={-1} aria-label={t.ownList.new} onClose={onClose} className="mo-editor-quiet-focus">
+      <dialog
+        ref={dialog}
+        tabIndex={-1}
+        aria-label={t.ownList.new}
+        onClose={onClose}
+        className={`${siteDialogModalClass} mo-editor-quiet-focus`}
+      >
         {!inPane && (
           <form
             method="dialog"
@@ -112,19 +119,24 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
               create();
             }}
           >
-            <h2 className="mo-type-headline-small mo-editor-dialog-title">{t.ownList.new}</h2>
-            {nameField}
-            <div className="mo-editor-dialog-actions">
-              <Button kind="text" type="button" onClick={() => closeIt()}>
-                {t.common.cancel}
-              </Button>
-              <Button kind="text" type="submit">
-                {t.ownList.make}
-              </Button>
-            </div>
+            <SiteDialog
+              headline={t.ownList.new}
+              actions={
+                <>
+                  <Button kind="text" type="button" onClick={() => closeIt()}>
+                    {t.common.cancel}
+                  </Button>
+                  <Button kind="text" type="submit">
+                    {t.ownList.make}
+                  </Button>
+                </>
+              }
+            >
+              {nameField}
+            </SiteDialog>
           </form>
         )}
-      </Dialog>
+      </dialog>
       {pane.portal}
     </>
   );

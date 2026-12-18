@@ -4,7 +4,6 @@ import { ask } from './ask';
 import { CreateFab } from './CreateFab';
 import Screen from './Screen';
 import {
-  InputChip,
   Choice,
   Group,
   listClass,
@@ -17,10 +16,11 @@ import {
   SheetBody,
   ProblemNote,
   atLeastNow,
-  ChipSet,
 } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
@@ -413,9 +413,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
       />
       {tab === 'redirects' && shownPage && (
         <ChipSet label={t.library.filter}>
-          <InputChip removeLabel={t.library.removeFilter(pageName)} onRemove={() => setPage('')}>
-            {pageName}
-          </InputChip>
+          <Chip kind="input" removeLabel={t.library.removeFilter(pageName)} onRemove={() => setPage('')} label={pageName} />
         </ChipSet>
       )}
       {problem && <ProblemNote>{problem}</ProblemNote>}

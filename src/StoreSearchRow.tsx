@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react';
-import { Filters, InputChip, SearchRow, useKept, ChipSet } from './ui';
+import { Filters, SearchRow, useKept } from './ui';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import { sortChoice, type Sort } from './storeSort';
 import { t } from './i18n';
 
@@ -53,9 +55,7 @@ export function StoreSearchRow({
       {shown.length > 0 && (
         <ChipSet label={t.library.filter}>
           {shown.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}
