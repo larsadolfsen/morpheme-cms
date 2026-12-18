@@ -20,7 +20,7 @@ const anchorOf = (node: EventTarget | null) => (node instanceof Element ? node.c
 const tipOf = (anchor: HTMLElement) => anchor.querySelector<HTMLElement>(':scope > .mo-tooltip[popover]');
 const within = (anchor: HTMLElement, node: EventTarget | null) => node instanceof Node && anchor.contains(node);
 
-export function placeTooltip(anchor: HTMLElement, tip: HTMLElement) {
+function placeTooltip(anchor: HTMLElement, tip: HTMLElement) {
   if (placedByCss) return;
   const at = anchor.getBoundingClientRect();
   const rich = tip.classList.contains('mo-is-rich');
@@ -38,7 +38,7 @@ function show(anchor: HTMLElement) {
   if (shown === anchor) return;
   hide();
   const tip = tipOf(anchor);
-  if (!tip?.showPopover || tip.matches(':popover-open') || !anchor.isConnected) return;
+  if (!tip || tip.matches(':popover-open') || !anchor.isConnected) return;
   try {
     tip.showPopover();
   } catch {
