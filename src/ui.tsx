@@ -55,7 +55,6 @@ import {
   SiteLoadingIndicator,
   SiteCircularProgressIndicator,
   SiteSearchBar,
-  SiteSearchBarButton,
   SiteNavigationDrawer,
   SiteNavigationRail,
   SiteNavigationRailItem,
@@ -68,13 +67,11 @@ import {
   siteNavigationDrawerBleedClass,
   siteNavigationDrawerDialogClass,
   siteFocusNavigationDrawerItem,
-  SiteButtonGroup,
   SiteRadioButton,
   SiteSideSheet,
   siteSheetLeft,
   SiteSettingRow,
   SiteTextField,
-  SiteToolbar,
   SiteAppBar,
   SiteTextFieldButton,
   SiteTimePicker,
@@ -85,7 +82,7 @@ import {
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
-import { InEditor, type ButtonKind, type IconButtonKind } from './standard/view';
+import { InEditor, type IconButtonKind } from './standard/view';
 import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
 import { filterIconNames, ICON_CATEGORIES, iconLabel, inIconCategory } from '../lib/materialIcon.mjs';
 import { countries, countryName, dialCodes, flagOf, regionOf } from './countries';
@@ -103,40 +100,6 @@ import { scoreOf } from '../lib/score.mjs';
 import { useFocus } from './focus';
 import { ListItem, ListItemLeadingIcon } from '@theme/ui/List';
 import { statusTones, toneOf } from './editor/components/ScoreRing';
-
-export type { ButtonKind };
-export type ButtonSize = 'small';
-
-type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
-  kind?: ButtonKind;
-  size?: ButtonSize;
-  tone?: 'error';
-  icon?: Icon;
-  busy?: boolean;
-  type?: 'button' | 'submit';
-};
-
-export function Button({ icon: Glyph, className, children, ...rest }: ButtonProps) {
-  return (
-    <SiteButton icon={Glyph && <Glyph />} className={className} {...rest}>
-      {children}
-    </SiteButton>
-  );
-}
-
-export function LinkButton({
-  icon: Glyph,
-  className,
-  href = '',
-  children,
-  ...rest
-}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'type'> & { kind?: ButtonKind; size?: ButtonSize; icon?: Icon }) {
-  return (
-    <SiteButton href={href} icon={Glyph && <Glyph />} className={className} {...rest}>
-      {children}
-    </SiteButton>
-  );
-}
 
 type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> & {
   icon: Icon | string;
@@ -273,24 +236,6 @@ export function ToolbarButton({
       )}
       {tooltip.tip}
     </>
-  );
-}
-
-export function Toolbar({
-  ref,
-  label,
-  className,
-  children,
-}: {
-  ref?: Ref<HTMLDivElement>;
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <SiteToolbar ref={ref} label={label} kind="docked" className={className}>
-      {children}
-    </SiteToolbar>
   );
 }
 
@@ -641,7 +586,7 @@ function ColorSheet({
         done={s.use}
         start={
           onLock && (
-            <Button
+            <SiteButton
               kind="outlined"
               onClick={() => {
                 onLock(color);
@@ -649,7 +594,7 @@ function ColorSheet({
               }}
             >
               {s.useAndLock}
-            </Button>
+            </SiteButton>
           )
         }
       />
@@ -807,33 +752,6 @@ export function SearchBar({
       }}
       value={value}
       onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
-    />
-  );
-}
-
-export function SearchBarButton({
-  label,
-  open,
-  keys,
-  onOpen,
-  className = '',
-}: {
-  label: string;
-  open: boolean;
-  keys?: string;
-  onOpen: (button: HTMLButtonElement) => void;
-  className?: string;
-}) {
-  return (
-    <SiteSearchBarButton
-      label={label}
-      className={className}
-      aria-expanded={open}
-      aria-keyshortcuts={keys}
-      data-search-bar-button=""
-      data-keeps-block=""
-      onMouseDown={(e: MouseEvent) => e.preventDefault()}
-      onClick={(e: MouseEvent<HTMLButtonElement>) => onOpen(e.currentTarget)}
     />
   );
 }
@@ -1135,9 +1053,9 @@ export function IconPicker({
           </div>
           {hits.length > shown && (
             <div ref={more} className="mo-editor-icon-picker-more">
-              <Button kind="text" onClick={() => setShown((n) => n + PAGE)}>
+              <SiteButton kind="text" onClick={() => setShown((n) => n + PAGE)}>
                 {t.forms.showMoreIcons}
-              </Button>
+              </SiteButton>
             </div>
           )}
           {searching && !loading && hits.every((o) => !o.value) && (
@@ -1157,56 +1075,15 @@ export function ImagePick({ id, src, onPick, onRemove }: { id?: string; src?: st
   return (
     <div className="mo-row mo-editor-image-pick">
       {safeImageSrc(src) && <img src={safeImageSrc(src)} alt="" className="mo-keep mo-editor-image-pick-thumb" />}
-      <Button id={id} kind="outlined" onClick={onPick}>
+      <SiteButton id={id} kind="outlined" onClick={onPick}>
         {src ? t.forms.changeImage : t.forms.pickImage}
-      </Button>
+      </SiteButton>
       {src && onRemove && (
-        <Button kind="text" onClick={onRemove}>
+        <SiteButton kind="text" onClick={onRemove}>
           {t.common.remove}
-        </Button>
+        </SiteButton>
       )}
     </div>
-  );
-}
-
-export function FoldList({ ref, children }: { ref?: Ref<HTMLUListElement>; children: ReactNode }) {
-  return (
-    <ul ref={ref} className={segmentedListClass}>
-      {children}
-    </ul>
-  );
-}
-
-export function FoldItem({
-  title,
-  open,
-  onToggle,
-  tools,
-  children,
-}: {
-  title: string;
-  open: boolean;
-  onToggle: () => void;
-  tools?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <ListItem
-      onClick={onToggle}
-      aria-expanded={open}
-      leading={
-        <MaterialIcon
-          name="keyboard_arrow_right"
-          size={20}
-          className={`mo-keep mo-editor-fold-arrow ${open ? 'mo-editor-fold-arrow-open' : ''}`}
-        />
-      }
-      headline={title}
-      truncate
-      actions={tools && <span className="mo-keep mo-editor-fold-tools">{tools}</span>}
-    >
-      {open && <div className="mo-editor-rhythm-200 mo-editor-reveal mo-editor-fold-body">{children}</div>}
-    </ListItem>
   );
 }
 
@@ -1335,9 +1212,9 @@ export function MultiChoice({
           </InputChip>
         ))}
         {!full && (
-          <Button
+          <SiteButton
             kind="text"
-            icon={materialIcon('add')}
+            icon="add"
             aria-haspopup="dialog"
             onClick={() => {
               setQuery('');
@@ -1345,7 +1222,7 @@ export function MultiChoice({
             }}
           >
             {add ?? t.forms.add}
-          </Button>
+          </SiteButton>
         )}
       </div>
       <BottomSheet ref={dialog} aria-label={label} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
@@ -1505,30 +1382,6 @@ export function ChoiceTile({
   );
 }
 
-export function ConnectedButtons<T extends string>({
-  label,
-  value,
-  options,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string; icon?: Icon }[];
-  disabled?: boolean;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <SiteButtonGroup kind="connected" label={label} selection="required" value={[value]} onChange={([v]) => v && onChange(v as T)}>
-      {options.map(({ value: v, label: name, icon: Glyph }) => (
-        <SiteButton key={v} kind="filled" value={v} icon={Glyph && <Glyph />} disabled={disabled}>
-          {name}
-        </SiteButton>
-      ))}
-    </SiteButtonGroup>
-  );
-}
-
 export function ChoiceCards<T extends string>({
   label,
   hint,
@@ -1563,36 +1416,6 @@ export function ChoiceCards<T extends string>({
 }
 
 export const subListClass = siteListClass;
-
-export function UnfoldButton({
-  open,
-  count,
-  label,
-  title,
-  className = '',
-  onClick,
-}: {
-  open: boolean;
-  count: number;
-  label: string;
-  title: string;
-  className?: string;
-  onClick: () => void;
-}) {
-  return (
-    <SiteButton
-      kind="text"
-      trailingIcon={open ? <MaterialIcon name="keyboard_arrow_up" /> : <MaterialIcon name="keyboard_arrow_down" />}
-      aria-expanded={open}
-      aria-label={t.library.unfoldName(count, label)}
-      title={title}
-      className={`mo-keep ${className}`}
-      onClick={onClick}
-    >
-      {count}
-    </SiteButton>
-  );
-}
 
 export function Option({
   selected = false,
@@ -2016,12 +1839,12 @@ export function SheetActions({
       <SiteDivider />
       <div className="mo-row mo-editor-sheet-actions">
         {start}
-        <Button kind="outlined" className="mo-editor-push-end" onClick={onCancel}>
+        <SiteButton kind="outlined" className="mo-editor-push-end" onClick={onCancel}>
           {cancel ?? t.common.cancel}
-        </Button>
-        <Button disabled={disabled} onClick={onDone}>
+        </SiteButton>
+        <SiteButton disabled={disabled} onClick={onDone}>
           {done}
-        </Button>
+        </SiteButton>
       </div>
     </div>
   );
@@ -2392,37 +2215,26 @@ export function FoldSection({
   children: ReactNode;
 }) {
   const id = useId();
-  if (fixed) open = true;
   return (
     <section ref={ref} aria-labelledby={`${id}-title`} data-fold-section="" className="mo-editor-fold-section">
       {fixed ? (
-        <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
-          {title}
-        </h2>
+        <>
+          <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
+            {title}
+          </h2>
+          <div className="mo-editor-rhythm-300 mo-editor-section-body">{children}</div>
+        </>
       ) : (
         <SiteList expand kind="standard" aria-label={title}>
           <SiteListItem
             expand
             expandOpen={open}
-            expandToggle={{ label: title, onToggle }}
-            expandProps={{
-              onClick: (e: MouseEvent<HTMLElement>) => {
-                const target = e.target instanceof Element ? e.target : null;
-                if (target?.closest('.mo-list__item-expand-summary') && !target.closest('.mo-list__item-expand-button')) onToggle();
-              },
-            }}
+            expandToggle={{ label: title, onToggle, row: true }}
             headline={<span id={`${id}-title`}>{title}</span>}
           >
-            <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
-              {children}
-            </div>
+            <div className="mo-editor-rhythm-300 mo-editor-section-body">{children}</div>
           </SiteListItem>
         </SiteList>
-      )}
-      {fixed && (
-        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-section-body">
-          {children}
-        </div>
       )}
       <SiteDivider />
     </section>
@@ -2443,7 +2255,6 @@ export type Check = { ok: boolean; text: string; fix?: string };
 export { scoreOf };
 
 export function CheckList({ title, items }: { title?: string; items: Check[] }) {
-  const [open, setOpen] = useState<string | null>(null);
   const ring = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -2462,35 +2273,19 @@ export function CheckList({ title, items }: { title?: string; items: Check[] }) 
     const own = statusTones[ok ? 'good' : 'bad'];
     return <MaterialIcon name={own.icon} size={20} className={`mo-keep ${own.mark}`} />;
   };
-  const row = (item: Check) => {
-    const shown = open === item.text;
-    const text = (
-      <span className="mo-fill">
-        <span className="mo-visually-hidden">{`${item.ok ? t.common.check.ok : t.common.check.notOk}: `}</span>
-        {item.text}
-      </span>
-    );
-    return item.fix ? (
-      <ListItem
-        key={item.text}
-        onClick={() => setOpen(shown ? null : item.text)}
-        aria-expanded={shown}
-        leading={mark(item.ok)}
-        headline={text}
-        trailing={
-          <MaterialIcon
-            name="keyboard_arrow_down"
-            size={20}
-            className={`mo-keep mo-editor-fold-arrow ${shown ? 'mo-editor-arrow-flipped' : ''}`}
-          />
-        }
-      >
-        {shown && <p className="mo-editor-reveal mo-editor-check-fix">{item.fix}</p>}
-      </ListItem>
-    ) : (
-      <ListItem key={item.text} leading={mark(item.ok)} headline={text} />
-    );
-  };
+  const row = (item: Check) => (
+    <ListItem
+      key={item.text}
+      leading={mark(item.ok)}
+      headline={
+        <span className="mo-fill">
+          <span className="mo-visually-hidden">{`${item.ok ? t.common.check.ok : t.common.check.notOk}: `}</span>
+          {item.text}
+        </span>
+      }
+      supporting={item.fix}
+    />
+  );
   return (
     <div>
       <div className="mo-stack mo-editor-score">
@@ -3520,9 +3315,9 @@ export function Filters({
           <div className="mo-keep">
             <SiteDivider />
             <div className="mo-row mo-row-end mo-editor-sheet-footer">
-              <Button kind="text" disabled={!selected} onClick={onClearAll}>
+              <SiteButton kind="text" disabled={!selected} onClick={onClearAll}>
                 {clearAll}
-              </Button>
+              </SiteButton>
             </div>
           </div>
         )}

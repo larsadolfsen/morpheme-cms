@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
-import { Button, EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass, type TabChoice } from './ui';
+import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass, type TabChoice } from './ui';
+import Button from '@theme/ui/Button';
 import { pagesWith } from './BlockSettings';
 import { ConflictError, type Change, type RepoFile } from './github';
 import { cookieChanges, inCookieList } from './cookieList';

@@ -331,7 +331,7 @@
     color: var(--mo-sys-color-on-tertiary-container);
   }
 
-  /* The icon picker, the image pick, a fold of the form (FoldItem) and the chips. */
+  /* The icon picker, the image pick and the chips. */
   .mo-editor-icon-picker-panel,
   .mo-editor-icon-picker-search,
   .mo-editor-icon-picker-grid,
@@ -379,29 +379,6 @@
   .mo-editor-media-panel-actions {
     flex-wrap: wrap;
     gap: var(--mo-ref-space-100);
-  }
-  .mo-editor-fold-arrow {
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .mo-editor-fold-arrow {
-      transition: rotate var(--mo-sys-motion-spring-default-spatial);
-    }
-  }
-  .mo-editor-fold-arrow-open {
-    rotate: 90deg;
-  }
-  .mo-editor-arrow-flipped {
-    rotate: 180deg;
-  }
-  .mo-editor-fold-tools {
-    display: flex;
-    padding-inline-end: var(--mo-ref-space-200);
-  }
-  .mo-editor-fold-body {
-    padding-inline: var(--mo-ref-space-200);
-    padding-block-start: var(--mo-ref-space-50);
-    padding-block-end: var(--mo-ref-space-200);
   }
   .mo-editor-sheet-chips,
   .mo-editor-chip-row {
@@ -589,12 +566,6 @@
   }
   .mo-editor-check-bad-mark {
     color: var(--mo-comp-editor-status-bad);
-  }
-  .mo-editor-check-fix {
-    padding-inline: var(--mo-ref-space-200);
-    padding-inline-start: var(--mo-ref-space-600);
-    padding-block-end: var(--mo-ref-space-150);
-    color: var(--mo-sys-color-on-surface-variant);
   }
   .mo-editor-score {
     --mo-comp-stack-gap: var(--mo-ref-space-150);

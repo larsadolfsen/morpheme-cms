@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { connect } from './storeConnection';
-import { Button, EmptyNote, Notice } from './ui';
+import { EmptyNote, Notice } from './ui';
+import Button from '@theme/ui/Button';
 import { t } from './i18n';
 
 export function StoreConnectNotice({ mayChange, onConnected }: { mayChange: boolean; onConnected: () => void }) {
