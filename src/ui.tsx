@@ -91,7 +91,7 @@ import {
   setUpFabMenu,
   siteRipples,
 } from './themeUi';
-import AnchoredMenu from '@theme/ui/AnchoredMenu';
+import { Menu } from '@theme/ui/Menu';
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
@@ -3810,13 +3810,13 @@ function ChoiceMenu<T extends string>({
           {chosen ? chosen.label : empty}
         </span>
       </ChoiceField>
-      <AnchoredMenu anchor={anchor} label={title} onClose={() => setAnchor(null)}>
+      <Menu anchor={anchor} label={title} onClose={() => setAnchor(null)}>
         {options.map((o) => (
           <MenuItem key={o.value} selected={o.value === value} onClick={() => onChange(o.value)}>
             {o.label}
           </MenuItem>
         ))}
-      </AnchoredMenu>
+      </Menu>
     </>
   );
 }

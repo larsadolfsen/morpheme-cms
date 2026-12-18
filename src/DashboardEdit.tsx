@@ -11,7 +11,7 @@ import type { Placement, StoredDashboard } from './dashboard.mjs';
 import { cardAt, moveBy, moveOnto } from './dashboardMoves.mjs';
 import type { RepoFile } from './github';
 import { SiteCard, SiteMenuDivider, siteCardClass } from './themeUi';
-import AnchoredMenu from '@theme/ui/AnchoredMenu';
+import { Menu } from '@theme/ui/Menu';
 import { Button, IconButton, MenuItem } from './ui';
 import { materialIcon } from './icon';
 
@@ -252,7 +252,7 @@ export function EditableCards({
           );
         })}
       </div>
-      <AnchoredMenu
+      <Menu
         anchor={menu?.anchor ?? null}
         label={open ? t.dashboard.cardMenu(open.definition.label) : t.dashboard.edit}
         onClose={() => setMenu(null)}
@@ -280,7 +280,7 @@ export function EditableCards({
             </MenuItem>
           </>
         )}
-      </AnchoredMenu>
+      </Menu>
     </>
   );
 }

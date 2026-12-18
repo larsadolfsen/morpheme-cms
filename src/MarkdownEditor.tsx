@@ -50,7 +50,7 @@ import { cropView } from './CropView';
 import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
-import AnchoredMenu from '@theme/ui/AnchoredMenu';
+import { Menu } from '@theme/ui/Menu';
 import { atLeastNow, MenuDivider, MenuItem, Toolbar, ToolbarButton } from './ui';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
@@ -3474,7 +3474,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           </div>
         </div>
       </Toolbar>
-      <AnchoredMenu keepFocus anchor={moreAt} label={t.text.more} onClose={() => setMoreAt(null)}>
+      <Menu keepFocus anchor={moreAt} label={t.text.more} onClose={() => setMoreAt(null)}>
         {moreContext.map(moreRows)}
         {moreContext.length > 0 && moreMain.length > 0 && <MenuDivider />}
         {moreMain.map(moreRows)}
@@ -3499,8 +3499,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
             {t.app.viewOnSite}
           </MenuItem>
         )}
-      </AnchoredMenu>
-      <AnchoredMenu keepFocus anchor={alignAt} label={t.text.alignment} onClose={() => setAlignAt(null)}>
+      </Menu>
+      <Menu keepFocus anchor={alignAt} label={t.text.alignment} onClose={() => setAlignAt(null)}>
         {(Object.keys(ALIGN_FACES) as Align[]).map((align) => (
           <MenuItem
             key={align}
@@ -3514,8 +3514,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
             {alignLabel(align)}
           </MenuItem>
         ))}
-      </AnchoredMenu>
-      <AnchoredMenu keepFocus anchor={colorAt} label={t.text.color} onClose={() => setColorAt(null)}>
+      </Menu>
+      <Menu keepFocus anchor={colorAt} label={t.text.color} onClose={() => setColorAt(null)}>
         {TEXT_COLORS.map((name) => (
           <MenuItem key={name} selected={active.includes(colorClass(name))} onClick={() => color(name)}>
             <span className={colorClass(name)}>{t.text.colors[name as keyof typeof t.text.colors]}</span>
@@ -3524,8 +3524,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         <MenuItem selected={!active.includes('textColor')} onClick={() => color(null)}>
           <span className="mo-editor-on-surface">{t.text.noColor}</span>
         </MenuItem>
-      </AnchoredMenu>
-      <AnchoredMenu
+      </Menu>
+      <Menu
         keepFocus
         anchor={kindsAt?.at ?? null}
         label={kindsAt?.group === 'list' ? t.text.list : t.text.kind}
@@ -3547,7 +3547,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
               {LIST_FACES[kind].label}
             </MenuItem>
           ))}
-      </AnchoredMenu>
+      </Menu>
       <div
         ref={root}
         className={`mo-editor-text mo-prose mo-editor-text-area ${short ? 'mo-editor-text-short' : ''} ${spaced ? 'mo-editor-spaced' : ''}`}

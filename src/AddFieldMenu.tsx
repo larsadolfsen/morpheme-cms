@@ -1,6 +1,6 @@
 import { KINDS } from '../lib/ownList.mjs';
 import { t } from './i18n';
-import AnchoredMenu from '@theme/ui/AnchoredMenu';
+import { Menu } from '@theme/ui/Menu';
 import { MenuItem } from './ui';
 import { materialIcon, type IconComponent as Icon } from './icon';
 
@@ -23,7 +23,7 @@ export default function AddFieldMenu({
   onClose: () => void;
 }) {
   return (
-    <AnchoredMenu anchor={anchor} label={t.ownList.addField} onClose={onClose}>
+    <Menu anchor={anchor} label={t.ownList.addField} onClose={onClose}>
       {KINDS.map((k: { id: string }) => (
         <MenuItem
           key={k.id}
@@ -36,6 +36,6 @@ export default function AddFieldMenu({
           {t.ownList[k.id as 'icon']}
         </MenuItem>
       ))}
-    </AnchoredMenu>
+    </Menu>
   );
 }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { materialIcon } from './icon';
 import { t } from './i18n';
-import AnchoredMenu from '@theme/ui/AnchoredMenu';
+import { Menu } from '@theme/ui/Menu';
 import { MenuDivider, MenuItem } from './ui';
 import { buttonList, type Button } from './standard/buttons/fields';
 import type { Field } from './schema';
@@ -44,7 +44,7 @@ export default function ButtonMenu({
     if (picked !== null) onChange({ to: value, open: picked });
   };
   return (
-    <AnchoredMenu keepFocus anchor={anchor} label={t.blocks.buttons.button} onClose={onClose}>
+    <Menu keepFocus anchor={anchor} label={t.blocks.buttons.button} onClose={onClose}>
       <MenuItem icon={materialIcon('add_link')} selected={to === 'page'} onClick={() => void page()}>
         {t.blocks.buttons.menuPage}
       </MenuItem>
@@ -86,6 +86,6 @@ export default function ButtonMenu({
       >
         {t.blocks.buttons.menuRemove}
       </MenuItem>
-    </AnchoredMenu>
+    </Menu>
   );
 }
