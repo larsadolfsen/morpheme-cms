@@ -41,6 +41,8 @@ The ripple reads the document's pointer events, so a component doesn't call it. 
 | [Card](../../components/card/overview.md) | A card that is a link or a button |
 | [Date picker](../../components/date-picker/overview.md), [time picker](../../components/time-picker/overview.md) | A day, a year, a menu item, the period button |
 
+A container is never pressed as a whole: an app bar, a badge, a dialog, a menu, a sheet, and a tab bar draw no ripple of their own. The buttons, items, and tabs inside them do.
+
 ## How it acts
 
 1. A press on a listed component starts a wave at the pointer. A key press that activates a component with a visible focus ring starts it in the middle
@@ -96,7 +98,7 @@ A component that the ripple acts on has `position: relative`, so the layer can s
 
 ## What's missing
 
-- Which components inherit the pressed state, as Material 3 lists them: app bars, badges, dialogs, menus as a whole, sheets, and tabs as a whole don't, but their actionable parts do
+None.
 
 ## Open questions
 
