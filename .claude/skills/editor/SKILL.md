@@ -55,6 +55,8 @@ The editor's main menu:
 
 A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/redirects.md) and [Link checker](../../../docs/apps/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
+An app's page has a **Usage** list: every page, layout, template and app that uses it, each a link. Remove and Turn off are disabled while the list isn't empty, and say what to change. See [In use](../../../docs/develop/apps.md#install).
+
 ## Window sizes
 
 You edit every window size, mobile first. A window-size switcher above the page starts at compact, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.
