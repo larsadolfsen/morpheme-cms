@@ -36,7 +36,6 @@ import { ConflictError, type RepoFile, type Viewer } from './github';
 import { AccountRow } from './AccountRow';
 import Screen from './Screen';
 import {
-  ImageCarousel,
   Choice,
   Filters,
   ChoiceListItem,
@@ -54,6 +53,7 @@ import {
 } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
+import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import ButtonGroup from '@theme/ui/ButtonGroup';
@@ -517,7 +517,7 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
       {of.screenshots.length > 0 && (
         <section className="mo-editor-library-section">
           <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
-          <ImageCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
+          <ScreenshotCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
         </section>
       )}
       {description && (
