@@ -2563,38 +2563,6 @@ export function IconSwatches({ icons, label }: { icons: string[]; label: string 
   );
 }
 
-export function ChoiceRow({
-  selected,
-  headline,
-  supporting,
-  trailing,
-  lines,
-  onClick,
-}: {
-  selected: boolean;
-  headline: ReactNode;
-  supporting?: ReactNode;
-  trailing?: ReactNode;
-  lines?: 3;
-  onClick: () => void;
-}) {
-  return (
-    <ListItem
-      onClick={onClick}
-      aria-pressed={selected}
-      headline={headline}
-      supporting={supporting}
-      lines={lines}
-      trailing={
-        <span className="mo-row mo-editor-choice-row">
-          {trailing}
-          <MaterialIcon name="check" size={20} className={`mo-keep ${selected ? 'mo-editor-accent-text' : 'mo-editor-invisible'}`} />
-        </span>
-      }
-    />
-  );
-}
-
 export const standardListClass = siteListClasses('standard');
 
 export const segmentedListClass = siteListClasses('segmented');

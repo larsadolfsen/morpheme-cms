@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import ChoiceRows from '@theme/ui/ChoiceRows';
 import Screen from './Screen';
 import EditorFooter from './EditorFooter';
 import { MainDrawerSample } from './MainDrawerParts';
@@ -59,7 +60,6 @@ import {
   ColorTiles,
   ColorWheel,
   ColorsPreview,
-  ChoiceRow,
   IconSwatches,
   ListItem,
   MenuRow,
@@ -789,19 +789,19 @@ export default function Parts({ env }: { env: Env }) {
               />
             </Part>
 
-            <Part name="ChoiceRow, IconSwatches" use={use.choiceRow}>
-              <Group>
-                {iconPacks.slice(0, 2).map((x, i) => (
-                  <ChoiceRow
-                    key={x.id}
-                    selected={placement === (i ? 'list' : 'top')}
-                    trailing={x.samples.length ? <IconSwatches icons={x.samples} label={t.library.iconPackSamples(x.name)} /> : undefined}
-                    onClick={() => setPlacement(i ? 'list' : 'top')}
-                    headline={x.name}
-                    supporting={t.library.iconPackByline(x.author, x.license)}
-                  />
-                ))}
-              </Group>
+            <Part name="ChoiceRows, IconSwatches" use={use.choiceRow}>
+              <ChoiceRows
+                label={sample.placement}
+                className="mo-editor-section"
+                value={placement}
+                onChange={setPlacement}
+                rows={iconPacks.slice(0, 2).map((x, i) => ({
+                  value: i ? 'list' : 'top',
+                  headline: x.name,
+                  trailing: x.samples.length ? <IconSwatches icons={x.samples} label={t.library.iconPackSamples(x.name)} /> : undefined,
+                  supporting: t.library.iconPackByline(x.author, x.license),
+                }))}
+              />
             </Part>
 
             <Part name="Preview" use={use.preview}>

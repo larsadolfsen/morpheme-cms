@@ -1,4 +1,4 @@
-import { useId, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { useId, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
 import Avatar from '@theme/ui/Avatar';
@@ -60,7 +60,7 @@ export default function List({
   className,
   children,
   ...rest
-}: { kind?: ListKind; dividers?: ListDividers; expand?: boolean } & HTMLAttributes<HTMLUListElement>) {
+}: { kind?: ListKind; dividers?: ListDividers; expand?: boolean } & ComponentProps<'ul'>) {
   return (
     <ul className={[listClasses(kind, dividers, expand), className].filter(Boolean).join(' ')} {...rest}>
       {children}
