@@ -5,8 +5,6 @@ import {
   Checkbox,
   ChipField,
   FieldGroup,
-  FoldItem,
-  FoldList,
   DatePicker,
   DateTimeField,
   FormField,
@@ -38,6 +36,7 @@ import {
   ListItem,
   atLeastNow,
 } from './ui';
+import { SiteList, SiteListItem } from './themeUi';
 import { usePane } from './PaneHost';
 import type { Edit, Field, Relation, Template } from './schema';
 import type { SiteData } from '@site/editor';
@@ -825,38 +824,41 @@ export function ListInput({
   return (
     <div>
       <Label hint={hintOf(field)}>{field.label}</Label>
-      <FoldList ref={list}>
-        {value.map((item, i) => (
-          <FoldItem
-            key={i}
-            title={title(item, i) || t.forms.empty}
-            open={open === i}
-            onToggle={() => setOpen(open === i ? null : i)}
-            tools={
-              <>
-                <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={title(item, i) || t.forms.empty} />
-                <IconButton
-                  icon={materialIcon('delete')}
-                  label={t.common.removeItem(title(item, i) || t.forms.empty)}
-                  onClick={() => remove(i)}
-                />
-              </>
-            }
-          >
-            <PathHere.Provider value={joined(path, i)}>
-              {field.field ? (
-                <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
-              ) : (
-                <FieldList
-                  fields={field.fields!}
-                  value={(item ?? {}) as Item}
-                  onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
-                />
-              )}
-            </PathHere.Provider>
-          </FoldItem>
-        ))}
-      </FoldList>
+      <SiteList ref={list} kind="segmented" expand>
+        {value.map((item, i) => {
+          const name = title(item, i) || t.forms.empty;
+          return (
+            <SiteListItem
+              key={i}
+              expand
+              expandOpen={open === i}
+              expandToggle={{ label: name, onToggle: () => setOpen(open === i ? null : i), row: true }}
+              headline={name}
+              truncate
+              actions={
+                <>
+                  <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={name} />
+                  <IconButton icon={materialIcon('delete')} label={t.common.removeItem(name)} onClick={() => remove(i)} />
+                </>
+              }
+            >
+              <div className="mo-editor-rhythm-200">
+                <PathHere.Provider value={joined(path, i)}>
+                  {field.field ? (
+                    <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
+                  ) : (
+                    <FieldList
+                      fields={field.fields!}
+                      value={(item ?? {}) as Item}
+                      onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
+                    />
+                  )}
+                </PathHere.Provider>
+              </div>
+            </SiteListItem>
+          );
+        })}
+      </SiteList>
       {canAdd && !(field.maxItems !== undefined && value.length >= field.maxItems) && (
         <Button kind="text" icon={materialIcon('add')} className="mo-editor-field-add" onClick={add}>
           {t.forms.addOne(field.singular ?? t.forms.item)}

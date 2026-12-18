@@ -18,8 +18,6 @@ import {
   CheckList,
   ScoreRing,
   FieldGroup,
-  FoldItem,
-  FoldList,
   IconPicker,
   ImagePick,
   MultiChoice,
@@ -157,7 +155,6 @@ export default function Parts({ env }: { env: Env }) {
   const [searchIcons, setSearchIcons] = useState(false);
   const allIcons = useAllIconNames(searchIcons);
   const [image, setImage] = useState(exampleImage);
-  const [folded, setFolded] = useState<number | null>(0);
   const [foldedRow, setFoldedRow] = useState<number | null>(0);
   const [sectionOpen, setSectionOpen] = useState<number | null>(0);
   const [sectionPicked, setSectionPicked] = useState('content');
@@ -261,36 +258,6 @@ export default function Parts({ env }: { env: Env }) {
 
             <Part name="ImagePick" use={use.imagePick}>
               <ImagePick src={image || undefined} onPick={() => setImage(exampleImage)} onRemove={() => setImage('')} />
-            </Part>
-
-            <Part name="FoldList, FoldItem" use={use.foldList}>
-              <FoldList>
-                {[1, 2].map((n, i) => (
-                  <FoldItem
-                    key={n}
-                    title={sample.question(n)}
-                    open={folded === i}
-                    onToggle={() => setFolded(folded === i ? null : i)}
-                    tools={
-                      <>
-                        <IconButton
-                          icon={materialIcon('arrow_upward')}
-                          label={t.common.moveUpItem(sample.question(n))}
-                          disabled={i === 0}
-                        />
-                        <IconButton
-                          icon={materialIcon('arrow_downward')}
-                          label={t.common.moveDownItem(sample.question(n))}
-                          disabled={i === 1}
-                        />
-                        <IconButton icon={materialIcon('delete')} label={t.common.removeItem(sample.question(n))} />
-                      </>
-                    }
-                  >
-                    <TextArea id={`parts-answer-${n}`} label={sample.answer} rows={2} />
-                  </FoldItem>
-                ))}
-              </FoldList>
             </Part>
 
             <Part name="ListItem expand with actions" use={use.expandRow}>
