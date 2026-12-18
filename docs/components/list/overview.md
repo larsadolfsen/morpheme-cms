@@ -6,6 +6,7 @@ A list block shows each entry of an `ItemList` as a row, in one of two styles: s
 - Two variants: standard, segmented
 - Every row reads the same entry data, so the variant you use depends on style alone
 - `numberOfItemsShown` sets how many rows show before **Show more**
+- `supportingTextLines` cuts supporting text off after 1, 2, or 3 lines
 
 ## Variants
 
@@ -33,7 +34,7 @@ The two values are the two styles of the expressive list. Changing `componentTyp
 | Leading media | `image`, `video`, `icon` | An avatar, an image, a video thumbnail, or an icon |
 | Overline | `disambiguatingDescription` | One short line above the label |
 | Label | `name` | The row's text |
-| Supporting text | `description` | The text below the label |
+| Supporting text | `description` | The text below the label, cut off at `supportingTextLines` lines |
 | Trailing | `offers`, `potentialAction` | The price, or an icon button or a menu |
 
 ## Example
@@ -50,6 +51,14 @@ A `StandardList` block with one entry, as JSON in the `data` column of its row:
   ]
 }
 ```
+
+## How many lines a row has
+
+A row has a label and, when the entry has a `description`, supporting text below it. Both can wrap or be cut off, and Material 3 limits supporting text to one to three lines, so the block sets the limit.
+
+- **Setting:** the block's `supportingTextLines` is how many lines of supporting text a row shows: `1`, `2`, or `3`. The default is `2`, and the label doesn't count. `breakpoints` can change it, like 1 line on a phone and 3 on a computer
+- **Cut off, not cut short:** the text is cut off only where it's shown, with an ellipsis. The entry keeps all of its `description`, and a screen reader reads all of it
+- **Alignment:** a row with more than one line of supporting text, or an overline, aligns its leading and trailing parts to the top
 
 ## A checklist
 
