@@ -113,7 +113,7 @@ One system for sites and the editor means more small parts and one more layer be
 - **One recognisable thing:** the test for a block is that people meet it as one thing they recognise. One search-and-filter block, reused on every list screen in the editor, passes it. Two screens that each draw their own search row fail it
 - **Load only what a screen shows:** each block loads as its own chunk, only when a screen shows it. The build fails when a screen's first load grows past its budget, so the editor stays fast as blocks are added
 - **Nothing backend ships to a site:** two locks that don't depend on each other keep it that way. The folder lock: site code never imports from the backend folder, and sites build from their own bundle. The marker lock: each backend component and block says in its own definition that it is for the backend only. Moving a part by hand therefore breaks a check, and the person who moves it must change the guard too
-- **The build checks both:** it fails when site code imports from the backend folder, when a part marked backend appears anywhere in site code, and when a part in the backend folder has no marker
+- **The build checks both, and that they match:** it fails when site code imports from the backend folder, when a part marked backend is outside the backend folder, and when a part without the marker is inside it
 
 ## Build on the layers
 
