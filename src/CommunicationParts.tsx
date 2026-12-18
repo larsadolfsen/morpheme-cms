@@ -259,11 +259,13 @@ export default function CommunicationParts() {
               <SiteTooltip text={say.call}>
                 <SiteIconButton icon="call" label={say.call} />
               </SiteTooltip>
+            </div>
+            <div className="mo-editor-comm-tooltip-plain" {...named(eg(5))}>
               <SiteTooltip text={say.readMore}>
                 <SiteIconButton icon="info" label={say.readMore} />
               </SiteTooltip>
             </div>
-            <div className="mo-editor-comm-tooltip-rich" {...named(eg(5))}>
+            <div className="mo-editor-comm-tooltip-rich" {...named(eg(6))}>
               <SiteTooltip subhead={say.cancelHeading} supportingText={say.cancelText} action={{ label: say.readMore, href: '' }}>
                 <SiteButton kind="outlined">{say.cancelHeading}</SiteButton>
               </SiteTooltip>
