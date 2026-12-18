@@ -1,5 +1,4 @@
 import type { ChangeEvent } from 'react';
-import { GroupTitle } from './ui';
 import Switch from '@theme/ui/Switch';
 import { t } from './i18n';
 import { setOn, useNotificationChoices } from './notificationData';
@@ -8,7 +7,7 @@ export default function AppNotificationSwitches({ notifies }: { notifies: { labe
   const { off } = useNotificationChoices();
   return (
     <section className="mo-editor-group">
-      <GroupTitle>{t.apps.notifications}</GroupTitle>
+      <h2 className="mo-type-label-large mo-editor-group-title">{t.apps.notifications}</h2>
       <div className="mo-editor-stack-250 mo-editor-inset">
         {notifies.map((n) => (
           <Switch

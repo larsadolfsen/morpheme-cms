@@ -5,7 +5,8 @@ import Screen from './Screen';
 import { closeShortcuts, openShortcuts, setShortcutRows, useShortcutRows, useShortcutsOpen, type ShortcutRow } from './shortcutsOpen';
 import { shortcutText } from './shortcuts';
 import { t } from './i18n';
-import { BottomSheet, ListItem, SheetList, SheetTitle } from './ui';
+import { BottomSheet, SheetList, SheetTitle } from './ui';
+import { ListItem } from '@theme/ui/List';
 
 const SEARCH_KEY = 'Mod+K';
 

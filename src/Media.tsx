@@ -14,7 +14,6 @@ import {
   Filters,
   IconButton,
   Group,
-  GroupTitle,
   listClass,
   SupportingText,
   SearchRow,
@@ -28,7 +27,6 @@ import {
   FilterChip,
   Notice,
   SheetBody,
-  ListItem,
   type Pickable,
   useScrollClearance,
 } from './ui';
@@ -60,6 +58,7 @@ import { mediaDeletion } from './mediaDelete.mjs';
 import { AnyIcon, materialIcon } from './icon';
 import { SiteChip } from './themeUi';
 import { safeImageSrc } from '../lib/safe-url.mjs';
+import { ListItem } from '@theme/ui/List';
 
 export const MEDIA = config.folders.media;
 
@@ -423,7 +422,7 @@ function Gallery({
       )}
       {groups.map((g) => (
         <section key={g.key ?? 'all'} className="mo-editor-media-group">
-          {g.key !== null && <GroupTitle>{sort === 'name' ? g.key : dateName(g.key)}</GroupTitle>}
+          {g.key !== null && <h2 className="mo-type-label-large mo-editor-group-title">{sort === 'name' ? g.key : dateName(g.key)}</h2>}
           <Grid srcs={g.items} picked={picked} onPick={onPick} selection={selection} />
         </section>
       ))}
@@ -837,7 +836,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         </Group>
       ) : (
         <div>
-          <GroupTitle>{t.media.usedOn}</GroupTitle>
+          <h2 className="mo-type-label-large mo-editor-group-title">{t.media.usedOn}</h2>
           <p className="mo-type-body-medium mo-editor-media-muted">{t.media.noPages}</p>
         </div>
       )}
