@@ -21,7 +21,7 @@ A block or part built on the expandable list keeps these guarantees when it foll
 5. Keep an action out of a `summary` and out of the caret. A head that needs actions or fields is a code-controlled row, with the actions in `mo-list__item-expand-actions`
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-is-expand mo-block-accordion">
+<ul class="mo-list mo-list--expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">

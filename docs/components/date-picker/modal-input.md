@@ -6,7 +6,7 @@ A modal date input lets people type a date in a dialog instead of picking it fro
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-date-input` `mo-is-modal` |
+| Class | `mo-date-input` `mo-date-input--modal` |
 | Tokens | `--mo-comp-date-input-modal-*` |
 
 ## Example
@@ -14,10 +14,10 @@ A modal date input lets people type a date in a dialog instead of picking it fro
 The HTML of a modal date input:
 
 ```html
-<dialog class="mo-date-input mo-is-modal" aria-label="Publish on">
-  <label class="mo-outlined-text-field">
-    <span class="mo-outlined-text-field__label">Date</span>
-    <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026">
+<dialog class="mo-date-input mo-date-input--modal" aria-label="Publish on">
+  <label class="mo-text-field mo-text-field--outlined">
+    <span class="mo-text-field__label">Date</span>
+    <input class="mo-text-field__input" inputmode="numeric" value="12/24/2026">
   </label>
 </dialog>
 ```

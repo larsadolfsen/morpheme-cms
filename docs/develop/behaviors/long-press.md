@@ -67,6 +67,7 @@ It is one hook, `useLongPress`, and a few pure rules it reads. A component sprea
 
 ## Read more
 
+- [Layers](../layers.md#behaviors), for how a behavior differs from a component and a block
 - [List](../../components/list/overview.md), the component that attaches this behavior to its rows
 - [Accessibility](../../foundations/accessibility.md), for what every part must keep
 - [Gestures](https://m3.material.io/foundations/interaction/gestures) in Material 3, for the long press as a gesture

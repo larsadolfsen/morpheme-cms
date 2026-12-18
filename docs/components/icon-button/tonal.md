@@ -6,7 +6,7 @@ A tonal icon button sets its icon on a container in the secondary container colo
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-icon-button` `mo-is-tonal` |
+| Class | `mo-icon-button` `mo-icon-button--tonal` |
 | Tokens | `--mo-comp-icon-button-tonal-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A tonal icon button sets its icon on a container in the secondary container colo
 The HTML of a tonal icon button:
 
 ```html
-<button type="button" class="mo-icon-button mo-is-tonal" aria-label="Next">
+<button type="button" class="mo-icon-button mo-icon-button--tonal" aria-label="Next">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

@@ -7,23 +7,23 @@ A standard button group block, with `componentType: StandardButtonGroup`, shows 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `StandardButtonGroup` |
-| Class | `mo-button-group mo-is-standard` |
+| Class | `mo-button-group mo-button-group--standard` |
 | Tokens | `--mo-comp-button-group-standard-*` |
 
 ## HTML
 
 This markup is Morpheme's choice:
 
-- **Group:** `mo-button-group` with `mo-is-standard`
-- **Button:** `mo-button` with the class of its entry's `componentType`, here `mo-is-tonal` for `FilledTonalButton`
+- **Group:** `mo-button-group` with `mo-button-group--standard`
+- **Button:** `mo-button` with the class of its entry's `componentType`, here `mo-button--tonal` for `FilledTonalButton`
 - **Name:** the `h2` is the page's own text right above the block, and names the group through `aria-labelledby`
 
 ```html
 <h2 id="next-steps">Next steps</h2>
-<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-is-standard">
-  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
-  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
-  <a class="mo-button mo-is-tonal" href="/contact/">Contact</a>
+<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-button-group--standard">
+  <a class="mo-button mo-button--tonal" href="/get-started/">Get started</a>
+  <a class="mo-button mo-button--tonal" href="/pricing/">Pricing</a>
+  <a class="mo-button mo-button--tonal" href="/contact/">Contact</a>
 </div>
 ```
 

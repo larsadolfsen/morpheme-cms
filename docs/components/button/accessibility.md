@@ -20,8 +20,8 @@ A block built on the button keeps these guarantees when it follows these rules:
 4. Keep the gap between buttons, so their targets don't overlap
 
 ```html
-<a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>
-<button type="button" class="mo-button mo-is-outlined">No, thanks</button>
+<a class="mo-button mo-button--filled" href="/buy/pro/">Buy Pro</a>
+<button type="button" class="mo-button mo-button--outlined">No, thanks</button>
 ```
 
 Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).

@@ -7,7 +7,7 @@ An elevated button, with `componentType: ElevatedButton`, is a button on a tonal
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `ElevatedButton` |
-| Class | `mo-button` `mo-is-elevated` |
+| Class | `mo-button` `mo-button--elevated` |
 | Tokens | `--mo-comp-button-elevated-*` |
 
 ## HTML
@@ -15,7 +15,7 @@ An elevated button, with `componentType: ElevatedButton`, is a button on a tonal
 The site renders it as this HTML:
 
 ```html
-<a class="mo-button mo-is-elevated" href="/buy/pro/">Buy Pro</a>
+<a class="mo-button mo-button--elevated" href="/buy/pro/">Buy Pro</a>
 ```
 
 ## Tokens

@@ -19,7 +19,7 @@ A block or part built on the divider keeps these guarantees when it follows thes
 
 ```html
 <hr class="mo-divider">
-<hr class="mo-divider mo-is-vertical" aria-orientation="vertical">
+<hr class="mo-divider mo-divider--vertical" aria-orientation="vertical">
 ```
 
 Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).

@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-icon-button` |
-| Variant classes | Standard icon button: `mo-is-standard`<br>Filled icon button: `mo-is-filled`<br>Tonal icon button: `mo-is-tonal`<br>Outlined icon button: `mo-is-outlined` |
+| Variant classes | Standard icon button: `mo-icon-button--standard`<br>Filled icon button: `mo-icon-button--filled`<br>Tonal icon button: `mo-icon-button--tonal`<br>Outlined icon button: `mo-icon-button--outlined` |
 | Tokens | `--mo-comp-icon-button-standard-*`, `--mo-comp-icon-button-filled-*`, `--mo-comp-icon-button-tonal-*`, `--mo-comp-icon-button-outlined-*` |
 
 ## Markup
@@ -17,10 +17,10 @@ Its names in the markup and the theme:
 An icon button is a `button` element, or an `a` element when it opens a page. Its name is in `aria-label`, because it has no visible label:
 
 ```html
-<a class="mo-icon-button mo-is-standard" href="https://www.linkedin.com/sharing/share-offsite/?url=…" aria-label="Share on LinkedIn">
+<a class="mo-icon-button mo-icon-button--standard" href="https://www.linkedin.com/sharing/share-offsite/?url=…" aria-label="Share on LinkedIn">
   <svg aria-hidden="true">…</svg>
 </a>
-<button type="button" class="mo-icon-button mo-is-standard" aria-label="Copy link">
+<button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Copy link">
   <svg aria-hidden="true">…</svg>
 </button>
 ```
@@ -80,7 +80,7 @@ A new block can reuse the icon button's classes, so every theme styles it. A sha
 ```html
 <h2 id="share">Share</h2>
 <div role="group" aria-labelledby="share" class="mo-block-share">
-  <a class="mo-icon-button mo-is-standard" href="https://www.linkedin.com/sharing/share-offsite/" aria-label="Share on LinkedIn">
+  <a class="mo-icon-button mo-icon-button--standard" href="https://www.linkedin.com/sharing/share-offsite/" aria-label="Share on LinkedIn">
     <svg aria-hidden="true">…</svg>
   </a>
 </div>

@@ -6,7 +6,7 @@ A full-screen dialog covers the screen for a longer form, with a close button an
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-full-screen-dialog` |
+| Class | `mo-dialog mo-dialog--full-screen` |
 | Tokens | `--mo-comp-full-screen-dialog-*` |
 
 ## Example
@@ -14,13 +14,13 @@ A full-screen dialog covers the screen for a longer form, with a close button an
 The HTML of a full-screen dialog:
 
 ```html
-<dialog class="mo-full-screen-dialog" aria-labelledby="new-event-title">
+<dialog class="mo-dialog mo-dialog--full-screen" aria-labelledby="new-event-title">
   <header class="mo-dialog__header">
-    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
+    <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close">
       <svg aria-hidden="true">…</svg>
     </button>
     <h2 id="new-event-title" class="mo-dialog__headline">New event</h2>
-    <button type="button" class="mo-button mo-is-text">Save</button>
+    <button type="button" class="mo-button mo-button--text">Save</button>
   </header>
   <form method="dialog">…</form>
 </dialog>
@@ -38,7 +38,7 @@ The lightbox shows an image of a [card](../card/data.md#gallery) or [carousel](.
 - **Without JavaScript:** a card's image is a link to the image file, so it still opens
 
 ```html
-<dialog class="mo-full-screen-dialog mo-lightbox" aria-label="Images">
+<dialog class="mo-dialog mo-dialog--full-screen mo-lightbox" aria-label="Images">
   <button class="mo-icon-button" aria-label="Close" data-lightbox-close>
     <span class="mo-icon" aria-hidden="true">close</span>
   </button>

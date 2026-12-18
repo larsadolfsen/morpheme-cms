@@ -48,6 +48,7 @@ A part that is not a text field needs no behavior: the base style draws `:focus-
 
 ## Read more
 
+- [Layers](../layers.md#behaviors), for how a behavior differs from a component and a block
 - [Accessibility](../../foundations/accessibility.md), for what every component guarantees a keyboard user
 - [Design tokens](../../foundations/design-tokens.md), for how the `--mo-sys-` tokens are named
 - [States](https://m3.material.io/foundations/interaction/states/applying-states) in Material 3, for the focused state

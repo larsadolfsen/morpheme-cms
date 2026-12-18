@@ -23,7 +23,7 @@ A block or part built on the navigation bar keeps these guarantees when it follo
 4. Keep three to five destinations, in a fixed order
 
 ```html
-<nav class="mo-nav-bar mo-is-vertical" aria-label="Shop">
+<nav class="mo-nav-bar mo-nav-bar--vertical" aria-label="Shop">
   <a class="mo-nav-bar__item" href="/shop/" aria-current="page">
     <span class="mo-nav-bar__indicator">
       <span class="mo-nav-bar__icon"><svg aria-hidden="true">…</svg></span>

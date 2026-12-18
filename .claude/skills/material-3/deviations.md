@@ -49,3 +49,11 @@ Components: FAB, extended FAB.
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
 | "FABs remain in place on scroll" (FAB, Guidelines: Scrolling) | The page's FAB (`data-fab`) scales out while the page scrolls down and back in when it scrolls up, in CSS only (the root's scroll-state query), with only a fade for reduced motion. The footer's last row leaves room for it at its end | Lars: m3.material.io's own pages hide their FAB on scroll down and show it on scroll up, and a FAB in place covers the footer |
+
+## Tap selects in the editor
+
+Components: the editor's page selection (selection state, checkbox).
+
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| On touch, a long press enters selection mode and a tap adds more items (Foundations, Selection) | In the page editor, a tap selects: the first tap selects the block, the second tap selects the item. A long press stays free for pick up and move | Lars (2026-12-18): page blocks have no other tap action in the editor, and Material 3 reserves long press and drag for moving content |

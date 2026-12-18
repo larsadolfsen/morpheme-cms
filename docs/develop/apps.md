@@ -33,6 +33,8 @@ An installed app has an id, like `a4k9`, that the site's database assigns on its
 - **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy contract](#the-deploy-contract). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
+- **In use:** an app that is in use can't be removed, because that would break a page. It's in use while a page, layout, template, header, footer or supporting pane holds one of its blocks, while a layout of the app has items, while a template the app brought has copies, or while another installed app lists it in `requires`. Turning an app off is the same, because its blocks would show nothing. Remove the usages first, or replace them with another block
+- **Usage:** the app's page in the editor lists every usage, each with a link to the page, layout, template or app, and the same list is available through the MCP server. The Remove button is off while the list isn't empty, and the list says what to change
 
 ## Content types from apps
 
@@ -40,7 +42,7 @@ Pages are built in. Every other content type comes from an app, like posts from 
 
 - **Items:** each item is a row of its own, with `Draft`, `Published`, and `Archived`, scheduling, tags, and search, as for a post
 - **Pages:** optional. A content type with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. Team members can be a content type with no pages
-- **Showing it:** any entries block [reads its entries](blocks.md#dynamic-blocks) from the content type, or from one of its [collections](content-types.md#collections-categories-and-tags), as cards, a list, a carousel, or a table. That block is a dynamic list. An entry in any list can also [refer to](data-model.md#references) one item by `@id`
+- **Showing it:** any entries block [reads its entries](blocks.md#make-a-block-dynamic) from the content type, or from one of its [collections](content-types.md#collections-categories-and-tags), when its Dynamic setting is on, as cards, a list, a carousel, or a table. An entry in any list can also [refer to](data-model.md#references) one item by `@id`
 - **Editor:** each content type has its own screen, where a person makes, edits, and archives its items
 - **Stored entries:** a block's own entries, typed in on the page, need no content type
 
@@ -211,7 +213,7 @@ An app adds a [template](templates.md) with a file in `templates/`: the template
 ```
 
 - **On install:** the site makes the template and its blocks as rows, with `@id`s its database assigns, and rewrites the `::block` lines to match. The install shows what the app adds, like its blocks and layouts
-- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. Removing the app leaves its templates, which are now the site's own, and a block of the app inside one shows nothing until the app is installed again. This is Morpheme's choice, so no page loses a part
+- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. A template the app brought counts as a [usage](#install) while it has copies, and a block of the app inside any template counts too, so the app can't be removed until they are gone. A template of the app with no copies is archived with the app, like the rest of its content
 - **Its blocks:** a template's blocks may be the app's own blocks or any other block. The app names the blocks it needs in `requires` when they come from another app
 - **Same for every app:** Morpheme's own apps use `templates/` like any other, with no extra permission and no other path
 - **Themes too:** a theme can ship templates the same way. See [Themes](themes.md#templates-from-a-theme)
@@ -224,7 +226,7 @@ A block changes a theme's token for its own elements by setting it on the class 
 - **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. The build refuses hard-coded colors, spacing, corner radii, type sizes, elevations, durations, and easing
 - **Structural values:** `0`, `auto`, `100%`, `1fr`, and aspect ratios like `16 / 9` aren't design choices and stay as they are
 - **A missing token:** define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so another app's `--mo-gap` never clashes with it
-- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-filled-card`. The build stops that rule at the boundary of another app's block
+- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-card--filled`. The build stops that rule at the boundary of another app's block
 - **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
 
 ```css

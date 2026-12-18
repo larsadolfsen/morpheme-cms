@@ -6,7 +6,7 @@ A small badge is a dot that says there's something new, without a count
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-badge` `mo-is-small` |
+| Class | `mo-badge` `mo-badge--small` |
 | Tokens | `--mo-comp-badge-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A small badge is a dot that says there's something new, without a count
 The HTML of a small badge:
 
 ```html
-<span class="mo-badge mo-is-small" aria-hidden="true"></span>
+<span class="mo-badge mo-badge--small" aria-hidden="true"></span>
 ```
 
 ## Tokens

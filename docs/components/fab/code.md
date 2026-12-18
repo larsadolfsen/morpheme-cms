@@ -7,7 +7,7 @@ The markup, classes, and tokens of a FAB, and how to use and extend them in an a
 The HTML of a FAB that makes a new page:
 
 ```html
-<button type="button" class="mo-fab mo-is-primary-container" aria-label="New page">
+<button type="button" class="mo-fab mo-fab--primary-container" aria-label="New page">
   <svg aria-hidden="true">…</svg>
 </button>
 ```
@@ -19,7 +19,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-fab` |
-| Variant classes | FAB: none, the default<br>Medium FAB: `mo-is-medium`<br>Large FAB: `mo-is-large` |
+| Variant classes | FAB: none, the default<br>Medium FAB: `mo-fab--medium`<br>Large FAB: `mo-fab--large` |
 | Tokens | `--mo-comp-fab-*`, `--mo-comp-fab-primary-container-*`, `--mo-comp-fab-medium-*`, `--mo-comp-fab-large-*` |
 
 ## Markup
@@ -27,7 +27,7 @@ Its names in the markup and the theme:
 A FAB is a `button` element, or an `a` element when it opens a page, with its name in `aria-label`:
 
 ```html
-<a class="mo-fab mo-is-primary-container" href="/editor/new/" aria-label="New page">
+<a class="mo-fab mo-fab--primary-container" href="/editor/new/" aria-label="New page">
   <svg aria-hidden="true">…</svg>
 </a>
 ```
@@ -47,7 +47,7 @@ Add `data-fab` to the screen's one main action, or to the element that holds it,
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Render a `button` element, or an `a` element when the FAB opens a page
-2. Add `mo-fab`, a size class for medium or large, and a color class such as `mo-is-primary-container`
+2. Add `mo-fab`, a size class for medium or large, and a color class such as `mo-fab--primary-container`
 3. Name the action in `aria-label`, and hide the icon with `aria-hidden="true"`
 4. Put the FAB after the screen's content in the source
 

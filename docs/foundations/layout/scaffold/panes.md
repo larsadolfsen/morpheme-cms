@@ -30,7 +30,7 @@ Never use more than three panes.
 ## Layouts of panes
 
 - **Single pane:** one flexible pane that fills the width. It works at every breakpoint and is the choice for compact and medium
-- **Fixed and flexible:** a fixed pane beside a flexible one, in either order. It suits expanded, large, and extra-large, with the sidebar as the fixed pane
+- **Fixed and flexible:** a fixed pane beside a flexible one, in either order. It suits expanded, large, and extra-large, with the supporting pane as the fixed pane
 - **Split pane:** two flexible panes of equal width, with the spacer in the middle. A navigation rail takes its width from the first pane, so the spacer stays centered
 - **Three panes:** extra-large only, with a standard side sheet as the third. The rail can stay, collapse, or hide
 
@@ -38,7 +38,7 @@ Never use more than three panes.
 
 | Way | The pane | Use for |
 | :--- | :--- | :--- |
-| Co-planar | Sits beside another pane | The page's text and its sidebar |
+| Co-planar | Sits beside another pane | The page's text and its supporting pane |
 | Floating | Sits above the content, like a dialog | A short task that needs attention |
 | Docked | Sits above the content and extends to one edge, like a bottom sheet | Extra actions on compact |
 
@@ -48,7 +48,7 @@ A floating or docked pane is modal when it blocks what's behind it and non-modal
 
 - **Show and hide:** the navigation rail is hidden on compact and shows beside the content from medium
 - **Levitate:** the same menu opens over the page as a modal expanded rail on compact
-- **Reflow:** the sidebar sits below the text on compact and medium, and beside it from expanded
+- **Reflow:** the supporting pane sits below the text on compact and medium, and beside it from expanded
 
 ## Accessibility
 
@@ -67,7 +67,7 @@ A primary pane with a fixed supporting pane, which reflows below the text when t
 }
 
 @media (width >= 52.5rem) {
-  .mo-scaffold__panes:has(.mo-is-supporting) {
+  .mo-scaffold__panes:has(.mo-pane--supporting) {
     grid-template-columns: minmax(0, 1fr) 22.5rem;
   }
 }
