@@ -132,8 +132,9 @@ export default function Screen<T extends string>({
 }: Props<T>) {
   const id = useId();
   useLayoutEffect(tabArrived, [tabs?.value]);
-  const tabValues = tabs?.options.map((o) => o.value) ?? [];
-  const changeTab = (to: T) => tabs && moveTab(tabValues, tabs.value, to, tabs.onChange);
+  const kind = tabs?.kind ?? 'primary';
+  const values = tabs?.options.map((o) => o.value) ?? [];
+  const changeTab = (to: T) => tabs && moveTab(values, tabs.value, to, tabs.onChange);
   const menu = useMenuOpen();
   const focus = useFocus();
   const { menuButtonInTopBar } = useMenuLayout();
@@ -231,14 +232,14 @@ export default function Screen<T extends string>({
       {tabs && (
         <div className="mo-editor-bar-tabs">
           <div className={`mo-editor-screen-tabs ${width}`}>
-            <Tabs kind={tabs.kind ?? 'primary'} scrollable={false} label={tabs.label} onKeyDown={tabKeys(tabValues, tabs.value, changeTab)}>
+            <Tabs kind={kind} scrollable={false} label={tabs.label} onKeyDown={tabKeys(values, tabs.value, changeTab)}>
               {tabs.options.map(({ value, label, icon: Glyph }) => (
                 <Tab
                   key={value}
                   id={`${id}-tab-${value}`}
                   data-tab={value}
                   selected={value === tabs.value}
-                  icon={Glyph && (tabs.kind ?? 'primary') === 'primary' ? <Glyph /> : undefined}
+                  icon={Glyph && kind === 'primary' ? <Glyph /> : undefined}
                   onClick={() => changeTab(value)}
                 >
                   <span className="mo-truncate">{label}</span>

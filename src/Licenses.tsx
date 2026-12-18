@@ -88,7 +88,7 @@ function LicenseRow({
           </span>
         ))
       }
-      trailingIcon={!!href ? 'keyboard_arrow_right' : undefined}
+      trailingIcon={href ? 'keyboard_arrow_right' : undefined}
     />
   );
 }

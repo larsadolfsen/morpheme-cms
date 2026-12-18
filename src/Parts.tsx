@@ -96,7 +96,7 @@ function SelectableSample() {
           leadingIcon={r.icon && <r.icon />}
           headline={r.label}
           trailingSupporting={r.icon ? 12 : undefined}
-          trailingIcon={!!r.icon ? 'keyboard_arrow_right' : undefined}
+          trailingIcon={r.icon ? 'keyboard_arrow_right' : undefined}
           href="#developer/parts/editor"
           selectable
           selecting={selecting}

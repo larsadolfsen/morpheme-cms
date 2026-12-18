@@ -33,7 +33,7 @@ function Row({ text, type, error, at, link, selection }: RowProps) {
       leadingIcon={AppIcon ? <AppIcon /> : error ? 'error' : 'info'}
       headline={text}
       supporting={link ? `${when(new Date(at))} · ${link.text}` : when(new Date(at))}
-      trailingIcon={!!link ? 'keyboard_arrow_right' : undefined}
+      trailingIcon={link ? 'keyboard_arrow_right' : undefined}
     />
   );
 }
