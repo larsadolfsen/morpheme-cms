@@ -213,6 +213,7 @@
 - [Menu: Data](components/menu/data.md): What a menu stores and reads: its names, values, and fields
 - [Menu: Code](components/menu/code.md): The markup, classes, and tokens of a menu, and how to use and extend them in an app or a theme
 - [Menu: Accessibility](components/menu/accessibility.md): What a menu's markup and keys do for people who use a screen reader, a keyboard, or larger text
+- [Text field menu](components/menu/text-field-menu.md): A text field menu is a text field that opens a menu of choices, like a select in a form
 - [Navigation bar](components/navigation-bar/overview.md): A navigation bar holds three to five main destinations along the bottom of a compact or medium window, each with an icon and a label
 - [Navigation bar: Data](components/navigation-bar/data.md): What a navigation bar stores and reads: its names, values, and fields
 - [Navigation bar: Code](components/navigation-bar/code.md): The markup, classes, and tokens of a navigation bar, and how to use and extend them in an app or a theme
