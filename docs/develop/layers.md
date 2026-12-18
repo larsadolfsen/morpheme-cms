@@ -103,6 +103,14 @@ An app adds to the editor through the same parts:
 | A widget | A block for the start screen, which the app fills with its data |
 | A screen | A layout of blocks that the app fills |
 
+## Costs and guards
+
+One system for sites and the editor means more small parts and one more layer between a screen and its components. Three rules keep that cheap and safe:
+
+- **Small blocks:** a block does one job. A block that needs many options to do several jobs is split into blocks, so a block never grows into a mega-block with a long list of settings
+- **Load only what a screen shows:** a screen loads its own blocks and no others, so the editor doesn't carry the code of a block it doesn't show, and a site doesn't carry the code of the editor's blocks
+- **Left out of sites means left out:** the build refuses a block that is left out of sites wherever a site could render it, so a block meant for the editor can never reach a visitor
+
 ## Build on the layers
 
 1. Read the component's Code tab for its classes and tokens, like the [card](../components/card/code.md)
