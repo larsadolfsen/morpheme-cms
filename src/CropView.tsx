@@ -11,7 +11,8 @@ import {
 import { FORMATS, middleCrop, ratioOf } from '../lib/crop.mjs';
 import { closeChanged } from './ask';
 import { shownAt } from './images';
-import { ActionSheet, IconButton, TopAppBar, useAtLeast } from './ui';
+import { ActionSheet, IconButton, useAtLeast } from './ui';
+import { ScreenAppBar } from './editor/shell/ScreenAppBar';
 import Chip from '@theme/ui/Chip';
 import Button from '@theme/ui/Button';
 import Slider from '@theme/ui/Slider';
@@ -329,14 +330,14 @@ function CropDialog({
     >
       {shown && (
         <>
-          <TopAppBar>
+          <ScreenAppBar>
             <div className="mo-editor-crop-bar">
               <IconButton icon="arrow_back" label={t.common.backTo(t.text.image)} onClick={() => void leave()} />
               <h1 id={headline} className="mo-fill mo-truncate mo-type-title-large">
                 {t.media.crop.title}
               </h1>
             </div>
-          </TopAppBar>
+          </ScreenAppBar>
           <main className="mo-editor-crop-page-main">{body}</main>
           <ActionSheet label={t.common.saveChanges}>
             <div className="mo-editor-crop-actions">

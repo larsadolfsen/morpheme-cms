@@ -1,7 +1,8 @@
 import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
-import { IconButton, IconLink, MenuButton, TopAppBar, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import { IconButton, IconLink, MenuButton, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import { ScreenAppBar } from './editor/shell/ScreenAppBar';
 import { SearchBarButton } from '@theme/ui/Search';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
 import { up } from './nav';
@@ -179,7 +180,7 @@ export default function Screen<T extends string>({
   const crumbs = back && back.href !== '#' && !focus ? [back] : [];
   const searchBar = home && !selection;
   const bar = (
-    <TopAppBar progress={publishing ? { label: t.app.buildProgress.label } : undefined}>
+    <ScreenAppBar progress={publishing ? { label: t.app.buildProgress.label } : undefined}>
       <div className={`mo-editor-screen-bar ${home ? 'mo-editor-screen-bar-home' : 'mo-editor-screen-bar-sub'}`}>
         {menuButtonInTopBar && !back && !focus && (
           <MenuButton
@@ -253,7 +254,7 @@ export default function Screen<T extends string>({
           </div>
         </div>
       )}
-    </TopAppBar>
+    </ScreenAppBar>
   );
   if (hidden) return <div hidden>{children}</div>;
   if (full)
