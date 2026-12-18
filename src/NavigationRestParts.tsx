@@ -13,7 +13,9 @@ import {
 } from './themeUi';
 import { useState } from 'react';
 import { Example, Part } from './PartsShown';
-import { Button, Preview, SearchBarButton, SupportingText } from './ui';
+import { SearchBarButton } from '@theme/ui/Search';
+import { Preview, SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import { t } from './i18n';
 
 const say = t.parts.screens.navigationRest;
@@ -234,7 +236,7 @@ export default function NavigationRestParts() {
               />
             </Example>
             <SearchViewExample kind="divided" />
-            <SearchBarButton label={say.searchLabel} open={false} keys="Control+K" onOpen={() => {}} />
+            <SearchBarButton label={say.searchLabel} aria-expanded={false} aria-keyshortcuts="Control+K" />
           </div>
         </Preview>
       </Part>

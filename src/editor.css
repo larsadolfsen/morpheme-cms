@@ -646,10 +646,6 @@
   [data-move] .mo-editor-screen {
     animation: none;
   }
-
-  .mo-editor-reveal {
-    animation: editor-enter var(--mo-sys-motion-spring-fast-spatial);
-  }
 }
 
 /* The main drawer (MainDrawer in ui.tsx) is the theme's modal navigation drawer, so its enter and exit are the theme's too (navigation-drawer.css: it
@@ -1402,13 +1398,6 @@ html {
   gap: var(--mo-ref-space-100);
   flex: none;
   align-items: center;
-}
-
-/* A menu of the bar, the `⋮` or Text style, on a phone: when it is too long for the room it scrolls, with the scrollbar kept in view where the platform
-   allows (M3: "In this state, menus show a persistent scrollbar"); a phone's overlay scrollbar cannot be forced. */
-.mo-editor-menu {
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
 }
 
 /* A tool with a menu in the top toolbar (ToolbarButton in ui.tsx) is the theme's text button, which is in the accent; it

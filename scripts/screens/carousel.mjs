@@ -3111,7 +3111,7 @@ async function checkCarouselMediaSheet(width, height) {
     .click();
   await page.waitForTimeout(300);
   await page
-    .locator('dialog[open] *, .mo-editor-menu *, [role="listbox"] *', { hasText: /^Uncontained$/ })
+    .locator('dialog[open] *, .mo-menu[popover="manual"] *, [role="listbox"] *', { hasText: /^Uncontained$/ })
     .last()
     .click();
   await page.waitForTimeout(500);
@@ -3154,7 +3154,7 @@ async function checkCarouselCardSwitch(width, height) {
     .click();
   await page.waitForTimeout(300);
   await page
-    .locator('dialog[open] *, .mo-editor-menu *, [role="listbox"] *', { hasText: /^Uncontained$/ })
+    .locator('dialog[open] *, .mo-menu[popover="manual"] *, [role="listbox"] *', { hasText: /^Uncontained$/ })
     .last()
     .click();
   await page.waitForTimeout(500);

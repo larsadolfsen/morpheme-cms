@@ -4,8 +4,6 @@ import { ask } from './ask';
 import { CreateFab } from './CreateFab';
 import Screen from './Screen';
 import {
-  Button,
-  InputChip,
   Choice,
   Group,
   listClass,
@@ -19,8 +17,10 @@ import {
   ProblemNote,
   IconButton,
   atLeastNow,
-  ChipSet,
 } from './ui';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import type { Env } from './App';
@@ -304,18 +304,12 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
         {m ? t.redirects.missing.sendOn : t.common.save}
       </Button>
       {m && (
-        <Button kind="outlined" icon={materialIcon('close')} disabled={saving} onClick={() => drop(m.path)}>
+        <Button kind="outlined" icon="close" disabled={saving} onClick={() => drop(m.path)}>
           {t.redirects.missing.forget}
         </Button>
       )}
       {!editing.isNew && (
-        <Button
-          kind="outlined"
-          icon={materialIcon('delete')}
-          busy={running === 'delete'}
-          disabled={saving}
-          onClick={() => remove(editing.from)}
-        >
+        <Button kind="outlined" icon="delete" busy={running === 'delete'} disabled={saving} onClick={() => remove(editing.from)}>
           {t.redirects.deleteRedirect}
         </Button>
       )}
@@ -416,9 +410,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
       />
       {tab === 'redirects' && shownPage && (
         <ChipSet label={t.library.filter}>
-          <InputChip removeLabel={t.library.removeFilter(pageName)} onRemove={() => setPage('')}>
-            {pageName}
-          </InputChip>
+          <Chip kind="input" removeLabel={t.library.removeFilter(pageName)} onRemove={() => setPage('')} label={pageName} />
         </ChipSet>
       )}
       {problem && <ProblemNote>{problem}</ProblemNote>}

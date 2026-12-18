@@ -42,7 +42,6 @@ export {
   DropdownMenu as SiteDropdownMenu,
   menuClass as siteMenuClass,
 } from '@theme/ui/Menu';
-export { placeMenu as sitePlaceMenu } from '@theme/ui/dropdownMenu.script';
 export { default as SiteTextFieldMenu, default as SiteExposedDropdownMenu } from '@theme/ui/TextFieldMenu';
 export {
   NavigationDrawer as SiteNavigationDrawer,
@@ -91,7 +90,6 @@ export {
 export {
   default as SiteSearch,
   SearchBar as SiteSearchBar,
-  SearchBarButton as SiteSearchBarButton,
   SearchGroupLabel as SiteSearchGroupLabel,
   SearchView as SiteSearchView,
 } from '@theme/ui/Search';

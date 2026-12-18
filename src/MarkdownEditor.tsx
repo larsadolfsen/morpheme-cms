@@ -50,7 +50,9 @@ import { cropView } from './CropView';
 import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
-import { atLeastNow, Menu, MenuDivider, MenuItem, Toolbar, ToolbarButton } from './ui';
+import { Menu } from '@theme/ui/Menu';
+import Toolbar from '@theme/ui/Toolbar';
+import { atLeastNow, MenuDivider, MenuItem, ToolbarButton } from './ui';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
@@ -934,7 +936,8 @@ function cardBar(
     const target = e.target;
     if (
       target instanceof Element &&
-      (dom.contains(target) || target.closest('.mo-editor-tools, .mo-editor-menu, .mo-editor-side-sheet, dialog[open], [data-keeps-block]'))
+      (dom.contains(target) ||
+        target.closest('.mo-editor-tools, .mo-menu[popover="manual"], .mo-editor-side-sheet, dialog[open], [data-keeps-block]'))
     )
       return;
     leave();
@@ -2322,7 +2325,7 @@ function blockCard(
     const inside = (target: EventTarget | null) =>
       target instanceof Element &&
       (dom.contains(target) ||
-        !!target.closest('.mo-editor-tools, .mo-editor-menu, .mo-editor-side-sheet, dialog[open], [data-keeps-block]'));
+        !!target.closest('.mo-editor-tools, .mo-menu[popover="manual"], .mo-editor-side-sheet, dialog[open], [data-keeps-block]'));
     const away = (e: Event) => {
       if ((active === null && !dynSelected) || inside(e.target)) return;
       if (e.type === 'focusin' && active === null) return;
@@ -2446,14 +2449,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
   const [kindsAt, setKindsAt] = useState<{ at: HTMLElement; group: KindGroup } | null>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
   const [moreAt, setMoreAt] = useState<HTMLElement | null>(null);
-  const [moreLevel, setMoreLevel] = useState<CardRow | null>(null);
-  useEffect(() => void (!moreAt && setMoreLevel(null)), [moreAt]);
-  const levelShown = useRef(false);
-  useEffect(() => {
-    if (!levelShown.current && !moreLevel) return;
-    levelShown.current = !!moreLevel;
-    document.querySelector<HTMLElement>('.mo-editor-menu [role^="menuitem"]')?.focus({ preventScroll: true });
-  }, [moreLevel]);
   const [colorAt, setColorAt] = useState<HTMLElement | null>(null);
   const [barWidth, setBarWidth] = useState(0);
   const [iconSize, setIconSize] = useState(40);
@@ -3445,7 +3440,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       <span className="mo-visually-hidden" role="status" aria-live="polite">
         {selecting ? t.text.blocksSelected(picked.places.length) : ''}
       </span>
-      <Toolbar ref={toolbar} label={t.text.tools} className="mo-editor-tools mo-editor-tools-bar">
+      <Toolbar ref={toolbar} label={t.text.tools} kind="docked" className="mo-editor-tools mo-editor-tools-bar">
         <div ref={slideRow} className="mo-editor-tools-slide">
           {plan.bar.context.length > 0 && (
             <div ref={contextBox} className="mo-editor-tools-context">
@@ -3481,56 +3476,33 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           </div>
         </div>
       </Toolbar>
-      <Menu
-        popup="end"
-        anchor={moreAt}
-        label={moreLevel?.label ?? t.text.more}
-        onBack={moreLevel ? () => setMoreLevel(null) : undefined}
-        onClose={() => setMoreAt(null)}
-      >
-        {moreLevel ? (
-          <>
-            <MenuItem icon={rawIcon(changeToIcon)} back label={t.text.backToMenu(moreLevel.label)} onClick={() => setMoreLevel(null)}>
-              {moreLevel.label}
-            </MenuItem>
-            <MenuDivider />
-            {moreLevel.submenu!.map((sub) => (
-              <MenuItem
-                key={sub.label}
-                icon={sub.icon}
-                onKeyDown={(e) => e.key === 'ArrowLeft' && (e.preventDefault(), setMoreLevel(null))}
-                onClick={sub.action}
-              >
+      <Menu keepFocus anchor={moreAt} label={t.text.more} onClose={() => setMoreAt(null)}>
+        {moreContext.map(moreRows)}
+        {moreContext.length > 0 && moreMain.length > 0 && <MenuDivider />}
+        {moreMain.map(moreRows)}
+        {blockMenu.length > 0 && (moreContext.length > 0 || moreMain.length > 0) && <MenuDivider />}
+        {blockMenu.map((row) => (
+          <MenuItem
+            key={row.label}
+            icon={rawIcon(row.icon)}
+            submenu={row.submenu?.map((sub) => (
+              <MenuItem key={sub.label} icon={sub.icon} onClick={sub.action}>
                 {sub.label}
               </MenuItem>
             ))}
-          </>
-        ) : (
-          <>
-            {moreContext.map(moreRows)}
-            {moreContext.length > 0 && moreMain.length > 0 && <MenuDivider />}
-            {moreMain.map(moreRows)}
-            {blockMenu.length > 0 && (moreContext.length > 0 || moreMain.length > 0) && <MenuDivider />}
-            {blockMenu.map((row) => (
-              <MenuItem
-                key={row.label}
-                icon={rawIcon(row.icon)}
-                opens={!!row.submenu}
-                onClick={() => (row.submenu ? setMoreLevel(row) : row.action(false))}
-              >
-                {row.label}
-              </MenuItem>
-            ))}
-            {viewOnSite && moreGroups > 0 && <MenuDivider />}
-            {viewOnSite && (
-              <MenuItem icon={ViewOnSiteIcon} onClick={() => void window.open(viewOnSite, '_blank', 'noopener')}>
-                {t.app.viewOnSite}
-              </MenuItem>
-            )}
-          </>
+            onClick={row.submenu ? undefined : () => row.action(false)}
+          >
+            {row.label}
+          </MenuItem>
+        ))}
+        {viewOnSite && moreGroups > 0 && <MenuDivider />}
+        {viewOnSite && (
+          <MenuItem icon={ViewOnSiteIcon} onClick={() => void window.open(viewOnSite, '_blank', 'noopener')}>
+            {t.app.viewOnSite}
+          </MenuItem>
         )}
       </Menu>
-      <Menu popup="start" anchor={alignAt} label={t.text.alignment} onClose={() => setAlignAt(null)}>
+      <Menu keepFocus anchor={alignAt} label={t.text.alignment} onClose={() => setAlignAt(null)}>
         {(Object.keys(ALIGN_FACES) as Align[]).map((align) => (
           <MenuItem
             key={align}
@@ -3545,7 +3517,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           </MenuItem>
         ))}
       </Menu>
-      <Menu popup="start" anchor={colorAt} label={t.text.color} onClose={() => setColorAt(null)}>
+      <Menu keepFocus anchor={colorAt} label={t.text.color} onClose={() => setColorAt(null)}>
         {TEXT_COLORS.map((name) => (
           <MenuItem key={name} selected={active.includes(colorClass(name))} onClick={() => color(name)}>
             <span className={colorClass(name)}>{t.text.colors[name as keyof typeof t.text.colors]}</span>
@@ -3556,7 +3528,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         </MenuItem>
       </Menu>
       <Menu
-        popup="start"
+        keepFocus
         anchor={kindsAt?.at ?? null}
         label={kindsAt?.group === 'list' ? t.text.list : t.text.kind}
         onClose={() => setKindsAt(null)}

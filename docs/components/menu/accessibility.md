@@ -6,6 +6,7 @@ What a menu's markup and keys do for people who use a screen reader, a keyboard,
 
 - **Open and close:** Space or Enter opens a menu, and Escape closes it and puts the focus back on its button
 - **Keys:** Up and Down step through the items, Home and End jump to the ends of the menu, and typing a letter jumps to the next item with that first letter. The left and right arrow keys open and close a submenu
+- **Dismiss:** a menu opened from an element of your own closes on Escape, Tab, a chosen item, and a press outside it, and gives the focus back to the element when the focus was in the menu
 - **Names:** each item's name is its label. The site's submenu links stay in the tab order, so Tab still goes through them
 
 ## Keep it when you extend it

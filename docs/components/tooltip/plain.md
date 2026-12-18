@@ -14,7 +14,12 @@ A plain tooltip is a short label, like the name of an icon button
 The HTML of a plain tooltip:
 
 ```html
-<span id="tip-copy" class="mo-tooltip mo-tooltip--plain" role="tooltip" popover="hint">Copy link</span>
+<span class="mo-tooltip__anchor" data-tooltip>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Copy link" aria-describedby="tip-copy">
+    <svg aria-hidden="true">…</svg>
+  </button>
+  <span id="tip-copy" class="mo-tooltip mo-tooltip--plain" role="tooltip" popover="manual">Copy link</span>
+</span>
 ```
 
 ## Tokens
