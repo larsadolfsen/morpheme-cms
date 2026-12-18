@@ -1498,15 +1498,14 @@ function ToolbarButton({
   reason?: string;
   onClick: (e: ReactMouseEvent<HTMLButtonElement>) => void;
 }) {
-  const named = shortcutKey ? `${label}  ${shortcutText(shortcutKey)}` : label;
-  const tip = disabled && reason ? `${named}. ${reason}` : named;
+  const tip = shortcutKey ? `${label}  ${shortcutText(shortcutKey)}` : label;
   const own = {
     'aria-keyshortcuts': shortcutKey ? ariaShortcut(shortcutKey) : undefined,
     'aria-pressed': selected,
     'aria-expanded': menu ?? popup,
     'aria-haspopup': popup === undefined && menu === undefined ? undefined : ('menu' as const),
     disabled,
-    ...(disabled && reason ? { 'aria-description': reason } : {}),
+    ...(disabled && reason ? { 'aria-description': reason, title: reason } : {}),
     onMouseDown: (e: ReactMouseEvent) => e.preventDefault(),
     onClick,
   };
