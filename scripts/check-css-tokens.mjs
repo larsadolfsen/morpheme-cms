@@ -122,7 +122,7 @@ const read = (path) => readFileSync(path, 'utf8');
 function cmsFiles() {
   const listed = execFileSync('git', ['ls-files', 'theme', 'src', 'starter'], { cwd: root, encoding: 'utf8' })
     .split('\n')
-    .filter((f) => (/^src\/[^/]+\.css$/.test(f) || /^(theme|starter)\//.test(f)) && /\.(css|astro)$/.test(f));
+    .filter((f) => (/^src\/(editor\/.+|[^/]+)\.css$/.test(f) || /^(theme|starter)\//.test(f)) && /\.(css|astro)$/.test(f));
   return Object.fromEntries(listed.map((f) => [f, cssOf(f, read(root + f))]).filter(([, css]) => css));
 }
 

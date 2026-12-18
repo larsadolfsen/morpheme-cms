@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SRC = new URL('../src/', import.meta.url).pathname;
@@ -11,7 +11,16 @@ const allowed = [
 const named = /\b(?:white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|brown|cyan|magenta)\b/;
 const fixed = new RegExp(`#[0-9a-fA-F]{3,8}\\b|\\b(?:rgb|rgba|hsl|hsla)\\(|(?<![\\w-])${named.source}(?![\\w-])`, 'i');
 
-const files = ['editor.css', ...readdirSync(SRC).filter((f) => /^Inline.*\.tsx$/.test(f))];
+const cssBelow = (dir) =>
+  readdirSync(join(SRC, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? cssBelow(join(dir, e.name)) : e.name.endsWith('.css') ? [join(dir, e.name)] : [],
+  );
+
+const files = [
+  'editor.css',
+  ...readdirSync(SRC).filter((f) => /^Inline.*\.tsx$/.test(f)),
+  ...(existsSync(join(SRC, 'editor')) ? cssBelow('editor') : []),
+];
 const problems = [];
 for (const file of files) {
   let comment = false;

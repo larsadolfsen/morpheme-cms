@@ -40,10 +40,18 @@ test('a role redeclared over several lines and a mix in a comment', () => {
   assert.deepEqual(rules('/* color-mix(in srgb, red 5%, transparent) */ a { color: red; }'), []);
 });
 
-test('the scope is the theme styles, src css and tsx, never a test', () => {
+test('the scope is the theme styles, src css and tsx and everything below src/editor/, never a test', () => {
   assert.deepEqual(
-    inScope(['theme/styles/a.css', 'src/editor.css', 'src/ui.tsx', 'src/sub/x.css', 'theme/styles/elevation.test.mjs', 'scripts/a.css']),
-    ['theme/styles/a.css', 'src/editor.css', 'src/ui.tsx'],
+    inScope([
+      'theme/styles/a.css',
+      'src/editor.css',
+      'src/ui.tsx',
+      'src/sub/x.css',
+      'src/editor/blocks/fields.css',
+      'theme/styles/elevation.test.mjs',
+      'scripts/a.css',
+    ]),
+    ['theme/styles/a.css', 'src/editor.css', 'src/ui.tsx', 'src/editor/blocks/fields.css'],
   );
 });
 
