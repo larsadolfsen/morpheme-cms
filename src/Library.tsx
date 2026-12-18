@@ -36,7 +36,6 @@ import { ConflictError, type RepoFile, type Viewer } from './github';
 import { AccountRow } from './AccountRow';
 import Screen from './Screen';
 import {
-  ImageCarousel,
   InputChip,
   Choice,
   Filters,
@@ -63,6 +62,7 @@ import {
   useAtLeast,
   ChipSet,
 } from './ui';
+import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import { openAtSeo } from './EntryForm';
 import { isRated } from './SeoScores';
 import { fileRating, firstImage } from './seo';
@@ -511,7 +511,7 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
       {of.screenshots.length > 0 && (
         <section className="mo-editor-library-section">
           <GroupTitle>{t.library.themeLooks}</GroupTitle>
-          <ImageCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
+          <ScreenshotCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
         </section>
       )}
       {description && (

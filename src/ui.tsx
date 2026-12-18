@@ -6,7 +6,6 @@ import {
   useCallback,
   useRef,
   useState,
-  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type ChangeEvent,
@@ -27,7 +26,6 @@ import {
   type RefObject,
   type TextareaHTMLAttributes,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   SiteBadge,
   SiteBottomSheet,
@@ -48,7 +46,6 @@ import {
   SiteMenuItem,
   SiteMenuDivider,
   sitePlaceMenu,
-  SiteCarousel,
   SiteCheckbox,
   SiteChip,
   SiteChipSet,
@@ -56,8 +53,6 @@ import {
   SiteDatePicker,
   SiteDialog,
   siteDialogModalClass,
-  SiteFab,
-  SiteFabMenu,
   SiteIconButton,
   SiteLoadingIndicator,
   SiteSkeletonLoader,
@@ -93,11 +88,11 @@ import {
   SiteTextFieldButton,
   SiteTimePicker,
   dayPeriods,
-  setUpFabMenu,
   siteRipples,
 } from './themeUi';
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
+import { fabSlotRef } from './editor/shell/fabSlot';
 import { Announce, LoadAnnounce } from './useAnnounce';
 import { InEditor, type ButtonKind, type IconButtonKind } from './standard/view';
 import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
@@ -2834,51 +2829,6 @@ export function SharePreview({ image, domain, title, description }: { image: str
   );
 }
 
-export function ImageCarousel({ label, images }: { label: string; images: { src: string; label: string }[] }) {
-  const sheet = useRef<HTMLDialogElement>(null);
-  const [shown, setShown] = useState<{ src: string; label: string } | null>(null);
-  return (
-    <>
-      <SiteCarousel
-        label={label}
-        roleDescription={t.common.carousel.name}
-        itemRoleDescription={t.common.carousel.item}
-        indicatorLabels={images.map((_, i) => t.common.carousel.of(i + 1, images.length))}
-        items={images.map((x) => ({
-          key: x.src,
-          label: x.label,
-          content: (
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              className="mo-editor-carousel-tile"
-              onClick={() => {
-                setShown(x);
-                sheet.current?.showModal();
-              }}
-            >
-              <img src={x.src} alt={x.label} loading="lazy" className="mo-editor-carousel-image" />
-            </button>
-          ),
-        }))}
-      />
-      <BottomSheet
-        ref={sheet}
-        aria-label={shown?.label}
-        onClose={(e) => e.target === e.currentTarget && setShown(null)}
-        onClick={(e) => e.target === sheet.current && sheet.current?.close()}
-      >
-        <SheetTitle title={shown?.label ?? ''} onClose={() => sheet.current?.close()} />
-        {shown && (
-          <SheetBody>
-            <img src={shown.src} alt={shown.label} className="mo-editor-lightbox-image" />
-          </SheetBody>
-        )}
-      </BottomSheet>
-    </>
-  );
-}
-
 export function useAtLeast(name: Exclude<Breakpoint, 'compact'>) {
   return useMedia(atLeast(name));
 }
@@ -4264,62 +4214,5 @@ export function NewChoice<T extends string>({
         </SheetList>
       </BottomSheet>
     </>
-  );
-}
-
-export type FabAction = { icon: Icon; label: string; href?: string; onClick?: () => void; busy?: boolean };
-
-const iconOf = ({ icon: Item, busy }: FabAction) =>
-  busy ? <SiteLoadingIndicator label="" aria-hidden className="mo-editor-fab__busy" /> : <Item />;
-
-const fabProps = ({ href, onClick, busy }: FabAction) => ({
-  href,
-  onClick: busy ? undefined : onClick,
-  ...(href === undefined ? { 'aria-busy': busy || undefined } : {}),
-});
-
-let fabSlot: HTMLDivElement | null = null;
-const fabSlotWatchers = new Set<() => void>();
-const watchFabSlot = (watcher: () => void) => {
-  fabSlotWatchers.add(watcher);
-  return () => void fabSlotWatchers.delete(watcher);
-};
-
-const setFabSlot = (slot: HTMLDivElement | null) => {
-  fabSlot = slot;
-  fabSlotWatchers.forEach((watcher) => watcher());
-};
-
-export function fabSlotRef(slot: HTMLDivElement | null) {
-  setFabSlot(slot);
-  return () => {
-    if (fabSlot === slot) setFabSlot(null);
-  };
-}
-
-export function FabMenu({ icon: Glyph, label, items }: { icon: Icon; label: string; items: FabAction[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const slot = useSyncExternalStore(watchFabSlot, () => fabSlot);
-  const inSlot = useAtLeast('expanded') && slot !== null;
-  const menu = items.length > 1;
-  useEffect(() => {
-    const root = ref.current?.querySelector<HTMLElement>('[data-fab-menu]');
-    return root ? setUpFabMenu(root) : undefined;
-  }, [menu, inSlot]);
-  if (items.length === 0) return null;
-  return createPortal(
-    <div ref={ref} className="mo-editor-fab" data-fab={inSlot ? undefined : ''}>
-      {menu ? (
-        <SiteFabMenu
-          icon={<Glyph />}
-          label={label}
-          closeLabel={t.common.close}
-          items={items.map((item) => ({ label: item.label, icon: iconOf(item), ...fabProps(item) }))}
-        />
-      ) : (
-        <SiteFab icon={iconOf(items[0])} label={items[0].label} title={items[0].label} {...fabProps(items[0])} />
-      )}
-    </div>,
-    inSlot ? slot : document.body,
   );
 }
