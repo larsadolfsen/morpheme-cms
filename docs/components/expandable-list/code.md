@@ -132,6 +132,43 @@ A new block can reuse the expandable list's classes, so every theme styles it. A
 </ul>
 ```
 
+## Add actions to a row
+
+A `summary` can't hold a button or a field, so a row with actions in its head keeps its open state in your code instead of in a `details`. The row is a `div`, and the caret is a `button` with `aria-expanded`. The caret's target covers the whole head, and the actions sit above it, so a tap on the name opens the row and a tap on an action runs the action. A closed row has no `open` attribute and its body has `hidden`. On the `div`, `open` does nothing in the browser: it is the attribute the theme's styles read for an open row. Use it for rows people edit, such as a list of questions where each row can move or be removed:
+
+```html
+<ul class="mo-list mo-is-not-prose mo-is-segmented mo-is-expand">
+  <li>
+    <div class="mo-list__item-expand" open>
+      <div class="mo-list__item-container mo-list__item-expand-summary">
+        <span class="mo-list__item-content">
+          <span class="mo-list__item-headline">Can I use my own domain?</span>
+        </span>
+        <span class="mo-list__item-expand-actions">
+          <button type="button" class="mo-icon-button mo-is-standard" aria-label="Remove Can I use my own domain?"><svg></svg></button>
+        </span>
+        <button
+          type="button"
+          class="mo-list__item-expand-icon mo-list__item-expand-button mo-list__item-expand-button--row"
+          aria-expanded="true"
+          aria-label="Can I use my own domain?"
+        >
+          <svg></svg>
+        </button>
+      </div>
+      <div class="mo-list__item-expand-body">
+        <p>Yes. Add it in the site's settings and point its DNS to Morpheme.</p>
+      </div>
+    </div>
+  </li>
+</ul>
+```
+
+1. Keep the open state in your code, and set `open` on the row and `aria-expanded` on the caret together
+2. Put the actions in `mo-list__item-expand-actions`, before the caret
+3. Add `mo-list__item-expand-button--row` to the caret when the whole head should open the row. Leave it off when the head holds fields, so the caret alone opens the row
+4. Give the caret the row's name as its `aria-label`
+
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
