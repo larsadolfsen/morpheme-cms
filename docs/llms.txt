@@ -191,6 +191,10 @@
 - [Form: Data](components/form/data.md): What a form stores, and how each sent form is saved as a message
 - [Form: Code](components/form/code.md): The markup, classes, and tokens of a form, and how to use and extend them in an app or a theme
 - [Form: Accessibility](components/form/accessibility.md): What a form's markup and keys do for people who use a screen reader, a keyboard, or larger text
+- [Group heading](components/group-heading/overview.md): A group heading names one group of list items on a page, like the connected apps on a settings page
+- [Group heading: Data](components/group-heading/data.md): What a group heading stores and reads: nothing of its own
+- [Group heading: Code](components/group-heading/code.md): The markup, classes, and tokens of a group heading, and how to use and extend them in an app or a theme
+- [Group heading: Accessibility](components/group-heading/accessibility.md): What a group heading's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Icon button](components/icon-button/overview.md): An icon button is a button with only an icon, like share or close
 - [Icon button: Data](components/icon-button/data.md): What an icon button stores and reads: its names, values, and fields
 - [Icon button: Code](components/icon-button/code.md): The markup, classes, and tokens of an icon button, and how to use and extend them in an app or a theme

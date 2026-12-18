@@ -988,6 +988,11 @@ export const ours = {
         "The placeholder thumbnail of the page list (task 24): the Avatar part at the list image's size and corner, in one light tone of the primary palette.",
     },
     { class: 'mo-avatar', reason: 'M3 prints the avatar on its Lists page, not as a component with tokens.' },
+    {
+      class: 'mo-group-heading',
+      reason:
+        'The name of a group of list items: M3 Lists has no heading for a group, so it is built from the title small type and the on-surface-variant role.',
+    },
     { class: 'mo-back-link', reason: 'A site link; a site part.' },
     { class: 'mo-blog*', reason: "The blog's pages and lists; a site part, not an M3 component." },
     { class: 'mo-body', reason: 'The body of a page; a layout class.' },

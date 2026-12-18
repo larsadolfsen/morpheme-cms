@@ -20,6 +20,7 @@ export const UI_PART_FILES = [
   'ui/radio-button.css',
   'ui/slider.css',
   'ui/divider.css',
+  'ui/group-heading.css',
   'ui/side-sheet.css',
   'ui/avatar.css',
   'ui/badge.css',

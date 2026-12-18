@@ -28,6 +28,7 @@ export const THEME_PARTS = [
   { id: 'RadioButton', group: 'ui', prefixes: ['mo-radio-button', 'mo-radio-group'] },
   { id: 'Slider', group: 'ui', prefixes: ['mo-slider'] },
   { id: 'Divider', group: 'ui', prefixes: ['mo-divider'] },
+  { id: 'GroupHeading', group: 'ui', prefixes: ['mo-group-heading'] },
   { id: 'Avatar', group: 'ui', prefixes: ['mo-avatar'] },
   { id: 'Badge', group: 'ui', prefixes: ['mo-badge'] },
   { id: 'LoadingIndicator', group: 'ui', prefixes: ['mo-loading-indicator'] },

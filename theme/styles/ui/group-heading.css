@@ -1,0 +1,18 @@
+/*
+  Group heading (GroupHeading in theme/ui/GroupHeading.tsx): .mo-group-heading, a heading above one group of list items, in the title small
+  type of Material 3's type scale. Material 3 has no component for it, so it is built from Material 3 parts.
+    --mo-comp-group-heading-color (else --mo-sys-color-on-surface-variant), --mo-comp-group-heading-padding-inline (else --mo-ref-space-200),
+    --mo-comp-group-heading-margin-bottom (else --mo-ref-space-100)
+*/
+@layer components {
+  .mo-group-heading {
+    margin: 0;
+    margin-block-end: var(--mo-comp-group-heading-margin-bottom, var(--mo-ref-space-100));
+    padding-inline: var(--mo-comp-group-heading-padding-inline, var(--mo-ref-space-200));
+    color: var(--mo-comp-group-heading-color, var(--mo-sys-color-on-surface-variant));
+    font-size: var(--mo-sys-typescale-title-small-size);
+    line-height: var(--mo-sys-typescale-title-small-line-height);
+    font-weight: var(--mo-sys-typescale-title-small-weight);
+    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
+  }
+}
