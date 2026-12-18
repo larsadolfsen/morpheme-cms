@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ChangeEvent } from 'react';
 import { Svg } from '@morphemecms/cms/src/icon';
 import { textFieldClass, type TextFieldKind } from '@theme/ui/TextField';
 
@@ -10,6 +10,7 @@ export default function ExposedDropdownMenu({
   label,
   options,
   value,
+  onChange,
   supporting,
   error,
   kind,
@@ -20,6 +21,7 @@ export default function ExposedDropdownMenu({
   label: string;
   options: ExposedDropdownMenuOption[];
   value?: string;
+  onChange?: (value: string) => void;
   supporting?: string;
   error?: string;
   kind?: TextFieldKind;
@@ -35,12 +37,14 @@ export default function ExposedDropdownMenu({
         <select
           id={field}
           className="mo-text-field__input mo-select__select"
-          defaultValue={value ?? ''}
+          {...(onChange
+            ? { value: value ?? '', onChange: (e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value) }
+            : { defaultValue: value ?? '' })}
           aria-invalid={error ? true : undefined}
           aria-describedby={line ? `${field}-supporting` : undefined}
           {...rest}
         >
-          {value === undefined && <option value="" hidden className="mo-select__empty" />}
+          {!options.some((o) => o.value === '') && <option value="" hidden className="mo-select__empty" />}
           {options.map((o) => (
             <option key={o.value} value={o.value} disabled={o.disabled} className="mo-select__option">
               {o.label}
