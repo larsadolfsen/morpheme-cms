@@ -18,7 +18,7 @@ The table is a native `table` in an outlined card that scrolls sideways on a nar
 
 ```html
 <div
-  class="mo-card mo-card--outlined mo-card--not-prose mo-card--in-text mo-block-table mo-block-table__grid"
+  class="mo-card mo-card--outlined mo-block-table mo-block-table__grid"
   role="region"
   aria-label="Plans"
   tabindex="0"
@@ -111,7 +111,7 @@ A new block can reuse the data table's classes, so every theme styles it. A pric
 3. Render the entries with the data table's classes, and a class of the block's own for anything extra:
 
 ```html
-<div class="mo-card mo-card--outlined mo-card--not-prose mo-card--in-text mo-block-table mo-block-table__grid mo-block-price-list" role="region" aria-label="Prices" tabindex="0">
+<div class="mo-card mo-card--outlined mo-block-table mo-block-table__grid mo-block-price-list" role="region" aria-label="Prices" tabindex="0">
   <table>
     <thead>
       <tr>

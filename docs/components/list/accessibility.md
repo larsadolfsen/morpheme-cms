@@ -23,7 +23,7 @@ A block or part built on the list keeps these guarantees when it follows these r
 
 ```html
 <h2 id="guides">Guides</h2>
-<ul class="mo-list mo-list--not-prose mo-block-list" aria-labelledby="guides">
+<ul class="mo-list mo-block-list" aria-labelledby="guides">
   <li>
     <a class="mo-list__item-container mo-list__item-two-line" href="/get-started/">
       <span class="mo-list__item-leading mo-list__item-leading-image">

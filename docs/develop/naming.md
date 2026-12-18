@@ -83,6 +83,17 @@ A state that changes while a person uses the page is an attribute, so the markup
 - **A style reads the attribute:** write `.mo-button[aria-expanded="true"]`, never a class that a script adds
 - **A variant isn't a state:** a variant is chosen once, in the data, and is a modifier. A state changes while the page is open
 
+## Type scale
+
+A class that applies one style of Material 3's type scale is `mo-type-` and the style's name, like `mo-type-body-medium` and `mo-type-label-large`. It follows Material Web's `md-typescale-*` classes. It stands alone, so it isn't a block, an element, or a modifier, and any element can carry it:
+
+```html
+<p class="mo-type-body-medium">Saved</p>
+```
+
+- **Tokens:** the class reads the style's size, line height, weight, and tracking tokens, `--mo-sys-typescale-*`, so a theme changes the style once
+- **Fifteen styles:** one class for each role of the scale, from display large to label small
+
 ## Folders and files
 
 - **One folder per block:** a block's code lives in one folder named after the block, and each element has a file of its own inside it, so a small part never hides in a large file

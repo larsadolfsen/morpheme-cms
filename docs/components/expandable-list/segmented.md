@@ -15,7 +15,7 @@ A segmented expandable list block, with `componentType: SegmentedExpandableList`
 Each row is a native `details` with a `summary`, on a surface of its own, and the `ul` has `mo-list--segmented`. This example has `singleOpen` set to `true`, so its rows share one `name`:
 
 ```html
-<ul class="mo-list mo-list--not-prose mo-list--expand mo-list--segmented mo-block-accordion">
+<ul class="mo-list mo-list--expand mo-list--segmented mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">
