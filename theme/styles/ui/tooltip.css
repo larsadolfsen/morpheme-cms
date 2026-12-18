@@ -1,6 +1,6 @@
 /*
   Tooltips (Tooltip, tooltipClass; m3.material.io/components/tooltips): .mo-tooltip__anchor ([data-tooltip]) with what it is about and its
-  .mo-tooltip (popover="manual", shown by ../ui/tooltip.script.ts; without popover it is drawn in the flow), .mo-tooltip.mo-is-plain (a short label) or .mo-tooltip.mo-is-rich
+  .mo-tooltip (popover="manual", shown by ../ui/tooltip.script.ts; with `open` it has no popover and is drawn where it is), .mo-tooltip.mo-is-plain (a short label) or .mo-tooltip.mo-is-rich
   (.mo-tooltip__subhead, .mo-tooltip__supporting-text and optionally .mo-tooltip__actions with a text button, .mo-tooltip__action).
     --mo-comp-tooltip-gap (between it and its anchor)
     --mo-comp-plain-tooltip-container-color, -text, -radius, -padding, -font-size, -weight, -max-width
@@ -21,11 +21,17 @@
     opacity: 0;
     pointer-events: none;
     text-align: start;
+    &:not([popover]) {
+      visibility: hidden;
+    }
+    [data-tooltip-open] > & {
+      visibility: visible;
+    }
     transition:
       opacity var(--mo-sys-motion-spring-fast-effects),
       overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
       display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
-    &:is(:popover-open, :not([popover])) {
+    &:is(:popover-open, [data-tooltip-open] > *) {
       opacity: 1;
       @starting-style {
         opacity: 0;
@@ -65,7 +71,7 @@
     box-shadow:
       0 0 0 1px var(--mo-comp-tooltip-rich-line, var(--mo-comp-block-line)),
       var(--mo-comp-tooltip-rich-shadow, var(--mo-sys-elevation-level2-shadow));
-    &:is(:popover-open, :not([popover])) {
+    &:is(:popover-open, [data-tooltip-open] > *) {
       display: flex;
     }
   }
@@ -79,6 +85,13 @@
   .mo-tooltip__actions {
     display: flex;
     margin: 0.25rem 0 -0.25rem calc(-1 * var(--mo-comp-button-small-leading-space));
+  }
+  :root:not(.mo-js) .mo-tooltip__anchor:is(:hover, :focus-within) > .mo-tooltip {
+    display: block;
+    opacity: 1;
+    &:where(.mo-is-rich) {
+      display: flex;
+    }
   }
   /* Anchor positioning (position-aware-tooltips): plain over its anchor, in the middle, and under it in an app bar; rich under it from its
      start. Each flips to the other side of the anchor when there is no room, then hangs from the anchor's other side, then sits in the

@@ -5,7 +5,7 @@ What a tooltip's markup and keys do for people who use a screen reader, a keyboa
 ## Guarantees
 
 - **Show and hide:** a tooltip shows when the pointer rests on its element, on keyboard focus, and on press and hold on a touch screen. Escape hides it, and so do Enter and Space on the element
-- **Time:** a tooltip stays 1.5 seconds after the pointer leaves, so people can read it and move onto it. It stays while its element has keyboard focus, and while the pointer is on it
+- **Time:** a tooltip stays 1.5 seconds after the pointer leaves, so people can read it, and a rich tooltip stays while the pointer is on it. It stays while its element has keyboard focus
 - **One at a time:** showing a tooltip hides any other
 - **Role:** a plain tooltip, or a rich tooltip with only text, has the `tooltip` role. A rich tooltip with a link or a button doesn't, because a `tooltip` can't hold anything you interact with
 - **Plain:** a plain tooltip repeats a name the element already has, so it adds nothing a screen reader needs

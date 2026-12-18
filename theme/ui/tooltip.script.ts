@@ -17,7 +17,7 @@ let held: HTMLElement | null = null;
 let holdFrom = { x: 0, y: 0 };
 
 const anchorOf = (node: EventTarget | null) => (node instanceof Element ? node.closest<HTMLElement>('[data-tooltip]') : null);
-const tipOf = (anchor: HTMLElement) => anchor.querySelector<HTMLElement>(':scope > .mo-tooltip');
+const tipOf = (anchor: HTMLElement) => anchor.querySelector<HTMLElement>(':scope > .mo-tooltip[popover]');
 const within = (anchor: HTMLElement, node: EventTarget | null) => node instanceof Node && anchor.contains(node);
 
 export function placeTooltip(anchor: HTMLElement, tip: HTMLElement) {
@@ -66,11 +66,6 @@ function hideLater(anchor: HTMLElement) {
   hideTimer = setTimeout(() => !anchor.querySelector(':focus-visible') && hide(), HIDE_MS);
 }
 
-function stopHolding() {
-  clearTimeout(holdTimer);
-  holding = null;
-}
-
 export default function tooltips() {
   if (ready || typeof document === 'undefined') return;
   ready = true;
@@ -81,7 +76,7 @@ export default function tooltips() {
     clearTimeout(hideTimer);
     if (shown === anchor) return;
     clearTimeout(showTimer);
-    if (shown) show(anchor);
+    if (shown && !shown.querySelector(':focus-visible')) show(anchor);
     else showTimer = setTimeout(() => show(anchor), SHOW_MS);
   });
   document.addEventListener('pointerout', (e) => {
@@ -114,11 +109,12 @@ export default function tooltips() {
     if (!(tip && e.target instanceof Node && tip.contains(e.target))) hide();
   });
   document.addEventListener('pointermove', (e) => {
-    if (holding && e.pointerType === 'touch' && Math.hypot(e.clientX - holdFrom.x, e.clientY - holdFrom.y) > SLOP) stopHolding();
+    if (holding && e.pointerType === 'touch' && Math.hypot(e.clientX - holdFrom.x, e.clientY - holdFrom.y) > SLOP) clearTimeout(holdTimer);
   });
   const release = () => {
     const anchor = holding;
-    stopHolding();
+    holding = null;
+    clearTimeout(holdTimer);
     if (anchor && held === anchor && shown === anchor) {
       hideLater(anchor);
       setTimeout(() => held === anchor && (held = null), 400);

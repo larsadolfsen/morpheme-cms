@@ -28,9 +28,14 @@ export default function Tooltip({
   const rich = text === undefined;
   const { label, ...actionRest } = action ?? { label: '' };
   return (
-    <span className={['mo-tooltip__anchor', className].filter(Boolean).join(' ')} data-tooltip="">
+    <span className={['mo-tooltip__anchor', className].filter(Boolean).join(' ')} data-tooltip="" data-tooltip-open={open || undefined}>
       {isValidElement(children) ? cloneElement(children, { 'aria-describedby': id }) : children}
-      <span id={id} role={action ? undefined : 'tooltip'} popover={open ? undefined : 'manual'} className={tooltipClass(rich)}>
+      <span
+        id={id}
+        role={action ? undefined : 'tooltip'}
+        popover={open === undefined ? 'manual' : undefined}
+        className={tooltipClass(rich)}
+      >
         {rich ? (
           <>
             {subhead && <span className="mo-tooltip__subhead">{subhead}</span>}
