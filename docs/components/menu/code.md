@@ -44,6 +44,22 @@ A site's submenus are links in a list, because navigation is a disclosure, not a
 
 A submenu is a `popover="auto"` right after its item, inside the parent's focus group, and the browser places each menu with CSS anchor positioning and flips it where it doesn't fit.
 
+## Open a menu from an element of your own
+
+The theme's `Menu` opens from any element, such as an icon button, a toolbar button or a chip, when you give it the element in `anchor`. The menu is a `popover="manual"` placed with CSS anchor positioning beside the anchor, and it flips where it doesn't fit. The page owns the open state, so `anchor` is `null` while the menu is closed:
+
+```tsx
+<Menu anchor={opener} label="Row actions" onClose={() => setOpener(null)}>
+  <MenuItem onClick={duplicate}>Duplicate</MenuItem>
+  <MenuItem submenu={<MenuItem onClick={moveUp}>Move up</MenuItem>}>Move</MenuItem>
+</Menu>
+```
+
+- **`anchor`:** the element the menu opens from, or `null` for closed
+- **`label`:** the menu's accessible name
+- **`onClose`:** called when an item is chosen, on Escape, Tab, and a press outside the menu
+- **`keepFocus`:** opens the menu from a pointer without moving the focus into it, for a menu that acts on what is selected in a field, like the formatting menus of a text toolbar. A keyboard opens it with the focus on the first item either way
+
 ## Tokens
 
 To change the menu in its standard colors in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token sets `md.comp.menus` and `md.comp.menus.standard`.

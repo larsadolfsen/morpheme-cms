@@ -240,6 +240,8 @@
     border: 0;
     color: var(--mo-comp-block-text);
     opacity: 0;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
     /* Enter and exit (M3, Transition patterns, Enter and exit: "Android components expand and collapse along the x or y axis as they enter and exit. Scale and
        z-axis motion is avoided since they imply elevation change, which doesn't match M3's reduced elevation model"; "The direction a component enters is informed by
        their location on screen, expanding away from the device edge. A menu at the top of the screen expands downwards"; Menus, Guidelines, Motion: "Menus use an
@@ -300,6 +302,8 @@
         flip-block,
         flip-inline,
         flip-block flip-inline;
+      position-try-order: most-block-size;
+      max-height: min(var(--mo-comp-menu-max-height, calc(100dvh - 2rem)), calc(100% - var(--mo-comp-dropdown-menu-gap, 0.25rem) - 0.5rem));
       inset: var(--mo-comp-dropdown-menu-gap, 0.25rem) 0.5rem 0.5rem 0;
     }
     .mo-menu__submenu[popover] {
@@ -309,6 +313,14 @@
         flip-block,
         flip-block flip-inline;
       inset: 0 0.5rem 0.5rem var(--mo-comp-menu-submenu-gap, 0.25rem);
+    }
+  }
+  @supports (position-area: block-end) {
+    @media (width < 37.5rem) {
+      .mo-menu__submenu[popover] {
+        position-area: block-end span-inline-end;
+        inset: var(--mo-comp-menu-submenu-gap, 0.25rem) 0.5rem 0.5rem calc(var(--mo-comp-menu-submenu-gap, 0.25rem) * 4);
+      }
     }
   }
   .mo-menu__item-submenu,

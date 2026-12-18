@@ -779,7 +779,7 @@ async function checkListMenuOpens(width, height, touch) {
     problems.push(`${label}: the menu has no Delete list`);
   else if (!touch && width >= 600) {
     const at = await page.evaluate(() => {
-      const menu = document.querySelector('.mo-editor-menu');
+      const menu = document.querySelector('.mo-menu[popover="manual"]');
       const button = [...document.querySelectorAll('button[aria-label="List menu"]')].find((b) => b.getClientRects().length);
       if (!menu || !button) return null;
       const m = menu.getBoundingClientRect();
