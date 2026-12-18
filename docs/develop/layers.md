@@ -55,6 +55,8 @@ A team block built from the card component, with the token it changes and the la
 - **Blocks are the open part:** a developer or an AI can build a block that looks nothing like Morpheme's own, as long as it draws with the components. Every theme then styles it, with no work from the block's author
 - **One block, several components:** a card block uses the card, the media, and the buttons. A block names the components it uses, and a component never needs to know which block uses it
 - **Interaction is a component too:** drag and drop, selecting, and moving are components, so a block on a site can use them like any other
+- **Editor tools are the same system:** the canvas and the selection bar are components and blocks like any other, with no code path of their own. A component or block can be left out of sites, so it shows only in the editor. That is a setting of the component or block, never a separate kind
+- **Reuse first:** because every component and block is in one system, a new part starts from the ones that exist, and there is no separate place to invent one
 - **The editor is built the same way:** a block looks and behaves the same on the site and in the editor, because both draw it with the same components
 
 ## What each layer may do
@@ -126,6 +128,7 @@ If a block needs a look that no token reaches, define a token of its own and poi
 ## What's missing
 
 - A floating action button block, with the layouts it may go on and the component it uses
+- The setting that exposes a component or block to sites, its name, and where it is stored
 - The settings layout: its panes, and which field types a settings schema may use
 - Which blocks an editor screen uses for lists, forms, and tables, and how a block's data reaches it from a screen's code
 
