@@ -55,7 +55,7 @@ A team block built from the card component, with the token it changes and the la
 - **Blocks are the open part:** a developer or an AI can build a block that looks nothing like Morpheme's own, as long as it draws with the components. Every theme then styles it, with no work from the block's author
 - **One block, several components:** a card block uses the card, the media, and the buttons. A block names the components it uses, and a component never needs to know which block uses it
 - **Interaction is a component too:** drag and drop, selecting, and moving are components, so a block on a site can use them like any other
-- **Editor tools are the same system:** the canvas and the selection bar are components and blocks like any other, with no code path of their own. A component or block can be left out of sites, so it shows only in the editor. That is a setting of the component or block, never a separate kind
+- **Editor tools are the same system:** the canvas, cropping, the color picker, and the selection bar are components and blocks like any other, with no code path of their own. A component or block can be left out of sites, so it shows only in the editor. That is a setting of the component or block, never a separate kind
 - **Reuse first:** because every component and block is in one system, a new part starts from the ones that exist, and there is no separate place to invent one
 - **The editor is built the same way:** a block looks and behaves the same on the site and in the editor, because both draw it with the same components
 
@@ -86,13 +86,15 @@ The frame isn't a block. A theme can arrange its areas differently at each break
 
 ## Screens in the editor
 
-An editor screen is built the same way as a site's page: a layout, and blocks in it. No screen picks and chooses components by hand.
+An editor screen is built the same way as a site's page: a layout, and blocks in it. No screen picks and chooses components by hand, and no screen is left out.
 
 | Part | What it is |
 | :--- | :--- |
 | Layout | One of Material 3's [canonical layouts](../foundations/layout/canonical-examples/overview.md): [list-detail](../foundations/layout/canonical-examples/list-detail.md), [supporting pane](../foundations/layout/canonical-examples/supporting-pane.md), or [feed](../foundations/layout/canonical-examples/feed.md), or a settings layout for a page of fields |
 | Blocks | The lists, forms, tables, and fields of the screen, placed in the layout's panes |
 | Data | The screen's own code, or an app, fills each block with its data, like the entries of a list |
+
+A block that only the editor uses, like the canvas or the color picker, needs only a name and a description of its data. Its settings and its placement controls are added only for blocks that people place on a page.
 
 An app adds to the editor through the same parts:
 
@@ -107,7 +109,7 @@ An app adds to the editor through the same parts:
 
 One system for sites and the editor means more small parts and one more layer between a screen and its components. Three rules keep that cheap and safe:
 
-- **Small blocks:** a block does one job. A block that needs many options to do several jobs is split into blocks, so a block never grows into a mega-block with a long list of settings
+- **A block is a pattern for a person:** a block exists to give a writer or an editor one clear way to do something, like a certain header or cards that simplify a list. It is never a technical split of code. Keep the code small in the components, and keep each block to one pattern, so a block never grows into a mega-block with a long list of settings
 - **Load only what a screen shows:** a screen loads its own blocks and no others, so the editor doesn't carry the code of a block it doesn't show, and a site doesn't carry the code of the editor's blocks
 - **Left out of sites means left out:** the build refuses a block that is left out of sites wherever a site could render it, so a block meant for the editor can never reach a visitor
 
