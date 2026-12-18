@@ -25,6 +25,9 @@
 - [Media](develop/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 - [Security](develop/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
 - [Performance](develop/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
+- [Focus ring](develop/behaviors/focus-ring.md): The focus ring shows a keyboard user which part has the focus, and it stays hidden for a mouse or a touch, so a click never leaves a ring behind
+- [Long press](develop/behaviors/long-press.md): A long press is the behavior that lets a person hold a finger on a row, a card, or a tile to select it, and keep dragging to select more
+- [Ripple](develop/behaviors/ripple.md): The ripple is a behavior that draws a wave of the pressed state from where a person pressed a component until it covers the component
 
 ## Foundations
 
@@ -204,6 +207,7 @@
 - [List: Code](components/list/code.md): The markup, classes, and tokens of a list, and how to use and extend them in an app or a theme
 - [List: Accessibility](components/list/accessibility.md): What a list's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Segmented list](components/list/segmented.md): A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on its own rounded surface, with a small gap between rows
+- [Single-select list](components/list/single-select.md): A single-select list shows a few choices as rows, each with a radio button, and chooses one of them
 - [Standard list](components/list/standard.md): A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one below the other
 - [Loading indicator](components/loading-indicator/overview.md): A loading indicator shows that the editor is busy for a moment
 - [Loading indicator: Data](components/loading-indicator/data.md): What a loading indicator stores and reads: its names, values, and fields

@@ -17,7 +17,7 @@ test('the search bar, the view and the script keep the input modality up to date
 });
 
 test('the modality is the last of keyboard and pointer, set on <html>', async () => {
-  const src = read('../ui/inputModality.ts');
+  const src = read('../behaviors/focus-ring/inputModality.ts');
   assert.match(src, /'keydown'/);
   assert.match(src, /'pointerdown'/);
   assert.match(src, /data-mo-input/);
