@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { Button, DateTimeField, TextField } from './ui';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { Button, DateTimeField } from './ui';
+import TextField from '@theme/ui/TextField';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { t } from './i18n';
 
@@ -124,7 +125,12 @@ export function Ask() {
                 (question.input.type === 'datetime' ? (
                   <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
                 ) : (
-                  <TextField id="ask-input" label={question.input.label} value={text} onChange={(e) => setText(e.target.value)} />
+                  <TextField
+                    id="ask-input"
+                    label={question.input.label}
+                    value={text}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => setText(e.target.value)}
+                  />
                 ))}
             </>
           )}

@@ -154,6 +154,8 @@ const menuProps = {
   // with it; Escape closes it and puts the focus back on the button; a click outside it and focus leaving it close it too. The list is a menu
   // (role="menu", its links menuitem with tabindex -1, so the focus moves with the keys and Tab leaves the menu), as M3's Accessibility prints the role.
   import { nextInMenu } from '@morphemecms/cms/lib/menuTypeAhead.mjs';
+  import trackOnScroll from '@theme/behaviors/on-scroll/onScroll';
+  trackOnScroll(document.querySelector<HTMLElement>('[data-header]')!);
   const items = [...document.querySelectorAll<HTMLElement>('[data-nav-item]:has([data-nav-toggle])')];
   const setOpen = (item: HTMLElement, open: boolean) => {
     item.toggleAttribute('data-open', open);

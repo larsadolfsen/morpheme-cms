@@ -293,14 +293,6 @@ const jsonLd = {
         }),
       );
 
-      // Header: a shadow once the page scrolls under it.
-      const header = document.querySelector<HTMLElement>('[data-header]');
-      if (header) {
-        const update = () => header.toggleAttribute('data-stuck', scrollY > 4);
-        addEventListener('scroll', update, { passive: true });
-        update();
-      }
-
       // The bar at the bottom of a phone's screen (a promotion, ActionBar.astro, or an app's): on pages with
       // buttons at the top, hide it only while those are (almost) fully on screen. A sliver of them
       // peeking in at the bottom still shows the bar.

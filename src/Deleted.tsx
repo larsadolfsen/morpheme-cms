@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Screen from './Screen';
 import { Button, IconButton, listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote, ListItem } from './ui';
-import { useSelection } from './useSelection';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { fileKindOf, publicPath, typeOf } from './images';
 import { deletedRecordFor, recordsIn } from './fileRecords.mjs';
