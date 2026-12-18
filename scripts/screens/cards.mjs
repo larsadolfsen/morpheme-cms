@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, has, problems, shots, site } from './support/context.mjs';
-import { chooseKind, onTestPage, pressInsert, leaveBlock, toBlock } from './support/shared.mjs';
+import { chooseKind, onTestPage, pickChoice, pressInsert, leaveBlock, toBlock } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { shortfall } from './support/statement.mjs';
 
@@ -106,15 +106,9 @@ async function checkCardImage(width, height = 800) {
   const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   if (!(await settings.locator('label', { hasText: /^Image aspect ratio$/ }).count()))
     problems.push(`${label}: the block's settings have no Image aspect ratio`);
-  await page.locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^3:2$/ }).first().click();
-  await page.waitForTimeout(300);
-  const offered = await page.evaluate(() =>
-    [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-menu[popover="manual"] button, [role="listbox"] *')].map((o) =>
-      o.textContent.trim(),
-    ),
-  );
+  const offered = [];
+  await pickChoice(page, '3:2', '1:1', offered);
   if (offered.includes('Original')) problems.push(`${label}: Image aspect ratio offers Original`);
-  await page.locator('dialog[open] button, .mo-menu[popover="manual"] button, [role="listbox"] *', { hasText: /^1:1$/ }).last().click();
   await page.waitForTimeout(400);
   await settings
     .getByRole('button', { name: 'Save', exact: true })

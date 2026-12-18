@@ -1,0 +1,6 @@
+{
+  "id": "plain-fields-choose",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a wide screen a short list of choices opens the browser's own menu, and the page layout is picked from a list with radio buttons"
+}

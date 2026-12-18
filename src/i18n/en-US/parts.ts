@@ -24,7 +24,6 @@ export const parts = {
     phone: 'A phone number: the country code before it opens the sheet with the countries and a search, and the number is typed after it.',
     searchRow:
       'The search with the buttons beside it, always in the same order: sort, filter, date, Google, and menu or list. Sort is gray while the pages are shown as the menu.',
-    choiceTile: 'One of many icons to tap, in a grid.',
     group:
       'Rows in a frame under a small heading: the start screen and the lists. The icon looks the same everywhere: gray, and in the primary color for the open part in the menu. A small image or a sample of one of the theme’s values can stand before the name instead. A number may stand at the right. A row can also do something, in the primary color; delete, in the middle; or only be shown, with no color under the mouse and perhaps gray.',
     selectRow:
@@ -33,7 +32,7 @@ export const parts = {
       'Things that were checked: a score from 0 to 100 in a ring, a red mark by what could be better (with how to fix it under it), and a green mark by what is fine.',
     scoreRing:
       'A score from 0 to 100 in a small ring at the start of a row, in the colors of the ring of checked things: green from 90, orange from 50, else red.',
-    settingChoice:
+    menuRow:
       'A setting in the same row as a switch: its name and what it does at the left, and at the right the selected one in a menu with a dropdown icon. It opens the choices under it (a bottom sheet on a phone), the selected one checked. Gray while the setting cannot be changed.',
     unfold:
       'At the right of a row: how many rows are under it, and the expand icon that shows them. The rows under it are indented along a line.',
@@ -68,7 +67,6 @@ export const parts = {
     group: {
       buttons: 'Buttons',
       fields: 'Fields',
-      choices: 'Choices',
       lists: 'Lists',
       navigation: 'Navigation',
       sheets: 'Sheets and dialogs',
@@ -98,7 +96,6 @@ export const parts = {
     inList: 'In the list',
     placementOnPage: 'Placement (on a page of its own)',
     icon: 'Icon',
-    icons: ['Heart', 'Leaf', 'Sun'],
     group: 'Content',
     media: 'Files',
     pages: 'Pages',

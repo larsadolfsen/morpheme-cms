@@ -17,6 +17,39 @@ import {
   leaveBlock,
 } from './support/shared.mjs';
 
+async function openChoices(page, scope) {
+  const field = scope.locator('button.mo-text-field__input, select.mo-select__select').first();
+  await field.waitFor({ timeout: 30000 });
+  if ((await field.evaluate((e) => e.tagName)) === 'SELECT')
+    return {
+      texts: () => field.locator('option').allTextContents(),
+      has: async (text) => (await field.locator('option').allTextContents()).includes(text),
+      pick: (text) => field.selectOption({ label: text }),
+      close: async () => {},
+    };
+  await field.click();
+  const item = (text) => page.getByText(text, { exact: true }).locator('visible=true').last();
+  return {
+    texts: (label) =>
+      page.evaluate(
+        (name) =>
+          [...document.querySelectorAll(`[aria-label="${name}"]`)].flatMap((m) =>
+            [...m.querySelectorAll('[role="menuitem"], [role="option"], [role="menuitemradio"], li')].map((o) => o.textContent.trim()),
+          ),
+        label,
+      ),
+    has: (text) =>
+      item(text)
+        .waitFor({ timeout: 5000 })
+        .then(
+          () => true,
+          () => false,
+        ),
+    pick: (text) => item(text).click(),
+    close: () => page.keyboard.press('Escape'),
+  };
+}
+
 async function checkListMarkers(width) {
   const path = BUILT_PAGE;
   const markers = () =>
@@ -582,8 +615,7 @@ async function checkDynamicList(width, height) {
   const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
   await panel.getByRole('switch', { name: 'Dynamic list' }).click();
-  await panel.locator('button.mo-text-field__input').first().click();
-  await page.getByText('Testimonials', { exact: true }).locator('visible=true').last().click();
+  await (await openChoices(page, panel)).pick('Testimonials');
   await page.waitForTimeout(500);
   if (phone) await page.locator('dialog[open] [aria-label="Close"]').first().click();
   await page.waitForTimeout(400);
@@ -638,10 +670,9 @@ async function checkDynamicSwitch(width, height) {
     if (!(await toggle.isChecked())) problems.push(`${label} (${block}): the switch is not On after a tap`);
     if (!(await panel.getByText('Rows from', { exact: true }).count()))
       problems.push(`${label} (${block}): Rows from is missing with Dynamic list On`);
-    await panel.locator('button.mo-text-field__input').first().click();
-    const none = await page.getByRole('option', { name: 'None', exact: true }).locator('visible=true').count();
-    if (none) problems.push(`${label} (${block}): Rows from offers "None"`);
-    await page.keyboard.press('Escape');
+    const rows = await openChoices(page, panel);
+    if ((await rows.texts('Rows from')).includes('None')) problems.push(`${label} (${block}): Rows from offers "None"`);
+    await rows.close();
     await toggle.click();
     await page.waitForTimeout(400);
     if (await toggle.isChecked()) problems.push(`${label} (${block}): the switch is not Off again`);
@@ -721,8 +752,7 @@ async function checkDynamicPicker(width, height) {
   const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
   await panel.getByRole('switch', { name: 'Dynamic list' }).click();
-  await panel.locator('button.mo-text-field__input').first().click();
-  await page.getByText('Highlights', { exact: true }).locator('visible=true').last().click();
+  await (await openChoices(page, panel)).pick('Highlights');
   await page.waitForTimeout(500);
   if (phone) await page.locator('dialog[open] [aria-label="Close"]').first().click();
   await page.waitForTimeout(400);
@@ -737,8 +767,7 @@ async function checkDynamicPicker(width, height) {
   await block.locator('.mo-editor-inline-list-parts button', { hasText: 'Supporting text' }).click();
   const choice = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Field shown' }).first();
   await choice.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the choice of fields did not open`));
-  await choice.locator('button.mo-text-field__input').first().click();
-  await page.getByText('Title', { exact: true }).locator('visible=true').last().click();
+  await (await openChoices(page, choice)).pick('Title');
   await page.waitForTimeout(500);
   if (phone && (await page.locator('dialog[open]').count())) await page.locator('dialog[open] [aria-label="Close"]').first().click();
   await page.waitForTimeout(400);
@@ -1131,14 +1160,9 @@ async function checkNewList(width, height, label) {
     const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
     await panel.getByRole('switch', { name: 'Dynamic list' }).click();
-    await panel.locator('button.mo-text-field__input').first().click();
-    await page
-      .getByText('ZZ Fresh list', { exact: true })
-      .locator('visible=true')
-      .last()
-      .waitFor({ timeout: 5000 })
-      .catch(() => problems.push(`${label}: the new list is not offered under Rows from`));
-    await page.getByText('ZZ Fresh list', { exact: true }).locator('visible=true').last().click();
+    const rows = await openChoices(page, panel);
+    if (!(await rows.has('ZZ Fresh list'))) problems.push(`${label}: the new list is not offered under Rows from`);
+    await rows.pick('ZZ Fresh list');
     const part = (name) => page.getByRole('button', { name: new RegExp(`^${name}:`) }).first();
     if (phone)
       await page
@@ -1158,13 +1182,7 @@ async function checkNewList(width, height, label) {
     await part('Supporting text').click();
     const field = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Field shown' }).first();
     await field.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the Supporting text choice did not open`));
-    await field.locator('button.mo-text-field__input').first().click();
-    const offered = await page.evaluate(() => {
-      const choices = [...document.querySelectorAll('[aria-label="Field shown"]')].flatMap((m) =>
-        [...m.querySelectorAll('[role="menuitem"], [role="option"], [role="menuitemradio"], li')].map((o) => o.textContent.trim()),
-      );
-      return choices;
-    });
+    const offered = await (await openChoices(page, field)).texts('Field shown');
     if (!offered.includes('Body text') || !offered.includes('Body text 2') || offered.includes('Image'))
       problems.push(`${label}: the Supporting text offers the wrong fields (${offered})`);
     await page.evaluate(() => (location.hash = '#list/zz-fresh-list'));

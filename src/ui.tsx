@@ -60,12 +60,13 @@ import {
   siteNavigationDrawerBleedClass,
   siteNavigationDrawerDialogClass,
   siteFocusNavigationDrawerItem,
-  SiteRadioButton,
   SiteSideSheet,
+  SiteSettingRow,
   siteSheetLeft,
   SiteTextField,
   SiteAppBar,
   SiteTextFieldButton,
+  SiteTextFieldMenu,
   SiteTimePicker,
   dayPeriods,
   setUpFabMenu,
@@ -362,23 +363,6 @@ export function DateTimeField({
   );
 }
 
-export function ChoiceField({
-  href,
-  arrow: Arrow = materialIcon('keyboard_arrow_down'),
-  size,
-  label,
-  hint,
-  problem,
-  children,
-  ...rest
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & InField & { href?: string; arrow?: Icon; size?: 'small' }) {
-  return (
-    <SiteTextFieldButton label={label} supporting={hint} error={problem} size={size} href={href} trailingIcon={<Arrow />} {...rest}>
-      {children}
-    </SiteTextFieldButton>
-  );
-}
-
 function colorOf(typed: string): string {
   const hex = typed.trim().replace(/^#/, '').toLowerCase();
   if (/^[0-9a-f]{6}$/.test(hex)) return `#${hex}`;
@@ -563,9 +547,16 @@ function ColorSheet({
             <h3 className="mo-editor-swatches-title">{s.swatches}</h3>
             <div role="group" aria-label={s.swatches} className="mo-grid mo-editor-swatch-grid">
               {swatches.map((c) => (
-                <ChoiceTile key={c} selected={c === color} label={c} onClick={() => take(c)}>
-                  <span className={`mo-editor-swatch ${swatchEdge}`} style={{ background: c }} />
-                </ChoiceTile>
+                <SiteIconButton
+                  key={c}
+                  icon={<span className={`mo-editor-swatch ${swatchEdge}`} style={{ background: c }} />}
+                  label={c}
+                  title={c}
+                  kind="outlined"
+                  shape="square"
+                  selected={c === color}
+                  onClick={() => take(c)}
+                />
               ))}
             </div>
           </div>
@@ -1031,18 +1022,19 @@ export function IconPicker({
           )}
           <div role="group" aria-label={label} data-icon-color={iconColor} className="mo-editor-icon-picker-grid">
             {hits.slice(0, shown).map((o) => (
-              <ChoiceTile
+              <SiteIconButton
                 key={o.value || 'none'}
-                selected={o.value !== '' && o.value === value}
+                icon={o.value ? icon(o.value, 24) : <MaterialIcon name="close" size={20} className="mo-editor-muted-text" />}
                 label={o.label}
-                iconColor={iconColor}
+                title={o.label}
+                kind="outlined"
+                shape="square"
+                selected={o.value !== '' && o.value === value}
                 onClick={() => {
                   onChange(o.value);
                   if (!startOpen) setOpen(false);
                 }}
-              >
-                {o.value ? icon(o.value, 24) : <MaterialIcon name="close" size={20} className="mo-editor-muted-text" />}
-              </ChoiceTile>
+              />
             ))}
           </div>
           {hits.length > shown && (
@@ -1318,75 +1310,6 @@ export function ChipField({
   );
 }
 
-export function ChoiceTile({
-  selected,
-  label,
-  onClick,
-  iconColor,
-  children,
-}: {
-  selected: boolean;
-  label: string;
-  onClick: () => void;
-  iconColor?: string;
-  children: ReactElement<{ size?: number; className?: string }>;
-}) {
-  const role = iconColor === 'primary' || iconColor === 'secondary' || iconColor === 'tertiary' ? iconColor : undefined;
-  const style = {
-    '--mo-comp-icon-button-outlined-selected-container-color': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
-    '--mo-comp-icon-button-outlined-selected-icon-color': role
-      ? `var(--mo-sys-color-on-${role})`
-      : 'var(--mo-sys-color-inverse-on-surface)',
-    ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
-  } as CSSProperties;
-  return (
-    <SiteIconButton
-      icon={children}
-      label={label}
-      title={label}
-      kind="outlined"
-      shape="square"
-      selected={selected}
-      className="mo-editor-choice-tile-image"
-      style={style}
-      onClick={onClick}
-    />
-  );
-}
-
-export function ChoiceCards<T extends string>({
-  label,
-  hint,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  hint?: ReactNode;
-  value: T;
-  options: { value: T; label: string; icon?: Icon; disabled?: boolean }[];
-  onChange: (v: T) => void;
-}) {
-  const name = useId();
-  return (
-    <fieldset>
-      <legend className="mo-type-label-large mo-editor-field-label">{label}</legend>
-      {hint && <SupportingText className="mo-editor-choice-hint">{hint}</SupportingText>}
-      <div className="mo-grid mo-editor-choice-cards">
-        {options.map(({ value: v, label: text, icon: Glyph, disabled }) => {
-          const chosen = v === value;
-          return (
-            <div key={v} className={`${siteCardClass('outlined')} mo-editor-choice-card`} onClick={() => !disabled && onChange(v)}>
-              {Glyph && <Glyph size={24} aria-hidden="true" />}
-              <SiteRadioButton label={text} name={name} value={v} checked={chosen} disabled={disabled} onChange={() => onChange(v)} />
-            </div>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
-
 export const subListClass = siteListClass;
 
 export function Option({
@@ -1434,6 +1357,52 @@ const anchorNames = (anchor: HTMLElement) =>
     .split(',')
     .map((n) => n.trim())
     .filter(Boolean);
+
+export function MenuRow<T extends string>({
+  label,
+  hint,
+  value,
+  options,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint?: ReactNode;
+  value: T;
+  options: { value: T; label: string }[];
+  disabled?: boolean;
+  onChange: (value: T) => void;
+}) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const toggle = (button: HTMLElement) => setAnchor(anchor ? null : button.parentElement);
+  return (
+    <SiteSettingRow label={label} supporting={hint}>
+      <SiteTextFieldButton
+        size="small"
+        aria-label={label}
+        title={label}
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        disabled={disabled}
+        onClick={(e: MouseEvent<HTMLElement>) => toggle(e.currentTarget)}
+        onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
+          if (e.key !== 'ArrowDown' || anchor) return;
+          e.preventDefault();
+          toggle(e.currentTarget);
+        }}
+      >
+        <span className="mo-fill mo-truncate">{options.find((o) => o.value === value)?.label}</span>
+      </SiteTextFieldButton>
+      <Menu anchor={anchor} label={label} onClose={() => setAnchor(null)}>
+        {options.map((o) => (
+          <MenuItem key={o.value} selected={o.value === value} onClick={() => onChange(o.value)}>
+            {o.label}
+          </MenuItem>
+        ))}
+      </Menu>
+    </SiteSettingRow>
+  );
+}
 
 export function SheetBody({ onSubmit, children }: { onSubmit?: (e: FormEvent<HTMLFormElement>) => void; children: ReactNode }) {
   const className = 'mo-editor-rhythm-250 mo-editor-sheet-body';
@@ -2991,7 +2960,7 @@ export function PhoneField({ code, onCode, children }: { code: string; onCode: (
   return (
     <div className="mo-editor-phone-row">
       <div className="mo-keep">
-        <ChoiceField
+        <SiteTextFieldButton
           aria-haspopup="dialog"
           aria-label={t.common.phoneCode.label(name, code)}
           title={name}
@@ -3002,7 +2971,7 @@ export function PhoneField({ code, onCode, children }: { code: string; onCode: (
         >
           {region && <span aria-hidden="true">{flagOf(region)}</span>}
           <span className="mo-editor-phone-code">{code}</span>
-        </ChoiceField>
+        </SiteTextFieldButton>
       </div>
       <div className="mo-fill">{children}</div>
       <ChoiceSheet
@@ -3020,53 +2989,6 @@ export function PhoneField({ code, onCode, children }: { code: string; onCode: (
   );
 }
 
-export function ChoiceMenu<T extends string>({
-  title,
-  value,
-  options,
-  empty,
-  onChange,
-  ...field
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onChange' | 'title' | 'value'> &
-  InField & {
-    title: string;
-    value: T;
-    options: ChoiceOption<T>[];
-    empty?: string;
-    size?: 'small';
-    onChange: (v: T) => void;
-  }) {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const chosen = options.find((o) => o.value === value);
-  const toggle = (button: HTMLElement) => setAnchor(anchor ? null : button.parentElement);
-  return (
-    <>
-      <ChoiceField
-        {...field}
-        aria-haspopup="menu"
-        aria-expanded={!!anchor}
-        onClick={(e: MouseEvent<HTMLElement>) => toggle(e.currentTarget)}
-        onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
-          if (e.key !== 'ArrowDown' || anchor) return;
-          e.preventDefault();
-          toggle(e.currentTarget);
-        }}
-      >
-        <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
-          {chosen ? chosen.label : empty}
-        </span>
-      </ChoiceField>
-      <Menu anchor={anchor} label={title} onClose={() => setAnchor(null)}>
-        {options.map((o) => (
-          <MenuItem key={o.value} selected={o.value === value} onClick={() => onChange(o.value)}>
-            {o.label}
-          </MenuItem>
-        ))}
-      </Menu>
-    </>
-  );
-}
-
 export function Select<T extends string>({
   id,
   title,
@@ -3076,7 +2998,9 @@ export function Select<T extends string>({
   search,
   href,
   onChange,
-  ...field
+  label,
+  hint,
+  problem,
 }: InField & {
   id?: string;
   title: string;
@@ -3091,30 +3015,43 @@ export function Select<T extends string>({
   const wide = useAtLeast('medium');
   const chosen = options.find((o) => o.value === value);
   if (wide && !href && !search && !options.some((o) => o.group || o.detail))
-    return <ChoiceMenu id={id} title={title} value={value} options={options} empty={empty} onChange={onChange} {...field} />;
+    return (
+      <SiteTextFieldMenu
+        id={id}
+        label={label ?? title}
+        supporting={hint}
+        error={problem}
+        options={options}
+        value={value}
+        onChange={(v) => onChange(v as T)}
+      />
+    );
+  const shown = (
+    <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
+      {chosen ? chosen.label : empty}
+    </span>
+  );
   if (href)
     return (
-      <ChoiceField id={id} href={href} arrow={materialIcon('keyboard_arrow_right')} {...field}>
-        <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
-          {chosen ? chosen.label : empty}
-        </span>
-      </ChoiceField>
+      <SiteTextFieldButton id={id} href={href} trailingIcon="keyboard_arrow_right" label={label} supporting={hint} error={problem}>
+        {shown}
+      </SiteTextFieldButton>
     );
   return (
     <>
-      <ChoiceField
+      <SiteTextFieldButton
         id={id}
-        {...field}
+        label={label}
+        supporting={hint}
+        error={problem}
         aria-haspopup="dialog"
         onClick={() => {
           dialog.current?.showModal();
           dialog.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
         }}
       >
-        <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
-          {chosen ? chosen.label : empty}
-        </span>
-      </ChoiceField>
+        {shown}
+      </SiteTextFieldButton>
       <ChoiceSheet dialog={dialog} title={title} value={value} options={options} search={search} onChange={onChange} />
     </>
   );

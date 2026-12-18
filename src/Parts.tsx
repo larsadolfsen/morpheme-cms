@@ -24,7 +24,6 @@ import {
   Filters,
   FormColumns,
   ChoiceListItem,
-  ChoiceTile,
   ColorField,
   PhoneField,
   Group,
@@ -48,7 +47,7 @@ import {
   ColorsPreview,
   ChoiceRow,
   IconSwatches,
-  ChoiceMenu,
+  MenuRow,
   SectionPane,
   SupportingText,
 } from './ui';
@@ -72,7 +71,6 @@ import type { Env } from './App';
 import { t } from './i18n';
 import { ListItemLeadingIcon, ListItem } from '@theme/ui/List';
 import Badge from '@theme/ui/Badge';
-import SettingRow from '@theme/ui/SettingRow';
 
 const { use, sample, examples } = t.parts;
 
@@ -105,7 +103,7 @@ function SelectableSample() {
   );
 }
 
-const GROUPS = (['buttons', 'fields', 'choices', 'lists', 'sheets', 'messages', 'layout', 'fieldTypes'] as const).map((id) => ({
+const GROUPS = (['buttons', 'fields', 'lists', 'sheets', 'messages', 'layout', 'fieldTypes'] as const).map((id) => ({
   id,
   title: t.parts.filter.group[id],
 }));
@@ -129,7 +127,6 @@ export default function Parts({ env }: { env: Env }) {
   const [color, setColor] = useState('#3f6db3');
   const [wheel, setWheel] = useState<Dynamic>({ source: '#3f6db3', harmony: 'triadic', contrast: 'standard', sourceLocked: true });
   const [phone, setPhone] = useState({ code: '+45', number: examples.contact.phone });
-  const [tile, setTile] = useState(0);
   const [placement, setPlacement] = useState('top');
   const [menuPick, setMenuPick] = useState('auto');
   const [unfolded, setUnfolded] = useState(false);
@@ -175,7 +172,7 @@ export default function Parts({ env }: { env: Env }) {
           </PartGroup>
 
           <PartGroup group="fields">
-            <Part name="InField, Select, ChoiceField" use={use.fields}>
+            <Part name="InField, Select" use={use.fields}>
               <TextField id="parts-text" label={sample.address} supporting={sample.sendsTo} defaultValue={page} />
               <div>
                 <Select
@@ -376,18 +373,6 @@ export default function Parts({ env }: { env: Env }) {
             </Part>
           </PartGroup>
 
-          <PartGroup group="choices">
-            <Part name="ChoiceTile" use={use.choiceTile}>
-              <div role="radiogroup" aria-label={sample.icon} className="mo-editor-icon-grid">
-                {[materialIcon('favorite'), materialIcon('eco'), materialIcon('light_mode')].map((Glyph, i) => (
-                  <ChoiceTile key={sample.icons[i]} selected={tile === i} label={sample.icons[i]} onClick={() => setTile(i)}>
-                    <Glyph size={24} />
-                  </ChoiceTile>
-                ))}
-              </div>
-            </Part>
-          </PartGroup>
-
           <PartGroup group="lists">
             <Part name="ListItem, Group, ListItemLeadingIcon, LeadingToken" use={use.group}>
               <Group title={sample.group}>
@@ -451,34 +436,27 @@ export default function Parts({ env }: { env: Env }) {
               <SelectableSample />
             </Part>
 
-            <Part name="SettingRow, ChoiceMenu" use={use.settingChoice}>
+            <Part name="MenuRow" use={use.menuRow}>
               <Example label={t.parts.screens.example(1)} flat>
-                <SettingRow label={t.advanced.place} supporting={t.advanced.placeHint}>
-                  <ChoiceMenu
-                    size="small"
-                    aria-label={t.advanced.place}
-                    title={t.advanced.place}
-                    value={menuPick}
-                    options={[
-                      { value: 'auto', label: t.advanced.placeAuto },
-                      { value: 'eu', label: jurisdictionName('eu') },
-                    ]}
-                    onChange={setMenuPick}
-                  />
-                </SettingRow>
+                <MenuRow
+                  label={t.advanced.place}
+                  hint={t.advanced.placeHint}
+                  value={menuPick}
+                  options={[
+                    { value: 'auto', label: t.advanced.placeAuto },
+                    { value: 'eu', label: jurisdictionName('eu') },
+                  ]}
+                  onChange={setMenuPick}
+                />
               </Example>
               <Example label={t.parts.screens.example(2)} flat>
-                <SettingRow label={t.advanced.place}>
-                  <ChoiceMenu
-                    size="small"
-                    aria-label={t.advanced.place}
-                    title={t.advanced.place}
-                    value="auto"
-                    options={[{ value: 'auto', label: t.advanced.placeAuto }]}
-                    disabled
-                    onChange={() => {}}
-                  />
-                </SettingRow>
+                <MenuRow
+                  label={t.advanced.place}
+                  value="auto"
+                  options={[{ value: 'auto', label: t.advanced.placeAuto }]}
+                  disabled
+                  onChange={() => {}}
+                />
               </Example>
             </Part>
 
