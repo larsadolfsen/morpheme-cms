@@ -1,0 +1,6 @@
+{
+  "id": "site-booking-fab-removed",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A site no longer shows a floating booking button; the booking buttons in the page and in the action bar stay"
+}
