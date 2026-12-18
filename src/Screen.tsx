@@ -1,10 +1,10 @@
 import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
-import { IconButton, IconLink, MenuButton, SearchBarButton, TabRow, TopAppBar, useAtLeast, useMenuLayout, type TabChoice } from './ui';
-import { TabPanel } from '@theme/ui/Tabs';
+import { IconButton, IconLink, MenuButton, SearchBarButton, TopAppBar, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
 import { up } from './nav';
-import { moveTab, tabArrived } from './transitions';
+import { moveTab, tabArrived, tabKeys } from './transitions';
 import EditorFooter from './EditorFooter';
 import { useMenuOpen } from './menuOpen';
 import { useFocus } from './focus';
@@ -132,6 +132,8 @@ export default function Screen<T extends string>({
 }: Props<T>) {
   const id = useId();
   useLayoutEffect(tabArrived, [tabs?.value]);
+  const tabValues = tabs?.options.map((o) => o.value) ?? [];
+  const changeTab = (to: T) => tabs && moveTab(tabValues, tabs.value, to, tabs.onChange);
   const menu = useMenuOpen();
   const focus = useFocus();
   const { menuButtonInTopBar } = useMenuLayout();
@@ -229,18 +231,20 @@ export default function Screen<T extends string>({
       {tabs && (
         <div className="mo-editor-bar-tabs">
           <div className={`mo-editor-screen-tabs ${width}`}>
-            <TabRow
-              id={id}
-              {...tabs}
-              onChange={(to) =>
-                moveTab(
-                  tabs.options.map((o) => o.value),
-                  tabs.value,
-                  to,
-                  tabs.onChange,
-                )
-              }
-            />
+            <Tabs kind={tabs.kind ?? 'primary'} scrollable={false} label={tabs.label} onKeyDown={tabKeys(tabValues, tabs.value, changeTab)}>
+              {tabs.options.map(({ value, label, icon: Glyph }) => (
+                <Tab
+                  key={value}
+                  id={`${id}-tab-${value}`}
+                  data-tab={value}
+                  selected={value === tabs.value}
+                  icon={Glyph && (tabs.kind ?? 'primary') === 'primary' ? <Glyph /> : undefined}
+                  onClick={() => changeTab(value)}
+                >
+                  <span className="mo-truncate">{label}</span>
+                </Tab>
+              ))}
+            </Tabs>
           </div>
         </div>
       )}

@@ -43,12 +43,10 @@ import {
   ChoiceListItem,
   Group,
   IconButton,
-  LeadingIcon,
   segmentedListClass,
   SearchRow,
   useKept,
   ConnectedButtons,
-  GroupTitle,
   SwitchRow,
   ScoreRing,
   CheckList,
@@ -58,8 +56,6 @@ import {
   ChoiceRow,
   ColorSwatches,
   IconSwatches,
-  ListItem,
-  LeadingImage,
   useAtLeast,
   ChipSet,
 } from './ui';
@@ -106,7 +102,8 @@ import { apps } from './site';
 import { waitingOf } from './pageVersions.mjs';
 import { offBlocks } from './registry';
 import { sideChoicesOf, sideSettingOf } from './SideColumn';
-import { brandIcon, Icon as MaterialIcon, materialIcon, type IconComponent as Icon } from './icon';
+import { brandIcon, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export const hrefOf = (c: Collection) => (c.kind === 'files' && c.files.length === 1 ? `#${c.files[0].file}` : `#list/${c.id}`);
 
@@ -182,10 +179,17 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
 export const partsIn = (ids: string[], files: RepoFile[]) =>
   ids.map((id) => ({ id, ...partOf(id, files) })).sort((a, b) => byText(a.label, b.label));
 
-export { LeadingIcon };
-
 function PartRow({ id, label, href, count }: { id: string } & ReturnType<typeof partOf>) {
-  return <ListItem href={href} icon={icons[id] ?? materialIcon('checklist')} headline={label} count={count} arrow />;
+  const PartIcon = icons[id];
+  return (
+    <ListItem
+      href={href}
+      leadingIcon={PartIcon ? <PartIcon /> : 'checklist'}
+      headline={label}
+      trailingSupporting={count}
+      trailingIcon="keyboard_arrow_right"
+    />
+  );
 }
 
 export function Start({ builtAt, files, env }: { builtAt: Date | null; files: RepoFile[]; env: Env }) {
@@ -297,16 +301,17 @@ export function Themes({ env, files }: { env: Env; files: RepoFile[] }) {
           const status = !installed
             ? t.apps.pending
             : (themeStatus(x.id, files) ?? (themeUpdateOf(installed, catalog) ? t.apps.updateFound : undefined));
+          const icon = safeImageSrc(x.icon);
           return (
             <ListItem
               key={x.id}
               href={`#appearance/themes/${x.id}`}
-              leading={<LeadingImage src={x.icon} alt="" />}
+              leadingImage={icon ? { src: icon, alt: '' } : undefined}
               headline={x.name}
               supporting={t.library.themeByline(x.version, x.author)}
               truncate
-              count={status}
-              arrow
+              trailingSupporting={status}
+              trailingIcon="keyboard_arrow_right"
             />
           );
         })}
@@ -465,10 +470,10 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
   const statement = statementOf(of.accessibility);
   const [checksOpen, setChecksOpen] = useState(false);
   const shotName = (key: string) => t.library.themeShots[key] ?? of.name;
-  const kept: [Icon, string][] = [
-    [materialIcon('description'), t.library.themeKeptContent],
-    [materialIcon('palette'), t.library.themeKeptBrand],
-    [materialIcon('shapes'), t.library.themeKeptBlocks],
+  const kept: [IconRef, string][] = [
+    ['description', t.library.themeKeptContent],
+    ['palette', t.library.themeKeptBrand],
+    ['shapes', t.library.themeKeptBlocks],
   ];
 
   async function use() {
@@ -510,20 +515,20 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
       <ThemeStoreButtons of={of} env={env} files={files} top />
       {of.screenshots.length > 0 && (
         <section className="mo-editor-library-section">
-          <GroupTitle>{t.library.themeLooks}</GroupTitle>
+          <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
           <ImageCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
         </section>
       )}
       {description && (
         <section className="mo-editor-library-section">
-          <GroupTitle>{t.library.themeAbout}</GroupTitle>
+          <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
           <p className="mo-editor-library-inset">{description}</p>
         </section>
       )}
       {highlights.length > 0 && (
         <Group title={t.library.themeHighlights}>
           {highlights.map((h) => (
-            <ListItem key={h} icon={materialIcon('check')} headline={h} />
+            <ListItem key={h} leadingIcon="check" headline={h} />
           ))}
         </Group>
       )}
@@ -535,7 +540,7 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
             leading={<ScoreRing score={statement.score} label={t.library.themeA11yScoreLabel(statement.score)} />}
             headline={t.library.themeA11yHeadline}
             supporting={t.library.themeA11ySupporting(statement.standard, statement.measured)}
-            arrow={materialIcon(checksOpen ? 'keyboard_arrow_up' : 'keyboard_arrow_down')}
+            trailingIcon={checksOpen ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
           >
             {checksOpen && (
               <CheckList
@@ -548,13 +553,13 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
             )}
           </ListItem>
         ) : (
-          <ListItem icon={materialIcon('checklist')} headline={t.library.themeA11yUnmeasured} />
+          <ListItem leadingIcon="checklist" headline={t.library.themeA11yUnmeasured} />
         )}
         <ListItem headline={t.library.themeA11yNotYours} />
       </Group>
       <Group title={t.library.themeKept}>
         {kept.map(([glyph, text]) => (
-          <ListItem key={text} icon={glyph} headline={text} />
+          <ListItem key={text} leadingIcon={glyph} headline={text} />
         ))}
       </Group>
       <OwnerLicenses id={`theme/${of.id}`} name={of.name} author={of.author} version={of.version} declared={of} />
@@ -727,11 +732,11 @@ function PartGroup({ title, route, parts }: { title?: string; route: string; par
         <ListItem
           key={p.id}
           href={p.href ?? `#${route}/${p.id}`}
-          icon={p.icon}
+          leadingIcon={<p.icon />}
           headline={p.label}
-          count={p.detail}
+          trailingSupporting={p.detail}
           trailing={p.trailing}
-          arrow
+          trailingIcon="keyboard_arrow_right"
         />
       ))}
     </Group>
@@ -764,10 +769,10 @@ export function Lists({ files }: { files: RepoFile[]; env?: Env }) {
           <ListItem
             key={d.id}
             href={`#list/${d.id}`}
-            icon={materialIcon('checklist')}
+            leadingIcon="checklist"
             headline={d.label}
             supporting={t.ownList.notSavedYet}
-            arrow
+            trailingIcon="keyboard_arrow_right"
           />
         ))}
       />
@@ -786,11 +791,11 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
         </div>
       )}
       <section className="mo-editor-library-section">
-        <GroupTitle>{t.library.theme}</GroupTitle>
+        <h2 className="mo-type-label-large mo-editor-group-title">{t.library.theme}</h2>
         <ThemePicker />
       </section>
       <section className="mo-editor-library-section">
-        <GroupTitle>{t.library.density}</GroupTitle>
+        <h2 className="mo-type-label-large mo-editor-group-title">{t.library.density}</h2>
         <div data-density-fixed>
           <DensityPicker />
         </div>
@@ -798,7 +803,7 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
       <LocalePicker />
       <NotificationChoices files={files} />
       <Group>
-        <ListItem onClick={onLogout} leading={<MaterialIcon name="logout" size={20} />} headline={t.library.logOut} />
+        <ListItem onClick={onLogout} leadingIcon="logout" headline={t.library.logOut} />
       </Group>
     </Screen>
   );
@@ -813,7 +818,7 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
   return (
     <>
       <section className="mo-editor-library-section">
-        <GroupTitle>{t.library.notifications}</GroupTitle>
+        <h2 className="mo-type-label-large mo-editor-group-title">{t.library.notifications}</h2>
         <div className="mo-editor-library-apps">
           <SwitchRow
             label={t.library.onDevice}
@@ -830,7 +835,7 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
         .filter((a) => a.notifications && installed.includes(a.id))
         .map((app) => (
           <section key={app.id} className="mo-editor-library-section">
-            <GroupTitle>{siteText(app.label)}</GroupTitle>
+            <h2 className="mo-type-label-large mo-editor-group-title">{siteText(app.label)}</h2>
             <div className="mo-editor-library-apps">
               {Object.entries(app.notifications!.types).map(([id, label]) => choice(appType(app.id, id), siteText(label)))}
             </div>
@@ -1397,8 +1402,8 @@ export function List({
               })
         }
         truncate
-        count={item.count}
-        arrow={!orderable && !item.versions}
+        trailingSupporting={item.count}
+        trailingIcon={!orderable && !item.versions ? 'keyboard_arrow_right' : undefined}
         actions={
           !selecting &&
           (orderable ? (

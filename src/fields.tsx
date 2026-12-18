@@ -35,7 +35,6 @@ import {
   TextField,
   ProblemNote,
   type Pickable,
-  ListItem,
   atLeastNow,
 } from './ui';
 import { usePane } from './PaneHost';
@@ -63,6 +62,7 @@ import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
 import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
+import { ListItem } from '@theme/ui/List';
 
 export type Option = Pickable & { on?: { everywhere: boolean; pages: string[] }; text?: string; as?: string };
 export type { PageState } from './ui';

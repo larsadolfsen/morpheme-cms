@@ -7,7 +7,8 @@ import { loadSavedTimes, saved } from '../savedTimes';
 import { latestEdits } from '../startView.mjs';
 import { startListOf, storedEdits } from '../startStorage';
 import { useStartData } from '../startData';
-import { ListItem, segmentedListClass } from '../ui';
+import { segmentedListClass } from '../ui';
+import { ListItem } from '@theme/ui/List';
 
 const SHOWN = 3;
 

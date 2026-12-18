@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Choice, EmptyNote, Filters, FormHeading, Group, InputChip, listClass, SearchRow, useKept, ListItem } from './ui';
+import { Choice, EmptyNote, Filters, Group, InputChip, listClass, SearchRow, useKept } from './ui';
 import type { RepoFile } from './github';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
 import { inPreview } from '../lib/previewAddress.mjs';
@@ -10,6 +10,7 @@ import { config, standardPages, standardPaths } from '@site/editor';
 import { byText } from './schema';
 import { t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 type Keyword = { word: string; primary: boolean; title: string; href: string; address: string; kind: string };
 
@@ -157,7 +158,7 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
 
   return (
     <section className="mo-editor-stack-300">
-      <FormHeading>{t.keywords.title}</FormHeading>
+      <h2 className="mo-type-title-large mo-editor-form-heading">{t.keywords.title}</h2>
       <SearchRow
         value={query}
         onChange={setQuery}
@@ -193,8 +194,8 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
                 headline={k.word}
                 supporting={t.keywords.on(k.title, k.primary)}
                 truncate
-                count={counted && t.keywords.links(linksOf(k))}
-                arrow
+                trailingSupporting={counted && t.keywords.links(linksOf(k))}
+                trailingIcon="keyboard_arrow_right"
               />
             ))}
           </Group>

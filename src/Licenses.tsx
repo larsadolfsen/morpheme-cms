@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
-import { EmptyNote, Group, GroupTitle, SearchRow, SupportingText, useKept, ListItem } from './ui';
+import { EmptyNote, Group, SearchRow, SupportingText, useKept } from './ui';
 import { backFrom } from './site';
 import { apps } from './registry';
 import { themes } from './themes';
@@ -21,15 +21,16 @@ import {
   type StoreLicenses,
   type ThirdParty,
 } from './licenseData';
-import { materialIcon, type IconComponent as Icon } from './icon';
+import type { IconRef } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export const LICENSES_ROUTE = 'licenses';
 
-const KIND_ICONS: Record<LicenseKind, Icon> = {
-  font: materialIcon('text_fields'),
-  icons: materialIcon('shapes'),
-  library: materialIcon('code'),
-  image: materialIcon('image'),
+const KIND_ICONS: Record<LicenseKind, IconRef> = {
+  font: 'text_fields',
+  icons: 'shapes',
+  library: 'code',
+  image: 'image',
 };
 
 export const licenseName = (license: string | null | undefined) => (license === UNLICENSED ? t.licenses.unlicensed : (license ?? ''));
@@ -67,7 +68,7 @@ function LicenseRow({
   version,
   href,
 }: {
-  icon: Icon;
+  icon: IconRef;
   name: string;
   lines: string[];
   version?: string | null;
@@ -77,7 +78,7 @@ function LicenseRow({
   return (
     <ListItem
       href={href}
-      icon={icon}
+      leadingIcon={icon}
       headline={name}
       supporting={
         under.length > 0 &&
@@ -87,7 +88,7 @@ function LicenseRow({
           </span>
         ))
       }
-      arrow={!!href}
+      trailingIcon={!!href ? 'keyboard_arrow_right' : undefined}
     />
   );
 }
@@ -119,7 +120,7 @@ function OwnRow({
 }) {
   return (
     <LicenseRow
-      icon={materialIcon('workspace_premium')}
+      icon="workspace_premium"
       name={t.licenses.own(name)}
       lines={[byline(owner.license, owner.author)]}
       version={owner.version}
@@ -245,7 +246,7 @@ export function LicensePage({ id }: { id: string }) {
           </Group>
           {photo && <img src={photo} alt={work!.name} className="mo-editor-license-photo" />}
           <section className="mo-editor-settings-section">
-            <GroupTitle>{t.licenses.text}</GroupTitle>
+            <h2 className="mo-type-label-large mo-editor-group-title">{t.licenses.text}</h2>
             {work?.standard && <SupportingText>{t.licenses.standardText(work.license)}</SupportingText>}
             {text ? (
               paragraphsOf(text).map((p, i) => (
@@ -319,12 +320,7 @@ export function StoreLicenseRows({
   if (!licenses) return null;
   return (
     <Group title={t.common.parts.licenses}>
-      <LicenseRow
-        icon={materialIcon('workspace_premium')}
-        name={t.licenses.own(name)}
-        lines={[byline(licenses.license, author)]}
-        version={version}
-      />
+      <LicenseRow icon="workspace_premium" name={t.licenses.own(name)} lines={[byline(licenses.license, author)]} version={version} />
       {licenses.works.map((w, i) => (
         <LicenseRow
           key={i}

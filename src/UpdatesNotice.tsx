@@ -7,7 +7,7 @@ import { changesSince, versioned, type Versions } from './startView.mjs';
 import { keepStored, SEEN, storedSeen } from './startStorage';
 import type { RepoFile } from './github';
 import { SiteCard, SiteDivider, SiteIconButton, SiteTooltip } from './themeUi';
-import { Button, LinkButton, ListItem, segmentedListClass } from './ui';
+import { Button, LinkButton, segmentedListClass } from './ui';
 import { materialIcon } from './icon';
 import { CMS_ROUTE } from './CmsPage';
 import { LICENSES_ROUTE } from './Licenses';
@@ -15,6 +15,7 @@ import { appHref } from './AppList';
 import { runningEdition, runningNotes } from './bundledNotes';
 import { markCounts, notesOfVersion } from '../lib/releaseNotes.mjs';
 import { INFO_KEY } from '../lib/appRoute.mjs';
+import { ListItem } from '@theme/ui/List';
 
 function versionsNow(files: RepoFile[]): Versions {
   const installed = installedApps(files);
@@ -137,10 +138,10 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
               <ListItem
                 key={app.id}
                 href={`${appHref(app)}/${INFO_KEY}`}
-                icon={app.icon}
+                leadingIcon={<app.icon />}
                 headline={app.label}
                 supporting={t.library.appUpdatedTo(version)}
-                arrow
+                trailingIcon="keyboard_arrow_right"
               />
             ))}
           </ul>

@@ -1,18 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { BlockSwitch, blockSwitchTexts, KindSwitch, kindSwitchTexts, pagesWith, useOnOff } from './BlockSettings';
-import {
-  BottomSheet,
-  Group,
-  ArrowLink,
-  LeadingIcon,
-  ListItem,
-  listClass,
-  SheetBody,
-  SupportingText,
-  SheetTitle,
-  Switch,
-  atLeastNow,
-} from './ui';
+import { BottomSheet, Group, ArrowLink, listClass, SheetBody, SupportingText, SheetTitle, Switch, atLeastNow } from './ui';
 import { usePane } from './PaneHost';
 import type { RepoFile } from './github';
 import type { Env } from './App';
@@ -20,6 +8,7 @@ import { kindKey, type SiteApp } from './apps';
 import { offBlocks, siteBlocks } from './registry';
 import { t } from './i18n';
 import { entriesOf, kindsOf, listsOf } from './AppList';
+import { ListItem } from '@theme/ui/List';
 
 function addsOf(app: SiteApp, files: RepoFile[]) {
   return [
@@ -70,7 +59,7 @@ function SwitchedRow({
     <ListItem
       aria-haspopup="dialog"
       onClick={onOpen}
-      icon={add.icon}
+      leadingIcon={<add.icon />}
       headline={add.label}
       supporting={add.hint}
       actions={
@@ -127,7 +116,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
               }}
             />
           ) : (
-            <ListItem key={a.key} icon={a.icon} headline={a.label} supporting={a.hint} />
+            <ListItem key={a.key} leadingIcon={<a.icon />} headline={a.label} supporting={a.hint} />
           ),
         )}
       </Group>
@@ -143,7 +132,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
   const details = open && (
     <>
       <ul className={listClass}>
-        <ListItem leading={<LeadingIcon icon={open.icon} />} headline={open.label} supporting={open.hint} />
+        <ListItem leadingIcon={<open.icon />} headline={open.label} supporting={open.hint} />
       </ul>
       {open.block ? (
         <BlockSwitch block={open.block} env={env} files={files} />
@@ -195,7 +184,14 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
       {lists.length > 0 && (
         <Group title={t.apps.lists}>
           {lists.map((l) => (
-            <ListItem key={l.key} href={on ? l.href : undefined} icon={l.icon} headline={l.label} count={l.count} arrow={on} />
+            <ListItem
+              key={l.key}
+              href={on ? l.href : undefined}
+              leadingIcon={<l.icon />}
+              headline={l.label}
+              trailingSupporting={l.count}
+              trailingIcon={on ? 'keyboard_arrow_right' : undefined}
+            />
           ))}
         </Group>
       )}

@@ -5,7 +5,8 @@ import { entriesOf } from '../entries.mjs';
 import { unfinishedOf } from '../unfinished.mjs';
 import { useStartData } from '../startData';
 import type { WidgetProps } from '../widgets';
-import { ListItem, LinkButton, keep, segmentedListClass } from '../ui';
+import { LinkButton, keep, segmentedListClass } from '../ui';
+import { ListItem } from '@theme/ui/List';
 
 const shown = 3;
 

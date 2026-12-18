@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
-import { ArrowLink, EmptyNote, GroupTitle, MenuRow, Notice, ProblemNote, SupportingText, SwitchRow } from './ui';
+import { ArrowLink, EmptyNote, MenuRow, Notice, ProblemNote, SupportingText, SwitchRow } from './ui';
 import { DRAFTS } from '../lib/versions.mjs';
 import { ConflictError, type RepoFile } from './github';
 import type { Env } from './App';
@@ -172,7 +172,7 @@ export default function Advanced({ env }: { env: Env }) {
   return (
     <Screen title={t.common.parts.caching} wide back={backFrom('caching')}>
       <section className="mo-editor-group">
-        <GroupTitle>{t.advanced.r2Caching}</GroupTitle>
+        <h2 className="mo-type-label-large mo-editor-group-title">{t.advanced.r2Caching}</h2>
         <div className="mo-setting-list mo-editor-inset">
           {problem ? (
             <ProblemNote>{problem}</ProblemNote>
@@ -196,7 +196,7 @@ export default function Advanced({ env }: { env: Env }) {
         </div>
       </section>
       <section className="mo-editor-group">
-        <GroupTitle>{t.advanced.builds}</GroupTitle>
+        <h2 className="mo-type-label-large mo-editor-group-title">{t.advanced.builds}</h2>
         {hintOpen && hasWaiting && (
           <div className="mo-editor-notice-inset">
             <Notice title={t.advanced.skipDraftBuildsTitle} onClose={closeHint}>
