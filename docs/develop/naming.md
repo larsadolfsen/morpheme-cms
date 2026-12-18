@@ -85,10 +85,10 @@ A state that changes while a person uses the page is an attribute, so the markup
 
 ## Type scale
 
-A class that applies one style of Material 3's type scale is `mo-type-` and the style's name, like `mo-type-body-medium` and `mo-type-label-large`. It follows Material Web's `md-typescale-*` classes. It stands alone, so it isn't a block, an element, or a modifier, and any element can carry it:
+A class that applies one style of Material 3's type scale is `mo-typescale-` and the style's name, like `mo-typescale-body-medium` and `mo-typescale-label-large`. It is Material Web's `md-typescale-*` class with the `mo` prefix. It stands alone, so it isn't a block, an element, or a modifier, and any element can carry it:
 
 ```html
-<p class="mo-type-body-medium">Saved</p>
+<p class="mo-typescale-body-medium">Saved</p>
 ```
 
 - **Tokens:** the class reads the style's size, line height, weight, and tracking tokens, `--mo-sys-typescale-*`, so a theme changes the style once
