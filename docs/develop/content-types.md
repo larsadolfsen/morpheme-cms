@@ -69,7 +69,7 @@ Every page is editable, including the pages that show one item. A layout is a pa
 - **Drafts and publishing:** a layout has a draft and a published version, like a page. Publishing it changes every page that uses it at once
 - **Preview:** the editor shows a layout with one of its items filled in, so you see a real page while you edit
 - **Several per type:** a type can have more than one layout, like a product layout for clothing with a size chart and one for gift cards. One of them is the default
-- **Each item picks one:** an item's `layout` refers to its layout by `@id`. An item without one uses the default. A layout that items use can't be deleted, and when it's archived, its items use the default
+- **Each item picks one:** an item's `layout` refers to its layout by `@id`. An item without one uses the default. A layout that items use can't be archived or deleted, and the editor and the MCP server list the items that use it. Move them to another layout first
 - **Item fields:** blocks on an item layout show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the layout places it
 - **Sidebar:** a layout with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
 - **Which blocks:** the editor offers only the blocks that may go on the layout you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
