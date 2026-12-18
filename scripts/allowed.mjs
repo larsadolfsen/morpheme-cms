@@ -98,22 +98,6 @@ export const customTypeRoles = [];
 
 export const customComponents = [
   {
-    class: 'mo-editor-widget',
-    reason: "A widget of the editor's start screen, from the widget thread; its BEM rename comes with the widget area's rebuild.",
-  },
-  {
-    class: 'mo-editor-widgets',
-    reason: "The grid of the editor's start-screen widgets, from the widget thread; its BEM rename comes with the widget area's rebuild.",
-  },
-  {
-    class: 'mo-editor-list-loading-search-icon',
-    reason: "The search icon of a list's loading state; goes with the StateNote block (migration step G4).",
-  },
-  {
-    class: 'mo-editor-screen-heading-shown',
-    reason: "The screen heading's shown state in the editor; goes with the layouts (migration step G5a).",
-  },
-  {
     class: 'mo-editor-wheel*',
     reason: "The colour picker's wheel and its dots (the owner approved the colour picker as a custom part, 16 Dec 2026).",
   },
@@ -198,24 +182,6 @@ export const customComponents = [
 ];
 
 export const customTokens = [
-  {
-    token: '--mo-comp-fab-margin',
-    reason:
-      "The page FAB's distance to the window's edge; M3 prints it in its layout guidance, not as a FAB token. Goes with the FAB revert (PR 1866).",
-  },
-  {
-    token: '--mo-comp-fab-clearance-bottom',
-    reason:
-      'The height of a bar that stays at the bottom of the screen, above which the page FAB stands. Goes with the FAB revert (PR 1866).',
-  },
-  {
-    token: '--mo-comp-fab-end-offset',
-    reason: "How far a panel at the window's end pushes the page FAB in from the edge. Goes with the FAB revert (PR 1866).",
-  },
-  {
-    token: '--mo-comp-fab-safe-end',
-    reason: "The device cut-out at the page FAB's end edge, by the text direction. Goes with the FAB revert (PR 1866).",
-  },
   {
     token: '--mo-comp-list-item-inset-end',
     reason:
@@ -1125,12 +1091,12 @@ export const customCompTokens = [
   {
     token: '--mo-comp-fab-margin',
     reason:
-      "The page FAB's distance to the window's edge; M3 prints 16 dp (24 dp from medium) in its layout guidance, not as a FAB token. Goes with the FAB revert (PR 1866).",
+      "The page FAB's distance to the window's edge; M3 prints 16 dp (24 dp from medium) in its layout guidance, not as a FAB token. Leaving with the FAB revert (PR 1866).",
   },
   {
     token: '--mo-comp-fab-room',
     reason:
-      'The room the end of a footer row leaves for the page FAB: its size and both margins; M3 has no token for the space beside a FAB. Goes with the FAB revert (PR 1866).',
+      'The room the end of a footer row leaves for the page FAB: its size and both margins; M3 has no token for the space beside a FAB. Leaving with the FAB revert (PR 1866).',
   },
   {
     token: '--mo-comp-skeleton-*',
