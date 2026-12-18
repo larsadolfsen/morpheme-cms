@@ -3481,34 +3481,6 @@ export function TabRow<T extends string>({ id, label, value, kind = 'primary', o
   );
 }
 
-export function TabPanel({ id, value, className = '', children }: { id: string; value: string; className?: string; children: ReactNode }) {
-  const panel = useRef<HTMLDivElement>(null);
-  const [stop, setStop] = useState(false);
-  useEffect(() => {
-    const el = panel.current;
-    if (!el) return;
-    const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-    const check = () =>
-      setStop(![...el.querySelectorAll<HTMLElement>(FOCUSABLE)].some((c) => !c.hasAttribute('disabled') && !c.closest('[inert]')));
-    check();
-    const watch = new MutationObserver(check);
-    watch.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'tabindex', 'href', 'inert'] });
-    return () => watch.disconnect();
-  }, [value]);
-  return (
-    <div
-      ref={panel}
-      role="tabpanel"
-      id={`${id}-panel`}
-      aria-labelledby={`${id}-tab-${value}`}
-      tabIndex={stop ? 0 : undefined}
-      className={className || undefined}
-    >
-      {children}
-    </div>
-  );
-}
-
 export function FormColumns({
   first,
   main,

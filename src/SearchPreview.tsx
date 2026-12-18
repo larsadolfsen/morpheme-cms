@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { boldParts, searchCrumbs } from './googleResult.mjs';
-import { TabPanel, TabRow } from './ui';
+import { TabPanel } from '@theme/ui/Tabs';
+import { TabRow } from './ui';
 import { shortDate } from './when';
 import { t } from './i18n';
 import { Icon } from './icon';

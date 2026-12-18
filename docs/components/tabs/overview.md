@@ -93,7 +93,7 @@ A tabs block with two tabs, as JSON in the `data` column of its row:
 
 ## What's missing
 
-- The markup of panel tabs, and how a block with panel tabs is built from the tabs component.
+- How a block with panel tabs is built from the tabs component.
 
 ## Open questions
 
