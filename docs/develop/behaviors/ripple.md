@@ -88,18 +88,16 @@ A component that the ripple acts on has `position: relative`, so the layer can s
 
 ## Read more
 
-- [Layers](../../develop/layers.md#behaviors): how a behavior differs from a component and a block
+- [Layers](../layers.md#behaviors): how a behavior differs from a component and a block
 - [Button](../../components/button/code.md): the markup and tokens of a component the ripple acts on
-- [Design tokens](../design-tokens.md): how a theme fills `--mo-` tokens
+- [Design tokens](../../foundations/design-tokens.md): how a theme fills `--mo-` tokens
 - [Motion](../../styles/motion.md): the springs and durations other movements use
 - [Material 3: Applying states](https://m3.material.io/foundations/interaction/states/applying-states): the pressed state and its ripple
 
 ## What's missing
 
-- Where the page starts the ripple on a site: the `ripples()` call is made by the editor today
-- The `--mo-comp-ripple-colour` token is spelled `colour`, where Material 3 spells it `color`
 - Which components inherit the pressed state, as Material 3 lists them: app bars, badges, dialogs, menus as a whole, sheets, and tabs as a whole don't, but their actionable parts do
 
 ## Open questions
 
-- Should the ripple be its own `foundations/interaction` section with long press and the focus ring, or one page for each behavior under `develop`?
+None.
