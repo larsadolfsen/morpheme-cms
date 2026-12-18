@@ -11,6 +11,7 @@ export const theme = {
   closeMenu: 'Close menu',
   subpagesOf: (label: string) => `Pages under ${label}`,
   close: 'Close',
+  sheetHandle: 'Expand or collapse the sheet',
   actions: 'Actions',
   cookies: 'Cookies',
   cookieSettings: 'Cookie settings',

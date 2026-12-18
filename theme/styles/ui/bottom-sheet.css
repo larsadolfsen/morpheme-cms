@@ -73,10 +73,16 @@
     cursor: grab;
     touch-action: none;
   }
+  /* The handle's button is Material 3's touch target, 3rem (48px) high, the bar centred in it. */
   button.mo-sheet__drag-handle {
+    align-items: center;
     width: 100%;
+    min-height: 3rem;
+    padding: 0;
     border: 0;
     background: transparent;
+    color: inherit;
+    font: inherit;
   }
   .mo-sheet__drag-handle::before {
     content: '';
@@ -254,17 +260,6 @@
   /* With the on-screen keyboard up (liftAboveKeyboard) it ends at the keyboard's top, with no safe-area space under it. */
   :where(.mo-sheet__standard).mo-is-bottom[data-keyboard] {
     padding-bottom: 0;
-  }
-  /* The handle's button is Material 3's touch target, 3rem (48px) high, the bar centred in it. */
-  :where(.mo-sheet__standard).mo-is-bottom > .mo-sheet__drag-handle {
-    align-items: center;
-    min-height: 3rem;
-    padding: 0;
-    width: 100%;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
   }
   :where(.mo-sheet__standard).mo-is-bottom > .mo-sheet__header {
     cursor: grab;
