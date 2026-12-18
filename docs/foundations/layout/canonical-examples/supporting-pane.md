@@ -24,11 +24,11 @@ On compact, a [bottom sheet](../../../components/bottom-sheet/overview.md) can k
 
 ## On a site
 
-The sidebar is the supporting pane. It shows only on a layout with `sidebar: true`, and a writer places blocks in it, like a table of contents that stays beside the text as the page scrolls. A layout can place it on either side of the text.
+The `sidebar` global fills the supporting pane. It shows only on a layout with `sidebar: true`, and a writer places blocks in it, like a table of contents that stays beside the text as the page scrolls. A layout can place it on either side of the text.
 
 ## Example
 
-A sidebar with a heading and two blocks, as JSON in the `data` column of its row:
+A supporting pane with a heading and two blocks, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -48,7 +48,7 @@ A sidebar with a heading and two blocks, as JSON in the `data` column of its row
 
 ## What's missing
 
-- Which side the sidebar takes on a layout: the setting stores left or right, and a layout needs leading or trailing
+- Which side the supporting pane takes on a layout: the setting stores left or right, and a layout needs leading or trailing
 
 ## Open questions
 

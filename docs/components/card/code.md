@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-elevated-card`<br>Filled card: `mo-filled-card`<br>Outlined card: `mo-outlined-card` |
+| Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-card mo-card--elevated`<br>Filled card: `mo-card mo-card--filled`<br>Outlined card: `mo-card mo-card--outlined` |
 | Variant classes | None |
 | Tokens | `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*` |
 
@@ -27,10 +27,10 @@ The cards are items of a `ul`, named by the heading right above the block:
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>
-    <a class="mo-outlined-card mo-block-cards__card" href="/speed/">
-      <div class="mo-outlined-card__body">
-        <div class="mo-outlined-card__headline">Fast</div>
-        <div class="mo-outlined-card__supporting">Pages are served from the edge.</div>
+    <a class="mo-card mo-card--outlined mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Pages are served from the edge.</div>
       </div>
     </a>
   </li>
@@ -41,13 +41,13 @@ A card in a block with `moreText` set to "Read more":
 
 ```html
 <li>
-  <div class="mo-outlined-card mo-block-cards__card">
-    <div class="mo-outlined-card__body">
-      <div class="mo-outlined-card__headline">Fast</div>
-      <div class="mo-outlined-card__supporting">Pages are served from the edge.</div>
+  <div class="mo-card mo-card--outlined mo-block-cards__card">
+    <div class="mo-card__body">
+      <div class="mo-card__headline">Fast</div>
+      <div class="mo-card__supporting">Pages are served from the edge.</div>
     </div>
-    <div class="mo-outlined-card__actions">
-      <a class="mo-button mo-is-text" href="/speed/">Read more</a>
+    <div class="mo-card__actions">
+      <a class="mo-button mo-button--text" href="/speed/">Read more</a>
     </div>
   </div>
 </li>
@@ -83,7 +83,7 @@ A card with a `text` is a link to the entry's `url`, so it works without JavaScr
 ```
 
 - **Opening:** the script that does this is the card's [behavior](../../develop/layers.md#behaviors). It finds the cards with `aria-haspopup="dialog"`, loads the `href` on a click, puts the page's headline in the heading and its main content in the text, and calls `showModal()`. A click with a modifier key, like opening in a new tab, follows the link
-- **Window size:** the dialog is a full-screen dialog on a compact window and a [basic dialog](../dialog/basic.md) from a medium window up, with a body that scrolls inside it
+- **Breakpoint:** the dialog is a full-screen dialog at the compact breakpoint and a [basic dialog](../dialog/basic.md) from the medium breakpoint up, with a body that scrolls inside it
 - **Supporting text:** the block's `supportingTextLines` is set on the block as `--mo-comp-card-supporting-text-lines`, and the supporting text reads it as its `line-clamp`. The default is `2`, and the headline doesn't count. The HTML keeps every line
 - **Closing:** a modal `dialog` closes with Escape, and the browser returns focus to the card. The close button uses `command="close"`
 - **Older browsers:** invoker commands are newly available, so a page loads the `invokers-polyfill` only when `commandForElement` is missing from `HTMLButtonElement.prototype`
@@ -146,10 +146,10 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 <h2 id="team">Team</h2>
 <ul class="mo-block-cards mo-block-team" aria-labelledby="team">
   <li>
-    <a class="mo-filled-card mo-block-cards__card" href="/team/ada/">
-      <div class="mo-filled-card__body">
-        <div class="mo-filled-card__headline">Ada Lovelace</div>
-        <div class="mo-filled-card__supporting mo-block-team__role">Founder</div>
+    <a class="mo-card mo-card--filled mo-block-cards__card" href="/team/ada/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Ada Lovelace</div>
+        <div class="mo-card__supporting mo-block-team__role">Founder</div>
       </div>
     </a>
   </li>
@@ -185,7 +185,7 @@ Structural values that aren't design choices stay as they are, like `0`, `auto`,
 A token set on the block's outer element is inherited by everything inside it, including a block from another app that sits in yours. To change only your own cards, set the token on the card's class instead. The build stops that rule at the boundary of another app's block:
 
 ```css
-.mo-filled-card {
+.mo-card--filled {
   --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
 }
 ```
@@ -203,7 +203,7 @@ The build adds `:where([data-mo-app="a4k9"])` before the selector, so the rule r
 ## What's missing
 
 - The file names inside an app's `blocks/<type>/` folder, and how a block declares the layouts it may go on
-- How one detail dialog is drawn as a full-screen dialog on a compact window and as a basic dialog from a medium window up
+- How one detail dialog is drawn as a full-screen dialog at the compact breakpoint and as a basic dialog from the medium breakpoint up
 
 ## Open questions
 

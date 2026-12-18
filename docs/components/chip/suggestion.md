@@ -6,7 +6,7 @@ A suggestion chip offers a likely next step, like a tag to add
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-suggestion-chip` |
+| Class | `mo-chip mo-chip--suggestion` |
 | Tokens | `--mo-comp-suggestion-chip-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A suggestion chip offers a likely next step, like a tag to add
 The HTML of a suggestion chip:
 
 ```html
-<button type="button" class="mo-suggestion-chip">recipes</button>
+<button type="button" class="mo-chip mo-chip--suggestion">recipes</button>
 ```
 
 ## Tokens

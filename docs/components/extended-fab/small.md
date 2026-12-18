@@ -6,7 +6,7 @@ A small extended FAB is the shortest extended FAB, 56 pixels high, with a 24-pix
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-extended-fab` `mo-is-small` |
+| Class | `mo-extended-fab` `mo-extended-fab--small` |
 | Tokens | `--mo-comp-extended-fab-small-*`, `--mo-comp-extended-fab-primary-container-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A small extended FAB is the shortest extended FAB, 56 pixels high, with a 24-pix
 The HTML of a small extended FAB:
 
 ```html
-<a class="mo-extended-fab mo-is-small mo-is-primary-container" href="/book/">
+<a class="mo-extended-fab mo-extended-fab--small mo-extended-fab--primary-container" href="/book/">
   <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>

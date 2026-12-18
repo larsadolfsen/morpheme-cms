@@ -1,12 +1,12 @@
 # Expanded navigation rail
 
-An expanded navigation rail is the sidebar: a wider column that shows each destination's icon beside its label, with room for sections
+An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-nav-rail` `mo-is-expanded` |
+| Class | `mo-nav-rail` `mo-nav-rail--expanded` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-expanded-*`, `--mo-comp-nav-rail-item-*` |
 
 ## Example
@@ -14,7 +14,7 @@ An expanded navigation rail is the sidebar: a wider column that shows each desti
 The HTML of an expanded navigation rail:
 
 ```html
-<nav class="mo-nav-rail mo-is-expanded" aria-label="Editor">
+<nav class="mo-nav-rail mo-nav-rail--expanded" aria-label="Editor">
   <a class="mo-nav-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
   <p class="mo-nav-rail__section">Site</p>
   <a class="mo-nav-rail__item" href="/editor/settings/"><svg aria-hidden="true">…</svg>Settings</a>
@@ -34,11 +34,11 @@ The HTML of the level of a page with sub-pages:
 
 ```html
 <div class="mo-nav-rail__scrim"></div>
-<nav id="site-menu" class="mo-nav-rail mo-is-expanded mo-is-modal" aria-label="Main menu">
+<nav id="site-menu" class="mo-nav-rail mo-nav-rail--expanded mo-nav-rail--modal" aria-label="Main menu">
   <div class="mo-nav-rail__header">
-    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Back to Main menu"><svg aria-hidden="true">…</svg></button>
+    <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Back to Main menu"><svg aria-hidden="true">…</svg></button>
     <a class="mo-nav-rail__headline" href="/menu/">Menu</a>
-    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close menu" aria-controls="site-menu" aria-expanded="true">
+    <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close menu" aria-controls="site-menu" aria-expanded="true">
       <svg aria-hidden="true">…</svg>
     </button>
   </div>
@@ -59,9 +59,9 @@ The expanded navigation rail is also a block, so an editor can place a menu anyw
 - **Component:** an `ItemList` with `componentType: ExpandedNavigationRail`, like every [block](../../develop/blocks.md#components)
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
 - **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
-- **Window sizes:** `breakpoints` changes `nesting` and `tabs` per window size, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
+- **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
 - **Place:** it isn't modal and has no menu button, since the block holds the menu where the editor puts it. In a [modal side sheet](../side-sheet/modal.md), the sheet opens it
-- **Look:** the same markup and tokens as above, without `mo-is-modal`
+- **Look:** the same markup and tokens as above, without `mo-nav-rail--modal`
 
 The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
 

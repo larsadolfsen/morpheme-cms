@@ -6,7 +6,7 @@ A rich tooltip tells more, with an optional subhead, links, and text buttons
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-rich-tooltip` |
+| Class | `mo-tooltip mo-tooltip--rich` |
 | Tokens | `--mo-comp-rich-tooltip-*` |
 
 ## Example
@@ -14,11 +14,11 @@ A rich tooltip tells more, with an optional subhead, links, and text buttons
 The HTML of a rich tooltip:
 
 ```html
-<div id="tip-updates" class="mo-rich-tooltip" popover>
-  <p class="mo-rich-tooltip__subhead">Updates</p>
-  <p class="mo-rich-tooltip__supporting-text">A new version is ready. <a href="/editor/updates/">See what's new</a></p>
-  <div class="mo-rich-tooltip__actions">
-    <button type="button" class="mo-button mo-is-text">Update now</button>
+<div id="tip-updates" class="mo-tooltip mo-tooltip--rich" popover>
+  <p class="mo-tooltip__subhead">Updates</p>
+  <p class="mo-tooltip__supporting-text">A new version is ready. <a href="/editor/updates/">See what's new</a></p>
+  <div class="mo-tooltip__actions">
+    <button type="button" class="mo-button mo-button--text">Update now</button>
   </div>
 </div>
 ```

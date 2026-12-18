@@ -4,7 +4,7 @@ What a side sheet stores and reads: its names, values, and fields
 
 ## Global
 
-The sidebar is a `WPSideBar` global. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+The supporting pane is a `WPSideBar` global. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
@@ -13,13 +13,13 @@ The sidebar is a `WPSideBar` global. Store these names and values exactly. The s
 | `@id` | ID | Yes | Always `sidebar`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `StandardSideSheet` or `ModalSideSheet` |
 | `text` | Text | Yes | The content, as Markdown, with each block on a line of its own as `::block{#b4m9}`, like [a page's text](../../develop/data-model.md#page-text) |
-| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
+| `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane) |
 
 See [WPSideBar](https://schema.org/WPSideBar) on schema.org and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
 
-The sidebar, as JSON in the `data` column of its row:
+The supporting pane, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -32,15 +32,15 @@ The sidebar, as JSON in the `data` column of its row:
 
 ## Fields
 
-The sidebar is a `WPSideBar` global. [Content types](../../develop/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
+The supporting pane is a `WPSideBar` global. [Content types](../../develop/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `componentType` | `WPSideBar` | The side sheet variant |
 | `text` | `WPSideBar` | The content: text and blocks, like a page |
-| `breakpoints` | `WPSideBar` | The changes from a window size upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
+| `breakpoints` | `WPSideBar` | The changes from a breakpoint upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane) |
 
-The sidebar shows only on a layout with `sidebar: true`. See [Layouts](../../develop/content-types.md#layouts).
+The supporting pane shows only on a layout with `sidebar: true`. See [Layouts](../../develop/content-types.md#layouts).
 
 ## Read more
 

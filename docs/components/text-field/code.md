@@ -7,9 +7,9 @@ The markup, classes, and tokens of a text field, and how to use and extend them 
 The HTML of an outlined text field:
 
 ```html
-<label class="mo-outlined-text-field">
-  <span class="mo-outlined-text-field__label">Title</span>
-  <input class="mo-outlined-text-field__input" name="name" value="Vegan lasagne">
+<label class="mo-text-field mo-text-field--outlined">
+  <span class="mo-text-field__label">Title</span>
+  <input class="mo-text-field__input" name="name" value="Vegan lasagne">
 </label>
 ```
 
@@ -19,7 +19,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | Filled text field: `mo-filled-text-field`<br>Outlined text field: `mo-outlined-text-field` |
+| Class | Filled text field: `mo-text-field mo-text-field--filled`<br>Outlined text field: `mo-text-field mo-text-field--outlined` |
 | Variant classes | None |
 | Tokens | `--mo-comp-filled-text-field-*`, `--mo-comp-outlined-text-field-*` |
 
@@ -28,11 +28,11 @@ Its names in the markup and the theme:
 A text field is an `input`, or a `textarea` for more than one line, with its label in a `label`. Supporting text and errors are tied to it with `aria-describedby`:
 
 ```html
-<label class="mo-outlined-text-field mo-is-error">
-  <span class="mo-outlined-text-field__label">Address</span>
-  <input class="mo-outlined-text-field__input" name="url" aria-invalid="true" aria-describedby="url-error">
+<label class="mo-text-field mo-text-field--outlined">
+  <span class="mo-text-field__label">Address</span>
+  <input class="mo-text-field__input" name="url" aria-invalid="true" aria-describedby="url-error">
 </label>
-<p id="url-error" class="mo-outlined-text-field__supporting" role="alert">Start the address with a /.</p>
+<p id="url-error" class="mo-text-field__supporting" role="alert">Start the address with a /.</p>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -41,9 +41,9 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `label` with `mo-filled-text-field` or `mo-outlined-text-field`
-2. Put the name in a `span` with the variant's `__label` class, and the `input` with its `__input` class
-3. Add supporting text in a `p` with the variant's `__supporting` class, and point to it with `aria-describedby`
+1. Render a `label` with `mo-text-field mo-text-field--filled` or `mo-text-field mo-text-field--outlined`
+2. Put the name in a `span` with the `mo-text-field__label` class, and the `input` with its `mo-text-field__input` class
+3. Add supporting text in a `p` with the `mo-text-field__supporting` class, and point to it with `aria-describedby`
 4. Give an error message the `alert` role
 
 ## Use a text field in a theme

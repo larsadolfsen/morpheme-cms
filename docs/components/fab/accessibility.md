@@ -19,7 +19,7 @@ A FAB you build or place keeps these guarantees when it follows these rules:
 4. Put the FAB after the content in the source
 
 ```html
-<button type="button" class="mo-fab mo-is-primary-container" aria-label="New page">
+<button type="button" class="mo-fab mo-fab--primary-container" aria-label="New page">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

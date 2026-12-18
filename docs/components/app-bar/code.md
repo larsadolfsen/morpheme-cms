@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-app-bar` |
-| Variant classes | Search app bar: `mo-is-search`<br>Small app bar: `mo-is-small`<br>Medium flexible app bar: `mo-is-medium-flexible`<br>Large flexible app bar: `mo-is-large-flexible` |
+| Variant classes | Search app bar: `mo-app-bar--search`<br>Small app bar: `mo-app-bar--small`<br>Medium flexible app bar: `mo-app-bar--medium-flexible`<br>Large flexible app bar: `mo-app-bar--large-flexible` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*`, `--mo-comp-app-bar-small-*`, `--mo-comp-app-bar-medium-flexible-*`, `--mo-comp-app-bar-large-flexible-*` |
 
 ## Markup
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 The header is a `header` element, so it's the page's banner landmark. The main menu inside it is a `nav` element:
 
 ```html
-<header class="mo-app-bar mo-is-small">
+<header class="mo-app-bar mo-app-bar--small">
   <a class="mo-app-bar__headline" href="/">Harbor Café</a>
   <nav aria-label="Main menu">
     <ul>
@@ -26,7 +26,7 @@ The header is a `header` element, so it's the page's banner landmark. The main m
     </ul>
   </nav>
   <div class="mo-app-bar__trailing">
-    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
+    <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
   </div>
 </header>
 ```
@@ -34,9 +34,9 @@ The header is a `header` element, so it's the page's banner landmark. The main m
 While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. The bar keeps the progress indicator's Material 3 colors: the active indicator is primary and the track is secondary container.
 
 ```html
-<header class="mo-app-bar mo-is-small">
+<header class="mo-app-bar mo-app-bar--small">
   <a class="mo-app-bar__headline" href="/">Harbor Café</a>
-  <progress class="mo-progress-indicator mo-is-linear mo-app-bar__progress" aria-label="Publishing your changes to the website"></progress>
+  <progress class="mo-progress-indicator mo-progress-indicator--linear mo-app-bar__progress" aria-label="Publishing your changes to the website"></progress>
 </header>
 ```
 

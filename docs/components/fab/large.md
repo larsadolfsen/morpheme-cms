@@ -6,7 +6,7 @@ A large FAB is a floating action button 96 pixels square, with a 36-pixel icon
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-fab` `mo-is-large` |
+| Class | `mo-fab` `mo-fab--large` |
 | Tokens | `--mo-comp-fab-large-*`, `--mo-comp-fab-primary-container-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A large FAB is a floating action button 96 pixels square, with a 36-pixel icon
 The HTML of a large FAB:
 
 ```html
-<button type="button" class="mo-fab mo-is-large mo-is-primary-container" aria-label="New page">
+<button type="button" class="mo-fab mo-fab--large mo-fab--primary-container" aria-label="New page">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

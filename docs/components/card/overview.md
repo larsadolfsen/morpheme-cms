@@ -8,7 +8,7 @@ Cards display the entries of a list, with their media, text, and actions
 - A card with a `url` is a link, and a card without one holds its own buttons
 - Supporting text is a short summary, cut off at a set number of lines
 - A card with a long `text` opens it in a detail view
-- Cards sit on the layout grid and adapt to the window size
+- Cards sit on the layout grid and adapt to the breakpoint
 
 ## Variants
 

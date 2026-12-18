@@ -9,6 +9,10 @@ Simple code is code a reader already knows. Before you invent a structure, find 
 
 Sources by area stay as in `CLAUDE.md`: Modern Web Guidance for web code (skill `modern-web-guidance`), Material 3 for UI (skill `material-3`), the Google TypeScript Style Guide for names. This page covers how code is structured. Components are atomic: one job each, composed upward, no size cap (skill `decompose` for slices).
 
+## Layers
+
+The editor and the sites are built from one model: tokens, then components (fixed, Material 3), then blocks (built from one or more components), then layouts (Material 3's canonical layouts). Every site page and editor screen is a layout plus blocks, editor tools included. A block is a pattern users recognise as one thing, never a technical split. Nothing backend ever ships to a site: backend-only components and blocks live in their own folder that site code may never import, and blocks load lazily per screen. A backend-only block or component carries a `backend` marker in its own definition, and the marker and the folder must always match: the build fails on a marked block outside the backend folder, including in site code, and on anything in the backend folder without the marker (a build check is to enforce it). Reuse before you create. See [layers](../../../docs/develop/layers.md).
+
 ## Pick one
 
 | You need | Pattern | Real example |

@@ -29,8 +29,8 @@ A FAB menu has a FAB that opens it and a list of items. The FAB becomes the clos
 A FAB menu that makes a page or a post:
 
 ```html
-<div class="mo-fab-menu mo-is-primary">
-  <button type="button" class="mo-fab mo-is-primary-container" aria-expanded="false" aria-controls="create" aria-label="New">
+<div class="mo-fab-menu mo-fab-menu--primary">
+  <button type="button" class="mo-fab mo-fab--primary-container" aria-expanded="false" aria-controls="create" aria-label="New">
     <svg aria-hidden="true">…</svg>
   </button>
   <ul id="create" class="mo-fab-menu__list" hidden>

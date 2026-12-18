@@ -6,7 +6,7 @@ A docked toolbar runs along the bottom edge of the screen, from side to side
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-toolbar` `mo-is-docked` |
+| Class | `mo-toolbar` `mo-toolbar--docked` |
 | Tokens | `--mo-comp-toolbar-docked-*`, `--mo-comp-toolbar-standard-*` |
 
 ## Example
@@ -14,8 +14,8 @@ A docked toolbar runs along the bottom edge of the screen, from side to side
 The HTML of a docked toolbar:
 
 ```html
-<div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-  <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
+<div class="mo-toolbar mo-toolbar--docked" role="toolbar" aria-label="Book">
+  <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
 </div>
 ```
 

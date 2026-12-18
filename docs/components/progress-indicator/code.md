@@ -7,7 +7,7 @@ The markup, classes, and tokens of a progress indicator, and how to use and exte
 The HTML of a linear progress indicator while a site builds:
 
 ```html
-<progress class="mo-progress-indicator mo-is-linear" aria-label="Publishing" max="100" value="40"></progress>
+<progress class="mo-progress-indicator mo-progress-indicator--linear" aria-label="Publishing" max="100" value="40"></progress>
 ```
 
 ## Names
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-progress-indicator` |
-| Variant classes | Linear progress indicator: `mo-is-linear`<br>Circular progress indicator: `mo-is-circular` |
+| Variant classes | Linear progress indicator: `mo-progress-indicator--linear`<br>Circular progress indicator: `mo-progress-indicator--circular` |
 | Tokens | `--mo-comp-progress-indicator-*`, `--mo-comp-progress-indicator-linear-*`, `--mo-comp-progress-indicator-circular-*` |
 
 ## Markup
@@ -25,7 +25,7 @@ Its names in the markup and the theme:
 A progress indicator is a native `progress` element, which has the `progressbar` role. It has a name that says what's in progress and its value in `value`, up to `max`:
 
 ```html
-<progress class="mo-progress-indicator mo-is-linear" aria-label="Publishing"></progress>
+<progress class="mo-progress-indicator mo-progress-indicator--linear" aria-label="Publishing"></progress>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -34,7 +34,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `progress` with `mo-progress-indicator`, and `mo-is-linear` or `mo-is-circular`
+1. Render a `progress` with `mo-progress-indicator`, and `mo-progress-indicator--linear` or `mo-progress-indicator--circular`
 2. Name what is in progress in `aria-label`
 3. Set `max` and `value` for a known value, and leave `value` out for an indeterminate one
 
