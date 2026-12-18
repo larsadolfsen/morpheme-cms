@@ -153,7 +153,7 @@ async function checkTextBar(width = 360) {
   await page.waitForSelector('[role=menu][aria-label="More"]', { timeout: 3000 });
   await menusSettled(page);
   const menu = await page.evaluate(() => {
-    const m = document.querySelector('[role=menu][aria-label="More"]');
+    const m = document.querySelector('[role=menu][aria-label="More"]:popover-open');
     const r = m.getBoundingClientRect();
     const b = document.querySelector('.mo-editor-tools [aria-label="More"]').getBoundingClientRect();
     return {
@@ -190,7 +190,7 @@ async function checkTextBar(width = 360) {
     problems.push(`${label}: the bar's text tools are ${gotFirst.join(', ')}, not Bold, Italic, Text style, List`);
   if (!menu.kept) problems.push(`${label}: the ⋮ took the cursor out of the text`);
   await page.keyboard.press('Escape');
-  if (await page.locator('[role=menu][aria-label="More"]').count()) problems.push(`${label}: Escape did not close the ⋮ menu`);
+  if (await page.locator('[role=menu][aria-label="More"]:popover-open').count()) problems.push(`${label}: Escape did not close the ⋮ menu`);
   await more.click();
   await page
     .locator('[role=menu][aria-label="More"] [role^=menuitem]')
@@ -200,11 +200,11 @@ async function checkTextBar(width = 360) {
   await page
     .waitForSelector('[role=menu][aria-label="Alignment"]', { timeout: 3000 })
     .catch(() => problems.push(`${label}: the Alignment row did not open its menu`));
-  if (await page.locator('[role=menu][aria-label="More"]').count())
+  if (await page.locator('[role=menu][aria-label="More"]:popover-open').count())
     problems.push(`${label}: the ⋮ menu stays open behind its Alignment menu`);
   await more.click();
   await page.waitForTimeout(200);
-  const left = await page.locator('[role=menu]').count();
+  const left = await page.locator('[role=menu]:popover-open').count();
   if (left) problems.push(`${label}: a tap on the ⋮ with its Alignment menu open leaves ${left} menu(s) on the screen, not none`);
   await more.click();
   await page
@@ -215,7 +215,7 @@ async function checkTextBar(width = 360) {
   await page.waitForTimeout(300);
   await more.click();
   const short = await page.evaluate(() => {
-    const m = document.querySelector('[role=menu][aria-label="More"]');
+    const m = document.querySelector('[role=menu][aria-label="More"]:popover-open');
     return {
       bottom: m.getBoundingClientRect().bottom,
       vh: visualViewport.height,
@@ -232,7 +232,7 @@ async function checkTextBar(width = 360) {
   const rowsOf = async () => {
     await menusSettled(page);
     return page.evaluate(() =>
-      [...document.querySelectorAll('[role=menu] [role^=menuitem]')].map((x) => ({
+      [...document.querySelectorAll('[role=menu]:popover-open [role^=menuitem]')].map((x) => ({
         name: x.textContent.trim(),
         h: x.getBoundingClientRect().height,
       })),
@@ -250,7 +250,7 @@ async function checkTextBar(width = 360) {
   if (styleIcons.length) problems.push(`${label}: icons in the Text style menu are not 20 x 20 px (${styleIcons})`);
   const rowIcons = await page.evaluate(() =>
     Object.fromEntries(
-      [...document.querySelectorAll('[role=menu] [role^=menuitem]')].map((x) => [
+      [...document.querySelectorAll('[role=menu]:popover-open [role^=menuitem]')].map((x) => [
         x.textContent.trim(),
         x.querySelector('svg')?.getAttribute('data-icon') ?? (x.querySelector('svg') ? 'other' : 'none'),
       ]),
@@ -272,7 +272,7 @@ async function checkTextBar(width = 360) {
     if (rowIcons[name]?.startsWith('body_a') || rowIcons[name] === 'match_case' || rowIcons[name] === 'none')
       problems.push(`${label}: ${name} lost its own icon (${rowIcons[name]})`);
   const order = await page.evaluate(() =>
-    [...document.querySelectorAll('[role=menu] > li')].map((li) =>
+    [...document.querySelectorAll('[role=menu]:popover-open > li')].map((li) =>
       li.classList.contains('mo-menu__divider') ? '-' : li.textContent.trim(),
     ),
   );
@@ -926,7 +926,7 @@ async function checkMoreByKeyboard(width) {
   await page.waitForSelector('[role=menu][aria-label="More"]', { timeout: 3000 });
   await menusSettled(page);
   const open = await page.evaluate(() => {
-    const m = document.querySelector('[role=menu][aria-label="More"]');
+    const m = document.querySelector('[role=menu][aria-label="More"]:popover-open');
     const r = m.getBoundingClientRect();
     const b = document.querySelector('.mo-editor-tools [aria-label="More"]').getBoundingClientRect();
     const rows = [...m.querySelectorAll('[role^=menuitem]:not(:disabled)')];
@@ -959,8 +959,7 @@ async function checkMoreByKeyboard(width) {
   }
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
-  if (await page.locator('[role=menu][aria-label="More"]:not([aria-hidden])').count())
-    problems.push(`${label}: Escape did not close the ⋮ menu`);
+  if (await page.locator('[role=menu][aria-label="More"]:popover-open').count()) problems.push(`${label}: Escape did not close the ⋮ menu`);
   if ((await on()) !== 'More') problems.push(`${label}: after Escape the focus is on "${await on()}", not the ⋮`);
   removeVirtualFile('src/content/pages/zz-more-keyboard.md');
   await page.close();

@@ -302,6 +302,8 @@
         flip-block,
         flip-inline,
         flip-block flip-inline;
+      position-try-order: most-block-size;
+      max-height: min(var(--mo-comp-menu-max-height, calc(100dvh - 2rem)), calc(100% - var(--mo-comp-dropdown-menu-gap, 0.25rem) - 0.5rem));
       inset: var(--mo-comp-dropdown-menu-gap, 0.25rem) 0.5rem 0.5rem 0;
     }
     .mo-menu__submenu[popover] {
