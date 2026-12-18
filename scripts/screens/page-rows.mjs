@@ -1154,11 +1154,13 @@ async function checkChangeTo(width, height) {
     await page.waitForTimeout(200);
     await page
       .locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ })
+      .filter({ visible: true })
       .first()
       .click();
     await page.waitForTimeout(200);
     await page
       .locator('[role=menu] [role^=menuitem]', { hasText: new RegExp(`^${to}$`) })
+      .filter({ visible: true })
       .first()
       .click();
     await page.waitForTimeout(500);

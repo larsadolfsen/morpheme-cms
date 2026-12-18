@@ -117,7 +117,7 @@ export function menuControl(menu: HTMLElement, opener: HTMLElement, dismiss: () 
           if (r.closest('[role="group"], [role="menu"]') === group) r.setAttribute('aria-checked', String(r === item));
         });
       }
-      setTimeout(dismiss);
+      dismiss();
     },
     { signal },
   );

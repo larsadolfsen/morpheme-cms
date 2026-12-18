@@ -44,7 +44,7 @@ export default function ButtonMenu({
     if (picked !== null) onChange({ to: value, open: picked });
   };
   return (
-    <Menu keepFocus anchor={anchor} label={t.blocks.buttons.button} onClose={onClose}>
+    <Menu keepFocus anchor={anchor} label={t.blocks.buttons.button} onClose={() => setTimeout(onClose)}>
       <MenuItem icon={materialIcon('add_link')} selected={to === 'page'} onClick={() => void page()}>
         {t.blocks.buttons.menuPage}
       </MenuItem>
