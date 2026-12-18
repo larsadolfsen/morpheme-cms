@@ -3,7 +3,6 @@ import {
   ActionSheet,
   Choice,
   Filters,
-  InputChip,
   Preview,
   SearchRow,
   BottomSheet,
@@ -18,6 +17,7 @@ import {
   atLeastNow,
   listClass,
 } from './ui';
+import Chip from '@theme/ui/Chip';
 import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './check';
@@ -723,9 +723,7 @@ export function useBlockDialog(
             />
             {shownGroup && (
               <div className="mo-keep mo-editor-block-dialog-filters">
-                <InputChip removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')}>
-                  {shownGroup}
-                </InputChip>
+                <Chip kind="input" removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')} label={shownGroup} />
               </div>
             )}
             <SheetList>
