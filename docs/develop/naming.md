@@ -2,27 +2,26 @@
 
 Every name in Morpheme follows one source: Material 3 for components, classes and tokens, schema.org for data, and Morpheme's own terms for what neither has
 
-A card block with one variant, one state, and the names that belong to it:
+A button with one variant and one state, and the names that belong to it:
 
 ```html
-<article class="mo-card mo-card--outlined">
-  <h3 class="mo-card__headline">Fast</h3>
-  <button class="mo-card__action" aria-expanded="false">More</button>
-</article>
+<button class="mo-button mo-button--filled" aria-expanded="false">
+  <span class="mo-button__label">More</span>
+</button>
 ```
 
 ```css
-.mo-card--outlined {
-  border-color: var(--mo-comp-outlined-card-outline-color);
+.mo-button--filled {
+  background: var(--mo-comp-button-filled-container-color);
 }
 
-.mo-card__action[aria-expanded="true"] {
-  color: var(--mo-sys-color-primary);
+.mo-button[aria-expanded="true"] {
+  background: var(--mo-sys-color-primary-container);
 }
 ```
 
 ```json
-{ "@type": "ItemList", "componentType": "OutlinedCard" }
+{ "@type": "ItemList", "componentType": "FilledCard" }
 ```
 
 - **Material 3's names:** a component, its variants and its tokens keep Material 3's names, with the `mo` prefix
@@ -40,9 +39,10 @@ Material 3 gives every component, variant, and token a name, and Morpheme uses i
 | `md.comp.nav-rail` | The class `mo-nav-rail` and the tokens `--mo-comp-nav-rail-*` |
 | `md.comp.rich-tooltip.subhead` | The class `mo-rich-tooltip__subhead` |
 | `md.comp.sheet.side` | The class `mo-sheet--side` on an element with `mo-sheet` |
-| `md.comp.outlined-card` | The classes `mo-card mo-card--outlined`, and the tokens `--mo-comp-outlined-card-*` |
+| `md.comp.button.filled` | The class `mo-button--filled` on an element with `mo-button`, and the tokens `--mo-comp-button-filled-*` |
+| `md.comp.outlined-card` | The class `mo-outlined-card`, and the tokens `--mo-comp-outlined-card-*` |
 | `md.sys.color.primary` | The token `--mo-sys-color-primary` |
-| Outlined card | The `componentType` value `OutlinedCard` |
+| Filled card | The `componentType` value `FilledCard` |
 
 - **Token names:** [Design tokens](../foundations/design-tokens.md) shows how each dot becomes a hyphen
 - **Component names:** a name that Material 3 doesn't have, like the footer or steps, is built from Material 3's parts and takes a plain name of its own, like `mo-footer`
@@ -54,14 +54,14 @@ A class follows [BEM](https://getbem.com/naming/), with the `mo-` prefix. BEM ha
 
 | Part | Form | What it is | Example |
 | :--- | :--- | :--- | :--- |
-| Block | `mo-block` | A component that stands on its own | `mo-card` |
-| Element | `mo-block__element` | A part of a block that means nothing outside it | `mo-card__headline` |
-| Modifier | `mo-block--modifier` | A variant of a block or an element | `mo-card--outlined` |
+| Block | `mo-block` | A component that stands on its own | `mo-button` |
+| Element | `mo-block__element` | A part of a block that means nothing outside it | `mo-button__label` |
+| Modifier | `mo-block--modifier` | A variant of a block or an element | `mo-button--filled` |
 
 - **Words:** each part is lowercase words joined by hyphens, like `mo-search-bar__trailing-icon`
-- **Block:** the component's Material 3 name, like `mo-nav-rail` and `mo-card`
+- **Block:** the component's Material 3 name, like `mo-nav-rail`. A variant that Material 3 gives a token set of its own, like the outlined card, is a block of its own: `mo-outlined-card`
 - **Modifier beside its block:** an element carries both classes, like `mo-sheet mo-sheet--side`, never `mo-sheet--side` alone
-- **Variants are modifiers:** filled, tonal, large, and outlined are `--filled`, `--tonal`, `--large`, and `--outlined`. This holds when Material 3 gives a variant a token set of its own: the class is `mo-card--outlined`, and its tokens keep the name `--mo-comp-outlined-card-*`
+- **Variants are modifiers:** filled, tonal, large, and outlined are `--filled`, `--tonal`, `--large`, and `--outlined`
 - **No global state classes:** there are no `mo-is-*` or `mo-has-*` classes. A variant is a modifier, and a state is an attribute
 - **No names from a site:** a class never carries a page's, a site's, or a theme's name
 
@@ -80,7 +80,7 @@ A state that changes while a person uses the page is an attribute, so the markup
 
 - **`aria-*` first:** use the element's own attribute when it has one, and an `aria-*` attribute when the state has one
 - **`data-*` when none fits:** a state that has no `aria-*` attribute is a `data-*` attribute, like `data-dragged`
-- **A style reads the attribute:** write `.mo-card__action[aria-expanded="true"]`, never a class that a script adds
+- **A style reads the attribute:** write `.mo-button[aria-expanded="true"]`, never a class that a script adds
 - **A variant isn't a state:** a variant is chosen once, in the data, and is a modifier. A state changes while the page is open
 
 ## Folders and files
@@ -90,14 +90,13 @@ A state that changes while a person uses the page is an attribute, so the markup
 - **App folders:** an app's folder is named in lowercase words joined by hyphens, like `link-checker` and `cookie-banner`
 - **TypeScript:** types and components are UpperCamelCase, functions and variables lowerCamelCase, and constants CONSTANT_CASE, as in the [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html)
 
-For example, a card's folder:
+For example, a button's folder:
 
 ```
-card/
-  card.css
-  headline.tsx
-  media.tsx
-  action.tsx
+button/
+  button.css
+  label.tsx
+  icon.tsx
 ```
 
 ## Data
