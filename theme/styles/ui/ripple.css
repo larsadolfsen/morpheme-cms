@@ -9,7 +9,7 @@
   The wave is the pressed state layer (md.sys.state.pressed.state-layer-opacity, 0.10, printed per part as for example
   md.comp.button.filled.pressed.state-layer.opacity) and it replaces the pointed-at layer: a pressed button, icon button
   is in its colours at rest under the wave (buttons.css, Pressed), so the layers do not add up; the other parts keep
-  their own pressed colour under it. ../ui/ripple.script.ts draws it, on every page and in the editor, in
+  their own pressed colour under it. ../../behaviors/ripple/ripple.script.ts draws it, on every page and in the editor, in
   a .mo-ripple (the layer, in the part's shape) at the end of the part with a .mo-ripple__wave for each press
   (data-released when let go); the parts it is on are PARTS there, and they stand where they are (position: relative)
   so the layer can be over them. A theme changes it with these variables (--mo-comp-ripple-opacity: 0 for none). With reduced motion the wave does

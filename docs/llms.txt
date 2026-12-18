@@ -53,6 +53,7 @@
 - [Bidirectionality and RTL](foundations/layout/bidirectionality-rtl.md): A layout works in left-to-right and right-to-left languages, by mirroring its order and using leading and trailing instead of left and right
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code
+- [Ripple](foundations/interaction/ripple.md): The ripple is a behavior that draws a wave of the pressed state from where a person pressed a component until it covers the component
 
 ## Styles
 
