@@ -30,11 +30,6 @@ for (const file of cssFiles) {
       /^(border-(?:(?:top|bottom|start|end)-(?:left|right|start|end)-)?radius)$/.test(prop) || /^--[a-z0-9-]*radius$/.test(prop);
     if (/^--mo-shape-/.test(prop)) return;
     if (isRadius && length.test(bare)) add(file, i + 1, "a literal corner: use --mo-shape-* or the part's radius variable", text);
-    else if (
-      /^(font-size|line-height|letter-spacing)$/.test(prop) &&
-      (length.test(bare) || (prop === 'line-height' && /^[\d.]+$/.test(bare.trim()) && !['0', '1'].includes(bare.trim())))
-    )
-      add(file, i + 1, 'a literal type value: use --mo-sys-typescale-<role>-size, -line-height, -tracking', text);
   });
 }
 

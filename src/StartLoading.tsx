@@ -3,7 +3,7 @@ import { defaultDashboard } from './dashboard.mjs';
 import type { StoredDashboard } from './dashboard.mjs';
 import { cmsWidgets } from './cmsWidgets';
 import { sizeClass } from './widgets';
-import { SkeletonLoader, SkeletonRegion } from './ui';
+import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { useSkeletonLeave } from './useSkeletonLeave';
 
 const FULL_HEIGHT: Record<string, string> = { 'cms:continue': '6.25rem' };
