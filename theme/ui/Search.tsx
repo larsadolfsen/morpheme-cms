@@ -6,7 +6,7 @@ import List, { ListItem } from '@theme/ui/List';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
-import trackInputModality from '@theme/ui/inputModality';
+import trackInputModality from '@theme/behaviors/focus-ring/inputModality';
 
 export type SearchResult = { href: string; headline: ReactNode; supporting?: ReactNode; icon?: string };
 

@@ -1,7 +1,7 @@
 import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { lightDismiss } from '@theme/ui/lightDismiss';
 import { isActionEnter } from '@morphemecms/cms/lib/enterKey.mjs';
-import trackInputModality from '@theme/ui/inputModality';
+import trackInputModality from '@theme/behaviors/focus-ring/inputModality';
 
 const fold = (text: string) => text.toLocaleLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').trim();
 
