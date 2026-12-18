@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { EmptyNote, Group, IconButton } from './ui';
 import SelectionBar from './SelectionBar';
 import Screen from './Screen';
-import { useSelection } from './useSelection';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import NotificationActions from './NotificationActions';
 import { SiteSideSheet, siteSheetLeft, siteSideSheet, siteSideSheetDialogClass } from './themeUi';
 import { apps } from './registry';

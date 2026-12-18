@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode, type ChangeEvent } from 'react';
 import { byText, entryData, type Collection, type Part, type PartScreen } from './schema';
 import { config, countsOf, header, relationsOf, siteName } from '@site/editor';
 import { iconPack, iconPacks } from './iconPacks';
@@ -47,7 +47,6 @@ import {
   SearchRow,
   useKept,
   ConnectedButtons,
-  SwitchRow,
   CheckList,
   scoreOf,
   Button,
@@ -58,13 +57,14 @@ import {
   useAtLeast,
   ChipSet,
 } from './ui';
+import Switch from '@theme/ui/Switch';
 import { openAtSeo } from './EntryForm';
 import { isRated } from './SeoScores';
 import { fileRating, firstImage } from './seo';
 import { dateName, headed, letterOf } from './Sheet';
 import type { Env } from './App';
 import { kindAndName, savedText } from './deploy';
-import { useSelection } from './useSelection';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { shortDate, when } from './when';
 import { isEntryPath } from '../lib/ownList.mjs';
@@ -813,19 +813,26 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
   const { off, device } = useNotificationChoices();
   const installed = activeApps(files);
   const choice = (type: string, label: string) => (
-    <SwitchRow key={type} label={label} selected={!off.includes(type)} onChange={(on) => setOn(type, on)} />
+    <Switch
+      key={type}
+      label={label}
+      icons="both"
+      checked={!off.includes(type)}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => setOn(type, e.target.checked)}
+    />
   );
   return (
     <>
       <section className="mo-editor-library-section">
         <h2 className="mo-type-label-large mo-editor-group-title">{t.library.notifications}</h2>
         <div className="mo-editor-library-apps">
-          <SwitchRow
+          <Switch
             label={t.library.onDevice}
-            hint={t.library.onDeviceHint}
-            selected={device}
-            onChange={async (on) => {
-              if (!(await setDevice(on))) snackbar({ text: t.library.deviceBlocked, error: true });
+            supporting={t.library.onDeviceHint}
+            icons="both"
+            checked={device}
+            onChange={async (e: ChangeEvent<HTMLInputElement>) => {
+              if (!(await setDevice(e.target.checked))) snackbar({ text: t.library.deviceBlocked, error: true });
             }}
           />
           {EDITOR_TYPES.map((type) => choice(type, t.library.notificationTypes[type]))}

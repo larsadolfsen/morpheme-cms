@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
-import { Button, segmentedListClass, SupportingText, TextField } from './ui';
+import { Button, segmentedListClass, SupportingText } from './ui';
+import TextField from '@theme/ui/TextField';
 import type { SiteApp } from './apps';
 import { t } from './i18n';
 import { ListItem } from '@theme/ui/List';
@@ -56,11 +57,11 @@ export default function AppConnection({ app }: { app: SiteApp }) {
         {state.auth === 'token' && !ready && (
           <TextField
             label={t.apps.mcpToken}
-            hint={t.apps.mcpTokenHint}
+            supporting={t.apps.mcpTokenHint}
             type="password"
             autoComplete="off"
             value={token}
-            onChange={(e) => setToken(e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setToken(e.target.value)}
           />
         )}
         {state.auth === 'none' ? (

@@ -13,7 +13,6 @@ import {
   type CSSProperties,
   type DialogHTMLAttributes,
   type DOMAttributes,
-  type InputHTMLAttributes,
   type KeyboardEvent,
   type FocusEvent,
   type FormEvent,
@@ -25,7 +24,6 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
-  type TextareaHTMLAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -47,7 +45,6 @@ import {
   SiteMenuDivider,
   sitePlaceMenu,
   SiteCarousel,
-  SiteCheckbox,
   SiteChip,
   SiteChipSet,
   SiteDivider,
@@ -74,13 +71,10 @@ import {
   siteNavigationDrawerDialogClass,
   siteFocusNavigationDrawerItem,
   SiteButtonGroup,
-  SiteChoiceGroup,
   SiteRadioButton,
   SiteSideSheet,
   siteSheetLeft,
-  SiteSlider,
   SiteSettingRow,
-  SiteSwitch,
   SiteTextField,
   SiteToolbar,
   SiteAppBar,
@@ -385,120 +379,47 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
   };
 }
 
+export const editorDatePickerTexts = { locale, ...t.common.datePicker };
+
 export type InField = { label?: string; hint?: ReactNode; problem?: string; limit?: number };
 
-const error = (problem: string | undefined, invalid: unknown) => problem || (invalid ? true : undefined);
-
-export type Invalid = { invalid?: string };
-
-export function TextField({
-  label,
-  hint,
-  problem,
-  limit,
-  invalid,
-  invalidFallback,
-  ...rest
-}: InputHTMLAttributes<HTMLInputElement> &
-  InField &
-  Invalid & { invalidFallback?: string; suffix?: string; trailing?: ReactNode; ref?: Ref<HTMLInputElement> }) {
-  return (
-    <SiteTextField
-      label={label}
-      supporting={hint}
-      error={error(problem, rest['aria-invalid'])}
-      invalid={!!invalid}
-      invalidText={invalid ?? invalidFallback}
-      limit={limit}
-      {...rest}
-    />
-  );
-}
-
-export function TextArea({
-  label,
-  hint,
-  problem,
-  limit,
-  invalid,
-  ...rest
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & InField & Invalid) {
-  return (
-    <SiteTextField
-      multiline
-      label={label}
-      supporting={hint}
-      error={error(problem, rest['aria-invalid'])}
-      invalid={!!invalid}
-      invalidText={invalid}
-      limit={limit}
-      {...rest}
-    />
-  );
-}
-
-export function DatePicker({
-  id,
-  label = '',
-  hint,
-  problem,
-  value,
-  onChange,
-}: InField & { id: string; value: string; onChange: (value: string) => void }) {
-  return (
-    <SiteDatePicker
-      id={id}
-      name={id}
-      label={label}
-      supporting={hint}
-      error={problem}
-      value={value}
-      texts={{ locale, ...t.common.datePicker }}
-      onChange={(day: string) => onChange(day)}
-    />
-  );
-}
-
-export function TimePicker({
-  id,
-  label = '',
-  hint,
-  problem,
-  value,
-  onChange,
-}: InField & { id: string; value: string; onChange: (value: string) => void }) {
-  const [am, pm] = dayPeriods(locale);
-  const { time, ...texts } = t.common.timePicker;
-  return (
-    <SiteTimePicker
-      id={id}
-      name={id}
-      label={label || time}
-      supporting={hint}
-      error={problem}
-      value={value}
-      timeFormat={hour12 ? '12h' : '24h'}
-      texts={{ locale, am, pm, ...texts }}
-      onChange={onChange}
-    />
-  );
-}
-
+const [am, pm] = dayPeriods(locale);
+const { time: timePickerLabel, ...timePickerRest } = t.common.timePicker;
+const timePickerTexts = { locale, am, pm, ...timePickerRest };
 const hour12 = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12 ?? false;
 
 export function DateTimeField({
   id,
   value,
   onChange,
-  ...field
+  label = '',
+  hint,
+  problem,
 }: InField & { id: string; value: string; onChange: (value: string) => void }) {
   const [day = '', time = ''] = value.split('T');
   const join = (d: string, h: string) => (d ? `${d}T${h || '00:00'}` : '');
   return (
     <div className="mo-editor-date-time-field">
       <div className="mo-editor-date-time-field-row">
-        <DatePicker id={id} {...field} value={day} onChange={(d) => onChange(join(d, time))} />
-        <TimePicker id={`${id}-time`} value={time.slice(0, 5)} onChange={(h) => onChange(join(day, h))} />
+        <SiteDatePicker
+          id={id}
+          name={id}
+          label={label}
+          supporting={hint}
+          error={problem}
+          value={day}
+          texts={editorDatePickerTexts}
+          onChange={(d: string) => onChange(join(d, time))}
+        />
+        <SiteTimePicker
+          id={`${id}-time`}
+          name={`${id}-time`}
+          label={timePickerLabel}
+          value={time.slice(0, 5)}
+          timeFormat={hour12 ? '12h' : '24h'}
+          texts={timePickerTexts}
+          onChange={(h: string) => onChange(join(day, h))}
+        />
       </div>
     </div>
   );
@@ -1005,20 +926,6 @@ export function SearchRow({
   );
 }
 
-export function Slider(props: {
-  label: string;
-  hideLabel?: boolean;
-  min: number;
-  max: number;
-  step?: number;
-  value: number;
-  disabled?: boolean;
-  className?: string;
-  onChange: (value: number) => void;
-}) {
-  return <SiteSlider {...props} />;
-}
-
 export function FormField({
   label,
   htmlFor,
@@ -1047,39 +954,6 @@ export function FormField({
         </p>
       )}
     </div>
-  );
-}
-
-export function Checkbox({
-  label,
-  hideLabel,
-  hint,
-  checked,
-  indeterminate,
-  className,
-  tabIndex,
-  onChange,
-}: {
-  label: string;
-  hideLabel?: boolean;
-  hint?: ReactNode;
-  checked: boolean;
-  indeterminate?: boolean;
-  className?: string;
-  tabIndex?: -1;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <SiteCheckbox
-      label={label}
-      hideLabel={hideLabel}
-      supporting={hint}
-      checked={checked}
-      indeterminate={indeterminate}
-      className={className}
-      tabIndex={tabIndex}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
-    />
   );
 }
 
@@ -1212,13 +1086,13 @@ export function IconPicker({
       {open && (
         <div id={grid} className="mo-editor-reveal mo-editor-icon-picker-panel">
           {onSearch && (
-            <TextField
+            <SiteTextField
               type="search"
               label={t.forms.searchIcons}
               value={query}
               autoComplete="off"
               onFocus={onSearch}
-              onChange={(e) => {
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
                 onSearch();
                 setQuery(e.target.value);
               }}
@@ -1516,42 +1390,6 @@ export function ArrowLink({ className = '', children, ...rest }: Omit<AnchorHTML
   );
 }
 
-export function Switch({
-  selected,
-  label,
-  disabled,
-  onChange,
-}: {
-  selected: boolean;
-  label: string;
-  disabled?: boolean;
-  onChange: (selected: boolean) => void;
-}) {
-  return (
-    <SiteSwitch
-      label={label}
-      hideLabel
-      icons="both"
-      checked={selected}
-      disabled={disabled}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
-    />
-  );
-}
-
-export function SwitchRow({ label, hint, selected, disabled, onChange }: Parameters<typeof Switch>[0] & { hint?: ReactNode }) {
-  return (
-    <SiteSwitch
-      label={label}
-      supporting={hint}
-      icons="both"
-      checked={selected}
-      disabled={disabled}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
-    />
-  );
-}
-
 export function InputChip({ children, onRemove, removeLabel }: { children: ReactNode; onRemove: () => void; removeLabel: string }) {
   return <SiteChip kind="input" label={children} removeLabel={removeLabel} onRemove={onRemove} />;
 }
@@ -1590,13 +1428,13 @@ export function ChipField({
     if (one) requestAnimationFrame(() => input.current?.focus());
   };
   const field = !(one && chips.length) && (
-    <TextField
+    <SiteTextField
       ref={input}
       id={id}
       value={typing ? draft : ''}
       enterKeyHint="done"
-      onChange={(e) => type(e.target.value)}
-      onKeyDown={(e) => {
+      onChange={(e: ChangeEvent<HTMLInputElement>) => type(e.target.value)}
+      onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
         if (isActionEnter(e)) {
           e.preventDefault();
           done();
@@ -1690,43 +1528,6 @@ export function ConnectedButtons<T extends string>({
         </SiteButton>
       ))}
     </SiteButtonGroup>
-  );
-}
-
-export function ChoiceGroup<T extends string>({
-  label,
-  value,
-  options,
-  disabled,
-  dots,
-  labelHidden,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string; icon?: Icon; swatch?: string; sample?: ReactNode; disabled?: boolean }[];
-  disabled?: boolean;
-  dots?: boolean;
-  labelHidden?: boolean;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <SiteChoiceGroup
-      label={label}
-      value={value}
-      disabled={disabled}
-      dots={dots}
-      labelHidden={labelHidden}
-      onChange={(v: string) => onChange(v as T)}
-      choices={options.map(({ value: v, label: name, icon: Glyph, swatch, sample, disabled: off }) => ({
-        value: v,
-        label: name,
-        icon: Glyph && <Glyph />,
-        swatch,
-        sample,
-        disabled: off,
-      }))}
-    />
   );
 }
 
@@ -3365,16 +3166,9 @@ export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: 
 }
 
 export function TopAppBar({ children, progress }: { children: ReactNode; progress?: TopAppBarProgress }) {
-  const [stuck, setStuck] = useState(false);
   useScrollClearance('top', '.mo-editor-app-bar-inset');
-  useEffect(() => {
-    const check = () => setStuck(scrollY > 0);
-    check();
-    addEventListener('scroll', check, { passive: true });
-    return () => removeEventListener('scroll', check);
-  }, []);
   return (
-    <SiteAppBar className="mo-editor-app-bar-inset" data-stuck={stuck || undefined} progress={progress}>
+    <SiteAppBar className="mo-editor-app-bar-inset" trackScroll progress={progress}>
       {children}
     </SiteAppBar>
   );

@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { BlockSwitch, blockSwitchTexts, KindSwitch, kindSwitchTexts, pagesWith, useOnOff } from './BlockSettings';
-import { BottomSheet, Group, ArrowLink, listClass, SheetBody, SupportingText, SheetTitle, Switch, atLeastNow } from './ui';
+import { BottomSheet, Group, ArrowLink, listClass, SheetBody, SupportingText, SheetTitle, atLeastNow } from './ui';
+import Switch from '@theme/ui/Switch';
 import { usePane } from './PaneHost';
 import type { RepoFile } from './github';
 import type { Env } from './App';
@@ -66,12 +67,14 @@ function SwitchedRow({
         <span className="mo-editor-app-add-actions">
           <Switch
             label={add.label}
-            selected={on}
+            hideLabel
+            icons="both"
+            checked={on}
             disabled={busy || saving}
-            onChange={async (next) => {
+            onChange={async (e: ChangeEvent<HTMLInputElement>) => {
               onBusy(true);
               try {
-                await turn(next);
+                await turn(e.target.checked);
               } finally {
                 onBusy(false);
               }
