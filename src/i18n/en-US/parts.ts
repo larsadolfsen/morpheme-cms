@@ -22,7 +22,6 @@ export const parts = {
     phone: 'A phone number: the country code before it opens the sheet with the countries and a search, and the number is typed after it.',
     searchRow:
       'The search with the buttons beside it, always in the same order: sort, filter, date, Google, and menu or list. Sort is gray while the pages are shown as the menu.',
-    choiceTile: 'One of many icons to tap, in a grid.',
     group:
       'Rows in a frame under a small heading: the start screen and the lists. The icon looks the same everywhere: gray, and in the primary color for the open part in the menu. A small image or a sample of one of the theme’s values can stand before the name instead. A number may stand at the right. A row can also do something, in the primary color; delete, in the middle; or only be shown, with no color under the mouse and perhaps gray.',
     selectRow:
@@ -66,7 +65,6 @@ export const parts = {
     group: {
       buttons: 'Buttons',
       fields: 'Fields',
-      choices: 'Choices',
       lists: 'Lists',
       navigation: 'Navigation',
       sheets: 'Sheets and dialogs',
@@ -94,7 +92,6 @@ export const parts = {
     inList: 'In the list',
     placementOnPage: 'Placement (on a page of its own)',
     icon: 'Icon',
-    icons: ['Heart', 'Leaf', 'Sun'],
     group: 'Content',
     media: 'Files',
     pages: 'Pages',

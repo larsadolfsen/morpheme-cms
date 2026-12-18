@@ -32,7 +32,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -182,7 +181,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -253,7 +251,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -319,7 +316,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -385,7 +381,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -451,7 +446,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -523,15 +517,6 @@
 
   .mo-editor-hint-space {
     margin-block-start: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
-    gap: var(--mo-ref-space-100);
-    & > * {
-      min-inline-size: 0;
-    }
   }
 
   .mo-editor-image-results {
@@ -624,7 +609,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -701,7 +685,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -775,7 +758,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -873,7 +855,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -973,7 +954,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -1094,7 +1074,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -1163,7 +1142,6 @@
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
