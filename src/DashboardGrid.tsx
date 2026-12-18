@@ -11,8 +11,9 @@ import { EditableCards, saveErrorText, WidgetTile, type DashboardEditing } from 
 import { AddWidget } from './AddWidget';
 import { WidgetSettings } from './WidgetSettings';
 import { widgetGroups, type WidgetDefinition } from './widgets';
-import { Icon, materialIcon, type IconComponent as PhosphorIcon } from './icon';
-import { Button, Notice } from './ui';
+import { Icon, type IconComponent as PhosphorIcon } from './icon';
+import { Notice } from './ui';
+import Button from '@theme/ui/Button';
 import StartLoading from './StartLoading';
 
 const groupLabel = (source: string) =>
@@ -75,12 +76,7 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
       {dash.editing ? (
         <>
           <div>
-            <Button
-              kind="text"
-              icon={materialIcon('add')}
-              disabled={(dash.draft?.widgets.length ?? 0) >= MAX_WIDGETS}
-              onClick={() => setAdding(true)}
-            >
+            <Button kind="text" icon="add" disabled={(dash.draft?.widgets.length ?? 0) >= MAX_WIDGETS} onClick={() => setAdding(true)}>
               {t.dashboard.addWidget}
             </Button>
           </div>
@@ -108,7 +104,7 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
       )}
       {!dash.editing && (
         <div>
-          <Button kind="text" icon={CustomizeIcon} data-dashboard-handoff="edit" onClick={dash.startEdit}>
+          <Button kind="text" icon={<CustomizeIcon />} data-dashboard-handoff="edit" onClick={dash.startEdit}>
             {t.dashboard.edit}
           </Button>
         </div>

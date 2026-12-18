@@ -356,9 +356,7 @@ export function ListItem({
               <Glyph icon="keyboard_arrow_down" size={24} />
             </button>
           </div>
-          <div className="mo-list__item-expand-body" hidden={!open}>
-            {children}
-          </div>
+          <div className="mo-list__item-expand-body">{children}</div>
         </div>
       </li>
     );

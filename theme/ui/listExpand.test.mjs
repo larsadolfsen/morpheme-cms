@@ -75,3 +75,14 @@ test('a row kept open by code carries its actions beside the caret, and the care
   assert.match(ui, /\.mo-list__item-expand-actions\s*\{[^}]*z-index: 1/);
   assert.match(ui, /\.mo-list__item-expand-summary:has\(> \.mo-list__item-expand-button--row\)\s*\{\s*position: relative/);
 });
+
+test('a row kept open by code closes its body by size, so it glides like a details row, and not with hidden', () => {
+  assert.doesNotMatch(list, /expand-body" hidden/);
+  assert.match(
+    ui,
+    /div\.mo-list__item-expand:not\(\[open\]\) > \.mo-list__item-expand-body\s*\{[^}]*block-size: 0;[^}]*content-visibility: hidden/,
+  );
+  const glide = ui.slice(ui.indexOf('div.mo-list__item-expand > .mo-list__item-expand-body'));
+  assert.match(glide, /transition:[^;]*block-size[^;]*content-visibility[^;]*;\s*transition-behavior: allow-discrete/);
+  assert.ok(ui.indexOf('div.mo-list__item-expand > .mo-list__item-expand-body') > ui.indexOf('prefers-reduced-motion: no-preference'));
+});

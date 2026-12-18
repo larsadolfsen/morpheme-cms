@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { busyFor } from './busyAction.mjs';
-import { Button, EmptyNote, Group, SupportingText, segmentedListClass } from './ui';
+import { EmptyNote, Group, SupportingText, segmentedListClass } from './ui';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
+import Button from '@theme/ui/Button';
 import { ringScoreOf, statementOf } from './themeAccessibility.mjs';
 import ScoreRing from './editor/components/ScoreRing';
 import { ConflictError, type RepoFile } from './github';

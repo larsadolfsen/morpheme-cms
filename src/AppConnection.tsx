@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
-import { Button, segmentedListClass, SupportingText } from './ui';
+import { segmentedListClass, SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import type { SiteApp } from './apps';
 import { t } from './i18n';
