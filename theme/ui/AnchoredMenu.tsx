@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Menu, anchorOf, type MenuColor, type MenuGroups } from '@theme/ui/Menu';
-import { anchoredMenu } from '@theme/ui/anchoredMenu';
+import { anchoredMenu } from '@theme/ui/anchoredMenuControl';
 import { left } from '@theme/ui/sideSheetControl';
 
 export default function AnchoredMenu({
