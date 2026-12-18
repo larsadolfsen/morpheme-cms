@@ -194,7 +194,7 @@ export function ListItem({
   expandName?: string;
   expandOpen?: boolean;
   expandProps?: { className?: string } & Record<string, unknown>;
-  expandToggle?: { label: string; onToggle: () => void };
+  expandToggle?: { label: string; onToggle: () => void; row?: boolean };
   className?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {
@@ -339,9 +339,16 @@ export function ListItem({
         >
           <div className={`${classes} mo-list__item-expand-summary`} {...rest}>
             {content}
+            {actions != null && actions !== false && <span className="mo-list__item-expand-actions">{actions}</span>}
             <button
               type="button"
-              className="mo-list__item-expand-icon mo-list__item-expand-button"
+              className={[
+                'mo-list__item-expand-icon',
+                'mo-list__item-expand-button',
+                expandToggle.row && 'mo-list__item-expand-button--row',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               aria-expanded={open}
               aria-label={expandToggle.label}
               onClick={expandToggle.onToggle}

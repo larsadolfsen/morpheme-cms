@@ -13,6 +13,8 @@ export const parts = {
     shownValue: 'What a field holds, shown without being edited here: with its icon, or gray when it is made elsewhere.',
     iconPicker: 'One of many icons: the selected one with its name, and the button that expands them all.',
     imagePick: 'An image: a small one of it, the button that selects one, and the button that removes it when it may be left out.',
+    expandRow:
+      'Items in a frame that each expand to their fields, where the whole row opens and closes the item, and the actions beside the arrow stay their own buttons.',
     foldList: 'Items in a frame that each expand to their fields, with the arrows and Remove beside them.',
     multiChoice:
       'Several selected from a list: the selected ones as chips, and the button that opens the sheet with all the choices. At the bottom of the sheet, a link to make a new one.',
