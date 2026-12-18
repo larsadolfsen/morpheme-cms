@@ -10,9 +10,8 @@ import { addWidget, removeWidget, setSettings as setPlacementSettings, withoutMi
 import type { Placement, StoredDashboard } from './dashboard.mjs';
 import { cardAt, moveBy, moveOnto } from './dashboardMoves.mjs';
 import type { RepoFile } from './github';
-import { SiteCard, SiteMenuDivider, siteCardClass } from './themeUi';
-import { Menu } from '@theme/ui/Menu';
-import { MenuItem } from './ui';
+import { SiteCard, siteCardClass } from './themeUi';
+import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
@@ -268,23 +267,19 @@ export function EditableCards({
       >
         {open && (
           <>
-            <MenuItem icon={materialIcon('arrow_upward')} disabled={at === 0} onClick={() => dash.moveBy(open.placement.id, -1)}>
+            <MenuItem icon="arrow_upward" disabled={at === 0} onClick={() => dash.moveBy(open.placement.id, -1)}>
               {t.dashboard.moveUp}
             </MenuItem>
-            <MenuItem
-              icon={materialIcon('arrow_downward')}
-              disabled={at === shown.length - 1}
-              onClick={() => dash.moveBy(open.placement.id, 1)}
-            >
+            <MenuItem icon="arrow_downward" disabled={at === shown.length - 1} onClick={() => dash.moveBy(open.placement.id, 1)}>
               {t.dashboard.moveDown}
             </MenuItem>
             {open.definition.settings && onSettings && (
-              <MenuItem icon={materialIcon('settings')} onClick={() => onSettings(open.placement)}>
+              <MenuItem icon="settings" onClick={() => onSettings(open.placement)}>
                 {t.dashboard.settings}
               </MenuItem>
             )}
-            <SiteMenuDivider />
-            <MenuItem icon={materialIcon('delete')} onClick={() => dash.remove(open.placement.id)}>
+            <MenuDivider />
+            <MenuItem icon="delete" onClick={() => dash.remove(open.placement.id)}>
               {t.dashboard.remove}
             </MenuItem>
           </>

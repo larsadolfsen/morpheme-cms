@@ -35,8 +35,6 @@ import {
   siteListClasses,
   SiteList,
   SiteListItem,
-  SiteMenuItem,
-  SiteMenuDivider,
   SiteDivider,
   SiteDatePicker,
   SiteIconButton,
@@ -57,20 +55,18 @@ import {
   siteNavigationDrawerDialogClass,
   siteFocusNavigationDrawerItem,
   SiteSideSheet,
-  siteSheetLeft,
   SiteSettingRow,
+  siteSheetLeft,
   SiteTextField,
-  SiteAppBar,
   SiteTextFieldButton,
   SiteTextFieldMenu,
   SiteTimePicker,
   dayPeriods,
   siteRipples,
 } from './themeUi';
-import { Menu } from '@theme/ui/Menu';
+import { Menu, MenuItem } from '@theme/ui/Menu';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
-import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { fabSlotRef } from './editor/shell/fabSlot';
 import { Announce, LoadAnnounce } from './useAnnounce';
@@ -1122,30 +1118,6 @@ export function Option({
       trailing={selected ? <MaterialIcon name="check" size={20} aria-hidden /> : undefined}
       onClick={onClick}
     />
-  );
-}
-
-export const MenuDivider = SiteMenuDivider;
-
-export function MenuItem({
-  icon: Glyph,
-  selected,
-  disabled,
-  submenu,
-  onClick,
-  children,
-}: {
-  icon?: Icon;
-  selected?: boolean;
-  disabled?: boolean;
-  submenu?: ReactNode;
-  onClick?: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <SiteMenuItem icon={Glyph && <Glyph />} selected={selected} disabled={disabled} submenu={submenu} onClick={onClick}>
-      {children}
-    </SiteMenuItem>
   );
 }
 
@@ -2251,15 +2223,6 @@ export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: 
       )}
       {kind === 'color' && <span className="mo-editor-token-color" style={{ background: value }} />}
     </span>
-  );
-}
-
-export function TopAppBar({ children, progress }: { children: ReactNode; progress?: TopAppBarProgress }) {
-  useScrollClearance('top', '.mo-editor-app-bar-inset');
-  return (
-    <SiteAppBar className="mo-editor-app-bar-inset" trackScroll progress={progress}>
-      {children}
-    </SiteAppBar>
   );
 }
 

@@ -12,12 +12,12 @@ import {
   EmptyNote,
   ProblemNote,
   SheetList,
-  TopAppBar,
   atLeastNow,
   listClass,
 } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
+import { ScreenAppBar } from './editor/shell/ScreenAppBar';
 import Chip from '@theme/ui/Chip';
 import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
@@ -779,7 +779,7 @@ export function useBlockDialog(
             void leave();
           }}
         >
-          <TopAppBar>
+          <ScreenAppBar>
             <div className="mo-editor-block-dialog-bar">
               <Tooltip text={t.common.backTo(back || t.forms.text)}>
                 <IconButton icon="arrow_back" label={t.common.backTo(back || t.forms.text)} onClick={() => void leave()} />
@@ -788,7 +788,7 @@ export function useBlockDialog(
                 {title}
               </h1>
             </div>
-          </TopAppBar>
+          </ScreenAppBar>
           <main className="mo-editor-block-page-main">
             <div className="mo-editor-block-dialog-fields">{open.step === 'section' ? sectionSettings : blockFields}</div>
           </main>
