@@ -1007,10 +1007,6 @@ export const customTokens = [
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
-  { token: '--mo-comp-editor-*', reason: 'The page and post editor is outside Material 3 (CLAUDE.md); its parts keep editor tokens.' },
-  { token: '--mo-comp-google-*', reason: 'The Google search preview of the SEO panel; not an M3 component.' },
-  { token: '--mo-comp-prose-*', reason: "The prose of the site's text (headings, lists, quotes, code); M3 has no prose component." },
-  { token: '--mo-comp-block-*', reason: "A block's own token: blocks are not M3 components (spec, rule 4)." },
   { token: '--mo-sys-section-*', reason: "The section colours and panes of the site's text sections; M3 has no sections." },
   {
     token: '--mo-sys-elevation-level*',
@@ -1049,21 +1045,6 @@ export const customTokens = [
     reason: "A video's width / height in the lightbox, set on its box so the video is shown whole; M3 has no lightbox.",
   },
   { token: '--mo-comp-lightbox-ink', reason: "The lightbox's text colour; M3 has no lightbox." },
-  {
-    token: '--mo-comp-lightbox-zoom-*',
-    reason:
-      'How far a double tap zooms a lightbox image, how far a pinch has zoomed it, the limit and the point it grows from; M3 has no lightbox and prints only "Two quick taps allows people to zoom in and out of content" and "People can scale surfaces" (Gestures), with no factor.',
-  },
-  {
-    token: '--mo-comp-lightbox-pan-*',
-    reason:
-      'How far a drag has moved a zoomed lightbox image; M3 has no lightbox and prints only "click and drag to pan zoomed-in content" (Desktop interaction, Zooming & panning), with no distance.',
-  },
-  {
-    token: '--mo-comp-skeleton-*',
-    reason:
-      'M3 has no skeleton loader component, only the Skeleton loaders pattern (Motion > Transitions > Transition patterns), which prints no tokens, shapes or sizes; the shapes come from its shape scale, typescale and list item (PM decision, 8 Dec 2026).',
-  },
   { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
   {
     token: '--mo-comp-scroll-field-item-selected-label-text-weight',
@@ -1104,40 +1085,4 @@ export const customTokens = [
   },
   { token: '--mo-comp-switch-gap', reason: 'The gap of the switch row.' },
   { token: '--mo-comp-time-picker-ring', reason: "The time picker's ring; M3 prints it on the specs page." },
-  {
-    token: '--mo-comp-button-*',
-    reason:
-      'A part of the button the theme names by what it does (box, glyph, busy, corners); M3 has no token for it. Looked at again in the button batch.',
-  },
-  {
-    token: '--mo-comp-icon-button-*',
-    reason:
-      'A part of the icon button the theme names by what it does (box, glyph, corners); M3 has no token for it. Looked at again in the button batch.',
-  },
-  {
-    token: '--mo-comp-list-item-*',
-    reason:
-      "A part of the list item the theme names by what it does (box, density, lines); M3's list-item tokens name it differently. Looked at again in the list batch.",
-  },
-  { token: '--mo-comp-list-expand-*', reason: 'The expanding list (an accordion); M3 has no such list.' },
-  {
-    token: '--mo-comp-card-*',
-    reason:
-      'A part of the card the theme names by what it does (padding, supporting text); M3 prints it per kind. Looked at again in the card batch.',
-  },
-  {
-    token: '--mo-comp-slider-*',
-    reason: 'A part of the slider the theme names by what it does (reach, room, gap); M3 has no token for it.',
-  },
-  {
-    token: '--mo-comp-text-field-*',
-    reason: 'A part of the text field the theme names by what it does (box, icon gap); M3 has no token for it.',
-  },
-  { token: '--mo-comp-menu-*', reason: 'A part of the menu the theme names by what it does; M3 has no token for it.' },
-  { token: '--mo-comp-search-view-*', reason: 'A part of the search view the theme names by what it does; M3 has no token for it.' },
-  { token: '--mo-comp-navigation-drawer-*', reason: 'A part of the navigation drawer (inset, width); M3 prints them on the specs page.' },
-  {
-    token: '--mo-comp-circular-progress-indicator-*',
-    reason: 'A part of the circular progress indicator the theme names by what it does; M3 has no token for it.',
-  },
 ];

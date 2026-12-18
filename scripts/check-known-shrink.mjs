@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -27,15 +27,11 @@ export function added(before, now) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const base = process.argv[2] ?? 'origin/main';
   const out = [];
+  execFileSync('git', ['rev-parse', '--verify', '--quiet', `${base}^{commit}`], { cwd: root, stdio: 'ignore' });
   for (const file of FILES) {
-    let before;
-    try {
-      before = JSON.parse(
-        execFileSync('git', ['show', `${base}:${file}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
-      );
-    } catch {
-      continue;
-    }
+    const onBase = spawnSync('git', ['cat-file', '-e', `${base}:${file}`], { cwd: root }).status === 0;
+    if (!onBase) continue;
+    const before = JSON.parse(execFileSync('git', ['show', `${base}:${file}`], { cwd: root, encoding: 'utf8' }));
     for (const e of added(before, JSON.parse(readFileSync(root + file, 'utf8')))) out.push(`${file}: ${e}`);
   }
   if (out.length) {

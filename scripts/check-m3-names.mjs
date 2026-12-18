@@ -71,9 +71,15 @@ export function componentOf(cls) {
   return word;
 }
 
-/** A name matches an entry of the ours list: exact, or a prefix when the entry ends with `*`. @param {string} name @param {{ token?: string, class?: string }[]} list @param {'token'|'class'} key */
+/** A name matches an entry of the ours list: exact, or a prefix when the entry ends with `*`. A class entry `mo-page*` is `mo-page` and what continues it after a dash, not `mo-pager`. @param {string} name @param {{ token?: string, class?: string }[]} list @param {'token'|'class'} key */
 export function inList(name, list, key) {
-  return list.some((e) => (e[key].endsWith('*') ? name.startsWith(e[key].slice(0, -1)) : e[key] === name));
+  const word = (entry) => entry.slice(0, -1).replace(/-$/, '');
+  return list.some((e) => {
+    const entry = e[key];
+    if (!entry.endsWith('*')) return entry === name;
+    if (key === 'class' && !entry.endsWith('-*')) return name === word(entry) || name.startsWith(word(entry) + '-');
+    return name.startsWith(entry.slice(0, -1));
+  });
 }
 
 /** The names the check allows: scripts/allowed.mjs, and the names of scripts/names.known.json that existed when the lists began, frozen (the list can only shrink). */
@@ -169,7 +175,9 @@ export function formatReport({ tokens, classes, map, ours, stale }) {
   lines.push(
     `The map (scripts/m3-names.json): ${Object.keys(map.tokens).length} tokens, ${Object.keys(map.classes).length} classes, ${Object.keys(map.props).length} components with props, ${map.reused.length} reused names.`,
   );
-  lines.push(`Ours: ${ours.tokens.length} custom tokens, ${ours.classes.length} custom components (scripts/allowed.mjs).`);
+  lines.push(
+    `Allowed: ${ours.tokens.length} custom tokens and ${ours.classes.length} custom components (scripts/allowed.mjs and the frozen scripts/names.known.json).`,
+  );
   if (stale.length) lines.push(`\n${stale.length} ours entries M3 has a token for now:\n${stale.join('\n')}`);
   if (tokens.unknown.length)
     lines.push(`\n${tokens.unknown.length} tokens that are neither M3's, renamed nor ours:\n${tokens.unknown.join('\n')}`);

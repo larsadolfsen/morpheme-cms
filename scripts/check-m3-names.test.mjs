@@ -44,6 +44,9 @@ test('componentOf and inList', () => {
   assert.equal(componentOf('mo-search-bar__label'), 'search-bar');
   assert.ok(inList('--mo-ref-space-100', [{ token: '--mo-ref-space-*' }], 'token'));
   assert.ok(!inList('--mo-ref-spaces', [{ token: '--mo-ref-space' }], 'token'));
+  assert.ok(inList('mo-page-title', [{ class: 'mo-page*' }], 'class'));
+  assert.ok(inList('mo-page', [{ class: 'mo-page*' }], 'class'));
+  assert.ok(!inList('mo-pager', [{ class: 'mo-page*' }], 'class'));
 });
 
 test('classifyTokens sorts M3, renamed, ours and unknown names', () => {

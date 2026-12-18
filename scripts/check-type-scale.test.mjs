@@ -8,9 +8,12 @@ const { tokens, typeTokens } = loadM3Names();
 const css = (decl) => typeProblems('x.css', `.a { ${decl} }`, tokens, typeTokens);
 
 test('a role of the scale, a keyword and an M3 component token with a role as fallback pass', () => {
-  assert.equal(fromScale('var(--mo-sys-typescale-body-large-size)', tokens), true);
-  assert.equal(fromScale('inherit', tokens), true);
-  assert.equal(fromScale('var(--mo-comp-menus-menu-item-label-text-size, var(--mo-sys-typescale-label-large-size))', tokens), true);
+  assert.equal(fromScale('var(--mo-sys-typescale-body-large-size)', tokens, typeTokens), true);
+  assert.equal(fromScale('inherit', tokens, typeTokens), true);
+  assert.equal(
+    fromScale('var(--mo-comp-menus-menu-item-label-text-size, var(--mo-sys-typescale-label-large-size))', tokens, typeTokens),
+    true,
+  );
 });
 
 test('a literal, a calc, an invented role or a literal fallback is off the scale', () => {
@@ -21,25 +24,27 @@ test('a literal, a calc, an invented role or a literal fallback is off the scale
     'font-size: calc(var(--mo-sys-typescale-body-large-size) * 2);',
     'font-size: var(--mo-sys-typescale-hero-large-size);',
     'font-size: var(--mo-sys-typescale-body-large-size, 1rem);',
+    'font-size: var(--mo-comp-fab-container-height);',
   ])
     assert.equal(css(decl).length, 1, decl);
 });
 
 test('a type token of a component that M3 does not have is refused, an M3 one with a literal value too', () => {
   assert.equal(css('--mo-comp-card-hero-weight: 600;').length, 1);
+  assert.equal(typeProblems('x.tsx', "style={{ '--mo-comp-card-hero-weight': 600 }}", tokens, typeTokens).length, 1);
   assert.equal(css('--mo-comp-menus-menu-item-label-text-size: 1rem;').length, 1);
   assert.equal(css('--mo-comp-menus-menu-item-label-text-size: var(--mo-sys-typescale-label-large-size);').length, 0);
 });
 
 test('a type scale token or mo-type class of a role M3 does not have is refused', () => {
   assert.equal(css('--mo-sys-typescale-hero-large-size: 3rem;').length, 1);
-  assert.equal(typeProblems('x.tsx', '<p className="mo-type-hero">', tokens).length, 1);
-  assert.equal(typeProblems('x.tsx', '<p className="mo-type-body-large">', tokens).length, 0);
+  assert.equal(typeProblems('x.tsx', '<p className="mo-type-hero">', tokens, typeTokens).length, 1);
+  assert.equal(typeProblems('x.tsx', '<p className="mo-type-emphasized-body-large mo-type-body-large">', tokens, typeTokens).length, 0);
 });
 
 test('a style object is read, a value from a variable is not', () => {
-  assert.equal(typeProblems('x.tsx', "style={{ fontSize: '12px' }}", tokens).length, 1);
-  assert.equal(typeProblems('x.tsx', 'style={{ fontWeight: weight }}', tokens).length, 0);
+  assert.equal(typeProblems('x.tsx', "style={{ fontSize: '12px' }}", tokens, typeTokens).length, 1);
+  assert.equal(typeProblems('x.tsx', 'style={{ fontWeight: weight }}', tokens, typeTokens).length, 0);
 });
 
 test('the known list covers what it holds and nothing new, one entry for one occurrence', () => {
