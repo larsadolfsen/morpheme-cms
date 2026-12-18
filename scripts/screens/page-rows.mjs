@@ -988,8 +988,8 @@ async function checkEmptyRow(width, height) {
     if ((await sayOf()) !== 'Expandable list has no rows. The block will be deleted.')
       problems.push(`${label}: the dialog says "${await sayOf()}"`);
     const got = await buttons();
-    if (got.join('|') !== 'Delete and publish|Cancel')
-      problems.push(`${label}: the dialog has "${got.join('|')}", not "Delete and publish|Cancel"`);
+    if (got.join('|') !== 'Cancel|Delete and publish')
+      problems.push(`${label}: the dialog has "${got.join('|')}", not "Cancel|Delete and publish"`);
     const kinds = await dialog.getByRole('button').evaluateAll((b) => b.map((x) => x.className));
     if (kinds.length !== 2 || kinds.some((k) => !/\bmo-is-text\b/.test(k)))
       problems.push(`${label}: the dialog actions are not both text buttons (${kinds.join(' | ')})`);
@@ -1037,8 +1037,8 @@ async function checkEmptyRow(width, height) {
   if (!(await dialog.count())) problems.push(`${label}: an empty row between rows on Save did not open a dialog`);
   else {
     const got = await buttons();
-    if (got.join('|') !== 'Remove item|Save|Cancel')
-      problems.push(`${label}: the dialog has "${got.join('|')}", not "Remove item|Save|Cancel"`);
+    if (got.join('|') !== 'Cancel|Save|Remove item')
+      problems.push(`${label}: the dialog has "${got.join('|')}", not "Cancel|Save|Remove item"`);
     await dialog.getByRole('button', { name: 'Remove item' }).tap();
     await page.waitForTimeout(400);
     if (commits.length !== first || (await rows()) !== 2 || (await blocks()) !== 1)
@@ -1154,11 +1154,13 @@ async function checkChangeTo(width, height) {
     await page.waitForTimeout(200);
     await page
       .locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ })
+      .filter({ visible: true })
       .first()
       .click();
     await page.waitForTimeout(200);
     await page
       .locator('[role=menu] [role^=menuitem]', { hasText: new RegExp(`^${to}$`) })
+      .filter({ visible: true })
       .first()
       .click();
     await page.waitForTimeout(500);
@@ -1171,40 +1173,36 @@ async function checkChangeTo(width, height) {
     problems.push(`${label}: Change type is not the block's first row, before Select (${first.join(', ')})`);
   const opener = page.locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ }).first();
   if ((await opener.getAttribute('aria-haspopup')) !== 'menu') problems.push(`${label}: Change type does not say it opens a menu`);
-  const rowIcon = await opener.locator('.mo-menu__item-leading svg').first().innerHTML();
+  const menuClosed = () =>
+    page
+      .locator('[role=menu]:visible')
+      .first()
+      .waitFor({ state: 'hidden', timeout: 3000 })
+      .then(
+        () => true,
+        () => false,
+      );
+  const submenuRows = () =>
+    page.locator('.mo-menu__submenu:popover-open [role^=menuitem]').evaluateAll((items) => items.map((i) => i.textContent.trim()));
   await opener.click();
-  await page.waitForTimeout(200);
-  const level = await menuRows();
-  const want = 'Change type,Expandable list,Steps,Cards,Table';
-  if (level.join() !== want) problems.push(`${label}: Change type's level is ${level.join(', ')}, not ${want}`);
-  const header = page.locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ }).first();
-  if ((await header.locator('.mo-menu__item-leading svg').first().innerHTML()) !== rowIcon)
-    problems.push(`${label}: the header of the Change type level does not draw the icon of its row`);
-  if ((await header.getAttribute('aria-label')) !== 'Change type, back to menu')
-    problems.push(`${label}: the header's name is "${await header.getAttribute('aria-label')}", not "Change type, back to menu"`);
-  await header.click();
-  await page.waitForTimeout(200);
-  if (!(await menuRows()).includes('Select')) problems.push(`${label}: the header did not give the menu's rows again`);
-  await page
-    .locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ })
-    .first()
-    .click();
-  await page.waitForTimeout(200);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(200);
-  if (!(await menuRows()).includes('Select')) problems.push(`${label}: Enter on the header did not give the menu's rows again`);
-  await page
-    .locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ })
-    .first()
-    .click();
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(300);
+  const level = await submenuRows();
+  const want = 'Expandable list,Steps,Cards,Table';
+  if (level.join() !== want) problems.push(`${label}: Change type's submenu is ${level.join(', ')}, not ${want}`);
+  if (!(await menuRows()).includes('Select')) problems.push(`${label}: the menu's own rows are gone while Change type's submenu is open`);
   await page.keyboard.press('Escape');
+  if (!(await menuClosed())) problems.push(`${label}: Escape in the submenu did not close the menu`);
+  await page.locator('.mo-editor-tools [aria-label="More"]:visible').first().click();
   await page.waitForTimeout(200);
-  if (!(await menuRows()).includes('Select'))
-    problems.push(`${label}: Escape in the level did not give the menu's rows again (it closed the menu)`);
+  await opener.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(300);
+  if ((await submenuRows()).join() !== want) problems.push(`${label}: ArrowRight on Change type did not open its submenu`);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(300);
+  if ((await submenuRows()).length) problems.push(`${label}: ArrowLeft in the submenu did not close it`);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(200);
-  if (await page.locator('[role=menu]:visible').count()) problems.push(`${label}: Escape at the menu's own rows did not close it`);
+  if (!(await menuClosed())) problems.push(`${label}: Escape at the menu's own rows did not close it`);
   await changeTo('Steps');
   if (!(await page.locator('.mo-editor-inline-steps').count())) problems.push(`${label}: Change type › Steps did not make Steps`);
   const steps = JSON.stringify(await rows('title'));

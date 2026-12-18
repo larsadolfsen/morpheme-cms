@@ -1,0 +1,6 @@
+{
+  "id": "fab-no-flicker",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The create and booking buttons no longer flicker when you change scroll direction"
+}

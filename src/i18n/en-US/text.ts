@@ -93,7 +93,6 @@ export const text = {
   dragOff: 'Drag is off while several blocks are selected',
   blockSettings: 'Block settings',
   changeTo: 'Change type',
-  backToMenu: (level: string) => `${level}, back to menu`,
   changeToBlock: (name: string) => `Change to ${name}`,
   changedTo: (name: string) => `Changed to ${name}`,
   blocksSelected: (count: number) => (count === 1 ? '1 block selected' : `${count} blocks selected`),

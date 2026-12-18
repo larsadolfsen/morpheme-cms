@@ -1,7 +1,6 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useCallback,
   useRef,
@@ -40,17 +39,11 @@ import {
   siteListClasses,
   SiteList,
   SiteListItem,
-  SiteMenu,
   SiteMenuItem,
   SiteMenuDivider,
-  sitePlaceMenu,
   SiteCarousel,
-  SiteChip,
-  SiteChipSet,
   SiteDivider,
   SiteDatePicker,
-  SiteDialog,
-  siteDialogModalClass,
   SiteFab,
   SiteFabMenu,
   SiteIconButton,
@@ -81,6 +74,9 @@ import {
   setUpFabMenu,
   siteRipples,
 } from './themeUi';
+import { Menu } from '@theme/ui/Menu';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
@@ -95,7 +91,6 @@ import { inTransition, motionTiming } from '../lib/motion';
 import { atLeast, type Breakpoint } from '../lib/breakpoints.mjs';
 import { swipeCloses } from '../lib/drawer-swipe.mjs';
 import { menuLayout } from '../lib/menu-layout.mjs';
-import { nextInMenu } from '../lib/menuTypeAhead.mjs';
 import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { scoreOf } from '../lib/score.mjs';
@@ -1008,21 +1003,21 @@ export function IconPicker({
           )}
           {onSearch && (
             <div className="mo-editor-icon-picker-search">
-              <ChipSet label={t.forms.iconCategory} scroll>
+              <ChipSet label={t.forms.iconCategory} layout="scroll">
                 {[
                   ['', t.forms.iconCategories.suggested] as const,
                   ...(Object.keys(ICON_CATEGORIES) as (keyof typeof ICON_CATEGORIES)[]).map((c) => [c, t.forms.iconCategories[c]] as const),
                 ].map(([c, name]) => (
-                  <FilterChip
+                  <Chip
+                    kind="filter"
                     key={c || 'suggested'}
                     selected={category === c}
                     onClick={() => {
                       onSearch();
                       setCategory(c);
                     }}
-                  >
-                    {name}
-                  </FilterChip>
+                    label={name}
+                  />
                 ))}
               </ChipSet>
             </div>
@@ -1155,9 +1150,7 @@ export function usePickTools(all: Pickable[], keep: string) {
     chips: chosen.length > 0 && (
       <div className="mo-keep mo-editor-sheet-chips">
         {chosen.map((c) => (
-          <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-            {c.label}
-          </InputChip>
+          <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
         ))}
       </div>
     ),
@@ -1200,9 +1193,7 @@ export function MultiChoice({
     <>
       <div className="mo-editor-chip-row">
         {value.map((v) => (
-          <InputChip key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)}>
-            {labelOf(v)}
-          </InputChip>
+          <Chip kind="input" key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)} label={labelOf(v)} />
         ))}
         {!full && (
           <SiteButton
@@ -1256,10 +1247,6 @@ export function ArrowLink({ className = '', children, ...rest }: Omit<AnchorHTML
       {children}
     </a>
   );
-}
-
-export function InputChip({ children, onRemove, removeLabel }: { children: ReactNode; onRemove: () => void; removeLabel: string }) {
-  return <SiteChip kind="input" label={children} removeLabel={removeLabel} onRemove={onRemove} />;
 }
 
 export function ChipField({
@@ -1316,27 +1303,13 @@ export function ChipField({
       {chips.length > 0 && (
         <div className="mo-editor-chip-row">
           {chips.map((w) => (
-            <InputChip key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)}>
-              {w}
-            </InputChip>
+            <Chip kind="input" key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)} label={w} />
           ))}
         </div>
       )}
       {field}
     </div>
   );
-}
-
-export function ChipSet({ label, scroll = false, children }: { label: string; scroll?: boolean; children: ReactNode }) {
-  return (
-    <SiteChipSet layout={scroll ? 'scroll' : 'wrap'} label={label}>
-      {children}
-    </SiteChipSet>
-  );
-}
-
-export function FilterChip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
-  return <SiteChip kind="filter" label={children} selected={selected} onClick={onClick} />;
 }
 
 export const subListClass = siteListClass;
@@ -1376,216 +1349,6 @@ export function Option({
 
 const anchoredByCss = typeof CSS !== 'undefined' && CSS.supports('position-area', 'block-end') && CSS.supports('anchor-name', '--a');
 
-export function Menu({
-  anchor,
-  label,
-  attached,
-  keyboard,
-  popup,
-  onBack,
-  onClose,
-  children,
-}: {
-  anchor: HTMLElement | null;
-  label: string;
-  popup?: 'start' | 'end';
-  attached?: boolean;
-  keyboard?: boolean;
-  onBack?: () => void;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const menu = useRef<HTMLUListElement>(null);
-  const back = useRef(onBack);
-  back.current = onBack;
-  const sheet = useRef<HTMLDialogElement>(null);
-  const wide = useAtLeast('medium') || !!popup;
-  const [drawn, setDrawn] = useState(false);
-  if (anchor && wide && !drawn) setDrawn(true);
-  const last = useRef({ label, children });
-  if (anchor) last.current = { label, children };
-  const current = useRef(anchor);
-  current.current = anchor;
-  const shown = anchor ? { label, children } : last.current;
-  const byKey = useRef(false);
-  useLayoutEffect(() => {
-    if (anchor) byKey.current = keyboard ?? lastByKey;
-  }, [anchor]); // eslint-disable-line react-hooks/exhaustive-deps
-  const anchorName = `--editor-menu-${useId().replace(/[^\w-]/g, '')}`;
-  useEffect(() => {
-    if (wide) return;
-    const el = sheet.current;
-    if (anchor && !el?.open) {
-      el?.showModal();
-      if (byKey.current) el?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-      else el?.focus();
-    }
-    if (!anchor && el?.open) el.close();
-  }, [anchor, wide]);
-  useLayoutEffect(() => {
-    if (!anchor || !wide) return;
-    const el = menu.current;
-    try {
-      if (el) {
-        el.inert = false;
-        el.setAttribute('role', 'menu');
-        el.setAttribute('aria-label', label);
-        el.removeAttribute('aria-hidden');
-      }
-      if (el && !el.matches(':popover-open')) el.showPopover();
-    } catch {}
-    if (anchoredByCss) anchor.style.setProperty('anchor-name', [...new Set([...anchorNames(anchor), anchorName])].join(', '));
-    const close = (e: Event) => {
-      if (e.type === 'keydown' && (e as globalThis.KeyboardEvent).key !== 'Escape') return;
-      if (e.type === 'pointerdown' && (menu.current?.contains(e.target as Node) || anchor.contains(e.target as Node))) return;
-      if (e.type === 'keydown' && back.current) {
-        e.preventDefault();
-        e.stopPropagation();
-        return back.current();
-      }
-      if (e.type === 'keydown' && (attached || menu.current?.contains(document.activeElement))) {
-        e.preventDefault();
-        e.stopPropagation();
-        openerOf(anchor)?.focus();
-      }
-      onClose();
-    };
-    const place = () => {
-      if (!anchor.isConnected || !anchor.getClientRects().length) return onClose();
-      if (!menu.current) return;
-      if (popup) {
-        const screen = visualViewport ?? { offsetTop: 0, height: innerHeight };
-        const top = anchor.getBoundingClientRect().bottom + 4;
-        menu.current.style.maxHeight = `${Math.max(88, screen.offsetTop + screen.height - top - 8)}px`;
-      }
-      if (anchoredByCss) return;
-      if (attached) {
-        const { width } = anchor.getBoundingClientRect();
-        Object.assign(menu.current.style, {
-          width: 'max-content',
-          minWidth: `${width}px`,
-          maxWidth: `max(${width}px, var(--mo-comp-menu-width, 18rem))`,
-        });
-      }
-      sitePlaceMenu(menu.current, anchor);
-      if (popup) placePopup(menu.current, anchor, popup);
-      if (attached) {
-        const box = anchor.getBoundingClientRect();
-        const { offsetWidth } = menu.current;
-        if (offsetWidth > box.width) menu.current.style.left = `${Math.max(8, box.right - offsetWidth)}px`;
-      }
-    };
-    place();
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])];
-    const first = items.find((i) => i.getAttribute('aria-checked') === 'true') ?? items[0];
-    if (byKey.current) first?.focus({ preventScroll: true });
-    else if (!popup) menu.current?.focus({ preventScroll: true });
-    for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, close, true);
-    addEventListener('scroll', place, { capture: true, passive: true });
-    addEventListener('resize', place, { passive: true });
-    visualViewport?.addEventListener('resize', place);
-    return () => {
-      for (const type of ['pointerdown', 'keydown']) document.removeEventListener(type, close, true);
-      removeEventListener('scroll', place, { capture: true });
-      removeEventListener('resize', place);
-      visualViewport?.removeEventListener('resize', place);
-    };
-  }, [anchor, wide, attached, keyboard, popup, anchorName]);
-  useLayoutEffect(() => {
-    if (!anchor || !wide) return;
-    const el = menu.current;
-    return () => {
-      try {
-        el?.hidePopover();
-      } catch {}
-      if (el) {
-        el.inert = true;
-        el.removeAttribute('role');
-        el.removeAttribute('aria-label');
-        el.setAttribute('aria-hidden', 'true');
-      }
-      void (el ? siteSheetLeft(el) : Promise.resolve()).then(() => {
-        if (!anchoredByCss || current.current === anchor) return;
-        const rest = anchorNames(anchor).filter((n) => n !== anchorName);
-        if (rest.length) anchor.style.setProperty('anchor-name', rest.join(', '));
-        else anchor.style.removeProperty('anchor-name');
-      });
-    };
-  }, [anchor, wide, anchorName]);
-  useEffect(() => {
-    if (anchor || !drawn) return;
-    const el = menu.current;
-    if (!el) return setDrawn(false);
-    let waiting = true;
-    void siteSheetLeft(el).then(() => waiting && setDrawn(false));
-    return () => {
-      waiting = false;
-    };
-  }, [anchor, drawn]);
-  const level = useRef(label);
-  useEffect(() => {
-    if (level.current === label) return;
-    level.current = label;
-    const el = menu.current;
-    if (el && byKey.current && !el.contains(document.activeElement))
-      el.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, [label]);
-  if (!wide)
-    return (
-      <BottomSheet
-        ref={sheet}
-        tabIndex={-1}
-        aria-label={label}
-        onClick={(e) =>
-          (e.target === sheet.current ||
-            ((e.target as Element).closest('[role^="menuitem"]') && !(e.target as Element).closest('[data-menu-stays]'))) &&
-          sheet.current?.close()
-        }
-        onKeyDown={moveInMenu}
-        onClose={(e) => {
-          if (e.target !== e.currentTarget) return;
-          onClose();
-          if (anchor?.isConnected) openerOf(anchor)?.focus();
-        }}
-      >
-        <SheetTitle title={label} onClose={() => sheet.current?.close()} />
-        <SheetList div>
-          <SiteMenu role="menu" aria-label={label}>
-            {children}
-          </SiteMenu>
-        </SheetList>
-      </BottomSheet>
-    );
-  if (!anchor && !drawn) return null;
-  return (
-    <SiteMenu
-      ref={menu}
-      role="menu"
-      aria-label={shown.label}
-      className="mo-editor-menu mo-dropdown-menu__menu"
-      popover="manual"
-      data-menu-attached={attached ? '' : undefined}
-      data-menu-popup={popup}
-      style={anchoredByCss ? ({ positionAnchor: anchorName } as CSSProperties) : undefined}
-      tabIndex={-1}
-      onClick={(e: MouseEvent) => {
-        if (!(e.target as Element).closest('[role^="menuitem"]') || (e.target as Element).closest('[data-menu-stays]')) return;
-        if (anchor && (attached || e.currentTarget.contains(document.activeElement))) openerOf(anchor)?.focus();
-        onClose();
-      }}
-      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
-        if (e.key === 'Tab') {
-          if (anchor) openerOf(anchor)?.focus();
-          return onClose();
-        }
-        moveInMenu(e);
-      }}
-    >
-      {shown.children}
-    </SiteMenu>
-  );
-}
-
 const setAnchorNames = (anchor: HTMLElement, names: string[]) => {
   if (names.length) anchor.style.setProperty('anchor-name', [...new Set(names)].join(', '));
   else anchor.style.removeProperty('anchor-name');
@@ -1597,88 +1360,25 @@ const anchorNames = (anchor: HTMLElement) =>
     .map((n) => n.trim())
     .filter(Boolean);
 
-function placePopup(menu: HTMLElement, anchor: HTMLElement, side: 'start' | 'end') {
-  const box = anchor.getBoundingClientRect();
-  const screen = visualViewport ?? { offsetLeft: 0, offsetTop: 0, width: innerWidth, height: innerHeight };
-  const top = box.bottom + 4;
-  menu.style.maxHeight = `${Math.max(88, screen.offsetTop + screen.height - top - 8)}px`;
-  const { offsetWidth } = menu;
-  const at = side === 'end' ? box.right - offsetWidth : box.left;
-  menu.style.top = `${top}px`;
-  menu.style.bottom = 'auto';
-  menu.style.left = `${Math.max(screen.offsetLeft + 8, Math.min(at, screen.offsetLeft + screen.width - offsetWidth - 8))}px`;
-}
-
-function moveInMenu(e: KeyboardEvent<HTMLElement>) {
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')];
-  const at = items.indexOf(document.activeElement as HTMLElement);
-  const to = nextInMenu(
-    e,
-    items.map((i) => i.querySelector('.mo-menu__item-label')?.textContent ?? i.textContent ?? ''),
-    at,
-  );
-  if (to === undefined) return;
-  e.preventDefault();
-  items[(to + items.length) % items.length]?.focus();
-}
-
-let lastByKey = false;
-let tracking = false;
-function trackInput() {
-  if (tracking || typeof document === 'undefined') return;
-  tracking = true;
-  document.addEventListener('keydown', (e) => (lastByKey = ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)), true);
-  document.addEventListener('pointerdown', () => (lastByKey = false), true);
-}
-
-trackInput();
-
-const openerOf = (anchor: HTMLElement) => anchor.closest<HTMLElement>('button') ?? anchor.querySelector<HTMLElement>('button');
-
 export const MenuDivider = SiteMenuDivider;
 
 export function MenuItem({
   icon: Glyph,
   selected,
   disabled,
-  opens,
-  back,
-  label,
-  onKeyDown,
+  submenu,
   onClick,
   children,
 }: {
   icon?: Icon;
   selected?: boolean;
   disabled?: boolean;
-  opens?: boolean;
-  back?: boolean;
-  label?: string;
-  onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void;
-  onClick: () => void;
+  submenu?: ReactNode;
+  onClick?: () => void;
   children: ReactNode;
 }) {
   return (
-    <SiteMenuItem
-      icon={Glyph && <Glyph />}
-      selected={selected}
-      disabled={disabled}
-      trailingIcon={opens ? 'keyboard_arrow_right' : undefined}
-      aria-haspopup={opens ? 'menu' : undefined}
-      aria-expanded={opens ? false : undefined}
-      aria-label={label}
-      tabIndex={-1}
-      data-menu-stays={opens || back || undefined}
-      onMouseDown={(e: MouseEvent) => e.preventDefault()}
-      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
-        if (opens && e.key === 'ArrowRight') {
-          e.preventDefault();
-          onClick();
-        }
-        onKeyDown?.(e);
-      }}
-      onClick={onClick}
-    >
+    <SiteMenuItem icon={Glyph && <Glyph />} selected={selected} disabled={disabled} submenu={submenu} onClick={onClick}>
       {children}
     </SiteMenuItem>
   );
@@ -1700,11 +1400,7 @@ export function MenuRow<T extends string>({
   onChange: (value: T) => void;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [keyboard, setKeyboard] = useState(false);
-  const toggle = (button: HTMLElement, byKeyboard: boolean) => {
-    setKeyboard(byKeyboard);
-    setAnchor(anchor ? null : button.parentElement);
-  };
+  const toggle = (button: HTMLElement) => setAnchor(anchor ? null : button.parentElement);
   return (
     <SiteSettingRow label={label} supporting={hint}>
       <SiteTextFieldButton
@@ -1714,16 +1410,16 @@ export function MenuRow<T extends string>({
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         disabled={disabled}
-        onClick={(e: MouseEvent<HTMLElement>) => toggle(e.currentTarget, e.detail === 0)}
+        onClick={(e: MouseEvent<HTMLElement>) => toggle(e.currentTarget)}
         onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
           if (e.key !== 'ArrowDown' || anchor) return;
           e.preventDefault();
-          toggle(e.currentTarget, true);
+          toggle(e.currentTarget);
         }}
       >
         <span className="mo-fill mo-truncate">{options.find((o) => o.value === value)?.label}</span>
       </SiteTextFieldButton>
-      <Menu attached keyboard={keyboard} anchor={anchor} label={label} onClose={() => setAnchor(null)}>
+      <Menu anchor={anchor} label={label} onClose={() => setAnchor(null)}>
         {options.map((o) => (
           <MenuItem key={o.value} selected={o.value === value} onClick={() => onChange(o.value)}>
             {o.label}
@@ -2370,84 +2066,6 @@ export function useKept<T>(key: string | null, first: T): [T, (value: T) => void
   return [value, set];
 }
 
-export function SideSheet({
-  open = true,
-  title,
-  onClose,
-  onBack,
-  backLabel,
-  children,
-}: {
-  open?: boolean;
-  title: string;
-  onClose: () => void;
-  onBack?: () => void;
-  backLabel?: string;
-  children: ReactNode;
-}) {
-  const id = useId();
-  const closing = useRef(onClose);
-  closing.current = onClose;
-  const [drawn, setDrawn] = useState(open);
-  if (open && !drawn) setDrawn(true);
-  const last = useRef({ title, onBack, backLabel, children });
-  if (open) last.current = { title, onBack, backLabel, children };
-  const shown = open ? { title, onBack, backLabel, children } : last.current;
-  const sheetOf = () => document.getElementById(id)?.closest<HTMLElement>('[data-side-sheet-container]');
-  useEffect(() => {
-    if (!open) return;
-    const heading = document.getElementById(id);
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.style.outline = 'none';
-      heading.focus({ preventScroll: true });
-    }
-    const sheet = heading?.closest('[data-side-sheet-container]');
-    const escape = (e: Event) => {
-      if ((e as globalThis.KeyboardEvent).key !== 'Escape' || e.defaultPrevented) return;
-      const dialog = (e.target as Element).closest('dialog');
-      if (dialog && sheet?.contains(dialog)) return;
-      e.preventDefault();
-      closing.current();
-    };
-    sheet?.addEventListener('keydown', escape);
-    return () => {
-      sheet?.removeEventListener('keydown', escape);
-      const at = document.activeElement;
-      const lost = !at || at === document.body || !!sheetOf()?.contains(at);
-      if (lost && before?.isConnected) before.focus({ preventScroll: true });
-    };
-  }, [id, open]);
-  useEffect(() => {
-    if (open || !drawn) return;
-    const sheet = sheetOf();
-    if (!sheet) return setDrawn(false);
-    sheet.inert = true;
-    let current = true;
-    void siteSheetLeft(sheet).then(() => current && setDrawn(false));
-    return () => {
-      current = false;
-      sheet.inert = false;
-    };
-  }, [open, drawn]);
-  if (!drawn) return null;
-  return (
-    <SiteSideSheet
-      headline={shown.title}
-      headlineId={id}
-      closeLabel={t.common.close}
-      onClose={onClose}
-      onBack={shown.onBack}
-      backLabel={shown.backLabel}
-      hidden={!open}
-      className="mo-editor-selection-pane"
-    >
-      {shown.children}
-    </SiteSideSheet>
-  );
-}
-
 export type NavigationItem = { id: string; label: string; badge?: number | boolean };
 
 export function SectionPane({ title, children }: { title: string; children: ReactNode }) {
@@ -2938,44 +2556,6 @@ export function useScrollClearance(edge: 'top' | 'bottom', selector: string, act
       root.style.removeProperty(name);
     };
   }, [edge, selector, active]);
-}
-
-export function Dialog({ ref, className, children, ...rest }: DialogHTMLAttributes<HTMLDialogElement> & { ref?: Ref<HTMLDialogElement> }) {
-  const own = useCallback(
-    (el: HTMLDialogElement | null) => {
-      if (typeof ref === 'function') ref(el);
-      else if (ref) ref.current = el;
-      let watch: MutationObserver | undefined;
-      if (el) {
-        const focusFirst = () => {
-          if (!el.open) return;
-          const at = document.activeElement;
-          if (at && at !== el && el.contains(at)) return;
-          const first =
-            el.querySelector<HTMLElement>('[autofocus]:not(:disabled)') ??
-            el.querySelector<HTMLElement>(
-              'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-            );
-          if (!first) return;
-          first.focus();
-        };
-        watch = new MutationObserver(focusFirst);
-        watch.observe(el, { attributes: true, attributeFilter: ['open'], childList: true, subtree: true });
-        focusFirst();
-      }
-      return () => {
-        watch?.disconnect();
-        if (typeof ref === 'function') ref(null);
-        else if (ref) ref.current = null;
-      };
-    },
-    [ref],
-  );
-  return (
-    <dialog ref={own} className={[siteDialogModalClass, className].filter(Boolean).join(' ')} {...rest}>
-      <SiteDialog className="mo-editor-dialog-padding">{children}</SiteDialog>
-    </dialog>
-  );
 }
 
 export function BottomSheet({

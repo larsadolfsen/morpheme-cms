@@ -7,8 +7,6 @@ import { dateName, headed, letterOf } from './Sheet';
 import { CreateFab } from './CreateFab';
 import Screen from './Screen';
 import {
-  ChipSet,
-  InputChip,
   Choice,
   Filters,
   IconButton,
@@ -19,16 +17,16 @@ import {
   useKept,
   BottomSheet,
   SheetTitle,
-  SideSheet,
   IconLink,
   useAtLeast,
   EmptyNote,
-  FilterChip,
   Notice,
   SheetBody,
   type Pickable,
   useScrollClearance,
 } from './ui';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import Checkbox from '@theme/ui/Checkbox';
@@ -42,7 +40,8 @@ import { fileKindOf, pickedKindOf, pickImage, prepareFile, prepareImage, publicP
 import { fileIcons, fileLabel, FileView, KINDS, kindOf, type Kind } from './FileView';
 import MediaAlt from './MediaAlt';
 import MediaTags from './MediaTags';
-import { SiteCard, SiteImageTile, SiteToolbar } from './themeUi';
+import { SiteCard, SiteImageTile, SiteSideSheet, SiteToolbar } from './themeUi';
+import { useStandardSideSheet } from './useStandardSideSheet';
 import MediaProviderPicker from './MediaProviderPicker';
 import { providerFile, trackProviderDownload, type MediaItem } from './mediaProviders';
 import { activeApps, mediaProvidersOf } from './apps';
@@ -56,7 +55,6 @@ import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { mediaDeletion } from './mediaDelete.mjs';
 import { AnyIcon, materialIcon } from './icon';
-import { SiteChip } from './themeUi';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { ListItem } from '@theme/ui/List';
 
@@ -401,7 +399,7 @@ function Gallery({
       />
       {selection?.selecting && (
         <ChipSet label={t.media.selection}>
-          <SiteChip
+          <Chip
             kind="input"
             selected
             label={String(selection.count)}
@@ -414,9 +412,7 @@ function Gallery({
       {chips.length > 0 && (
         <ChipSet label={t.media.filters}>
           {chips.map((c) => (
-            <InputChip key={c.label} removeLabel={t.media.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.label} removeLabel={t.media.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}
@@ -519,13 +515,15 @@ export function useMediaPicker(
         ) : null}
         {many ? null : providers.length ? (
           <div className="mo-editor-media-providers" role="group" aria-label={t.media.pick}>
-            <FilterChip selected={!provider} onClick={() => setSource(null)}>
-              {t.media.providers.own}
-            </FilterChip>
+            <Chip kind="filter" selected={!provider} onClick={() => setSource(null)} label={t.media.providers.own} />
             {providers.map((p) => (
-              <FilterChip key={`${p.app}/${p.id}`} selected={provider === p} onClick={() => setSource(`${p.app}/${p.id}`)}>
-                {p.label}
-              </FilterChip>
+              <Chip
+                kind="filter"
+                key={`${p.app}/${p.id}`}
+                selected={provider === p}
+                onClick={() => setSource(`${p.app}/${p.id}`)}
+                label={p.label}
+              />
             ))}
           </div>
         ) : null}
@@ -590,6 +588,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     if (!wide && opened) up('#files');
     else setSrc(null);
   };
+  const filePane = useStandardSideSheet(src, closeFile, wide);
   function show(next: string) {
     setSrc(next);
     setName(stemOf(next));
@@ -899,9 +898,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           />
         </div>
         {wide && (
-          <SideSheet open={!!src} title={src ? fileName(src) : ''} onClose={closeFile}>
-            {src && <div className="mo-editor-rhythm-250">{details(src)}</div>}
-          </SideSheet>
+          <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
+            {filePane.shown && <div className="mo-editor-rhythm-250">{details(filePane.shown)}</div>}
+          </SiteSideSheet>
         )}
       </div>
       {detail && src && (

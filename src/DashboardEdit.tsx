@@ -11,7 +11,8 @@ import type { Placement, StoredDashboard } from './dashboard.mjs';
 import { cardAt, moveBy, moveOnto } from './dashboardMoves.mjs';
 import type { RepoFile } from './github';
 import { SiteCard, SiteMenuDivider, siteCardClass } from './themeUi';
-import { IconButton, Menu, MenuItem } from './ui';
+import { Menu } from '@theme/ui/Menu';
+import { IconButton, MenuItem } from './ui';
 import Button from '@theme/ui/Button';
 import { materialIcon } from './icon';
 

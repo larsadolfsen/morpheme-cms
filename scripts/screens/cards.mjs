@@ -106,9 +106,21 @@ async function checkCardImage(width, height = 800) {
   const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   if (!(await settings.locator('label', { hasText: /^Image aspect ratio$/ }).count()))
     problems.push(`${label}: the block's settings have no Image aspect ratio`);
+<<<<<<< HEAD
   const offered = [];
   await pickChoice(page, '3:2', '1:1', offered);
   if (offered.includes('Original')) problems.push(`${label}: Image aspect ratio offers Original`);
+=======
+  await page.locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^3:2$/ }).first().click();
+  await page.waitForTimeout(300);
+  const offered = await page.evaluate(() =>
+    [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-menu[popover="manual"] button, [role="listbox"] *')].map((o) =>
+      o.textContent.trim(),
+    ),
+  );
+  if (offered.includes('Original')) problems.push(`${label}: Image aspect ratio offers Original`);
+  await page.locator('dialog[open] button, .mo-menu[popover="manual"] button, [role="listbox"] *', { hasText: /^1:1$/ }).last().click();
+>>>>>>> origin/feature/editor
   await page.waitForTimeout(400);
   await settings
     .getByRole('button', { name: 'Save', exact: true })
