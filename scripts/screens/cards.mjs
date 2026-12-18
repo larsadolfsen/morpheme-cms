@@ -109,12 +109,12 @@ async function checkCardImage(width, height = 800) {
   await page.locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^3:2$/ }).first().click();
   await page.waitForTimeout(300);
   const offered = await page.evaluate(() =>
-    [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-editor-menu button, [role="listbox"] *')].map((o) =>
+    [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-menu[popover="manual"] button, [role="listbox"] *')].map((o) =>
       o.textContent.trim(),
     ),
   );
   if (offered.includes('Original')) problems.push(`${label}: Image aspect ratio offers Original`);
-  await page.locator('dialog[open] button, .mo-editor-menu button, [role="listbox"] *', { hasText: /^1:1$/ }).last().click();
+  await page.locator('dialog[open] button, .mo-menu[popover="manual"] button, [role="listbox"] *', { hasText: /^1:1$/ }).last().click();
   await page.waitForTimeout(400);
   await settings
     .getByRole('button', { name: 'Save', exact: true })

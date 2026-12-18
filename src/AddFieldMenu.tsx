@@ -1,6 +1,7 @@
 import { KINDS } from '../lib/ownList.mjs';
 import { t } from './i18n';
-import { Menu, MenuItem } from './ui';
+import { Menu } from '@theme/ui/Menu';
+import { MenuItem } from './ui';
 import { materialIcon, type IconComponent as Icon } from './icon';
 
 const ICONS: Record<string, Icon> = {
