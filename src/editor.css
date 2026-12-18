@@ -1384,7 +1384,7 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* A tool with a menu in the top toolbar (ToolbarButton in ui.tsx) is the theme's text button, which is in the accent; it
+/* A tool with a menu in the top toolbar (ToolbarButton in MarkdownEditor.tsx) is the theme's text button, which is in the accent; it
    rests as the other tools do, in the standard icon button's colour (never the accent: only a tool that is on has it). */
 .mo-toolbar__menu-button,
 .mo-toolbar__menu-button:hover {

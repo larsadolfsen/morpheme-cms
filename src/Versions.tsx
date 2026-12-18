@@ -133,7 +133,7 @@ export function VersionsButton({ env, path, onPick }: { env: Env; path: string; 
   return (
     <>
       <Tooltip text={t.history.versions}>
-        <IconButton icon={'history'} label={t.history.versions} aria-haspopup="dialog" onClick={open} />
+        <IconButton icon="history" label={t.history.versions} aria-haspopup="dialog" onClick={open} />
       </Tooltip>
       <BottomSheet ref={dialog} aria-label={t.history.versions} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
         <SheetTitle title={t.history.versions} onClose={() => dialog.current?.close()} />

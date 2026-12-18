@@ -32,7 +32,7 @@ export default function SelectionBar({
       ) : kind === 'icons' ? (
         <>
           <Tooltip text={t.library.closeSelection}>
-            <IconButton icon={'close'} label={t.library.closeSelection} onClick={onClose} />
+            <IconButton icon="close" label={t.library.closeSelection} onClick={onClose} />
           </Tooltip>
           {onSelectAll && total ? (
             <Checkbox

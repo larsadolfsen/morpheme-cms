@@ -234,7 +234,7 @@ export function EditableCards({
               <div className="mo-editor-widget-bar">
                 <Tooltip text={t.dashboard.dragCard(definition.label)}>
                   <IconButton
-                    icon={'drag_indicator'}
+                    icon="drag_indicator"
                     label={t.dashboard.dragCard(definition.label)}
                     className="mo-editor-grab"
                     {...handle(placement.id)}
@@ -242,7 +242,7 @@ export function EditableCards({
                 </Tooltip>
                 <Tooltip text={t.dashboard.cardMenu(definition.label)}>
                   <IconButton
-                    icon={'more_vert'}
+                    icon="more_vert"
                     label={t.dashboard.cardMenu(definition.label)}
                     aria-haspopup="menu"
                     aria-expanded={menu?.id === placement.id}

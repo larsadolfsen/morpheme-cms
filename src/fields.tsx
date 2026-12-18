@@ -888,7 +888,7 @@ export function ListInput({
                 <>
                   <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={name} />
                   <Tooltip text={t.common.removeItem(name)}>
-                    <IconButton icon={'delete'} label={t.common.removeItem(name)} onClick={() => remove(i)} />
+                    <IconButton icon="delete" label={t.common.removeItem(name)} onClick={() => remove(i)} />
                   </Tooltip>
                 </>
               }
@@ -1065,13 +1065,13 @@ export function MenuList({
               actions={
                 <span className="mo-keep mo-editor-field-item-actions">
                   <Tooltip text={t.forms.editOne(nameOf(item))}>
-                    <IconButton icon={'edit'} label={t.forms.editOne(nameOf(item))} onClick={() => edit(i)} />
+                    <IconButton icon="edit" label={t.forms.editOne(nameOf(item))} onClick={() => edit(i)} />
                   </Tooltip>
                   <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={nameOf(item) || t.forms.empty} />
                   {sub && (
                     <Tooltip text={open === i ? t.forms.hideChildrenOf(nameOf(item)) : t.forms.showChildrenOf(nameOf(item))}>
                       <IconButton
-                        icon={'keyboard_arrow_down'}
+                        icon="keyboard_arrow_down"
                         label={open === i ? t.forms.hideChildrenOf(nameOf(item)) : t.forms.showChildrenOf(nameOf(item))}
                         aria-expanded={open === i}
                         className={`mo-editor-field-item-toggle ${open === i ? 'mo-editor-field-item-toggle-open' : ''}`}

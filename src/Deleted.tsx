@@ -221,7 +221,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
             )}
             <Tooltip text={t.history.restoreSelected(selection.count)}>
               <IconButton
-                icon={'undo'}
+                icon="undo"
                 label={t.history.restoreSelected(selection.count)}
                 disabled={busy}
                 busy={restoringMany}

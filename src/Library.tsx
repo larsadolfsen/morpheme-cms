@@ -1434,7 +1434,7 @@ export function List({
             <span className="mo-editor-library-row-actions">
               <Tooltip text={t.common.moveUpItem(item.title)}>
                 <IconButton
-                  icon={'arrow_upward'}
+                  icon="arrow_upward"
                   label={t.common.moveUpItem(item.title)}
                   busy={moving?.from === i && moving.to === i - 1}
                   disabled={i === 0 || busy}
@@ -1443,7 +1443,7 @@ export function List({
               </Tooltip>
               <Tooltip text={t.common.moveDownItem(item.title)}>
                 <IconButton
-                  icon={'arrow_downward'}
+                  icon="arrow_downward"
                   label={t.common.moveDownItem(item.title)}
                   busy={moving?.from === i && moving.to === i + 1}
                   disabled={i === shown.length - 1 || busy}
@@ -1495,7 +1495,7 @@ export function List({
           >
             <Tooltip text={t.library.deleteSelected(live.length)}>
               <IconButton
-                icon={'delete'}
+                icon="delete"
                 label={t.library.deleteSelected(live.length)}
                 disabled={!live.length || deletingMany}
                 busy={deletingMany}
@@ -1510,7 +1510,7 @@ export function List({
           {restorable(collection) && (
             <Tooltip text={t.history.deletedOf(collection.label)}>
               <IconButton
-                icon={'history'}
+                icon="history"
                 label={t.history.deletedOf(collection.label)}
                 onClick={() => (location.hash = `deleted/${collection.id}`)}
               />

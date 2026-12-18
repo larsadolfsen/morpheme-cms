@@ -53,7 +53,7 @@ export function WebsiteLink() {
   };
   return (
     <Tooltip text={t.library.openWebsite}>
-      <IconButton href="/" target="_blank" rel="noopener" onClick={openWindow} icon={'open_in_new'} label={t.library.openWebsite} />
+      <IconButton href="/" target="_blank" rel="noopener" onClick={openWindow} icon="open_in_new" label={t.library.openWebsite} />
     </Tooltip>
   );
 }
@@ -65,7 +65,7 @@ export function NotificationsButton({ className = '' }: { className?: string }) 
   return (
     <Tooltip text={count ? t.library.notificationsNew(count) : t.library.notifications}>
       <IconButton
-        icon={'notifications'}
+        icon="notifications"
         label={count ? t.library.notificationsNew(count) : t.library.notifications}
         aria-haspopup={phone ? undefined : 'dialog'}
         aria-expanded={phone ? undefined : open}
@@ -193,13 +193,12 @@ export default function Screen<T extends string>({
           <SiteLogoLink onClick={leave()} className={home ? 'mo-editor-screen-show-medium' : 'mo-editor-screen-show-expanded'} />
         )}
         {back && (
-          <Tooltip text={t.common.backTo(back.label)}>
+          <Tooltip text={t.common.backTo(back.label)} className={full || focus ? '' : 'mo-editor-screen-narrow-only'}>
             <IconButton
               icon="arrow_back"
               label={t.common.backTo(back.label)}
               href={safeHref(back.href)}
               onClick={leave(() => up(back.href))}
-              className={full || focus ? '' : 'mo-editor-screen-narrow-only'}
             />
           </Tooltip>
         )}

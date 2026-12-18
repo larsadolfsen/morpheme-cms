@@ -251,7 +251,7 @@ export default function Parts({ env }: { env: Env }) {
                     headline={sample.question(n)}
                     actions={
                       <Tooltip text={t.common.removeItem(sample.question(n))}>
-                        <IconButton icon={'delete'} label={t.common.removeItem(sample.question(n))} />
+                        <IconButton icon="delete" label={t.common.removeItem(sample.question(n))} />
                       </Tooltip>
                     }
                   >

@@ -361,7 +361,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
           >
             <Tooltip text={t.library.deleteSelected(selection.count)}>
               <IconButton
-                icon={'delete'}
+                icon="delete"
                 label={t.library.deleteSelected(selection.count)}
                 disabled={saving}
                 busy={running === 'delete'}

@@ -802,7 +802,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
               <>
                 <Tooltip text={t.common.cancel}>
                   <IconButton
-                    icon={'close'}
+                    icon="close"
                     label={t.common.cancel}
                     onClick={() => {
                       setName(stemOf(src));
@@ -813,7 +813,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
                 <Tooltip text={t.media.saveName}>
                   <IconButton
                     type="submit"
-                    icon={'check'}
+                    icon="check"
                     label={t.media.saveName}
                     kind="filled"
                     busy={renaming}
@@ -823,7 +823,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
               </>
             ) : code && !code.includes(src) ? (
               <Tooltip text={t.media.kinds[kindOf(src)].rename}>
-                <IconButton icon={'edit'} label={t.media.kinds[kindOf(src)].rename} onClick={() => setEditing(true)} />
+                <IconButton icon="edit" label={t.media.kinds[kindOf(src)].rename} onClick={() => setEditing(true)} />
               </Tooltip>
             ) : undefined
           }
@@ -866,7 +866,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           <SelectionBar count={selection.count} onClose={selection.clear} kind="actions">
             <Tooltip text={t.library.deleteSelected(selection.count)}>
               <IconButton
-                icon={'delete'}
+                icon="delete"
                 label={t.library.deleteSelected(selection.count)}
                 disabled={deletingMany}
                 busy={deletingMany}
@@ -883,7 +883,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           </Tooltip>
         ) : (
           <Tooltip text={t.history.deletedOf(t.history.files)}>
-            <IconButton icon={'history'} label={t.history.deletedOf(t.history.files)} onClick={() => (location.hash = 'deleted/files')} />
+            <IconButton icon="history" label={t.history.deletedOf(t.history.files)} onClick={() => (location.hash = 'deleted/files')} />
           </Tooltip>
         )
       }

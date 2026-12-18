@@ -149,7 +149,7 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
       actions={
         found && (
           <Tooltip text={t.consents.download}>
-            <IconButton icon={'download'} label={t.consents.download} href={`${CONSENT_API}?format=csv`} download />
+            <IconButton icon="download" label={t.consents.download} href={`${CONSENT_API}?format=csv`} download />
           </Tooltip>
         )
       }

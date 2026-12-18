@@ -215,7 +215,7 @@ export default function FormFrame<T extends string>({
           {(dirty || saving) && (
             <Tooltip text={saveLabel ?? t.common.saveChanges}>
               <IconButton
-                icon={'save'}
+                icon="save"
                 label={saveLabel ?? t.common.saveChanges}
                 kind={publish?.label || publishing ? 'standard' : 'filled'}
                 disabled={saving}
@@ -230,7 +230,7 @@ export default function FormFrame<T extends string>({
           {(publish?.label || publishing) && (
             <Tooltip text={publish?.label ?? lastPublishLabel.current ?? ''}>
               <IconButton
-                icon={'publish'}
+                icon="publish"
                 label={publish?.label ?? lastPublishLabel.current ?? ''}
                 kind="filled"
                 disabled={saving}
@@ -250,7 +250,7 @@ export default function FormFrame<T extends string>({
             {pageActions}
             {view && (
               <Tooltip text={t.app.viewOnSite}>
-                <IconButton href={view} target="_blank" rel="noopener" label={t.app.viewOnSite} icon={'open_in_new'} />
+                <IconButton href={view} target="_blank" rel="noopener" label={t.app.viewOnSite} icon="open_in_new" />
               </Tooltip>
             )}
           </>

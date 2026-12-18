@@ -457,8 +457,8 @@ export function SupportingText({
 
 export function CloseButton({ onClick }: { onClick: () => void }) {
   return (
-    <SiteTooltip text={t.common.close}>
-      <SiteIconButton icon={'close'} label={t.common.close} onClick={onClick} className="mo-editor-close-button" />
+    <SiteTooltip text={t.common.close} className="mo-editor-close-button">
+      <SiteIconButton icon="close" label={t.common.close} onClick={onClick} />
     </SiteTooltip>
   );
 }
@@ -1722,7 +1722,7 @@ export function ColorTiles({ colors, label }: { colors: ColorTile[]; label: stri
                 {onChange && (
                   <SiteTooltip text={t.common.pickColor(name)}>
                     <SiteIconButton
-                      icon={'edit'}
+                      icon="edit"
                       label={t.common.pickColor(name)}
                       aria-haspopup="dialog"
                       disabled={disabled}
@@ -3447,7 +3447,7 @@ export function NewChoice<T extends string>({
   return (
     <>
       <SiteTooltip text={title}>
-        <SiteIconButton icon={'add'} label={title} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
+        <SiteIconButton icon="add" label={title} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
       </SiteTooltip>
       <BottomSheet ref={dialog} aria-label={title} onClick={(e) => e.target === dialog.current && close()}>
         <SheetTitle title={title} onClose={close} />

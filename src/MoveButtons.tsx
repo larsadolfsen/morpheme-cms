@@ -17,7 +17,7 @@ export function MoveButtons({
     <>
       <Tooltip text={name ? t.common.moveUpItem(name) : t.common.moveUp}>
         <IconButton
-          icon={'arrow_upward'}
+          icon="arrow_upward"
           label={name ? t.common.moveUpItem(name) : t.common.moveUp}
           disabled={index === 0}
           onClick={() => onMove(index - 1)}
@@ -25,7 +25,7 @@ export function MoveButtons({
       </Tooltip>
       <Tooltip text={name ? t.common.moveDownItem(name) : t.common.moveDown}>
         <IconButton
-          icon={'arrow_downward'}
+          icon="arrow_downward"
           label={name ? t.common.moveDownItem(name) : t.common.moveDown}
           disabled={index === length - 1}
           onClick={() => onMove(index + 1)}
