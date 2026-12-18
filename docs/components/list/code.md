@@ -42,7 +42,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 3. Render each entry as an `li`, with an `a` element when it has a `url`
 4. Add `mo-is-segmented` for a segmented list
 5. Draw only what the entry has: leading media, label, supporting text, and trailing part
-6. Cut the supporting text off after the block's `supportingTextLines`, with CSS only, so the HTML keeps every line. Use the three-line item class when a row has more than one line of supporting text or an overline
+6. Cut the supporting text off with CSS only, so the HTML keeps every line: set the block's `supportingTextLines` on the block as `--mo-comp-list-item-supporting-text-lines`, which the supporting text reads as its `line-clamp`. The default is `2`, and the label doesn't count. Use the three-line item class when a row has more than one line of supporting text or an overline
 
 ## Use a list in a theme
 
