@@ -23,6 +23,8 @@ Tabs that open pages are links in a `nav`, with the open page marked by `aria-cu
 <div role="tabpanel" aria-labelledby="images-tab" tabindex="0">…</div>
 ```
 
+A panel gets `tabindex="0"` only while nothing inside it can take focus, so the keyboard still reaches its content. The theme's `TabPanel` does this, and the editor and sites use it for the panel of every view tab.
+
 Each variant page has the full markup and the tokens a theme fills.
 
 ## Use tabs in an app

@@ -466,6 +466,25 @@
     outline: var(--mo-sys-state-focus-indicator-thickness) solid
       var(--mo-comp-list-item-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
   }
+  .mo-list__item-expand-summary:has(> .mo-list__item-expand-button--row) {
+    position: relative;
+  }
+  .mo-list__item-expand-button--row {
+    position: static;
+  }
+  .mo-list__item-expand-button--row::before {
+    inset: 0;
+  }
+  .mo-list__item-expand-button--row:focus-visible {
+    outline: none;
+  }
+  .mo-list__item-expand-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
   .mo-list__item-expand-icon > svg {
     width: 1.5rem;
     height: 1.5rem;
@@ -481,13 +500,16 @@
       background: var(--mo-comp-list-item-hover-surface, transparent);
     }
   }
-  .mo-list__item-expand:has(> .mo-list__item-expand-summary:focus-visible) {
+  .mo-list__item-expand:has(
+    > .mo-list__item-expand-summary:focus-visible,
+    > .mo-list__item-expand-summary > .mo-list__item-expand-button--row:focus-visible
+  ) {
     background: var(
       --mo-comp-list-item-focus-surface,
       var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent))
     );
   }
-  .mo-list__item-expand-summary:focus-visible {
+  .mo-list__item-expand-summary:is(:focus-visible, :has(> .mo-list__item-expand-button--row:focus-visible)) {
     outline: var(--mo-sys-state-focus-indicator-thickness) solid
       var(--mo-comp-list-item-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
   }
