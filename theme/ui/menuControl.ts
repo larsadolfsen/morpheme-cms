@@ -1,5 +1,8 @@
 import { nextInMenu } from '@morphemecms/cms/lib/menuTypeAhead.mjs';
 
+export const supportsAnchors =
+  typeof CSS !== 'undefined' && CSS.supports('position-area', 'block-end') && CSS.supports('anchor-name', '--a');
+
 const gap = 4;
 const edge = 8;
 
@@ -22,15 +25,7 @@ export function placeMenu(menu: HTMLElement, opener: HTMLElement, beside = false
   menu.style.top = `${Math.max(edge, top)}px`;
 }
 
-export type MenuControl = {
-  /** How the menu is opened: by the browser from its own button, or by the page from an element it names. */
-  opened: 'by-button' | 'by-page';
-  /** Closes the menu, handing the focus back to what opened it when the focus is in the menu. */
-  dismiss: () => void;
-};
-
-export function menuControl(menu: HTMLElement, opener: HTMLElement, { opened, dismiss }: MenuControl): () => void {
-  const anchored = CSS.supports('position-area', 'block-end');
+export function menuControl(menu: HTMLElement, opener: HTMLElement, dismiss: () => void): () => void {
   const stop = new AbortController();
   const { signal } = stop;
   const menus = [menu, ...menu.querySelectorAll<HTMLElement>('.mo-menu__submenu[popover]')];
@@ -50,7 +45,7 @@ export function menuControl(menu: HTMLElement, opener: HTMLElement, { opened, di
     const from = own ? opener : menu.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(m.id)}"]`);
     if (!from) continue;
     openers.set(m, from);
-    if (own && opened === 'by-page') continue;
+    if (own && menu.popover === 'manual') continue;
     from.setAttribute('aria-expanded', 'false');
     itemsOf(m).forEach((i) => (i.tabIndex = -1));
     m.addEventListener(
@@ -59,7 +54,7 @@ export function menuControl(menu: HTMLElement, opener: HTMLElement, { opened, di
         const open = (e as ToggleEvent).newState === 'open';
         from.setAttribute('aria-expanded', String(open));
         if (open) {
-          if (!anchored) placeMenu(m, from, !own);
+          if (!supportsAnchors) placeMenu(m, from, !own);
           if (focusOnOpen && !m.contains(document.activeElement)) itemsOf(m)[0]?.focus();
           focusOnOpen = 'first';
         } else if (m.contains(document.activeElement)) from.focus();
@@ -67,7 +62,7 @@ export function menuControl(menu: HTMLElement, opener: HTMLElement, { opened, di
       { signal },
     );
   }
-  if (!anchored) {
+  if (!supportsAnchors) {
     const replace = () => openers.forEach((from, m) => m.matches(':popover-open') && placeMenu(m, from, m !== menu));
     addEventListener('scroll', replace, { capture: true, passive: true, signal });
     addEventListener('resize', replace, { passive: true, signal });
@@ -154,10 +149,4 @@ export function menuControl(menu: HTMLElement, opener: HTMLElement, { opened, di
     clearTimeout(resting);
     stop.abort();
   };
-}
-
-export function openFirst(menu: HTMLElement, which: 'first' | 'last') {
-  menu.showPopover();
-  const items = itemsOf(menu);
-  items[which === 'first' ? 0 : items.length - 1]?.focus();
 }

@@ -1,4 +1,4 @@
-import { itemsOf, menuControl, placeMenu } from '@theme/ui/menuControl';
+import { itemsOf, menuControl, placeMenu, supportsAnchors } from '@theme/ui/menuControl';
 import { left } from '@theme/ui/sideSheetControl';
 
 export type AnchoredMenuOptions = {
@@ -9,8 +9,6 @@ export type AnchoredMenuOptions = {
 };
 
 const anchorOfMenu = new WeakMap<HTMLElement, HTMLElement>();
-
-const supportsAnchors = typeof CSS !== 'undefined' && CSS.supports('position-area', 'block-end') && CSS.supports('anchor-name', '--a');
 
 const namesOf = (anchor: HTMLElement) =>
   anchor.style
@@ -30,52 +28,50 @@ export function anchoredMenu(menu: HTMLElement, { anchor, name, keepFocus, onClo
   if (!menu.matches(':popover-open')) menu.showPopover();
   if (supportsAnchors) anchor.style.setProperty('anchor-name', [...new Set([...namesOf(anchor), name])].join(', '));
 
-  const place = () => {
-    if (!anchor.isConnected || !anchor.getClientRects().length) return onClose();
-    if (!supportsAnchors) placeMenu(menu, anchor);
+  if (!supportsAnchors) placeMenu(menu, anchor);
+  const checkAnchor = () => {
+    if (!anchor.isConnected || !anchor.getClientRects().length) onClose();
   };
-  place();
+  checkAnchor();
 
   const first = itemsOf(menu).find((i) => i.getAttribute('aria-checked') === 'true') ?? itemsOf(menu)[0];
   if (byKey) first?.focus({ preventScroll: true });
   else if (!keepFocus) menu.focus({ preventScroll: true });
 
-  const unwire = menuControl(menu, anchor, {
-    opened: 'by-page',
-    dismiss: () => {
-      if (inside()) opener.focus();
-      onClose();
-    },
-  });
-
-  const close = (e: Event) => {
-    const target = e.target as Node;
-    if (e.type === 'keydown') {
-      const key = (e as KeyboardEvent).key;
-      if (key === 'Tab' && !inside()) return onClose();
-      if (key !== 'Escape') return;
-      if (inside()) {
-        e.preventDefault();
-        e.stopPropagation();
-        opener.focus();
-      }
-    } else if (menu.contains(target) || anchor.contains(target)) return;
+  const dismiss = () => {
+    if (inside()) opener.focus();
     onClose();
+  };
+  const unwire = menuControl(menu, anchor, dismiss);
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (!menu.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose();
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Tab' && !inside()) return onClose();
+    if (e.key !== 'Escape') return;
+    if (inside()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    dismiss();
   };
   const keepSelection = (e: MouseEvent) => {
     if ((e.target as Element).closest('.mo-menu__item')) e.preventDefault();
   };
-  for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, close, true);
+  document.addEventListener('pointerdown', onPointerDown, true);
+  document.addEventListener('keydown', onKeyDown, true);
   menu.addEventListener('mousedown', keepSelection);
-  addEventListener('scroll', place, { capture: true, passive: true });
-  addEventListener('resize', place, { passive: true });
+  addEventListener('scroll', checkAnchor, { capture: true, passive: true });
+  addEventListener('resize', checkAnchor, { passive: true });
 
   return () => {
     unwire();
-    for (const type of ['pointerdown', 'keydown']) document.removeEventListener(type, close, true);
+    document.removeEventListener('pointerdown', onPointerDown, true);
+    document.removeEventListener('keydown', onKeyDown, true);
     menu.removeEventListener('mousedown', keepSelection);
-    removeEventListener('scroll', place, { capture: true });
-    removeEventListener('resize', place);
+    removeEventListener('scroll', checkAnchor, { capture: true });
+    removeEventListener('resize', checkAnchor);
     if (menu.matches(':popover-open')) menu.hidePopover();
     void left(menu).then(() => {
       if (anchorOfMenu.get(menu) === anchor && menu.matches(':popover-open')) return;

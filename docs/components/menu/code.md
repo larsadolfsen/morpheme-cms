@@ -46,13 +46,13 @@ A submenu is a `popover="auto"` right after its item, inside the parent's focus 
 
 ## Open a menu from an element of your own
 
-The theme's `Menu` opens from any element, such as an icon button, a toolbar button or a chip, when you give it the element in `anchor`. The menu is a `popover="manual"` placed with CSS anchor positioning beside the anchor, and it flips where it doesn't fit. The page owns the open state, so `anchor` is `null` while the menu is closed:
+The theme's `AnchoredMenu` is a `Menu` that opens from any element, such as an icon button, a toolbar button or a chip: you give it the element in `anchor`. The menu is a `popover="manual"` placed with CSS anchor positioning beside the anchor, and it flips where it doesn't fit. The page owns the open state, so `anchor` is `null` while the menu is closed:
 
 ```tsx
-<Menu anchor={opener} label="Row actions" onClose={() => setOpener(null)}>
+<AnchoredMenu anchor={opener} label="Row actions" onClose={() => setOpener(null)}>
   <MenuItem onClick={duplicate}>Duplicate</MenuItem>
   <MenuItem submenu={<MenuItem onClick={moveUp}>Move up</MenuItem>}>Move</MenuItem>
-</Menu>
+</AnchoredMenu>
 ```
 
 - **`anchor`:** the element the menu opens from, or `null` for closed

@@ -6,7 +6,7 @@ import Screen from './Screen';
 import { SaveBar, useFormPages, useUnsavedGuard } from './FormFrame';
 import OwnListSheet from './OwnListSheet';
 import AddFieldMenu from './AddFieldMenu';
-import { Menu } from '@theme/ui/Menu';
+import AnchoredMenu from '@theme/ui/AnchoredMenu';
 import { Button, IconButton, LoadingIndicator, MenuItem, SupportingText } from './ui';
 import { ConflictError, type RepoFile } from './github';
 import { siteT, t } from './i18n';
@@ -101,7 +101,7 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
   );
   const after = (
     <>
-      <Menu anchor={menu} label={t.ownList.menu} onClose={() => setMenu(null)}>
+      <AnchoredMenu anchor={menu} label={t.ownList.menu} onClose={() => setMenu(null)}>
         <MenuItem
           icon={PencilSimple}
           onClick={() => {
@@ -120,7 +120,7 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
         >
           {t.ownList.delete}
         </MenuItem>
-      </Menu>
+      </AnchoredMenu>
       <OwnListSheet
         ref={sheet}
         collection={collection}
