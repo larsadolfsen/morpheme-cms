@@ -1,6 +1,0 @@
-{
-  "id": "publish-progress-top-bar",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "While your website publishes a save, a progress bar runs along the edge of the top bar. A site's header can show a bar that fills as the page scrolls"
-}

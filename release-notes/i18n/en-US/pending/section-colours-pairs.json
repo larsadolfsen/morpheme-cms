@@ -1,6 +1,0 @@
-{
-  "id": "section-colours-pairs",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "A section can now take any of Material's matching color pairs, such as Primary container, Tertiary or Inverse surface, and the former Primary, Secondary and Tertiary sections are now Primary container, Secondary container and Tertiary container"
-}

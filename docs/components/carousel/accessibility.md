@@ -20,7 +20,7 @@ A block or part built on the carousel keeps these guarantees when it follows the
 5. Keep the DOM order as the reading order
 
 ```html
-<div class="mo-carousel mo-is-contained" role="region" aria-roledescription="carousel" aria-label="Features">
+<div class="mo-carousel mo-carousel--contained" role="region" aria-roledescription="carousel" aria-label="Features">
   <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 2">
       <div class="mo-carousel__item-mask">

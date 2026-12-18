@@ -57,7 +57,7 @@ A translation is a row of the same type as its original, with these fields:
 
 ## Globals
 
-The header, menus, footer, notice, promotions, and sidebar are rows too, so each language has its own copy of each, linked by `translationOfWork` to the default language's. A page shows the globals of its own language, and a language without a copy of a global shows the default language's.
+The header, menus, footer, notice, promotions, and supporting pane are rows too, so each language has its own copy of each, linked by `translationOfWork` to the default language's. A page shows the globals of its own language, and a language without a copy of a global shows the default language's.
 
 ## What a visitor gets
 

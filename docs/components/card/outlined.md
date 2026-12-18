@@ -7,7 +7,7 @@ An outlined card block, with `componentType: OutlinedCard`, shows each entry as 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `OutlinedCard` |
-| Class | `mo-outlined-card` |
+| Class | `mo-card mo-card--outlined` |
 | Tokens | `--mo-comp-outlined-card-*` |
 
 ## HTML
@@ -18,18 +18,18 @@ The `h2` is the page's own text right above the block, and names the list with `
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>
-    <a class="mo-outlined-card mo-block-cards__card" href="/speed/">
-      <div class="mo-outlined-card__body">
-        <div class="mo-outlined-card__headline">Fast</div>
-        <div class="mo-outlined-card__supporting">Pages served from the edge.</div>
+    <a class="mo-card mo-card--outlined mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Pages served from the edge.</div>
       </div>
     </a>
   </li>
   <li>
-    <div class="mo-outlined-card mo-block-cards__card">
-      <div class="mo-outlined-card__body">
-        <div class="mo-outlined-card__headline">Safe</div>
-        <div class="mo-outlined-card__supporting">No plugins to patch.</div>
+    <div class="mo-card mo-card--outlined mo-block-cards__card">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Safe</div>
+        <div class="mo-card__supporting">No plugins to patch.</div>
       </div>
     </div>
   </li>

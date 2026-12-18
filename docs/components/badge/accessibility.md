@@ -17,7 +17,7 @@ A block or part built on the badge keeps these guarantees when it follows these 
 4. Never use a badge as the only way to see a status
 
 ```html
-<span class="mo-badge mo-is-small" aria-hidden="true"></span><span class="mo-visually-hidden">, new</span>
+<span class="mo-badge mo-badge--small" aria-hidden="true"></span><span class="mo-visually-hidden">, new</span>
 ```
 
 Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).

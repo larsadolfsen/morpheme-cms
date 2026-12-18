@@ -7,7 +7,7 @@ An outlined button, with `componentType: OutlinedButton`, is a button with an ou
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `OutlinedButton` |
-| Class | `mo-button` `mo-is-outlined` |
+| Class | `mo-button` `mo-button--outlined` |
 | Tokens | `--mo-comp-button-outlined-*` |
 
 ## HTML
@@ -15,7 +15,7 @@ An outlined button, with `componentType: OutlinedButton`, is a button with an ou
 The site renders it as this HTML:
 
 ```html
-<a class="mo-button mo-is-outlined" href="/buy/pro/">Buy Pro</a>
+<a class="mo-button mo-button--outlined" href="/buy/pro/">Buy Pro</a>
 ```
 
 ## Tokens

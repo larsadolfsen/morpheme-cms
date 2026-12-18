@@ -1,0 +1,607 @@
+{
+  "version": "0.19.9",
+  "date": "2026-12-17",
+  "notes": [
+    {
+      "id": "image-frame-skeleton",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Image loading",
+      "text": "A slow image no longer leaves a blank gap in the page. If an image has not arrived after a moment, a pulsing placeholder shows where it will be, and the image fades in on top. Images that fail show their alt text."
+    },
+    {
+      "id": "drag-handle-disabled-opacity",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A block's drag handle is dimmed while several blocks are selected"
+    },
+    {
+      "id": "bottom-sheet-enter-exit",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A bottom sheet slides in from the bottom and slides out when it closes, with no fade"
+    },
+    {
+      "id": "editor-button-label-target",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A button typed in the page editor has a 48 dp touch target, as Material 3 prints"
+    },
+    {
+      "id": "page-container-transform",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A card's photo grows into the page it opens when that page shows the same photo first, and shrinks back with Back"
+    },
+    {
+      "id": "carousel-item-states",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A carousel item that links to a page shows focus and pressed state layers as well as the hover one"
+    },
+    {
+      "id": "carousel-container-transform",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A carousel item's photo grows into the page it opens when that page shows the same photo first, and shrinks back with Back"
+    },
+    {
+      "id": "carousel-show-all-slide",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A carousel's Show all page slides in and out with Back, and only fades with reduced motion"
+    },
+    {
+      "id": "chip-remove-version-links-48",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A chip's remove button and the arrows to the newer and older version have a 48 dp target"
+    },
+    {
+      "id": "dialog-enter-exit",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A dialog slides in a little and fades in, and fades out when it closes"
+    },
+    {
+      "id": "text-divider",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A divider in a page's text is now Material 3's divider, so a theme styles it once for the whole site"
+    },
+    {
+      "id": "fabmenu-enter-exit",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A FAB menu's actions slide up and fade in, and fade and slide down when it closes"
+    },
+    {
+      "id": "filled-card-colour-pairs",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A filled card in the cards block or the carousel can now take any of Material's matching color pairs, and the former Primary, Secondary and Tertiary cards are now Primary container, Secondary container and Tertiary container"
+    },
+    {
+      "id": "page-forward-backward",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A link to a deeper page slides the new page in, and Back slides it out again"
+    },
+    {
+      "id": "list-divider-inset",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A list’s inset divider starts 16 dp from the start and ends 24 dp from the end, as Material 3 prints"
+    },
+    {
+      "id": "menu-enter-exit",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A menu slides in under its button and slides out when it closes"
+    },
+    {
+      "id": "starter-agents",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A new site has an AGENTS.md, so an AI that opens the site's folder finds Morpheme's docs and rules"
+    },
+    {
+      "id": "starter-buttons-stored",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A new site's home page stores its buttons in the new data model, so saving it in the editor changes nothing"
+    },
+    {
+      "id": "tabs-block",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A new Tabs block links a few related pages as tabs, each with a label and an icon, with the open page's tab chosen"
+    },
+    {
+      "id": "post-container-transform",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A post card's photo grows into the post it opens, and shrinks back with Back"
+    },
+    {
+      "id": "text-field-error-alert",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A screen reader announces the error text of a text field when it appears, as Material 3 prints"
+    },
+    {
+      "id": "section-colours-pairs",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A section can now take any of Material's matching color pairs, such as Primary container, Tertiary or Inverse surface, and the former Primary, Secondary and Tertiary sections are now Primary container, Secondary container and Tertiary container"
+    },
+    {
+      "id": "side-sheet-keyboard-focus",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A side sheet opened with the keyboard takes the focus and closes with Escape"
+    },
+    {
+      "id": "side-sheet-enter-exit",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A side sheet slides in from the edge and out again"
+    },
+    {
+      "id": "snackbar-enter-exit",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A snackbar slides up and fades in, and fades and slides down when it goes"
+    },
+    {
+      "id": "table-type-columns",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A table shows the price, date, place or author that an entry's type adds as columns"
+    },
+    {
+      "id": "card-text-button-aligned",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A text button at the start of a card's buttons lines up with the card's text"
+    },
+    {
+      "id": "store-ring-four-dp",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A theme's accessibility ring in the Theme store has a 4 dp stroke at every size"
+    },
+    {
+      "id": "lightbox-container-transform",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "An image or video grows full screen from the item you tap and shrinks back when you close it, and only fades with reduced motion"
+    },
+    {
+      "id": "lightbox-corner-morph",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "An image's rounded corners change smoothly as the Lightbox opens from it and closes into it"
+    },
+    {
+      "id": "outlined-toggle-on",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "An outlined toggle button that is on is dark with light text, as in Material 3"
+    },
+    {
+      "id": "button-line-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Button text has room between its lines"
+    },
+    {
+      "id": "button-pressed-state-layer",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Buttons show the hovered, focused and pressed state layers, as Material 3 prints"
+    },
+    {
+      "id": "m3-touch-targets",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Checkboxes, radio buttons and the buttons of a removable chip have a 48 dp touch target, as Material 3 prints"
+    },
+    {
+      "id": "dialog-widths",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Dialogs are between 280 and 560 dp wide, as Material 3 prints"
+    },
+    {
+      "id": "divider-m3-spacing",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Dividers have 8 dp bottom and right margins, as Material 3 prints"
+    },
+    {
+      "id": "dashboard-text-buttons",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Done, Add widget and Try again on the start screen are text buttons, as Material 3 prints"
+    },
+    {
+      "id": "extended-fab-label",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Extended floating action buttons have the label size Material 3 prints for their size"
+    },
+    {
+      "id": "icon-button-medium-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Extra small, medium and large icon buttons have the sizes and pressed corners Material 3 prints"
+    },
+    {
+      "id": "icon-button-target-48",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Icon buttons and the block's drag handle have a 48 dp target also with a mouse"
+    },
+    {
+      "id": "icon-button-states",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Icon buttons show Material's pressed layer and a disabled icon button has Material's colour"
+    },
+    {
+      "id": "button-icon-line-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Icons in buttons, the arrow after a label and the footer's cookie settings included, are the same size"
+    },
+    {
+      "id": "lightbox-lateral",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Images in the Lightbox slide sideways when you use Previous, Next or the arrow keys, and only fade with reduced motion"
+    },
+    {
+      "id": "remove-blur-placeholder",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Images no longer show a blurred preview while they load; a skeleton shows instead"
+    },
+    {
+      "id": "fab-trailing-edge",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "In right-to-left languages the Create button and its menu stand at the left edge, clear of the navigation"
+    },
+    {
+      "id": "input-chip-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Input chips with an image are 32 dp high, like the other chips"
+    },
+    {
+      "id": "migrate-standard-lists-to-m3-segmented",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Lists on Account, Apps, Assistants, the stores, updates and the start screen cards are segmented lists, as Material 3 Expressive prints"
+    },
+    {
+      "id": "move-up-bounce-back",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Move up and Move down on a block's row move it one place per press and keep it selected"
+    },
+    {
+      "id": "header-page-fade",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Moving between the pages of the main menu fades the old page out and then the new page in"
+    },
+    {
+      "id": "editor-top-level-fade",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Moving between the screens of the main menu in the editor fades the old screen out and then the new screen in"
+    },
+    {
+      "id": "editor-forward-pages",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a phone, a page or post slides in from its list and out with Back, and only fades with reduced motion"
+    },
+    {
+      "id": "editor-forward-settings",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a phone, a screen opened from Settings slides in and out with Back, and only fades with reduced motion"
+    },
+    {
+      "id": "section-hint-colour",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a Primary, Secondary or Tertiary section, the hint on the free line between blocks takes the section's text colour"
+    },
+    {
+      "id": "section-focus-ring",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a Primary, Secondary or Tertiary section, the keyboard focus ring takes the section's text colour"
+    },
+    {
+      "id": "billing-link",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Open billing at Cloudflare is a link"
+    },
+    {
+      "id": "list-loading-skeleton",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Pages, Posts and Files show placeholder rows while the site loads, then fade the real rows in"
+    },
+    {
+      "id": "dialog-buttons-row",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Questions such as Save the changes show their buttons side by side"
+    },
+    {
+      "id": "header-submenu-menu-roles",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Screen readers know the header sub-menu is a menu with menu items, as Material 3 prints"
+    },
+    {
+      "id": "editor-tabs-lateral",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Tabs on a screen slide their content in the direction of the tab you pick, and only fade with reduced motion"
+    },
+    {
+      "id": "clean-typed-html",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Text on your pages can no longer carry scripts, and the editor signs you out after 7 days"
+    },
+    {
+      "id": "nav-bar-active-indicator",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The active item of the navigation bar has a secondary container indicator, an icon on it and a secondary label, as Material 3 prints"
+    },
+    {
+      "id": "nav-rail-active-indicator",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The active item of the navigation rail has a secondary container indicator and an icon on it, as Material 3 prints"
+    },
+    {
+      "id": "fab-not-disabled",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The add button shows a loading indicator while it works and is left out until it can be used"
+    },
+    {
+      "id": "select-arrow-icon",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The arrow of a select field is 24 dp, as Material 3 prints"
+    },
+    {
+      "id": "see-all-link",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The button under a list that goes to a page is a link"
+    },
+    {
+      "id": "crop-header-and-page-rows",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The crop view's header is 56 px high, and page rows with an image are 72 px high"
+    },
+    {
+      "id": "search-docked-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The docked search view is at least 240 dp high, as Material 3 prints"
+    },
+    {
+      "id": "menu-and-sidebar-icons",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The editor menu has open and close sidebar icons, and the site menu has a hamburger icon"
+    },
+    {
+      "id": "filled-text-field-icon",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The filled text field's icons are 24 dp, as Material 3 prints"
+    },
+    {
+      "id": "fab-drawer-level-3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The floating action button in the navigation drawer now has the same shadow as every other floating action button"
+    },
+    {
+      "id": "header-reading-progress-preview",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The header preview in the editor shows the reading progress bar as soon as you turn it on"
+    },
+    {
+      "id": "expand-list-item-body-large",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The headline of an expanding list item is body large (weight 400), and its trailing icon is 24 px, in line with the row's padding"
+    },
+    {
+      "id": "save-strip-icon-24",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The icon in the strip that follows a save is 24 px"
+    },
+    {
+      "id": "standard-list-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The List block’s Plain design is called Standard, as in Material 3"
+    },
+    {
+      "id": "drawer-swipe-close",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The menu drawer closes when you swipe it toward its edge, on the site and in the editor"
+    },
+    {
+      "id": "drawer-enter-exit",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The menu drawer slides in from its edge and slides out when it closes"
+    },
+    {
+      "id": "drawer-container-low",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The navigation drawer is in Material's surface container low"
+    },
+    {
+      "id": "remove-notice-block",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The Notice block is removed from Insert; the site-wide banner takes its place"
+    },
+    {
+      "id": "steps-list-avatar",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The numbers of a steps block are 40 px circles in the primary container, like a list item's avatar"
+    },
+    {
+      "id": "outlined-text-field-icon",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The outlined text field's icons are 24 dp, as Material 3 prints"
+    },
+    {
+      "id": "lightbox-page-stays",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The page stays still behind the Lightbox as it opens and closes, and only the dark scrim fades"
+    },
+    {
+      "id": "reading-progress-md3-colors",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The reading progress bar in the header is now in your theme's primary color, with a track behind it, so it shows in dark mode too"
+    },
+    {
+      "id": "rich-tooltip-padding",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The rich tooltip has Material's padding, and the photo tooltip on the start screen stays 8 px inside the window"
+    },
+    {
+      "id": "search-widths",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The search view is between 360 and 720 dp wide, as Material 3 prints"
+    },
+    {
+      "id": "secondary-container-fab-color",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The secondary floating action button has the secondary container colour, as Material 3 prints"
+    },
+    {
+      "id": "svg-file-check",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The site check now fails on an SVG file with a script or a link to another site"
+    },
+    {
+      "id": "text-field-icon-gap",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The space between a text field's icon and its text is 16 dp, as Material 3 prints"
+    },
+    {
+      "id": "start-loading-skeleton",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The start screen shows placeholder cards while the dashboard loads, then fades the real widgets in"
+    },
+    {
+      "id": "text-bar-more-keyboard",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The text bar's More menu opens under its button and takes the focus when you open it with the keyboard"
+    },
+    {
+      "id": "block-section-type",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The text of a fixed page's section in the editor is drawn in body-medium, 14/20 px, as on the site"
+    },
+    {
+      "id": "slider-label-colour",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The value label above a slider handle is dark on a light page and light on a dark page"
+    },
+    {
+      "id": "toolbar-vibrant-colours",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The vibrant toolbar and its selected buttons have the colours and state layers Material 3 prints"
+    },
+    {
+      "id": "tonal-icon-button-icon-color",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Tonal and outlined icon buttons that switch on and off have the icon colours Material 3 prints"
+    },
+    {
+      "id": "brand-typeface",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Typography in Style lists the brand and plain typefaces, and each text style shows the one it uses"
+    },
+    {
+      "id": "colour-library-npm",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Updating to 0.19.9 needs npm once, because the colour library is now version 0.4: Morpheme shows the command to run"
+    },
+    {
+      "id": "publish-progress-top-bar",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "While your website publishes a save, a progress bar runs along the edge of the top bar. A site's header can show a bar that fills as the page scrolls"
+    },
+    {
+      "id": "reduced-motion-page-fade",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "With reduced motion on, a page fades out and the next page fades in"
+    },
+    {
+      "id": "color-scheme-2025",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Your site's colors now follow the 2025 version of Material 3's color algorithm, which changes the surface, container, outline and error colors, and the color schemes are now Tonal spot, Neutral, Vibrant and Expressive"
+    },
+    {
+      "id": "lightbox-zoom-double-tap",
+      "kind": "line",
+      "mark": "feature",
+      "text": "Zoom an image in the Lightbox with a double tap, a double click, a pinch, the + and - keys or the Zoom in and Zoom out buttons, and drag it to move it; a zoomed image is sharp"
+    },
+    {
+      "id": "lightbox-keep-large",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Zoomed in again, an image shows its sharp copy at once, without loading it again"
+    }
+  ]
+}

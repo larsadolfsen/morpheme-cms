@@ -19,7 +19,7 @@ There are two text field variants. Each reads the same data, so the variant you 
 ## When to use a text field
 
 1. Use a text field for a short value, such as a title or an email
-2. Use a [menu](../menu/overview.md) with a text field menu when the value comes from a list of choices
+2. Use a [text field menu](../menu/text-field-menu.md) when the value comes from a list of choices
 3. Use a [radio button](../radio-button/overview.md) or a [checkbox](../checkbox/overview.md) when the choices are few and should be visible
 4. Use a [slider](../slider/overview.md) for a value in a range
 
@@ -38,9 +38,9 @@ There are two text field variants. Each reads the same data, so the variant you 
 An outlined text field for a page's title:
 
 ```html
-<label class="mo-outlined-text-field">
-  <span class="mo-outlined-text-field__label">Title</span>
-  <input class="mo-outlined-text-field__input" name="name" value="Vegan lasagne">
+<label class="mo-text-field mo-text-field--outlined">
+  <span class="mo-text-field__label">Title</span>
+  <input class="mo-text-field__input" name="name" value="Vegan lasagne">
 </label>
 ```
 

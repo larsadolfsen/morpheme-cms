@@ -1,6 +1,0 @@
-{
-  "id": "remove-blur-placeholder",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "Images no longer show a blurred preview while they load; a skeleton shows instead"
-}

@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-list`, with `mo-block-list` on the block |
-| Variant classes | Standard list: none<br>Segmented list: `mo-is-segmented` |
+| Variant classes | Standard list: none<br>Segmented list: `mo-list--segmented` |
 | Tokens | `--mo-comp-list-*` |
 
 ## Markup
@@ -18,7 +18,7 @@ A list is a `ul`, named by the heading right above the block. A row with a `url`
 
 ```html
 <h2 id="features">Features</h2>
-<ul class="mo-list mo-is-not-prose mo-block-list" aria-labelledby="features">
+<ul class="mo-list mo-block-list" aria-labelledby="features">
   <li>
     <a class="mo-list__item-container mo-list__item-two-line" href="/speed/">
       <span class="mo-list__item-leading mo-list__item-leading-icon">…</span>
@@ -40,8 +40,9 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Read the block's `componentType` and each entry. See [Data](data.md)
 2. Render a `ul` with `mo-list` and `mo-block-list`, named by the heading right above the block with `aria-labelledby`
 3. Render each entry as an `li`, with an `a` element when it has a `url`
-4. Add `mo-is-segmented` for a segmented list
+4. Add `mo-list--segmented` for a segmented list
 5. Draw only what the entry has: leading media, label, supporting text, and trailing part
+6. Cut the supporting text off with CSS only, so the HTML keeps every line: set the block's `supportingTextLines` on the block as `--mo-comp-list-item-supporting-text-lines`, which the supporting text reads as its `line-clamp`. The default is `2`, and the label doesn't count. Use the three-line item class when a row has more than one line of supporting text or an overline
 
 ## Use a list in a theme
 

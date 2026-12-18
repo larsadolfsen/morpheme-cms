@@ -17,7 +17,7 @@ A divider that separates groups is an `hr` element. A divider that only decorate
 
 ```html
 <hr class="mo-divider">
-<hr class="mo-divider mo-is-vertical" aria-orientation="vertical">
+<hr class="mo-divider mo-divider--vertical" aria-orientation="vertical">
 ```
 
 ## Tokens
