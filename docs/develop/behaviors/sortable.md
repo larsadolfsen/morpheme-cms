@@ -23,7 +23,7 @@ function Items({ items, onChange }) {
 
 - One behavior for every list a person can reorder: the blocks of a page, the items of a list field, the links of a menu
 - Material 3 has no sortable component. It treats the order as the [dragged state](https://m3.material.io/foundations/interaction/states/overview) and the pick-up-and-move [gesture](https://m3.material.io/foundations/interaction/gestures) of a component that exists, so the behavior has no look of its own
-- A touch or a pen lifts a part with a [long press](long-press.md), and a mouse drags it by its handle
+- A person lifts a part by its handle, with a mouse, a touch, or a pen. A component that selects on a [long press](long-press.md) keeps the long press for selecting
 - Every drag has an alternative for one pointer: a move up and a move down button or menu item, so a person who can't drag still reorders
 - A component attaches it, and a block switches it on
 
@@ -31,7 +31,7 @@ function Items({ items, onChange }) {
 
 | Step | What happens |
 | :--- | :--- |
-| Lift | A long press on a touch or a pen, or a mouse that goes down on the part's handle and moves, lifts the part. The part rises to the dragged state and follows the pointer |
+| Lift | A pointer that goes down on the part's handle and moves lifts the part. The part rises to the dragged state and follows the pointer |
 | Drag | The part follows the pointer up and down. Near the top or the bottom edge of the list the list scrolls, with the same edge rule as the long press |
 | Target | A line shows the part the dragged one will go next to, above it or below it. Parts the dragged one may not pass, like a block a template locks, stop it before them |
 | Drop | Releasing moves the part to the place it was over. A cancel, or the Escape key, puts it back |
@@ -70,7 +70,7 @@ The dragged look comes from the component's own tokens, never from the behavior.
 
 ## Read more
 
-- [Long press](long-press.md), the behavior that lifts a part on a touch or a pen
+- [Long press](long-press.md), the behavior that selects a part on a touch or a pen
 - [List](../../components/list/overview.md), the component whose items a person can reorder
 - [Accessibility](../../foundations/accessibility.md), for what every part must keep
 - [Gestures](https://m3.material.io/foundations/interaction/gestures) in Material 3, for pick up and move
