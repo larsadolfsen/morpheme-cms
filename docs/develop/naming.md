@@ -40,7 +40,7 @@ Material 3 gives every component, variant, and token a name, and Morpheme uses i
 | `md.comp.rich-tooltip.subhead` | The class `mo-rich-tooltip__subhead` |
 | `md.comp.sheet.side` | The class `mo-sheet--side` on an element with `mo-sheet` |
 | `md.comp.button.filled` | The class `mo-button--filled` on an element with `mo-button`, and the tokens `--mo-comp-button-filled-*` |
-| `md.comp.outlined-card` | The class `mo-outlined-card`, and the tokens `--mo-comp-outlined-card-*` |
+| `md.comp.outlined-card` | The class `mo-card--outlined` on an element with `mo-card`, and the tokens `--mo-comp-outlined-card-*` |
 | `md.sys.color.primary` | The token `--mo-sys-color-primary` |
 | Filled card | The `componentType` value `FilledCard` |
 
@@ -59,9 +59,9 @@ A class follows [BEM](https://getbem.com/naming/), with the `mo-` prefix. BEM ha
 | Modifier | `mo-block--modifier` | A variant of a block or an element | `mo-button--filled` |
 
 - **Words:** each part is lowercase words joined by hyphens, like `mo-search-bar__trailing-icon`
-- **Block:** the component's Material 3 name, like `mo-nav-rail`. A variant that Material 3 gives a token set of its own, like the outlined card, is a block of its own: `mo-outlined-card`
+- **Block:** the component's Material 3 name, like `mo-nav-rail` and `mo-card`
 - **Modifier beside its block:** an element carries both classes, like `mo-sheet mo-sheet--side`, never `mo-sheet--side` alone
-- **Variants are modifiers:** filled, tonal, large, and outlined are `--filled`, `--tonal`, `--large`, and `--outlined`
+- **Variants are modifiers:** filled, tonal, large, and outlined are `--filled`, `--tonal`, `--large`, and `--outlined`. This holds when Material 3 gives a variant a token set of its own: the outlined card is `mo-card mo-card--outlined`, and its tokens keep the name `--mo-comp-outlined-card-*`
 - **No global state classes:** there are no `mo-is-*` or `mo-has-*` classes. A variant is a modifier, and a state is an attribute
 - **No names from a site:** a class never carries a page's, a site's, or a theme's name
 
