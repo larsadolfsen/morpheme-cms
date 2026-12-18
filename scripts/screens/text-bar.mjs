@@ -839,6 +839,7 @@ async function checkDiscardInBar(width) {
     const toggle = danger.locator('button.mo-list__item-expand-button');
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     const discard = danger.getByRole('button', { name: rowName, exact: true });
+    await discard.waitFor({ timeout: 5000 }).catch(() => {});
     if (!(await discard.count())) problems.push(`${at}: Danger has no ${rowName}`);
     else if (await discard.isDisabled()) problems.push(`${at}: ${rowName} is disabled though there is something to discard`);
     const geometry = await rows();
