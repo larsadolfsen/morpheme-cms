@@ -9,6 +9,10 @@ Simple code is code a reader already knows. Before you invent a structure, find 
 
 Sources by area stay as in `CLAUDE.md`: Modern Web Guidance for web code (skill `modern-web-guidance`), Material 3 for UI (skill `material-3`), the Google TypeScript Style Guide for names. This page covers how code is structured. Components are atomic: one job each, composed upward, no size cap (skill `decompose` for slices).
 
+## Layers
+
+The editor and the sites are built from one model: tokens, then components (fixed, Material 3), then blocks (built from one or more components), then layouts (Material 3's canonical layouts). Every site page and editor screen is a layout plus blocks, editor tools included. A setting marks whether a component or block is available on sites, never a separate editor-only code path. Reuse before you create. See [layers](../../../docs/develop/layers.md).
+
 ## Pick one
 
 | You need | Pattern | Real example |
