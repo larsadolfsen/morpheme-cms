@@ -220,13 +220,12 @@
 - [Navigation bar: Accessibility](components/navigation-bar/accessibility.md): What a navigation bar's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Vertical navigation items](components/navigation-bar/vertical.md): Vertical navigation items stack the icon over its label, and each destination is as wide as the others, across the bar
 - [Horizontal navigation items](components/navigation-bar/horizontal.md): Horizontal navigation items put the icon beside its label inside the active indicator, with the destinations centered in the bar with margins at the ends
-- [Navigation rail](components/navigation-rail/overview.md): A navigation rail is the sidebar: it holds the main destinations in a column at the side of the screen, like a site's main menu and an editor's navigation
+- [Navigation rail](components/navigation-rail/overview.md): A navigation rail holds the main destinations in a column at the side of the screen, like a site's main menu and an editor's navigation
 - [Navigation rail: Data](components/navigation-rail/data.md): What a navigation rail stores and reads: its names, values, and fields
 - [Navigation rail: Code](components/navigation-rail/code.md): The markup, classes, and tokens of a navigation rail, and how to use and extend them in an app or a theme
 - [Navigation rail: Accessibility](components/navigation-rail/accessibility.md): What a navigation rail's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column that shows each destination's icon above its label
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
-- [Sidebar](components/navigation-rail/expanded.md): The sidebar is the expanded navigation rail
 - [Navigation drawer](components/navigation-rail/expanded.md#as-a-block): There is no separate navigation drawer component; a block built on the expanded navigation rail takes its place, anywhere an editor puts it
 - [Sticky header](components/app-bar/overview.md#scroll-behavior): A sticky header, also called a pinned header, stays at the top of the window while the page scrolls, and a header can hide on scroll instead
 - [Progress indicator](components/progress-indicator/overview.md): A progress indicator shows how far a task has come, like an upload
@@ -243,7 +242,7 @@
 - [Search: Data](components/search/data.md): What the Search block stores, and what search reads
 - [Search: Code](components/search/code.md): The markup, classes, and tokens of a search, and how to use and extend them in an app or a theme
 - [Search: Accessibility](components/search/accessibility.md): What a search's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Side sheet](components/side-sheet/overview.md): A side sheet holds extra content at the side of the screen, like the sidebar beside a page's text
+- [Side sheet](components/side-sheet/overview.md): A side sheet holds extra content at the side of the screen, like the supporting pane beside a page's text
 - [Side sheet: Data](components/side-sheet/data.md): What a side sheet stores and reads: its names, values, and fields
 - [Side sheet: Code](components/side-sheet/code.md): The markup, classes, and tokens of a side sheet, and how to use and extend them in an app or a theme
 - [Side sheet: Accessibility](components/side-sheet/accessibility.md): What a side sheet's markup and keys do for people who use a screen reader, a keyboard, or larger text

@@ -23,7 +23,7 @@ The scaffold is the page's frame: bars at the top and bottom, rails at the edges
 | Panes region | `mo-scaffold__panes` | `main`, which grows to fill the space between the bars and the footer |
 | Pane | `mo-pane` | One pane |
 | Fixed pane | `mo-pane--fixed` | A pane whose width doesn't change with the space |
-| Supporting pane | `mo-pane--supporting` | A pane that supports the primary pane, like the sidebar |
+| Supporting pane | `mo-pane--supporting` | A pane that supports the primary pane, like a table of contents |
 
 The bars and rails are components with classes of their own: [app bar](../../../components/app-bar/code.md), [navigation rail](../../../components/navigation-rail/code.md), [navigation bar](../../../components/navigation-bar/code.md), and [footer](../../../components/footer/code.md).
 

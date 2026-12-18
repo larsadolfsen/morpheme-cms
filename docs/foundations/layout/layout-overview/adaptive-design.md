@@ -21,9 +21,9 @@ Morpheme designs mobile first. Compact is the base, and each change starts at a 
 
 | Strategy | What happens | Example |
 | :--- | :--- | :--- |
-| Show and hide | A pane enters or leaves as space changes | The sidebar shows beside the text from expanded |
+| Show and hide | A pane enters or leaves as space changes | The supporting pane shows beside the text from expanded |
 | Levitate | A pane floats or docks above the content | A [modal side sheet](../../../components/side-sheet/modal.md) or a [bottom sheet](../../../components/bottom-sheet/overview.md) |
-| Reflow | Panes move to a new place | The sidebar sits below the text on compact |
+| Reflow | Panes move to a new place | The supporting pane sits below the text on compact |
 
 See [Panes](../scaffold/panes.md) for how each is used.
 
@@ -38,7 +38,7 @@ A component adapts to the pane or container it's in, so the same component works
 
 ## Inside a component
 
-A component's layout follows its own container, because a sidebar or a pane makes a component narrower than the window.
+A component's layout follows its own container, because a supporting pane or a pane makes a component narrower than the window.
 
 - **Container queries:** a component uses `@container` for its own layout, and `@media` only for what depends on the window or the person, like `prefers-reduced-motion`
 - **Viewport units:** a height that depends on the window uses `dvh`, not `vh`, so a phone's address bar doesn't break it

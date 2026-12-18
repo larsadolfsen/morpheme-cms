@@ -13,7 +13,7 @@ Canonical layouts are tested starting points for a page's layout at every breakp
 | :--- | :--- | :--- |
 | [Feed](feed.md) | Browsing many pieces of content in a grid | A block of cards or a list on the column grid |
 | [List-detail](list-detail.md) | Picking an item from a long list and seeing its details | A collection page and its item pages |
-| [Supporting pane](supporting-pane.md) | Content that only means something beside the main content | The page's text and its sidebar |
+| [Supporting pane](supporting-pane.md) | Content that only means something beside the main content | The page's text and its supporting pane |
 
 ## Custom layouts
 
@@ -21,7 +21,7 @@ Build on a canonical layout, or layer scaffold parts. The levitate strategy puts
 
 ## Example
 
-A page that mixes two layouts: a feed of cards in the primary pane, and a sidebar as the supporting pane:
+A page that mixes two layouts: a feed of cards in the primary pane, and a supporting pane beside it:
 
 ```json
 {

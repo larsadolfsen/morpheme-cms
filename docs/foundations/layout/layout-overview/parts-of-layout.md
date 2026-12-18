@@ -45,7 +45,7 @@ Rulers are shared alignment lines: the margin, the title, and the start of the c
 
 ## Example
 
-A page with a header, a menu, a primary pane, and a sidebar, as the markup a theme renders. Each part sits in its own region:
+A page with a header, a menu, a primary pane, and a supporting pane, as the markup a theme renders. Each part sits in its own region:
 
 ```html
 <body class="mo-scaffold">

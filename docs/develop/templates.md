@@ -77,7 +77,7 @@ A template is something you place inside a page. A layout is the page that holds
 | `isBasedOn` | The template, as a reference like `{ "@id": "t4k8" }` |
 | `hasPart` | The local parts: blocks and text that replace the template's own on this copy, each a reference. Without any, every part follows the template |
 
-- **Where:** any text that places blocks can place a copy: a page, a post, an item, a layout, and the header, footer, and sidebar
+- **Where:** any text that places blocks can place a copy: a page, a post, an item, a layout, and the header, footer, and supporting pane
 - **Owner:** a copy belongs to the text that places it, and is archived with it. When a save leaves out a copy's line, the copy is archived too
 - **Several copies:** a page can have more than one copy, even of the same template, each with its own changes
 - **Who:** anyone who may edit the page may place a copy, change it only here, reset it, and unlink it
