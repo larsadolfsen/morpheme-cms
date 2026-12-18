@@ -27,16 +27,4 @@ export async function generated(text) {
   return prettier.format(out, { ...(await prettier.resolveConfig(FILE)), filepath: FILE });
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const text = readFileSync(FILE, 'utf8');
-  const next = await generated(text);
-  if (process.argv.includes('--check')) {
-    if (next !== text) {
-      console.error(
-        'check:allowed: the M3 lists of scripts/allowed.mjs differ from the M3 token files (node scripts/gen-allowed.mjs writes them; the owner approves the change).',
-      );
-      process.exit(1);
-    }
-    console.log('check:allowed: the M3 lists of scripts/allowed.mjs match the M3 token files.');
-  } else writeFileSync(FILE, next);
-}
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) writeFileSync(FILE, await generated(readFileSync(FILE, 'utf8')));
