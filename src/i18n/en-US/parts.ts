@@ -711,6 +711,12 @@ export const parts = {
         "The same pages down the side of a larger screen, narrow or wide. At the top the button that switches, and the screen's main action. Wide beside the content or over it, and perhaps gone entirely while it is narrow.",
       content: "The page's content stands here.",
       openRail: 'Open navigation',
+      levelHeadline: 'Messages',
+      levelBack: 'Back to Navigation',
+      levelOpens: 'Messages, with sub-pages',
+      levelItems: ['Inbox', 'Sent', 'Drafts'],
+      foldLabel: 'Sub-pages of Messages',
+      openModal: 'Open the modal rail',
       search:
         'The search field and what it opens: the field with the button back and the results that fit what is typed. A search view driven by the page also groups its results under a name, shows a key beside an item, and keeps one item that cannot be used now. The search bar can be a button that opens the view, and a group has its name over it (a category label). The divided style has one container with a line under the field; Material 3 Expressive says it is not recommended, so use the contained style unless you need it.',
       toolbar:
