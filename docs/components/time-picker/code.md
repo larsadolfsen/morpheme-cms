@@ -20,7 +20,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | Dial time picker: `mo-time-picker`<br>Input time picker: `mo-time-input`<br>Scroll time picker: `mo-time-picker` |
-| Variant classes | Scroll time picker: `mo-is-scroll` |
+| Variant classes | Scroll time picker: `mo-time-picker--scroll` |
 | Tokens | `--mo-comp-scroll-field-*`, `--mo-comp-time-input-*`, `--mo-comp-time-picker-*` |
 
 ## Markup
@@ -42,7 +42,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Render a `div` with `mo-time-input`, `role="group"`, and a name for an input time picker
 2. Give the hour, the minute, and AM or PM their own inputs, each with a name
-3. Use `mo-time-picker` for a dial, and `mo-time-picker` with `mo-is-scroll` for a scroll time picker
+3. Use `mo-time-picker` for a dial, and `mo-time-picker` with `mo-time-picker--scroll` for a scroll time picker
 4. Give the dial its value in `aria-valuetext`
 
 ## Use a time picker in a theme

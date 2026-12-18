@@ -21,7 +21,7 @@ A block or part built on the navigation rail keeps these guarantees when it foll
 4. Say in a destination's name when it opens a level
 
 ```html
-<nav class="mo-nav-rail mo-is-expanded" aria-label="Main menu">
+<nav class="mo-nav-rail mo-nav-rail--expanded" aria-label="Main menu">
   <a class="mo-nav-rail__item" href="/menu/" aria-current="page">Menu</a>
   <a class="mo-nav-rail__item" href="/contact/">Contact</a>
 </nav>

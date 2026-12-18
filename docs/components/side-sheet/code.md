@@ -8,8 +8,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-sheet` `mo-is-side` |
-| Variant classes | Standard side sheet: `mo-is-standard`<br>Modal side sheet: `mo-is-modal` |
+| Class | `mo-sheet` `mo-sheet--side` |
+| Variant classes | Standard side sheet: `mo-sheet--standard`<br>Modal side sheet: `mo-sheet--modal` |
 | Tokens | `--mo-comp-sheet-side-*` |
 
 ## Markup
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 A standard side sheet is an `aside` element, so it's a `complementary` landmark. A modal side sheet is a `dialog`:
 
 ```html
-<aside class="mo-sheet mo-is-side mo-is-standard" aria-labelledby="side-heading">…</aside>
+<aside class="mo-sheet mo-sheet--side mo-sheet--standard" aria-labelledby="side-heading">…</aside>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -27,8 +27,8 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Read the `sidebar` global and the text and blocks in `text`, in order. See [Data](data.md)
-2. Render an `aside` with `mo-sheet`, `mo-is-side`, and `mo-is-standard`, named by its heading with `aria-labelledby`
-3. Use a `dialog` with `mo-is-modal` for a modal side sheet, and open it with `showModal()`
+2. Render an `aside` with `mo-sheet`, `mo-sheet--side`, and `mo-sheet--standard`, named by its heading with `aria-labelledby`
+3. Use a `dialog` with `mo-sheet--modal` for a modal side sheet, and open it with `showModal()`
 4. Place the sheet beside the text on a wide screen, and after the text on a narrow one
 
 ## Use a side sheet in a theme

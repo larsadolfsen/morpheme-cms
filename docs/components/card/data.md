@@ -124,8 +124,8 @@ A card with a `text` opens a detail view when a visitor chooses it. The detail v
 - **Address:** the card is a link to the entry's own `url`, whose page shows the entry's media, headline, subhead, `text`, and buttons. An entry with a `text` and no `url` gets a page of its own, and that page's address is its `url`, so a card has one address for the dialog and for the link
 - **With JavaScript:** choosing the card loads the main content of that page and shows it in the dialog instead of leaving the page. This is one request when a visitor opens a card, and it's the only cost: the long text isn't in the page, so the page stays small
 - **Without JavaScript:** the link works as it is and opens the entry's page
-- **Compact window:** a [full-screen dialog](../dialog/full-screen.md)
-- **Medium window and wider:** a [basic dialog](../dialog/basic.md) over the page, which scrolls inside when the text is long
+- **At the compact breakpoint:** a [full-screen dialog](../dialog/full-screen.md)
+- **From the medium breakpoint up:** a [basic dialog](../dialog/basic.md) over the page, which scrolls inside when the text is long
 - **Content:** the entry's media at full size, its headline and subhead, its `text` as Markdown, and its buttons from `potentialAction`. A card with a `text` shows no buttons of its own, because it's one link, so the buttons sit in the detail view
 - **Close:** a close icon button in the dialog's header, and Escape. Focus returns to the card that opened it
 - **`moreText`:** in a block with `moreText`, a card with a `text` shows a text button with that label that opens the detail view the same way, and the card itself isn't a link

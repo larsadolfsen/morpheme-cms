@@ -6,7 +6,7 @@ A centered slider sets one value on either side of a center point, like a change
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-slider` `mo-is-centered` |
+| Class | `mo-slider` `mo-slider--centered` |
 | Tokens | `--mo-comp-slider-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A centered slider sets one value on either side of a center point, like a change
 The HTML of a centered slider:
 
 ```html
-<label class="mo-slider mo-is-centered">
+<label class="mo-slider mo-slider--centered">
   Contrast
   <input type="range" min="-1" max="1" step="0.1" value="0">
 </label>

@@ -7,16 +7,16 @@ A segmented list block, with `componentType: SegmentedList`, shows each entry as
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `SegmentedList` |
-| Class | `mo-list mo-is-segmented` |
+| Class | `mo-list mo-list--segmented` |
 | Tokens | `--mo-comp-list-*` |
 
 ## HTML
 
-Each row sits on a surface of its own, and the `ul` has `mo-is-segmented`. The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
+Each row sits on a surface of its own, and the `ul` has `mo-list--segmented`. The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
 
 ```html
 <h2 id="features">Features</h2>
-<ul class="mo-list mo-is-not-prose mo-is-segmented mo-block-list" aria-labelledby="features">
+<ul class="mo-list mo-list--segmented mo-block-list" aria-labelledby="features">
   <li>
     <a class="mo-list__item-container mo-list__item-two-line" href="/speed/">
       <span class="mo-list__item-leading mo-list__item-leading-icon">

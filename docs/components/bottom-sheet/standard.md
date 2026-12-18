@@ -6,7 +6,7 @@ A standard bottom sheet sits along the lower edge, and the page behind it still 
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-sheet` `mo-is-bottom` `mo-is-standard` |
+| Class | `mo-sheet` `mo-sheet--bottom` `mo-sheet--standard` |
 | Tokens | `--mo-comp-sheet-bottom-*` |
 
 ## Example
@@ -14,9 +14,9 @@ A standard bottom sheet sits along the lower edge, and the page behind it still 
 The HTML of a standard bottom sheet:
 
 ```html
-<div class="mo-sheet mo-is-bottom mo-is-standard" role="region" aria-label="Book">
-  <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
-  <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
+<div class="mo-sheet mo-sheet--bottom mo-sheet--standard" role="region" aria-label="Book">
+  <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+  <a class="mo-button mo-button--outlined" href="tel:+4512345678">Call</a>
 </div>
 ```
 

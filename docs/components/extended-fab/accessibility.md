@@ -17,7 +17,7 @@ An extended FAB you build or place keeps these guarantees when it follows these 
 3. Put the extended FAB after the content and before the footer
 
 ```html
-<a class="mo-extended-fab mo-is-small mo-is-primary-container" href="/book/">
+<a class="mo-extended-fab mo-extended-fab--small mo-extended-fab--primary-container" href="/book/">
   <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>

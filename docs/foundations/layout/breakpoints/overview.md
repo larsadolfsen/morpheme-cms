@@ -5,7 +5,7 @@ A breakpoint is a window width where a layout changes, and Morpheme has five: co
 - Design for breakpoints, not for devices
 - Compact is the base, and each change holds for every larger breakpoint
 - At each step ask what to reveal, divide, resize, reposition, and swap
-- A block, the header, the footer, the sidebar, and the menu each have `breakpoints`
+- A block, the header, the footer, the supporting pane, and the menu each have `breakpoints`
 
 ## The five breakpoints
 
@@ -75,9 +75,9 @@ A block that shows a list at compact, filled cards from medium, and a data table
 
 The data stays the same, because every component reads the same entries.
 
-## Header, footer, and sidebar
+## Header, footer, and supporting pane
 
-The header, footer, and sidebar globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that breakpoint up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
+The header, footer, and supporting pane globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that breakpoint up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
 
 ```json
 {
@@ -94,7 +94,7 @@ The header, footer, and sidebar globals, and the menu, have `breakpoints` too, w
 }
 ```
 
-The sidebar shows only on a layout that has `sidebar: true`. See [Layouts](../../../develop/content-types.md#layouts).
+The supporting pane shows only on a layout that has `sidebar: true`. See [Layouts](../../../develop/content-types.md#layouts).
 
 ## Read more
 

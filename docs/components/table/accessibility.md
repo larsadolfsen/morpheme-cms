@@ -21,7 +21,7 @@ A block or part built on the data table keeps these guarantees when it follows t
 
 ```html
 <div
-  class="mo-outlined-card mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
+  class="mo-card mo-card--outlined mo-block-table mo-block-table__grid"
   role="region"
   aria-label="Plans"
   tabindex="0"

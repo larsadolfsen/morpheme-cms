@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | Basic dialog: `mo-dialog`<br>Full-screen dialog: `mo-full-screen-dialog` |
+| Class | Basic dialog: `mo-dialog`<br>Full-screen dialog: `mo-dialog mo-dialog--full-screen` |
 | Variant classes | None |
 | Tokens | `--mo-comp-dialog-*`, `--mo-comp-full-screen-dialog-*` |
 
@@ -20,8 +20,8 @@ A dialog is a `dialog` element, named by its headline. A basic dialog has the `a
 <div class="mo-dialog" role="region" aria-label="Cookies">
   <p class="mo-dialog__headline">We use cookies</p>
   <div class="mo-dialog__actions">
-    <button type="button" class="mo-button mo-is-outlined">No, thanks</button>
-    <button type="button" class="mo-button mo-is-filled">Yes, thanks</button>
+    <button type="button" class="mo-button mo-button--outlined">No, thanks</button>
+    <button type="button" class="mo-button mo-button--filled">Yes, thanks</button>
   </div>
 </div>
 ```

@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-button` |
-| Variant classes | Elevated button: `mo-is-elevated`<br>Filled button: `mo-is-filled`<br>Tonal button: `mo-is-tonal`<br>Outlined button: `mo-is-outlined`<br>Text button: `mo-is-text` |
+| Variant classes | Elevated button: `mo-button--elevated`<br>Filled button: `mo-button--filled`<br>Tonal button: `mo-button--tonal`<br>Outlined button: `mo-button--outlined`<br>Text button: `mo-button--text` |
 | Tokens | `--mo-comp-button-elevated-*`, `--mo-comp-button-filled-*`, `--mo-comp-button-tonal-*`, `--mo-comp-button-outlined-*`, `--mo-comp-button-text-*` |
 
 ## Markup
@@ -17,8 +17,8 @@ Its names in the markup and the theme:
 A button with a `target` is an `a` element. A button that does something on the page, like a cookie banner's answer, is a `button` element:
 
 ```html
-<a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>
-<button type="button" class="mo-button mo-is-outlined">No, thanks</button>
+<a class="mo-button mo-button--filled" href="/buy/pro/">Buy Pro</a>
+<button type="button" class="mo-button mo-button--outlined">No, thanks</button>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -79,8 +79,8 @@ A new block can reuse the button's classes, so every theme styles it. A call to 
 
 ```html
 <div class="mo-block-call-to-action__actions">
-  <a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>
-  <a class="mo-button mo-is-text" href="/pricing/">Compare plans</a>
+  <a class="mo-button mo-button--filled" href="/buy/pro/">Buy Pro</a>
+  <a class="mo-button mo-button--text" href="/pricing/">Compare plans</a>
 </div>
 ```
 

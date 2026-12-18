@@ -21,8 +21,8 @@ A block or part built on the chip keeps these guarantees when it follows these r
 
 ```html
 <div class="mo-chip-set" role="group" aria-label="Tags">
-  <button class="mo-filter-chip" type="button" aria-pressed="true">recipes</button>
-  <button class="mo-filter-chip" type="button" aria-pressed="false">vegan</button>
+  <button class="mo-chip mo-chip--filter" type="button" aria-pressed="true">recipes</button>
+  <button class="mo-chip mo-chip--filter" type="button" aria-pressed="false">vegan</button>
 </div>
 ```
 
