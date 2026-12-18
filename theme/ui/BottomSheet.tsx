@@ -179,7 +179,7 @@ export default function BottomSheet({
         resizeLabel={standard ? resizeLabel : undefined}
         collapseLabel={standard ? collapseLabel : undefined}
         dragHandle={dragHandle}
-        handleLabel={standard ? (dragHandleLabel ?? '') : undefined}
+        handleLabel={standard ? (dragHandleLabel ?? '') : dragHandleLabel}
         expanded={shownState === 'half-expanded' || shownState === 'expanded'}
         raised={shownState !== 'hidden' && shownState !== startState(states)}
         standard={standard}

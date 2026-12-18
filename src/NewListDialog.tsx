@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { config } from '@site/editor';
-import { Button, Dialog, TextField, atLeastNow } from './ui';
+import { Button, Dialog, atLeastNow } from './ui';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import type { RepoFile } from './github';
 import { t } from './i18n';
@@ -59,8 +60,8 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
       id="new-list-name"
       label={t.ownList.name}
       value={label}
-      problem={problem || undefined}
-      onChange={(e) => (setLabel(e.target.value), setProblem(''))}
+      error={problem || undefined}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => (setLabel(e.target.value), setProblem(''))}
     />
   );
   const pane = usePane(
