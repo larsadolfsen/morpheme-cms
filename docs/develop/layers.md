@@ -1,0 +1,110 @@
+# Layers
+
+A site is built in four layers: a theme changes tokens, Morpheme's components read them, anyone builds blocks from the components, and editors, themes, and apps place the blocks
+
+A team block built from the card component, with the token it changes and the layout line that places it:
+
+```css
+/* The theme: changes a token, never a component */
+:root {
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
+```html
+<!-- The block: an app's markup, made of the card component's classes -->
+<ul class="mo-block-cards mo-block-team" aria-labelledby="team">
+  <li>
+    <a class="mo-filled-card mo-block-cards__card" href="/team/ada/">
+      <div class="mo-filled-card__body">
+        <div class="mo-filled-card__headline">Ada Lovelace</div>
+      </div>
+    </a>
+  </li>
+</ul>
+```
+
+```json
+{
+  "@type": "WebPage",
+  "@id": "p3k9w",
+  "url": "/about/",
+  "text": "## Team\n\n::block{#t7k2}"
+}
+```
+
+## Overview
+
+- Four layers: tokens, components, blocks, placement
+- Each layer builds on the one before it and never changes it
+- Components are fixed, and blocks are open: anyone can build a new one
+- A site never shows a raw component, only a block placed by someone
+
+## The four layers
+
+| Layer | What it is | Who changes it |
+| :--- | :--- | :--- |
+| Tokens | The `--mo-` values that give every component its color, shape, type, and motion. See [Design tokens](../foundations/design-tokens.md) | A theme, an app's block for its own elements, and a site's own `tokenValues` |
+| Components | Morpheme's own code for each Material 3 component, like the card, the button, and the navigation rail | Morpheme only. A theme, an app, and a site read them and never edit them |
+| Blocks | What a writer places: a block holds data, and it shows that data with components. See [Blocks](blocks.md) | Anyone builds one: Morpheme, a theme, or an app |
+| Placement | Where a block goes: in a page, a layout, a template, the header, the footer, or the supporting pane | An editor, a theme through its layouts and templates, and an app through the layouts and templates it ships |
+
+- **Down only:** a theme sets tokens and knows no block. A component knows no block either. A block uses components and sets tokens on its own class, and it never reaches into a component's own rules
+- **Components stay the same everywhere:** the same card looks the same wherever a block puts it, and the same in every theme except for the tokens
+- **Blocks are the open part:** a developer or an AI can build a block that looks nothing like Morpheme's own, as long as it draws with the components. Every theme then styles it, with no work from the block's author
+- **The editor draws the same components:** a block looks the same on the site and in the editor
+
+## What each layer may do
+
+| Layer | May | May not |
+| :--- | :--- | :--- |
+| A theme | Fill tokens. Ship layouts and templates that place blocks | Write a color, duration, or easing of its own. Name an app. Change a component's rules |
+| A component | Read tokens. Take its data from a block | Know a block, a theme, or an app. Place itself on a page |
+| A block | Draw with components. Set tokens on its own class. Name the layouts it may go on | Set a token on `:root`, `html`, or `body`. Hard-code a design value. Copy or override a component's own rules |
+| Placement | Put any block where its layouts allow, and save the result as a template | Place a component that no block wraps |
+
+The build enforces the block's side of this: it scopes a block's CSS to the block, refuses hard-coded design values, and refuses a rule on `:root`, `html`, or `body`. See [Override a token for a block](apps.md#override-a-token-for-a-block).
+
+## The page frame
+
+A theme draws one thing without a block: the page frame, which is the [scaffold](../foundations/layout/scaffold/overview.md) with its bars, rails, and panes. The frame has areas, and what fills each area is blocks:
+
+| Area | Filled with |
+| :--- | :--- |
+| The page's content | The page's `text` and its `::block` lines |
+| The header | Blocks that name the header, like Buttons and Search. See [Where a block may go](blocks.md#where-a-block-may-go) |
+| The footer | Blocks in the footer's `text` |
+| The supporting pane | Blocks |
+| Anything else a site shows, like a floating action button, a banner, or a dialog | A block, placed by an editor, a layout, a template, or an app |
+
+The frame isn't a block. A theme can arrange its areas differently at each breakpoint, and it adds no component to them that a block doesn't hold.
+
+## Build on the layers
+
+1. Read the component's Code tab for its classes and tokens, like the [card](../components/card/code.md)
+2. Build the block from the component's classes, and store its data as an `ItemList`. See [Build a block on the card](../components/card/code.md#build-a-block-on-the-card)
+3. Change a token for your block only, on its own class. See [Override a token for a block](apps.md#override-a-token-for-a-block)
+4. Name the layouts the block may go on. See [Where a block may go](blocks.md#where-a-block-may-go)
+5. Let people place it: in the editor, in a [template](templates.md) your app or theme ships, or in a [layout](content-types.md#layouts)
+
+If a block needs a look that no token reaches, define a token of its own and point it at a system or reference token. Don't copy the component's CSS into the block.
+
+## Read more
+
+- [Blocks](blocks.md), for how a block is stored and which components it can use
+- [Templates](templates.md), for placing blocks you reuse, and [Layouts](content-types.md#layouts), for placing blocks on every page of one kind
+- [Apps](apps.md), for what an app adds and how it changes tokens for its blocks
+- [Themes](themes.md), for what a theme changes
+- [Design tokens](../foundations/design-tokens.md), for how each token is named
+- [Scaffold](../foundations/layout/scaffold/overview.md), for the page frame
+- [Design tokens in Material 3](https://m3.material.io/foundations/design-tokens/overview), for the same split between tokens and components
+- [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/) by Brad Frost, for building larger parts from small ones
+- [Open–closed principle](https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle), for code that is open to building on and closed to changing
+
+## What's missing
+
+- Where a floating action button, a banner, and a dialog block may go, and whether each is a block of its own or a setting of the Buttons block
+
+## Open questions
+
+None.
