@@ -1,7 +1,8 @@
 import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
-import { IconButton, IconLink, MenuButton, SearchBarButton, TopAppBar, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import { IconButton, IconLink, MenuButton, TopAppBar, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import { SearchBarButton } from '@theme/ui/Search';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
 import { up } from './nav';
 import { moveTab, tabArrived, tabKeys } from './transitions';
@@ -103,11 +104,14 @@ export function PaletteBar({ className = '' }: { className?: string }) {
   return (
     <SearchBarButton
       label={t.palette.label}
-      open={open}
-      keys={ariaShortcut('Mod+K')}
       className={`mo-editor-palette-bar ${className}`}
-      onOpen={(button) => {
-        button.focus({ preventScroll: true });
+      aria-expanded={open}
+      aria-keyshortcuts={ariaShortcut('Mod+K')}
+      data-search-bar-button=""
+      data-keeps-block=""
+      onMouseDown={(e: MouseEvent) => e.preventDefault()}
+      onClick={(e: MouseEvent<HTMLButtonElement>) => {
+        e.currentTarget.focus({ preventScroll: true });
         openPalette();
       }}
     />

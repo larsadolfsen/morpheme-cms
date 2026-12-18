@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Screen from './Screen';
-import { Button, IconButton, listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote } from './ui';
+import { IconButton, listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote } from './ui';
+import Button from '@theme/ui/Button';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { fileKindOf, publicPath, typeOf } from './images';

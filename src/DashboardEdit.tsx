@@ -12,7 +12,8 @@ import { cardAt, moveBy, moveOnto } from './dashboardMoves.mjs';
 import type { RepoFile } from './github';
 import { SiteCard, SiteMenuDivider, siteCardClass } from './themeUi';
 import { Menu } from '@theme/ui/Menu';
-import { Button, IconButton, MenuItem } from './ui';
+import { IconButton, MenuItem } from './ui';
+import Button from '@theme/ui/Button';
 import { materialIcon } from './icon';
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; dashboard: StoredDashboard };

@@ -4,7 +4,6 @@ import { t } from './i18n';
 import { Example } from './PartsShown';
 import { AccountRow } from './AccountRow';
 import {
-  Button,
   MainDrawer,
   MainDrawerBack,
   MainDrawerFold,
@@ -14,6 +13,7 @@ import {
   MainDrawerSubitem,
   MenuButton,
 } from './ui';
+import Button from '@theme/ui/Button';
 import { materialIcon } from './icon';
 
 const { parts } = t.common;

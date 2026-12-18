@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ConnectedButtons } from './ui';
+import Button from '@theme/ui/Button';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import type { Env } from './App';
 import type { RepoFile } from './github';
 import { ThemeStoreScreen } from './ThemeStoreScreen';
@@ -13,16 +14,25 @@ export default function StoreSections({ env, files, section: opened }: { env: En
   const section = opened ?? chosen;
   const header = (
     <div className="mo-editor-list-lead">
-      <ConnectedButtons
+      <ButtonGroup
+        kind="connected"
         label={t.apps.sectionsLabel}
-        value={section}
-        options={SECTIONS.map((value) => ({ value, label: t.apps.sections[value] }))}
-        onChange={(next) => {
+        selection="required"
+        value={[section]}
+        onChange={([value]) => {
+          if (!value) return;
+          const next = value as Section;
           saveSection(undefined, next);
           setSection(next);
           if (opened) location.hash = `#${STORE_ROUTE}/${next}`;
         }}
-      />
+      >
+        {SECTIONS.map((value) => (
+          <Button key={value} kind="filled" value={value}>
+            {t.apps.sections[value]}
+          </Button>
+        ))}
+      </ButtonGroup>
     </div>
   );
   if (section === 'themes') return <ThemeStoreScreen env={env} header={header} />;

@@ -51,7 +51,8 @@ import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
 import { Menu } from '@theme/ui/Menu';
-import { atLeastNow, MenuDivider, MenuItem, Toolbar, ToolbarButton } from './ui';
+import Toolbar from '@theme/ui/Toolbar';
+import { atLeastNow, MenuDivider, MenuItem, ToolbarButton } from './ui';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
@@ -3439,7 +3440,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       <span className="mo-visually-hidden" role="status" aria-live="polite">
         {selecting ? t.text.blocksSelected(picked.places.length) : ''}
       </span>
-      <Toolbar ref={toolbar} label={t.text.tools} className="mo-editor-tools mo-editor-tools-bar">
+      <Toolbar ref={toolbar} label={t.text.tools} kind="docked" className="mo-editor-tools mo-editor-tools-bar">
         <div ref={slideRow} className="mo-editor-tools-slide">
           {plan.bar.context.length > 0 && (
             <div ref={contextBox} className="mo-editor-tools-context">

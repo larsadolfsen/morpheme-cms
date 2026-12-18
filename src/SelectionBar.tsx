@@ -1,5 +1,6 @@
 import type { ChangeEvent, ReactNode } from 'react';
-import { Button, IconButton, useAtLeast } from './ui';
+import { IconButton, useAtLeast } from './ui';
+import Button from '@theme/ui/Button';
 import Checkbox from '@theme/ui/Checkbox';
 import { t } from './i18n';
 import { materialIcon } from './icon';
@@ -44,7 +45,7 @@ export default function SelectionBar({
       ) : (
         <>
           {children}
-          <Button kind="text" icon={materialIcon('close')} onClick={onClose}>
+          <Button kind="text" icon="close" onClick={onClose}>
             {t.library.cancelSelection}
           </Button>
         </>

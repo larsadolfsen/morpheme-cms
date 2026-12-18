@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import type { Breakpoint } from '../lib/breakpoints.mjs';
 import { HEIGHT, MAX_WIDTH, MIN_WIDTH, SIZES, siteBreakpoints, sizeAt, widthOf } from './previewBreakpoints';
 import { BREAKPOINTS } from '../lib/breakpoints.mjs';
-import { ConnectedButtons } from './ui';
+import Button from '@theme/ui/Button';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import { SiteToolbar } from './themeUi';
 import { t } from './i18n';
 import { announce } from '../lib/announce';
@@ -104,15 +105,24 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
       <SiteToolbar label={t.preview.size} kind="docked" className="mo-editor-preview-bar">
         <div className="mo-editor-preview-sizes">
           <div className="mo-editor-preview-sizes-inner">
-            <ConnectedButtons
+            <ButtonGroup
+              kind="connected"
               label={t.preview.size}
-              value={size}
-              options={SIZES.map((s) => ({ value: s, label: `${t.preview.sizes[s]} ${Math.round(widthOf(s, at))}` }))}
-              onChange={(s: Breakpoint) => {
+              selection="required"
+              value={[size]}
+              onChange={([value]) => {
+                if (!value) return;
+                const s = value as Breakpoint;
                 setWidth(widthOf(s, at));
                 announce(`${t.preview.sizes[s]} ${Math.round(widthOf(s, at))}`);
               }}
-            />
+            >
+              {SIZES.map((s) => (
+                <Button key={s} kind="filled" value={s}>
+                  {`${t.preview.sizes[s]} ${Math.round(widthOf(s, at))}`}
+                </Button>
+              ))}
+            </ButtonGroup>
           </div>
         </div>
         <p className="mo-type-body-medium mo-editor-preview-width" data-preview-width>

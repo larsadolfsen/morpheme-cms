@@ -13,7 +13,6 @@ import {
 } from 'react';
 import {
   ArrowLink,
-  Button,
   ChipField,
   editorDatePickerTexts,
   FieldGroup,
@@ -42,6 +41,7 @@ import {
   type Pickable,
   atLeastNow,
 } from './ui';
+import Button from '@theme/ui/Button';
 import { SiteList, SiteListItem } from './themeUi';
 import Checkbox from '@theme/ui/Checkbox';
 import ChoiceGroup from '@theme/ui/ChoiceGroup';
@@ -910,7 +910,7 @@ export function ListInput({
         })}
       </SiteList>
       {canAdd && !(field.maxItems !== undefined && value.length >= field.maxItems) && (
-        <Button kind="text" icon={materialIcon('add')} className="mo-editor-field-add" onClick={add}>
+        <Button kind="text" icon="add" className="mo-editor-field-add" onClick={add}>
           {t.forms.addOne(field.singular ?? t.forms.item)}
         </Button>
       )}
@@ -1038,7 +1038,7 @@ export function MenuList({
                 {t.common.cancel}
               </Button>
               {!editing.fresh && (
-                <Button kind="text" icon={materialIcon('delete')} onClick={remove}>
+                <Button kind="text" icon="delete" onClick={remove}>
                   {t.common.remove}
                 </Button>
               )}
@@ -1117,7 +1117,7 @@ export function MenuList({
               done={editing.fresh ? t.forms.add : t.common.save}
               start={
                 !editing.fresh && (
-                  <Button kind="text" icon={materialIcon('delete')} onClick={remove}>
+                  <Button kind="text" icon="delete" onClick={remove}>
                     {t.common.remove}
                   </Button>
                 )
@@ -1136,7 +1136,7 @@ function AddItem({ field, sub = false, onClick }: { field: Field; sub?: boolean;
     <Button
       kind="text"
 
-      icon={materialIcon('add')}
+      icon="add"
       className={sub ? 'mo-editor-field-add-nested' : 'mo-editor-field-add-text'}
       onClick={onClick}
     >

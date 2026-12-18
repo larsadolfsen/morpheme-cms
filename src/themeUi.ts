@@ -90,7 +90,6 @@ export {
 export {
   default as SiteSearch,
   SearchBar as SiteSearchBar,
-  SearchBarButton as SiteSearchBarButton,
   SearchGroupLabel as SiteSearchGroupLabel,
   SearchView as SiteSearchView,
 } from '@theme/ui/Search';
