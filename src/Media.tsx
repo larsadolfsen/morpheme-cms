@@ -15,8 +15,6 @@ import {
   IconButton,
   Group,
   GroupTitle,
-  Checkbox,
-  TextField,
   listClass,
   SupportingText,
   SearchRow,
@@ -34,6 +32,8 @@ import {
   type Pickable,
   useScrollClearance,
 } from './ui';
+import TextField from '@theme/ui/TextField';
+import Checkbox from '@theme/ui/Checkbox';
 import type { Env } from './App';
 import type { RepoFile } from './github';
 import { fixedName, slugify } from './schema';

@@ -1,5 +1,7 @@
-import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { BottomSheet, Button, SheetBody, SheetTitle, SwitchRow, SupportingText, TextField, atLeastNow } from './ui';
+import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref, type ChangeEvent } from 'react';
+import { BottomSheet, Button, SheetBody, SheetTitle, SupportingText, atLeastNow } from './ui';
+import Switch from '@theme/ui/Switch';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import AddFieldMenu from './AddFieldMenu';
 import { kindNames } from './ownLists';
@@ -127,9 +129,9 @@ export default function OwnListSheet({
         label={t.ownList.name}
         value={label}
         disabled={busy}
-        onChange={(e) => setLabel(e.target.value)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setLabel(e.target.value)}
         onBlur={rename}
-        onKeyDown={(e) => isActionEnter(e) && (e.preventDefault(), rename())}
+        onKeyDown={(e: ChangeEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), rename())}
       />
       <div>
         <p className="mo-editor-subtitle-tight">{t.ownList.fields}</p>
@@ -147,14 +149,15 @@ export default function OwnListSheet({
                   if (own !== (f.label ?? '')) onChange(renameField(definition, f.id, own));
                 }}
               />
-              <SwitchRow
+              <Switch
                 label={t.ownList.shown}
-                selected={!off}
+                icons="both"
+                checked={!off}
                 disabled={busy}
-                onChange={(selected) =>
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   onChange(
-                    selected || heldBy(entries, f.id) > 0
-                      ? toggleField(definition, f.id, selected)
+                    e.target.checked || heldBy(entries, f.id) > 0
+                      ? toggleField(definition, f.id, e.target.checked)
                       : confirmDrop(definition, f.id, []).definition,
                   )
                 }
@@ -237,9 +240,9 @@ function FieldName({ kind, value, disabled, onSave }: { kind: string; value: str
       label={`${t.ownList.fieldName} (${kind.toLowerCase()})`}
       value={text}
       disabled={disabled}
-      onChange={(e) => setText(e.target.value)}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => setText(e.target.value)}
       onBlur={() => onSave(text)}
-      onKeyDown={(e) => isActionEnter(e) && (e.preventDefault(), onSave(text))}
+      onKeyDown={(e: ChangeEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), onSave(text))}
     />
   );
 }

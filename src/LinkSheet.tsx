@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import PagePicker, { type Group } from './PagePicker';
-import { Button, ConnectedButtons, BottomSheet, SheetActions, SheetBody, SheetTitle, TextField, atLeastNow } from './ui';
+import { Button, ConnectedButtons, BottomSheet, SheetActions, SheetBody, SheetTitle, atLeastNow } from './ui';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import { closeChanged } from './ask';
 import { t } from './i18n';
@@ -93,13 +94,13 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
         <TextField
           id="link-address"
           label={t.forms.address}
-          hint={t.text.linkAddressHint}
+          supporting={t.text.linkAddressHint}
           inputMode="url"
           autoCapitalize="off"
           autoCorrect="off"
           value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          onKeyDown={(e) => isActionEnter(e) && (e.preventDefault(), use())}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setAddress(e.target.value)}
+          onKeyDown={(e: ChangeEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), use())}
         />
       )}
     </>

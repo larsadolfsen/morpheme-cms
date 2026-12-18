@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactElement } from 'react';
-import { Button, EmptyNote, Notice, SearchBar, SupportingText, TextField } from './ui';
+import { useEffect, useState, type ReactElement, type ChangeEvent } from 'react';
+import { Button, EmptyNote, Notice, SearchBar, SupportingText } from './ui';
+import TextField from '@theme/ui/TextField';
 import { SiteImageTile } from './themeUi';
 import { t } from './i18n';
 import {
@@ -109,8 +110,8 @@ export default function MediaProviderPicker({
           type="password"
           autoComplete="off"
           value={key}
-          onChange={(e) => setKey(e.target.value)}
-          problem={keyProblem ?? undefined}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setKey(e.target.value)}
+          error={keyProblem ?? undefined}
         />
         <Button type="submit" disabled={!key.trim()}>
           {text.saveKey}

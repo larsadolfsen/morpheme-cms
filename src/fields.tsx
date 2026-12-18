@@ -1,13 +1,23 @@
-import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type ChangeEvent,
+} from 'react';
 import {
   ArrowLink,
   Button,
-  Checkbox,
   ChipField,
   FieldGroup,
   FoldItem,
   FoldList,
-  DatePicker,
   DateTimeField,
   FormField,
   type InField,
@@ -21,7 +31,6 @@ import {
   MultiChoice,
   SupportingText,
   PhoneField,
-  ChoiceGroup,
   Select,
   SheetActions,
   SheetBody,
@@ -30,14 +39,16 @@ import {
   SheetTitle,
   ShownValue,
   subListClass,
-  SwitchRow,
-  TextArea,
-  TextField,
   ProblemNote,
   type Pickable,
   ListItem,
   atLeastNow,
 } from './ui';
+import Checkbox from '@theme/ui/Checkbox';
+import ChoiceGroup from '@theme/ui/ChoiceGroup';
+import DatePicker from '@theme/ui/DatePicker';
+import Switch from '@theme/ui/Switch';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import type { Edit, Field, Relation, Template } from './schema';
 import type { SiteData } from '@site/editor';
@@ -59,7 +70,7 @@ import { iconColorOf, iconColorOptions } from './iconColor';
 import { choiceSample, sampleTextOf } from './choiceSamples';
 import { clean, fieldProblem, inPairs, inUse, newItem, phoneParts, phoneText, problemAt, type Around, type Problem } from './check';
 import { Icon, useAllIconNames, materialIcon } from './icon';
-import { t } from './i18n';
+import { locale, t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
 import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
@@ -311,6 +322,14 @@ function FieldControl({ field, value, onChange }: Props) {
     hint: fromLibrary ? t.media.altUsing : hintOf(field, text),
     limit: field.max,
   };
+  const textProps = {
+    label: field.label,
+    supporting: inField.hint,
+    limit: inField.limit,
+    error: wrong.problem,
+    invalid: !!wrong.invalid,
+    invalidText: wrong.invalid,
+  };
   let inside = false;
   let control;
 
@@ -318,9 +337,24 @@ function FieldControl({ field, value, onChange }: Props) {
     case 'boolean':
       if (field.toggle) {
         const on = value === true;
-        return <SwitchRow label={field.label} hint={hintOf(field)} selected={on} onChange={onChange} />;
+        return (
+          <Switch
+            label={field.label}
+            supporting={hintOf(field)}
+            icons="both"
+            checked={on}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
+          />
+        );
       }
-      return <Checkbox label={field.label} hint={hintOf(field)} checked={value === true} onChange={onChange} />;
+      return (
+        <Checkbox
+          label={field.label}
+          supporting={hintOf(field)}
+          checked={value === true}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
+        />
+      );
     case 'object':
       return (
         <FieldGroup label={field.label} hint={hintOf(field)}>
@@ -345,20 +379,30 @@ function FieldControl({ field, value, onChange }: Props) {
     case 'text':
       inside = true;
       control = (
-        <TextArea
+        <TextField
+          multiline
           id={id}
-          {...inField}
-          {...wrong}
+          {...textProps}
           rows={4}
           value={text}
           placeholder={fromLibrary ?? field.placeholder?.(context.site)}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e: ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
         />
       );
       break;
     case 'date':
       inside = true;
-      control = <DatePicker id={id} {...inField} value={text} onChange={onChange} />;
+      control = (
+        <DatePicker
+          id={id}
+          name={id}
+          label={field.label}
+          supporting={inField.hint}
+          value={text}
+          texts={{ locale, ...t.common.datePicker }}
+          onChange={onChange}
+        />
+      );
       break;
     case 'datetime':
       inside = true;
@@ -369,13 +413,12 @@ function FieldControl({ field, value, onChange }: Props) {
       control = (
         <TextField
           id={id}
-          {...inField}
-          {...wrong}
-          invalidFallback={t.check.notANumber}
+          {...textProps}
+          invalidText={wrong.invalid ?? t.check.notANumber}
           type="number"
           inputMode="numeric"
           value={text}
-          onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
         />
       );
       break;
@@ -402,10 +445,12 @@ function FieldControl({ field, value, onChange }: Props) {
       if (field.segments) {
         const shown = text || String(field.default ?? '');
         const sampleLabel = field.sample ? sampleTextOf(field.sample, around?.value, context) : undefined;
-        const choices = field.sample
-          ? offered.map((o) => ({ ...o, sample: choiceSample(field.sample!, o.value, { label: sampleLabel }) }))
-          : offered;
-        control = <ChoiceGroup label={field.label} value={shown} options={choices} dots={field.dots} labelHidden onChange={onChange} />;
+        const choices = offered.map((o) => ({
+          ...o,
+          icon: o.icon && <o.icon />,
+          sample: field.sample ? choiceSample(field.sample, o.value, { label: sampleLabel }) : undefined,
+        }));
+        control = <ChoiceGroup label={field.label} value={shown} choices={choices} dots={field.dots} labelHidden onChange={onChange} />;
         if (colored?.low)
           control = (
             <>
@@ -524,12 +569,11 @@ function FieldControl({ field, value, onChange }: Props) {
       control = (
         <TextField
           id={id}
-          {...inField}
-          {...wrong}
+          {...textProps}
           value={number}
           placeholder={fromLibrary ?? field.placeholder?.(context.site)}
           inputMode={field.digitsInPairs ? 'tel' : field.type === 'string' && field.name === 'email' ? 'email' : undefined}
-          onChange={(e) => {
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
             const typed = full(e.target.value);
             onChange(typed);
             if (field.phone && typed.trim()) setPickedCode(phoneParts(field, typed)[0]);
