@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { busyFor } from './busyAction.mjs';
-import { Button, EmptyNote, Group, GroupTitle, LeadingImage, SupportingText, ListItem, segmentedListClass } from './ui';
+import { Button, EmptyNote, Group, SupportingText, segmentedListClass } from './ui';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import { ringScoreOf, statementOf } from './themeAccessibility.mjs';
 import ScoreRing from './editor/components/ScoreRing';
@@ -26,7 +26,8 @@ import { askUpdate, DeveloperRow } from './AppList';
 import { StoreLicenseRows } from './Licenses';
 import { siteT, t } from './i18n';
 import { kindAndName } from './deploy';
-import { materialIcon } from './icon';
+import { safeImageSrc } from '../lib/safe-url.mjs';
+import { ListItem } from '@theme/ui/List';
 
 export const themeHref = (id: string) => `#appearance/themes/${id}`;
 
@@ -216,16 +217,17 @@ export function allThemes(catalog: ShownTheme[] | null | 'failed') {
 }
 
 export function ThemeRow({ of }: { of: ReturnType<typeof allThemes>[number] }) {
+  const icon = safeImageSrc(of.icon);
   return (
     <ListItem
       href={themeHref(of.id)}
-      leading={<LeadingImage src={of.icon} alt="" />}
+      leadingImage={icon ? { src: icon, alt: '' } : undefined}
       headline={of.name}
       supporting={t.library.themeByline(of.version, of.author)}
       truncate
       trailing={of.score === undefined ? undefined : <ScoreRing score={of.score} label={t.library.themeA11yScoreLabel(of.score)} />}
-      count={themeInstalled(of.id) && (themePending(of.id) ? t.apps.pending : t.apps.installed)}
-      arrow
+      trailingSupporting={themeInstalled(of.id) && (themePending(of.id) ? t.apps.pending : t.apps.installed)}
+      trailingIcon="keyboard_arrow_right"
     />
   );
 }
@@ -278,20 +280,20 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
           )}
           {images.length > 0 && (
             <section className="mo-editor-settings-section">
-              <GroupTitle>{t.library.themeLooks}</GroupTitle>
+              <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
               <ScreenshotCarousel label={t.library.themeLooks} images={images.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
             </section>
           )}
           {of.description && (
             <section className="mo-editor-settings-section">
-              <GroupTitle>{t.library.themeAbout}</GroupTitle>
+              <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
               <p className="mo-editor-settings-inset">{of.description}</p>
             </section>
           )}
           {of.highlights.length > 0 && (
             <Group title={t.library.themeHighlights}>
               {of.highlights.map((h) => (
-                <ListItem key={h} icon={materialIcon('check')} headline={h} />
+                <ListItem key={h} leadingIcon="check" headline={h} />
               ))}
             </Group>
           )}
@@ -300,7 +302,7 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
               {of.iconPacks.map((p) => (
                 <ListItem
                   key={p.id}
-                  icon={materialIcon('sentiment_satisfied')}
+                  leadingIcon="sentiment_satisfied"
                   headline={p.name}
                   supporting={t.library.iconPackByline(p.author, p.license)}
                   truncate

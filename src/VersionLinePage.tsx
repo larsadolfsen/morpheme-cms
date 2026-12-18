@@ -1,11 +1,12 @@
 import Screen from './Screen';
 import { CMS_ROUTE } from './CmsPage';
 import { ReleaseNotes } from './ReleaseNotes';
-import { ArrowLink, EmptyNote, Group, ListItem } from './ui';
+import { ArrowLink, EmptyNote, Group } from './ui';
 import { runningLine, runningNotes } from './bundledNotes';
 import { versionLines } from '../lib/releaseNotes.mjs';
 import { t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 const ArrowBack = materialIcon('arrow_back');
 const ArrowForward = materialIcon('arrow_forward');
@@ -52,7 +53,7 @@ export function EarlierVersions() {
           href={`#${CMS_ROUTE}/${line}`}
           headline={t.library.cmsVersion(line)}
           supporting={t.cms.versionCount(entries.length)}
-          arrow
+          trailingIcon="keyboard_arrow_right"
         />
       ))}
     </Group>

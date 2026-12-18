@@ -19,7 +19,7 @@ import { splitPicture } from '../lib/crop.mjs';
 import { useMediaPicker } from './Media';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
 import { savedOn, VersionNotice, VersionsButton, WithVersions, type ShownVersion } from './Versions';
-import { Button, CheckList, FoldSection, FormColumns, Group, Preview, FormHeading, SharePreview, Notice, ListItem } from './ui';
+import { Button, CheckList, FoldSection, FormColumns, Group, Preview, SharePreview, Notice } from './ui';
 import { SearchPreview } from './SearchPreview';
 import { searchedAs } from './googleResult.mjs';
 import { plain, SEO_FIELDS, seoRating, SHARE_FIELDS, sharedAs } from './seo';
@@ -27,6 +27,7 @@ import type { Env } from './App';
 import { capital, kindAndName, lower, nameOf, savedText } from './deploy';
 import { siteT, t } from './i18n';
 import { fileLabel, kindOf } from './FileView';
+import { ListItem } from '@theme/ui/List';
 
 type Props = {
   collection: FolderCollection | FilesCollection;
@@ -342,7 +343,7 @@ function Form({
               }
               side={
                 <>
-                  <FormHeading first>{t.forms.otherFields}</FormHeading>
+                  <h2 className="mo-type-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>
                   <FieldInput
                     field={{ name: 'path', label: t.forms.address, type: 'readonly' }}
                     value={dataFile!.view}
@@ -391,7 +392,7 @@ function Form({
                   key={u.path}
                   href={`#${u.path}`}
                   headline={u.name}
-                  arrow
+                  trailingIcon="keyboard_arrow_right"
                   {...(u.path.startsWith('files/')
                     ? { 'aria-label': fileLabel(kindOf(u.path), u.name) }
                     : /\.(json|md)$/i.test(u.name)

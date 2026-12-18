@@ -112,10 +112,6 @@
   .mo-editor-photo-credit {
     display: inline-flex;
   }
-  .mo-editor-photo-credit-tooltip:not([data-tooltip-open]) > .mo-tooltip {
-    visibility: hidden;
-    opacity: 0%;
-  }
   .mo-editor-blocked-notice {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
   }

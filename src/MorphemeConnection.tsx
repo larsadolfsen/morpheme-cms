@@ -1,4 +1,3 @@
-import { GroupTitle } from './ui';
 import { StoreConnectedRow } from './StoreConnectedRow';
 import { StoreConnectNotice } from './StoreConnectNotice';
 import { StoreRound, useStoreKey } from './StoreStatus';
@@ -19,7 +18,7 @@ function Connection({ again }: { again: () => void }) {
   if (!body) return null;
   return (
     <section className="mo-editor-group">
-      <GroupTitle>{t.cms.storeConnection}</GroupTitle>
+      <h2 className="mo-type-label-large mo-editor-group-title">{t.cms.storeConnection}</h2>
       <div className="mo-editor-inset">{body}</div>
     </section>
   );

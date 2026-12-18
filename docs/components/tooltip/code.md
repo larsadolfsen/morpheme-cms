@@ -7,10 +7,12 @@ The markup, classes, and tokens of a tooltip, and how to use and extend them in 
 The HTML of a plain tooltip on an icon button:
 
 ```html
-<button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Copy link" aria-describedby="tip-copy">
-  <svg aria-hidden="true">…</svg>
-</button>
-<span id="tip-copy" class="mo-tooltip mo-tooltip--plain" role="tooltip" popover="hint">Copy link</span>
+<span class="mo-tooltip__anchor" data-tooltip>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Copy link" aria-describedby="tip-copy">
+    <svg aria-hidden="true">…</svg>
+  </button>
+  <span id="tip-copy" class="mo-tooltip mo-tooltip--plain" role="tooltip" popover="manual">Copy link</span>
+</span>
 ```
 
 ## Names
@@ -25,10 +27,13 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A tooltip has the `tooltip` role, and the element it describes points to it with `aria-describedby`:
+A tooltip sits in a `mo-tooltip__anchor` with the element it describes. The anchor has `data-tooltip`, the tooltip has the `tooltip` role and `popover="manual"`, and the element points to it with `aria-describedby`. The theme's script shows and hides every tooltip, also one added to the page later, so there is nothing to call:
 
 ```html
-<button type="button" aria-describedby="tip-copy">…</button>
+<span class="mo-tooltip__anchor" data-tooltip>
+  <button type="button" aria-describedby="tip-copy">…</button>
+  <span id="tip-copy" class="mo-tooltip mo-tooltip--plain" role="tooltip" popover="manual">Copy link</span>
+</span>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -37,9 +42,11 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render the tooltip as an element with `mo-tooltip mo-tooltip--plain` or `mo-tooltip mo-tooltip--rich` and `role="tooltip"`
-2. Point to it from the element it describes with `aria-describedby`
-3. Show it on hover and on focus, and hide it with Escape
+1. Wrap the element in `mo-tooltip__anchor` with `data-tooltip`
+2. Render the tooltip inside the anchor, after the element, with `mo-tooltip mo-tooltip--plain` or `mo-tooltip mo-tooltip--rich`, `role="tooltip"` and `popover="manual"`
+3. Point to it from the element it describes with `aria-describedby`
+
+The theme shows it on hover, focus, and press and hold, and hides it on Escape. Write no script for it.
 
 ## Use a tooltip in a theme
 
