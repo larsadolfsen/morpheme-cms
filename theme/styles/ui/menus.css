@@ -313,6 +313,14 @@
       inset: 0 0.5rem 0.5rem var(--mo-comp-menu-submenu-gap, 0.25rem);
     }
   }
+  @supports (position-area: block-end) {
+    @media (width < 37.5rem) {
+      .mo-menu__submenu[popover] {
+        position-area: block-end span-inline-end;
+        inset: var(--mo-comp-menu-submenu-gap, 0.25rem) 0.5rem 0.5rem calc(var(--mo-comp-menu-submenu-gap, 0.25rem) * 4);
+      }
+    }
+  }
   .mo-menu__item-submenu,
   .mo-dropdown-menu {
     position: relative;
