@@ -15,7 +15,6 @@ export const parts = {
     imagePick: 'An image: a small one of it, the button that selects one, and the button that removes it when it may be left out.',
     expandRow:
       'Items in a frame that each expand to their fields, where the whole row opens and closes the item, and the actions beside the arrow stay their own buttons.',
-    foldList: 'Items in a frame that each expand to their fields, with the arrows and Remove beside them.',
     multiChoice:
       'Several selected from a list: the selected ones as chips, and the button that opens the sheet with all the choices. At the bottom of the sheet, a link to make a new one.',
     arrowLink: 'A link to another screen, with an arrow after it: under a field’s name, where it is edited.',
@@ -31,7 +30,7 @@ export const parts = {
     selectRow:
       'A row that can be selected: press and hold it, or tap its icon or image, and then tap more rows. A checkbox stands at the right of a row with an icon or image, and at the left of a row with only text. With a mouse the checkbox shows on the row you point at, and on every row once one is selected. A selected row has the selected color and rounder corners.',
     checkList:
-      'Things that were checked: a score from 0 to 100 in a ring, a red triangle by what could be better (which expands with how), and a green dot by what is fine.',
+      'Things that were checked: a score from 0 to 100 in a ring, a red mark by what could be better (with how to fix it under it), and a green mark by what is fine.',
     scoreRing:
       'A score from 0 to 100 in a small ring at the start of a row, in the colors of the ring of checked things: green from 90, orange from 50, else red.',
     menuRow:
