@@ -33,6 +33,8 @@ An installed app has an id, like `a4k9`, that the site's database assigns on its
 - **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy contract](#the-deploy-contract). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
+- **In use:** an app that is in use can't be removed, because that would break a page. It's in use while a page, layout, template, header, footer or sidebar holds one of its blocks, while a layout of the app has items, while a template the app brought has copies, or while another installed app lists it in `requires`. Turning an app off is the same, because its blocks would show nothing. Remove the usages first, or replace them with another block
+- **Usage:** the app's page in the editor lists every usage, each with a link to the page, layout, template or app, and the same list is available through the MCP server. The Remove button is off while the list isn't empty, and the list says what to change
 
 ## Content types from apps
 
@@ -211,7 +213,7 @@ An app adds a [template](templates.md) with a file in `templates/`: the template
 ```
 
 - **On install:** the site makes the template and its blocks as rows, with `@id`s its database assigns, and rewrites the `::block` lines to match. The install shows what the app adds, like its blocks and layouts
-- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. Removing the app leaves its templates, which are now the site's own, and a block of the app inside one shows nothing until the app is installed again. This is Morpheme's choice, so no page loses a part
+- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. A template the app brought counts as a [usage](#install) while it has copies, and a block of the app inside any template counts too, so the app can't be removed until they are gone. A template of the app with no copies is archived with the app, like the rest of its content
 - **Its blocks:** a template's blocks may be the app's own blocks or any other block. The app names the blocks it needs in `requires` when they come from another app
 - **Same for every app:** Morpheme's own apps use `templates/` like any other, with no extra permission and no other path
 - **Themes too:** a theme can ship templates the same way. See [Themes](themes.md#templates-from-a-theme)
