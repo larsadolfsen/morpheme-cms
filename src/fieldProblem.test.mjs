@@ -15,7 +15,7 @@ test('problemAt makes a field its own checks only through fieldProblem', () => {
 test('the editor gives a text field its fieldProblem as its validity and its line', () => {
   const fields = read('./fields.tsx');
   assert.match(fields, /fieldProblem\(field, value\)/);
-  assert.equal((fields.match(/\{\.\.\.wrong\}/g) ?? []).length, 3, 'the text, number and string fields are given it');
+  assert.equal((fields.match(/\{\.\.\.textProps\}/g) ?? []).length, 3, 'the text, number and string fields are given it');
   const text = read('../theme/ui/TextField.tsx');
   assert.match(text, /setCustomValidity\(invalid && invalidText \? invalidText : ''\)/);
 });

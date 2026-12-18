@@ -11,8 +11,9 @@ import {
 import { FORMATS, middleCrop, ratioOf } from '../lib/crop.mjs';
 import { closeChanged } from './ask';
 import { shownAt } from './images';
-import { ActionSheet, Button, IconButton, Slider, TopAppBar, useAtLeast } from './ui';
+import { ActionSheet, Button, IconButton, TopAppBar, useAtLeast } from './ui';
 import Chip from '@theme/ui/Chip';
+import Slider from '@theme/ui/Slider';
 import { useSheetBack } from './useSheetBack';
 import { t } from './i18n';
 import { safeImageSrc } from '../lib/safe-url.mjs';

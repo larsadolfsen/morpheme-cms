@@ -13,8 +13,6 @@ import {
   IconButton,
   Group,
   GroupTitle,
-  Checkbox,
-  TextField,
   listClass,
   SupportingText,
   SearchRow,
@@ -33,6 +31,8 @@ import {
 } from './ui';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
+import TextField from '@theme/ui/TextField';
+import Checkbox from '@theme/ui/Checkbox';
 import type { Env } from './App';
 import type { RepoFile } from './github';
 import { fixedName, slugify } from './schema';
@@ -53,7 +53,7 @@ import { kindAndName, savedText } from './deploy';
 import { locale, siteT, t } from './i18n';
 import { settings } from '../site/settings';
 import { useLongPress } from '@theme/behaviors/long-press/longPress';
-import { useSelection } from './useSelection';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { mediaDeletion } from './mediaDelete.mjs';
 import { AnyIcon, materialIcon } from './icon';
