@@ -649,10 +649,6 @@
   [data-move] .mo-editor-screen {
     animation: none;
   }
-
-  .mo-editor-reveal {
-    animation: editor-enter var(--mo-sys-motion-spring-fast-spatial);
-  }
 }
 
 /* The main drawer (MainDrawer in ui.tsx) is the theme's modal navigation drawer, so its enter and exit are the theme's too (navigation-drawer.css: it

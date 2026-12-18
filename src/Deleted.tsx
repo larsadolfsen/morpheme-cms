@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Screen from './Screen';
-import { Button, IconButton, listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote, ListItem } from './ui';
+import { IconButton, listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote } from './ui';
+import Button from '@theme/ui/Button';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { fileKindOf, publicPath, typeOf } from './images';
@@ -17,6 +18,7 @@ import { kindAndName, nameOf, savedText } from './deploy';
 import { config, siteName } from '@site/editor';
 import { locale, siteT, t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export const restorable = (c: Collection) => c.kind !== 'files' && !!c.deletable;
 

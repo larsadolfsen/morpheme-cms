@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConflictError, type RepoFile } from './github';
 import FormFrame, { useFormPages } from './FormFrame';
 import {
-  Button,
   ChipSet,
   ColorField,
   ColorSwatches,
@@ -15,14 +14,12 @@ import {
   FormField,
   Group,
   Label,
-  LeadingImage,
-  LinkButton,
   Notice,
   SupportingText,
-  ConnectedButtons,
   ProblemNote,
-  ListItem,
 } from './ui';
+import ButtonGroup from '@theme/ui/ButtonGroup';
+import Button from '@theme/ui/Button';
 import type { Env } from './App';
 import { savedText } from './deploy';
 import { colorProblems, lowContrast, MODES, withMaterialNames, type Colors as ColorsData, type Mode } from '../lib/colors';
@@ -53,8 +50,9 @@ import { colorFields, colorPairs, apps as siteApps } from './site';
 import { activeApps, appSettings, type SiteApp } from './apps';
 import { settingsRoute } from './AppList';
 import { splitPicture } from '../lib/crop.mjs';
-import { materialIcon } from './icon';
 import { ColorTokens } from './Tokens';
+import { safeImageSrc } from '../lib/safe-url.mjs';
+import { ListItem } from '@theme/ui/List';
 
 const names = colorFields.map((f) => f.name);
 export function colorsOf(files: RepoFile[]): ColorsData & { unreadable?: boolean } {
@@ -231,9 +229,9 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
           <Notice
             title={t.colors.pages.title}
             action={
-              <LinkButton kind="outlined" href={`#${FALLBACK_ROUTE}`}>
+              <Button kind="outlined" href={`#${FALLBACK_ROUTE}`}>
                 {t.colors.pages.showFallback}
-              </LinkButton>
+              </Button>
             }
           >
             {t.colors.pages.byApps(appNames)}
@@ -285,7 +283,7 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                       onChange: (color) => update((c) => withBaseColor(c, which, color)),
                     }))}
                   />
-                  <Button kind="outlined" icon={materialIcon('image')} onClick={fromImage}>
+                  <Button kind="outlined" icon="image" onClick={fromImage}>
                     {d.fromImage}
                   </Button>
                 </div>
@@ -332,12 +330,19 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                 </div>
               </FormField>
               <FormField label={d.contrast} hint={d.contrastHint}>
-                <ConnectedButtons<Contrast>
+                <ButtonGroup
+                  kind="connected"
                   label={d.contrast}
-                  value={choice.contrast}
-                  options={(Object.keys(CONTRASTS) as Contrast[]).map((c) => ({ value: c, label: d.contrasts[c] }))}
-                  onChange={(contrast) => setDynamic({ contrast })}
-                />
+                  selection="required"
+                  value={[choice.contrast]}
+                  onChange={([contrast]) => contrast && setDynamic({ contrast: contrast as Contrast })}
+                >
+                  {(Object.keys(CONTRASTS) as Contrast[]).map((c) => (
+                    <Button key={c} kind="filled" value={c}>
+                      {d.contrasts[c]}
+                    </Button>
+                  ))}
+                </ButtonGroup>
               </FormField>
             </section>
           }
@@ -432,16 +437,19 @@ function PageColors({ env, files, apps, mode }: { env: Env; files: RepoFile[]; a
       .join(' · ');
   const fromApp = pages?.filter((page) => page.app) ?? [];
   const own = pages?.filter((page) => !page.app) ?? [];
-  const row = (page: BuiltPage) => (
-    <ListItem
-      key={page.path}
-      leading={page.image && <LeadingImage src={shownAt(splitPicture(page.image).src)} />}
-      headline={nameAt(page.path)}
-      supporting={page.path}
-      truncate
-      trailing={<ColorSwatches colors={SHOWN.map((n) => page[mode][n])} label={p.swatches(t.colors[mode])} />}
-    />
-  );
+  const row = (page: BuiltPage) => {
+    const image = page.image ? safeImageSrc(shownAt(splitPicture(page.image).src)) : undefined;
+    return (
+      <ListItem
+        key={page.path}
+        leadingImage={image ? { src: image } : undefined}
+        headline={nameAt(page.path)}
+        supporting={page.path}
+        truncate
+        trailing={<ColorSwatches colors={SHOWN.map((n) => page[mode][n])} label={p.swatches(t.colors[mode])} />}
+      />
+    );
+  };
 
   return (
     <>
@@ -451,10 +459,10 @@ function PageColors({ env, files, apps, mode }: { env: Env; files: RepoFile[]; a
           <ListItem
             key={app.id}
             href={`#${settingsRoute(app) ?? `apps/${app.id}`}`}
-            icon={app.icon}
+            leadingIcon={<app.icon />}
             headline={app.label}
             supporting={chosen(app)}
-            arrow
+            trailingIcon="keyboard_arrow_right"
           />
         ))}
       </Group>

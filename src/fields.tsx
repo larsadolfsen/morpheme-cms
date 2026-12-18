@@ -13,12 +13,9 @@ import {
 } from 'react';
 import {
   ArrowLink,
-  Button,
   ChipField,
   editorDatePickerTexts,
   FieldGroup,
-  FoldItem,
-  FoldList,
   DateTimeField,
   FormField,
   type InField,
@@ -42,9 +39,10 @@ import {
   subListClass,
   ProblemNote,
   type Pickable,
-  ListItem,
   atLeastNow,
 } from './ui';
+import Button from '@theme/ui/Button';
+import { SiteList, SiteListItem } from './themeUi';
 import Checkbox from '@theme/ui/Checkbox';
 import ChoiceGroup from '@theme/ui/ChoiceGroup';
 import DatePicker from '@theme/ui/DatePicker';
@@ -75,6 +73,7 @@ import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
 import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
+import { ListItem } from '@theme/ui/List';
 
 export type Option = Pickable & { on?: { everywhere: boolean; pages: string[] }; text?: string; as?: string };
 export type { PageState } from './ui';
@@ -873,40 +872,45 @@ export function ListInput({
   return (
     <div>
       <Label hint={hintOf(field)}>{field.label}</Label>
-      <FoldList ref={list}>
-        {value.map((item, i) => (
-          <FoldItem
-            key={i}
-            title={title(item, i) || t.forms.empty}
-            open={open === i}
-            onToggle={() => setOpen(open === i ? null : i)}
-            tools={
-              <>
-                <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={title(item, i) || t.forms.empty} />
-                <IconButton
-                  icon={materialIcon('delete')}
-                  label={t.common.removeItem(title(item, i) || t.forms.empty)}
-                  onClick={() => remove(i)}
-                />
-              </>
-            }
-          >
-            <PathHere.Provider value={joined(path, i)}>
-              {field.field ? (
-                <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
-              ) : (
-                <FieldList
-                  fields={field.fields!}
-                  value={(item ?? {}) as Item}
-                  onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
-                />
+      <SiteList ref={list} kind="segmented" expand>
+        {value.map((item, i) => {
+          const name = title(item, i) || t.forms.empty;
+          return (
+            <SiteListItem
+              key={i}
+              expand
+              expandOpen={open === i}
+              expandToggle={{ label: name, onToggle: () => setOpen(open === i ? null : i), row: true }}
+              headline={name}
+              truncate
+              actions={
+                <>
+                  <MoveButtons index={i} length={value.length} onMove={(to) => move(i, to)} name={name} />
+                  <IconButton icon={materialIcon('delete')} label={t.common.removeItem(name)} onClick={() => remove(i)} />
+                </>
+              }
+            >
+              {open === i && (
+                <div className="mo-editor-rhythm-200">
+                  <PathHere.Provider value={joined(path, i)}>
+                    {field.field ? (
+                      <FieldInput field={field.field} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
+                    ) : (
+                      <FieldList
+                        fields={field.fields!}
+                        value={(item ?? {}) as Item}
+                        onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
+                      />
+                    )}
+                  </PathHere.Provider>
+                </div>
               )}
-            </PathHere.Provider>
-          </FoldItem>
-        ))}
-      </FoldList>
+            </SiteListItem>
+          );
+        })}
+      </SiteList>
       {canAdd && !(field.maxItems !== undefined && value.length >= field.maxItems) && (
-        <Button kind="text" icon={materialIcon('add')} className="mo-editor-field-add" onClick={add}>
+        <Button kind="text" icon="add" className="mo-editor-field-add" onClick={add}>
           {t.forms.addOne(field.singular ?? t.forms.item)}
         </Button>
       )}
@@ -1034,7 +1038,7 @@ export function MenuList({
                 {t.common.cancel}
               </Button>
               {!editing.fresh && (
-                <Button kind="text" icon={materialIcon('delete')} onClick={remove}>
+                <Button kind="text" icon="delete" onClick={remove}>
                   {t.common.remove}
                 </Button>
               )}
@@ -1113,7 +1117,7 @@ export function MenuList({
               done={editing.fresh ? t.forms.add : t.common.save}
               start={
                 !editing.fresh && (
-                  <Button kind="text" icon={materialIcon('delete')} onClick={remove}>
+                  <Button kind="text" icon="delete" onClick={remove}>
                     {t.common.remove}
                   </Button>
                 )
@@ -1132,7 +1136,7 @@ function AddItem({ field, sub = false, onClick }: { field: Field; sub?: boolean;
     <Button
       kind="text"
 
-      icon={materialIcon('add')}
+      icon="add"
       className={sub ? 'mo-editor-field-add-nested' : 'mo-editor-field-add-text'}
       onClick={onClick}
     >

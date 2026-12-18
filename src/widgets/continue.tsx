@@ -7,7 +7,8 @@ import { loadSavedTimes, saved } from '../savedTimes';
 import { latestEdits } from '../startView.mjs';
 import { startListOf, storedEdits } from '../startStorage';
 import { useStartData } from '../startData';
-import { ListItem, segmentedListClass } from '../ui';
+import { segmentedListClass } from '../ui';
+import { ListItem } from '@theme/ui/List';
 
 const SHOWN = 3;
 
@@ -40,16 +41,19 @@ export function ContinueWidget() {
       <h2 className="mo-type-title-medium mo-editor-widget-list-title">{t.library.continueTitle}</h2>
       {rows.length ? (
         <ul className={segmentedListClass}>
-          {rows.slice(0, SHOWN).map(({ edit, collection, file }) => (
-            <ListItem
-              key={edit.path}
-              href={`#${edit.path}`}
-              icon={icons[collection.id]}
-              headline={nameOf(collection, file)}
-              supporting={t.library.recentEdit(capital(collection.singular ?? collection.label), when(new Date(edit.at)))}
-              truncate
-            />
-          ))}
+          {rows.slice(0, SHOWN).map(({ edit, collection, file }) => {
+            const Icon = icons[collection.id];
+            return (
+              <ListItem
+                key={edit.path}
+                href={`#${edit.path}`}
+                leadingIcon={Icon && <Icon />}
+                headline={nameOf(collection, file)}
+                supporting={t.library.recentEdit(capital(collection.singular ?? collection.label), when(new Date(edit.at)))}
+                truncate
+              />
+            );
+          })}
         </ul>
       ) : (
         <p className="mo-type-body-medium mo-editor-widget-empty">{history ? t.library.continueEmpty : t.app.loading}</p>

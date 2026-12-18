@@ -520,6 +520,14 @@
     padding: 0 var(--mo-comp-list-expand-padding-inline, 1rem)
       var(--mo-comp-list-expand-body-padding-bottom, var(--mo-comp-list-expand-padding-block, 0.875rem));
   }
+  /* A row kept open by code (a div, not a details) is closed by its body's own size and content-visibility, which a transition can glide;
+     content-visibility keeps the closed body out of the tab order and the accessibility tree, as hidden did. */
+  div.mo-list__item-expand:not([open]) > .mo-list__item-expand-body {
+    block-size: 0;
+    padding-block-end: 0;
+    overflow-y: clip;
+    content-visibility: hidden;
+  }
   /* Opening and closing glide where the browser can animate ::details-content (else expand/script.ts does it); none with reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
     .mo-is-expand {
@@ -537,6 +545,13 @@
     }
     .mo-list__item-expand[open]::details-content {
       block-size: auto;
+    }
+    div.mo-list__item-expand > .mo-list__item-expand-body {
+      transition:
+        block-size var(--mo-sys-motion-spring-default-spatial),
+        padding-block-end var(--mo-sys-motion-spring-default-spatial),
+        content-visibility var(--mo-sys-motion-spring-default-spatial-duration);
+      transition-behavior: allow-discrete;
     }
   }
   @media (prefers-reduced-motion: reduce) {

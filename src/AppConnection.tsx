@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
-import { Button, GroupTitle, ListItem, segmentedListClass, SupportingText } from './ui';
+import { segmentedListClass, SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import type { SiteApp } from './apps';
 import { t } from './i18n';
+import { ListItem } from '@theme/ui/List';
 
 type State = { host: string; tools: string[]; auth: 'oauth' | 'token' | 'none'; connected: boolean; needsSignIn: boolean };
 
@@ -45,7 +47,7 @@ export default function AppConnection({ app }: { app: SiteApp }) {
   const ready = state.connected && !state.needsSignIn;
   return (
     <section className="mo-editor-group">
-      <GroupTitle>{t.apps.mcpConnectsTo(state.host)}</GroupTitle>
+      <h2 className="mo-type-label-large mo-editor-group-title">{t.apps.mcpConnectsTo(state.host)}</h2>
       <ul className={segmentedListClass}>
         <ListItem
           headline={ready ? t.apps.mcpConnected : state.needsSignIn ? t.apps.mcpNeedsSignIn : t.apps.mcpConnectsTo(state.host)}

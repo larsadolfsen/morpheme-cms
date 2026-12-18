@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import {
   ActionSheet,
-  Button,
   Choice,
   Filters,
   InputChip,
-  ListItem,
   Preview,
   SearchRow,
   BottomSheet,
@@ -15,12 +13,12 @@ import {
   EmptyNote,
   ProblemNote,
   SheetList,
-  SheetGroupTitle,
   IconButton,
   TopAppBar,
   atLeastNow,
   listClass,
 } from './ui';
+import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './check';
 import { BLOCK_PROBLEM, EditLink, FieldList, FieldPageSheet, useWrongField, WrongField } from './fields';
@@ -45,6 +43,7 @@ import { useSheetBack } from './useSheetBack';
 import { drop as dropCopy, keep as keepCopy, matches as copyMatches, take as takeCopy } from './sheetCopy.mjs';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export type EditFocus = 'alt';
 
@@ -616,8 +615,8 @@ export function useBlockDialog(
         <ul className={listClass}>
           <ListItem
             headline={t.media.crop.ratio}
-            count={String(values.format ?? '') || t.media.crop.original}
-            arrow
+            trailingSupporting={String(values.format ?? '') || t.media.crop.original}
+            trailingIcon="keyboard_arrow_right"
             onClick={async () => {
               const next = await cropView({
                 src: String(values.src),
@@ -733,13 +732,13 @@ export function useBlockDialog(
               {headings.map((h) => [
                 h.key && (
                   <li key={`heading-${h.key}`}>
-                    <SheetGroupTitle>{h.key}</SheetGroupTitle>
+                    <h3 className="mo-type-label-large mo-editor-sheet-group-title">{h.key}</h3>
                   </li>
                 ),
                 ...h.items.map((b) => (
                   <ListItem
                     key={b.type}
-                    icon={b.icon}
+                    leadingIcon={<b.icon />}
                     headline={b.label}
                     supporting={b.hint}
                     onClick={() => (b.type === IMAGE ? done({ type: IMAGE, props: {} }) : pick(b.type))}

@@ -4,7 +4,6 @@ import { ask } from './ask';
 import { CreateFab } from './CreateFab';
 import Screen from './Screen';
 import {
-  Button,
   InputChip,
   Choice,
   Group,
@@ -17,11 +16,11 @@ import {
   EmptyNote,
   SheetBody,
   ProblemNote,
-  ListItem,
   IconButton,
   atLeastNow,
   ChipSet,
 } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import type { Env } from './App';
@@ -38,6 +37,7 @@ import { backFrom } from './site';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { Icon, materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 function targetOf(typed: string): string {
   const text = typed.trim();
@@ -258,7 +258,14 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
         {problem && <ProblemNote>{problem}</ProblemNote>}
         <Group>
           {rows.map((r) => (
-            <ListItem key={r.tab} href={`#${TAB_ROUTES[r.tab]}`} icon={r.icon} headline={r.label} count={r.count} arrow />
+            <ListItem
+              key={r.tab}
+              href={`#${TAB_ROUTES[r.tab]}`}
+              leadingIcon={<r.icon />}
+              headline={r.label}
+              trailingSupporting={r.count}
+              trailingIcon="keyboard_arrow_right"
+            />
           ))}
         </Group>
       </Screen>
@@ -297,18 +304,12 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
         {m ? t.redirects.missing.sendOn : t.common.save}
       </Button>
       {m && (
-        <Button kind="outlined" icon={materialIcon('close')} disabled={saving} onClick={() => drop(m.path)}>
+        <Button kind="outlined" icon="close" disabled={saving} onClick={() => drop(m.path)}>
           {t.redirects.missing.forget}
         </Button>
       )}
       {!editing.isNew && (
-        <Button
-          kind="outlined"
-          icon={materialIcon('delete')}
-          busy={running === 'delete'}
-          disabled={saving}
-          onClick={() => remove(editing.from)}
-        >
+        <Button kind="outlined" icon="delete" busy={running === 'delete'} disabled={saving} onClick={() => remove(editing.from)}>
           {t.redirects.deleteRedirect}
         </Button>
       )}
