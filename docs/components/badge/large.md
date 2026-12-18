@@ -6,7 +6,7 @@ A large badge holds a count or a short label of up to four characters, like 999+
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-badge` `mo-is-large` |
+| Class | `mo-badge` `mo-badge--large` |
 | Tokens | `--mo-comp-badge-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A large badge holds a count or a short label of up to four characters, like 999+
 The HTML of a large badge:
 
 ```html
-<span class="mo-badge mo-is-large" aria-hidden="true">999+</span>
+<span class="mo-badge mo-badge--large" aria-hidden="true">999+</span>
 ```
 
 ## Tokens

@@ -18,7 +18,7 @@ A block or part built on the checkbox keeps these guarantees when it follows the
 4. Use one tab stop for each checkbox
 
 ```html
-<label class="mo-checkbox mo-is-error">
+<label class="mo-checkbox">
   <input type="checkbox" name="terms" aria-invalid="true" aria-describedby="terms-error">
   I accept the terms
 </label>

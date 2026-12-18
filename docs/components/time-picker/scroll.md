@@ -6,7 +6,7 @@ A scroll time picker sets the hour and minute in columns you scroll, inline in a
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-time-picker` `mo-is-scroll` |
+| Class | `mo-time-picker` `mo-time-picker--scroll` |
 | Tokens | `--mo-comp-scroll-field-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A scroll time picker sets the hour and minute in columns you scroll, inline in a
 The HTML of a scroll time picker:
 
 ```html
-<div class="mo-time-picker mo-is-scroll" role="group" aria-label="Publish at">
+<div class="mo-time-picker mo-time-picker--scroll" role="group" aria-label="Publish at">
   <div class="mo-scroll-field" role="spinbutton" aria-label="Hour" aria-valuenow="9" aria-valuemin="0" aria-valuemax="23" tabindex="0">09</div>
   <div class="mo-scroll-field" role="spinbutton" aria-label="Minute" aria-valuenow="30" aria-valuemin="0" aria-valuemax="59" tabindex="0">30</div>
 </div>

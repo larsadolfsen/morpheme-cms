@@ -6,7 +6,7 @@ A collapsed navigation rail is a narrow column that shows each destination's ico
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-nav-rail` `mo-is-collapsed` |
+| Class | `mo-nav-rail` `mo-nav-rail--collapsed` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-collapsed-*`, `--mo-comp-nav-rail-item-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A collapsed navigation rail is a narrow column that shows each destination's ico
 The HTML of a collapsed navigation rail:
 
 ```html
-<nav class="mo-nav-rail mo-is-collapsed" aria-label="Editor">
+<nav class="mo-nav-rail mo-nav-rail--collapsed" aria-label="Editor">
   <a class="mo-nav-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
 </nav>
 ```

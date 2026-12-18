@@ -28,8 +28,8 @@ The footer is a `footer` element, so it's the page's `contentinfo` landmark. Eac
     </ul>
   </nav>
   <div class="mo-footer__bottom">
-    <button type="button" class="mo-button mo-is-text">Cookie settings</button>
-    <div class="mo-button-group mo-is-connected" role="radiogroup" aria-label="Color scheme">…</div>
+    <button type="button" class="mo-button mo-button--text">Cookie settings</button>
+    <div class="mo-button-group mo-button-group--connected" role="radiogroup" aria-label="Color scheme">…</div>
   </div>
 </footer>
 ```

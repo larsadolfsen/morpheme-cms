@@ -7,7 +7,7 @@ A small app bar, with `componentType: SmallAppBar`, has the title on the same ro
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `SmallAppBar` |
-| Class | `mo-app-bar` `mo-is-small` |
+| Class | `mo-app-bar` `mo-app-bar--small` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-small-*` |
 
 ## HTML
@@ -15,13 +15,13 @@ A small app bar, with `componentType: SmallAppBar`, has the title on the same ro
 The site renders it as this HTML:
 
 ```html
-<header class="mo-app-bar mo-is-small">
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+<header class="mo-app-bar mo-app-bar--small">
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
     <svg aria-hidden="true">…</svg>
   </button>
   <a class="mo-app-bar__headline" href="/">Harbor Café</a>
   <div class="mo-app-bar__trailing">
-    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
+    <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
   </div>
 </header>
 ```

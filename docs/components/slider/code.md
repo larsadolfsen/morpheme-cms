@@ -20,7 +20,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-slider` |
-| Variant classes | Standard slider: none, the default<br>Centered slider: `mo-is-centered`<br>Range slider: none, the default |
+| Variant classes | Standard slider: none, the default<br>Centered slider: `mo-slider--centered`<br>Range slider: none, the default |
 | Tokens | `--mo-comp-slider-*` |
 
 ## Markup
@@ -38,7 +38,7 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Render an `input` of type `range` with `min`, `max`, and `value`, inside a `label` with `mo-slider`
-2. Add `mo-is-centered` for a centered slider
+2. Add `mo-slider--centered` for a centered slider
 3. Use a `fieldset` with `mo-slider__range` and two inputs for a range slider, each with its own name
 
 ## Use a slider in a theme

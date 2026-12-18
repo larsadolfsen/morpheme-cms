@@ -41,7 +41,7 @@ A FAB has a container and an icon. Its name is not drawn, but it is always there
 A FAB that makes a new page:
 
 ```html
-<button type="button" class="mo-fab mo-is-primary-container" aria-label="New page">
+<button type="button" class="mo-fab mo-fab--primary-container" aria-label="New page">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

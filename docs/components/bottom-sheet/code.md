@@ -8,8 +8,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-sheet` `mo-is-bottom` |
-| Variant classes | Standard bottom sheet: `mo-is-standard`<br>Modal bottom sheet: `mo-is-modal` |
+| Class | `mo-sheet` `mo-sheet--bottom` |
+| Variant classes | Standard bottom sheet: `mo-sheet--standard`<br>Modal bottom sheet: `mo-sheet--modal` |
 | Tokens | `--mo-comp-sheet-bottom-*` |
 
 ## Markup
@@ -27,7 +27,7 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Read the promotion global and its `componentType`. See [Data](data.md)
-2. Render a `div` named with `aria-label` and `mo-sheet`, `mo-is-bottom`, `mo-is-standard`, or a `dialog` with `mo-is-modal` for a modal bottom sheet
+2. Render a `div` named with `aria-label` and `mo-sheet`, `mo-sheet--bottom`, `mo-sheet--standard`, or a `dialog` with `mo-sheet--modal` for a modal bottom sheet
 3. Add a drag handle as a `button` with a name, and let Space or Enter change the sheet's height
 4. Open a modal sheet with `showModal()`, and place a standard one after the page's content
 

@@ -6,7 +6,7 @@ A medium FAB is a floating action button 80 pixels square, with a 28-pixel icon
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-fab` `mo-is-medium` |
+| Class | `mo-fab` `mo-fab--medium` |
 | Tokens | `--mo-comp-fab-medium-*`, `--mo-comp-fab-primary-container-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A medium FAB is a floating action button 80 pixels square, with a 28-pixel icon
 The HTML of a medium FAB:
 
 ```html
-<button type="button" class="mo-fab mo-is-medium mo-is-primary-container" aria-label="New page">
+<button type="button" class="mo-fab mo-fab--medium mo-fab--primary-container" aria-label="New page">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

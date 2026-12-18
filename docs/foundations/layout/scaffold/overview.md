@@ -22,15 +22,15 @@ The scaffold is the page's frame: bars at the top and bottom, rails at the edges
 | Scaffold | `mo-scaffold` | `body`, a column at least as tall as the window (`min-block-size: 100dvh`) |
 | Panes region | `mo-scaffold__panes` | `main`, which grows to fill the space between the bars and the footer |
 | Pane | `mo-pane` | One pane |
-| Fixed pane | `mo-is-fixed` | A pane whose width doesn't change with the space |
-| Supporting pane | `mo-is-supporting` | A pane that supports the primary pane, like the sidebar |
+| Fixed pane | `mo-pane--fixed` | A pane whose width doesn't change with the space |
+| Supporting pane | `mo-pane--supporting` | A pane that supports the primary pane, like the sidebar |
 
 The bars and rails are components with classes of their own: [app bar](../../../components/app-bar/code.md), [navigation rail](../../../components/navigation-rail/code.md), [navigation bar](../../../components/navigation-bar/code.md), and [footer](../../../components/footer/code.md).
 
 1. Render the page as a `body` with `mo-scaffold`
 2. Put the app bar first, so it frames the page, and the footer last
 3. Render a `main` with `mo-scaffold__panes`, and put each pane in it as an element with `mo-pane`
-4. Give the first pane the page's text. Give a pane that supports it `mo-is-supporting`, and `mo-is-fixed` when its width is set
+4. Give the first pane the page's text. Give a pane that supports it `mo-pane--supporting`, and `mo-pane--fixed` when its width is set
 5. Make each pane a container (`container-type: inline-size`), so its components adapt to the pane, not the window
 6. Put a rail beside `main`, in the same order a person reads
 
@@ -40,8 +40,8 @@ A scaffold with a collapsed navigation rail and one pane:
 
 ```html
 <body class="mo-scaffold">
-  <header class="mo-app-bar mo-is-small">…</header>
-  <nav class="mo-nav-rail mo-is-collapsed" aria-label="Main">…</nav>
+  <header class="mo-app-bar mo-app-bar--small">…</header>
+  <nav class="mo-nav-rail mo-nav-rail--collapsed" aria-label="Main">…</nav>
   <main class="mo-scaffold__panes">
     <article class="mo-pane">…</article>
   </main>

@@ -38,7 +38,7 @@ A large badge with a count on a navigation item:
 ```html
 <a class="mo-nav-rail__item" href="/editor/comments/">
   <svg aria-hidden="true">…</svg>
-  <span class="mo-badge mo-is-large" aria-hidden="true">3</span>
+  <span class="mo-badge mo-badge--large" aria-hidden="true">3</span>
   Comments<span class="mo-visually-hidden">, 3 new</span>
 </a>
 ```

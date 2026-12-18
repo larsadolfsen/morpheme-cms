@@ -39,9 +39,9 @@ Each variant comes in standard or vibrant colors. Vibrant is the token file `md.
 A docked toolbar:
 
 ```html
-<div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-  <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
-  <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
+<div class="mo-toolbar mo-toolbar--docked" role="toolbar" aria-label="Book">
+  <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+  <a class="mo-button mo-button--outlined" href="tel:+4512345678">Call</a>
 </div>
 ```
 

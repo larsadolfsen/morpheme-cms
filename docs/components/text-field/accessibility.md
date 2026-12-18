@@ -20,9 +20,9 @@ A block or part built on the text field keeps these guarantees when it follows t
 4. Give a trailing icon button its own name
 
 ```html
-<label class="mo-outlined-text-field">
-  <span class="mo-outlined-text-field__label">Title</span>
-  <input class="mo-outlined-text-field__input" name="name" value="Vegan lasagne">
+<label class="mo-text-field mo-text-field--outlined">
+  <span class="mo-text-field__label">Title</span>
+  <input class="mo-text-field__input" name="name" value="Vegan lasagne">
 </label>
 ```
 

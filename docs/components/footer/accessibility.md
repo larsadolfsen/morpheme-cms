@@ -31,8 +31,8 @@ A block or part built on the footer keeps these guarantees when it follows these
     </ul>
   </nav>
   <div class="mo-footer__bottom">
-    <button type="button" class="mo-button mo-is-text">Cookie settings</button>
-    <div class="mo-button-group mo-is-connected" role="radiogroup" aria-label="Color scheme">…</div>
+    <button type="button" class="mo-button mo-button--text">Cookie settings</button>
+    <div class="mo-button-group mo-button-group--connected" role="radiogroup" aria-label="Color scheme">…</div>
   </div>
 </footer>
 ```
