@@ -2,4 +2,4 @@
 '@morphemecms/cms': patch
 ---
 
-The create and booking buttons no longer flicker when you change scroll direction.
+The create button no longer flicker when you change scroll direction.
