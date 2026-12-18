@@ -144,6 +144,11 @@ jobs:
       # and the feature level skips the starter jobs; so every pull request, at every level, checks the pin here.
       - name: The starter pins the package's version
         run: node scripts/starter.mjs --check
+      - name: The known lists only shrink
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: node scripts/check-known-shrink.mjs "origin/$BASE"
       # The language, tokens, colours and rules, the unit tests and the package's types (npm run check without Prettier and the build).
       - run: npm run check:source
       - name: The demo built (a docs-only pull request has no build to take)
