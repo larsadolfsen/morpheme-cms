@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, normalize, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
 import { PUBLIC_IMPORTS, SANDBOX_IMPORTS, publicImportOf, stripQuery } from '../lib/public-imports.mjs';
@@ -7,6 +7,9 @@ import { PUBLIC_IMPORTS, SANDBOX_IMPORTS, publicImportOf, stripQuery } from '../
 const here = fileURLToPath(new URL('..', import.meta.url));
 const CMS = '@morphemecms/cms';
 const CODE = /\.(tsx?|jsx?|mjs|astro)$/;
+const EDITOR_FOLDER = 'src/editor/';
+const SITE_ROOTS = [/^theme\//, /^src\/standard\//, /^src\/i18n\//, /^site\//, /^src\/(icon|iconColor|when|blocks)\.tsx?$/];
+const RESOLVE_EXTENSIONS = ['', '.ts', '.tsx', '.mjs', '.js', '.astro', '/index.ts', '/index.tsx', '/index.mjs'];
 
 const walk = (dir) =>
   existsSync(dir)
@@ -105,15 +108,66 @@ export function problemsOf(dir, kind, rel = dir) {
   const found = [];
   for (const file of walk(dir).filter((f) => CODE.test(f) && !/\.test\.[a-z]+$/.test(f) && !f.includes('/fixtures/'))) {
     const name = relative(dir, file);
+    const editorSide = kind === 'app' && (name === 'editor.ts' || name.startsWith('editor/'));
     const sandboxed = kind === 'app' && (/^hooks\//.test(name) || /^after-build\.[a-z]+$/.test(name));
     for (const { spec, line } of specifiers(readFileSync(file, 'utf8'), file)) {
       const at = { file: `${rel}/${name}`.replace(/^\.\//, ''), line, spec };
       if (spec.startsWith('virtual:')) found.push({ kind: 'virtual', ...at });
+      else if (spec.startsWith(`${CMS}/${EDITOR_FOLDER}`) && !editorSide) found.push({ kind: 'editor', ...at });
       else if (sandboxed) {
         if (!(spec.startsWith('.') || spec === '@app/self' || SANDBOX_IMPORTS.includes(stripQuery(spec))))
           found.push({ kind: 'sandbox', ...at });
       } else if ((spec === CMS || spec.startsWith(CMS + '/')) && !publicImportOf(spec))
         found.push({ kind: 'outside', ...at, near: nearest(spec) });
+    }
+  }
+  return found;
+}
+
+/**
+ * The files of the CMS that site code reaches by imports and that sit in `src/editor/`: `[{ kind: 'editor-folder', file, line, spec, root }]`.
+ * Site code is the closure of `SITE_ROOTS`; `root` is the file it was reached from.
+ * @param {string} base the repository root
+ */
+export function editorFolderProblems(base) {
+  const files = new Set(
+    ['src', 'theme', 'site', 'defaults'].flatMap((d) =>
+      walk(join(base, d))
+        .filter((f) => CODE.test(f))
+        .map((f) => relative(base, f)),
+    ),
+  );
+  const find = (p) => {
+    const at = normalize(p);
+    const ext = RESOLVE_EXTENSIONS.find((e) => files.has(at + e));
+    return ext === undefined ? null : at + ext;
+  };
+  const resolve = (spec, from) => {
+    const s = stripQuery(spec);
+    if (s.startsWith('.')) return find(join(dirname(from), s));
+    if (s.startsWith(`${CMS}/`)) return find(s.slice(CMS.length + 1));
+    if (s.startsWith('@theme/')) return find(`theme/${s.slice(7)}`);
+    if (s.startsWith('@site/')) return find(`site/${s.slice(6)}`) ?? find(`defaults/${s.slice(6)}`);
+    return null;
+  };
+  const reached = new Map();
+  const queue = [];
+  for (const f of files)
+    if (SITE_ROOTS.some((r) => r.test(f)) && !f.startsWith(EDITOR_FOLDER) && !/\.test\.[a-z]+$/.test(f) && !f.includes('/fixtures/')) {
+      reached.set(f, f);
+      queue.push(f);
+    }
+  const found = [];
+  while (queue.length) {
+    const file = queue.pop();
+    for (const { spec, line } of specifiers(readFileSync(join(base, file), 'utf8'), file)) {
+      const to = resolve(spec, file);
+      if (!to) continue;
+      if (to.startsWith(EDITOR_FOLDER)) found.push({ kind: 'editor-folder', file, line, spec, root: reached.get(file) });
+      else if (!reached.has(to)) {
+        reached.set(to, reached.get(file));
+        queue.push(to);
+      }
     }
   }
   return found;
@@ -149,6 +203,10 @@ export function docProblems(md) {
 
 const describe = (p) => {
   const at = `${p.file}:${p.line}`;
+  if (p.kind === 'editor-folder')
+    return `${at}: ${p.spec} is in src/editor/, which site code never imports (reached from ${p.root}; lib/app-contract.md, "Contract 9")`;
+  if (p.kind === 'editor')
+    return `${at}: ${p.spec} is an editor part; only editor.ts and the app's editor/ folder import it (lib/app-contract.md, "Contract 9")`;
   if (p.kind === 'virtual') return `${at}: ${p.spec} (a virtual module is not in the import map)`;
   if (p.kind === 'sandbox')
     return `${at}: ${p.spec} (a hook or after-build step imports only its own folder, @app/self and ${SANDBOX_IMPORTS.join(', ')}; lib/app-contract.md, "Imports")`;
@@ -159,7 +217,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const sites = args.flatMap((a, i) => (args[i - 1] === '--site' ? [a] : []));
   const roots = sites.length ? sites : [process.cwd(), join(here, 'demo'), join(here, 'starter')];
-  const found = siteProblems(roots);
+  const found = [...siteProblems(roots), ...(sites.length ? [] : editorFolderProblems(here))];
   const docs = docProblems(readFileSync(join(here, 'lib/app-contract.md'), 'utf8'));
   for (const p of found) console.log(describe(p));
   for (const d of docs) console.log(d);
