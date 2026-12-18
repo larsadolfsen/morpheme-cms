@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import PagePicker, { type Group } from './PagePicker';
 import { Button, ConnectedButtons, BottomSheet, SheetActions, SheetBody, SheetTitle, atLeastNow } from './ui';
 import TextField from '@theme/ui/TextField';
@@ -100,7 +100,7 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
           autoCorrect="off"
           value={address}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setAddress(e.target.value)}
-          onKeyDown={(e: ChangeEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), use())}
+          onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), use())}
         />
       )}
     </>

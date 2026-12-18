@@ -1,4 +1,4 @@
-import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref, type ChangeEvent } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref, type ChangeEvent, type KeyboardEvent } from 'react';
 import { BottomSheet, Button, SheetBody, SheetTitle, SupportingText, atLeastNow } from './ui';
 import Switch from '@theme/ui/Switch';
 import TextField from '@theme/ui/TextField';
@@ -131,7 +131,7 @@ export default function OwnListSheet({
         disabled={busy}
         onChange={(e: ChangeEvent<HTMLInputElement>) => setLabel(e.target.value)}
         onBlur={rename}
-        onKeyDown={(e: ChangeEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), rename())}
+        onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), rename())}
       />
       <div>
         <p className="mo-editor-subtitle-tight">{t.ownList.fields}</p>
@@ -242,7 +242,7 @@ function FieldName({ kind, value, disabled, onSave }: { kind: string; value: str
       disabled={disabled}
       onChange={(e: ChangeEvent<HTMLInputElement>) => setText(e.target.value)}
       onBlur={() => onSave(text)}
-      onKeyDown={(e: ChangeEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), onSave(text))}
+      onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), onSave(text))}
     />
   );
 }

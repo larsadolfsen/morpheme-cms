@@ -383,6 +383,8 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
   };
 }
 
+export const datePickerTexts = { locale, ...t.common.datePicker };
+
 export type InField = { label?: string; hint?: ReactNode; problem?: string; limit?: number };
 
 const hour12 = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12 ?? false;
@@ -409,7 +411,7 @@ export function DateTimeField({
           supporting={hint}
           error={problem}
           value={day}
-          texts={{ locale, ...t.common.datePicker }}
+          texts={datePickerTexts}
           onChange={(d: string) => onChange(join(d, time))}
         />
         <SiteTimePicker
@@ -1435,7 +1437,7 @@ export function ChipField({
       value={typing ? draft : ''}
       enterKeyHint="done"
       onChange={(e: ChangeEvent<HTMLInputElement>) => type(e.target.value)}
-      onKeyDown={(e: ChangeEvent<HTMLInputElement>) => {
+      onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
         if (isActionEnter(e)) {
           e.preventDefault();
           done();

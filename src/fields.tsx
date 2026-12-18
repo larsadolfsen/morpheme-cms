@@ -15,6 +15,7 @@ import {
   ArrowLink,
   Button,
   ChipField,
+  datePickerTexts,
   FieldGroup,
   FoldItem,
   FoldList,
@@ -70,7 +71,7 @@ import { iconColorOf, iconColorOptions } from './iconColor';
 import { choiceSample, sampleTextOf } from './choiceSamples';
 import { clean, fieldProblem, inPairs, inUse, newItem, phoneParts, phoneText, problemAt, type Around, type Problem } from './check';
 import { Icon, useAllIconNames, materialIcon } from './icon';
-import { locale, t } from './i18n';
+import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
 import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
@@ -399,7 +400,7 @@ function FieldControl({ field, value, onChange }: Props) {
           label={field.label}
           supporting={inField.hint}
           value={text}
-          texts={{ locale, ...t.common.datePicker }}
+          texts={datePickerTexts}
           onChange={onChange}
         />
       );
@@ -445,10 +446,13 @@ function FieldControl({ field, value, onChange }: Props) {
       if (field.segments) {
         const shown = text || String(field.default ?? '');
         const sampleLabel = field.sample ? sampleTextOf(field.sample, around?.value, context) : undefined;
-        const choices = offered.map((o) => ({
-          ...o,
-          icon: o.icon && <o.icon />,
-          sample: field.sample ? choiceSample(field.sample, o.value, { label: sampleLabel }) : undefined,
+        const choices = offered.map(({ value, label, icon: Glyph, swatch, disabled }) => ({
+          value,
+          label,
+          icon: Glyph && <Glyph />,
+          swatch,
+          disabled,
+          sample: field.sample ? choiceSample(field.sample, value, { label: sampleLabel }) : undefined,
         }));
         control = <ChoiceGroup label={field.label} value={shown} choices={choices} dots={field.dots} labelHidden onChange={onChange} />;
         if (colored?.low)
