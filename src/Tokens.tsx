@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { colorFields } from './site';
 import Screen from './Screen';
-import { Group, LeadingToken, ListItem, type TokenKind } from './ui';
+import { Group, LeadingToken, type TokenKind } from './ui';
 import { locale, t } from './i18n';
+import { ListItem } from '@theme/ui/List';
 
 const say = t.parts.tokens;
 
@@ -301,7 +302,7 @@ export function StylePage({ page }: { page: StyleKind }) {
           {corners(style, rootSize).map((c) => (
             <ListItem
               key={c.key}
-              leading={<LeadingToken kind="shape" value={c.value} />}
+              leadingMedia={<LeadingToken kind="shape" value={c.value} />}
               headline={cornerName(c)}
               supporting={list.format(c.uses.map((label, i) => inList(label, i === 0)))}
             />
@@ -314,7 +315,7 @@ export function StylePage({ page }: { page: StyleKind }) {
             {shadowRows().map((r) => (
               <ListItem
                 key={r.key}
-                leading={<LeadingToken kind="elevation" value={r.sample} />}
+                leadingMedia={<LeadingToken kind="elevation" value={r.sample} />}
                 headline={r.title}
                 supporting={r.uses.length ? list.format(r.uses.map((label, i) => inList(label, i === 0))) : say.elevation.unused}
               />
@@ -324,7 +325,7 @@ export function StylePage({ page }: { page: StyleKind }) {
             {elevationClasses.map((c) => (
               <ListItem
                 key={c.name}
-                leading={<LeadingToken kind="elevation" value={c.sample} />}
+                leadingMedia={<LeadingToken kind="elevation" value={c.sample} />}
                 headline={c.name}
                 supporting={c.surface ? say.elevation.classSurface : say.elevation.classElevated}
               />
@@ -419,7 +420,7 @@ function TokenRow({
   label: string;
   children: ReactNode;
 }) {
-  return <ListItem leading={<LeadingToken kind={kind} value={value} weight={weight} />} headline={label} supporting={children} />;
+  return <ListItem leadingMedia={<LeadingToken kind={kind} value={value} weight={weight} />} headline={label} supporting={children} />;
 }
 
 const cssOf = (fallback: string) => (fallback.startsWith('--') ? `var(${fallback})` : fallback);

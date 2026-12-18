@@ -299,16 +299,16 @@
   }
   /* The examples' tooltips are drawn in the flow, over their anchor, not placed against the window as on a page: a fixed tooltip flips under its
      anchor and covers the next group. They stay inside their example at every width. */
-  .mo-editor-comm-tooltips [data-tooltip] {
+  .mo-editor-comm-tooltips [data-tooltip]:has(> .mo-tooltip:not([popover])) {
     flex-direction: column-reverse;
     align-items: flex-start;
     gap: var(--mo-comp-tooltip-gap, var(--mo-ref-space-50));
     max-inline-size: 100%;
   }
-  .mo-editor-comm-tooltips :where(.mo-tooltip, .mo-editor-tooltip).mo-is-plain {
+  .mo-editor-comm-tooltips :where(.mo-tooltip, .mo-editor-tooltip).mo-is-plain:not([popover]) {
     align-self: center;
   }
-  .mo-editor-comm-tooltips .mo-tooltip {
+  .mo-editor-comm-tooltips .mo-tooltip:not([popover]) {
     position: static;
     translate: none;
     margin: 0;

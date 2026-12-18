@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { GroupTitle, useAtLeast } from './ui';
+import { useAtLeast } from './ui';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { useSkeletonLeave } from './useSkeletonLeave';
 
@@ -34,9 +34,9 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
               />
             </div>
             <section className={tiles ? 'mo-editor-media-group' : 'mo-editor-section'}>
-              <GroupTitle>
+              <h2 className="mo-type-label-large mo-editor-group-title">
                 <SkeletonLoader shape="text" width="2rem" className="mo-editor-list-loading-group" />
-              </GroupTitle>
+              </h2>
               {tiles ? (
                 <ul className="mo-staggered-grid">
                   {Array.from({ length: count }, (_, i) => (

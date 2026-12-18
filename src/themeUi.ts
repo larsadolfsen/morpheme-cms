@@ -28,7 +28,6 @@ export { default as SiteImageTile } from '@theme/ui/ImageTile';
 export {
   default as SiteList,
   ListItem as SiteListItem,
-  ListItemLeadingIcon as SiteListItemLeadingIcon,
   listClass as siteListClass,
   listClasses as siteListClasses,
   standardListClass as siteStandardListClass,
@@ -57,7 +56,7 @@ export {
   NavigationDrawerSubitem as SiteNavigationDrawerSubitem,
   NavigationDrawerToggle as SiteNavigationDrawerToggle,
 } from '@theme/ui/NavigationDrawer';
-export { Tabs as SiteTabs, Tab as SiteTab, tabsClass as siteTabsClass, tabClass as siteTabClass } from '@theme/ui/Tabs';
+export { Tabs as SiteTabs, Tab as SiteTab } from '@theme/ui/Tabs';
 export { Fab as SiteFab, ExtendedFab as SiteExtendedFab, fabKinds, fabSizes, extendedFabSizes } from '@theme/ui/Fab';
 export { default as SiteButtonGroup, buttonGroupKinds, buttonGroupSelections } from '@theme/ui/ButtonGroup';
 export { default as SiteChoiceGroup, type Choice as SiteChoice } from '@theme/ui/ChoiceGroup';
