@@ -54,7 +54,7 @@ A part that is not a text field needs no behavior: the base style draws `:focus-
 
 ## What's missing
 
-- Which components attach the behavior: today the search bar and the search view do, and the others rely on `:focus-visible` alone
+- Which components attach the behavior, and which field types need it
 - A check that fails when a text field draws a ring without `data-mo-input`
 
 ## Open questions
