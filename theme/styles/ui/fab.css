@@ -294,37 +294,38 @@
   [data-fab]:dir(rtl) {
     --mo-comp-fab-safe-end: env(safe-area-inset-left);
   }
-  /* Out of the way while the page scrolls down and back when it scrolls up, as on m3.material.io's own pages (a deviation from
-     "FABs remain in place on scroll": .claude/skills/material-3/deviations.md). Only CSS: the root's scroll-state query knows
-     the direction of the last scroll. Where it is not known the FAB stays, and the last footer row leaves its room (the
-     footer's own rules). It scales out and fades on the fast springs; with reduced motion it only fades. */
+  /* Out of the way while the page scrolls down, back when it scrolls up (deviation: .claude/skills/material-3/deviations.md; Modern Web Guidance,
+     "Maximize content and reduce noise"). Where the scroll-state query is not known the FAB stays. */
   @supports (container-type: scroll-state) {
     :root {
       container-type: scroll-state;
     }
-    @container scroll-state(scrolled: block-end) {
+    @media (prefers-reduced-motion: no-preference) {
       [data-fab] {
-        animation:
-          mo-fab-scale-out var(--mo-sys-motion-spring-fast-spatial) both,
-          mo-fab-fade-out var(--mo-sys-motion-spring-fast-effects) both;
-      }
-    }
-    @container scroll-state(scrolled: block-start) {
-      [data-fab] {
-        animation:
-          mo-fab-scale-in var(--mo-sys-motion-spring-fast-spatial) both,
-          mo-fab-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+        transition:
+          box-shadow var(--mo-sys-motion-spring-default-effects),
+          background-color var(--mo-sys-motion-spring-default-effects),
+          padding var(--mo-sys-motion-spring-default-spatial),
+          scale var(--mo-sys-motion-spring-fast-spatial) var(--mo-sys-motion-spring-fast-effects-duration),
+          opacity var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration),
+          visibility var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration);
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      @container scroll-state(scrolled: block-end) {
-        [data-fab] {
-          animation: mo-fab-fade-out var(--mo-sys-motion-spring-fast-effects) both;
-        }
+      [data-fab] {
+        transition:
+          opacity var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration),
+          visibility var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration);
       }
-      @container scroll-state(scrolled: block-start) {
+    }
+    @container scroll-state((scrolled: block-end) and (scrollable: block-start)) {
+      [data-fab] {
+        opacity: 0;
+        visibility: hidden;
+      }
+      @media (prefers-reduced-motion: no-preference) {
         [data-fab] {
-          animation: mo-fab-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+          scale: 0;
         }
       }
     }
