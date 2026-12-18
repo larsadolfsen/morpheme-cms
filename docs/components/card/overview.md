@@ -49,7 +49,7 @@ A card has one required part, the container. Every other part is optional, and e
 A card is an entry point into deeper detail, so it holds a short summary and nothing more. The long content has its own field and its own place:
 
 - **On the card:** `description` is the supporting text, a summary of a sentence or two. The block's `supportingTextLines` cuts it off after 1, 2, or 3 lines. The cut-off is only how it's shown, and the entry keeps the whole text
-- **In the detail view:** `text` is the long content, in Markdown. A card whose `item` has `text` and no `url` opens it in a [dialog](../dialog/overview.md) when a visitor chooses the card. See [Detail view](data.md#detail-view)
+- **In the detail view:** `text` is the long content, in Markdown. A card whose `item` has a `text` opens it in a [dialog](../dialog/overview.md) when a visitor chooses the card. See [Detail view](data.md#detail-view)
 - **Same on every entry:** every entry can hold a `text`, so a block that doesn't open a detail view, like a list, still keeps it
 
 Opening a card is a [behavior](../../develop/layers.md#behaviors), so the same one works on a list row or a table row that a block turns it on for.

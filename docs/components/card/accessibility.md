@@ -7,7 +7,7 @@ What a card's markup and keys do for people who use a screen reader, a keyboard,
 - **Name:** the heading right above the block names the list of cards, with `aria-labelledby`. The block doesn't store a name of its own
 - **Actionable card:** a card with a `url` has the link role. It's one tab stop, and Enter follows the link
 - **Non-actionable card:** a card without a `url` or a `text` is purely a container, so it has no role and isn't a tab stop. Every button in it is a tab stop, in order
-- **Detail view:** a card with a `text` and no `url` has the link role, with `aria-haspopup="dialog"`. It's one tab stop, and Enter opens the detail view. Without JavaScript it follows the link to the entry's page
+- **Detail view:** a card with a `text` has the link role, with `aria-haspopup="dialog"`. It's one tab stop, and Enter opens the detail view. Without JavaScript it follows the link to the entry's `url`
 - **Detail dialog:** the dialog is modal and named by its headline. Escape closes it, and focus returns to the card. The browser makes the page behind it inert
 - **Cut-off text:** the supporting text that a card cuts off is still in the page, so a screen reader reads all of it. Only what shows on the screen changes
 - **Action area:** in a block with `moreText`, the card has no role. Its text button is the tab stop, and it opens the `url` or the detail view
@@ -22,7 +22,7 @@ A block built on the card keeps these guarantees when it follows these rules:
 2. Name the list with the heading right above the block
 3. Put a link on the whole card or buttons inside it, never both
 4. Give every image its alt text, or mark it decorative. See [Every image is an ImageObject](../../develop/media.md#every-image-is-an-imageobject)
-5. Make a card that opens a detail view a link to the entry's page, so it still works without JavaScript, and give the dialog a heading and a close button
+5. Make a card that opens a detail view a link to the entry's `url`, so it still works without JavaScript, and give the dialog a heading and a close button
 
 ```html
 <li>
