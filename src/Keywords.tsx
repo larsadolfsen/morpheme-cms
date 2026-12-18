@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Choice, EmptyNote, Filters, Group, InputChip, listClass, SearchRow, useKept } from './ui';
+import { Choice, EmptyNote, Filters, Group, listClass, SearchRow, useKept } from './ui';
+import Chip from '@theme/ui/Chip';
 import type { RepoFile } from './github';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
 import { inPreview } from '../lib/previewAddress.mjs';
@@ -177,9 +178,7 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
       {chips.length > 0 && (
         <div className="mo-editor-chips">
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </div>
       )}

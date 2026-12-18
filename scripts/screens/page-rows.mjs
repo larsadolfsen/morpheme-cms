@@ -988,8 +988,8 @@ async function checkEmptyRow(width, height) {
     if ((await sayOf()) !== 'Expandable list has no rows. The block will be deleted.')
       problems.push(`${label}: the dialog says "${await sayOf()}"`);
     const got = await buttons();
-    if (got.join('|') !== 'Delete and publish|Cancel')
-      problems.push(`${label}: the dialog has "${got.join('|')}", not "Delete and publish|Cancel"`);
+    if (got.join('|') !== 'Cancel|Delete and publish')
+      problems.push(`${label}: the dialog has "${got.join('|')}", not "Cancel|Delete and publish"`);
     const kinds = await dialog.getByRole('button').evaluateAll((b) => b.map((x) => x.className));
     if (kinds.length !== 2 || kinds.some((k) => !/\bmo-is-text\b/.test(k)))
       problems.push(`${label}: the dialog actions are not both text buttons (${kinds.join(' | ')})`);
@@ -1037,8 +1037,8 @@ async function checkEmptyRow(width, height) {
   if (!(await dialog.count())) problems.push(`${label}: an empty row between rows on Save did not open a dialog`);
   else {
     const got = await buttons();
-    if (got.join('|') !== 'Remove item|Save|Cancel')
-      problems.push(`${label}: the dialog has "${got.join('|')}", not "Remove item|Save|Cancel"`);
+    if (got.join('|') !== 'Cancel|Save|Remove item')
+      problems.push(`${label}: the dialog has "${got.join('|')}", not "Cancel|Save|Remove item"`);
     await dialog.getByRole('button', { name: 'Remove item' }).tap();
     await page.waitForTimeout(400);
     if (commits.length !== first || (await rows()) !== 2 || (await blocks()) !== 1)

@@ -155,16 +155,6 @@
     justify-content: flex-end;
     gap: var(--mo-ref-space-100);
   }
-  .mo-editor-dialog-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--mo-ref-space-100);
-    margin-block-start: var(--mo-comp-editor-rhythm-300);
-  }
-  .mo-editor-dialog-title {
-    margin-block-end: var(--mo-ref-space-200);
-    color: var(--mo-sys-color-on-surface);
-  }
   .mo-editor-quiet-focus:focus {
     outline-style: none;
   }

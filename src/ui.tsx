@@ -42,12 +42,8 @@ import {
   SiteMenuItem,
   SiteMenuDivider,
   SiteCarousel,
-  SiteChip,
-  SiteChipSet,
   SiteDivider,
   SiteDatePicker,
-  SiteDialog,
-  siteDialogModalClass,
   SiteFab,
   SiteFabMenu,
   SiteIconButton,
@@ -79,6 +75,8 @@ import {
   siteRipples,
 } from './themeUi';
 import { Menu } from '@theme/ui/Menu';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
@@ -1015,21 +1013,21 @@ export function IconPicker({
           )}
           {onSearch && (
             <div className="mo-editor-icon-picker-search">
-              <ChipSet label={t.forms.iconCategory} scroll>
+              <ChipSet label={t.forms.iconCategory} layout="scroll">
                 {[
                   ['', t.forms.iconCategories.suggested] as const,
                   ...(Object.keys(ICON_CATEGORIES) as (keyof typeof ICON_CATEGORIES)[]).map((c) => [c, t.forms.iconCategories[c]] as const),
                 ].map(([c, name]) => (
-                  <FilterChip
+                  <Chip
+                    kind="filter"
                     key={c || 'suggested'}
                     selected={category === c}
                     onClick={() => {
                       onSearch();
                       setCategory(c);
                     }}
-                  >
-                    {name}
-                  </FilterChip>
+                    label={name}
+                  />
                 ))}
               </ChipSet>
             </div>
@@ -1161,9 +1159,7 @@ export function usePickTools(all: Pickable[], keep: string) {
     chips: chosen.length > 0 && (
       <div className="mo-keep mo-editor-sheet-chips">
         {chosen.map((c) => (
-          <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-            {c.label}
-          </InputChip>
+          <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
         ))}
       </div>
     ),
@@ -1206,9 +1202,7 @@ export function MultiChoice({
     <>
       <div className="mo-editor-chip-row">
         {value.map((v) => (
-          <InputChip key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)}>
-            {labelOf(v)}
-          </InputChip>
+          <Chip kind="input" key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)} label={labelOf(v)} />
         ))}
         {!full && (
           <SiteButton
@@ -1262,10 +1256,6 @@ export function ArrowLink({ className = '', children, ...rest }: Omit<AnchorHTML
       {children}
     </a>
   );
-}
-
-export function InputChip({ children, onRemove, removeLabel }: { children: ReactNode; onRemove: () => void; removeLabel: string }) {
-  return <SiteChip kind="input" label={children} removeLabel={removeLabel} onRemove={onRemove} />;
 }
 
 export function ChipField({
@@ -1322,27 +1312,13 @@ export function ChipField({
       {chips.length > 0 && (
         <div className="mo-editor-chip-row">
           {chips.map((w) => (
-            <InputChip key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)}>
-              {w}
-            </InputChip>
+            <Chip kind="input" key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)} label={w} />
           ))}
         </div>
       )}
       {field}
     </div>
   );
-}
-
-export function ChipSet({ label, scroll = false, children }: { label: string; scroll?: boolean; children: ReactNode }) {
-  return (
-    <SiteChipSet layout={scroll ? 'scroll' : 'wrap'} label={label}>
-      {children}
-    </SiteChipSet>
-  );
-}
-
-export function FilterChip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
-  return <SiteChip kind="filter" label={children} selected={selected} onClick={onClick} />;
 }
 
 export function ChoiceTile({
@@ -2144,84 +2120,6 @@ export function useKept<T>(key: string | null, first: T): [T, (value: T) => void
   return [value, set];
 }
 
-export function SideSheet({
-  open = true,
-  title,
-  onClose,
-  onBack,
-  backLabel,
-  children,
-}: {
-  open?: boolean;
-  title: string;
-  onClose: () => void;
-  onBack?: () => void;
-  backLabel?: string;
-  children: ReactNode;
-}) {
-  const id = useId();
-  const closing = useRef(onClose);
-  closing.current = onClose;
-  const [drawn, setDrawn] = useState(open);
-  if (open && !drawn) setDrawn(true);
-  const last = useRef({ title, onBack, backLabel, children });
-  if (open) last.current = { title, onBack, backLabel, children };
-  const shown = open ? { title, onBack, backLabel, children } : last.current;
-  const sheetOf = () => document.getElementById(id)?.closest<HTMLElement>('[data-side-sheet-container]');
-  useEffect(() => {
-    if (!open) return;
-    const heading = document.getElementById(id);
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.style.outline = 'none';
-      heading.focus({ preventScroll: true });
-    }
-    const sheet = heading?.closest('[data-side-sheet-container]');
-    const escape = (e: Event) => {
-      if ((e as globalThis.KeyboardEvent).key !== 'Escape' || e.defaultPrevented) return;
-      const dialog = (e.target as Element).closest('dialog');
-      if (dialog && sheet?.contains(dialog)) return;
-      e.preventDefault();
-      closing.current();
-    };
-    sheet?.addEventListener('keydown', escape);
-    return () => {
-      sheet?.removeEventListener('keydown', escape);
-      const at = document.activeElement;
-      const lost = !at || at === document.body || !!sheetOf()?.contains(at);
-      if (lost && before?.isConnected) before.focus({ preventScroll: true });
-    };
-  }, [id, open]);
-  useEffect(() => {
-    if (open || !drawn) return;
-    const sheet = sheetOf();
-    if (!sheet) return setDrawn(false);
-    sheet.inert = true;
-    let current = true;
-    void siteSheetLeft(sheet).then(() => current && setDrawn(false));
-    return () => {
-      current = false;
-      sheet.inert = false;
-    };
-  }, [open, drawn]);
-  if (!drawn) return null;
-  return (
-    <SiteSideSheet
-      headline={shown.title}
-      headlineId={id}
-      closeLabel={t.common.close}
-      onClose={onClose}
-      onBack={shown.onBack}
-      backLabel={shown.backLabel}
-      hidden={!open}
-      className="mo-editor-selection-pane"
-    >
-      {shown.children}
-    </SiteSideSheet>
-  );
-}
-
 export type NavigationItem = { id: string; label: string; badge?: number | boolean };
 
 export function SectionPane({ title, children }: { title: string; children: ReactNode }) {
@@ -2712,44 +2610,6 @@ export function useScrollClearance(edge: 'top' | 'bottom', selector: string, act
       root.style.removeProperty(name);
     };
   }, [edge, selector, active]);
-}
-
-export function Dialog({ ref, className, children, ...rest }: DialogHTMLAttributes<HTMLDialogElement> & { ref?: Ref<HTMLDialogElement> }) {
-  const own = useCallback(
-    (el: HTMLDialogElement | null) => {
-      if (typeof ref === 'function') ref(el);
-      else if (ref) ref.current = el;
-      let watch: MutationObserver | undefined;
-      if (el) {
-        const focusFirst = () => {
-          if (!el.open) return;
-          const at = document.activeElement;
-          if (at && at !== el && el.contains(at)) return;
-          const first =
-            el.querySelector<HTMLElement>('[autofocus]:not(:disabled)') ??
-            el.querySelector<HTMLElement>(
-              'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-            );
-          if (!first) return;
-          first.focus();
-        };
-        watch = new MutationObserver(focusFirst);
-        watch.observe(el, { attributes: true, attributeFilter: ['open'], childList: true, subtree: true });
-        focusFirst();
-      }
-      return () => {
-        watch?.disconnect();
-        if (typeof ref === 'function') ref(null);
-        else if (ref) ref.current = null;
-      };
-    },
-    [ref],
-  );
-  return (
-    <dialog ref={own} className={[siteDialogModalClass, className].filter(Boolean).join(' ')} {...rest}>
-      <SiteDialog className="mo-editor-dialog-padding">{children}</SiteDialog>
-    </dialog>
-  );
 }
 
 export function BottomSheet({
