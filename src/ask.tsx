@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, DateTimeField, Dialog, TextField } from './ui';
+import { Button, DateTimeField, TextField } from './ui';
+import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { t } from './i18n';
 
 type Choice = { value: string; label: string };
@@ -45,9 +46,14 @@ export function Ask() {
     open = (q) => {
       setQuestion(q);
       setText(q.input?.value ?? '');
-      dialog.current?.showModal();
     };
   }, []);
+  useEffect(() => {
+    const el = dialog.current;
+    if (!question || !el || el.open) return;
+    el.showModal();
+    el.querySelector<HTMLElement>('input, [data-ask-confirm]')?.focus();
+  }, [question]);
 
   const answer = (choice: string | null) => {
     question?.resolve(choice === null ? null : { choice, text });
@@ -57,13 +63,13 @@ export function Ask() {
   const choices = question?.choices ?? [];
   const showCancel = question?.confirmLast ? false : choices.length > 1 ? question?.cancel !== false : true;
   return (
-    <Dialog
+    <dialog
       ref={dialog}
       tabIndex={-1}
       aria-labelledby={question?.title ? titleId : question?.text ? textId : undefined}
       aria-describedby={question?.title && question.text ? textId : undefined}
       onCancel={() => answer(null)}
-      className="mo-editor-ask-dialog"
+      className={`${siteDialogModalClass} mo-editor-ask-dialog`}
     >
       <form
         method="dialog"
@@ -72,52 +78,53 @@ export function Ask() {
           if (choices[0]) answer(choices[0].value);
         }}
       >
-        {question?.title && (
-          <h2 id={titleId} className="mo-editor-ask-title">
-            {question.title}
-          </h2>
-        )}
-        {!!question?.notes?.length && (
-          <div className="mo-editor-ask-notes">
-            {question.notes.map((n) => (
-              <section key={n.title}>
-                <h3 className="mo-editor-settings-strong">{n.title}</h3>
-                {n.text.split(/\n\s*\n/).map((p, i) => (
-                  <p key={i} className="mo-editor-ask-note">
-                    {p}
-                  </p>
-                ))}
-              </section>
-            ))}
-          </div>
-        )}
-        {question?.text && (
-          <p id={textId} className={question.notes?.length ? 'mo-editor-ask-text mo-editor-ask-follow' : 'mo-editor-ask-text'}>
-            {question.text}
-          </p>
-        )}
-        {question?.input && (
-          <div className="mo-editor-ask-follow">
-            {question.input.type === 'datetime' ? (
+        <SiteDialog
+          headline={question?.title}
+          headlineId={titleId}
+          supportingText={question?.text && <span id={textId}>{question.text}</span>}
+          actions={
+            <>
+              {showCancel && (
+                <Button kind="text" onClick={() => answer(null)}>
+                  {t.common.cancel}
+                </Button>
+              )}
+              {[...choices].reverse().map((c) => (
+                <Button
+                  key={c.value}
+                  kind="text"
+                  tone={question?.danger && c === choices[0] ? 'error' : undefined}
+                  data-ask-confirm={c === choices[0] ? '' : undefined}
+                  onClick={() => answer(c.value)}
+                >
+                  {c.label}
+                </Button>
+              ))}
+            </>
+          }
+        >
+          {!!question?.notes?.length && (
+            <div className="mo-editor-ask-notes">
+              {question.notes.map((n) => (
+                <section key={n.title}>
+                  <h3 className="mo-editor-settings-strong">{n.title}</h3>
+                  {n.text.split(/\n\s*\n/).map((p, i) => (
+                    <p key={i} className="mo-editor-ask-note">
+                      {p}
+                    </p>
+                  ))}
+                </section>
+              ))}
+            </div>
+          )}
+          {question?.input &&
+            (question.input.type === 'datetime' ? (
               <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
             ) : (
               <TextField id="ask-input" label={question.input.label} autoFocus value={text} onChange={(e) => setText(e.target.value)} />
-            )}
-          </div>
-        )}
-        <div className="mo-editor-ask-buttons">
-          {choices.map((c, i) => (
-            <Button key={c.value} kind="text" tone={question?.danger && i === 0 ? 'error' : undefined} onClick={() => answer(c.value)}>
-              {c.label}
-            </Button>
-          ))}
-          {showCancel && (
-            <Button kind="text" onClick={() => answer(null)}>
-              {t.common.cancel}
-            </Button>
-          )}
-        </div>
+            ))}
+        </SiteDialog>
       </form>
-    </Dialog>
+    </dialog>
   );
 }

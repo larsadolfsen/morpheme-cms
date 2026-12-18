@@ -54,8 +54,6 @@ import {
   SiteChipSet,
   SiteDivider,
   SiteDatePicker,
-  SiteDialog,
-  siteDialogModalClass,
   SiteFab,
   SiteFabMenu,
   SiteIconButton,
@@ -2907,84 +2905,6 @@ export function useKept<T>(key: string | null, first: T): [T, (value: T) => void
   return [value, set];
 }
 
-export function SideSheet({
-  open = true,
-  title,
-  onClose,
-  onBack,
-  backLabel,
-  children,
-}: {
-  open?: boolean;
-  title: string;
-  onClose: () => void;
-  onBack?: () => void;
-  backLabel?: string;
-  children: ReactNode;
-}) {
-  const id = useId();
-  const closing = useRef(onClose);
-  closing.current = onClose;
-  const [drawn, setDrawn] = useState(open);
-  if (open && !drawn) setDrawn(true);
-  const last = useRef({ title, onBack, backLabel, children });
-  if (open) last.current = { title, onBack, backLabel, children };
-  const shown = open ? { title, onBack, backLabel, children } : last.current;
-  const sheetOf = () => document.getElementById(id)?.closest<HTMLElement>('[data-side-sheet-container]');
-  useEffect(() => {
-    if (!open) return;
-    const heading = document.getElementById(id);
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.style.outline = 'none';
-      heading.focus({ preventScroll: true });
-    }
-    const sheet = heading?.closest('[data-side-sheet-container]');
-    const escape = (e: Event) => {
-      if ((e as globalThis.KeyboardEvent).key !== 'Escape' || e.defaultPrevented) return;
-      const dialog = (e.target as Element).closest('dialog');
-      if (dialog && sheet?.contains(dialog)) return;
-      e.preventDefault();
-      closing.current();
-    };
-    sheet?.addEventListener('keydown', escape);
-    return () => {
-      sheet?.removeEventListener('keydown', escape);
-      const at = document.activeElement;
-      const lost = !at || at === document.body || !!sheetOf()?.contains(at);
-      if (lost && before?.isConnected) before.focus({ preventScroll: true });
-    };
-  }, [id, open]);
-  useEffect(() => {
-    if (open || !drawn) return;
-    const sheet = sheetOf();
-    if (!sheet) return setDrawn(false);
-    sheet.inert = true;
-    let current = true;
-    void siteSheetLeft(sheet).then(() => current && setDrawn(false));
-    return () => {
-      current = false;
-      sheet.inert = false;
-    };
-  }, [open, drawn]);
-  if (!drawn) return null;
-  return (
-    <SiteSideSheet
-      headline={shown.title}
-      headlineId={id}
-      closeLabel={t.common.close}
-      onClose={onClose}
-      onBack={shown.onBack}
-      backLabel={shown.backLabel}
-      hidden={!open}
-      className="mo-editor-selection-pane"
-    >
-      {shown.children}
-    </SiteSideSheet>
-  );
-}
-
 export type NavigationItem = { id: string; label: string; badge?: number | boolean };
 
 export function SectionList({
@@ -3553,44 +3473,6 @@ export function useScrollClearance(edge: 'top' | 'bottom', selector: string, act
       root.style.removeProperty(name);
     };
   }, [edge, selector, active]);
-}
-
-export function Dialog({ ref, className, children, ...rest }: DialogHTMLAttributes<HTMLDialogElement> & { ref?: Ref<HTMLDialogElement> }) {
-  const own = useCallback(
-    (el: HTMLDialogElement | null) => {
-      if (typeof ref === 'function') ref(el);
-      else if (ref) ref.current = el;
-      let watch: MutationObserver | undefined;
-      if (el) {
-        const focusFirst = () => {
-          if (!el.open) return;
-          const at = document.activeElement;
-          if (at && at !== el && el.contains(at)) return;
-          const first =
-            el.querySelector<HTMLElement>('[autofocus]:not(:disabled)') ??
-            el.querySelector<HTMLElement>(
-              'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-            );
-          if (!first) return;
-          first.focus();
-        };
-        watch = new MutationObserver(focusFirst);
-        watch.observe(el, { attributes: true, attributeFilter: ['open'], childList: true, subtree: true });
-        focusFirst();
-      }
-      return () => {
-        watch?.disconnect();
-        if (typeof ref === 'function') ref(null);
-        else if (ref) ref.current = null;
-      };
-    },
-    [ref],
-  );
-  return (
-    <dialog ref={own} className={[siteDialogModalClass, className].filter(Boolean).join(' ')} {...rest}>
-      <SiteDialog className="mo-editor-dialog-padding">{children}</SiteDialog>
-    </dialog>
-  );
 }
 
 export function BottomSheet({

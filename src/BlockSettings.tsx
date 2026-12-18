@@ -15,7 +15,6 @@ import {
   SwitchRow,
   SheetBody,
   ListItem,
-  SideSheet,
   EmptyNote,
   useAtLeast,
 } from './ui';
@@ -36,6 +35,8 @@ import { exampleImage, kindExample as newOfKind } from './examples';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
+import { SiteSideSheet } from './themeUi';
+import { useStandardSideSheet } from './useStandardSideSheet';
 import { materialIcon } from './icon';
 
 const blocks = [...siteBlocks].sort((a, b) => byText(a.label, b.label));
@@ -398,6 +399,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       none: t.blockSettings.noEntries(c.label.toLocaleLowerCase()),
     };
   })();
+  const sidePane = useStandardSideSheet(sheet, () => setOpen(null), pane);
 
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
@@ -470,9 +472,16 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           )}
         </div>
         {pane && (
-          <SideSheet open={!!sheet} title={sheet?.label ?? ''} onClose={() => setOpen(null)}>
-            {sheet && sheetBody(sheet)}
-          </SideSheet>
+          <SiteSideSheet
+            id={sidePane.id}
+            headlineId={sidePane.headlineId}
+            hidden={sidePane.hidden}
+            headline={sidePane.shown?.label ?? ''}
+            closeLabel={t.common.close}
+            className="mo-editor-selection-pane"
+          >
+            {sidePane.shown && sheetBody(sidePane.shown)}
+          </SiteSideSheet>
         )}
       </div>
       <BottomSheet
