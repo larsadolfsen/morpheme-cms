@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | Basic dialog: `mo-dialog`<br>Full-screen dialog: `mo-full-screen-dialog` |
+| Class | Basic dialog: `mo-dialog`<br>Full-screen dialog: `mo-dialog mo-dialog--full-screen` |
 | Variant classes | None |
 | Tokens | `--mo-comp-dialog-*`, `--mo-comp-full-screen-dialog-*` |
 

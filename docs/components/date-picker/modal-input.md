@@ -15,9 +15,9 @@ The HTML of a modal date input:
 
 ```html
 <dialog class="mo-date-input mo-date-input--modal" aria-label="Publish on">
-  <label class="mo-outlined-text-field">
-    <span class="mo-outlined-text-field__label">Date</span>
-    <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026">
+  <label class="mo-text-field mo-text-field--outlined">
+    <span class="mo-text-field__label">Date</span>
+    <input class="mo-text-field__input" inputmode="numeric" value="12/24/2026">
   </label>
 </dialog>
 ```

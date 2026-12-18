@@ -39,7 +39,7 @@ A plain tooltip on an icon button:
 <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Copy link" aria-describedby="tip-copy">
   <svg aria-hidden="true">…</svg>
 </button>
-<span id="tip-copy" class="mo-plain-tooltip" role="tooltip" popover="hint">Copy link</span>
+<span id="tip-copy" class="mo-tooltip mo-tooltip--plain" role="tooltip" popover="hint">Copy link</span>
 ```
 
 ## Read more

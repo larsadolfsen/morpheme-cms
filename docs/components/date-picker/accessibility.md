@@ -19,11 +19,11 @@ A block or part built on the date picker keeps these guarantees when it follows 
 
 ```html
 <div class="mo-date-picker mo-date-picker--docked">
-  <label class="mo-outlined-text-field">
-    <span class="mo-outlined-text-field__label">Publish on</span>
-    <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026" aria-describedby="date-format">
+  <label class="mo-text-field mo-text-field--outlined">
+    <span class="mo-text-field__label">Publish on</span>
+    <input class="mo-text-field__input" inputmode="numeric" value="12/24/2026" aria-describedby="date-format">
   </label>
-  <p id="date-format" class="mo-outlined-text-field__supporting">MM/DD/YYYY</p>
+  <p id="date-format" class="mo-text-field__supporting">MM/DD/YYYY</p>
 </div>
 ```
 

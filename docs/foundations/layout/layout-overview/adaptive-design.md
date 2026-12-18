@@ -53,7 +53,7 @@ A card whose media moves beside its text once its pane is wide enough:
 }
 
 @container pane (inline-size > 30rem) {
-  .mo-outlined-card {
+  .mo-card--outlined {
     flex-direction: row;
   }
 }

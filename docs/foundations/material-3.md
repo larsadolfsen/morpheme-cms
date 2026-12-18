@@ -21,7 +21,7 @@ A class is built from the component's token name, in BEM:
 
 - **The component:** `md.comp.nav-rail` becomes the class `mo-nav-rail`, with the tokens `--mo-comp-nav-rail-*`
 - **A variant:** `md.comp.sheet.side` becomes `mo-sheet mo-sheet--side`, and a variant with tokens of its own, `md.comp.outlined-card`, becomes `mo-card mo-card--outlined`
-- **A part:** `md.comp.rich-tooltip.subhead` becomes `mo-rich-tooltip__subhead`
+- **A part:** `md.comp.rich-tooltip.subhead` becomes `mo-tooltip__subhead`
 
 [Naming conventions](../develop/naming.md) has the rules for classes, states, data, and terms.
 
