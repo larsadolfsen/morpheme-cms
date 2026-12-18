@@ -5,7 +5,6 @@ import { CreateFab } from './CreateFab';
 import Screen from './Screen';
 import {
   Button,
-  InputChip,
   Choice,
   Group,
   listClass,
@@ -21,8 +20,9 @@ import {
   ListItem,
   IconButton,
   atLeastNow,
-  ChipSet,
 } from './ui';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import { usePane } from './PaneHost';
 import type { Env } from './App';
 import type { RepoFile } from './github';
@@ -409,9 +409,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
       />
       {tab === 'redirects' && shownPage && (
         <ChipSet label={t.library.filter}>
-          <InputChip removeLabel={t.library.removeFilter(pageName)} onRemove={() => setPage('')}>
-            {pageName}
-          </InputChip>
+          <Chip kind="input" removeLabel={t.library.removeFilter(pageName)} onRemove={() => setPage('')} label={pageName} />
         </ChipSet>
       )}
       {problem && <ProblemNote>{problem}</ProblemNote>}

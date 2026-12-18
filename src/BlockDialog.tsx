@@ -4,7 +4,6 @@ import {
   Button,
   Choice,
   Filters,
-  InputChip,
   ListItem,
   Preview,
   SearchRow,
@@ -21,6 +20,7 @@ import {
   atLeastNow,
   listClass,
 } from './ui';
+import Chip from '@theme/ui/Chip';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './check';
 import { BLOCK_PROBLEM, EditLink, FieldList, FieldPageSheet, useWrongField, WrongField } from './fields';
@@ -724,9 +724,7 @@ export function useBlockDialog(
             />
             {shownGroup && (
               <div className="mo-keep mo-editor-block-dialog-filters">
-                <InputChip removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')}>
-                  {shownGroup}
-                </InputChip>
+                <Chip kind="input" removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')} label={shownGroup} />
               </div>
             )}
             <SheetList>

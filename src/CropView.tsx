@@ -11,7 +11,8 @@ import {
 import { FORMATS, middleCrop, ratioOf } from '../lib/crop.mjs';
 import { closeChanged } from './ask';
 import { shownAt } from './images';
-import { ActionSheet, Button, FilterChip, IconButton, Slider, TopAppBar, useAtLeast } from './ui';
+import { ActionSheet, Button, IconButton, Slider, TopAppBar, useAtLeast } from './ui';
+import Chip from '@theme/ui/Chip';
 import { useSheetBack } from './useSheetBack';
 import { t } from './i18n';
 import { safeImageSrc } from '../lib/safe-url.mjs';
@@ -271,16 +272,24 @@ function CropDialog({
             {ratios.map((f) => {
               const r = ratioOf(f);
               return (
-                <FilterChip key={f || 'original'} selected={f === cut.format} onClick={() => picked(f)}>
-                  {r > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="mo-editor-crop-ratio-box"
-                      style={{ width: r >= 1 ? 18 : 18 * r, height: r >= 1 ? 18 / r : 18 }}
-                    />
-                  )}
-                  {f || t.media.crop.original}
-                </FilterChip>
+                <Chip
+                  kind="filter"
+                  key={f || 'original'}
+                  selected={f === cut.format}
+                  onClick={() => picked(f)}
+                  label={
+                    <>
+                      {r > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="mo-editor-crop-ratio-box"
+                          style={{ width: r >= 1 ? 18 : 18 * r, height: r >= 1 ? 18 / r : 18 }}
+                        />
+                      )}
+                      {f || t.media.crop.original}
+                    </>
+                  }
+                />
               );
             })}
           </div>

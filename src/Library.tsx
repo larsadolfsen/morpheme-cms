@@ -37,7 +37,6 @@ import { AccountRow } from './AccountRow';
 import Screen from './Screen';
 import {
   ImageCarousel,
-  InputChip,
   Choice,
   Filters,
   ChoiceListItem,
@@ -61,8 +60,9 @@ import {
   ListItem,
   LeadingImage,
   useAtLeast,
-  ChipSet,
 } from './ui';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import { openAtSeo } from './EntryForm';
 import { isRated } from './SeoScores';
 import { fileRating, firstImage } from './seo';
@@ -682,9 +682,7 @@ export function Blocks({ files }: { files: RepoFile[] }) {
       {chips.length > 0 && (
         <ChipSet label={t.library.filter}>
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}
@@ -1534,9 +1532,7 @@ export function List({
       {!appTab && chips.length > 0 && (
         <ChipSet label={t.library.filter}>
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}

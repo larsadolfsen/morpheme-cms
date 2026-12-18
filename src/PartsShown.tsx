@@ -1,5 +1,6 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Choice, EmptyNote, Filters, FormHeading, InputChip, SearchRow, SupportingText, useKept } from './ui';
+import { Choice, EmptyNote, Filters, FormHeading, SearchRow, SupportingText, useKept } from './ui';
+import Chip from '@theme/ui/Chip';
 import { byText } from './schema';
 import { CoverageBadge } from './CoverageBadge';
 import { themeCoverage } from './coverage';
@@ -132,9 +133,7 @@ export function PartsShown({
         />
         {groupTitle && (
           <div className="mo-editor-settings-chips">
-            <InputChip removeLabel={t.library.removeFilter(groupTitle)} onRemove={() => setGroup('')}>
-              {groupTitle}
-            </InputChip>
+            <Chip kind="input" removeLabel={t.library.removeFilter(groupTitle)} onRemove={() => setGroup('')} label={groupTitle} />
           </div>
         )}
       </div>
