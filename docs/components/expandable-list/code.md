@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 Each row is a native `details` with a `summary`, in a `ul`. When `singleOpen` is `true`, every `details` in the list has the same `name`, so the browser keeps one row open at a time. When it's `false`, the `details` have no `name`, and any number of rows can be open. This example has `singleOpen` set to `true`:
 
 ```html
-<ul class="mo-list mo-list--not-prose mo-list--expand mo-block-accordion">
+<ul class="mo-list mo-list--expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">

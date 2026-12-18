@@ -18,7 +18,7 @@ A list is a `ul`, named by the heading right above the block. A row with a `url`
 
 ```html
 <h2 id="features">Features</h2>
-<ul class="mo-list mo-list--not-prose mo-block-list" aria-labelledby="features">
+<ul class="mo-list mo-block-list" aria-labelledby="features">
   <li>
     <a class="mo-list__item-container mo-list__item-two-line" href="/speed/">
       <span class="mo-list__item-leading mo-list__item-leading-icon">…</span>
