@@ -89,8 +89,9 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `cardMedia` | How a card shows its entry's `image`: `Thumbnail`, a small avatar, or `Image`, the full image |
 | `listMedia` | How a list row shows its entry's `image`: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `numberOfItemsShown` | How many entries a list or an expandable list shows before its **Show more** button |
+| `supportingTextLines` | How many lines of supporting text a card or a list row shows, from `1` to `3`. The text is cut off at that line, and the data keeps all of it |
 | `singleOpen` | `true` when an expandable list keeps only one row open at a time |
-| `moreText` | The label of the text button that opens each card's `url`, like "Read more". Without it, the whole card is the link |
+| `moreText` | The label of the text button that opens each card's `url` or detail view, like "Read more". Without it, the whole card is the link or opens the detail view |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
@@ -145,7 +146,8 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 | `item` | `@type` | What the content is |
 | `item` | `name` | The headline |
 | `item` | `disambiguatingDescription` | The subhead, one short line |
-| `item` | `description` | The supporting text |
+| `item` | `description` | The supporting text, a short summary |
+| `item` | `text` | The long text, in Markdown, that a card opens in its detail view |
 | `item` | `url` | The page the entry opens |
 | `item` | `image` | An image. A card shows it as a thumbnail or a full image, as the block's `cardMedia` says |
 | `item` | `video` | A video |
@@ -360,8 +362,9 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `cardMedia` | On the `ItemList`: whether a card shows its image as a `Thumbnail` or an `Image`, Material 3's names for the two card elements | schema.org has no field for how a list is laid out |
 | `listMedia` | On the `ItemList`: whether a list row leads with an `Avatar`, an `Image`, or a `Video` thumbnail, Material 3's names for a list's leading elements | schema.org has no field for how a list is laid out |
 | `numberOfItemsShown` | On the `ItemList`: how many entries show before **Show more** | schema.org's `numberOfItems` is how many the list has, not how many it shows |
+| `supportingTextLines` | On the `ItemList`: how many lines of supporting text a card or list row shows before it's cut off, Material 3's "one to three lines" | schema.org has no field for how many lines a text shows |
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
-| `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
+| `moreText` | On the `ItemList`: the label of a card's text button to its `url` or detail view | schema.org has no field for a button's label on a list |
 | `breakpoints` | On the `ItemList` and on the header, footer, sidebar, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `nesting` | On the `menu` global and on an expanded navigation rail block: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the `menu` global and on an expanded navigation rail block: `Header` or `Rail`, where its top-level items show as tabs | schema.org has no field for how a menu groups its items |

@@ -6,6 +6,8 @@ Cards display the entries of a list, with their media, text, and actions
 - Three variants: elevated, filled, outlined
 - Every variant reads the same entry data
 - A card with a `url` is a link, and a card without one holds its own buttons
+- Supporting text is a short summary, cut off at a set number of lines
+- A card with a long `text` opens it in a detail view
 - Cards sit on the layout grid and adapt to the window size
 
 ## Variants
@@ -37,9 +39,20 @@ A card has one required part, the container. Every other part is optional, and e
 | Media | `image`, `video`, `icon` | A thumbnail, the full image, a video, or an icon |
 | Headline | `name` | The subject of the card |
 | Subhead | `disambiguatingDescription` | One short line below the headline |
-| Supporting text | `description` | The body text |
+| Supporting text | `description` | A short summary, cut off at `supportingTextLines` lines |
 | Actions | `potentialAction`, `moreText` | Buttons, or one text button that opens the `url` |
 | Divider | `divider` | A line above the buttons |
+| Detail view | `text` | The long text, in a dialog the card opens |
+
+## Short on the card, long in the detail view
+
+A card is an entry point into deeper detail, so it holds a short summary and nothing more. The long content has its own field and its own place:
+
+- **On the card:** `description` is the supporting text, a summary of a sentence or two. The block's `supportingTextLines` cuts it off after 1, 2, or 3 lines. The cut-off is only how it's shown, and the entry keeps the whole text
+- **In the detail view:** `text` is the long content, in Markdown. A card whose `item` has `text` and no `url` opens it in a [dialog](../dialog/overview.md) when a visitor chooses the card. See [Detail view](data.md#detail-view)
+- **Same on every entry:** every entry can hold a `text`, so a block that doesn't open a detail view, like a list, still keeps it
+
+Opening a card is a [behavior](../../develop/layers.md#behaviors), so the same one works on a list row or a table row that a block turns it on for.
 
 ## Example
 
@@ -52,7 +65,7 @@ A block that shows two entries as outlined cards:
   "componentType": "OutlinedCard",
   "itemListElement": [
     { "@type": "ListItem", "@id": "e1a7", "position": 1, "item": { "@type": "Thing", "name": "Fast", "description": "Pages are served from the edge.", "url": "/speed/" } },
-    { "@type": "ListItem", "@id": "e2c4", "position": 2, "icon": "shield", "item": { "@type": "Thing", "name": "Safe", "description": "There's no plugin to attack." } }
+    { "@type": "ListItem", "@id": "e2c4", "position": 2, "icon": "shield", "item": { "@type": "Thing", "name": "Safe", "description": "There's no plugin to attack.", "text": "A site has no plugins to update, so there's nothing for an attacker to find.\n\n## What runs\n\nOnly the pages and the apps you install." } }
   ]
 }
 ```
@@ -62,6 +75,8 @@ A block that shows two entries as outlined cards:
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Blocks](../../develop/blocks.md), for the kinds of blocks and the components that show their entries
 - [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Behaviors](../../develop/layers.md#behaviors), for how a behavior like opening a card is kept in its own code
+- [Dialog](../dialog/overview.md), for the detail view on a larger window and on a phone
 - [Cards](https://m3.material.io/components/cards/overview) in Material 3, for when to use cards and their variants
 
 ## What's missing
