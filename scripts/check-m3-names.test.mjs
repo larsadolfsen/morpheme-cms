@@ -17,11 +17,14 @@ import {
   sourceFiles,
   staleOurs,
 } from './check-m3-names.mjs';
-import { ours } from './m3-names.ours.mjs';
+import { ours as tokenOurs } from './m3-names.ours.mjs';
+import { customComponents, m3Components } from './allowed.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const map = JSON.parse(readFileSync(new URL('./m3-names.json', import.meta.url), 'utf8'));
 const m3 = loadM3Names();
+const ours = { tokens: tokenOurs.tokens, classes: customComponents };
+const m3Classes = { sets: new Set(m3Components) };
 
 test('plainName: M3 dots become dashes under --mo-', () => {
   assert.equal(plainName('md.comp.search-bar.container.color'), '--mo-comp-search-bar-container-color');
@@ -60,15 +63,15 @@ test('classifyTokens sorts M3, renamed, ours, editor and unknown names', () => {
   });
 });
 
-test('classifyClasses sorts M3, renamed, ours, block, editor, state and unknown classes', () => {
+test('classifyClasses sorts M3, renamed, ours, type and unknown classes', () => {
   const r = classifyClasses(
-    ['mo-menu__item', 'mo-old', 'mo-footer__about', 'mo-block-hero', 'mo-editor-bar', 'mo-is-open', 'mo-mystery', 'mo-filled-card-x'],
+    ['mo-menu__item', 'mo-old', 'mo-footer__about', 'mo-type-body-large', 'mo-mystery', 'mo-filled-card-x'],
     { sets: new Set(['menu']) },
     { classes: { 'mo-old': 'mo-new' } },
     { classes: [{ class: 'mo-footer' }] },
   );
   assert.deepEqual(r.unknown, ['mo-filled-card-x', 'mo-mystery']);
-  assert.equal(r.m3.length + r.renamed.length + r.ours.length + r.block.length + r.editor.length + r.state.length, 6);
+  assert.equal(r.m3.length + r.renamed.length + r.ours.length + r.type.length, 4);
 });
 
 test('staleOurs lists an ours entry M3 has a token for', () => {
@@ -124,10 +127,10 @@ test('the ours list has a reason for each entry and none M3 now names', () => {
   assert.deepEqual(staleOurs(m3, ours), []);
 });
 
-test('the repository has no token or class that is neither M3, renamed, ours nor the editor', () => {
+test('the repository has no token or class that is neither M3, renamed nor ours', () => {
   const texts = Object.fromEntries(sourceFiles(root).map((f) => [relative(root, f), readFileSync(f, 'utf8')]));
   const t = classifyTokens(declaredTokens(texts).keys(), m3, map, ours);
-  const c = classifyClasses(selectorClasses(texts).keys(), m3, map, ours);
+  const c = classifyClasses(selectorClasses(texts).keys(), m3Classes, map, ours);
   assert.deepEqual(t.unknown, []);
   assert.deepEqual(c.unknown, []);
   assert.match(formatReport({ tokens: t, classes: c, map, ours, stale: [] }), /Tokens \(\d+\)/);
@@ -153,4 +156,18 @@ test('problems: unknown, old and stale names fail; a reused M3 name and a clean 
 test('the repository passes check:m3-names (no --report)', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', [fileURLToPath(new URL('./check-m3-names.mjs', import.meta.url))], { cwd: root, stdio: 'pipe' });
+});
+
+test('the M3 lists of scripts/allowed.mjs are what the M3 token files say', async () => {
+  const { generated } = await import('./gen-allowed.mjs');
+  const text = readFileSync(new URL('./allowed.mjs', import.meta.url), 'utf8');
+  assert.equal(await generated(text), text);
+});
+
+test('the custom components of scripts/allowed.mjs have a reason and none is an M3 component', async () => {
+  const { m3Components } = await import('./allowed.mjs');
+  for (const e of customComponents) {
+    assert.ok(e.reason.length > 5, e.class);
+    assert.ok(!m3Components.includes(e.class.replace(/^mo-|\*$/g, '')), e.class);
+  }
 });
