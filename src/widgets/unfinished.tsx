@@ -5,8 +5,9 @@ import { entriesOf } from '../entries.mjs';
 import { unfinishedOf } from '../unfinished.mjs';
 import { useStartData } from '../startData';
 import type { WidgetProps } from '../widgets';
-import { ListItem, keep, segmentedListClass } from '../ui';
+import { keep, segmentedListClass } from '../ui';
 import Button from '@theme/ui/Button';
+import { ListItem } from '@theme/ui/List';
 
 const shown = 3;
 
@@ -32,16 +33,19 @@ export function UnfinishedWidget({ editing }: WidgetProps) {
       <h2 className="mo-type-title-medium mo-editor-widget-list-title">{t.library.unfinishedTitle}</h2>
       {rows.length ? (
         <ul className={segmentedListClass}>
-          {rows.slice(0, shown).map((row) => (
-            <ListItem
-              key={row.path}
-              href={`#${row.path}`}
-              icon={icons[row.collection]}
-              headline={row.title}
-              supporting={statusText(row.status, row.at)}
-              truncate
-            />
-          ))}
+          {rows.slice(0, shown).map((row) => {
+            const Icon = icons[row.collection];
+            return (
+              <ListItem
+                key={row.path}
+                href={`#${row.path}`}
+                leadingIcon={Icon && <Icon />}
+                headline={row.title}
+                supporting={statusText(row.status, row.at)}
+                truncate
+              />
+            );
+          })}
         </ul>
       ) : (
         <p className="mo-type-body-medium mo-editor-widget-empty">{t.library.unfinishedEmpty}</p>

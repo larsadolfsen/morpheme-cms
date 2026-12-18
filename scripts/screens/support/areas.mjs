@@ -91,6 +91,7 @@ export const RULES = [
   [s('textBar|textActions|styleMenu|styleKind|ToolSelect|TextSizeIcons'), ['text-bar']],
   [s('blockBar|blockActions\\w*|blockDrag|blockRow|SelectionBar|SelectionParts|MoveButtons|moveItem'), ['block-bar', 'page-rows']],
   [/^theme\/behaviors\/selectable\/(?!.*\.test\.)[^/]+\.(?:tsx?|mjs)$/, ['block-bar', 'page-rows']],
+  [/^theme\/behaviors\/sortable\/(?!.*\.test\.)[^/]+\.mjs$/, ['block-bar', 'page-rows']],
   [/^src\/editor\/page-editor\/blockActionRules\.mjs$/, ['block-bar', 'page-rows']],
   [s('Section\\w*|section\\w*'), ['sections', 'page-rows']],
   [

@@ -14,14 +14,12 @@ import {
   FormField,
   Group,
   Label,
-  LeadingImage,
   Notice,
   SupportingText,
   ProblemNote,
-  ListItem,
 } from './ui';
-import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
+import Button from '@theme/ui/Button';
 import type { Env } from './App';
 import { savedText } from './deploy';
 import { colorProblems, lowContrast, MODES, withMaterialNames, type Colors as ColorsData, type Mode } from '../lib/colors';
@@ -53,6 +51,8 @@ import { activeApps, appSettings, type SiteApp } from './apps';
 import { settingsRoute } from './AppList';
 import { splitPicture } from '../lib/crop.mjs';
 import { ColorTokens } from './Tokens';
+import { safeImageSrc } from '../lib/safe-url.mjs';
+import { ListItem } from '@theme/ui/List';
 
 const names = colorFields.map((f) => f.name);
 export function colorsOf(files: RepoFile[]): ColorsData & { unreadable?: boolean } {
@@ -437,16 +437,19 @@ function PageColors({ env, files, apps, mode }: { env: Env; files: RepoFile[]; a
       .join(' · ');
   const fromApp = pages?.filter((page) => page.app) ?? [];
   const own = pages?.filter((page) => !page.app) ?? [];
-  const row = (page: BuiltPage) => (
-    <ListItem
-      key={page.path}
-      leading={page.image && <LeadingImage src={shownAt(splitPicture(page.image).src)} />}
-      headline={nameAt(page.path)}
-      supporting={page.path}
-      truncate
-      trailing={<ColorSwatches colors={SHOWN.map((n) => page[mode][n])} label={p.swatches(t.colors[mode])} />}
-    />
-  );
+  const row = (page: BuiltPage) => {
+    const image = page.image ? safeImageSrc(shownAt(splitPicture(page.image).src)) : undefined;
+    return (
+      <ListItem
+        key={page.path}
+        leadingImage={image ? { src: image } : undefined}
+        headline={nameAt(page.path)}
+        supporting={page.path}
+        truncate
+        trailing={<ColorSwatches colors={SHOWN.map((n) => page[mode][n])} label={p.swatches(t.colors[mode])} />}
+      />
+    );
+  };
 
   return (
     <>
@@ -456,10 +459,10 @@ function PageColors({ env, files, apps, mode }: { env: Env; files: RepoFile[]; a
           <ListItem
             key={app.id}
             href={`#${settingsRoute(app) ?? `apps/${app.id}`}`}
-            icon={app.icon}
+            leadingIcon={<app.icon />}
             headline={app.label}
             supporting={chosen(app)}
-            arrow
+            trailingIcon="keyboard_arrow_right"
           />
         ))}
       </Group>

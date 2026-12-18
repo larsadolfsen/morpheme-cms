@@ -100,6 +100,7 @@ test('type.css has one class for each of the 15 roles, each reading its own four
       `line-height: var(--mo-sys-typescale-${role}-line-height);`,
       `font-weight: var(--mo-sys-typescale-${role}-weight);`,
       `letter-spacing: var(--mo-sys-typescale-${role}-tracking);`,
+      ...(role.startsWith('label') ? [] : [`text-wrap: ${role.startsWith('body') ? 'pretty' : 'balance'};`]),
     ];
     assert.deepEqual(
       lines.filter((l) => !l.startsWith('/*')),

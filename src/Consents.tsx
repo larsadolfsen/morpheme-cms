@@ -14,7 +14,6 @@ import {
   SupportingText,
   BottomSheet,
   useKept,
-  ListItem,
   atLeastNow,
 } from './ui';
 import Button from '@theme/ui/Button';
@@ -25,6 +24,7 @@ import { CONSENT_CATEGORIES } from '../lib/cookieCategories.mjs';
 import { when } from './when';
 import { t } from './i18n';
 import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 type Sort = 'newest' | 'oldest';
 const SORTS: Sort[] = ['newest', 'oldest'];

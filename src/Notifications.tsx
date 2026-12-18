@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { EmptyNote, Group, IconButton, ListItem } from './ui';
+import { EmptyNote, Group, IconButton } from './ui';
 import SelectionBar from './SelectionBar';
 import Screen from './Screen';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
@@ -18,21 +18,22 @@ import { closeNotifications, useNotificationsOpen } from './notificationsOpen';
 import { useSheetBack } from './useSheetBack';
 import { when } from './when';
 import { t } from './i18n';
-import { materialIcon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 type RowProps = Notification & { selection: Record<string, unknown> };
 
 function Row({ text, type, error, at, link, selection }: RowProps) {
   const app = apps.find((a) => type?.startsWith(`${a.id}/`));
+  const AppIcon = app?.icon;
   return (
     <ListItem
       {...selection}
       tabIndex={link ? undefined : 0}
       href={link?.href}
-      icon={app?.icon ?? (error ? materialIcon('error') : materialIcon('info'))}
+      leadingIcon={AppIcon ? <AppIcon /> : error ? 'error' : 'info'}
       headline={text}
       supporting={link ? `${when(new Date(at))} · ${link.text}` : when(new Date(at))}
-      arrow={!!link}
+      trailingIcon={link ? 'keyboard_arrow_right' : undefined}
     />
   );
 }

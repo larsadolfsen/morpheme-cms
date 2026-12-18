@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
 import { MorphemeConnection } from './MorphemeConnection';
 import { ReleaseNotes, type VersionNotes } from './ReleaseNotes';
-import { ArrowLink, EmptyNote, ListItem, segmentedListClass, ProblemNote, SupportingText } from './ui';
+import { ArrowLink, EmptyNote, segmentedListClass, ProblemNote, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import { backFrom } from './site';
 import { cmsView } from './cmsView.mjs';
@@ -14,6 +14,7 @@ import { t } from './i18n';
 import { blockedText, type Blocked } from './blockedText';
 import { when } from './when';
 import { materialIcon, type IconComponent as Icon } from './icon';
+import { ListItem } from '@theme/ui/List';
 
 export const CMS_ROUTE = 'morpheme';
 
@@ -63,7 +64,7 @@ const BuildLink = ({ href, version }: { href: string | null; version: string }) 
 function StatusLine({ icon: Glyph, error, children }: { icon?: Icon; error?: boolean; children: ReactNode }) {
   return (
     <ul className={`${segmentedListClass} mo-editor-status-line`} data-error={error || undefined}>
-      <ListItem icon={Glyph} headline={children} lines={3} />
+      <ListItem leadingIcon={Glyph && <Glyph />} headline={children} lines={3} />
     </ul>
   );
 }
