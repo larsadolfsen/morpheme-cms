@@ -1171,6 +1171,15 @@ async function checkChangeTo(width, height) {
     problems.push(`${label}: Change type is not the block's first row, before Select (${first.join(', ')})`);
   const opener = page.locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ }).first();
   if ((await opener.getAttribute('aria-haspopup')) !== 'menu') problems.push(`${label}: Change type does not say it opens a menu`);
+  const menuClosed = () =>
+    page
+      .locator('[role=menu]:visible')
+      .first()
+      .waitFor({ state: 'hidden', timeout: 3000 })
+      .then(
+        () => true,
+        () => false,
+      );
   const submenuRows = () =>
     page.locator('.mo-menu__submenu:popover-open [role^=menuitem]').evaluateAll((items) => items.map((i) => i.textContent.trim()));
   await opener.click();
@@ -1180,8 +1189,7 @@ async function checkChangeTo(width, height) {
   if (level.join() !== want) problems.push(`${label}: Change type's submenu is ${level.join(', ')}, not ${want}`);
   if (!(await menuRows()).includes('Select')) problems.push(`${label}: the menu's own rows are gone while Change type's submenu is open`);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
-  if (await page.locator('[role=menu]:visible').count()) problems.push(`${label}: Escape in the submenu did not close the menu`);
+  if (!(await menuClosed())) problems.push(`${label}: Escape in the submenu did not close the menu`);
   await page.locator('.mo-editor-tools [aria-label="More"]:visible').first().click();
   await page.waitForTimeout(200);
   await opener.focus();
@@ -1192,8 +1200,7 @@ async function checkChangeTo(width, height) {
   await page.waitForTimeout(300);
   if ((await submenuRows()).length) problems.push(`${label}: ArrowLeft in the submenu did not close it`);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(200);
-  if (await page.locator('[role=menu]:visible').count()) problems.push(`${label}: Escape at the menu's own rows did not close it`);
+  if (!(await menuClosed())) problems.push(`${label}: Escape at the menu's own rows did not close it`);
   await changeTo('Steps');
   if (!(await page.locator('.mo-editor-inline-steps').count())) problems.push(`${label}: Change type › Steps did not make Steps`);
   const steps = JSON.stringify(await rows('title'));
