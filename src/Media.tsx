@@ -19,7 +19,6 @@ import {
   useKept,
   BottomSheet,
   SheetTitle,
-  SideSheet,
   IconLink,
   useAtLeast,
   EmptyNote,
@@ -42,7 +41,8 @@ import { fileKindOf, pickedKindOf, pickImage, prepareFile, prepareImage, publicP
 import { fileIcons, fileLabel, FileView, KINDS, kindOf, type Kind } from './FileView';
 import MediaAlt from './MediaAlt';
 import MediaTags from './MediaTags';
-import { SiteCard, SiteImageTile, SiteToolbar } from './themeUi';
+import { SiteCard, SiteImageTile, SiteSideSheet, SiteToolbar } from './themeUi';
+import { useStandardSideSheet } from './useStandardSideSheet';
 import MediaProviderPicker from './MediaProviderPicker';
 import { providerFile, trackProviderDownload, type MediaItem } from './mediaProviders';
 import { activeApps, mediaProvidersOf } from './apps';
@@ -590,6 +590,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     if (!wide && opened) up('#files');
     else setSrc(null);
   };
+  const filePane = useStandardSideSheet(src, closeFile, wide);
   function show(next: string) {
     setSrc(next);
     setName(stemOf(next));
@@ -899,9 +900,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           />
         </div>
         {wide && (
-          <SideSheet open={!!src} title={src ? fileName(src) : ''} onClose={closeFile}>
-            {src && <div className="mo-editor-rhythm-250">{details(src)}</div>}
-          </SideSheet>
+          <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
+            {filePane.shown && <div className="mo-editor-rhythm-250">{details(filePane.shown)}</div>}
+          </SiteSideSheet>
         )}
       </div>
       {detail && src && (

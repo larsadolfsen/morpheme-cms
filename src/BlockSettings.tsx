@@ -13,7 +13,6 @@ import {
   BottomSheet,
   SheetTitle,
   SheetBody,
-  SideSheet,
   EmptyNote,
   useAtLeast,
 } from './ui';
@@ -35,6 +34,8 @@ import { exampleImage, kindExample as newOfKind } from './examples';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
+import { SiteSideSheet } from './themeUi';
+import { useStandardSideSheet } from './useStandardSideSheet';
 import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 
@@ -404,6 +405,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       none: t.blockSettings.noEntries(c.label.toLocaleLowerCase()),
     };
   })();
+  const sidePane = useStandardSideSheet(sheet, () => setOpen(null), pane);
 
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
@@ -476,9 +478,9 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           )}
         </div>
         {pane && (
-          <SideSheet open={!!sheet} title={sheet?.label ?? ''} onClose={() => setOpen(null)}>
-            {sheet && sheetBody(sheet)}
-          </SideSheet>
+          <SiteSideSheet {...sidePane.sheetProps} headline={sidePane.shown?.label ?? ''}>
+            {sidePane.shown && sheetBody(sidePane.shown)}
+          </SiteSideSheet>
         )}
       </div>
       <BottomSheet

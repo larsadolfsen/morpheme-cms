@@ -500,9 +500,6 @@
       margin-block: 0;
     }
   }
-  .mo-editor-dialog-padding {
-    padding: var(--mo-ref-space-300);
-  }
   .mo-editor-group-title {
     margin-block-end: var(--mo-ref-space-100);
     padding-inline: var(--mo-ref-space-200);
