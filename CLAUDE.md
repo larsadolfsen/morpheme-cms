@@ -119,3 +119,4 @@ Load the skill that fits before you start, and read it again after a compressed 
 | `release` | I ask for a release |
 | `decompose` | you start a feature, or a task touches more than one area |
 | `conventions` | you open a pull request or review one |
+| `patterns` | you write or split code: how to structure components, logic, state and calls to the outside |
