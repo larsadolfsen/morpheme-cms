@@ -134,7 +134,7 @@ A new block can reuse the expandable list's classes, so every theme styles it. A
 
 ## Add actions to a row
 
-A `summary` can't hold a button or a field, so a row with actions in its head keeps its open state in your code instead of in a `details`. The row is a `div`, and the caret is a `button` with `aria-expanded`. The caret's target covers the whole head, and the actions sit above it, so a tap on the name opens the row and a tap on an action runs the action. A closed row has no `open` attribute and its body has `hidden`. On the `div`, `open` does nothing in the browser: it is the attribute the theme's styles read for an open row. Use it for rows people edit, such as a list of questions where each row can move or be removed:
+A `summary` can't hold a button or a field, so a row with actions in its head keeps its open state in your code instead of in a `details`. The row is a `div`, and the caret is a `button` with `aria-expanded`. The caret's target covers the whole head, and the actions sit above it, so a tap on the name opens the row and a tap on an action runs the action. A closed row has no `open` attribute. On the `div`, `open` does nothing in the browser: it is the attribute the theme's styles read for an open row, and they close the body and glide it open and shut. Use it for rows people edit, such as a list of questions where each row can move or be removed:
 
 ```html
 <ul class="mo-list mo-is-not-prose mo-is-segmented mo-is-expand">

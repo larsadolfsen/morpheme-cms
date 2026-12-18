@@ -1171,47 +1171,6 @@ export function ImagePick({ id, src, onPick, onRemove }: { id?: string; src?: st
   );
 }
 
-export function FoldList({ ref, children }: { ref?: Ref<HTMLUListElement>; children: ReactNode }) {
-  return (
-    <ul ref={ref} className={segmentedListClass}>
-      {children}
-    </ul>
-  );
-}
-
-export function FoldItem({
-  title,
-  open,
-  onToggle,
-  tools,
-  children,
-}: {
-  title: string;
-  open: boolean;
-  onToggle: () => void;
-  tools?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <ListItem
-      onClick={onToggle}
-      aria-expanded={open}
-      leading={
-        <MaterialIcon
-          name="keyboard_arrow_right"
-          size={20}
-          className={`mo-keep mo-editor-fold-arrow ${open ? 'mo-editor-fold-arrow-open' : ''}`}
-        />
-      }
-      headline={title}
-      truncate
-      actions={tools && <span className="mo-keep mo-editor-fold-tools">{tools}</span>}
-    >
-      {open && <div className="mo-editor-rhythm-200 mo-editor-reveal mo-editor-fold-body">{children}</div>}
-    </ListItem>
-  );
-}
-
 export type PageState = 'published' | 'draft' | 'scheduled';
 const PAGE_STATES: PageState[] = ['published', 'draft', 'scheduled'];
 
@@ -2394,37 +2353,26 @@ export function FoldSection({
   children: ReactNode;
 }) {
   const id = useId();
-  if (fixed) open = true;
   return (
     <section ref={ref} aria-labelledby={`${id}-title`} data-fold-section="" className="mo-editor-fold-section">
       {fixed ? (
-        <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
-          {title}
-        </h2>
+        <>
+          <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
+            {title}
+          </h2>
+          <div className="mo-editor-rhythm-300 mo-editor-section-body">{children}</div>
+        </>
       ) : (
         <SiteList expand kind="standard" aria-label={title}>
           <SiteListItem
             expand
             expandOpen={open}
-            expandToggle={{ label: title, onToggle }}
-            expandProps={{
-              onClick: (e: MouseEvent<HTMLElement>) => {
-                const target = e.target instanceof Element ? e.target : null;
-                if (target?.closest('.mo-list__item-expand-summary') && !target.closest('.mo-list__item-expand-button')) onToggle();
-              },
-            }}
+            expandToggle={{ label: title, onToggle, row: true }}
             headline={<span id={`${id}-title`}>{title}</span>}
           >
-            <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
-              {children}
-            </div>
+            <div className="mo-editor-rhythm-300 mo-editor-section-body">{children}</div>
           </SiteListItem>
         </SiteList>
-      )}
-      {fixed && (
-        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-section-body">
-          {children}
-        </div>
       )}
       <SiteDivider />
     </section>
@@ -2445,7 +2393,6 @@ export type Check = { ok: boolean; text: string; fix?: string };
 export { scoreOf };
 
 export function CheckList({ title, items }: { title?: string; items: Check[] }) {
-  const [open, setOpen] = useState<string | null>(null);
   const ring = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -2464,35 +2411,19 @@ export function CheckList({ title, items }: { title?: string; items: Check[] }) 
     const own = statusTones[ok ? 'good' : 'bad'];
     return <MaterialIcon name={own.icon} size={20} className={`mo-keep ${own.mark}`} />;
   };
-  const row = (item: Check) => {
-    const shown = open === item.text;
-    const text = (
-      <span className="mo-fill">
-        <span className="mo-visually-hidden">{`${item.ok ? t.common.check.ok : t.common.check.notOk}: `}</span>
-        {item.text}
-      </span>
-    );
-    return item.fix ? (
-      <ListItem
-        key={item.text}
-        onClick={() => setOpen(shown ? null : item.text)}
-        aria-expanded={shown}
-        leading={mark(item.ok)}
-        headline={text}
-        trailing={
-          <MaterialIcon
-            name="keyboard_arrow_down"
-            size={20}
-            className={`mo-keep mo-editor-fold-arrow ${shown ? 'mo-editor-arrow-flipped' : ''}`}
-          />
-        }
-      >
-        {shown && <p className="mo-editor-reveal mo-editor-check-fix">{item.fix}</p>}
-      </ListItem>
-    ) : (
-      <ListItem key={item.text} leading={mark(item.ok)} headline={text} />
-    );
-  };
+  const row = (item: Check) => (
+    <ListItem
+      key={item.text}
+      leading={mark(item.ok)}
+      headline={
+        <span className="mo-fill">
+          <span className="mo-visually-hidden">{`${item.ok ? t.common.check.ok : t.common.check.notOk}: `}</span>
+          {item.text}
+        </span>
+      }
+      supporting={item.fix}
+    />
+  );
   return (
     <div>
       <div className="mo-stack mo-editor-score">
