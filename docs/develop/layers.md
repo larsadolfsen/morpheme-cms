@@ -39,6 +39,7 @@ A team block built from the card component, with the token it changes and the la
 - Each layer builds on the one before it and never changes it
 - Components are fixed, and blocks are open: anyone can build a new one
 - A site never shows a raw component, only a block placed by someone
+- The editor follows the same layers: every screen is a layout, and its content is blocks
 
 ## The four layers
 
@@ -52,7 +53,11 @@ A team block built from the card component, with the token it changes and the la
 - **Down only:** a theme sets tokens and knows no block. A component knows no block either. A block uses components and sets tokens on its own class, and it never reaches into a component's own rules
 - **Components stay the same everywhere:** the same card looks the same wherever a block puts it, and the same in every theme except for the tokens
 - **Blocks are the open part:** a developer or an AI can build a block that looks nothing like Morpheme's own, as long as it draws with the components. Every theme then styles it, with no work from the block's author
-- **The editor draws the same components:** a block looks the same on the site and in the editor
+- **One block, several components:** a card block uses the card, the media, and the buttons. A block names the components it uses, and a component never needs to know which block uses it
+- **Interaction is a component too:** drag and drop, selecting, and moving are components, so a block on a site can use them like any other
+- **Editor tools are the same system:** the canvas, cropping, the color picker, and the selection bar are components and blocks like any other, with no code path of their own. A component or block can be left out of sites, so it shows only in the editor. That is a setting of the component or block, never a separate kind
+- **Reuse first:** because every component and block is in one system, a new part starts from the ones that exist, and there is no separate place to invent one
+- **The editor is built the same way:** a block looks and behaves the same on the site and in the editor, because both draw it with the same components
 
 ## What each layer may do
 
@@ -79,6 +84,35 @@ A theme draws one thing without a block: the page frame, which is the [scaffold]
 
 The frame isn't a block. A theme can arrange its areas differently at each breakpoint, and it adds no component to them that a block doesn't hold.
 
+## Screens in the editor
+
+An editor screen is built the same way as a site's page: a layout, and blocks in it. No screen picks and chooses components by hand, and no screen is left out.
+
+| Part | What it is |
+| :--- | :--- |
+| Layout | One of Material 3's [canonical layouts](../foundations/layout/canonical-examples/overview.md): [list-detail](../foundations/layout/canonical-examples/list-detail.md), [supporting pane](../foundations/layout/canonical-examples/supporting-pane.md), or [feed](../foundations/layout/canonical-examples/feed.md), or a settings layout for a page of fields |
+| Blocks | The lists, forms, tables, and fields of the screen, placed in the layout's panes |
+| Data | The screen's own code, or an app, fills each block with its data, like the entries of a list |
+
+A block that only the editor uses, like the canvas or the color picker, needs only a name and a description of its data. Its settings and its placement controls are added only for blocks that people place on a page.
+
+An app adds to the editor through the same parts:
+
+| An app adds | How |
+| :--- | :--- |
+| A content type | Declared by the app. The editor shows its list, its item layout, and its form without any screen code. See [Content types from apps](apps.md#content-types-from-apps) |
+| A settings page | The app declares its `settings` as a schema of fields, and Morpheme renders the page. The app writes no screen. See [app.json](apps.md#appjson) |
+| A widget | A block for the start screen, which the app fills with its data |
+| A screen | A layout of blocks that the app fills |
+
+## Costs and guards
+
+One system for sites and the editor means more small parts and one more layer between a screen and its components. Three rules keep that cheap and safe:
+
+- **A block is a pattern for a person:** a block exists to give a writer or an editor one clear way to do something, like a certain header or cards that simplify a list. It is never a technical split of code. Keep the code small in the components, and keep each block to one pattern, so a block never grows into a mega-block with a long list of settings
+- **Load only what a screen shows:** a screen loads its own blocks and no others, so the editor doesn't carry the code of a block it doesn't show, and a site doesn't carry the code of the editor's blocks
+- **Left out of sites means left out:** the build refuses a block that is left out of sites wherever a site could render it, so a block meant for the editor can never reach a visitor
+
 ## Build on the layers
 
 1. Read the component's Code tab for its classes and tokens, like the [card](../components/card/code.md)
@@ -103,7 +137,10 @@ If a block needs a look that no token reaches, define a token of its own and poi
 
 ## What's missing
 
-- Where a floating action button, a banner, and a dialog block may go, and whether each is a block of its own or a setting of the Buttons block
+- A floating action button block, with the layouts it may go on and the component it uses
+- The setting that exposes a component or block to sites, its name, and where it is stored
+- The settings layout: its panes, and which field types a settings schema may use
+- Which blocks an editor screen uses for lists, forms, and tables, and how a block's data reaches it from a screen's code
 
 ## Open questions
 
