@@ -22,13 +22,13 @@ export async function pickChoice(page, current, next, listed) {
   if (listed)
     listed.push(
       ...(await page.evaluate(() =>
-        [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-editor-menu button, [role="listbox"] *')].map((o) =>
+        [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-menu[popover="manual"] button, [role="listbox"] *')].map((o) =>
           o.textContent.trim(),
         ),
       )),
     );
   await page
-    .locator('dialog[open] *, .mo-editor-menu *, [role="listbox"] *', { hasText: new RegExp(`^${next}$`) })
+    .locator('dialog[open] *, .mo-menu[popover="manual"] *, [role="listbox"] *', { hasText: new RegExp(`^${next}$`) })
     .last()
     .click();
 }

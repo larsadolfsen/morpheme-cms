@@ -3105,19 +3105,7 @@ async function checkCarouselMediaSheet(width, height) {
   await toBlock(page);
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
-<<<<<<< HEAD
   await pickChoice(page, 'Multi-browse', 'Uncontained');
-=======
-  await page
-    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Multi-browse$/ })
-    .first()
-    .click();
-  await page.waitForTimeout(300);
-  await page
-    .locator('dialog[open] *, .mo-menu[popover="manual"] *, [role="listbox"] *', { hasText: /^Uncontained$/ })
-    .last()
-    .click();
->>>>>>> origin/feature/editor
   await page.waitForTimeout(500);
   await sheet().getByRole('switch', { name: 'Multi-aspect ratio' }).first().check();
   await page.waitForTimeout(500);
@@ -3152,19 +3140,7 @@ async function checkCarouselCardSwitch(width, height) {
   await toBlock(page);
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
-<<<<<<< HEAD
   await pickChoice(page, 'Multi-browse', 'Uncontained');
-=======
-  await page
-    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Multi-browse$/ })
-    .first()
-    .click();
-  await page.waitForTimeout(300);
-  await page
-    .locator('dialog[open] *, .mo-menu[popover="manual"] *, [role="listbox"] *', { hasText: /^Uncontained$/ })
-    .last()
-    .click();
->>>>>>> origin/feature/editor
   await page.waitForTimeout(500);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
