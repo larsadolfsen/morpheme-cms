@@ -45,7 +45,7 @@ export const parts = {
       'A few colors side by side, each on a tile with its name, its color code, an Edit icon button that opens the color sheet, and on the first a lock, for example, the generator’s 3 base colors.',
     colorWheel: 'A color wheel with the colors as dots: the big one is dragged, the others follow, and a locked one shows a lock.',
     choiceRow:
-      'One of several choices on a screen of its own, each in a row with what it gives, for example, a few of an icon pack’s icons, each with a radio button, the selected one filled.',
+      'One of several choices on a screen of its own, each in a row with what it gives, for example, a few of an icon pack’s icons, the selected one in the primary color with a check mark.',
     colorsPreview:
       'A little page in a set of the website’s colors: heading, text, link, surface, box, the secondary and tertiary colors, and button, so you can see whether they can be read together.',
     fullScreenSheet:

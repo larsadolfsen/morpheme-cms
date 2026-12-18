@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import List, { ListItem, type ListItemLines } from '@theme/ui/List';
 
-export type ChoiceRow = {
+export type SingleSelectItem = {
   value: string;
   headline: ReactNode;
   supporting?: ReactNode;
@@ -10,15 +10,15 @@ export type ChoiceRow = {
   disabled?: boolean;
 };
 
-export default function ChoiceRows({
+export default function SingleSelectList({
   label,
-  rows,
+  items,
   value,
   onChange,
   className,
 }: {
   label: string;
-  rows: ChoiceRow[];
+  items: SingleSelectItem[];
   value?: string;
   onChange?: (value: string) => void;
   className?: string;
@@ -46,7 +46,7 @@ export default function ChoiceRows({
         sync();
       }}
     >
-      {rows.map((row) => (
+      {items.map((row) => (
         <ListItem
           key={row.value}
           headline={row.headline}

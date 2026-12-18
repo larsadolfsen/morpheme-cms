@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { config } from '@site/editor';
 import { ConflictError, type RepoFile } from './github';
 import Screen from './Screen';
-import ChoiceRows from '@theme/ui/ChoiceRows';
-import { EmptyNote } from './ui';
+import { ChoiceRow, EmptyNote, Group } from './ui';
 import type { Env } from './App';
 import { kindAndName } from './deploy';
 import { ask } from './ask';
@@ -64,16 +63,17 @@ export default function SideColumn({ env, files }: { env: Env; files: RepoFile[]
 
   return (
     <Screen title={t.common.parts.sideColumn} wide back={back}>
-      <ChoiceRows
-        label={t.common.parts.sideColumn}
-        className="mo-editor-section"
-        value={chosen ?? ''}
-        onChange={(type) => choose(type || null, type ? (choices.find((x) => x.type === type)?.label ?? type) : t.library.sideNone)}
-        rows={[
-          { value: '', headline: t.library.sideNone, supporting: t.library.sideNoneHint },
-          ...choices.map((x) => ({ value: x.type, headline: x.label })),
-        ]}
-      />
+      <Group>
+        <ChoiceRow
+          selected={!chosen}
+          onClick={() => choose(null, t.library.sideNone)}
+          headline={t.library.sideNone}
+          supporting={t.library.sideNoneHint}
+        />
+        {choices.map((x) => (
+          <ChoiceRow key={x.type} selected={x.type === chosen} onClick={() => choose(x.type, x.label)} headline={x.label} />
+        ))}
+      </Group>
       {!choices.length && <EmptyNote>{t.library.sideEmpty}</EmptyNote>}
     </Screen>
   );

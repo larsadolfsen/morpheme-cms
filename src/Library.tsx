@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
-import ChoiceRows from '@theme/ui/ChoiceRows';
 import { byText, entryData, type Collection, type Part, type PartScreen } from './schema';
 import { config, countsOf, header, relationsOf, siteName } from '@site/editor';
 import { iconPack, iconPacks } from './iconPacks';
@@ -56,6 +55,7 @@ import {
   scoreOf,
   Button,
   EmptyNote,
+  ChoiceRow,
   ColorSwatches,
   IconSwatches,
   ListItem,
@@ -342,31 +342,31 @@ export function IconPacks({ env, files }: { env: Env; files: RepoFile[] }) {
 
   return (
     <Screen title={t.common.parts.iconPacks} wide back={backToAppearance}>
-      <ChoiceRows
-        label={t.common.parts.iconPacks}
-        className="mo-editor-section"
-        value={chosen}
-        onChange={(id) => choose(id, shown.find((x) => x.id === id)?.name ?? id)}
-        rows={shown.map((x) => {
+      <Group>
+        {shown.map((x) => {
           const status = x.id === iconPack ? t.library.iconPackInUse : x.id === chosen ? t.library.iconPackNext : undefined;
           const from = x.theme && themes.find((y) => y.id === x.theme)?.name;
-          return {
-            value: x.id,
-            headline: x.name,
-            trailing: x.samples.length ? <IconSwatches icons={x.samples} label={t.library.iconPackSamples(x.name)} /> : undefined,
-            lines: from || status ? 3 : undefined,
-            supporting: (
-              <>
-                {t.library.iconPackByline(x.author, x.license)}
-                {from && <br />}
-                {from && t.library.iconPackFrom(from)}
-                {status && <br />}
-                {status}
-              </>
-            ),
-          };
+          return (
+            <ChoiceRow
+              key={x.id}
+              selected={x.id === chosen}
+              trailing={x.samples.length ? <IconSwatches icons={x.samples} label={t.library.iconPackSamples(x.name)} /> : undefined}
+              lines={from || status ? 3 : undefined}
+              onClick={() => choose(x.id, x.name)}
+              headline={x.name}
+              supporting={
+                <>
+                  {t.library.iconPackByline(x.author, x.license)}
+                  {from && <br />}
+                  {from && t.library.iconPackFrom(from)}
+                  {status && <br />}
+                  {status}
+                </>
+              }
+            />
+          );
         })}
-      />
+      </Group>
     </Screen>
   );
 }
@@ -433,24 +433,24 @@ export function MotionSchemes({ env, files }: { env: Env; files: RepoFile[] }) {
 
   return (
     <Screen title={t.common.parts.motion} wide>
-      <ChoiceRows
-        label={t.common.parts.motion}
-        className="mo-editor-section"
-        value={chosen}
-        onChange={(scheme) => choose(scheme as MotionScheme)}
-        rows={MOTION_SCHEMES.map((scheme) => ({
-          value: scheme,
-          headline: t.library.motionSchemes[scheme],
-          lines: scheme === ofTheme ? 3 : undefined,
-          supporting: (
-            <>
-              {t.library.motionHints[scheme]}
-              {scheme === ofTheme && <br />}
-              {scheme === ofTheme && t.library.motionOfTheme}
-            </>
-          ),
-        }))}
-      />
+      <Group>
+        {MOTION_SCHEMES.map((scheme) => (
+          <ChoiceRow
+            key={scheme}
+            selected={scheme === chosen}
+            onClick={() => choose(scheme)}
+            lines={scheme === ofTheme ? 3 : undefined}
+            headline={t.library.motionSchemes[scheme]}
+            supporting={
+              <>
+                {t.library.motionHints[scheme]}
+                {scheme === ofTheme && <br />}
+                {scheme === ofTheme && t.library.motionOfTheme}
+              </>
+            }
+          />
+        ))}
+      </Group>
     </Screen>
   );
 }

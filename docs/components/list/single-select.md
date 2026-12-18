@@ -6,7 +6,7 @@ A single-select list shows a few choices as rows, each with a radio button, and 
 
 | Name | Value |
 | :--- | :--- |
-| Component | `ChoiceRows`, imported from `@theme/ui/ChoiceRows` |
+| Component | `SingleSelectList`, imported from `@theme/ui/SingleSelectList` |
 | Class | `mo-list` with `mo-radio-button` in each row |
 | Stored | Nothing: the list shows a choice a person makes, and your code saves the value |
 | Tokens | `--mo-comp-list-*` and `--mo-comp-radio-button-*` |
@@ -18,12 +18,12 @@ A single-select list is for a screen or a part of an app, such as the settings p
 | Prop | Type | Meaning |
 | :--- | :--- | :--- |
 | `label` | `string` | The name of the choice, for people who use a screen reader |
-| `rows` | `ChoiceRow[]` | The choices |
+| `items` | `SingleSelectItem[]` | The choices |
 | `value` | `string` | The `value` of the chosen row |
 | `onChange` | `(value: string) => void` | Called when a person chooses another row |
 | `className` | `string` | An extra class for the `ul` |
 
-Each `ChoiceRow` has a `value` and a `headline`. It can also have `supporting` text, `trailing` content such as a small preview, `lines` for rows with three lines of text, and `disabled`.
+Each `SingleSelectItem` has a `value` and a `headline`. It can also have `supporting` text, `trailing` content such as a small preview, `lines` for rows with three lines of text, and `disabled`.
 
 ## HTML
 
@@ -68,19 +68,19 @@ The list is a `ul` with the `radiogroup` role, and each `li` has the `presentati
 
 ## Use it in an app
 
-1. Import `ChoiceRows` from `@theme/ui/ChoiceRows`
+1. Import `SingleSelectList` from `@theme/ui/SingleSelectList`
 2. Keep the chosen `value` in your state, or read it from the saved setting
 3. Give each choice a `value` and a `headline`
 4. Save in `onChange`. The list shows `value` again after every change, so a choice you don't accept, such as one a person cancels in a dialog, goes back to the chosen row
 
 ```tsx
-import ChoiceRows from '@theme/ui/ChoiceRows';
+import SingleSelectList from '@theme/ui/SingleSelectList';
 
-<ChoiceRows
+<SingleSelectList
   label="Motion"
   value={scheme}
   onChange={(next) => save(next)}
-  rows={[
+  items={[
     { value: 'standard', headline: 'Standard', supporting: 'Calm movement' },
     { value: 'expressive', headline: 'Expressive', supporting: 'Springy movement' },
   ]}
