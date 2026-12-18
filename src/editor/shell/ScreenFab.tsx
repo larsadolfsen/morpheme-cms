@@ -11,7 +11,7 @@ export type FabAction = { icon: Icon; label: string; href?: string; onClick?: ()
 const iconOf = ({ icon: Item, busy }: FabAction) =>
   busy ? <SiteLoadingIndicator label="" aria-hidden className="mo-editor-fab__busy" /> : <Item />;
 
-const propsOf = ({ href, onClick, busy }: FabAction) => ({
+const fabProps = ({ href, onClick, busy }: FabAction) => ({
   href,
   onClick: busy ? undefined : onClick,
   ...(href === undefined ? { 'aria-busy': busy || undefined } : {}),
@@ -34,10 +34,10 @@ export function ScreenFab({ icon: Glyph, label, items }: { icon: Icon; label: st
           icon={<Glyph />}
           label={label}
           closeLabel={t.common.close}
-          items={items.map((item) => ({ label: item.label, icon: iconOf(item), ...propsOf(item) }))}
+          items={items.map((item) => ({ label: item.label, icon: iconOf(item), ...fabProps(item) }))}
         />
       ) : (
-        <SiteFab icon={iconOf(items[0])} label={items[0].label} title={items[0].label} {...propsOf(items[0])} />
+        <SiteFab icon={iconOf(items[0])} label={items[0].label} title={items[0].label} {...fabProps(items[0])} />
       )}
     </div>,
     inSlot ? slot : document.body,
