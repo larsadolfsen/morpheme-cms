@@ -4,9 +4,9 @@ A side sheet holds extra content at the side of the screen, like the supporting 
 
 - Use a side sheet for content that belongs beside the main content
 - Two variants: standard, modal
-- On the site, the supporting pane is a standard side sheet, stored once as the `sidebar` global
+- On the site, the supporting pane is a standard side sheet, stored once as the `supportingPane` global
 - On a narrow screen, the supporting pane follows the text
-- The supporting pane shows only on a layout with `sidebar: true`, and the editor changes it at every breakpoint
+- The supporting pane shows only on a layout with `supportingPane: true`, and the editor changes it at every breakpoint
 
 ## Variants
 
@@ -39,7 +39,7 @@ The supporting pane, as JSON in the `data` column of its row:
 ```json
 {
   "@type": "WPSideBar",
-  "@id": "sidebar",
+  "@id": "supportingPane",
   "componentType": "StandardSideSheet",
   "text": "## Opening hours\n\n::block{#b4m9}"
 }

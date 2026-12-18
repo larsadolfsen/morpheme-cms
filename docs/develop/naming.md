@@ -135,7 +135,7 @@ These words always mean one thing, on every page and in every interface.
 | Template | One or more blocks saved to reuse, with copies that stay linked. See [Templates](templates.md) | Saved block |
 | Dynamic | A setting of a block that fills it from a data source. It isn't a type of block. See [Make a block dynamic](blocks.md#make-a-block-dynamic) | Dynamic block as a kind |
 | Layout | A page built once for every page of one kind. See [Layouts](content-types.md#layouts) | Page template |
-| Supporting pane | The pane beside a page's main content that holds related content, such as a table of contents. See [Panes](../foundations/layout/scaffold/panes.md). It is stored as the `sidebar` global, which is schema.org's `WPSideBar` | Sidebar, aside |
+| Supporting pane | The pane beside a page's main content that holds related content, such as a table of contents. See [Panes](../foundations/layout/scaffold/panes.md). It is stored as the `supportingPane` global, which is schema.org's `WPSideBar` | Sidebar, aside |
 | Side sheet | A panel at the side of the screen that holds extra content or controls, such as the editor's panels. See [Side sheet](../components/side-sheet/overview.md) | Sidebar |
 | Expanded navigation rail | The navigation rail with labels, which replaces a navigation drawer | Sidebar, navigation drawer |
 | Breakpoint | A window width where a layout changes: compact, medium, expanded, large, and extra-large | Window size |

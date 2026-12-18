@@ -32,7 +32,7 @@ The supporting pane that sits in a fixed pane beside the page's text, from expan
 ```json
 {
   "@type": "WPSideBar",
-  "@id": "sidebar",
+  "@id": "supportingPane",
   "componentType": "StandardSideSheet",
   "text": "## Opening hours\n\n::block{#b4m9}"
 }

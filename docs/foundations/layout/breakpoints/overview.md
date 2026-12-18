@@ -94,7 +94,7 @@ The header, footer, and supporting pane globals, and the menu, have `breakpoints
 }
 ```
 
-The supporting pane shows only on a layout that has `sidebar: true`. See [Layouts](../../../develop/content-types.md#layouts).
+The supporting pane shows only on a layout that has `supportingPane: true`. See [Layouts](../../../develop/content-types.md#layouts).
 
 ## Read more
 
