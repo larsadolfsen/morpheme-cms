@@ -74,7 +74,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 - **Owner:** a block or a copy belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
 - **Same on every type:** a post and an app's content type, like a recipe, keep their text in `text` too
 - **Template:** `::template{#u7r2}` places a copy of a [template](templates.md), a group of blocks saved to reuse. The `@id` is the copy's, and the copy names the template. Same directive syntax as `::block`
-- **Same on the header, footer, and sidebar:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
+- **Same on the header, footer, and supporting pane:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
 
 ## Blocks
 
@@ -362,7 +362,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `numberOfItemsShown` | On the `ItemList`: how many entries show before **Show more** | schema.org's `numberOfItems` is how many the list has, not how many it shows |
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
 | `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
-| `breakpoints` | On the `ItemList` and on the header, footer, sidebar, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
+| `breakpoints` | On the `ItemList` and on the header, footer, supporting pane, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `nesting` | On the `menu` global and on an expanded navigation rail block: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the `menu` global and on an expanded navigation rail block: `Header` or `Rail`, where its top-level items show as tabs | schema.org has no field for how a menu groups its items |
 | `openFrom` | On the `menu` global: `Left` or `Right`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
@@ -371,7 +371,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `lightbox` | On the `ItemList`: `true` opens an entry's image full size in a full-screen dialog when a visitor chooses it, with the other entries' images one swipe away | schema.org has no field for how a list opens its images |
-| `sidebar` | On a layout: `true` when its pages can show the sidebar | schema.org has no field for where a page may show an aside |
+| `sidebar` | On a layout: `true` when its pages can show the supporting pane | schema.org has no field for where a page may show an aside |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |

@@ -19,7 +19,7 @@ A block built on the icon button keeps these guarantees when it follows these ru
 4. Hide the icon from screen readers with `aria-hidden="true"`
 
 ```html
-<button type="button" class="mo-icon-button mo-is-standard" aria-label="Copy link">
+<button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Copy link">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

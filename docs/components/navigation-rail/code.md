@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-nav-rail` |
-| Variant classes | Collapsed navigation rail: `mo-is-collapsed`<br>Expanded navigation rail: `mo-is-expanded`<br>Modal, over the page: `mo-is-modal`<br>Modal from the right: `mo-is-right` |
+| Variant classes | Collapsed navigation rail: `mo-nav-rail--collapsed`<br>Expanded navigation rail: `mo-nav-rail--expanded`<br>Modal, over the page: `mo-nav-rail--modal`<br>Modal from the right: `mo-nav-rail--right` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-collapsed-*`, `--mo-comp-nav-rail-item-*`, `--mo-comp-nav-rail-expanded-*` |
 
 ## Markup
@@ -27,10 +27,10 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Read the `menu` global. See [Data](data.md)
-2. Render a `nav` with `mo-nav-rail` and `mo-is-collapsed` or `mo-is-expanded`, named by the menu's `name`
+2. Render a `nav` with `mo-nav-rail` and `mo-nav-rail--collapsed` or `mo-nav-rail--expanded`, named by the menu's `name`
 3. Render each item as an `a` with `mo-nav-rail__item`, its icon, and its label, and `aria-current` on the open page
 4. For an item with `hasPart`, open a level of its own, with a back arrow named like "Back to Main menu"
-5. Add `mo-is-modal` when it opens over the page, and `mo-is-right` when the menu's `openFrom` is `Right`. Put the menu button on the same side, and keep the focus in it until it closes
+5. Add `mo-nav-rail--modal` when it opens over the page, and `mo-nav-rail--right` when the menu's `openFrom` is `Right`. Put the menu button on the same side, and keep the focus in it until it closes
 
 ## Use a navigation rail in a theme
 

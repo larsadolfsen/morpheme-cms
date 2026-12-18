@@ -7,12 +7,12 @@ The markup, classes, and tokens of a date picker, and how to use and extend them
 The HTML of a docked date picker for when a post is published:
 
 ```html
-<div class="mo-date-picker mo-is-docked">
-  <label class="mo-outlined-text-field">
-    <span class="mo-outlined-text-field__label">Publish on</span>
-    <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026" aria-describedby="date-format">
+<div class="mo-date-picker mo-date-picker--docked">
+  <label class="mo-text-field mo-text-field--outlined">
+    <span class="mo-text-field__label">Publish on</span>
+    <input class="mo-text-field__input" inputmode="numeric" value="12/24/2026" aria-describedby="date-format">
   </label>
-  <p id="date-format" class="mo-outlined-text-field__supporting">MM/DD/YYYY</p>
+  <p id="date-format" class="mo-text-field__supporting">MM/DD/YYYY</p>
 </div>
 ```
 
@@ -23,7 +23,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | Date picker: `mo-date-picker`<br>Modal date input: `mo-date-input` |
-| Variant classes | Docked date picker: `mo-is-docked`<br>Modal date picker and modal date input: `mo-is-modal` |
+| Variant classes | Docked date picker: `mo-date-picker--docked`<br>Modal date picker and modal date input: `mo-date-picker--modal` |
 | Tokens | `--mo-comp-date-picker-docked-*`, `--mo-comp-date-picker-modal-*`, `--mo-comp-date-input-modal-*` |
 
 ## Markup
@@ -40,7 +40,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `div` with `mo-date-picker` and `mo-is-docked` or `mo-is-modal`
+1. Render a `div` with `mo-date-picker` and `mo-date-picker--docked` or `mo-date-picker--modal`
 2. Put a [text field](../text-field/code.md) in it, so a date can always be typed
 3. Store the chosen date as ISO 8601, like `2026-12-01`
 4. Open the modal variants over the page with `showModal()`, or `command="show-modal"` and `commandfor` on the button, with `overscroll-behavior: contain` on the dialog and its `::backdrop`

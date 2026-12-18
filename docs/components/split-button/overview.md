@@ -30,8 +30,8 @@ A split button that publishes a page:
 
 ```html
 <div class="mo-split-button">
-  <button type="button" class="mo-button mo-is-filled mo-split-button__leading">Publish</button>
-  <button type="button" class="mo-button mo-is-filled mo-split-button__trailing" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
+  <button type="button" class="mo-button mo-button--filled mo-split-button__leading">Publish</button>
+  <button type="button" class="mo-button mo-button--filled mo-split-button__trailing" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
     <svg aria-hidden="true">…</svg>
   </button>
   <ul id="publish-menu" class="mo-menu mo-split-button__menu" role="menu" aria-label="More ways to publish" hidden>

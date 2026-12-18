@@ -7,8 +7,8 @@ The markup, classes, and tokens of a FAB menu, and how to use and extend them in
 The HTML of a FAB menu that makes a page or a post:
 
 ```html
-<div class="mo-fab-menu mo-is-primary">
-  <button type="button" class="mo-fab mo-is-primary-container" aria-expanded="false" aria-controls="create" aria-label="New">
+<div class="mo-fab-menu mo-fab-menu--primary">
+  <button type="button" class="mo-fab mo-fab--primary-container" aria-expanded="false" aria-controls="create" aria-label="New">
     <svg aria-hidden="true">…</svg>
   </button>
   <ul id="create" class="mo-fab-menu__list" hidden>
@@ -32,7 +32,7 @@ Its names in the markup and the theme:
 The FAB is a `button` with `aria-expanded`. Its items are links or buttons in a list. When the menu is open, the FAB becomes its close button:
 
 ```html
-<button type="button" class="mo-fab mo-is-primary" aria-expanded="true" aria-controls="create" aria-label="Close menu">
+<button type="button" class="mo-fab mo-fab--primary" aria-expanded="true" aria-controls="create" aria-label="Close menu">
   <svg aria-hidden="true">…</svg>
 </button>
 ```

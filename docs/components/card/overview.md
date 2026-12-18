@@ -6,7 +6,7 @@ Cards display the entries of a list, with their media, text, and actions
 - Three variants: elevated, filled, outlined
 - Every variant reads the same entry data
 - A card with a `url` is a link, and a card without one holds its own buttons
-- Cards sit on the layout grid and adapt to the window size
+- Cards sit on the layout grid and adapt to the breakpoint
 
 ## Variants
 

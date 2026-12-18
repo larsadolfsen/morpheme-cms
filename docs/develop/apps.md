@@ -33,7 +33,7 @@ An installed app has an id, like `a4k9`, that the site's database assigns on its
 - **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy contract](#the-deploy-contract). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
-- **In use:** an app that is in use can't be removed, because that would break a page. It's in use while a page, layout, template, header, footer or sidebar holds one of its blocks, while a layout of the app has items, while a template the app brought has copies, or while another installed app lists it in `requires`. Turning an app off is the same, because its blocks would show nothing. Remove the usages first, or replace them with another block
+- **In use:** an app that is in use can't be removed, because that would break a page. It's in use while a page, layout, template, header, footer or supporting pane holds one of its blocks, while a layout of the app has items, while a template the app brought has copies, or while another installed app lists it in `requires`. Turning an app off is the same, because its blocks would show nothing. Remove the usages first, or replace them with another block
 - **Usage:** the app's page in the editor lists every usage, each with a link to the page, layout, template or app, and the same list is available through the MCP server. The Remove button is off while the list isn't empty, and the list says what to change
 
 ## Content types from apps
@@ -226,7 +226,7 @@ A block changes a theme's token for its own elements by setting it on the class 
 - **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. The build refuses hard-coded colors, spacing, corner radii, type sizes, elevations, durations, and easing
 - **Structural values:** `0`, `auto`, `100%`, `1fr`, and aspect ratios like `16 / 9` aren't design choices and stay as they are
 - **A missing token:** define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so another app's `--mo-gap` never clashes with it
-- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-filled-card`. The build stops that rule at the boundary of another app's block
+- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-card--filled`. The build stops that rule at the boundary of another app's block
 - **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
 
 ```css
