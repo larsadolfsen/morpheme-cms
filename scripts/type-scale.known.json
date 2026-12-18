@@ -1,0 +1,328 @@
+{
+  "demo/src/apps/event-notes/popups/kind.css": ["font-weight: 700"],
+  "demo/src/apps/kind-dialog/popups/kind.css": ["font-weight: 700"],
+  "demo/src/apps/kind-sheet/popups/kind.css": ["font-weight: 700"],
+  "src/editor-forms.css": ["font-size: 20px", "line-height: 26px", "line-height: 22px", "font-weight: 700"],
+  "src/editor-screens.css": ["font-weight: 500", "font-size: 0.875rem", "line-height: 1.25rem"],
+  "src/editor-ui.css": [
+    "font-weight: 500",
+    "font-weight: 500",
+    "font-weight: 500",
+    "font-weight: 500",
+    "font-weight: 500",
+    "font-weight: 600",
+    "font-size: var(--mo-comp-top-app-bar-small-headline-font-size, var(--mo-sys-typescale-title-large-size))",
+    "font-weight: var(--mo-comp-top-app-bar-headline-weight, var(--mo-sys-typescale-title-large-weight))",
+    "letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing, var(--mo-sys-typescale-title-large-tracking))",
+    "font-size: 150%",
+    "line-height: 1"
+  ],
+  "src/editor.css": [
+    "font-weight: 500",
+    "letter-spacing: -0.025em",
+    "line-height: 1.25",
+    "font-size: 2.1rem",
+    "font-size: 2rem",
+    "font-size: 1.5rem",
+    "line-height: 2rem",
+    "font-size: 1.25rem",
+    "line-height: 1.75rem",
+    "font-size: 1.125rem",
+    "line-height: 1.75rem",
+    "font-size: 1.0625rem",
+    "line-height: 1.5",
+    "font-size: 1.125rem",
+    "line-height: 1.625",
+    "font-size: 1.0625rem",
+    "line-height: 1.5",
+    "font-size: 0.95rem",
+    "line-height: 1.5",
+    "font-size: 1.5rem",
+    "line-height: 1.375",
+    "font-size: 1.125rem",
+    "line-height: 1.625",
+    "font-size: 3rem",
+    "font-size: 2.25rem",
+    "font-size: 1.875rem",
+    "line-height: 2.25rem",
+    "font-size: 1.875rem",
+    "line-height: 1.375",
+    "line-height: var(--mo-ref-space-100)",
+    "line-height: 1.5rem",
+    "font-size: var(--mo-comp-theme-title-size, var(--mo-sys-typescale-display-small-size))",
+    "line-height: var(--mo-comp-theme-title-leading)",
+    "font-size: var(--mo-comp-theme-title-size-large, var(--mo-sys-typescale-display-medium-size))"
+  ],
+  "theme/styles/base.css": ["font-weight: 500", "font-weight: 500", "font-weight: 500"],
+  "theme/styles/blocks/buttons-links.css": ["font-weight: 500", "font-weight: 500"],
+  "theme/styles/blocks/carousel.css": [
+    "font-size: var(--mo-sys-typescale-title-medium-size, 1rem)",
+    "line-height: var(--mo-sys-typescale-title-medium-line-height, 1.5rem)",
+    "font-weight: var(--mo-sys-typescale-title-medium-weight, 500)",
+    "font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem)",
+    "line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem)",
+    "font-weight: 500"
+  ],
+  "theme/styles/blocks/expand.css": ["font-weight: 600", "font-weight: 500"],
+  "theme/styles/blocks/person-facts.css": ["font-weight: 500", "line-height: 1.1"],
+  "theme/styles/blocks/testimonial.css": ["font-weight: 500"],
+  "theme/styles/cards.css": [
+    "font-weight: 500",
+    "font-weight: 500",
+    "font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem)",
+    "line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem)",
+    "font-weight: 500",
+    "font-weight: 500",
+    "font-size: clamp(var(--mo-sys-typescale-headline-small-size), 16cqi, var(--mo-sys-typescale-display-small-size))",
+    "line-height: 1.25"
+  ],
+  "theme/styles/material/block-looks.css": ["font-weight: 400"],
+  "theme/styles/material/footer.css": ["font-weight: 500"],
+  "theme/styles/material/navigation.css": ["font-weight: 400"],
+  "theme/styles/material/prose-testimonial.css": ["line-height: 1"],
+  "theme/styles/prose.css": [
+    "font-weight: 500",
+    "font-weight: 600",
+    "font-weight: 400",
+    "font-weight: 600",
+    "font-weight: 500",
+    "font-size: 2.25em",
+    "font-weight: 800",
+    "line-height: 1.11111",
+    "font-weight: 900",
+    "font-size: 1.5em",
+    "font-weight: 700",
+    "line-height: 1.33333",
+    "font-weight: 800",
+    "font-size: 1.25em",
+    "font-weight: 600",
+    "line-height: 1.6",
+    "font-weight: 700",
+    "font-weight: 600",
+    "line-height: 1.5",
+    "font-weight: 700",
+    "font-size: 0.875em",
+    "font-weight: 500",
+    "font-size: 0.875em",
+    "font-weight: 600",
+    "font-size: 0.875em",
+    "font-size: 0.9em",
+    "font-size: 0.875em",
+    "font-weight: 400",
+    "line-height: 1.71429",
+    "font-size: 0.875em",
+    "line-height: 1.71429",
+    "font-weight: 600",
+    "font-size: 0.875em",
+    "line-height: 1.42857"
+  ],
+  "theme/styles/reset.css": [
+    "line-height: 1.5",
+    "font-weight: bolder",
+    "font-size: 1em",
+    "font-size: 80%",
+    "font-size: 75%",
+    "line-height: 0",
+    "font-weight: bolder",
+    "line-height: 1"
+  ],
+  "theme/styles/site-blog.css": ["line-height: 1.375", "font-weight: 500"],
+  "theme/styles/site-header.css": ["line-height: 1.25"],
+  "theme/styles/site-logo-post.css": [
+    "font-size: var(--mo-comp-theme-logo-name-size)",
+    "font-weight: var(--mo-comp-theme-logo-name-weight)",
+    "line-height: 1.25",
+    "letter-spacing: -0.025em"
+  ],
+  "theme/styles/site-page.css": [
+    "font-size: var(--mo-comp-theme-title-size, var(--mo-sys-typescale-display-small-size))",
+    "line-height: var(--mo-comp-theme-title-leading)",
+    "font-size: var(--mo-comp-theme-title-size-large, var(--mo-sys-typescale-display-medium-size))",
+    "font-weight: 500"
+  ],
+  "theme/styles/tokens/base/sys.css": [
+    "--mo-comp-theme-logo-name-weight: 500",
+    "--mo-comp-theme-title-leading: var(--mo-sys-typescale-display-small-line-height)",
+    "--mo-comp-theme-title-leading: var(--mo-sys-typescale-display-medium-line-height)"
+  ],
+  "theme/styles/tokens/material/comp/button.css": [
+    "--mo-comp-button-weight: var(--mo-sys-typescale-label-large-weight)",
+    "--mo-comp-button-letter-spacing: var(--mo-sys-typescale-label-large-tracking)"
+  ],
+  "theme/styles/tokens/material/comp/menu.css": ["--mo-comp-menu-item-selected-weight: var(--mo-sys-typescale-label-large-weight)"],
+  "theme/styles/tokens/material/comp/navigation.css": [
+    "--mo-comp-nav-bar-label-selected-weight: 500",
+    "--mo-comp-nav-rail-label-selected-weight: 500"
+  ],
+  "theme/styles/tokens/material/comp/radio.css": ["--mo-comp-radio-group-label-weight: 500"],
+  "theme/styles/tokens/material/comp/scroll-field.css": ["--mo-comp-scroll-field-item-selected-label-text-weight: 500"],
+  "theme/styles/tokens/material/comp/setting.css": ["--mo-comp-setting-row-label-weight: var(--mo-sys-typescale-body-large-weight)"],
+  "theme/styles/tokens/ui/comp/list.css": [
+    "--mo-comp-list-item-headline-weight: var(--mo-comp-list-expand-headline-weight, var(--mo-sys-typescale-body-large-weight))",
+    "--mo-comp-list-item-headline-line-height: var( --mo-comp-list-expand-headline-line-height, var(--mo-sys-typescale-body-large-line-height) )",
+    "--mo-comp-list-item-headline-letter-spacing: var( --mo-comp-list-expand-headline-letter-spacing, var(--mo-sys-typescale-body-large-tracking) )"
+  ],
+  "theme/styles/ui/avatar.css": ["font-weight: var(--mo-comp-avatar-label-weight, 500)", "line-height: 1"],
+  "theme/styles/ui/badge.css": [
+    "font-size: var(--mo-comp-badge-font-size, var(--mo-sys-typescale-label-small-size))",
+    "font-weight: var(--mo-comp-badge-weight, var(--mo-sys-typescale-label-small-weight))",
+    "line-height: 1"
+  ],
+  "theme/styles/ui/bottom-sheet.css": [
+    "font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size))",
+    "font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight))"
+  ],
+  "theme/styles/ui/buttons.css": [
+    "font-weight: var(--mo-comp-button-weight, var(--mo-sys-typescale-title-medium-weight))",
+    "font-size: var(--mo-comp-button-font-size, var(--mo-sys-typescale-title-medium-size))",
+    "letter-spacing: var(--mo-comp-button-letter-spacing, var(--mo-sys-typescale-title-medium-tracking))",
+    "line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem)",
+    "font-size: var(--mo-comp-button-medium-label-text-size, var(--mo-sys-typescale-title-medium-size))",
+    "font-weight: var(--mo-comp-button-medium-label-text-weight, var(--mo-sys-typescale-title-medium-weight))",
+    "letter-spacing: var(--mo-comp-button-medium-label-text-tracking, var(--mo-sys-typescale-title-medium-tracking))",
+    "line-height: var(--mo-comp-button-medium-label-text-line-height, var(--mo-sys-typescale-title-medium-line-height, 1.5rem))",
+    "font-size: var(--mo-comp-button-large-label-text-size, var(--mo-sys-typescale-headline-small-size))",
+    "font-weight: var(--mo-comp-button-large-label-text-weight, var(--mo-sys-typescale-headline-small-weight))",
+    "letter-spacing: var(--mo-comp-button-large-label-text-tracking, var(--mo-sys-typescale-headline-small-tracking))",
+    "line-height: var(--mo-comp-button-large-label-text-line-height, var(--mo-sys-typescale-headline-small-line-height, 2rem))",
+    "font-size: var(--mo-comp-button-xlarge-label-text-size, var(--mo-sys-typescale-headline-large-size))",
+    "font-weight: var(--mo-comp-button-xlarge-label-text-weight, var(--mo-sys-typescale-headline-large-weight))",
+    "letter-spacing: var(--mo-comp-button-xlarge-label-text-tracking, var(--mo-sys-typescale-headline-large-tracking))",
+    "line-height: var(--mo-comp-button-xlarge-label-text-line-height, var(--mo-sys-typescale-headline-large-line-height, 2.5rem))"
+  ],
+  "theme/styles/ui/card.css": [
+    "font-size: var(--mo-comp-card-headline-size, var(--mo-sys-typescale-title-large-size))",
+    "line-height: var(--mo-comp-card-headline-line-height, var(--mo-sys-typescale-title-large-line-height))",
+    "font-weight: var(--mo-comp-card-headline-weight, var(--mo-sys-typescale-title-large-weight))",
+    "letter-spacing: var(--mo-comp-card-headline-tracking, var(--mo-sys-typescale-title-large-tracking))",
+    "font-size: var(--mo-comp-card-subhead-size, var(--mo-sys-typescale-label-small-size))",
+    "line-height: var(--mo-comp-card-subhead-line-height, var(--mo-sys-typescale-label-small-line-height))",
+    "font-weight: var(--mo-comp-card-subhead-weight, var(--mo-sys-typescale-label-small-weight))",
+    "letter-spacing: var(--mo-comp-card-subhead-tracking, var(--mo-sys-typescale-label-small-tracking))",
+    "font-size: var(--mo-comp-card-supporting-size, var(--mo-sys-typescale-body-medium-size))",
+    "line-height: var(--mo-comp-card-supporting-line-height, var(--mo-sys-typescale-body-medium-line-height))",
+    "font-weight: var(--mo-comp-card-supporting-weight, var(--mo-sys-typescale-body-medium-weight))",
+    "letter-spacing: var(--mo-comp-card-supporting-tracking, var(--mo-sys-typescale-body-medium-tracking))"
+  ],
+  "theme/styles/ui/checkbox.css": ["font-weight: var(--mo-comp-checkbox-label-weight, 500)"],
+  "theme/styles/ui/chips.css": ["font-size: var(--mo-comp-chip-font-size, var(--mo-sys-typescale-label-large-size))"],
+  "theme/styles/ui/fab.css": [
+    "font-size: var(--mo-comp-fab-label-font-size, var(--mo-sys-typescale-label-large-size))",
+    "line-height: var(--mo-comp-fab-label-line-height, var(--mo-sys-typescale-label-large-line-height))",
+    "font-weight: var(--mo-comp-fab-label-weight, var(--mo-sys-typescale-label-large-weight))",
+    "letter-spacing: var(--mo-comp-fab-label-letter-spacing, var(--mo-sys-typescale-label-large-tracking))",
+    "font-size: var(--mo-comp-fab-medium-label-font-size, var(--mo-sys-typescale-title-large-size))",
+    "line-height: var(--mo-comp-fab-medium-label-line-height, var(--mo-sys-typescale-title-large-line-height))",
+    "font-weight: var(--mo-comp-fab-medium-label-weight, var(--mo-sys-typescale-title-large-weight))",
+    "letter-spacing: var(--mo-comp-fab-medium-label-letter-spacing, var(--mo-sys-typescale-title-large-tracking))",
+    "font-size: var(--mo-comp-fab-large-label-font-size, var(--mo-sys-typescale-headline-small-size))",
+    "line-height: var(--mo-comp-fab-large-label-line-height, var(--mo-sys-typescale-headline-small-line-height))",
+    "font-weight: var(--mo-comp-fab-large-label-weight, var(--mo-sys-typescale-headline-small-weight))",
+    "letter-spacing: var(--mo-comp-fab-large-label-letter-spacing, var(--mo-sys-typescale-headline-small-tracking))"
+  ],
+  "theme/styles/ui/lightbox.css": [
+    "font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem)",
+    "line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem)",
+    "font-size: var(--mo-sys-typescale-label-medium-size, 0.75rem)",
+    "line-height: var(--mo-sys-typescale-label-medium-line-height, 1rem)"
+  ],
+  "theme/styles/ui/list.css": [
+    "font-size: var(--mo-comp-list-item-headline-size, var(--mo-sys-typescale-body-large-size))",
+    "font-weight: var(--mo-comp-list-item-headline-weight, var(--mo-sys-typescale-body-large-weight))",
+    "line-height: var(--mo-comp-list-item-headline-line-height, var(--mo-sys-typescale-body-large-line-height))",
+    "letter-spacing: var(--mo-comp-list-item-headline-letter-spacing, var(--mo-sys-typescale-body-large-tracking))",
+    "font-size: var(--mo-comp-list-item-supporting-size, var(--mo-sys-typescale-body-medium-size))",
+    "line-height: var(--mo-comp-list-item-supporting-line-height, var(--mo-sys-typescale-body-medium-line-height))",
+    "font-size: var(--mo-comp-list-item-overline-size, var(--mo-sys-typescale-label-small-size))",
+    "line-height: var(--mo-comp-list-item-overline-line-height, var(--mo-sys-typescale-label-small-line-height))",
+    "font-size: var(--mo-comp-list-item-trailing-supporting-size, var(--mo-sys-typescale-label-small-size))"
+  ],
+  "theme/styles/ui/menus.css": [
+    "line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem)",
+    "font-weight: var(--mo-comp-menu-item-selected-weight, 500)",
+    "line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem)",
+    "font-weight: var(--mo-comp-menu-item-selected-weight, 500)"
+  ],
+  "theme/styles/ui/navigation-bar.css": [
+    "font-size: var(--mo-comp-navigation-bar-label-font-size, var(--mo-sys-typescale-label-medium-size))",
+    "font-weight: var(--mo-comp-navigation-bar-label-weight, var(--mo-sys-typescale-label-medium-weight))",
+    "font-weight: var(--mo-comp-nav-bar-label-selected-weight, 700)",
+    "font-size: var(--mo-comp-navigation-bar-horizontal-label-font-size, var(--mo-sys-typescale-label-large-size))",
+    "font-size: var(--mo-comp-navigation-bar-horizontal-label-font-size, var(--mo-sys-typescale-label-large-size))"
+  ],
+  "theme/styles/ui/navigation-drawer.css": [
+    "font-size: var(--mo-comp-navigation-drawer-item-font-size, var(--mo-sys-typescale-label-large-size))",
+    "line-height: var(--mo-comp-navigation-drawer-item-line-height, var(--mo-sys-typescale-label-large-line-height))",
+    "letter-spacing: var(--mo-comp-navigation-drawer-item-letter-spacing, var(--mo-sys-typescale-label-large-tracking))",
+    "font-weight: var(--mo-comp-navigation-drawer-item-weight, var(--mo-sys-typescale-label-large-weight))",
+    "font-weight: var(--mo-comp-navigation-drawer-item-active-weight, 700)",
+    "font-size: var(--mo-comp-navigation-drawer-subitem-font-size, var(--mo-sys-typescale-body-medium-size))",
+    "font-weight: 500"
+  ],
+  "theme/styles/ui/navigation-rail.css": [
+    "font-size: var(--mo-comp-navigation-rail-label-font-size, var(--mo-sys-typescale-label-medium-size))",
+    "font-weight: var(--mo-comp-navigation-rail-label-weight, var(--mo-sys-typescale-label-medium-weight))",
+    "font-weight: var(--mo-comp-nav-rail-label-selected-weight, 700)",
+    "font-size: var(--mo-comp-navigation-rail-expanded-label-font-size, var(--mo-sys-typescale-label-large-size))"
+  ],
+  "theme/styles/ui/pickers.css": [
+    "font-size: var(--mo-comp-date-picker-headline-size, var(--mo-sys-typescale-headline-large-size))",
+    "font-weight: var(--mo-comp-date-picker-headline-weight, var(--mo-sys-typescale-headline-large-weight))",
+    "font-size: calc(var(--mo-comp-date-picker-headline-size, var(--mo-sys-typescale-headline-large-size)) * 0.75)",
+    "font-weight: 600",
+    "font-size: var(--mo-comp-time-picker-box-font-size, var(--mo-sys-typescale-display-large-size))",
+    "line-height: 1",
+    "font-size: var(--mo-comp-time-picker-box-font-size, var(--mo-sys-typescale-display-large-size))",
+    "font-weight: var(--mo-comp-time-picker-box-weight, var(--mo-sys-typescale-display-large-weight))",
+    "line-height: 1",
+    "line-height: 1"
+  ],
+  "theme/styles/ui/radio-button.css": [
+    "font-weight: var(--mo-comp-radio-button-label-weight, 500)",
+    "font-weight: var(--mo-comp-radio-group-label-weight, 600)"
+  ],
+  "theme/styles/ui/scroll-field.css": ["font-weight: var(--mo-comp-scroll-field-item-selected-label-text-weight, 500)"],
+  "theme/styles/ui/search.css": [
+    "font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size))",
+    "font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size))"
+  ],
+  "theme/styles/ui/side-sheet.css": [
+    "font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size))",
+    "font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight))"
+  ],
+  "theme/styles/ui/slider.css": ["font-weight: var(--mo-comp-slider-label-weight, 500)"],
+  "theme/styles/ui/snackbar.css": [
+    "font-size: var(--mo-comp-snackbar-font-size, var(--mo-sys-typescale-body-medium-size))",
+    "line-height: var(--mo-comp-snackbar-line-height, var(--mo-sys-typescale-body-medium-line-height))",
+    "font-weight: var(--mo-comp-snackbar-link-weight, 500)"
+  ],
+  "theme/styles/ui/switch.css": [
+    "font-size: var(--mo-comp-list-item-headline-size, var(--mo-sys-typescale-body-large-size))",
+    "line-height: var(--mo-comp-list-item-headline-line-height, var(--mo-sys-typescale-body-large-line-height))",
+    "font-weight: var(--mo-comp-setting-row-label-weight, var(--mo-comp-switch-label-weight, 500))",
+    "letter-spacing: var(--mo-comp-list-item-headline-letter-spacing, var(--mo-sys-typescale-body-large-tracking))"
+  ],
+  "theme/styles/ui/tabs.css": [
+    "font-size: var(--mo-comp-tabs-font-size, var(--mo-sys-typescale-title-small-size))",
+    "font-weight: var(--mo-comp-tabs-weight, var(--mo-sys-typescale-title-small-weight))"
+  ],
+  "theme/styles/ui/text-field.css": [
+    "font-size: var(--mo-comp-text-field-font-size, var(--mo-sys-typescale-body-large-size))",
+    "line-height: 1.25"
+  ],
+  "theme/styles/ui/tooltip.css": [
+    "font-size: var(--mo-comp-tooltip-plain-font-size, var(--mo-sys-typescale-body-small-size))",
+    "font-weight: var(--mo-comp-tooltip-plain-weight, var(--mo-sys-typescale-body-small-weight))",
+    "font-weight: var(--mo-comp-tooltip-rich-subhead-weight, var(--mo-sys-typescale-title-small-weight))"
+  ],
+  "theme/styles/ui/top-app-bar.css": [
+    "font-size: var(--mo-comp-top-app-bar-small-headline-font-size, var(--mo-sys-typescale-title-large-size))",
+    "font-weight: var(--mo-comp-top-app-bar-headline-weight, var(--mo-sys-typescale-title-large-weight))",
+    "letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing, var(--mo-sys-typescale-title-large-tracking))",
+    "font-size: var(--mo-comp-top-app-bar-small-subtitle-font-size, var(--mo-sys-typescale-label-medium-size))",
+    "font-size: var(--mo-comp-top-app-bar-medium-headline-font-size, var(--mo-sys-typescale-headline-medium-size))",
+    "font-size: var(--mo-comp-top-app-bar-medium-subtitle-font-size, var(--mo-sys-typescale-label-large-size))",
+    "font-size: var(--mo-comp-top-app-bar-large-headline-font-size, var(--mo-sys-typescale-display-small-size))",
+    "font-size: var(--mo-comp-top-app-bar-large-subtitle-font-size, var(--mo-sys-typescale-title-medium-size))"
+  ]
+}

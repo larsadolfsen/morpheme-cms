@@ -16,7 +16,6 @@ import {
   Button,
   Checkbox,
   CheckList,
-  ScoreRing,
   FieldGroup,
   FoldItem,
   FoldList,
@@ -86,6 +85,7 @@ import { defaultColors } from '@site/editor';
 import { BASE_COLORS, canSetBaseColor, wheelColor, wheelColors, wheelDots, withBaseColor, type Dynamic } from '../lib/dynamic-colors';
 import { iconPacks } from './iconPacks';
 import { SiteList, SiteListItem } from './themeUi';
+import ScoreRing from './editor/components/ScoreRing';
 import { jurisdictionName } from './r2Caching';
 import type { Env } from './App';
 import { t } from './i18n';

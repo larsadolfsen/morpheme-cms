@@ -1,31 +1,25 @@
 export const allow = [
   {
     file: /^src\/editor-settings\.css$/,
-    line: /^font-size: (0\.875|1|1\.5)rem|^line-height: (1\.25rem|1\.5|1\.375|2rem)$|^border-radius: (0\.5|0\.75|1|1\.375)rem|^border-radius: 3px/,
+    line: /^border-radius: (0\.5|0\.75|1|1\.375)rem|^border-radius: 3px/,
     reason:
       "the old text-sm, text-base, text-2xl, leading-snug, rounded-lg, rounded-xl, rounded-2xl and the sign-in icon's and ratio box's own corners of the editor's settings and tools, moved as they were (Tailwind batch T08: the same look first, the type roles and corner steps in the M3 pass, T13)",
   },
   {
-    file: /editor-forms\.css$/,
-    line: /^(font-size: 20px|line-height: (22|26)px|letter-spacing: -0\.025em)/,
-    reason:
-      "the search result preview draws Google's own result at Google's own pixel sizes, and the logo preview draws the name at the site logo's tracking; neither is a step of the scale",
-  },
-  {
     file: /^src\/editor-rest\.css$/,
-    line: /^font-size: (0\.875|1)rem|^line-height: 1\.(25|5)rem|^border-radius: (0\.5|0\.75)rem/,
+    line: /^border-radius: (0\.5|0\.75)rem/,
     reason:
       "the old text-sm, text-base, rounded-lg and rounded-xl of the editor's small files, moved as they were (Tailwind batch T09: the same look first, the type roles and corner steps in the M3 pass, T13)",
   },
   {
     file: /^src\/editor-screens\.css$/,
-    line: /^font-size: 0\.(875|75)rem|^line-height: 1(\.25)?rem|^border-radius: (0\.75|1)rem|^border-radius: calc\(infinity \* 1px\)/,
+    line: /^border-radius: (0\.75|1)rem|^border-radius: calc\(infinity \* 1px\)/,
     reason:
       'the old text-sm, text-xs, rounded-xl, rounded-2xl and rounded-full (calc(infinity * 1px)) of the large screens, moved as they were (Tailwind batch T06: the same look first, the type roles and corner steps in the M3 pass, T13)',
   },
   {
     file: /(^|\/)styles\/prose\.css$/,
-    line: /^(font-size|line-height|border-radius): /,
+    line: /^border-radius: /,
     reason:
       "the text style's sizes, line heights and corners are the typography plugin's own values, kept as they were (batch T13); Material 3 tuning of the text is a later, visible change (plan, decision 6)",
   },
@@ -61,12 +55,6 @@ export const allow = [
     reason: 'a menu item inside the container: the container corner minus its padding',
   },
   {
-    file: /editor\.css$/,
-    line: /font-size|line-height|letter-spacing/,
-    reason:
-      "the editor's page preview draws the site's own headings and texts at the sizes of the components' classes (.claude/skills/editor/SKILL.md); they move together with the site's blocks",
-  },
-  {
     file: /^src\/.*\.tsx$/,
     line: /^(text-\[20px\]|leading-\[2[26]px\])$/,
     reason: "the search-result preview is Google's own look: 20px/26px title and 22px lines, not M3 steps",
@@ -78,21 +66,10 @@ export const allow = [
       "a crop handle's 3px corner and 1.5px line, the app icon's 22px corner (the icon's own shape, as on a phone's home screen) and a 3px line: not steps of a scale",
   },
   {
-    file: /blocks(\/[a-z-]+)?\.css$|ui\.css$|cards\.css$|global\.css$|material\/[a-z-]+\.css$|base\.css$|site-logo-post\.css$|site-action\.css$|site-page\.css$|text-field\.css$/,
-    line: /^(font-size|line-height|letter-spacing)\b/,
-    reason: 'not yet moved to the type scale: tracked for the next pull request of the shape and type sweep',
-  },
-  {
     file: /^theme\/styles\/site-(blog|header)\.css$/,
-    line: /^(line-height: 1\.(25|375)|border-radius: calc\(infinity \* 1px\))$/,
+    line: /^border-radius: calc\(infinity \* 1px\)$/,
     reason:
       "moved as it was from the utility classes leading-tight, leading-snug and rounded-full (batch T11, a pure migration): the line height of a wrapper whose parts set their own, and a portrait's full circle; the shape and type sweep takes them to the scales",
-  },
-  {
-    file: /^theme\/styles\/reset\.css$/,
-    line: /^(line-height: 1\.5|font-size: 1em)/,
-    reason:
-      "the reset's values are Tailwind's preflight as it was (batch T14, a pure migration): the page's default line height before the body's own, and the code elements' size that keeps em from compounding",
   },
   {
     file: /^theme\/styles\/prose\.css$/,
