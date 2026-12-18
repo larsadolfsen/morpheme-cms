@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Screen from './Screen';
-import { Choice, EmptyNote, Filters, Group, InputChip, listClass, ScoreRing, scoreOf, SearchRow, useKept, ChipSet } from './ui';
+import { Choice, EmptyNote, Filters, Group, InputChip, listClass, scoreOf, SearchRow, useKept, ChipSet } from './ui';
+import ScoreRing from './editor/components/ScoreRing';
 import type { RepoFile } from './github';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
 import { fileRating } from './seo';

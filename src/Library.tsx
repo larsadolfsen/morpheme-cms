@@ -48,7 +48,6 @@ import {
   useKept,
   ConnectedButtons,
   SwitchRow,
-  ScoreRing,
   CheckList,
   scoreOf,
   Button,
@@ -104,6 +103,7 @@ import { offBlocks } from './registry';
 import { sideChoicesOf, sideSettingOf } from './SideColumn';
 import { brandIcon, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';
+import ScoreRing from './editor/components/ScoreRing';
 
 export const hrefOf = (c: Collection) => (c.kind === 'files' && c.files.length === 1 ? `#${c.files[0].file}` : `#list/${c.id}`);
 
