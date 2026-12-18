@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
-import List, { ListItem, type ListItemLines, type ListKind } from '@theme/ui/List';
+import List, { ListItem, type ListItemLines } from '@theme/ui/List';
 
 export type ChoiceRow = {
   value: string;
@@ -15,21 +15,15 @@ export default function ChoiceRows({
   rows,
   value,
   onChange,
-  kind = 'segmented',
-  name,
   className,
-  ...rest
 }: {
   label: string;
   rows: ChoiceRow[];
   value?: string;
   onChange?: (value: string) => void;
-  kind?: ListKind;
-  name?: string;
   className?: string;
-} & Record<string, unknown>) {
-  const own = useId();
-  const group = name ?? own;
+}) {
+  const group = useId();
   const root = useRef<HTMLUListElement>(null);
 
   const sync = () => {
@@ -41,7 +35,7 @@ export default function ChoiceRows({
   return (
     <List
       ref={root}
-      kind={kind}
+      kind="segmented"
       role="radiogroup"
       aria-label={label}
       className={className}
@@ -51,7 +45,6 @@ export default function ChoiceRows({
         if (input.value !== value) onChange?.(input.value);
         sync();
       }}
-      {...rest}
     >
       {rows.map((row) => (
         <ListItem
@@ -61,6 +54,7 @@ export default function ChoiceRows({
           trailing={row.trailing}
           lines={row.lines}
           disabled={row.disabled}
+          presentation
           selected={row.value === value}
           control={{ type: 'radio-button', at: 'leading', name: group, value: row.value, checked: row.value === value }}
         />

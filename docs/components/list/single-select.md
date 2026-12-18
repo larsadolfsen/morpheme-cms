@@ -21,43 +21,45 @@ A single-select list is for a screen or a part of an app, such as the settings p
 | `rows` | `ChoiceRow[]` | The choices |
 | `value` | `string` | The `value` of the chosen row |
 | `onChange` | `(value: string) => void` | Called when a person chooses another row |
-| `kind` | `'standard' \| 'segmented'` | The list style, `segmented` unless you set it |
+| `className` | `string` | An extra class for the `ul` |
 
 Each `ChoiceRow` has a `value` and a `headline`. It can also have `supporting` text, `trailing` content such as a small preview, `lines` for rows with three lines of text, and `disabled`.
 
 ## HTML
 
-The list is a `ul` with the `radiogroup` role. Each row is a native radio button in a list item, and the chosen row is also drawn selected:
+The list is a `ul` with the `radiogroup` role, and each `li` has the `presentation` role so the radio buttons are its only members. Each row is a native radio button, and the chosen row is also drawn selected. The `id` values come from `useId` and are made up here:
 
 ```html
 <ul class="mo-list mo-is-not-prose mo-is-segmented" role="radiogroup" aria-label="Motion">
-  <li>
+  <li role="presentation">
     <div class="mo-list__item-container mo-list__item-two-line mo-list__item-with-control">
       <span class="mo-list__item-control">
         <label class="mo-radio-button">
           <span class="mo-radio-button__box">
-            <input type="radio" class="mo-radio-button__input" id="motion-standard-control" name="motion" value="standard" aria-labelledby="motion-standard-headline">
+            <input type="radio" class="mo-radio-button__input" id="standard-control" name="motion" value="standard" aria-labelledby="standard-headline" aria-describedby="standard-supporting">
           </span>
+          <span class="mo-radio-button__text"><span class="mo-radio-button__label"></span></span>
         </label>
       </span>
-      <label for="motion-standard-control" class="mo-list__item-content">
-        <span id="motion-standard-headline" class="mo-list__item-headline">Standard</span>
-        <span class="mo-list__item-supporting">Calm movement</span>
+      <label for="standard-control" class="mo-list__item-content">
+        <span id="standard-headline" class="mo-list__item-headline">Standard</span>
+        <span id="standard-supporting" class="mo-list__item-supporting">Calm movement</span>
       </label>
     </div>
   </li>
-  <li>
+  <li role="presentation">
     <div class="mo-list__item-container mo-list__item-two-line mo-list__item-selected mo-list__item-with-control">
       <span class="mo-list__item-control">
         <label class="mo-radio-button">
           <span class="mo-radio-button__box">
-            <input type="radio" class="mo-radio-button__input" id="motion-expressive-control" name="motion" value="expressive" checked aria-labelledby="motion-expressive-headline">
+            <input type="radio" class="mo-radio-button__input" id="expressive-control" name="motion" value="expressive" checked aria-labelledby="expressive-headline" aria-describedby="expressive-supporting">
           </span>
+          <span class="mo-radio-button__text"><span class="mo-radio-button__label"></span></span>
         </label>
       </span>
-      <label for="motion-expressive-control" class="mo-list__item-content">
-        <span id="motion-expressive-headline" class="mo-list__item-headline">Expressive</span>
-        <span class="mo-list__item-supporting">Springy movement</span>
+      <label for="expressive-control" class="mo-list__item-content">
+        <span id="expressive-headline" class="mo-list__item-headline">Expressive</span>
+        <span id="expressive-supporting" class="mo-list__item-supporting">Springy movement</span>
       </label>
     </div>
   </li>
