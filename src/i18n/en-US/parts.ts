@@ -489,6 +489,7 @@ export const parts = {
       paragraphs: [
         'On a phone the sheet opens at half the height of the screen.',
         'Pull the handle, the heading or this text up to make it as high as the screen allows.',
+        'Select the handle, by touch or with the Enter key, to switch between half height and full height.',
         'Once it is at full height, this text scrolls.',
         'Swipe down from the top of this text, or pull the handle down, to close it.',
         'A fast flick up or down goes straight to full height or closes it.',

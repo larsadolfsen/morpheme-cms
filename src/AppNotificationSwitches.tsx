@@ -1,4 +1,6 @@
-import { GroupTitle, SwitchRow } from './ui';
+import type { ChangeEvent } from 'react';
+import { GroupTitle } from './ui';
+import Switch from '@theme/ui/Switch';
 import { t } from './i18n';
 import { setOn, useNotificationChoices } from './notificationData';
 
@@ -9,7 +11,13 @@ export default function AppNotificationSwitches({ notifies }: { notifies: { labe
       <GroupTitle>{t.apps.notifications}</GroupTitle>
       <div className="mo-editor-stack-250 mo-editor-inset">
         {notifies.map((n) => (
-          <SwitchRow key={n.type} label={n.label} selected={!off.includes(n.type!)} onChange={(yes) => setOn(n.type!, yes)} />
+          <Switch
+            key={n.type}
+            label={n.label}
+            icons="both"
+            checked={!off.includes(n.type!)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setOn(n.type!, e.target.checked)}
+          />
         ))}
       </div>
     </section>

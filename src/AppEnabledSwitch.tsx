@@ -1,4 +1,5 @@
-import { SwitchRow } from './ui';
+import type { ChangeEvent } from 'react';
+import Switch from '@theme/ui/Switch';
 import { t } from './i18n';
 
 export default function AppEnabledSwitch({
@@ -12,7 +13,13 @@ export default function AppEnabledSwitch({
 }) {
   return (
     <div className="mo-editor-group mo-editor-inset">
-      <SwitchRow label={t.apps.enabled} selected={enabled} disabled={busy} onChange={onEnabled} />
+      <Switch
+        label={t.apps.enabled}
+        icons="both"
+        checked={enabled}
+        disabled={busy}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => onEnabled(e.target.checked)}
+      />
     </div>
   );
 }

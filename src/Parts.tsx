@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import EditorFooter from './EditorFooter';
 import { MainDrawerSample } from './MainDrawerParts';
@@ -14,7 +14,6 @@ import {
   SheetList,
   ArrowLink,
   Button,
-  Checkbox,
   CheckList,
   FieldGroup,
   IconPicker,
@@ -48,8 +47,6 @@ import {
   BottomSheet,
   SheetActions,
   SheetTitle,
-  TextArea,
-  TextField,
   ToolbarButton,
   UnfoldButton,
   ColorSwatches,
@@ -64,6 +61,8 @@ import {
   SectionPane,
   SupportingText,
 } from './ui';
+import TextField from '@theme/ui/TextField';
+import Checkbox from '@theme/ui/Checkbox';
 import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
 import { newValue, problemAt } from './check';
 import {
@@ -191,7 +190,7 @@ export default function Parts({ env }: { env: Env }) {
 
           <PartGroup group="fields">
             <Part name="InField, Select, ChoiceField" use={use.fields}>
-              <TextField id="parts-text" label={sample.address} hint={sample.sendsTo} defaultValue={page} />
+              <TextField id="parts-text" label={sample.address} supporting={sample.sendsTo} defaultValue={page} />
               <div>
                 <Select
                   label={sample.placement}
@@ -225,11 +224,11 @@ export default function Parts({ env }: { env: Env }) {
               <TextField
                 id="parts-field"
                 label={t.parts.fields.email}
-                problem={mailWrong ? t.parts.fields.emailForm : undefined}
+                error={mailWrong ? t.parts.fields.emailForm : undefined}
                 limit={30}
                 inputMode="email"
                 value={mail}
-                onChange={(e) => setMail(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setMail(e.target.value)}
               />
             </Part>
 
@@ -275,7 +274,7 @@ export default function Parts({ env }: { env: Env }) {
                     headline={sample.question(n)}
                     actions={<IconButton icon={materialIcon('delete')} label={t.common.removeItem(sample.question(n))} />}
                   >
-                    <TextArea id={`parts-row-answer-${n}`} label={sample.answer} rows={2} />
+                    <TextField multiline id={`parts-row-answer-${n}`} label={sample.answer} rows={2} />
                   </SiteListItem>
                 ))}
               </SiteList>
@@ -326,7 +325,7 @@ export default function Parts({ env }: { env: Env }) {
                     label={sample.phone}
                     inputMode="tel"
                     value={phone.number}
-                    onChange={(e) => setPhone({ ...phone, number: e.target.value })}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => setPhone({ ...phone, number: e.target.value })}
                   />
                 </PhoneField>
               </div>
@@ -637,7 +636,11 @@ export default function Parts({ env }: { env: Env }) {
               <SheetTitle title={sample.withFields} onClose={() => fieldsDialog.current?.close()} />
               <SheetBody>
                 <TextField id="parts-sheet-text" label={sample.name} defaultValue={examples.contact.name} />
-                <Checkbox label={sample.showOnFront} checked={front} onChange={setFront} />
+                <Checkbox
+                  label={sample.showOnFront}
+                  checked={front}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setFront(e.target.checked)}
+                />
               </SheetBody>
               <SheetActions
                 onCancel={() => fieldsDialog.current?.close()}
@@ -691,7 +694,7 @@ export default function Parts({ env }: { env: Env }) {
             <Part name="FormColumns, FormHeading" use={use.formColumns}>
               <FormColumns
                 first={<Label>{sample.status}</Label>}
-                main={<TextArea id="parts-columns" label={t.forms.text} rows={4} />}
+                main={<TextField multiline id="parts-columns" label={t.forms.text} rows={4} />}
                 side={<FormHeading first>{t.forms.otherFields}</FormHeading>}
               />
             </Part>
