@@ -7,7 +7,6 @@ import { dateName, headed, letterOf } from './Sheet';
 import { CreateFab } from './CreateFab';
 import Screen from './Screen';
 import {
-  Button,
   Choice,
   Filters,
   IconButton,
@@ -29,6 +28,7 @@ import {
 } from './ui';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import Checkbox from '@theme/ui/Checkbox';
 import type { Env } from './App';
@@ -545,7 +545,7 @@ export function useMediaPicker(
           <>
             <Button
               kind="outlined"
-              icon={materialIcon('upload')}
+              icon="upload"
               busy={images.uploading}
               onClick={async () => {
                 const added = await images.upload();
@@ -841,7 +841,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
       {kindOf(src) === 'image' && <MediaAlt key={src} src={src} files={files} env={env} />}
       <MediaTags key={src} src={src} files={files} env={env} />
       {code && !used.has(src) && (
-        <Button kind="outlined" icon={materialIcon('delete')} busy={deleting} disabled={deleting} onClick={() => remove(src)}>
+        <Button kind="outlined" icon="delete" busy={deleting} disabled={deleting} onClick={() => remove(src)}>
           {t.media.kinds[kindOf(src)].delete}
         </Button>
       )}

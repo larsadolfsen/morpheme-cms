@@ -35,7 +35,6 @@ import { BLOCK_PROBLEM, FieldInput, Fields, HeadImage, HeadTitle, useWrongField,
 import { SearchPreview } from './SearchPreview';
 import { searchedAs } from './googleResult.mjs';
 import {
-  Button,
   CheckList,
   FoldSection,
   FormColumns,
@@ -46,7 +45,7 @@ import {
   SheetList,
   useInView,
 } from './ui';
-import { materialIcon } from './icon';
+import Button from '@theme/ui/Button';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
 import { askToNotify } from './notificationData';
 import {
@@ -1261,7 +1260,7 @@ function Form({
                             key={a.label}
                             kind={a.filled ? 'filled' : 'outlined'}
                             tone="error"
-                            icon={materialIcon(a.icon ?? 'delete')}
+                            icon={a.icon ?? 'delete'}
                             disabled={saving || deleting}
                             onClick={a.onClick}
                           >

@@ -4,8 +4,7 @@ import { entriesOf } from '../entries.mjs';
 import { isDue, lastPostOf, nextDue, weeksSince } from '../blogRhythm.mjs';
 import { useStartData } from '../startData';
 import type { WidgetProps } from '../widgets';
-import { materialIcon } from '../icon';
-import { LinkButton } from '../ui';
+import Button from '@theme/ui/Button';
 
 const lists = collections.flatMap((c) => (c.kind === 'markdown' ? [{ id: c.id, folder: c.folder }] : []));
 const NEW_POST = '#new/blog';
@@ -37,9 +36,9 @@ export function BlogRhythmWidget({ settings, editing }: WidgetProps) {
         )}
       </div>
       {due && (
-        <LinkButton kind="filled" href={NEW_POST} icon={materialIcon('edit')}>
+        <Button kind="filled" href={NEW_POST} icon="edit">
           {last === null ? t.library.blogRhythmWriteFirst : t.library.blogRhythmWriteNew}
-        </LinkButton>
+        </Button>
       )}
     </>
   );

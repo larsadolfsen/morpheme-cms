@@ -10,11 +10,8 @@ import {
   ProblemNote,
   SheetList,
   ArrowLink,
-  Button,
   CheckList,
   FieldGroup,
-  FoldItem,
-  FoldList,
   IconPicker,
   ImagePick,
   MultiChoice,
@@ -45,7 +42,6 @@ import {
   SheetActions,
   SheetTitle,
   ToolbarButton,
-  UnfoldButton,
   ColorSwatches,
   ColorTiles,
   ColorWheel,
@@ -56,6 +52,7 @@ import {
   SectionPane,
   SupportingText,
 } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import Checkbox from '@theme/ui/Checkbox';
 import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
@@ -142,7 +139,6 @@ export default function Parts({ env }: { env: Env }) {
   const [searchIcons, setSearchIcons] = useState(false);
   const allIcons = useAllIconNames(searchIcons);
   const [image, setImage] = useState(exampleImage);
-  const [folded, setFolded] = useState<number | null>(0);
   const [foldedRow, setFoldedRow] = useState<number | null>(0);
   const [sectionOpen, setSectionOpen] = useState<number | null>(0);
   const [sectionPicked, setSectionPicked] = useState('content');
@@ -246,36 +242,6 @@ export default function Parts({ env }: { env: Env }) {
 
             <Part name="ImagePick" use={use.imagePick}>
               <ImagePick src={image || undefined} onPick={() => setImage(exampleImage)} onRemove={() => setImage('')} />
-            </Part>
-
-            <Part name="FoldList, FoldItem" use={use.foldList}>
-              <FoldList>
-                {[1, 2].map((n, i) => (
-                  <FoldItem
-                    key={n}
-                    title={sample.question(n)}
-                    open={folded === i}
-                    onToggle={() => setFolded(folded === i ? null : i)}
-                    tools={
-                      <>
-                        <IconButton
-                          icon={materialIcon('arrow_upward')}
-                          label={t.common.moveUpItem(sample.question(n))}
-                          disabled={i === 0}
-                        />
-                        <IconButton
-                          icon={materialIcon('arrow_downward')}
-                          label={t.common.moveDownItem(sample.question(n))}
-                          disabled={i === 1}
-                        />
-                        <IconButton icon={materialIcon('delete')} label={t.common.removeItem(sample.question(n))} />
-                      </>
-                    }
-                  >
-                    <TextField multiline id={`parts-answer-${n}`} label={sample.answer} rows={2} />
-                  </FoldItem>
-                ))}
-              </FoldList>
             </Part>
 
             <Part name="ListItem expand with actions" use={use.expandRow}>
@@ -508,20 +474,27 @@ export default function Parts({ env }: { env: Env }) {
               </Example>
             </Part>
 
-            <Part name="UnfoldButton, subListClass" use={use.unfold}>
+            <Part name="subListClass" use={use.unfold}>
               <ul className={listClass}>
                 <ListItem
                   href="#developer/parts/editor"
                   headline={sample.pages}
                   actions={
                     <>
-                      <UnfoldButton
-                        open={unfolded}
-                        count={3}
-                        label={unfolded ? t.library.hideSubpagesOf(sample.pages) : t.library.showSubpagesOf(sample.pages)}
+                      <Button
+                        kind="text"
+                        trailingIcon={unfolded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
+                        aria-expanded={unfolded}
+                        aria-label={t.library.unfoldName(
+                          3,
+                          unfolded ? t.library.hideSubpagesOf(sample.pages) : t.library.showSubpagesOf(sample.pages),
+                        )}
                         title={unfolded ? t.library.hideSubpages : t.library.showSubpages}
+                        className="mo-keep"
                         onClick={() => setUnfolded(!unfolded)}
-                      />
+                      >
+                        3
+                      </Button>
                     </>
                   }
                 />
@@ -647,7 +620,7 @@ export default function Parts({ env }: { env: Env }) {
                   onDone={() => dialog.current?.close()}
                   done={t.common.save}
                   start={
-                    <Button kind="text" icon={materialIcon('delete')}>
+                    <Button kind="text" icon="delete">
                       {t.common.remove}
                     </Button>
                   }

@@ -45,10 +45,8 @@ import {
   segmentedListClass,
   SearchRow,
   useKept,
-  ConnectedButtons,
   CheckList,
   scoreOf,
-  Button,
   EmptyNote,
   ChoiceRow,
   ColorSwatches,
@@ -57,6 +55,8 @@ import {
 } from './ui';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
+import ButtonGroup from '@theme/ui/ButtonGroup';
+import Button from '@theme/ui/Button';
 import Switch from '@theme/ui/Switch';
 import { openAtSeo } from './EntryForm';
 import { isRated } from './SeoScores';
@@ -101,7 +101,7 @@ import { apps } from './site';
 import { waitingOf } from './pageVersions.mjs';
 import { offBlocks } from './registry';
 import { sideChoicesOf, sideSettingOf } from './SideColumn';
-import { brandIcon, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
+import { brandIcon, Icon as MaterialIcon, materialIcon, type IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';
 import ScoreRing from './editor/components/ScoreRing';
 
@@ -852,41 +852,57 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
 
 function ThemePicker() {
   const [theme, pick] = useState(savedTheme);
-  const choices: { value: Theme; label: string; icon: Icon }[] = [
-    { value: 'light', label: t.library.themes.light, icon: materialIcon('light_mode') },
-    { value: 'auto', label: t.library.themes.auto, icon: materialIcon('contrast') },
-    { value: 'dark', label: t.library.themes.dark, icon: materialIcon('dark_mode') },
+  const choices: { value: Theme; label: string; icon: string }[] = [
+    { value: 'light', label: t.library.themes.light, icon: 'light_mode' },
+    { value: 'auto', label: t.library.themes.auto, icon: 'contrast' },
+    { value: 'dark', label: t.library.themes.dark, icon: 'dark_mode' },
   ];
   return (
-    <ConnectedButtons
+    <ButtonGroup
+      kind="connected"
       label={t.library.theme}
-      value={theme}
-      options={choices}
-      onChange={(value) => {
-        pick(value);
-        setTheme(value);
+      selection="required"
+      value={[theme]}
+      onChange={([value]) => {
+        if (!value) return;
+        pick(value as Theme);
+        setTheme(value as Theme);
       }}
-    />
+    >
+      {choices.map(({ value, label, icon }) => (
+        <Button key={value} kind="filled" value={value} icon={icon}>
+          {label}
+        </Button>
+      ))}
+    </ButtonGroup>
   );
 }
 
 function DensityPicker() {
   const [density, pick] = useState(savedDensity);
-  const choices: { value: Density; label: string; icon: Icon }[] = [
-    { value: 'medium', label: t.library.densities.medium, icon: materialIcon('list') },
-    { value: 'small', label: t.library.densities.small, icon: materialIcon('format_list_bulleted') },
+  const choices: { value: Density; label: string; icon: string }[] = [
+    { value: 'medium', label: t.library.densities.medium, icon: 'list' },
+    { value: 'small', label: t.library.densities.small, icon: 'format_list_bulleted' },
   ];
   return (
-    <ConnectedButtons
+    <ButtonGroup
+      kind="connected"
       label={t.library.density}
-      value={density}
-      options={choices}
-      onChange={(value) => {
-        pick(value);
-        setDensity(value);
-        saveDensity(value).catch(() => snackbar({ text: t.library.densityNotSaved, error: true }));
+      selection="required"
+      value={[density]}
+      onChange={([value]) => {
+        if (!value) return;
+        pick(value as Density);
+        setDensity(value as Density);
+        saveDensity(value as Density).catch(() => snackbar({ text: t.library.densityNotSaved, error: true }));
       }}
-    />
+    >
+      {choices.map(({ value, label, icon }) => (
+        <Button key={value} kind="filled" value={value} icon={icon}>
+          {label}
+        </Button>
+      ))}
+    </ButtonGroup>
   );
 }
 

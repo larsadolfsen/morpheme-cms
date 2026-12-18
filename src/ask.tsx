@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
-import { Button, DateTimeField, Dialog } from './ui';
+import { DateTimeField, Dialog } from './ui';
+import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { t } from './i18n';
 

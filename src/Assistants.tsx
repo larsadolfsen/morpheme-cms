@@ -4,10 +4,10 @@ import { ask } from './ask';
 import { assistants, disconnect, type Assistants as State, type Connection } from './assistantList';
 import { lastUsedOf } from './assistantsCall';
 import { backFrom } from './site';
-import { Button, EmptyNote, Group, segmentedListClass, ProblemNote, SupportingText } from './ui';
+import { EmptyNote, Group, segmentedListClass, ProblemNote, SupportingText } from './ui';
+import Button from '@theme/ui/Button';
 import { locale, t } from './i18n';
 import { snackbar } from '../lib/snackbar';
-import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 
 export const ASSISTANTS_ROUTE = 'assistants';
@@ -73,7 +73,7 @@ export default function Assistants() {
                 headline={<code aria-label={t.assistants.address}>{state.address}</code>}
                 truncate
                 actions={
-                  <Button kind="text" icon={materialIcon('content_copy')} onClick={() => copy(state.address)}>
+                  <Button kind="text" icon="content_copy" onClick={() => copy(state.address)}>
                     {t.assistants.copy}
                   </Button>
                 }
