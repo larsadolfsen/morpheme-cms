@@ -2,7 +2,7 @@
 
 The app contract is the set of rules between the editor and an app, numbered by version
 
-The contract's version is `APP_API` in `lib/contracts.mjs`, and an app in the store says which version it's written to in its `api` field. `APP_API` is 7.
+The contract's version is `APP_API` in `lib/contracts.mjs`, and an app in the store says which version it's written to in its `api` field. `APP_API` is 9.
 
 ## App types with one active app
 
@@ -310,6 +310,22 @@ not rewritten. An app or a theme written to 6 that already uses no utility needs
 
 The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwind-migration-classes.md`.
 
+## Contract 9: the editor's own folder
+
+**The raise.** `APP_API` is 9 and `APP_APIS` in `lib/contracts.mjs` is `[9]`, replacing 8. `THEME_API` stays 8: no theme imports a specifier that changes. The editor reads contract 9 only, the store offers a CMS at 9 only apps written to 9, and an installed app written to 8 is refused with `The key "api" must be 9.` until its author publishes a new version; a published version is not rewritten. Contract 9 has contract 8's keys. What it changes is below.
+
+### The app's editor folder
+
+- **Editor-side files.** An app's editor pages and helpers live in the app's `editor/` folder, and `editor.ts` stays the entry beside it. These files run in the editor only, so they may import the editor's own parts.
+- **Site-side files.** Every other file of the app (`blocks/*/View.tsx`, `load.ts`, hooks, after-build steps) may run on a site, so it never imports the editor's parts.
+- **The check.** `check:imports` reads the folder: a specifier under `@morphemecms/cms/src/editor/` in a file outside `editor.ts` and `editor/` is refused, and names the file, the line and the specifier. Nothing under `src/editor/` is ever sent to a site.
+
+### The editor's parts
+
+- **Removed.** `@morphemecms/cms/src/ui` (the editor's wrappers of the theme's components), `@morphemecms/cms/src/ask` and `@morphemecms/cms/src/inline`. Nothing re-exports them.
+- **Where a part went.** A part the theme has comes from `@theme/ui/…`, by Material 3's name. A part only the editor has comes from `@morphemecms/cms/src/editor/…`: the form fields, the empty and problem notes, the search-and-filter row and the colour picker. The list in *Public imports* names each one in the pull request that moves it, and the two lists stay equal.
+- **Blocks typed in place.** An app no longer writes an `Inline.tsx`: the editor draws the site's block and types in it. See *Blocks typed in place*.
+
 ## Contract 8: scoped CSS
 
 **The raise.** `THEME_API` and `APP_API` are 8 and `APP_APIS` in `lib/contracts.mjs` is `[8]`, replacing 7. The editor reads contract 8 only, the store offers a CMS at 8 only apps and themes written to 8, and an installed app or theme written to 7 is refused with `The key "api" must be 8.` until its author publishes a new version; a published version is not rewritten. Contract 8 has contract 5's keys. What it adds is in this section and below: scoped CSS (an app's own classes are plain names, `check:app-classes`), a promotion kind in the app's scope that opens as a dialog or a bottom sheet, Material 3's names with no alias (`check:m3-names`), and the public imports (`check:imports`).
@@ -453,16 +469,11 @@ An app with blocks can bring a test page: `check-page.md` in the app's folder, n
 
 You can type a block where it stands in the text, instead of filling it in a sheet. The editor's standard blocks List and Cards are the first. A block opts in with `inline` in its `defineBlock` (`InlineSpec`, `src/blocks.ts`); an app's block (`src/apps/<app>/blocks/<type>/index.tsx`) is defined with the same `defineBlock`, so the definition is the same. The plan is in `docs/superpowers/specs/2026-11-12-inline-block-editing-design.md` (row *An app's blocks*) and `docs/superpowers/plans/2026-11-12-inline-block-editing.md`.
 
-An app's block opts in with two things: `inline` in its `index.tsx` and an `Inline.tsx` next to its `View.tsx`, which draws it. The editor types the block in place only when it has both.
+From contract 9 an app's block does not opt in: the editor draws the site block, with the app's `View.tsx`, and types in it. The app writes no `Inline.tsx`, and `@morphemecms/cms/src/inline` is gone. A block with `inline` keeps its card that opens the sheet, so it can always be filled in.
 
-- `src/apps/<app>/blocks/<type>/Inline.tsx` has the view as its default export, a component given `InlineViewProps` (`@morphemecms/cms/src/inline`). `src/registry.tsx` collects it the way it collects `View.tsx` and `viewOf.ts` (`appInlines`, `src/appFiles.ts`), and the editor draws that component for the block (`inlineView` on the block).
-- It is built on the shared parts, imported from `@morphemecms/cms/src/inline`: `InlineItems`, `InlineField`, `InlineSlot` and `InlineAdd`, with the types `InlineViewProps`, `Change`, `Focus`, `Item` and `ItemContext`. That path is the one an app imports; the files behind it may move.
-- A block with `inline` and no `Inline.tsx` keeps its card that opens the sheet, and a new one is made in the sheet (`BlockDialog.tsx`), so it can always be filled in. A block without `inline` is not affected.
-- An app's view is never looked up by the block's type in the editor's own list, so an app that names its block `list` or `cards` does not get the standard block's drawing.
+The demo has a working example: the app `demo/src/apps/inline-example/` and its block `tickets` (`index.tsx` with `inline`, `View.tsx`, `viewOf.ts`, `load.ts`). `check:screens` opens it on a phone (375 px) and a computer (1280 px) and types in it.
 
-The demo has a working example: the app `demo/src/apps/inline-example/` and its block `tickets` (`index.tsx` with `inline`, `Inline.tsx`, `View.tsx`, `viewOf.ts`, `load.ts`). `check:screens` opens it on a phone (375 px) and a computer (1280 px) and types in it.
-
-This opens nothing to the sandbox. A block is a `full` place that runs in the editor, as `View.tsx` does; hooks and after-build steps still import only the three modules of *Imports*, and the sandbox that runs them (QuickJS) is unchanged. It is not a change of contract: no key and no file an app has today changes meaning, so `APP_API` stays 6 and apps written to contract 6 work as before. (`APP_API` rises only when an app written to the one before stops working.)
+This opens nothing to the sandbox. A block is a `full` place that runs in the editor, as `View.tsx` does; hooks and after-build steps still import only the three modules of *Imports*, and the sandbox that runs them (QuickJS) is unchanged. It is not a change of contract: no key and no file an app has today changes meaning, so `APP_API` stays as it was and apps written to it work as before. (`APP_API` rises only when an app written to the one before stops working, as it does in contract 9 for the editor's parts.)
 
 ### The definition
 
@@ -477,7 +488,7 @@ inline: {
 },
 ```
 
-A standard block's markup is a component in `src/inlineViews.tsx`; an app's is its `Inline.tsx`. Both are built on the shared parts (`src/InlineItems.tsx`; an app imports them from `@morphemecms/cms/src/inline`), and the block adds one entry to `inlineBlocks` in `scripts/editor-screens.mjs` so `check:screens` opens it on a phone.
+A standard block's markup is a component in `src/inlineViews.tsx`, built on the shared parts (`src/InlineItems.tsx`), and the block adds one entry to `inlineBlocks` in `scripts/editor-screens.mjs` so `check:screens` opens it on a phone.
 
 ### Worked example: List
 
