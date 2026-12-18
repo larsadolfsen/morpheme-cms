@@ -69,9 +69,9 @@ The storage and media contracts have ten operations between them: nine of `gatew
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
 | `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
 | `publish` | An `@id` | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
-| `archive` | An `@id` | Done. Its blocks are archived with it |
+| `archive` | An `@id` | Done. Its blocks are archived with it, and the uses of it are marked. The CMS checks the links first, as [Archive and delete](data-model.md#archive-and-delete) says |
 | `restore` | An archived document's `@id` | The document as it was |
-| `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
+| `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
 | `history` | An `@id` | Its revisions, newest first |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |

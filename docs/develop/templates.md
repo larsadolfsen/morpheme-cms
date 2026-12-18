@@ -165,9 +165,9 @@ The page then has plain blocks. A later change to the template doesn't reach it.
 
 ## Delete and archive
 
-- **In use:** a template with copies can't be archived, and the editor and the MCP server name the pages that have them. Unlink the copies first. The same rule holds for [apps](apps.md#install) and [layouts](content-types.md#layouts): nothing that is in use can be archived or deleted, and the thing that is used lists every usage
+- **Archive:** archiving a template marks its copies archived, and they show nothing until it's restored. The archive dialog lists the pages that have a copy. To keep the blocks, unlink the copies first. See [Archive and delete](data-model.md#archive-and-delete)
 - **Archived page:** a page's copies are archived with it. When the page is restored, the copies are restored and still follow the template
-- **Permanent delete:** only an archived template with no copies can be deleted for good
+- **Permanent delete:** an archived template is deleted for good by a person, or after 30 days. Its marked copies go with it
 
 ## Languages
 
@@ -175,7 +175,7 @@ A template is translated like a page. See [Languages](languages.md). A copy on a
 
 ## From an app or a theme
 
-An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards, and an app that is in use can't be removed. A template with copies, or a template that holds one of the app's blocks, counts as a usage, and the app's page lists it. A template of the app with no copies is archived with the app. A theme's templates are the site's own, and removing the theme leaves them. See [Templates from an app](apps.md#templates-from-an-app) and [Templates from a theme](themes.md#templates-from-a-theme).
+An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards, and removing the app archives them with it. The copies of an app's template, and the app's blocks inside any template, are marked archived and show nothing until the app is restored. The app's page lists them. A theme's templates are the site's own, and removing the theme leaves them. See [Templates from an app](apps.md#templates-from-an-app) and [Templates from a theme](themes.md#templates-from-a-theme).
 
 ## With an assistant
 
