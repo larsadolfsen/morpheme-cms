@@ -82,7 +82,7 @@ export function Ask() {
         <SiteDialog
           headline={question?.title}
           headlineId={titleId}
-          supportingText={question?.text && <span id={textId}>{question.text}</span>}
+          supportingText={question?.text && <p id={textId}>{question.text}</p>}
           actions={
             <>
               {showCancel && (
