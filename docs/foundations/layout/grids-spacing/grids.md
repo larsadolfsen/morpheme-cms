@@ -69,7 +69,7 @@ A block of cards that spans 4 columns, so it shows one per row on compact and tw
 ## What's missing
 
 - The names of the tokens and classes for the grid's columns, margin, and spacer
-- Whether the grid reads the pane's width or the window's, because a pane beside a sidebar is narrower than the window
+- Whether the grid reads the pane's width or the window's, because a pane beside a supporting pane is narrower than the window
 
 ## Open questions
 

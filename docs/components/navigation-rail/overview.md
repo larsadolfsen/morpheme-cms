@@ -1,9 +1,9 @@
 # Navigation rail
 
-A navigation rail is the sidebar: it holds the main destinations in a column at the side of the screen, like a site's main menu and an editor's navigation
+A navigation rail holds the main destinations in a column at the side of the screen, like a site's main menu and an editor's navigation
 
 - Use a navigation rail for the main destinations, in two variants: collapsed, expanded
-- The expanded navigation rail is the sidebar. It replaces the navigation drawer, so there is no separate drawer component. As [a block](expanded.md#as-a-block), an editor can place it anywhere, like in the aside
+- The expanded navigation rail replaces the navigation drawer, so there is no separate drawer component. As [a block](expanded.md#as-a-block), an editor can place it anywhere, like in the aside
 - On the site: the main menu, stored once as the `menu` global. A modal expanded rail on a narrow screen, and a rail beside the content from a medium screen up
 - In the editor: the main navigation, collapsed on a medium screen and expanded on a wide one
 - Its menu button expands it
@@ -34,7 +34,7 @@ A navigation rail is the sidebar: it holds the main destinations in a column at 
 
 ## Nesting and tabs
 
-The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per breakpoint, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar).
+The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per breakpoint, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane).
 
 | Setting | Values | What the rail shows |
 | :--- | :--- | :--- |

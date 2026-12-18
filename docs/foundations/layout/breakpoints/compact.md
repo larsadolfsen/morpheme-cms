@@ -13,7 +13,7 @@ Use a navigation bar or a modal expanded navigation rail, close to the edge a th
 
 ## Panes
 
-One flexible pane fills the window. A sidebar sits below the text, and a docked pane like a bottom sheet holds extra actions.
+One flexible pane fills the window. A supporting pane sits below the text, and a docked pane like a bottom sheet holds extra actions.
 
 ## Spacing
 
