@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import { Checkbox, IconButton, useAtLeast } from './ui';
+import type { ChangeEvent, ReactNode } from 'react';
+import { IconButton, useAtLeast } from './ui';
 import Button from '@theme/ui/Button';
+import Checkbox from '@theme/ui/Checkbox';
 import { t } from './i18n';
 import { materialIcon } from './icon';
 
@@ -36,7 +37,7 @@ export default function SelectionBar({
               hideLabel={!medium}
               checked={count >= total}
               indeterminate={count > 0 && count < total}
-              onChange={onSelectAll}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => onSelectAll(e.target.checked)}
             />
           ) : null}
           {children}

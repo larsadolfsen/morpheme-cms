@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { DateTimeField, Dialog, TextField } from './ui';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { DateTimeField, Dialog } from './ui';
 import Button from '@theme/ui/Button';
+import TextField from '@theme/ui/TextField';
 import { t } from './i18n';
 
 type Choice = { value: string; label: string };
@@ -102,7 +103,13 @@ export function Ask() {
             {question.input.type === 'datetime' ? (
               <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
             ) : (
-              <TextField id="ask-input" label={question.input.label} autoFocus value={text} onChange={(e) => setText(e.target.value)} />
+              <TextField
+                id="ask-input"
+                label={question.input.label}
+                autoFocus
+                value={text}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setText(e.target.value)}
+              />
             )}
           </div>
         )}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { addressOf, escape, REDIRECTS } from './addresses';
 import { ask } from './ask';
 import { CreateFab } from './CreateFab';
@@ -13,7 +13,6 @@ import {
   useKept,
   BottomSheet,
   SheetTitle,
-  TextField,
   EmptyNote,
   SheetBody,
   ProblemNote,
@@ -23,6 +22,7 @@ import {
   ChipSet,
 } from './ui';
 import Button from '@theme/ui/Button';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import type { Env } from './App';
 import type { RepoFile } from './github';
@@ -35,7 +35,7 @@ import { savedText } from './deploy';
 import { config, whatIsAt } from '@site/editor';
 import { siteT, t } from './i18n';
 import { backFrom } from './site';
-import { useSelection } from './useSelection';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { Icon, materialIcon } from './icon';
 
@@ -276,10 +276,10 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
           <TextField
             id="redirect-from"
             label={t.redirects.from}
-            hint={t.redirects.fromHint}
+            supporting={t.redirects.fromHint}
             value={editing.from}
             autoComplete="off"
-            onChange={(e) => setEditing({ ...editing, from: e.target.value })}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setEditing({ ...editing, from: e.target.value })}
           />
         </div>
       )}
@@ -287,10 +287,10 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
         <TextField
           id="redirect-to"
           label={t.redirects.to}
-          hint={to ? t.redirects.sendsTo(name(to), name(to) === to && to.startsWith('/')) : t.redirects.toHint}
+          supporting={to ? t.redirects.sendsTo(name(to), name(to) === to && to.startsWith('/')) : t.redirects.toHint}
           value={editing.to}
           autoComplete="off"
-          onChange={(e) => setEditing({ ...editing, to: e.target.value })}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setEditing({ ...editing, to: e.target.value })}
         />
       </div>
       <Button type="submit" busy={running === 'save'} disabled={saving}>

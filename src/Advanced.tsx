@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import Screen from './Screen';
-import { ArrowLink, EmptyNote, GroupTitle, MenuRow, Notice, ProblemNote, SupportingText, SwitchRow } from './ui';
+import { ArrowLink, EmptyNote, GroupTitle, MenuRow, Notice, ProblemNote, SupportingText } from './ui';
+import Switch from '@theme/ui/Switch';
 import { DRAFTS } from '../lib/versions.mjs';
 import { ConflictError, type RepoFile } from './github';
 import type { Env } from './App';
@@ -190,7 +191,14 @@ export default function Advanced({ env }: { env: Env }) {
                 disabled={saving || on}
                 onChange={place}
               />
-              <SwitchRow label={t.advanced.r2Caching} hint={note} selected={on} disabled={saving || (!on && !ready)} onChange={turn} />
+              <Switch
+                label={t.advanced.r2Caching}
+                supporting={note}
+                icons="both"
+                checked={on}
+                disabled={saving || (!on && !ready)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
+              />
             </>
           )}
         </div>
@@ -210,13 +218,14 @@ export default function Advanced({ env }: { env: Env }) {
           ) : (
             <>
               {buildSwitches.map(({ key, label, hint, change, commit }) => (
-                <SwitchRow
+                <Switch
                   key={key}
                   label={label}
-                  hint={hint}
-                  selected={settings[key]}
+                  supporting={hint}
+                  icons="both"
+                  checked={settings[key]}
                   disabled={saving || build === undefined || paidLocked(key, settings[key])}
-                  onChange={(next) => turnBuild(key, next, commit, change)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => turnBuild(key, e.target.checked, commit, change)}
                 />
               ))}
               {paid && !settings.paidBuilds && paid !== 'yes' && (

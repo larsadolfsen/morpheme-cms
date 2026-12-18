@@ -1,12 +1,13 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import { networkOf, type NetworkId } from '../site/social.mjs';
 import { nameOf, problemOf, shownAddress, typedLink } from './linkAddress.mjs';
 import { CreateFab } from './CreateFab';
 import { MoveButtons } from './MoveButtons';
 import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import type { Field } from './schema';
-import { BottomSheet, EmptyNote, Label, ListItem, listClass, SheetBody, SheetTitle, TextField, atLeastNow } from './ui';
+import { BottomSheet, EmptyNote, Label, ListItem, listClass, SheetBody, SheetTitle, atLeastNow } from './ui';
 import Button from '@theme/ui/Button';
+import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
 import { t } from './i18n';
 import { brandIcon, materialIcon, type IconComponent as Icon } from './icon';
@@ -125,14 +126,14 @@ export function LinkList({
                 <TextField
                   id="link-url"
                   label={address?.label ?? t.forms.links.address}
-                  hint={network ? t.forms.links.found(network.name) : t.forms.links.hint}
-                  problem={problem || undefined}
+                  supporting={network ? t.forms.links.found(network.name) : t.forms.links.hint}
+                  error={problem || undefined}
                   value={editing.typed}
                   inputMode="url"
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  onChange={(e) => {
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     setEditing({ ...editing, typed: e.target.value });
                     setProblem('');
                   }}
@@ -190,14 +191,14 @@ export function LinkList({
               <TextField
                 id="link-url"
                 label={address?.label ?? t.forms.links.address}
-                hint={network ? t.forms.links.found(network.name) : t.forms.links.hint}
-                problem={problem || undefined}
+                supporting={network ? t.forms.links.found(network.name) : t.forms.links.hint}
+                error={problem || undefined}
                 value={editing.typed}
                 inputMode="url"
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                onChange={(e) => {
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   setEditing({ ...editing, typed: e.target.value });
                   setProblem('');
                 }}

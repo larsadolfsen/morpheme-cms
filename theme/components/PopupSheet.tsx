@@ -6,7 +6,7 @@ import { siteT } from '@morphemecms/cms/src/i18n';
 export default function PopupSheet({ appId, Part, part, label }: { appId: string; Part: PopupPart; part?: unknown; label: string }) {
   const Scoped = scopedPart(appId, Part);
   return (
-    <BottomSheet label={label} closeLabel={siteT.theme.close} startAt="half" wide="sheet">
+    <BottomSheet label={label} closeLabel={siteT.theme.close} dragHandleLabel={siteT.theme.sheetHandle} startAt="half" wide="sheet">
       <Scoped view={part} button={null} />
     </BottomSheet>
   );

@@ -53,6 +53,10 @@ An app draws with the theme's components and reads only design tokens. It uses n
 5. Render each block placed in `text` in `mo-app-bar__trailing`, at most two actions
 6. On a narrow screen, show a menu button that opens the menu in a modal navigation rail
 
+## On scroll
+
+A bar takes its on-scroll color from the [on scroll](../../develop/behaviors/on-scroll.md) behavior, which sets `data-stuck` on the bar while the page is scrolled. In a React component, pass `trackScroll` to the app bar, and in a script call `trackOnScroll(bar)`. The tokens that set the color, line, and elevation are on each variant's page.
+
 ## Use the app bar in a theme
 
 A theme changes the app bar by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).

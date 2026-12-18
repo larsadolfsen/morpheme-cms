@@ -27,6 +27,7 @@ export default function ModalSheetSample({
           wide={wide}
           headline={say.heading}
           supportingText={say.sheetText}
+          dragHandleLabel={say.dragHandle}
           closeLabel={say.close}
           footer={say.footer}
         >
