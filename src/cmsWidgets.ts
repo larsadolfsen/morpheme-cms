@@ -25,7 +25,6 @@ export const cmsWidgets: Record<string, WidgetDefinition> = {
     hint: t.library.blogRhythmWidgetHint,
     icon: materialIcon('calendar_today'),
     size: 'small',
-    tone: 'tertiary',
     settings: defineSettings({
       fields: [
         {

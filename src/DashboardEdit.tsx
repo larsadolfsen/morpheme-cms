@@ -143,8 +143,7 @@ export function WidgetTile({ definition, children }: { definition: WidgetDefinit
   return (
     <section
       aria-label={definition.label}
-      data-tone={definition.tone}
-      className={`${siteCardClass('filled')} mo-editor-widget mo-editor-widget-slot ${sizeClass(definition.size)}`}
+      className={`${siteCardClass('outlined')} mo-editor-widget mo-editor-widget-slot ${sizeClass(definition.size)}`}
     >
       {children}
     </section>

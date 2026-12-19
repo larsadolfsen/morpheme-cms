@@ -14,13 +14,10 @@ export type WidgetDefinition = {
   icon: Icon;
   settings?: AppSettings;
   size?: WidgetSize;
-  tone?: WidgetTone;
   component: ComponentType<WidgetProps>;
 };
 
 export type WidgetSize = 'small' | 'full';
-
-export type WidgetTone = 'primary' | 'secondary' | 'tertiary';
 
 export const sizeClass = (size?: WidgetSize) => (size === 'small' ? 'mo-is-small' : 'mo-is-full');
 
