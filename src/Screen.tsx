@@ -1,7 +1,9 @@
 import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
-import { IconButton, IconLink, MenuButton, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import { MenuButton, useAtLeast, useMenuLayout, type TabChoice } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import { ScreenAppBar } from './editor/shell/ScreenAppBar';
 import { SearchBarButton } from '@theme/ui/Search';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
@@ -21,7 +23,7 @@ import { useTopBarSlot } from './topBarSlot';
 import { safeHref } from '../lib/safe-url.mjs';
 import { pageTitle } from '../lib/pageTitle.mjs';
 import { siteName } from '@site/editor';
-import { Icon, materialIcon } from './icon';
+import { Icon } from './icon';
 import { useBuildState } from './buildState';
 
 export type Back = { href: string; label: string; guard?: (go: () => void) => void };
@@ -51,14 +53,9 @@ export function WebsiteLink() {
     e.preventDefault();
   };
   return (
-    <IconLink
-      href="/"
-      target="_blank"
-      rel="noopener"
-      onClick={openWindow}
-      icon={materialIcon('open_in_new')}
-      label={t.library.openWebsite}
-    />
+    <Tooltip text={t.library.openWebsite}>
+      <IconButton href="/" target="_blank" rel="noopener" onClick={openWindow} icon="open_in_new" label={t.library.openWebsite} />
+    </Tooltip>
   );
 }
 
@@ -67,36 +64,39 @@ export function NotificationsButton({ className = '' }: { className?: string }) 
   const open = useNotificationsOpen();
   const phone = !useAtLeast('medium');
   return (
-    <IconButton
-      icon={materialIcon('notifications')}
-      label={count ? t.library.notificationsNew(count) : t.library.notifications}
-      aria-haspopup={phone ? undefined : 'dialog'}
-      aria-expanded={phone ? undefined : open}
-      badge={count > 0}
-      className={className}
-      onClick={() => (phone ? (location.hash = 'notifications') : openNotifications())}
-    />
+    <Tooltip text={count ? t.library.notificationsNew(count) : t.library.notifications}>
+      <IconButton
+        icon="notifications"
+        label={count ? t.library.notificationsNew(count) : t.library.notifications}
+        aria-haspopup={phone ? undefined : 'dialog'}
+        aria-expanded={phone ? undefined : open}
+        badge={count > 0}
+        className={className}
+        onClick={() => (phone ? (location.hash = 'notifications') : openNotifications())}
+      />
+    </Tooltip>
   );
 }
 
 export function SearchButton({ className = '' }: { className?: string }) {
   const open = usePaletteOpen();
   return (
-    <IconButton
-      icon="search"
-      label={t.palette.open}
-      shortcut={shortcutText('Mod+K')}
-      aria-keyshortcuts={ariaShortcut('Mod+K')}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      className={className}
-      data-keeps-block=""
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={(e) => {
-        e.currentTarget.focus({ preventScroll: true });
-        openPalette();
-      }}
-    />
+    <Tooltip text={`${t.palette.open}  ${shortcutText('Mod+K')}`}>
+      <IconButton
+        icon="search"
+        label={t.palette.open}
+        aria-keyshortcuts={ariaShortcut('Mod+K')}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className={className}
+        data-keeps-block=""
+        onMouseDown={(e: MouseEvent) => e.preventDefault()}
+        onClick={(e: MouseEvent<HTMLButtonElement>) => {
+          e.currentTarget.focus({ preventScroll: true });
+          openPalette();
+        }}
+      />
+    </Tooltip>
   );
 }
 
@@ -194,13 +194,14 @@ export default function Screen<T extends string>({
           <SiteLogoLink onClick={leave()} className={home ? 'mo-editor-screen-show-medium' : 'mo-editor-screen-show-expanded'} />
         )}
         {back && (
-          <IconLink
-            icon="arrow_back"
-            label={t.common.backTo(back.label)}
-            href={safeHref(back.href)}
-            onClick={leave(() => up(back.href))}
-            className={full || focus ? '' : 'mo-editor-screen-narrow-only'}
-          />
+          <Tooltip text={t.common.backTo(back.label)} className={full || focus ? '' : 'mo-editor-screen-narrow-only'}>
+            <IconButton
+              icon="arrow_back"
+              label={t.common.backTo(back.label)}
+              href={safeHref(back.href)}
+              onClick={leave(() => up(back.href))}
+            />
+          </Tooltip>
         )}
         <div
           className={`mo-editor-screen-title ${searchBar ? 'mo-editor-screen-title-search' : `${home ? 'mo-editor-screen-title-home' : 'mo-editor-screen-title-sub'} ${full ? '' : 'mo-editor-screen-narrow-only'}`}`}

@@ -305,7 +305,7 @@
     gap: var(--mo-comp-tooltip-gap, var(--mo-ref-space-50));
     max-inline-size: 100%;
   }
-  .mo-editor-comm-tooltips :where(.mo-tooltip, .mo-editor-tooltip).mo-is-plain:not([popover]) {
+  .mo-editor-comm-tooltips .mo-tooltip.mo-is-plain:not([popover]) {
     align-self: center;
   }
   .mo-editor-comm-tooltips .mo-tooltip:not([popover]) {

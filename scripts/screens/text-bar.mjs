@@ -376,7 +376,7 @@ async function checkAnchoredParts(width, height, touch) {
     await button.hover();
     await page.waitForTimeout(900);
     const tip = await page.evaluate(() => {
-      const t = document.querySelector('.mo-editor-tooltip:popover-open');
+      const t = document.querySelector('.mo-tooltip:popover-open');
       const b = document.querySelector('.mo-editor-tools [aria-label="Bold"]');
       return t && b
         ? { m: t.getBoundingClientRect().toJSON(), b: b.getBoundingClientRect().toJSON(), w: innerWidth, h: innerHeight }

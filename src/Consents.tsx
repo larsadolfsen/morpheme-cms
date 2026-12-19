@@ -5,7 +5,6 @@ import {
   Choice,
   EmptyNote,
   Group,
-  IconLink,
   listClass,
   ProblemNote,
   SearchRow,
@@ -16,6 +15,8 @@ import {
   useKept,
   atLeastNow,
 } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { usePane } from './PaneHost';
 import type { Env } from './App';
@@ -146,7 +147,11 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
       back={back}
       status={found ? t.consents.count(found.total) : undefined}
       actions={
-        found && <IconLink icon={materialIcon('download')} label={t.consents.download} href={`${CONSENT_API}?format=csv`} download />
+        found && (
+          <Tooltip text={t.consents.download}>
+            <IconButton icon="download" label={t.consents.download} href={`${CONSENT_API}?format=csv`} download />
+          </Tooltip>
+        )
       }
     >
       <p className="mo-type-body-medium mo-editor-note">{t.consents.intro}</p>

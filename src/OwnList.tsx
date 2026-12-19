@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Icon, type IconComponent as PhosphorIcon } from './icon';
 import { config } from '@site/editor';
 import { List } from './Library';
@@ -7,7 +7,9 @@ import { SaveBar, useFormPages, useUnsavedGuard } from './FormFrame';
 import OwnListSheet from './OwnListSheet';
 import AddFieldMenu from './AddFieldMenu';
 import { Menu, MenuItem } from '@theme/ui/Menu';
-import { IconButton, LoadingIndicator, SupportingText } from './ui';
+import { LoadingIndicator, SupportingText } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { ConflictError, type RepoFile } from './github';
 import { siteT, t } from './i18n';
@@ -92,13 +94,15 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
   ) : undefined;
 
   const menuButton = (
-    <IconButton
-      icon={DotsThreeVertical}
-      label={t.ownList.menu}
-      aria-haspopup="menu"
-      aria-expanded={!!menu}
-      onClick={(e) => setMenu(menu ? null : e.currentTarget)}
-    />
+    <Tooltip text={t.ownList.menu}>
+      <IconButton
+        icon={<DotsThreeVertical />}
+        label={t.ownList.menu}
+        aria-haspopup="menu"
+        aria-expanded={!!menu}
+        onClick={(e: MouseEvent<HTMLButtonElement>) => setMenu(menu ? null : e.currentTarget)}
+      />
+    </Tooltip>
   );
   const after = (
     <>

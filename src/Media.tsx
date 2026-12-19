@@ -9,7 +9,6 @@ import Screen from './Screen';
 import {
   Choice,
   Filters,
-  IconButton,
   Group,
   listClass,
   SupportingText,
@@ -17,7 +16,6 @@ import {
   useKept,
   BottomSheet,
   SheetTitle,
-  IconLink,
   useAtLeast,
   EmptyNote,
   Notice,
@@ -25,6 +23,8 @@ import {
   type Pickable,
   useScrollClearance,
 } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
@@ -799,25 +799,31 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           trailing={
             editing ? (
               <>
-                <IconButton
-                  icon={materialIcon('close')}
-                  label={t.common.cancel}
-                  onClick={() => {
-                    setName(stemOf(src));
-                    setEditing(false);
-                  }}
-                />
-                <IconButton
-                  type="submit"
-                  icon={materialIcon('check')}
-                  label={t.media.saveName}
-                  kind="filled"
-                  busy={renaming}
-                  disabled={renaming || name === stemOf(src) || !slugify(name) || slugify(name) === stemOf(src)}
-                />
+                <Tooltip text={t.common.cancel}>
+                  <IconButton
+                    icon="close"
+                    label={t.common.cancel}
+                    onClick={() => {
+                      setName(stemOf(src));
+                      setEditing(false);
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip text={t.media.saveName}>
+                  <IconButton
+                    type="submit"
+                    icon="check"
+                    label={t.media.saveName}
+                    kind="filled"
+                    busy={renaming}
+                    disabled={renaming || name === stemOf(src) || !slugify(name) || slugify(name) === stemOf(src)}
+                  />
+                </Tooltip>
               </>
             ) : code && !code.includes(src) ? (
-              <IconButton icon={materialIcon('edit')} label={t.media.kinds[kindOf(src)].rename} onClick={() => setEditing(true)} />
+              <Tooltip text={t.media.kinds[kindOf(src)].rename}>
+                <IconButton icon="edit" label={t.media.kinds[kindOf(src)].rename} onClick={() => setEditing(true)} />
+              </Tooltip>
             ) : undefined
           }
         />
@@ -857,26 +863,27 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
       selection={
         !detail && selection.selecting ? (
           <SelectionBar count={selection.count} onClose={selection.clear} kind="actions">
-            <IconButton
-              icon={materialIcon('delete')}
-              label={t.library.deleteSelected(selection.count)}
-              disabled={deletingMany}
-              busy={deletingMany}
-              onClick={removeSelected}
-            />
+            <Tooltip text={t.library.deleteSelected(selection.count)}>
+              <IconButton
+                icon="delete"
+                label={t.library.deleteSelected(selection.count)}
+                disabled={deletingMany}
+                busy={deletingMany}
+                onClick={removeSelected}
+              />
+            </Tooltip>
           </SelectionBar>
         ) : undefined
       }
       actions={
         detail && src ? (
-          <IconLink icon="download" label={t.media.download} href={shownAt(src)} download={fileName(src)} />
+          <Tooltip text={t.media.download}>
+            <IconButton icon="download" label={t.media.download} href={shownAt(src)} download={fileName(src)} />
+          </Tooltip>
         ) : (
-          <IconButton
-            icon={materialIcon('history')}
-            label={t.history.deletedOf(t.history.files)}
-
-            onClick={() => (location.hash = 'deleted/files')}
-          />
+          <Tooltip text={t.history.deletedOf(t.history.files)}>
+            <IconButton icon="history" label={t.history.deletedOf(t.history.files)} onClick={() => (location.hash = 'deleted/files')} />
+          </Tooltip>
         )
       }
     >
@@ -908,11 +915,15 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           <div className="mo-editor-media-details">{details(src, true)}</div>
           {total > 1 && (
             <SiteToolbar label={t.media.fileTools} kind="docked" className="mo-editor-media-file-tools">
-              <IconButton icon="keyboard_arrow_left" label={t.media.previous} disabled={at <= 0} onClick={() => step(-1)} />
+              <Tooltip text={t.media.previous}>
+                <IconButton icon="keyboard_arrow_left" label={t.media.previous} disabled={at <= 0} onClick={() => step(-1)} />
+              </Tooltip>
               <span className="mo-editor-media-muted" aria-live="polite">
                 {t.media.position(at + 1, total)}
               </span>
-              <IconButton icon="keyboard_arrow_right" label={t.media.next} disabled={at >= total - 1} onClick={() => step(1)} />
+              <Tooltip text={t.media.next}>
+                <IconButton icon="keyboard_arrow_right" label={t.media.next} disabled={at >= total - 1} onClick={() => step(1)} />
+              </Tooltip>
             </SiteToolbar>
           )}
         </>

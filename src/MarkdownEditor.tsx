@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   forwardRef,
   type MouseEvent as ReactMouseEvent,
+  type Ref,
   useEffect,
   useLayoutEffect,
   useImperativeHandle,
@@ -52,7 +53,11 @@ import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import Toolbar from '@theme/ui/Toolbar';
-import { atLeastNow, ToolbarButton } from './ui';
+import Button from '@theme/ui/Button';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
+import { atLeastNow } from './ui';
+import { ariaShortcut, shortcutText } from './shortcuts';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
@@ -1469,6 +1474,101 @@ const ALIGN_FACES = {
   right: { node: materialIcon('format_align_right') },
 };
 type Align = keyof typeof ALIGN_FACES;
+function ToolbarButton({
+  ref,
+  icon: Glyph,
+  label,
+  selected,
+  menu,
+  popup,
+  count,
+  text,
+  disabled,
+  reason,
+  shortcutKey,
+  onClick,
+}: {
+  ref?: Ref<HTMLButtonElement>;
+  icon?: IconComponent;
+  label: string;
+  shortcutKey?: string;
+  text?: { width: number };
+  count?: number;
+  selected?: boolean;
+  menu?: boolean;
+  popup?: boolean;
+  disabled?: boolean;
+  reason?: string;
+  onClick: (e: ReactMouseEvent<HTMLButtonElement>) => void;
+}) {
+  const tip = shortcutKey ? `${label}  ${shortcutText(shortcutKey)}` : label;
+  const own = {
+    'aria-keyshortcuts': shortcutKey ? ariaShortcut(shortcutKey) : undefined,
+    'aria-pressed': selected,
+    'aria-expanded': menu ?? popup,
+    'aria-haspopup': popup === undefined && menu === undefined ? undefined : ('menu' as const),
+    disabled,
+    ...(disabled && reason ? { 'aria-description': reason, title: reason } : {}),
+    onMouseDown: (e: ReactMouseEvent) => e.preventDefault(),
+    onClick,
+  };
+  if (text)
+    return (
+      <Tooltip text={tip}>
+        <Button
+          ref={ref}
+          kind="text"
+          size="xsmall"
+          aria-label={label}
+          className="mo-toolbar__text-button"
+          style={{ ...toolbarTextSize, width: `${text.width / 16}rem` }}
+          {...own}
+        >
+          {label}
+        </Button>
+      </Tooltip>
+    );
+  if (count !== undefined)
+    return (
+      <Tooltip text={tip}>
+        <Button
+          kind="text"
+          size="xsmall"
+          icon={Glyph && <Glyph />}
+          aria-label={label}
+          className="mo-toolbar__count-button"
+          style={toolbarMenuSize}
+          {...own}
+        >
+          {count}
+        </Button>
+      </Tooltip>
+    );
+  return (
+    <Tooltip text={tip}>
+      {menu === undefined ? (
+        <IconButton ref={ref} icon={Glyph ? <Glyph /> : <></>} label={label} selected={selected} {...own} />
+      ) : (
+        <Button
+          kind="text"
+          size="xsmall"
+          icon={Glyph && <Glyph />}
+          trailingIcon={<Icon name="keyboard_arrow_down" size={18} />}
+          aria-label={label}
+          className="mo-toolbar__menu-button"
+          style={toolbarMenuSize}
+          {...own}
+        >
+          {null}
+        </Button>
+      )}
+    </Tooltip>
+  );
+}
+
+const toolbarTextSize = { minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', whiteSpace: 'nowrap' } as CSSProperties;
+const toolbarMenuSize = { width: '3rem', minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', gap: '0' } as CSSProperties;
+
 const TOOL_KEYS: Record<string, string | undefined> = { bold: 'Mod+B', italic: 'Mod+I', undo: 'Mod+Z', redo: 'Mod+Shift+Z' };
 
 const alignLabel = (align: Align) => ({ left: t.text.alignLeft, center: t.text.alignCenter, right: t.text.alignRight })[align];

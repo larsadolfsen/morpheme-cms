@@ -15,9 +15,10 @@ import {
   EmptyNote,
   SheetBody,
   ProblemNote,
-  IconButton,
   atLeastNow,
 } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
@@ -358,13 +359,15 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
             onSelectAll={(all) => (all ? selection.selectAll() : selection.unselectAll())}
             onClose={selection.clear}
           >
-            <IconButton
-              icon={materialIcon('delete')}
-              label={t.library.deleteSelected(selection.count)}
-              disabled={saving}
-              busy={running === 'delete'}
-              onClick={removeSelected}
-            />
+            <Tooltip text={t.library.deleteSelected(selection.count)}>
+              <IconButton
+                icon="delete"
+                label={t.library.deleteSelected(selection.count)}
+                disabled={saving}
+                busy={running === 'delete'}
+                onClick={removeSelected}
+              />
+            </Tooltip>
           </SelectionBar>
         ) : undefined
       }

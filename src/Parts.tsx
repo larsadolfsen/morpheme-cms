@@ -27,7 +27,6 @@ import {
   ColorField,
   PhoneField,
   Group,
-  IconButton,
   LeadingToken,
   Label,
   listClass,
@@ -40,7 +39,6 @@ import {
   BottomSheet,
   SheetActions,
   SheetTitle,
-  ToolbarButton,
   ColorSwatches,
   ColorTiles,
   ColorWheel,
@@ -51,12 +49,14 @@ import {
   SectionPane,
   SupportingText,
 } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import Checkbox from '@theme/ui/Checkbox';
 import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
 import { newValue, problemAt } from './check';
-import { Icon, iconOptions, useAllIconNames, AddBlockIcon, brandIcon, materialIcon, type IconComponent } from './icon';
+import { Icon, iconOptions, useAllIconNames, materialIcon, type IconComponent } from './icon';
 import { exampleImage, exampleData } from './examples';
 import { exampleOf } from './blocks';
 import { siteBlocks } from './registry';
@@ -158,14 +158,6 @@ export default function Parts({ env }: { env: Env }) {
         <SupportingText medium>{t.parts.intro('packages/editor/src/ui.tsx')}</SupportingText>
         <PartsShown groups={GROUPS} keep="parts">
           <PartGroup group="buttons">
-            <Part name="ToolbarButton" use={use.toolbarButton}>
-              <div className="mo-editor-tight-row">
-                <ToolbarButton icon={materialIcon('format_bold')} label={sample.bold} selected onClick={() => {}} />
-                <ToolbarButton icon={AddBlockIcon} label={sample.insert} onClick={() => {}} />
-                <ToolbarButton icon={materialIcon('text_fields')} label={t.text.kind} menu={false} onClick={() => {}} />
-              </div>
-            </Part>
-
             <Part name="ArrowLink" use={use.arrowLink}>
               <ArrowLink href="#style/color">{sample.editColors}</ArrowLink>
             </Part>
@@ -255,7 +247,11 @@ export default function Parts({ env }: { env: Env }) {
                       row: true,
                     }}
                     headline={sample.question(n)}
-                    actions={<IconButton icon={materialIcon('delete')} label={t.common.removeItem(sample.question(n))} />}
+                    actions={
+                      <Tooltip text={t.common.removeItem(sample.question(n))}>
+                        <IconButton icon="delete" label={t.common.removeItem(sample.question(n))} />
+                      </Tooltip>
+                    }
                   >
                     <TextField multiline id={`parts-row-answer-${n}`} label={sample.answer} rows={2} />
                   </SiteListItem>
@@ -351,23 +347,25 @@ export default function Parts({ env }: { env: Env }) {
                   />
                 }
                 seo={
-                  <IconButton
-                    icon={brandIcon('google')}
-                    label={seo ? t.library.hideSeo : t.library.showSeo}
-                    aria-pressed={seo}
-                    selected={seo}
-
-                    onClick={() => setSeo(!seo)}
-                  />
+                  <Tooltip text={seo ? t.library.hideSeo : t.library.showSeo}>
+                    <IconButton
+                      icon={<Icon name="google-logo" />}
+                      label={seo ? t.library.hideSeo : t.library.showSeo}
+                      aria-pressed={seo}
+                      selected={seo}
+                      onClick={() => setSeo(!seo)}
+                    />
+                  </Tooltip>
                 }
                 view={
-                  <IconButton
-                    icon={asMenu ? materialIcon('format_list_bulleted') : materialIcon('list')}
-                    label={asMenu ? t.library.showAsList : t.library.showAsMenu}
-                    aria-pressed={asMenu}
-
-                    onClick={() => setAsMenu(!asMenu)}
-                  />
+                  <Tooltip text={asMenu ? t.library.showAsList : t.library.showAsMenu}>
+                    <IconButton
+                      icon={asMenu ? 'format_list_bulleted' : 'list'}
+                      label={asMenu ? t.library.showAsList : t.library.showAsMenu}
+                      aria-pressed={asMenu}
+                      onClick={() => setAsMenu(!asMenu)}
+                    />
+                  </Tooltip>
                 }
               />
             </Part>
