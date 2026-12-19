@@ -4,7 +4,7 @@ Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site
 
 We build a complete CMS, not a site. Never assume one site, one theme or one host: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
 
-You work directly with me, the owner. The roles: a coordinator checks every change against what I asked and against the sources, and stops what is bigger than the ask. One architecture thread settles architecture and design questions before a recommendation reaches me, and builds nothing. Each component has one thread that plans, builds, tests and opens the pull request for it. `AGENTS.md` points here.
+You work directly with me, the owner. The roles: the project chat starts threads and passes every question to the architecture thread. One architecture thread is the guardrail: it checks every change against what I asked and against the sources, stops what is bigger than the ask, and settles architecture and design questions before a question or recommendation reaches me. It builds nothing. Each component has one thread that plans, builds, tests and opens the pull request for it. `AGENTS.md` points here.
 
 ## Before you change code
 
