@@ -22,7 +22,9 @@
   // ("Settings" › "Developer" › "Caching and builds"), which comments this line in or out, and turns it on only when Cloudflare has the bucket.
   // "r2_buckets": [{ "binding": "FILES", "bucket_name": "morpheme-site-files", "jurisdiction": "eu" }],
   // CONSENT: the consent log, the visitors' answers in the cookie banner, in D1, created by `wrangler deploy` the first time.
-  "d1_databases": [{ "binding": "CONSENT" }],
+  // CONTENT: the site's pages as the data model stores them, in D1, created by `wrangler deploy` the first time. It is the storage
+  // provider's binding (src/live.config.ts reads it); a site without it shows no pages from the database.
+  "d1_databases": [{ "binding": "CONSENT" }, { "binding": "CONTENT" }],
   // Builds of other branches than main run `wrangler preview`, which needs this block.
   "previews": {},
   // No "build" here: wrangler does not run it when the Vite build writes the Worker's configuration. The build is the Build

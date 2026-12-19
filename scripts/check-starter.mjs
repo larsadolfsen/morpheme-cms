@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criticalSizeProblems } from './critical-size.mjs';
+import { checkStarterPages } from './check-starter-pages.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const pkgDir = fileURLToPath(new URL('../', import.meta.url));
@@ -51,6 +52,11 @@ run(site, 'git', ['add', '-A']);
 run(site, 'git', ['-c', 'user.name=starter', '-c', 'user.email=starter@example.com', 'commit', '-q', '-m', 'Starter']);
 npmRun(site, 'run', 'check');
 npmRun(site, 'run', 'build');
+execFileSync(join(site, 'node_modules', '.bin', 'wrangler'), ['deploy', '--dry-run', '--config', 'dist-server/wrangler.json'], {
+  cwd: site,
+  stdio: 'inherit',
+});
+await checkStarterPages(site, dir);
 const browser = process.argv.includes('--screens') || process.argv.includes('--smoke');
 const playwright = createRequire(join(pkgDir, 'package.json'))('playwright/package.json').version;
 npmRun(site, 'install', '--no-save', `playwright@${playwright}`, ...(browser ? [] : ['--ignore-scripts']));

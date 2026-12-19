@@ -1,0 +1,32 @@
+---
+import '@theme/styles/global.css';
+import { getLiveEntry } from 'astro:content';
+import { leanMarkdownHtml } from '@morphemecms/cms/lib/markdownLean.mjs';
+import { BLOCK_LINE } from '@morphemecms/cms/lib/storage/storage.mjs';
+
+export const prerender = false;
+
+const { rest } = Astro.params;
+const { entry, error } = await getLiveEntry('webpages', { url: `/${rest ? `${rest}/` : ''}` });
+if (error && error.name !== 'LiveEntryNotFoundError') throw error;
+if (!entry) return new Response(null, { status: 404 });
+
+const { name, description, text = '' } = entry.data;
+const html = await leanMarkdownHtml(text.replace(BLOCK_LINE, ''));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    <main>
+      <h1>{name}</h1>
+      <div class="mo-prose" set:html={html} />
+    </main>
+  </body>
+</html>
