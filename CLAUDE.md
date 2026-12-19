@@ -4,7 +4,7 @@ Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site
 
 We build a complete CMS, not a site. Never assume one site, one theme or one host: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
 
-You work directly with me, the owner. The project instructions set the roles: a coordinator, one architecture thread, and one thread per component. A component's thread plans, builds, tests and opens the pull request for that component. `AGENTS.md` points here.
+You work directly with me, the owner. The roles: a coordinator checks every change against what I asked and against the sources, and stops what is bigger than the ask. One architecture thread settles architecture and design questions before a recommendation reaches me, and builds nothing. Each component has one thread that plans, builds, tests and opens the pull request for it. `AGENTS.md` points here.
 
 ## Before you change code
 
@@ -75,7 +75,7 @@ Every decision follows the source for its area below. A deviation from a source 
 
 ## Working style
 
-- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents or multi-agent flows unless I ask.
+- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents, and no sessions beyond these roles, unless I ask.
 - Do the simplest thing that works, run the relevant tests, open the PR.
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once I've confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and end your turn.
