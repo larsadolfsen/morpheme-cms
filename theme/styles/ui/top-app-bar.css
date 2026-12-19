@@ -6,7 +6,8 @@
   app bar, .mo-top-app-bar__search-bar (the theme's search bar), and .mo-top-app-bar__trailing (icon buttons, an avatar, a filled
   button). The kinds: .mo-top-app-bar__search, .mo-top-app-bar.mo-is-small (the headline in the bar), .mo-top-app-bar.mo-is-medium-flexible and
   .mo-top-app-bar.mo-is-large-flexible (a larger headline under the bar, wrapping; in the bar once [data-collapsed]); with
-  .mo-top-app-bar__center the headline (or the search bar's text) in the middle.
+  .mo-top-app-bar__center the headline (or the search bar's text) in the middle. [data-scroll-behavior] (Sticky, Static, HideOnScroll) is how the bar
+  behaves when the page scrolls.
     --mo-comp-top-app-bar-surface, --mo-comp-top-app-bar-line, --mo-comp-top-app-bar-line-width, --mo-comp-top-app-bar-backdrop
     --mo-comp-top-app-bar-stuck-surface (level 2's colour), --mo-comp-top-app-bar-stuck-line, --mo-comp-top-app-bar-stuck-shadow   (the shadow: level 2, M3's on
                      scroll; a theme that shows it by the surface alone, as the standard theme does, sets none)
@@ -65,6 +66,38 @@
     border-color: var(--mo-comp-top-app-bar-stuck-line, color-mix(in oklab, var(--mo-sys-color-outline-variant) 60%, transparent));
     background: var(--mo-comp-top-app-bar-stuck-surface, var(--mo-sys-elevation-level2-color));
     box-shadow: var(--mo-comp-top-app-bar-stuck-shadow, var(--mo-sys-elevation-level2-rest-shadow));
+  }
+  /* scrollBehavior (TopAppBar's prop, the header's setting, docs/components/app-bar/overview.md#scroll-behavior): Sticky stays at the top of the window; Static
+     scrolls away with the page (relative, not static, so its z-index and the menus that open from it stay above the page); HideOnScroll is sticky and slides out
+     while the page scrolls down and back when it scrolls up, by the root's scroll-state query that fab.css sets up (where it is not known the bar stays, as the FAB
+     does). With reduced motion it changes at once. A bar without the attribute is placed by its screen. */
+  .mo-top-app-bar[data-scroll-behavior] {
+    z-index: 43;
+  }
+  .mo-top-app-bar:is([data-scroll-behavior='Sticky'], [data-scroll-behavior='HideOnScroll']) {
+    position: sticky;
+    inset-block-start: 0;
+  }
+  .mo-top-app-bar[data-scroll-behavior='Static'] {
+    position: relative;
+  }
+  @supports (container-type: scroll-state) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mo-top-app-bar[data-scroll-behavior='HideOnScroll'] {
+        transition:
+          background-color var(--mo-sys-motion-spring-default-effects),
+          border-color var(--mo-sys-motion-spring-default-effects),
+          box-shadow var(--mo-sys-motion-spring-default-effects),
+          translate var(--mo-sys-motion-spring-fast-spatial),
+          visibility var(--mo-sys-motion-spring-fast-effects);
+      }
+    }
+    @container scroll-state((scrolled: block-end) and (scrollable: block-start)) {
+      .mo-top-app-bar[data-scroll-behavior='HideOnScroll'] {
+        translate: 0 -100%;
+        visibility: hidden;
+      }
+    }
   }
   /* With a kind: the leading button, the headline (or the search bar) and the trailing elements in a row, and what else
      is in it under them. */
