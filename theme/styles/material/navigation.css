@@ -148,6 +148,7 @@
     margin-top: auto;
     padding: 1.5rem 0.25rem 0;
   }
+  .mo-navigation-drawer__actions .mo-button-group,
   .mo-navigation-drawer__actions .mo-button {
     flex: 1 1 auto;
     white-space: nowrap;
