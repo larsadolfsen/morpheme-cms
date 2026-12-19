@@ -21,12 +21,12 @@ The HTML of a collapsed navigation rail:
 
 ## As a block
 
-The collapsed navigation rail is also a block, the navigation rail, so an editor can place a narrow column of destinations anywhere a block goes. To show the expanded rail, place the [navigation sidebar](expanded.md#as-a-block) instead.
+The collapsed navigation rail is also a block, the navigation rail, so an editor can place a narrow column of destinations anywhere a block goes. The [navigation sidebar](expanded.md#as-a-block) is the block that only shows the expanded rail.
 
 - **Component:** an `ItemList` with `componentType: NavigationRail`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the top level of the site's `menu` global
 - **Sub-pages:** an entry with sub-pages is a link to its own page, and its sub-pages open in a menu beside its icon
-- **Place:** it isn't modal and has no menu button, since the block holds the rail where the editor puts it
+- **Place:** it follows the window size, like the navigation rail itself. From medium windows up it shows the collapsed rail. On compact windows it shows only the menu button, which opens the expanded rail as a modal over the page, with a scrim. Material 3's navigation rail guidelines say a compact window never gets a standard rail
 - **Look:** the same markup and tokens as above
 
 The block's data, as JSON in a page's `text` as `::block{#rail-aside}`:
@@ -92,4 +92,4 @@ None.
 
 ## Open questions
 
-- How does the editor's main menu show the expanded rail, since the navigation rail block is collapsed and the navigation sidebar block is always expanded?
+None.

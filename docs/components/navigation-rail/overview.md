@@ -6,7 +6,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 - The expanded navigation rail replaces the navigation drawer, so there is no separate drawer component
 - Two blocks are built on it: the [navigation rail](collapsed.md#as-a-block), which shows the collapsed rail, and the [navigation sidebar](expanded.md#as-a-block), which shows only the expanded rail. An editor can place either anywhere a block goes
 - On the site: the main menu, stored once as the `menu` global and shown by the navigation sidebar block, which always has a menu button that shows it and acts like a traditional sidebar: modal on compact and medium windows, beside the content from expanded up
-- In the editor: the main navigation, shown by the navigation rail block, collapsed on a medium screen and expanded on a wide one
+- In the editor: the main navigation, shown by the navigation rail block, collapsed from a medium screen up, and on a compact screen opened expanded as a modal from its menu button
 - Its menu button expands it
 
 ## Variants
@@ -53,8 +53,8 @@ The editor chooses how the menu shows sub-pages and whether it groups its pages 
 
 ## Where it's used
 
-- **Site:** In the default theme, the main menu is a navigation rail. On a narrow screen, a modal expanded rail opens over the page from the side the menu button is on. From a medium screen up, a rail sits beside the content: collapsed on a medium screen and expanded on a wide one. By default the menu drills down: the rail shows one level at a time, and a page with sub-pages opens its own level, with a back arrow and the page's name. A site's `mobileNavigation` setting can show the [mobile menu](../tabs/overview.md) as tabs under the header on a narrow screen instead.
-- **Editor:** A navigation rail holds the editor's main navigation: collapsed on a medium screen and expanded on a wide one. Its menu button expands it. On a narrow screen, its menu button opens it as a modal expanded rail, as on the site.
+- **Site:** In the default theme, the main menu is a navigation rail. On a narrow screen, a modal expanded rail opens over the page from the side the menu button is on. From a medium screen up, a rail sits beside the content: collapsed from a medium screen up, and on a compact screen opened expanded as a modal from its menu button. By default the menu drills down: the rail shows one level at a time, and a page with sub-pages opens its own level, with a back arrow and the page's name. A site's `mobileNavigation` setting can show the [mobile menu](../tabs/overview.md) as tabs under the header on a narrow screen instead.
+- **Editor:** A navigation rail holds the editor's main navigation: collapsed from a medium screen up, and on a compact screen opened expanded as a modal from its menu button. Its menu button expands it. On a narrow screen, its menu button opens it as a modal expanded rail, as on the site.
 
 ## Example
 
