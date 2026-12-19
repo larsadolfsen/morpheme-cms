@@ -55,7 +55,11 @@ const pagesIntegration = () => ({
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
       const componentsPath = (config.componentsPath || process.env.MORPHEME_COMPONENTS_PATH)?.replace(/\/$/, '');
-      const pages = { ...PAGES, ...(componentsPath ? { [componentsPath]: 'components.astro' } : {}) };
+      const pages = {
+        ...PAGES,
+        ...(componentsPath ? { [componentsPath]: 'components.astro' } : {}),
+        ...(fs.existsSync(`${ROOT}src/live.config.ts`) ? { '/[...rest]': 'database-page.astro' } : {}),
+      };
       for (const [pattern, file] of Object.entries(pages))
         injectRoute({ pattern, entrypoint: fileURLToPath(new URL(`pages/${file}`, import.meta.url)) });
     },
