@@ -26,6 +26,14 @@ Components: card, carousel, full-screen dialog.
 | :--- | :--- | :--- |
 | No lightbox or image viewer | A full-screen dialog opened from a card or carousel image with `lightbox: true`, with a close icon button, previous and next icon buttons, and a count | Galleries are a common pattern on sites, and the parts are Material 3's: the full-screen dialog and icon buttons |
 
+## Navigation sidebar
+
+Components: navigation rail.
+
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| The expanded navigation rail is a variant of the navigation rail | The expanded rail is also a block called the navigation sidebar, next to a navigation rail block for the collapsed rail | Lars: two blocks on the one Nav Rail component, and the site's main menu uses the sidebar block |
+
 ## Tabs in the navigation rail
 
 Components: navigation rail, tabs.

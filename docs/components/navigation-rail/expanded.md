@@ -54,14 +54,14 @@ The HTML of the level of a page with sub-pages:
 
 ## As a block
 
-The expanded navigation rail is also a block, so an editor can place a menu anywhere a block goes, like in the aside, a side sheet. This is what a navigation drawer is in other design systems, so there is no separate component for it.
+The expanded navigation rail is also a block, the navigation sidebar, which shows only the expanded rail, so a menu can go anywhere a block goes. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
 
-- **Component:** an `ItemList` with `componentType: ExpandedNavigationRail`, like every [block](../../develop/blocks.md#components)
+- **Component:** an `ItemList` with `componentType: NavigationSidebar`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
 - **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
-- **Place:** it isn't modal and has no menu button, since the block holds the menu where the editor puts it. In a [modal side sheet](../side-sheet/modal.md), the sheet opens it
-- **Look:** the same markup and tokens as above, without `mo-nav-rail--modal`
+- **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
+- **Look:** the same markup and tokens as above
 
 The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
 
@@ -69,7 +69,7 @@ The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
 {
   "@type": "ItemList",
   "@id": "menu-aside",
-  "componentType": "ExpandedNavigationRail",
+  "componentType": "NavigationSidebar",
   "source": "site:menu",
   "nesting": "FoldOut"
 }
@@ -124,6 +124,7 @@ To restyle the expanded navigation rail, set these tokens in your theme's `style
 - [Navigation rail](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/navigation-rail/specs) and [Guidelines](https://m3.material.io/components/navigation-rail/guidelines) of navigation rails in Material 3, for the variant's color roles, measurements, and when to use it
+- [Navigation drawer guidelines](https://m3.material.io/components/navigation-drawer/guidelines) in Material 3, for which window sizes use a modal drawer and which a standard one
 
 ## What's missing
 
