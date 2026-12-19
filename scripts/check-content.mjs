@@ -224,7 +224,16 @@ if (result.problems.length) {
 }
 console.log(`${result.files} files and ${result.blocks} blocks follow the editor's rules.`);
 
-if (existsSync(join(root, 'wrangler.jsonc')) && !usesCiBuild(readFileSync(join(root, 'wrangler.jsonc'), 'utf8')))
-  console.warn(
-    `Warning: wrangler.jsonc's build command is not "${BUILD_COMMAND}", so every save takes the full lane. The next CMS update changes it; or change it now.`,
-  );
+if (existsSync(join(root, 'wrangler.jsonc'))) {
+  const wrangler = readFileSync(join(root, 'wrangler.jsonc'), 'utf8');
+  const packageFile = join(root, 'package.json');
+  const adapter = existsSync(packageFile) && '@astrojs/cloudflare' in (JSON.parse(readFileSync(packageFile, 'utf8')).dependencies ?? {});
+  if (adapter && /"build"\s*:\s*\{/.test(wrangler))
+    console.warn(
+      `Warning: wrangler.jsonc still has a build line, which Cloudflare no longer reads with the adapter. Remove it, and set the Build command in Cloudflare (Workers & Pages, your site, Settings, Build) to "${BUILD_COMMAND}".`,
+    );
+  else if (!adapter && !usesCiBuild(wrangler))
+    console.warn(
+      `Warning: wrangler.jsonc's build command is not "${BUILD_COMMAND}", so every save takes the full lane. The next CMS update changes it; or change it now.`,
+    );
+}
