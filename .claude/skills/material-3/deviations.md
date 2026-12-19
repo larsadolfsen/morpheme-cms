@@ -41,11 +41,3 @@ Components: navigation rail, menu.
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
 | A rail's destinations are one level, and sub-levels open in menus | `nesting` can fold sub-pages out in the rail, or open a wide panel of columns from a header link | Sites with many pages need both, and the editor chooses per window size |
-
-## Breakpoints of a block
-
-Components: every block that has `breakpoints`.
-
-| Material 3 | Morpheme | Why |
-| :--- | :--- | :--- |
-| Breakpoints are window size classes, and Material Web writes its width rules as media queries | The page frame and navigation keep the five window breakpoints. A block counts the grid columns it covers, 4, 8, or 12, and its `breakpoints` hold `medium` and `large`: 4 columns behave as compact, 8 as medium, and 12 as large. No container queries and no pixel widths | Lars (frontend and backend): the site keeps all five breakpoints, and a block follows the columns it covers, so a side pane on a large screen is compact. Inside a block, expanded and extra-large can't be told apart, and Lars accepted that: "That's is right. If it is a problem we can change it later". `srcset` and `sizes` stay on the window |
