@@ -54,7 +54,7 @@ The HTML of the level of a page with sub-pages:
 
 ## As a block
 
-The expanded navigation rail is also a block, the navigation sidebar, so an editor can place a menu anywhere a block goes, like in a side sheet. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
+The expanded navigation rail is also a block, the navigation sidebar, which shows only the expanded rail, so an editor can place a menu anywhere a block goes, like in a side sheet. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
 
 - **Component:** an `ItemList` with `componentType: NavigationSidebar`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
