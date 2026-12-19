@@ -136,7 +136,7 @@ Every page is rendered on demand, so the host app also brings what renders it. O
 - **The Worker answers first:** the CMS's Worker is the site's entry. Its permissions, secrets, logging, and rate limits apply to every request before Astro sees it. A request for a file in the build is served from the build, and any other address goes to Astro's handler, which renders the page from the database
 - **Files stay files:** the build writes the site's static files to `dist/`, and the server code beside it to `dist-server/`, which holds the Worker's generated configuration. Anything that reads `dist/` today reads the same files
 - **Deploying:** the site's `wrangler.jsonc` names the Worker in `src/worker.js`, and `npm run deploy` deploys with `--config dist-server/wrangler.json`. The preview and publish operations of the deploy contract do the same for the host
-- **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and image transforms are off, and images are resized when you upload them
+- **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and the adapter's image transforms are off
 - **The database binding:** the site's database is a D1 binding the storage provider names, which the Worker and the live loader share
 - **Pinned version:** the host app pins the adapter's version, because a new major version of the adapter can change how the site is configured and deployed
 
