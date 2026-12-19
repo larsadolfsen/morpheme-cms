@@ -9,7 +9,8 @@ const pkg = JSON.parse(readFileSync(`${pkgDir}package.json`, 'utf8'));
 const check = process.argv.includes('--check');
 const problems = [];
 
-const own = new Set([pkg.name, ...Object.keys(pkg.peerDependencies)]);
+const hostDependencies = { '@astrojs/cloudflare': '14.4.11' };
+const own = new Set([pkg.name, ...Object.keys(pkg.peerDependencies), ...Object.keys(hostDependencies)]);
 const under = (file, entry) => file === entry || file.startsWith(`${entry}/`);
 const shipped = (file) =>
   pkg.files.some((entry) => !entry.startsWith('!') && under(file, entry)) &&
@@ -22,9 +23,11 @@ for (const [name, range] of Object.entries(pkg.peerDependencies))
   if (pkg.devDependencies?.[name] !== range) problems.push(`${name} must be in devDependencies as in peerDependencies (${range}).`);
 
 const deps = Object.fromEntries(
-  [[pkg.name, pkg.version], ...Object.entries(pkg.peerDependencies).filter(([name]) => name !== 'playwright')].sort(([a], [b]) =>
-    a.localeCompare(b),
-  ),
+  [
+    [pkg.name, pkg.version],
+    ...Object.entries(pkg.peerDependencies).filter(([name]) => name !== 'playwright'),
+    ...Object.entries(hostDependencies),
+  ].sort(([a], [b]) => a.localeCompare(b)),
 );
 const file = `${starter}package.json`;
 const site = JSON.parse(readFileSync(file, 'utf8'));
