@@ -120,7 +120,7 @@ New work targets 0.20. Version `1.0.0` comes when the new CMS is ready.
 
 ## Skills
 
-Load the skill that fits before you start, and read it again after a compressed conversation.
+Before the first edit of every task, load every skill this table lists for the task and for opening a pull request, and say which you loaded; a copy, move or rename still has skills. Read them again after a compressed conversation.
 
 | Skill | Load it when |
 | :--- | :--- |
