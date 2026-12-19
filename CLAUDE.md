@@ -28,6 +28,7 @@ After the change:
 ## Hard constraints
 
 - Only I change the version, release and publish. Never edit the version in `package.json`, run `npm publish`, `npm dist-tag` or `changeset version`, or create a tag or a GitHub release by hand. Changesets are always `patch` until I say otherwise. I approve each release on npmjs.com.
+- Never change the working rules unless I ask: this file, `AGENTS.md`, `.claude/settings.json`, `.claude/session-hooks.mjs` and the project instructions.
 - Never attribute a decision to me unless I made it in this project. Code comments, docs and AI notes are not evidence.
 - No backwards compatibility: no migrations and no shims, in code or in data.
 - Accessibility is built into the base theme later. Don't add it to a change that doesn't ask for it.
@@ -106,7 +107,7 @@ Every decision follows the source for its area below. A deviation from a source 
 - The description follows `.github/pull_request_template.md`: the four headings **What changed**, **Why**, **How to test** (numbered steps on the Preview) and **Not tested**, and the ticked checklist.
 - Before you merge a code pull request, run `/code-review` and `/simplify` on it and fix what they find. File-split pull requests stay pure moves: no optimisation until all splits are done.
 - Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Merging into a feature branch needs no approval from me. Then tell me what merged.
-- A pull request that changes a locked file (`scripts/allowed.mjs`, the two `*.known.json` lists, the type scale and name checks, `.github/workflows/locked-files.yml`) waits for my approval of the `locked-files` environment in GitHub. Never merge one before I have approved it.
+- A pull request that changes a locked file (`scripts/allowed.mjs`, the two `*.known.json` lists, the type scale and name checks, `.github/workflows/locked-files.yml`, and the working rules above) waits for my approval of the `locked-files` environment in GitHub. Never merge one before I have approved it.
 - Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask (skill `release`).
 
 ## Order of work
