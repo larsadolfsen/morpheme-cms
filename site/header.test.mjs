@@ -1,12 +1,11 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { headerOf, sortedNav } from './header.mjs';
+import { headerBlocks, headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
     text: '',
     menuSide: 'start',
-    search: null,
     readingProgress: false,
     scrollBehavior: 'Sticky',
   });
@@ -18,12 +17,6 @@ test('text: the blocks as written, empty when missing or wrong', () => {
   assert.equal(headerOf({ text }).text, text);
   assert.equal(headerOf({}).text, '');
   assert.equal(headerOf({ text: 5 }).text, '');
-});
-
-test('search: off by default, on with its hint text or without', () => {
-  assert.equal(headerOf({ search: { enabled: false, label: 'Find' } }).search, null);
-  assert.equal(headerOf({ search: { enabled: true, label: ' Find a page ' } }).search, 'Find a page');
-  assert.equal(headerOf({ search: { enabled: true } }).search, '');
 });
 
 test('menu at the end', () => {
@@ -45,7 +38,6 @@ test('wrong shapes', () => {
   assert.deepEqual(headerOf('x'), {
     text: '',
     menuSide: 'start',
-    search: null,
     readingProgress: false,
     scrollBehavior: 'Sticky',
   });
@@ -77,4 +69,11 @@ test('sortedNav sorts the sub-items in Danish order and keeps the items in order
     items[1].children.map((c) => c.label),
     ['\u00d8re', 'Arm', 'Zone'],
   );
+});
+
+test('headerBlocks: the Search block lines apart from the buttons', () => {
+  const search = '<div data-block="search" data-props="{}"></div>';
+  const buttons = '<div data-block="buttons" data-props="{}"></div>';
+  assert.deepEqual(headerBlocks(`${search}\n\n${buttons}`), { search, actions: `\n${buttons}` });
+  assert.deepEqual(headerBlocks(''), { search: '', actions: '' });
 });

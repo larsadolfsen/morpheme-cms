@@ -11,7 +11,7 @@ import { headerOf, sortedNav } from '../site/header.mjs';
 /**
  * What the form changes in the header; undefined leaves it as it is on the site. `nav` null: the menu is off (no items,
  * no menu button); `mobileNav` empty: no bar.
- * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', readingProgress?: boolean, scrollBehavior?: string, search?: string | null }} HeaderDraft
+ * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', readingProgress?: boolean, scrollBehavior?: string }} HeaderDraft
  */
 
 /** @param {Record<string, any>} menu */
@@ -42,14 +42,13 @@ export function headerDraft(saved, now) {
   if (header.menuSide !== before.menuSide) draft.menuSide = header.menuSide;
   if (header.readingProgress !== before.readingProgress) draft.readingProgress = header.readingProgress;
   if (header.scrollBehavior !== before.scrollBehavior) draft.scrollBehavior = header.scrollBehavior;
-  if (header.search !== before.search) draft.search = header.search;
   return draft;
 }
 
 /**
  * How the theme draws what the page may not have: the menu button's classes on each side, the reading progress bar as HTML, an empty bar of "Mobile menu" with one tab (for a page without
  * one), the name of an item's sub-pages button, and the page's address (for the open page's item).
- * @typedef {{ menuClass: Record<'start' | 'end', string>, readingProgress?: string, search?: string, mobileNav: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
+ * @typedef {{ menuClass: Record<'start' | 'end', string>, readingProgress?: string, mobileNav: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
  */
 
 /** @param {ParentNode} doc @param {string} name @returns {HTMLElement | null} */
@@ -155,7 +154,6 @@ export function swapHeader(doc, draft, theme) {
     const view = doc.defaultView;
     view?.dispatchEvent(new view.Event('scroll'));
   }
-  if (draft.search !== undefined && theme.search !== undefined) part(doc, 'header-search')?.replaceWith(fromHtml(doc, theme.search));
   if (draft.menuSide && menu?.isConnected && menu.parentElement) {
     menu.className = theme.menuClass[draft.menuSide];
     if (draft.menuSide === 'start') menu.parentElement.prepend(menu);

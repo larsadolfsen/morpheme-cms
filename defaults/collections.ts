@@ -769,32 +769,11 @@ export const collections: Collection[] = [
         fields: [
           {
             name: 'text',
-            label: 'Buttons',
+            label: 'Search and buttons',
             type: 'markdown',
-            hint: 'At most two buttons in the header and at the bottom of the menu. A button that leads to Call dials the phone number from the contact settings.',
+            hint: 'The Search block is a search button at the end of the header. At most two buttons in the header and at the bottom of the menu. A button that leads to Call dials the phone number from the contact settings.',
             edit: { to: 'company/contact', text: 'Edit phone, email and address' },
-            template: { blocks: ['buttons'] },
-          },
-          {
-            name: 'search',
-            label: 'Search',
-            type: 'object',
-            fields: [
-              {
-                name: 'enabled',
-                label: 'Search',
-                type: 'boolean',
-                toggle: ['On', 'Off'],
-                default: false,
-                hint: 'A search button at the end of the header. It opens a search of the pages and posts.',
-              },
-              {
-                name: 'label',
-                label: 'Hint text',
-                type: 'text',
-                hint: 'What the search says before anyone types. Without it: Search the site.',
-              },
-            ],
+            template: { blocks: ['search', 'buttons'] },
           },
           {
             name: 'menuSide',

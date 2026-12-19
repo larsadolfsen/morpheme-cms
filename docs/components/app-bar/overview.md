@@ -76,7 +76,7 @@ The header, as JSON in the `data` column of its row:
 
 ## What's missing
 
-- A Search block for the header, once the header has an editor of its own.
+None.
 
 ## Open questions
 

@@ -1,10 +1,9 @@
-import HeaderSearch from '@theme/components/HeaderSearch';
 import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 import { tabClass } from '@theme/ui/Tabs';
 import { headerMenuClass, mobileNavClass, mobileNavListClass } from '@theme/components/headerParts';
 import { htmlOf } from './pagePreview';
 import { siteT } from './i18n';
-import type { HeaderDraft, HeaderTheme } from './headerPreview.mjs';
+import type { HeaderTheme } from './headerPreview.mjs';
 
 const mobileNavHtml = () =>
   htmlOf(
@@ -17,10 +16,9 @@ const mobileNavHtml = () =>
     </nav>,
   );
 
-export function headerThemeOf({ search }: HeaderDraft): HeaderTheme {
+export function headerThemeOf(): HeaderTheme {
   return {
     menuClass: { start: headerMenuClass('start'), end: headerMenuClass('end') },
-    search: search === undefined ? undefined : htmlOf(<HeaderSearch label={search} />),
     readingProgress: htmlOf(
       <LinearProgressIndicator label="" value={0} aria-hidden="true" className="mo-top-app-bar__progress mo-top-app-bar__reading" />,
     ),
