@@ -44,7 +44,7 @@
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
-  /* The last row leaves room at its end for the page's FAB, which stands over the footer when the page is scrolled up (ui/fab.css): the FAB's width and one gutter. The page's margin beside the row is the FAB's own margin from the window's edge. */
+  /* The last row leaves room at its end for the page's FAB, which stands over the footer when the page is scrolled up (ui/fab.css): */
   body:has([data-fab]) .mo-footer__bottom {
     padding-inline-end: calc(var(--mo-comp-fab-container-width, 3.5rem) + var(--mo-sys-grid-gutter));
   }
