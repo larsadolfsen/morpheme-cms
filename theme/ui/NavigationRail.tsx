@@ -50,7 +50,7 @@ export default function NavigationRail({
   ...rest
 }: {
   label: string;
-  menuLabel: string;
+  menuLabel?: string;
   menuIcon?: string;
   expanded?: boolean;
   modality?: NavigationRailModality;
@@ -97,17 +97,19 @@ export default function NavigationRail({
     >
       <div className="mo-nav-rail__header">
         {header != null && <div className="mo-nav-rail__header-content">{header}</div>}
-        <button
-          type="button"
-          className={`${iconButtonClass('standard')} mo-nav-rail__menu`}
-          aria-label={menuLabel}
-          aria-expanded={!!expanded}
-          data-navigation-rail-menu={onExpandedChange ? undefined : ''}
-          onClick={onExpandedChange && (() => onExpandedChange(!expanded))}
-        >
-          <Svg name={menuIcon} size={24} />
-          <Svg name="keyboard_arrow_left" size={24} />
-        </button>
+        {menuLabel !== undefined && (
+          <button
+            type="button"
+            className={`${iconButtonClass('standard')} mo-nav-rail__menu`}
+            aria-label={menuLabel}
+            aria-expanded={!!expanded}
+            data-navigation-rail-menu={onExpandedChange ? undefined : ''}
+            onClick={onExpandedChange && (() => onExpandedChange(!expanded))}
+          >
+            <Svg name={menuIcon} size={24} />
+            <Svg name="keyboard_arrow_left" size={24} />
+          </button>
+        )}
         {fab && <ExtendedFab {...fab} collapsed={!expanded} />}
         {fabSlot && <div data-fab-slot="" ref={fabSlot} />}
       </div>
