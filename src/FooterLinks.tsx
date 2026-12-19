@@ -1,17 +1,25 @@
+import type { MouseEvent } from 'react';
 import { t } from './i18n';
-import FooterLink from './FooterLink';
 import { SiteBadge } from './themeUi';
-import { FOOTER_LINKS, visibleLinks } from '../lib/footerLinks.mjs';
+import { ArrowLink } from './ui';
+import { FOOTER_LINKS, isExternal, visibleLinks } from '../lib/footerLinks.mjs';
 import type { ServiceState } from '../lib/serviceStatus.mjs';
+
+function openOutside(e: MouseEvent<HTMLElement>) {
+  const href = (e.target as Element).closest('a')?.getAttribute('href');
+  if (!href || !isExternal(href) || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  window.open(href, '_blank', 'noopener,noreferrer');
+}
 
 export default function FooterLinks({ state }: { state: ServiceState }) {
   return (
-    <nav aria-label={t.footer.label} className="mo-footer__legal">
+    <nav aria-label={t.footer.label} className="mo-footer__legal" onClick={openOutside}>
       {visibleLinks(FOOTER_LINKS).map(({ id, href }) => (
-        <FooterLink key={id} href={href}>
+        <ArrowLink key={id} href={href}>
           {id === 'licenses' ? t.common.parts.licenses : t.footer[id]}
           {id === 'status' && <SiteBadge tone={state} label={t.footer.state[state]} />}
-        </FooterLink>
+        </ArrowLink>
       ))}
     </nav>
   );

@@ -303,6 +303,17 @@
     flex: 1;
     flex-direction: column;
   }
+  .mo-editor-footer-spacing .mo-footer__legal {
+    column-gap: var(--mo-ref-space-300);
+    row-gap: var(--mo-ref-space-400);
+  }
+  .mo-editor-footer-spacing .mo-link {
+    text-decoration: none;
+  }
+  .mo-editor-footer-spacing .mo-link .mo-badge {
+    margin-inline-start: var(--mo-ref-space-100);
+    vertical-align: middle;
+  }
   .mo-editor-footer-spacing {
     margin-block-start: 0;
     padding: var(--mo-ref-space-300) var(--mo-sys-grid-margin) calc(var(--mo-ref-space-300) + env(safe-area-inset-bottom));
