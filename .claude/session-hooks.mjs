@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { appendFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative } from 'node:path';
+import { FOLDERS } from '../scripts/check-web.mjs';
 
 const run = (command, args) => {
   try {
@@ -11,7 +13,10 @@ const run = (command, args) => {
   }
 };
 
-const start = () => {
+const skillFile = (input) => join(tmpdir(), 'morpheme-skills', `${input.session_id}-${input.agent_id ?? 'main'}`);
+
+const start = (input) => {
+  if (input.source === 'compact' || input.source === 'clear') rmSync(skillFile(input), { force: true });
   const fetched = run('git', ['fetch', '--quiet', 'origin']) !== null;
   const branch = run('git', ['branch', '--show-current']) || 'detached HEAD';
   const [behind, ahead] = (run('git', ['rev-list', '--left-right', '--count', 'origin/main...HEAD']) ?? '? ?').split(/\s+/);
@@ -36,62 +41,36 @@ const prompt = () =>
   'Look it up in this turn and cite it (CLAUDE.md, Communication): file:line for code, the m3.material.io URL and quote for UI, ' +
   'the modern-web-guidance guide for web code, the schema.org URL for data names. Mark the rest not checked. A question is not a request.';
 
+const CLIENT_FOLDERS = FOLDERS.filter((folder) => folder !== 'worker');
+
 const skillsFor = (path) => {
   if (path.startsWith('..') || /\.test\.[cm]?[jt]sx?$/.test(path)) return [];
-  const ui = /\.(css|astro|html|tsx|jsx)$/.test(path) || path.startsWith('theme/');
-  const web = ui || /^(src|site|pages|theme|demo\/src|starter\/src)\/.+\.(ts|js|mjs)$/.test(path);
-  return [...(ui ? ['material-3'] : []), ...(web ? ['modern-web-guidance'] : [])];
+  if (/\.(css|astro|html|tsx|jsx)$/.test(path) || path.startsWith('theme/')) return ['material-3', 'modern-web-guidance'];
+  return CLIENT_FOLDERS.includes(path.split('/')[0]) && /\.(ts|js|mjs)$/.test(path) ? ['modern-web-guidance'] : [];
 };
 
-const skillCalls = (file) =>
-  readFileSync(file, 'utf8')
-    .split('\n')
-    .filter((line) => line.includes('"type":"assistant"') && line.includes('"name":"Skill"'))
-    .flatMap((line) => {
-      try {
-        return JSON.parse(line).message?.content ?? [];
-      } catch {
-        return [];
-      }
-    })
-    .filter((part) => part.type === 'tool_use' && part.name === 'Skill')
-    .map((part) => part.input?.skill);
-
-const loadedSkills = (transcriptPath) => {
-  const subagents = join(transcriptPath.replace(/\.jsonl$/, ''), 'subagents');
-  const agentFiles = existsSync(subagents) ? readdirSync(subagents).filter((name) => /^agent-.+\.jsonl$/.test(name)) : [];
-  return new Set([transcriptPath, ...agentFiles.map((name) => join(subagents, name))].flatMap(skillCalls));
+const loadedSkills = (input) => {
+  try {
+    return new Set(readFileSync(skillFile(input), 'utf8').split('\n'));
+  } catch {
+    return new Set();
+  }
 };
 
-const refuse = (message) => {
-  console.error(message);
+const skill = (input) => {
+  mkdirSync(dirname(skillFile(input)), { recursive: true });
+  appendFileSync(skillFile(input), `${input.tool_input.skill}\n`);
+};
+
+const edit = (input) => {
+  const file = input.tool_input.file_path;
+  const root = run('git', ['-C', dirname(file), 'rev-parse', '--show-toplevel']) || process.env.CLAUDE_PROJECT_DIR || input.cwd;
+  const path = relative(root, file);
+  const missing = skillsFor(path).filter((name) => !loadedSkills(input).has(name));
+  if (!missing.length) return;
+  console.error(`Load ${missing.join(' and ')} before you edit ${path} (CLAUDE.md, Skills), then make the edit again.`);
   process.exit(2);
 };
 
-const edit = () => {
-  const input = JSON.parse(readFileSync(0, 'utf8'));
-  const path = relative(process.env.CLAUDE_PROJECT_DIR || input.cwd, input.tool_input.file_path ?? '').replace(
-    /^\.claude\/worktrees\/[^/]+\//,
-    '',
-  );
-  const needed = skillsFor(path);
-  if (!needed.length) return;
-  let loaded;
-  try {
-    loaded = loadedSkills(input.transcript_path);
-  } catch {
-    refuse(
-      `The session transcript can't be read, so the skills for ${path} can't be checked. Load ${needed.join(' and ')}, then try again.`,
-    );
-  }
-  const missing = needed.filter((skill) => !loaded.has(skill));
-  if (missing.length) {
-    refuse(
-      `Load skill${missing.length > 1 ? 's' : ''} ${missing.join(' and ')} before you edit ${path} (CLAUDE.md, Skills), then make the edit again.`,
-    );
-  }
-};
-
-const mode = process.argv[2];
-if (mode === 'edit') edit();
-else console.log(mode === 'start' ? start() : prompt());
+const hooks = { start: (input) => console.log(start(input)), prompt: () => console.log(prompt()), skill, edit };
+hooks[process.argv[2]](process.argv[2] === 'prompt' ? {} : JSON.parse(readFileSync(0, 'utf8')));
