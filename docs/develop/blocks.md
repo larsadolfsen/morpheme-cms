@@ -61,7 +61,7 @@ Only Entries blocks change into one another:
 | `itemListElement` | The entries, in order |
 | `componentType` | The component and variant that shows the entries, like `FilledCard`. See [Components](#components) |
 | `columnSpan` | How many grid columns each entry is wide |
-| `breakpoints` | Changes from a breakpoint upward, like another `componentType` on wider screens |
+| `breakpoints` | Changes from a breakpoint upward, like another `componentType` in a wider pane. A breakpoint is the width of the block's pane, not of the window. See [Window and pane](../foundations/layout/breakpoints/overview.md#window-and-pane) |
 | `url` | A path to a page with all the entries |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 | `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Make a block dynamic](#make-a-block-dynamic) |
