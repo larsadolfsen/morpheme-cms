@@ -4,35 +4,6 @@
    Written with Modern Web Guidance's guides css-layout, css and responsive-design: logical properties, `gap`, the breakpoints as literal widths
    (docs/theme-layout-classes.md). A row that crowds out the menu's items gets `data-crowded` from Header.astro's script. */
 @layer utilities {
-  .mo-header {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 43;
-  }
-  /* The header's scrollBehavior (header.json, docs/components/app-bar/overview.md#scroll-behavior): Static scrolls away with the page (relative, not static, so its z-index and the menus that open from it stay above the page); HideOnScroll slides
-     out while the page scrolls down and back when it scrolls up, by the root's scroll-state query that fab.css sets up (where it is not known the header
-     stays, as the FAB does). With reduced motion it changes at once. */
-  .mo-header[data-scroll-behavior='Static'] {
-    position: relative;
-  }
-  @supports (container-type: scroll-state) {
-    @media (prefers-reduced-motion: no-preference) {
-      .mo-header[data-scroll-behavior='HideOnScroll'] {
-        transition:
-          background-color var(--mo-sys-motion-spring-default-effects),
-          border-color var(--mo-sys-motion-spring-default-effects),
-          box-shadow var(--mo-sys-motion-spring-default-effects),
-          translate var(--mo-sys-motion-spring-fast-spatial),
-          visibility var(--mo-sys-motion-spring-fast-effects);
-      }
-    }
-    @container scroll-state((scrolled: block-end) and (scrollable: block-start)) {
-      .mo-header[data-scroll-behavior='HideOnScroll'] {
-        translate: 0 -100%;
-        visibility: hidden;
-      }
-    }
-  }
   /* The row: mo-row with a 4 dp gap, 64 dp high. */
   .mo-header__row {
     --mo-comp-row-gap: 0.25rem;
@@ -104,7 +75,7 @@
     flex-shrink: 0;
     align-items: center;
   }
-  /* The call to action: the phone and the button in a row, from 600 dp up (on a phone they are in the navigation drawer). */
+  /* The header's blocks (the phone and the button): in a row, from 600 dp up (on a phone they are in the navigation drawer). */
   .mo-header__cta {
     display: none;
     flex-shrink: 0;
@@ -166,20 +137,5 @@
   }
   .mo-drawer__subitems {
     overflow: hidden;
-  }
-  /* The phone calls on a phone; from 600 dp it leads to the contact page, when there is one. */
-  .mo-drawer__call {
-    display: contents;
-  }
-  .mo-drawer__page {
-    display: none;
-  }
-  @media (width >= 37.5rem) {
-    .mo-drawer__call {
-      display: none;
-    }
-    .mo-drawer__page {
-      display: contents;
-    }
   }
 }

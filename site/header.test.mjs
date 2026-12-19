@@ -4,8 +4,7 @@ import { headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
-    button: null,
-    phone: true,
+    text: '',
     menuSide: 'start',
     search: null,
     readingProgress: false,
@@ -14,21 +13,11 @@ test('no file', () => {
   assert.equal(headerOf({ readingProgress: true }).readingProgress, true);
 });
 
-test('button off', () => {
-  assert.equal(headerOf({ button: { enabled: false, to: 'booking' } }).button, null);
-});
-
-test('button on', () => {
-  assert.deepEqual(headerOf({ button: { enabled: true, to: 'booking', label: 'Book an appointment' } }).button, {
-    to: 'booking',
-    label: 'Book an appointment',
-  });
-});
-
-test('phone number on by default, off when turned off', () => {
-  assert.equal(headerOf({ button: { enabled: true, to: 'booking' } }).phone, true);
-  assert.equal(headerOf({ button: { enabled: false, phone: false } }).phone, false);
-  assert.equal(headerOf({ button: { enabled: true, phone: false, to: 'booking' } }).button?.phone, undefined);
+test('text: the blocks as written, empty when missing or wrong', () => {
+  const text = '<div data-block="buttons" data-props="{}"></div>';
+  assert.equal(headerOf({ text }).text, text);
+  assert.equal(headerOf({}).text, '');
+  assert.equal(headerOf({ text: 5 }).text, '');
 });
 
 test('search: off by default, on with its hint text or without', () => {
@@ -54,14 +43,12 @@ test('wrong menu side', () => {
 
 test('wrong shapes', () => {
   assert.deepEqual(headerOf('x'), {
-    button: null,
-    phone: true,
+    text: '',
     menuSide: 'start',
     search: null,
     readingProgress: false,
     scrollBehavior: 'Sticky',
   });
-  assert.equal(headerOf({ button: 'x' }).button, null);
 });
 
 test('sortedNav sorts the sub-items in Danish order and keeps the items in order', () => {

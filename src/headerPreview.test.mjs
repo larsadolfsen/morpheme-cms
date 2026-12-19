@@ -82,18 +82,10 @@ test('headerDraft: "Mobile menu" turned off is an empty bar, turned on its links
   });
 });
 
-test('headerDraft: the button and the menu button at the end', () => {
-  const header = { button: { enabled: true, label: 'Book', to: 'booking' }, menuSide: 'end' };
-  assert.deepEqual(headerDraft(SAVED, withChange({ header })), {
-    menuSide: 'end',
-    cta: { button: { label: 'Book', to: 'booking' }, phone: true },
-  });
-  assert.deepEqual(headerDraft(withChange({ header }), SAVED), { menuSide: 'start', cta: { button: null, phone: true } });
-});
-
-test('headerDraft: the phone number turned off', () => {
-  const header = { button: { enabled: false, phone: false } };
-  assert.deepEqual(headerDraft(SAVED, withChange({ header })), { cta: { button: null, phone: false } });
+test('headerDraft: the menu button at the end', () => {
+  const header = { menuSide: 'end' };
+  assert.deepEqual(headerDraft(SAVED, withChange({ header })), { menuSide: 'end' });
+  assert.deepEqual(headerDraft(withChange({ header }), SAVED), { menuSide: 'start' });
 });
 
 test('headerDraft: the search turned on with its hint text, and off', () => {
@@ -170,15 +162,6 @@ test('swapHeader: the bar of "Mobile menu" drawn again, removed, and put in when
   assert.equal(bar.parentElement, part(doc, 'header'));
   assert.deepEqual(labels(bar), ['C']);
   assert.equal(bar.querySelector('a').getAttribute('aria-current'), 'page');
-});
-
-test('swapHeader: the call to action with the button', () => {
-  const doc = page();
-  const cta = '<div data-editor="header-cta" class="cta"><a href="/booking/">Book</a></div>';
-  swapHeader(doc, { cta: { button: { label: 'Book', to: 'booking' }, phone: false } }, { ...THEME, cta });
-  assert.equal(part(doc, 'header-cta').className, 'cta');
-  assert.equal(part(doc, 'header-cta').textContent, 'Book');
-  assert.equal(doc.querySelectorAll('[data-editor="header-cta"]').length, 1);
 });
 
 test('swapHeader: the search put in where the page has none', () => {

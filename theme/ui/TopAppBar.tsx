@@ -4,6 +4,7 @@ import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 
 export type TopAppBarKind = 'search' | 'small' | 'medium-flexible' | 'large-flexible';
 export type TopAppBarAlign = 'start' | 'center';
+export type TopAppBarScrollBehavior = 'Sticky' | 'Static' | 'HideOnScroll';
 
 export type TopAppBarProgress = { label: string; value?: number; reading?: boolean };
 
@@ -32,6 +33,7 @@ export default function TopAppBar({
   collapsed,
   progress,
   trackScroll,
+  scrollBehavior,
   className,
   children,
   ...rest
@@ -47,6 +49,7 @@ export default function TopAppBar({
   collapsed?: boolean;
   progress?: TopAppBarProgress;
   trackScroll?: boolean;
+  scrollBehavior?: TopAppBarScrollBehavior;
   className?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {
@@ -59,6 +62,7 @@ export default function TopAppBar({
       ref={bar}
       className={[topAppBarClasses(kind, align), className].filter(Boolean).join(' ')}
       data-collapsed={(flexible && collapsed) || undefined}
+      data-scroll-behavior={scrollBehavior}
       {...rest}
     >
       {kind && leading && <div className="mo-top-app-bar__leading">{leading}</div>}
