@@ -1,0 +1,6 @@
+{
+  "id": "tooltip-touch-focus",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a touch screen, tapping a button no longer leaves its tooltip open"
+}
