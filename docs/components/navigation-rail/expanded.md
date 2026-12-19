@@ -60,7 +60,7 @@ The expanded navigation rail is also a block, the navigation sidebar, which show
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
 - **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
-- **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar: the button opens it, and what it shows is the expanded rail, at every window size
+- **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
 - **Look:** the same markup and tokens as above
 
 The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
@@ -124,6 +124,7 @@ To restyle the expanded navigation rail, set these tokens in your theme's `style
 - [Navigation rail](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/navigation-rail/specs) and [Guidelines](https://m3.material.io/components/navigation-rail/guidelines) of navigation rails in Material 3, for the variant's color roles, measurements, and when to use it
+- [Navigation drawer guidelines](https://m3.material.io/components/navigation-drawer/guidelines) in Material 3, for which window sizes use a modal drawer and which a standard one
 
 ## What's missing
 
@@ -131,4 +132,4 @@ None.
 
 ## Open questions
 
-- Does the navigation sidebar block open as a modal over the page at every window size, or beside the content from a medium screen up?
+None.
