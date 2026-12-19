@@ -138,7 +138,7 @@ These words always mean one thing, on every page and in every interface.
 | Supporting pane | The pane beside a page's main content that holds related content, such as a table of contents. See [Panes](../foundations/layout/scaffold/panes.md). It is stored as the `supportingPane` global, which is schema.org's `WPSideBar` | Sidebar, aside |
 | Side sheet | A panel at the side of the screen that holds extra content or controls, such as the editor's panels. See [Side sheet](../components/side-sheet/overview.md) | Sidebar |
 | Expanded navigation rail | The navigation rail with labels, which replaces a navigation drawer | Sidebar, navigation drawer |
-| Breakpoint | A window width where a layout changes: compact, medium, expanded, large, and extra-large | Window size |
+| Breakpoint | A width where a layout changes: compact, medium, expanded, large, and extra-large. The page frame and navigation measure the window, and a block counts the grid columns it covers | Window size |
 | Gateway | The one place where a site's CMS and its apps reach anything outside themselves. See [Gateway](gateway.md) | Interface, adapter |
 | Contract | The operations one kind of outside source answers, as `gateway.storage`, `gateway.media`, `gateway.auth`, `gateway.backup`, `gateway.deploy`, `gateway.email`, and `gateway.api` | Interface |
 | Provider app | An app that fills in a contract for one provider | Adapter |
