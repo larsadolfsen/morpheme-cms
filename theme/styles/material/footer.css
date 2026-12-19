@@ -44,14 +44,9 @@
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
-  /* The last row leaves room at its end for the page's FAB, which stands over the footer when the page is scrolled up (ui/fab.css). */
+  /* The last row leaves room at its end for the page's FAB, which stands over the footer when the page is scrolled up (ui/fab.css): the FAB's width and one gutter. The page's margin beside the row is the FAB's own margin from the window's edge. */
   body:has([data-fab]) .mo-footer__bottom {
-    padding-inline-end: calc(var(--mo-comp-fab-container-width, 3.5rem) + var(--mo-ref-space-200) * 2);
-  }
-  @media (width >= 37.5rem) {
-    body:has([data-fab]) .mo-footer__bottom {
-      padding-inline-end: calc(var(--mo-comp-fab-container-width, 3.5rem) + var(--mo-ref-space-300) * 2);
-    }
+    padding-inline-end: calc(var(--mo-comp-fab-container-width, 3.5rem) + var(--mo-sys-grid-gutter));
   }
   .mo-footer__settings > div > [data-cookie-settings] {
     margin-inline-start: -0.75rem;
