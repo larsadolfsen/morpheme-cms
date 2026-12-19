@@ -235,7 +235,7 @@
 - [Navigation rail: Accessibility](components/navigation-rail/accessibility.md): What a navigation rail's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column that shows each destination's icon above its label
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
-- [Navigation rail block](components/navigation-rail/collapsed.md#as-a-block): The navigation rail is a block that shows the collapsed navigation rail, a narrow column of icons, and widens into the expanded rail, anywhere an editor puts it
+- [Navigation rail block](components/navigation-rail/collapsed.md#as-a-block): The navigation rail is a block that shows the collapsed navigation rail, a narrow column of icons, anywhere an editor puts it
 - [Navigation sidebar](components/navigation-rail/expanded.md#as-a-block): The navigation sidebar is a block that shows only the expanded navigation rail, and it is what a site's main menu uses
 - [Navigation drawer](components/navigation-rail/expanded.md#as-a-block): There is no separate navigation drawer component; the navigation sidebar block takes its place
 - [Sticky header](components/app-bar/overview.md#scroll-behavior): A sticky header, also called a pinned header, stays at the top of the window while the page scrolls, and a header can hide on scroll instead

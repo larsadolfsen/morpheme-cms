@@ -138,7 +138,7 @@ These words always mean one thing, on every page and in every interface.
 | Supporting pane | The pane beside a page's main content that holds related content, such as a table of contents. See [Panes](../foundations/layout/scaffold/panes.md). It is stored as the `supportingPane` global, which is schema.org's `WPSideBar` | Sidebar, aside |
 | Side sheet | A panel at the side of the screen that holds extra content or controls, such as the editor's panels. See [Side sheet](../components/side-sheet/overview.md) | Sidebar |
 | Expanded navigation rail | The navigation rail with labels, which replaces a navigation drawer | Navigation drawer |
-| Navigation rail (block) | The block that shows the collapsed navigation rail, a narrow column of icons, and widens into the expanded rail. The editor's main menu uses it. See [Collapsed navigation rail](../components/navigation-rail/collapsed.md#as-a-block) | None |
+| Navigation rail (block) | The block that shows the collapsed navigation rail, a narrow column of icons. The editor's main menu uses it. See [Collapsed navigation rail](../components/navigation-rail/collapsed.md#as-a-block) | None |
 | Navigation sidebar | The block that shows only the expanded navigation rail, a wider column of icons and labels, and what a site's main menu uses. See [Expanded navigation rail](../components/navigation-rail/expanded.md#as-a-block) | Navigation drawer, sidebar on its own |
 | Breakpoint | A window width where a layout changes: compact, medium, expanded, large, and extra-large | Window size |
 | Gateway | The one place where a site's CMS and its apps reach anything outside themselves. See [Gateway](gateway.md) | Interface, adapter |
