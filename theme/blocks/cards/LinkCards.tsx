@@ -123,10 +123,11 @@ export default function LinkCards({
       <Card {...parts} actions={card.buttons.length > 0 ? <Buttons buttons={card.buttons} /> : undefined} divider={card.divider} />
     );
   };
+  const span = columnSpanStyle(columnSpan);
   return (
     <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}>
       {items.map((card, i) => (
-        <li key={i} style={columnSpanStyle(columnSpan)}>
+        <li key={i} style={span}>
           {cardOf(card)}
         </li>
       ))}

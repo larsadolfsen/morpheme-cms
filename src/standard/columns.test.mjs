@@ -50,7 +50,7 @@ test('Cards has the setting Items per row (columnSpan), the view carries it, and
   const theme = '../../theme';
   const cards = read(`${theme}/blocks/cards/LinkCards.tsx`);
   assert.match(cards, /span min\(\$\{span\}, var\(--mo-comp-grid-columns, 4\)\)/, 'never wider than the grid');
-  assert.match(cards, /style=\{columnSpanStyle\(columnSpan\)\}/);
+  assert.match(cards, /columnSpanStyle\(columnSpan\)/);
   const css = read(`${theme}/styles/cards.css`);
   assert.match(
     css,
