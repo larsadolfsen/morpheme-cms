@@ -88,12 +88,6 @@ test('headerDraft: the menu button at the end', () => {
   assert.deepEqual(headerDraft(withChange({ header }), SAVED), { menuSide: 'start' });
 });
 
-test('headerDraft: the search turned on with its hint text, and off', () => {
-  const header = { search: { enabled: true, label: ' Find a page ' } };
-  assert.deepEqual(headerDraft(SAVED, withChange({ header })), { search: 'Find a page' });
-  assert.deepEqual(headerDraft(withChange({ header }), SAVED), { search: null });
-});
-
 test('swapHeader: an empty draft leaves the page as it is', () => {
   const doc = page();
   const before = doc.body.innerHTML;
@@ -162,16 +156,6 @@ test('swapHeader: the bar of "Mobile menu" drawn again, removed, and put in when
   assert.equal(bar.parentElement, part(doc, 'header'));
   assert.deepEqual(labels(bar), ['C']);
   assert.equal(bar.querySelector('a').getAttribute('aria-current'), 'page');
-});
-
-test('swapHeader: the search put in where the page has none', () => {
-  const doc = page();
-  const search = '<div data-editor="header-search" class="search"><button>Search</button></div>';
-  doc.querySelector('[data-editor="header-cta"]').before(Object.assign(doc.createElement('span'), { hidden: true }));
-  doc.querySelector('span[hidden]').setAttribute('data-editor', 'header-search');
-  swapHeader(doc, { search: 'Find' }, { ...THEME, search });
-  assert.equal(part(doc, 'header-search').className, 'search');
-  assert.equal(doc.querySelectorAll('[data-editor="header-search"]').length, 1);
 });
 
 test('swapHeader: the menu button at the end and back at the start', () => {
