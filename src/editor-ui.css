@@ -738,8 +738,9 @@
     }
   }
 
-  /* The main menu: the rail's frame, the drawer's frame and panel. */
+  /* The main menu: the rail's frame and the rail. */
   .mo-editor-main-rail-frame {
+    display: flex;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -749,7 +750,10 @@
     background-color: var(--mo-comp-navigation-rail-surface, var(--mo-sys-elevation-level0-color));
     padding-block-start: env(safe-area-inset-top);
   }
+  /* The rail keeps one width through its levels and sections, expanded: the layout beside it counts on it (the pane's width and the
+     columns); the theme's rail hugs the width it is given. An editor-only choice (docs/material-deviations.md, N6). */
   .mo-editor-main-rail {
+    --mo-comp-nav-rail-expanded-width: min(22.5rem, calc(100vw - 3.5rem));
     block-size: 100%;
   }
   .mo-editor-main-rail [class~='mo-nav-rail__items'] {
@@ -758,60 +762,14 @@
   .mo-editor-main-footer {
     margin-block-start: auto;
   }
-  /* The second level's back row (MainDrawerMenuButton in ui.tsx): the back item and the close button on one row. */
-  .mo-editor-main-drawer-back-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  /* The back row reads as the page's top bar does (owner, 26 Nov 2026: "Write the current menu name in the menu with the same type as the
-     page name, and the back arrow with the same size."): the section's name in the top bar's headline type (Material 3, Top app bar,
-     Guidelines: "Small: Title large") and the arrow in a 48dp target with the 24dp icon, as .mo-editor-screen-back. The arrow's
-     glyph stays over the items' icons (the target reaches out past the item's padding). */
-  .mo-editor-main-drawer-back-row .mo-navigation-drawer__back {
-    color: var(--mo-comp-top-app-bar-headline-color, var(--mo-comp-block-text));
-    font-size: var(--mo-comp-top-app-bar-small-headline-font-size, var(--mo-sys-typescale-title-large-size));
-    font-weight: var(--mo-comp-top-app-bar-headline-weight, var(--mo-sys-typescale-title-large-weight));
-    letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing, var(--mo-sys-typescale-title-large-tracking));
-    line-height: var(--mo-sys-typescale-title-large-line-height);
-  }
-  .mo-editor-main-drawer-back-row .mo-navigation-drawer__back > .mo-navigation-drawer__icon {
-    inline-size: var(--mo-ref-space-600);
-    block-size: var(--mo-ref-space-600);
-    margin-inline: -0.75rem 0;
-  }
-  .mo-editor-main-drawer-nav {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-  }
-  .mo-editor-main-drawer-frame {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    block-size: 100dvh;
-    flex-shrink: 0;
-    align-self: flex-start;
-    overflow-y: auto;
-  }
-  .mo-editor-main-drawer-panel {
-    padding-block-start: env(safe-area-inset-top);
-  }
-  /* The drawer's lists and the rail scroll by touch, wheel and keys with no scrollbar drawn: M3's navigation drawer, navigation rail and
+  /* The rail's lists scroll by touch, wheel and keys with no scrollbar drawn: M3's navigation drawer, navigation rail and
      side sheet pages print nothing about one (they only say the list "can be scrolled within the drawer"), and the owner asked for it
-     hidden (26 Nov 2026). Only the editor's own classes; the theme's drawer is unchanged. */
-  .mo-editor-main-drawer-frame,
-  .mo-editor-main-drawer-panel,
+     hidden (26 Nov 2026). Only the editor's own class; the theme's rail is unchanged. */
   .mo-editor-main-rail .mo-nav-rail__items {
     scrollbar-width: none;
   }
-  .mo-editor-main-drawer-frame::-webkit-scrollbar,
-  .mo-editor-main-drawer-panel::-webkit-scrollbar,
   .mo-editor-main-rail .mo-nav-rail__items::-webkit-scrollbar {
     display: none;
-  }
-  .mo-editor-main-drawer-panel-full {
-    min-block-size: 100%;
   }
   .mo-editor-app-bar-inset {
     padding-block-start: env(safe-area-inset-top);

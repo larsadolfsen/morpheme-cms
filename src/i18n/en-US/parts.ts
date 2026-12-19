@@ -53,8 +53,8 @@ export const parts = {
     sharePreview: "A link to a page as it looks when it is shared: the image, the website's domain, the title, and the description.",
     formColumns:
       'A form on a wide screen: the text at the left, the status and the other fields on cards at the right. On a smaller screen below each other. The heading over the fields is always the same.',
-    mainDrawer:
-      'The editor’s navigation drawer: the website’s parts in sections, the open one marked. On a wide screen it stands beside the content, and the menu button at the start of the app bar shows and hides it; on a smaller screen it opens over the page and closes on a choice, a tap beside it, Escape or a swipe. Shown here opening over the page.',
+    navigationRailBlock:
+      'The editor’s main menu: the website’s parts as destinations on the navigation rail, a section opening its own level with a back arrow, and a page’s sub-pages folding out under it. Collapsed it shows icons; on a wide screen it expands beside the content, and on a smaller screen it opens over the page and closes on a choice, a tap beside it or Escape. Shown here opening over the page.',
     editorFooter:
       'The line at the bottom of every screen, under the content, with a link to the licenses of what the website and the editor are made with.',
     sectionList:

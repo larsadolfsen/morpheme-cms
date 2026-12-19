@@ -108,9 +108,9 @@ async function flowA(ctx) {
     await press(ctx, 'Enter');
     await expectFocus(ctx, 'A: after the menu opens');
   }
-  await reach(ctx, 'A: Content in the menu', { css: '.mo-navigation-drawer__item', text: 'Content' });
+  await reach(ctx, 'A: Content in the menu', { css: '.mo-nav-rail__item', text: 'Content' });
   await press(ctx, 'Enter');
-  await reach(ctx, 'A: Pages in the menu', { css: 'a.mo-navigation-drawer__item', text: 'Pages' });
+  await reach(ctx, 'A: Pages in the menu', { css: 'a.mo-nav-rail__item', text: 'Pages' });
   await press(ctx, 'Enter');
   await page.waitForSelector('a.mo-list__item-container', { timeout: 30_000 });
   await reach(ctx, 'A: the About Morpheme row', { css: 'a.mo-list__item-container', text: 'About Morpheme' }, { max: 80 });

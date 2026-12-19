@@ -145,7 +145,7 @@ import { EmptyNote, ProblemNote, startRipples, useAtLeast, atLeastNow } from './
 import Button from '@theme/ui/Button';
 import { useMenuOpen } from './menuOpen';
 import { useFocus } from './focus';
-import { MainMenu } from './MainMenu';
+import { MainMenu } from './editor/shell/MainMenu';
 import { CommandPalette } from './CommandPalette';
 import { TopBarLayout } from './topBarSlot';
 import { rememberEdit } from './startStorage';

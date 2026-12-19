@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import EditorFooter from './EditorFooter';
-import { MainDrawerSample } from './MainDrawerParts';
+import { NavigationRailBlockSample } from './NavigationRailBlockSample';
 import { Example, Part, PartGroup, PartsShown, useGrouped, useSearched } from './PartsShown';
 import {
   EmptyNote,
@@ -682,8 +682,8 @@ export default function Parts({ env }: { env: Env }) {
               />
             </Part>
 
-            <Part name="MainDrawer, MainDrawerSection, MainDrawerItem, MenuButton" use={use.mainDrawer}>
-              <MainDrawerSample />
+            <Part name="NavigationRailBlock" use={use.navigationRailBlock}>
+              <NavigationRailBlockSample />
             </Part>
 
             <Part name="EditorFooter" use={use.editorFooter}>

@@ -184,9 +184,7 @@ async function checkMainNavColor(width, height) {
     const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
     page.on('pageerror', (e) => problems.push(`${label} ${scheme}: ${e.message}`));
     await openEditor(page, site);
-    await page.waitForSelector('.mo-editor-main-rail-frame, .mo-navigation-drawer__standard, .mo-editor-main-drawer-frame', {
-      state: 'attached',
-    });
+    await page.waitForSelector('.mo-editor-main-rail-frame', { state: 'attached' });
     await page.waitForTimeout(500);
     const measure = () =>
       page.evaluate(() => {
@@ -207,24 +205,23 @@ async function checkMainNavColor(width, height) {
           containerLow: paint('surface-container-low'),
           surface: paint('surface'),
           rail: bg('.mo-editor-main-rail-frame'),
-          drawer: bg('.mo-navigation-drawer__standard'),
+          open: bg('.mo-editor-main-rail[data-expanded]'),
         };
       });
     const found = [];
     let m = await measure();
     if (m.rail) found.push(['the rail', m.rail, 'container', 'surface-container']);
-    if (m.drawer) found.push(['the drawer', m.drawer, 'containerLow', 'surface-container-low']);
-    if (width >= 600 && !m.drawer) {
+    if (width >= 600 && !m.open) {
       await page
-        .locator('nav.mo-editor-main-rail button, .mo-editor-main-rail-frame button')
+        .locator('.mo-editor-main-rail button[aria-expanded]')
         .first()
         .click({ timeout: 3000 })
         .catch(() => {});
       await page.waitForTimeout(600);
       m = await measure();
-      if (m.drawer) found.push(['the open drawer', m.drawer, 'containerLow', 'surface-container-low']);
+      if (m.open) found.push(['the open rail', m.open, 'container', 'surface-container']);
     }
-    if (!found.length) problems.push(`${label} ${scheme}: neither the rail nor the drawer was found`);
+    if (!found.length) problems.push(`${label} ${scheme}: the rail was not found`);
     for (const [what, color, key, role] of found) {
       if (color === m.surface)
         problems.push(`${label} ${scheme}: ${what} is ${color}, the page's own surface colour; M3's role is ${role}`);
@@ -235,7 +232,6 @@ async function checkMainNavColor(width, height) {
 }
 
 const SURFACE_ROLES = [
-  ['Navigation drawer, standard', '.mo-navigation-drawer__standard', 'surface-container-low', ''],
   ['Navigation rail frame', '.mo-editor-main-rail-frame', 'surface-container', ''],
   ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
   ['Page', 'body', 'surface', ''],
@@ -473,7 +469,7 @@ async function checkStyleSublist(width, height) {
   const wide = width >= 1000;
   const names = ['Color', 'Elevation', 'Icons', 'Motion', 'Shape', 'Spacing', 'Typography'];
   const hrefs = names.map((n) => `#style/${n.toLowerCase()}`);
-  const panel = '.mo-editor-main-drawer-panel';
+  const panel = '.mo-editor-main-rail';
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
@@ -483,9 +479,8 @@ async function checkStyleSublist(width, height) {
   };
   const openDrawer = async () => {
     const isOpen = await page.evaluate((selector) => {
-      const nav = document.querySelector(`${selector} nav`);
-      const dialog = nav?.closest('dialog');
-      return !!nav && (dialog ? dialog.open : nav.getBoundingClientRect().width > 0);
+      const nav = document.querySelector(`${selector}[data-expanded]`);
+      return !!nav && nav.getBoundingClientRect().width > 0;
     }, panel);
     if (isOpen) return;
     await page
@@ -497,7 +492,8 @@ async function checkStyleSublist(width, height) {
   const read = () =>
     page.evaluate(
       ({ panel, selector }) => {
-        const back = document.querySelector(`${panel} .mo-navigation-drawer__back`);
+        const back = document.querySelector(`${panel} .mo-nav-rail__back`);
+        const headline = document.querySelector(`${panel} .mo-nav-rail__headline`);
         const visible = (e) => {
           const r = e.getBoundingClientRect();
           return r.width > 0 && r.height > 0;
@@ -510,27 +506,24 @@ async function checkStyleSublist(width, height) {
           back:
             back && visible(back)
               ? {
-                  text: back.textContent.trim(),
+                  text: headline?.textContent.trim(),
                   name: back.getAttribute('aria-label'),
-                  type: typeOf(back.querySelector('.mo-navigation-drawer__label')),
-                  title: typeOf(document.querySelector('h1[data-screen-title]')),
-                  target: Math.round(back.querySelector('.mo-navigation-drawer__icon').getBoundingClientRect().width),
-                  glyph: Math.round(back.querySelector('.mo-navigation-drawer__icon svg').getBoundingClientRect().width),
+                  glyph: Math.round(back.querySelector('svg').getBoundingClientRect().width),
                 }
               : null,
-          links: [...document.querySelectorAll(`${panel} nav a[href^="#style/"]`)].filter(visible).map((a) => ({
+          links: [...document.querySelectorAll(`${panel} a[href^="#style/"]`)].filter(visible).map((a) => ({
             href: a.getAttribute('href'),
             text: a.textContent.trim(),
             current: a.getAttribute('aria-current'),
-            icon: !!a.querySelector('.mo-navigation-drawer__icon svg'),
+            icon: !!a.querySelector('.mo-nav-rail__icon svg'),
           })),
-          rows: [...document.querySelectorAll(`${panel} nav ${selector}`)].filter(visible).map((e) => e.textContent.trim()),
+          rows: [...document.querySelectorAll(`${panel} ${selector}`)].filter(visible).map((e) => e.textContent.trim()),
         };
       },
-      { panel, selector: 'button.mo-navigation-drawer__item' },
+      { panel, selector: 'button.mo-nav-rail__item' },
     );
   const press = async (text) => {
-    await page.locator(`${panel} nav button.mo-navigation-drawer__item`, { hasText: text }).first().click();
+    await page.locator(`${panel} button.mo-nav-rail__item`, { hasText: text }).first().click();
     await page.waitForTimeout(400);
   };
 
@@ -546,9 +539,7 @@ async function checkStyleSublist(width, height) {
   await page.setViewportSize({ width, height: 300 });
   await page.waitForTimeout(300);
   const bars = await page.evaluate((panel) => {
-    const scrollers = [document.querySelector(panel), document.querySelector('.mo-editor-main-drawer-frame')]
-      .concat(document.querySelector('.mo-editor-main-rail .mo-nav-rail__items'))
-      .filter(Boolean);
+    const scrollers = [document.querySelector(`${panel} .mo-nav-rail__items`)].filter(Boolean);
     return scrollers.map((e) => {
       const before = e.scrollTop;
       e.scrollTop = 40;
@@ -583,12 +574,7 @@ async function checkStyleSublist(width, height) {
     if (got.back.name !== 'Back to Main menu: Style')
       problems.push(`${label}: the back row's name is "${got.back.name}" (should be "Back to Main menu: Style")`);
   }
-  if (got.back) {
-    if (got.back.type !== got.back.title)
-      problems.push(`${label}: the back row's type is "${got.back.type}", the page title's is "${got.back.title}"`);
-    if (got.back.target !== 48 || got.back.glyph !== 24)
-      problems.push(`${label}: the back arrow is ${got.back.target}px with a ${got.back.glyph}px icon (should be 48 and 24)`);
-  }
+  if (got.back && got.back.glyph !== 24) problems.push(`${label}: the back arrow's icon is ${got.back.glyph}px (should be 24)`);
   await page.screenshot({ path: join(shots, `style-sublist-${width}.png`) });
 
   await go('style/shape');
@@ -598,7 +584,7 @@ async function checkStyleSublist(width, height) {
   if (marked.join() !== '#style/shape')
     problems.push(`${label} #style/shape: the marked rows are "${marked.join(', ')}" (should be #style/shape)`);
 
-  await page.locator(`${panel} .mo-navigation-drawer__back`).first().click();
+  await page.locator(`${panel} .mo-nav-rail__back`).first().click();
   await page.waitForTimeout(400);
   got = await read();
   if (got.back || got.links.length) problems.push(`${label}: the back row does not return to the first level`);
@@ -618,14 +604,14 @@ async function checkStyleSublist(width, height) {
   for (const section of ['Content', 'Business', 'Style', 'Globals']) {
     for (const how of ['Escape', 'back row']) {
       await page
-        .locator(`${panel} nav button.mo-navigation-drawer__item`, { hasText: new RegExp(`^${section}$`) })
+        .locator(`${panel} button.mo-nav-rail__item`, { hasText: new RegExp(`^${section}$`) })
         .first()
         .focus();
       await page.keyboard.press('Enter');
       await page.waitForTimeout(400);
       if (how === 'Escape') await page.keyboard.press('Escape');
       else {
-        await page.locator(`${panel} .mo-navigation-drawer__back`).first().focus();
+        await page.locator(`${panel} .mo-nav-rail__back`).first().focus();
         await page.keyboard.press('Enter');
       }
       await page.waitForTimeout(400);
@@ -637,7 +623,7 @@ async function checkStyleSublist(width, height) {
   }
 
   if (wide) {
-    await page.locator(`${panel} > :first-child button[aria-expanded="true"]`).first().click();
+    await page.locator(`${panel} button[aria-expanded="true"]`).first().click();
     await page.waitForTimeout(600);
     const rail = await page.evaluate(() =>
       [...document.querySelectorAll('nav.mo-editor-main-rail .mo-nav-rail__item')]
@@ -707,42 +693,38 @@ async function checkSettingsAndMenu(width, height) {
 
   await go('');
   const drawerLinks = await page.evaluate(() =>
-    [...document.querySelectorAll('.mo-editor-main-drawer-panel nav a[href^="#"]')].map((a) => a.getAttribute('href')),
+    [...document.querySelectorAll('.mo-editor-main-rail a[href^="#"]')].map((a) => a.getAttribute('href')),
   );
   for (const m of moved) if (drawerLinks.includes(`#${m}`)) problems.push(`${label} menu: the menu has a link to #${m}`);
 
-  const header = await page.evaluate(() => {
-    const panel = document.querySelector('.mo-editor-main-drawer-panel');
-    const row = panel?.querySelector(':scope > :first-child .mo-list__item-multi-action');
-    const item = row?.querySelector('.mo-list__item-container');
-    const box = (e) => e && e.getBoundingClientRect();
-    return {
-      row: !!row,
-      handBuilt: !!panel?.querySelector('.mo-editor-main-drawer-header'),
-      avatar: !!item?.querySelector('.mo-avatar'),
-      headline: !!item?.querySelector('.mo-list__item-headline'),
-      supporting: !!item?.querySelector('.mo-list__item-supporting'),
-      close: !!row?.querySelector('button[aria-expanded="true"]'),
-      divider: !!panel?.querySelector(':scope > hr.mo-divider'),
-      shown: !!panel && box(panel).width > 0 && box(panel).x >= 0,
-      height: Math.round(box(item)?.height ?? 0),
-      pad: item && getComputedStyle(item).paddingInlineStart,
-      avatarSize: Math.round(box(item?.querySelector('.mo-avatar'))?.width ?? 0),
-    };
-  });
-  for (const part of ['row', 'avatar', 'headline', 'supporting', 'close', 'divider'])
-    if (!header[part])
-      problems.push(`${label} menu: the drawer's header has no ${part} (a theme ListItem with the close button as its action)`);
-  if (header.handBuilt) problems.push(`${label} menu: the drawer's header is hand-built again (mo-editor-main-drawer-header)`);
-  if (width >= 1000 && header.shown && (header.height !== 72 || header.pad !== '16px' || header.avatarSize !== 40))
-    problems.push(
-      `${label} menu: the drawer's header is ${header.height} px high with ${header.pad} padding and a ${header.avatarSize} px avatar (should be 72, 16px and 40)`,
-    );
+  if (width >= 1000) {
+    const header = await page.evaluate(() => {
+      const rail = document.querySelector('.mo-editor-main-rail');
+      const row = rail?.querySelector('.mo-nav-rail__header-content .mo-list__item-multi-action, .mo-nav-rail__header-content li');
+      const item = row?.querySelector('.mo-list__item-container') ?? row;
+      const box = (e) => e && e.getBoundingClientRect();
+      return {
+        row: !!row,
+        avatar: !!item?.querySelector('.mo-avatar'),
+        headline: !!item?.querySelector('.mo-list__item-headline'),
+        supporting: !!item?.querySelector('.mo-list__item-supporting'),
+        close: !!rail?.querySelector('.mo-nav-rail__header > button[aria-expanded="true"]'),
+        divider: !!rail?.querySelector(':scope > hr.mo-divider'),
+        shown: !!rail && box(rail).width > 0 && box(rail).x >= 0,
+        avatarSize: Math.round(box(item?.querySelector('.mo-avatar'))?.width ?? 0),
+      };
+    });
+    for (const part of ['row', 'avatar', 'headline', 'supporting', 'close', 'divider'])
+      if (!header[part])
+        problems.push(`${label} menu: the rail's header has no ${part} (the account row and the menu button, then a divider)`);
+    if (header.shown && header.avatarSize !== 40)
+      problems.push(`${label} menu: the account row's avatar is ${header.avatarSize} px (should be 40)`);
+  }
 
-  const drawer = '.mo-editor-main-drawer-panel nav';
+  const drawer = '.mo-editor-main-rail';
   if (width >= 1000) {
     await scrollMenuToEnd(page);
-    const items = await page.evaluate(shownItems, `${drawer} .mo-navigation-drawer__item`);
+    const items = await page.evaluate(shownItems, `${drawer} .mo-nav-rail__item`);
     const sections = items.filter((i) => i.tag === 'BUTTON').length;
     const links = items.filter((i) => i.tag === 'A').map((i) => i.href);
     const appRows = ['#settings/appstore', '#installed/connectors', '#installed/plugins', '#appearance/themes'];
@@ -754,7 +736,7 @@ async function checkSettingsAndMenu(width, height) {
     const noIcon = await page.evaluate(
       ({ d, appRows }) =>
         [...document.querySelectorAll(appRows.map((h) => `${d} a[href="${h}"]`).join(', '))]
-          .filter((a) => !a.querySelector('.mo-navigation-drawer__icon svg'))
+          .filter((a) => !a.querySelector('.mo-nav-rail__icon svg'))
           .map((a) => a.getAttribute('href')),
       { d: drawer, appRows },
     );
@@ -764,7 +746,7 @@ async function checkSettingsAndMenu(width, height) {
     await page.locator('header').getByRole('button', { name: enLibrary.openMenu }).first().click();
     await page.waitForTimeout(600);
     await scrollMenuToEnd(page);
-    checkCog(label, 'menuen', await page.evaluate(shownItems, `${drawer} .mo-navigation-drawer__item`), height);
+    checkCog(label, 'menuen', await page.evaluate(shownItems, `${drawer} .mo-nav-rail__item`), height);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
   }
@@ -794,7 +776,7 @@ async function checkSettingsAndMenu(width, height) {
 
   if (width >= 1000) {
     await go('');
-    await page.click('.mo-editor-main-drawer-panel > :first-child button[aria-expanded="true"]');
+    await page.click('.mo-editor-main-rail .mo-nav-rail__header > button[aria-expanded="true"]');
     await page.waitForTimeout(600);
     await scrollMenuToEnd(page);
     checkCog(label, 'skinnen', await page.evaluate(shownItems, 'nav.mo-editor-main-rail .mo-nav-rail__item'), height);
@@ -1033,9 +1015,7 @@ async function checkDashboardEdit(width, height) {
 
 const scrollMenuToEnd = (page) =>
   page.evaluate(() => {
-    for (const el of document.querySelectorAll(
-      '.mo-editor-main-drawer-frame, .mo-editor-main-rail-frame, .mo-editor-main-drawer-panel, .mo-nav-rail__items, dialog nav',
-    ))
+    for (const el of document.querySelectorAll('.mo-editor-main-rail-frame, .mo-nav-rail__items'))
       el.scrollTo({ top: el.scrollHeight, behavior: 'instant' });
   });
 
@@ -2118,9 +2098,7 @@ async function checkFabTrailingEdge(width, height, dir) {
       const c = getComputedStyle(e);
       return { left: parseFloat(c.paddingLeft), right: parseFloat(c.paddingRight) };
     });
-    const frames = [...document.querySelectorAll('.mo-editor-main-rail-frame, .mo-editor-main-drawer-frame')]
-      .filter((e) => e.getBoundingClientRect().width)
-      .map(box);
+    const frames = [...document.querySelectorAll('.mo-editor-main-rail-frame')].filter((e) => e.getBoundingClientRect().width).map(box);
     const probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;visibility:hidden;width:var(--mo-comp-side-panel-width)';
     document.body.append(probe);

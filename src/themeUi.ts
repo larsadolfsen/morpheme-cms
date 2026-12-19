@@ -46,9 +46,6 @@ export { default as SiteTextFieldMenu, default as SiteExposedDropdownMenu } from
 export {
   NavigationDrawer as SiteNavigationDrawer,
   NavigationDrawerBack as SiteNavigationDrawerBack,
-  focusNavigationDrawerItem as siteFocusNavigationDrawerItem,
-  navigationDrawerDialogClass as siteNavigationDrawerDialogClass,
-  navigationDrawerBleedClass as siteNavigationDrawerBleedClass,
   navigationDrawerKeys as siteNavigationDrawerKeys,
   NavigationDrawerItem as SiteNavigationDrawerItem,
   NavigationDrawerRow as SiteNavigationDrawerRow,

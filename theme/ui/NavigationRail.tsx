@@ -34,6 +34,7 @@ export default function NavigationRail({
   fabSlot,
   header,
   scrim = true,
+  ref,
   onExpandedChange,
   onKeyDown,
   className,
@@ -41,7 +42,7 @@ export default function NavigationRail({
   ...rest
 }: {
   label: string;
-  menuLabel: string;
+  menuLabel?: string;
   menuIcon?: string;
   expanded?: boolean;
   modality?: NavigationRailModality;
@@ -50,6 +51,7 @@ export default function NavigationRail({
   fabSlot?: Ref<HTMLDivElement>;
   header?: ReactNode;
   scrim?: boolean;
+  ref?: Ref<HTMLElement>;
   onExpandedChange?: (expanded: boolean) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   className?: string;
@@ -65,7 +67,11 @@ export default function NavigationRail({
   }, [modalOpen]);
   const rail = (
     <nav
-      ref={nav}
+      ref={(el) => {
+        nav.current = el;
+        if (typeof ref === 'function') ref(el);
+        else if (ref) ref.current = el;
+      }}
       aria-label={label}
       className={[navigationRailClasses(modality, expandedBehavior), className].filter(Boolean).join(' ')}
       data-navigation-rail=""
@@ -82,17 +88,19 @@ export default function NavigationRail({
     >
       <div className="mo-nav-rail__header">
         {header != null && <div className="mo-nav-rail__header-content">{header}</div>}
-        <button
-          type="button"
-          className={`${iconButtonClass('standard')} mo-nav-rail__menu`}
-          aria-label={menuLabel}
-          aria-expanded={!!expanded}
-          data-navigation-rail-menu={onExpandedChange ? undefined : ''}
-          onClick={onExpandedChange && (() => onExpandedChange(!expanded))}
-        >
-          <Svg name={menuIcon} size={24} />
-          <Svg name="keyboard_arrow_left" size={24} />
-        </button>
+        {menuLabel !== undefined && (
+          <button
+            type="button"
+            className={`${iconButtonClass('standard')} mo-nav-rail__menu`}
+            aria-label={menuLabel}
+            aria-expanded={!!expanded}
+            data-navigation-rail-menu={onExpandedChange ? undefined : ''}
+            onClick={onExpandedChange && (() => onExpandedChange(!expanded))}
+          >
+            <Svg name={menuIcon} size={24} />
+            <Svg name="keyboard_arrow_left" size={24} />
+          </button>
+        )}
         {fab && <ExtendedFab {...fab} collapsed={!expanded} />}
         {fabSlot && <div data-fab-slot="" ref={fabSlot} />}
       </div>
