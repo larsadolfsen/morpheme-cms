@@ -331,6 +331,13 @@
       @media (prefers-reduced-motion: no-preference) {
         [data-fab] {
           scale: 0;
+          transition:
+            scale var(--mo-sys-motion-duration-short4) var(--mo-sys-motion-easing-standard-accelerate)
+              var(--mo-sys-motion-spring-fast-effects-duration),
+            opacity var(--mo-sys-motion-duration-short4) var(--mo-sys-motion-easing-standard-accelerate)
+              var(--mo-sys-motion-spring-fast-effects-duration),
+            visibility var(--mo-sys-motion-duration-short4) var(--mo-sys-motion-easing-standard-accelerate)
+              var(--mo-sys-motion-spring-fast-effects-duration);
         }
       }
     }
