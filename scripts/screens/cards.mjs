@@ -583,7 +583,8 @@ async function checkCardsSpacing(width, height) {
     const linkCard = cards.find((c) => c.querySelector('.mo-block-cards__card-more'));
     const iconCard = cards.find((c) => c.querySelector('.mo-block-cards__card-icon'));
     const colGap = cards.length > 1 ? px(r(cards[1]).left - r(cards[0]).right) : null;
-    const rowGap = cards.length > 2 ? px(r(cards[2]).top - r(cards[0]).bottom) : null;
+    const below = cards.find((c) => r(c).top > r(cards[0]).top);
+    const rowGap = below ? px(r(below).top - r(cards[0]).bottom) : null;
     return {
       css: ls.rowGap,
       cols: cards.filter((c) => r(c).top === r(cards[0]).top).length,
