@@ -94,9 +94,8 @@ export default function tooltips() {
     if (anchor && shown === anchor && !within(anchor, e.relatedTarget) && !anchor.matches(':hover')) hide();
   });
 
-  document.addEventListener('pointerdown', (e) => (touched = e.pointerType === 'touch'), true);
-  document.addEventListener('keydown', () => (touched = false), true);
   document.addEventListener('pointerdown', (e) => {
+    touched = e.pointerType === 'touch';
     const anchor = anchorOf(e.target);
     if (anchor && e.pointerType === 'touch') {
       holding = anchor;
@@ -138,6 +137,7 @@ export default function tooltips() {
   );
 
   document.addEventListener('keydown', (e) => {
+    touched = false;
     if (shown && (e.key === 'Escape' || ((e.key === 'Enter' || e.key === ' ') && within(shown, e.target)))) hide();
   });
   document.addEventListener(
