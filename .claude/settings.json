@@ -1,4 +1,5 @@
 {
+  "effortLevel": "high",
   "permissions": {
     "allow": ["Bash(git push origin:*)", "Bash(git push -u origin:*)"],
     "deny": [
