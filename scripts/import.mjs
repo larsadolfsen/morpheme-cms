@@ -1,14 +1,20 @@
 import { resolve } from 'node:path';
-import { importDocuments } from '../lib/storage/transfer.mjs';
 import { openSiteStorage } from '../lib/storage/site.mjs';
+import { importDocuments } from '../lib/storage/transfer.mjs';
 
-const [folder] = process.argv.slice(2);
-if (!folder) {
+const [folder, ...rest] = process.argv.slice(2);
+if (!folder || rest.length) {
   console.error('Usage: morpheme import <folder>');
   process.exit(1);
 }
 const { storage, gateway } = openSiteStorage(process.cwd());
-await storage.setup();
-const count = await importDocuments(gateway, resolve(folder));
-storage.close();
-console.log(`${count} documents saved from ${folder}`);
+try {
+  await storage.setup();
+  const count = await importDocuments(gateway, resolve(folder));
+  console.log(`${count} documents saved from ${folder}`);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  storage.close();
+}
