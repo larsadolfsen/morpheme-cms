@@ -99,6 +99,19 @@
   .mo-nav-rail__hide.mo-nav-rail__modal[data-expanded] {
     margin-inline-end: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
   }
+  /* Trailing side: the line is on the edge that meets the content, and a modal grows toward the content from its other side. */
+  .mo-nav-rail--trailing {
+    box-shadow: inset 1px 0 0 var(--mo-comp-nav-rail-line, var(--mo-comp-block-line));
+  }
+  .mo-nav-rail--trailing.mo-nav-rail__modal[data-expanded] {
+    margin-inline-start: calc(var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem) - var(--mo-comp-nav-rail-expanded-width, 16rem));
+    margin-inline-end: 0;
+    border-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius)) 0 0
+      var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
+  }
+  .mo-nav-rail--trailing.mo-nav-rail__hide.mo-nav-rail__modal[data-expanded] {
+    margin-inline-start: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
+  }
   .mo-nav-rail__header {
     display: flex;
     flex-direction: column;
