@@ -1,0 +1,6 @@
+{
+  "id": "widget-tone-removed",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app's widget no longer has a `tone`: the editor draws every widget as an outlined card"
+}

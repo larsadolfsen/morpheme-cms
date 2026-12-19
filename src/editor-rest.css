@@ -213,9 +213,9 @@
   .mo-editor-widget-slot:empty {
     display: none;
   }
-  /* The widgets are filled cards (M3 Cards: collections in a grid, 8dp apart) on a grid the Android Home screen's way: two columns on compact and four from medium (M3's
+  /* The widgets are outlined cards (M3 Cards: collections in a grid, 8dp apart) on a grid the Android Home screen's way: two columns on compact and four from medium (M3's
      layout grid has 4 and 8). A small widget is one cell wide and square (two cells wide from medium, 2:1); a full widget crosses the grid. The widget draws its content;
-     the frame, the corners, the color and the size are the host's (WidgetTile). A tone is a Material color pair: the container and its on-container. */
+     the frame, the corners, the color and the size are the host's (WidgetTile). */
   .mo-editor-widgets {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -254,24 +254,16 @@
       aspect-ratio: 2;
     }
   }
-  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone] {
+  .mo-editor-updates-notice[data-tone] {
     --mo-comp-filled-card-container-color: var(--mo-editor-tone-container);
     --mo-comp-card-headline-color: var(--mo-editor-tone-on-container);
     --mo-comp-card-subhead-color: var(--mo-editor-tone-on-container);
     --mo-comp-card-supporting-color: var(--mo-editor-tone-on-container);
     color: var(--mo-editor-tone-on-container);
   }
-  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone='primary'] {
+  .mo-editor-updates-notice[data-tone='primary'] {
     --mo-editor-tone-container: var(--mo-sys-color-primary-container);
     --mo-editor-tone-on-container: var(--mo-sys-color-on-primary-container);
-  }
-  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone='secondary'] {
-    --mo-editor-tone-container: var(--mo-sys-color-secondary-container);
-    --mo-editor-tone-on-container: var(--mo-sys-color-on-secondary-container);
-  }
-  :is(.mo-editor-widget, .mo-editor-updates-notice)[data-tone='tertiary'] {
-    --mo-editor-tone-container: var(--mo-sys-color-tertiary-container);
-    --mo-editor-tone-on-container: var(--mo-sys-color-on-tertiary-container);
   }
   /* The start screen's cards (the notices, the first-run card and the dashboard's grid): one gap between all of them, the cards' own
      (M3 Cards, Specs: "Padding between cards 8dp max"); the grid keeps the same gap inside. */

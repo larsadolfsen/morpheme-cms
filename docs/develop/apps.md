@@ -250,11 +250,10 @@ An app can add widgets to the editor's start screen. Its `editor.ts` lists each 
 | :--- | :--- |
 | `label`, `hint`, `icon` | What the person sees when they add the widget |
 | `size` | `small` for one cell of the grid, square on a phone and twice as wide from a medium window, or `full` (default) for the whole width |
-| `tone` | `primary`, `secondary` or `tertiary`: the widget takes that color role's container and its on-container color. Leave it out for the surface color |
 | `settings` | The fields a person sets when they add the widget, like an app's settings |
 | `component` | Draws the widget's content |
 
-The editor draws the widget's [filled card](../components/card/filled.md), so every widget has the same corners, spacing and colors. The component draws only the content: a title, one fact in a large type size, and the one action that comes next as a [button](../components/button/overview.md), not a text link. A widget shows the site's own data. It never shows advertising: no ads, no sponsored content, and no promotion of the app, its publisher, or anyone else. Each person decides which widgets their start screen has, and in which order.
+The editor draws the widget's [outlined card](../components/card/outlined.md), so every widget has the same corners, spacing and colors. The component draws only the content: a title, one fact in a large type size, and the one action that comes next as a [button](../components/button/overview.md), not a text link. A widget shows the site's own data. It never shows advertising: no ads, no sponsored content, and no promotion of the app, its publisher, or anyone else. Each person decides which widgets their start screen has, and in which order.
 
 ### A backup destination
 

@@ -254,7 +254,7 @@ const SURFACE_ROLES = [
   ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
   ['Page', 'body', 'surface', ''],
   ['Search bar', '.mo-search-bar', 'surface-container-high', ''],
-  ['Dashboard widget (filled card)', '.mo-editor-widget.mo-filled-card:not([data-tone])', 'surface-container-highest', ''],
+  ['Dashboard widget (outlined card)', '.mo-editor-widget.mo-outlined-card', 'surface', ''],
   ['Card, filled', '.mo-filled-card', 'surface-container-highest', 'developer/parts/ui'],
   ['Card, elevated', '.mo-elevated-card', 'surface-container-low', 'developer/parts/ui'],
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
