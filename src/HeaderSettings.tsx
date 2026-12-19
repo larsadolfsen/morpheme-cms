@@ -5,7 +5,6 @@ import { DataFileFields } from './DataFileFields';
 import { useDataFiles, type DataFilePart } from './useDataFiles';
 import { SettingsSections, useSettingsSections, type SettingsSection } from './SettingsSections';
 import { PartPreview } from './partPreview';
-import type { BlockData } from './blocks';
 import { headerDraft, swapHeader } from './headerPreview.mjs';
 import { headerThemeOf } from './headerTheme';
 import { backFrom, collections } from './site';
@@ -23,8 +22,10 @@ const at = (id: string) => parts.findIndex((p) => p.collection.id === id);
 type Place = { id: string; label: string; file: number; field?: string };
 const places: Place[] = parts.flatMap(({ collection, dataFile }, file): Place[] => {
   if (dataFile.root) return [{ id: collection.id, label: collection.label, file }];
-  const groups = dataFile.fields.filter((f) => f.type === 'object').map((f) => ({ id: f.name, label: f.label, file, field: f.name }));
-  const rest = dataFile.fields.some((f) => f.type !== 'object')
+  const groups = dataFile.fields
+    .filter((f) => f.type === 'object' || f.type === 'markdown')
+    .map((f) => ({ id: f.name, label: f.label, file, field: f.name }));
+  const rest = dataFile.fields.some((f) => f.type !== 'object' && f.type !== 'markdown')
     ? [{ id: `${collection.id}-rest`, label: t.library.headerMenuButton, file }]
     : [];
   return [...groups, ...rest];
@@ -51,11 +52,10 @@ export default function HeaderSettings({ env }: { env: Env }) {
     layout.steer(id);
   });
   const context: FieldContext = { relations: env.relations, lists: env.lists, testimonials: env.testimonials, site: env.site };
-  const data: BlockData = { lists: env.lists, testimonials: env.testimonials, relations: env.relations, site: env.site };
 
   const swap = useMemo(() => {
     const draft = headerDraft(shapeOf(form.initial), shapeOf(form.values));
-    return (doc: Document) => swapHeader(doc, draft, headerThemeOf(draft, data));
+    return (doc: Document) => swapHeader(doc, draft, headerThemeOf(draft));
   }, [form.initial, form.values]);
 
   const fieldsOf = ({ file, field }: Place): ReactNode => {
@@ -64,8 +64,10 @@ export default function HeaderSettings({ env }: { env: Env }) {
     const set = (v: unknown) => form.set(file, v as Record<string, unknown>);
     if (dataFile.root) return <DataFileFields dataFile={dataFile} value={value} onChange={set} add />;
     const own = dataFile.fields.find((f) => f.name === field);
-    if (own) return <ObjectFields field={own} value={value[own.name]} onChange={(v) => set({ ...value, [own.name]: v })} />;
-    return <FieldList fields={dataFile.fields.filter((f) => f.type !== 'object')} value={value} onChange={set} />;
+    if (own?.type === 'object')
+      return <ObjectFields field={own} value={value[own.name]} onChange={(v) => set({ ...value, [own.name]: v })} />;
+    if (own) return <FieldList fields={[own]} value={value} onChange={set} />;
+    return <FieldList fields={dataFile.fields.filter((f) => f.type !== 'object' && f.type !== 'markdown')} value={value} onChange={set} />;
   };
   const sections: SettingsSection[] = places.map((p) => ({
     id: p.id,

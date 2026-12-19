@@ -75,7 +75,7 @@
     flex-shrink: 0;
     align-items: center;
   }
-  /* The call to action: the phone and the button in a row, from 600 dp up (on a phone they are in the navigation drawer). */
+  /* The header's blocks (the phone and the button): in a row, from 600 dp up (on a phone they are in the navigation drawer). */
   .mo-header__cta {
     display: none;
     flex-shrink: 0;
@@ -137,20 +137,5 @@
   }
   .mo-drawer__subitems {
     overflow: hidden;
-  }
-  /* The phone calls on a phone; from 600 dp it leads to the contact page, when there is one. */
-  .mo-drawer__call {
-    display: contents;
-  }
-  .mo-drawer__page {
-    display: none;
-  }
-  @media (width >= 37.5rem) {
-    .mo-drawer__call {
-      display: none;
-    }
-    .mo-drawer__page {
-      display: contents;
-    }
   }
 }

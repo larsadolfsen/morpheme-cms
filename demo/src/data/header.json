@@ -1,9 +1,5 @@
 {
-  "button": {
-    "enabled": false,
-    "to": "booking",
-    "phone": true
-  },
+  "text": "<div data-block=\"buttons\" data-props=\"{&quot;items&quot;:[{&quot;to&quot;:&quot;phone&quot;,&quot;kind&quot;:&quot;text&quot;}]}\"></div>",
   "search": {
     "enabled": true,
     "label": "Search Morpheme"

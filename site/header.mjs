@@ -1,5 +1,4 @@
-/** @typedef {import('../src/standard/buttons/fields').Button} Button */
-/** @typedef {{ button: Button | null, phone: boolean, menuSide: 'start' | 'end', search: string | null, readingProgress: boolean, scrollBehavior: 'Sticky' | 'Static' | 'HideOnScroll' }} Header */
+/** @typedef {{ text: string, menuSide: 'start' | 'end', search: string | null, readingProgress: boolean, scrollBehavior: 'Sticky' | 'Static' | 'HideOnScroll' }} Header */
 
 /**
  * Reads src/data/header.json's content. Missing or wrong → defaults.
@@ -8,12 +7,10 @@
  */
 export function headerOf(raw) {
   const data = raw && typeof raw === 'object' ? /** @type {Record<string, any>} */ (raw) : {};
-  const { enabled, phone, ...button } = data.button && typeof data.button === 'object' ? data.button : { enabled: false };
   const search = data.search && typeof data.search === 'object' ? data.search : {};
   return {
     search: search.enabled === true ? String(search.label ?? '').trim() : null,
-    button: enabled === true ? button : null,
-    phone: phone !== false,
+    text: typeof data.text === 'string' ? data.text : '',
     menuSide: data.menuSide === 'end' ? 'end' : 'start',
     readingProgress: data.readingProgress === true,
     scrollBehavior: data.scrollBehavior === 'Static' || data.scrollBehavior === 'HideOnScroll' ? data.scrollBehavior : 'Sticky',

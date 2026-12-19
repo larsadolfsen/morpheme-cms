@@ -768,31 +768,12 @@ export const collections: Collection[] = [
         optional: true,
         fields: [
           {
-            name: 'button',
-            label: 'Call to action',
-            type: 'object',
-            fields: [
-              {
-                name: 'enabled',
-                label: 'Button',
-                type: 'boolean',
-                toggle: ['On', 'Off'],
-                default: false,
-                hint: 'The button is in the header and at the bottom of the menu.',
-              },
-              barButtonLabel,
-              barButtonTo,
-              barButtonOpen,
-              barButtonHref,
-              {
-                name: 'phone',
-                label: 'Phone number',
-                type: 'boolean',
-                toggle: ['On', 'Off'],
-                default: true,
-                hint: 'The phone number from the contact settings, before the button in the header and at the bottom of the menu.',
-              },
-            ],
+            name: 'text',
+            label: 'Buttons',
+            type: 'markdown',
+            hint: 'At most two buttons in the header and at the bottom of the menu. A button that leads to Call dials the phone number from the contact settings.',
+            edit: { to: 'company/contact', text: 'Edit phone, email and address' },
+            template: { blocks: ['buttons'] },
           },
           {
             name: 'search',

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { swipeCloses } from '@morphemecms/cms/lib/drawer-swipe.mjs';
@@ -6,9 +6,6 @@ import { lightDismiss } from '@theme/ui/lightDismiss';
 import { left } from '@theme/ui/sideSheetControl';
 import IconButton from '@theme/ui/IconButton';
 import Divider from '@theme/ui/Divider';
-import Buttons from '@theme/blocks/buttons/Buttons';
-import HeaderPhoneButton, { type HeaderPhone } from '@theme/components/HeaderPhoneButton';
-import type { ButtonView } from '@morphemecms/cms/src/standard/buttons/view';
 import {
   NavigationDrawer,
   NavigationDrawerItem,
@@ -28,8 +25,7 @@ export default function MobileMenu({
   items,
   current,
   side = 'start',
-  button,
-  phone,
+  children,
   name,
   role,
   texts,
@@ -37,8 +33,7 @@ export default function MobileMenu({
   items: Item[];
   current: string;
   side?: 'start' | 'end';
-  button?: ButtonView;
-  phone?: HeaderPhone;
+  children?: ReactNode;
   name: string;
   role: string;
   texts: { open: string; close: string; menu: string; drawer: string; subpages: string[] };
@@ -174,21 +169,9 @@ export default function MobileMenu({
               </nav>
             </NavigationDrawerSection>
 
-            {(button || phone) && (
-              <div className="mo-navigation-drawer__actions">
-                {phone && (
-                  <>
-                    <span className={phone.page ? 'mo-drawer__call' : 'mo-contents'}>
-                      <HeaderPhoneButton phone={phone} kind="outlined" />
-                    </span>
-                    {phone.page && (
-                      <span className="mo-drawer__page">
-                        <HeaderPhoneButton phone={phone} kind="outlined" page onClick={close} />
-                      </span>
-                    )}
-                  </>
-                )}
-                {button && <Buttons buttons={[button]} onClick={close} />}
+            {children && (
+              <div className="mo-navigation-drawer__actions" onClick={close}>
+                {children}
               </div>
             )}
           </NavigationDrawer>
