@@ -10,6 +10,7 @@ import NavigationRail, {
   NavigationRailHeadline,
   NavigationRailItem,
   NavigationRailSection,
+  type NavigationRailSide,
 } from '@theme/ui/NavigationRail';
 
 const wideQuery = atLeast('expanded');
@@ -34,6 +35,7 @@ export default function NavigationSidebar({
   entries,
   nesting = 'DrillDown',
   menuLabel,
+  side = 'leading',
   header,
   footer,
 }: {
@@ -42,6 +44,7 @@ export default function NavigationSidebar({
   entries: NavigationEntry[];
   nesting?: NavigationNesting;
   menuLabel: string;
+  side?: NavigationRailSide;
   header?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -144,20 +147,23 @@ export default function NavigationSidebar({
     );
 
   const inLevel = !!drilled;
+  const menuButton = (
+    <button
+      ref={opener}
+      type="button"
+      className={iconButtonClass('standard')}
+      aria-label={menuLabel}
+      aria-expanded={menuOpen}
+      aria-controls={id}
+      hidden={menuOpen}
+      onClick={() => setMenuOpen(true)}
+    >
+      <Svg name="menu" size={24} />
+    </button>
+  );
   return (
     <>
-      <button
-        ref={opener}
-        type="button"
-        className={iconButtonClass('standard')}
-        aria-label={menuLabel}
-        aria-expanded={menuOpen}
-        aria-controls={id}
-        hidden={menuOpen}
-        onClick={() => setMenuOpen(true)}
-      >
-        <Svg name="menu" size={24} />
-      </button>
+      {menuButton}
       <NavigationRail
         id={id}
         ref={nav}
@@ -165,6 +171,7 @@ export default function NavigationSidebar({
         menuLabel={menuLabel}
         expanded={menuOpen}
         expandedBehavior="hide"
+        side={side}
         modality={wide ? 'standard' : 'modal'}
         onExpandedChange={setMenuOpen}
         onClick={(event: MouseEvent<HTMLElement>) => {

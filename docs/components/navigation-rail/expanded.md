@@ -61,6 +61,7 @@ The expanded navigation rail is also a block, the navigation sidebar, which show
 - **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
 - **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
+- **Side:** `side` is `Leading` or `Trailing`, and without it `Leading`. The sidebar's modal opens from that edge, its menu button sits on it, and the layout puts the block there. The value is Morpheme's choice, in the layout's leading and trailing, so it mirrors in right-to-left languages
 - **Look:** the same markup and tokens as above
 
 The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
@@ -71,7 +72,8 @@ The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
   "@id": "menu-aside",
   "componentType": "NavigationSidebar",
   "source": "site:menu",
-  "nesting": "FoldOut"
+  "nesting": "FoldOut",
+  "side": "Trailing"
 }
 ```
 

@@ -21,6 +21,7 @@ The main menu is a global. Store these names and values exactly. The site, theme
 | `tabs` | Menu | Text | No | `Header` or `Rail`: where the top-level items show as tabs, with each one's `hasPart` as the list below. Without it, there are no tabs. See [Nesting and tabs](overview.md#nesting-and-tabs) |
 | `breakpoints` | Menu | Object | No | The changes from a breakpoint upward. A change can set `nesting`, `tabs`, and `openFrom`. Compact is the base |
 | `openFrom` | Menu | Text | No | `Left` or `Right`: the side the modal rail opens from on a compact window. Without it, `Left` |
+| `side` | Navigation sidebar block | Text | No | `Leading` or `Trailing`: the edge the sidebar sits on, with its modal and its menu button. Without it, `Leading`. See [Expanded navigation rail](expanded.md#as-a-block) |
 
 See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
