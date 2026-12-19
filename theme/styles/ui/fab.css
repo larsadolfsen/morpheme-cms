@@ -282,14 +282,19 @@
     }
   }
 
-  /* The page's FAB ([data-fab]: a site's call to action, the editor's create button): fixed at the window's trailing edge, a margin
-     above the bottom edge or above a bar that stays there (--mo-comp-fab-clearance-bottom). */
   [data-fab] {
     --mo-comp-fab-safe-end: env(safe-area-inset-right);
     position: fixed;
-    inset-inline-end: calc(var(--mo-comp-fab-end-offset, 0px) + max(var(--mo-comp-fab-margin), var(--mo-comp-fab-safe-end)));
-    bottom: calc(var(--mo-comp-fab-margin) + max(env(safe-area-inset-bottom), var(--mo-comp-fab-clearance-bottom, 0px)));
+    inset-inline-end: calc(var(--mo-comp-fab-end-offset, 0px) + max(var(--mo-ref-space-200), var(--mo-comp-fab-safe-end)));
+    bottom: env(safe-area-inset-bottom);
+    margin-block-end: var(--mo-ref-space-200);
     z-index: 30;
+  }
+  @media (width >= 37.5rem) {
+    [data-fab] {
+      inset-inline-end: calc(var(--mo-comp-fab-end-offset, 0px) + max(var(--mo-ref-space-300), var(--mo-comp-fab-safe-end)));
+      margin-block-end: var(--mo-ref-space-300);
+    }
   }
   [data-fab]:dir(rtl) {
     --mo-comp-fab-safe-end: env(safe-area-inset-left);

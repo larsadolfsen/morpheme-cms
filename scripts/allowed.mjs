@@ -1037,7 +1037,6 @@ export const customTokens = [
   { token: '--mo-comp-badge-anchor-inset', reason: 'Where the badge sits on its anchor; M3 prints the offsets on its specs page.' },
   { token: '--mo-comp-checkbox-offset', reason: "The checkbox's offset in its target; M3 prints it on the specs page." },
   { token: '--mo-comp-fab-primary-container-hover', reason: 'A hover colour; M3 uses a state layer.' },
-  { token: '--mo-comp-fab-room', reason: 'The room a FAB keeps at the screen edge.' },
   { token: '--mo-comp-grid-columns', reason: 'The columns of the staggered grid (docs/theme-grid.md).' },
   { token: '--mo-comp-icon-color', reason: "The colour of an icon in its part's context." },
   {
@@ -1088,16 +1087,6 @@ export const customTokens = [
 ];
 
 export const customCompTokens = [
-  {
-    token: '--mo-comp-fab-margin',
-    reason:
-      "The page FAB's distance to the window's edge; M3 prints 16 dp (24 dp from medium) in its layout guidance, not as a FAB token. Leaving with the FAB revert (PR 1866).",
-  },
-  {
-    token: '--mo-comp-fab-room',
-    reason:
-      'The room the end of a footer row leaves for the page FAB: its size and both margins; M3 has no token for the space beside a FAB. Leaving with the FAB revert (PR 1866).',
-  },
   {
     token: '--mo-comp-skeleton-*',
     reason:

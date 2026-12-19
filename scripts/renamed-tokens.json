@@ -253,7 +253,6 @@
   "--mo-on-tertiary-fixed-variant": "--mo-sys-color-on-tertiary-fixed-variant",
   "--mo-scrim": "--mo-sys-color-scrim",
   "--mo-shadow": "--mo-sys-color-shadow",
-  "--fab-room": "--mo-comp-fab-room",
   "--toolbar-standard-surface": "--mo-comp-toolbar-docked-container-color",
   "--toolbar-docked-line-width": "--mo-comp-toolbar-docked-line-width",
   "--toolbar-docked-backdrop": "--mo-comp-toolbar-docked-backdrop",
