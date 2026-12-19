@@ -9,6 +9,13 @@ if (!folder) {
 }
 const { storage, gateway } = openSiteStorage(process.cwd());
 await storage.setup();
-const count = await importDocuments(gateway, resolve(folder));
-storage.close();
-console.log(`${count} documents saved from ${folder}`);
+try {
+  const { count, notes } = await importDocuments(gateway, resolve(folder));
+  for (const note of notes) console.log(note);
+  console.log(`${count} documents saved from ${folder}`);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  storage.close();
+}
