@@ -9,11 +9,11 @@
     inset-block-start: 0;
     z-index: 43;
   }
-  /* The header's scrollBehavior (header.json, docs/components/app-bar/overview.md#scroll-behavior): Static scrolls away with the page; HideOnScroll slides
+  /* The header's scrollBehavior (header.json, docs/components/app-bar/overview.md#scroll-behavior): Static scrolls away with the page (relative, not static, so its z-index and the menus that open from it stay above the page); HideOnScroll slides
      out while the page scrolls down and back when it scrolls up, by the root's scroll-state query that fab.css sets up (where it is not known the header
      stays, as the FAB does). With reduced motion it changes at once. */
   .mo-header[data-scroll-behavior='Static'] {
-    position: static;
+    position: relative;
   }
   @supports (container-type: scroll-state) {
     @media (prefers-reduced-motion: no-preference) {

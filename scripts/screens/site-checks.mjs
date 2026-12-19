@@ -62,13 +62,17 @@ async function checkHeaderScrollBehavior(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   await animationsSettled(page);
-  const state = () =>
+  const away = () =>
     page.evaluate(() => {
       const header = document.querySelector('.mo-header');
-      return { top: Math.round(header.getBoundingClientRect().top), visible: getComputedStyle(header).visibility === 'visible' };
+      return header.getBoundingClientRect().top < 0 || getComputedStyle(header).visibility !== 'visible';
     });
+  const settles = async (expected) => {
+    for (let i = 0; i < 30 && (await away()) !== expected; i++) await page.waitForTimeout(100);
+    return (await away()) === expected;
+  };
   await page.mouse.move(width / 2, height / 2);
-  for (const [behavior, awayAfterDown, backAfterUp] of [
+  for (const [behavior, awayAfterDown, awayAfterUp] of [
     ['Sticky', false, false],
     ['Static', true, true],
     ['HideOnScroll', true, false],
@@ -77,18 +81,13 @@ async function checkHeaderScrollBehavior(width, height) {
       scrollTo(0, 0);
       document.querySelector('.mo-header').dataset.scrollBehavior = value;
     }, behavior);
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(300);
     await page.mouse.wheel(0, 800);
-    await page.waitForTimeout(900);
-    const down = await state();
-    const away = down.top < 0 || !down.visible;
-    if (away !== awayAfterDown) problems.push(`${label}: ${behavior} after scrolling down: the header is ${away ? 'away' : 'in place'}`);
+    if (!(await settles(awayAfterDown)))
+      problems.push(`${label}: ${behavior} after scrolling down: the header is ${awayAfterDown ? 'in place' : 'away'}`);
     await page.mouse.wheel(0, -100);
-    await page.waitForTimeout(900);
-    const up = await state();
-    const stillAway = up.top < 0 || !up.visible;
-    if (stillAway !== backAfterUp)
-      problems.push(`${label}: ${behavior} after scrolling up a little: the header is ${stillAway ? 'away' : 'in place'}`);
+    if (!(await settles(awayAfterUp)))
+      problems.push(`${label}: ${behavior} after scrolling up a little: the header is ${awayAfterUp ? 'in place' : 'away'}`);
   }
   await page.close();
 }

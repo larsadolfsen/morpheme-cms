@@ -155,7 +155,11 @@ export function swapHeader(doc, draft, theme) {
     doc.querySelector('.mo-top-app-bar__reading')?.remove();
     if (draft.readingProgress && theme.readingProgress) part(doc, 'header')?.append(fromHtml(doc, theme.readingProgress));
   }
-  if (draft.scrollBehavior) part(doc, 'header')?.setAttribute('data-scroll-behavior', draft.scrollBehavior);
+  if (draft.scrollBehavior) {
+    part(doc, 'header')?.setAttribute('data-scroll-behavior', draft.scrollBehavior);
+    const view = doc.defaultView;
+    view?.dispatchEvent(new view.Event('scroll'));
+  }
   if (draft.search !== undefined && theme.search !== undefined) part(doc, 'header-search')?.replaceWith(fromHtml(doc, theme.search));
   if (draft.cta && theme.cta !== undefined) part(doc, 'header-cta')?.replaceWith(fromHtml(doc, theme.cta));
   if (draft.menuSide && menu?.isConnected && menu.parentElement) {
