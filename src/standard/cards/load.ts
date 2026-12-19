@@ -3,6 +3,7 @@ import { videoOf } from '../../../lib/video-id.mjs';
 import { imageOf } from '../load';
 import type { Load } from '../view';
 import { loadButtons } from '../buttons/load';
+import { columnSpanOf } from '../columnSpan';
 import shared from './shared';
 import { cardsOf, DEFAULT_RATIO, ratioProp, type CardsView, type LinkCardProps } from './view';
 
@@ -22,5 +23,6 @@ export const load: Load<CardsView> = async (props, { texts }) => ({
   design: props.design || undefined,
   color: props.design === 'filled' ? props.color || undefined : undefined,
   more: texts.more ?? shared.values.more,
+  ...columnSpanOf(props),
   items: await loadCards(props.items ?? [], props.media, ratioProp(props)),
 });

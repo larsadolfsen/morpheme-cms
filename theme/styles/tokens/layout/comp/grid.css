@@ -6,3 +6,28 @@
     --mo-comp-grid-gap: var(--mo-ref-space-200);
   }
 }
+
+@layer utilities {
+  .mo-body {
+    --mo-comp-grid-columns: 4;
+  }
+  @media (width >= 37.5rem) {
+    .mo-body {
+      --mo-comp-grid-columns: 8;
+    }
+    .mo-page__text.mo-has-side {
+      --mo-comp-grid-columns: 4;
+    }
+  }
+  @media (width >= 75rem) {
+    .mo-body {
+      --mo-comp-grid-columns: 12;
+    }
+    .mo-page__text.mo-has-side {
+      --mo-comp-grid-columns: 8;
+    }
+  }
+  .mo-page__side {
+    --mo-comp-grid-columns: 4;
+  }
+}

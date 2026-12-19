@@ -310,14 +310,6 @@
       letter-spacing: var(--mo-sys-typescale-display-medium-tracking);
     }
   }
-  /* Cards placed in the page's full width (a front-page section, PageBlock.astro): three in a row on a computer, as
-   there is room for (in the text, two). */
-  @media (width >= 52.5rem) {
-    .mo-placed-block .mo-block-cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
   /* The mark before the name on a testimonial (the standard block's card): a small dot in the accent, which the standard
    theme's own look (global.css) makes an avatar with the initial. Another mark (e.g. a logo) is that
    theme's own (its global.css), not the standard theme's. */
