@@ -5,7 +5,7 @@ A breakpoint is a width where a layout changes, and Morpheme has five: compact, 
 - Design for breakpoints, not for devices
 - Compact is the base, and each change holds for every larger breakpoint
 - At each step ask what to reveal, divide, resize, reposition, and swap
-- Layouts and navigation follow the width of the window, and a block's contents follow the width of its pane
+- The page frame and navigation follow the width of the window, and a block's options, items, and columns follow the width of its pane
 - A block, the header, the footer, the supporting pane, and the menu each have `breakpoints`
 
 ## The five breakpoints
@@ -26,13 +26,14 @@ The five widths are the same everywhere, and what they measure depends on what c
 
 | What changes | Measured width | Written as |
 | :--- | :--- | :--- |
-| A layout: its panes, bars, and rails | The window | `@media (width ...)` |
+| The page frame: its panes, bars, and rails | The window | `@media (width ...)` |
 | Navigation: the navigation bar and the navigation rail | The window | `@media (width ...)` |
-| The contents of a block: its `componentType`, `columnSpan`, and other `breakpoints` fields | The pane that holds the block | `@container (inline-size ...)` |
+| A block's options: `componentType` and the other `breakpoints` fields | The pane that holds the block | `@container (inline-size ...)` |
+| A block's items and their columns: `columnSpan` | The pane that holds the block | `@container (inline-size ...)` |
 
-A block's contents follow the width of its pane, because a pane can be narrower than the window. A card grid in a supporting pane on a large window then changes as it would on a phone, and the same block changes the same way in the main pane and in the supporting pane. The pane declares the container and a block reads the nearest one. See [Adaptive design](../layout-overview/adaptive-design.md#inside-a-component) for the code.
+A block follows the width of its pane, because a pane can be narrower than the window. A supporting pane on a large window is a compact pane, so a card block there has the same options and the same columns as on a phone, like one or two cards per row. The same block changes the same way in the main pane and in the supporting pane. The pane declares the container and a block reads the nearest one. See [Adaptive design](../layout-overview/adaptive-design.md#inside-a-component) for the code.
 
-Reading the pane's width is Morpheme's choice. Material 3 sets its breakpoints on the window only, and Morpheme reuses its five widths for the pane. Two things still follow the window: the layout and navigation changes above, and the size an image loads at. `srcset` and `sizes` can't read a container, so see [Media](../../../develop/media.md) for how `columnSpan` sets them.
+Reading the pane's width is Morpheme's choice. Material 3 sets its breakpoints on the window only, and Morpheme reuses its five widths for the pane. Two things still follow the window: the page frame and navigation above, and the size an image loads at. `srcset` and `sizes` can't read a container, so see [Media](../../../develop/media.md) for how `columnSpan` sets them.
 
 ## What changes at each breakpoint
 
@@ -92,7 +93,7 @@ The data stays the same, because every component reads the same entries.
 
 ## Header, footer, and supporting pane
 
-The header, footer, and supporting pane globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Their breakpoints are the window's, because they are part of the layout and its navigation. The blocks inside them follow their own pane. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that breakpoint up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
+The header, footer, and supporting pane globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Their breakpoints are the window's, because they are part of the page frame and its navigation. The blocks inside them follow their own pane. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that breakpoint up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
 
 ```json
 {

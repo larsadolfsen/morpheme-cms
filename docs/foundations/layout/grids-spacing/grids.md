@@ -16,7 +16,7 @@ The layout grid has 4 columns on compact, 8 on medium and expanded, and 12 on la
 
 ## Column span
 
-Most components place their entries on the column grid. `columnSpan` sets how many grid columns each entry is wide, and the number of entries in a row follows from it:
+Most components place their entries on the column grid. `columnSpan` sets how many grid columns each entry is wide, and the number of entries in a row follows from it. The columns are those of the pane that holds the block, counted at the pane's width, so a block in a side pane on a large window has the 4 columns of compact:
 
 | `columnSpan` | Compact (4) | Medium and expanded (8) | Large and extra-large (12) |
 | :--- | :--- | :--- | :--- |
@@ -69,7 +69,6 @@ A block of cards that spans 4 columns, so it shows one per row on compact and tw
 ## What's missing
 
 - The names of the tokens and classes for the grid's columns, margin, and spacer
-- Whether the grid reads the pane's width or the window's, because a pane beside a supporting pane is narrower than the window
 
 ## Open questions
 
