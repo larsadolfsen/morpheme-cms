@@ -163,7 +163,7 @@ export default function NavigationSidebar({
   );
   return (
     <>
-      {side === 'leading' && menuButton}
+      {menuButton}
       <NavigationRail
         id={id}
         ref={nav}
@@ -197,7 +197,6 @@ export default function NavigationSidebar({
         {inLevel ? listed(drilled.hasPart ?? [], 1) : listed(entries, 0)}
         {!inLevel && footer}
       </NavigationRail>
-      {side === 'trailing' && menuButton}
     </>
   );
 }
