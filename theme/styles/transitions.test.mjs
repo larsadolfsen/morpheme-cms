@@ -10,7 +10,7 @@ import {
   transitionTypeScript,
   transitionsReduced,
 } from '../ui/transitions.ts';
-import { SPRINGS, motionCss, springCss } from '../../lib/motion.ts';
+import { DEFAULT_SCHEME, SPRINGS, motionCss, schemeInUse, springCss } from '../../lib/motion.ts';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const css = read('./transitions.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -167,6 +167,31 @@ test('no cross-fade of the browser is left: its token and its rule are gone', ()
   for (const file of ['./site-page.css', './transitions.css', './tokens/base/sys.css']) {
     assert.ok(!/page-fade/.test(read(file)), `${file} has no page-fade`);
   }
+});
+
+test("a site with no chosen scheme uses its theme's, then the base theme's, then expressive", () => {
+  assert.equal(schemeInUse('calm', 'standard', 'standard'), 'calm');
+  assert.equal(schemeInUse(undefined, 'standard', 'calm'), 'standard');
+  assert.equal(schemeInUse(undefined, undefined, 'calm'), 'calm');
+  assert.equal(schemeInUse(undefined, undefined, undefined), 'expressive');
+});
+
+test('without motionCss the springs are exactly what the default scheme writes', () => {
+  const css = motionCss(DEFAULT_SCHEME);
+  const written = new Map(
+    css
+      .slice(0, css.indexOf('}'))
+      .matchAll(/(--mo-sys-motion-spring-[a-z-]+):([^;]+);/g)
+      .map((m) => [m[1], m[2]]),
+  );
+  const fallback = new Map(
+    read('./tokens/blocks/sys.css')
+      .matchAll(/(--mo-sys-motion-spring-[a-z-]+):\s*([^;]+);/g)
+      .map((m) => [m[1], m[2]]),
+  );
+  assert.equal(written.size, 12);
+  const bare = (map) => new Map([...map].map(([name, value]) => [name, value.replace(/\s+/g, '')]));
+  assert.deepEqual(bare(fallback), bare(written));
 });
 
 test('an expressive site slides its pages on the standard scheme springs; no other scheme and no fade needs it', () => {

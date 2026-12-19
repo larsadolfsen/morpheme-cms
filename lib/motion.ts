@@ -2,7 +2,7 @@ import { MOTION_SCHEMES } from './motion-schemes.mjs';
 
 export { MOTION_SCHEMES };
 export type MotionScheme = (typeof MOTION_SCHEMES)[number];
-export const DEFAULT_SCHEME: MotionScheme = 'standard';
+export const DEFAULT_SCHEME: MotionScheme = 'expressive';
 
 export const MOTION_KINDS = ['spatial', 'effects'] as const;
 export type MotionKind = (typeof MOTION_KINDS)[number];
