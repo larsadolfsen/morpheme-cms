@@ -57,6 +57,10 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 A bar takes its on-scroll color from the [on scroll](../../develop/behaviors/on-scroll.md) behavior, which sets `data-stuck` on the bar while the page is scrolled. In a React component, pass `trackScroll` to the app bar, and in a script call `trackOnScroll(bar)`. The tokens that set the color, line, and elevation are on each variant's page.
 
+## Scroll behavior
+
+In a React component, pass `scrollBehavior` (`Sticky`, `Static`, or `HideOnScroll`) to the app bar. It sets `data-scroll-behavior` on the bar, and the app bar's styles do the rest, so the same value works in a site's header and anywhere else a bar stands. A bar without it is placed by its screen. See [Scroll behavior](overview.md#scroll-behavior) for what each value does.
+
 ## Use the app bar in a theme
 
 A theme changes the app bar by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
