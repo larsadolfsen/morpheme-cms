@@ -15,7 +15,7 @@ A page's blocks, the header, the menu, the supporting pane, and the footer are s
 | Term | In Morpheme |
 | :--- | :--- |
 | [Window](parts-of-layout.md#windows) | The browser window or the frame a site is shown in |
-| [Breakpoint](../breakpoints/overview.md) | A window width where the layout changes. Material 3 renamed window size classes to breakpoints, and Morpheme uses the new name |
+| [Breakpoint](../breakpoints/overview.md) | A width where the layout changes. Material 3 renamed window size classes to breakpoints, and Morpheme uses the new name |
 | [Grid](../grids-spacing/grids.md) | The columns every pane and block is placed on |
 | [Scaffold](../scaffold/overview.md) | The page frame: bars, rails, and panes |
 | [Bar](../scaffold/bars.md) | The app bar at the top, the optional navigation bar at the bottom |
