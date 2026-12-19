@@ -1014,7 +1014,21 @@ export const customTokens = [
   },
   { token: '--mo-sys-density*', reason: 'The density setting; M3 has density as a rule, not as a token.' },
   { token: '--mo-sys-motion-spring-*', reason: 'Spring easing and duration pairs; M3 prints the physics, not tokens named this way.' },
-  { token: '--mo-sys-motion-ease*', reason: "Easing curves of the theme; M3's tokens are md.sys.motion.easing.*." },
+  { token: '--mo-sys-motion-ease', reason: "The default spatial spring's curve alone, written by lib/motion.ts; M3 has no token of it." },
+  {
+    token: '--mo-sys-motion-ease-quick',
+    reason: "The default effects spring's curve alone, written by lib/motion.ts; M3 has no token of it.",
+  },
+  {
+    token: '--mo-sys-motion-easing-*',
+    reason:
+      "M3's md.sys.motion.easing.* tokens, printed on m3.material.io/styles/motion/easing-and-duration/tokens-specs; scripts/m3-tokens holds only the springs.",
+  },
+  {
+    token: '--mo-sys-motion-duration-*',
+    reason:
+      "M3's md.sys.motion.duration.* tokens, printed on m3.material.io/styles/motion/easing-and-duration/tokens-specs; scripts/m3-tokens holds only the springs.",
+  },
   { token: '--mo-sys-ease*', reason: 'An easing curve of the theme.' },
   { token: '--mo-sys-default-transition-*', reason: "The theme's default transition." },
   { token: '--mo-sys-grid-*', reason: "The layout grid's margin, gutter and columns: M3 prints them as a table, not tokens." },

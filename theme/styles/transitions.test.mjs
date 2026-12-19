@@ -169,6 +169,22 @@ test('no cross-fade of the browser is left: its token and its rule are gone', ()
   }
 });
 
+test('without motionCss the springs are exactly what the standard scheme writes', () => {
+  const written = new Map(
+    motionCss('standard')
+      .matchAll(/(--mo-sys-motion-spring-[a-z-]+):([^;]+);/g)
+      .map((m) => [m[1], m[2]]),
+  );
+  const fallback = new Map(
+    read('./tokens/blocks/sys.css')
+      .matchAll(/(--mo-sys-motion-spring-[a-z-]+):\s*([^;]+);/g)
+      .map((m) => [m[1], m[2]]),
+  );
+  assert.equal(written.size, 12);
+  const bare = (map) => new Map([...map].map(([name, value]) => [name, value.replace(/\s+/g, '')]));
+  assert.deepEqual(bare(fallback), bare(written));
+});
+
 test('an expressive site slides its pages on the standard scheme springs; no other scheme and no fade needs it', () => {
   const standard = springCss(SPRINGS.standard.spatial.slow);
   const expressive = motionCss('expressive');
