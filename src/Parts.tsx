@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import EditorFooter from './EditorFooter';
 import { MainDrawerSample } from './MainDrawerParts';
+import { NavigationSidebarSample } from './NavigationSidebarSample';
 import { Example, Part, PartGroup, PartsShown, useGrouped, useSearched } from './PartsShown';
 import {
   EmptyNote,
@@ -684,6 +685,10 @@ export default function Parts({ env }: { env: Env }) {
 
             <Part name="MainDrawer, MainDrawerSection, MainDrawerItem, MenuButton" use={use.mainDrawer}>
               <MainDrawerSample />
+            </Part>
+
+            <Part name="NavigationSidebar" use={use.navigationSidebar}>
+              <NavigationSidebarSample />
             </Part>
 
             <Part name="EditorFooter" use={use.editorFooter}>

@@ -9,6 +9,7 @@ import { focusFirstRailItem, handleRailKey } from './navigationRailControl';
 
 export type NavigationRailModality = 'standard' | 'modal';
 export type NavigationRailExpandedBehavior = 'collapse' | 'hide';
+export type NavigationRailSide = 'leading' | 'trailing';
 
 export const navigationRailClass = 'mo-nav-rail';
 export const navigationRailItemClass = 'mo-nav-rail__item';
@@ -16,8 +17,14 @@ export const navigationRailItemClass = 'mo-nav-rail__item';
 export const navigationRailClasses = (
   modality: NavigationRailModality = 'standard',
   expandedBehavior: NavigationRailExpandedBehavior = 'collapse',
+  side: NavigationRailSide = 'leading',
 ) =>
-  [navigationRailClass, modality === 'modal' && 'mo-nav-rail__modal', expandedBehavior === 'hide' && 'mo-nav-rail__hide']
+  [
+    navigationRailClass,
+    modality === 'modal' && 'mo-nav-rail__modal',
+    expandedBehavior === 'hide' && 'mo-nav-rail__hide',
+    side === 'trailing' && 'mo-nav-rail--trailing',
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -30,10 +37,12 @@ export default function NavigationRail({
   expanded,
   modality = 'standard',
   expandedBehavior = 'collapse',
+  side = 'leading',
   fab,
   fabSlot,
   header,
   scrim = true,
+  ref,
   onExpandedChange,
   onKeyDown,
   className,
@@ -46,10 +55,12 @@ export default function NavigationRail({
   expanded?: boolean;
   modality?: NavigationRailModality;
   expandedBehavior?: NavigationRailExpandedBehavior;
+  side?: NavigationRailSide;
   fab?: { icon: string; label: string; href?: string } & Record<string, unknown>;
   fabSlot?: Ref<HTMLDivElement>;
   header?: ReactNode;
   scrim?: boolean;
+  ref?: Ref<HTMLElement>;
   onExpandedChange?: (expanded: boolean) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   className?: string;
@@ -65,9 +76,13 @@ export default function NavigationRail({
   }, [modalOpen]);
   const rail = (
     <nav
-      ref={nav}
+      ref={(el) => {
+        nav.current = el;
+        if (typeof ref === 'function') ref(el);
+        else if (ref) ref.current = el;
+      }}
       aria-label={label}
-      className={[navigationRailClasses(modality, expandedBehavior), className].filter(Boolean).join(' ')}
+      className={[navigationRailClasses(modality, expandedBehavior, side), className].filter(Boolean).join(' ')}
       data-navigation-rail=""
       data-expanded={expanded || undefined}
       onKeyDown={(event) => {
