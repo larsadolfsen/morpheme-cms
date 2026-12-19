@@ -1014,10 +1014,13 @@ export const customTokens = [
   },
   { token: '--mo-sys-density*', reason: 'The density setting; M3 has density as a rule, not as a token.' },
   { token: '--mo-sys-motion-spring-*', reason: 'Spring easing and duration pairs; M3 prints the physics, not tokens named this way.' },
-  { token: '--mo-sys-motion-ease', reason: "The default spatial spring's curve alone, written by lib/motion.ts; M3 has no token of it." },
+  {
+    token: '--mo-sys-motion-ease',
+    reason: "The default spatial spring's curve alone, written at runtime by lib/motion.ts; M3 has no token of it.",
+  },
   {
     token: '--mo-sys-motion-ease-quick',
-    reason: "The default effects spring's curve alone, written by lib/motion.ts; M3 has no token of it.",
+    reason: "The default effects spring's curve alone, written at runtime by lib/motion.ts; M3 has no token of it.",
   },
   {
     token: '--mo-sys-motion-easing-*',

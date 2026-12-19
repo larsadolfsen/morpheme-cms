@@ -49,7 +49,7 @@
     --mo-sys-motion-spring-fast-spatial-duration … --mo-sys-motion-spring-slow-effects-duration   each one's duration alone, for what must last as
                        long as it (a visibility that waits for it, a display … allow-discrete)
     --mo-sys-motion-ease, --mo-sys-motion-ease-quick   the default spatial and effects curves alone, for a duration of one's own
-  Without them (a page without Base.astro's <head>), the values below: exactly what the standard scheme writes.
+  Without them (a page without Base.astro's <head>), the springs below: exactly what the standard scheme writes. The two curves alone are written only with them.
   Material 3's easing and duration tokens are here as well, for a transition that is not a spring:
     --mo-sys-motion-easing-emphasized, …-emphasized-decelerate, …-emphasized-accelerate, --mo-sys-motion-easing-standard, …-standard-decelerate, …-standard-accelerate
     --mo-sys-motion-duration-short1 … -short4 (50-200ms), -medium1 … -medium4 (250-400ms), -long1 … -long4 (450-600ms), -extra-long1 … -extra-long4 (700-1000ms)
