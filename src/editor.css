@@ -76,9 +76,13 @@
 
 /* The text field (MarkdownEditor.tsx). The rest of the editor uses the theme's parts and its own rules. */
 .mo-editor-text .ProseMirror {
-  container: pane / inline-size;
   min-height: 50dvh;
   outline: none;
+}
+@media (width >= 37.5rem) {
+  .mo-editor-text .ProseMirror {
+    --mo-comp-grid-columns: 8;
+  }
 }
 
 /* The text typed in place has no frame of its own: the focus is shown on what has it, the section the cursor is in (data-section-focus,

@@ -271,10 +271,10 @@
     gap: var(--mo-comp-card-gap);
     padding: 0;
     list-style: none;
-    grid-template-columns: repeat(var(--mo-comp-grid-columns), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--mo-comp-grid-columns, 4), minmax(0, 1fr));
   }
   .mo-block-cards > li {
-    grid-column: span min(4, var(--mo-comp-grid-columns));
+    grid-column: span min(4, var(--mo-comp-grid-columns, 4));
   }
   .mo-block-cards__card {
     display: flex;

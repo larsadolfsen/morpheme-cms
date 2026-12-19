@@ -42,32 +42,33 @@ test('the theme draws the setting as data-columns="one" on the list, and the CSS
   assert.match(css, /:not\(\[data-columns='one'\]\)/);
 });
 
-test('Cards has the setting Items per row (columnSpan), the view carries it, and the grid counts the pane’s columns', () => {
+test('Cards has the setting Items per row (columnSpan), the view carries it, and the grid is the columns the pane covers', () => {
   assert.match(read('./cards/index.tsx'), /columnSpanField\(\)/);
   for (const f of ['view.ts', 'load.ts']) assert.match(read(`./cards/${f}`), /\.\.\.columnSpanOf\(props\)/, `cards/${f}`);
   const span = read('./columnSpan.ts');
   assert.match(span, /options: \[\s*\{ label: '1', value: '4' \},\s*\{ label: '2', value: '2' \}/);
   const theme = '../../theme';
   const cards = read(`${theme}/blocks/cards/LinkCards.tsx`);
-  assert.match(cards, /span min\(\$\{span\}, var\(--mo-comp-grid-columns\)\)/, 'never wider than the grid');
+  assert.match(cards, /span min\(\$\{span\}, var\(--mo-comp-grid-columns, 4\)\)/, 'never wider than the grid');
   assert.match(cards, /style=\{columnSpanStyle\(columnSpan\)\}/);
   const css = read(`${theme}/styles/cards.css`);
   assert.match(
     css,
-    /\.mo-block-cards > li \{\s*grid-column: span min\(4, var\(--mo-comp-grid-columns\)\);/,
+    /\.mo-block-cards > li \{\s*grid-column: span min\(4, var\(--mo-comp-grid-columns, 4\)\);/,
     'a card is 4 columns by default',
   );
-  const tokens = read(`${theme}/styles/tokens/blocks/comp/grid.css`);
-  for (const [width, columns] of [
-    ['37.5rem', 8],
-    ['75rem', 12],
-  ])
+  const grid = read(`${theme}/styles/tokens/layout/comp/grid.css`);
+  for (const [width, all, beside] of [
+    ['37.5rem', 8, 4],
+    ['75rem', 12, 8],
+  ]) {
+    const rule = grid.match(new RegExp(`@media \\(width >= ${width}\\) \\{([\\s\\S]*?)\\n  \\}\\n`))[1];
+    assert.match(rule, new RegExp(`:root \\{\\s*--mo-comp-grid-columns: ${all};`), `${width}: the window's columns`);
     assert.match(
-      tokens,
-      new RegExp(`@container pane \\(width >= ${width}\\) \\{\\s*\\.mo-block-cards \\{\\s*--mo-comp-grid-columns: ${columns};`),
+      rule,
+      new RegExp(`\\.mo-page__text\\.mo-has-side \\{\\s*--mo-comp-grid-columns: ${beside};`),
+      `${width}: the text beside a column`,
     );
-  assert.match(
-    read(`${theme}/styles/site-page.css`),
-    /\.mo-page__text,\s*\.mo-page__side,\s*\.mo-placed-block \{\s*container: pane \/ inline-size;/,
-  );
+  }
+  assert.match(grid, /\.mo-page__side \{\s*--mo-comp-grid-columns: 4;/);
 });
