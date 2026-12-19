@@ -63,7 +63,7 @@ test('Cards has the setting Items per row (columnSpan), the view carries it, and
     ['75rem', 12, 8],
   ]) {
     const rule = grid.match(new RegExp(`@media \\(width >= ${width}\\) \\{([\\s\\S]*?)\\n  \\}\\n`))[1];
-    assert.match(rule, new RegExp(`:root \\{\\s*--mo-comp-grid-columns: ${all};`), `${width}: the window's columns`);
+    assert.match(rule, new RegExp(`\\.mo-body \\{\\s*--mo-comp-grid-columns: ${all};`), `${width}: the window's columns`);
     assert.match(
       rule,
       new RegExp(`\\.mo-page__text\\.mo-has-side \\{\\s*--mo-comp-grid-columns: ${beside};`),

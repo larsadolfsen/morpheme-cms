@@ -8,11 +8,11 @@
 }
 
 @layer utilities {
-  :root {
+  .mo-body {
     --mo-comp-grid-columns: 4;
   }
   @media (width >= 37.5rem) {
-    :root {
+    .mo-body {
       --mo-comp-grid-columns: 8;
     }
     .mo-page__text.mo-has-side {
@@ -20,7 +20,7 @@
     }
   }
   @media (width >= 75rem) {
-    :root {
+    .mo-body {
       --mo-comp-grid-columns: 12;
     }
     .mo-page__text.mo-has-side {
