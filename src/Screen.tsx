@@ -313,9 +313,9 @@ export default function Screen<T extends string>({
               children
             )}
           </div>
-          <EditorFooter />
         </main>
       </div>
+      <EditorFooter />
     </div>
   );
 }
