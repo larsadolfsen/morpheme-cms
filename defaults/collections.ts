@@ -768,6 +768,19 @@ export const collections: Collection[] = [
         optional: true,
         fields: [
           {
+            name: 'componentType',
+            label: 'App bar',
+            type: 'select',
+            default: 'SmallAppBar',
+            options: [
+              { label: 'Small', value: 'SmallAppBar' },
+              { label: 'Medium flexible', value: 'MediumFlexibleAppBar' },
+              { label: 'Large flexible', value: 'LargeFlexibleAppBar' },
+              { label: 'Search', value: 'SearchAppBar' },
+            ],
+            hint: 'Small keeps the menu items in the bar. The others have the menu button at every width.',
+          },
+          {
             name: 'text',
             label: 'Search and buttons',
             type: 'markdown',

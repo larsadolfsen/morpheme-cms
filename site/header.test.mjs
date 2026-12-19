@@ -4,6 +4,7 @@ import { headerBlocks, headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
+    componentType: 'SmallAppBar',
     text: '',
     menuSide: 'start',
     readingProgress: false,
@@ -36,6 +37,7 @@ test('wrong menu side', () => {
 
 test('wrong shapes', () => {
   assert.deepEqual(headerOf('x'), {
+    componentType: 'SmallAppBar',
     text: '',
     menuSide: 'start',
     readingProgress: false,
@@ -74,6 +76,17 @@ test('sortedNav sorts the sub-items in Danish order and keeps the items in order
 test('headerBlocks: the Search block lines apart from the buttons', () => {
   const search = '<div data-block="search" data-props="{}"></div>';
   const buttons = '<div data-block="buttons" data-props="{}"></div>';
-  assert.deepEqual(headerBlocks(`${search}\n\n${buttons}`), { search, actions: `\n${buttons}` });
-  assert.deepEqual(headerBlocks(''), { search: '', actions: '' });
+  assert.deepEqual(headerBlocks(`${search}\n\n${buttons}`), { search, searchLabel: '', actions: `\n${buttons}` });
+  assert.deepEqual(headerBlocks(''), { search: '', searchLabel: '', actions: '' });
+});
+
+test('componentType: the four app bars, Small otherwise', () => {
+  assert.equal(headerOf({ componentType: 'LargeFlexibleAppBar' }).componentType, 'LargeFlexibleAppBar');
+  assert.equal(headerOf({ componentType: 'SearchAppBar' }).componentType, 'SearchAppBar');
+  assert.equal(headerOf({ componentType: 'Big' }).componentType, 'SmallAppBar');
+});
+
+test('headerBlocks: the search label is the Search block name', () => {
+  const props = '{&quot;name&quot;:&quot;Find it&quot;,&quot;target&quot;:&quot;/search/?q={q}&quot;}';
+  assert.equal(headerBlocks(`<div data-block="search" data-props="${props}"></div>`).searchLabel, 'Find it');
 });
