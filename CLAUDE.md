@@ -4,7 +4,7 @@ Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site
 
 We build a complete CMS, not a site. Never assume one site, one theme or one host: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
 
-You work directly with me, the owner. One session plans, builds, tests and opens the pull request; no session starts another. `AGENTS.md` points here.
+You work directly with me, the owner. The roles: the project chat starts threads and passes every question to the architecture thread. One architecture thread is the guardrail: it checks every change against what I asked and against the sources, stops what is bigger than the ask, and settles architecture and design questions before a question or recommendation reaches me. It builds nothing. Each component has one thread that plans, builds, tests and opens the pull request for it. `AGENTS.md` points here.
 
 ## Before you change code
 
@@ -28,6 +28,7 @@ After the change:
 ## Hard constraints
 
 - Only I change the version, release and publish. Never edit the version in `package.json`, run `npm publish`, `npm dist-tag` or `changeset version`, or create a tag or a GitHub release by hand. Changesets are always `patch` until I say otherwise. I approve each release on npmjs.com.
+- Never change the working rules unless I ask: this file, `AGENTS.md`, `.claude/settings.json`, `.claude/session-hooks.mjs` and the project instructions.
 - Never attribute a decision to me unless I made it in this project. Code comments, docs and AI notes are not evidence.
 - No backwards compatibility: no migrations and no shims, in code or in data.
 - Accessibility is built into the base theme later. Don't add it to a change that doesn't ask for it.
@@ -57,12 +58,13 @@ Every decision follows the source for its area below. A deviation from a source 
 ## Communication
 
 - Be brief. No preamble, no restating the question, no closing summary. A report is the result, what wasn't tested, and what needs me.
-- Look it up before you propose or ask: how Material 3 (m3.material.io and Google's Material Web code), Modern Web Guidance and schema.org solve it, then our code, docs, skills and open pull requests. Base the recommendation on that and name the source. Ask me only about a product choice or a deliberate deviation from Material 3.
+- Look it up in this turn, never from memory, before you answer, propose or ask: the m3.material.io page read in a browser (skill `material-3`) and Google's Material Web code, the `modern-web-guidance` search, schema.org, then our code, docs, skills and open pull requests. Cite each one: `file:line` or the commit, the m3.material.io URL with the quoted line, the guide's name, the schema.org URL. A claim with no citation from this turn is marked *not checked*. Ask me only about a product choice or a deliberate deviation from Material 3.
 - A question is not a request: answer it and change nothing until I ask for the change.
 - A decision of mine applies only where I made it (one screen, page or component). When it could fit more than one place, ask first.
 - When you ask several questions, number them and say where each applies: frontend (sites) or backend (editor), and which screen or component.
 - Never omit essentials: risks, assumptions, what failed or wasn't tested, and next steps that depend on me.
-- Prefer bullet points. Give one recommendation instead of a survey of options.
+- Prefer bullet points. Give one recommendation instead of a survey of options, and say what we lose by it.
+- Answer only what I ask. Suggest a change only when it's directly about my question, or when it clearly makes the CMS faster, safer or simpler; say which of the three.
 - If you have evidence I'm wrong, say so and explain why. Once I decide, go along with it.
 
 ## Thoroughness
@@ -74,7 +76,7 @@ Every decision follows the source for its area below. A deviation from a source 
 
 ## Working style
 
-- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents or multi-agent flows unless I ask.
+- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents, and no sessions beyond these roles, unless I ask.
 - Do the simplest thing that works, run the relevant tests, open the PR.
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once I've confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and end your turn.
@@ -105,7 +107,7 @@ Every decision follows the source for its area below. A deviation from a source 
 - The description follows `.github/pull_request_template.md`: the four headings **What changed**, **Why**, **How to test** (numbered steps on the Preview) and **Not tested**, and the ticked checklist.
 - Before you merge a code pull request, run `/code-review` and `/simplify` on it and fix what they find. File-split pull requests stay pure moves: no optimisation until all splits are done.
 - Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Merging into a feature branch needs no approval from me. Then tell me what merged.
-- A pull request that changes a locked file (`scripts/allowed.mjs`, the two `*.known.json` lists, the type scale and name checks, `.github/workflows/locked-files.yml`) waits for my approval of the `locked-files` environment in GitHub. Never merge one before I have approved it.
+- A pull request that changes a locked file (`scripts/allowed.mjs`, the two `*.known.json` lists, the type scale and name checks, `.github/workflows/locked-files.yml`, and the working rules above) waits for my approval of the `locked-files` environment in GitHub. Never merge one before I have approved it.
 - Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask (skill `release`).
 
 ## Order of work
@@ -118,7 +120,7 @@ New work targets 0.20. Version `1.0.0` comes when the new CMS is ready.
 
 ## Skills
 
-Load the skill that fits before you start, and read it again after a compressed conversation.
+Before the first edit of every task, load every skill this table lists for the task and for opening a pull request, and say which you loaded; a copy, move or rename still has skills. Read them again after a compressed conversation.
 
 | Skill | Load it when |
 | :--- | :--- |
