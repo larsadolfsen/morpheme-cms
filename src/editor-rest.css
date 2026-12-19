@@ -304,8 +304,8 @@
     flex-direction: column;
   }
   .mo-editor-footer-spacing {
-    margin-block-start: auto;
-    padding: var(--mo-ref-space-300) var(--mo-sys-grid-margin);
+    margin-block-start: 0;
+    padding: var(--mo-ref-space-300) var(--mo-sys-grid-margin) calc(var(--mo-ref-space-300) + env(safe-area-inset-bottom));
   }
   .mo-editor-logo-link {
     display: flex;
