@@ -34,6 +34,7 @@ export default function NavigationRail({
   fabSlot,
   header,
   scrim = true,
+  ref,
   onExpandedChange,
   onKeyDown,
   className,
@@ -50,6 +51,7 @@ export default function NavigationRail({
   fabSlot?: Ref<HTMLDivElement>;
   header?: ReactNode;
   scrim?: boolean;
+  ref?: Ref<HTMLElement>;
   onExpandedChange?: (expanded: boolean) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   className?: string;
@@ -65,7 +67,11 @@ export default function NavigationRail({
   }, [modalOpen]);
   const rail = (
     <nav
-      ref={nav}
+      ref={(el) => {
+        nav.current = el;
+        if (typeof ref === 'function') ref(el);
+        else if (ref) ref.current = el;
+      }}
       aria-label={label}
       className={[navigationRailClasses(modality, expandedBehavior), className].filter(Boolean).join(' ')}
       data-navigation-rail=""
