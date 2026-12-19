@@ -63,7 +63,7 @@ A block that reveals, as JSON in the \`data\` column of its row:
   "@id": "b2k7",
   "componentType": "FilledCard",
   "scrollEffect": "Reveal",
-  "breakpoints": { "expanded": { "scrollEffect": "Parallax" } }
+  "breakpoints": { "large": { "scrollEffect": "Parallax" } }
 }
 \`\`\`
 
