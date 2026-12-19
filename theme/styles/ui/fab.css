@@ -323,7 +323,7 @@
           visibility var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration);
       }
     }
-    @container scroll-state((scrolled: block-end) and (scrollable: block-start)) {
+    @container scroll-state((scrolled: block-end) and (scrollable: block-start) and (scrollable: block-end)) {
       [data-fab] {
         opacity: 0;
         visibility: hidden;

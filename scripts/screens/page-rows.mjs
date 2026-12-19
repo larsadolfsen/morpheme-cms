@@ -810,10 +810,14 @@ async function checkFabAboveFooter(width) {
       continue;
     }
     await page.mouse.move(width / 2, 300);
-    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 600);
+    const range = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    while ((await page.evaluate(() => scrollY)) < range * 0.4) await page.mouse.wheel(0, 100);
     await page.waitForTimeout(900);
     const down = await fabNow();
     if (!down.hidden) problems.push(`${label}: on ${route} the FAB is still shown after the page scrolled down`);
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(900);
+    if (!(await fabNow()).shown) problems.push(`${label}: on ${route} the FAB did not come back at the end of the page`);
     await page.mouse.wheel(0, -60);
     await page.waitForTimeout(900);
     const up = await fabNow();
