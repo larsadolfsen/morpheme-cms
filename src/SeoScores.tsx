@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import Screen from './Screen';
-import { Choice, EmptyNote, Filters, Group, InputChip, listClass, scoreOf, SearchRow, useKept, ChipSet } from './ui';
+import { Choice, EmptyNote, Filters, Group, listClass, scoreOf, SearchRow, useKept } from './ui';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import ScoreRing from './editor/components/ScoreRing';
 import type { RepoFile } from './github';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
@@ -141,9 +143,7 @@ export default function SeoScores({ files, env }: { files: RepoFile[]; env: Env 
       {chips.length > 0 && (
         <ChipSet label={t.library.filter}>
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}

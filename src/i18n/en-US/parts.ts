@@ -4,8 +4,6 @@ export const parts = {
   use: {
     emptyNote: 'What a list or a screen says when there is nothing in it, or while something is fetched: gray, in the middle.',
     problemNote: 'What is wrong, in the primary color: why a sheet can’t be saved, or what couldn’t be read.',
-    toolbarButton:
-      'A tool in the text’s toolbar: a little smaller, so the bar fits on a phone. With an arrow it opens a menu (the kind of text, when the bar is too narrow).',
     fields:
       'The theme’s text fields with the label on their edge and supporting text below. A choice opens a menu right under the text field on a computer, or the bottom sheet on a phone, or a page of its own with what each choice gives (the dropdown icon points there).',
     formField: 'A field that says what is wrong with what was typed, and the number of characters out of the most allowed.',
@@ -24,7 +22,6 @@ export const parts = {
     phone: 'A phone number: the country code before it opens the sheet with the countries and a search, and the number is typed after it.',
     searchRow:
       'The search with the buttons beside it, always in the same order: sort, filter, date, Google, and menu or list. Sort is gray while the pages are shown as the menu.',
-    choiceTile: 'One of many icons to tap, in a grid.',
     group:
       'Rows in a frame under a small heading: the start screen and the lists. The icon looks the same everywhere: gray, and in the primary color for the open part in the menu. A small image or a sample of one of the theme’s values can stand before the name instead. A number may stand at the right. A row can also do something, in the primary color; delete, in the middle; or only be shown, with no color under the mouse and perhaps gray.',
     selectRow:
@@ -68,7 +65,6 @@ export const parts = {
     group: {
       buttons: 'Buttons',
       fields: 'Fields',
-      choices: 'Choices',
       lists: 'Lists',
       navigation: 'Navigation',
       sheets: 'Sheets and dialogs',
@@ -82,8 +78,6 @@ export const parts = {
     domain: 'example.com',
     status: 'Status',
     addTag: 'Add tag',
-    bold: 'Bold',
-    insert: 'Insert',
     cookieBanner: 'The cookie banner',
     address: 'URL',
     addressHint: 'For example, /about/.',
@@ -98,7 +92,6 @@ export const parts = {
     inList: 'In the list',
     placementOnPage: 'Placement (on a page of its own)',
     icon: 'Icon',
-    icons: ['Heart', 'Leaf', 'Sun'],
     group: 'Content',
     media: 'Files',
     pages: 'Pages',

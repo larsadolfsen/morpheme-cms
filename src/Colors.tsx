@@ -2,14 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConflictError, type RepoFile } from './github';
 import FormFrame, { useFormPages } from './FormFrame';
 import {
-  ChipSet,
   ColorField,
   ColorSwatches,
   ColorTiles,
   ColorWheel,
   ColorsPreview,
   EmptyNote,
-  FilterChip,
   FormColumns,
   FormField,
   Group,
@@ -18,6 +16,8 @@ import {
   SupportingText,
   ProblemNote,
 } from './ui';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import Button from '@theme/ui/Button';
 import type { Env } from './App';
@@ -300,13 +300,15 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                 <div className="mo-editor-flow-4">
                   <ChipSet label={d.scheme}>
                     {VARIANTS.map((v) => (
-                      <FilterChip key={v} selected={!custom && choice.variant === v} onClick={() => toVariant(v)}>
-                        {d.variants[v]}
-                      </FilterChip>
+                      <Chip
+                        kind="filter"
+                        key={v}
+                        selected={!custom && choice.variant === v}
+                        onClick={() => toVariant(v)}
+                        label={d.variants[v]}
+                      />
                     ))}
-                    <FilterChip selected={custom} onClick={toCustom}>
-                      {d.custom}
-                    </FilterChip>
+                    <Chip kind="filter" selected={custom} onClick={toCustom} label={d.custom} />
                   </ChipSet>
                   <ColorWheel
                     edge={wheel.edge}

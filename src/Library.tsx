@@ -36,13 +36,10 @@ import { ConflictError, type RepoFile, type Viewer } from './github';
 import { AccountRow } from './AccountRow';
 import Screen from './Screen';
 import {
-  ImageCarousel,
-  InputChip,
   Choice,
   Filters,
   ChoiceListItem,
   Group,
-  IconButton,
   segmentedListClass,
   SearchRow,
   useKept,
@@ -53,8 +50,12 @@ import {
   ColorSwatches,
   IconSwatches,
   useAtLeast,
-  ChipSet,
 } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
+import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import Button from '@theme/ui/Button';
 import Switch from '@theme/ui/Switch';
@@ -101,7 +102,7 @@ import { apps } from './site';
 import { waitingOf } from './pageVersions.mjs';
 import { offBlocks } from './registry';
 import { sideChoicesOf, sideSettingOf } from './SideColumn';
-import { brandIcon, Icon as MaterialIcon, materialIcon, type IconRef } from './icon';
+import { Icon as MaterialIcon, materialIcon, type IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';
 import ScoreRing from './editor/components/ScoreRing';
 
@@ -516,7 +517,7 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
       {of.screenshots.length > 0 && (
         <section className="mo-editor-library-section">
           <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
-          <ImageCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
+          <ScreenshotCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
         </section>
       )}
       {description && (
@@ -687,9 +688,7 @@ export function Blocks({ files }: { files: RepoFile[] }) {
       {chips.length > 0 && (
         <ChipSet label={t.library.filter}>
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}
@@ -1431,20 +1430,24 @@ export function List({
           !selecting &&
           (orderable ? (
             <span className="mo-editor-library-row-actions">
-              <IconButton
-                icon={materialIcon('arrow_upward')}
-                label={t.common.moveUpItem(item.title)}
-                busy={moving?.from === i && moving.to === i - 1}
-                disabled={i === 0 || busy}
-                onClick={() => move(i, i - 1)}
-              />
-              <IconButton
-                icon={materialIcon('arrow_downward')}
-                label={t.common.moveDownItem(item.title)}
-                busy={moving?.from === i && moving.to === i + 1}
-                disabled={i === shown.length - 1 || busy}
-                onClick={() => move(i, i + 1)}
-              />
+              <Tooltip text={t.common.moveUpItem(item.title)}>
+                <IconButton
+                  icon="arrow_upward"
+                  label={t.common.moveUpItem(item.title)}
+                  busy={moving?.from === i && moving.to === i - 1}
+                  disabled={i === 0 || busy}
+                  onClick={() => move(i, i - 1)}
+                />
+              </Tooltip>
+              <Tooltip text={t.common.moveDownItem(item.title)}>
+                <IconButton
+                  icon="arrow_downward"
+                  label={t.common.moveDownItem(item.title)}
+                  busy={moving?.from === i && moving.to === i + 1}
+                  disabled={i === shown.length - 1 || busy}
+                  onClick={() => move(i, i + 1)}
+                />
+              </Tooltip>
             </span>
           ) : (
             item.hidden && <span className="mo-editor-library-row-actions mo-editor-library-row-eye">{hiddenIcon(item)}</span>
@@ -1488,24 +1491,28 @@ export function List({
             onSelectAll={(all) => (all ? selection.selectAll() : selection.unselectAll())}
             onClose={selection.clear}
           >
-            <IconButton
-              icon={materialIcon('delete')}
-              label={t.library.deleteSelected(live.length)}
-              disabled={!live.length || deletingMany}
-              busy={deletingMany}
-              onClick={deleteChosen}
-            />
+            <Tooltip text={t.library.deleteSelected(live.length)}>
+              <IconButton
+                icon="delete"
+                label={t.library.deleteSelected(live.length)}
+                disabled={!live.length || deletingMany}
+                busy={deletingMany}
+                onClick={deleteChosen}
+              />
+            </Tooltip>
           </SelectionBar>
         ) : undefined
       }
       actions={
         <>
           {restorable(collection) && (
-            <IconButton
-              icon={materialIcon('history')}
-              label={t.history.deletedOf(collection.label)}
-              onClick={() => (location.hash = `deleted/${collection.id}`)}
-            />
+            <Tooltip text={t.history.deletedOf(collection.label)}>
+              <IconButton
+                icon="history"
+                label={t.history.deletedOf(collection.label)}
+                onClick={() => (location.hash = `deleted/${collection.id}`)}
+              />
+            </Tooltip>
           )}
         </>
       }
@@ -1535,25 +1542,27 @@ export function List({
           filter={filters.length > 0 && <Filters title={t.library.filter} selected={chips.length > 0} groups={filters} />}
           seo={
             rated && (
-              <IconButton
-                icon={brandIcon('google')}
-                label={seo ? t.library.hideSeo : t.library.showSeo}
-                aria-pressed={seo}
-                selected={seo}
-
-                onClick={() => pickSeo(!seo)}
-              />
+              <Tooltip text={seo ? t.library.hideSeo : t.library.showSeo}>
+                <IconButton
+                  icon={<MaterialIcon name="google-logo" />}
+                  label={seo ? t.library.hideSeo : t.library.showSeo}
+                  aria-pressed={seo}
+                  selected={seo}
+                  onClick={() => pickSeo(!seo)}
+                />
+              </Tooltip>
             )
           }
           view={
             pages && (
-              <IconButton
-                icon={view === 'menu' ? materialIcon('format_list_bulleted') : materialIcon('list')}
-                label={view === 'menu' ? t.library.showAsList : t.library.showAsMenu}
-                aria-pressed={view === 'menu'}
-
-                onClick={() => pickView(view === 'menu' ? 'list' : 'menu')}
-              />
+              <Tooltip text={view === 'menu' ? t.library.showAsList : t.library.showAsMenu}>
+                <IconButton
+                  icon={view === 'menu' ? 'format_list_bulleted' : 'list'}
+                  label={view === 'menu' ? t.library.showAsList : t.library.showAsMenu}
+                  aria-pressed={view === 'menu'}
+                  onClick={() => pickView(view === 'menu' ? 'list' : 'menu')}
+                />
+              </Tooltip>
             )
           }
           className="mo-editor-library-toolbar"
@@ -1562,9 +1571,7 @@ export function List({
       {!appTab && chips.length > 0 && (
         <ChipSet label={t.library.filter}>
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </ChipSet>
       )}
@@ -1697,13 +1704,15 @@ function TreeRows({
                     {hiddenIcon(item)}
                     <span className="mo-editor-library-row-unfold">
                       {children.length > 0 && (
-                        <IconButton
-                          kind="tonal"
-                          icon={shown ? materialIcon('keyboard_arrow_up') : materialIcon('keyboard_arrow_down')}
-                          aria-expanded={shown}
-                          label={shown ? t.library.hideSubpagesOf(item.title) : t.library.showSubpagesOf(item.title)}
-                          onClick={() => toggle(key)}
-                        />
+                        <Tooltip text={shown ? t.library.hideSubpagesOf(item.title) : t.library.showSubpagesOf(item.title)}>
+                          <IconButton
+                            kind="tonal"
+                            icon={shown ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
+                            aria-expanded={shown}
+                            label={shown ? t.library.hideSubpagesOf(item.title) : t.library.showSubpagesOf(item.title)}
+                            onClick={() => toggle(key)}
+                          />
+                        </Tooltip>
                       )}
                     </span>
                   </span>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Group, ImageCarousel } from './ui';
+import { Group } from './ui';
+import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import { t } from './i18n';
 import { categoryOf } from '../lib/cookieCategories.mjs';
 import type { AppCookie, AppNeeds } from './store';
@@ -69,7 +70,7 @@ export default function AppInfoTab({
       {images.length > 0 && (
         <section className="mo-editor-group">
           <h2 className="mo-type-label-large mo-editor-group-title">{t.apps.screenshots}</h2>
-          <ImageCarousel label={t.apps.screenshots} images={images} />
+          <ScreenshotCarousel label={t.apps.screenshots} images={images} />
         </section>
       )}
       {description && (

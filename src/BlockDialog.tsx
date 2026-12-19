@@ -3,7 +3,6 @@ import {
   ActionSheet,
   Choice,
   Filters,
-  InputChip,
   Preview,
   SearchRow,
   BottomSheet,
@@ -13,11 +12,13 @@ import {
   EmptyNote,
   ProblemNote,
   SheetList,
-  IconButton,
-  TopAppBar,
   atLeastNow,
   listClass,
 } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
+import { ScreenAppBar } from './editor/shell/ScreenAppBar';
+import Chip from '@theme/ui/Chip';
 import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './check';
@@ -723,9 +724,7 @@ export function useBlockDialog(
             />
             {shownGroup && (
               <div className="mo-keep mo-editor-block-dialog-filters">
-                <InputChip removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')}>
-                  {shownGroup}
-                </InputChip>
+                <Chip kind="input" removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')} label={shownGroup} />
               </div>
             )}
             <SheetList>
@@ -780,14 +779,16 @@ export function useBlockDialog(
             void leave();
           }}
         >
-          <TopAppBar>
+          <ScreenAppBar>
             <div className="mo-editor-block-dialog-bar">
-              <IconButton icon="arrow_back" label={t.common.backTo(back || t.forms.text)} onClick={() => void leave()} />
+              <Tooltip text={t.common.backTo(back || t.forms.text)}>
+                <IconButton icon="arrow_back" label={t.common.backTo(back || t.forms.text)} onClick={() => void leave()} />
+              </Tooltip>
               <h1 id={headingId} className="mo-truncate mo-editor-block-dialog-title">
                 {title}
               </h1>
             </div>
-          </TopAppBar>
+          </ScreenAppBar>
           <main className="mo-editor-block-page-main">
             <div className="mo-editor-block-dialog-fields">{open.step === 'section' ? sectionSettings : blockFields}</div>
           </main>

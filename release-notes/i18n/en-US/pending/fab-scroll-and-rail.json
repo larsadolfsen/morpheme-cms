@@ -2,5 +2,5 @@
   "id": "fab-scroll-and-rail",
   "kind": "line",
   "mark": "improvement",
-  "text": "On a phone the booking button sits in a bar at the bottom of the screen that slides away while you scroll down; the create button hides while you scroll down, sits at the top of the navigation on wide screens, and no longer leaves empty space under the footer"
+  "text": "The create button hides while you scroll down, sits at the top of the navigation on wide screens, and no longer leaves empty space under the footer"
 }

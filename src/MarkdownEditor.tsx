@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   forwardRef,
   type MouseEvent as ReactMouseEvent,
+  type Ref,
   useEffect,
   useLayoutEffect,
   useImperativeHandle,
@@ -50,8 +51,13 @@ import { cropView } from './CropView';
 import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
+import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import Toolbar from '@theme/ui/Toolbar';
-import { atLeastNow, Menu, MenuDivider, MenuItem, ToolbarButton } from './ui';
+import Button from '@theme/ui/Button';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
+import { atLeastNow } from './ui';
+import { ariaShortcut, shortcutText } from './shortcuts';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
@@ -935,7 +941,8 @@ function cardBar(
     const target = e.target;
     if (
       target instanceof Element &&
-      (dom.contains(target) || target.closest('.mo-editor-tools, .mo-editor-menu, .mo-editor-side-sheet, dialog[open], [data-keeps-block]'))
+      (dom.contains(target) ||
+        target.closest('.mo-editor-tools, .mo-menu[popover="manual"], .mo-editor-side-sheet, dialog[open], [data-keeps-block]'))
     )
       return;
     leave();
@@ -1431,6 +1438,7 @@ function textButtonWidth(label: string): number {
   }
   return width;
 }
+const glyph = (Face: IconComponent) => <Face />;
 const rawIcons = new Map<string, IconComponent>();
 function rawIcon(svg: string): IconComponent {
   let icon = rawIcons.get(svg);
@@ -1466,6 +1474,101 @@ const ALIGN_FACES = {
   right: { node: materialIcon('format_align_right') },
 };
 type Align = keyof typeof ALIGN_FACES;
+function ToolbarButton({
+  ref,
+  icon: Glyph,
+  label,
+  selected,
+  menu,
+  popup,
+  count,
+  text,
+  disabled,
+  reason,
+  shortcutKey,
+  onClick,
+}: {
+  ref?: Ref<HTMLButtonElement>;
+  icon?: IconComponent;
+  label: string;
+  shortcutKey?: string;
+  text?: { width: number };
+  count?: number;
+  selected?: boolean;
+  menu?: boolean;
+  popup?: boolean;
+  disabled?: boolean;
+  reason?: string;
+  onClick: (e: ReactMouseEvent<HTMLButtonElement>) => void;
+}) {
+  const tip = shortcutKey ? `${label}  ${shortcutText(shortcutKey)}` : label;
+  const own = {
+    'aria-keyshortcuts': shortcutKey ? ariaShortcut(shortcutKey) : undefined,
+    'aria-pressed': selected,
+    'aria-expanded': menu ?? popup,
+    'aria-haspopup': popup === undefined && menu === undefined ? undefined : ('menu' as const),
+    disabled,
+    ...(disabled && reason ? { 'aria-description': reason, title: reason } : {}),
+    onMouseDown: (e: ReactMouseEvent) => e.preventDefault(),
+    onClick,
+  };
+  if (text)
+    return (
+      <Tooltip text={tip}>
+        <Button
+          ref={ref}
+          kind="text"
+          size="xsmall"
+          aria-label={label}
+          className="mo-toolbar__text-button"
+          style={{ ...toolbarTextSize, width: `${text.width / 16}rem` }}
+          {...own}
+        >
+          {label}
+        </Button>
+      </Tooltip>
+    );
+  if (count !== undefined)
+    return (
+      <Tooltip text={tip}>
+        <Button
+          kind="text"
+          size="xsmall"
+          icon={Glyph && <Glyph />}
+          aria-label={label}
+          className="mo-toolbar__count-button"
+          style={toolbarMenuSize}
+          {...own}
+        >
+          {count}
+        </Button>
+      </Tooltip>
+    );
+  return (
+    <Tooltip text={tip}>
+      {menu === undefined ? (
+        <IconButton ref={ref} icon={Glyph ? <Glyph /> : <></>} label={label} selected={selected} {...own} />
+      ) : (
+        <Button
+          kind="text"
+          size="xsmall"
+          icon={Glyph && <Glyph />}
+          trailingIcon={<Icon name="keyboard_arrow_down" size={18} />}
+          aria-label={label}
+          className="mo-toolbar__menu-button"
+          style={toolbarMenuSize}
+          {...own}
+        >
+          {null}
+        </Button>
+      )}
+    </Tooltip>
+  );
+}
+
+const toolbarTextSize = { minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', whiteSpace: 'nowrap' } as CSSProperties;
+const toolbarMenuSize = { width: '3rem', minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', gap: '0' } as CSSProperties;
+
 const TOOL_KEYS: Record<string, string | undefined> = { bold: 'Mod+B', italic: 'Mod+I', undo: 'Mod+Z', redo: 'Mod+Shift+Z' };
 
 const alignLabel = (align: Align) => ({ left: t.text.alignLeft, center: t.text.alignCenter, right: t.text.alignRight })[align];
@@ -2323,7 +2426,7 @@ function blockCard(
     const inside = (target: EventTarget | null) =>
       target instanceof Element &&
       (dom.contains(target) ||
-        !!target.closest('.mo-editor-tools, .mo-editor-menu, .mo-editor-side-sheet, dialog[open], [data-keeps-block]'));
+        !!target.closest('.mo-editor-tools, .mo-menu[popover="manual"], .mo-editor-side-sheet, dialog[open], [data-keeps-block]'));
     const away = (e: Event) => {
       if ((active === null && !dynSelected) || inside(e.target)) return;
       if (e.type === 'focusin' && active === null) return;
@@ -2447,14 +2550,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
   const [kindsAt, setKindsAt] = useState<{ at: HTMLElement; group: KindGroup } | null>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
   const [moreAt, setMoreAt] = useState<HTMLElement | null>(null);
-  const [moreLevel, setMoreLevel] = useState<CardRow | null>(null);
-  useEffect(() => void (!moreAt && setMoreLevel(null)), [moreAt]);
-  const levelShown = useRef(false);
-  useEffect(() => {
-    if (!levelShown.current && !moreLevel) return;
-    levelShown.current = !!moreLevel;
-    document.querySelector<HTMLElement>('.mo-editor-menu [role^="menuitem"]')?.focus({ preventScroll: true });
-  }, [moreLevel]);
   const [colorAt, setColorAt] = useState<HTMLElement | null>(null);
   const [barWidth, setBarWidth] = useState(0);
   const [iconSize, setIconSize] = useState(40);
@@ -3402,31 +3497,36 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     };
     if (id === 'style')
       return (
-        <MenuItem key={id} icon={styleFace.icon} onClick={under(() => setKindsAt({ at: moreButton.current!, group: 'style' }))}>
+        <MenuItem key={id} icon={<styleFace.icon />} onClick={under(() => setKindsAt({ at: moreButton.current!, group: 'style' }))}>
           {styleLabel}
         </MenuItem>
       );
     if (id === 'list')
       return lists.map((kind) => (
-        <MenuItem key={kind} icon={LIST_FACES[kind].icon} selected={active.includes(kind)} onClick={() => setKind(kind)}>
+        <MenuItem key={kind} icon={glyph(LIST_FACES[kind].icon)} selected={active.includes(kind)} onClick={() => setKind(kind)}>
           {LIST_FACES[kind].label}
         </MenuItem>
       ));
     if (id === 'align')
       return (
-        <MenuItem key={id} icon={ALIGN_FACES[alignNow].node} disabled={!alignOn} onClick={under(() => setAlignAt(moreButton.current))}>
+        <MenuItem
+          key={id}
+          icon={glyph(ALIGN_FACES[alignNow].node)}
+          disabled={!alignOn}
+          onClick={under(() => setAlignAt(moreButton.current))}
+        >
           {alignLabel(alignNow)}
         </MenuItem>
       );
     if (id === 'color')
       return (
-        <MenuItem key={id} icon={materialIcon('palette')} disabled={noColor} onClick={under(() => setColorAt(moreButton.current))}>
+        <MenuItem key={id} icon="palette" disabled={noColor} onClick={under(() => setColorAt(moreButton.current))}>
           {t.text.color}
         </MenuItem>
       );
-    const { label, icon, action, on, pressed, disabled } = toolOf(id);
+    const { label, icon: Glyph, action, on, pressed, disabled } = toolOf(id);
     return (
-      <MenuItem key={id} icon={icon} selected={on ? active.includes(on) : pressed} disabled={disabled} onClick={action}>
+      <MenuItem key={id} icon={Glyph && <Glyph />} selected={on ? active.includes(on) : pressed} disabled={disabled} onClick={action}>
         {label}
       </MenuItem>
     );
@@ -3482,60 +3582,37 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           </div>
         </div>
       </Toolbar>
-      <Menu
-        popup="end"
-        anchor={moreAt}
-        label={moreLevel?.label ?? t.text.more}
-        onBack={moreLevel ? () => setMoreLevel(null) : undefined}
-        onClose={() => setMoreAt(null)}
-      >
-        {moreLevel ? (
-          <>
-            <MenuItem icon={rawIcon(changeToIcon)} back label={t.text.backToMenu(moreLevel.label)} onClick={() => setMoreLevel(null)}>
-              {moreLevel.label}
-            </MenuItem>
-            <MenuDivider />
-            {moreLevel.submenu!.map((sub) => (
-              <MenuItem
-                key={sub.label}
-                icon={sub.icon}
-                onKeyDown={(e) => e.key === 'ArrowLeft' && (e.preventDefault(), setMoreLevel(null))}
-                onClick={sub.action}
-              >
+      <Menu keepFocus anchor={moreAt} label={t.text.more} onClose={() => setMoreAt(null)}>
+        {moreContext.map(moreRows)}
+        {moreContext.length > 0 && moreMain.length > 0 && <MenuDivider />}
+        {moreMain.map(moreRows)}
+        {blockMenu.length > 0 && (moreContext.length > 0 || moreMain.length > 0) && <MenuDivider />}
+        {blockMenu.map((row) => (
+          <MenuItem
+            key={row.label}
+            icon={glyph(rawIcon(row.icon))}
+            submenu={row.submenu?.map((sub) => (
+              <MenuItem key={sub.label} icon={<sub.icon />} onClick={sub.action}>
                 {sub.label}
               </MenuItem>
             ))}
-          </>
-        ) : (
-          <>
-            {moreContext.map(moreRows)}
-            {moreContext.length > 0 && moreMain.length > 0 && <MenuDivider />}
-            {moreMain.map(moreRows)}
-            {blockMenu.length > 0 && (moreContext.length > 0 || moreMain.length > 0) && <MenuDivider />}
-            {blockMenu.map((row) => (
-              <MenuItem
-                key={row.label}
-                icon={rawIcon(row.icon)}
-                opens={!!row.submenu}
-                onClick={() => (row.submenu ? setMoreLevel(row) : row.action(false))}
-              >
-                {row.label}
-              </MenuItem>
-            ))}
-            {viewOnSite && moreGroups > 0 && <MenuDivider />}
-            {viewOnSite && (
-              <MenuItem icon={ViewOnSiteIcon} onClick={() => void window.open(viewOnSite, '_blank', 'noopener')}>
-                {t.app.viewOnSite}
-              </MenuItem>
-            )}
-          </>
+            onClick={row.submenu ? undefined : () => row.action(false)}
+          >
+            {row.label}
+          </MenuItem>
+        ))}
+        {viewOnSite && moreGroups > 0 && <MenuDivider />}
+        {viewOnSite && (
+          <MenuItem icon={<ViewOnSiteIcon />} onClick={() => void window.open(viewOnSite, '_blank', 'noopener')}>
+            {t.app.viewOnSite}
+          </MenuItem>
         )}
       </Menu>
-      <Menu popup="start" anchor={alignAt} label={t.text.alignment} onClose={() => setAlignAt(null)}>
+      <Menu keepFocus anchor={alignAt} label={t.text.alignment} onClose={() => setAlignAt(null)}>
         {(Object.keys(ALIGN_FACES) as Align[]).map((align) => (
           <MenuItem
             key={align}
-            icon={ALIGN_FACES[align].node}
+            icon={glyph(ALIGN_FACES[align].node)}
             selected={alignNow === align}
             onClick={() => {
               setAlignAt(null);
@@ -3546,7 +3623,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           </MenuItem>
         ))}
       </Menu>
-      <Menu popup="start" anchor={colorAt} label={t.text.color} onClose={() => setColorAt(null)}>
+      <Menu keepFocus anchor={colorAt} label={t.text.color} onClose={() => setColorAt(null)}>
         {TEXT_COLORS.map((name) => (
           <MenuItem key={name} selected={active.includes(colorClass(name))} onClick={() => color(name)}>
             <span className={colorClass(name)}>{t.text.colors[name as keyof typeof t.text.colors]}</span>
@@ -3557,7 +3634,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         </MenuItem>
       </Menu>
       <Menu
-        popup="start"
+        keepFocus
         anchor={kindsAt?.at ?? null}
         label={kindsAt?.group === 'list' ? t.text.list : t.text.kind}
         onClose={() => setKindsAt(null)}
@@ -3567,14 +3644,14 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
             row === '-' ? (
               <MenuDivider key={`-${i}`} />
             ) : (
-              <MenuItem key={row} icon={rowIcon(row)} selected={active.includes(row)} onClick={() => setKind(row)}>
+              <MenuItem key={row} icon={glyph(rowIcon(row))} selected={active.includes(row)} onClick={() => setKind(row)}>
                 {STYLE_FACES[row].label}
               </MenuItem>
             ),
           )}
         {kindsAt?.group === 'list' &&
           lists.map((kind) => (
-            <MenuItem key={kind} icon={LIST_FACES[kind].icon} selected={active.includes(kind)} onClick={() => setKind(kind)}>
+            <MenuItem key={kind} icon={glyph(LIST_FACES[kind].icon)} selected={active.includes(kind)} onClick={() => setKind(kind)}>
               {LIST_FACES[kind].label}
             </MenuItem>
           ))}

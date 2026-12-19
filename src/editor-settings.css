@@ -4,26 +4,7 @@
    theme/styles/layout.css. The vertical rhythm reads the shared tokens of src/editor-density.css (--mo-comp-editor-rhythm-*); the space-y rules keep the
    exemptions src/editor.css gave their Tailwind class names. They sit in @layer utilities, where the utility classes were, so the cascade does not change. */
 @layer utilities {
-  .mo-editor-ask-buttons {
-    margin-block-start: var(--mo-comp-editor-rhythm-300);
-    display: flex;
-    /* Reversed: the first button of the markup, the confirming one, sits at the end edge, and on top when the row wraps. */
-    flex-flow: row-reverse wrap;
-    gap: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-ask-dialog {
-    &:focus {
-      outline-style: none;
-    }
-  }
-
-  .mo-editor-ask-follow {
-    margin-block-start: var(--mo-comp-editor-rhythm-200);
-  }
-
   /* Material 3, dialogs: the supporting text is body medium in on-surface-variant. */
-  .mo-editor-ask-text,
   .mo-editor-ask-note {
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
@@ -50,10 +31,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -107,15 +85,6 @@
       .mo-editor-version-nav
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-200);
-  }
-
-  .mo-editor-ask-title {
-    margin-block-end: var(--mo-ref-space-200);
-    color: var(--mo-sys-color-on-surface);
-    font-size: var(--mo-sys-typescale-headline-small-size);
-    line-height: var(--mo-sys-typescale-headline-small-line-height);
-    font-weight: var(--mo-sys-typescale-headline-small-weight);
-    letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
   }
 
   .mo-editor-author-name {
@@ -211,10 +180,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -284,10 +250,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -352,10 +315,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -420,10 +380,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -488,10 +445,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -563,15 +517,6 @@
 
   .mo-editor-hint-space {
     margin-block-start: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
-    gap: var(--mo-ref-space-100);
-    & > * {
-      min-inline-size: 0;
-    }
   }
 
   .mo-editor-image-results {
@@ -663,10 +608,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -742,10 +684,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -818,10 +757,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -918,10 +854,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -1020,10 +953,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -1143,10 +1073,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
@@ -1214,10 +1141,7 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-app-text,
-      .mo-editor-ask-title,
       .mo-editor-block-label,
-      .mo-editor-choice-hint,
-      .mo-editor-dialog-title,
       .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,

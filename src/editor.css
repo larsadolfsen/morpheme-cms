@@ -579,29 +579,6 @@
   animation: none;
 }
 
-/* An element's name as the theme's plain tooltip (useTooltip in ui.tsx): a popover over everything, placed by the
-   script under or over the element; its look is the theme's .mo-tooltip.mo-is-plain. */
-.mo-editor-tooltip {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  border: 0;
-  width: max-content;
-  pointer-events: none;
-}
-
-/* Where the browser has CSS anchor positioning it places the tooltip: under its element, in the middle, and over it when there is no
-   room under it (flip-block); a centred box stays 0.5rem inside the window by itself. The element has the anchor name while the
-   tooltip is open (useTooltip in ui.tsx); without anchor positioning the script places it. */
-@supports (anchor-name: --a) and (position-area: top) {
-  .mo-editor-tooltip {
-    position-anchor: --editor-tooltip;
-    position-area: block-end;
-    inset: var(--mo-comp-tooltip-gap, var(--mo-ref-space-50)) 0.5rem 0.5rem;
-    position-try-fallbacks: flip-block;
-  }
-}
-
 /* A block of the text that keeps a page from being saved (an empty block, showBlock in MarkdownEditor.tsx) is marked by the error
    role, as a text field's edge is in its error state; it stays until the next try. A field of a form is the field's own error state. */
 .mo-editor-wrong {
@@ -683,7 +660,7 @@
   bottom: calc(max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)) + var(--mo-ref-space-100));
 }
 
-/* The screen's main actions (FabMenu in ui.tsx) are the theme's page FAB ([data-fab], ui/fab.css), above a bar that stays at the
+/* The screen's main actions (ScreenFab in src/editor/shell) are the theme's page FAB ([data-fab], ui/fab.css), above a bar that stays at the
    bottom (the Save bar: its height is measured by useScrollClearance); the messages above them. */
 .mo-editor-fab {
   --mo-comp-fab-clearance-bottom: var(--mo-editor-clearance-bottom, 0px);
@@ -1400,14 +1377,7 @@ html {
   align-items: center;
 }
 
-/* A menu of the bar, the `⋮` or Text style, on a phone: when it is too long for the room it scrolls, with the scrollbar kept in view where the platform
-   allows (M3: "In this state, menus show a persistent scrollbar"); a phone's overlay scrollbar cannot be forced. */
-.mo-editor-menu {
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
-}
-
-/* A tool with a menu in the top toolbar (ToolbarButton in ui.tsx) is the theme's text button, which is in the accent; it
+/* A tool with a menu in the top toolbar (ToolbarButton in MarkdownEditor.tsx) is the theme's text button, which is in the accent; it
    rests as the other tools do, in the standard icon button's colour (never the accent: only a tool that is on has it). */
 .mo-toolbar__menu-button,
 .mo-toolbar__menu-button:hover {

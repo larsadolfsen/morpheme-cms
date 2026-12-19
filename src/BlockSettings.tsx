@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './Screen';
 import {
-  InputChip,
   Choice,
   Filters,
   Group,
@@ -13,10 +12,10 @@ import {
   BottomSheet,
   SheetTitle,
   SheetBody,
-  SideSheet,
   EmptyNote,
   useAtLeast,
 } from './ui';
+import Chip from '@theme/ui/Chip';
 import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './github';
 import type { FolderCollection } from './schema';
@@ -35,6 +34,8 @@ import { exampleImage, kindExample as newOfKind } from './examples';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
+import { SiteSideSheet } from './themeUi';
+import { useStandardSideSheet } from './useStandardSideSheet';
 import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 
@@ -404,6 +405,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       none: t.blockSettings.noEntries(c.label.toLocaleLowerCase()),
     };
   })();
+  const sidePane = useStandardSideSheet(sheet, () => setOpen(null), pane);
 
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
@@ -448,9 +450,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       {chips.length > 0 && (
         <div className="mo-editor-filter-row">
           {chips.map((c) => (
-            <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-              {c.label}
-            </InputChip>
+            <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
         </div>
       )}
@@ -476,9 +476,9 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           )}
         </div>
         {pane && (
-          <SideSheet open={!!sheet} title={sheet?.label ?? ''} onClose={() => setOpen(null)}>
-            {sheet && sheetBody(sheet)}
-          </SideSheet>
+          <SiteSideSheet {...sidePane.sheetProps} headline={sidePane.shown?.label ?? ''}>
+            {sidePane.shown && sheetBody(sidePane.shown)}
+          </SiteSideSheet>
         )}
       </div>
       <BottomSheet

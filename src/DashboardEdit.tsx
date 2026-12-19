@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { t } from './i18n';
 import { useAnnounce } from './useAnnounce';
 import { apps } from './site';
@@ -10,8 +10,10 @@ import { addWidget, removeWidget, setSettings as setPlacementSettings, withoutMi
 import type { Placement, StoredDashboard } from './dashboard.mjs';
 import { cardAt, moveBy, moveOnto } from './dashboardMoves.mjs';
 import type { RepoFile } from './github';
-import { SiteCard, SiteMenuDivider, siteCardClass } from './themeUi';
-import { IconButton, Menu, MenuItem } from './ui';
+import { SiteCard, siteCardClass } from './themeUi';
+import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { materialIcon } from './icon';
 
@@ -230,20 +232,26 @@ export function EditableCards({
               }`}
             >
               <div className="mo-editor-widget-bar">
-                <IconButton
-                  icon={materialIcon('drag_indicator')}
-                  label={t.dashboard.dragCard(definition.label)}
-                  className="mo-editor-grab"
-                  {...handle(placement.id)}
-                />
-                <IconButton
-                  icon={materialIcon('more_vert')}
-                  label={t.dashboard.cardMenu(definition.label)}
-                  aria-haspopup="menu"
-                  aria-expanded={menu?.id === placement.id}
-                  data-card-menu={placement.id}
-                  onClick={(e) => setMenu(menu?.id === placement.id ? null : { id: placement.id, anchor: e.currentTarget })}
-                />
+                <Tooltip text={t.dashboard.dragCard(definition.label)}>
+                  <IconButton
+                    icon="drag_indicator"
+                    label={t.dashboard.dragCard(definition.label)}
+                    className="mo-editor-grab"
+                    {...handle(placement.id)}
+                  />
+                </Tooltip>
+                <Tooltip text={t.dashboard.cardMenu(definition.label)}>
+                  <IconButton
+                    icon="more_vert"
+                    label={t.dashboard.cardMenu(definition.label)}
+                    aria-haspopup="menu"
+                    aria-expanded={menu?.id === placement.id}
+                    data-card-menu={placement.id}
+                    onClick={(e: MouseEvent<HTMLButtonElement>) =>
+                      setMenu(menu?.id === placement.id ? null : { id: placement.id, anchor: e.currentTarget })
+                    }
+                  />
+                </Tooltip>
               </div>
               <div className="mo-editor-widget-body">
                 <WidgetTile definition={definition}>{draw(placement, definition)}</WidgetTile>
@@ -259,23 +267,19 @@ export function EditableCards({
       >
         {open && (
           <>
-            <MenuItem icon={materialIcon('arrow_upward')} disabled={at === 0} onClick={() => dash.moveBy(open.placement.id, -1)}>
+            <MenuItem icon="arrow_upward" disabled={at === 0} onClick={() => dash.moveBy(open.placement.id, -1)}>
               {t.dashboard.moveUp}
             </MenuItem>
-            <MenuItem
-              icon={materialIcon('arrow_downward')}
-              disabled={at === shown.length - 1}
-              onClick={() => dash.moveBy(open.placement.id, 1)}
-            >
+            <MenuItem icon="arrow_downward" disabled={at === shown.length - 1} onClick={() => dash.moveBy(open.placement.id, 1)}>
               {t.dashboard.moveDown}
             </MenuItem>
             {open.definition.settings && onSettings && (
-              <MenuItem icon={materialIcon('settings')} onClick={() => onSettings(open.placement)}>
+              <MenuItem icon="settings" onClick={() => onSettings(open.placement)}>
                 {t.dashboard.settings}
               </MenuItem>
             )}
-            <SiteMenuDivider />
-            <MenuItem icon={materialIcon('delete')} onClick={() => dash.remove(open.placement.id)}>
+            <MenuDivider />
+            <MenuItem icon="delete" onClick={() => dash.remove(open.placement.id)}>
               {t.dashboard.remove}
             </MenuItem>
           </>

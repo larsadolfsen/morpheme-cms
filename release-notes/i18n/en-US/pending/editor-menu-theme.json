@@ -1,0 +1,6 @@
+{
+  "id": "editor-menu-theme",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The editor's menus open, close and move with the keys the same way everywhere, and the More menu opens its sub-lists beside the row"
+}

@@ -1,8 +1,9 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { materialIcon } from './icon';
 import Screen, { type Back } from './Screen';
 import { ScreenHidden } from './screenHidden';
-import { ActionSheet, Group, IconButton, IconLink, LoadingIndicator, type TabChoice } from './ui';
+import { ActionSheet, Group, LoadingIndicator, type TabChoice } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { hasUnsaved, setUnsaved } from './deploy';
 import { useBuildState } from './buildState';
@@ -212,30 +213,34 @@ export default function FormFrame<T extends string>({
         <>
           {actions}
           {(dirty || saving) && (
-            <IconButton
-              icon={materialIcon('save')}
-              label={saveLabel ?? t.common.saveChanges}
-              kind={publish?.label || publishing ? 'standard' : 'filled'}
-              disabled={saving}
-              busy={saving && !deleting}
-              onClick={() => {
-                askToNotify();
-                void onSave();
-              }}
-            />
+            <Tooltip text={saveLabel ?? t.common.saveChanges}>
+              <IconButton
+                icon="save"
+                label={saveLabel ?? t.common.saveChanges}
+                kind={publish?.label || publishing ? 'standard' : 'filled'}
+                disabled={saving}
+                busy={saving && !deleting}
+                onClick={() => {
+                  askToNotify();
+                  void onSave();
+                }}
+              />
+            </Tooltip>
           )}
           {(publish?.label || publishing) && (
-            <IconButton
-              icon={materialIcon('publish')}
-              label={publish?.label ?? lastPublishLabel.current ?? ''}
-              kind="filled"
-              disabled={saving}
-              busy={publishing}
-              onClick={() => {
-                askToNotify();
-                void publish?.onPublish();
-              }}
-            />
+            <Tooltip text={publish?.label ?? lastPublishLabel.current ?? ''}>
+              <IconButton
+                icon="publish"
+                label={publish?.label ?? lastPublishLabel.current ?? ''}
+                kind="filled"
+                disabled={saving}
+                busy={publishing}
+                onClick={() => {
+                  askToNotify();
+                  void publish?.onPublish();
+                }}
+              />
+            </Tooltip>
           )}
         </>
       }
@@ -243,7 +248,11 @@ export default function FormFrame<T extends string>({
         pageActions || view ? (
           <>
             {pageActions}
-            {view && <IconLink href={view} target="_blank" rel="noopener" label={t.app.viewOnSite} icon={materialIcon('open_in_new')} />}
+            {view && (
+              <Tooltip text={t.app.viewOnSite}>
+                <IconButton href={view} target="_blank" rel="noopener" label={t.app.viewOnSite} icon="open_in_new" />
+              </Tooltip>
+            )}
           </>
         ) : undefined
       }

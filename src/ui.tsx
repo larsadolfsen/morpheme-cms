@@ -1,20 +1,16 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useCallback,
   useRef,
   useState,
-  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type ChangeEvent,
   type CSSProperties,
   type DialogHTMLAttributes,
-  type DOMAttributes,
   type KeyboardEvent,
-  type FocusEvent,
   type FormEvent,
   type MouseEvent,
   type PointerEvent,
@@ -25,7 +21,6 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   SiteBottomSheet,
   SiteBottomSheetHeader,
@@ -40,20 +35,10 @@ import {
   siteListClasses,
   SiteList,
   SiteListItem,
-  SiteMenu,
-  SiteMenuItem,
-  SiteMenuDivider,
-  sitePlaceMenu,
-  SiteCarousel,
-  SiteChip,
-  SiteChipSet,
   SiteDivider,
   SiteDatePicker,
-  SiteDialog,
-  siteDialogModalClass,
-  SiteFab,
-  SiteFabMenu,
   SiteIconButton,
+  SiteTooltip,
   SiteLoadingIndicator,
   SiteCircularProgressIndicator,
   SiteSearchBar,
@@ -69,22 +54,23 @@ import {
   siteNavigationDrawerBleedClass,
   siteNavigationDrawerDialogClass,
   siteFocusNavigationDrawerItem,
-  SiteRadioButton,
   SiteSideSheet,
-  siteSheetLeft,
   SiteSettingRow,
+  siteSheetLeft,
   SiteTextField,
-  SiteAppBar,
   SiteTextFieldButton,
+  SiteTextFieldMenu,
   SiteTimePicker,
   dayPeriods,
-  setUpFabMenu,
   siteRipples,
 } from './themeUi';
-import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
+import { Menu, MenuItem } from '@theme/ui/Menu';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import { locale, t } from './i18n';
+import { fabSlotRef } from './editor/shell/fabSlot';
 import { Announce, LoadAnnounce } from './useAnnounce';
-import { InEditor, type IconButtonKind } from './standard/view';
+import { InEditor } from './standard/view';
 import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
 import { filterIconNames, ICON_CATEGORIES, iconLabel, inIconCategory } from '../lib/materialIcon.mjs';
 import { countries, countryName, dialCodes, flagOf, regionOf } from './countries';
@@ -95,234 +81,11 @@ import { inTransition, motionTiming } from '../lib/motion';
 import { atLeast, type Breakpoint } from '../lib/breakpoints.mjs';
 import { swipeCloses } from '../lib/drawer-swipe.mjs';
 import { menuLayout } from '../lib/menu-layout.mjs';
-import { nextInMenu } from '../lib/menuTypeAhead.mjs';
-import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { scoreOf } from '../lib/score.mjs';
 import { useFocus } from './focus';
 import { ListItem, ListItemLeadingIcon } from '@theme/ui/List';
 import { statusTones, toneOf } from './editor/components/ScoreRing';
-
-type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> & {
-  icon: Icon | string;
-  label: string;
-  shortcut?: string;
-  kind?: IconButtonKind;
-  selected?: boolean;
-  badge?: number | boolean;
-  busy?: boolean;
-  type?: 'button' | 'submit';
-};
-
-export function IconButton({ icon: Glyph, label, shortcut, ...rest }: IconButtonProps) {
-  const tooltip = useTooltip(shortcut ? `${label}  ${shortcut}` : label, rest);
-  return (
-    <>
-      <SiteIconButton icon={typeof Glyph === 'string' ? Glyph : <Glyph />} label={label} {...rest} {...tooltip.on} />
-      {tooltip.tip}
-    </>
-  );
-}
-
-export function IconLink({
-  icon: Glyph,
-  label,
-  href = '',
-  ...rest
-}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'type'> & {
-  icon: Icon | string;
-  label: string;
-  kind?: IconButtonKind;
-  selected?: boolean;
-  badge?: number | boolean;
-}) {
-  const tooltip = useTooltip(label, rest);
-  return (
-    <>
-      <SiteIconButton icon={typeof Glyph === 'string' ? Glyph : <Glyph />} label={label} href={href} {...rest} {...tooltip.on} />
-      {tooltip.tip}
-    </>
-  );
-}
-
-export function ToolbarButton({
-  ref,
-  icon: Glyph,
-  label,
-  selected,
-  menu,
-  popup,
-  count,
-  text,
-  disabled,
-  reason,
-  shortcutKey,
-  onClick,
-}: {
-  ref?: Ref<HTMLButtonElement>;
-  icon?: Icon;
-  label: string;
-  shortcutKey?: string;
-  text?: { width: number };
-  count?: number;
-  selected?: boolean;
-  menu?: boolean;
-  popup?: boolean;
-  disabled?: boolean;
-  reason?: string;
-  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
-}) {
-  const tooltip = useTooltip(shortcutKey ? `${label}  ${shortcutText(shortcutKey)}` : label);
-  const own = {
-    'aria-keyshortcuts': shortcutKey ? ariaShortcut(shortcutKey) : undefined,
-    'aria-pressed': selected,
-    'aria-expanded': menu ?? popup,
-    'aria-haspopup': popup === undefined && menu === undefined ? undefined : ('menu' as const),
-    disabled,
-    ...(disabled && reason ? { 'aria-description': reason, title: reason } : {}),
-    onMouseDown: (e: MouseEvent) => e.preventDefault(),
-    onClick,
-    ...tooltip.on,
-  };
-  if (text)
-    return (
-      <>
-        <SiteButton
-          ref={ref}
-          kind="text"
-          size="xsmall"
-          aria-label={label}
-          className="mo-toolbar__text-button"
-          style={{ ...toolbarTextSize, width: `${text.width / 16}rem` }}
-          {...own}
-        >
-          {label}
-        </SiteButton>
-        {tooltip.tip}
-      </>
-    );
-  if (count !== undefined)
-    return (
-      <>
-        <SiteButton
-          kind="text"
-          size="xsmall"
-          icon={Glyph && <Glyph />}
-          aria-label={label}
-          className="mo-toolbar__count-button"
-          style={toolbarMenuSize}
-          {...own}
-        >
-          {count}
-        </SiteButton>
-        {tooltip.tip}
-      </>
-    );
-  return (
-    <>
-      {menu === undefined ? (
-        <SiteIconButton ref={ref} icon={Glyph ? <Glyph /> : <></>} label={label} selected={selected} {...own} />
-      ) : (
-        <SiteButton
-          kind="text"
-          size="xsmall"
-          icon={Glyph && <Glyph />}
-          trailingIcon={<MaterialIcon name="keyboard_arrow_down" size={18} />}
-          aria-label={label}
-          className="mo-toolbar__menu-button"
-          style={toolbarMenuSize}
-          {...own}
-        >
-          {null}
-        </SiteButton>
-      )}
-      {tooltip.tip}
-    </>
-  );
-}
-
-const toolbarTextSize = { minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', whiteSpace: 'nowrap' } as CSSProperties;
-const toolbarMenuSize = { width: '3rem', minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', gap: '0' } as CSSProperties;
-
-type TooltipHandlers = Pick<
-  DOMAttributes<HTMLElement>,
-  'onPointerEnter' | 'onPointerLeave' | 'onPointerDown' | 'onFocus' | 'onBlur' | 'onKeyDown'
->;
-
-function placeTip(tip: HTMLElement, anchor: Element) {
-  const at = anchor.getBoundingClientRect();
-  const gap = 4;
-  const below = at.bottom + gap + tip.offsetHeight <= innerHeight - 8;
-  tip.style.top = `${below ? at.bottom + gap : at.top - gap - tip.offsetHeight}px`;
-  tip.style.left = `${Math.max(8, Math.min(at.left + at.width / 2 - tip.offsetWidth / 2, innerWidth - tip.offsetWidth - 8))}px`;
-}
-
-function useTooltip(text: string, own: TooltipHandlers = {}) {
-  const tip = useRef<HTMLSpanElement>(null);
-  const timer = useRef<number>(undefined);
-  const shownAt = useRef<HTMLElement | null>(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const show = (anchor: Element) => {
-    const el = tip.current;
-    if (!el?.showPopover || !anchor.isConnected) return;
-    try {
-      if (!el.matches(':popover-open')) el.showPopover();
-      if (anchoredByCss) setAnchorNames(anchor as HTMLElement, [...anchorNames(anchor as HTMLElement), '--editor-tooltip']);
-      else placeTip(el, anchor);
-      shownAt.current = anchor as HTMLElement;
-    } catch {}
-  };
-  const hide = () => {
-    clearTimeout(timer.current);
-    const el = tip.current;
-    if (shownAt.current)
-      setAnchorNames(
-        shownAt.current,
-        anchorNames(shownAt.current).filter((n) => n !== '--editor-tooltip'),
-      );
-    shownAt.current = null;
-    try {
-      if (el?.matches(':popover-open')) el.hidePopover();
-    } catch {}
-  };
-  const on: TooltipHandlers = {
-    onPointerEnter: (e) => {
-      own.onPointerEnter?.(e);
-      if (e.pointerType === 'touch') return;
-      const anchor = e.currentTarget;
-      clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => show(anchor), 500);
-    },
-    onPointerLeave: (e) => {
-      own.onPointerLeave?.(e);
-      hide();
-    },
-    onPointerDown: (e) => {
-      own.onPointerDown?.(e);
-      hide();
-    },
-    onFocus: (e: FocusEvent<HTMLElement>) => {
-      own.onFocus?.(e);
-      if (e.currentTarget.matches(':focus-visible')) show(e.currentTarget);
-    },
-    onBlur: (e) => {
-      own.onBlur?.(e);
-      hide();
-    },
-    onKeyDown: (e) => {
-      own.onKeyDown?.(e);
-      if (['Escape', 'Enter', ' '].includes(e.key)) hide();
-    },
-  };
-  return {
-    on,
-    tip: (
-      <span ref={tip} popover="manual" role="tooltip" aria-hidden className="mo-is-plain mo-editor-tooltip">
-        {text}
-      </span>
-    ),
-  };
-}
 
 export const editorDatePickerTexts = { locale, ...t.common.datePicker };
 
@@ -367,23 +130,6 @@ export function DateTimeField({
         />
       </div>
     </div>
-  );
-}
-
-export function ChoiceField({
-  href,
-  arrow: Arrow = materialIcon('keyboard_arrow_down'),
-  size,
-  label,
-  hint,
-  problem,
-  children,
-  ...rest
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & InField & { href?: string; arrow?: Icon; size?: 'small' }) {
-  return (
-    <SiteTextFieldButton label={label} supporting={hint} error={problem} size={size} href={href} trailingIcon={<Arrow />} {...rest}>
-      {children}
-    </SiteTextFieldButton>
   );
 }
 
@@ -571,9 +317,16 @@ function ColorSheet({
             <h3 className="mo-editor-swatches-title">{s.swatches}</h3>
             <div role="group" aria-label={s.swatches} className="mo-grid mo-editor-swatch-grid">
               {swatches.map((c) => (
-                <ChoiceTile key={c} selected={c === color} label={c} onClick={() => take(c)}>
-                  <span className={`mo-editor-swatch ${swatchEdge}`} style={{ background: c }} />
-                </ChoiceTile>
+                <SiteIconButton
+                  key={c}
+                  icon={<span className={`mo-editor-swatch ${swatchEdge}`} style={{ background: c }} />}
+                  label={c}
+                  title={c}
+                  kind="outlined"
+                  shape="square"
+                  selected={c === color}
+                  onClick={() => take(c)}
+                />
               ))}
             </div>
           </div>
@@ -679,7 +432,11 @@ export function SupportingText({
 }
 
 export function CloseButton({ onClick }: { onClick: () => void }) {
-  return <IconButton icon={materialIcon('close')} label={t.common.close} onClick={onClick} className="mo-editor-close-button" />;
+  return (
+    <SiteTooltip text={t.common.close} className="mo-editor-close-button">
+      <SiteIconButton icon="close" label={t.common.close} onClick={onClick} />
+    </SiteTooltip>
+  );
 }
 
 export function Notice({
@@ -797,14 +554,16 @@ export function SearchRow({
   if (icon)
     return (
       <div className={`mo-editor-search-row ${className}`}>
-        <IconButton
-          icon="search"
-          label={search.label}
-          aria-haspopup="true"
-          aria-expanded={false}
-          data-keeps-block=""
-          onClick={() => setOpen(true)}
-        />
+        <SiteTooltip text={search.label}>
+          <SiteIconButton
+            icon="search"
+            label={search.label}
+            aria-haspopup="true"
+            aria-expanded={false}
+            data-keeps-block=""
+            onClick={() => setOpen(true)}
+          />
+        </SiteTooltip>
         {tools([filter, sort, ...beside])}
       </div>
     );
@@ -1018,39 +777,40 @@ export function IconPicker({
           )}
           {onSearch && (
             <div className="mo-editor-icon-picker-search">
-              <ChipSet label={t.forms.iconCategory} scroll>
+              <ChipSet label={t.forms.iconCategory} layout="scroll">
                 {[
                   ['', t.forms.iconCategories.suggested] as const,
                   ...(Object.keys(ICON_CATEGORIES) as (keyof typeof ICON_CATEGORIES)[]).map((c) => [c, t.forms.iconCategories[c]] as const),
                 ].map(([c, name]) => (
-                  <FilterChip
+                  <Chip
+                    kind="filter"
                     key={c || 'suggested'}
                     selected={category === c}
                     onClick={() => {
                       onSearch();
                       setCategory(c);
                     }}
-                  >
-                    {name}
-                  </FilterChip>
+                    label={name}
+                  />
                 ))}
               </ChipSet>
             </div>
           )}
           <div role="group" aria-label={label} data-icon-color={iconColor} className="mo-editor-icon-picker-grid">
             {hits.slice(0, shown).map((o) => (
-              <ChoiceTile
+              <SiteIconButton
                 key={o.value || 'none'}
-                selected={o.value !== '' && o.value === value}
+                icon={o.value ? icon(o.value, 24) : <MaterialIcon name="close" size={20} className="mo-editor-muted-text" />}
                 label={o.label}
-                iconColor={iconColor}
+                title={o.label}
+                kind="outlined"
+                shape="square"
+                selected={o.value !== '' && o.value === value}
                 onClick={() => {
                   onChange(o.value);
                   if (!startOpen) setOpen(false);
                 }}
-              >
-                {o.value ? icon(o.value, 24) : <MaterialIcon name="close" size={20} className="mo-editor-muted-text" />}
-              </ChoiceTile>
+              />
             ))}
           </div>
           {hits.length > shown && (
@@ -1164,9 +924,7 @@ export function usePickTools(all: Pickable[], keep: string) {
     chips: chosen.length > 0 && (
       <div className="mo-keep mo-editor-sheet-chips">
         {chosen.map((c) => (
-          <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
-            {c.label}
-          </InputChip>
+          <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
         ))}
       </div>
     ),
@@ -1209,9 +967,7 @@ export function MultiChoice({
     <>
       <div className="mo-editor-chip-row">
         {value.map((v) => (
-          <InputChip key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)}>
-            {labelOf(v)}
-          </InputChip>
+          <Chip kind="input" key={v} removeLabel={t.forms.removeOne(labelOf(v))} onRemove={() => toggle(v)} label={labelOf(v)} />
         ))}
         {!full && (
           <SiteButton
@@ -1265,10 +1021,6 @@ export function ArrowLink({ className = '', children, ...rest }: Omit<AnchorHTML
       {children}
     </a>
   );
-}
-
-export function InputChip({ children, onRemove, removeLabel }: { children: ReactNode; onRemove: () => void; removeLabel: string }) {
-  return <SiteChip kind="input" label={children} removeLabel={removeLabel} onRemove={onRemove} />;
 }
 
 export function ChipField({
@@ -1325,95 +1077,12 @@ export function ChipField({
       {chips.length > 0 && (
         <div className="mo-editor-chip-row">
           {chips.map((w) => (
-            <InputChip key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)}>
-              {w}
-            </InputChip>
+            <Chip kind="input" key={w} removeLabel={t.forms.removeOne(w)} onRemove={() => remove(w)} label={w} />
           ))}
         </div>
       )}
       {field}
     </div>
-  );
-}
-
-export function ChipSet({ label, scroll = false, children }: { label: string; scroll?: boolean; children: ReactNode }) {
-  return (
-    <SiteChipSet layout={scroll ? 'scroll' : 'wrap'} label={label}>
-      {children}
-    </SiteChipSet>
-  );
-}
-
-export function FilterChip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
-  return <SiteChip kind="filter" label={children} selected={selected} onClick={onClick} />;
-}
-
-export function ChoiceTile({
-  selected,
-  label,
-  onClick,
-  iconColor,
-  children,
-}: {
-  selected: boolean;
-  label: string;
-  onClick: () => void;
-  iconColor?: string;
-  children: ReactElement<{ size?: number; className?: string }>;
-}) {
-  const role = iconColor === 'primary' || iconColor === 'secondary' || iconColor === 'tertiary' ? iconColor : undefined;
-  const style = {
-    '--mo-comp-icon-button-outlined-selected-container-color': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
-    '--mo-comp-icon-button-outlined-selected-icon-color': role
-      ? `var(--mo-sys-color-on-${role})`
-      : 'var(--mo-sys-color-inverse-on-surface)',
-    ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
-  } as CSSProperties;
-  return (
-    <SiteIconButton
-      icon={children}
-      label={label}
-      title={label}
-      kind="outlined"
-      shape="square"
-      selected={selected}
-      className="mo-editor-choice-tile-image"
-      style={style}
-      onClick={onClick}
-    />
-  );
-}
-
-export function ChoiceCards<T extends string>({
-  label,
-  hint,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  hint?: ReactNode;
-  value: T;
-  options: { value: T; label: string; icon?: Icon; disabled?: boolean }[];
-  onChange: (v: T) => void;
-}) {
-  const name = useId();
-  return (
-    <fieldset>
-      <legend className="mo-type-label-large mo-editor-field-label">{label}</legend>
-      {hint && <SupportingText className="mo-editor-choice-hint">{hint}</SupportingText>}
-      <div className="mo-grid mo-editor-choice-cards">
-        {options.map(({ value: v, label: text, icon: Glyph, disabled }) => {
-          const chosen = v === value;
-          return (
-            <div key={v} className={`${siteCardClass('outlined')} mo-editor-choice-card`} onClick={() => !disabled && onChange(v)}>
-              {Glyph && <Glyph size={24} aria-hidden="true" />}
-              <SiteRadioButton label={text} name={name} value={v} checked={chosen} disabled={disabled} onChange={() => onChange(v)} />
-            </div>
-          );
-        })}
-      </div>
-    </fieldset>
   );
 }
 
@@ -1452,316 +1121,6 @@ export function Option({
   );
 }
 
-const anchoredByCss = typeof CSS !== 'undefined' && CSS.supports('position-area', 'block-end') && CSS.supports('anchor-name', '--a');
-
-export function Menu({
-  anchor,
-  label,
-  attached,
-  keyboard,
-  popup,
-  onBack,
-  onClose,
-  children,
-}: {
-  anchor: HTMLElement | null;
-  label: string;
-  popup?: 'start' | 'end';
-  attached?: boolean;
-  keyboard?: boolean;
-  onBack?: () => void;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const menu = useRef<HTMLUListElement>(null);
-  const back = useRef(onBack);
-  back.current = onBack;
-  const sheet = useRef<HTMLDialogElement>(null);
-  const wide = useAtLeast('medium') || !!popup;
-  const [drawn, setDrawn] = useState(false);
-  if (anchor && wide && !drawn) setDrawn(true);
-  const last = useRef({ label, children });
-  if (anchor) last.current = { label, children };
-  const current = useRef(anchor);
-  current.current = anchor;
-  const shown = anchor ? { label, children } : last.current;
-  const byKey = useRef(false);
-  useLayoutEffect(() => {
-    if (anchor) byKey.current = keyboard ?? lastByKey;
-  }, [anchor]); // eslint-disable-line react-hooks/exhaustive-deps
-  const anchorName = `--editor-menu-${useId().replace(/[^\w-]/g, '')}`;
-  useEffect(() => {
-    if (wide) return;
-    const el = sheet.current;
-    if (anchor && !el?.open) {
-      el?.showModal();
-      if (byKey.current) el?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-      else el?.focus();
-    }
-    if (!anchor && el?.open) el.close();
-  }, [anchor, wide]);
-  useLayoutEffect(() => {
-    if (!anchor || !wide) return;
-    const el = menu.current;
-    try {
-      if (el) {
-        el.inert = false;
-        el.setAttribute('role', 'menu');
-        el.setAttribute('aria-label', label);
-        el.removeAttribute('aria-hidden');
-      }
-      if (el && !el.matches(':popover-open')) el.showPopover();
-    } catch {}
-    if (anchoredByCss) anchor.style.setProperty('anchor-name', [...new Set([...anchorNames(anchor), anchorName])].join(', '));
-    const close = (e: Event) => {
-      if (e.type === 'keydown' && (e as globalThis.KeyboardEvent).key !== 'Escape') return;
-      if (e.type === 'pointerdown' && (menu.current?.contains(e.target as Node) || anchor.contains(e.target as Node))) return;
-      if (e.type === 'keydown' && back.current) {
-        e.preventDefault();
-        e.stopPropagation();
-        return back.current();
-      }
-      if (e.type === 'keydown' && (attached || menu.current?.contains(document.activeElement))) {
-        e.preventDefault();
-        e.stopPropagation();
-        openerOf(anchor)?.focus();
-      }
-      onClose();
-    };
-    const place = () => {
-      if (!anchor.isConnected || !anchor.getClientRects().length) return onClose();
-      if (!menu.current) return;
-      if (popup) {
-        const screen = visualViewport ?? { offsetTop: 0, height: innerHeight };
-        const top = anchor.getBoundingClientRect().bottom + 4;
-        menu.current.style.maxHeight = `${Math.max(88, screen.offsetTop + screen.height - top - 8)}px`;
-      }
-      if (anchoredByCss) return;
-      if (attached) {
-        const { width } = anchor.getBoundingClientRect();
-        Object.assign(menu.current.style, {
-          width: 'max-content',
-          minWidth: `${width}px`,
-          maxWidth: `max(${width}px, var(--mo-comp-menu-width, 18rem))`,
-        });
-      }
-      sitePlaceMenu(menu.current, anchor);
-      if (popup) placePopup(menu.current, anchor, popup);
-      if (attached) {
-        const box = anchor.getBoundingClientRect();
-        const { offsetWidth } = menu.current;
-        if (offsetWidth > box.width) menu.current.style.left = `${Math.max(8, box.right - offsetWidth)}px`;
-      }
-    };
-    place();
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])];
-    const first = items.find((i) => i.getAttribute('aria-checked') === 'true') ?? items[0];
-    if (byKey.current) first?.focus({ preventScroll: true });
-    else if (!popup) menu.current?.focus({ preventScroll: true });
-    for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, close, true);
-    addEventListener('scroll', place, { capture: true, passive: true });
-    addEventListener('resize', place, { passive: true });
-    visualViewport?.addEventListener('resize', place);
-    return () => {
-      for (const type of ['pointerdown', 'keydown']) document.removeEventListener(type, close, true);
-      removeEventListener('scroll', place, { capture: true });
-      removeEventListener('resize', place);
-      visualViewport?.removeEventListener('resize', place);
-    };
-  }, [anchor, wide, attached, keyboard, popup, anchorName]);
-  useLayoutEffect(() => {
-    if (!anchor || !wide) return;
-    const el = menu.current;
-    return () => {
-      try {
-        el?.hidePopover();
-      } catch {}
-      if (el) {
-        el.inert = true;
-        el.removeAttribute('role');
-        el.removeAttribute('aria-label');
-        el.setAttribute('aria-hidden', 'true');
-      }
-      void (el ? siteSheetLeft(el) : Promise.resolve()).then(() => {
-        if (!anchoredByCss || current.current === anchor) return;
-        const rest = anchorNames(anchor).filter((n) => n !== anchorName);
-        if (rest.length) anchor.style.setProperty('anchor-name', rest.join(', '));
-        else anchor.style.removeProperty('anchor-name');
-      });
-    };
-  }, [anchor, wide, anchorName]);
-  useEffect(() => {
-    if (anchor || !drawn) return;
-    const el = menu.current;
-    if (!el) return setDrawn(false);
-    let waiting = true;
-    void siteSheetLeft(el).then(() => waiting && setDrawn(false));
-    return () => {
-      waiting = false;
-    };
-  }, [anchor, drawn]);
-  const level = useRef(label);
-  useEffect(() => {
-    if (level.current === label) return;
-    level.current = label;
-    const el = menu.current;
-    if (el && byKey.current && !el.contains(document.activeElement))
-      el.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, [label]);
-  if (!wide)
-    return (
-      <BottomSheet
-        ref={sheet}
-        tabIndex={-1}
-        aria-label={label}
-        onClick={(e) =>
-          (e.target === sheet.current ||
-            ((e.target as Element).closest('[role^="menuitem"]') && !(e.target as Element).closest('[data-menu-stays]'))) &&
-          sheet.current?.close()
-        }
-        onKeyDown={moveInMenu}
-        onClose={(e) => {
-          if (e.target !== e.currentTarget) return;
-          onClose();
-          if (anchor?.isConnected) openerOf(anchor)?.focus();
-        }}
-      >
-        <SheetTitle title={label} onClose={() => sheet.current?.close()} />
-        <SheetList div>
-          <SiteMenu role="menu" aria-label={label}>
-            {children}
-          </SiteMenu>
-        </SheetList>
-      </BottomSheet>
-    );
-  if (!anchor && !drawn) return null;
-  return (
-    <SiteMenu
-      ref={menu}
-      role="menu"
-      aria-label={shown.label}
-      className="mo-editor-menu mo-dropdown-menu__menu"
-      popover="manual"
-      data-menu-attached={attached ? '' : undefined}
-      data-menu-popup={popup}
-      style={anchoredByCss ? ({ positionAnchor: anchorName } as CSSProperties) : undefined}
-      tabIndex={-1}
-      onClick={(e: MouseEvent) => {
-        if (!(e.target as Element).closest('[role^="menuitem"]') || (e.target as Element).closest('[data-menu-stays]')) return;
-        if (anchor && (attached || e.currentTarget.contains(document.activeElement))) openerOf(anchor)?.focus();
-        onClose();
-      }}
-      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
-        if (e.key === 'Tab') {
-          if (anchor) openerOf(anchor)?.focus();
-          return onClose();
-        }
-        moveInMenu(e);
-      }}
-    >
-      {shown.children}
-    </SiteMenu>
-  );
-}
-
-const setAnchorNames = (anchor: HTMLElement, names: string[]) => {
-  if (names.length) anchor.style.setProperty('anchor-name', [...new Set(names)].join(', '));
-  else anchor.style.removeProperty('anchor-name');
-};
-const anchorNames = (anchor: HTMLElement) =>
-  anchor.style
-    .getPropertyValue('anchor-name')
-    .split(',')
-    .map((n) => n.trim())
-    .filter(Boolean);
-
-function placePopup(menu: HTMLElement, anchor: HTMLElement, side: 'start' | 'end') {
-  const box = anchor.getBoundingClientRect();
-  const screen = visualViewport ?? { offsetLeft: 0, offsetTop: 0, width: innerWidth, height: innerHeight };
-  const top = box.bottom + 4;
-  menu.style.maxHeight = `${Math.max(88, screen.offsetTop + screen.height - top - 8)}px`;
-  const { offsetWidth } = menu;
-  const at = side === 'end' ? box.right - offsetWidth : box.left;
-  menu.style.top = `${top}px`;
-  menu.style.bottom = 'auto';
-  menu.style.left = `${Math.max(screen.offsetLeft + 8, Math.min(at, screen.offsetLeft + screen.width - offsetWidth - 8))}px`;
-}
-
-function moveInMenu(e: KeyboardEvent<HTMLElement>) {
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')];
-  const at = items.indexOf(document.activeElement as HTMLElement);
-  const to = nextInMenu(
-    e,
-    items.map((i) => i.querySelector('.mo-menu__item-label')?.textContent ?? i.textContent ?? ''),
-    at,
-  );
-  if (to === undefined) return;
-  e.preventDefault();
-  items[(to + items.length) % items.length]?.focus();
-}
-
-let lastByKey = false;
-let tracking = false;
-function trackInput() {
-  if (tracking || typeof document === 'undefined') return;
-  tracking = true;
-  document.addEventListener('keydown', (e) => (lastByKey = ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)), true);
-  document.addEventListener('pointerdown', () => (lastByKey = false), true);
-}
-
-trackInput();
-
-const openerOf = (anchor: HTMLElement) => anchor.closest<HTMLElement>('button') ?? anchor.querySelector<HTMLElement>('button');
-
-export const MenuDivider = SiteMenuDivider;
-
-export function MenuItem({
-  icon: Glyph,
-  selected,
-  disabled,
-  opens,
-  back,
-  label,
-  onKeyDown,
-  onClick,
-  children,
-}: {
-  icon?: Icon;
-  selected?: boolean;
-  disabled?: boolean;
-  opens?: boolean;
-  back?: boolean;
-  label?: string;
-  onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <SiteMenuItem
-      icon={Glyph && <Glyph />}
-      selected={selected}
-      disabled={disabled}
-      trailingIcon={opens ? 'keyboard_arrow_right' : undefined}
-      aria-haspopup={opens ? 'menu' : undefined}
-      aria-expanded={opens ? false : undefined}
-      aria-label={label}
-      tabIndex={-1}
-      data-menu-stays={opens || back || undefined}
-      onMouseDown={(e: MouseEvent) => e.preventDefault()}
-      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
-        if (opens && e.key === 'ArrowRight') {
-          e.preventDefault();
-          onClick();
-        }
-        onKeyDown?.(e);
-      }}
-      onClick={onClick}
-    >
-      {children}
-    </SiteMenuItem>
-  );
-}
-
 export function MenuRow<T extends string>({
   label,
   hint,
@@ -1777,9 +1136,33 @@ export function MenuRow<T extends string>({
   disabled?: boolean;
   onChange: (value: T) => void;
 }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const toggle = (button: HTMLElement) => setAnchor(anchor ? null : button.parentElement);
   return (
     <SiteSettingRow label={label} supporting={hint}>
-      <ChoiceMenu size="small" aria-label={label} title={label} value={value} options={options} disabled={disabled} onChange={onChange} />
+      <SiteTextFieldButton
+        size="small"
+        aria-label={label}
+        title={label}
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        disabled={disabled}
+        onClick={(e: MouseEvent<HTMLElement>) => toggle(e.currentTarget)}
+        onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
+          if (e.key !== 'ArrowDown' || anchor) return;
+          e.preventDefault();
+          toggle(e.currentTarget);
+        }}
+      >
+        <span className="mo-fill mo-truncate">{options.find((o) => o.value === value)?.label}</span>
+      </SiteTextFieldButton>
+      <Menu anchor={anchor} label={label} onClose={() => setAnchor(null)}>
+        {options.map((o) => (
+          <MenuItem key={o.value} selected={o.value === value} onClick={() => onChange(o.value)}>
+            {o.label}
+          </MenuItem>
+        ))}
+      </Menu>
     </SiteSettingRow>
   );
 }
@@ -1941,25 +1324,29 @@ export function ColorTiles({ colors, label }: { colors: ColorTile[]; label: stri
               <span className="mo-truncate mo-editor-color-tile-value">{color}</span>
               <span className="mo-editor-color-tile-actions">
                 {onChange && (
-                  <IconButton
-                    icon={materialIcon('edit')}
-                    label={t.common.pickColor(name)}
-                    aria-haspopup="dialog"
-                    disabled={disabled}
-                    onClick={() => {
-                      setEditing((e) => ({ tile: i, opened: e.opened + 1 }));
-                      dialog.current?.showModal();
-                      dialog.current?.focus();
-                    }}
-                  />
+                  <SiteTooltip text={t.common.pickColor(name)}>
+                    <SiteIconButton
+                      icon="edit"
+                      label={t.common.pickColor(name)}
+                      aria-haspopup="dialog"
+                      disabled={disabled}
+                      onClick={() => {
+                        setEditing((e) => ({ tile: i, opened: e.opened + 1 }));
+                        dialog.current?.showModal();
+                        dialog.current?.focus();
+                      }}
+                    />
+                  </SiteTooltip>
                 )}
                 {onLock && (
-                  <IconButton
-                    icon={locked ? materialIcon('lock') : materialIcon('lock_open')}
-                    label={t.common.lockColor(name)}
-                    selected={!!locked}
-                    onClick={() => onLock(!locked)}
-                  />
+                  <SiteTooltip text={t.common.lockColor(name)}>
+                    <SiteIconButton
+                      icon={<MaterialIcon name={locked ? 'lock' : 'lock_open'} />}
+                      label={t.common.lockColor(name)}
+                      selected={!!locked}
+                      onClick={() => onLock(!locked)}
+                    />
+                  </SiteTooltip>
                 )}
               </span>
             </li>
@@ -2324,51 +1711,6 @@ export function SharePreview({ image, domain, title, description }: { image: str
   );
 }
 
-export function ImageCarousel({ label, images }: { label: string; images: { src: string; label: string }[] }) {
-  const sheet = useRef<HTMLDialogElement>(null);
-  const [shown, setShown] = useState<{ src: string; label: string } | null>(null);
-  return (
-    <>
-      <SiteCarousel
-        label={label}
-        roleDescription={t.common.carousel.name}
-        itemRoleDescription={t.common.carousel.item}
-        indicatorLabels={images.map((_, i) => t.common.carousel.of(i + 1, images.length))}
-        items={images.map((x) => ({
-          key: x.src,
-          label: x.label,
-          content: (
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              className="mo-editor-carousel-tile"
-              onClick={() => {
-                setShown(x);
-                sheet.current?.showModal();
-              }}
-            >
-              <img src={x.src} alt={x.label} loading="lazy" className="mo-editor-carousel-image" />
-            </button>
-          ),
-        }))}
-      />
-      <BottomSheet
-        ref={sheet}
-        aria-label={shown?.label}
-        onClose={(e) => e.target === e.currentTarget && setShown(null)}
-        onClick={(e) => e.target === sheet.current && sheet.current?.close()}
-      >
-        <SheetTitle title={shown?.label ?? ''} onClose={() => sheet.current?.close()} />
-        {shown && (
-          <SheetBody>
-            <img src={shown.src} alt={shown.label} className="mo-editor-lightbox-image" />
-          </SheetBody>
-        )}
-      </BottomSheet>
-    </>
-  );
-}
-
 export function useAtLeast(name: Exclude<Breakpoint, 'compact'>) {
   return useMedia(atLeast(name));
 }
@@ -2418,84 +1760,6 @@ export function useKept<T>(key: string | null, first: T): [T, (value: T) => void
     setValue(next);
   }
   return [value, set];
-}
-
-export function SideSheet({
-  open = true,
-  title,
-  onClose,
-  onBack,
-  backLabel,
-  children,
-}: {
-  open?: boolean;
-  title: string;
-  onClose: () => void;
-  onBack?: () => void;
-  backLabel?: string;
-  children: ReactNode;
-}) {
-  const id = useId();
-  const closing = useRef(onClose);
-  closing.current = onClose;
-  const [drawn, setDrawn] = useState(open);
-  if (open && !drawn) setDrawn(true);
-  const last = useRef({ title, onBack, backLabel, children });
-  if (open) last.current = { title, onBack, backLabel, children };
-  const shown = open ? { title, onBack, backLabel, children } : last.current;
-  const sheetOf = () => document.getElementById(id)?.closest<HTMLElement>('[data-side-sheet-container]');
-  useEffect(() => {
-    if (!open) return;
-    const heading = document.getElementById(id);
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.style.outline = 'none';
-      heading.focus({ preventScroll: true });
-    }
-    const sheet = heading?.closest('[data-side-sheet-container]');
-    const escape = (e: Event) => {
-      if ((e as globalThis.KeyboardEvent).key !== 'Escape' || e.defaultPrevented) return;
-      const dialog = (e.target as Element).closest('dialog');
-      if (dialog && sheet?.contains(dialog)) return;
-      e.preventDefault();
-      closing.current();
-    };
-    sheet?.addEventListener('keydown', escape);
-    return () => {
-      sheet?.removeEventListener('keydown', escape);
-      const at = document.activeElement;
-      const lost = !at || at === document.body || !!sheetOf()?.contains(at);
-      if (lost && before?.isConnected) before.focus({ preventScroll: true });
-    };
-  }, [id, open]);
-  useEffect(() => {
-    if (open || !drawn) return;
-    const sheet = sheetOf();
-    if (!sheet) return setDrawn(false);
-    sheet.inert = true;
-    let current = true;
-    void siteSheetLeft(sheet).then(() => current && setDrawn(false));
-    return () => {
-      current = false;
-      sheet.inert = false;
-    };
-  }, [open, drawn]);
-  if (!drawn) return null;
-  return (
-    <SiteSideSheet
-      headline={shown.title}
-      headlineId={id}
-      closeLabel={t.common.close}
-      onClose={onClose}
-      onBack={shown.onBack}
-      backLabel={shown.backLabel}
-      hidden={!open}
-      className="mo-editor-selection-pane"
-    >
-      {shown.children}
-    </SiteSideSheet>
-  );
 }
 
 export type NavigationItem = { id: string; label: string; badge?: number | boolean };
@@ -2894,13 +2158,15 @@ export function MenuButton({
   className?: string;
 }) {
   return (
-    <IconButton
-      icon={open ? materialIcon('left_panel_close') : materialIcon('left_panel_open')}
-      label={label}
-      aria-expanded={open}
-      className={className}
-      onClick={onClick}
-    />
+    <SiteTooltip text={label}>
+      <SiteIconButton
+        icon={open ? 'left_panel_close' : 'left_panel_open'}
+        label={label}
+        aria-expanded={open}
+        className={className}
+        onClick={onClick}
+      />
+    </SiteTooltip>
   );
 }
 
@@ -2960,15 +2226,6 @@ export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: 
   );
 }
 
-export function TopAppBar({ children, progress }: { children: ReactNode; progress?: TopAppBarProgress }) {
-  useScrollClearance('top', '.mo-editor-app-bar-inset');
-  return (
-    <SiteAppBar className="mo-editor-app-bar-inset" trackScroll progress={progress}>
-      {children}
-    </SiteAppBar>
-  );
-}
-
 export function useScrollClearance(edge: 'top' | 'bottom', selector: string, active = true) {
   useEffect(() => {
     if (!active) return;
@@ -2988,44 +2245,6 @@ export function useScrollClearance(edge: 'top' | 'bottom', selector: string, act
       root.style.removeProperty(name);
     };
   }, [edge, selector, active]);
-}
-
-export function Dialog({ ref, className, children, ...rest }: DialogHTMLAttributes<HTMLDialogElement> & { ref?: Ref<HTMLDialogElement> }) {
-  const own = useCallback(
-    (el: HTMLDialogElement | null) => {
-      if (typeof ref === 'function') ref(el);
-      else if (ref) ref.current = el;
-      let watch: MutationObserver | undefined;
-      if (el) {
-        const focusFirst = () => {
-          if (!el.open) return;
-          const at = document.activeElement;
-          if (at && at !== el && el.contains(at)) return;
-          const first =
-            el.querySelector<HTMLElement>('[autofocus]:not(:disabled)') ??
-            el.querySelector<HTMLElement>(
-              'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-            );
-          if (!first) return;
-          first.focus();
-        };
-        watch = new MutationObserver(focusFirst);
-        watch.observe(el, { attributes: true, attributeFilter: ['open'], childList: true, subtree: true });
-        focusFirst();
-      }
-      return () => {
-        watch?.disconnect();
-        if (typeof ref === 'function') ref(null);
-        else if (ref) ref.current = null;
-      };
-    },
-    [ref],
-  );
-  return (
-    <dialog ref={own} className={[siteDialogModalClass, className].filter(Boolean).join(' ')} {...rest}>
-      <SiteDialog className="mo-editor-dialog-padding">{children}</SiteDialog>
-    </dialog>
-  );
 }
 
 export function BottomSheet({
@@ -3309,7 +2528,7 @@ function ChoiceSheet<T extends string>({
 
 export function Choice<T extends string>({
   title,
-  icon,
+  icon: Glyph,
   value,
   selected,
   disabled,
@@ -3329,14 +2548,16 @@ export function Choice<T extends string>({
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <IconButton
-        icon={icon}
-        label={title}
-        selected={selected}
-        disabled={disabled}
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      />
+      <SiteTooltip text={title}>
+        <SiteIconButton
+          icon={<Glyph />}
+          label={title}
+          selected={selected}
+          disabled={disabled}
+          aria-haspopup="dialog"
+          onClick={() => dialog.current?.showModal()}
+        />
+      </SiteTooltip>
       <ChoiceSheet dialog={dialog} title={title} value={value} options={options} search={search} onChange={onChange} />
     </>
   );
@@ -3369,16 +2590,18 @@ export function Filters({
   }
   return (
     <>
-      <IconButton
-        icon={materialIcon('filter_alt')}
-        label={title}
-        selected={selected}
-        aria-haspopup="dialog"
-        onClick={() => {
-          dialog.current?.showModal();
-          dialog.current?.focus();
-        }}
-      />
+      <SiteTooltip text={title}>
+        <SiteIconButton
+          icon={<MaterialIcon name="filter_alt" />}
+          label={title}
+          selected={selected}
+          aria-haspopup="dialog"
+          onClick={() => {
+            dialog.current?.showModal();
+            dialog.current?.focus();
+          }}
+        />
+      </SiteTooltip>
       <BottomSheet
         ref={dialog}
         tabIndex={-1}
@@ -3456,7 +2679,7 @@ export function PhoneField({ code, onCode, children }: { code: string; onCode: (
   return (
     <div className="mo-editor-phone-row">
       <div className="mo-keep">
-        <ChoiceField
+        <SiteTextFieldButton
           aria-haspopup="dialog"
           aria-label={t.common.phoneCode.label(name, code)}
           title={name}
@@ -3467,7 +2690,7 @@ export function PhoneField({ code, onCode, children }: { code: string; onCode: (
         >
           {region && <span aria-hidden="true">{flagOf(region)}</span>}
           <span className="mo-editor-phone-code">{code}</span>
-        </ChoiceField>
+        </SiteTextFieldButton>
       </div>
       <div className="mo-fill">{children}</div>
       <ChoiceSheet
@@ -3485,57 +2708,6 @@ export function PhoneField({ code, onCode, children }: { code: string; onCode: (
   );
 }
 
-function ChoiceMenu<T extends string>({
-  title,
-  value,
-  options,
-  empty,
-  onChange,
-  ...field
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onChange' | 'title' | 'value'> &
-  InField & {
-    title: string;
-    value: T;
-    options: ChoiceOption<T>[];
-    empty?: string;
-    size?: 'small';
-    onChange: (v: T) => void;
-  }) {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const chosen = options.find((o) => o.value === value);
-  const [keyboard, setKeyboard] = useState(false);
-  const toggle = (button: HTMLElement, byKeyboard: boolean) => {
-    setKeyboard(byKeyboard);
-    setAnchor(anchor ? null : button.parentElement);
-  };
-  return (
-    <>
-      <ChoiceField
-        {...field}
-        aria-haspopup="menu"
-        aria-expanded={!!anchor}
-        onClick={(e: MouseEvent<HTMLElement>) => toggle(e.currentTarget, e.detail === 0)}
-        onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
-          if (e.key !== 'ArrowDown' || anchor) return;
-          e.preventDefault();
-          toggle(e.currentTarget, true);
-        }}
-      >
-        <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
-          {chosen ? chosen.label : empty}
-        </span>
-      </ChoiceField>
-      <Menu attached keyboard={keyboard} anchor={anchor} label={title} onClose={() => setAnchor(null)}>
-        {options.map((o) => (
-          <MenuItem key={o.value} selected={o.value === value} onClick={() => onChange(o.value)}>
-            {o.label}
-          </MenuItem>
-        ))}
-      </Menu>
-    </>
-  );
-}
-
 export function Select<T extends string>({
   id,
   title,
@@ -3545,7 +2717,9 @@ export function Select<T extends string>({
   search,
   href,
   onChange,
-  ...field
+  label,
+  hint,
+  problem,
 }: InField & {
   id?: string;
   title: string;
@@ -3560,30 +2734,43 @@ export function Select<T extends string>({
   const wide = useAtLeast('medium');
   const chosen = options.find((o) => o.value === value);
   if (wide && !href && !search && !options.some((o) => o.group || o.detail))
-    return <ChoiceMenu id={id} title={title} value={value} options={options} empty={empty} onChange={onChange} {...field} />;
+    return (
+      <SiteTextFieldMenu
+        id={id}
+        label={label ?? title}
+        supporting={hint}
+        error={problem}
+        options={options}
+        value={value}
+        onChange={(v) => onChange(v as T)}
+      />
+    );
+  const shown = (
+    <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
+      {chosen ? chosen.label : empty}
+    </span>
+  );
   if (href)
     return (
-      <ChoiceField id={id} href={href} arrow={materialIcon('keyboard_arrow_right')} {...field}>
-        <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
-          {chosen ? chosen.label : empty}
-        </span>
-      </ChoiceField>
+      <SiteTextFieldButton id={id} href={href} trailingIcon="keyboard_arrow_right" label={label} supporting={hint} error={problem}>
+        {shown}
+      </SiteTextFieldButton>
     );
   return (
     <>
-      <ChoiceField
+      <SiteTextFieldButton
         id={id}
-        {...field}
+        label={label}
+        supporting={hint}
+        error={problem}
         aria-haspopup="dialog"
         onClick={() => {
           dialog.current?.showModal();
           dialog.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
         }}
       >
-        <span lang={chosen?.lang} className={`mo-fill mo-truncate ${chosen ? '' : 'mo-editor-placeholder-value'}`}>
-          {chosen ? chosen.label : empty}
-        </span>
-      </ChoiceField>
+        {shown}
+      </SiteTextFieldButton>
       <ChoiceSheet dialog={dialog} title={title} value={value} options={options} search={search} onChange={onChange} />
     </>
   );
@@ -3657,7 +2844,9 @@ export function NewChoice<T extends string>({
   const close = () => dialog.current?.close();
   return (
     <>
-      <IconButton icon={materialIcon('add')} label={title} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
+      <SiteTooltip text={title}>
+        <SiteIconButton icon="add" label={title} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />
+      </SiteTooltip>
       <BottomSheet ref={dialog} aria-label={title} onClick={(e) => e.target === dialog.current && close()}>
         <SheetTitle title={title} onClose={close} />
         <SheetList>
@@ -3676,62 +2865,5 @@ export function NewChoice<T extends string>({
         </SheetList>
       </BottomSheet>
     </>
-  );
-}
-
-export type FabAction = { icon: Icon; label: string; href?: string; onClick?: () => void; busy?: boolean };
-
-const iconOf = ({ icon: Item, busy }: FabAction) =>
-  busy ? <SiteLoadingIndicator label="" aria-hidden className="mo-editor-fab__busy" /> : <Item />;
-
-const fabProps = ({ href, onClick, busy }: FabAction) => ({
-  href,
-  onClick: busy ? undefined : onClick,
-  ...(href === undefined ? { 'aria-busy': busy || undefined } : {}),
-});
-
-let fabSlot: HTMLDivElement | null = null;
-const fabSlotWatchers = new Set<() => void>();
-const watchFabSlot = (watcher: () => void) => {
-  fabSlotWatchers.add(watcher);
-  return () => void fabSlotWatchers.delete(watcher);
-};
-
-const setFabSlot = (slot: HTMLDivElement | null) => {
-  fabSlot = slot;
-  fabSlotWatchers.forEach((watcher) => watcher());
-};
-
-export function fabSlotRef(slot: HTMLDivElement | null) {
-  setFabSlot(slot);
-  return () => {
-    if (fabSlot === slot) setFabSlot(null);
-  };
-}
-
-export function FabMenu({ icon: Glyph, label, items }: { icon: Icon; label: string; items: FabAction[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const slot = useSyncExternalStore(watchFabSlot, () => fabSlot);
-  const inSlot = useAtLeast('expanded') && slot !== null;
-  const menu = items.length > 1;
-  useEffect(() => {
-    const root = ref.current?.querySelector<HTMLElement>('[data-fab-menu]');
-    return root ? setUpFabMenu(root) : undefined;
-  }, [menu, inSlot]);
-  if (items.length === 0) return null;
-  return createPortal(
-    <div ref={ref} className="mo-editor-fab" data-fab={inSlot ? undefined : ''}>
-      {menu ? (
-        <SiteFabMenu
-          icon={<Glyph />}
-          label={label}
-          closeLabel={t.common.close}
-          items={items.map((item) => ({ label: item.label, icon: iconOf(item), ...fabProps(item) }))}
-        />
-      ) : (
-        <SiteFab icon={iconOf(items[0])} label={items[0].label} title={items[0].label} {...fabProps(items[0])} />
-      )}
-    </div>,
-    inSlot ? slot : document.body,
   );
 }

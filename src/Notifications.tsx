@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { EmptyNote, Group, IconButton } from './ui';
+import { EmptyNote, Group } from './ui';
+import IconButton from '@theme/ui/IconButton';
+import Tooltip from '@theme/ui/Tooltip';
 import SelectionBar from './SelectionBar';
 import Screen from './Screen';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
@@ -51,14 +53,16 @@ export function NotificationsPage({ siteName }: { siteName: string }) {
       selection={
         selection.selecting ? (
           <SelectionBar count={selection.keys.length} onClose={selection.clear} kind="icons">
-            <IconButton
-              icon="delete"
-              label={t.library.deleteSelected(selection.keys.length)}
-              onClick={() => {
-                removeNotifications(selection.keys);
-                selection.removed();
-              }}
-            />
+            <Tooltip text={t.library.deleteSelected(selection.keys.length)}>
+              <IconButton
+                icon="delete"
+                label={t.library.deleteSelected(selection.keys.length)}
+                onClick={() => {
+                  removeNotifications(selection.keys);
+                  selection.removed();
+                }}
+              />
+            </Tooltip>
           </SelectionBar>
         ) : undefined
       }

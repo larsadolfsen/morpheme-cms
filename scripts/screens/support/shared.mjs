@@ -5,6 +5,34 @@ import { CORE_PAGE_ID, coreTestSite } from '../../core-blocks-page.mjs';
 import { buildTestSite } from '../../test-site.mjs';
 import { BUILT_PAGE, ROOT, problems, site } from './context.mjs';
 
+export async function pickChoice(page, current, next, listed) {
+  const selects = page.locator('dialog[open] select.mo-select__select, .mo-editor-side-sheet:not([hidden]) select.mo-select__select');
+  for (let i = 0, n = await selects.count(); i < n; i++) {
+    const one = selects.nth(i);
+    if ((await one.evaluate((e) => e.selectedOptions[0]?.textContent.trim())) !== current) continue;
+    if (listed) listed.push(...(await one.locator('option').allTextContents()));
+    await one.selectOption({ label: next });
+    return;
+  }
+  await page
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: new RegExp(`^${current}$`) })
+    .first()
+    .click();
+  await page.waitForTimeout(300);
+  if (listed)
+    listed.push(
+      ...(await page.evaluate(() =>
+        [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-menu[popover="manual"] button, [role="listbox"] *')].map((o) =>
+          o.textContent.trim(),
+        ),
+      )),
+    );
+  await page
+    .locator('dialog[open] *, .mo-menu[popover="manual"] *, [role="listbox"] *', { hasText: new RegExp(`^${next}$`) })
+    .last()
+    .click();
+}
+
 export const rowButton = (page, name) =>
   page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][aria-label="${name}"]:visible`);
 
@@ -182,11 +210,13 @@ export async function barTools(page) {
     await button.first().click();
     await menusSettled(page);
     more = await page.evaluate(() =>
-      [...document.querySelectorAll('[role=menu][aria-label="More"] [role^=menuitem]')].map((x) => ({
-        label: x.textContent.trim(),
-        pressed: x.getAttribute('aria-checked'),
-        height: x.getBoundingClientRect().height,
-      })),
+      [...document.querySelectorAll('[role=menu][aria-label="More"]:popover-open [role^=menuitem]')]
+        .filter((x) => x.getClientRects().length)
+        .map((x) => ({
+          label: x.textContent.trim(),
+          pressed: x.getAttribute('aria-checked'),
+          height: x.getBoundingClientRect().height,
+        })),
     );
     const menu = page.locator('[role=menu][aria-label="More"]');
     await button.first().click();
