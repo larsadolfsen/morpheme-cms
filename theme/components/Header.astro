@@ -13,7 +13,8 @@ import MobileMenu from '@theme/components/MobileMenu.tsx';
 import Logo from '@theme/components/Logo.astro';
 import Container from '@theme/components/Container.astro';
 import MobileNav from '@theme/components/MobileNav.astro';
-import TopAppBar from '@theme/ui/TopAppBar';
+import TopAppBar, { type TopAppBarKind } from '@theme/ui/TopAppBar';
+import SearchBlock from '@theme/components/SearchBlock';
 import { menuClass, menuItemClass } from '@theme/ui/Menu';
 import { headerMenuClass } from '@theme/components/headerParts';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
@@ -27,7 +28,13 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 const markdown = await createMarkdownProcessor();
 const render = async (text: string) => (text.trim() ? (await markdown.render(text)).code : '');
 const [searchHtml, actions] = await Promise.all([render(headerParts.search), render(headerParts.actions)]);
-const menuEnd = header.menuSide === 'end';
+const kinds: Record<string, TopAppBarKind> = {
+  MediumFlexibleAppBar: 'medium-flexible',
+  LargeFlexibleAppBar: 'large-flexible',
+  SearchAppBar: 'search',
+};
+const kind = kinds[header.componentType];
+const menuEnd = !kind && header.menuSide === 'end';
 const menuProps = {
   items: nav,
   current,
@@ -47,91 +54,125 @@ const menuProps = {
 <TopAppBar
   data-header
   data-editor="header"
+  kind={kind}
   scrollBehavior={header.scrollBehavior}
   className="mo-header"
   progress={header.readingProgress ? { label: '', value: 0, reading: true } : undefined}
 >
-  <Container as="div" data-header-row class="mo-row mo-header__row">
-    {navShown && !menuEnd && (
-      <div data-editor="header-menu" class={headerMenuClass('start')}>
-        <MobileMenu client:interact {...menuProps}>
-          {actions && <RichText html={actions} />}
-        </MobileMenu>
-      </div>
-    )}
-    <a href="/" class="mo-header__title">
+  {kind && navShown && (
+    <div slot="leading" data-editor="header-menu">
+      <MobileMenu client:interact {...menuProps}>
+        {actions && <RichText html={actions} />}
+      </MobileMenu>
+    </div>
+  )}
+  {kind && kind !== 'search' && (
+    <a slot="headline" href="/" class="mo-header__title">
       <Logo />
     </a>
+  )}
+  {kind === 'search' && (
+    <div slot="search">
+      <SearchBlock form="bar" label={headerParts.searchLabel} />
+    </div>
+  )}
+  {kind && (
+    <div slot="trailing" class="mo-header__end">
+      {kind !== 'search' && searchHtml && (
+        <div data-editor="header-search" class="mo-header__search">
+          <RichText html={searchHtml} />
+        </div>
+      )}
+      {actions && (
+        <div data-editor="header-cta" class="mo-header__cta">
+          <RichText html={actions} />
+        </div>
+      )}
+    </div>
+  )}
+  {!kind && (
+    <Container as="div" data-header-row class="mo-row mo-header__row">
+      {navShown && !menuEnd && (
+        <div data-editor="header-menu" class={headerMenuClass('start')}>
+          <MobileMenu client:interact {...menuProps}>
+            {actions && <RichText html={actions} />}
+          </MobileMenu>
+        </div>
+      )}
+      <a href="/" class="mo-header__title">
+        <Logo />
+      </a>
 
-    {navShown && (
-      <nav aria-label={siteT.theme.mainMenu} data-editor="header-nav" class="mo-header__nav">
-        <ul class="mo-row mo-header__list">
-          {nav.map((item, i) => (
-            <li class="mo-header__item" data-nav-item>
-              <a
-                href={item.href}
-                class:list={['mo-header__nav-item', item.children && 'mo-has-children']}
-                aria-current={isActive(item.href) ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-              {item.children && (
-                <button
-                  type="button"
-                  class="mo-header__nav-toggle"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-controls={`menu-${i}`}
-                  aria-label={siteT.theme.subpagesOf(item.label)}
-                  data-nav-toggle
+      {navShown && (
+        <nav aria-label={siteT.theme.mainMenu} data-editor="header-nav" class="mo-header__nav">
+          <ul class="mo-row mo-header__list">
+            {nav.map((item, i) => (
+              <li class="mo-header__item" data-nav-item>
+                <a
+                  href={item.href}
+                  class:list={['mo-header__nav-item', item.children && 'mo-has-children']}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
                 >
-                  <Icon name="keyboard_arrow_down" size={20} />
-                </button>
-              )}
-              {item.children && (
-                // A menu (m3.material.io/components/menus) that opens on hover and with the button before it.
-                <div id={`menu-${i}`} class:list={['mo-header__submenu', i >= nav.length - 2 && 'mo-is-end']}>
-                  <ul class={menuClass} role="menu" aria-label={item.label}>
-                    {item.children.map((child) => (
-                      <li role="none">
-                        <a
-                          href={child.href}
-                          class={menuItemClass}
-                          role="menuitem"
-                          tabindex="-1"
-                          aria-current={current === child.href ? 'page' : undefined}
-                        >
-                          {child.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
+                  {item.label}
+                </a>
+                {item.children && (
+                  <button
+                    type="button"
+                    class="mo-header__nav-toggle"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls={`menu-${i}`}
+                    aria-label={siteT.theme.subpagesOf(item.label)}
+                    data-nav-toggle
+                  >
+                    <Icon name="keyboard_arrow_down" size={20} />
+                  </button>
+                )}
+                {item.children && (
+                  // A menu (m3.material.io/components/menus) that opens on hover and with the button before it.
+                  <div id={`menu-${i}`} class:list={['mo-header__submenu', i >= nav.length - 2 && 'mo-is-end']}>
+                    <ul class={menuClass} role="menu" aria-label={item.label}>
+                      {item.children.map((child) => (
+                        <li role="none">
+                          <a
+                            href={child.href}
+                            class={menuItemClass}
+                            role="menuitem"
+                            tabindex="-1"
+                            aria-current={current === child.href ? 'page' : undefined}
+                          >
+                            {child.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
-    {searchHtml && (
-      <div data-editor="header-search" class="mo-header__search">
-        <RichText html={searchHtml} />
-      </div>
-    )}
-    {actions && (
-      <div data-editor="header-cta" class="mo-header__cta">
-        <RichText html={actions} />
-      </div>
-    )}
-    {navShown && menuEnd && (
-      <div data-editor="header-menu" class={headerMenuClass('end')}>
-        <MobileMenu client:interact {...menuProps}>
-          {actions && <RichText html={actions} />}
-        </MobileMenu>
-      </div>
-    )}
-  </Container>
+      {searchHtml && (
+        <div data-editor="header-search" class="mo-header__search">
+          <RichText html={searchHtml} />
+        </div>
+      )}
+      {actions && (
+        <div data-editor="header-cta" class="mo-header__cta">
+          <RichText html={actions} />
+        </div>
+      )}
+      {navShown && menuEnd && (
+        <div data-editor="header-menu" class={headerMenuClass('end')}>
+          <MobileMenu client:interact {...menuProps}>
+            {actions && <RichText html={actions} />}
+          </MobileMenu>
+        </div>
+      )}
+    </Container>
+  )}
   <MobileNav />
 </TopAppBar>
 <script is:inline>
@@ -141,6 +182,7 @@ const menuProps = {
     const header = document.querySelector('[data-header]');
     const row = header.querySelector('[data-header-row]');
     const fit = () => {
+      if (!row) return;
       header.removeAttribute('data-crowded');
       header.toggleAttribute('data-crowded', row.scrollWidth > row.clientWidth);
     };
@@ -148,7 +190,7 @@ const menuProps = {
     if ('ResizeObserver' in window) {
       const ro = new ResizeObserver(fit);
       ro.observe(header);
-      const menu = row.querySelector('nav ul');
+      const menu = row?.querySelector('nav ul');
       if (menu) ro.observe(menu);
     }
     document.fonts?.ready.then(fit);

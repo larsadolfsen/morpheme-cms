@@ -1,4 +1,7 @@
-/** @typedef {{ text: string, menuSide: 'start' | 'end', readingProgress: boolean, scrollBehavior: 'Sticky' | 'Static' | 'HideOnScroll' }} Header */
+import { blocksIn } from '../lib/blocks.mjs';
+
+/** @typedef {'SmallAppBar' | 'MediumFlexibleAppBar' | 'LargeFlexibleAppBar' | 'SearchAppBar'} AppBar */
+/** @typedef {{ componentType: AppBar, text: string, menuSide: 'start' | 'end', readingProgress: boolean, scrollBehavior: 'Sticky' | 'Static' | 'HideOnScroll' }} Header */
 
 /**
  * Reads src/data/header.json's content. Missing or wrong → defaults.
@@ -8,6 +11,7 @@
 export function headerOf(raw) {
   const data = raw && typeof raw === 'object' ? /** @type {Record<string, any>} */ (raw) : {};
   return {
+    componentType: APP_BARS.find((bar) => bar === data.componentType) ?? 'SmallAppBar',
     text: typeof data.text === 'string' ? data.text : '',
     menuSide: data.menuSide === 'end' ? 'end' : 'start',
     readingProgress: data.readingProgress === true,
@@ -15,18 +19,22 @@ export function headerOf(raw) {
   };
 }
 
+const APP_BARS = /** @type {const} */ (['SmallAppBar', 'MediumFlexibleAppBar', 'LargeFlexibleAppBar', 'SearchAppBar']);
+
 const SEARCH_LINE = /data-block="search"/;
 
 /**
  * The header's text split by lines (each block is a line of its own): the Search block's lines, always in the bar, and the rest, the
  * buttons, which are in the bar from 600 dp up and at the bottom of the navigation drawer.
  * @param {string} text
- * @returns {{ search: string, actions: string }}
+ * @returns {{ search: string, searchLabel: string, actions: string }}
  */
 export function headerBlocks(text) {
   const lines = text.split('\n');
+  const search = lines.filter((line) => SEARCH_LINE.test(line)).join('\n');
   return {
-    search: lines.filter((line) => SEARCH_LINE.test(line)).join('\n'),
+    search,
+    searchLabel: String(blocksIn(search)[0]?.props.name ?? '').trim(),
     actions: lines.filter((line) => !SEARCH_LINE.test(line)).join('\n'),
   };
 }
