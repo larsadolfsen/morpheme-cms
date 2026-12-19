@@ -1,0 +1,6 @@
+{
+  "id": "tooltip-touch-dismiss",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a phone, a tooltip that is open closes on the next touch, and none opens by itself"
+}

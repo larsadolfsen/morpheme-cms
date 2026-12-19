@@ -70,10 +70,11 @@ function hideLater(anchor: HTMLElement) {
 export default function tooltips() {
   if (ready || typeof document === 'undefined') return;
   ready = true;
+  const noHover = matchMedia('(any-hover: none)');
 
   document.addEventListener('pointerover', (e) => {
     const anchor = anchorOf(e.target);
-    if (!anchor || e.pointerType === 'touch' || within(anchor, e.relatedTarget)) return;
+    if (!anchor || e.pointerType === 'touch' || noHover.matches || within(anchor, e.relatedTarget)) return;
     clearTimeout(hideTimer);
     if (shown === anchor) return;
     clearTimeout(showTimer);
@@ -97,18 +98,16 @@ export default function tooltips() {
   document.addEventListener('pointerdown', (e) => {
     touched = e.pointerType === 'touch';
     const anchor = anchorOf(e.target);
-    if (anchor && e.pointerType === 'touch') {
-      holding = anchor;
-      holdFrom = { x: e.clientX, y: e.clientY };
-      clearTimeout(holdTimer);
-      holdTimer = setTimeout(() => {
-        held = anchor;
-        show(anchor);
-      }, HOLD_MS);
-      return;
-    }
-    const tip = anchor && tipOf(anchor);
-    if (!(tip && e.target instanceof Node && tip.contains(e.target))) hide();
+    const onTip = !!anchor && !!tipOf(anchor)?.contains(e.target as Node);
+    if (!onTip) hide();
+    if (!anchor || onTip || !touched) return;
+    holding = anchor;
+    holdFrom = { x: e.clientX, y: e.clientY };
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      held = anchor;
+      show(anchor);
+    }, HOLD_MS);
   });
   document.addEventListener('pointermove', (e) => {
     if (holding && e.pointerType === 'touch' && Math.hypot(e.clientX - holdFrom.x, e.clientY - holdFrom.y) > SLOP) clearTimeout(holdTimer);
