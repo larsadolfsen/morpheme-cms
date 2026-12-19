@@ -40,7 +40,21 @@ The browser's own bars take the site's colors. The site writes two \`theme-color
     prefix: '--mo-sys-motion-',
     printed: ['--mo-sys-motion-easing-', '--mo-sys-motion-duration-'],
     m3: 'https://m3.material.io/styles/motion/overview',
-    after: `## Easing and duration
+    after: `## Motion schemes
+
+A site moves with one motion scheme. Each scheme sets the springs above, so a component never names a scheme.
+
+| Scheme | What moves | Role |
+| :--- | :--- | :--- |
+| Expressive | Overshoots a little and settles | Material 3's, and the one a site has until another is chosen |
+| Standard | Glides into place | Material 3's, for utilitarian products |
+| Calm | Moves briefly, and sections are shown right away | Morpheme's choice, since Material 3 allows schemes of your own |
+
+- **Choosing:** a writer picks the scheme under Appearance, Motion, which saves \`{ "scheme": "standard" }\` in \`src/data/motion.json\`
+- **Order:** the site uses the scheme in \`src/data/motion.json\`. Without one, it uses the \`motion\` key of its theme's \`theme.json\`, then the base theme's, which is \`expressive\`
+- **Fallback:** a page without the site's motion styles, and code that runs before the page sets \`data-motion-scheme\` on \`<html>\`, uses Expressive too
+
+## Easing and duration
 
 Components move with the springs. A transition of your own, like a screen or a sheet entering and leaving, takes an easing and a duration. Pick the pair by how the transition moves in relation to the screen:
 
