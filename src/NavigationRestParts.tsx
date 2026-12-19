@@ -1,9 +1,13 @@
 import {
   SiteFab,
   SiteIconButton,
+  SiteList,
+  SiteListItem,
   SiteNavigationBar,
   SiteNavigationBarItem,
   SiteNavigationRail,
+  SiteNavigationRailBack,
+  SiteNavigationRailHeadline,
   SiteNavigationRailItem,
   SiteNavigationRailSection,
   SiteSearch,
@@ -31,6 +35,44 @@ function Destinations({ rail }: { rail?: boolean }) {
       {say.destinations.map((label, i) => (
         <Item key={label} href="" icon={icons[i]} label={label} selected={i === 0} badge={i === 2 ? 3 : i === 3 ? true : undefined} />
       ))}
+    </>
+  );
+}
+
+function FoldOutRailExample() {
+  const [folded, setFolded] = useState(true);
+  return (
+    <SiteNavigationRail label={say.name} menuLabel={say.menu} expanded>
+      <SiteNavigationRailItem href="" icon={icons[0]} label={say.destinations[0]} />
+      <SiteList expand>
+        <SiteListItem
+          expand
+          expandOpen={folded}
+          expandToggle={{ label: say.foldLabel, onToggle: () => setFolded(!folded), row: true }}
+          leadingIcon={icons[2]}
+          headline={say.destinations[2]}
+        >
+          <SiteList>
+            {say.levelItems.map((label) => (
+              <SiteListItem key={label} href="" headline={label} />
+            ))}
+          </SiteList>
+        </SiteListItem>
+      </SiteList>
+    </SiteNavigationRail>
+  );
+}
+
+function ModalRailExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{say.openModal}</Button>
+      <SiteNavigationRail label={say.name} menuLabel={say.menu} expanded={open} onExpandedChange={setOpen} modality="modal">
+        {say.destinations.map((label, i) => (
+          <SiteNavigationRailItem key={label} icon={icons[i]} label={label} selected={i === 0} onClick={() => setOpen(false)} />
+        ))}
+      </SiteNavigationRail>
     </>
   );
 }
@@ -138,6 +180,42 @@ export default function NavigationRestParts() {
                 </Example>
               ))}
             </div>
+            <div className="mo-editor-nav-demo-row">
+              <Example label={eg(6)} flat>
+                <SiteNavigationRail label={say.name} menuLabel={say.menu} expanded header={<span>{say.name}</span>}>
+                  <SiteNavigationRailItem href="" icon={icons[0]} label={say.destinations[0]} selected />
+                  <SiteNavigationRailItem
+                    icon={icons[2]}
+                    label={say.destinations[2]}
+                    trailing="keyboard_arrow_right"
+                    aria-label={say.levelOpens}
+                  />
+                </SiteNavigationRail>
+              </Example>
+              <Example label={eg(7)} flat>
+                <SiteNavigationRail
+                  label={say.name}
+                  menuLabel={say.menu}
+                  expanded
+                  header={
+                    <>
+                      <SiteNavigationRailBack label={say.levelBack} onClick={() => undefined} />
+                      <SiteNavigationRailHeadline href="">{say.levelHeadline}</SiteNavigationRailHeadline>
+                    </>
+                  }
+                >
+                  {say.levelItems.map((label, i) => (
+                    <SiteNavigationRailItem key={label} href="" icon={icons[2]} label={label} selected={i === 0} />
+                  ))}
+                </SiteNavigationRail>
+              </Example>
+              <Example label={eg(8)} flat>
+                <FoldOutRailExample />
+              </Example>
+            </div>
+            <Example label={eg(9)} flat>
+              <ModalRailExample />
+            </Example>
             <div className="mo-editor-nav-rail-frame">
               <Example label={eg(3)} flat>
                 <SiteNavigationRail

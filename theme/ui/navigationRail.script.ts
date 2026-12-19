@@ -1,3 +1,5 @@
+import { focusFirstRailItem, handleRailKey } from './navigationRailControl';
+
 export default function navigationRail() {
   document.querySelectorAll<HTMLElement>('[data-navigation-rail]').forEach((rail) => {
     const scrim = rail.previousElementSibling?.matches('[data-navigation-rail-scrim]')
@@ -17,23 +19,26 @@ export default function navigationRail() {
       for (const menu of menus) menu.setAttribute('aria-expanded', String(expanded));
       rail.querySelectorAll('.mo-nav-rail__header > .mo-extended-fab').forEach((fab) => fab.toggleAttribute('data-collapsed', !expanded));
       if (scrim) scrim.hidden = !expanded;
-      if (!expanded && hides && rail.contains(document.activeElement)) (opener ?? outside[0])?.focus();
+      if (!expanded && (hides || modal) && rail.contains(document.activeElement)) (opener ?? outside[0] ?? inside)?.focus();
+      if (expanded && modal) focusFirstRailItem(rail);
     };
+
+    rail.addEventListener('keydown', (e) => handleRailKey(e, rail, modal && rail.hasAttribute('data-expanded')));
 
     for (const menu of menus)
       menu.addEventListener('click', () => {
         const expanded = !rail.hasAttribute('data-expanded');
         opener = expanded && menu !== inside ? menu : opener;
         set(expanded);
-        if (expanded && menu !== inside) inside?.focus();
+        if (expanded && !modal && menu !== inside) inside?.focus();
       });
     if (!modal) return;
     scrim?.addEventListener('click', () => set(false));
+    rail.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.mo-nav-rail__item, a[href]')) set(false);
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && rail.hasAttribute('data-expanded')) set(false);
-    });
-    rail.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('.mo-nav-rail__item')) set(false);
     });
   });
 }

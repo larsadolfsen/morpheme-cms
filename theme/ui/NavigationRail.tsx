@@ -1,9 +1,11 @@
-import type { ReactNode, Ref } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
 import { ExtendedFab } from '@theme/ui/Fab';
-import { iconButtonClass } from '@theme/ui/IconButton';
+import IconButton, { iconButtonClass } from '@theme/ui/IconButton';
 import Badge from '@theme/ui/Badge';
+import Divider from '@theme/ui/Divider';
+import { focusFirstRailItem, handleRailKey } from './navigationRailControl';
 
 export type NavigationRailModality = 'standard' | 'modal';
 export type NavigationRailExpandedBehavior = 'collapse' | 'hide';
@@ -33,6 +35,7 @@ export default function NavigationRail({
   header,
   scrim = true,
   onExpandedChange,
+  onKeyDown,
   className,
   children,
   ...rest
@@ -48,18 +51,37 @@ export default function NavigationRail({
   header?: ReactNode;
   scrim?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   className?: string;
   children: ReactNode;
 } & Record<string, unknown>) {
+  const nav = useRef<HTMLElement>(null);
+  const modalOpen = modality === 'modal' && !!expanded && !!onExpandedChange;
+  useEffect(() => {
+    if (!modalOpen || !nav.current) return;
+    const opener = document.activeElement as HTMLElement | null;
+    focusFirstRailItem(nav.current);
+    return () => opener?.focus();
+  }, [modalOpen]);
   const rail = (
     <nav
+      ref={nav}
       aria-label={label}
       className={[navigationRailClasses(modality, expandedBehavior), className].filter(Boolean).join(' ')}
       data-navigation-rail=""
       data-expanded={expanded || undefined}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        if (modalOpen && event.key === 'Escape') {
+          event.preventDefault();
+          onExpandedChange?.(false);
+        } else handleRailKey(event.nativeEvent, event.currentTarget, modalOpen);
+      }}
       {...rest}
     >
       <div className="mo-nav-rail__header">
+        {header != null && <div className="mo-nav-rail__header-content">{header}</div>}
         <button
           type="button"
           className={`${iconButtonClass('standard')} mo-nav-rail__menu`}
@@ -73,14 +95,19 @@ export default function NavigationRail({
         </button>
         {fab && <ExtendedFab {...fab} collapsed={!expanded} />}
         {fabSlot && <div data-fab-slot="" ref={fabSlot} />}
-        {header != null && <div className="mo-nav-rail__header-content">{header}</div>}
       </div>
+      {header != null && <Divider kind="middle-inset" />}
       <div className="mo-nav-rail__items">{children}</div>
     </nav>
   );
   return modality === 'modal' && scrim ? (
     <>
-      <div className={navigationRailScrimClass} data-navigation-rail-scrim="" hidden={!expanded} />
+      <div
+        className={navigationRailScrimClass}
+        data-navigation-rail-scrim=""
+        hidden={!expanded}
+        onClick={onExpandedChange && (() => onExpandedChange(false))}
+      />
       {rail}
     </>
   ) : (
@@ -106,6 +133,7 @@ export function NavigationRailItem({
   selected,
   badge,
   trailingSupporting,
+  trailing,
   ...rest
 }: {
   href?: string;
@@ -114,6 +142,7 @@ export function NavigationRailItem({
   selected?: boolean;
   badge?: true | number;
   trailingSupporting?: ReactNode;
+  trailing?: string;
 } & Record<string, unknown>) {
   const content = (
     <span className="mo-nav-rail__indicator">
@@ -125,6 +154,7 @@ export function NavigationRailItem({
       {trailingSupporting != null && trailingSupporting !== '' && (
         <span className="mo-nav-rail__trailing-supporting">{trailingSupporting}</span>
       )}
+      {trailing && <Svg name={trailing} size={24} />}
     </span>
   );
   return href === undefined ? (
@@ -134,6 +164,20 @@ export function NavigationRailItem({
   ) : (
     <Link href={href} className={navigationRailItemClass} aria-current={selected ? 'page' : undefined} {...rest}>
       {content}
+    </Link>
+  );
+}
+
+export function NavigationRailBack({ label, onClick }: { label: string; onClick: () => void }) {
+  return <IconButton icon="arrow_back" label={label} onClick={onClick} className="mo-nav-rail__back" />;
+}
+
+export function NavigationRailHeadline({ href, children }: { href?: string; children: ReactNode }) {
+  return href === undefined ? (
+    <span className="mo-nav-rail__headline">{children}</span>
+  ) : (
+    <Link href={href} className="mo-nav-rail__headline">
+      {children}
     </Link>
   );
 }

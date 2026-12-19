@@ -86,6 +86,8 @@ export {
   default as SiteNavigationRail,
   NavigationRailItem as SiteNavigationRailItem,
   NavigationRailSection as SiteNavigationRailSection,
+  NavigationRailBack as SiteNavigationRailBack,
+  NavigationRailHeadline as SiteNavigationRailHeadline,
 } from '@theme/ui/NavigationRail';
 export {
   default as SiteSearch,
