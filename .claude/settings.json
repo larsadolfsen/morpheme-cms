@@ -18,5 +18,27 @@
     "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/statusline.mjs\"",
     "padding": 2,
     "refreshInterval": 5
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/session-hooks.mjs\" start"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/session-hooks.mjs\" prompt"
+          }
+        ]
+      }
+    ]
   }
 }
