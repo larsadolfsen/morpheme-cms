@@ -144,6 +144,20 @@ async function checkUpdatesCard(width, height) {
   if (box.img && !inside(box.img)) problems.push(`${label} start: the edition photo is painted outside its card`);
   if (box.buttons.some((b) => !inside(b))) problems.push(`${label} start: a button of the "New in" card is outside the card`);
   if (box.cells.some((c) => c.top < box.card.bottom - 1)) problems.push(`${label} start: the "New in" card overlaps the widgets under it`);
+  await page.click('.mo-editor-photo-credit button');
+  await page.waitForSelector('.mo-editor-photo-credit .mo-tooltip', { state: 'visible' });
+  const covered = await page.evaluate(() => {
+    const tip = document.querySelector('.mo-editor-photo-credit .mo-tooltip');
+    const b = tip.getBoundingClientRect();
+    const inset = 12;
+    return [
+      [b.left + inset, b.top + inset],
+      [b.right - inset, b.top + inset],
+      [b.left + inset, b.bottom - inset],
+      [b.right - inset, b.bottom - inset],
+    ].filter(([x, y]) => !document.elementFromPoint(x, y)?.closest('.mo-tooltip')).length;
+  });
+  if (covered) problems.push(`${label} start: a button of the "New in" card covers the photo credit`);
   await page.close();
 }
 
