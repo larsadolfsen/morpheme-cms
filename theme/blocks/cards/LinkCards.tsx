@@ -14,6 +14,8 @@ const cutStyle = ([x, y, w]: number[]) => ({
   transform: `translate(${-Math.round(x * 10) / 10}%, ${-Math.round(y * 10) / 10}%)`,
 });
 
+export const columnSpanStyle = (span?: number) => (span ? { gridColumn: `span min(${span}, var(--mo-comp-grid-columns))` } : undefined);
+
 const sizes = `(min-width: ${BREAKPOINTS.medium}px) 352px, 100vw`;
 
 export function CardMedia({ card }: { card: LinkCard }) {
@@ -85,12 +87,14 @@ export default function LinkCards({
   more,
   design,
   color,
+  columnSpan,
   className,
 }: {
   items: LinkCard[];
   more: string;
   design?: string;
   color?: string;
+  columnSpan?: number;
   className?: string;
 }) {
   const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
@@ -122,7 +126,9 @@ export default function LinkCards({
   return (
     <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}>
       {items.map((card, i) => (
-        <li key={i}>{cardOf(card)}</li>
+        <li key={i} style={columnSpanStyle(columnSpan)}>
+          {cardOf(card)}
+        </li>
       ))}
     </ul>
   );

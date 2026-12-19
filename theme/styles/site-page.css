@@ -20,6 +20,14 @@
 }
 
 @layer fallback {
+  .mo-page__text,
+  .mo-page__side,
+  .mo-placed-block {
+    container: pane / inline-size;
+  }
+}
+
+@layer fallback {
   /* A page with a block beside its text (PageLayout.astro): the text, then the column (on a phone below the text); from medium
    two columns, the one beside the text staying in view while the text is read; on the left for `sidebar-left`. */
   :where(.mo-page__content).mo-has-side > .mo-page__side {

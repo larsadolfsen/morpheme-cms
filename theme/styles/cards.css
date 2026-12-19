@@ -271,6 +271,10 @@
     gap: var(--mo-comp-card-gap);
     padding: 0;
     list-style: none;
+    grid-template-columns: repeat(var(--mo-comp-grid-columns), minmax(0, 1fr));
+  }
+  .mo-block-cards > li {
+    grid-column: span min(4, var(--mo-comp-grid-columns));
   }
   .mo-block-cards__card {
     display: flex;
@@ -470,9 +474,6 @@
     }
   }
   @media (width >= 37.5rem) {
-    .mo-block-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
     .mo-block-pricecards__cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

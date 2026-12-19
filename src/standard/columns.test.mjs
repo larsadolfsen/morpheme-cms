@@ -41,3 +41,33 @@ test('the theme draws the setting as data-columns="one" on the list, and the CSS
   assert.match(css, /\[data-columns='one'\]/);
   assert.match(css, /:not\(\[data-columns='one'\]\)/);
 });
+
+test('Cards has the setting Items per row (columnSpan), the view carries it, and the grid counts the pane’s columns', () => {
+  assert.match(read('./cards/index.tsx'), /columnSpanField\(\)/);
+  for (const f of ['view.ts', 'load.ts']) assert.match(read(`./cards/${f}`), /\.\.\.columnSpanOf\(props\)/, `cards/${f}`);
+  const span = read('./columnSpan.ts');
+  assert.match(span, /options: \[\s*\{ label: '1', value: '4' \},\s*\{ label: '2', value: '2' \},\s*\{ label: '4', value: '1' \},/);
+  const theme = '../../theme';
+  const cards = read(`${theme}/blocks/cards/LinkCards.tsx`);
+  assert.match(cards, /span min\(\$\{span\}, var\(--mo-comp-grid-columns\)\)/, 'never wider than the grid');
+  assert.match(cards, /style=\{columnSpanStyle\(columnSpan\)\}/);
+  const css = read(`${theme}/styles/cards.css`);
+  assert.match(
+    css,
+    /\.mo-block-cards > li \{\s*grid-column: span min\(4, var\(--mo-comp-grid-columns\)\);/,
+    'a card is 4 columns by default',
+  );
+  const tokens = read(`${theme}/styles/tokens/blocks/comp/grid.css`);
+  for (const [width, columns] of [
+    ['37.5rem', 8],
+    ['75rem', 12],
+  ])
+    assert.match(
+      tokens,
+      new RegExp(`@container pane \\(width >= ${width}\\) \\{\\s*\\.mo-block-cards \\{\\s*--mo-comp-grid-columns: ${columns};`),
+    );
+  assert.match(
+    read(`${theme}/styles/site-page.css`),
+    /\.mo-page__text,\s*\.mo-page__side,\s*\.mo-placed-block \{\s*container: pane \/ inline-size;/,
+  );
+});

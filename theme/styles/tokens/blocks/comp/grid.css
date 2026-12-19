@@ -21,3 +21,18 @@
     }
   }
 }
+@layer components {
+  .mo-block-cards {
+    --mo-comp-grid-columns: 4;
+  }
+  @container pane (width >= 37.5rem) {
+    .mo-block-cards {
+      --mo-comp-grid-columns: 8;
+    }
+  }
+  @container pane (width >= 75rem) {
+    .mo-block-cards {
+      --mo-comp-grid-columns: 12;
+    }
+  }
+}

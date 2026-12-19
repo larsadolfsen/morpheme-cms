@@ -10,6 +10,7 @@ import type { Image, ViewOf } from '../view';
 import { textOf, type Button } from '../buttons/fields';
 import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../video/view';
+import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import shared from './shared';
 import { cutOf, DEFAULT_RATIO, ratioProp } from './cut.mjs';
 
@@ -30,7 +31,7 @@ export type LinkCard = {
   buttons: ButtonView[];
   divider?: boolean;
 };
-export type CardsView = {
+export type CardsView = ColumnSpanView & {
   design?: string;
   color?: string;
   more: string;
@@ -108,5 +109,6 @@ export const viewOf: ViewOf<CardsView> = (props, data) => ({
   design: props.design || undefined,
   color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
   more: sharedIn(data.site, 'cards', shared.values).more,
+  ...columnSpanOf(props),
   items: shownCards(props.items ?? [], data, props.media, ratioProp(props)),
 });

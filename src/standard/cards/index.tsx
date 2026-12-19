@@ -6,6 +6,7 @@ import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
+import { columnSpanField } from '../columnSpan';
 import { example } from './shared';
 
 export default defineBlock({
@@ -46,6 +47,7 @@ export default defineBlock({
       ],
     },
     containerColorField,
+    columnSpanField(),
     {
       name: 'media',
       label: t.blocks.cards.media,

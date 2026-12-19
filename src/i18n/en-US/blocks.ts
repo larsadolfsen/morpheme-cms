@@ -92,6 +92,10 @@ export const blocks = {
     toggle: ['On', 'Off'] as [string, string],
     about: 'On: rows sit in columns where there is room. Off: one column.',
   },
+  columnSpan: {
+    label: 'Items per row',
+    about: 'On a narrow screen. A wider screen fits more.',
+  },
   list: {
     label: 'List',
     hint: 'Show text and images in a list.',
