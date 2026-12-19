@@ -3,8 +3,9 @@
 A navigation rail holds the main destinations in a column at the side of the screen, like a site's main menu and an editor's navigation
 
 - Use a navigation rail for the main destinations, in two variants: collapsed, expanded
-- The expanded navigation rail replaces the navigation drawer, so there is no separate drawer component. As [a block](expanded.md#as-a-block), an editor can place it anywhere, like in the aside
-- On the site: the main menu, stored once as the `menu` global. A modal expanded rail on a narrow screen, and a rail beside the content from a medium screen up
+- The expanded navigation rail replaces the navigation drawer, so there is no separate drawer component
+- Two blocks are built on it: the [navigation rail](collapsed.md#as-a-block), collapsed, and the [navigation sidebar](expanded.md#as-a-block), expanded. An editor can place either anywhere a block goes
+- On the site: the main menu, stored once as the `menu` global and shown by the navigation sidebar block. A modal sidebar on a narrow screen, and a sidebar beside the content from a medium screen up
 - In the editor: the main navigation, collapsed on a medium screen and expanded on a wide one
 - Its menu button expands it
 

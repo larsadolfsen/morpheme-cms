@@ -54,9 +54,9 @@ The HTML of the level of a page with sub-pages:
 
 ## As a block
 
-The expanded navigation rail is also a block, so an editor can place a menu anywhere a block goes, like in the aside, a side sheet. This is what a navigation drawer is in other design systems, so there is no separate component for it.
+The expanded navigation rail is also a block, the navigation sidebar, so an editor can place a menu anywhere a block goes, like in a side sheet. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
 
-- **Component:** an `ItemList` with `componentType: ExpandedNavigationRail`, like every [block](../../develop/blocks.md#components)
+- **Component:** an `ItemList` with `componentType: NavigationSidebar`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
 - **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
@@ -69,7 +69,7 @@ The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
 {
   "@type": "ItemList",
   "@id": "menu-aside",
-  "componentType": "ExpandedNavigationRail",
+  "componentType": "NavigationSidebar",
   "source": "site:menu",
   "nesting": "FoldOut"
 }

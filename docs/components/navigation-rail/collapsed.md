@@ -19,6 +19,27 @@ The HTML of a collapsed navigation rail:
 </nav>
 ```
 
+## As a block
+
+The collapsed navigation rail is also a block, the navigation rail, so an editor can place a narrow column of destinations anywhere a block goes. To show the labels, place the [navigation sidebar](expanded.md#as-a-block) instead.
+
+- **Component:** an `ItemList` with `componentType: NavigationRail`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
+- **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the top level of the site's `menu` global
+- **Sub-pages:** an entry with sub-pages is a link to its own page, and its sub-pages open in a menu beside its icon
+- **Place:** it isn't modal and has no menu button, since the block holds the rail where the editor puts it
+- **Look:** the same markup and tokens as above
+
+The block's data, as JSON in a page's `text` as `::block{#rail-aside}`:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "rail-aside",
+  "componentType": "NavigationRail",
+  "source": "site:menu"
+}
+```
+
 ## Tokens
 
 To restyle the collapsed navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.nav-rail`, `md.comp.nav-rail.collapsed`, and `md.comp.nav-rail.item`.
