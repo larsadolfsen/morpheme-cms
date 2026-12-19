@@ -23,6 +23,7 @@
     text-align: start;
     &:not([popover]) {
       visibility: hidden;
+      z-index: 1;
     }
     [data-tooltip-open] > & {
       visibility: visible;
