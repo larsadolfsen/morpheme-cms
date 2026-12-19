@@ -70,10 +70,11 @@ function hideLater(anchor: HTMLElement) {
 export default function tooltips() {
   if (ready || typeof document === 'undefined') return;
   ready = true;
+  const noHover = matchMedia('(any-hover: none)');
 
   document.addEventListener('pointerover', (e) => {
     const anchor = anchorOf(e.target);
-    if (!anchor || e.pointerType === 'touch' || within(anchor, e.relatedTarget)) return;
+    if (!anchor || e.pointerType === 'touch' || noHover.matches || within(anchor, e.relatedTarget)) return;
     clearTimeout(hideTimer);
     if (shown === anchor) return;
     clearTimeout(showTimer);
