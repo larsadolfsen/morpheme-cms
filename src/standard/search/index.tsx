@@ -3,7 +3,7 @@ import { t } from '../../i18n';
 import { materialIcon } from '../../icon';
 
 export default defineBlock({
-  group: 'buttons',
+  group: 'content',
   label: t.blocks.search.label,
   icon: materialIcon('search'),
   hint: t.blocks.search.hint,
