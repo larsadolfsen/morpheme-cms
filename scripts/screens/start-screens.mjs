@@ -145,7 +145,7 @@ async function checkUpdatesCard(width, height) {
   if (box.buttons.some((b) => !inside(b))) problems.push(`${label} start: a button of the "New in" card is outside the card`);
   if (box.cells.some((c) => c.top < box.card.bottom - 1)) problems.push(`${label} start: the "New in" card overlaps the widgets under it`);
   await page.click('.mo-editor-photo-credit button');
-  await page.waitForTimeout(500);
+  await page.waitForSelector('.mo-editor-photo-credit .mo-tooltip', { state: 'visible' });
   const covered = await page.evaluate(() => {
     const tip = document.querySelector('.mo-editor-photo-credit .mo-tooltip');
     const b = tip.getBoundingClientRect();
