@@ -6,7 +6,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 - The expanded navigation rail replaces the navigation drawer, so there is no separate drawer component
 - Two blocks are built on it: the [navigation rail](collapsed.md#as-a-block), collapsed, and the [navigation sidebar](expanded.md#as-a-block), expanded. An editor can place either anywhere a block goes
 - On the site: the main menu, stored once as the `menu` global and shown by the navigation sidebar block. A modal sidebar on a narrow screen, and a sidebar beside the content from a medium screen up
-- In the editor: the main navigation, collapsed on a medium screen and expanded on a wide one
+- In the editor: the main navigation, shown by the navigation rail block, collapsed on a medium screen and expanded on a wide one
 - Its menu button expands it
 
 ## Variants

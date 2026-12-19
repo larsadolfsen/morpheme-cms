@@ -92,4 +92,4 @@ None.
 
 ## Open questions
 
-None.
+- Does the navigation rail block widen into the expanded rail by itself, with a menu button, as the editor's main menu needs, or does an editor place the navigation sidebar when it wants labels?
