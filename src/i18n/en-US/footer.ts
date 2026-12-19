@@ -3,7 +3,6 @@ export const footer = {
   support: 'Support',
   status: 'System status',
   terms: 'Terms of use',
-  security: 'Report security issues',
   privacy: 'Privacy policy',
   openStatusPage: 'Open status page',
   loading: 'Checking the status…',

@@ -1,0 +1,6 @@
+{
+  "id": "footer-no-security-link",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The editor's footer no longer shows the Report security issues link"
+}
