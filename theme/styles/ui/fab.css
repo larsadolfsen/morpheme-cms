@@ -282,8 +282,6 @@
     }
   }
 
-  /* The page's FAB ([data-fab]: a site's call to action, the editor's create button): fixed at the window's trailing edge, with the
-     window's margin (m3.material.io/foundations/layout/applying-layout/compact: 16dp; …/medium: 24dp) to the edges. */
   [data-fab] {
     --mo-comp-fab-safe-end: env(safe-area-inset-right);
     position: fixed;
