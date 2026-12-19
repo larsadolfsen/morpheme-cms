@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { Svg } from '@morphemecms/cms/src/icon';
 import type { NavigationEntry, NavigationLabels, NavigationNesting } from './navigationEntry';
@@ -167,7 +167,7 @@ export default function NavigationSidebar({
         expandedBehavior="hide"
         modality={wide ? 'standard' : 'modal'}
         onExpandedChange={setMenuOpen}
-        onClick={(event) => {
+        onClick={(event: MouseEvent<HTMLElement>) => {
           if (!wide && (event.target as Element).closest('a[href]')) setMenuOpen(false);
         }}
         header={
