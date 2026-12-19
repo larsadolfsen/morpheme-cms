@@ -118,7 +118,7 @@
 @property --mo-sys-motion-spring-default-spatial-duration {
   syntax: '<time>';
   inherits: true;
-  initial-value: 320ms;
+  initial-value: 440ms;
 }
 @property --mo-sys-motion-spring-fast-effects-duration {
   syntax: '<time>';
@@ -128,7 +128,7 @@
 @property --mo-sys-motion-spring-fast-spatial-duration {
   syntax: '<time>';
   inherits: true;
-  initial-value: 230ms;
+  initial-value: 360ms;
 }
 @property --mo-sys-motion-spring-slow-effects-duration {
   syntax: '<time>';
@@ -138,5 +138,5 @@
 @property --mo-sys-motion-spring-slow-spatial-duration {
   syntax: '<time>';
   inherits: true;
-  initial-value: 490ms;
+  initial-value: 600ms;
 }

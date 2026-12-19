@@ -10,7 +10,7 @@ import {
   transitionTypeScript,
   transitionsReduced,
 } from '../ui/transitions.ts';
-import { SPRINGS, motionCss, springCss } from '../../lib/motion.ts';
+import { DEFAULT_SCHEME, SPRINGS, motionCss, schemeInUse, springCss } from '../../lib/motion.ts';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const css = read('./transitions.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -169,9 +169,18 @@ test('no cross-fade of the browser is left: its token and its rule are gone', ()
   }
 });
 
-test('without motionCss the springs are exactly what the standard scheme writes', () => {
+test("a site with no chosen scheme uses its theme's, then the base theme's, then expressive", () => {
+  assert.equal(schemeInUse('calm', 'standard', 'standard'), 'calm');
+  assert.equal(schemeInUse(undefined, 'standard', 'calm'), 'standard');
+  assert.equal(schemeInUse(undefined, undefined, 'calm'), 'calm');
+  assert.equal(schemeInUse(undefined, undefined, undefined), 'expressive');
+});
+
+test('without motionCss the springs are exactly what the default scheme writes', () => {
+  const css = motionCss(DEFAULT_SCHEME);
   const written = new Map(
-    motionCss('standard')
+    css
+      .slice(0, css.indexOf('}'))
       .matchAll(/(--mo-sys-motion-spring-[a-z-]+):([^;]+);/g)
       .map((m) => [m[1], m[2]]),
   );
