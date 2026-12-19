@@ -347,13 +347,14 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - `shareImage` is left out. It's only for the `og:image` tag
 - `decorative` is left out. The image is still published, without a description
 - `focalPoint` is left out, because it says how an image is cropped, not what it shows
+- `seoTitle`, `seoDescription`, `shareTitle`, `shareDescription`, `canonicalUrl`, `noindex`, and `nofollow` are left out. They only fill the page's `title`, `meta`, and `link` tags
 - `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 - An Entries block whose items are all plain `Thing`s without a `url`, like a size chart, is left out. It says nothing a search engine can use
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds fifty-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -387,6 +388,13 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `shareImage` | On a page or post: the image social media shows | schema.org lists all of a page's images in `image`, without saying which one is for sharing |
 | `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
+| `seoTitle` | On a page or post: the title a search result shows, when it differs from `name` | schema.org's `alternativeHeadline` is a secondary title of the work, not the title of its search result |
+| `seoDescription` | On a page or post: the snippet a search result shows, when it differs from `description` | schema.org's `abstract` summarizes the work, and isn't the text of its search result |
+| `shareTitle` | On a page or post: the title social media shows, when it differs from `name` | schema.org has no field for the title a share shows, like `shareImage` for its image |
+| `shareDescription` | On a page or post: the text social media shows, when it differs from `description` | schema.org has no field for the text a share shows, like `shareImage` for its image |
+| `canonicalUrl` | On a page or post: a URL, the address search engines keep when the same content is at more than one | schema.org's `url` is where the page is, not which copy search engines keep |
+| `noindex` | On a page or post: `true`, a Boolean, asks search engines to leave the page out of their results | schema.org has no field for asking search engines to skip a page |
+| `nofollow` | On a page or post: `true`, a Boolean, asks search engines not to follow the page's links | schema.org has no field for asking search engines to skip a page's links |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
 | `containerColor` | On a `ListItem`: the background's container color from [Color pairs](#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
