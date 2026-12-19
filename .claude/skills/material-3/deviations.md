@@ -65,3 +65,11 @@ Components: the editor's page selection (selection state, checkbox).
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
 | On touch, a long press enters selection mode and a tap adds more items (Foundations, Selection) | In the page editor, a tap selects: the first tap selects the block, the second tap selects the item. A long press stays free for pick up and move | Lars (2026-12-18): page blocks have no other tap action in the editor, and Material 3 reserves long press and drag for moving content |
+
+## Navigation rail side
+
+Components: navigation rail.
+
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| The navigation rail is placed on the leading edge of the window | The component takes a `side`, leading by default or trailing | Lars (2026-12-19): the Nav Rail component can sit on either side |
