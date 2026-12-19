@@ -189,6 +189,20 @@ async function checkStartGaps(width, height) {
     return out;
   });
   if (gaps.some((g) => g !== 8)) problems.push(`${label}: the gaps between the cards are ${gaps.join(', ')} px, not all 8`);
+  const scrolled = await page.evaluate(async () => {
+    const bar = document.querySelector('.mo-top-app-bar');
+    scrollTo(0, 200);
+    await new Promise((done) => setTimeout(done, 200));
+    return {
+      scrolled: scrollY > 0,
+      pinned: ['sticky', 'fixed'].includes(getComputedStyle(bar).position),
+      stuck: bar.hasAttribute('data-stuck'),
+    };
+  });
+  if (scrolled.scrolled && scrolled.stuck !== scrolled.pinned)
+    problems.push(
+      `${label}: after scrolling, the top app bar ${scrolled.pinned ? 'is not' : 'is'} in its on-scroll state, but it ${scrolled.pinned ? 'stays in view' : 'scrolls away'}`,
+    );
   await page.close();
 }
 
