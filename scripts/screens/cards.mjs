@@ -583,11 +583,11 @@ async function checkCardsSpacing(width, height) {
     const linkCard = cards.find((c) => c.querySelector('.mo-block-cards__card-more'));
     const iconCard = cards.find((c) => c.querySelector('.mo-block-cards__card-icon'));
     const colGap = cards.length > 1 ? px(r(cards[1]).left - r(cards[0]).right) : null;
-    const below = cards.find((c) => r(c).top > r(cards[0]).top);
+    const below = cards.find((c) => r(c).top - r(cards[0]).top >= 1);
     const rowGap = below ? px(r(below).top - r(cards[0]).bottom) : null;
     return {
       css: ls.rowGap,
-      cols: cards.filter((c) => r(c).top === r(cards[0]).top).length,
+      cols: cards.filter((c) => Math.abs(r(c).top - r(cards[0]).top) < 1).length,
       stacked: px(r(cards[1]).top - r(cards[0]).bottom),
       colGap,
       rowGap,
@@ -812,7 +812,7 @@ async function checkCardsEditorSpacing(width, height) {
       const text = card.querySelector(
         '.mo-block-cards__card-text, .mo-block-cards__card :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting)',
       );
-      const cols = cards.filter((c) => r(c).top === r(cards[0]).top).length;
+      const cols = cards.filter((c) => Math.abs(r(c).top - r(cards[0]).top) < 1).length;
       return {
         sub: !!sub,
         top: px(r(media).top - c.top - border),
