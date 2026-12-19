@@ -129,6 +129,22 @@ Code reaches a site only through the deploy contract, the same way content reach
 - **Hosts:** a host app fills in the deploy contract. Running Morpheme on another host means installing the apps that fill in the storage and deploy contracts for it, and nothing else
 - **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side calls the gateway, and only the host's app knows how that host builds and publishes
 
+### Rendering pages on a host
+
+Every page is rendered on demand, so the host app also brings what renders it. On Cloudflare, the Cloudflare host app brings Astro's Cloudflare adapter, and the site's own configuration never names an adapter. Another host app brings that host's adapter the same way.
+
+- **The Worker answers first:** the CMS's Worker is the site's entry. Its permissions, secrets, logging, and rate limits apply to every request before Astro sees it. A request for a file in the build is served from the build, and any other address goes to Astro's handler, which renders the page from the database
+- **Files stay files:** the build writes the site's static files to `dist/`, and the server code beside it to `dist-server/`, which holds the Worker's generated configuration. Anything that reads `dist/` today reads the same files
+- **Deploying:** the site's `wrangler.jsonc` names the Worker in `src/worker.js`, and `npm run deploy` deploys with `--config dist-server/wrangler.json`. The preview and publish operations of the deploy contract do the same for the host
+- **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and image transforms are off, and images are resized when you upload them
+- **The database binding:** the site's database is a D1 binding the storage provider names, which the Worker and the live loader share
+- **Pinned version:** the host app pins the adapter's version, because a new major version of the adapter can change how the site is configured and deployed
+
+Two rules for a site's own live collections:
+
+- **Read the binding inside the loader:** `src/live.config.ts` runs in Node while Astro builds and generates types, and in the Worker when a page renders. Read the database binding when the loader is called, never at the top of the file, where it doesn't exist yet
+- **Name it differently:** a live collection can't share a name with a content collection. Use a name like `webpages`, not `pages`
+
 ## The auth contract
 
 People sign in to the editor and the MCP server only through the auth contract. A proven provider checks who they are, and Morpheme never keeps passwords. Morpheme defines the operations, and a sign-in app fills them in for each provider:
@@ -462,6 +478,7 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 - SQL dialects other than `sqlite` for storage providers.
 - How an app moves to another site with its id, when the id is the site's own.
 - Whether a media provider needs a request template to read a file back, for backups of files.
+- How the Cloudflare host app moves to an adapter that replaces `wrangler.jsonc` with its own configuration file, and what that means for sites already deployed.
 
 ## Open questions
 
