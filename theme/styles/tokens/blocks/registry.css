@@ -30,6 +30,86 @@
   inherits: true;
   initial-value: 24px;
 }
+@property --mo-sys-motion-duration-extra-long1 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 700ms;
+}
+@property --mo-sys-motion-duration-extra-long2 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 800ms;
+}
+@property --mo-sys-motion-duration-extra-long3 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 900ms;
+}
+@property --mo-sys-motion-duration-extra-long4 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 1000ms;
+}
+@property --mo-sys-motion-duration-long1 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 450ms;
+}
+@property --mo-sys-motion-duration-long2 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 500ms;
+}
+@property --mo-sys-motion-duration-long3 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 550ms;
+}
+@property --mo-sys-motion-duration-long4 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 600ms;
+}
+@property --mo-sys-motion-duration-medium1 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 250ms;
+}
+@property --mo-sys-motion-duration-medium2 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 300ms;
+}
+@property --mo-sys-motion-duration-medium3 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 350ms;
+}
+@property --mo-sys-motion-duration-medium4 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 400ms;
+}
+@property --mo-sys-motion-duration-short1 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 50ms;
+}
+@property --mo-sys-motion-duration-short2 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 100ms;
+}
+@property --mo-sys-motion-duration-short3 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 150ms;
+}
+@property --mo-sys-motion-duration-short4 {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 200ms;
+}
 @property --mo-sys-motion-spring-default-effects-duration {
   syntax: '<time>';
   inherits: true;
@@ -38,7 +118,7 @@
 @property --mo-sys-motion-spring-default-spatial-duration {
   syntax: '<time>';
   inherits: true;
-  initial-value: 320ms;
+  initial-value: 440ms;
 }
 @property --mo-sys-motion-spring-fast-effects-duration {
   syntax: '<time>';
@@ -48,7 +128,7 @@
 @property --mo-sys-motion-spring-fast-spatial-duration {
   syntax: '<time>';
   inherits: true;
-  initial-value: 230ms;
+  initial-value: 360ms;
 }
 @property --mo-sys-motion-spring-slow-effects-duration {
   syntax: '<time>';
@@ -58,5 +138,5 @@
 @property --mo-sys-motion-spring-slow-spatial-duration {
   syntax: '<time>';
   inherits: true;
-  initial-value: 490ms;
+  initial-value: 600ms;
 }

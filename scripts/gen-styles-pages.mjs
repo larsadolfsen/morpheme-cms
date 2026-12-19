@@ -7,7 +7,7 @@ import { ORIGINS, declarations, standardColors } from './gen-token-registry.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-/** @type {{ file: string, title: string, summary: string, sets: string[], prefix: string, own?: string, m3: string, example: string, after?: string }[]} */
+/** @type {{ file: string, title: string, summary: string, sets: string[], prefix: string, own?: string, printed?: string[], m3: string, example: string, after?: string }[]} */
 const STYLES = [
   {
     file: 'color',
@@ -35,11 +35,46 @@ The browser's own bars take the site's colors. The site writes two \`theme-color
   {
     file: 'motion',
     title: 'Motion',
-    summary: 'The motion tokens: the springs that time every movement, with their values in the base theme',
+    summary: 'The motion tokens: the springs, easings, and durations that time every movement, with their values in the base theme',
     sets: ['md.sys.motion'],
     prefix: '--mo-sys-motion-',
+    printed: ['--mo-sys-motion-easing-', '--mo-sys-motion-duration-'],
     m3: 'https://m3.material.io/styles/motion/overview',
-    after: `## Scroll effects
+    after: `## Motion schemes
+
+A site moves with one motion scheme. Each scheme sets the springs above, so a component never names a scheme.
+
+| Scheme | What moves | Role |
+| :--- | :--- | :--- |
+| Expressive | Overshoots a little and settles | Material 3's, and the one a site has until another is chosen |
+| Standard | Glides into place | Material 3's, for utilitarian products |
+| Calm | Moves briefly, and sections are shown right away | Morpheme's choice, since Material 3 allows schemes of your own |
+
+- **Choosing:** a writer picks the scheme under Appearance, Motion, which saves \`{ "scheme": "standard" }\` in \`src/data/motion.json\`
+- **Order:** the site uses the scheme in \`src/data/motion.json\`. Without one, it uses the \`motion\` key of its theme's \`theme.json\`, then the base theme's, which is \`expressive\`
+- **Fallback:** a page without the site's motion styles, and code that runs before the page sets \`data-motion-scheme\` on \`<html>\`, uses Expressive too
+
+## Easing and duration
+
+Components move with the springs. A transition of your own, like a screen or a sheet entering and leaving, takes an easing and a duration. Pick the pair by how the transition moves in relation to the screen:
+
+| Transition type | Easing | Duration |
+| :--- | :--- | :--- |
+| Begin and end on screen | \`--mo-sys-motion-easing-emphasized\` | \`--mo-sys-motion-duration-long2\` |
+| Enter the screen | \`--mo-sys-motion-easing-emphasized-decelerate\` | \`--mo-sys-motion-duration-medium4\` |
+| Exit the screen | \`--mo-sys-motion-easing-emphasized-accelerate\` | \`--mo-sys-motion-duration-short4\` |
+
+- **Standard set:** for small, quick transitions, use the \`standard\` easings with \`--mo-sys-motion-duration-medium2\` to begin and end on screen, \`--mo-sys-motion-duration-medium1\` to enter, and \`--mo-sys-motion-duration-short4\` to exit
+- **Emphasized:** Material 3 gives it no CSS curve and names the standard curve as the fallback for the web, so \`--mo-sys-motion-easing-emphasized\` has the value of \`--mo-sys-motion-easing-standard\`
+- **Size and direction:** a transition across a small area takes a short duration, one across a large area a long one, and an exit is shorter than an enter
+
+\`\`\`css
+.sheet {
+  transition: translate var(--mo-sys-motion-duration-medium4) var(--mo-sys-motion-easing-emphasized-decelerate);
+}
+\`\`\`
+
+## Scroll effects
 
 A writer chooses a block's scroll effect in the editor, with \`scrollEffect\` on the block. Without it, the block has none. \`breakpoints\` can set another from a larger window up, like none at compact and parallax from expanded.
 
@@ -153,7 +188,11 @@ function page(style, found, colors, read) {
   const rows = [...names]
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .map((name) => {
-      const role = m3.has(name) ? m3.get(name) || style.title : "Morpheme's choice";
+      const role = m3.has(name)
+        ? m3.get(name) || style.title
+        : style.printed?.some((p) => name.startsWith(p))
+          ? style.title
+          : "Morpheme's choice";
       if (color) {
         const r = name.slice(style.prefix.length);
         return `| \`${name}\` | ${role} | ${cell(colors.light[r] ?? valueOf(found, read, name))} | ${cell(colors.dark[r] ?? valueOf(found, read, name))} |`;
