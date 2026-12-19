@@ -306,7 +306,10 @@
   .mo-editor-footer-spacing .mo-footer__legal {
     column-gap: 0;
     row-gap: var(--mo-ref-space-250);
+    margin-block: 0;
     margin-inline-start: calc(-1 * var(--mo-ref-space-150));
+    padding: 0;
+    list-style: none;
   }
   .mo-editor-footer-spacing .mo-link {
     position: relative;

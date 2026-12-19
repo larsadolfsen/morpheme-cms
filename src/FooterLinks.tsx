@@ -14,13 +14,17 @@ function openOutside(e: MouseEvent<HTMLElement>) {
 
 export default function FooterLinks({ state }: { state: ServiceState }) {
   return (
-    <nav aria-label={t.footer.label} className="mo-footer__legal" onClick={openOutside}>
-      {visibleLinks(FOOTER_LINKS).map(({ id, href }) => (
-        <ArrowLink key={id} href={href}>
-          {id === 'licenses' ? t.common.parts.licenses : t.footer[id]}
-          {id === 'status' && <SiteBadge tone={state} label={t.footer.state[state]} />}
-        </ArrowLink>
-      ))}
+    <nav aria-label={t.footer.label} onClick={openOutside}>
+      <ul className="mo-footer__legal">
+        {visibleLinks(FOOTER_LINKS).map(({ id, href }) => (
+          <li key={id}>
+            <ArrowLink href={href}>
+              {id === 'licenses' ? t.common.parts.licenses : t.footer[id]}
+              {id === 'status' && <SiteBadge tone={state} label={t.footer.state[state]} />}
+            </ArrowLink>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }
