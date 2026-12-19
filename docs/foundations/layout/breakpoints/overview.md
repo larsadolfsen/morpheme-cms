@@ -117,7 +117,6 @@ The supporting pane shows only on a layout that has `supportingPane: true`. See 
 - [Data model](../../../develop/data-model.md), for the [fields Morpheme adds to schema.org](../../../develop/data-model.md#deviations-from-schemaorg), like `breakpoints`
 - [Adaptive design](../layout-overview/adaptive-design.md), for how components adapt inside a pane
 - [Block](../../../develop/blocks.md), for the `breakpoints` field
-- [Size-aware styling](https://developer.chrome.com/docs/modern-web-guidance), in Google's Modern Web Guidance, for container queries
 - [Breakpoints](https://m3.material.io/foundations/layout/breakpoints) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

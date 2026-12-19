@@ -33,7 +33,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 ## Scroll effects
 
-A writer chooses a block's scroll effect in the editor, with `scrollEffect` on the block. Without it, the block has none. `breakpoints` can set another from a larger window up, like none at compact and parallax from expanded.
+A writer chooses a block's scroll effect in the editor, with `scrollEffect` on the block. Without it, the block has none. `breakpoints` can set another from a block of more columns up, like none at compact and parallax from large.
 
 | `scrollEffect` | What the visitor sees                                                                                                                                   |
 | :------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
