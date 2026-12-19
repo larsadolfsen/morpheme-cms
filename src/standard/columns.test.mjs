@@ -46,7 +46,7 @@ test('Cards has the setting Items per row (columnSpan), the view carries it, and
   assert.match(read('./cards/index.tsx'), /columnSpanField\(\)/);
   for (const f of ['view.ts', 'load.ts']) assert.match(read(`./cards/${f}`), /\.\.\.columnSpanOf\(props\)/, `cards/${f}`);
   const span = read('./columnSpan.ts');
-  assert.match(span, /options: \[\s*\{ label: '1', value: '4' \},\s*\{ label: '2', value: '2' \},\s*\{ label: '4', value: '1' \},/);
+  assert.match(span, /options: \[\s*\{ label: '1', value: '4' \},\s*\{ label: '2', value: '2' \}/);
   const theme = '../../theme';
   const cards = read(`${theme}/blocks/cards/LinkCards.tsx`);
   assert.match(cards, /span min\(\$\{span\}, var\(--mo-comp-grid-columns\)\)/, 'never wider than the grid');

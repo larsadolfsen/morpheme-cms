@@ -13,7 +13,6 @@ export const columnSpanField = (): Field => ({
   options: [
     { label: '1', value: '4' },
     { label: '2', value: '2' },
-    { label: '4', value: '1' },
   ],
 });
 
