@@ -21,7 +21,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `moreText` | Text | No | The label of the text button that opens each card's `url` or detail view, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
 | `lightbox` | Boolean | No | `true` opens a card's image in the [lightbox](../dialog/full-screen.md#lightbox) when a visitor chooses it. Without it, the image does nothing. A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
-| `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
+| `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "large": { "cardMedia": "Image" } }` |
 
 The `type` column of the block's row is `ItemList`. See [Rows](../../develop/data-model.md#rows) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 

@@ -34,13 +34,13 @@ A component adapts to the pane or container it's in, so the same component works
 - **Resize:** a card grows with its pane, and a button hugs its label or fills its container
 - **Show and hide:** a list item shows its description only when there is room
 - **Change presentation:** an extended FAB becomes a FAB, and a navigation rail collapses or expands
-- **Swap:** a block's `breakpoints` swap its component at a breakpoint of its pane's width, like a list at compact and a data table from expanded. See [Block breakpoints](../breakpoints/overview.md#block-breakpoints)
+- **Swap:** a block's `breakpoints` swap its component at a column count, like a list at 4 columns and a data table at 12. See [Block breakpoints](../breakpoints/overview.md#block-breakpoints)
 
 ## Inside a component
 
 A component's layout follows its own container, because a supporting pane or a pane makes a component narrower than the window.
 
-- **Container queries:** a component uses `@container` for its own layout, and `@media` only for what depends on the window or the person, like `prefers-reduced-motion`. The widths are the five [breakpoints](../breakpoints/overview.md#window-and-pane)
+- **Container queries:** a component uses `@container` for its own layout, and `@media` only for what depends on the window or the person, like `prefers-reduced-motion`. A block's own `breakpoints` count the grid columns it covers instead. See [Window and columns](../breakpoints/overview.md#window-and-columns)
 - **Viewport units:** a height that depends on the window uses `dvh`, not `vh`, so a phone's address bar doesn't break it
 - **Type and space:** `clamp()` with a font-relative unit, so text keeps its range on extreme windows
 - **Intrinsic sizing:** `minmax()`, `fr`, and `gap` come before fixed widths, so there are fewer breakpoints to write

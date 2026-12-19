@@ -5,7 +5,7 @@ A breakpoint is a width where a layout changes, and Morpheme has five: compact, 
 - Design for breakpoints, not for devices
 - Compact is the base, and each change holds for every larger breakpoint
 - At each step ask what to reveal, divide, resize, reposition, and swap
-- The page frame and navigation follow the width of the window, and a block's options, items, and columns follow the width of its pane
+- The page frame and navigation follow the width of the window, and a block follows the grid columns it covers
 - A block, the header, the footer, the supporting pane, and the menu each have `breakpoints`
 
 ## The five breakpoints
@@ -20,20 +20,19 @@ A breakpoint is a width where a layout changes, and Morpheme has five: compact, 
 
 A query writes the width in `rem`, so a person's text size setting moves the breakpoints with it. A device lands in a different breakpoint when it rotates, unfolds, or splits its screen, and the layout follows.
 
-## Window and pane
+## Window and columns
 
 The five widths are the same everywhere, and what they measure depends on what changes:
 
-| What changes | Measured width | Written as |
+| What changes | Measured by | Written as |
 | :--- | :--- | :--- |
-| The page frame: its panes, bars, and rails | The window | `@media (width ...)` |
-| Navigation: the navigation bar and the navigation rail | The window | `@media (width ...)` |
-| A block's options: `componentType` and the other `breakpoints` fields | The pane that holds the block | `@container (inline-size ...)` |
-| A block's items and their columns: `columnSpan` | The pane that holds the block | `@container (inline-size ...)` |
+| The page frame: its panes, bars, and rails | The width of the window | `@media (width ...)` |
+| Navigation: the navigation bar and the navigation rail | The width of the window | `@media (width ...)` |
+| A block's options (`breakpoints`) and its items (`columnSpan`) | The grid columns the block covers | The block's column count, never a width |
 
-A block follows the width of its pane, because a pane can be narrower than the window. A supporting pane on a large window is a compact pane, so a card block there has the same options and the same columns as on a phone, like one or two cards per row. The same block changes the same way in the main pane and in the supporting pane. The pane declares the container and a block reads the nearest one. See [Adaptive design](../layout-overview/adaptive-design.md#inside-a-component) for the code.
+A block counts the grid columns it covers: 4, 8, or 12. That is the pane's count, unless the block covers fewer, like a block of 4 columns in a pane of 8. It doesn't read a pixel width and doesn't use container queries. A block's `breakpoints` use the same count: 4 columns behave as compact, 8 as medium, and 12 as large. A supporting pane covers 4 columns, so a card block there behaves as compact, even on a large window, and shows one or two cards per row as on a phone. See [Grids](../grids-spacing/grids.md#column-span) for the columns each pane covers.
 
-Reading the pane's width is Morpheme's choice. Material 3 sets its breakpoints on the window only, and Morpheme reuses its five widths for the pane. Two things still follow the window: the page frame and navigation above, and the size an image loads at. `srcset` and `sizes` can't read a container, so see [Media](../../../develop/media.md) for how `columnSpan` sets them.
+Counting columns is Morpheme's choice. Material 3 sets its breakpoints on the window only, and Morpheme reuses its three column counts for a block. A block has three steps, not five: expanded and extra-large can't be told apart inside a block, because medium and expanded both have 8 columns and large and extra-large both have 12. That is an accepted trade-off, so a block's `breakpoints` hold `medium` and `large`. The page frame, navigation, header, footer, supporting pane, and menu keep all five. The size an image loads at still follows the window: `srcset` and `sizes` can't read a block's columns, so see [Media](../../../develop/media.md) for how `columnSpan` sets them.
 
 ## What changes at each breakpoint
 
@@ -64,9 +63,9 @@ Design compact first, then ask five questions at each larger breakpoint:
 
 ## Block breakpoints
 
-The widths below are the width of the block's pane, not of the window. A block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, `scrollEffect`, and `numberOfItemsShown` set what a compact window shows, and `breakpoints` holds only the changes. A change starts at its breakpoint and holds for every larger one until a later change replaces it. A change to a smaller breakpoint therefore reaches every larger one that has not changed the same field.
+A block's breakpoints are its [column counts](#window-and-columns), not the window's widths. A block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, `scrollEffect`, and `numberOfItemsShown` set what a block of 4 columns shows, and `breakpoints` holds only the changes, under `medium` and `large`. A change starts at its breakpoint and holds for every larger one until a later change replaces it. A change to a smaller step therefore reaches every larger one that has not changed the same field.
 
-A block that shows a list at compact, filled cards from medium, and a data table from expanded, as JSON in the `data` column of its row. Its entries are left out:
+A block that shows a list at compact, filled cards from medium, and a data table from large, as JSON in the `data` column of its row. Its entries are left out:
 
 ```json
 {
@@ -78,22 +77,22 @@ A block that shows a list at compact, filled cards from medium, and a data table
       "componentType": "FilledCard",
       "columnSpan": 4
     },
-    "expanded": {
+    "large": {
       "componentType": "DataTable"
     }
   }
 }
 ```
 
-- **Compact:** a list
-- **Medium:** filled cards, two to a row
-- **Expanded, large, and extra-large:** a data table
+- **Compact, with 4 columns:** a list
+- **Medium, with 8 columns:** filled cards, two to a row
+- **Large, with 12 columns:** a data table
 
 The data stays the same, because every component reads the same entries.
 
 ## Header, footer, and supporting pane
 
-The header, footer, and supporting pane globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Their breakpoints are the window's, because they are part of the page frame and its navigation. The blocks inside them follow their own pane. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that breakpoint up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
+The header, footer, and supporting pane globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Unlike a block's, theirs are the window's, with all five breakpoints, because they are part of the page frame and its navigation. The blocks inside them count their own columns. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that breakpoint up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
 
 ```json
 {
@@ -118,7 +117,6 @@ The supporting pane shows only on a layout that has `supportingPane: true`. See 
 - [Data model](../../../develop/data-model.md), for the [fields Morpheme adds to schema.org](../../../develop/data-model.md#deviations-from-schemaorg), like `breakpoints`
 - [Adaptive design](../layout-overview/adaptive-design.md), for how components adapt inside a pane
 - [Block](../../../develop/blocks.md), for the `breakpoints` field
-- [Size-aware styling](https://developer.chrome.com/docs/modern-web-guidance), in Google's Modern Web Guidance, for container queries
 - [Breakpoints](https://m3.material.io/foundations/layout/breakpoints) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

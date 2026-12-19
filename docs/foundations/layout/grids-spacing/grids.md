@@ -16,15 +16,23 @@ The layout grid has 4 columns on compact, 8 on medium and expanded, and 12 on la
 
 ## Column span
 
-Most components place their entries on the column grid. `columnSpan` sets how many grid columns each entry is wide, and the number of entries in a row follows from it. The columns are those of the pane that holds the block, counted at the pane's width, so a block in a side pane on a large window has the 4 columns of compact:
+Most components place their entries on the column grid. `columnSpan` sets how many grid columns each entry is wide, and the number of entries in a row follows from it. The grid is the window's, and a block counts the columns its pane covers, not the pane's width in pixels:
 
-| `columnSpan` | Compact (4) | Medium and expanded (8) | Large and extra-large (12) |
+| Pane | Compact | Medium and expanded | Large and extra-large |
+| :--- | :--- | :--- | :--- |
+| A pane that fills the window, like the page's text or a front-page section | 4 | 8 | 12 |
+| The text beside a supporting pane | 4 | 4 | 8 |
+| The supporting pane | 4 | 4 | 4 |
+
+A block that covers fewer columns than its pane counts the fewer, like a block of 4 columns in a pane of 8.
+
+| `columnSpan` | Pane of 4 columns | Pane of 8 columns | Pane of 12 columns |
 | :--- | :--- | :--- | :--- |
 | 4 | 1 per row | 2 per row | 3 per row |
 | 2 | 2 per row | 4 per row | 6 per row |
 
 - **Default:** without `columnSpan`, the component's default applies. A card is 4 columns wide, and a list row is the full width. Each component page gives its default
-- **Never wider than the grid:** at compact, an entry 6 columns wide fills the 4 columns
+- **Never wider than the grid:** in a pane of 4 columns, an entry 6 columns wide fills the 4 columns
 - **Vertical list:** one entry per row, at full width
 - **Not used:** a carousel, a data table, steps, and a button group ignore `columnSpan`. A carousel scrolls its entries in one row, a button group sizes its buttons to their labels, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back. Steps will use it after a redesign
 - **In the editor:** a writer chooses how many entries sit in a row, and the CMS stores the width that gives it
