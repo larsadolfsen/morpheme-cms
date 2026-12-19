@@ -161,7 +161,7 @@ Each layer has one job, so a reference is filled in once, the same way on every 
 - **A missing reference:** when what an entry points to is deleted, the loader leaves the entry out
 - **One query:** the loader fills in every reference on a page with one query to the rows
 
-Every page is rendered on demand and cached at the edge. Saving a page clears only that page from the cache, so a change shows within seconds.
+Every page is rendered on demand and cached at the edge. Saving a page clears only that page from the cache, so a change shows within seconds. The host's adapter renders them, as [Rendering pages on a host](apps.md#rendering-pages-on-a-host) describes.
 
 ## Saving
 
