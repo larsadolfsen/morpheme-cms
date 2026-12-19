@@ -210,7 +210,7 @@ async function checkChoiceGroupFields(width, locale) {
     await page.waitForTimeout(300);
     const groups = await here.evaluate(choiceGroupsIn);
     seen.push(...groups.map((g) => g.name));
-    const expected = [1, 1, 3, 3, 2][i] - (name === 'Cards' ? 1 : 0);
+    const expected = [1, 1, 3, 3, 2][i];
     if (groups.length !== expected)
       problems.push(
         `${label} ${name}: ${groups.length} choice groups in its settings, not ${expected} (${groups.map((g) => g.name).join(', ')})`,
