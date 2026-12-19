@@ -10,7 +10,6 @@ Its names in the markup and the theme:
 | :--- | :--- |
 | Class | `mo-footer` |
 | Parts | `mo-footer__content`, `mo-footer__grid`, `mo-footer__about`, `mo-footer__mark`, `mo-footer__name`, `mo-footer__text`, `mo-footer__columns`, `mo-footer__column`, `mo-footer__heading`, `mo-footer__bottom`, `mo-footer__legal`, `mo-footer__settings` |
-| Token for the room at the end of the last row | `--mo-comp-fab-room` |
 
 ## Markup
 

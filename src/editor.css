@@ -662,8 +662,8 @@
 
 /* The screen's main actions (ScreenFab in src/editor/shell) are the theme's page FAB ([data-fab], ui/fab.css), above a bar that stays at the
    bottom (the Save bar: its height is measured by useScrollClearance); the messages above them. */
-.mo-editor-fab {
-  --mo-comp-fab-clearance-bottom: var(--mo-editor-clearance-bottom, 0px);
+.mo-editor-fab[data-fab] {
+  bottom: max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px));
 }
 
 /* A FAB whose action runs (FabAction.busy): M3's loading indicator in the icon's place, 24 dp (Loading indicator, Guidelines: "can be
