@@ -10,7 +10,8 @@ if (!folder || rest.length) {
 const { storage, gateway } = openSiteStorage(process.cwd());
 try {
   await storage.setup();
-  const count = await importDocuments(gateway, resolve(folder));
+  const { count, notes } = await importDocuments(gateway, resolve(folder));
+  for (const note of notes) console.log(note);
   console.log(`${count} documents saved from ${folder}`);
 } catch (error) {
   console.error(error.message);
