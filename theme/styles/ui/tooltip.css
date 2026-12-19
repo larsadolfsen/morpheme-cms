@@ -87,11 +87,13 @@
     display: flex;
     margin: 0.25rem 0 -0.25rem calc(-1 * var(--mo-comp-button-small-leading-space));
   }
-  :root:not(.mo-js) .mo-tooltip__anchor:is(:hover, :focus-within) > .mo-tooltip {
-    display: block;
-    opacity: 1;
-    &:where(.mo-is-rich) {
-      display: flex;
+  @media (scripting: none) {
+    .mo-tooltip__anchor:is(:hover, :focus-within) > .mo-tooltip {
+      display: block;
+      opacity: 1;
+      &:where(.mo-is-rich) {
+        display: flex;
+      }
     }
   }
   /* Anchor positioning (position-aware-tooltips): plain over its anchor, in the middle, and under it in an app bar; rich under it from its
