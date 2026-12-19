@@ -586,7 +586,7 @@ async function checkCardsSpacing(width, height) {
     const rowGap = cards.length > 2 ? px(r(cards[2]).top - r(cards[0]).bottom) : null;
     return {
       css: ls.rowGap,
-      cols: ls.gridTemplateColumns.split(' ').length,
+      cols: cards.filter((c) => r(c).top === r(cards[0]).top).length,
       stacked: px(r(cards[1]).top - r(cards[0]).bottom),
       colGap,
       rowGap,
@@ -811,7 +811,7 @@ async function checkCardsEditorSpacing(width, height) {
       const text = card.querySelector(
         '.mo-block-cards__card-text, .mo-block-cards__card :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting)',
       );
-      const cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+      const cols = cards.filter((c) => r(c).top === r(cards[0]).top).length;
       return {
         sub: !!sub,
         top: px(r(media).top - c.top - border),
