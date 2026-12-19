@@ -1,0 +1,6 @@
+{
+  "id": "search-block",
+  "kind": "line",
+  "mark": "feature",
+  "text": "A Search block you can place in the header, with the hint text you choose"
+}
