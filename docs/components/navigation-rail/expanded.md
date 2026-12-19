@@ -54,14 +54,14 @@ The HTML of the level of a page with sub-pages:
 
 ## As a block
 
-The expanded navigation rail is also a block, the navigation sidebar, which shows only the expanded rail, so an editor can place a menu anywhere a block goes, like in a side sheet. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
+The expanded navigation rail is also a block, the navigation sidebar, which shows only the expanded rail, so a menu can go anywhere a block goes. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
 
 - **Component:** an `ItemList` with `componentType: NavigationSidebar`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
 - **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
-- **Place:** it isn't modal and has no menu button, since the block holds the menu where the editor puts it. In a [modal side sheet](../side-sheet/modal.md), the sheet opens it
-- **Look:** the same markup and tokens as above, without `mo-nav-rail--modal`
+- **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar: the button opens it, and what it shows is the expanded rail, at every window size
+- **Look:** the same markup and tokens as above
 
 The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
 
@@ -131,4 +131,4 @@ None.
 
 ## Open questions
 
-None.
+- Does the navigation sidebar block open as a modal over the page at every window size, or beside the content from a medium screen up?
