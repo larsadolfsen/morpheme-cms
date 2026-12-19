@@ -18,17 +18,15 @@ import { menuClass, menuItemClass } from '@theme/ui/Menu';
 import { headerMenuClass } from '@theme/components/headerParts';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import RichText from '@theme/components/RichText.astro';
-import { site, nav, navShown, header } from '@morphemecms/cms/site/site';
-import { headerBlocks } from '@morphemecms/cms/site/header.mjs';
+import { site, nav, navShown, header, headerParts } from '@morphemecms/cms/site/site';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
 const current = Astro.url.pathname;
 const isActive = (href: string) => current === href || (href !== '/' && current.startsWith(href));
 // The header's blocks (header.json's text, Globals › Header): the Search block at the end of the bar, the buttons after it and at the bottom of the navigation drawer.
-const parts = headerBlocks(header.text);
 const markdown = await createMarkdownProcessor();
 const render = async (text: string) => (text.trim() ? (await markdown.render(text)).code : '');
-const [searchHtml, actions] = await Promise.all([render(parts.search), render(parts.actions)]);
+const [searchHtml, actions] = await Promise.all([render(headerParts.search), render(headerParts.actions)]);
 const menuEnd = header.menuSide === 'end';
 const menuProps = {
   items: nav,

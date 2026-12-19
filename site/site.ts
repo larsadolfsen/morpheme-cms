@@ -7,7 +7,7 @@ import standardPages from '@data/standard-pages.json';
 import { config } from '@site/config';
 import { settings } from './settings';
 import { socialOf } from './social.mjs';
-import { headerOf, sortedNav } from './header.mjs';
+import { headerBlocks, headerOf, sortedNav } from './header.mjs';
 import { sharedTexts, type SharedTexts } from '@morphemecms/cms/src/shared';
 import { standardShared } from '@morphemecms/cms/src/standard/sharedTexts';
 
@@ -18,6 +18,7 @@ const socialFile = Object.values(import.meta.glob<Record<string, unknown>>('/src
 
 const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
 export const header = headerOf(headerFile);
+export const headerParts = headerBlocks(header.text);
 
 export const site = {
   name: contact.name,
