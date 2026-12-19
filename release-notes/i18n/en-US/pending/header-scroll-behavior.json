@@ -1,0 +1,6 @@
+{
+  "id": "header-scroll-behavior",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The header can stay at the top, scroll away with the page, or hide while you scroll down, set in the header's settings"
+}

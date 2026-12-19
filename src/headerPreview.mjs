@@ -14,7 +14,7 @@ import { headerOf, sortedNav } from '../site/header.mjs';
  * no menu button); `mobileNav` empty: no bar; `cta`: the call to action, when its button or phone number changed
  * (`button` null: no button).
  * @typedef {{ button: Button | null, phone: boolean }} HeaderCta
- * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', cta?: HeaderCta, readingProgress?: boolean, search?: string | null }} HeaderDraft
+ * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', cta?: HeaderCta, readingProgress?: boolean, scrollBehavior?: string, search?: string | null }} HeaderDraft
  */
 
 /** @param {Record<string, any>} menu */
@@ -44,6 +44,7 @@ export function headerDraft(saved, now) {
   const [header, before] = [headerOf(now.header), headerOf(saved.header)];
   if (header.menuSide !== before.menuSide) draft.menuSide = header.menuSide;
   if (header.readingProgress !== before.readingProgress) draft.readingProgress = header.readingProgress;
+  if (header.scrollBehavior !== before.scrollBehavior) draft.scrollBehavior = header.scrollBehavior;
   if (header.search !== before.search) draft.search = header.search;
   if (!same(header.button, before.button) || header.phone !== before.phone) draft.cta = { button: header.button, phone: header.phone };
   return draft;
@@ -153,6 +154,11 @@ export function swapHeader(doc, draft, theme) {
   if (draft.readingProgress !== undefined) {
     doc.querySelector('.mo-top-app-bar__reading')?.remove();
     if (draft.readingProgress && theme.readingProgress) part(doc, 'header')?.append(fromHtml(doc, theme.readingProgress));
+  }
+  if (draft.scrollBehavior) {
+    part(doc, 'header')?.setAttribute('data-scroll-behavior', draft.scrollBehavior);
+    const view = doc.defaultView;
+    view?.dispatchEvent(new view.Event('scroll'));
   }
   if (draft.search !== undefined && theme.search !== undefined) part(doc, 'header-search')?.replaceWith(fromHtml(doc, theme.search));
   if (draft.cta && theme.cta !== undefined) part(doc, 'header-cta')?.replaceWith(fromHtml(doc, theme.cta));

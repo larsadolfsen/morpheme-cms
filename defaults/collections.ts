@@ -834,6 +834,18 @@ export const collections: Collection[] = [
             default: false,
             hint: 'A thin bar on the lower edge of the header fills as the page scrolls.',
           },
+          {
+            name: 'scrollBehavior',
+            label: 'When the page scrolls',
+            type: 'select',
+            default: 'Sticky',
+            options: [
+              { label: 'Stays at the top', value: 'Sticky' },
+              { label: 'Scrolls away with the page', value: 'Static' },
+              { label: 'Hides when scrolling down', value: 'HideOnScroll' },
+            ],
+            hint: 'Hides and shows again when the page scrolls up, in browsers that support it. In others it stays at the top.',
+          },
         ],
       },
     ],

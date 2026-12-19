@@ -3,7 +3,14 @@ import { test } from 'node:test';
 import { headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
-  assert.deepEqual(headerOf(undefined), { button: null, phone: true, menuSide: 'start', search: null, readingProgress: false });
+  assert.deepEqual(headerOf(undefined), {
+    button: null,
+    phone: true,
+    menuSide: 'start',
+    search: null,
+    readingProgress: false,
+    scrollBehavior: 'Sticky',
+  });
   assert.equal(headerOf({ readingProgress: true }).readingProgress, true);
 });
 
@@ -34,12 +41,26 @@ test('menu at the end', () => {
   assert.equal(headerOf({ menuSide: 'end' }).menuSide, 'end');
 });
 
+test('scroll behavior: sticky by default, static or hide on scroll when set, sticky when wrong', () => {
+  assert.equal(headerOf({}).scrollBehavior, 'Sticky');
+  assert.equal(headerOf({ scrollBehavior: 'Static' }).scrollBehavior, 'Static');
+  assert.equal(headerOf({ scrollBehavior: 'HideOnScroll' }).scrollBehavior, 'HideOnScroll');
+  assert.equal(headerOf({ scrollBehavior: 'Fixed' }).scrollBehavior, 'Sticky');
+});
+
 test('wrong menu side', () => {
   assert.equal(headerOf({ menuSide: 'middle' }).menuSide, 'start');
 });
 
 test('wrong shapes', () => {
-  assert.deepEqual(headerOf('x'), { button: null, phone: true, menuSide: 'start', search: null, readingProgress: false });
+  assert.deepEqual(headerOf('x'), {
+    button: null,
+    phone: true,
+    menuSide: 'start',
+    search: null,
+    readingProgress: false,
+    scrollBehavior: 'Sticky',
+  });
   assert.equal(headerOf({ button: 'x' }).button, null);
 });
 

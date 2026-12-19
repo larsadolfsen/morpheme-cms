@@ -202,6 +202,14 @@ test('swapHeader: the menu button at the end and back at the start', () => {
   assert.equal(menu.parentElement.firstElementChild, menu);
 });
 
+test('scroll behavior changed sets it on the header', () => {
+  const draft = headerDraft(SAVED, withChange({ header: { menuSide: 'start', scrollBehavior: 'HideOnScroll' } }));
+  assert.deepEqual(draft, { scrollBehavior: 'HideOnScroll' });
+  const doc = page();
+  swapHeader(doc, draft, THEME);
+  assert.equal(part(doc, 'header').getAttribute('data-scroll-behavior'), 'HideOnScroll');
+});
+
 test('reading progress turned on adds the bar to the header, turned off takes it away', () => {
   const on = withChange({ header: { menuSide: 'start', readingProgress: true } });
   const draft = headerDraft(SAVED, on);

@@ -56,6 +56,42 @@ async function checkSpacingGrid(width, height) {
   await page.close();
 }
 
+async function checkHeaderScrollBehavior(width, height) {
+  const label = `${width}px header scroll behavior`;
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await animationsSettled(page);
+  const away = () =>
+    page.evaluate(() => {
+      const header = document.querySelector('.mo-header');
+      return header.getBoundingClientRect().top < 0 || getComputedStyle(header).visibility !== 'visible';
+    });
+  const settles = async (expected) => {
+    for (let i = 0; i < 30 && (await away()) !== expected; i++) await page.waitForTimeout(100);
+    return (await away()) === expected;
+  };
+  await page.mouse.move(width / 2, height / 2);
+  for (const [behavior, awayAfterDown, awayAfterUp] of [
+    ['Sticky', false, false],
+    ['Static', true, true],
+    ['HideOnScroll', true, false],
+  ]) {
+    await page.evaluate((value) => {
+      scrollTo(0, 0);
+      document.querySelector('.mo-header').dataset.scrollBehavior = value;
+    }, behavior);
+    await page.waitForTimeout(300);
+    await page.mouse.wheel(0, 800);
+    if (!(await settles(awayAfterDown)))
+      problems.push(`${label}: ${behavior} after scrolling down: the header is ${awayAfterDown ? 'in place' : 'away'}`);
+    await page.mouse.wheel(0, -100);
+    if (!(await settles(awayAfterUp)))
+      problems.push(`${label}: ${behavior} after scrolling up a little: the header is ${awayAfterUp ? 'in place' : 'away'}`);
+  }
+  await page.close();
+}
+
 async function checkHints() {
   for (const scheme of ['light', 'dark']) {
     for (const width of [360, 1280]) {
@@ -303,6 +339,8 @@ export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
+  unit('checkHeaderScrollBehavior 390', () => checkHeaderScrollBehavior(390, 800));
+  unit('checkHeaderScrollBehavior 1280', () => checkHeaderScrollBehavior(1280, 800));
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));

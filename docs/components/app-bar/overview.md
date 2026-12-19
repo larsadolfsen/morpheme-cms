@@ -41,7 +41,7 @@ When the menu's `tabs` is `Header`, the app bar shows a row of [tabs](../tabs/ov
 ## Scroll behavior
 
 - **Sticky:** the default. A sticky header, also called a pinned header, stays at the top of the window while the page scrolls, so the menu and the actions are always in reach
-- **Hide on scroll:** `HideOnScroll` hides the header when the visitor scrolls down and shows it again when they scroll up, which gives the content more room
+- **Hide on scroll:** `HideOnScroll` hides the header when the visitor scrolls down and shows it again when they scroll up, which gives the content more room. In a browser that can't tell the scroll direction from CSS, the header stays in place
 - **Static:** `Static` lets the header scroll away with the page
 - **Setting:** `scrollBehavior` sets one of these, and `breakpoints` can set another from a larger window up, like a sticky header on compact and a static one from expanded
 - **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, and grows back at the top. Its container takes the on-scroll color
