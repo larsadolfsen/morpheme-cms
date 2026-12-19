@@ -14,6 +14,7 @@ let hideTimer: ReturnType<typeof setTimeout> | undefined;
 let holdTimer: ReturnType<typeof setTimeout> | undefined;
 let holding: HTMLElement | null = null;
 let held: HTMLElement | null = null;
+let touched = false;
 let holdFrom = { x: 0, y: 0 };
 
 const anchorOf = (node: EventTarget | null) => (node instanceof Element ? node.closest<HTMLElement>('[data-tooltip]') : null);
@@ -86,13 +87,15 @@ export default function tooltips() {
   });
   document.addEventListener('focusin', (e) => {
     const anchor = anchorOf(e.target);
-    if (anchor && (e.target as Element).matches(':focus-visible')) show(anchor);
+    if (anchor && !touched && (e.target as Element).matches(':focus-visible')) show(anchor);
   });
   document.addEventListener('focusout', (e) => {
     const anchor = anchorOf(e.target);
     if (anchor && shown === anchor && !within(anchor, e.relatedTarget) && !anchor.matches(':hover')) hide();
   });
 
+  document.addEventListener('pointerdown', (e) => (touched = e.pointerType === 'touch'), true);
+  document.addEventListener('keydown', () => (touched = false), true);
   document.addEventListener('pointerdown', (e) => {
     const anchor = anchorOf(e.target);
     if (anchor && e.pointerType === 'touch') {
