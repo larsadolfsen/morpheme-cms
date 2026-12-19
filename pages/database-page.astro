@@ -1,7 +1,7 @@
 ---
 import '@theme/styles/global.css';
 import { getLiveEntry } from 'astro:content';
-import { markdownHtml } from '@morphemecms/cms/lib/inline';
+import { leanMarkdownHtml } from '@morphemecms/cms/lib/markdownLean.mjs';
 import { BLOCK_LINE } from '@morphemecms/cms/lib/storage/storage.mjs';
 
 export const prerender = false;
@@ -12,7 +12,7 @@ if (error && error.name !== 'LiveEntryNotFoundError') throw error;
 if (!entry) return new Response(null, { status: 404 });
 
 const { name, description, text = '' } = entry.data;
-const html = await markdownHtml(text.replace(BLOCK_LINE, ''));
+const html = await leanMarkdownHtml(text.replace(BLOCK_LINE, ''));
 ---
 
 <!doctype html>

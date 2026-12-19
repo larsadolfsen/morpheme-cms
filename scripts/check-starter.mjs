@@ -52,6 +52,10 @@ run(site, 'git', ['add', '-A']);
 run(site, 'git', ['-c', 'user.name=starter', '-c', 'user.email=starter@example.com', 'commit', '-q', '-m', 'Starter']);
 npmRun(site, 'run', 'check');
 npmRun(site, 'run', 'build');
+execFileSync(join(site, 'node_modules', '.bin', 'wrangler'), ['deploy', '--dry-run', '--config', 'dist-server/wrangler.json'], {
+  cwd: site,
+  stdio: 'inherit',
+});
 await checkStarterPages(site, dir);
 const browser = process.argv.includes('--screens') || process.argv.includes('--smoke');
 const playwright = createRequire(join(pkgDir, 'package.json'))('playwright/package.json').version;
