@@ -189,6 +189,13 @@ async function checkStartGaps(width, height) {
     return out;
   });
   if (gaps.some((g) => g !== 8)) problems.push(`${label}: the gaps between the cards are ${gaps.join(', ')} px, not all 8`);
+  const flatWhenStatic = await page.evaluate(async () => {
+    const bar = document.querySelector('.mo-top-app-bar');
+    scrollTo(0, 200);
+    await new Promise((done) => setTimeout(done, 200));
+    return scrollY === 0 || ['sticky', 'fixed'].includes(getComputedStyle(bar).position) || !bar.hasAttribute('data-stuck');
+  });
+  if (!flatWhenStatic) problems.push(`${label}: the top app bar scrolls away with the page but took its on-scroll state`);
   await page.close();
 }
 

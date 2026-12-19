@@ -1,0 +1,6 @@
+{
+  "id": "static-bar-no-scroll-color",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The editor's top bar no longer turns grey while it scrolls away with the page"
+}
