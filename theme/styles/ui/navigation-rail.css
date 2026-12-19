@@ -7,7 +7,8 @@
   optionally .mo-nav-rail__badge, while collapsed, and behind the icon and .mo-nav-rail__label when expanded). The
   expanded rail's modality: standard (beside the content, which makes room for it) or .mo-nav-rail__modal (over the
   content, which keeps its place, with its shadow and corners, over .mo-nav-rail__scrim just before it); its
-  behaviour: back into the collapsed rail, or .mo-nav-rail__hide, nothing while it is collapsed.
+  behaviour: back into the collapsed rail, or .mo-nav-rail__hide, nothing while it is collapsed; its side:
+  leading, or .mo-nav-rail--trailing.
     --mo-comp-nav-rail-collapsed-container-width, --mo-comp-nav-rail-expanded-width, --mo-comp-nav-rail-padding, --mo-comp-navigation-rail-radius,
     --mo-comp-navigation-rail-surface (level 0's colour), --mo-comp-nav-rail-line
     --mo-comp-navigation-rail-modal-surface (level 2's colour), --mo-comp-nav-rail-modal-radius, --mo-comp-navigation-rail-modal-shadow,
@@ -99,15 +100,15 @@
   .mo-nav-rail__hide.mo-nav-rail__modal[data-expanded] {
     margin-inline-end: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
   }
-  /* Trailing side: the line is on the edge that meets the content, and a modal grows toward the content from its other side. */
   .mo-nav-rail--trailing {
     box-shadow: inset 1px 0 0 var(--mo-comp-nav-rail-line, var(--mo-comp-block-line));
   }
   .mo-nav-rail--trailing.mo-nav-rail__modal[data-expanded] {
     margin-inline-start: calc(var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem) - var(--mo-comp-nav-rail-expanded-width, 16rem));
     margin-inline-end: 0;
-    border-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius)) 0 0
-      var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
+    border-radius: 0;
+    border-start-start-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
+    border-end-start-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
   }
   .mo-nav-rail--trailing.mo-nav-rail__hide.mo-nav-rail__modal[data-expanded] {
     margin-inline-start: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
