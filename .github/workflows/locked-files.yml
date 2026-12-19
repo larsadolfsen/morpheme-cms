@@ -1,4 +1,5 @@
-# The lists of allowed names and text styles and the scripts that read them change only with the owner's approval. A pull request that
+# The lists of allowed names and text styles and the scripts that read them, and the working rules for sessions (CLAUDE.md, AGENTS.md and
+# the session settings and hooks), change only with the owner's approval. A pull request that
 # touches one of them waits in the job `approve` until the owner approves the run of the environment `locked-files` (Settings >
 # Environments: required reviewer is the owner, "Prevent self-review" off). The trigger is pull_request_target, so the pull request cannot
 # change this workflow's rules for itself: GitHub runs the version on the base branch, and the job reads the file list from the API and checks out nothing.
@@ -35,6 +36,10 @@ jobs:
             scripts/check-known-shrink.mjs
             scripts/gen-allowed.mjs
             .github/workflows/locked-files.yml
+            CLAUDE.md
+            AGENTS.md
+            .claude/settings.json
+            .claude/session-hooks.mjs
           )
           touched=()
           for page in $(seq 1 30); do
