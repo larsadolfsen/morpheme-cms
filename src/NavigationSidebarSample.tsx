@@ -43,19 +43,22 @@ const entries: NavigationEntry[] = [
 export function NavigationSidebarSample() {
   return (
     <div className="mo-editor-nav-demo-row">
-      <Example label={t.parts.screens.example(1)} flat>
-        <NavigationSidebar
-          label={t.library.navigation}
-          menuLabel={t.library.mainMenu}
-          labels={{
-            back: (name) => `${t.common.backTo(t.library.mainMenu)}: ${name}`,
-            fold: (name, shown) => (shown ? t.library.hideSubpagesOf(name) : t.library.showSubpagesOf(name)),
-          }}
-          entries={entries}
-          header={<AccountRow user={sampleUser} supporting="example.com" href="" />}
-          footer={<NavigationRailItem href="" icon={<SettingsIcon />} label={parts.settings} />}
-        />
-      </Example>
+      {(['leading', 'trailing'] as const).map((side, i) => (
+        <Example key={side} label={t.parts.screens.example(i + 1)} flat>
+          <NavigationSidebar
+            label={t.library.navigation}
+            menuLabel={t.library.mainMenu}
+            side={side}
+            labels={{
+              back: (name) => `${t.common.backTo(t.library.mainMenu)}: ${name}`,
+              fold: (name, shown) => (shown ? t.library.hideSubpagesOf(name) : t.library.showSubpagesOf(name)),
+            }}
+            entries={entries}
+            header={<AccountRow user={sampleUser} supporting="example.com" href="" />}
+            footer={<NavigationRailItem href="" icon={<SettingsIcon />} label={parts.settings} />}
+          />
+        </Example>
+      ))}
     </div>
   );
 }
