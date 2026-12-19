@@ -304,11 +304,20 @@
     flex-direction: column;
   }
   .mo-editor-footer-spacing .mo-footer__legal {
-    column-gap: var(--mo-ref-space-300);
-    row-gap: var(--mo-ref-space-400);
+    column-gap: 0;
+    row-gap: var(--mo-ref-space-250);
+    margin-inline-start: calc(-1 * var(--mo-ref-space-150));
   }
   .mo-editor-footer-spacing .mo-link {
+    position: relative;
+    padding-inline: var(--mo-ref-space-150);
     text-decoration: none;
+  }
+  .mo-editor-footer-spacing .mo-link::after {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--mo-ref-space-600)) / 2));
+    inset-inline: 0;
   }
   .mo-editor-footer-spacing .mo-link .mo-badge {
     margin-inline-start: var(--mo-ref-space-100);
