@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { relative } from 'node:path';
 
 const run = (command, args) => {
   try {
@@ -34,4 +36,35 @@ const prompt = () =>
   'Look it up in this turn and cite it (CLAUDE.md, Communication): file:line for code, the m3.material.io URL and quote for UI, ' +
   'the modern-web-guidance guide for web code, the schema.org URL for data names. Mark the rest not checked. A question is not a request.';
 
-console.log(process.argv[2] === 'start' ? start() : prompt());
+const skillsFor = (path) => {
+  if (path.startsWith('..') || /\.test\.[cm]?[jt]sx?$/.test(path)) return [];
+  const ui = /\.(css|astro|html|tsx|jsx)$/.test(path) || path.startsWith('theme/');
+  const web = ui || /^src\/.+\.(ts|js|mjs)$/.test(path);
+  return [...(ui ? ['material-3'] : []), ...(web ? ['modern-web-guidance'] : [])];
+};
+
+const loadedSkills = (transcriptPath) =>
+  new Set(
+    readFileSync(transcriptPath, 'utf8')
+      .split('\n')
+      .filter((line) => line.startsWith('{"') && line.includes('"type":"assistant"') && line.includes('"name":"Skill"'))
+      .flatMap((line) => JSON.parse(line).message.content)
+      .filter((part) => part.type === 'tool_use' && part.name === 'Skill')
+      .map((part) => part.input.skill),
+  );
+
+const edit = () => {
+  const input = JSON.parse(readFileSync(0, 'utf8'));
+  const path = relative(process.env.CLAUDE_PROJECT_DIR || input.cwd, input.tool_input.file_path ?? '');
+  const loaded = loadedSkills(input.transcript_path);
+  const missing = skillsFor(path).filter((skill) => !loaded.has(skill));
+  if (!missing.length) return;
+  console.error(
+    `Load skill${missing.length > 1 ? 's' : ''} ${missing.join(' and ')} before you edit ${path} (CLAUDE.md, Skills), then make the edit again.`,
+  );
+  process.exit(2);
+};
+
+const mode = process.argv[2];
+if (mode === 'edit') edit();
+else console.log(mode === 'start' ? start() : prompt());
