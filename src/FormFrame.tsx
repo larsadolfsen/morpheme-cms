@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Screen, { type Back } from './Screen';
+import type { TopAppBarScrollBehavior } from '@theme/ui/TopAppBar';
 import { ScreenHidden } from './screenHidden';
 import { ActionSheet, Group, LoadingIndicator, type TabChoice } from './ui';
 import IconButton from '@theme/ui/IconButton';
@@ -44,6 +45,7 @@ type Props<T extends string> = {
   publish?: Publish;
   panel?: boolean;
   wide?: boolean;
+  appBar?: TopAppBarScrollBehavior;
   children: ReactNode;
 };
 
@@ -176,6 +178,7 @@ export default function FormFrame<T extends string>({
   publish,
   panel,
   wide,
+  appBar,
   children,
 }: Props<T>) {
   const save = useRef(onSave);
@@ -205,6 +208,7 @@ export default function FormFrame<T extends string>({
       title={title}
       status={status}
       panel={panel}
+      appBar={appBar}
       wide={wide}
       drawer={drawer}
       tabs={tabs}

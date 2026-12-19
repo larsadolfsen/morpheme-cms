@@ -5,6 +5,7 @@ import { MenuButton, useAtLeast, useMenuLayout, type TabChoice } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { ScreenAppBar } from './editor/shell/ScreenAppBar';
+import type { TopAppBarScrollBehavior } from '@theme/ui/TopAppBar';
 import { SearchBarButton } from '@theme/ui/Search';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
 import { up } from './nav';
@@ -41,6 +42,7 @@ type Props<T extends string> = {
   wide?: boolean;
   panel?: boolean;
   full?: boolean;
+  appBar?: TopAppBarScrollBehavior;
   children: ReactNode;
 };
 
@@ -133,6 +135,7 @@ export default function Screen<T extends string>({
   home = false,
   panel = false,
   full = false,
+  appBar,
   children,
 }: Props<T>) {
   const id = useId();
@@ -180,7 +183,7 @@ export default function Screen<T extends string>({
   const crumbs = back && back.href !== '#' && !focus ? [back] : [];
   const searchBar = home && !selection;
   const bar = (
-    <ScreenAppBar progress={publishing ? { label: t.app.buildProgress.label } : undefined}>
+    <ScreenAppBar scrollBehavior={appBar} progress={publishing ? { label: t.app.buildProgress.label } : undefined}>
       <div className={`mo-editor-screen-bar ${home ? 'mo-editor-screen-bar-home' : 'mo-editor-screen-bar-sub'}`}>
         {menuButtonInTopBar && !back && !focus && (
           <MenuButton

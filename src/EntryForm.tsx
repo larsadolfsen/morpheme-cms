@@ -1134,6 +1134,7 @@ function Form({
       <WrongField.Provider value={wrongField.field}>
         <ScreenHidden.Provider value={preview}>
           <FormFrame
+            appBar="Static"
             title={formTitle}
             back={{ href: `#list/${collection.id}`, label: collection.label }}
             status={versionStatus({
