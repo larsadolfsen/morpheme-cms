@@ -30,7 +30,7 @@ A theme may also have `icons/` and `templates/`.
 
 ## Defaults a theme sets
 
-`theme.json` can also set what a site uses when it has not chosen: `icons`, `motion`, `templates`, and `imageOpensIn`. A default must name something the theme provides, and `morpheme check` fails a theme that names anything else.
+`theme.json` can also set what a site uses when it has not chosen: `icons`, `motion`, `templates`, and `imageOpensIn`. A default must name something the theme provides, and the theme check fails a theme that names anything else.
 
 | Default | Names | The theme provides |
 | :--- | :--- | :--- |
