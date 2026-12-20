@@ -55,7 +55,7 @@ async function checkListLeftEdge(width) {
     const root = document.querySelector(rootSelector);
     const text = root.querySelector('p').getBoundingClientRect().left;
     const out = { text, wide: document.documentElement.scrollWidth - window.innerWidth, view: window.innerWidth, rows: [], cards: [] };
-    for (const el of root.querySelectorAll('.mo-block-cards__card, .mo-block-pricecards__plan, .mo-block-testimonials__testimonial')) {
+    for (const el of root.querySelectorAll('.mo-block-cards__card, .mo-block-pricecards__plan')) {
       const box = el.getBoundingClientRect();
       if (box.left >= window.innerWidth - 1 || el.closest('.mo-carousel')) continue;
       out.cards.push({ name: el.className.split(' ')[0], left: box.left, right: box.right });

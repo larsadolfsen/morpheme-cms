@@ -309,7 +309,10 @@
       translate: calc(-1 * var(--mo-comp-carousel-direction, 1) * var(--mo-comp-carousel-rest-out));
     }
   }
-  /* A carousel in the text (Testimonials; owner, 1 Dec 2026, the same rest rule): its items rest 16 dp in from the row's edges and only whole items show in the strips at rest, as in
+  .mo-carousel.mo-is-in-text {
+    margin-block: 2.5rem;
+  }
+  /* A carousel in the text (owner, 1 Dec 2026, the same rest rule): its items rest 16 dp in from the row's edges and only whole items show in the strips at rest, as in
      the Carousel block. Directly in the page's text column, from 600 px, the row also reaches the screen's edges (the same inset as the block's, the column being the page's) and slides
      its items out through them; in a coloured section the row keeps the section's edges. */
   .mo-carousel.mo-is-in-text:where(:not(.mo-is-full-screen)) .mo-carousel__items {

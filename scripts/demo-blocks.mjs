@@ -64,7 +64,6 @@ export const styleChecks = [
   ['expand', 'design', '', 'rows/listParts.ts'],
   ['posts', 'design', ''],
   ['posts', 'show', 'categories'],
-  ['testimonials', 'layout', 'cards'],
   ['imagegrid', 'card', 'filled'],
 ];
 
@@ -110,7 +109,6 @@ export const blockPages = {
   steps: { title: 'Steps', kind: 'basic', types: ['steps'], via: '<ol' },
   tabs: { title: 'Tabs', kind: 'basic', types: ['tabs'], via: '@theme/ui/Tabs' },
   tables: { title: 'Tables', kind: 'basic', types: ['table', 'cookies'], via: '<table' },
-  testimonials: { title: 'Testimonials', kind: 'special', types: ['testimonials'] },
   'price-cards': { title: 'Price cards', kind: 'special', types: ['pricecards'] },
   'blog-posts': { title: 'Blog posts', kind: 'special', types: ['posts'] },
   'image-grid': { title: 'Image grid', kind: 'special', types: ['imagegrid'] },

@@ -26,7 +26,7 @@ const pages = readdirSync(dist, { recursive: true })
   .filter((f) => f.endsWith('index.html') && !f.startsWith('editor') && !f.startsWith('_') && !f.includes('404'))
   .map((f) => `/${f.slice(0, -'index.html'.length)}`);
 
-const BLOCKS = '.mo-block-list, .mo-block-accordion, .mo-block-steps, .mo-block-posts__rows, .mo-block-testimonials__testimonial-rows';
+const BLOCKS = '.mo-block-list, .mo-block-accordion, .mo-block-steps, .mo-block-posts__rows';
 const problems = [];
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 for (const width of [375, 768, 1280, 1580]) {

@@ -4484,7 +4484,7 @@ async function checkCarouselInTextRest(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   let checked = 0;
   let present = 0;
-  for (const path of ['/blocks/testimonials/', '/blocks/section-colours/']) {
+  for (const path of ['/blocks/section-colours/']) {
     if (!existsSync(join(ROOT, `src/content/pages/blocks-${path.split('/')[2]}.md`))) {
       console.log(`${label}: ${path} skipped, the site has no such page, which the demo has.`);
       continue;
