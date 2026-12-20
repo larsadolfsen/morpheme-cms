@@ -61,26 +61,29 @@ Every read says who's asking: a visitor, a signed-in account, or an app. The gat
 
 ### Operations
 
-The storage and media contracts have ten operations between them: nine of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media contracts have eleven operations between them: ten of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
-| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
-| `publish` | An `@id` | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
-| `archive` | An `@id` | Done. Its blocks are archived with it |
+| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at, for a change to a live page that should go live later, a `publishAt`, and for a [change set](data-model.md#change-sets), its `changeSet` | The saved documents, or a conflict that names the documents someone else saved in between |
+| `publish` | An `@id`, or a change set's, which publishes every document in it, and for a scheduled change, the `revision` to publish | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
+| `archive` | An `@id` | Done. Its blocks are archived with it. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
 | `history` | An `@id` | Its revisions, newest first |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
+| `publishDue` | Nothing, from an account | The `@id` of every row it published: each scheduled change whose time has come, with its blocks. The site's scheduled task calls it |
 
 - **Errors:** a conflict on `save`, and the gateway's `denied` and `failed`, which any operation can return. See [A fixed shape](gateway.md#a-fixed-shape)
+- **Scheduled change:** `save` with a `publishAt` stores the document as a revision only, so the live page and the draft stay as they are. The site's scheduled task calls `publishDue`, which publishes each revision whose time has come, with the page's blocks as they are then, and leaves a draft saved after the revision as it is. A page that was never published uses `datePublished` instead
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic block, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
 - **Every content type:** the same operations serve pages, posts, every app's content type, layouts, templates, collections, and change sets. A new content type needs no new operation
+- **Limit:** the limit is part of the connection, never a row, because the host's plan is not content. On D1 it is 500 MB, the free plan's, until the site's `storage` config gives the paid plan's, so the warning comes early rather than late. A storage provider app declares its own in [`limit`](apps.md#a-storage-provider)
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
@@ -99,7 +102,7 @@ The gateway gives each media file as an address that the browser fetches directl
 
 A storage provider is an app that connects Morpheme to a database for content. A [media provider](#media-providers) does the same for files. Any app may do it, from any publisher, like an app for D1, for a SQLite file, or for Turso. Morpheme keeps no code for any of them.
 
-The provider doesn't implement the ten operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
+The provider doesn't implement the eleven operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
 
 | Part | Holds |
 | :--- | :--- |

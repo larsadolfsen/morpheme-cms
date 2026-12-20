@@ -37,7 +37,7 @@ A contract is the set of operations one kind of outside source must answer, and 
 
 | Contract | Calls | Filled in by | Details |
 | :--- | :--- | :--- | :--- |
-| Storage | `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, `usage` | A storage provider app, for a database | [Storage contract](data.md#storage-contract) |
+| Storage | `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, `usage`, `publishDue` | A storage provider app, for a database | [Storage contract](data.md#storage-contract) |
 | Media | `upload`, and `put`, `delete`, `list`, `address`, `transform` for the provider | A media provider app, for files | [Media providers](data.md#media-providers) |
 | Auth | `start`, `finish`, `signOut` | A sign-in app, for a provider that checks who a person is | [The auth contract](apps.md#the-auth-contract) |
 | Backup | `list`, `create`, `restore` | The host's app for its own restore points, and a destination app for each place exports go | [The backup contract](backups.md#the-backup-contract) |
