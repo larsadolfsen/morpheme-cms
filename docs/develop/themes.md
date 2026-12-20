@@ -53,7 +53,8 @@ A block setting a writer leaves empty takes the theme's default. A theme names i
 - **`imageOpensIn`:** how a card's or carousel's image opens: `none`, `lightbox`, or `gallery`. The base theme's default is `gallery`
 - **A writer's choice wins:** a block that sets its own `imageOpensIn` keeps it, in every theme
 - **Fallback:** when a block's `imageOpensIn` names a way the theme doesn't provide, the image opens the gallery page
-- **Only what it provides:** a theme's default names only a value the theme provides itself, so a theme without a gallery page never sets `gallery`. An app's block follows the same rule
+- **Only what it provides:** a theme's default names only a way the theme provides itself, like a theme's own lightbox. An app's block follows the same rule
+- **The gallery page:** it's Morpheme's, drawn in the theme's tokens, so every theme provides it and the fallback always has somewhere to go. Morpheme's choice
 
 ## Templates from a theme
 
