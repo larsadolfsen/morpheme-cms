@@ -20,7 +20,7 @@
   spatial and fast effects springs, leaves on the fast ones, and with reduced motion only fades. The exit is CSS, so close() takes effect at once.
   A lightbox (Lightbox.tsx, .mo-lightbox in .mo-lightbox__modal, lightboxControl.ts: an image shown bigger; M3 has none): a modal <dialog> with the dialog's container, a header with the close button (.mo-lightbox__header), .mo-lightbox__content,
   .mo-lightbox__track (images that snap), .mo-lightbox__item, .mo-lightbox__figure, .mo-lightbox__image, .mo-lightbox__caption, .mo-lightbox__previous, .mo-lightbox__next and
-  .mo-lightbox__count; on a compact window over the whole screen, from medium the window less 56 dp on each side.
+  .mo-lightbox__count; over the whole window at every width, as the carousel's full-screen layout.
     --mo-comp-lightbox-surface   its container, see-through over the scrim (else the scrim colour at 88%)
     --mo-comp-theme-on-scrim-colour   the colour of its controls and text on the shade (components.css; the scrim colour's opposite)
   Bottom sheets (BottomSheet.tsx, bottomSheetClass, bottomSheetContainerClass, and bottomSheet() and
