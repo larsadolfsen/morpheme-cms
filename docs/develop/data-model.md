@@ -125,6 +125,7 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 
 - **An Entries block:** it changes into any Entries component, and its items' parts show as they do on stored entries
 - **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
+- **Choosing:** `source` picks the content type, a rule of the `filter` on `keywords` picks a tag, and `numberOfItems` picks how many. See [Make a block dynamic](blocks.md#make-a-block-dynamic)
 - **One or the other:** a block has either `source` or `itemListElement`, never both
 - **Never silent:** before you turn Dynamic on for a block with stored entries, the editor asks, and the stored entries stay in the data, so turning it off brings them back
 - **What it reads:** a content type, like the blog's posts or an app's recipes, or one of its [collections](content-types.md#collections-categories-and-tags). A block with one is dynamic

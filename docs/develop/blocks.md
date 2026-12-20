@@ -132,6 +132,21 @@ Dynamic isn't a block of its own. It's a setting that every block has, and you c
 }
 ```
 
+A block that shows the posts tagged `vegan` instead:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "source": "/blog/",
+  "filter": { "match": "all", "rules": [{ "field": "keywords", "comparison": "contains", "value": "vegan" }] },
+  "numberOfItems": 3
+}
+```
+
+- **By type:** `source` names the content type, like `/blog/`, so the block shows the entries of that type and no other
+- **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](data.md#storage-contract)
+- **One setting for every block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own
 - **One or the other:** an entries block has either `source` or `itemListElement`, never both
 - **Same components:** it switches to any other component, just like a block with stored entries
 - **Only what it shows:** the site reads only the fields a list shows from the entries' rows, with SQL
@@ -184,7 +199,8 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 ## What's missing
 
 - Which `source` values a block that isn't an entries block takes, and which of its fields they fill
+- Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 
 ## Open questions
 
-None.
+- Does a dynamic block without `itemListOrder` show the newest entries first?
