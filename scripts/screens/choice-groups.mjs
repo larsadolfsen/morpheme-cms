@@ -172,7 +172,7 @@ async function checkChoiceGroupFields(width, locale) {
       }
       if (!(await button.count()) && !(await sheet().count())) {
         if (/^(Buttons|Knapper)$/.test(name)) continue;
-        if (i === 3 && !has('src/data/files')) {
+        if (i === 2 && !has('src/data/files')) {
           skipped.push(name);
           continue;
         }
@@ -207,7 +207,7 @@ async function checkChoiceGroupFields(width, locale) {
     await page.waitForTimeout(300);
     const groups = await here.evaluate(choiceGroupsIn);
     seen.push(...groups.map((g) => g.name));
-    const expected = [1, 1, 3, 3, 2][i] - (name === 'Cards' ? 1 : 0);
+    const expected = [1, 3, 3, 2][i] - (name === 'Cards' ? 1 : 0);
     if (groups.length !== expected)
       problems.push(
         `${label} ${name}: ${groups.length} choice groups in its settings, not ${expected} (${groups.map((g) => g.name).join(', ')})`,
