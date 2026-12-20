@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { seedSql } from './database-seed.mjs';
 
 const documents = [
@@ -67,7 +68,19 @@ export async function checkStarterPages(site, directory) {
     await expect('/from-database/', 200, '<html lang="nb">');
     await expect('/draft-in-database/', 404, 'Page not found');
     await expect('/nowhere/', 404, 'Page not found');
-    const raw = await (await get('/from-database/'))?.text();
+    const live = await get('/from-database/');
+    const tags = live?.headers.get('cache-tag')?.split(',') ?? [];
+    for (const tag of ['live1', 'site', PAGES_TAG])
+      if (!tags.includes(tag)) problems.push(`/from-database/ is not tagged ${tag} for the cache (tags: ${tags})`);
+    if (!live?.headers.get('cloudflare-cdn-cache-control')?.includes(`max-age=${PAGE_MAX_AGE}`))
+      problems.push('/from-database/ has no Cloudflare-CDN-Cache-Control with the page max-age');
+    for (const path of ['/draft-in-database/', '/nowhere/']) {
+      const missing = await get(path);
+      const control = missing?.headers.get('cloudflare-cdn-cache-control');
+      if (missing?.headers.has('cache-tag') || (control && control !== 'no-store'))
+        problems.push(`${path} may be cached (${control ?? 'no cache header'}), and only a published page may be`);
+    }
+    const raw = await live?.text();
     if (raw?.includes('::block')) problems.push('/from-database/ shows a block line as text');
     const css = join(site, 'dist', '_astro');
     const built = readdirSync(css)
