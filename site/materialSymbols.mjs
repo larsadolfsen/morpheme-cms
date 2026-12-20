@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const MATERIAL_ALL = 'virtual:material-symbols';
@@ -21,4 +22,26 @@ export function materialModule() {
 
 export function materialSsrModule(ssr) {
   return ssr ? materialModule() : 'export default {};';
+}
+
+export const ICON_SHARDS = '_icons';
+
+/** The icons by their file name without `.svg` (`home`, `home-fill`), grouped by the file name's first character, so a Worker fetches one
+ * file of about 150 KiB from the static assets instead of one of the 7,874. @param {Record<string, string>} files as `materialFiles` returns them */
+export function materialShards(files) {
+  /** @type {Record<string, Record<string, string>>} */
+  const shards = {};
+  for (const [path, svg] of Object.entries(files)) {
+    const name = path.slice(PREFIX.length, -'.svg'.length);
+    (shards[name[0]] ??= {})[name] = svg;
+  }
+  return shards;
+}
+
+/** Writes one `<first character>.json` per shard into `<dir>/_icons/`. @param {string} dir the build's static folder */
+export function writeMaterialShards(dir) {
+  const target = join(dir, ICON_SHARDS);
+  mkdirSync(target, { recursive: true });
+  for (const [first, shard] of Object.entries(materialShards(materialFiles(outlined()))))
+    writeFileSync(join(target, `${first}.json`), JSON.stringify(shard));
 }
