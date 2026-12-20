@@ -107,7 +107,7 @@ A site has one [gateway](gateway.md), the one place where its CMS and its apps r
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits, and the gateway enforces permissions, secrets, logging, and rate limits for every call
 - **The contracts:** [storage](data.md#storage-contract), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-contract), [auth](#the-auth-contract), [backup](backups.md#the-backup-contract), and [API](gateway.md#the-api-contract). Each has fixed operations and a fixed shape for what they return
-- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider
+- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider except the gateway's own database and GitHub storage providers
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## The deploy contract
@@ -120,7 +120,7 @@ Code reaches a site only through the deploy contract, the same way content reach
 | `publish` | Makes a preview the live site |
 | `discard` | Removes a preview that wasn't published |
 
-- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and show within seconds, with no deploy. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
+- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and, with the database provider, show within seconds, with no deploy. With the GitHub provider a save is a commit and the host's build shows it. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
 - **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
