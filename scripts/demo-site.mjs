@@ -18,8 +18,7 @@ export function demoSite(theme = STANDARD_THEME, root = process.cwd()) {
     filter: (from) =>
       !(from + sep).startsWith(content + sep) &&
       !(from + sep).startsWith(layers + sep) &&
-      !relative(STARTER, from).startsWith('node_modules') &&
-      relative(STARTER, from) !== join('src', 'live.config.ts'),
+      !relative(STARTER, from).startsWith('node_modules'),
   });
   cpSync(DEMO, dir, { recursive: true });
   if (theme !== STANDARD_THEME) cpSync(join(root, themeFolder(theme)), join(dir, 'src/themes', theme), { recursive: true });

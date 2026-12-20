@@ -9,6 +9,15 @@ and `colors.ts`, and the logo, the icons and the images (`public/`). The demo ha
 
 `npx morpheme check:demo` builds the demo with the default theme and checks it. See *Themes › The demo* in `docs/editor.md`.
 
+## On Cloudflare
+
+The demo is built as a site from the starter has it, with the Cloudflare adapter, so the demo's Worker draws the pages that are not files from its D1 database, `CONTENT` (the id is in `wrangler.jsonc`). The database starts empty, and one page, `/from-the-database/`, is put in it by hand, once:
+
+1. `npm run demo:seed` writes the SQL for it to `.morpheme/demo/seed.sql`
+2. `npx wrangler d1 execute CONTENT --remote --config wrangler.jsonc --file .morpheme/demo/seed.sql` runs it on the demo's database. It creates the tables if they are missing, and running it again puts the same rows back
+
+A build of a branch never writes to the database. Cloudflare's Build command for the Worker is `npm run build`, which runs `scripts/demo-build.mjs`.
+
 ## Images
 
 The images `editor-*.webp` in `public/images/uploads/2026/10/` are screenshots of the editor with the demo's own content, put

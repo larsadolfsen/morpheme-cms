@@ -1,46 +1,26 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { gatewayStorage } from '../lib/gateway/storage.mjs';
-import { sqliteConnection } from '../lib/storage/connection.mjs';
-import { openStorage } from '../lib/storage/storage.mjs';
+import { seedSql } from './database-seed.mjs';
 
-const quoted = (value) => (value === null ? 'NULL' : typeof value === 'number' ? value : `'${String(value).replaceAll("'", "''")}'`);
-
-async function seedSql(directory) {
-  const file = join(directory, 'seed.sqlite');
-  const storage = openStorage(sqliteConnection(file));
-  await storage.setup();
-  const gateway = gatewayStorage(storage);
-  const writer = { kind: 'account', id: 'check' };
-  const page = (id, url, name, status) => ({
+const documents = [
+  {
     '@type': 'WebPage',
-    '@id': id,
-    url,
-    name,
-    text: `Text of ${name}\n\n::block{#b1}`,
-    creativeWorkStatus: status,
-  });
-  await gateway.save(writer, [
-    { document: page('live1', '/from-database/', 'Live page', 'Published'), openedAt: null },
-    { document: page('draft1', '/draft-in-database/', 'Draft page', 'Draft'), openedAt: null },
-  ]);
-  await gateway.publish(writer, 'live1');
-  storage.close?.();
-  const db = new DatabaseSync(file);
-  let sql = '';
-  for (const { sql: ddl } of db.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'").all())
-    sql += `${ddl};\n`;
-  for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all())
-    for (const row of db.prepare(`SELECT * FROM ${name}`).all())
-      sql += `INSERT INTO ${name} (${Object.keys(row).join(',')}) VALUES (${Object.values(row).map(quoted).join(',')});\n`;
-  db.close();
-  const target = join(directory, 'seed.sql');
-  writeFileSync(target, sql);
-  return target;
-}
+    '@id': 'live1',
+    url: '/from-database/',
+    name: 'Live page',
+    text: 'Text of Live page\n\n::block{#b1}',
+    creativeWorkStatus: 'Published',
+  },
+  {
+    '@type': 'WebPage',
+    '@id': 'draft1',
+    url: '/draft-in-database/',
+    name: 'Draft page',
+    text: 'Text of Draft page',
+    creativeWorkStatus: 'Draft',
+  },
+];
 
 const freePort = () =>
   new Promise((resolve) => {
@@ -60,7 +40,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function checkStarterPages(site, directory) {
   const config = join(site, 'dist-server', 'wrangler.json');
   const wrangler = join(site, 'node_modules', '.bin', 'wrangler');
-  execFileSync(wrangler, ['d1', 'execute', 'CONTENT', '--local', '--config', config, '--file', await seedSql(directory)], {
+  execFileSync(wrangler, ['d1', 'execute', 'CONTENT', '--local', '--config', config, '--file', await seedSql(documents, directory)], {
     cwd: site,
     stdio: 'ignore',
   });

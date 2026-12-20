@@ -1,14 +1,15 @@
-// The CMS's demo on Cloudflare, the Worker morpheme-demo: `npm run build` (scripts/demo-build.mjs) builds the demo into
-// .morpheme/demo/site/, and `wrangler deploy` uploads its dist/ as static assets with the CMS's Worker in front, as a site
-// from the starter has it (starter/wrangler.jsonc). Not in the package.
+// The CMS's demo on Cloudflare, the Worker morpheme-demo: `npm run build` (scripts/demo-build.mjs) builds the demo as a site from the
+// starter has it, with the Cloudflare adapter, into .morpheme/demo/site/: the static site in dist/ and the server code in dist-server/,
+// whose entry is the Worker (the CMS's Worker in front, Astro for the pages that are not files). `wrangler deploy` uploads dist/ as
+// static assets and that entry. Not in the package.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "morpheme-demo",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  // The package as the build copied it there (demo-build.mjs), as a site has it from npm.
-  "main": "node_modules/@morphemecms/cms/worker/index.js",
-  // What the Worker has from the demo: its settings and src/site/worker.js.
+  // The Worker the build wrote (its @site settings and the starter's src/worker.js are in it already).
+  "main": "./.morpheme/demo/site/dist-server/entry.mjs",
+  // Read by the tests that bundle the CMS's own Worker files (scripts/worker-modules.mjs); the built Worker has these resolved.
   "alias": {
     "@site/config": "./.morpheme/demo/site/src/site/config.ts",
     "@site/worker": "./.morpheme/demo/site/src/site/worker.js",
@@ -19,9 +20,11 @@
   // NOT_FOUND: the addresses visitors came to that do not exist, and each person's dashboard on the editor's start screen
   // (`dashboard:<id>`). The demo's first deploy created the namespace (as morpheme-demo-dashboard), and an id-less binding
   // made the deploys after it fail on Cloudflare, so the demo binds it by its id. It was bound as DASHBOARD before; the keys
-  // are the same `dashboard:<id>`, so dashboards stored then are still there. No other KV, D1, R2 or crons: the Worker does
+  // are the same `dashboard:<id>`, so dashboards stored then are still there. No other KV, R2 or crons: the Worker does
   // without them (push.js, consent.js), and the demo's made-up repository gets no scheduled commits.
   "kv_namespaces": [{ "binding": "NOT_FOUND", "id": "a944a708b0c1494d87f93d0f4e07e106" }],
+  // CONTENT: the demo's pages that are not files (`npm run demo:seed` writes the SQL that fills it), by its id.
+  "d1_databases": [{ "binding": "CONTENT", "database_id": "0e209a14-e461-49b4-aa83-b43284e58e64" }],
   // Builds of other branches than main run `wrangler preview`, which needs this block.
   "previews": {},
   // Cloudflare's builds of other branches have no build command of their own, so wrangler builds the demo first.
