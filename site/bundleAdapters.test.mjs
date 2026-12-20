@@ -25,14 +25,26 @@ const exported = (file) =>
     .sort();
 
 test('a bundle gets the same names from each adapter as Node does from the module it replaces', () => {
-  for (const [node, bundle] of Object.entries(BUNDLE_ADAPTERS)) assert.deepEqual(exported(bundle), exported(node), bundle);
+  for (const [node, { file }] of Object.entries(BUNDLE_ADAPTERS)) assert.deepEqual(exported(file), exported(node), file);
 });
 
-test('a bundle takes the adapter wherever the Node module is imported, and nothing else is changed', async () => {
+const resolution = async (node, source, { command = 'build', environment = 'ssr' } = {}) => {
   const plugin = themePlugin();
-  const [node, bundle] = Object.entries(BUNDLE_ADAPTERS)[0];
-  const resolveTo = (id) => ({ resolve: async () => ({ id }) });
-  assert.equal(await plugin.resolveId.call(resolveTo(node), './siteConfig.mjs', '/package/site/images.mjs', {}), bundle);
-  assert.equal(await plugin.resolveId.call(resolveTo(node), '@morphemecms/cms/site/siteConfig.mjs', '/site/src/x.ts', {}), bundle);
-  assert.equal(await plugin.resolveId.call(resolveTo('/elsewhere/siteConfig.mjs'), './siteConfig.mjs', '/site/src/x.ts', {}), null);
+  plugin.config({}, { command });
+  return plugin.resolveId.call({ environment: { name: environment }, resolve: async () => ({ id: node }) }, source, '/site/src/x.ts', {});
+};
+const adapterOf = (name) => Object.entries(BUNDLE_ADAPTERS).find(([node]) => node.endsWith(name));
+
+test('a bundle takes the adapter wherever the Node module is imported, and nothing else is changed', async () => {
+  const [node, { file }] = adapterOf('siteConfig.mjs');
+  assert.equal(await resolution(node, './siteConfig.mjs'), file);
+  assert.equal(await resolution(node, '@morphemecms/cms/site/siteConfig.mjs', { command: 'serve', environment: 'prerender' }), file);
+  assert.equal(await resolution('/elsewhere/siteConfig.mjs', './siteConfig.mjs'), null);
+});
+
+test('the Worker takes the text renderer without shiki; the pages made at build time and the dev server keep shiki', async () => {
+  const [node, { file }] = adapterOf('inline.ts');
+  assert.equal(await resolution(node, '@morphemecms/cms/lib/inline'), file);
+  assert.equal(await resolution(node, '../lib/inline', { environment: 'prerender' }), null);
+  assert.equal(await resolution(node, '../lib/inline', { command: 'serve' }), null);
 });
