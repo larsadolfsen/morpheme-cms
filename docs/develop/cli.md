@@ -52,9 +52,9 @@ See [Backups](backups.md).
 | `footer.json` | The `footer` global: `text` is its text, then the links' heading as a Markdown heading, then a [List](../components/list/data.md) block with the links, placed by `::block{#id}` like on a page |
 | `header.json` | The `header` global as a `SmallAppBar`, with `readingProgress` |
 | `contact.json`, `social.json` | The `organization` row: `name`, `telephone`, `email`, `address` (a leading number in the city is the `postalCode`), and `sameAs` from the profiles |
-| `theme.json`, and `enabled` of the mobile menu | The `site` row: `theme`, `name` from the business's name, `publisher`, and `mobileNavigation` as `tabs` when the mobile menu is on, `rail` when it's off. The row keeps its other fields |
+| `theme.json`, `colors.json`, and `enabled` of the mobile menu | The `site` row: `theme`, `colorSource` from the `dynamic` source in `colors.json`, `name` from the business's name, `publisher`, and `mobileNavigation` as `tabs` when the mobile menu is on, `rail` when it's off. The row keeps its other fields |
 
-- **Left out:** `enabled` of the main menu, the footer's contact heading, the header's button, the contact's `role` and `cvr`, and the share settings. The site's language and address are in `src/site/config.ts`, not in a data file, so the site row doesn't get them
+- **Left out:** `enabled` of the main menu, the footer's contact heading, the header's button, the contact's `role` and `cvr`, the share settings, and in `colors.json` the saved roles, which the site makes again from `colorSource`, and the `variant`, `contrast`, `harmony`, secondary and tertiary colours. The site's language and address are in `src/site/config.ts`, not in a data file, so the site row doesn't get them
 
 ### Check
 
