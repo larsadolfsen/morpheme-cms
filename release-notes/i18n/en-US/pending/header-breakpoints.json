@@ -1,0 +1,6 @@
+{
+  "id": "header-breakpoints",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The header can change from a window size up: another app bar, other blocks, another scroll behavior or reading progress, set in the header's breakpoints"
+}

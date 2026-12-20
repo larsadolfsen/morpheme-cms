@@ -27,7 +27,7 @@ test('the standard menu is on surface-container-low and the chosen item on the t
 });
 
 test('the header sub-menu draws the Menu component, not rules of its own', () => {
-  const header = read('../components/Header.astro');
+  const header = read('../components/HeaderBar.astro');
   assert.match(header, /class=\{menuClass\}/);
   assert.match(header, /class=\{menuItemClass\}/);
   assert.doesNotMatch(read('./site-header.css'), /\.mo-header__submenu[^{]*\{[^}]*(background|border-radius|box-shadow|min-height)/);

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { headerBlocks, headerOf, sortedNav } from './header.mjs';
+import { headerBars, headerBlocks, headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
@@ -89,4 +89,31 @@ test('componentType: the four app bars, Small otherwise', () => {
 test('headerBlocks: the search label is the Search block name', () => {
   const props = '{&quot;name&quot;:&quot;Find it&quot;,&quot;target&quot;:&quot;/search/?q={q}&quot;}';
   assert.equal(headerBlocks(`<div data-block="search" data-props="${props}"></div>`).searchLabel, 'Find it');
+});
+
+test('breakpoints: compact is the base, each change adds to the size before, nothing else is a bar', () => {
+  assert.deepEqual(
+    headerBars({ text: 'a' }).map((bar) => [bar.from, bar.until]),
+    [['compact', undefined]],
+  );
+  const bars = headerBars({
+    componentType: 'SmallAppBar',
+    text: 'a',
+    scrollBehavior: 'Static',
+    breakpoints: {
+      expanded: { componentType: 'MediumFlexibleAppBar', menuSide: 'end' },
+      medium: { text: 'b' },
+      large: { componentType: 'MediumFlexibleAppBar' },
+      tablet: { text: 'c' },
+      extraLarge: { text: 'b' },
+    },
+  });
+  assert.deepEqual(
+    bars.map((bar) => [bar.from, bar.until, bar.header.componentType, bar.header.text, bar.header.scrollBehavior, bar.header.menuSide]),
+    [
+      ['compact', 'medium', 'SmallAppBar', 'a', 'Static', 'start'],
+      ['medium', 'expanded', 'SmallAppBar', 'b', 'Static', 'start'],
+      ['expanded', undefined, 'MediumFlexibleAppBar', 'b', 'Static', 'start'],
+    ],
+  );
 });
