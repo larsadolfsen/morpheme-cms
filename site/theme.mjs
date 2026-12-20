@@ -221,6 +221,7 @@ const ADAPTERS = [
   ['lib/inline.ts', 'lib/inline.vite.ts', true],
   ['site/imageData.mjs', 'site/imageData.vite.mjs', true],
   ['site/autolinkData.mjs', 'site/autolinkData.vite.mjs', true],
+  ['site/pageColors.ts', 'site/pageColors.vite.ts', true],
 ];
 export const BUNDLE_ADAPTERS = Object.fromEntries(
   ADAPTERS.map(([node, bundle, server]) => [fileURLToPath(new URL(node, pkg)), { file: fileURLToPath(new URL(bundle, pkg)), server }]),
