@@ -116,7 +116,8 @@ describe('/api/content', () => {
           gateway: null,
         },
       );
-    assert.deepEqual(await (await none('head')).json(), { token: '' });
+    assert.equal((await (await none('head')).json()).token, '');
+    assert.deepEqual((await (await none('history', { path: 'src/content/pages/a.md' })).json()).revisions, []);
     const changes = [{ path: 'src/content/pages/a.md', content: 'x', oid: null }];
     assert.deepEqual(await (await none('save', { changes })).json(), { saved: {}, git: ['src/content/pages/a.md'] });
   });

@@ -37,9 +37,11 @@ export async function handleContent(request, env, ctx, { mayEdit = (r) => access
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
   if (!gateway) {
-    if (route !== 'save') return json(route === 'head' ? { token: '' } : { files: [], archived: [], token: '' });
-    const { changes } = await request.json().catch(() => ({}));
-    return json({ saved: {}, git: Array.isArray(changes) ? changes.map((c) => c?.path) : [] });
+    if (route === 'save') {
+      const { changes } = await request.json().catch(() => ({}));
+      return json({ saved: {}, git: Array.isArray(changes) ? changes.map((c) => c?.path) : [] });
+    }
+    return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
   const pages = pageFiles(gateway, writer ? { writer } : undefined);
   try {
