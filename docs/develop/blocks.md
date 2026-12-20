@@ -64,7 +64,8 @@ Only Entries blocks change into one another:
 | `breakpoints` | Changes from a breakpoint upward, like another `componentType` on wider screens |
 | `url` | A path to a page with all the entries |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Make a block dynamic](#make-a-block-dynamic) |
+| `entryMode` | Which entries the block reads: `static`, its own `itemListElement`, or `dynamic`, the `source`. Without it, `static`. See [Make a block dynamic](#make-a-block-dynamic) |
+| `source` | Where the site reads the entries from, like `/blog/`, when `entryMode` is `dynamic` |
 | `numberOfItems` | How many entries the site reads from the `source` |
 
 A block stores no heading or intro of its own. You write them as the page's own text, right above the block, and the site names the list for screen readers from that heading with `aria-labelledby`.
@@ -120,23 +121,40 @@ Each component shows the parts of an entry in its own places. A `-` means the co
 
 ## Make a block dynamic
 
-Dynamic isn't a block of its own. It's a setting that every block has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `source`, which reads its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags), instead of storing them. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+Dynamic isn't a block of its own. It's a setting that every block has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `entryMode` to `dynamic`, so it reads its `source`, which gives its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags). A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {
   "@type": "ItemList",
   "componentType": "FilledCard",
+  "entryMode": "dynamic",
   "source": "/blog/",
   "numberOfItems": 3,
   "itemListOrder": "https://schema.org/ItemListOrderDescending"
 }
 ```
 
-- **One or the other:** an entries block has either `source` or `itemListElement`, never both
+A block that shows the posts tagged `vegan` instead:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "entryMode": "dynamic",
+  "source": "/blog/",
+  "filter": { "match": "all", "rules": [{ "field": "keywords", "comparison": "contains", "value": "vegan" }] },
+  "numberOfItems": 3
+}
+```
+
+- **By type:** `source` names the content type, like `/blog/`, so the block shows the entries of that type and no other
+- **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](data.md#storage-contract)
+- **One setting for every block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own
+- **One active:** a block stores its `itemListElement` and its `source`, `filter` and `numberOfItems` together, and `entryMode` says which it reads. Exactly one is active, so switching between Static and Dynamic loses nothing
 - **Same components:** it switches to any other component, just like a block with stored entries
 - **Only what it shows:** the site reads only the fields a list shows from the entries' rows, with SQL
-- **A setting, not a kind:** the block keeps its `componentType` and its place, and turning Dynamic off brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
-- **Any block:** a block that isn't an entries block, like a video, a form, or a special block, has the same setting. Its `source` names the document the block reads its fields from, and every field the document doesn't have stays as the block stores it
+- **A setting, not a kind:** the block keeps its `componentType` and its place, and switching to Static brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
+- **Any block that shows shared data:** a block that isn't an entries block, like a video or a form, has the same setting. When `entryMode` is `dynamic`, its `source` names the document it reads its fields from, and every field the document doesn't have stays as the block stores it. See [What a block reads](#what-a-block-reads)
 - **Built from the page:** [breadcrumbs](content-types.md#breadcrumbs) are dynamic by nature, because the site builds them from the page's address, so their Dynamic setting is on and fixed
 - **In a template:** a dynamic block in a [template](templates.md) reads from the page that shows it, so one template works on every page
 
@@ -149,11 +167,26 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 | `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](content-types.md#table-of-contents) |
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
 | `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url`. A button group of icon buttons on this source is a row of social links, with each network's logo from an installed icon set |
+| `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a gallery of every photo tagged `team` stays current. See [Media providers](data.md#media-providers) |
 | `site:menu` | The site's `menu` global, with its levels. Only the expanded navigation rail reads it, as [a block](../components/navigation-rail/expanded.md#as-a-block) |
 | `site:cookies` | Every cookie an installed app lists in its `cookies`, plus the ones a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. A data table on this source is the cookie policy's list |
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
 
 A block whose `page:` or `site:` source gives no entries shows nothing, not even its heading.
+
+### What a block reads
+
+A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry:
+
+| Block | Reads | Fields it takes from the document |
+| :--- | :--- | :--- |
+| Entries, including a gallery of images | A content type, a collection, or `site:media` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, `name` as the caption, `description` as the alt text, and `creditText` |
+| Video | One `VideoObject` | `embedUrl` or `contentUrl`, `thumbnailUrl` as the poster, `name`, `description` as the caption, and `duration` |
+| Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
+| Single image | One `ImageObject` | The same fields as an image in a gallery |
+| Blog | The blog's posts | The same as an entries block over `/blog/` |
+
+A text block has no fields, and a tool, like the cookie banner, keeps an app's settings, which aren't content, so neither has the setting.
 
 ## Where a block may go
 
@@ -183,8 +216,9 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 
 ## What's missing
 
-- Which `source` values a block that isn't an entries block takes, and which of its fields they fill
+- Whether the cookie banner and other tools should have the setting, which this page leaves out
+- Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 
 ## Open questions
 
-None.
+- Does a dynamic block without `itemListOrder` show the newest entries first?
