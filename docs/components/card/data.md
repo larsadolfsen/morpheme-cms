@@ -20,7 +20,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
 | `moreText` | Text | No | The label of the text button that opens each card's `url` or detail view, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
-| `lightbox` | Boolean | No | `true` opens a card's image in the [lightbox](../dialog/full-screen.md#lightbox) when a visitor chooses it. Without it, the image does nothing. A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
+| `lightbox` | Boolean | No | `true` opens a card's image in the [lightbox](../carousel/full-screen.md#lightbox) when a visitor chooses it. Without it, the image does nothing. A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
 | `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
 
 The `type` column of the block's row is `ItemList`. See [Rows](../../develop/data-model.md#rows) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
@@ -145,7 +145,7 @@ A gallery is a card block with only images, on the grid, that opens each image f
 
 - **Entries:** each is a `ListItem` whose `item` is an `ImageObject`, with its `description` as the alt text and `caption` as the line under the image. See [Media](../../develop/media.md)
 - **Grid:** the cards keep their image's own proportions and sit in the columns without gaps under the shorter ones. `columnSpan` is `2` in a new gallery, which gives 2 per row at compact and 4 at medium
-- **Lightbox:** `lightbox` is `true`, so choosing an image opens it in the [lightbox](../dialog/full-screen.md#lightbox), and the other images of the block follow in order
+- **Lightbox:** `lightbox` is `true`, so choosing an image opens it in the [lightbox](../carousel/full-screen.md#lightbox), and the other images of the block follow in order
 - **Logos:** a row of customer or partner logos is the same block with `lightbox` set to `false` and each entry's `url` set to the customer's site
 - **Filter:** `filterBy` set to `keywords` adds filter chips above the images, and the lightbox then follows the images that show. See [Layout](../../foundations/layout/grids-spacing/grids.md#column-span)
 

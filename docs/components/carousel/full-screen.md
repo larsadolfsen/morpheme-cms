@@ -61,6 +61,62 @@ The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 </div>
 ```
 
+## Lightbox
+
+The lightbox shows the images and videos of a [card](../card/data.md#gallery) or carousel block full size, as a full-screen carousel in a modal `dialog`. It isn't a component of its own: the block's `lightbox` turns it on. Choosing an image, in the carousel, in a gallery, or on a carousel's Show all page, opens it
+
+- **Layout:** one item at a time, edge to edge. The items snap, so a swipe, a trackpad, or the keys move one item. An image keeps its own proportions and is never cropped, with its caption under it, and a video keeps its own proportions and plays while its item is shown
+- **Opening and closing:** the item grows from the image that was chosen, and closing shrinks it back into that image. With reduced motion, or when that image is off screen, the lightbox only fades
+- **Close:** a close icon button in the header. Escape and the browser's Back also close it, and focus returns to the item the visitor chose
+- **Previous and next:** icon buttons for people with a pointer. A swipe, the arrow keys (mirrored in right-to-left text), Home, and End also move
+- **Zoom:** a double tap or double click zooms an image in round the point chosen, never beyond its own size, and again zooms it out. A pinch of two fingers or a touchpad, and the plus and minus keys, zoom too. **Zoom in** and **Zoom out** icon buttons in the header do the same step. A zoomed image moves with a drag, as far as its edges meet the window's and no further. Moving to another item, or closing, puts the zoom back to fit
+- **Count:** "3 of 12", announced as the visitor moves, in an `aria-live="polite"` region
+- **One copy:** the page holds no second copy of the images. The dialog reads the images the block shows when it opens, so a filter changes them
+- **Without JavaScript:** a card's image is a link to the image file, so it still opens
+
+To keep the example short, it leaves out the dialog's own classes:
+
+```html
+<dialog class="mo-lightbox__modal" aria-label="Images" data-lightbox>
+  <div class="mo-lightbox">
+    <div class="mo-lightbox__header">
+      <button type="button" class="mo-icon-button" aria-label="Close" data-dialog-close>
+        <span class="mo-icon" aria-hidden="true">close</span>
+      </button>
+      <div class="mo-lightbox__zoom">
+        <button type="button" class="mo-icon-button" aria-label="Zoom out" disabled>
+          <span class="mo-icon" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" class="mo-icon-button" aria-label="Zoom in" disabled>
+          <span class="mo-icon" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </div>
+    <div class="mo-lightbox__content">
+      <div class="mo-lightbox__stage">
+        <button type="button" class="mo-icon-button mo-lightbox__previous" aria-label="Previous image">
+          <span class="mo-icon" aria-hidden="true">keyboard_arrow_left</span>
+        </button>
+        <ul class="mo-lightbox__track" tabindex="0" aria-label="Images"></ul>
+        <button type="button" class="mo-icon-button mo-lightbox__next" aria-label="Next image">
+          <span class="mo-icon" aria-hidden="true">keyboard_arrow_right</span>
+        </button>
+      </div>
+      <p class="mo-lightbox__count" aria-live="polite">1 of 12</p>
+    </div>
+  </div>
+</dialog>
+```
+
+To change the lightbox in your theme, set these tokens. The values shown are the base theme's.
+
+```css
+:root {
+  --mo-comp-lightbox-ink: var(--mo-comp-theme-on-scrim-colour, var(--mo-sys-color-surface));
+  --mo-comp-lightbox-zoom-double-tap: 2;
+}
+```
+
 ## Tokens
 
 To change this layout in your theme, set the carousel item tokens. Material 3's dp values are written as CSS `px`.
