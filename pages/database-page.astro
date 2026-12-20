@@ -2,6 +2,7 @@
 import '@theme/styles/global.css';
 import { getLiveEntry } from 'astro:content';
 import { leanMarkdownHtml } from '@morphemecms/cms/lib/markdownLean.mjs';
+import { PAGE_MAX_AGE, PAGES_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { BLOCK_LINE } from '@morphemecms/cms/lib/storage/storage.mjs';
 
 export const prerender = false;
@@ -12,6 +13,10 @@ if (error && error.name !== 'LiveEntryNotFoundError') throw error;
 if (!entry) return new Response(null, { status: 404 });
 const { entry: site, error: siteError } = await getLiveEntry('websites', { id: 'site' });
 if (siteError && siteError.name !== 'LiveEntryNotFoundError') throw siteError;
+
+Astro.cache.set(entry);
+if (site) Astro.cache.set(site);
+Astro.cache.set({ maxAge: PAGE_MAX_AGE, tags: [PAGES_TAG] });
 
 const { name, description, text = '' } = entry.data;
 const siteName = site?.data.name;
