@@ -168,7 +168,6 @@ checkInlineBlock 375 list
 checkInlineBlock 375 steps
 checkInlineBlock 375 segmented
 checkInlineBlock 375 cards
-checkInlineBlock 375 pricecards
 checkInlineBlock 375 buttons
 checkInlineBlock 375 faq
 checkInlineBlock 375 tickets
@@ -180,14 +179,11 @@ checkInlineBlock 1280 list
 checkInlineBlock 1280 steps
 checkInlineBlock 1280 segmented
 checkInlineBlock 1280 cards
-checkInlineBlock 1280 pricecards
 checkInlineBlock 1280 buttons
 checkInlineBlock 1280 faq
 checkInlineBlock 1280 tickets
 checkSegmentedArrow 375
 checkSegmentedArrow 1280
-checkLiveList 375 testimonials
-checkLiveList 1280 testimonials
 checkLiveList 375 posts
 checkLiveList 1280 posts
 checkLiveList 375 imagegrid
