@@ -95,4 +95,30 @@ describe('/api/content', () => {
     assert.match((await (await ask('history', { path: file.path, revision: revisions[0].id })).json()).text, /Hi/);
     assert.deepEqual(await publishDueContent({}, gateway), []);
   });
+
+  test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {
+    const { ask } = await site();
+    const answer = await (
+      await ask('get', { paths: ['src/content/pages/about.md', 'src/content/pages/none.md', 'src/data/site.json'] })
+    ).json();
+    assert.deepEqual(
+      answer.files.map((file) => file.path),
+      ['src/content/pages/about.md'],
+    );
+    assert.ok(answer.files[0].at);
+    const none = (route, body) =>
+      handleContent(
+        new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
+        {},
+        {},
+        {
+          mayEdit: async () => ({ push: true }),
+          gateway: null,
+        },
+      );
+    assert.equal((await (await none('head')).json()).token, '');
+    assert.deepEqual((await (await none('history', { path: 'src/content/pages/a.md' })).json()).revisions, []);
+    const changes = [{ path: 'src/content/pages/a.md', content: 'x', oid: null }];
+    assert.deepEqual(await (await none('save', { changes })).json(), { saved: {}, git: ['src/content/pages/a.md'] });
+  });
 });

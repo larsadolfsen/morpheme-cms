@@ -36,13 +36,20 @@ export async function handleContent(request, env, ctx, { mayEdit = (r) => access
   const may = await mayEdit(request);
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
-  if (!gateway) return json(route === 'head' ? { token: '' } : { files: [], archived: [], token: '', git: true });
+  if (!gateway) {
+    if (route === 'save') {
+      const { changes } = await request.json().catch(() => ({}));
+      return json({ saved: {}, git: Array.isArray(changes) ? changes.map((c) => c?.path) : [] });
+    }
+    return json({ token: '', files: [], archived: [], revisions: [], text: null });
+  }
   const pages = pageFiles(gateway, writer ? { writer } : undefined);
   try {
     if (route === 'head' && request.method === 'GET') return json({ token: (await pages.list()).token });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     const body = await request.json().catch(() => ({}));
     if (route === 'list') return json({ ...(await pages.list()), archived: await pages.archived() });
+    if (route === 'get') return json({ files: Array.isArray(body.paths) ? await pages.get(body.paths.filter(isPageFilePath)) : [] });
     if (route === 'save') return await save(body, pages);
     if (route === 'history') return await history(body, pages);
     return json({ error: 'not found' }, 404);
