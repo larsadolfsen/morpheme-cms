@@ -102,16 +102,17 @@ The gateway gives each media file as an address that the browser fetches directl
 
 ### Storage providers
 
-A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers come with Morpheme, and every other one is an app. A [media provider](#media-providers) does the same for files.
+A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers are part of the gateway, because the CMS needs one to work: they aren't apps and need no install. Every other provider is an app. A [media provider](#media-providers) does the same for files.
 
 | Provider | Keeps content as | After a save | Comes from |
 | :--- | :--- | :--- | :--- |
-| Database | One row per document in SQLite, which is D1 on Cloudflare | The change shows in seconds, with no build. See [Saving](#saving) | Morpheme |
-| GitHub | Markdown files with front matter for pages and posts, and JSON files for globals and settings, in the site's repository | The save is a commit, and the change shows when the host's build is done | Morpheme |
+| Database | One row per document in SQLite, which is D1 on Cloudflare | The change shows in seconds, with no build. See [Saving](#saving) | The gateway |
+| GitHub | Markdown files with front matter for pages and posts, and JSON files for globals and settings, in the site's repository | The save is a commit, and the change shows when the host's build is done | The gateway |
 | Another database | As the database provider, in the database the app connects | As the database provider | A storage provider app |
 
 - **The GitHub provider translates:** it writes each page as a Markdown file and reads it back as a document, as [`morpheme import`](cli.md) and `morpheme export` do. The editor, the MCP server, and apps see documents only, never the files
-- **Choosing:** the site's `src/site/config.ts` names one provider for content. A site has one at a time, and the choice is in code because the site reads it before the database exists
+- **Choosing:** the site's `src/site/config.ts` names the primary provider for content, and the choice is in code because the site reads it before the database exists
+- **A fallback:** a site may name a second provider next to the primary one. The gateway saves a document where it already lives, a new document goes to the primary, and when the primary refuses a document, like a page with a block it can't hold yet, the fallback takes it. This is Morpheme's choice, so every page stays editable on a site that has both, and the editor, the MCP server, and apps never see which provider holds a document
 
 A storage provider app, for another database, doesn't implement the eleven operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
 
@@ -211,7 +212,7 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- The value of `storage.content` that names the GitHub provider.
+- The value of `storage.content` that names the GitHub provider, and how `src/site/config.ts` names a fallback provider.
 - Where private documents, like messages, are kept with the GitHub provider, because the repository is not a place for private data.
 - Whether a request made after a publish fills the edge cache on every host.
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.

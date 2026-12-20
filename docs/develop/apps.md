@@ -107,7 +107,7 @@ A site has one [gateway](gateway.md), the one place where its CMS and its apps r
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits, and the gateway enforces permissions, secrets, logging, and rate limits for every call
 - **The contracts:** [storage](data.md#storage-contract), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-contract), [auth](#the-auth-contract), [backup](backups.md#the-backup-contract), and [API](gateway.md#the-api-contract). Each has fixed operations and a fixed shape for what they return
-- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider
+- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider except the gateway's own database and GitHub storage providers
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## The deploy contract
