@@ -10,7 +10,6 @@
      track and items are the carousel's), over the whole window at every width. */
   .mo-lightbox {
     position: relative;
-    --mo-comp-carousel-full-screen-height: 100%;
     --mo-comp-carousel-bleed: 0rem;
     display: flex;
     flex-direction: column;
@@ -57,6 +56,9 @@
     display: flex;
     flex: 1;
     min-height: 0;
+  }
+  .mo-lightbox .mo-lightbox__stage.mo-is-full-screen .mo-lightbox__track.mo-carousel__items {
+    height: 100%;
   }
   .mo-lightbox__track {
     flex: 1;
