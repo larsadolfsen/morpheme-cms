@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { seedSql } from './database-seed.mjs';
 
 const documents = [
+  { '@type': 'WebSite', '@id': 'site', name: 'Harbor Cafe', inLanguage: 'nb', creativeWorkStatus: 'Published' },
   {
     '@type': 'WebPage',
     '@id': 'live1',
@@ -62,6 +63,8 @@ export async function checkStarterPages(site, directory) {
     await expect('/editor/', 200);
     await expect('/api/consent', 403);
     await expect('/from-database/', 200, 'Text of Live page');
+    await expect('/from-database/', 200, '<title>Live page | Harbor Cafe</title>');
+    await expect('/from-database/', 200, '<html lang="nb">');
     await expect('/draft-in-database/', 404, 'Page not found');
     await expect('/nowhere/', 404, 'Page not found');
     const raw = await (await get('/from-database/'))?.text();
