@@ -311,16 +311,16 @@
           box-shadow var(--mo-sys-motion-spring-default-effects),
           background-color var(--mo-sys-motion-spring-default-effects),
           padding var(--mo-sys-motion-spring-default-spatial),
-          scale var(--mo-sys-motion-spring-fast-spatial) var(--mo-sys-motion-spring-fast-effects-duration),
-          opacity var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration),
-          visibility var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration);
+          scale var(--mo-sys-motion-spring-fast-spatial),
+          opacity var(--mo-sys-motion-spring-fast-effects),
+          visibility var(--mo-sys-motion-spring-fast-effects);
       }
     }
     @media (prefers-reduced-motion: reduce) {
       [data-fab] {
         transition:
-          opacity var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration),
-          visibility var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration);
+          opacity var(--mo-sys-motion-spring-fast-effects),
+          visibility var(--mo-sys-motion-spring-fast-effects);
       }
     }
     @container scroll-state((scrolled: block-end) and (scrollable: block-start) and (scrollable: block-end)) {
@@ -334,7 +334,6 @@
           transition-property: scale, opacity, visibility;
           transition-duration: var(--mo-sys-motion-duration-short4);
           transition-timing-function: var(--mo-sys-motion-easing-standard-accelerate);
-          transition-delay: 0s;
         }
       }
     }
