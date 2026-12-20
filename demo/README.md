@@ -15,7 +15,7 @@ The demo is built as a site from the starter has it, with the Cloudflare adapter
 1. `npm run demo:seed` writes the SQL for it to `.morpheme/demo/seed.sql`
 2. `npx wrangler d1 execute CONTENT --remote --config wrangler.jsonc --file .morpheme/demo/seed.sql` runs it on the demo's database. It creates the tables if they are missing, and running it again puts the same rows back
 
-A build of a branch never writes to the database. Cloudflare's Build command for the Worker is `npm run build`, which runs `scripts/demo-build.mjs`.
+A build of a branch never writes to the database by itself. Saving pages of the demo's database from its editor is off unless the secret `DEMO_WRITE_KEY` is set on the Worker (Cloudflare dashboard, Settings, Variables and secrets, type Secret; a long random value). With it set, `/demo/write-login` takes the key and sets a cookie (HttpOnly, Secure, SameSite=Strict, 8 hours) that lets the demo editor's saves of database pages reach `/api/content` as the writer `demo` (`src/demoWrite.js`, `src/worker.js`); pages that are files stay as the demo editor keeps them, in the browser. Previews use the same D1 database as production, so a Preview that has the secret writes to the demo's pages too. Cloudflare's Build command for the Worker is `npm run build`, which runs `scripts/demo-build.mjs`.
 
 ## Images
 
