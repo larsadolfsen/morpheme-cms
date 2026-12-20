@@ -335,7 +335,7 @@ async function checkCarouselFullScreen(width, height) {
   const r = await page.evaluate(() => {
     const doc = document.documentElement;
     const header = document.querySelector('.mo-header');
-    const rows = [...document.querySelectorAll('.mo-carousel.mo-is-full-screen .mo-carousel__items')].map((row) => {
+    const rows = [...document.querySelectorAll('.mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items')].map((row) => {
       const cs = getComputedStyle(row);
       const item = row.querySelector('.mo-carousel__item');
       return {
@@ -380,7 +380,7 @@ async function checkCarouselFullScreenSwipe(width, height, swipe) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const rowSel = '.mo-carousel.mo-is-full-screen .mo-carousel__items';
+  const rowSel = '.mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items';
   if (!(await page.locator(rowSel).count())) {
     problems.push(`${label}: no full-screen carousel on the page`);
     return page.close();
