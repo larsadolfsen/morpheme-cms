@@ -106,3 +106,28 @@ test("the Worker reads the video's play button and stills from the build; the pa
   assert.deepEqual(data.stills, ['youtube-abc-960.webp']);
   assert.match(data.play, /^<svg/);
 });
+
+test('the Worker reads the internal links from the build; the pages made at build time read the folder', async () => {
+  const [node, { file }] = adapterOf('autolinkData.mjs');
+  assert.equal(await resolution(node, './autolinkData.mjs'), file);
+  assert.equal(await resolution(node, './autolinkData.mjs', { environment: 'prerender' }), null);
+
+  mkdirSync(join(site, 'src/content/pages'), { recursive: true });
+  mkdirSync(join(site, 'src/content/blog'), { recursive: true });
+  writeFileSync(join(site, 'src/data/internal-links.json'), '{"maxPerPage":3}');
+  writeFileSync(
+    join(site, 'src/content/pages/about.md'),
+    '---\ntitle: "About"\nkeyword: "story"\nkeywords: "a, b"\nstatus: draft\n---\n\nHi\n',
+  );
+  writeFileSync(join(site, 'src/content/blog/post.md'), '---\ntitle: "Post"\nkeyword: "news"\n---\n\nHi\n');
+  const plugin = themePlugin();
+  const module = await plugin.load.call({}, '\0virtual:autolink-data', {});
+  assert.deepEqual(JSON.parse(module.replace(/^export default |;$/g, '')), {
+    links: { maxPerPage: 3 },
+    standard: {},
+    entries: [
+      { href: '/about/', keyword: 'story', keywords: 'a, b', status: 'draft' },
+      { href: '/post/', keyword: 'news' },
+    ],
+  });
+});
