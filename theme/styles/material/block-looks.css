@@ -10,7 +10,7 @@
     font-weight: 400;
   }
 
-  /* Panels and the cards of testimonials and prices: outlined, filled and elevated cards (their variables above). A
+  /* Panels and the cards of prices: outlined, filled and elevated cards (their variables above). A
      list in a panel reaches out to its sides, so its items' text is in line with the panel's. */
   :is(
       .mo-block-panel,
@@ -20,10 +20,6 @@
     )
     > .mo-list {
     margin-inline: -1rem;
-  }
-  /* No quotation mark: a glyph of the font, not one of the theme's icons. */
-  .mo-block-testimonials__testimonial-quote-mark {
-    display: none;
   }
   .mo-block-cta__title {
     font-size: var(--mo-sys-typescale-headline-small-size);

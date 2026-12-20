@@ -372,7 +372,6 @@ export const inlineBlocks = [
 ].filter((b) => b.name !== 'tickets' || existsSync(join(ROOT, 'src/apps/inline-example')));
 
 export const liveLists = [
-  { name: 'testimonials', hint: 'Show what people say about you.', items: '[data-testimonial]' },
   { name: 'posts', hint: 'Help people find a blog post.', items: '.mo-block-posts__in-text li' },
   { name: 'imagegrid', hint: 'Show images from Files in a grid.', items: '.mo-block-imagegrid__grid li' },
 ];

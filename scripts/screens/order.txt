@@ -184,8 +184,6 @@ checkInlineBlock 1280 faq
 checkInlineBlock 1280 tickets
 checkSegmentedArrow 375
 checkSegmentedArrow 1280
-checkLiveList 375 testimonials
-checkLiveList 1280 testimonials
 checkLiveList 375 posts
 checkLiveList 1280 posts
 checkLiveList 375 imagegrid

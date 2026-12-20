@@ -37,12 +37,6 @@ Body text on surface keeps its contrast, with a [link](/about/) and `inline code
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Testimonials on surface
-
-<p class="mo-type-body-large">Quotes on Surface</p>
-
-<div data-block="testimonials" data-props="{&quot;show&quot;:&quot;all&quot;,&quot;filter&quot;:false,&quot;layout&quot;:&quot;cards&quot;}"></div>
-
 ### Table on surface
 
 <div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
@@ -76,12 +70,6 @@ Body text on primary container keeps its contrast, with a [link](/about/) and `i
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Primary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Primary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Testimonials on primary container
-
-<p class="mo-type-body-large">Quotes on Primary container</p>
-
-<div data-block="testimonials" data-props="{&quot;show&quot;:&quot;categories&quot;,&quot;categories&quot;:[&quot;design&quot;,&quot;editing&quot;],&quot;layout&quot;:&quot;list&quot;}"></div>
-
 ### Table on primary container
 
 <div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
@@ -112,12 +100,6 @@ Body text on secondary container keeps its contrast, with a [link](/about/) and 
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Secondary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Secondary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Testimonials on secondary container
-
-<p class="mo-type-body-large">Quotes on Secondary container</p>
-
-<div data-block="testimonials" data-props="{&quot;show&quot;:&quot;categories&quot;,&quot;categories&quot;:[&quot;design&quot;],&quot;layout&quot;:&quot;cards&quot;}"></div>
-
 ### Table on secondary container
 
 <div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
@@ -147,12 +129,6 @@ Body text on tertiary container keeps its contrast, with a [link](/about/) and `
 ### List on tertiary container
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Tertiary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Tertiary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
-
-### Testimonials on tertiary container
-
-<p class="mo-type-body-large">Quotes on Tertiary container</p>
-
-<div data-block="testimonials" data-props="{&quot;show&quot;:&quot;categories&quot;,&quot;categories&quot;:[&quot;editing&quot;],&quot;layout&quot;:&quot;list&quot;}"></div>
 
 ### Table on tertiary container
 
@@ -450,12 +426,6 @@ Body text on image keeps its contrast, with a [link](/about/) and `inline code`.
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Testimonials on image
-
-<p class="mo-type-body-large">Quotes on Image</p>
-
-<div data-block="testimonials" data-props="{&quot;show&quot;:&quot;categories&quot;,&quot;categories&quot;:[&quot;seo&quot;],&quot;filter&quot;:false,&quot;layout&quot;:&quot;list&quot;}"></div>
-
 ### Table on image
 
 <div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
@@ -485,12 +455,6 @@ Body text on surface with image keeps its contrast, with a [link](/about/) and `
 ### List on surface with image
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface with image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface with image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
-
-### Testimonials on surface with image
-
-<p class="mo-type-body-large">Quotes on Surface with image</p>
-
-<div data-block="testimonials" data-props="{&quot;show&quot;:&quot;all&quot;,&quot;filter&quot;:false,&quot;layout&quot;:&quot;list&quot;}"></div>
 
 ### Table on surface with image
 

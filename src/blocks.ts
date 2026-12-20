@@ -170,12 +170,6 @@ export function valueText(f: Field, v: unknown, data: BlockData, n = 140): strin
   }
 }
 
-export const withTags = (rows: TestimonialRow[], tags: unknown) => {
-  const wanted = (tags ?? []) as string[];
-  return rows.filter((row) => !wanted.length || (row.categories ?? []).some((c) => wanted.includes(c)));
-};
-export const names = (rows: TestimonialRow[]) => (rows.length ? rows.map((row) => row.name).join(', ') : t.blocks.noTestimonials);
-
 export function describe(block: SiteBlock, props: BlockProps, data: BlockData): string[] {
   const lines = block.detail
     ? block.detail(props, data)
