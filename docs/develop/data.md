@@ -67,9 +67,9 @@ The storage and media contracts have eleven operations between them: ten of `gat
 | :--- | :--- | :--- |
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
-| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at, and for a change to a live page that should go live later, a `publishAt` | The saved documents, or a conflict that names the documents someone else saved in between |
-| `publish` | An `@id`, and for a scheduled change, the `revision` to publish | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
-| `archive` | An `@id` | Done. Its blocks are archived with it |
+| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at, for a change to a live page that should go live later, a `publishAt`, and for a [change set](data-model.md#change-sets), its `changeSet` | The saved documents, or a conflict that names the documents someone else saved in between |
+| `publish` | An `@id`, or a change set's, which publishes every document in it, and for a scheduled change, the `revision` to publish | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
+| `archive` | An `@id` | Done. Its blocks are archived with it. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
 | `history` | An `@id` | Its revisions, newest first |
