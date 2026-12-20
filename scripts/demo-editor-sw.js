@@ -241,6 +241,7 @@ const fakes = {
   '/api/dashboard': (request) => (request.method === 'PUT' ? new Response(null, { status: 204 }) : json({ dashboard: null })),
   '/api/autosave': (request) => (request.method === 'GET' ? new Response('', { status: 404 }) : json({ error: 'off' }, 409)),
   '/api/autosave/flush': () => json({ error: 'off' }, 409),
+  '/api/content/head': () => json({ token: '' }),
   '/api/r2': () => json({ bound: false, bucket: 'ready' }),
   '/api/store/connection': () => json({ connected: false, mayChange: false }),
   '/api/store/catalog': (request) => json(askedFor(request, 'store') === 'scores' ? storeFixture : { connected: false }),
