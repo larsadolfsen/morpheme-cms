@@ -92,3 +92,17 @@ test('the Worker reads the picture data from the build; the pages made at build 
     files: [{ path: 'src/data/files/a.json', oid: '', text: '{"src":"/a.jpg"}' }],
   });
 });
+
+test("the Worker reads the video's play button and stills from the build; the pages made at build time read the folder", async () => {
+  const [node, { file }] = adapterOf('videoFiles.mjs');
+  assert.equal(await resolution(node, './videoFiles.mjs'), file);
+  assert.equal(await resolution(node, './videoFiles.mjs', { environment: 'prerender' }), null);
+
+  mkdirSync(join(site, 'public/images/_video'), { recursive: true });
+  writeFileSync(join(site, 'public/images/_video/youtube-abc-960.webp'), 'x');
+  const plugin = themePlugin();
+  const module = await plugin.load.call({}, '\0virtual:video-data', {});
+  const data = JSON.parse(module.replace(/^export default |;$/g, ''));
+  assert.deepEqual(data.stills, ['youtube-abc-960.webp']);
+  assert.match(data.play, /^<svg/);
+});

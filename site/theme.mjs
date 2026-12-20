@@ -211,6 +211,7 @@ export const THEME_ICONS = 'virtual:theme-icons';
 export const THEME_COVERAGE = 'virtual:theme-coverage';
 export const SITE_FACTS = 'virtual:site-facts';
 export const IMAGE_DATA = 'virtual:image-data';
+export const VIDEO_DATA = 'virtual:video-data';
 
 /** The modules that read the site with Node or carry shiki and the module that answers the same way inside a bundle, by the file each is
  * in. A bundle takes the second wherever the first is imported; a `server` one only in the Worker's build, so the pages made at build
@@ -219,6 +220,7 @@ const ADAPTERS = [
   ['site/siteConfig.mjs', 'site/siteConfig.vite.mjs', false],
   ['lib/inline.ts', 'lib/inline.vite.ts', true],
   ['site/imageData.mjs', 'site/imageData.vite.mjs', true],
+  ['lib/videoFiles.mjs', 'lib/videoFiles.vite.mjs', true],
 ];
 export const BUNDLE_ADAPTERS = Object.fromEntries(
   ADAPTERS.map(([node, bundle, server]) => [fileURLToPath(new URL(node, pkg)), { file: fileURLToPath(new URL(bundle, pkg)), server }]),
@@ -408,6 +410,7 @@ export function themePlugin() {
       if (source === THEME_COVERAGE) return '\0' + THEME_COVERAGE;
       if (source === SITE_FACTS) return '\0' + SITE_FACTS;
       if (source === IMAGE_DATA) return '\0' + IMAGE_DATA;
+      if (source === VIDEO_DATA) return '\0' + VIDEO_DATA;
       if (source === MATERIAL_ALL) return MATERIAL_ALL_ID;
       if (source === MATERIAL_SSR) return MATERIAL_SSR_ID;
       if (source.startsWith('@site/')) return siteFile(source.slice('@site/'.length));
@@ -429,6 +432,7 @@ export function themePlugin() {
         const [{ readImageData }, { config }] = await Promise.all([import('./imageData.mjs'), import('./siteConfig.mjs')]);
         return `export default ${JSON.stringify(readImageData(config.fileRecords))};`;
       }
+      if (id === '\0' + VIDEO_DATA) return `export default ${JSON.stringify((await import('../lib/videoFiles.mjs')).readVideoData())};`;
       return null;
     },
   };
