@@ -8,7 +8,10 @@ describe("the demo's save with a key", () => {
   const calls = [];
   const clock = { at: 1_700_000_000_000 };
   const write = demoWrite({
-    handleContent: async (request, env, ctx, options) => (calls.push({ url: request.url, options, may: await options.mayEdit() }), new Response('ok')),
+    handleContent: async (request, env, ctx, options) => (
+      calls.push({ url: request.url, options, may: await options.mayEdit() }),
+      new Response('ok')
+    ),
     now: () => clock.at,
   });
   const env = { DEMO_WRITE_KEY: KEY };
@@ -38,7 +41,10 @@ describe("the demo's save with a key", () => {
     assert.equal(wrong.headers.get('set-cookie'), null);
     const right = await login(KEY);
     assert.equal(right.status, 303);
-    assert.match(right.headers.get('set-cookie'), /^demo_write=\d+\.[0-9a-f]{64}; Path=\/api\/content\/; Max-Age=28800; HttpOnly; Secure; SameSite=Strict$/);
+    assert.match(
+      right.headers.get('set-cookie'),
+      /^demo_write=\d+\.[0-9a-f]{64}; Path=\/api\/content\/; Max-Age=28800; HttpOnly; Secure; SameSite=Strict$/,
+    );
     assert.equal((await login(KEY, { 'sec-fetch-site': 'cross-site' })).status, 403);
   });
 
@@ -57,6 +63,9 @@ describe("the demo's save with a key", () => {
   test('a write needs a JSON body and the same origin', async () => {
     const cookie = await cookieOf();
     assert.equal((await content(cookie, { headers: { cookie, 'content-type': 'text/plain' } })).status, 415);
-    assert.equal((await content(cookie, { headers: { cookie, 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' } })).status, 403);
+    assert.equal(
+      (await content(cookie, { headers: { cookie, 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' } })).status,
+      403,
+    );
   });
 });

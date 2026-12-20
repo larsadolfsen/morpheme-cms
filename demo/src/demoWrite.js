@@ -41,7 +41,8 @@ export function demoWrite({ handleContent, now = Date.now }) {
     if (pathname === LOGIN) {
       if (request.method === 'GET') return page();
       if (request.method !== 'POST') return new Response(null, { status: 405 });
-      if (!['same-origin', 'none'].includes(request.headers.get('sec-fetch-site') ?? 'same-origin')) return new Response(null, { status: 403 });
+      if (!['same-origin', 'none'].includes(request.headers.get('sec-fetch-site') ?? 'same-origin'))
+        return new Response(null, { status: 403 });
       const sent = String((await request.formData().catch(() => new FormData())).get('key') ?? '');
       const key = await signingKey(secret);
       if (!same(await hmac(key, sent), await hmac(key, secret))) return page('That key is not right.');
@@ -56,8 +57,10 @@ export function demoWrite({ handleContent, now = Date.now }) {
       });
     }
     if (!pathname.startsWith('/api/content/') || !(await signedIn(request, secret, now()))) return null;
-    if (request.headers.get('sec-fetch-site') && request.headers.get('sec-fetch-site') !== 'same-origin') return new Response(null, { status: 403 });
-    if (request.method === 'POST' && !request.headers.get('content-type')?.startsWith('application/json')) return new Response(null, { status: 415 });
+    if (request.headers.get('sec-fetch-site') && request.headers.get('sec-fetch-site') !== 'same-origin')
+      return new Response(null, { status: 403 });
+    if (request.method === 'POST' && !request.headers.get('content-type')?.startsWith('application/json'))
+      return new Response(null, { status: 415 });
     return handleContent(request, env, ctx, { mayEdit: async () => ({ push: true }), writer: WRITER });
   };
 }
