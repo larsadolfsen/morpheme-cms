@@ -346,7 +346,7 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 
 An app with the job `storage-provider` connects the site's [storage contract](data.md#storage-providers) to a database, like a hosted SQLite service. It runs no code on the site. It declares a connection, and Morpheme's storage code runs every operation through it.
 
-The `storageProvider` field has four parts:
+The `storageProvider` field has five parts:
 
 | Part | Holds |
 | :--- | :--- |
@@ -354,6 +354,7 @@ The `storageProvider` field has four parts:
 | `hosts` | Every host the storage code may call for this app. A call to any other host is refused |
 | `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
 | `requests` | A request template for `run`, one statement with its arguments, and for `batch`, several statements that succeed or fail together. It may use only `{statements}` and `{token}` |
+| `limit` | The database's size limit in bytes, which `usage` reports and the editor's space warning counts against. Morpheme's choice: a database that sets none has no limit, and no warning |
 
 ```json
 {
