@@ -211,6 +211,16 @@ export const THEME_ICONS = 'virtual:theme-icons';
 export const THEME_COVERAGE = 'virtual:theme-coverage';
 export const SITE_FACTS = 'virtual:site-facts';
 
+/** The modules that read the site with Node (`node:fs`, the working folder) and the module that answers the same way inside a bundle, by
+ * the file each is in. A bundle takes the second wherever the first is imported. */
+export const BUNDLE_ADAPTERS = Object.fromEntries(
+  [['site/siteConfig.mjs', 'site/siteConfig.vite.mjs']].map(([node, bundle]) => [
+    fileURLToPath(new URL(node, pkg)),
+    fileURLToPath(new URL(bundle, pkg)),
+  ]),
+);
+const ADAPTED = new Set(Object.keys(BUNDLE_ADAPTERS).map((file) => file.split('/').at(-1)));
+
 /** The module code of the theme's icons (`icons`, as themeIcons returns them): each one's `<svg>` text, in the text's colour (`fill="currentColor"`),
  * by its name. Only those that draw (svgParts). @param {Record<string, string>} icons */
 export function themeIconsModule(icons) {
@@ -377,7 +387,11 @@ export function themePlugin() {
   return {
     name: 'site-theme',
     enforce: 'pre',
-    resolveId(source) {
+    async resolveId(source, importer, options) {
+      if (ADAPTED.has(source.split('/').at(-1))) {
+        const found = await this.resolve(source, importer, { ...options, skipSelf: true });
+        if (found && BUNDLE_ADAPTERS[found.id]) return BUNDLE_ADAPTERS[found.id];
+      }
       if (source === THEME_ICONS) return '\0' + THEME_ICONS;
       if (source === THEME_COVERAGE) return '\0' + THEME_COVERAGE;
       if (source === SITE_FACTS) return '\0' + SITE_FACTS;
