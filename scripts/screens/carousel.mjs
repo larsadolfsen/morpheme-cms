@@ -4637,7 +4637,7 @@ export function register(unit) {
     unit(`checkLightboxZoomSharp ${kind} 1024`, () => checkLightboxZoomSharp(kind, 1024, 800, false));
     unit(`checkLightboxZoomSharp ${kind} 390 rtl`, () => checkLightboxZoomSharp(kind, 390, 800, true));
     unit(`checkLightboxPan ${kind} 390`, () => checkLightboxPan(kind, 390, 800, false));
-    unit(`checkLightboxPan ${kind} 1280`, () => checkLightboxPan(kind, 1280, 900, false));
+    unit(`checkLightboxPan ${kind} 1280`, () => checkLightboxPan(kind, 1280, 800, false));
     unit(`checkLightboxPan ${kind} 390 rtl`, () => checkLightboxPan(kind, 390, 800, true));
     unit(`checkLightboxPinch ${kind} 390`, () => checkLightboxPinch(kind, 390, 800, false));
     unit(`checkLightboxPinch ${kind} 1280`, () => checkLightboxPinch(kind, 1280, 900, false));

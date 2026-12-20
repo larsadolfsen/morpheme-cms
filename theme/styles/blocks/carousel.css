@@ -33,7 +33,7 @@
     contain-intrinsic-block-size: auto var(--mo-comp-carousel-height, 20rem);
   }
   /* Every layout: the row is as high as the theme says, with 8dp above and below (Specs: "Top/bottom padding 8dp"), which also keeps an item's focus ring from being clipped. */
-  .mo-block-carousel .mo-carousel__items {
+  .mo-block-carousel > .mo-carousel .mo-carousel__items {
     box-sizing: content-box;
     overflow-x: auto;
     height: var(--mo-comp-carousel-height, 14rem);
@@ -41,39 +41,39 @@
   }
   /* Multi-aspect ratio: one row height for every item, as high as the theme says but never so high that the widest item (its aspect, --mo-comp-carousel-widest, set by Carousel.tsx)
      is wider than the carousel (the page's content width): an item is never larger than the screen. */
-  .mo-block-carousel .mo-carousel.mo-is-multi-aspect .mo-carousel__items {
+  .mo-block-carousel > .mo-carousel.mo-is-multi-aspect .mo-carousel__items {
     height: min(var(--mo-comp-carousel-height, 14rem), calc(100cqw / var(--mo-comp-carousel-widest, 1)));
   }
   /* A full-screen one is as high as the screen below the header (M3, Carousel, Specs: full-screen), with no padding above or below, not as high as a contained row. */
-  .mo-block-carousel .mo-carousel.mo-is-full-screen .mo-carousel__items {
+  .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items {
     height: var(--mo-comp-carousel-full-screen-height, calc(100vh - 4rem));
     padding-block: 0;
   }
   /* The screen's height minus the sticky header (4rem, .mo-header__row): the small viewport first (the address bar shown, so nothing hides under it), the dynamic one where the browser has it. */
   @supports (height: 100svh) {
-    .mo-block-carousel .mo-carousel.mo-is-full-screen .mo-carousel__items {
+    .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items {
       height: var(--mo-comp-carousel-full-screen-height, calc(100svh - 4rem));
     }
   }
   @supports (height: 100dvh) {
-    .mo-block-carousel .mo-carousel.mo-is-full-screen .mo-carousel__items {
+    .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items {
       height: var(--mo-comp-carousel-full-screen-height, calc(100dvh - 4rem));
     }
   }
   /* The caption sits inside the item, above the site's fixed action bar (6rem of room under the page on a phone, site-action.css). */
   @media (width < 37.5rem) {
     /* Out to the phone's edges without corners (the theme's token, none for Material). */
-    .mo-block-carousel .mo-carousel.mo-is-full-screen .mo-block-carousel__item {
+    .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-block-carousel__item {
       border-radius: var(--mo-comp-carousel-full-screen-radius, 0);
     }
-    .mo-block-carousel .mo-carousel.mo-is-full-screen .mo-block-carousel__item-label {
+    .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-block-carousel__item-label {
       padding-block-end: 6rem;
     }
   }
-  .mo-block-carousel .mo-carousel__item-mask {
+  .mo-block-carousel > .mo-carousel .mo-carousel__item-mask {
     display: flex;
   }
-  .mo-block-carousel .mo-carousel__item-mask > * {
+  .mo-block-carousel > .mo-carousel .mo-carousel__item-mask > * {
     flex: 1;
     min-width: 0;
   }
@@ -213,15 +213,15 @@
     );
   }
   @media (width < 37.5rem) {
-    .mo-block-carousel .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__items {
+    .mo-block-carousel > .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__items {
       padding-inline: 1rem;
       scroll-padding-inline: 1rem;
     }
-    .mo-block-carousel .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__item {
+    .mo-block-carousel > .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__item {
       width: 85%;
     }
     /* Multi-browse and hero (M3: "16dp leading and trailing padding"): the row reaches the screen's edges and its items start 16 dp in and scroll out to the screen's edge, where the screen cuts them: no clip at the padding (owner, 28 Nov 2026: "The carousel needs to go edge to edge"). */
-    .mo-block-carousel .mo-carousel:where(.mo-is-contained:not(.mo-is-full-screen)) .mo-carousel__items {
+    .mo-block-carousel > .mo-carousel:where(.mo-is-contained:not(.mo-is-full-screen)) .mo-carousel__items {
       margin-inline: calc(-1 * var(--mo-comp-carousel-bleed, 0rem));
       padding-inline: 1rem;
     }
@@ -258,7 +258,7 @@
      column to the screen's edges (--mo-sys-section-inset, the distance from the screen's edge to the text, as a full-width section uses it), its items rest 16 dp in from each edge and
      slide out through the screen's edges, where the screen cuts them. The item widths count from the row's content box, so the layouts (carouselLayout.ts) lay out the screen's width less 2 x 16 dp. */
   @media (width >= 37.5rem) {
-    .mo-block-carousel .mo-carousel:where(:not(.mo-is-full-screen)) .mo-carousel__items {
+    .mo-block-carousel > .mo-carousel:where(:not(.mo-is-full-screen)) .mo-carousel__items {
       margin-inline: calc(-1 * var(--mo-comp-carousel-inset, 0px));
       padding-inline: 1rem;
       scroll-padding-inline: 1rem;
@@ -379,7 +379,7 @@
   .mo-block-carousel[data-view] > :is(.mo-block-carousel__header, .mo-block-carousel__show-all) {
     display: none;
   }
-  .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+  .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items {
     --mo-comp-grid-columns: 2;
     display: grid;
     grid-template-columns: repeat(var(--mo-comp-grid-columns), minmax(0, 1fr));
@@ -392,33 +392,33 @@
     align-items: start;
   }
   /* The items are a grid there, not a row to step through: no Previous and Next. */
-  .mo-block-carousel[data-view] .mo-carousel > .mo-carousel__nav {
+  .mo-block-carousel[data-view] > .mo-carousel > .mo-carousel__nav {
     display: none;
   }
   @media (width >= 37.5rem) {
-    .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+    .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items {
       --mo-comp-grid-columns: 3;
     }
   }
   @media (width >= 75rem) {
-    .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+    .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items {
       --mo-comp-grid-columns: 4;
     }
   }
   /* The row is not shaped here (carousel.script.ts stops it): drawn as it is, at once. */
-  .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+  .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items {
     visibility: visible;
     animation: none;
   }
-  .mo-block-carousel[data-view] .mo-carousel__item {
+  .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__item {
     width: auto;
     height: auto;
     aspect-ratio: 3 / 2;
   }
-  .mo-block-carousel.mo-has-cards[data-view] .mo-carousel__item {
+  .mo-block-carousel.mo-has-cards[data-view] > .mo-carousel .mo-carousel__item {
     aspect-ratio: auto;
   }
-  .mo-block-carousel[data-view] .mo-carousel__item-mask {
+  .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__item-mask {
     display: contents;
   }
   .mo-block-carousel[data-view] .mo-block-carousel__item {
@@ -432,11 +432,11 @@
   /* A card item (uncontained layouts only; M3, Guidelines, Uncontained: "this layout can be customized to show more text or other UI above or below each item
      without the text being masked or cropped"): the Card component in the variant the block says, so it has no fixed height: the row is as high as the tallest card
      and the cards stretch to it. Its parts are the Card's own (the card, ui.css); only the media, the icon, the link's end and the action area are placed here. */
-  .mo-block-carousel.mo-has-cards .mo-carousel__items {
+  .mo-block-carousel.mo-has-cards > .mo-carousel .mo-carousel__items {
     align-items: stretch;
     height: auto;
   }
-  .mo-block-carousel.mo-has-cards .mo-carousel__item {
+  .mo-block-carousel.mo-has-cards > .mo-carousel .mo-carousel__item {
     height: auto;
   }
   .mo-block-carousel__card {
