@@ -20,7 +20,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
 | `moreText` | Text | No | The label of the text button that opens each card's `url` or detail view, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
-| `imageOpensIn` | Text | No | How a card's image opens when a visitor chooses it: `none`, `lightbox`, or `gallery`. `none` opens nothing, `lightbox` opens it in the [lightbox](../dialog/full-screen.md#lightbox), and `gallery` opens a full-screen gallery page. Without it, the theme's default applies. See [Themes](../../develop/themes.md#defaults-a-theme-sets). A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
+| `imageOpensIn` | Text | No | How a card's image opens when a visitor chooses it: `none`, `lightbox`, or `gallery`. `none` opens nothing, `lightbox` opens it in the [lightbox](../dialog/full-screen.md#lightbox), and `gallery` opens a full-screen gallery page. Without it, the theme's default applies, and a theme that doesn't provide the chosen way opens the gallery page. See [Themes](../../develop/themes.md#defaults-a-theme-sets). A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
 | `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
 
 The `type` column of the block's row is `ItemList`. See [Rows](../../develop/data-model.md#rows) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
