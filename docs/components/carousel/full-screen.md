@@ -65,10 +65,10 @@ The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 The lightbox shows the images and videos of a [card](../card/data.md#gallery) or carousel block full size, as a full-screen carousel in a modal `dialog`. It isn't a component of its own: the block's `lightbox` turns it on. Choosing an image, in the carousel, in a gallery, or on a carousel's Show all page, opens it
 
-- **Layout:** one item at a time, edge to edge. The items snap, so a swipe, a trackpad, or the keys move one item. An image keeps its own proportions and is never cropped, with its caption under it, and a video keeps its own proportions and plays while its item is shown
+- **Layout:** the carousel's own layouts, with the same rules as on the page. In portrait on a compact or medium window it is the full-screen layout: one item at a time, edge to edge. From 840 dp wide and in landscape it is the hero layout: a large item with the edge of the next one showing. The items snap, so a swipe, a trackpad, or the keys move one item. An image fills its item, as in every carousel, and a video keeps its own proportions and plays while its item is shown
 - **Opening and closing:** the item grows from the image that was chosen, and closing shrinks it back into that image. With reduced motion, or when that image is off screen, the lightbox only fades
-- **Close:** a close icon button in the header. Escape and the browser's Back also close it, and focus returns to the item the visitor chose
-- **Previous and next:** icon buttons for people with a pointer. A swipe, the arrow keys (mirrored in right-to-left text), Home, and End also move
+- **Close:** Escape and the browser's Back close it as well as the close button, and focus returns to the item the visitor chose
+- **Controls:** the close, zoom, previous and next buttons sit on top of the item in the full-screen layout. In the hero layout they sit above and below the carousel, never over it. The count sits below
 - **Zoom:** a double tap or double click zooms an image in round the point chosen, never beyond its own size, and again zooms it out. A pinch of two fingers or a touchpad, and the plus and minus keys, zoom too. **Zoom in** and **Zoom out** icon buttons in the header do the same step. A zoomed image moves with a drag, as far as its edges meet the window's and no further. Moving to another item, or closing, puts the zoom back to fit
 - **Count:** "3 of 12", announced as the visitor moves, in an `aria-live="polite"` region
 - **One copy:** the page holds no second copy of the images. The dialog reads the images the block shows when it opens, so a filter changes them
