@@ -28,7 +28,8 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 )}
 <script>
   // The open page's link in the middle of the bar when the links do not all fit.
-  const active = document.querySelector<HTMLElement>('[data-mobile-nav] [aria-current="page"]');
-  const bar = active?.closest('ul');
-  if (active && bar) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+  for (const active of document.querySelectorAll<HTMLElement>('[data-mobile-nav] [aria-current="page"]')) {
+    const bar = active.closest('ul');
+    if (bar) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+  }
 </script>

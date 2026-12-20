@@ -528,6 +528,14 @@ export const blocks = {
     code: 'Code',
     data_object: 'Braces',
   },
+  search: {
+    label: 'Search',
+    hint: 'Let visitors find pages and posts.',
+    name: 'Hint text',
+    nameHint: 'The text inside the search bar, like “Search the menu”.',
+    target: 'Results address',
+    targetHint: 'Where the results are, with the search words in {q}.',
+  },
   video: {
     label: 'Video',
     hint: 'Play a video from YouTube or Vimeo.',

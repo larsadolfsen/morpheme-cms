@@ -70,12 +70,18 @@
   .mo-header__menu.mo-is-end {
     margin-inline: 0.25rem -0.5rem;
   }
+  /* The trailing slot of a flexible or search app bar: the Search block and the buttons in a row. */
+  .mo-header__end {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
   .mo-header__search {
     display: flex;
     flex-shrink: 0;
     align-items: center;
   }
-  /* The call to action: the phone and the button in a row, from 600 dp up (on a phone they are in the navigation drawer). */
+  /* The header's blocks (the phone and the button): in a row, from 600 dp up (on a phone they are in the navigation drawer). */
   .mo-header__cta {
     display: none;
     flex-shrink: 0;
@@ -138,19 +144,61 @@
   .mo-drawer__subitems {
     overflow: hidden;
   }
-  /* The phone calls on a phone; from 600 dp it leads to the contact page, when there is one. */
-  .mo-drawer__call {
-    display: contents;
-  }
-  .mo-drawer__page {
-    display: none;
-  }
-  @media (width >= 37.5rem) {
-    .mo-drawer__call {
+}
+
+/* A header with `breakpoints` (header.json, Header.astro) has one bar for each size that changes it, and only the one for the window's size shows: a bar is
+   hidden below its breakpoint (data-from) and from the next bar's (data-until). Hidden, it is not in the page's layout, its tab stops or its landmarks. */
+@layer utilities {
+  @media (width < 37.5rem) {
+    .mo-header[data-from='medium'],
+    .mo-header[data-from='expanded'],
+    .mo-header[data-from='large'],
+    .mo-header[data-from='extraLarge'] {
       display: none;
     }
-    .mo-drawer__page {
-      display: contents;
+  }
+  @media (width < 52.5rem) {
+    .mo-header[data-from='expanded'],
+    .mo-header[data-from='large'],
+    .mo-header[data-from='extraLarge'] {
+      display: none;
+    }
+  }
+  @media (width < 75rem) {
+    .mo-header[data-from='large'],
+    .mo-header[data-from='extraLarge'] {
+      display: none;
+    }
+  }
+  @media (width < 100rem) {
+    .mo-header[data-from='extraLarge'] {
+      display: none;
+    }
+  }
+  @media (width >= 37.5rem) {
+    .mo-header[data-until='medium'] {
+      display: none;
+    }
+  }
+  @media (width >= 52.5rem) {
+    .mo-header[data-until='medium'],
+    .mo-header[data-until='expanded'] {
+      display: none;
+    }
+  }
+  @media (width >= 75rem) {
+    .mo-header[data-until='medium'],
+    .mo-header[data-until='expanded'],
+    .mo-header[data-until='large'] {
+      display: none;
+    }
+  }
+  @media (width >= 100rem) {
+    .mo-header[data-until='medium'],
+    .mo-header[data-until='expanded'],
+    .mo-header[data-until='large'],
+    .mo-header[data-until='extraLarge'] {
+      display: none;
     }
   }
 }

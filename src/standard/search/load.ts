@@ -1,0 +1,4 @@
+import type { Load } from '../view';
+import { searchViewOf, type SearchView } from './view';
+
+export const load: Load<SearchView> = async (props) => searchViewOf(props);

@@ -196,6 +196,23 @@ async function checkStartGaps(width, height) {
     return scrollY === 0 || ['sticky', 'fixed'].includes(getComputedStyle(bar).position) || !bar.hasAttribute('data-stuck');
   });
   if (!flatWhenStatic) problems.push(`${label}: the top app bar scrolls away with the page but took its on-scroll state`);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.mouse.move(width / 2, height / 2);
+  if (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 400)) {
+    const away = () =>
+      page.evaluate(() => {
+        const bar = document.querySelector('.mo-top-app-bar');
+        return bar.getBoundingClientRect().top < 0 || getComputedStyle(bar).visibility !== 'visible';
+      });
+    const settles = async (expected) => {
+      for (let i = 0; i < 30 && (await away()) !== expected; i++) await page.waitForTimeout(100);
+      return (await away()) === expected;
+    };
+    await page.mouse.wheel(0, 400);
+    if (!(await settles(true))) problems.push(`${label}: the top app bar stays in place when the page scrolls down, should hide`);
+    await page.mouse.wheel(0, -100);
+    if (!(await settles(false))) problems.push(`${label}: the top app bar does not come back when the page scrolls up a little`);
+  }
   await page.close();
 }
 

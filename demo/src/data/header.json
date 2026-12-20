@@ -1,13 +1,10 @@
 {
-  "button": {
-    "enabled": false,
-    "to": "booking",
-    "phone": true
-  },
-  "search": {
-    "enabled": true,
-    "label": "Search Morpheme"
-  },
+  "text": "<div data-block=\"search\" data-props=\"{&quot;@type&quot;:&quot;SearchAction&quot;,&quot;componentType&quot;:&quot;SearchBar&quot;,&quot;name&quot;:&quot;Search Morpheme&quot;,&quot;target&quot;:&quot;/search/?q={q}&quot;,&quot;query-input&quot;:&quot;required name=q&quot;}\"></div>\n\n<div data-block=\"buttons\" data-props=\"{&quot;items&quot;:[{&quot;to&quot;:&quot;phone&quot;,&quot;kind&quot;:&quot;text&quot;}]}\"></div>",
   "menuSide": "start",
-  "readingProgress": true
+  "readingProgress": true,
+  "breakpoints": {
+    "extraLarge": {
+      "scrollBehavior": "Static"
+    }
+  }
 }

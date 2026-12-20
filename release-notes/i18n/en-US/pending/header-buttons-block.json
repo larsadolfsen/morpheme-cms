@@ -1,0 +1,6 @@
+{
+  "id": "header-buttons-block",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The header's buttons are a Buttons block you edit like any other, with the phone number as a button that leads to Call"
+}

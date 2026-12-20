@@ -1,40 +1,23 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { headerOf, sortedNav } from './header.mjs';
+import { headerBars, headerBlocks, headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
-    button: null,
-    phone: true,
+    componentType: 'SmallAppBar',
+    text: '',
     menuSide: 'start',
-    search: null,
     readingProgress: false,
     scrollBehavior: 'Sticky',
   });
   assert.equal(headerOf({ readingProgress: true }).readingProgress, true);
 });
 
-test('button off', () => {
-  assert.equal(headerOf({ button: { enabled: false, to: 'booking' } }).button, null);
-});
-
-test('button on', () => {
-  assert.deepEqual(headerOf({ button: { enabled: true, to: 'booking', label: 'Book an appointment' } }).button, {
-    to: 'booking',
-    label: 'Book an appointment',
-  });
-});
-
-test('phone number on by default, off when turned off', () => {
-  assert.equal(headerOf({ button: { enabled: true, to: 'booking' } }).phone, true);
-  assert.equal(headerOf({ button: { enabled: false, phone: false } }).phone, false);
-  assert.equal(headerOf({ button: { enabled: true, phone: false, to: 'booking' } }).button?.phone, undefined);
-});
-
-test('search: off by default, on with its hint text or without', () => {
-  assert.equal(headerOf({ search: { enabled: false, label: 'Find' } }).search, null);
-  assert.equal(headerOf({ search: { enabled: true, label: ' Find a page ' } }).search, 'Find a page');
-  assert.equal(headerOf({ search: { enabled: true } }).search, '');
+test('text: the blocks as written, empty when missing or wrong', () => {
+  const text = '<div data-block="buttons" data-props="{}"></div>';
+  assert.equal(headerOf({ text }).text, text);
+  assert.equal(headerOf({}).text, '');
+  assert.equal(headerOf({ text: 5 }).text, '');
 });
 
 test('menu at the end', () => {
@@ -54,14 +37,12 @@ test('wrong menu side', () => {
 
 test('wrong shapes', () => {
   assert.deepEqual(headerOf('x'), {
-    button: null,
-    phone: true,
+    componentType: 'SmallAppBar',
+    text: '',
     menuSide: 'start',
-    search: null,
     readingProgress: false,
     scrollBehavior: 'Sticky',
   });
-  assert.equal(headerOf({ button: 'x' }).button, null);
 });
 
 test('sortedNav sorts the sub-items in Danish order and keeps the items in order', () => {
@@ -89,5 +70,50 @@ test('sortedNav sorts the sub-items in Danish order and keeps the items in order
   assert.deepEqual(
     items[1].children.map((c) => c.label),
     ['\u00d8re', 'Arm', 'Zone'],
+  );
+});
+
+test('headerBlocks: the Search block lines apart from the buttons', () => {
+  const search = '<div data-block="search" data-props="{}"></div>';
+  const buttons = '<div data-block="buttons" data-props="{}"></div>';
+  assert.deepEqual(headerBlocks(`${search}\n\n${buttons}`), { search, searchLabel: '', actions: `\n${buttons}` });
+  assert.deepEqual(headerBlocks(''), { search: '', searchLabel: '', actions: '' });
+});
+
+test('componentType: the four app bars, Small otherwise', () => {
+  assert.equal(headerOf({ componentType: 'LargeFlexibleAppBar' }).componentType, 'LargeFlexibleAppBar');
+  assert.equal(headerOf({ componentType: 'SearchAppBar' }).componentType, 'SearchAppBar');
+  assert.equal(headerOf({ componentType: 'Big' }).componentType, 'SmallAppBar');
+});
+
+test('headerBlocks: the search label is the Search block name', () => {
+  const props = '{&quot;name&quot;:&quot;Find it&quot;,&quot;target&quot;:&quot;/search/?q={q}&quot;}';
+  assert.equal(headerBlocks(`<div data-block="search" data-props="${props}"></div>`).searchLabel, 'Find it');
+});
+
+test('breakpoints: compact is the base, each change adds to the size before, nothing else is a bar', () => {
+  assert.deepEqual(
+    headerBars({ text: 'a' }).map((bar) => [bar.from, bar.until]),
+    [['compact', undefined]],
+  );
+  const bars = headerBars({
+    componentType: 'SmallAppBar',
+    text: 'a',
+    scrollBehavior: 'Static',
+    breakpoints: {
+      expanded: { componentType: 'MediumFlexibleAppBar', menuSide: 'end' },
+      medium: { text: 'b' },
+      large: { componentType: 'MediumFlexibleAppBar' },
+      tablet: { text: 'c' },
+      extraLarge: { text: 'b' },
+    },
+  });
+  assert.deepEqual(
+    bars.map((bar) => [bar.from, bar.until, bar.header.componentType, bar.header.text, bar.header.scrollBehavior, bar.header.menuSide]),
+    [
+      ['compact', 'medium', 'SmallAppBar', 'a', 'Static', 'start'],
+      ['medium', 'expanded', 'SmallAppBar', 'b', 'Static', 'start'],
+      ['expanded', undefined, 'MediumFlexibleAppBar', 'b', 'Static', 'start'],
+    ],
   );
 });
