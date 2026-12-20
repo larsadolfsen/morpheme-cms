@@ -176,6 +176,50 @@
     max-height: none;
     border-radius: 0;
   }
+  .mo-lightbox__item > .mo-carousel__item-mask {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  .mo-lightbox__stage.mo-is-full-screen {
+    --mo-comp-carousel-item-container-shape: 0;
+  }
+  /* The hero layout (from 840 dp wide and in landscape, carouselLayout.ts): the buttons are above and below the items, never over them (M3 Carousel, Accessibility:
+     "Place any buttons above or below the carousel"). */
+  .mo-lightbox:has(.mo-lightbox__stage.mo-is-hero) .mo-lightbox__header {
+    position: relative;
+  }
+  .mo-lightbox__stage.mo-is-hero {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__track {
+    grid-area: 1 / 1 / 2 / -1;
+    height: auto;
+    min-height: 0;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__item {
+    padding-block: 0;
+  }
+  .mo-lightbox__stage.mo-is-hero :is(.mo-lightbox__previous, .mo-lightbox__next, .mo-lightbox__count) {
+    position: static;
+    translate: none;
+    grid-row: 2;
+    align-self: center;
+    padding-block: 0.5rem;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__previous {
+    grid-column: 2;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__count {
+    grid-column: 3;
+    padding-inline: 1rem;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__next {
+    grid-column: 4;
+  }
   /* M3 (Carousel): swipe on touch. The arrows are gone on a compact window, not only faded: they take no focus and no tap (the arrow keys still move). */
   @media (width < 37.5rem) {
     .mo-lightbox__previous,
