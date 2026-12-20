@@ -90,7 +90,6 @@ The editor uses the site's theme. Each person can choose another theme for the e
 
 - The gallery page that `imageOpensIn` set to `gallery` opens, and which other block settings a theme may give a default
 
-
 ## Open questions
 
 None.

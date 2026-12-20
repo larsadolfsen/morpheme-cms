@@ -186,7 +186,6 @@ A gallery of two images, as JSON in the `data` column of its row:
 
 - The gallery page that `imageOpensIn` set to `gallery` opens
 
-
 ## Open questions
 
 None.
