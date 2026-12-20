@@ -50,7 +50,7 @@ A block setting a writer leaves empty takes the theme's default. A theme names i
 { "name": "Material", "imageOpensIn": "gallery" }
 ```
 
-- **`imageOpensIn`:** how a card's or carousel's image opens: `none`, `lightbox`, or `gallery`. The base theme's default is `gallery`
+- **`imageOpensIn`:** how a card's or carousel's image opens: `none`, `lightbox`, `gallery`, or `link`. The base theme's default is `gallery`
 - **A writer's choice wins:** a block that sets its own `imageOpensIn` keeps it, in every theme
 - **Fallback:** when a block's `imageOpensIn` names a way the theme doesn't provide, the image opens the gallery page
 - **Only what it provides:** a theme's default names only a way the theme provides itself, like a theme's own lightbox. An app's block follows the same rule
