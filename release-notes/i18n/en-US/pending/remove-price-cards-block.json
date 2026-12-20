@@ -1,0 +1,6 @@
+{
+  "id": "remove-price-cards-block",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The Price cards block is gone. A page that still has one shows nothing there, so show plans as Cards instead, without the highlight, badge and points list."
+}
