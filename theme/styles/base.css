@@ -8,7 +8,7 @@
    the order their rules had in the file ui.css was before the split (docs/theme-css-split.md); and the standard blocks of the editor, in this
    site's design (their variables below). */
 @import './ui.css';
-/* The cards (Card, the Cards and Price cards blocks), the card grid and the Carousel. */
+/* The cards (Card, the Cards block), the card grid and the Carousel. */
 @import './cards.css';
 @import './type.css';
 @import './elevation.css';

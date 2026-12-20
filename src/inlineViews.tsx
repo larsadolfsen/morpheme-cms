@@ -10,7 +10,6 @@ import InlineVideo from './InlineVideo';
 import InlineSteps from './InlineSteps';
 import InlineExpand from './InlineExpand';
 import InlineButtons from './InlineButtons';
-import InlinePriceCards from './InlinePriceCards';
 import InlinePosts from './InlinePosts';
 import InlineImageGrid from './InlineImageGrid';
 import type { Change, Focus, Item } from './InlineItems';
@@ -42,7 +41,6 @@ export const inlineViews: Record<string, ComponentType<InlineViewProps>> = {
   steps: InlineSteps,
   expand: InlineExpand,
   buttons: InlineButtons,
-  pricecards: InlinePriceCards,
   posts: InlinePosts,
   imagegrid: InlineImageGrid,
 };

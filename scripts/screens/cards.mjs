@@ -740,7 +740,6 @@ async function checkCardGutter(width, height) {
   const cardGap = 8;
   const pages = [
     ['Cards', 'cards', 'ul.mo-block-cards', true],
-    ['Price cards', 'price-cards', '.mo-block-pricecards__plans-list', true],
     ['Image grid', 'image-grid', '.mo-staggered-grid', false],
   ];
   for (const [name, slug, selector, hasRows] of pages) {
