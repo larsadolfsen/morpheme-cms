@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:net';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { seedSql } from './database-seed.mjs';
 
@@ -65,6 +66,13 @@ export async function checkStarterPages(site, directory) {
     await expect('/nowhere/', 404, 'Page not found');
     const raw = await (await get('/from-database/'))?.text();
     if (raw?.includes('::block')) problems.push('/from-database/ shows a block line as text');
+    const css = join(site, 'dist', '_astro');
+    const built = readdirSync(css)
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => readFileSync(join(css, file), 'utf8'))
+      .join('');
+    if (built.includes(':lang(ae)'))
+      problems.push('the built CSS turned :dir(rtl) into :lang(), which a page without a lang attribute never matches');
     if (problems.length) throw new Error(`The built site's Worker answered wrongly:\n${problems.join('\n')}`);
   } finally {
     worker.kill();
