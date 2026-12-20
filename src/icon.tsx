@@ -36,9 +36,11 @@ const MATERIAL_VIEWBOX = '0 -960 960 960';
 let materialSet: Record<string, string> | undefined = import.meta.env.SSR ? ssrMaterial : undefined;
 let materialLoading: Promise<void> | undefined;
 const loadMaterial = () =>
-  (materialLoading ??= import('./materialIcons').then((m) => {
-    materialSet = m.materialIcons;
-  }));
+  (materialLoading ??= import.meta.env.SSR
+    ? Promise.resolve()
+    : import('./materialIcons').then((m) => {
+        materialSet = m.materialIcons;
+      }));
 const materialLookup = () => (materialSet ? (key: string) => materialSet?.[`${MATERIAL}${key}.svg`] : undefined);
 export function useAllIconNames(wanted: boolean): string[] | undefined {
   const build = () => (materialSet ? materialNames(Object.keys(materialSet)) : undefined);
