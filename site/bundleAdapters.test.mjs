@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -7,6 +7,7 @@ import { test } from 'node:test';
 const site = mkdtempSync(join(tmpdir(), 'site-'));
 mkdirSync(join(site, 'src/data'), { recursive: true });
 writeFileSync(join(site, 'src/data/theme.json'), JSON.stringify({ theme: 'saturn' }));
+symlinkSync(join(process.cwd(), 'node_modules'), join(site, 'node_modules'));
 process.chdir(site);
 const { BUNDLE_ADAPTERS, themePlugin } = await import('./theme.mjs');
 
@@ -47,4 +48,19 @@ test('the Worker takes the text renderer without shiki; the pages made at build 
   assert.equal(await resolution(node, '@morphemecms/cms/lib/inline'), file);
   assert.equal(await resolution(node, '../lib/inline', { environment: 'prerender' }), null);
   assert.equal(await resolution(node, '../lib/inline', { command: 'serve' }), null);
+});
+
+const symbols = async ({ command, environment }) => {
+  const plugin = themePlugin();
+  plugin.config({}, { command });
+  return plugin.load.call({ environment: { name: environment } }, '\0virtual:material-symbols-ssr', { ssr: true });
+};
+
+test('the Worker has none of Material Symbols in its bundle; the pages made at build time and the dev server draw any icon', async () => {
+  assert.equal(await symbols({ command: 'build', environment: 'ssr' }), 'export default {};');
+  assert.match(
+    await symbols({ command: 'build', environment: 'prerender' }),
+    /^export default \{"\/node_modules\/@material-symbols\/svg-400\/outlined\/10k-fill\.svg"/,
+  );
+  assert.match(await symbols({ command: 'serve', environment: 'ssr' }), /outlined\/10k-fill\.svg/);
 });

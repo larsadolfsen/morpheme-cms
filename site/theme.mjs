@@ -418,7 +418,7 @@ export function themePlugin() {
     },
     load(id, options) {
       if (id === MATERIAL_ALL_ID) return materialModule();
-      if (id === MATERIAL_SSR_ID) return materialSsrModule(options?.ssr);
+      if (id === MATERIAL_SSR_ID) return materialSsrModule(options?.ssr && !(building && this.environment.name === 'ssr'));
       if (id === '\0' + THEME_ICONS) return themeIconsModule(icons);
       if (id === '\0' + THEME_COVERAGE) return coverageModule(activeTheme());
       if (id === '\0' + SITE_FACTS) return `export default ${JSON.stringify(reduceFacts(detectFacts(process.cwd())))};`;
