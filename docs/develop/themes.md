@@ -28,6 +28,25 @@ A theme is a folder, `src/themes/<id>/`, and the folder's name is the theme's id
 
 A theme may also have `icons/` and `templates/`.
 
+## Defaults a theme sets
+
+`theme.json` can also set what a site uses when it has not chosen: `icons`, `motion`, `templates`, and `imageOpensIn`. A default must name something the theme provides, and the theme check fails a theme that names anything else.
+
+| Default | Names | The theme provides |
+| :--- | :--- | :--- |
+| `icons` | An icon pack | A pack in its own `icon-packs/` folder, or one of the system's packs |
+| `motion` | A motion scheme | One of the schemes Morpheme ships |
+| `templates` | Template ids | Template ids Morpheme knows |
+| `imageOpensIn` | What an image does when a visitor opens it | `none`, `link` and `lightbox`. `gallery` once a gallery page exists |
+
+```json
+{ "icons": "material-symbols", "motion": "expressive", "imageOpensIn": "lightbox" }
+```
+
+- **No demand without supply:** a theme never sets a default that depends on something it, or Morpheme, doesn't provide, so a site that picks the theme never meets a setting that does nothing
+- **What provided means:** Morpheme's choice. The theme provides it itself, or Morpheme does
+- **Absent means the base theme's:** a default the theme leaves out is the base theme's default
+
 The tokens a theme changes, in its `styles/global.css`:
 
 ```css
@@ -74,7 +93,8 @@ The editor uses the site's theme. Each person can choose another theme for the e
 
 ## What's missing
 
-None.
+- **The gallery page:** `imageOpensIn` accepts `gallery` only after Morpheme provides a gallery page, so a theme can't set it yet
+- **Apps:** the same rule for what an app requires of a theme or of another app isn't checked yet
 
 ## Open questions
 

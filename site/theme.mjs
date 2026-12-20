@@ -19,6 +19,7 @@ import {
 import { STATEMENT_FILE, statementProblems } from '@morphemecms/cms/lib/accessibility.mjs';
 import { MOTION_SCHEMES } from '@morphemecms/cms/lib/motion-schemes.mjs';
 import { templateProblems } from '@morphemecms/cms/lib/page-template.mjs';
+import { defaultProblems } from '@morphemecms/cms/lib/theme-defaults.mjs';
 import { strayStoreId } from '@morphemecms/cms/lib/storeEntries.mjs';
 import { storeImportProblems } from './storeTheme.mjs';
 import { coverageModule } from './themeCoverageFiles.mjs';
@@ -313,6 +314,7 @@ export function themeProblems(theme) {
         `${themeFolder(theme)}/theme.json: "motion" is the motion scheme the theme uses when none is chosen: ${MOTION_SCHEMES.map((s) => `"${s}"`).join(', ')}.`,
       );
     for (const p of templateProblems(manifest.templates)) problems.push(`${themeFolder(theme)}/theme.json: ${p}`);
+    for (const p of defaultProblems(manifest)) problems.push(`${themeFolder(theme)}/theme.json: ${p}`);
     problems.push(
       ...declarationProblems({
         license: manifest.license,
