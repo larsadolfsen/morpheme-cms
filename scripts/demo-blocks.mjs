@@ -111,7 +111,6 @@ export const blockPages = {
   tabs: { title: 'Tabs', kind: 'basic', types: ['tabs'], via: '@theme/ui/Tabs' },
   tables: { title: 'Tables', kind: 'basic', types: ['table', 'cookies'], via: '<table' },
   testimonials: { title: 'Testimonials', kind: 'special', types: ['testimonials'] },
-  'price-cards': { title: 'Price cards', kind: 'special', types: ['pricecards'] },
   'blog-posts': { title: 'Blog posts', kind: 'special', types: ['posts'] },
   'image-grid': { title: 'Image grid', kind: 'special', types: ['imagegrid'] },
   video: { title: 'Video', kind: 'special', types: ['video'] },

@@ -37,10 +37,6 @@ Body text on surface keeps its contrast, with a [link](/about/) and `inline code
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Price cards on surface
-
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Surface&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
-
 ### Testimonials on surface
 
 <p class="mo-type-body-large">Quotes on Surface</p>
@@ -80,10 +76,6 @@ Body text on primary container keeps its contrast, with a [link](/about/) and `i
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Primary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Primary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Price cards on primary container
-
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Primary container&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
-
 ### Testimonials on primary container
 
 <p class="mo-type-body-large">Quotes on Primary container</p>
@@ -120,10 +112,6 @@ Body text on secondary container keeps its contrast, with a [link](/about/) and 
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Secondary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Secondary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Price cards on secondary container
-
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Secondary container&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
-
 ### Testimonials on secondary container
 
 <p class="mo-type-body-large">Quotes on Secondary container</p>
@@ -159,10 +147,6 @@ Body text on tertiary container keeps its contrast, with a [link](/about/) and `
 ### List on tertiary container
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Tertiary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Tertiary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
-
-### Price cards on tertiary container
-
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Tertiary container&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
 
 ### Testimonials on tertiary container
 
@@ -466,10 +450,6 @@ Body text on image keeps its contrast, with a [link](/about/) and `inline code`.
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Price cards on image
-
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Image&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
-
 ### Testimonials on image
 
 <p class="mo-type-body-large">Quotes on Image</p>
@@ -505,10 +485,6 @@ Body text on surface with image keeps its contrast, with a [link](/about/) and `
 ### List on surface with image
 
 <div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface with image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface with image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
-
-### Price cards on surface with image
-
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Surface with image&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
 
 ### Testimonials on surface with image
 
