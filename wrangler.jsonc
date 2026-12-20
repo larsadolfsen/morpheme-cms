@@ -25,8 +25,11 @@
   "kv_namespaces": [{ "binding": "NOT_FOUND", "id": "a944a708b0c1494d87f93d0f4e07e106" }],
   // CONTENT: the demo's pages that are not files (`npm run demo:seed` writes the SQL that fills it), by its id.
   "d1_databases": [{ "binding": "CONTENT", "database_id": "0e209a14-e461-49b4-aa83-b43284e58e64" }],
-  // Builds of other branches than main run `wrangler preview`, which needs this block.
-  "previews": {},
+  // Builds of other branches than main run `wrangler preview`, which needs this block. A Preview inherits no bindings, so CONTENT is
+  // bound again, to the same database: the Previews only read it (the pages of the starter's route), and nothing writes to it yet.
+  "previews": {
+    "d1_databases": [{ "binding": "CONTENT", "database_id": "0e209a14-e461-49b4-aa83-b43284e58e64" }],
+  },
   // Cloudflare's builds of other branches have no build command of their own, so wrangler builds the demo first.
   "build": {
     "command": "npm run build",
