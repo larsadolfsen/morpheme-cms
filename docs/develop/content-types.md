@@ -362,7 +362,7 @@ A price is in the `offers` of an `item` whose type takes them, like `Product`, `
 - **`priceSpecification.unitText`:** the unit, like `per month`
 - **Format:** the site formats the price for the reader
 
-A component without a place for the price keeps it but doesn't show it. A card never shows a price.
+A component without a place for the price keeps it but doesn't show it. A card shows the price in its secondary line, after the subhead.
 
 ## Read more
 
