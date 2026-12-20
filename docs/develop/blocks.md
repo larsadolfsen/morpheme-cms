@@ -154,7 +154,7 @@ A block that shows the posts tagged `vegan` instead:
 - **Same components:** it switches to any other component, just like a block with stored entries
 - **Only what it shows:** the site reads only the fields a list shows from the entries' rows, with SQL
 - **A setting, not a kind:** the block keeps its `componentType` and its place, and switching to Static brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
-- **Any block:** a block that isn't an entries block, like a video, a form, or a special block, has the same setting. When `entryMode` is `dynamic`, its `source` names the document the block reads its fields from, and every field the document doesn't have stays as the block stores it
+- **Any block that shows shared data:** a block that isn't an entries block, like a video or a form, has the same setting. When `entryMode` is `dynamic`, its `source` names the document it reads its fields from, and every field the document doesn't have stays as the block stores it. See [What a block reads](#what-a-block-reads)
 - **Built from the page:** [breadcrumbs](content-types.md#breadcrumbs) are dynamic by nature, because the site builds them from the page's address, so their Dynamic setting is on and fixed
 - **In a template:** a dynamic block in a [template](templates.md) reads from the page that shows it, so one template works on every page
 
@@ -173,6 +173,20 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
 
 A block whose `page:` or `site:` source gives no entries shows nothing, not even its heading.
+
+### What a block reads
+
+A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry:
+
+| Block | Reads | Fields it takes from the document |
+| :--- | :--- | :--- |
+| Entries, including a gallery of images | A content type, a collection, or `site:media` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, `name` as the caption, `description` as the alt text, and `creditText` |
+| Video | One `VideoObject` | `embedUrl` or `contentUrl`, `thumbnailUrl` as the poster, `name`, `description` as the caption, and `duration` |
+| Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
+| Single image | One `ImageObject` | The same fields as an image in a gallery |
+| Blog | The blog's posts | The same as an entries block over `/blog/` |
+
+A text block has no fields, and a tool, like the cookie banner, keeps an app's settings, which aren't content, so neither has the setting.
 
 ## Where a block may go
 
@@ -202,7 +216,7 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 
 ## What's missing
 
-- Which `source` values a block that isn't an entries block takes, and which of its fields they fill
+- Whether the cookie banner and other tools should have the setting, which this page leaves out
 - Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 
 ## Open questions
