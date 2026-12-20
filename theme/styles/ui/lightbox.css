@@ -74,6 +74,9 @@
     /* A zoomed image is cut at its slide, so it neither covers the next image nor makes the track scroll. */
     overflow: clip;
   }
+  .mo-lightbox__item.mo-carousel__item > * {
+    flex: 0 1 auto;
+  }
   .mo-lightbox__figure {
     display: flex;
     flex-direction: column;
