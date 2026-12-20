@@ -210,7 +210,16 @@ const [
   { handlePlan, paidFrom },
   { publishScheduled },
   { handleAutosave, sweepAutosaves },
-] = await workerModules('editor-github.js', 'github.js', 'r2-status.js', 'plan-status.js', 'publish.js', 'autosave.js');
+  { handleContent },
+] = await workerModules(
+  'editor-github.js',
+  'github.js',
+  'r2-status.js',
+  'plan-status.js',
+  'publish.js',
+  'autosave.js',
+  'editor-content.js',
+);
 
 function memoryBucket() {
   const objects = new Map();
@@ -270,12 +279,12 @@ globalThis.fetch = async (input, init = {}) => {
       : Response.json({ success: false, errors: [{ code: 10006, message: 'The specified bucket does not exist.' }] }, { status: 404 });
   if (url === 'https://api.cloudflare.com/client/v4/accounts/account/subscriptions')
     return Response.json(subscriptions[1], { status: subscriptions[0] });
-  if (!url.startsWith('/api/github/')) return new Response(null, { status: 404 });
+  if (!url.startsWith('/api/github/') && !url.startsWith('/api/content/')) return new Response(null, { status: 404 });
   const request = new Request(`https://editor.example${url}`, {
     ...init,
     headers: { ...init.headers, cookie: 'editor_session=token', 'sec-fetch-site': 'same-origin' },
   });
-  return handleGitHub(request, env, ctx);
+  return url.startsWith('/api/content/') ? handleContent(request, env, ctx) : handleGitHub(request, env, ctx);
 };
 
 const bundle = join(WORK, 'github.mjs');

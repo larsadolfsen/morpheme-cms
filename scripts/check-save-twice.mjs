@@ -129,6 +129,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     );
   }
   page.on('pageerror', (e) => console.log('pageerror', e.message));
+  await page.route(`${site}/api/content/**`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ token: '' }) }));
   await page.route(`${site}/api/github/**`, (r) => {
     const route = new URL(r.request().url()).pathname.slice('/api/github/'.length);
     const body = JSON.parse(r.request().postData() || '{}');
