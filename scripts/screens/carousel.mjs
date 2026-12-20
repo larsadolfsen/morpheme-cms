@@ -744,12 +744,11 @@ async function checkLightboxRadius(kind, width, height) {
   await page.close();
 }
 
-async function checkLightboxLayout(kind, width, height, layout) {
+async function checkLightboxLayout(kind, width, height) {
   const label = `${width}x${height} ${kind} lightbox layout`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'reduce' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  await page.waitForTimeout(800);
   const block =
     kind === 'imagegrid'
       ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
@@ -763,7 +762,7 @@ async function checkLightboxLayout(kind, width, height, layout) {
     kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
   await tapper.click();
   const dialog = block.locator('dialog[data-lightbox]').first();
-  await page.waitForTimeout(1500);
+  await dialog.waitFor({ state: 'visible' });
   const seen = await dialog.evaluate((d) => {
     const box = (el) => {
       const r = el?.getBoundingClientRect();
@@ -773,7 +772,7 @@ async function checkLightboxLayout(kind, width, height, layout) {
     return {
       open: d.open,
       dialog: box(d),
-      layout: ['full-screen', 'hero'].find((name) => stage.classList.contains(`mo-is-${name}`)) ?? '',
+      fullScreen: stage.classList.contains('mo-is-full-screen'),
       track: box(d.querySelector('[data-lightbox-track]')),
       items: [...d.querySelectorAll('.mo-lightbox__item')].map(box),
       header: box(d.querySelector('.mo-lightbox__header')),
@@ -787,22 +786,20 @@ async function checkLightboxLayout(kind, width, height, layout) {
     const near = (a, b) => Math.abs(a - b) <= 1;
     if (!(near(seen.dialog.width, width) && near(seen.dialog.height, height)))
       problems.push(`${label}: the lightbox is ${seen.dialog.width}x${seen.dialog.height}, not the whole window`);
-    if (seen.layout !== layout) problems.push(`${label}: the lightbox is the "${seen.layout}" layout, not "${layout}"`);
+    if (!seen.fullScreen) problems.push(`${label}: the lightbox is not the carousel's full-screen layout`);
     if (seen.overflowX !== 'auto' || !seen.snap.includes('mandatory'))
       problems.push(`${label}: the track does not snap (${seen.overflowX}, ${seen.snap})`);
-    if (layout === 'full-screen') {
-      const shown = seen.items.filter((item) => item.left < width - 1 && item.right > 1);
-      if (shown.length !== 1) problems.push(`${label}: ${shown.length} items are in view, not one`);
-      else if (!(near(shown[0].width, width) && near(shown[0].left, 0)))
-        problems.push(`${label}: the item is ${shown[0].width}px wide at ${shown[0].left}px, not edge to edge`);
-    }
+    const shown = seen.items.filter((item) => item.left < width - 1 && item.right > 1);
+    if (shown.length !== 1) problems.push(`${label}: ${shown.length} items are in view, not one`);
+    else if (!(near(shown[0].width, width) && near(shown[0].left, 0)))
+      problems.push(`${label}: the item is ${shown[0].width}px wide at ${shown[0].left}px, not edge to edge`);
     for (const [name, part] of [
       ['header', seen.header],
       ['count', seen.count],
     ]) {
       const inside =
         part && seen.track && part.top >= seen.track.top - 1 && part.bottom <= seen.track.bottom + 1 && part.left >= seen.track.left - 1;
-      if (layout === 'full-screen' && !inside) problems.push(`${label}: the ${name} is not on top of the item`);
+      if (!inside) problems.push(`${label}: the ${name} is not on top of the item`);
     }
   }
   await page.close();
@@ -4622,8 +4619,10 @@ export function register(unit) {
   for (const kind of ['carousel', 'imagegrid']) {
     unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
     unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
-    unit(`checkLightboxLayout ${kind} 390`, () => checkLightboxLayout(kind, 390, 844, 'full-screen'));
-    unit(`checkLightboxLayout ${kind} 800`, () => checkLightboxLayout(kind, 800, 1100, 'full-screen'));
+    unit(`checkLightboxLayout ${kind} 390`, () => checkLightboxLayout(kind, 390, 844));
+    unit(`checkLightboxLayout ${kind} 800`, () => checkLightboxLayout(kind, 800, 1100));
+    unit(`checkLightboxLayout ${kind} 1280`, () => checkLightboxLayout(kind, 1280, 900));
+    unit(`checkLightboxLayout ${kind} landscape`, () => checkLightboxLayout(kind, 844, 390));
     unit(`checkLightboxPageStays ${kind} 390`, () => checkLightboxPageStays(kind, 390, 800));
     unit(`checkLightboxPageStays ${kind} 1280`, () => checkLightboxPageStays(kind, 1280, 900));
     unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
