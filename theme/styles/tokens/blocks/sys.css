@@ -51,7 +51,6 @@
     --mo-sys-motion-ease, --mo-sys-motion-ease-quick   the default spatial and effects curves alone, for a duration of one's own
   Without them (a page without Base.astro's <head>), the values below: the standard scheme's lengths with Material's
   standard curve.
-
 */
 :where(:root) {
   --mo-comp-block-text: var(--mo-sys-color-on-surface);
