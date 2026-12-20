@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { replace, up } from './nav';
 import { moveRedirects, REDIRECTS } from './addresses';
 import { changesOf, flatten, readAll, REDIRECT_FILES } from './redirectData';
@@ -28,7 +28,7 @@ import Tooltip from '@theme/ui/Tooltip';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
-import TextField from '@theme/ui/TextField';
+import EditableTitle from './editor/blocks/EditableTitle';
 import Checkbox from '@theme/ui/Checkbox';
 import type { Env } from './App';
 import type { RepoFile } from './github';
@@ -788,44 +788,24 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           rename(src);
         }}
       >
-        <TextField
+        <EditableTitle
           id="media-name"
           label={t.media.name}
           suffix={endingOf(src)}
-          autoComplete="off"
-          {...(editing
-            ? { value: name, autoFocus: true, onChange: (e: ChangeEvent<HTMLInputElement>) => setName(e.target.value) }
-            : { value: stemOf(src), readOnly: true })}
-          trailing={
-            editing ? (
-              <>
-                <Tooltip text={t.common.cancel}>
-                  <IconButton
-                    icon="close"
-                    label={t.common.cancel}
-                    onClick={() => {
-                      setName(stemOf(src));
-                      setEditing(false);
-                    }}
-                  />
-                </Tooltip>
-                <Tooltip text={t.media.saveName}>
-                  <IconButton
-                    type="submit"
-                    icon="check"
-                    label={t.media.saveName}
-                    kind="filled"
-                    busy={renaming}
-                    disabled={renaming || name === stemOf(src) || !slugify(name) || slugify(name) === stemOf(src)}
-                  />
-                </Tooltip>
-              </>
-            ) : code && !code.includes(src) ? (
-              <Tooltip text={t.media.kinds[kindOf(src)].rename}>
-                <IconButton icon="edit" label={t.media.kinds[kindOf(src)].rename} onClick={() => setEditing(true)} />
-              </Tooltip>
-            ) : undefined
-          }
+          value={stemOf(src)}
+          editing={editing}
+          draft={name}
+          busy={renaming}
+          commitDisabled={name === stemOf(src) || !slugify(name) || slugify(name) === stemOf(src)}
+          editLabel={t.media.kinds[kindOf(src)].rename}
+          cancelLabel={t.common.cancel}
+          commitLabel={t.media.saveName}
+          onDraftChange={setName}
+          onEdit={code && !code.includes(src) ? () => setEditing(true) : undefined}
+          onCancel={() => {
+            setName(stemOf(src));
+            setEditing(false);
+          }}
         />
         {editing && name !== stemOf(src) && slugify(name) && slugify(name) !== name && (
           <SupportingText className="mo-editor-media-saved-as">{t.media.savedAs(`${slugify(name)}${endingOf(src)}`)}</SupportingText>
