@@ -334,7 +334,7 @@
           transition-property: scale, opacity, visibility;
           transition-duration: var(--mo-sys-motion-duration-short4);
           transition-timing-function: var(--mo-sys-motion-easing-standard-accelerate);
-          transition-delay: var(--mo-sys-motion-spring-fast-effects-duration);
+          transition-delay: 0s;
         }
       }
     }
