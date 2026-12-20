@@ -20,11 +20,11 @@ Components: navigation rail.
 
 ## Lightbox
 
-Components: card, carousel.
+Components: card, carousel, full-screen dialog.
 
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
-| No lightbox or image viewer. The full-screen carousel layout is a carousel in the page, not opened from an item ([guidelines](https://m3.material.io/components/carousel/guidelines)) | A modal dialog opened from a card or carousel image with `lightbox: true`, drawn as the full-screen carousel layout (one edge-to-edge item, snap-scrolling), with a close icon button, previous and next icon buttons, a count, and zoom | Galleries are a common pattern on sites, and the parts are Material 3's: the full-screen carousel layout and icon buttons. Lars, 2026-12-20: "It should open in full screen carousel layout." and "Yes, let's go with both." (a lightbox as a modal dialog, drawn as that layout) |
+| No lightbox or image viewer | A full-screen dialog opened from a card or carousel image with `lightbox: true`, with a close icon button, previous and next icon buttons, and a count | Galleries are a common pattern on sites, and the parts are Material 3's: the full-screen dialog and icon buttons |
 
 ## Tabs in the navigation rail
 
