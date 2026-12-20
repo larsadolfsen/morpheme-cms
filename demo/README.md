@@ -11,7 +11,7 @@ and `colors.ts`, and the logo, the icons and the images (`public/`). The demo ha
 
 ## On Cloudflare
 
-The demo is built as a site from the starter has it, with the Cloudflare adapter, so the demo's Worker draws the pages that are not files from its D1 database, `CONTENT` (the id is in `wrangler.jsonc`). The database starts empty, and one page, `/from-the-database/`, is put in it by hand, once:
+The demo is built as a site from the starter has it, with the Cloudflare adapter, so the demo's Worker draws the pages that are not files from its D1 database, `CONTENT` (the id is in `wrangler.jsonc`). The database starts empty, and one page, `/from-the-database/`, and the demo's own globals (site, business, header, menus and footer, made from `src/data` by the same code as `morpheme import globals`) are put in it by hand, once:
 
 1. `npm run demo:seed` writes the SQL for it to `.morpheme/demo/seed.sql`
 2. `npx wrangler d1 execute CONTENT --remote --config wrangler.jsonc --file .morpheme/demo/seed.sql` runs it on the demo's database. It creates the tables if they are missing, and running it again puts the same rows back
