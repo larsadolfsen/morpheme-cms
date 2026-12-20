@@ -786,6 +786,10 @@
   }
 }
 
+.mo-editor-top-bar-slot {
+  display: contents;
+}
+
 /* The block dialog's standard side sheet (.mo-editor-side-sheet: BlockDialog.tsx, not modal, from expanded) stands at the window's
    end edge from the top of the window to its bottom (M3), with its divider the whole height. BlockDialog.tsx sets
    [data-side-panel] on the root while it is open: the top bar (.mo-editor-top-bar-slot, topBarSlot.tsx) ends at the sheet's
@@ -828,8 +832,8 @@
   .mo-editor-side-sheet:dir(rtl) {
     inset: 0 auto 0 0;
   }
-  :root[data-side-panel] .mo-editor-top-bar-slot {
-    padding-inline-end: var(--mo-comp-side-panel-width);
+  :root[data-side-panel] .mo-editor-app-bar-inset {
+    margin-inline-end: var(--mo-comp-side-panel-width);
   }
 }
 

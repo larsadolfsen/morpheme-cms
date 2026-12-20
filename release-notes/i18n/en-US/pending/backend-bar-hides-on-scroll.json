@@ -1,0 +1,6 @@
+{
+  "id": "backend-bar-hides-on-scroll",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The editor's top bar hides while you scroll down and comes back when you scroll up, in browsers that support it, except on the page editor"
+}
