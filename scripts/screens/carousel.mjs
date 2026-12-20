@@ -969,7 +969,7 @@ async function checkLightboxLateral(kind, width, height, rtl) {
         return {
           count: d.querySelector('[data-lightbox-count]')?.textContent ?? '',
           left: track.scrollLeft,
-          width: track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0),
+          width: Math.abs(track.children[1].offsetLeft - track.children[0].offsetLeft),
           total: track.children.length,
           name: getComputedStyle(track).viewTransitionName,
           previous: !go('[data-lightbox-previous]')?.disabled,
@@ -1176,8 +1176,8 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
   const read = () =>
     dialog.evaluate((d) => {
       const track = d.querySelector('[data-lightbox-track]');
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + gap));
+      const stride = Math.abs(track.children[1].offsetLeft - track.children[0].offsetLeft);
+      const at = Math.round(Math.abs(track.scrollLeft) / stride);
       const image = track.children[at]?.querySelector('.mo-lightbox__image');
       const box = image?.getBoundingClientRect();
       const drawn = (rect) => {
@@ -1551,7 +1551,7 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
     const look = () =>
       dialog.evaluate((d) => {
         const track = d.querySelector('[data-lightbox-track]');
-        const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)));
+        const at = Math.round(Math.abs(track.scrollLeft) / Math.abs(track.children[1].offsetLeft - track.children[0].offsetLeft));
         const image = track.children[at].querySelector('.mo-lightbox__image');
         return {
           source: image.currentSrc,
