@@ -92,6 +92,47 @@ async function checkHeaderScrollBehavior(width, height) {
   await page.close();
 }
 
+async function checkHeaderBreakpoints(width, height, from) {
+  const label = `${width}px header breakpoints`;
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await animationsSettled(page);
+  const seen = await page.evaluate(() => {
+    const bars = [...document.querySelectorAll('header[data-header]')];
+    const shown = bars.filter((bar) => getComputedStyle(bar).display !== 'none');
+    const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+    const hidden = bars.filter((bar) => !shown.includes(bar));
+    return {
+      bars: bars.length,
+      shown: shown.map((bar) => bar.dataset.from),
+      duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
+      hiddenStops: hidden.flatMap((bar) => [...bar.querySelectorAll('a[href], button')].filter((el) => el.getClientRects().length > 0))
+        .length,
+      top: shown[0]?.getBoundingClientRect().top,
+      below: document.querySelector('main')?.getBoundingClientRect().top - (shown[0]?.getBoundingClientRect().bottom ?? 0),
+    };
+  });
+  if (seen.bars < 2) problems.push(`${label}: the demo's breakpoints give ${seen.bars} header bars, should be 2`);
+  if (seen.shown.join() !== from) problems.push(`${label}: the bar for ${seen.shown.join() || 'no size'} shows, should be ${from}`);
+  if (seen.duplicateIds.length) problems.push(`${label}: ids used twice: ${[...new Set(seen.duplicateIds)].join(', ')}`);
+  if (seen.hiddenStops) problems.push(`${label}: a hidden bar has ${seen.hiddenStops} links or buttons that can be reached`);
+  if (seen.top !== 0 || seen.below < 0)
+    problems.push(`${label}: the shown bar is ${seen.top}px from the top and the page starts ${seen.below}px below it`);
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(800);
+  const away = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('header[data-header]')].find((bar) => getComputedStyle(bar).display !== 'none').getBoundingClientRect()
+        .top < 0,
+  );
+  const behavior = from === 'extraLarge' ? 'Static' : 'Sticky';
+  if (away !== (behavior === 'Static'))
+    problems.push(`${label}: ${behavior} after scrolling down: the shown bar is ${away ? 'away' : 'in place'}`);
+  await page.close();
+}
+
 async function checkHints() {
   for (const scheme of ['light', 'dark']) {
     for (const width of [360, 1280]) {
@@ -341,6 +382,12 @@ export function register(unit) {
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
   unit('checkHeaderScrollBehavior 390', () => checkHeaderScrollBehavior(390, 800));
   unit('checkHeaderScrollBehavior 1280', () => checkHeaderScrollBehavior(1280, 800));
+  for (const [width, from] of [
+    [390, 'compact'],
+    [1280, 'compact'],
+    [1700, 'extraLarge'],
+  ])
+    unit(`checkHeaderBreakpoints ${width}`, () => checkHeaderBreakpoints(width, 800, from));
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));

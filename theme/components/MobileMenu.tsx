@@ -25,6 +25,7 @@ export default function MobileMenu({
   items,
   current,
   side = 'start',
+  idPrefix = '',
   children,
   name,
   role,
@@ -33,6 +34,7 @@ export default function MobileMenu({
   items: Item[];
   current: string;
   side?: 'start' | 'end';
+  idPrefix?: string;
   children?: ReactNode;
   name: string;
   role: string;
@@ -77,13 +79,13 @@ export default function MobileMenu({
         label={texts.open}
         onClick={show}
         aria-expanded={open}
-        aria-controls={shown ? 'navigation-drawer' : undefined}
+        aria-controls={shown ? `${idPrefix}navigation-drawer` : undefined}
       />
 
       {shown && (
         <dialog
           ref={dialog}
-          id="navigation-drawer"
+          id={`${idPrefix}navigation-drawer`}
           aria-label={texts.drawer}
           className={[navigationDrawerDialogClass, navigationDrawerBleedClass, 'mo-drawer', side === 'end' && navigationDrawerEndClass]
             .filter(Boolean)
@@ -125,7 +127,7 @@ export default function MobileMenu({
                           <NavigationDrawerItem
                             trailing="keyboard_arrow_down"
                             aria-expanded={expanded === item.href}
-                            aria-controls={`sub-${item.href}`}
+                            aria-controls={`${idPrefix}sub-${item.href}`}
                             onClick={() => setExpanded(expanded === item.href ? null : item.href)}
                           >
                             {item.label}
@@ -139,7 +141,7 @@ export default function MobileMenu({
                       <AnimatePresence initial={false}>
                         {item.children && expanded === item.href && (
                           <motion.ul
-                            id={`sub-${item.href}`}
+                            id={`${idPrefix}sub-${item.href}`}
                             className="mo-drawer__subitems"
                             initial={reduce ? false : { height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1, transition: spring.enter }}
