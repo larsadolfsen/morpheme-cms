@@ -100,6 +100,7 @@ A card reads the entry's `ListItem` and its `item`. See [Data model](../../devel
 | `name` | `item` | The headline |
 | `disambiguatingDescription` | `item` | The subhead |
 | `description` | `item` | The supporting text, cut off after the block's `supportingTextLines` |
+| `offers` | `item` | The price, in the secondary line after the subhead, with its currency and unit. An `item` whose type takes no price shows none |
 | `text` | `item` | The detail view's content. A card with a `text` opens it |
 | `image` | `item` | The media: a thumbnail or the full image, as the block's `cardMedia` says. See [Breakpoints](../../foundations/layout/breakpoints/overview.md#block-breakpoints) |
 | `video` | `item` | The media |
@@ -112,7 +113,6 @@ A card reads the entry's `ListItem` and its `item`. See [Data model](../../devel
 
 A card never drops data it doesn't show:
 
-- It keeps the `item`'s price without showing it
 - A card with a `url` keeps its buttons without showing them, because the whole card is one link
 - In a block with `moreText`, a card with a `url` shows a text button with that label
 - The supporting text keeps every line of `description` when it's cut off. Only what shows on the card changes
