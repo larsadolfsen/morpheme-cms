@@ -69,6 +69,7 @@ All quotes tagged `editing` as outlined cards, as JSON in the `data` column of t
   "@type": "ItemList",
   "@id": "b2w6",
   "componentType": "OutlinedCard",
+  "entryMode": "dynamic",
   "source": "/testimonials/",
   "filter": {
     "match": "any",

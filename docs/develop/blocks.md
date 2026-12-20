@@ -64,7 +64,8 @@ Only Entries blocks change into one another:
 | `breakpoints` | Changes from a breakpoint upward, like another `componentType` on wider screens |
 | `url` | A path to a page with all the entries |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Make a block dynamic](#make-a-block-dynamic) |
+| `entryMode` | Which entries the block reads: `static`, its own `itemListElement`, or `dynamic`, the `source`. Without it, `static`. See [Make a block dynamic](#make-a-block-dynamic) |
+| `source` | Where the site reads the entries from, like `/blog/`, when `entryMode` is `dynamic` |
 | `numberOfItems` | How many entries the site reads from the `source` |
 
 A block stores no heading or intro of its own. You write them as the page's own text, right above the block, and the site names the list for screen readers from that heading with `aria-labelledby`.
@@ -120,12 +121,13 @@ Each component shows the parts of an entry in its own places. A `-` means the co
 
 ## Make a block dynamic
 
-Dynamic isn't a block of its own. It's a setting that every block has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `source`, which reads its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags), instead of storing them. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+Dynamic isn't a block of its own. It's a setting that every block has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `entryMode` to `dynamic`, so it reads its `source`, which gives its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags). A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {
   "@type": "ItemList",
   "componentType": "FilledCard",
+  "entryMode": "dynamic",
   "source": "/blog/",
   "numberOfItems": 3,
   "itemListOrder": "https://schema.org/ItemListOrderDescending"
@@ -138,6 +140,7 @@ A block that shows the posts tagged `vegan` instead:
 {
   "@type": "ItemList",
   "componentType": "FilledCard",
+  "entryMode": "dynamic",
   "source": "/blog/",
   "filter": { "match": "all", "rules": [{ "field": "keywords", "comparison": "contains", "value": "vegan" }] },
   "numberOfItems": 3
@@ -147,11 +150,11 @@ A block that shows the posts tagged `vegan` instead:
 - **By type:** `source` names the content type, like `/blog/`, so the block shows the entries of that type and no other
 - **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](data.md#storage-contract)
 - **One setting for every block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own
-- **One or the other:** an entries block has either `source` or `itemListElement`, never both
+- **One active:** a block stores its `itemListElement` and its `source`, `filter` and `numberOfItems` together, and `entryMode` says which it reads. Exactly one is active, so switching between Static and Dynamic loses nothing
 - **Same components:** it switches to any other component, just like a block with stored entries
 - **Only what it shows:** the site reads only the fields a list shows from the entries' rows, with SQL
-- **A setting, not a kind:** the block keeps its `componentType` and its place, and turning Dynamic off brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
-- **Any block:** a block that isn't an entries block, like a video, a form, or a special block, has the same setting. Its `source` names the document the block reads its fields from, and every field the document doesn't have stays as the block stores it
+- **A setting, not a kind:** the block keeps its `componentType` and its place, and switching to Static brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
+- **Any block:** a block that isn't an entries block, like a video, a form, or a special block, has the same setting. When `entryMode` is `dynamic`, its `source` names the document the block reads its fields from, and every field the document doesn't have stays as the block stores it
 - **Built from the page:** [breadcrumbs](content-types.md#breadcrumbs) are dynamic by nature, because the site builds them from the page's address, so their Dynamic setting is on and fixed
 - **In a template:** a dynamic block in a [template](templates.md) reads from the page that shows it, so one template works on every page
 
