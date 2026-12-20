@@ -1,16 +1,19 @@
 import { resolve } from 'node:path';
+import { importGlobals } from '../lib/storage/globalsImport.mjs';
 import { openSiteStorage } from '../lib/storage/site.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 
-const [folder, ...rest] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const globals = args[0] === 'globals';
+const [folder = globals ? 'src/data' : undefined, ...rest] = globals ? args.slice(1) : args;
 if (!folder || rest.length) {
-  console.error('Usage: morpheme import <folder>');
+  console.error('Usage: morpheme import <folder>\n       morpheme import globals [folder]');
   process.exit(1);
 }
 const { storage, gateway } = openSiteStorage(process.cwd());
 try {
   await storage.setup();
-  const { count, notes } = await importDocuments(gateway, resolve(folder));
+  const { count, notes } = await (globals ? importGlobals : importDocuments)(gateway, resolve(folder));
   for (const note of notes) console.log(note);
   console.log(`${count} documents saved from ${folder}`);
 } catch (error) {
