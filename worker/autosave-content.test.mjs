@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { before, describe, test } from 'node:test';
+import { workerModules } from '../scripts/worker-modules.mjs';
+import { gatewayStorage } from '../lib/gateway/storage.mjs';
+import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { pageFiles } from '../lib/storage/pageFiles.mjs';
+import { openStorage } from '../lib/storage/storage.mjs';
+import { importDocuments } from '../lib/storage/transfer.mjs';
+
+describe('an autosave of a page in the database is flushed to the database, not to git', () => {
+  let flushText;
+  before(async () => {
+    [{ flushText }] = await workerModules('autosave.js');
+  });
+
+  const site = async () => {
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    const gateway = gatewayStorage(storage);
+    const folder = await mkdtemp(join(tmpdir(), 'morpheme-autosave-'));
+    await mkdir(join(folder, 'pages'));
+    await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
+    await writeFile(join(folder, 'pages', 'soon.md'), '---\ntitle: Soon\nstatus: draft\npath: /soon/\n---\n\nLater\n');
+    await importDocuments(gateway, folder);
+    return pageFiles(gateway, { writer: { kind: 'account', id: 'autosave' } });
+  };
+  const flush = (pages, path, text, id = 'waiting', opts) => flushText({}, {}, path, id, text, 'token', opts, pages);
+  const about = 'src/content/pages/about.md';
+
+  test('the edits of a published page become its waiting version, and the same edits again are the same', async () => {
+    const pages = await site();
+    const [live] = await pages.get([about]);
+    assert.equal((await flush(pages, about, live.text.replace('Hello', 'Hello again'))).result, 'committed');
+    const [waiting] = await pages.get(['src/drafts/pages/about.md']);
+    assert.match(waiting.text, /Hello again/);
+    assert.equal((await pages.get([about]))[0].text, live.text);
+    assert.equal((await flush(pages, about, waiting.text)).result, 'same');
+    assert.equal((await flush(pages, about, live.text)).result, 'same');
+  });
+
+  test('a page that was never published is changed in place, as a draft', async () => {
+    const pages = await site();
+    const soon = 'src/content/pages/soon.md';
+    const [file] = await pages.get([soon]);
+    assert.equal((await flush(pages, soon, file.text.replace('Later', 'Much later'))).result, 'committed');
+    const [after] = await pages.get([soon]);
+    assert.match(after.text, /Much later/);
+    assert.match(after.text, /status: draft/);
+  });
+
+  test('an autosave the database cannot hold stays where it is, and a named version is not kept in the database', async () => {
+    const pages = await site();
+    const [live] = await pages.get([about]);
+    assert.equal((await flush(pages, about, `${live.text}\n<div data-block="posts"></div>\n`)).result, 'moved');
+    assert.equal((await flush(pages, about, live.text, 'spring')).result, 'moved');
+    assert.equal((await pages.get(['src/drafts/pages/about.md'])).length, 0);
+  });
+});
