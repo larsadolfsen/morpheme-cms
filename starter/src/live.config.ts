@@ -6,4 +6,5 @@ const content = lazyGateway(async () => (await import('cloudflare:workers')).env
 
 export const collections = {
   webpages: defineLiveCollection({ loader: liveLoader(content, { type: 'WebPage' }) }),
+  websites: defineLiveCollection({ loader: liveLoader(content, { type: 'WebSite' }) }),
 };

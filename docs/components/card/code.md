@@ -116,7 +116,7 @@ A theme changes a card by setting its tokens. A token it leaves out keeps the ba
 A new block can reuse the card's classes, so every theme styles it. A team member block is an app block that stores people as entries and shows each one as a filled card.
 
 1. Create the app's block folder, `src/apps/team/blocks/team-member/`
-2. Store the block as an `ItemList` whose entries are `Person` items. The card reads `name`, `description`, and `image`, so the role goes in `description`:
+2. Store the block as an `ItemList` whose entries are `Person` items. The card reads `name`, `jobTitle`, and `image`, so the role goes in `jobTitle`:
 
 ```json
 {
@@ -131,7 +131,7 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
       "item": {
         "@type": "Person",
         "name": "Ada Lovelace",
-        "description": "Founder",
+        "jobTitle": "Founder",
         "image": { "@id": "m5c8" },
         "url": "/team/ada/"
       }

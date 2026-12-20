@@ -8,7 +8,7 @@
    the order their rules had in the file ui.css was before the split (docs/theme-css-split.md); and the standard blocks of the editor, in this
    site's design (their variables below). */
 @import './ui.css';
-/* The cards (Card, the Cards and Price cards blocks), the card grid and the Carousel. */
+/* The cards (Card, the Cards block), the card grid and the Carousel. */
 @import './cards.css';
 @import './type.css';
 @import './elevation.css';
@@ -23,14 +23,13 @@
 @import './tokens/blocks/registry.css';
 @import './tokens/blocks/sys.css';
 /* The blocks, one file for each block or family of blocks (blocks.css, the one file they were, is gone: docs/theme-css-split.md), in the order their
-   rules had in it: the text sections and what the text of a page shares first, then Steps, List - Expand, Buttons and links, Testimonial, the Image grid,
+   rules had in it: the text sections and what the text of a page shares first, then Steps, List - Expand, Buttons and links, the Image grid,
    Panel, Person (with Icon list, Facts, Table and Badge), Link row, Call to action and Prices, Checklist, and the fallback layer (prose …). */
 @import './blocks/text-section.css';
 @import './blocks/steps.css';
 @import './blocks/expand.css';
 @import './blocks/carousel.css';
 @import './blocks/buttons-links.css';
-@import './blocks/testimonial.css';
 @import './blocks/row.css';
 @import './blocks/panel.css';
 @import './blocks/person-facts.css';
@@ -314,18 +313,6 @@
     .mo-placed-block .mo-block-cards {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-
-  /* The mark before the name on a testimonial (the standard block's card): a small dot in the accent, which the standard
-   theme's own look (global.css) makes an avatar with the initial. Another mark (e.g. a logo) is that
-   theme's own (its global.css), not the standard theme's. */
-  .mo-block-testimonials__testimonial-mark {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: var(--mo-sys-shape-corner-full);
-    background-color: var(--mo-sys-color-primary);
   }
 
   /* Boxes side by side ("Links", an app's boxes): the site's panels (outlined cards, ui.css, without a shadow), with

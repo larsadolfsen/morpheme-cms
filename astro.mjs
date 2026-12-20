@@ -8,7 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { config } from './site/siteConfig.mjs';
 import { withSiteModules } from './site/siteModules.mjs';
 import { rehypeResponsiveImages } from './site/images.mjs';
-import { linksDigest, rehypeAutoLinks } from './site/autolinks.mjs';
+import { rehypeAutoLinks } from './site/autolinks.mjs';
+import { linksDigest } from './site/linksDigest.mjs';
 import { rehypeVideo } from './lib/video.mjs';
 import { rehypeSanitize } from './lib/rehype-sanitize.mjs';
 import { rehypeEmphasize } from './lib/rehype-emphasize.mjs';
@@ -25,6 +26,7 @@ import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';
 import { appCss } from './site/appCss.mjs';
 import { isNoindex } from './site/noindex.mjs';
+import { writeMaterialShards } from './site/materialSymbols.mjs';
 import { activeTheme, aliases, ssr, iconPackLicenses, STANDARD_THEME, themeIcon, themePlugin } from './site/theme.mjs';
 import { licensesIntegration, siteOwners } from './lib/licenses.mjs';
 
@@ -133,6 +135,10 @@ export async function siteConfig() {
         filter: (page) => !isNoindex(new URL(page).pathname) && !elsewhere.includes(new URL(page).pathname),
       }),
       criticalCss(),
+      {
+        name: 'material-symbols-shards',
+        hooks: { 'astro:build:done': ({ dir }) => writeMaterialShards(fileURLToPath(dir)) },
+      },
       imageLoading(),
       csp({ site: joined(...siteSources()) }),
       appBuilds(ROOT),

@@ -20,13 +20,14 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 
 | What | Where | Example |
 | :--- | :--- | :--- |
-| Pages, posts, blocks, globals, and media records | One SQLite database per site, one row per document | A post, with its fields as in the [data model](data-model.md) |
+| Pages, posts, blocks, globals, and media records, with the database provider | One SQLite database per site, one row per document | A post, with its fields as in the [data model](data-model.md) |
+| The same documents, with the GitHub provider | Files in the site's repository | `about.md` |
 | Images and videos | The host's file storage | `lasagne.jpg` |
 | What visitors create, like the cookie banner's consent log | A database | A visitor's consent |
 
 - **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Turso is reached with `fetch` alone, so it works from any host, and its databases run in AWS regions
 - **Images and videos:** never in the database. Their media record holds the address, size, and alt text
-- **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy contract](apps.md#the-deploy-contract). Content never goes into git: it holds private data and changes all day
+- **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy contract](apps.md#the-deploy-contract). With the database provider content never goes into git: it holds private data and changes all day. With the GitHub provider the content files are in the repository, because that is where the site chose to save them. See [Storage providers](#storage-providers)
 - **Backups:** the site's [backup contract](backups.md) makes and restores restore points, from its service's own backups and from encrypted exports of [`morpheme export`](cli.md), whose files `morpheme import` reads back. Per-document [history](data-model.md#drafts-and-history) is separate
 
 D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/platform/limits/) and [pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages:
@@ -50,7 +51,8 @@ The [gateway](gateway.md) has one storage contract for content and one media con
 
 - **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
 - **One set of checks:** the gateway's own storage code runs every operation, so the checks on who may see what, conflicts, history, and publishing work the same on every database
-- **A new database:** install a storage provider app for it, and nothing else changes. See [Storage providers](#storage-providers)
+- **Where it's stored:** the site's storage provider decides, and the contract returns the same documents from every one. Whoever saves never knows where. See [Storage providers](#storage-providers)
+- **A new database:** install a storage provider app for it, and nothing else changes
 
 | Contract | Does |
 | :--- | :--- |
@@ -61,26 +63,29 @@ Every read says who's asking: a visitor, a signed-in account, or an app. The gat
 
 ### Operations
 
-The storage and media contracts have ten operations between them: nine of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media contracts have eleven operations between them: ten of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
-| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
-| `publish` | An `@id` | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
-| `archive` | An `@id` | Done. Its blocks are archived with it |
+| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at, for a change to a live page that should go live later, a `publishAt`, and for a [change set](data-model.md#change-sets), its `changeSet` | The saved documents, or a conflict that names the documents someone else saved in between |
+| `publish` | An `@id`, or a change set's, which publishes every document in it, and for a scheduled change, the `revision` to publish | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
+| `archive` | An `@id` | Done. Its blocks are archived with it. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
 | `history` | An `@id` | Its revisions, newest first |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
+| `publishDue` | Nothing, from an account | The `@id` of every row it published: each scheduled change whose time has come, with its blocks. The site's scheduled task calls it |
 
 - **Errors:** a conflict on `save`, and the gateway's `denied` and `failed`, which any operation can return. See [A fixed shape](gateway.md#a-fixed-shape)
+- **Scheduled change:** `save` with a `publishAt` stores the document as a revision only, so the live page and the draft stay as they are. The site's scheduled task calls `publishDue`, which publishes each revision whose time has come, with the page's blocks as they are then, and leaves a draft saved after the revision as it is. A page that was never published uses `datePublished` instead
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic block, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
 - **Every content type:** the same operations serve pages, posts, every app's content type, layouts, templates, collections, and change sets. A new content type needs no new operation
+- **Limit:** the limit is part of the connection, never a row, because the host's plan is not content. On D1 it is 500 MB, the free plan's, until the site's `storage` config gives the paid plan's, so the warning comes early rather than late. A storage provider app declares its own in [`limit`](apps.md#a-storage-provider)
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
@@ -97,9 +102,20 @@ The gateway gives each media file as an address that the browser fetches directl
 
 ### Storage providers
 
-A storage provider is an app that connects Morpheme to a database for content. A [media provider](#media-providers) does the same for files. Any app may do it, from any publisher, like an app for D1, for a SQLite file, or for Turso. Morpheme keeps no code for any of them.
+A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers are part of the gateway, because the CMS needs one to work: they aren't apps and need no install. Every other provider is an app. A [media provider](#media-providers) does the same for files.
 
-The provider doesn't implement the ten operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
+| Provider | Keeps content as | After a save | Comes from |
+| :--- | :--- | :--- | :--- |
+| Database | One row per document in SQLite, which is D1 on Cloudflare | The change shows in seconds, with no build. See [Saving](#saving) | The gateway |
+| GitHub | Markdown files with front matter for pages and posts, and JSON files for globals and settings, in the site's repository | The save is a commit, and the change shows when the host's build is done | The gateway |
+| Another database | As the database provider, in the database the app connects | As the database provider | A storage provider app |
+
+- **The GitHub provider translates:** it writes each page as a Markdown file and reads it back as a document, as [`morpheme import`](cli.md) and `morpheme export` do. The editor, the MCP server, and apps see documents only, never the files
+- **Choosing:** the site's `src/site/config.ts` names the primary provider for content, and the choice is in code because the site reads it before the database exists
+- **A fallback:** the GitHub provider may sit next to a database as a fallback, and no other pair is allowed. The gateway saves a document where it already lives, a new document goes to the primary, and when the primary refuses a document, like a page with a block it can't hold yet, the fallback takes it. This is Morpheme's choice, so every page stays editable on a site that has both, and the editor, the MCP server, and apps never see which provider holds a document
+- **One database:** a site has one database provider, because two would split its content. The site's configuration check fails when `src/site/config.ts` names two
+
+A storage provider app, for another database, doesn't implement the eleven operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
 
 | Part | Holds |
 | :--- | :--- |
@@ -112,7 +128,7 @@ The provider doesn't implement the ten operations. It gives Morpheme a connectio
 - **Credentials:** a token or key is a `secret` setting. It never reaches a browser, and only the storage code reads it
 - **Permissions at install:** before it's installed, the editor lists the provider's hosts and what it can do, like "Reads and writes every document and file of your site at api.example-db.com". Morpheme shows the permissions and takes no responsibility for the platform behind them
 - **Not encrypted:** live content is stored as it is, because the database has to filter and search it. Encryption of what's stored is the database host's, and [backups](backups.md) are encrypted by Morpheme before they leave the site
-- **Choosing:** `storage: { content: 'my-provider-id' }` in `src/site/config.ts` names the app's id
+- **Naming it:** `storage: { content: 'my-provider-id' }` in `src/site/config.ts` names the app's id
 - **Moving:** switching provider copies the content over with `morpheme export` and `morpheme import`, and the old database is left as it was
 
 ### Media providers
@@ -175,6 +191,8 @@ A save can name a [change set](data-model.md#change-sets), which groups drafts s
 
 Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. Publishing a layout or a [template](templates.md) clears every page that uses it. See [Drafts and history](data-model.md#drafts-and-history).
 
+With the database provider, neither a save nor a publish starts a build. Astro draws a page on its first visit and the cache keeps it until the next publish, and after a publish the host's app requests the page once, so the cache holds the finished page before the first visitor. With the GitHub provider a save is a commit, and the host's build makes the change visible.
+
 Nothing writes content any other way, and an app saves its own content types through the gateway's storage contract too.
 
 ## Images
@@ -195,6 +213,9 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
+- The value of `storage.content` that names the GitHub provider, and how `src/site/config.ts` names the GitHub fallback.
+- Where private documents, like messages, are kept with the GitHub provider, because the repository is not a place for private data.
+- Whether a request made after a publish fills the edge cache on every host.
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.
 
 ## Open questions

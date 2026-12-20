@@ -51,12 +51,6 @@
     --mo-sys-motion-ease, --mo-sys-motion-ease-quick   the default spatial and effects curves alone, for a duration of one's own
   Without them (a page without Base.astro's <head>), the values below: the standard scheme's lengths with Material's
   standard curve.
-
-  A site sets the class `js` on <html> as early as it can (this site: Base.astro): then a long
-  testimonial is cut with "Read more" from the start; without it, the whole text is shown.
-  The mark before the name on a testimonial (.mo-block-testimonials__testimonial-mark) is the site's own: it is not shown
-  until the site gives it a look (the standard theme: an avatar with the name's first letter, its data-initial; another:
-  its logo).
 */
 :where(:root) {
   --mo-comp-block-text: var(--mo-sys-color-on-surface);

@@ -8,7 +8,7 @@
   .mo-block-checklist.mo-is-in-text {
     margin-block: 1rem;
   }
-  .mo-block-checklist:not(.mo-block-pricecards__plan-features):has(> :nth-child(6)) {
+  .mo-block-checklist:has(> :nth-child(6)) {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, calc(50% - 1rem))), 1fr));
     column-gap: 2rem;

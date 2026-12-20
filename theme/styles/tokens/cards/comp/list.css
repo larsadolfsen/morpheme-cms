@@ -1,8 +1,0 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
-
-@layer components {
-  .mo-block-checklist.mo-block-pricecards__plan-features {
-    --mo-comp-list-list-item-top-space: 0.25rem;
-    --mo-comp-list-list-item-bottom-space: 0.25rem;
-  }
-}

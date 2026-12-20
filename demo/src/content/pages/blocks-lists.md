@@ -146,15 +146,15 @@ With `Maximum rows`, only the first rows show and a text button shows the rest.
 
 <div data-block="expand" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;SegmentedExpandableList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 1&quot;,&quot;description&quot;:&quot;A short answer for question 1.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 2&quot;,&quot;description&quot;:&quot;A short answer for question 2.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 3&quot;,&quot;description&quot;:&quot;A short answer for question 3.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 4&quot;,&quot;description&quot;:&quot;A short answer for question 4.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:5,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 5&quot;,&quot;description&quot;:&quot;A short answer for question 5.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:6,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 6&quot;,&quot;description&quot;:&quot;A short answer for question 6.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:7,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 7&quot;,&quot;description&quot;:&quot;A short answer for question 7.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:8,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Question 8&quot;,&quot;description&quot;:&quot;A short answer for question 8.&quot;}}],&quot;maxRows&quot;:5,&quot;button&quot;:&quot;See all&quot;,&quot;buttonHref&quot;:&quot;/blocks/&quot;,&quot;only&quot;:true}"></div>
 
-## Expandable list from the testimonials
+## Expandable list from the blog posts
 
 ### Plain design
 
-<div data-block="expand" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardExpandableList&quot;,&quot;source&quot;:&quot;testimonials&quot;,&quot;numberOfItems&quot;:3,&quot;button&quot;:&quot;Show all&quot;}"></div>
+<div data-block="expand" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardExpandableList&quot;,&quot;source&quot;:&quot;posts&quot;,&quot;numberOfItems&quot;:3,&quot;button&quot;:&quot;Show all&quot;}"></div>
 
 ### Segmented design
 
-<div data-block="expand" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;SegmentedExpandableList&quot;,&quot;source&quot;:&quot;testimonials&quot;,&quot;numberOfItems&quot;:3,&quot;button&quot;:&quot;Show all&quot;}"></div>
+<div data-block="expand" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;SegmentedExpandableList&quot;,&quot;source&quot;:&quot;posts&quot;,&quot;numberOfItems&quot;:3,&quot;button&quot;:&quot;Show all&quot;}"></div>
 
 ## Expandable list as a FAQ
 

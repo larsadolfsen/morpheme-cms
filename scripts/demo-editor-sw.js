@@ -223,6 +223,12 @@ const storeFixture = {
   ],
 };
 
+async function content(path, request) {
+  const real = await fetch(request.clone()).catch(() => null);
+  if (real && ![401, 403, 404].includes(real.status)) return real;
+  return path === '/api/content/head' || !real ? json({ token: '' }) : real;
+}
+
 const fakes = {
   '/api/cms': async (request) => {
     const real = await fetch('/editor/version.json', { cache: 'no-store' }).then(
@@ -256,7 +262,9 @@ if (new URL(self.location.href).searchParams.has('demo')) {
     if (url.origin !== self.location.origin) return;
     const mine = url.pathname.startsWith('/api/github/')
       ? (r) => github(url.pathname.slice('/api/github/'.length), r)
-      : fakes[url.pathname];
+      : url.pathname.startsWith('/api/content/')
+        ? (r) => content(url.pathname, r)
+        : fakes[url.pathname];
     if (mine) event.respondWith(Promise.resolve(mine(event.request)).catch((e) => json({ error: String(e) }, 500)));
   });
 }

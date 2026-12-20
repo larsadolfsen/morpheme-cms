@@ -20,10 +20,13 @@ export async function seedSql(documents, directory) {
   await storage.setup();
   const gateway = gatewayStorage(storage);
   const writer = { kind: 'account', id: 'seed' };
-  const saved = await gateway.save(
-    writer,
-    documents.map((document) => ({ document, openedAt: null })),
+  const opened = await Promise.all(
+    documents.map(async (document) => ({
+      document,
+      openedAt: (await gateway.get(writer, { id: document['@id'] })).value?.dateModified ?? null,
+    })),
   );
+  const saved = await gateway.save(writer, opened);
   if (!saved.ok) throw new Error(saved.error.message);
   for (const document of documents) if (document.creativeWorkStatus === 'Published') await gateway.publish(writer, document['@id']);
   storage.close?.();

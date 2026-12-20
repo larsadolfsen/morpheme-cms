@@ -14,6 +14,7 @@ import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
 import { access, mayEdit } from './session.js';
+import { handleContent, publishDueContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -132,6 +133,7 @@ export default {
     if (url.pathname === '/api/plan') return handlePlan(request, env);
     if (url.pathname === '/api/status') return handleStatus(request, env);
     if (url.pathname.startsWith('/api/github/')) return handleGitHub(request, env, ctx);
+    if (url.pathname.startsWith('/api/content/')) return handleContent(request, env, ctx);
     if (url.pathname === '/api/store/connection') return handleConnection(request, env, ctx);
     if (url.pathname.startsWith('/api/store/')) return handleStore(request, env, ctx);
     if (url.pathname.startsWith('/api/mcp-client/')) return handleMcpClient(request, env, { mcp: appMcp, access });
@@ -165,6 +167,7 @@ export default {
     ctx.waitUntil(
       Promise.all([
         publishScheduled(env),
+        publishDueContent(env).catch((e) => console.error(`Scheduled database pages could not be published: ${e.message}`)),
         sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
         dailyCheck(env),
         forgetOldConsents(env),

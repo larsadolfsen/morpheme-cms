@@ -87,7 +87,7 @@ Removing the Products app without another one archives the products, and install
 
 ## What's missing
 
-- A plan layout, like the price cards block had: one product highlighted with a badge such as "Most popular", a list of what each plan includes, and the price as the headline. A `Product` has no field for them yet.
+- A plan layout: one product highlighted with a badge such as "Most popular", a list of what each plan includes, and the price as the headline. A `Product` has no field for them yet.
 - A price that isn't a number, like "Free" or "Contact us". `price` is a number, so the app needs a rule for it.
 
 ## Open questions

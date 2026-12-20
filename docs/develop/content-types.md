@@ -280,7 +280,7 @@ The site, as JSON in the `data` column of its row:
 | `ImageObject` | An image | `contentUrl`, `caption` |
 | `VideoObject` | A video | `contentUrl`, `caption` |
 
-A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
+A type that comes later, like `Course`, needs no change to the list or the components.
 
 The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
 
@@ -295,6 +295,11 @@ The type also decides what a display shows by default, so every component, a car
 | `Event` | The base, and the time from `startDate` and `location`, as [Event times](#event-times) shows |
 | `BlogPosting` | The base, and `datePublished` and the `author`'s name |
 | `Review` | The base, and the `author`'s name and the [rating](#rating) |
+| `Recipe` | The base, and the `totalTime` and the `recipeYield` |
+| `Person` | The base, and the `jobTitle` |
+| `JobPosting` | The base, and the `jobLocation`'s name, the `employmentType` and the `datePosted` |
+| `LocalBusiness` | The base, and the `address` and the `telephone` |
+| `Article`, `NewsArticle` | The same as `BlogPosting`: `datePublished` and the `author`'s name |
 
 - **Secondary line:** a card or a list row shows the fields a type adds in its secondary line, after the subhead. A table shows each as a column
 - **Not all of it:** a display needn't show every field of an entry. It shows the base and what its type adds, and the rest stays stored
@@ -362,7 +367,7 @@ A price is in the `offers` of an `item` whose type takes them, like `Product`, `
 - **`priceSpecification.unitText`:** the unit, like `per month`
 - **Format:** the site formats the price for the reader
 
-A component without a place for the price keeps it but doesn't show it. A card never shows a price.
+A component without a place for the price keeps it but doesn't show it. A card shows the price in its secondary line, after the subhead.
 
 ## Read more
 
