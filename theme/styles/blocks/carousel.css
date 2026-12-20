@@ -345,11 +345,11 @@
     transform: scaleX(-1);
   }
   /* A full-screen carousel shows one item and needs no arrow either (M3); the header stays. */
-  .mo-js .mo-block-carousel:has(.mo-carousel.mo-is-full-screen) .mo-block-carousel__arrow {
+  .mo-js .mo-block-carousel:has(> .mo-carousel.mo-is-full-screen) .mo-block-carousel__arrow {
     display: none;
   }
   /* A full-screen carousel shows one item and needs no Show all (M3); from 840 px or in landscape it is drawn as the hero, which has it (carouselLayout.ts swaps the class). */
-  .mo-js .mo-block-carousel:has(.mo-carousel.mo-is-full-screen) .mo-block-carousel__show-all {
+  .mo-js .mo-block-carousel:has(> .mo-carousel.mo-is-full-screen) .mo-block-carousel__show-all {
     display: none;
   }
   /* The Show all page (M3, Carousel, Accessibility: "a dedicated vertically-scrolling page of all carousel items"; ui/pageView.ts, script.ts): the block takes the window

@@ -420,7 +420,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
 
   function videoItem(image: LightboxImage) {
     const li = document.createElement('li');
-    li.className = 'mo-lightbox__item';
+    li.className = 'mo-lightbox__item mo-carousel__item';
     const box = document.createElement('div');
     box.className = 'mo-lightbox__video';
     box.style.setProperty('--mo-comp-lightbox-ratio', String(image.video!.ratio || 16 / 9));
@@ -439,7 +439,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   function item(image: LightboxImage, i: number) {
     if (image.video) return videoItem(image);
     const li = document.createElement('li');
-    li.className = 'mo-lightbox__item';
+    li.className = 'mo-lightbox__item mo-carousel__item';
     const figure = document.createElement('figure');
     figure.className = 'mo-lightbox__figure';
     const img = document.createElement('img');
