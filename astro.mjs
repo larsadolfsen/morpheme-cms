@@ -67,6 +67,7 @@ const pagesIntegration = () => ({
 });
 
 const themesBuilt = () => [...new Set([activeTheme(), STANDARD_THEME])];
+const CSS_TARGET = ['chrome123', 'edge123', 'firefox120', 'safari17.5'];
 
 /** @param {string} file */
 const frontMatter = (file) => fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
@@ -143,6 +144,7 @@ export async function siteConfig() {
       }),
     ],
     vite: {
+      build: { cssTarget: CSS_TARGET },
       plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss()],
       resolve: { alias: aliases(), noExternal: ssr.noExternal },
       ssr,
