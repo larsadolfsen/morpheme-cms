@@ -24,6 +24,7 @@ export async function workerModules(...names) {
     format: 'esm',
     platform: 'node',
     outfile,
+    banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
     alias: Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])),
     plugins: [
       {
