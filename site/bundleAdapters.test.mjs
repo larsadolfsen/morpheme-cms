@@ -131,3 +131,10 @@ test('the Worker reads the internal links from the build; the pages made at buil
     ],
   });
 });
+
+test("the Worker draws a page in the site's colours; the pages made at build time run the apps' page colours", async () => {
+  const [node, { file }] = adapterOf('pageColors.ts');
+  assert.equal(await resolution(node, './pageColors'), file);
+  assert.equal(await resolution(node, '@morphemecms/cms/site/pageColors', { environment: 'prerender' }), null);
+  assert.equal(await resolution(node, '@morphemecms/cms/site/pageColors', { command: 'serve' }), null);
+});
