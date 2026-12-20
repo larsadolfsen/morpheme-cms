@@ -67,7 +67,7 @@ const pagesIntegration = () => ({
 });
 
 const themesBuilt = () => [...new Set([activeTheme(), STANDARD_THEME])];
-const CSS_TARGET = ['chrome120', 'edge120', 'firefox114', 'safari16.4'];
+const CSS_TARGET = ['chrome123', 'edge123', 'firefox120', 'safari17.5'];
 
 /** @param {string} file */
 const frontMatter = (file) => fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
