@@ -74,7 +74,8 @@ async function save({ changes }, pages) {
   if (!valid) return json({ error: 'request' }, 400);
   const saved = {};
   const git = [];
-  for (const change of changes) {
+  const ordered = [...changes.filter((c) => c.content === null), ...changes.filter((c) => c.content !== null)];
+  for (const change of ordered) {
     const known = await pages.has(change.path);
     if (!known && change.oid !== null) {
       git.push(change.path);

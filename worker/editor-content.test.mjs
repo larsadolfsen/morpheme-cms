@@ -86,6 +86,29 @@ describe('/api/content', () => {
     assert.match((await refused.json()).error, /"posts" block has no data model form/);
   });
 
+  test('publishing a waiting version saves the page and removes the waiting file in one call', async () => {
+    const { ask } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const draft = 'src/drafts/pages/about.md';
+    const waiting = await (
+      await ask('save', { changes: [{ path: draft, content: file.text.replace('Hello', 'Waiting'), oid: null }] })
+    ).json();
+    assert.deepEqual(waiting.git, []);
+    const publish = await ask('save', {
+      changes: [
+        { path: file.path, content: file.text.replace('Hello', 'Live'), oid: file.oid },
+        { path: draft, content: null, oid: waiting.saved[draft] },
+      ],
+    });
+    assert.equal(publish.status, 200);
+    const { files } = await (await ask('list', {})).json();
+    assert.deepEqual(
+      files.map((f) => f.path),
+      [file.path],
+    );
+    assert.match(files[0].text, /Live/);
+  });
+
   test('the history lists the revisions, and the scheduled run publishes what is due', async () => {
     const { ask, gateway } = await site();
     const [file] = (await (await ask('list', {})).json()).files;
