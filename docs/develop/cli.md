@@ -39,16 +39,22 @@ See [Backups](backups.md).
 | :--- | :--- |
 | `morpheme export <folder>` | Writes every document as a JSON file, by its `@id`, and copies the media. Private documents, like messages, stay out unless you add `--private` |
 | `morpheme import <folder>` | Saves the documents in a folder through the gateway's storage contract, like an export from another site. Markdown pages with front matter become pages, with their text in `text` |
-| `morpheme import globals [folder]` | Saves the menu, the mobile menu, and the footer from `menu.json`, `mobile-menu.json`, and `footer.json` in the folder (`src/data` without one) as their [globals](content-types.md#globals). Save the pages first, because a menu item points to its page by `@id`. See [Import globals](#import-globals) |
+| `morpheme import globals [folder]` | Saves the globals and the site's settings from the JSON files in the folder (`src/data` without one): the menu, the mobile menu, the footer, the header, the business, and the site. Save the pages first, because a menu item points to its page by `@id`. See [Import globals](#import-globals) |
 | `morpheme import wordpress <file>` | Saves a WordPress export as drafts in one change set, with a report of what moved and what needs a look. `--check` writes the report and saves nothing. See [Import from WordPress](wordpress-import.md) |
 
 #### Import globals
 
-`morpheme import globals` moves the menu, the mobile menu, and the footer from the JSON files a site kept them in before it had a database. The same files always give the same `@id`s, so running it again changes what it saved and adds nothing. If one item can't move, it saves nothing and lists each one.
+`morpheme import globals` moves the globals and the settings from the JSON files a site kept them in before it had a database. The same files always give the same `@id`s, so running it again changes what it saved and adds nothing. If one item can't move, it saves nothing and lists each one. It prints what it leaves behind.
 
-- **Menu and mobile menu:** each item becomes a `SiteNavigationElement` with `about` set to the `@id` of the page at its address, and `name` only when its label isn't the page's name. A child becomes a `hasPart` of its item. An address outside the site becomes `url`. A mobile menu item must be a page of the site
-- **Footer:** `text` is the footer's text, followed by the links' heading as a Markdown heading and one [List](../components/list/data.md) block with the links, placed by `::block{#id}` like on a page
-- **Left out:** `enabled` and the footer's contact heading. The site's `mobileNavigation` says which menu a narrow screen shows, and the footer reads the business's row for its contact details
+| File | Becomes |
+| :--- | :--- |
+| `menu.json`, `mobile-menu.json` | The `menu` and `mobile-menu` globals. Each item is a `SiteNavigationElement` with `about` set to the `@id` of the page at its address, and `name` only when its label isn't the page's name. A child is in the item's `hasPart`. An address outside the site is `url`. A mobile menu item must be a page of the site |
+| `footer.json` | The `footer` global: `text` is its text, then the links' heading as a Markdown heading, then a [List](../components/list/data.md) block with the links, placed by `::block{#id}` like on a page |
+| `header.json` | The `header` global as a `SmallAppBar`, with `readingProgress` |
+| `contact.json`, `social.json` | The `organization` row: `name`, `telephone`, `email`, `address` (a leading number in the city is the `postalCode`), and `sameAs` from the profiles |
+| `theme.json`, and `enabled` of the mobile menu | The `site` row: `theme`, `name` from the business's name, `publisher`, and `mobileNavigation` as `tabs` when the mobile menu is on, `rail` when it's off. The row keeps its other fields |
+
+- **Left out:** `enabled` of the main menu, the footer's contact heading, the header's button, the contact's `role` and `cvr`, and the share settings. The site's language and address are in `src/site/config.ts`, not in a data file, so the site row doesn't get them
 
 ### Check
 
