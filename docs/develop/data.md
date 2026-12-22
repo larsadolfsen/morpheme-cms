@@ -194,6 +194,8 @@ Publishing copies `data` into `published` in one transaction and clears the chan
 
 A publish clears the cache with one request. A site's Worker has the limits of Cloudflare's free plan for this, five purge requests a minute and 100 tags in each, whatever plan the account is on. A publish that changes more than 100 documents therefore clears every page with one tag instead of only the changed ones, and the pages are drawn again on their next visit.
 
+When the host refuses a purge, the gateway keeps its tags in the database, and the Worker's run each minute sends all kept tags again in one request, or the one tag every page carries when there are more than 100. A page that a refused purge left in the cache is then stale for about a minute.
+
 With the database provider, neither a save nor a publish starts a build. Astro draws a page on its first visit and the cache keeps it until the next publish, and after a publish the host's app requests the page once, so the cache holds the finished page before the first visitor. With the GitHub provider a save is a commit, and the host's build makes the change visible.
 
 Nothing writes content any other way, and an app saves its own content types through the gateway's storage contract too.
