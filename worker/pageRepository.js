@@ -1,0 +1,149 @@
+import { config } from '@site/config';
+import { filesOf, toBase64 } from './files.js';
+
+const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts'];
+const ARCHIVED = FOLDERS.slice(0, 2);
+const LATEST = 40;
+const NODE = 'oid tree { oid } committedDate author { name user { name login } }';
+
+const encoder = new TextEncoder();
+const isMarkdown = (path) => path.endsWith('.md');
+const byOf = (author) => author.user?.name || author.name || author.user?.login || '';
+
+/**
+ * The page and post files of the site's repository, as `githubProvider` reads and writes them (`PageFiles`), for one request. The
+ * files are read at the head of the branch as it was when the repository first needed it, and a commit is made on that head, so a
+ * branch that moved in between is refused by GitHub and the provider's conflict check never sees a half-saved set.
+ *
+ * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx @param {string} token
+ */
+export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
+  const files = filesOf(env, token, ctx);
+  let at = null;
+  const headOf = async () => (at ??= await files.head());
+  const removedOids = new Map();
+
+  async function textsOf(paths) {
+    const { tree } = await headOf();
+    const entries = await files.entriesAt(tree, paths);
+    const texts = await files.texts(entries.flatMap((entry) => (entry?.type === 'blob' ? [entry.oid] : [])));
+    return new Map(
+      paths.flatMap((path, i) =>
+        entries[i]?.type === 'blob' && typeof texts.get(entries[i].oid) === 'string' ? [[path, texts.get(entries[i].oid)]] : [],
+      ),
+    );
+  }
+
+  async function removed() {
+    const { tree } = await headOf();
+    const found = [];
+    for (const folder of ARCHIVED) found.push(...(await removedIn(folder, tree)));
+    removedOids.clear();
+    for (const file of found) if (!removedOids.has(file.path)) removedOids.set(file.path, file.oid);
+    return [...removedOids.keys()];
+  }
+
+  async function removedIn(folder, tree) {
+    const history = await files.graphql(
+      `query($owner: String!, $name: String!, $path: String!, $ref: String!) { repository(owner: $owner, name: $name) {
+        ref(qualifiedName: $ref) { target { ... on Commit {
+          history(first: ${LATEST}, path: $path) { nodes { ${NODE} parents(first: 1) { nodes { tree { oid } } } } }
+        } } }
+      } }`,
+      { owner: config.repo.owner, name: config.repo.name, path: folder, ref: `refs/heads/${config.repo.branch}` },
+    );
+    const commits = history.repository.ref.target.history.nodes;
+    const gone = [];
+    const added = new Set();
+    let pairs = commits.map((commit, i) => ({
+      commit: i,
+      path: folder,
+      now: commit.tree.oid,
+      was: commit.parents.nodes[0]?.tree.oid ?? null,
+    }));
+    const roots = await files.foldersAt(
+      pairs.flatMap((p) => [{ root: p.now, path: folder }, ...(p.was ? [{ root: p.was, path: folder }] : [])]),
+    );
+    let next = 0;
+    pairs = pairs.map((p) => ({ ...p, now: roots[next++], was: p.was ? roots[next++] : null })).filter((p) => p.now !== p.was);
+    while (pairs.length) {
+      const trees = await files.treesOf(pairs.flatMap((p) => [p.now, p.was].filter(Boolean)));
+      const deeper = [];
+      for (const p of pairs) {
+        const now = new Map((p.now ? (trees.get(p.now) ?? []) : []).map((entry) => [entry.name, entry]));
+        const was = new Map((p.was ? (trees.get(p.was) ?? []) : []).map((entry) => [entry.name, entry]));
+        for (const [name, entry] of was) {
+          const there = now.get(name);
+          if (there?.oid === entry.oid) continue;
+          const path = `${p.path}/${name}`;
+          if (entry.type === 'tree')
+            deeper.push({ commit: p.commit, path, now: there?.type === 'tree' ? there.oid : null, was: entry.oid });
+          else if (!there) gone.push({ commit: p.commit, path, oid: entry.oid });
+        }
+        for (const [name, entry] of now) if (!was.has(name) && (entry.type === 'blob' || entry.type === 'tree')) added.add(p.commit);
+      }
+      pairs = deeper;
+    }
+    const seen = new Set();
+    const lost = gone.filter((file) => isMarkdown(file.path) && !added.has(file.commit) && !seen.has(file.path) && seen.add(file.path));
+    const now = await files.entriesAt(
+      tree,
+      lost.map((file) => file.path),
+    );
+    return lost.filter((_, i) => !now[i]);
+  }
+
+  return {
+    async list() {
+      const { tree } = await headOf();
+      const lists = await files.filesIn(tree, FOLDERS, 6);
+      return lists
+        .flat()
+        .filter((file) => isMarkdown(file.path) && !file.binary)
+        .map((file) => file.path);
+    },
+
+    read: (paths) => textsOf(paths),
+
+    async commit(message, changes) {
+      const head = await headOf();
+      at = null;
+      await files.save(
+        head,
+        message,
+        changes.map((change) => ({ path: change.path, contents: change.text === null ? null : toBase64(encoder.encode(change.text)) })),
+      );
+    },
+
+    async history(path) {
+      const data = await files.graphql(
+        `query($owner: String!, $name: String!, $path: String!, $ref: String!) { repository(owner: $owner, name: $name) {
+          ref(qualifiedName: $ref) { target { ... on Commit { history(first: 20, path: $path) { nodes { ${NODE} } } } } }
+        } }`,
+        { owner: config.repo.owner, name: config.repo.name, path, ref: `refs/heads/${config.repo.branch}` },
+      );
+      return data.repository.ref.target.history.nodes.map((node) => ({
+        id: node.oid,
+        savedAt: node.committedDate,
+        savedBy: byOf(node.author),
+      }));
+    },
+
+    async versionText(path, id) {
+      const tree = await files.rootOf(id);
+      const [entry] = await files.entriesAt(tree, [path]);
+      if (entry?.type !== 'blob') return null;
+      return (await files.texts([entry.oid])).get(entry.oid) ?? null;
+    },
+
+    removed,
+
+    async removedText(path) {
+      if (!removedOids.size) await removed();
+      const oid = removedOids.get(path);
+      return oid ? ((await files.texts([oid])).get(oid) ?? null) : null;
+    },
+
+    finish: () => files.finish('Worker page files'),
+  };
+}

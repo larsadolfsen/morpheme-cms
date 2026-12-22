@@ -211,6 +211,7 @@ const [
   { publishScheduled },
   { handleAutosave, sweepAutosaves },
   { handleContent },
+  { pageRepository },
 ] = await workerModules(
   'editor-github.js',
   'github.js',
@@ -219,6 +220,7 @@ const [
   'publish.js',
   'autosave.js',
   'editor-content.js',
+  'pageRepository.js',
 );
 
 function memoryBucket() {
@@ -855,6 +857,35 @@ try {
       const label = `a waiting save of ${minutes} minutes, paidBuilds ${paid}`;
       expect(PUSH.store.has('wait:x') === waiting, `${label}: ${waiting ? 'was given up too early' : 'was not given up'}`);
     }
+  }
+  {
+    const page = 'src/content/pages/example.md';
+    const repository = () => pageRepository({}, ctx, 'token');
+    const edits = ['---\ntitle: Example\n---\nOne\n', '---\ntitle: Example\n---\nTwo\n'];
+    await repository().commit('Add example', [{ path: page, text: edits[0] }]);
+    await repository().commit('Edit example', [{ path: page, text: edits[1] }]);
+    expect((await repository().list()).includes(page), 'the page repository does not list a page that was committed');
+    expect((await repository().read([page])).get(page) === edits[1], 'the page repository did not read what was committed');
+    const versions = await repository().history(page);
+    expect(versions.length === 2 && versions[0].savedBy === 'Anna', `the page repository gave ${JSON.stringify(versions)} as history`);
+    expect(
+      (await repository().versionText(page, versions[1].id)) === edits[0],
+      'the page repository gave the wrong text of an earlier version',
+    );
+    const moved = repository();
+    await moved.list();
+    await repository().commit('Edit elsewhere', [{ path: 'src/content/pages/other.md', text: 'Other\n' }]);
+    const refused = await moved.commit('Edit late', [{ path: page, text: 'Late\n' }]).then(
+      () => false,
+      () => true,
+    );
+    expect(refused, 'the page repository saved on a branch that had moved');
+    await repository().commit('Archive example', [{ path: page, text: null }]);
+    expect(!(await repository().list()).includes(page), 'the page repository lists a page that was deleted');
+    const gone = repository();
+    expect((await gone.removed()).includes(page), 'the page repository does not list a deleted page');
+    expect((await gone.removedText(page)) === edits[1], 'the page repository did not give the text a deleted page had');
+    await settle();
   }
 } finally {
   console.log = log;
