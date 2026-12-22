@@ -232,11 +232,12 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 
 ### The site and the business
 
-The site's own settings, the business behind it, and each installed app are a row each, too:
+The site's own settings, the business behind it, each color scheme, and each installed app are a row each, too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
-| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation` |
+| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation` |
+| A color scheme | `ColorScheme` | A short ID the database assigns when the scheme is made or installed | `name`, `identifier` (the Appstore's permanent id, none for a scheme made on the site), the settings the colors are made from, and the colors themselves |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
 | An installed app | `SoftwareApplication` | A short ID the database assigns when the app is installed | `name`, `softwareVersion`, whether it's turned off, `identifier` (the Appstore's permanent id, none for an app written for one site), and the app's settings. Private |
 
@@ -251,17 +252,34 @@ The site, as JSON in the `data` column of its row:
   "url": "https://harborcafe.example",
   "publisher": { "@id": "organization" },
   "theme": "material",
-  "colorSource": "#1a73e8",
+  "activeColorScheme": { "@id": "c8m2" },
   "tokenValues": { "--mo-sys-shape-corner-large": "24px" }
 }
 ```
 
+A color scheme, with only two of its roles shown. A saved scheme has every role, in `light` and in `dark`:
+
+```json
+{
+  "@type": "ColorScheme",
+  "@id": "c8m2",
+  "name": "Harbor blue",
+  "colorSource": "#1a73e8",
+  "variant": "tonalSpot",
+  "colors": {
+    "light": { "primary": "#005ac1", "onPrimary": "#ffffff" },
+    "dark": { "primary": "#adc6ff", "onPrimary": "#002e69" }
+  }
+}
+```
+
 - **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
-- **Colors and tokens:** `colorSource` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes them into each page's `<head>` as CSS custom properties
+- **Colors and tokens:** `activeColorScheme` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes the active scheme's `colors` and the `tokenValues` into each page's `<head>` as CSS custom properties
+- **Color schemes:** each scheme is a row of its own, so a site keeps several and switches between them. `ColorScheme` is Morpheme's choice, because schema.org has no type for a set of colors. `colorSource`, `variant`, and, with `harmony` `custom`, `secondary` and `tertiary` are what the color generator makes the roles from. `colors` holds every role for the light and the dark scheme, made when the scheme is saved. Changing one role by hand removes the generator's settings from the row, and the colors stay. Contrast is the visitor's setting, so a scheme holds its roles at standard contrast only. A scheme from the store has an `identifier` and never changes `activeColorScheme` when it's installed
 - **Installable:** the site writes `/manifest.webmanifest` from the `WebSite` and the business: `name`, `short_name`, `start_url` as `/`, `display` as `standalone`, `icons` from the business's `logo`, and `theme_color` and `background_color` from the light scheme's `primary` and `surface`. A browser then offers to install the site. It has no service worker, so it works only online
 - **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
-- **Morpheme's own fields:** `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
+- **Morpheme's own fields:** `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
 
 ## Item types
 
@@ -385,4 +403,4 @@ A component without a place for the price keeps it but doesn't show it. A card s
 
 ## Open questions
 
-None.
+- Can you delete the active color scheme?
