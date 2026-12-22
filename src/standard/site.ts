@@ -1,5 +1,4 @@
 import type { CookieCategory } from '../../lib/cookieCategories.mjs';
-import type { ImageItem } from './imagegrid/view';
 
 export type ButtonTargetName = { value: string; label: string; note?: string; pick?: string; pickLabel?: string };
 
@@ -72,10 +71,6 @@ export type StandardSite = {
   buttons: Record<string, ButtonText & { href: string }>;
   picked(target: string, value: string): (ButtonText & { href: string }) | undefined;
   cookies: CookieItem[];
-  images: {
-    list(): ImageItem[];
-    tag(slug: string): Promise<string>;
-  };
   testimonials: {
     list: TestimonialItem[];
     page: string;
