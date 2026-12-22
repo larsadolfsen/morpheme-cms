@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import { serveBuilt } from './built-site.mjs';
 
-export const BOX_PAGES = ['/', '/contact/', '/blocks/carousel/', '/blocks/image-grid/', '/blocks/tables/', '/blocks/section-colours/'];
+export const BOX_PAGES = ['/', '/contact/', '/blocks/carousel/', '/blocks/tables/', '/blocks/section-colours/'];
 export const BOX_SCREENS = [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },

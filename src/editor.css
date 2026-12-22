@@ -1216,10 +1216,6 @@ html {
   pointer-events: auto;
 }
 
-/* Image grid typed in place (InlineImageGrid.tsx shows the filter's chips): they do nothing here; the Preview has the real filter. */
-.mo-editor-text .mo-site-block-inline .mo-block-imagegrid__filter .mo-chip {
-  pointer-events: none;
-}
 .mo-editor-text .mo-site-block-inline:focus-within {
   border-color: var(--mo-sys-color-primary);
   outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);

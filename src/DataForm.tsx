@@ -14,7 +14,6 @@ import { notOffered, withPageBlocks } from './registry';
 import { creditedIn, shownAt, useUploads } from './images';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
-import { libraryItems } from './standard/imagegrid/library';
 import { splitPicture } from '../lib/crop.mjs';
 import { useMediaPicker } from './Media';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
@@ -92,7 +91,6 @@ function Form({
   const images = useUploads(notify);
   const [pickImage, picker] = useMediaPicker(env.media, images, env.files);
   const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
-  const libraryImages = useMemo(() => libraryItems(env.media, fileRecords), [env.media, fileRecords]);
   const context: FieldContext = {
     relations: env.relations,
     lists: env.lists,
@@ -100,7 +98,6 @@ function Form({
     site: env.site,
     pickImage,
     libraryAlt: (src) => libraryAltOf(fileRecords, src),
-    libraryImages,
     page: fixed && dataFile!.view.endsWith('/') ? dataFile!.view : undefined,
   };
 
@@ -275,7 +272,6 @@ function Form({
           relations: env.relations,
           site: env.site,
           libraryAlt: context.libraryAlt,
-          libraryImages,
         },
       ),
     }));
