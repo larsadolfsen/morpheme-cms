@@ -192,6 +192,8 @@ A save can name a [change set](data-model.md#change-sets), which groups drafts s
 
 Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. Publishing a layout or a [template](templates.md) clears every page that uses it. See [Drafts and history](data-model.md#drafts-and-history).
 
+A publish clears the cache with one request. A site's Worker has the limits of Cloudflare's free plan for this, five purge requests a minute and 100 tags in each, whatever plan the account is on. A publish that changes more than 100 documents therefore clears every page with one tag instead of only the changed ones, and the pages are drawn again on their next visit.
+
 With the database provider, neither a save nor a publish starts a build. Astro draws a page on its first visit and the cache keeps it until the next publish, and after a publish the host's app requests the page once, so the cache holds the finished page before the first visitor. With the GitHub provider a save is a commit, and the host's build makes the change visible.
 
 Nothing writes content any other way, and an app saves its own content types through the gateway's storage contract too.
@@ -210,6 +212,7 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 - [Blocks](blocks.md), for how a block shows its entries
 - [Live content collections](https://docs.astro.build/en/guides/content-collections/) in Astro's docs, for `getLiveCollection()`, `getLiveEntry()`, and live loaders
 - [D1](https://developers.cloudflare.com/d1/) in Cloudflare's docs, for the SQLite database on Cloudflare
+- [Purge cache](https://developers.cloudflare.com/workers/cache/purge/) in Cloudflare's docs, for a Worker's purge by tag and its limits
 - [schema.org](https://schema.org), for every field and type name
 
 ## What's missing
