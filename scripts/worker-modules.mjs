@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,6 +15,7 @@ export async function workerModules(...names) {
   const outfile = join(dir, 'worker.mjs');
   const config = join(dir, 'config.mjs');
   writeFileSync(config, "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' } };");
+  const own = alias['@site/config'] && existsSync(join(ROOT, alias['@site/config']));
   await build({
     stdin: {
       contents: names
@@ -28,7 +29,10 @@ export async function workerModules(...names) {
     platform: 'node',
     outfile,
     banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
-    alias: { ...Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])), '@site/config': config },
+    alias: {
+      ...Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])),
+      ...(own ? {} : { '@site/config': config }),
+    },
     plugins: [
       {
         name: 'running-version',
