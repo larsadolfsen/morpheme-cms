@@ -9,8 +9,8 @@ let gateway: ReturnType<BuildModule['buildGateway']> | undefined;
 export async function withDynamic(type: string, props: Record<string, any>): Promise<Record<string, any>> {
   if (props.entryMode !== 'dynamic' || !ITEM_LIST_BLOCKS.includes(type)) return props;
   const { buildGateway, typeOfAddress } = await import('../../lib/storage/buildGateway.mjs');
-  gateway ??= buildGateway(process.cwd());
-  const read = await readDynamic(gateway, toItemList(type, props), { typeOf: typeOfAddress });
+  const reading = import.meta.env.DEV ? buildGateway(process.cwd()) : (gateway ??= buildGateway(process.cwd()));
+  const read = await readDynamic(reading, toItemList(type, props), { typeOf: typeOfAddress });
   const { from: _from, howMany: _howMany, ...dynamic } = fromItemList(type, read);
   return dynamic;
 }
