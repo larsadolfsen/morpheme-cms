@@ -39,6 +39,27 @@ A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](d
 }
 ```
 
+## Each block
+
+A block differs from a component in what it is for: a [component](layers.md#the-layers) is a part with a look, and a block is a pattern a person meets as one thing, with its data and settings. The insert menu offers each block below, and each has a page with four tabs, like a component: overview, data, code, and accessibility.
+
+| Block | Insert menu group | Kind |
+| :--- | :--- | :--- |
+| [Cards](blocks/cards/overview.md) | Cards | Entries |
+| [Carousel](blocks/carousel/overview.md) | Cards | Entries |
+| [List](blocks/list/overview.md) | Lists | Entries |
+| [Expandable list](blocks/expandable-list/overview.md) | Lists | Entries |
+| [Steps](blocks/steps/overview.md) | Lists | Entries |
+| [Buttons](blocks/buttons/overview.md) | Buttons | Entries |
+| [Tabs](blocks/tabs/overview.md) | Buttons | Entries |
+| [Table](blocks/table/overview.md) | Content | Entries |
+| [Image](blocks/image/overview.md) | Media | Entries |
+| [Video](blocks/video/overview.md) | Media | Entries |
+| [Gallery](blocks/gallery/overview.md) | Content | Entries |
+| [Blog posts](blocks/blog-posts/overview.md) | Content | Special |
+| [Cookie list](blocks/cookie-list/overview.md) | Content | Tools |
+| [HTML code](blocks/html/overview.md) | Developer | Special |
+
 ## Kinds of blocks
 
 | Kind | Data | Changes into another block |
@@ -206,6 +227,7 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 
 ## Read more
 
+- [Each block](#each-block), for the page of every block the insert menu offers
 - [Templates](templates.md), for blocks you save once and reuse on many pages
 - [Data model](data-model.md), for every field of a block and an entry, the item types, and where each component shows each part
 - [Data](data.md), for how each block is stored as a row and how a site reads it
