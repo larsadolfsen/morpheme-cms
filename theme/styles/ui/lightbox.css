@@ -176,7 +176,10 @@
     max-height: none;
     border-radius: 0;
   }
-  .mo-lightbox__item > .mo-carousel__item-mask {
+  .mo-lightbox__item.mo-carousel__item > .mo-carousel__item-mask {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -204,7 +207,8 @@
     padding-block: 0;
   }
   .mo-lightbox__stage.mo-is-hero :is(.mo-lightbox__previous, .mo-lightbox__next, .mo-lightbox__count) {
-    position: static;
+    position: relative;
+    inset: auto;
     translate: none;
     grid-row: 2;
     align-self: center;
