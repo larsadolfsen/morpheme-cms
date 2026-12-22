@@ -505,6 +505,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
           stage.dataset.carousel = '';
           stage.dataset.carouselLayout = 'full-screen';
           track.dataset.carouselItems = '';
+          stopLayout();
           stopLayout = carouselLayout(stage);
           go(current);
           history.pushState({ moLightbox: true }, '');

@@ -215,7 +215,7 @@
     translate: none;
     grid-row: 2;
     align-self: center;
-    padding-block: 0.5rem;
+    padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom));
   }
   .mo-lightbox__stage.mo-is-hero .mo-lightbox__previous {
     grid-column: 2;
