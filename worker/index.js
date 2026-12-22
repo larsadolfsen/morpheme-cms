@@ -14,7 +14,7 @@ import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent } from './editor-content.js';
+import { handleContent, publishDueContent, retryPurges } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -163,7 +163,15 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    if (controller.cron === EACH_MINUTE) return ctx.waitUntil(Promise.allSettled([waitForBuilds(env), watchUpdate(env), postRelease(env)]));
+    if (controller.cron === EACH_MINUTE)
+      return ctx.waitUntil(
+        Promise.allSettled([
+          waitForBuilds(env),
+          watchUpdate(env),
+          postRelease(env),
+          retryPurges(env).catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
+        ]),
+      );
     ctx.waitUntil(
       Promise.all([
         publishScheduled(env),
