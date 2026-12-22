@@ -111,7 +111,7 @@ A storage provider is what the gateway's storage contract stores documents with.
 | Another database | As the database provider, in the database the app connects | As the database provider | A storage provider app |
 
 - **The GitHub provider translates:** it writes each page as a Markdown file and reads it back as a document, as [`morpheme import`](cli.md) and `morpheme export` do. The editor, the MCP server, and apps see documents only, never the files
-- **Choosing:** the site's `src/site/config.ts` names the primary provider for content, and the choice is in code because the site reads it before the database exists
+- **Choosing:** the site's `src/site/config.ts` names the providers in `storage`, like `storage: { content: 'database', fallback: 'github' }`, which is also the default. `content` is `'database'`, `'github'`, or the name of a storage provider app, and `fallback` is `'github'` or left out. The choice is in code because the site reads it before the database exists
 - **A fallback:** the GitHub provider may sit next to a database as a fallback, and no other pair is allowed. The gateway saves a document where it already lives, a new document goes to the primary, and when the primary refuses a document, like a page with a block it can't hold yet, the fallback takes it. This is Morpheme's choice, so every page stays editable on a site that has both, and the editor, the MCP server, and apps never see which provider holds a document
 - **One database:** a site has one database provider, because two would split its content. The site's configuration check fails when `src/site/config.ts` names two
 
@@ -213,7 +213,6 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- The value of `storage.content` that names the GitHub provider, and how `src/site/config.ts` names the GitHub fallback.
 - Where private documents, like messages, are kept with the GitHub provider, because the repository is not a place for private data.
 - Whether a request made after a publish fills the edge cache on every host.
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.
