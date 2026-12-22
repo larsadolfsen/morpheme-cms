@@ -1637,7 +1637,7 @@ function blockCard(
     if (inline) {
       card.setAttribute('aria-description', hidden ? t.text.hiddenOnPage : '');
       card.setAttribute('aria-label', block?.nameOf?.(node.attrs.props) ?? block?.label ?? node.attrs.type);
-      const dynamic = editorRows(node.attrs.props, ask.data);
+      const dynamic = block?.fields.some((f) => f.name === 'entryMode') ? undefined : editorRows(node.attrs.props, ask.data);
       if (dynamic) {
         active = null;
         focus = null;
@@ -1998,8 +1998,9 @@ function blockCard(
     };
     const dynamicNames = ['dynamic', 'from', 'tags', 'howMany', 'button'];
     const dynamicFields = (block?.fields ?? []).filter((f) => dynamicNames.includes(f.name));
-    const canDynamic = dynamicFields.some((f) => f.name === 'from');
-    const isDynamic = () => !!sourceOf(node.attrs.props.from);
+    const entries = !!block?.fields.some((f) => f.name === 'entryMode');
+    const canDynamic = !entries && dynamicFields.some((f) => f.name === 'from');
+    const isDynamic = () => !entries && !!sourceOf(node.attrs.props.from);
     const setProps = (props: BlockProps) => {
       const here = at();
       if (here) view.dispatch(view.state.tr.setNodeMarkup(here.pos, undefined, { ...node.attrs, props }));
