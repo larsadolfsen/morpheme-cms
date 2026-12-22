@@ -68,7 +68,7 @@ The lightbox shows the images and videos of a [card](../card/data.md#gallery) or
 - **Layout:** the carousel's own layouts, with the same rules as on the page. In portrait on a compact or medium window it is the full-screen layout: one item at a time, edge to edge. From 840 dp wide and in landscape it is the hero layout: a large item with the edge of the next one showing. The items snap, so a swipe, a trackpad, or the keys move one item. An image fills its item, as in every carousel, and a video keeps its own proportions and plays while its item is shown
 - **Opening and closing:** the item grows from the image that was chosen, and closing shrinks it back into that image. With reduced motion, or when that image is off screen, the lightbox only fades
 - **Close:** Escape and the browser's Back close it as well as the close button, and focus returns to the item the visitor chose
-- **Controls:** the close, zoom, previous and next buttons sit on top of the item in the full-screen layout. In the hero layout they sit above and below the carousel, never over it. The count sits below
+- **Controls:** the close, zoom, previous and next buttons sit on top of the item in the full-screen layout. In the hero layout they sit above and below the carousel, never over it. The count sits at the bottom of the item in the full-screen layout and between Previous and Next in the hero layout
 - **Zoom:** a double tap or double click zooms an image in round the point chosen, never beyond its own size, and again zooms it out. A pinch of two fingers or a touchpad, and the plus and minus keys, zoom too. **Zoom in** and **Zoom out** icon buttons in the header do the same step. A zoomed image moves with a drag, as far as its edges meet the window's and no further. Moving to another item, or closing, puts the zoom back to fit
 - **Count:** "3 of 12", announced as the visitor moves, in an `aria-live="polite"` region
 - **One copy:** the page holds no second copy of the images. The dialog reads the images the block shows when it opens, so a filter changes them
@@ -101,8 +101,8 @@ To keep the example short, it leaves out the dialog's own classes:
         <button type="button" class="mo-icon-button mo-lightbox__next" aria-label="Next image">
           <span class="mo-icon" aria-hidden="true">keyboard_arrow_right</span>
         </button>
+        <p class="mo-lightbox__count" aria-live="polite">1 of 12</p>
       </div>
-      <p class="mo-lightbox__count" aria-live="polite">1 of 12</p>
     </div>
   </div>
 </dialog>

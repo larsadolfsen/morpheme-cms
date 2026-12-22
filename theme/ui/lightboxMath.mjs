@@ -1,17 +1,4 @@
 /**
- * The index of the image a swipe track shows: its scroll position over the width of one image, rounded, kept among the images. The track of a
- * right-to-left page scrolls into negative positions: only the distance counts.
- * @param {number} scrollLeft
- * @param {number} width The width of the track (one image's width).
- * @param {number} total
- * @returns {number}
- */
-export function indexAt(scrollLeft, width, total) {
-  if (!(width > 0) || !(total > 0)) return 0;
-  return Math.min(total - 1, Math.max(0, Math.round(Math.abs(scrollLeft) / width)));
-}
-
-/**
  * The index `delta` images on, kept among the images (the first has no image before it, the last none after it).
  * @param {number} index
  * @param {number} delta
