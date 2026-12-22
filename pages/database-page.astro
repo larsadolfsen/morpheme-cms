@@ -14,18 +14,21 @@ const { rest } = Astro.params;
 const { entry, error } = await getLiveEntry('webpages', { url: `/${rest ? `${rest}/` : ''}` });
 if (error && error.name !== 'LiveEntryNotFoundError') throw error;
 if (!entry) return new Response(null, { status: 404 });
+const { entry: website, error: websiteError } = await getLiveEntry('websites', { id: 'site' });
+if (websiteError && websiteError.name !== 'LiveEntryNotFoundError') throw websiteError;
 
 const { data, body, tags } = await pageFromDocument(
   lazyGateway(async () => env.CONTENT),
   entry.data,
 );
 Astro.cache.set(entry);
+if (website) Astro.cache.set(website);
 Astro.cache.set({ maxAge: PAGE_MAX_AGE, tags: [PAGES_TAG, ...tags] });
 
 const page = { id: entry.id, data, body } as unknown as Page;
 const html = await pageHtml(body, { frontmatter: { path: data.path } });
 ---
 
-<PageLayout page={page}>
+<PageLayout page={page} siteName={website?.data.name} lang={website?.data.inLanguage}>
   <Fragment set:html={html} />
 </PageLayout>
