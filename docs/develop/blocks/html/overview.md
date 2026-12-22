@@ -44,7 +44,7 @@ An HTML block, as JSON in the `data` column of its row:
 
 ## What's missing
 
-- How the site makes the code safe, and which elements and attributes it keeps
+- How the frontend makes the code safe, and which elements and attributes it keeps
 
 ## Open questions
 

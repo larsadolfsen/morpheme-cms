@@ -24,7 +24,7 @@ A theme never styles a block. It sets the tokens of the components the block use
 
 1. Open `src/themes/<id>/styles/global.css`
 2. Set the tokens of the components the block draws with, listed on their Code tabs
-3. Save the theme. The site shows the change within seconds
+3. Save the theme. The frontend shows the change within seconds
 
 ## Example
 

@@ -1,11 +1,11 @@
 # Cookie list block
 
-The Cookie list block shows every cookie the site sets, and comes with the Cookie banner app
+The Cookie list block shows every cookie the frontend sets, and comes with the Cookie banner app
 
 - Inserted as **Cookie list**, in the Content group, and added by the [Cookie banner](../../../apps/cookie-banner.md) app
 - Shows the same list as a data table with `source` set to `site:cookies`
 - It has no Dynamic setting and never changes into another block
-- Its list is always current, because the site reads it when it renders the page
+- Its list is always current, because the frontend reads it when it renders the page
 
 ## What it is
 

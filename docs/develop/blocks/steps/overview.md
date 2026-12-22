@@ -43,7 +43,7 @@ A steps block, as JSON in the `data` column of its row:
       "item": {
         "@type": "HowToStep",
         "name": "Choose a theme",
-        "description": "Pick the look of your site."
+        "description": "Pick the look of your frontend."
       }
     },
     {

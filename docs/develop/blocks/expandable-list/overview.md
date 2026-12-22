@@ -53,7 +53,7 @@ A expandable list block, as JSON in the `data` column of its row:
       "item": {
         "@type": "Question",
         "name": "Does it need plugins?",
-        "description": "No. Apps add what a site needs."
+        "description": "No. Apps add what a frontend needs."
       }
     }
   ]

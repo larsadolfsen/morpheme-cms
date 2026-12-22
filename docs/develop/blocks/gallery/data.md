@@ -4,7 +4,7 @@ What the gallery block stores and reads: its names, values, and fields
 
 ## Block
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+Store these names and values exactly. The frontend, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
@@ -13,8 +13,8 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `componentType` | Text | Yes | a card's, like `FilledCard` |
 | `itemListElement` | List of `ListItem` | When `entryMode` is `static` | The entries, in order |
 | `entryMode` | Text | No | `static` reads `itemListElement`, `dynamic` reads `source`. Without it, `static` |
-| `source` | Path | When `entryMode` is `dynamic` | Where the site reads the entries from, like `/blog/`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
-| `numberOfItems` | Number | No | How many entries the site reads from `source`, like `3` |
+| `source` | Path | When `entryMode` is `dynamic` | Where the frontend reads the entries from, like `/blog/`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
+| `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
 | `columnSpan` | Number | No | How many grid columns each image spans. A new gallery has `2`, which gives 2 per row at compact and 4 at medium |
 | `imageOpensIn` | Text | No | `none`, `lightbox`, `gallery`, or `link`. Without it, the theme's default applies |
 | `filterBy` | Text | No | `keywords` adds filter chips above the images |

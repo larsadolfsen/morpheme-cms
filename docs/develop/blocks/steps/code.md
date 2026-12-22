@@ -25,7 +25,7 @@ A theme never styles a block. It sets the tokens of the components the block use
 
 1. Open `src/themes/<id>/styles/global.css`
 2. Set the tokens listed on the component's [Code](../../../components/steps/code.md) tab
-3. Save the theme. The site shows the change within seconds
+3. Save the theme. The frontend shows the change within seconds
 
 ## Example
 
@@ -49,7 +49,7 @@ An app places this block in a [template](../../apps.md#templates-from-an-app), i
           "item": {
             "@type": "HowToStep",
             "name": "Choose a theme",
-            "description": "Pick the look of your site."
+            "description": "Pick the look of your frontend."
           }
         },
         {

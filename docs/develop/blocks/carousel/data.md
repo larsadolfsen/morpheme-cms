@@ -4,7 +4,7 @@ What the carousel block stores and reads: its names, values, and fields
 
 ## Block
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+Store these names and values exactly. The frontend, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
@@ -13,8 +13,8 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `componentType` | Text | Yes | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
 | `itemListElement` | List of `ListItem` | When `entryMode` is `static` | The entries, in order |
 | `entryMode` | Text | No | `static` reads `itemListElement`, `dynamic` reads `source`. Without it, `static` |
-| `source` | Path | When `entryMode` is `dynamic` | Where the site reads the entries from, like `/blog/`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
-| `numberOfItems` | Number | No | How many entries the site reads from `source`, like `3` |
+| `source` | Path | When `entryMode` is `dynamic` | Where the frontend reads the entries from, like `/blog/`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
+| `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
 | `imageOpensIn` | Text | No | How an item's image opens: `none`, `lightbox`, `gallery`, or `link`. Without it, the theme's default applies |
 | `url` | Path | No | A path to a page with all the entries |
 | `breakpoints` | Object | No | The changes from a breakpoint upward, like another `componentType` on wider screens |

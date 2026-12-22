@@ -4,7 +4,7 @@ What the list block stores and reads: its names, values, and fields
 
 ## Block
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+Store these names and values exactly. The frontend, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
@@ -13,8 +13,8 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `componentType` | Text | Yes | `StandardList`, `SegmentedList` |
 | `itemListElement` | List of `ListItem` | When `entryMode` is `static` | The entries, in order |
 | `entryMode` | Text | No | `static` reads `itemListElement`, `dynamic` reads `source`. Without it, `static` |
-| `source` | Path | When `entryMode` is `dynamic` | Where the site reads the entries from, like `/blog/`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
-| `numberOfItems` | Number | No | How many entries the site reads from `source`, like `3` |
+| `source` | Path | When `entryMode` is `dynamic` | Where the frontend reads the entries from, like `/blog/`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
+| `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
 | `supportingTextLines` | Number | No | How many lines of supporting text a row shows, `1`, `2`, or `3`. The default is `2` |
 | `listMedia` | Text | No | `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `numberOfItemsShown` | Number | No | How many entries show before the **Show more** button |

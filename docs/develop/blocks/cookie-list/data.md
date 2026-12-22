@@ -4,7 +4,7 @@ What the cookie list block stores and reads: its names, values, and fields
 
 ## Block
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+Store these names and values exactly. The frontend, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
@@ -17,7 +17,7 @@ The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.
 
 ## Entries
 
-Each cookie is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. See [Sources that read the page or the site](../../blocks.md#sources-that-read-the-page-or-the-site).
+Each cookie is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. See [Sources that read the page or the frontend](../../blocks.md#sources-that-read-the-page-or-the-site).
 
 ## Example
 
