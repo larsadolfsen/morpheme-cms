@@ -17,7 +17,7 @@ The Cookie list block shows every cookie the site sets, and comes with the Cooki
 | `componentType` | `DataTable` |
 | Dynamic | No. Its `source` is always `site:cookies` |
 
-The block holds the data and the settings, and the data table component draws it, so the block changes into any other entries block without losing an entry.
+The block holds the settings of its list, and the data table component draws it. Its list is the Cookie banner app's, so it stays a data table.
 
 ## When to use it
 

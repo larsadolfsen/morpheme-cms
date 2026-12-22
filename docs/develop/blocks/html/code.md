@@ -1,6 +1,6 @@
 # HTML block
 
-The markup, classes, and tokens of the html block, and how to use and extend it in an app or a theme
+The markup, classes, and tokens of the HTML block, and how to use and extend it in an app or a theme
 
 ## Names
 

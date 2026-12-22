@@ -1,6 +1,6 @@
 # HTML block
 
-What the html block stores and reads: its names, values, and fields
+What the HTML block stores and reads: its names, values, and fields
 
 ## Block
 

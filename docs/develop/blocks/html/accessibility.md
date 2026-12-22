@@ -1,6 +1,6 @@
 # HTML block
 
-What the html block's markup and keys do for people who use a screen reader, a keyboard, or larger text
+What the HTML block's markup and keys do for people who use a screen reader, a keyboard, or larger text
 
 ## Guarantees
 
