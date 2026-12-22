@@ -236,11 +236,11 @@ export type Saved = { commit: string; blobs: Record<string, string> };
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
   const pages = hasDatabase() ? changes.filter((c) => isPageFilePath(c.path) && (c.content === null || typeof c.content === 'string')) : [];
   const answer = pages.length
-    ? await content<{ saved: Record<string, string>; git: string[] }>('save', {
+    ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {
         message,
         changes: pages.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
       })
-    : { saved: {}, git: [] };
+    : { saved: {}, git: [], commit: '' };
   const toGit = changes.filter((c) => !pages.includes(c) || answer.git.includes(c.path));
   const saved = toGit.length
     ? await api<Saved>('commit', {
@@ -254,7 +254,7 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
     : { commit: '', blobs: {} };
   const blobs = { ...saved.blobs, ...answer.saved };
   for (const c of changes) if (typeof c.content === 'string' && blobs[c.path]) known.set(blobs[c.path], c.content);
-  return { commit: saved.commit, blobs };
+  return { commit: saved.commit || answer.commit || '', blobs };
 }
 
 function base64(bytes: Uint8Array): string {

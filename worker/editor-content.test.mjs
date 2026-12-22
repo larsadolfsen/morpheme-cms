@@ -11,6 +11,7 @@ import { importDocuments } from '../lib/storage/transfer.mjs';
 
 const NEW = 'a'.repeat(40);
 const STALE = 'b'.repeat(40);
+const COMMIT = 'c'.repeat(40);
 
 describe('/api/content', () => {
   let handleContent;
@@ -87,7 +88,7 @@ describe('/api/content', () => {
         asked.push({ message, changes });
         return changes.some(({ oid }) => oid === STALE)
           ? { conflicts: [{ path: changes[0].path, code: 'changed' }] }
-          : { saved: Object.fromEntries(changes.filter(({ text }) => text !== null).map(({ path }) => [path, NEW])) };
+          : { saved: Object.fromEntries(changes.filter(({ text }) => text !== null).map(({ path }) => [path, NEW])), commit: COMMIT };
       },
     };
     const oid = '0123456789012345678901234567890123456789';
@@ -107,7 +108,7 @@ describe('/api/content', () => {
         router,
       )
     ).json();
-    assert.deepEqual(answer, { saved: { 'src/content/pages/in-git.md': NEW, 'src/content/pages/news.md': NEW }, git: [] });
+    assert.deepEqual(answer, { saved: { 'src/content/pages/in-git.md': NEW, 'src/content/pages/news.md': NEW }, git: [], commit: COMMIT });
     assert.equal(asked.length, 1);
     assert.equal(asked[0].message, 'Edit two pages');
     assert.deepEqual(asked[0].changes, [

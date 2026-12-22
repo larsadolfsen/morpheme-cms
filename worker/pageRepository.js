@@ -108,11 +108,12 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
     async commit(message, changes) {
       const head = await headOf();
       at = null;
-      await files.save(
+      const { commit } = await files.save(
         head,
         message,
         changes.map((change) => ({ path: change.path, contents: change.text === null ? null : toBase64(encoder.encode(change.text)) })),
       );
+      return commit;
     },
 
     async history(path) {

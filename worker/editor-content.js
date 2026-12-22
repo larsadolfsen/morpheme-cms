@@ -101,6 +101,7 @@ async function save({ changes, message }, pages, router) {
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
   const files = [];
+  let commit = '';
   const ordered = [...changes.filter((c) => c.content === null), ...changes.filter((c) => c.content !== null)];
   try {
     for (const change of ordered) {
@@ -129,8 +130,9 @@ async function save({ changes, message }, pages, router) {
     );
     if (answer.conflicts) return json({ conflict: answer.conflicts[0].code }, 409);
     Object.assign(saved, answer.saved);
+    commit = answer.commit;
   }
-  return json({ saved, git: [] });
+  return json({ saved, git: [], commit });
 }
 
 async function history({ path, revision }, pages) {
