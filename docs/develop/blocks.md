@@ -121,7 +121,7 @@ Each component shows the parts of an entry in its own places. A `-` means the co
 
 ## Make a block dynamic
 
-Dynamic isn't a block of its own. It's a setting that every block has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `entryMode` to `dynamic`, so it reads its `source`, which gives its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags). A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+Dynamic isn't a block of its own. It's a setting that every block that shows shared data has, and you choose it in the block's settings. A dynamic block is filled from data, not from entries you write. The site reads the data when it renders the page, so the block is always current: the three newest posts, the products of a collection, a table of contents. Turning it on sets the block's `entryMode` to `dynamic`, so it reads its `source`, which gives its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags). A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -149,12 +149,12 @@ A block that shows the posts tagged `vegan` instead:
 
 - **By type:** `source` names the content type, like `/blog/`, so the block shows the entries of that type and no other
 - **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](data.md#storage-contract)
-- **One setting for every block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own
+- **One setting for every such block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own
 - **One active:** a block stores its `itemListElement` and its `source`, `filter` and `numberOfItems` together, and `entryMode` says which it reads. Exactly one is active, so switching between Static and Dynamic loses nothing
 - **Same components:** it switches to any other component, just like a block with stored entries
 - **Only what it shows:** the site reads only the fields a list shows from the entries' rows, with SQL
 - **A setting, not a kind:** the block keeps its `componentType` and its place, and switching to Static brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
-- **Any block that shows shared data:** a block that isn't an entries block, like a video or a form, has the same setting. When `entryMode` is `dynamic`, its `source` names the document it reads its fields from, and every field the document doesn't have stays as the block stores it. See [What a block reads](#what-a-block-reads)
+- **Other shared data:** a block that isn't an entries block but shows shared data, like a form, has the same setting. When `entryMode` is `dynamic`, its `source` names the document it reads its fields from, and every field the document doesn't have stays as the block stores it. See [What a block reads](#what-a-block-reads)
 - **Built from the page:** [breadcrumbs](content-types.md#breadcrumbs) are dynamic by nature, because the site builds them from the page's address, so their Dynamic setting is on and fixed
 - **In a template:** a dynamic block in a [template](templates.md) reads from the page that shows it, so one template works on every page
 
@@ -184,7 +184,7 @@ A `source` is a content type's address, a `page:` or `site:` name, or one docume
 | Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 | Blog | The blog's posts | The same as an entries block over `/blog/` |
 
-A text block has no fields, and a tool, like the cookie banner, keeps an app's settings, which aren't content, so neither has the setting.
+A text block has no fields, so it has no Dynamic setting. The cookie banner keeps an app's settings, which aren't shared data. It has no Dynamic setting and never changes into another block.
 
 ## Where a block may go
 
@@ -214,7 +214,6 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 
 ## What's missing
 
-- Whether the cookie banner and other tools should have the setting, which this page leaves out
 - Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 
 ## Open questions
