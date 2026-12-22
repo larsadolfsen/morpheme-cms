@@ -24,7 +24,7 @@ The block holds the data and the settings, and the card component draws it, so t
 
 1. Use **Cards** when each entry has its own subject and a few parts, like an image, a headline, and a button
 2. Use [List](../list/overview.md) for short rows people scan, or [Table](../table/overview.md) for values people compare
-3. Use [Gallery](../gallery/overview.md) when the entries are only images
+3. Use [Media](../media/overview.md) when the entries are only images, videos, or other files
 
 ## Example
 
