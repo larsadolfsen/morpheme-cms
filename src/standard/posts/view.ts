@@ -1,7 +1,7 @@
 import type { BlockData } from '../../blocks';
 import { siteT } from '../../i18n';
 import { shownImage, type Image, type ViewOf } from '../view';
-import { postsOf } from '.';
+import { postsOf } from './shared';
 import type { PostChoice } from '../site';
 import { columnsOf, type ColumnsView } from '../columns';
 

@@ -210,6 +210,30 @@ const MATERIAL_SSR_ID = `\0${MATERIAL_SSR}`;
 export const THEME_ICONS = 'virtual:theme-icons';
 export const THEME_COVERAGE = 'virtual:theme-coverage';
 export const SITE_FACTS = 'virtual:site-facts';
+export const IMAGE_DATA = 'virtual:image-data';
+export const VIDEO_DATA = 'virtual:video-data';
+export const AUTOLINK_DATA = 'virtual:autolink-data';
+
+/** The modules that read the site with Node or carry shiki and the module that answers the same way inside a bundle, by the file each is
+ * in. A bundle takes the second wherever the first is imported; a `server` one only in the Worker's build, so the pages made at build
+ * time and the dev server keep the first. */
+const ADAPTERS = [
+  ['site/siteConfig.mjs', 'site/siteConfig.vite.mjs', false],
+  ['lib/inline.ts', 'lib/inline.vite.ts', true],
+  ['site/imageData.mjs', 'site/imageData.vite.mjs', true],
+  ['lib/videoFiles.mjs', 'lib/videoFiles.vite.mjs', true],
+  ['site/autolinkData.mjs', 'site/autolinkData.vite.mjs', true],
+  ['site/pageColors.ts', 'site/pageColors.vite.ts', true],
+];
+export const BUNDLE_ADAPTERS = Object.fromEntries(
+  ADAPTERS.map(([node, bundle, server]) => [fileURLToPath(new URL(node, pkg)), { file: fileURLToPath(new URL(bundle, pkg)), server }]),
+);
+const stem = (path) =>
+  path
+    .split('/')
+    .at(-1)
+    ?.replace(/\.\w+$/, '');
+const ADAPTED = new Set(Object.keys(BUNDLE_ADAPTERS).map(stem));
 
 /** The module code of the theme's icons (`icons`, as themeIcons returns them): each one's `<svg>` text, in the text's colour (`fill="currentColor"`),
  * by its name. Only those that draw (svgParts). @param {Record<string, string>} icons */
@@ -374,13 +398,23 @@ export const aliases = () => ({
 export function themePlugin() {
   const themes = [activeTheme(), STANDARD_THEME].map((t) => fileURLToPath(new URL(`${themeFolder(t)}/`, root)).replaceAll('\\', '/'));
   const icons = themeIcons();
+  let building = false;
   return {
     name: 'site-theme',
     enforce: 'pre',
-    resolveId(source) {
+    config: (_config, { command }) => void (building = command === 'build'),
+    async resolveId(source, importer, options) {
+      if (ADAPTED.has(stem(source))) {
+        const found = await this.resolve(source, importer, { ...options, skipSelf: true });
+        const adapter = found && BUNDLE_ADAPTERS[found.id];
+        if (adapter && (!adapter.server || (building && this.environment.name === 'ssr'))) return adapter.file;
+      }
       if (source === THEME_ICONS) return '\0' + THEME_ICONS;
       if (source === THEME_COVERAGE) return '\0' + THEME_COVERAGE;
       if (source === SITE_FACTS) return '\0' + SITE_FACTS;
+      if (source === IMAGE_DATA) return '\0' + IMAGE_DATA;
+      if (source === VIDEO_DATA) return '\0' + VIDEO_DATA;
+      if (source === AUTOLINK_DATA) return '\0' + AUTOLINK_DATA;
       if (source === MATERIAL_ALL) return MATERIAL_ALL_ID;
       if (source === MATERIAL_SSR) return MATERIAL_SSR_ID;
       if (source.startsWith('@site/')) return siteFile(source.slice('@site/'.length));
@@ -392,12 +426,18 @@ export function themePlugin() {
           if (statSync(dir + file + ext, { throwIfNoEntry: false })?.isFile()) return dir + file + ext;
       return null;
     },
-    load(id, options) {
+    async load(id, options) {
       if (id === MATERIAL_ALL_ID) return materialModule();
-      if (id === MATERIAL_SSR_ID) return materialSsrModule(options?.ssr);
+      if (id === MATERIAL_SSR_ID) return materialSsrModule(options?.ssr && !(building && this.environment.name === 'ssr'));
       if (id === '\0' + THEME_ICONS) return themeIconsModule(icons);
       if (id === '\0' + THEME_COVERAGE) return coverageModule(activeTheme());
       if (id === '\0' + SITE_FACTS) return `export default ${JSON.stringify(reduceFacts(detectFacts(process.cwd())))};`;
+      if (id === '\0' + IMAGE_DATA) {
+        const [{ readImageData }, { config }] = await Promise.all([import('./imageData.mjs'), import('./siteConfig.mjs')]);
+        return `export default ${JSON.stringify(readImageData(config.fileRecords))};`;
+      }
+      if (id === '\0' + VIDEO_DATA) return `export default ${JSON.stringify((await import('../lib/videoFiles.mjs')).readVideoData())};`;
+      if (id === '\0' + AUTOLINK_DATA) return `export default ${JSON.stringify((await import('./autolinkData.mjs')).readLinkData())};`;
       return null;
     },
   };
