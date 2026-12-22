@@ -33,7 +33,7 @@ npx morpheme import wordpress export.xml
 | Navigation menu | The `menu` global |
 | Title, date, and modified date | `name`, `datePublished`, and `dateModified` |
 
-- **Text:** WordPress's blocks become Markdown text and Morpheme's blocks. A paragraph, heading, list, quote, and image become text. A gallery becomes a card block of images with a lightbox, a buttons block becomes a Buttons block, and columns become the layout grid
+- **Text:** WordPress's blocks become Markdown text and Morpheme's blocks. A paragraph, heading, list, quote, and image become text. A gallery becomes a Media block of images, a buttons block becomes a Buttons block, and columns become the layout grid
 - **Never raw HTML:** Morpheme stores sanitized Markdown and blocks, so HTML the import can't turn into either is kept as plain text and flagged
 - **Content types:** a custom post type becomes an item of a content type from the catalog when the report lists one that matches, and stays out otherwise, with its count in the report
 - **Comments, users, and plugins' data:** never imported. Morpheme has no comments in its core, an author never gets an account from an import, and a plugin's data is its own
