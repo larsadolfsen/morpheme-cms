@@ -76,7 +76,7 @@ The Products app's job is `products`, and one app does it at a time. Another pro
 - **Same address:** it keeps `/products/` and `/services/`, or the old addresses redirect
 - **Its own parts:** it brings its own blocks and layouts. The products' text, images, prices, and collections stay as they are
 
-Removing the Products app without another one archives the products, and installing it again brings them back.
+Removing the Products app without another one archives the products, and installing it again brings them back. Links to a product must be handled first, as [Archive and delete](../develop/data-model.md#archive-and-delete) says.
 
 ## Read more
 

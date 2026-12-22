@@ -51,7 +51,7 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 | `publish_change_set` | Publishes every document of a change set at once |
 | `discard_change_set` | Puts every document of a change set back as it was, and closes the set |
 | `check_content` | The findings of the content checks for a site, a type, or one document, like a missing description, alt text, or translation, or a broken link |
-| `archive_content` | Archives a document, so the site no longer shows it |
+| `archive_content` | Archives a document, so the site no longer shows it. It refuses and names the links that point at the document |
 | `restore_content` | Brings back an archived document |
 | `upload_media` | Uploads an image or a video, and gives back its media record |
 | `save_app` | Sends an app, like one with a new kind of block, and deploys it to a preview of the site |
@@ -61,7 +61,7 @@ The write tools save through the gateway's storage contract, like the editor:
 
 - **Your role decides:** a Writer's assistant saves drafts of its own pages, only a role that may publish can publish, and only a role with the `globals` permission changes a layout, or a template everywhere
 - **Nothing is lost:** every save is a revision, so you can undo any change in the editor's history
-- **No deleting for good:** an assistant can archive, but only a person in the editor deletes for good
+- **No deleting for good:** an assistant can archive, but only a person in the editor deletes for good, or the archive does after 30 days
 
 See [Saving](../develop/data.md#saving).
 

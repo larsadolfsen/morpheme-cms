@@ -32,9 +32,9 @@ An installed app has an id, like `a4k9`, that the site's database assigns on its
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy contract](#the-deploy-contract). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
-- **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
-- **In use:** an app that is in use can't be removed, because that would break a page. It's in use while a page, layout, template, header, footer or supporting pane holds one of its blocks, while a layout of the app has items, while a template the app brought has copies, or while another installed app lists it in `requires`. Turning an app off is the same, because its blocks would show nothing. Remove the usages first, or replace them with another block
-- **Usage:** the app's page in the editor lists every usage, each with a link to the page, layout, template or app, and the same list is available through the MCP server. The Remove button is off while the list isn't empty, and the list says what to change
+- **Removing:** archives the app. Its code is left out of the next build and the site deploys again, and its settings, content, and install record stay as archived. Its blocks on pages, copies of its templates, and layouts with items are marked archived and skipped, so no page breaks. Installing the app again, or **Restore**, removes the marks and everything returns in place. After 30 days the archive deletes it for good, as [Archive and delete](data-model.md#archive-and-delete) says
+- **Links first:** links to the app's pages must be handled before it's archived. The archive dialog lists every link and every use, and each is a link into the editor on that page with that item selected. The app's page in the editor lists the same, and so does the MCP server
+- **Needed by another app:** an app that another installed app lists in `requires` can't be archived until that app is archived or removed. This is Morpheme's choice, because the other app can't work without it
 
 ## Content types from apps
 
@@ -64,7 +64,7 @@ A new version of a definition can add fields, but never drops or renames one, so
 - **An app:** names the content types it needs in `contentTypes` in its `app.json`, like `[{ "type": "Event", "path": "/events/" }]`. Installing the app installs the content type
 - **The owner:** the Content types app, from the Appstore, lets a person with the `apps` permission install any type from the catalog, and add more of the type's schema.org fields
 - **Once per type:** a content type is installed once. When a second app names the same type, it uses the one that's there, so two apps never hold two versions of products
-- **Removing:** a content type stays while an installed app or the Content types app still names it. Then its items are archived, not deleted, so installing it again brings them back
+- **Removing:** a content type stays while an installed app or the Content types app still names it. Then it's archived with its items, which are marked and skipped, so installing it again brings them back, and the archive deletes them after 30 days
 
 An app adds what's special to a content type, like an ingredients block or a checkout, and never a version of the type of its own.
 
@@ -232,7 +232,7 @@ An app adds a [template](templates.md) with a file in `templates/`: the template
 ```
 
 - **On install:** the site makes the template and its blocks as rows, with `@id`s its database assigns, and rewrites the `::block` lines to match. The install shows what the app adds, like its blocks and layouts
-- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. A template the app brought counts as a [usage](#install) while it has copies, and a block of the app inside any template counts too, so the app can't be removed until they are gone. A template of the app with no copies is archived with the app, like the rest of its content
+- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. Archiving the app marks the copies of its templates and the app's blocks inside any template, so they show nothing until it's restored. A template of the app with no copies is archived with the app, like the rest of its content
 - **Its blocks:** a template's blocks may be the app's own blocks or any other block. The app names the blocks it needs in `requires` when they come from another app
 - **Same for every app:** Morpheme's own apps use `templates/` like any other, with no extra permission and no other path
 - **Themes too:** a theme can ship templates the same way. See [Themes](themes.md#templates-from-a-theme)

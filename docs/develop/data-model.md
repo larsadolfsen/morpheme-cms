@@ -193,7 +193,7 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 - **Always current:** the site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
 - **Own look:** the `ListItem` keeps its own look, like `containerColor` and `icon`
 - **Not about a page:** an entry like "Free delivery" keeps its own `name` and `description`
-- **Deleted page:** the site leaves the entry out, and the site check reports it
+- **A page that is gone:** a page can't be archived while an entry links to it, so this happens only when something was left behind. The site leaves the entry out, and the site check reports it
 
 ## IDs
 
@@ -238,13 +238,19 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
 | Archived | `creativeWorkStatus: Archived`. Off the site and out of every list. Its address answers 410 Gone |
 
-Deleting a document archives it, so nothing is lost by mistake:
+### Archive and delete
 
-- **Archive:** the document, its blocks, its revisions, and its old addresses stay, and **Restore** brings it all back as it was
+Removing anything archives it, whatever it is: a page, a post, an item, media, a block, a template, a layout, a content type, or an app. Nothing is deleted directly, so nothing is lost by mistake.
+
+- **Archive:** the thing, its blocks, its revisions, and its old addresses stay, and **Restore** brings it all back as it was
+- **Links first:** a link is anything that points at the thing by address or `@id`: a link in text, an entry's `item`, an `image`, a menu item. Before it archives, the editor opens a dialog that lists every link and every use, and **Archive** stays off until no link is left. A person changes or removes each link first. Clicking a link or a use opens the editor on that page, with that item selected. The MCP server's `archive_content` refuses in the same way and names the links
+- **Uses are marked:** a use is where the thing is placed rather than linked to, like an app's block on a page, a copy of a template, or an item that has a layout. Archiving doesn't touch the page. Each block and copy that uses it is marked archived, with `archivedBy` naming the `@id` of what was archived. An archived app's code is left out of the next build, and pages skip the marked uses when they render, so nothing breaks. An item whose layout is archived keeps its `layout` and shows the default layout until the layout is restored. The data stays
+- **Restore:** restoring the thing removes the marks, and everything returns in place, because nothing else was changed
 - **A new page** can take an archived page's address, as it can an old address
-- **Permanent delete** removes an archived document, its blocks, and its revisions for good. Only an archived document can be deleted, and this is how personal data, like an account or a booking, is erased
 - **Media** works the same way: archiving keeps the file, and a permanent delete removes it from file storage
-- **No time limit:** an archived document stays until someone deletes it for good. Archived pages are the site's own content, so no setting deletes them after a time
+- **Deleted after a time:** an archived thing is deleted for good after 30 days. The site setting `archiveKeptDays`, on the [`WebSite`](content-types.md#the-site-and-the-business), changes the number for one site, and `0` turns the deletion off. Each archived thing shows the day it will be deleted, and the editor warns the people with the `delete` permission before things are deleted. The task that publishes scheduled pages also runs this.
+- **Deleted by hand:** a person with the `delete` permission can delete an archived thing at once, and this is how personal data, like an account or a booking, is erased. The editor first lists every place the thing is marked as a use and asks to confirm. Deleting removes those marked blocks and copies from their pages too, whether it's by hand or after the time. An assistant can archive, and only a person deletes by hand
+- **A deleted thing is gone:** its blocks and revisions go with it, and so do its marked uses. Only an archived thing can be deleted
 
 ## Rows
 
@@ -354,7 +360,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-two fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -405,6 +411,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
 | `backupsKept` | On the `WebSite`: how many encrypted exports a backup destination keeps | It's an instruction to the CMS, not a fact about the content |
+| `archiveKeptDays` | On the `WebSite`: how many days an archived thing is kept before it's deleted, 30 by default, and `0` for never | It's an instruction to the CMS, not a fact about the content |
+| `archivedBy` | On a block or a copy: the `@id` of the app, template, or other thing whose archiving marked it, so restoring that thing removes the mark | schema.org has no field for it |
 | `backupPublicKey` | On the `WebSite`: the public key that encrypts the exports | It's an instruction to the CMS, not a fact about the content |
 | `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
 | `tokenHash` | On an automation: the hash of its access token, so the token itself is never stored. Private | schema.org has no field for a credential, and Morpheme keeps only its hash |
@@ -438,4 +446,4 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## Open questions
 
-None.
+- How long before a deletion the editor warns, and who is told when nobody with the `delete` permission signs in.
