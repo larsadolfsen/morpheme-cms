@@ -133,6 +133,7 @@ export const NOT_PARTS = [
   'mo-is-collapsed',
   'mo-is-dialog',
   'mo-is-full-screen',
+  'mo-is-hero',
   'mo-is-horizontal',
   'mo-has-icon',
   'mo-has-media',

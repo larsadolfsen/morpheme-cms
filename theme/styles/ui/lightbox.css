@@ -6,12 +6,15 @@
 @layer components {
   /* A lightbox (Lightbox.tsx, lightboxControl.ts): a modal <dialog> and the dialog's container with images in a snapping track under its header
      (the close button, and the + and - buttons at its other end). The container is see-through over the scrim, so the image floats on a dark layer (the scrim colour, which is
-     the page's in dark mode, so the layer is dark in both): docs/material-deviations.md. On a compact window it fills the screen; from medium it is as
-     large as the window less 56 dp on each side (M3: a dialog placed by hand keeps a 56 dp margin) with the dialog's 28 dp corner. */
+     the page's in dark mode, so the layer is dark in both): docs/material-deviations.md. It is the carousel's full-screen layout (Carousel.tsx: the
+     track and items are the carousel's), over the whole window at every width. */
   .mo-lightbox {
+    position: relative;
+    --mo-comp-carousel-bleed: 0rem;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    padding: 0;
     background: var(
       --mo-comp-lightbox-surface,
       color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 88%, transparent)
@@ -23,11 +26,18 @@
     color: var(--mo-comp-lightbox-ink);
   }
   .mo-lightbox__header {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 1;
     display: flex;
-    flex-shrink: 0;
     align-items: center;
     min-height: 3.5rem;
     padding: 0.25rem;
+    pointer-events: none;
+  }
+  .mo-lightbox__header > * {
+    pointer-events: auto;
   }
   /* The + and - icon buttons (M3, Desktop interaction, Zooming & panning: "Include dedicated + and - icon buttons") at the header's other end from the close button. */
   .mo-lightbox__zoom {
@@ -43,38 +53,29 @@
     overflow: hidden;
   }
   .mo-lightbox__stage {
-    position: relative;
     display: flex;
     flex: 1;
     min-height: 0;
   }
+  .mo-lightbox .mo-lightbox__stage.mo-is-full-screen .mo-lightbox__track.mo-carousel__items {
+    height: 100%;
+  }
   .mo-lightbox__track {
-    display: flex;
     flex: 1;
     min-width: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
     /* The double tap and the pinch are the Lightbox's (lightboxControl.ts), so the browser's own double-tap zoom and pinch zoom are off; a swipe along the track still scrolls it. */
     touch-action: pan-x;
   }
-  .mo-lightbox__track::-webkit-scrollbar {
-    display: none;
-  }
   .mo-lightbox__item {
-    display: flex;
-    flex: 0 0 100%;
     align-items: center;
     justify-content: center;
-    padding: 0 1rem;
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
-    /* A zoomed image is cut at its slide, so it neither covers the header, the count or the next image, nor makes the track scroll. */
+    padding-block: 3.5rem;
+    /* A zoomed image is cut at its slide, so it neither covers the next image nor makes the track scroll. */
     overflow: clip;
+  }
+  .mo-lightbox__item.mo-carousel__item > * {
+    flex: 0 1 auto;
   }
   .mo-lightbox__figure {
     display: flex;
@@ -132,8 +133,13 @@
     text-align: center;
   }
   .mo-lightbox__count {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 1;
     margin: 0;
     padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom));
+    pointer-events: none;
     font-size: var(--mo-sys-typescale-label-medium-size, 0.75rem);
     line-height: var(--mo-sys-typescale-label-medium-line-height, 1rem);
     text-align: center;
@@ -157,43 +163,75 @@
   .mo-lightbox__next {
     inset-inline-end: 0.5rem;
   }
-  /* On a compact window the whole window, without corners, edge or shadow. */
+  /* The full-screen layout fills the window edge to edge (M3 Carousel, Specs: full-screen, padding 0 dp), at every width, without corners, edge or shadow. */
+  .mo-lightbox__modal {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+  }
+  .mo-lightbox__modal > .mo-lightbox {
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+  .mo-lightbox__item.mo-carousel__item > .mo-carousel__item-mask {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  .mo-lightbox__stage.mo-is-full-screen {
+    --mo-comp-carousel-item-container-shape: 0;
+  }
+  .mo-lightbox__stage.mo-is-full-screen .mo-lightbox__item > .mo-carousel__item-mask {
+    overflow: visible;
+  }
+  /* The hero layout (from 840 dp wide and in landscape, carouselLayout.ts): the buttons are above and below the items, never over them (M3 Carousel, Accessibility:
+     "Place any buttons above or below the carousel"). */
+  .mo-lightbox:has(.mo-lightbox__stage.mo-is-hero) .mo-lightbox__header {
+    position: relative;
+  }
+  .mo-lightbox__stage.mo-is-hero {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__track {
+    grid-area: 1 / 1 / 2 / -1;
+    height: auto;
+    min-height: 0;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__item {
+    padding-block: 0;
+  }
+  .mo-lightbox__stage.mo-is-hero :is(.mo-lightbox__previous, .mo-lightbox__next, .mo-lightbox__count) {
+    position: relative;
+    inset: auto;
+    translate: none;
+    grid-row: 2;
+    align-self: center;
+    padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__previous {
+    grid-column: 2;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__count {
+    grid-column: 3;
+    padding-inline: 1rem;
+  }
+  .mo-lightbox__stage.mo-is-hero .mo-lightbox__next {
+    grid-column: 4;
+  }
+  /* M3 (Carousel): swipe on touch. The arrows are gone on a compact window, not only faded: they take no focus and no tap (the arrow keys still move). */
   @media (width < 37.5rem) {
-    .mo-lightbox__modal {
-      width: 100%;
-      max-width: none;
-      height: 100%;
-      max-height: none;
-      margin: 0;
-    }
-    .mo-lightbox__modal > .mo-lightbox {
-      height: 100%;
-      border-radius: 0;
-    }
-    /* Edge to edge (M3 Full-screen carousel): no padding round an image and 16 dp between two. */
-    .mo-lightbox__track {
-      gap: 1rem;
-    }
-    .mo-lightbox__item {
-      padding: 0;
-    }
-    /* M3 (Carousel): swipe on touch. The arrows are gone, not only faded: they take no focus and no tap (the arrow keys still move). */
     .mo-lightbox__previous,
     .mo-lightbox__next {
       display: none;
-    }
-  }
-  @media (width >= 37.5rem) {
-    .mo-lightbox__modal {
-      width: calc(100% - 7rem);
-      max-width: none;
-      height: calc(100% - 7rem);
-      max-height: none;
-    }
-    .mo-lightbox__modal > .mo-lightbox {
-      height: 100%;
-      max-height: none;
-      border-radius: var(--mo-comp-dialog-container-shape, var(--mo-comp-block-radius));
     }
   }
   /* The scrim and the controls fade in (M3 web: default effects, 200 ms), the image scales in (default spatial, 500 ms); with reduced motion they are
