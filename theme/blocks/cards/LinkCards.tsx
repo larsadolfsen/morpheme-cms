@@ -133,7 +133,7 @@ export default function LinkCards({
   return (
     <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}>
       {items.map((card, i) => (
-        <li key={i} data-caption={card.caption}>
+        <li key={i} data-caption={card.caption} data-keywords={card.keywords?.map(encodeURIComponent).join(',')}>
           {cardOf(card)}
         </li>
       ))}
