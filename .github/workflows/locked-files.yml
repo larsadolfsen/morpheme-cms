@@ -1,12 +1,16 @@
-# The lists of allowed names and text styles and the scripts that read them change only with the owner's approval. A pull request that
+# The lists of allowed names and text styles and the scripts that read them, and the working rules for sessions (CLAUDE.md, AGENTS.md and
+# the session settings and hooks), change only with the owner's approval. A pull request that
 # touches one of them waits in the job `approve` until the owner approves the run of the environment `locked-files` (Settings >
 # Environments: required reviewer is the owner, "Prevent self-review" off). The trigger is pull_request_target, so the pull request cannot
 # change this workflow's rules for itself: GitHub runs the version on the base branch, and the job reads the file list from the API and checks out nothing.
+# Only pull requests into main run it: on any base branch that lacks this file the run ends in startup_failure with no job. A feature branch's
+# changes reach main in the one pull request from the feature branch, where this check sees every locked file it changed. The job `approve`
+# fails when the environment has no required reviewer, because GitHub makes a missing environment on the first run, with no protection.
 name: Locked files
 
 on:
   pull_request_target:
-    branches: [main, '0.17', '0.18', '0.19', 'feature/**']
+    branches: [main]
 
 permissions:
   contents: read
@@ -32,6 +36,10 @@ jobs:
             scripts/check-known-shrink.mjs
             scripts/gen-allowed.mjs
             .github/workflows/locked-files.yml
+            CLAUDE.md
+            AGENTS.md
+            .claude/settings.json
+            .claude/session-hooks.mjs
           )
           touched=()
           for page in $(seq 1 30); do
@@ -49,5 +57,15 @@ jobs:
     if: needs.changes.outputs.locked == 'true'
     runs-on: ubuntu-latest
     environment: locked-files
+    permissions:
+      actions: read
     steps:
-      - run: echo "The owner approved the change to the locked files."
+      - name: The environment holds the run for a required reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/locked-files" --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length')
+          if [ "$reviewers" -lt 1 ]; then
+            echo "::error::The environment locked-files has no required reviewer, so nobody approved this change."
+            exit 1
+          fi

@@ -24,6 +24,8 @@ Most components place their entries on the column grid. `columnSpan` sets how ma
 | The text beside a supporting pane | 4 | 4 | 8 |
 | The supporting pane | 4 | 4 | 4 |
 
+A block that covers fewer columns than its pane counts the fewer, like a block of 4 columns in a pane of 8.
+
 | `columnSpan` | Pane of 4 columns | Pane of 8 columns | Pane of 12 columns |
 | :--- | :--- | :--- | :--- |
 | 4 | 1 per row | 2 per row | 3 per row |

@@ -140,7 +140,7 @@ These words always mean one thing, on every page and in every interface.
 | Expanded navigation rail | The navigation rail with labels, which replaces a navigation drawer | Navigation drawer |
 | Navigation rail (block) | The block that shows the collapsed navigation rail, a narrow column of icons. The editor's main menu uses it. See [Collapsed navigation rail](../components/navigation-rail/collapsed.md#as-a-block) | None |
 | Navigation sidebar | The block that shows only the expanded navigation rail, a wider column of icons and labels, and what a site's main menu uses. See [Expanded navigation rail](../components/navigation-rail/expanded.md#as-a-block) | Navigation drawer, sidebar on its own |
-| Breakpoint | A window width where a layout changes: compact, medium, expanded, large, and extra-large | Window size |
+| Breakpoint | A width where a layout changes: compact, medium, expanded, large, and extra-large. The page frame and navigation measure the window, and a block counts the grid columns it covers | Window size |
 | Gateway | The one place where a site's CMS and its apps reach anything outside themselves. See [Gateway](gateway.md) | Interface, adapter |
 | Contract | The operations one kind of outside source answers, as `gateway.storage`, `gateway.media`, `gateway.auth`, `gateway.backup`, `gateway.deploy`, `gateway.email`, and `gateway.api` | Interface |
 | Provider app | An app that fills in a contract for one provider | Adapter |
