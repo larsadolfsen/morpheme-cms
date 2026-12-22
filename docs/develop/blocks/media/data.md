@@ -111,4 +111,4 @@ Every file tagged `team`, as JSON in the `data` column of its row. A dynamic blo
 
 ## Open questions
 
-- Does the insert menu's search match "image" and "video" for the Media block?
+None.

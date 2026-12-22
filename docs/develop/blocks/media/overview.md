@@ -6,6 +6,8 @@ The Media block shows images, videos, and other files from the media library, in
 - One block for images, videos, and any file: there is no separate Image, Video, or Gallery block
 - An entries block with one or more entries, each a media record
 - How several show is a layout: cards on the grid with `columnSpan`, or a carousel
+- Edited inline in the page editor, like every block
+- The insert menu search matches a block's name and hint, and the Media hint names images and videos
 - Dynamic: every file with a tag, so the block stays current
 
 ## What it is
@@ -84,4 +86,4 @@ A media block, as JSON in the `data` column of its row:
 
 ## Open questions
 
-- Does the insert menu's search match "image" and "video" for the Media block?
+None.
