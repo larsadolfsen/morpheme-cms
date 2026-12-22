@@ -9,6 +9,9 @@ import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 
+const NEW = 'a'.repeat(40);
+const STALE = 'b'.repeat(40);
+
 describe('/api/content', () => {
   let handleContent;
   let publishDueContent;
@@ -24,12 +27,12 @@ describe('/api/content', () => {
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
     await importDocuments(gateway, folder);
-    const ask = (route, body, may = { push: true }) =>
+    const ask = (route, body, may = { push: true }, router = null) =>
       handleContent(
         new Request(`https://site.test/api/content/${route}`, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
         {},
         {},
-        { mayEdit: async () => may, gateway },
+        { mayEdit: async () => may, gateway, router },
       );
     return { gateway, ask };
   };
@@ -74,6 +77,52 @@ describe('/api/content', () => {
       })
     ).json();
     assert.deepEqual(answer, { saved: {}, git: ['src/content/pages/in-git.md', 'src/content/pages/news.md'] });
+  });
+
+  test('with a router, the page files the database does not hold are saved as the Markdown sent, in one commit', async () => {
+    const { ask } = await site();
+    const asked = [];
+    const router = {
+      saveText: async (message, changes) => {
+        asked.push({ message, changes });
+        return changes.some(({ oid }) => oid === STALE)
+          ? { conflicts: [{ path: changes[0].path, code: 'changed' }] }
+          : { saved: Object.fromEntries(changes.filter(({ text }) => text !== null).map(({ path }) => [path, NEW])) };
+      },
+    };
+    const oid = '0123456789012345678901234567890123456789';
+    const news = '---\ntitle: News\n---\n<div data-block="posts"></div>\n';
+    const answer = await (
+      await ask(
+        'save',
+        {
+          message: 'Edit two pages',
+          changes: [
+            { path: 'src/content/pages/in-git.md', content: 'x', oid },
+            { path: 'src/content/pages/news.md', content: news, oid: null },
+            { path: 'src/content/pages/gone.md', content: null, oid },
+          ],
+        },
+        { push: true },
+        router,
+      )
+    ).json();
+    assert.deepEqual(answer, { saved: { 'src/content/pages/in-git.md': NEW, 'src/content/pages/news.md': NEW }, git: [] });
+    assert.equal(asked.length, 1);
+    assert.equal(asked[0].message, 'Edit two pages');
+    assert.deepEqual(asked[0].changes, [
+      { path: 'src/content/pages/gone.md', text: null, oid },
+      { path: 'src/content/pages/in-git.md', text: 'x', oid },
+      { path: 'src/content/pages/news.md', text: news, oid: null },
+    ]);
+    const stale = await ask(
+      'save',
+      { changes: [{ path: 'src/content/pages/in-git.md', content: 'y', oid: STALE }] },
+      { push: true },
+      router,
+    );
+    assert.equal(stale.status, 409);
+    assert.deepEqual(await stale.json(), { conflict: 'changed' });
   });
 
   test('a save a page in the database cannot take is refused with the reason', async () => {

@@ -237,6 +237,7 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
   const pages = hasDatabase() ? changes.filter((c) => isPageFilePath(c.path) && (c.content === null || typeof c.content === 'string')) : [];
   const answer = pages.length
     ? await content<{ saved: Record<string, string>; git: string[] }>('save', {
+        message,
         changes: pages.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
       })
     : { saved: {}, git: [] };
