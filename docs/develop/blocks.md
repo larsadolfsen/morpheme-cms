@@ -43,7 +43,7 @@ A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](d
 
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
-| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
+| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source`. An image block and a video block are Entries blocks with one entry, and the insert menu offers them as **Image** and **Video** | Yes, any Entries block into any other |
 | Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](data-model.md#page-text) | No |
 | Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
@@ -176,14 +176,12 @@ A block whose `page:` or `site:` source gives no entries shows nothing, not even
 
 ### What a block reads
 
-A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry:
+A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry, which is how an image block or a video block reads one media record:
 
 | Block | Reads | Fields it takes from the document |
 | :--- | :--- | :--- |
-| Entries, including a gallery of images | A content type, a collection, or `site:media` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, `name` as the caption, `description` as the alt text, and `creditText` |
-| Video | One `VideoObject` | `embedUrl` or `contentUrl`, `thumbnailUrl` as the poster, `name`, `description` as the caption, and `duration` |
+| Entries, including a gallery, an image block and a video block | A content type, a collection, `site:media`, or one document's `@id` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
 | Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
-| Single image | One `ImageObject` | The same fields as an image in a gallery |
 | Blog | The blog's posts | The same as an entries block over `/blog/` |
 
 A text block has no fields, and a tool, like the cookie banner, keeps an app's settings, which aren't content, so neither has the setting.
