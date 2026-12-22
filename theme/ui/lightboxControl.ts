@@ -1,9 +1,9 @@
+import { carouselLayout, scrollFor, shownItem } from '@theme/ui/carouselLayout';
 import { dialog } from '@theme/ui/dialogControl';
 import {
   containFit,
   copyWidth,
   countText,
-  indexAt,
   isDoubleTap,
   largestCopy,
   moved,
@@ -73,7 +73,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let sources: (HTMLElement | null)[] = [];
   let opening = false;
   const rtl = () => getComputedStyle(el).direction === 'rtl';
-  const stride = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
+  const stage = el.querySelector<HTMLElement>('.mo-lightbox__stage')!;
+  let stopLayout = () => {};
 
   function show(index: number) {
     if (index !== current) resetZoom();
@@ -137,7 +138,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       startY: panY,
       image,
       box: pictureOf(image, image.getBoundingClientRect()),
-      view: track.getBoundingClientRect(),
+      view: viewOf(),
       panning: false,
     };
   }
@@ -273,7 +274,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (!(image instanceof HTMLImageElement)) return;
     const zoomed = zoomedImage() === image;
     if (direction < 0) return void (zoomed && resetZoom());
-    const view = track.getBoundingClientRect();
+    const view = viewOf();
     if (!zoomed) {
       const picture = pictureOf(image, image.getBoundingClientRect());
       return toggleZoom(image, picture.left + picture.width / 2, picture.top + picture.height / 2);
@@ -294,7 +295,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     originY = pointY;
     setPan(image, pan.x, pan.y);
     setOrigin(image);
-    return { image, centre, pan, view: track.getBoundingClientRect() };
+    return { image, centre, pan, view: viewOf() };
   }
 
   function zoomTo(held: Grip, to: number, centre: Point) {
@@ -390,7 +391,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
 
   function go(index: number) {
     const at = moved(index, 0, total);
-    track.scrollTo({ left: (rtl() ? -1 : 1) * at * stride(), behavior: 'auto' });
+    track.scrollTo({ left: scrollFor(track, at), behavior: 'auto' });
     show(at);
   }
 
@@ -418,9 +419,23 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     });
   }
 
-  function videoItem(image: LightboxImage) {
+  function carouselItem() {
     const li = document.createElement('li');
     li.className = 'mo-lightbox__item mo-carousel__item';
+    li.dataset.carouselItem = '';
+    const mask = document.createElement('div');
+    mask.className = 'mo-carousel__item-mask';
+    mask.dataset.carouselMask = '';
+    const ring = document.createElement('span');
+    ring.className = 'mo-carousel__item-ring';
+    ring.dataset.carouselRing = '';
+    ring.setAttribute('aria-hidden', 'true');
+    li.append(mask, ring);
+    return li;
+  }
+
+  function videoItem(image: LightboxImage) {
+    const li = carouselItem();
     const box = document.createElement('div');
     box.className = 'mo-lightbox__video';
     box.style.setProperty('--mo-comp-lightbox-ratio', String(image.video!.ratio || 16 / 9));
@@ -432,14 +447,13 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     box.append(frame);
-    li.append(box);
+    li.firstElementChild!.append(box);
     return li;
   }
 
   function item(image: LightboxImage, i: number) {
     if (image.video) return videoItem(image);
-    const li = document.createElement('li');
-    li.className = 'mo-lightbox__item mo-carousel__item';
+    const li = carouselItem();
     const figure = document.createElement('figure');
     figure.className = 'mo-lightbox__figure';
     const img = document.createElement('img');
@@ -459,9 +473,11 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       caption.textContent = image.caption;
       figure.append(caption);
     }
-    li.append(figure);
+    li.firstElementChild!.append(figure);
     return li;
   }
+
+  const viewOf = () => (heroOf(current)?.closest('.mo-carousel__item') ?? track).getBoundingClientRect();
 
   const heroOf = (index: number) => track.children[index]?.querySelector<HTMLElement>('.mo-lightbox__image, .mo-lightbox__video') ?? null;
 
@@ -486,6 +502,11 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
           track.replaceChildren(...images.map(item));
           show(current);
           controls.open();
+          stage.dataset.carousel = '';
+          stage.dataset.carouselLayout = 'full-screen';
+          track.dataset.carouselItems = '';
+          stopLayout();
+          stopLayout = carouselLayout(stage);
           go(current);
           history.pushState({ moLightbox: true }, '');
         } finally {
@@ -519,6 +540,11 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   el.addEventListener('close', () => {
     void Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(() => {
       if (!el.open) {
+        stopLayout();
+        stopLayout = () => {};
+        delete stage.dataset.carousel;
+        delete stage.dataset.carouselLayout;
+        delete track.dataset.carouselItems;
         track.replaceChildren();
         forget();
       }
@@ -535,7 +561,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   track.addEventListener('scroll', () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const at = indexAt(track.scrollLeft, stride(), total);
+      const at = shownItem(track);
       if (at !== current) show(at);
     });
   });
