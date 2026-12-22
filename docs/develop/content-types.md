@@ -275,7 +275,7 @@ A color scheme, with only two of its roles shown. A saved scheme has every role,
 
 - **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
 - **Colors and tokens:** `activeColorScheme` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes the active scheme's `colors` and the `tokenValues` into each page's `<head>` as CSS custom properties
-- **Color schemes:** each scheme is a row of its own, so a site keeps several and switches between them. `ColorScheme` is Morpheme's choice, because schema.org has no type for a set of colors. `colorSource`, `variant`, and, with `harmony` `custom`, `secondary` and `tertiary` are what the color generator makes the roles from. `colors` holds every role for the light and the dark scheme, made when the scheme is saved. Changing one role by hand removes the generator's settings from the row, and the colors stay. Contrast is the visitor's setting, so a scheme holds its roles at standard contrast only. A scheme from the store has an `identifier` and never changes `activeColorScheme` when it's installed
+- **Color schemes:** each scheme is a row of its own, so a site keeps several and switches between them. `ColorScheme` is Morpheme's choice, because schema.org has no type for a set of colors. `colorSource`, `variant`, and, with `harmony` `custom`, `secondary` and `tertiary` are what the color generator makes the roles from. `colors` holds every role for the light and the dark scheme, made when the scheme is saved. Changing one role by hand removes the generator's settings from the row, and the colors stay. Contrast is the visitor's setting, so a scheme holds its roles at standard contrast only. A scheme from the store has an `identifier` and never changes `activeColorScheme` when it's installed. You can't delete the active scheme: choose another one first, then delete it
 - **Installable:** the site writes `/manifest.webmanifest` from the `WebSite` and the business: `name`, `short_name`, `start_url` as `/`, `display` as `standalone`, `icons` from the business's `logo`, and `theme_color` and `background_color` from the light scheme's `primary` and `surface`. A browser then offers to install the site. It has no service worker, so it works only online
 - **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
@@ -403,4 +403,4 @@ A component without a place for the price keeps it but doesn't show it. A card s
 
 ## Open questions
 
-- Can you delete the active color scheme?
+None.
