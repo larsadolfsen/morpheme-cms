@@ -89,7 +89,6 @@ export type BlockData = {
   path?: string;
   page?: { file: string; values: Record<string, unknown> };
   libraryAlt?: (src: string) => { alt?: string; decorative?: boolean } | undefined;
-  libraryImages?: import('./standard/imagegrid/view').ImageItem[];
   pickImages?: () => Promise<string[] | null>;
 };
 

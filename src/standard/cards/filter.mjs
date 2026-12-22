@@ -1,14 +1,12 @@
-/** @typedef {{ keywords: string[] }} Keyworded An entry of the block, with the `keywords` of its image. */
+/** @typedef {{ keywords: string[] }} Keyworded */
 
 /**
- * The keywords the entries have, each once, in the order they first come.
  * @param {Keyworded[]} entries
  * @returns {string[]}
  */
 export const keywordsOf = (entries) => [...new Set(entries.flatMap((entry) => entry.keywords))];
 
 /**
- * The entries that have all of the chosen keywords (all of them when none is chosen).
  * @template {Keyworded} T
  * @param {T[]} entries
  * @param {string[]} chosen
@@ -18,11 +16,9 @@ export const matching = (entries, chosen) =>
   chosen.length ? entries.filter((entry) => chosen.every((keyword) => entry.keywords.includes(keyword))) : entries;
 
 /**
- * The keywords a visitor cannot add to the chosen ones, because no entry would be left: shown disabled, so a tap can never empty the block.
- * A chosen keyword is never disabled (it can always be taken off).
  * @param {Keyworded[]} entries
  * @param {string[]} chosen
- * @param {string[]} [all] The keywords in the filter; the entries' own by default.
+ * @param {string[]} [all]
  * @returns {string[]}
  */
 export function disabledKeywords(entries, chosen, all = keywordsOf(entries)) {
@@ -30,7 +26,6 @@ export function disabledKeywords(entries, chosen, all = keywordsOf(entries)) {
 }
 
 /**
- * The chosen keywords with `keyword` taken off when it is chosen, else added at the end.
  * @param {string[]} chosen
  * @param {string} keyword
  * @returns {string[]}
@@ -38,7 +33,6 @@ export function disabledKeywords(entries, chosen, all = keywordsOf(entries)) {
 export const toggled = (chosen, keyword) => (chosen.includes(keyword) ? chosen.filter((k) => k !== keyword) : [...chosen, keyword]);
 
 /**
- * The keywords in a page address's fragment (`#keywords=sea,food`), the known ones only, each once, in the order they are written.
  * @param {string} hash
  * @param {string[]} known
  * @returns {string[]}
@@ -56,7 +50,6 @@ export function chosenFrom(hash, known) {
 }
 
 /**
- * The fragment for the chosen keywords: "keywords=sea,food", or '' for none (so the address has no fragment).
  * @param {string[]} chosen
  * @returns {string}
  */

@@ -1,7 +1,7 @@
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { Svg } from '@morphemecms/cms/src/icon';
 import { siteT } from '@morphemecms/cms/src/i18n';
-import type { LinkCard } from '@morphemecms/cms/src/standard/cards/view';
+import type { CardsView, LinkCard } from '@morphemecms/cms/src/standard/cards/view';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import Video from '@theme/blocks/video/View';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
@@ -84,14 +84,14 @@ function mediaOf(card: LinkCard, kind: CardKind) {
 export default function LinkCards({
   items,
   more,
-  opens = 'none',
+  opens,
   design,
   color,
   className,
 }: {
   items: LinkCard[];
   more: string;
-  opens?: 'none' | 'lightbox' | 'link';
+  opens: CardsView['opens'];
   design?: string;
   color?: string;
   className?: string;
@@ -113,10 +113,9 @@ export default function LinkCards({
       supporting: card.text || card.caption || undefined,
     };
     if (card.imageOnly && card.image) {
-      const name = card.image.alt || card.caption || say.imageName;
-      if (card.href) return <Card {...parts} href={card.href} aria-label={card.image.alt ? undefined : name} />;
-      if (opens === 'lightbox')
-        return <Card {...parts} href={card.image.src} aria-label={card.image.alt ? undefined : name} data-image="" />;
+      const label = card.image.alt || card.title ? undefined : card.caption || say.imageName;
+      if (card.href) return <Card {...parts} href={card.href} aria-label={label} />;
+      if (opens === 'lightbox') return <Card {...parts} href={card.image.src} aria-label={label} data-image="" />;
       return <Card {...parts} />;
     }
     return card.href ? (

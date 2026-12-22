@@ -99,9 +99,7 @@ export const cardsOf = (
     if (card.itemType === 'ImageObject') {
       return {
         media: 'image',
-        ...(card.image
-          ? { image: { ...how.image(card.image), ...(card.alt?.trim() ? { alt: card.alt.trim() } : {}) }, ratio: blockRatio }
-          : {}),
+        ...(card.image ? { image: imageOfCard(card, blockRatio, how.image), ratio: blockRatio } : {}),
         imageOnly: true,
         title: card.title ?? '',
         text: '',

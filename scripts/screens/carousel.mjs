@@ -543,24 +543,16 @@ async function checkLightboxTransition(kind, width, height, rtl) {
       await page.waitForFunction((i) => window.__moTransitions[i]?.ready, index, { timeout: 5000 }).catch(() => {});
       return (await transitions())[index];
     };
-    const block =
-      kind === 'imagegrid'
-        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
-        : page
-            .locator('[data-carousel-block]:has([data-carousel-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
-            .first();
+    const block = page
+      .locator('[data-carousel-block]:has([data-carousel-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
+      .first();
     if (!(await block.count())) {
-      problems.push(
-        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
-      );
+      problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
       return page.close();
     }
     await block.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
-    const tapper =
-      kind === 'imagegrid'
-        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]').first()
-        : block.locator('[data-carousel-image]').first();
+    const tapper = block.locator('[data-carousel-image]').first();
     const dialog = block.locator('dialog[data-lightbox]').first();
     const thumb = tapper.locator('img').first();
     const isOpen = () => dialog.evaluate((d) => d.open);
@@ -625,16 +617,11 @@ async function checkLightboxTransition(kind, width, height, rtl) {
       if (kind === 'showall' && !(await block.evaluate((el) => el.hasAttribute('data-view'))))
         problems.push(`${label}: ${mode}: closing the Lightbox by ${closeBy} also closed the Show all page`);
       if (closeBy !== 'Back') {
-        const focus = await page.evaluate(
-          (sel) => {
-            const item = document.querySelector(sel);
-            const at = document.activeElement;
-            return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
-          },
-          kind === 'imagegrid'
-            ? '[data-imagegrid][data-open] .mo-block-imagegrid__grid li:not([hidden]) a[data-image]'
-            : '[data-carousel-image]',
-        );
+        const focus = await page.evaluate((sel) => {
+          const item = document.querySelector(sel);
+          const at = document.activeElement;
+          return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
+        }, '[data-carousel-image]');
         if (!focus) problems.push(`${label}: ${mode}: the focus did not return to the tapped item after ${closeBy}`);
       }
     }
@@ -690,18 +677,14 @@ async function checkLightboxRadius(kind, width, height) {
       return transition;
     };
   });
-  const block =
-    kind === 'imagegrid'
-      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
-      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  const tapper =
-    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const tapper = block.locator('[data-carousel-image]').first();
   const dialog = block.locator('dialog[data-lightbox]').first();
   const itemRadius = await tapper.evaluate((el) => {
     for (let e = el; e; e = e.parentElement) {
@@ -749,17 +732,13 @@ async function checkLightboxLayout(kind, width, height, layout) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'reduce' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const block =
-    kind === 'imagegrid'
-      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
-      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
-  const tapper =
-    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const tapper = block.locator('[data-carousel-image]').first();
   await tapper.click();
   const dialog = block.locator('dialog[data-lightbox]').first();
   await dialog.waitFor({ state: 'visible' });
@@ -857,18 +836,14 @@ async function checkLightboxPageStays(kind, width, height) {
       return transition;
     };
   });
-  const block =
-    kind === 'imagegrid'
-      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
-      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  const tapper =
-    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const tapper = block.locator('[data-carousel-image]').first();
   const dialog = block.locator('dialog[data-lightbox]').first();
   const judge = (at, frames) => {
     if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the root were read`);
@@ -950,22 +925,14 @@ async function checkLightboxLateral(kind, width, height, rtl) {
       await page.waitForFunction((i) => window.__moTransitions[i]?.finished, index, { timeout: 8000 }).catch(() => {});
       return (await transitions())[index];
     };
-    const block =
-      kind === 'imagegrid'
-        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
-        : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+    const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
     if (!(await block.count())) {
-      problems.push(
-        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
-      );
+      problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
       return page.close();
     }
     await block.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
-    const tapper =
-      kind === 'imagegrid'
-        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]').first()
-        : block.locator('[data-carousel-image]').first();
+    const tapper = block.locator('[data-carousel-image]').first();
     const dialog = block.locator('dialog[data-lightbox]').first();
     await tapper.click();
     await page
@@ -1170,22 +1137,14 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
     await page.waitForFunction(() => window.__moTransitions.every((t) => t.finished), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(150);
   };
-  const block =
-    kind === 'imagegrid'
-      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
-      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
   if (!(await block.count())) {
-    problems.push(
-      `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
-    );
+    problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  const tappers =
-    kind === 'imagegrid'
-      ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]')
-      : block.locator('[data-carousel-image]');
+  const tappers = block.locator('[data-carousel-image]');
   let tapper = tappers.first();
   const dialog = block.locator('dialog[data-lightbox]').first();
   const read = () =>
@@ -2070,7 +2029,7 @@ async function checkLightboxPortrait(width, height) {
   ];
   for (const [shape, pick] of shapes) {
     const label = `${width}px lightbox zoom of a ${shape} image`;
-    const setup = await openZoomableLightbox({ kind: 'imagegrid', width, height, label, ratio: 1, pick, scan: 12 });
+    const setup = await openZoomableLightbox({ kind: 'carousel', width, height, label, ratio: 1, pick, scan: 12 });
     if (!setup) continue;
     const { page, mode, touch, read, first, limit, expected, spot, double } = setup;
     const near = (a, b, within = 2.5) => Math.abs(a - b) <= within;
@@ -4626,12 +4585,12 @@ export function register(unit) {
   unit('checkCarouselShowAllSlide 390', () => checkCarouselShowAllSlide(390, 800, false));
   unit('checkCarouselShowAllSlide 1280', () => checkCarouselShowAllSlide(1280, 900, false));
   unit('checkCarouselShowAllSlide 390 rtl', () => checkCarouselShowAllSlide(390, 800, true));
-  for (const kind of ['carousel', 'imagegrid', 'showall']) {
+  for (const kind of ['carousel', 'showall']) {
     unit(`checkLightboxTransition ${kind} 390`, () => checkLightboxTransition(kind, 390, 800, false));
     unit(`checkLightboxTransition ${kind} 1280`, () => checkLightboxTransition(kind, 1280, 900, false));
     unit(`checkLightboxTransition ${kind} 390 rtl`, () => checkLightboxTransition(kind, 390, 800, true));
   }
-  for (const kind of ['carousel', 'imagegrid']) {
+  for (const kind of ['carousel']) {
     unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
     unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
     unit(`checkLightboxLayout ${kind} 390`, () => checkLightboxLayout(kind, 390, 844, 'full-screen'));
@@ -4644,7 +4603,7 @@ export function register(unit) {
     unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
     unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
   }
-  for (const kind of ['carousel', 'imagegrid']) {
+  for (const kind of ['carousel']) {
     unit(`checkLightboxZoom ${kind} 390`, () => checkLightboxZoom(kind, 390, 800, false));
     unit(`checkLightboxZoom ${kind} 1280`, () => checkLightboxZoom(kind, 1280, 900, false));
     unit(`checkLightboxZoom ${kind} 390 rtl`, () => checkLightboxZoom(kind, 390, 800, true));
