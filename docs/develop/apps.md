@@ -32,9 +32,9 @@ An installed app has an id, like `a4k9`, that the site's database assigns on its
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy contract](#the-deploy-contract). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
-- **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
-- **In use:** an app that is in use can't be removed, because that would break a page. It's in use while a page, layout, template, header, footer or supporting pane holds one of its blocks, while a layout of the app has items, while a template the app brought has copies, or while another installed app lists it in `requires`. Turning an app off is the same, because its blocks would show nothing. Remove the usages first, or replace them with another block
-- **Usage:** the app's page in the editor lists every usage, each with a link to the page, layout, template or app, and the same list is available through the MCP server. The Remove button is off while the list isn't empty, and the list says what to change
+- **Removing:** archives the app. Its code is left out of the next build and the site deploys again, and its settings, content, and install record stay as archived. Its blocks on pages, copies of its templates, and layouts with items are marked archived and skipped, so no page breaks. Installing the app again, or **Restore**, removes the marks and everything returns in place. After 30 days the archive deletes it for good, as [Archive and delete](data-model.md#archive-and-delete) says
+- **Links first:** links to the app's pages must be handled before it's archived. The archive dialog lists every link and every use, and each is a link into the editor on that page with that item selected. The app's page in the editor lists the same, and so does the MCP server
+- **Needed by another app:** an app that another installed app lists in `requires` can't be archived until that app is archived or removed. This is Morpheme's choice, because the other app can't work without it
 
 ## Content types from apps
 
@@ -64,7 +64,7 @@ A new version of a definition can add fields, but never drops or renames one, so
 - **An app:** names the content types it needs in `contentTypes` in its `app.json`, like `[{ "type": "Event", "path": "/events/" }]`. Installing the app installs the content type
 - **The owner:** the Content types app, from the Appstore, lets a person with the `apps` permission install any type from the catalog, and add more of the type's schema.org fields
 - **Once per type:** a content type is installed once. When a second app names the same type, it uses the one that's there, so two apps never hold two versions of products
-- **Removing:** a content type stays while an installed app or the Content types app still names it. Then its items are archived, not deleted, so installing it again brings them back
+- **Removing:** a content type stays while an installed app or the Content types app still names it. Then it's archived with its items, which are marked and skipped, so installing it again brings them back, and the archive deletes them after 30 days
 
 An app adds what's special to a content type, like an ingredients block or a checkout, and never a version of the type of its own.
 
@@ -107,7 +107,7 @@ A site has one [gateway](gateway.md), the one place where its CMS and its apps r
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits, and the gateway enforces permissions, secrets, logging, and rate limits for every call
 - **The contracts:** [storage](data.md#storage-contract), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-contract), [auth](#the-auth-contract), [backup](backups.md#the-backup-contract), and [API](gateway.md#the-api-contract). Each has fixed operations and a fixed shape for what they return
-- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider
+- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider except the gateway's own database and GitHub storage providers
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## The deploy contract
@@ -120,7 +120,7 @@ Code reaches a site only through the deploy contract, the same way content reach
 | `publish` | Makes a preview the live site |
 | `discard` | Removes a preview that wasn't published |
 
-- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and show within seconds, with no deploy. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
+- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and, with the database provider, show within seconds, with no deploy. With the GitHub provider a save is a commit and the host's build shows it. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
 - **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
@@ -128,6 +128,25 @@ Code reaches a site only through the deploy contract, the same way content reach
 - **Who may publish:** a person with the `apps` permission. A preview never changes the live site
 - **Hosts:** a host app fills in the deploy contract. Running Morpheme on another host means installing the apps that fill in the storage and deploy contracts for it, and nothing else
 - **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side calls the gateway, and only the host's app knows how that host builds and publishes
+
+### Rendering pages on a host
+
+Every page is rendered on demand, so the host app also brings what renders it. On Cloudflare, the Cloudflare host app brings Astro's Cloudflare adapter, and the site's own configuration never names an adapter. Another host app brings that host's adapter the same way.
+
+- **The Worker answers first:** the CMS's Worker is the site's entry. Its permissions, secrets, logging, and rate limits apply to every request before Astro sees it. A request for a file in the build is served from the build, and any other address goes to Astro's handler, which renders the page from the database
+- **Files stay files:** the build writes the site's static files to `dist/`, and the server code beside it to `dist-server/`, which holds the Worker's generated configuration. Anything that reads `dist/` today reads the same files
+- **Deploying:** the site's `wrangler.jsonc` names the Worker in `src/worker.js`. The build writes a redirect to the generated configuration in `dist-server/wrangler.json`, so `wrangler deploy` and the host's build deploy it with no flag. The preview and publish operations of the deploy contract do the same for the host
+- **Building:** the host's build setting runs `npx morpheme ci-build`, because the Worker's configuration is generated and its `build` line is not read. On Cloudflare, you set the Build command once in the site's build settings, and leave the Deploy command as `npx wrangler deploy`. The site's `predeploy` script runs the same build for a deploy by hand
+- **Pages from the database:** an address that is not a file in the build goes to a route that reads the page by its `url` from the live collection, and answers 404 when there is none. Only published pages are found, so a draft, an unpublished edit, and a private document never show. The page's `text` is drawn as sanitised Markdown with its block lines left out. The page takes the site's name for its title and `inLanguage` for its `lang` from the `site` row, read through its own live collection
+- **Cache:** a page from the database is kept in the host's cache for an hour (`PAGE_MAX_AGE`) and tagged with its own `@id`, the rows it reads, and one tag for all pages. Publishing clears the tags of the rows that went live, and a global (the site, the business, the header, the menus, the footer) clears every page. Only a found, published page carries cache headers; every other response is `no-store`. The gateway's storage takes an `onPublished` function from the host that clears the cache, and when it fails the publish still stands and the answer carries a warning, so a page can be out of date for at most the hour
+- **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and the adapter's image transforms are off
+- **The database binding:** the site's database is a D1 binding the storage provider names, which the Worker and the live loader share
+- **Pinned version:** the host app pins the adapter's version, because a new major version of the adapter can change how the site is configured and deployed
+
+Two rules for a site's own live collections:
+
+- **Read the binding inside the loader:** `src/live.config.ts` runs in Node while Astro builds and generates types, and in the Worker when a page renders. Read the database binding when the loader is called, never at the top of the file, where it doesn't exist yet
+- **Name it differently:** a live collection can't share a name with a content collection. Use a name like `webpages`, not `pages`
 
 ## The auth contract
 
@@ -213,7 +232,7 @@ An app adds a [template](templates.md) with a file in `templates/`: the template
 ```
 
 - **On install:** the site makes the template and its blocks as rows, with `@id`s its database assigns, and rewrites the `::block` lines to match. The install shows what the app adds, like its blocks and layouts
-- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. A template the app brought counts as a [usage](#install) while it has copies, and a block of the app inside any template counts too, so the app can't be removed until they are gone. A template of the app with no copies is archived with the app, like the rest of its content
+- **Then the site's own:** an installed template is an ordinary template. A person places it, and changes it only here or everywhere, and an update of the app never overwrites it. A new version's new template is added. Archiving the app marks the copies of its templates and the app's blocks inside any template, so they show nothing until it's restored. A template of the app with no copies is archived with the app, like the rest of its content
 - **Its blocks:** a template's blocks may be the app's own blocks or any other block. The app names the blocks it needs in `requires` when they come from another app
 - **Same for every app:** Morpheme's own apps use `templates/` like any other, with no extra permission and no other path
 - **Themes too:** a theme can ship templates the same way. See [Themes](themes.md#templates-from-a-theme)
@@ -341,7 +360,7 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 
 An app with the job `storage-provider` connects the site's [storage contract](data.md#storage-providers) to a database, like a hosted SQLite service. It runs no code on the site. It declares a connection, and Morpheme's storage code runs every operation through it.
 
-The `storageProvider` field has four parts:
+The `storageProvider` field has five parts:
 
 | Part | Holds |
 | :--- | :--- |
@@ -349,6 +368,7 @@ The `storageProvider` field has four parts:
 | `hosts` | Every host the storage code may call for this app. A call to any other host is refused |
 | `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
 | `requests` | A request template for `run`, one statement with its arguments, and for `batch`, several statements that succeed or fail together. It may use only `{statements}` and `{token}` |
+| `limit` | The database's size limit in bytes, which `usage` reports and the editor's space warning counts against. Morpheme's choice: a database that sets none has no limit, and no warning |
 
 ```json
 {
@@ -475,6 +495,7 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 - SQL dialects other than `sqlite` for storage providers.
 - How an app moves to another site with its id, when the id is the site's own.
 - Whether a media provider needs a request template to read a file back, for backups of files.
+- How the Cloudflare host app moves to an adapter that replaces `wrangler.jsonc` with its own configuration file, and what that means for sites already deployed.
 
 ## Open questions
 

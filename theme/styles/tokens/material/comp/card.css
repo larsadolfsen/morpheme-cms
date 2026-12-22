@@ -35,12 +35,6 @@
     --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container);
   }
 }
-@layer components {
-  .mo-block-testimonials__testimonial {
-    --mo-comp-outlined-card-container-color: var(--mo-sys-color-surface-container);
-    --mo-comp-outlined-card-outline-color: transparent;
-  }
-}
 /* An invitation: a filled card with extra-large corners, its image with large corners (where it stands is the
      block's, so it takes no optical roundness from the card). */
 @layer components {

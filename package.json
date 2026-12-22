@@ -69,6 +69,7 @@
     "check:types": "tsc -p tsconfig.types.json --noEmit --incremental --tsBuildInfoFile .morpheme/tsc/types.tsbuildinfo",
     "check:editor-size": "node scripts/editor-size.mjs",
     "check:editor": "cd .morpheme/demo/site && node ../../../bin/morpheme.mjs check:editor",
+    "demo:seed": "node --no-warnings scripts/demo-seed.mjs",
     "check:fast": "node scripts/check-fast.mjs",
     "check:screens": "npm run check:screens:shard -- 1/1 && npm run check:screens:extra",
     "check:screens:shard": "cd .morpheme/demo/site && node ../../../bin/morpheme.mjs check:screens --shard",
@@ -165,6 +166,7 @@
     }
   },
   "devDependencies": {
+    "@astrojs/cloudflare": "14.4.11",
     "@astrojs/markdown-remark": "^7.3.6",
     "@astrojs/react": "^7.1.5",
     "@astrojs/rss": "^4.0.19",

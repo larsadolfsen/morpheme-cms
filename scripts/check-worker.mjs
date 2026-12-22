@@ -210,7 +210,18 @@ const [
   { handlePlan, paidFrom },
   { publishScheduled },
   { handleAutosave, sweepAutosaves },
-] = await workerModules('editor-github.js', 'github.js', 'r2-status.js', 'plan-status.js', 'publish.js', 'autosave.js');
+  { handleContent },
+  { pageRepository },
+] = await workerModules(
+  'editor-github.js',
+  'github.js',
+  'r2-status.js',
+  'plan-status.js',
+  'publish.js',
+  'autosave.js',
+  'editor-content.js',
+  'pageRepository.js',
+);
 
 function memoryBucket() {
   const objects = new Map();
@@ -270,12 +281,12 @@ globalThis.fetch = async (input, init = {}) => {
       : Response.json({ success: false, errors: [{ code: 10006, message: 'The specified bucket does not exist.' }] }, { status: 404 });
   if (url === 'https://api.cloudflare.com/client/v4/accounts/account/subscriptions')
     return Response.json(subscriptions[1], { status: subscriptions[0] });
-  if (!url.startsWith('/api/github/')) return new Response(null, { status: 404 });
+  if (!url.startsWith('/api/github/') && !url.startsWith('/api/content/')) return new Response(null, { status: 404 });
   const request = new Request(`https://editor.example${url}`, {
     ...init,
     headers: { ...init.headers, cookie: 'editor_session=token', 'sec-fetch-site': 'same-origin' },
   });
-  return handleGitHub(request, env, ctx);
+  return url.startsWith('/api/content/') ? handleContent(request, env, ctx) : handleGitHub(request, env, ctx);
 };
 
 const bundle = join(WORK, 'github.mjs');
@@ -371,7 +382,7 @@ async function run(label, bucket) {
     }
 
   const { versions } = await b.versionsOf(post.path);
-  expect(versions[0]?.commit === saved.commit, `${label}: the newest version is not the save`);
+  expect(versions[0]?.commit === out('rev-parse', 'HEAD~1'), `${label}: the newest version is not the page's own commit, before the files`);
   expect((await b.versionText(versions[0], post.path)) === changes[0].content, `${label}: the text of the newest version is wrong`);
   expect((await b.versionText(versions[1], post.path)) === post.text, `${label}: the text of the previous version is wrong`);
   expect((await b.versionText(versions[0], page.path)) === null, `${label}: a deleted file has a text`);
@@ -846,6 +857,35 @@ try {
       const label = `a waiting save of ${minutes} minutes, paidBuilds ${paid}`;
       expect(PUSH.store.has('wait:x') === waiting, `${label}: ${waiting ? 'was given up too early' : 'was not given up'}`);
     }
+  }
+  {
+    const page = 'src/content/pages/example.md';
+    const repository = () => pageRepository({}, ctx, 'token');
+    const edits = ['---\ntitle: Example\n---\nOne\n', '---\ntitle: Example\n---\nTwo\n'];
+    await repository().commit('Add example', [{ path: page, text: edits[0] }]);
+    await repository().commit('Edit example', [{ path: page, text: edits[1] }]);
+    expect((await repository().list()).includes(page), 'the page repository does not list a page that was committed');
+    expect((await repository().read([page])).get(page) === edits[1], 'the page repository did not read what was committed');
+    const versions = await repository().history(page);
+    expect(versions.length === 2 && versions[0].savedBy === 'Anna', `the page repository gave ${JSON.stringify(versions)} as history`);
+    expect(
+      (await repository().versionText(page, versions[1].id)) === edits[0],
+      'the page repository gave the wrong text of an earlier version',
+    );
+    const moved = repository();
+    await moved.list();
+    await repository().commit('Edit elsewhere', [{ path: 'src/content/pages/other.md', text: 'Other\n' }]);
+    const refused = await moved.commit('Edit late', [{ path: page, text: 'Late\n' }]).then(
+      () => false,
+      () => true,
+    );
+    expect(refused, 'the page repository saved on a branch that had moved');
+    await repository().commit('Archive example', [{ path: page, text: null }]);
+    expect(!(await repository().list()).includes(page), 'the page repository lists a page that was deleted');
+    const gone = repository();
+    expect((await gone.removed()).includes(page), 'the page repository does not list a deleted page');
+    expect((await gone.removedText(page)) === edits[1], 'the page repository did not give the text a deleted page had');
+    await settle();
   }
 } finally {
   console.log = log;

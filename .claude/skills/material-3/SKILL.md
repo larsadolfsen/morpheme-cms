@@ -9,12 +9,14 @@ Material 3 is the foundation for every component and every screen: the site, the
 
 ## Read the real page
 
-m3.material.io renders with JavaScript, so a plain fetch returns only the page title. Read it in a browser and quote what you read:
+m3.material.io renders with JavaScript, so a plain fetch returns only the page title. Read it in a browser and quote what you read. A cloud session has its browser at `/opt/pw-browsers/chromium`, which the repo's Playwright doesn't find without `executablePath`:
 
 ```js
+const { existsSync } = require('node:fs');
 const { chromium } = require('playwright');
 (async () => {
-  const browser = await chromium.launch();
+  const cloud = '/opt/pw-browsers/chromium';
+  const browser = await chromium.launch({ executablePath: existsSync(cloud) ? cloud : undefined });
   const page = await browser.newPage();
   await page.goto('https://m3.material.io/components/lists/specs', { waitUntil: 'networkidle' });
   console.log(await page.evaluate(() => document.querySelector('main').innerText));

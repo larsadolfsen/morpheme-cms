@@ -98,7 +98,6 @@ function checkChoiceGroups(label, groups) {
 const CHOICE_PAGE = [
   '---\ntitle: "Choices"\ndescription: "d"\n---\n\n# Choices\n\nIntro.\n',
   block('posts', {}),
-  block('testimonials', { show: 'all' }),
   block('cards', { design: 'filled', items: [{ title: 'One', text: 'First' }] }),
   block('imagegrid', {}),
   block('segmented', { items: [{ title: 'Row', text: 'Text' }] }),
@@ -175,7 +174,7 @@ async function checkChoiceGroupFields(width, locale) {
       }
       if (!(await button.count()) && !(await sheet().count())) {
         if (/^(Buttons|Knapper)$/.test(name)) continue;
-        if (i === 3 && !has('src/data/files')) {
+        if (i === 2 && !has('src/data/files')) {
           skipped.push(name);
           continue;
         }
@@ -210,7 +209,7 @@ async function checkChoiceGroupFields(width, locale) {
     await page.waitForTimeout(300);
     const groups = await here.evaluate(choiceGroupsIn);
     seen.push(...groups.map((g) => g.name));
-    const expected = [1, 1, 3, 3, 2][i];
+    const expected = [1, 3, 3, 2][i];
     if (groups.length !== expected)
       problems.push(
         `${label} ${name}: ${groups.length} choice groups in its settings, not ${expected} (${groups.map((g) => g.name).join(', ')})`,
@@ -219,7 +218,7 @@ async function checkChoiceGroupFields(width, locale) {
     if (process.env.SHOTS_FULL) await here.screenshot({ path: `${process.env.SHOTS_FULL}-fields-${width}-${locale}-${i}.png` });
     await close();
   }
-  if (skipped.length > 1 || seen.length < 6)
+  if (skipped.length > 1 || seen.length < 5)
     problems.push(
       `${label}: ${seen.length} choice groups seen in the blocks' settings (${seen.join(', ')}); not opened: ${skipped.join(', ') || 'none'}`,
     );

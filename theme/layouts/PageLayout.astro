@@ -32,8 +32,10 @@ import { siteT } from '@morphemecms/cms/src/i18n';
 
 interface Props {
   page: Page;
+  siteName?: string;
+  lang?: string;
 }
-const { page } = Astro.props;
+const { page, siteName, lang } = Astro.props;
 const all = await getPages();
 const parentEntry = parentPage(page, all);
 // The parent can also be a bespoke page (e.g. /contact/), which is not in the collection.
@@ -95,6 +97,8 @@ const textClass = side ? 'mo-prose mo-page__text mo-has-side' : 'mo-prose mo-pag
 
 <Base
   title={heading}
+  siteName={siteName}
+  lang={lang}
   description={description}
   seoTitle={page.data.seoTitle}
   seoDescription={page.data.seoDescription}

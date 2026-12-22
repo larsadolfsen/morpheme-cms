@@ -13,6 +13,7 @@
     "prebuild": "morpheme check:content && morpheme images",
     "build": "astro build && morpheme after-build",
     "preview": "astro preview",
+    "predeploy": "morpheme ci-build",
     "deploy": "wrangler deploy",
     "check": "prettier --check . && astro sync && tsc --noEmit -p . && npm run check:content && npm run check:editor && npm run check:worker",
     "check:content": "morpheme check:content",
@@ -25,6 +26,7 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "14.4.11",
     "@astrojs/markdown-remark": "^7.3.6",
     "@astrojs/react": "^7.1.5",
     "@astrojs/rss": "^4.0.19",

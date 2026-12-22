@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,7 +11,11 @@ const ROOT = `${process.cwd()}/`;
 export async function workerModules(...names) {
   const { experimental_readRawConfig } = await import('wrangler');
   const { alias = {} } = experimental_readRawConfig({ config: join(ROOT, 'wrangler.jsonc') }).rawConfig;
-  const outfile = join(mkdtempSync(join(tmpdir(), 'worker-modules-')), 'worker.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'worker-modules-'));
+  const outfile = join(dir, 'worker.mjs');
+  const config = join(dir, 'config.mjs');
+  writeFileSync(config, "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' } };");
+  const own = alias['@site/config'] && existsSync(join(ROOT, alias['@site/config']));
   await build({
     stdin: {
       contents: names
@@ -24,7 +28,11 @@ export async function workerModules(...names) {
     format: 'esm',
     platform: 'node',
     outfile,
-    alias: Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])),
+    banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+    alias: {
+      ...Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])),
+      ...(own ? {} : { '@site/config': config }),
+    },
     plugins: [
       {
         name: 'running-version',

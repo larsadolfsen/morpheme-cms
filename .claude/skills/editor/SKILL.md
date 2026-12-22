@@ -11,6 +11,10 @@ The editor is where a site's writers make and publish pages, posts, and the cont
 https://example.com/editor/
 ```
 
+## First rule
+
+The editor is the live site. At every size, it looks and behaves exactly as the published page will, and the user edits directly in that preview.
+
 ## Components
 
 The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own-built UI only where no component exists, and then built from `Site*` parts.
@@ -55,7 +59,7 @@ The editor's main menu:
 
 A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/redirects.md) and [Link checker](../../../docs/apps/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
-An app's page has a **Usage** list: every page, layout, template and app that uses it, each a link. Remove and Turn off are disabled while the list isn't empty, and say what to change. See [In use](../../../docs/develop/apps.md#install).
+An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same.
 
 ## Window sizes
 
@@ -87,14 +91,14 @@ Each content type's **Layouts** lists its [layouts](../../../docs/develop/conten
 - **Marker:** a copy shows a small link badge with the template's name, and a block or the text that is changed only on this copy shows a changed marker
 - **Editing a copy:** the first edit of a part asks **Only here** or **Everywhere**, and remembers the choice for the rest of the editing session. The block menu has **Edit template**, **Reset to template** on a marked part, and **Unlink**
 - **Everywhere:** needs `globals`. A writer without it sees only **Only here** and **Unlink**
-- **In use:** each template shows how many pages have a copy, with their names, and can't be archived until none do
+- **In use:** each template shows how many pages have a copy, with their names. Archiving marks the copies, so the archive dialog lists them
 - **Stored:** see the [Templates](../../../docs/develop/templates.md) page
 
 ## Save and publish
 
 - **Save:** keeps your changes, and a revision of them, without changing the live page. See [Saving](../../../docs/develop/data.md#saving)
 - **Someone else saved too:** when another writer saved the same page while you worked on it, the editor shows both versions and merges what it can, entry by entry. You choose only when you both changed the same entry
-- **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good
+- **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good, by hand after a confirm that lists every place it's marked, or by the archive after 30 days
 - **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/develop/data-model.md#status)
 - **Publish:** puts your latest version on the site, and the change shows within seconds
 - **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a layout, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good

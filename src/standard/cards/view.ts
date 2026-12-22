@@ -58,6 +58,14 @@ export type LinkCardProps = {
   location?: string;
   datePublished?: string;
   author?: string;
+  totalTime?: string;
+  recipeYield?: string | number;
+  jobTitle?: string;
+  jobLocation?: string;
+  employmentType?: string;
+  datePosted?: string;
+  address?: string;
+  telephone?: string;
   buttons?: Button[];
   divider?: boolean;
 };

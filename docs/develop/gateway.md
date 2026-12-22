@@ -28,7 +28,7 @@ The gateway checks that the app declared `api.example-crm.com`, adds the app's `
 - Nothing calls out directly: not the CMS, not the editor, not the MCP server, and not an app
 - Permissions, secrets, logging, and rate limits are enforced in one place
 - Each contract always returns a fixed shape, so the CMS always gets what it needs
-- Morpheme keeps no code for any provider. A provider is an app that fills in a contract
+- The gateway has two storage providers of its own, the database and GitHub, because the CMS needs one to work. Every other provider is an app that fills in a contract
 - Runs in each site's own deployment, on any host. Morpheme runs only the Appstore
 
 ## One gateway, many contracts
@@ -37,7 +37,7 @@ A contract is the set of operations one kind of outside source must answer, and 
 
 | Contract | Calls | Filled in by | Details |
 | :--- | :--- | :--- | :--- |
-| Storage | `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, `usage` | A storage provider app, for a database | [Storage contract](data.md#storage-contract) |
+| Storage | `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, `usage`, `publishDue` | The gateway's own database and GitHub providers, or a storage provider app, for another database | [Storage contract](data.md#storage-contract) |
 | Media | `upload`, and `put`, `delete`, `list`, `address`, `transform` for the provider | A media provider app, for files | [Media providers](data.md#media-providers) |
 | Auth | `start`, `finish`, `signOut` | A sign-in app, for a provider that checks who a person is | [The auth contract](apps.md#the-auth-contract) |
 | Backup | `list`, `create`, `restore` | The host's app for its own restore points, and a destination app for each place exports go | [The backup contract](backups.md#the-backup-contract) |
@@ -100,7 +100,7 @@ It returns the same shape every time:
 
 ## Providers are apps
 
-Morpheme keeps no code for any provider. Where a contract needs one, a developer writes an app that fills it in, and a person installs it from the Appstore, like any app. Most providers need no code: they declare the service's hosts, how the admin connects, and one request for each operation, and the gateway makes the requests. See [A backup destination](apps.md#a-backup-destination), [A storage provider](apps.md#a-storage-provider), [An email sender](apps.md#an-email-sender), and [Media providers](data.md#media-providers).
+Apart from the gateway's own database and GitHub storage providers, Morpheme keeps no code for any provider. Where a contract needs one, a developer writes an app that fills it in, and a person installs it from the Appstore, like any app. Most providers need no code: they declare the service's hosts, how the admin connects, and one request for each operation, and the gateway makes the requests. See [A backup destination](apps.md#a-backup-destination), [A storage provider](apps.md#a-storage-provider), [An email sender](apps.md#an-email-sender), and [Media providers](data.md#media-providers).
 
 - **Adding one never changes the rest:** a new database, sign-in option, host, or backup destination is a new app that fills in the same contract
 - **Choosing:** the site's `src/site/config.ts` names the app that fills each contract, like `storage: { content: 'my-database-app' }`. The choice is in code, because the site reads it before the database exists

@@ -49,7 +49,7 @@
 - [Grids and spacing: Grids](foundations/layout/grids-spacing/grids.md): The layout grid has 4 columns on compact, 8 on medium and expanded, and 12 on large and extra-large, and a block says how many columns each entry spans
 - [Grids and spacing: Spacing](foundations/layout/grids-spacing/spacing.md): Space groups related content, draws the eye to what matters, and gives a layout its character
 - [Grids and spacing: Density](foundations/layout/grids-spacing/density.md): Density sets how much fits on screen, and a person can choose it as long as every target stays at least 48px
-- [Breakpoints](foundations/layout/breakpoints/overview.md): A breakpoint is a window width where a layout changes, and Morpheme has five: compact, medium, expanded, large, and extra-large
+- [Breakpoints](foundations/layout/breakpoints/overview.md): A breakpoint is a width where a layout changes, and Morpheme has five: compact, medium, expanded, large, and extra-large
 - [Breakpoints: Compact](foundations/layout/breakpoints/compact.md): A compact layout is for windows under 600px wide, and it has one pane
 - [Breakpoints: Medium](foundations/layout/breakpoints/medium.md): A medium layout is for windows from 600 to 839px wide, and it is usually one pane
 - [Breakpoints: Expanded](foundations/layout/breakpoints/expanded.md): An expanded layout is for windows from 840 to 1199px wide, and two panes are usually best
@@ -79,6 +79,7 @@
 - [Link checker](apps/link-checker.md): The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed, though you can remove it
 - [Cookie banner](apps/cookie-banner.md): The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed, though you can remove it
 - [Products](apps/products.md): The Products app adds products and services, each with a page of its own, and any block can show them as cards, a list, or a table
+- [Testimonials](apps/testimonials.md): The Testimonials app adds customer quotes as reviews, and any block can show them as cards or a list
 
 ## Components
 

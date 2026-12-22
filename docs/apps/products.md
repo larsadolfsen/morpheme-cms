@@ -76,7 +76,7 @@ The Products app's job is `products`, and one app does it at a time. Another pro
 - **Same address:** it keeps `/products/` and `/services/`, or the old addresses redirect
 - **Its own parts:** it brings its own blocks and layouts. The products' text, images, prices, and collections stay as they are
 
-Removing the Products app without another one archives the products, and installing it again brings them back.
+Removing the Products app without another one archives the products, and installing it again brings them back. Links to a product must be handled first, as [Archive and delete](../develop/data-model.md#archive-and-delete) says.
 
 ## Read more
 
@@ -87,7 +87,7 @@ Removing the Products app without another one archives the products, and install
 
 ## What's missing
 
-- A plan layout, like the price cards block had: one product highlighted with a badge such as "Most popular", a list of what each plan includes, and the price as the headline. A `Product` has no field for them yet.
+- A plan layout: one product highlighted with a badge such as "Most popular", a list of what each plan includes, and the price as the headline. A `Product` has no field for them yet.
 - A price that isn't a number, like "Free" or "Contact us". `price` is a number, so the app needs a rule for it.
 
 ## Open questions

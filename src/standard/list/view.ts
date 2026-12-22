@@ -51,6 +51,14 @@ export type ListRowProps = Omit<Partial<ListRow>, 'image'> & {
   location?: string;
   datePublished?: string;
   author?: string;
+  totalTime?: string;
+  recipeYield?: string | number;
+  jobTitle?: string;
+  jobLocation?: string;
+  employmentType?: string;
+  datePosted?: string;
+  address?: string;
+  telephone?: string;
 };
 
 const KINDS = ['avatar', 'square', 'landscape'] as const;
@@ -96,6 +104,14 @@ export const listOf = (
       location: _location,
       datePublished: _published,
       author: _author,
+      totalTime: _totalTime,
+      recipeYield: _recipeYield,
+      jobTitle: _jobTitle,
+      jobLocation: _jobLocation,
+      employmentType: _employmentType,
+      datePosted: _datePosted,
+      address: _address,
+      telephone: _telephone,
       ...rest
     } = row;
     const facts = factsOf(itemType, row, siteLocale);

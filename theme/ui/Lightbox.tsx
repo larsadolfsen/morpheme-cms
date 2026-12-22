@@ -1,3 +1,4 @@
+import { carouselClass } from '@theme/ui/Carousel';
 import { dialogClass, dialogModalClass } from '@theme/ui/Dialog';
 import IconButton from '@theme/ui/IconButton';
 
@@ -32,12 +33,12 @@ export default function Lightbox({
           </div>
         </div>
         <div className="mo-lightbox__content">
-          <div className="mo-lightbox__stage">
+          <div className={`${carouselClass('full-screen')} mo-lightbox__stage`}>
             <IconButton icon="keyboard_arrow_left" label={previousLabel} className="mo-lightbox__previous" data-lightbox-previous="" />
-            <ul className="mo-lightbox__track" data-lightbox-track="" tabIndex={0} aria-label={label} />
+            <ul className="mo-lightbox__track mo-carousel__items" data-lightbox-track="" tabIndex={0} aria-label={label} />
             <IconButton icon="keyboard_arrow_right" label={nextLabel} className="mo-lightbox__next" data-lightbox-next="" />
+            <p className="mo-lightbox__count" data-lightbox-count="" aria-live="polite" />
           </div>
-          <p className="mo-lightbox__count" data-lightbox-count="" aria-live="polite" />
         </div>
       </div>
     </dialog>

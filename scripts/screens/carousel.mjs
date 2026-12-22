@@ -335,7 +335,7 @@ async function checkCarouselFullScreen(width, height) {
   const r = await page.evaluate(() => {
     const doc = document.documentElement;
     const header = document.querySelector('.mo-header');
-    const rows = [...document.querySelectorAll('.mo-carousel.mo-is-full-screen .mo-carousel__items')].map((row) => {
+    const rows = [...document.querySelectorAll('.mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items')].map((row) => {
       const cs = getComputedStyle(row);
       const item = row.querySelector('.mo-carousel__item');
       return {
@@ -380,7 +380,7 @@ async function checkCarouselFullScreenSwipe(width, height, swipe) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const rowSel = '.mo-carousel.mo-is-full-screen .mo-carousel__items';
+  const rowSel = '.mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items';
   if (!(await page.locator(rowSel).count())) {
     problems.push(`${label}: no full-screen carousel on the page`);
     return page.close();
@@ -744,6 +744,82 @@ async function checkLightboxRadius(kind, width, height) {
   await page.close();
 }
 
+async function checkLightboxLayout(kind, width, height, layout) {
+  const label = `${width}x${height} ${kind} lightbox ${layout} layout`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'reduce' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(`${label}: no block that opens its images on the Blocks page`);
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  const tapper =
+    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  await tapper.click();
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  await dialog.waitFor({ state: 'visible' });
+  const seen = await dialog.evaluate((d) => {
+    const box = (el) => {
+      const r = el?.getBoundingClientRect();
+      return r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height } : null;
+    };
+    const stage = d.querySelector('.mo-lightbox__stage');
+    return {
+      open: d.open,
+      dialog: box(d),
+      layout: stage.classList.contains('mo-is-hero') ? 'hero' : stage.classList.contains('mo-is-full-screen') ? 'full-screen' : 'other',
+      track: box(d.querySelector('[data-lightbox-track]')),
+      items: [...d.querySelectorAll('.mo-lightbox__item')].map(box),
+      header: box(d.querySelector('.mo-lightbox__header')),
+      count: box(d.querySelector('[data-lightbox-count]')),
+      overflowX: getComputedStyle(d.querySelector('[data-lightbox-track]')).overflowX,
+      snap: getComputedStyle(d.querySelector('[data-lightbox-track]')).scrollSnapType,
+    };
+  });
+  if (!seen.open) problems.push(`${label}: the lightbox did not open`);
+  else {
+    const near = (a, b) => Math.abs(a - b) <= 1;
+    if (!(near(seen.dialog.width, width) && near(seen.dialog.height, height)))
+      problems.push(`${label}: the lightbox is ${seen.dialog.width}x${seen.dialog.height}, not the whole window`);
+    if (seen.layout !== layout) problems.push(`${label}: the lightbox is the ${seen.layout} layout of the carousel, not ${layout}`);
+    if (seen.overflowX !== 'auto' || !seen.snap.includes('mandatory'))
+      problems.push(`${label}: the track does not snap (${seen.overflowX}, ${seen.snap})`);
+    const shown = seen.items.filter((item) => item.left < width - 1 && item.right > 1);
+    if (layout === 'full-screen') {
+      if (shown.length !== 1) problems.push(`${label}: ${shown.length} items are in view, not one`);
+      else if (!(near(shown[0].width, width) && near(shown[0].left, 0)))
+        problems.push(`${label}: the item is ${shown[0].width}px wide at ${shown[0].left}px, not edge to edge`);
+      for (const [name, part] of [
+        ['header', seen.header],
+        ['count', seen.count],
+      ]) {
+        const inside =
+          part && seen.track && part.top >= seen.track.top - 1 && part.bottom <= seen.track.bottom + 1 && part.left >= seen.track.left - 1;
+        if (!inside) problems.push(`${label}: the ${name} is not on top of the item`);
+      }
+    } else {
+      const large = shown[0];
+      const small = shown.at(-1);
+      const visible = Math.min(small.right, width) - Math.max(small.left, 0);
+      if (shown.length < 2) problems.push(`${label}: ${shown.length} item is in view, not a large item and a small one`);
+      else if (!(large.width > width * 0.4 && visible <= 57))
+        problems.push(
+          `${label}: the first item is ${large.width}px wide and the last shows ${visible}px, not a large item and a small one`,
+        );
+      if (seen.header && seen.track && seen.header.bottom > seen.track.top + 1)
+        problems.push(`${label}: the header is over the items, not above them`);
+      if (seen.count && seen.track && seen.count.top < seen.track.bottom - 1)
+        problems.push(`${label}: the count is over the items, not below them`);
+    }
+  }
+  await page.close();
+}
+
 async function checkLightboxPageStays(kind, width, height) {
   const label = `${width}px ${kind} lightbox page stays`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
@@ -908,7 +984,7 @@ async function checkLightboxLateral(kind, width, height, rtl) {
         return {
           count: d.querySelector('[data-lightbox-count]')?.textContent ?? '',
           left: track.scrollLeft,
-          width: track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0),
+          width: Math.abs(track.children[1].offsetLeft - track.children[0].offsetLeft),
           total: track.children.length,
           name: getComputedStyle(track).viewTransitionName,
           previous: !go('[data-lightbox-previous]')?.disabled,
@@ -1115,8 +1191,8 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
   const read = () =>
     dialog.evaluate((d) => {
       const track = d.querySelector('[data-lightbox-track]');
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + gap));
+      const stride = Math.abs(track.children[1].offsetLeft - track.children[0].offsetLeft);
+      const at = Math.round(Math.abs(track.scrollLeft) / stride);
       const image = track.children[at]?.querySelector('.mo-lightbox__image');
       const box = image?.getBoundingClientRect();
       const drawn = (rect) => {
@@ -1126,7 +1202,7 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
         return { left: rect.left + (rect.width - w) / 2, top: rect.top + (rect.height - h) / 2, width: w, height: h };
       };
       const scale = image ? getComputedStyle(image).scale : 'none';
-      const view = track.getBoundingClientRect();
+      const view = (image?.closest('.mo-carousel__item') ?? track).getBoundingClientRect();
       return {
         index: at,
         view: { left: view.left, top: view.top, width: view.width, height: view.height },
@@ -1490,7 +1566,7 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
     const look = () =>
       dialog.evaluate((d) => {
         const track = d.querySelector('[data-lightbox-track]');
-        const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)));
+        const at = Math.round(Math.abs(track.scrollLeft) / Math.abs(track.children[1].offsetLeft - track.children[0].offsetLeft));
         const image = track.children[at].querySelector('.mo-lightbox__image');
         return {
           source: image.currentSrc,
@@ -4466,63 +4542,6 @@ async function checkCarouselShowAllBar(width, height, rtl) {
   await page.close();
 }
 
-async function checkCarouselInTextRest(width, height) {
-  const label = `${width}px in-text carousel rest`;
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  let checked = 0;
-  let present = 0;
-  for (const path of ['/blocks/testimonials/', '/blocks/section-colours/']) {
-    if (!existsSync(join(ROOT, `src/content/pages/blocks-${path.split('/')[2]}.md`))) {
-      console.log(`${label}: ${path} skipped, the site has no such page, which the demo has.`);
-      continue;
-    }
-    present++;
-    const response = await page.goto(new URL(path, site).href).catch(() => null);
-    if (!response || response.status() >= 400) {
-      problems.push(`${label}: ${path} did not open`);
-      continue;
-    }
-    await page.waitForTimeout(800);
-    const n = await page.locator('.mo-carousel.mo-is-in-text [data-carousel-items]').count();
-    for (let k = 0; k < n; k++) {
-      const at = `${label}: ${path} carousel ${k}`;
-      const info = await page.evaluate(async (idx) => {
-        const row = document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx];
-        row.scrollIntoView({ block: 'center' });
-        row.style.scrollSnapType = 'none';
-        await new Promise((res) => setTimeout(res, 700));
-        const box = row.getBoundingClientRect();
-        const first = row.querySelector('[data-carousel-item]').getBoundingClientRect();
-        return {
-          left: box.left,
-          right: box.right,
-          top: box.top,
-          height: box.height,
-          first: first.left,
-          room: row.scrollWidth - row.clientWidth,
-          direct: !!row.closest('.mo-carousel').parentElement.matches('.mo-page__text'),
-          clip: getComputedStyle(row).clipPath,
-          vw: innerWidth,
-        };
-      }, k);
-      if (info.room <= 1) continue;
-      checked++;
-      if (Math.abs(info.first - info.left - 16) > 1)
-        problems.push(`${at}: the first item rests ${info.first - info.left} px from the row's left edge, not 16`);
-      if (info.direct && width >= 600 && (Math.abs(info.left) > 1 || Math.abs(info.right - info.vw) > 1))
-        problems.push(`${at}: the row is ${info.left}..${info.right} of ${info.vw} px, not edge to edge`);
-      await page.evaluate(
-        (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.scrollSnapType = ''),
-        k,
-      );
-      await checkRestStrips(page, k, at, width, '.mo-carousel.mo-is-in-text [data-carousel-items]');
-    }
-  }
-  if (present && !checked) problems.push(`${label}: no in-text carousel with room to scroll was checked`);
-  await page.close();
-}
-
 export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
@@ -4603,6 +4622,10 @@ export function register(unit) {
   for (const kind of ['carousel', 'imagegrid']) {
     unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
     unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
+    unit(`checkLightboxLayout ${kind} 390`, () => checkLightboxLayout(kind, 390, 844, 'full-screen'));
+    unit(`checkLightboxLayout ${kind} 800`, () => checkLightboxLayout(kind, 800, 1100, 'full-screen'));
+    unit(`checkLightboxLayout ${kind} 1280`, () => checkLightboxLayout(kind, 1280, 900, 'hero'));
+    unit(`checkLightboxLayout ${kind} landscape`, () => checkLightboxLayout(kind, 844, 390, 'hero'));
     unit(`checkLightboxPageStays ${kind} 390`, () => checkLightboxPageStays(kind, 390, 800));
     unit(`checkLightboxPageStays ${kind} 1280`, () => checkLightboxPageStays(kind, 1280, 900));
     unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
@@ -4617,7 +4640,7 @@ export function register(unit) {
     unit(`checkLightboxZoomSharp ${kind} 1024`, () => checkLightboxZoomSharp(kind, 1024, 800, false));
     unit(`checkLightboxZoomSharp ${kind} 390 rtl`, () => checkLightboxZoomSharp(kind, 390, 800, true));
     unit(`checkLightboxPan ${kind} 390`, () => checkLightboxPan(kind, 390, 800, false));
-    unit(`checkLightboxPan ${kind} 1280`, () => checkLightboxPan(kind, 1280, 900, false));
+    unit(`checkLightboxPan ${kind} 1280`, () => checkLightboxPan(kind, 1280, 800, false));
     unit(`checkLightboxPan ${kind} 390 rtl`, () => checkLightboxPan(kind, 390, 800, true));
     unit(`checkLightboxPinch ${kind} 390`, () => checkLightboxPinch(kind, 390, 800, false));
     unit(`checkLightboxPinch ${kind} 1280`, () => checkLightboxPinch(kind, 1280, 900, false));
@@ -4628,7 +4651,6 @@ export function register(unit) {
   }
   unit('checkLightboxPortrait 390', () => checkLightboxPortrait(390, 800));
   unit('checkLightboxPortrait 1280', () => checkLightboxPortrait(1280, 900));
-  for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));

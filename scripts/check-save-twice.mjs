@@ -129,6 +129,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     );
   }
   page.on('pageerror', (e) => console.log('pageerror', e.message));
+  await page.route(`${site}/api/content/**`, (r) => {
+    const saving = r.request().url().endsWith('/api/content/save');
+    const git = saving ? JSON.parse(r.request().postData() || '{}').changes.map((change) => change.path) : [];
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(saving ? { saved: {}, git } : { token: '' }) });
+  });
   await page.route(`${site}/api/github/**`, (r) => {
     const route = new URL(r.request().url()).pathname.slice('/api/github/'.length);
     const body = JSON.parse(r.request().postData() || '{}');

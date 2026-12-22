@@ -1,5 +1,6 @@
 import { config } from '@site/config';
 import { blobId } from '../lib/git.mjs';
+import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { t } from './i18n';
 
 export const REPO = config.repo;
@@ -23,8 +24,8 @@ export class ConflictError extends Error {
   exists = false;
 }
 
-async function api<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/api/github/${path}`, {
+async function request<T>(base: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${base}${path}`, {
     cache: 'no-store',
     ...(body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });
@@ -35,9 +36,22 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
     conflict.exists = json.conflict === 'exists';
     throw conflict;
   }
+  if (res.status === 422) throw new Error(json.error);
   if (!res.ok) throw new Error(json.error ?? t.app.githubAnswered(json.status ?? res.status));
   return json;
 }
+
+const api = <T>(path: string, body?: unknown) => request<T>('/api/github/', path, body);
+
+const content = <T>(path: string, body?: unknown) => request<T>('/api/content/', path, body);
+
+type Page = RepoFile & { at: string };
+
+let database: boolean | undefined;
+
+const hasDatabase = () => database !== false;
+
+const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);
 
 export async function graphql<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   const res = await fetch('/api/github/graphql', {
@@ -101,7 +115,11 @@ type Files = Head & { folders: Listed[][]; paths: (Listed | null)[] };
 
 const listFiles = (ask: { tree?: string; folders?: string[]; depth?: number; paths?: string[] }) => api<Files>('files', ask);
 
-export const head = () => api<Head>('head');
+export async function head(): Promise<Head> {
+  const [git, { token }] = await Promise.all([api<Head>('head'), content<{ token: string }>('head')]);
+  database = token !== '';
+  return token ? { ...git, commit: `${git.commit}+${token}` } : git;
+}
 
 export async function loadFolders<K extends string>(
   folders: Record<K, string>,
@@ -109,18 +127,41 @@ export async function loadFolders<K extends string>(
   at?: Head,
 ): Promise<{ folders: Record<K, RepoFile[]>; commit: string }> {
   const keys = Object.keys(folders) as K[];
-  const listed = await listFiles({ tree: at?.tree, folders: keys.map((k) => folders[k]), depth });
+  const [listed, pages] = await Promise.all([
+    listFiles({ tree: at?.tree, folders: keys.map((k) => folders[k]), depth }),
+    hasDatabase() ? content<{ files: Page[] }>('list', {}).then((answer) => answer.files) : [],
+  ]);
+  rememberTexts(pages);
   const files = await withTexts(listed.folders.flat());
   const byPath = new Map(files.map((f) => [f.path, f]));
+  const fromGit = keys.map((k, i) => listed.folders[i].map((f) => byPath.get(f.path)!));
+  const merged = keys.map((k, i) => {
+    const here = pages.filter((p) => inFolder(p.path, folders[k]));
+    return [...fromGit[i].filter((f) => !here.some((p) => p.path === f.path)), ...here.map(({ path, oid, text }) => ({ path, oid, text }))];
+  });
   return {
-    folders: Object.fromEntries(keys.map((k, i) => [k, listed.folders[i].map((f) => byPath.get(f.path)!)])) as Record<K, RepoFile[]>,
+    folders: Object.fromEntries(keys.map((k, i) => [k, merged[i]])) as Record<K, RepoFile[]>,
     commit: at?.commit ?? listed.commit,
   };
 }
 
 export async function loadFiles(paths: string[], tree?: string): Promise<RepoFile[]> {
-  const listed = await listFiles({ tree, paths });
-  return withTexts(listed.paths.filter((f): f is Listed => !!f));
+  const pages = !tree && hasDatabase() ? await pagesAt(paths) : [];
+  const rest = paths.filter((p) => !pages.some((f) => f.path === p));
+  const listed: { paths: (Listed | null)[] } = rest.length ? await listFiles({ tree, paths: rest }) : { paths: [] };
+  const found = await withTexts(listed.paths.filter((f): f is Listed => !!f));
+  return paths.flatMap((p) => {
+    const file = pages.find((f) => f.path === p) ?? found.find((f) => f.path === p);
+    return file ? [{ path: file.path, oid: file.oid, text: file.text }] : [];
+  });
+}
+
+async function pagesAt(paths: string[]): Promise<Page[]> {
+  const wanted = paths.filter(isPageFilePath);
+  if (!wanted.length) return [];
+  const { files } = await content<{ files: Page[] }>('get', { paths: wanted });
+  rememberTexts(files);
+  return files;
 }
 
 export type Repo = { owner: string; name: string };
@@ -161,7 +202,14 @@ export async function loadBytes(oid: string, address?: string, repo: Repo = REPO
   return bytes;
 }
 
-export async function savedAt(paths: string[]): Promise<Record<string, Date>> {
+export async function savedAt(all: string[]): Promise<Record<string, Date>> {
+  const pages = hasDatabase() ? await pagesAt(all) : [];
+  const paths = all.filter((p) => !pages.some((f) => f.path === p));
+  const times = await gitSavedAt(paths);
+  return { ...times, ...Object.fromEntries(pages.map((f) => [f.path, new Date(f.at)])) };
+}
+
+async function gitSavedAt(paths: string[]): Promise<Record<string, Date>> {
   if (!paths.length) return {};
   type History = { nodes: { committedDate: string }[] };
   const data = await graphql<{ repository: { ref: { target: Record<string, History> } } }>(
@@ -186,16 +234,27 @@ export type Change = { path: string; content: string | Uint8Array | null; oid: s
 export type Saved = { commit: string; blobs: Record<string, string> };
 
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
-  const saved = await api<Saved>('commit', {
-    message,
-    changes: changes.map((c) => ({
-      path: c.path,
-      oid: c.oid,
-      content: c.content === null ? null : base64(typeof c.content === 'string' ? new TextEncoder().encode(c.content) : c.content),
-    })),
-  });
-  for (const c of changes) if (typeof c.content === 'string' && saved.blobs[c.path]) known.set(saved.blobs[c.path], c.content);
-  return saved;
+  const pages = changes.filter((c) => isPageFilePath(c.path) && (c.content === null || typeof c.content === 'string'));
+  const answer = pages.length
+    ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {
+        message,
+        changes: pages.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
+      })
+    : { saved: {}, git: [], commit: '' };
+  const toGit = changes.filter((c) => !pages.includes(c) || answer.git.includes(c.path));
+  const saved = toGit.length
+    ? await api<Saved>('commit', {
+        message,
+        changes: toGit.map((c) => ({
+          path: c.path,
+          oid: c.oid,
+          content: c.content === null ? null : base64(typeof c.content === 'string' ? new TextEncoder().encode(c.content) : c.content),
+        })),
+      })
+    : { commit: '', blobs: {} };
+  const blobs = { ...saved.blobs, ...answer.saved };
+  for (const c of changes) if (typeof c.content === 'string' && blobs[c.path]) known.set(blobs[c.path], c.content);
+  return { commit: saved.commit || answer.commit || '', blobs };
 }
 
 function base64(bytes: Uint8Array): string {
@@ -223,6 +282,10 @@ const versionOf = (n: HistoryNode): Version => ({
 });
 
 export async function versionsOf(path: string, after?: string): Promise<{ versions: Version[]; more: string | null }> {
+  if (!after && isPageFilePath(path) && hasDatabase()) {
+    const { revisions } = await content<{ revisions: { id: string; at: string; by: string }[] }>('history', { path });
+    if (revisions.length) return { versions: revisions.map((r) => ({ commit: r.id, tree: '', at: new Date(r.at), by: r.by })), more: null };
+  }
   const data = await graphql<{
     repository: {
       ref: { target: { history: { nodes: HistoryNode[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } } } };
@@ -243,6 +306,7 @@ export async function versionsOf(path: string, after?: string): Promise<{ versio
 }
 
 export async function versionText(version: Version, path: string): Promise<string | null> {
+  if (!version.tree) return (await content<{ text: string | null }>('history', { path, revision: version.commit })).text;
   const [file] = await loadFiles([path], version.tree);
   return file ? file.text : null;
 }
@@ -260,7 +324,24 @@ async function foldersAt(at: { root: string; path: string }[]): Promise<({ oid: 
   return answers.flatMap((a) => a.trees);
 }
 
-export async function deletedFiles(folder: string, { last = 40, text = true } = {}): Promise<DeletedFile[]> {
+export async function deletedFiles(folder: string, options: { last?: number; text?: boolean } = {}): Promise<DeletedFile[]> {
+  const [fromGit, archived] = await Promise.all([
+    gitDeletedFiles(folder, options),
+    hasDatabase()
+      ? content<{ archived: Page[] }>('list', {}).then((answer) => answer.archived.filter((p) => inFolder(p.path, folder)))
+      : [],
+  ]);
+  const fromDatabase = archived.map((p) => ({
+    path: p.path,
+    oid: p.oid,
+    text: options.text === false ? '' : p.text,
+    at: new Date(p.at),
+    by: '',
+  }));
+  return [...fromDatabase, ...fromGit].sort((a, b) => b.at.getTime() - a.at.getTime());
+}
+
+async function gitDeletedFiles(folder: string, { last = 40, text = true } = {}): Promise<DeletedFile[]> {
   const history = await graphql<{
     repository: { ref: { target: { history: { nodes: (HistoryNode & { parents: { nodes: { tree: { oid: string } }[] } })[] } } } };
   }>(

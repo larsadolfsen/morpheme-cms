@@ -14,3 +14,4 @@ public/images/_s/
 public/images/_video/
 public/images/_variants.json
 src/data/image-manifest.json
+dist-server/
