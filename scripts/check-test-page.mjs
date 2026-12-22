@@ -7,7 +7,7 @@ const root = `${process.cwd()}/`;
 const problems = [];
 const text = coreBlocksPage();
 const types = coreBlockTypes();
-const SITE_DATA = ['imagegrid', 'posts'];
+const SITE_DATA = ['posts'];
 const mustDraw = types.filter((t) => !SITE_DATA.includes(t)).length;
 for (const type of types) if (!text.includes(`data-block="${type}"`)) problems.push(`the test page has no "${type}" block`);
 

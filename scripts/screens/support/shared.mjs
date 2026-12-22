@@ -373,7 +373,6 @@ export const inlineBlocks = [
 
 export const liveLists = [
   { name: 'posts', hint: 'Help people find a blog post.', items: '.mo-block-posts__in-text li' },
-  { name: 'imagegrid', hint: 'Show images from Files in a grid.', items: '.mo-block-imagegrid__grid li' },
 ];
 
 export const inlineSingles = [{ name: 'video', hint: 'Play a video from YouTube or Vimeo.', field: 'title', text: 'My film', slot: false }];

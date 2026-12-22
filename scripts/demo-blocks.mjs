@@ -64,7 +64,6 @@ export const styleChecks = [
   ['expand', 'design', '', 'rows/listParts.ts'],
   ['posts', 'design', ''],
   ['posts', 'show', 'categories'],
-  ['imagegrid', 'card', 'filled'],
 ];
 
 const propsOf = (text, type) =>
@@ -110,7 +109,6 @@ export const blockPages = {
   tabs: { title: 'Tabs', kind: 'basic', types: ['tabs'], via: '@theme/ui/Tabs' },
   tables: { title: 'Tables', kind: 'basic', types: ['table', 'cookies'], via: '<table' },
   'blog-posts': { title: 'Blog posts', kind: 'special', types: ['posts'] },
-  'image-grid': { title: 'Image grid', kind: 'special', types: ['imagegrid'] },
   video: { title: 'Video', kind: 'special', types: ['video'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
   'item-types': { title: 'Item types', kind: 'sections', types: [] },

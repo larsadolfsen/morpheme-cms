@@ -61,7 +61,6 @@ import { clean, fieldProblem, inPairs, inUse, newItem, phoneParts, phoneText, pr
 import { Icon, useAllIconNames, materialIcon } from './icon';
 import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
-import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
 
 export type Option = Pickable & { on?: { everywhere: boolean; pages: string[] }; text?: string; as?: string };
@@ -92,7 +91,6 @@ export type FieldContext = {
   site: SiteData;
   page?: string;
   libraryAlt?: (src: string) => { alt?: string; decorative?: boolean } | undefined;
-  libraryImages?: ImageItem[];
   pickImage?: () => Promise<string | null>;
   pageOf?: (field: string) => string;
   standardFile?: (key: string) => string | undefined;
