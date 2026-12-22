@@ -24,7 +24,7 @@ The block holds the data and the settings, and the carousel component draws it, 
 
 1. Use **Carousel** when the entries are mostly images and the row scrolls
 2. Use [Cards](../cards/overview.md) when each entry needs a headline and text of its own
-3. Use [Gallery](../gallery/overview.md) when every image should be seen at once on the grid
+3. Use [Media](../media/overview.md) for a picture or a video in the text, or for files without a headline of their own
 
 ## Example
 

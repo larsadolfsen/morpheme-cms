@@ -53,9 +53,7 @@ A block differs from a component in what it is for: a [component](layers.md#the-
 | [Buttons](blocks/buttons/overview.md) | Buttons | Entries |
 | [Tabs](blocks/tabs/overview.md) | Buttons | Entries |
 | [Table](blocks/table/overview.md) | Content | Entries |
-| [Image](blocks/image/overview.md) | Media | Entries |
-| [Video](blocks/video/overview.md) | Media | Entries |
-| [Gallery](blocks/gallery/overview.md) | Content | Entries |
+| [Media](blocks/media/overview.md) | Media | Entries |
 | [Blog posts](blocks/blog-posts/overview.md) | Content | Special |
 | [Cookie list](blocks/cookie-list/overview.md) | Content | Tools |
 | [HTML code](blocks/html/overview.md) | Developer | Special |
@@ -64,7 +62,7 @@ A block differs from a component in what it is for: a [component](layers.md#the-
 
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
-| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source`. An image block and a video block are Entries blocks with one entry, and the insert menu offers them as **Image** and **Video** | Yes, any Entries block into any other |
+| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source`. A media block holds images, videos, and other files as entries, and the insert menu offers it as **Media** | Yes, any Entries block into any other |
 | Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](data-model.md#page-text) | No |
 | Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
@@ -123,7 +121,7 @@ Every component reads these same fields. The [data model](data-model.md#entries)
 
 - **Insert menu:** the editor offers each component as its own choice
 - **Switching:** changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
-- **Gallery:** the insert menu also offers a [gallery](../components/card/data.md#gallery), a card block of images that open full size
+- **Media:** the insert menu offers one [Media](blocks/media/overview.md) block for images, videos, and other files. How several show is a layout of the block, like cards on the grid with `columnSpan`, or a carousel. See [Media in a card](../components/card/data.md#media-in-a-card)
 - **Unnamed variant:** when a component has a variant without a name of its own, its value starts with `Outlined`, like `OutlinedCard`
 - **Own component in code:** a variant can have its own component in the code, like the segmented list. It's still a variant, with one value and one page
 - **Images:** images are entries too. Cards that show only an image go in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
@@ -188,7 +186,7 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 | `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](content-types.md#table-of-contents) |
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
 | `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url`. A button group of icon buttons on this source is a row of social links, with each network's logo from an installed icon set |
-| `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a gallery of every photo tagged `team` stays current. See [Media providers](data.md#media-providers) |
+| `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a Media block of every photo tagged `team` stays current. See [Media providers](data.md#media-providers) |
 | `site:menu` | The site's `menu` global, with its levels. Only the expanded navigation rail reads it, as [a block](../components/navigation-rail/expanded.md#as-a-block) |
 | `site:cookies` | Every cookie an installed app lists in its `cookies`, plus the ones a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. A data table on this source is the cookie policy's list |
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
@@ -197,11 +195,11 @@ A block whose `page:` or `site:` source gives no entries shows nothing, not even
 
 ### What a block reads
 
-A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry, which is how an image block or a video block reads one media record:
+A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry, which is how a media block reads one media record:
 
 | Block | Reads | Fields it takes from the document |
 | :--- | :--- | :--- |
-| Entries, including a gallery, an image block and a video block | A content type, a collection, `site:media`, or one document's `@id` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
+| Entries, including a media block | A content type, a collection, `site:media`, or one document's `@id` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
 | Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 | Blog | The blog's posts | The same as an entries block over `/blog/` |
 

@@ -44,18 +44,10 @@
 - [Table block: Data](develop/blocks/table/data.md): What the table block stores and reads
 - [Table block: Code](develop/blocks/table/code.md): The markup, classes, and tokens of the table block, and how to use it in an app or a theme
 - [Table block: Accessibility](develop/blocks/table/accessibility.md): What the table block guarantees for people who use a screen reader or a keyboard
-- [Image block](develop/blocks/image/overview.md): The Image block shows one image from the media library, with its alt text and caption
-- [Image block: Data](develop/blocks/image/data.md): What the image block stores and reads
-- [Image block: Code](develop/blocks/image/code.md): The markup, classes, and tokens of the image block, and how to use it in an app or a theme
-- [Image block: Accessibility](develop/blocks/image/accessibility.md): What the image block guarantees for people who use a screen reader or a keyboard
-- [Video block](develop/blocks/video/overview.md): The Video block plays a video from a file, YouTube, or Vimeo, and loads no outside code before it plays
-- [Video block: Data](develop/blocks/video/data.md): What the video block stores and reads
-- [Video block: Code](develop/blocks/video/code.md): The markup, classes, and tokens of the video block, and how to use it in an app or a theme
-- [Video block: Accessibility](develop/blocks/video/accessibility.md): What the video block guarantees for people who use a screen reader or a keyboard
-- [Gallery block](develop/blocks/gallery/overview.md): The Gallery block shows images on the grid, and opens each one full size
-- [Gallery block: Data](develop/blocks/gallery/data.md): What the gallery block stores and reads
-- [Gallery block: Code](develop/blocks/gallery/code.md): The markup, classes, and tokens of the gallery block, and how to use it in an app or a theme
-- [Gallery block: Accessibility](develop/blocks/gallery/accessibility.md): What the gallery block guarantees for people who use a screen reader or a keyboard
+- [Media block](develop/blocks/media/overview.md): The Media block shows images, videos, and other files from the media library, in the layout you choose
+- [Media block: Data](develop/blocks/media/data.md): What the media block stores and reads
+- [Media block: Code](develop/blocks/media/code.md): The markup, classes, and tokens of the media block, and how to use it in an app or a theme
+- [Media block: Accessibility](develop/blocks/media/accessibility.md): What the media block guarantees for people who use a screen reader or a keyboard
 - [Blog posts block](develop/blocks/blog-posts/overview.md): The Blog posts block shows the posts of the Blog app as a list or with the newest post large
 - [Blog posts block: Data](develop/blocks/blog-posts/data.md): What the blog posts block stores and reads
 - [Blog posts block: Code](develop/blocks/blog-posts/code.md): The markup, classes, and tokens of the blog posts block, and how to use it in an app or a theme

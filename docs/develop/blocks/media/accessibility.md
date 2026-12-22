@@ -1,12 +1,12 @@
-# Image block
+# Media block
 
-What the image block's markup and keys do for people who use a screen reader, a keyboard, or larger text
+What the media block's markup and keys do for people who use a screen reader, a keyboard, or larger text
 
 ## Guarantees
 
-- **Alt text:** the media record's `description`, which a use can override
-- **Decorative:** an image marked `decorative` gets an empty `alt`, never an empty `description`
-- **Lightbox:** an image that opens in the lightbox returns focus to it when it closes
+- **Alt text:** an image's `description`, which a use can override. A decorative image gets an empty `alt`, never an empty `description`
+- **Videos:** without JavaScript the thumbnail is a link to the video's own page, and captions work as for any video when the service has them
+- **Lightbox:** an image that opens full size follows the [full-screen carousel](../../../components/carousel/full-screen.md#lightbox)
 
 ## Keep it when you extend it
 
@@ -20,9 +20,9 @@ A block built on this one keeps these guarantees when it follows these rules:
 A page's text names the block with its heading, then places the block:
 
 ```markdown
-## Image
+## Media
 
-::block{#b2n5}
+::block{#m6a1}
 ```
 
 ## Read more
