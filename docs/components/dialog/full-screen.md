@@ -26,33 +26,6 @@ The HTML of a full-screen dialog:
 </dialog>
 ```
 
-## Lightbox
-
-The lightbox shows an image of a [card](../card/data.md#gallery) or [carousel](../carousel/data.md) block full size. It's a modal full-screen dialog, not a component of its own, and the block's `imageOpensIn` set to `lightbox` turns it on.
-
-- **Header:** only a close icon button. Escape closes it too, and focus returns to the image the visitor chose
-- **Images:** the block's images, one after the other in a row that snaps to each image, so a swipe, the arrow keys, or a trackpad moves one image. Each keeps its own proportions and is never cropped, with its caption under it
-- **Previous and next:** icon buttons at the sides. On a touch screen only a keyboard or switch user gets them, because swiping is the way
-- **Count:** "3 of 12", announced as the visitor moves, in an `aria-live="polite"` region
-- **One copy:** the page holds no second copy of the images. The dialog reads the images the block shows when it opens, so a filter changes them
-- **Without JavaScript:** a card's image is a link to the image file, so it still opens
-
-```html
-<dialog class="mo-dialog mo-dialog--full-screen mo-lightbox" aria-label="Images">
-  <button class="mo-icon-button" aria-label="Close" data-lightbox-close>
-    <span class="mo-icon" aria-hidden="true">close</span>
-  </button>
-  <ol class="mo-lightbox__track"></ol>
-  <button class="mo-icon-button mo-lightbox__previous" aria-label="Previous image">
-    <span class="mo-icon" aria-hidden="true">chevron_left</span>
-  </button>
-  <button class="mo-icon-button mo-lightbox__next" aria-label="Next image">
-    <span class="mo-icon" aria-hidden="true">chevron_right</span>
-  </button>
-  <p class="mo-lightbox__count" aria-live="polite">1 of 12</p>
-</dialog>
-```
-
 ## Tokens
 
 To change the full-screen dialog in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token set `md.comp.full-screen-dialog`.

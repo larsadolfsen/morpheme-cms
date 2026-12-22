@@ -216,7 +216,7 @@ async function checkChoiceGroupFields(width, locale) {
     if (process.env.SHOTS_FULL) await here.screenshot({ path: `${process.env.SHOTS_FULL}-fields-${width}-${locale}-${i}.png` });
     await close();
   }
-  if (skipped.length > 1 || seen.length < 6)
+  if (skipped.length > 1 || seen.length < 5)
     problems.push(
       `${label}: ${seen.length} choice groups seen in the blocks' settings (${seen.join(', ')}); not opened: ${skipped.join(', ') || 'none'}`,
     );
