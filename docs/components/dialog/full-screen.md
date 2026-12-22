@@ -28,7 +28,7 @@ The HTML of a full-screen dialog:
 
 ## Lightbox
 
-The lightbox shows an image of a [card](../card/data.md#gallery) or [carousel](../carousel/data.md) block full size. It's a modal full-screen dialog, not a component of its own, and the block's `lightbox` turns it on.
+The lightbox shows an image of a [card](../card/data.md#gallery) or [carousel](../carousel/data.md) block full size. It's a modal full-screen dialog, not a component of its own, and the block's `imageOpensIn` set to `lightbox` turns it on.
 
 - **Header:** only a close icon button. Escape closes it too, and focus returns to the image the visitor chose
 - **Images:** the block's images, one after the other in a row that snaps to each image, so a swipe, the arrow keys, or a trackpad moves one image. Each keeps its own proportions and is never cropped, with its caption under it
