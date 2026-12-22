@@ -6,6 +6,7 @@ import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
+import { dynamicFields, whenStatic } from '../dynamicFields';
 import { example } from './shared';
 
 export default defineBlock({
@@ -68,6 +69,7 @@ export default defineBlock({
       only: { field: 'media', is: ['image'] },
       options: FORMATS.map((f) => ({ label: f, value: f })),
     },
+    ...dynamicFields,
     {
       name: 'items',
       label: t.blocks.cards.items,
@@ -75,6 +77,7 @@ export default defineBlock({
       type: 'list',
       summary: 'title',
       required: true,
+      only: whenStatic,
       fields: [
         { ...iconColorField, only: { field: 'media', is: ['icon'] } },
         {

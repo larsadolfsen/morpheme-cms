@@ -163,7 +163,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     blocks: files.flatMap((f) =>
       f.path.endsWith('.md')
         ? splitBlocks(f.text, null).flatMap((part) =>
-            'type' in part && typeof part.props?.from === 'string' && part.props.from.trim()
+            'type' in part && part.props?.entryMode !== 'dynamic' && typeof part.props?.from === 'string' && part.props.from.trim()
               ? [{ path: f.path, from: part.props.from.trim() }]
               : [],
           )
