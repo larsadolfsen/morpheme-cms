@@ -184,7 +184,7 @@ A `source` is a content type's address, a `page:` or `site:` name, or one docume
 | Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 | Blog | The blog's posts | The same as an entries block over `/blog/` |
 
-A text block has no fields, and a tool, like the cookie banner, keeps an app's settings, which aren't shared data. Neither has the Dynamic setting, and a tool never changes into another block.
+A text block has no fields, so it has no Dynamic setting. The cookie banner keeps an app's settings, which aren't shared data. It has no Dynamic setting and never changes into another block.
 
 ## Where a block may go
 
