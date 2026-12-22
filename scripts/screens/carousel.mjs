@@ -1187,7 +1187,7 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
         return { left: rect.left + (rect.width - w) / 2, top: rect.top + (rect.height - h) / 2, width: w, height: h };
       };
       const scale = image ? getComputedStyle(image).scale : 'none';
-      const view = track.getBoundingClientRect();
+      const view = (image?.closest('.mo-carousel__item') ?? track).getBoundingClientRect();
       return {
         index: at,
         view: { left: view.left, top: view.top, width: view.width, height: view.height },

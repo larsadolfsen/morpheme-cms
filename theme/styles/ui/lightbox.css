@@ -188,6 +188,9 @@
   .mo-lightbox__stage.mo-is-full-screen {
     --mo-comp-carousel-item-container-shape: 0;
   }
+  .mo-lightbox__stage.mo-is-full-screen .mo-lightbox__item > .mo-carousel__item-mask {
+    overflow: visible;
+  }
   /* The hero layout (from 840 dp wide and in landscape, carouselLayout.ts): the buttons are above and below the items, never over them (M3 Carousel, Accessibility:
      "Place any buttons above or below the carousel"). */
   .mo-lightbox:has(.mo-lightbox__stage.mo-is-hero) .mo-lightbox__header {

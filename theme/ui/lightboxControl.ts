@@ -477,7 +477,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     return li;
   }
 
-  const viewOf = () => (heroOf(current)?.closest('.mo-carousel__item-mask') ?? track).getBoundingClientRect();
+  const viewOf = () => (heroOf(current)?.closest('.mo-carousel__item') ?? track).getBoundingClientRect();
 
   const heroOf = (index: number) => track.children[index]?.querySelector<HTMLElement>('.mo-lightbox__image, .mo-lightbox__video') ?? null;
 
