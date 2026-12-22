@@ -389,7 +389,11 @@ function Editor() {
 
   const relations = useMemo<Record<Relation, Option[]>>(() => {
     setOwnRowLists(files ?? []);
-    return { ...relationsOf(files ?? []), rowSources: rowSources(t.blocks.rows) };
+    return {
+      ...relationsOf(files ?? []),
+      rowSources: rowSources(t.blocks.rows),
+      contentTypes: [{ value: '/blog/', label: t.blocks.dynamicBlock.blog }],
+    };
   }, [files]);
   const linkGroups = useMemo(() => {
     const fixed = relations.fixed.filter((f) => !relations.pages.some((o) => o.value === f.value));
