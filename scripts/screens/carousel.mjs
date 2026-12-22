@@ -617,14 +617,11 @@ async function checkLightboxTransition(kind, width, height, rtl) {
       if (kind === 'showall' && !(await block.evaluate((el) => el.hasAttribute('data-view'))))
         problems.push(`${label}: ${mode}: closing the Lightbox by ${closeBy} also closed the Show all page`);
       if (closeBy !== 'Back') {
-        const focus = await page.evaluate(
-          (sel) => {
-            const item = document.querySelector(sel);
-            const at = document.activeElement;
-            return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
-          },
-          '[data-carousel-image]',
-        );
+        const focus = await page.evaluate((sel) => {
+          const item = document.querySelector(sel);
+          const at = document.activeElement;
+          return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
+        }, '[data-carousel-image]');
         if (!focus) problems.push(`${label}: ${mode}: the focus did not return to the tapped item after ${closeBy}`);
       }
     }

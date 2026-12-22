@@ -691,9 +691,7 @@ async function checkCardGutter(width, height) {
   const phone = width < 600;
   const gutter = phone ? 16 : 24;
   const cardGap = 8;
-  const pages = [
-    ['Cards', 'cards', 'ul.mo-block-cards', true],
-  ];
+  const pages = [['Cards', 'cards', 'ul.mo-block-cards', true]];
   for (const [name, slug, selector, hasRows] of pages) {
     if (!existsSync(join(ROOT, `src/content/pages/blocks-${slug}.md`))) {
       console.log(`${label}: skipped the ${name} page, the site has none, which the demo has.`);
