@@ -164,7 +164,14 @@ export default {
 
   async scheduled(controller, env, ctx) {
     if (controller.cron === EACH_MINUTE)
-      return ctx.waitUntil(Promise.allSettled([waitForBuilds(env), watchUpdate(env), postRelease(env), retryPurges(env)]));
+      return ctx.waitUntil(
+        Promise.allSettled([
+          waitForBuilds(env),
+          watchUpdate(env),
+          postRelease(env),
+          retryPurges(env).catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
+        ]),
+      );
     ctx.waitUntil(
       Promise.all([
         publishScheduled(env),

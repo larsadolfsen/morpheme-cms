@@ -156,7 +156,7 @@ export async function publishDueContent(env, gateway = contentGateway(env)) {
   return published.value;
 }
 
-/** Sends again the cache clearings the host refused. The Worker's run each minute calls it. @param {Record<string, any>} env */
+/** @param {Record<string, any>} env */
 export async function retryPurges(env) {
   return env.CONTENT ? openedOn(env).queue.retry() : 0;
 }
