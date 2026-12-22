@@ -17,7 +17,7 @@ A special block: it shows the Library’s images as Card tiles, with a filter an
 
 ## Images by tag
 
-<div data-block="imagegrid" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;show&quot;:&quot;tags&quot;,&quot;columnSpan&quot;:2,&quot;imageOpensIn&quot;:&quot;lightbox&quot;,&quot;filterBy&quot;:&quot;keywords&quot;,&quot;tags&quot;:[]}"></div>
+<div data-block="imagegrid" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;show&quot;:&quot;tags&quot;,&quot;columnSpan&quot;:2,&quot;imageOpensIn&quot;:&quot;lightbox&quot;,&quot;filterBy&quot;:&quot;keywords&quot;}"></div>
 
 ## Image grid: elevated cards with caption, tags and credit
 
@@ -25,4 +25,4 @@ A special block: it shows the Library’s images as Card tiles, with a filter an
 
 ## Image grid: outlined cards that do not open
 
-<div data-block="imagegrid" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;show&quot;:&quot;tags&quot;,&quot;columnSpan&quot;:2,&quot;imageOpensIn&quot;:&quot;none&quot;,&quot;tags&quot;:[&quot;design&quot;],&quot;order&quot;:&quot;oldest&quot;}"></div>
+<div data-block="imagegrid" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;show&quot;:&quot;tags&quot;,&quot;columnSpan&quot;:2,&quot;imageOpensIn&quot;:&quot;none&quot;,&quot;order&quot;:&quot;oldest&quot;,&quot;filter&quot;:{&quot;match&quot;:&quot;any&quot;,&quot;rules&quot;:[{&quot;@id&quot;:&quot;cq06q&quot;,&quot;comparison&quot;:&quot;contains&quot;,&quot;field&quot;:&quot;keywords&quot;,&quot;value&quot;:&quot;design&quot;}]}}"></div>
