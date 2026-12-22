@@ -382,7 +382,7 @@ async function run(label, bucket) {
     }
 
   const { versions } = await b.versionsOf(post.path);
-  expect(versions[0]?.commit === saved.commit, `${label}: the newest version is not the save`);
+  expect(versions[0]?.commit === out('rev-parse', 'HEAD~1'), `${label}: the newest version is not the page's own commit, before the files`);
   expect((await b.versionText(versions[0], post.path)) === changes[0].content, `${label}: the text of the newest version is wrong`);
   expect((await b.versionText(versions[1], post.path)) === post.text, `${label}: the text of the previous version is wrong`);
   expect((await b.versionText(versions[0], page.path)) === null, `${label}: a deleted file has a text`);
