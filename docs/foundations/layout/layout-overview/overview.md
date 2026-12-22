@@ -8,7 +8,7 @@ A page's layout arranges its bars, rails, and panes on a column grid that adapts
 - Every layout mirrors for right-to-left languages
 - The same scaffold lays out a site and the editor, and every theme fills the same parts
 
-A page's blocks, the header, the menu, the sidebar, and the footer are stored as data. The layout decides where each one goes at each breakpoint, so a writer never positions anything by hand.
+A page's blocks, the header, the menu, the supporting pane, and the footer are stored as data. The layout decides where each one goes at each breakpoint, so a writer never positions anything by hand.
 
 ## Terms
 
@@ -32,21 +32,21 @@ A page's blocks, the header, the menu, the sidebar, and the footer are stored as
 | Top bar | The `header` global | [App bar](../../../components/app-bar/overview.md) |
 | Leading rail | The `menu` global | [Navigation rail](../../../components/navigation-rail/overview.md) |
 | Primary pane | The page's `text` and its blocks | Each block's component |
-| Supporting pane | The `sidebar` global, on a [layout](../../../develop/content-types.md#layouts) with `sidebar: true` | [Side sheet](../../../components/side-sheet/overview.md) |
+| Supporting pane | The `supportingPane` global, on a [layout](../../../develop/content-types.md#layouts) with `supportingPane: true` | [Side sheet](../../../components/side-sheet/overview.md) |
 | End of the page | The `footer` global | [Footer](../../../components/footer/overview.md) |
 
 Each global and each block has `breakpoints`, which change what it shows from a breakpoint upward. See [Breakpoints](../breakpoints/overview.md#block-breakpoints).
 
 ## Example
 
-A page whose [layout](../../../develop/content-types.md#layouts) can show the sidebar. The page's blocks fill the primary pane, and the `sidebar` global fills the supporting pane:
+A page whose [layout](../../../develop/content-types.md#layouts) can show the supporting pane. The page's blocks fill the primary pane, and the `supportingPane` global fills the supporting pane:
 
 ```json
 {
   "@type": "WebPage",
   "@id": "t3k8",
-  "name": "Page with sidebar",
-  "sidebar": true,
+  "name": "Page with supporting pane",
+  "supportingPane": true,
   "text": "::block{#b2k5}\n\n::block{#b3n8}"
 }
 ```

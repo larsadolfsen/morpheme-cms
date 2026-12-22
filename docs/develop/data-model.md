@@ -74,7 +74,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 - **Owner:** a block or a copy belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
 - **Same on every type:** a post and an app's content type, like a recipe, keep their text in `text` too
 - **Template:** `::template{#u7r2}` places a copy of a [template](templates.md), a group of blocks saved to reuse. The `@id` is the copy's, and the copy names the template. Same directive syntax as `::block`
-- **Same on the header, footer, and sidebar:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
+- **Same on the header, footer, and supporting pane:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
 
 ## Blocks
 
@@ -89,8 +89,9 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `cardMedia` | How a card shows its entry's `image`: `Thumbnail`, a small avatar, or `Image`, the full image |
 | `listMedia` | How a list row shows its entry's `image`: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `numberOfItemsShown` | How many entries a list or an expandable list shows before its **Show more** button |
+| `supportingTextLines` | How many lines of supporting text a card or a list row shows, from `1` to `3`. The text is cut off at that line, and the data keeps all of it |
 | `singleOpen` | `true` when an expandable list keeps only one row open at a time |
-| `moreText` | The label of the text button that opens each card's `url`, like "Read more". Without it, the whole card is the link |
+| `moreText` | The label of the text button that opens each card's `url` or detail view, like "Read more". Without it, the whole card is the link or opens the detail view |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
@@ -145,7 +146,8 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 | `item` | `@type` | What the content is |
 | `item` | `name` | The headline |
 | `item` | `disambiguatingDescription` | The subhead, one short line |
-| `item` | `description` | The supporting text |
+| `item` | `description` | The supporting text, a short summary |
+| `item` | `text` | The long text, in Markdown, that a card opens in its detail view |
 | `item` | `url` | The page the entry opens |
 | `item` | `image` | An image. A card shows it as a thumbnail or a full image, as the block's `cardMedia` says |
 | `item` | `video` | A video |
@@ -351,13 +353,14 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - `shareImage` is left out. It's only for the `og:image` tag
 - `decorative` is left out. The image is still published, without a description
 - `focalPoint` is left out, because it says how an image is cropped, not what it shows
+- `seoTitle`, `seoDescription`, `shareTitle`, `shareDescription`, `canonicalUrl`, `noindex`, and `nofollow` are left out. They only fill the page's `title`, `meta`, and `link` tags
 - `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 - An Entries block whose items are all plain `Thing`s without a `url`, like a size chart, is left out. It says nothing a search engine can use
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-six fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds fifty-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -366,9 +369,10 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `cardMedia` | On the `ItemList`: whether a card shows its image as a `Thumbnail` or an `Image`, Material 3's names for the two card elements | schema.org has no field for how a list is laid out |
 | `listMedia` | On the `ItemList`: whether a list row leads with an `Avatar`, an `Image`, or a `Video` thumbnail, Material 3's names for a list's leading elements | schema.org has no field for how a list is laid out |
 | `numberOfItemsShown` | On the `ItemList`: how many entries show before **Show more** | schema.org's `numberOfItems` is how many the list has, not how many it shows |
+| `supportingTextLines` | On the `ItemList`: how many lines of supporting text a card or list row shows before it's cut off, Material 3's "one to three lines" | schema.org has no field for how many lines a text shows |
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
-| `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
-| `breakpoints` | On the `ItemList` and on the header, footer, sidebar, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
+| `moreText` | On the `ItemList`: the label of a card's text button to its `url` or detail view | schema.org has no field for a button's label on a list |
+| `breakpoints` | On the `ItemList` and on the header, footer, supporting pane, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `nesting` | On the `menu` global and on an expanded navigation rail block: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the `menu` global and on an expanded navigation rail block: `Header` or `Rail`, where its top-level items show as tabs | schema.org has no field for how a menu groups its items |
 | `openFrom` | On the `menu` global: `Left` or `Right`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
@@ -376,8 +380,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `scrollEffect` | On a block: how it moves as the page scrolls, `None`, `Reveal`, or `Parallax` | schema.org has no field for how an element moves on scroll |
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
-| `lightbox` | On the `ItemList`: `true` opens an entry's image full size in a full-screen dialog when a visitor chooses it, with the other entries' images one swipe away | schema.org has no field for how a list opens its images |
-| `sidebar` | On a layout: `true` when its pages can show the sidebar | schema.org has no field for where a page may show an aside |
+| `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |
+| `supportingPane` | On a layout: `true` when its pages can show the supporting pane | schema.org has no field for where a page may show an aside |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
@@ -390,6 +394,13 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `shareImage` | On a page or post: the image social media shows | schema.org lists all of a page's images in `image`, without saying which one is for sharing |
 | `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
+| `seoTitle` | On a page or post: the title a search result shows, when it differs from `name` | schema.org's `alternativeHeadline` is a secondary title of the work, not the title of its search result |
+| `seoDescription` | On a page or post: the snippet a search result shows, when it differs from `description` | schema.org's `abstract` summarizes the work, and isn't the text of its search result |
+| `shareTitle` | On a page or post: the title social media shows, when it differs from `name` | schema.org has no field for the title a share shows, like `shareImage` for its image |
+| `shareDescription` | On a page or post: the text social media shows, when it differs from `description` | schema.org has no field for the text a share shows, like `shareImage` for its image |
+| `canonicalUrl` | On a page or post: a URL, the address search engines keep when the same content is at more than one | schema.org's `url` is where the page is, not which copy search engines keep |
+| `noindex` | On a page or post: `true`, a Boolean, asks search engines to leave the page out of their results | schema.org has no field for asking search engines to skip a page |
+| `nofollow` | On a page or post: `true`, a Boolean, asks search engines not to follow the page's links | schema.org has no field for asking search engines to skip a page's links |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
 | `containerColor` | On a `ListItem`: the background's container color from [Color pairs](#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |

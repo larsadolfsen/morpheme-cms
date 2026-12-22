@@ -27,7 +27,7 @@ Its names in the markup and the theme:
 The search bar's field is a `combobox`. The search view is a `listbox` of results, and the focused result is in `aria-activedescendant`:
 
 ```html
-<ul id="search-results" class="mo-search-view mo-is-docked" role="listbox" aria-label="Pages">
+<ul id="search-results" class="mo-search-view mo-search-view--docked" role="listbox" aria-label="Pages">
   <li role="option" id="r1" aria-selected="true">Vegan lasagne</li>
 </ul>
 ```

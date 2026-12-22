@@ -71,7 +71,7 @@ Every page is editable, including the pages that show one item. A layout is a pa
 - **Several per type:** a type can have more than one layout, like a product layout for clothing with a size chart and one for gift cards. One of them is the default
 - **Each item picks one:** an item's `layout` refers to its layout by `@id`. An item without one uses the default. When a layout is archived, its items keep their `layout` and show the default until it's restored. The archive dialog lists the items that use it, as [Archive and delete](data-model.md#archive-and-delete) says
 - **Item fields:** blocks on an item layout show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the layout places it
-- **Sidebar:** a layout with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
+- **Supporting pane:** a layout with `supportingPane: true` can show the [supporting pane](../components/side-sheet/overview.md). Without it, the supporting pane isn't shown on its pages, and the editor doesn't offer it there
 - **Which blocks:** the editor offers only the blocks that may go on the layout you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
 
 ### Breadcrumbs
@@ -95,8 +95,8 @@ A table of contents is a list block with `source` set to `page:headings`, so it 
 { "@type": "ItemList", "@id": "t6w2", "componentType": "StandardList", "source": "page:headings" }
 ```
 
-- **In the sidebar:** the sidebar is stored once, so one block there gives every page its own table of contents. It stays beside the text while the page scrolls, and the entry for the heading in view has `aria-current="location"`
-- **On compact:** the sidebar follows the text, so the table sits after it. A layout can also place it before the text
+- **In the supporting pane:** the supporting pane is stored once, so one block there gives every page its own table of contents. It stays beside the text while the page scrolls, and the entry for the heading in view has `aria-current="location"`
+- **On compact:** the supporting pane follows the text, so the table sits after it. A layout can also place it before the text
 - **No headings:** a page with fewer than three headings shows nothing, not even the block's own heading
 - **Anchors:** each heading's `id` is its text in lowercase with dashes, and the site keeps it when a heading is reworded, so a shared link keeps working
 
@@ -215,13 +215,13 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
 | Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
-| Sidebar | `WPSideBar` | `sidebar` | [Side sheet](../components/side-sheet/overview.md) |
+| Supporting pane | `WPSideBar` | `supportingPane` | [Side sheet](../components/side-sheet/overview.md) |
 | FAB | `WebPageElement` | `fab` | [Extended FAB](../components/extended-fab/overview.md) or [FAB menu](../components/fab-menu/overview.md) |
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
-- **Same format as a page:** the header, footer, and sidebar store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
-- **Every window size:** the header, footer, and sidebar each have `breakpoints`, so the editor can change them at each window size. See [Breakpoints](../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar)
+- **Same format as a page:** the header, footer, and supporting pane store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
+- **Every breakpoint:** the header, footer, and supporting pane each have `breakpoints`, so the editor can change them at each breakpoint. See [Breakpoints](../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
 - **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
@@ -280,7 +280,7 @@ The site, as JSON in the `data` column of its row:
 | `ImageObject` | An image | `contentUrl`, `caption` |
 | `VideoObject` | A video | `contentUrl`, `caption` |
 
-A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
+A type that comes later, like `Course`, needs no change to the list or the components.
 
 The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
 
@@ -295,6 +295,11 @@ The type also decides what a display shows by default, so every component, a car
 | `Event` | The base, and the time from `startDate` and `location`, as [Event times](#event-times) shows |
 | `BlogPosting` | The base, and `datePublished` and the `author`'s name |
 | `Review` | The base, and the `author`'s name and the [rating](#rating) |
+| `Recipe` | The base, and the `totalTime` and the `recipeYield` |
+| `Person` | The base, and the `jobTitle` |
+| `JobPosting` | The base, and the `jobLocation`'s name, the `employmentType` and the `datePosted` |
+| `LocalBusiness` | The base, and the `address` and the `telephone` |
+| `Article`, `NewsArticle` | The same as `BlogPosting`: `datePublished` and the `author`'s name |
 
 - **Secondary line:** a card or a list row shows the fields a type adds in its secondary line, after the subhead. A table shows each as a column
 - **Not all of it:** a display needn't show every field of an entry. It shows the base and what its type adds, and the rest stays stored
@@ -362,7 +367,7 @@ A price is in the `offers` of an `item` whose type takes them, like `Product`, `
 - **`priceSpecification.unitText`:** the unit, like `per month`
 - **Format:** the site formats the price for the reader
 
-A component without a place for the price keeps it but doesn't show it. A card never shows a price.
+A component without a place for the price keeps it but doesn't show it. A card shows the price in its secondary line, after the subhead.
 
 ## Read more
 

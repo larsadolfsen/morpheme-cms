@@ -4478,63 +4478,6 @@ async function checkCarouselShowAllBar(width, height, rtl) {
   await page.close();
 }
 
-async function checkCarouselInTextRest(width, height) {
-  const label = `${width}px in-text carousel rest`;
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  let checked = 0;
-  let present = 0;
-  for (const path of ['/blocks/testimonials/', '/blocks/section-colours/']) {
-    if (!existsSync(join(ROOT, `src/content/pages/blocks-${path.split('/')[2]}.md`))) {
-      console.log(`${label}: ${path} skipped, the site has no such page, which the demo has.`);
-      continue;
-    }
-    present++;
-    const response = await page.goto(new URL(path, site).href).catch(() => null);
-    if (!response || response.status() >= 400) {
-      problems.push(`${label}: ${path} did not open`);
-      continue;
-    }
-    await page.waitForTimeout(800);
-    const n = await page.locator('.mo-carousel.mo-is-in-text [data-carousel-items]').count();
-    for (let k = 0; k < n; k++) {
-      const at = `${label}: ${path} carousel ${k}`;
-      const info = await page.evaluate(async (idx) => {
-        const row = document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx];
-        row.scrollIntoView({ block: 'center' });
-        row.style.scrollSnapType = 'none';
-        await new Promise((res) => setTimeout(res, 700));
-        const box = row.getBoundingClientRect();
-        const first = row.querySelector('[data-carousel-item]').getBoundingClientRect();
-        return {
-          left: box.left,
-          right: box.right,
-          top: box.top,
-          height: box.height,
-          first: first.left,
-          room: row.scrollWidth - row.clientWidth,
-          direct: !!row.closest('.mo-carousel').parentElement.matches('.mo-page__text'),
-          clip: getComputedStyle(row).clipPath,
-          vw: innerWidth,
-        };
-      }, k);
-      if (info.room <= 1) continue;
-      checked++;
-      if (Math.abs(info.first - info.left - 16) > 1)
-        problems.push(`${at}: the first item rests ${info.first - info.left} px from the row's left edge, not 16`);
-      if (info.direct && width >= 600 && (Math.abs(info.left) > 1 || Math.abs(info.right - info.vw) > 1))
-        problems.push(`${at}: the row is ${info.left}..${info.right} of ${info.vw} px, not edge to edge`);
-      await page.evaluate(
-        (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.scrollSnapType = ''),
-        k,
-      );
-      await checkRestStrips(page, k, at, width, '.mo-carousel.mo-is-in-text [data-carousel-items]');
-    }
-  }
-  if (present && !checked) problems.push(`${label}: no in-text carousel with room to scroll was checked`);
-  await page.close();
-}
-
 export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
@@ -4640,7 +4583,6 @@ export function register(unit) {
   }
   unit('checkLightboxPortrait 390', () => checkLightboxPortrait(390, 800));
   unit('checkLightboxPortrait 1280', () => checkLightboxPortrait(1280, 900));
-  for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));

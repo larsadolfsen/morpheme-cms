@@ -7,7 +7,7 @@ A text button, with `componentType: TextButton`, is a button with only its label
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `TextButton` |
-| Class | `mo-button` `mo-is-text` |
+| Class | `mo-button` `mo-button--text` |
 | Tokens | `--mo-comp-button-text-*` |
 
 ## HTML
@@ -15,7 +15,7 @@ A text button, with `componentType: TextButton`, is a button with only its label
 The site renders it as this HTML:
 
 ```html
-<a class="mo-button mo-is-text" href="/buy/pro/">Buy Pro</a>
+<a class="mo-button mo-button--text" href="/buy/pro/">Buy Pro</a>
 ```
 
 ## Tokens

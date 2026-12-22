@@ -836,32 +836,6 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
     if ((await row.locator('[data-add-button]').count()) !== 1) problems.push(`${label}: Remove button did not leave Add button`);
     if (await page.getByText('Row settings').filter({ visible: true }).count()) problems.push(`${label}: a "Row settings" sheet shows`);
   }
-  if (name === 'pricecards') {
-    await page.locator('.mo-editor-inline-list-row [data-field="name"]').first().click();
-    const row = page.locator('.mo-editor-inline-list-row-active');
-    const featured = row.locator('[aria-label="Highlighted"]');
-    if ((await featured.count()) !== 1) problems.push(`${label}: the active price card has no Highlighted switch`);
-    else {
-      await featured.click();
-      if ((await row.locator('[aria-label="Highlighted"][aria-pressed="true"]').count()) !== 1)
-        problems.push(`${label}: the Highlighted switch did not turn on`);
-      if ((await row.locator('[data-field="badge"]').count()) !== 1) problems.push(`${label}: a highlighted card has no label field`);
-    }
-    await row.locator('[data-field="button"]').first().fill('Buy');
-    await row.locator('[aria-label="Button options"]').first().click();
-    const menu = page.locator('[role=menu][aria-label="Button"]');
-    await menu
-      .locator('[role^=menuitem]')
-      .first()
-      .waitFor({ timeout: 4000 })
-      .catch(() => problems.push(`${label}: the price card button's options did not open the menu`));
-    const items = await menu.locator('[role^=menuitem]').allInnerTexts();
-    for (const want of ['Page', 'Style: Filled', 'Icon', 'Remove button'])
-      if (!items.some((x) => x.trim() === want)) problems.push(`${label}: the price card button's menu has no "${want}"`);
-    if (await page.getByText('Card settings').filter({ visible: true }).count()) problems.push(`${label}: a "Card settings" sheet shows`);
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
-  }
   if (name === 'cards') {
     await page.locator('.mo-editor-inline-list-row [data-field="title"]').first().click();
     await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Icon"]').click();

@@ -4,10 +4,18 @@ A made-up site about Morpheme itself, in American English (`locale: 'en-US'`), w
 (`scripts/theme-screenshots.mjs`), so a theme is never shown with a real site's content. It is the starter (`starter/`)
 with this folder laid on top (`scripts/demo-site.mjs`), so only what is different is here: pages and blog posts
 (`src/content/`, the starter's own pages do not come along), the data files the demo changes (`src/data/`), `src/site/config.ts`
-and `colors.ts`, and the logo, the icons and the images (`public/`). The demo has two apps of its own, both made up and holding no content from any customer: *Inline example* (the block *Tickets*, typed in place) and *Event notes* (settings, the block *Events* and a promotion kind, so the editor's app screens can be tested). The contact details are made up, and the testimonials on
-*Blocks* are marked as examples.
+and `colors.ts`, and the logo, the icons and the images (`public/`). The demo has two apps of its own, both made up and holding no content from any customer: *Inline example* (the block *Tickets*, typed in place) and *Event notes* (settings, the block *Events* and a promotion kind, so the editor's app screens can be tested). The contact details are made up.
 
 `npx morpheme check:demo` builds the demo with the default theme and checks it. See *Themes › The demo* in `docs/editor.md`.
+
+## On Cloudflare
+
+The demo is built as a site from the starter has it, with the Cloudflare adapter, so the demo's Worker draws the pages that are not files from its D1 database, `CONTENT` (the id is in `wrangler.jsonc`). The database starts empty, and one page, `/from-the-database/`, and the demo's own globals (site, business, header, menus and footer, made from `src/data` by the same code as `morpheme import globals`) are put in it by hand, once:
+
+1. `npm run demo:seed` writes the SQL for it to `.morpheme/demo/seed.sql`
+2. `npx wrangler d1 execute CONTENT --remote --config wrangler.jsonc --file .morpheme/demo/seed.sql` runs it on the demo's database. It creates the tables if they are missing, and running it again puts the same rows back
+
+A build of a branch never writes to the database by itself. Saving pages of the demo's database from its editor is off unless the secret `DEMO_WRITE_KEY` is set on the Worker (Cloudflare dashboard, Settings, Variables and secrets, type Secret; a long random value). With it set, `/demo/write-login` takes the key and sets a cookie (HttpOnly, Secure, SameSite=Strict, 8 hours) that lets the demo editor's saves of database pages reach `/api/content` as the writer `demo` (`src/demoWrite.js`, `src/worker.js`); pages that are files stay as the demo editor keeps them, in the browser. Previews use the same D1 database as production, so a Preview that has the secret writes to the demo's pages too. Cloudflare's Build command for the Worker is `npm run build`, which runs `scripts/demo-build.mjs`.
 
 ## Images
 

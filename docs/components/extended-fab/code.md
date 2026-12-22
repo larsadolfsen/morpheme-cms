@@ -7,7 +7,7 @@ The markup, classes, and tokens of an extended FAB, and how to use and extend th
 The HTML of the booking button, a small extended FAB:
 
 ```html
-<a class="mo-extended-fab mo-is-small mo-is-primary-container" href="/book/">
+<a class="mo-extended-fab mo-extended-fab--small mo-extended-fab--primary-container" href="/book/">
   <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>
@@ -20,7 +20,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-extended-fab` |
-| Variant classes | Small extended FAB: `mo-is-small`<br>Medium extended FAB: `mo-is-medium`<br>Large extended FAB: `mo-is-large` |
+| Variant classes | Small extended FAB: `mo-extended-fab--small`<br>Medium extended FAB: `mo-extended-fab--medium`<br>Large extended FAB: `mo-extended-fab--large` |
 | Tokens | `--mo-comp-extended-fab-small-*`, `--mo-comp-extended-fab-primary-container-*`, `--mo-comp-extended-fab-medium-*`, `--mo-comp-extended-fab-large-*` |
 
 ## Markup
@@ -28,7 +28,7 @@ Its names in the markup and the theme:
 An extended FAB is an `a` element when it opens a page, and a `button` element when it opens something on the page, like a booking sheet. Its label is its name:
 
 ```html
-<button type="button" class="mo-extended-fab mo-is-small mo-is-primary-container" data-open="booking">
+<button type="button" class="mo-extended-fab mo-extended-fab--small mo-extended-fab--primary-container" data-open="booking">
   <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </button>
@@ -42,7 +42,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the `fab` global and its first action's `name`, `target`, and `icon`. See [Data](data.md)
 2. Render an `a` element for a `target`, or a `button` element for something on the page, like a booking sheet
-3. Add `mo-extended-fab`, a size class, and a color class such as `mo-is-primary-container`
+3. Add `mo-extended-fab`, a size class, and a color class such as `mo-extended-fab--primary-container`
 4. Put the label in a `span` with `mo-extended-fab__label`, so it can collapse to the icon on scroll
 5. Put the element after the page's content and before the footer
 

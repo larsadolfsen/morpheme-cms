@@ -27,7 +27,7 @@ Its names in the markup and the theme:
 A checkbox is an `input` of type `checkbox` inside its `label`, so a click on the text ticks it too:
 
 ```html
-<label class="mo-checkbox mo-is-error">
+<label class="mo-checkbox">
   <input type="checkbox" name="terms" aria-invalid="true" aria-describedby="terms-error">
   I accept the terms
 </label>
@@ -129,8 +129,8 @@ To change the checkbox in your theme, set these tokens in its `styles/global.css
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Render an `input` of type `checkbox` inside its `label`, so a click on the text ticks it
-2. Add `mo-checkbox` to the `label`, and `mo-is-error` when the choice is invalid
-3. Set `aria-invalid="true"` and `aria-describedby` that names the error message
+2. Add `mo-checkbox` to the `label`
+3. Set `aria-invalid="true"` on the `input` when the choice is invalid, and `aria-describedby` that names the error message. The error styles follow `aria-invalid`
 
 ## Use a checkbox in a theme
 

@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+import { workerModules } from '../scripts/worker-modules.mjs';
+import { gatewayStorage } from '../lib/gateway/storage.mjs';
+import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { openStorage } from '../lib/storage/storage.mjs';
+import { importDocuments } from '../lib/storage/transfer.mjs';
+
+const OID = (n) => String(n).repeat(40).slice(0, 40);
+
+describe('the editor saves pages of the database through /api/content and everything else to git', () => {
+  let github;
+  let handleContent;
+  let gateway;
+  const gitCommits = [];
+  const realFetch = globalThis.fetch;
+
+  before(async () => {
+    [{ handleContent }] = await workerModules('editor-content.js');
+    const outfile = join(await mkdtemp(join(tmpdir(), 'github-client-')), 'github.mjs');
+    await build({
+      entryPoints: [new URL('./github.ts', import.meta.url).pathname],
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      outfile,
+      logLevel: 'silent',
+      plugins: [
+        {
+          name: 'stubs',
+          setup(b) {
+            b.onResolve({ filter: /^@site\/config$|\/i18n$/ }, (args) => ({ path: args.path, namespace: 'stub' }));
+            b.onLoad({ filter: /.*/, namespace: 'stub' }, (args) => ({
+              contents:
+                args.path === '@site/config'
+                  ? "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' } };"
+                  : "const any = new Proxy(function () { return 'text'; }, { get: () => any, apply: () => 'text' }); export const t = any;",
+              loader: 'js',
+            }));
+          },
+        },
+      ],
+    });
+    github = await import(pathToFileURL(outfile).href);
+
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    gateway = gatewayStorage(storage);
+    const folder = await mkdtemp(join(tmpdir(), 'morpheme-client-'));
+    await mkdir(join(folder, 'pages'));
+    await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
+    await importDocuments(gateway, folder);
+
+    globalThis.fetch = async (url, init = {}) => {
+      const asked = new URL(url, 'https://site.test');
+      if (asked.pathname.startsWith('/api/content/'))
+        return handleContent(new Request(asked, init), {}, {}, { mayEdit: async () => ({ push: true }), gateway });
+      const route = asked.pathname.slice('/api/github/'.length);
+      const body = init.body ? JSON.parse(init.body) : {};
+      const json = (value) => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
+      if (route === 'head') return json({ commit: 'c1', tree: OID(1) });
+      if (route === 'files')
+        return json({ commit: 'c1', tree: OID(1), folders: (body.folders ?? []).map(() => []), paths: (body.paths ?? []).map(() => null) });
+      if (route === 'commit') {
+        gitCommits.push(body);
+        return json({
+          commit: 'c2',
+          blobs: Object.fromEntries(body.changes.filter((c) => c.content !== null).map((c) => [c.path, OID(2)])),
+        });
+      }
+      if (route === 'graphql') return json({ data: { repository: { ref: { target: { history: { nodes: [] } } } } } });
+      return new Response('{}', { status: 404 });
+    };
+  });
+
+  after(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  test('the head says what is in the database too, and the folders show its pages as files', async () => {
+    const at = await github.head();
+    assert.match(at.commit, /^c1\+1-/);
+    const { folders } = await github.loadFolders({ pages: 'src/content/pages', blog: 'src/content/blog' }, 3, at);
+    assert.deepEqual(
+      folders.pages.map((f) => f.path),
+      ['src/content/pages/about.md'],
+    );
+    assert.match(folders.pages[0].text, /Hello/);
+    assert.deepEqual(folders.blog, []);
+  });
+
+  test('a page of the database is saved through the route and the rest to git, and a save of only pages has no git commit', async () => {
+    const [page] = await github.loadFiles(['src/content/pages/about.md']);
+    const both = await github.commit('Edit', [
+      { path: page.path, content: page.text.replace('Hello', 'Hi'), oid: page.oid },
+      { path: 'src/data/site.json', content: '{}', oid: OID(9) },
+    ]);
+    assert.equal(both.commit, 'c2');
+    assert.equal(both.blobs['src/data/site.json'], OID(2));
+    assert.notEqual(both.blobs[page.path], page.oid);
+    assert.deepEqual(
+      gitCommits.at(-1).changes.map((c) => c.path),
+      ['src/data/site.json'],
+    );
+
+    const [again] = await github.loadFiles([page.path]);
+    assert.match(again.text, /Hi/);
+    assert.equal(again.oid, both.blobs[page.path]);
+    const only = await github.commit('Edit', [{ path: page.path, content: again.text.replace('Hi', 'Yo'), oid: again.oid }]);
+    assert.equal(only.commit, '');
+    assert.equal(gitCommits.length, 1);
+  });
+
+  test('a page that is a file, and a new page the database cannot hold, are committed to git', async () => {
+    const before = gitCommits.length;
+    const saved = await github.commit('New', [
+      { path: 'src/content/pages/in-git.md', content: 'x', oid: OID(5) },
+      { path: 'src/content/pages/news.md', content: '---\ntitle: News\n---\n<div data-block="posts"></div>\n', oid: null },
+    ]);
+    assert.equal(saved.commit, 'c2');
+    assert.deepEqual(
+      gitCommits
+        .at(-1)
+        .changes.map((c) => c.path)
+        .sort(),
+      ['src/content/pages/in-git.md', 'src/content/pages/news.md'],
+    );
+    assert.equal(gitCommits.length, before + 1);
+  });
+
+  test('a stale page id is the same conflict the editor already handles', async () => {
+    const [page] = await github.loadFiles(['src/content/pages/about.md']);
+    await assert.rejects(
+      github.commit('Edit', [{ path: page.path, content: 'x', oid: OID(7) }]),
+      (e) => e.constructor.name === 'ConflictError',
+    );
+  });
+
+  test('versions, saved times and deleted pages come from the database for its pages', async () => {
+    const path = 'src/content/pages/about.md';
+    const { versions } = await github.versionsOf(path);
+    assert.ok(versions.length >= 2);
+    assert.equal(versions[0].tree, '');
+    assert.match(await github.versionText(versions[0], path), /Yo/);
+    assert.ok((await github.savedAt([path]))[path] instanceof Date);
+    const [file] = await github.loadFiles([path]);
+    await github.commit('Delete', [{ path, content: null, oid: file.oid }]);
+    const deleted = await github.deletedFiles('src/content/pages');
+    assert.deepEqual(
+      deleted.map((d) => d.path),
+      [path],
+    );
+    assert.match(deleted[0].text, /Yo/);
+  });
+});

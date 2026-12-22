@@ -22,7 +22,7 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 
 1. Use an app bar for the header that every page starts with
 2. Use a [toolbar](../toolbar/overview.md) for the actions of what is on screen, like an image
-3. Use a [navigation rail](../navigation-rail/overview.md) for the main menu, which is the sidebar beside the content and opens from the app bar's menu button on a narrow screen
+3. Use a [navigation rail](../navigation-rail/overview.md) for the main menu, which sits beside the content and opens from the app bar's menu button on a narrow screen
 
 ## Anatomy
 

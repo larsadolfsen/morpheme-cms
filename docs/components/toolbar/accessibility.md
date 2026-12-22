@@ -15,7 +15,7 @@ A block or part built on the toolbar keeps these guarantees when it follows thes
 2. Keep every control reachable with Tab or the arrow keys
 
 ```html
-<div class="mo-toolbar mo-is-floating" role="toolbar" aria-label="Text">…</div>
+<div class="mo-toolbar mo-toolbar--floating" role="toolbar" aria-label="Text">…</div>
 ```
 
 Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).

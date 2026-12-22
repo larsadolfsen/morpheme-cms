@@ -7,7 +7,6 @@ const names = [
   blockTexts.posts,
   blockTexts.pricecard,
   blockTexts.prices,
-  blockTexts.testimonials,
   blockTexts.segmented,
 ];
 const readsKey: string = blockTexts.offer.title;

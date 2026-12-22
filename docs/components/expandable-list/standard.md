@@ -7,7 +7,7 @@ A standard expandable list block, with `componentType: StandardExpandableList`, 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `StandardExpandableList` |
-| Class | `mo-list mo-is-expand` |
+| Class | `mo-list mo-list--expand` |
 | Tokens | `--mo-comp-list-expand-*` |
 
 ## HTML
@@ -15,7 +15,7 @@ A standard expandable list block, with `componentType: StandardExpandableList`, 
 Each row is a native `details` with a `summary`, in a `ul`. This example has `singleOpen` set to `true`, so its rows share one `name`:
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-is-expand mo-block-accordion">
+<ul class="mo-list mo-list--expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">

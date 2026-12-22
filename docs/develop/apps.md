@@ -107,7 +107,7 @@ A site has one [gateway](gateway.md), the one place where its CMS and its apps r
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits, and the gateway enforces permissions, secrets, logging, and rate limits for every call
 - **The contracts:** [storage](data.md#storage-contract), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-contract), [auth](#the-auth-contract), [backup](backups.md#the-backup-contract), and [API](gateway.md#the-api-contract). Each has fixed operations and a fixed shape for what they return
-- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider
+- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider except the gateway's own database and GitHub storage providers
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## The deploy contract
@@ -120,7 +120,7 @@ Code reaches a site only through the deploy contract, the same way content reach
 | `publish` | Makes a preview the live site |
 | `discard` | Removes a preview that wasn't published |
 
-- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and show within seconds, with no deploy. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
+- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and, with the database provider, show within seconds, with no deploy. With the GitHub provider a save is a commit and the host's build shows it. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
 - **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
@@ -128,6 +128,25 @@ Code reaches a site only through the deploy contract, the same way content reach
 - **Who may publish:** a person with the `apps` permission. A preview never changes the live site
 - **Hosts:** a host app fills in the deploy contract. Running Morpheme on another host means installing the apps that fill in the storage and deploy contracts for it, and nothing else
 - **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side calls the gateway, and only the host's app knows how that host builds and publishes
+
+### Rendering pages on a host
+
+Every page is rendered on demand, so the host app also brings what renders it. On Cloudflare, the Cloudflare host app brings Astro's Cloudflare adapter, and the site's own configuration never names an adapter. Another host app brings that host's adapter the same way.
+
+- **The Worker answers first:** the CMS's Worker is the site's entry. Its permissions, secrets, logging, and rate limits apply to every request before Astro sees it. A request for a file in the build is served from the build, and any other address goes to Astro's handler, which renders the page from the database
+- **Files stay files:** the build writes the site's static files to `dist/`, and the server code beside it to `dist-server/`, which holds the Worker's generated configuration. Anything that reads `dist/` today reads the same files
+- **Deploying:** the site's `wrangler.jsonc` names the Worker in `src/worker.js`. The build writes a redirect to the generated configuration in `dist-server/wrangler.json`, so `wrangler deploy` and the host's build deploy it with no flag. The preview and publish operations of the deploy contract do the same for the host
+- **Building:** the host's build setting runs `npx morpheme ci-build`, because the Worker's configuration is generated and its `build` line is not read. On Cloudflare, you set the Build command once in the site's build settings, and leave the Deploy command as `npx wrangler deploy`. The site's `predeploy` script runs the same build for a deploy by hand
+- **Pages from the database:** an address that is not a file in the build goes to a route that reads the page by its `url` from the live collection, and answers 404 when there is none. Only published pages are found, so a draft, an unpublished edit, and a private document never show. The page's `text` is drawn as sanitised Markdown with its block lines left out. The page takes the site's name for its title and `inLanguage` for its `lang` from the `site` row, read through its own live collection
+- **Cache:** a page from the database is kept in the host's cache for an hour (`PAGE_MAX_AGE`) and tagged with its own `@id`, the rows it reads, and one tag for all pages. Publishing clears the tags of the rows that went live, and a global (the site, the business, the header, the menus, the footer) clears every page. Only a found, published page carries cache headers; every other response is `no-store`. The gateway's storage takes an `onPublished` function from the host that clears the cache, and when it fails the publish still stands and the answer carries a warning, so a page can be out of date for at most the hour
+- **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and the adapter's image transforms are off
+- **The database binding:** the site's database is a D1 binding the storage provider names, which the Worker and the live loader share
+- **Pinned version:** the host app pins the adapter's version, because a new major version of the adapter can change how the site is configured and deployed
+
+Two rules for a site's own live collections:
+
+- **Read the binding inside the loader:** `src/live.config.ts` runs in Node while Astro builds and generates types, and in the Worker when a page renders. Read the database binding when the loader is called, never at the top of the file, where it doesn't exist yet
+- **Name it differently:** a live collection can't share a name with a content collection. Use a name like `webpages`, not `pages`
 
 ## The auth contract
 
@@ -226,7 +245,7 @@ A block changes a theme's token for its own elements by setting it on the class 
 - **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. The build refuses hard-coded colors, spacing, corner radii, type sizes, elevations, durations, and easing
 - **Structural values:** `0`, `auto`, `100%`, `1fr`, and aspect ratios like `16 / 9` aren't design choices and stay as they are
 - **A missing token:** define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so another app's `--mo-gap` never clashes with it
-- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-filled-card`. The build stops that rule at the boundary of another app's block
+- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-card--filled`. The build stops that rule at the boundary of another app's block
 - **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
 
 ```css
@@ -328,7 +347,7 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 
 An app with the job `storage-provider` connects the site's [storage contract](data.md#storage-providers) to a database, like a hosted SQLite service. It runs no code on the site. It declares a connection, and Morpheme's storage code runs every operation through it.
 
-The `storageProvider` field has four parts:
+The `storageProvider` field has five parts:
 
 | Part | Holds |
 | :--- | :--- |
@@ -336,6 +355,7 @@ The `storageProvider` field has four parts:
 | `hosts` | Every host the storage code may call for this app. A call to any other host is refused |
 | `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
 | `requests` | A request template for `run`, one statement with its arguments, and for `batch`, several statements that succeed or fail together. It may use only `{statements}` and `{token}` |
+| `limit` | The database's size limit in bytes, which `usage` reports and the editor's space warning counts against. Morpheme's choice: a database that sets none has no limit, and no warning |
 
 ```json
 {
@@ -462,6 +482,7 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 - SQL dialects other than `sqlite` for storage providers.
 - How an app moves to another site with its id, when the id is the site's own.
 - Whether a media provider needs a request template to read a file back, for backups of files.
+- How the Cloudflare host app moves to an adapter that replaces `wrangler.jsonc` with its own configuration file, and what that means for sites already deployed.
 
 ## Open questions
 

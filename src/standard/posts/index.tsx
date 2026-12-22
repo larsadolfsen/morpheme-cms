@@ -1,30 +1,10 @@
 import { defineBlock, type BlockData, type BlockProps } from '../../blocks';
-import { siteT, t } from '../../i18n';
+import { t } from '../../i18n';
 import type { Relation } from '../../schema';
-import { sharedIn } from '../../shared';
 import { columnsField } from '../columns';
 import type { PostChoice } from '../site';
-import shared, { allPostsText, postCount } from './shared';
+import shared, { postCount, postsOf } from './shared';
 import { materialIcon } from '../../icon';
-
-export function postsOf(choice: PostChoice, data: BlockData) {
-  const { show = 'categories', categories = [], order = 'newest', picked = [] } = choice;
-  const pool = data.site.posts.filter((p) => !categories.length || p.categories.some((c) => categories.includes(c)));
-  if (show === 'all') return { posts: pool, note: '', all: '' };
-  const n = postCount(choice.count);
-  const posts =
-    show === 'picked'
-      ? picked.map((slug) => data.site.posts.find((p) => p.slug === slug)).filter((p) => p !== undefined)
-      : pool.slice(0, n);
-  const random = show !== 'picked' && order === 'random' && pool.length > n;
-  const slug = choice.link || (show !== 'picked' && categories.length === 1 ? categories[0] : null);
-  const tag = slug && !data.site.tagsOffBlog.includes(slug) ? data.relations.categories?.find((o) => o.value === slug)?.label : undefined;
-  return {
-    posts,
-    note: random ? siteT.blocks.posts.randomNote(n, pool.length) : '',
-    all: allPostsText(sharedIn(data.site, 'posts', shared.values), tag),
-  };
-}
 
 function postsLine(p: BlockProps, data: BlockData): string {
   const label = (to: Relation, v: string) => data.relations[to]?.find((o) => o.value === v)?.label ?? v;

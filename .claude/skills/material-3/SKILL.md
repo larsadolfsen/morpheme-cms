@@ -9,12 +9,14 @@ Material 3 is the foundation for every component and every screen: the site, the
 
 ## Read the real page
 
-m3.material.io renders with JavaScript, so a plain fetch returns only the page title. Read it in a browser and quote what you read:
+m3.material.io renders with JavaScript, so a plain fetch returns only the page title. Read it in a browser and quote what you read. A cloud session has its browser at `/opt/pw-browsers/chromium`, which the repo's Playwright doesn't find without `executablePath`:
 
 ```js
+const { existsSync } = require('node:fs');
 const { chromium } = require('playwright');
 (async () => {
-  const browser = await chromium.launch();
+  const cloud = '/opt/pw-browsers/chromium';
+  const browser = await chromium.launch({ executablePath: existsSync(cloud) ? cloud : undefined });
   const page = await browser.newPage();
   await page.goto('https://m3.material.io/components/lists/specs', { waitUntil: 'networkidle' });
   console.log(await page.evaluate(() => document.querySelector('main').innerText));
@@ -31,9 +33,9 @@ The links to every page are in [references.md](references.md).
 - **Expressive first:** when a component has a Material 3 Expressive version, use it.
 - **Decide, don't ask:** a question about anything a person sees (levels, borders, shadows, placement, states, sizes) is settled by Material 3 and the docs. Read the live page in full, all its tabs, apply what it prints and report what you applied. Ask the owner only about a product choice or a deliberate deviation from Material 3.
 - **Read before you ask:** before you suggest or ask the owner about anything a person sees, read the live Material 3 page for it. Never suggest a component, variant, or pattern that Material 3 Expressive and Material 3 don't have, or that they say is no longer recommended, like the bottom app bar or the baseline navigation bar. The page's text isn't all of it: numbers and rules often sit only in its diagrams, like the layout grid's 4, 8, and 12 columns. Take a screenshot of the page and look at its images too before you say Material 3 has no answer.
-- **Names:** components and variants use Material 3's names: `segmented-button`, `list-item`, "Basic list". A CSS class is built from the component token name, as [.claude/decisions.md](../../decisions.md#names) shows: `md.comp.nav-rail` → `mo-nav-rail`, `md.comp.sheet.side` → `mo-sheet mo-is-side`, `md.comp.rich-tooltip.subhead` → `mo-rich-tooltip__subhead`. CSS custom properties are Material 3's token names with `md.` changed to `--mo-` and each dot changed to a hyphen: `--mo-sys-color-primary`, `--mo-sys-typescale-body-large`, `--mo-sys-shape-corner-medium`, `--mo-comp-elevated-card-container-color`.
+- **Names:** components and variants use Material 3's names: `segmented-button`, `list-item`, "Basic list". A CSS class is BEM, built from the component token name, as [.claude/decisions.md](../../decisions.md#names) and [Naming conventions](../../../docs/develop/naming.md) show: `md.comp.nav-rail` → `mo-nav-rail`, `md.comp.sheet.side` → `mo-sheet mo-sheet--side`, `md.comp.rich-tooltip.subhead` → `mo-rich-tooltip__subhead`. CSS custom properties are Material 3's token names with `md.` changed to `--mo-` and each dot changed to a hyphen: `--mo-sys-color-primary`, `--mo-sys-typescale-body-large`, `--mo-sys-shape-corner-medium`, `--mo-comp-elevated-card-container-color`.
 - **Interface text** follows Material 3's content design (`/foundations/content-design/`).
-- **Missing components:** a component Material 3 doesn't have is built from Material 3 parts and named after them. The owner approves the name, and it is added to the list below.
+- **Missing components:** a component Material 3 doesn't have is built from Material 3 parts and named after them. The owner approves the name, and it is added to `customComponents` in `scripts/allowed.mjs`, the list that `check:m3-names` reads, with its reason. The M3 lists in that file come from the M3 token files (`node scripts/gen-allowed.mjs`). A text style is a role of the type scale (`mo-type-*`, `--mo-sys-typescale-<role>-*`); `check:type-scale` fails on any other.
 - **Deviations:** anything that differs from what the page prints needs the owner's yes. Record it, with its reason, in [deviations.md](deviations.md) in this folder. morpheme.dev never lists deviations: Morpheme builds on Material 3, but its design is its own.
 
 ## Components Material 3 doesn't have

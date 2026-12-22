@@ -51,7 +51,7 @@ export const RULES = [
   [/\.test\.(mjs|js|ts|tsx)$/, 'none'],
   [/^(lib\/fixtures|lib\/sandbox\/fixtures|worker\/fixtures|scripts\/fixtures)\//, 'none'],
   [/^(docs|\.claude|\.agents|\.changeset)\//, 'none'],
-  [/^\.github\/workflows\/(publish|cache-fill|daily-full|delete-stale-branches)\.yml$/, 'none'],
+  [/^\.github\/workflows\/(publish|cache-fill|daily-full|delete-stale-branches|locked-files)\.yml$/, 'none'],
   [/^\.github\/(stale-branches(-unmerged)?\.txt|pull_request_template\.md)$/, 'none'],
   [
     /^(README|CLAUDE|AGENTS|SECURITY)\.md$|^LICENSE$|^skills-lock\.json$|^\.(prettierrc\.json|prettierignore|gitignore|gitattributes)$/,
@@ -76,7 +76,7 @@ export const RULES = [
   [/^(release-notes\/|CHANGELOG\.md$)/, ['start-screens']],
 
   [/^src\/Inline(Table)\.tsx$/, ['tables', 'inline-blocks']],
-  [/^src\/Inline(Cards|ImageGrid|PriceCards|Testimonials|Posts)\.tsx$/, ['cards', 'inline-blocks', 'lists']],
+  [/^src\/Inline(Cards|ImageGrid|Testimonials|Posts)\.tsx$/, ['cards', 'inline-blocks', 'lists']],
   [/^src\/InlineCarousel\.tsx$/, ['carousel', 'cards', 'inline-blocks']],
   [/^src\/Inline(List|Expand|LiveList|Steps|Buttons|Notice|Video|Single)\.tsx$/, ['inline-blocks', 'lists']],
   [/^src\/(Inline\w*|inline\w*)\.(tsx?|mjs)$/, BLOCKS],

@@ -6,7 +6,7 @@ A linear progress indicator shows progress as a line that fills from start to en
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-progress-indicator` `mo-is-linear` |
+| Class | `mo-progress-indicator` `mo-progress-indicator--linear` |
 | Tokens | `--mo-comp-progress-indicator-*`, `--mo-comp-progress-indicator-linear-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A linear progress indicator shows progress as a line that fills from start to en
 The HTML of a linear progress indicator:
 
 ```html
-<progress class="mo-progress-indicator mo-is-linear" aria-label="Uploading lasagne.jpg" max="100" value="40"></progress>
+<progress class="mo-progress-indicator mo-progress-indicator--linear" aria-label="Uploading lasagne.jpg" max="100" value="40"></progress>
 ```
 
 ## Tokens

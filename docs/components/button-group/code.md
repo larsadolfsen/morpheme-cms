@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-button-group`, with `mo-button` on each button |
-| Variant classes | Standard button group: `mo-is-standard`<br>Connected button group: `mo-is-connected` |
+| Variant classes | Standard button group: `mo-button-group--standard`<br>Connected button group: `mo-button-group--connected` |
 | Tokens | `--mo-comp-button-group-standard-*`, `--mo-comp-button-group-connected-*` |
 
 ## Markup
@@ -18,9 +18,9 @@ The group is a `div` with the `group` role, named by the heading right above the
 
 ```html
 <h2 id="next-steps">Next steps</h2>
-<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-is-standard">
-  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
-  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
+<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-button-group--standard">
+  <a class="mo-button mo-button--tonal" href="/get-started/">Get started</a>
+  <a class="mo-button mo-button--tonal" href="/pricing/">Pricing</a>
 </div>
 ```
 
@@ -72,9 +72,9 @@ A new block can reuse the button group's classes, so every theme styles it. A ne
 
 ```html
 <h2 id="next-steps">Next steps</h2>
-<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-is-standard mo-block-next-steps">
-  <a class="mo-button mo-is-filled" href="/get-started/">Get started</a>
-  <a class="mo-button mo-is-outlined" href="/pricing/">Pricing</a>
+<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-button-group--standard mo-block-next-steps">
+  <a class="mo-button mo-button--filled" href="/get-started/">Get started</a>
+  <a class="mo-button mo-button--outlined" href="/pricing/">Pricing</a>
 </div>
 ```
 

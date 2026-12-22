@@ -443,7 +443,7 @@ function Editor() {
 
   async function save(message: string, changes: Change[], change: string, onSite = true) {
     const saved = await commit(message, changes);
-    if (!onSite) return saved.blobs;
+    if (!onSite || !saved.commit) return saved.blobs;
     stopWaiting.current?.();
     if (!waitingFor.current.includes(change)) waitingFor.current.push(change);
     const what = changesText(waitingFor.current);

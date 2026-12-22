@@ -4,7 +4,7 @@ Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site
 
 We build a complete CMS, not a site. Never assume one site, one theme or one host: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
 
-You work directly with me, the owner. One session plans, builds, tests and opens the pull request; no session starts another. `AGENTS.md` points here.
+You work directly with me, the owner. The roles: the project chat starts threads and passes every question to the architecture thread. One architecture thread is the guardrail: it checks every change against what I asked and against the sources, stops what is bigger than the ask, and settles architecture and design questions before a question or recommendation reaches me. It builds nothing. Each component has one thread that plans, builds, tests and opens the pull request for it. `AGENTS.md` points here.
 
 ## Before you change code
 
@@ -16,7 +16,7 @@ Work through this list for every change, before you implement it, and tick it of
 - [ ] **Reuse:** existing Morpheme components, `mo-` classes and `--mo-` tokens. A custom component, one-off CSS or token needs my yes first.
 - [ ] **Tokens:** every value comes from a `--mo-` token, never a raw value. Use the highest tier that has the token: component (`--mo-comp-`), then system (`--mo-sys-`), then reference (`--mo-ref-`).
 - [ ] **Editor and sites:** they share the same components. Whatever you add to one exists in both.
-- [ ] **Content model:** most blocks share `ItemList` with a `componentType`. Content is Markdown `text` with `::block{#id}` lines everywhere: pages, header, footer and sidebar.
+- [ ] **Content model:** most blocks share `ItemList` with a `componentType`. Content is Markdown `text` with `::block{#id}` lines everywhere: pages, header, footer and supporting pane.
 - [ ] **Storage and hosts:** one database per site, never shared multi-tenant storage. Nothing is tied to one host, and nothing assumes one site or one theme.
 - [ ] **Platform:** prefer the native element or attribute to a script, for example `<progress>`, `<input switch>`, `popover`, `<dialog>` with `closedby`, scroll snap and container queries.
 
@@ -27,7 +27,8 @@ After the change:
 
 ## Hard constraints
 
-- The version stays `0.19.9`. Only I raise it, and only I release. Changesets are always `patch`.
+- Only I change the version, release and publish. Never edit the version in `package.json`, run `npm publish`, `npm dist-tag` or `changeset version`, or create a tag or a GitHub release by hand. Changesets are always `patch` until I say otherwise. I approve each release on npmjs.com.
+- Never change the working rules unless I ask: this file, `AGENTS.md`, `.claude/settings.json`, `.claude/session-hooks.mjs` and the project instructions.
 - Never attribute a decision to me unless I made it in this project. Code comments, docs and AI notes are not evidence.
 - No backwards compatibility: no migrations and no shims, in code or in data.
 - Accessibility is built into the base theme later. Don't add it to a change that doesn't ask for it.
@@ -56,9 +57,14 @@ Every decision follows the source for its area below. A deviation from a source 
 
 ## Communication
 
-- Be brief. No preamble, no restating the question, no closing summary.
+- Be brief. No preamble, no restating the question, no closing summary. A report is the result, what wasn't tested, and what needs me.
+- Look it up in this turn, never from memory, before you answer, propose or ask: the m3.material.io page read in a browser (skill `material-3`) and Google's Material Web code, the `modern-web-guidance` search, schema.org, then our code, docs, skills and open pull requests. Cite each one: `file:line` or the commit, the m3.material.io URL with the quoted line, the guide's name, the schema.org URL. A claim with no citation from this turn is marked *not checked*. Ask me only about a product choice or a deliberate deviation from Material 3.
+- A question is not a request: answer it and change nothing until I ask for the change.
+- A decision of mine applies only where I made it (one screen, page or component). When it could fit more than one place, ask first.
+- When you ask several questions, number them and say where each applies: frontend (sites) or backend (editor), and which screen or component.
 - Never omit essentials: risks, assumptions, what failed or wasn't tested, and next steps that depend on me.
-- Prefer bullet points. Give one recommendation instead of a survey of options.
+- Prefer bullet points. Give one recommendation instead of a survey of options, and say what we lose by it.
+- Answer only what I ask. Suggest a change only when it's directly about my question, or when it clearly makes the CMS faster, safer or simpler; say which of the three.
 - If you have evidence I'm wrong, say so and explain why. Once I decide, go along with it.
 
 ## Thoroughness
@@ -70,7 +76,7 @@ Every decision follows the source for its area below. A deviation from a source 
 
 ## Working style
 
-- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents or multi-agent flows unless I ask.
+- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents, and no sessions beyond these roles, unless I ask.
 - Do the simplest thing that works, run the relevant tests, open the PR.
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once I've confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and end your turn.
@@ -80,9 +86,12 @@ Every decision follows the source for its area below. A deviation from a source 
 - No explanatory comments: the why goes in the commit message or the PR description. Only JSDoc type docblocks and comments a tool requires stay.
 - No speculative abstractions: no interfaces, factories, config options or flags for a single use. No defensive code for cases that can't happen; validate at system boundaries only.
 - Remove what you replace: dead code, commented-out code, unused imports and `_old` copies.
-- Stay inside the task and follow the repo's patterns and libraries.
+- Stay inside the task and follow the repo's patterns and libraries. Use well-known design patterns, not home-made solutions (skill `patterns`).
+- One model for frontend and backend: tokens, then components (fixed, Material 3), then blocks (built from one or more components), then layouts (Material 3's canonical layouts). Every site page and editor screen is a layout plus blocks, editor tools included. A block is a pattern users recognise as one thing, never a technical split. Nothing backend ever ships to a site: backend-only components and blocks live in their own folder that site code may never import, and blocks load lazily per screen. A backend-only block or component carries a `backend` marker in its own definition, and the marker and the folder must always match: the build fails on a marked block outside the backend folder, including in site code, and on anything in the backend folder without the marker (a build check is to enforce it). Reuse before you create ([layers](docs/develop/layers.md)).
+- Build atomic components: small, one job each, larger parts composed from them. There is no size cap, but no large multi-purpose files.
+- Class names are BEM with the `mo-` prefix: `mo-block`, `mo-block__element`, `mo-block--modifier`. Variants are modifiers; there are no global `mo-is-*` or `mo-has-*` classes. A state that changes at runtime is an `aria-*` attribute, or `data-*` where no `aria-*` fits. Where Material 3's own web code names something differently, follow Material 3 (skill `material-3`).
 - Before you add a file, class, abstraction, config option or dependency, say in one line what the simplest version without it would be and why that isn't enough. No new dependency without my yes, and no file beyond what the change needs. Scratch work goes in a temp directory.
-- Commits are atomic [Conventional Commits](https://www.conventionalcommits.org); the body says why.
+- Commits and pull requests are atomic, one logical change each, so each can be reviewed and reverted on its own. Commits are [Conventional Commits](https://www.conventionalcommits.org); the body says why.
 
 ## Tests
 
@@ -93,10 +102,13 @@ Every decision follows the source for its area below. A deviation from a source 
 ## Pull requests
 
 - Add a changeset: `npx changeset` with one plain English sentence for site owners, always `patch`, or `npx changeset --empty` when nothing changes for them.
+- One pull request per component, made by the thread that owns it, never by the thread of a screen that uses it. Don't bundle extra changes: a cleanup you notice becomes a gap line in `code-gaps.md`.
 - If you change data, components, themes, apps or the CLI, update the morpheme.dev page in the same pull request. Component test pages go only in the demo build, in the pull request that changes the component; the starter gets none.
 - The description follows `.github/pull_request_template.md`: the four headings **What changed**, **Why**, **How to test** (numbered steps on the Preview) and **Not tested**, and the ticked checklist.
-- Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Then tell me what merged.
-- Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask (skill `release`). Never publish or tag on npm yourself.
+- Before you merge a code pull request, run `/code-review` and `/simplify` on it and fix what they find. File-split pull requests stay pure moves: no optimisation until all splits are done.
+- Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Merging into a feature branch needs no approval from me. Then tell me what merged.
+- A pull request that changes a locked file (`scripts/allowed.mjs`, the two `*.known.json` lists, the type scale and name checks, `.github/workflows/locked-files.yml`, and the working rules above) waits for my approval of the `locked-files` environment in GitHub. Never merge one before I have approved it.
+- Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask (skill `release`).
 
 ## Order of work
 
@@ -104,18 +116,19 @@ Every decision follows the source for its area below. A deviation from a source 
 2. The cleanup: the code matches morpheme.dev. Keep the demo deployed and `release-notes/`, because end users read them. `docs/` holds only morpheme.dev pages.
 3. The Docs app: any app can add pages to a site, and a Docs app publishes morpheme.dev as a Morpheme site, reading `docs/` from the installed package.
 
-Version `1.0.0` comes when the new CMS is ready.
+New work targets 0.20. Version `1.0.0` comes when the new CMS is ready.
 
 ## Skills
 
-Load the skill that fits before you start, and read it again after a compressed conversation.
+Before the first edit of every task, load every skill this table lists for the task and for opening a pull request, and say which you loaded; a copy, move or rename still has skills. Read them again after a compressed conversation.
 
 | Skill | Load it when |
 | :--- | :--- |
-| `docs` | a page on morpheme.dev (`docs/`) is written or changed |
-| `material-3` | a change touches anything a person sees: the site, a theme or the editor |
-| `modern-web-guidance` | you write HTML, CSS or client-side JavaScript |
-| `editor` | the editor's behavior, menus, window sizes or toolbars are decided or changed (internal spec, not on morpheme.dev) |
-| `release` | I ask for a release |
-| `decompose` | you start a feature, or a task touches more than one area |
-| `conventions` | you open a pull request or review one |
+| [`docs`](.claude/skills/docs/SKILL.md) | a page on morpheme.dev (`docs/`) is written or changed |
+| [`material-3`](.claude/skills/material-3/SKILL.md) | a change touches anything a person sees: the site, a theme or the editor |
+| [`modern-web-guidance`](.claude/skills/modern-web-guidance/SKILL.md) | you write HTML, CSS or client-side JavaScript |
+| [`editor`](.claude/skills/editor/SKILL.md) | the editor's behavior, menus, window sizes or toolbars are decided or changed (internal spec, not on morpheme.dev) |
+| [`release`](.claude/skills/release/SKILL.md) | I ask for a release |
+| [`decompose`](.claude/skills/decompose/SKILL.md) | you start a feature, or a task touches more than one area |
+| [`conventions`](.claude/skills/conventions/SKILL.md) | you open a pull request or review one |
+| [`patterns`](.claude/skills/patterns/SKILL.md) | you write or split code: how to structure components, logic, state and calls to the outside |

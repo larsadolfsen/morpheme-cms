@@ -6,7 +6,7 @@ Horizontal navigation items put the icon beside its label inside the active indi
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-nav-bar` `mo-is-horizontal` |
+| Class | `mo-nav-bar` `mo-nav-bar--horizontal` |
 | Tokens | `--mo-comp-nav-bar-*`, `--mo-comp-nav-bar-item-*`, `--mo-comp-nav-bar-item-horizontal-*` |
 
 ## Example
@@ -14,7 +14,7 @@ Horizontal navigation items put the icon beside its label inside the active indi
 The HTML of horizontal navigation items:
 
 ```html
-<nav class="mo-nav-bar mo-is-horizontal" aria-label="Shop">
+<nav class="mo-nav-bar mo-nav-bar--horizontal" aria-label="Shop">
   <a class="mo-nav-bar__item" href="/shop/" aria-current="page">
     <span class="mo-nav-bar__indicator">
       <span class="mo-nav-bar__icon"><svg aria-hidden="true">…</svg></span>

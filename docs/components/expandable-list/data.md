@@ -82,7 +82,7 @@ An expandable list reads the entry's `ListItem` and its `item`, as [Data model](
 | `potentialAction` | `item` | The buttons, in the part that opens |
 | `containerColor` | `ListItem` | The row's container color. The text and icons take the matching content color |
 
-An expandable list keeps the `item`'s price and doesn't show it. The block's `numberOfItemsShown` sets how many rows show at first, and `listMedia` what leads a row with an image. `breakpoints` can change both. When the block's `singleOpen` is `true`, opening a row closes the one that was open. It's the same at every window size.
+An expandable list keeps the `item`'s price and doesn't show it. The block's `numberOfItemsShown` sets how many rows show at first, and `listMedia` what leads a row with an image. `breakpoints` can change both. When the block's `singleOpen` is `true`, opening a row closes the one that was open. It's the same at every breakpoint.
 
 Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 

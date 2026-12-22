@@ -7,7 +7,7 @@ Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `PrimaryTabs` |
-| Class | `mo-tabs` `mo-is-primary` |
+| Class | `mo-tabs` `mo-tabs--primary` |
 | Tokens | `--mo-comp-primary-navigation-tab-*` |
 
 ## Example
@@ -15,7 +15,7 @@ Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like 
 The HTML of primary tabs:
 
 ```html
-<nav class="mo-tabs mo-is-primary" aria-label="Mobile menu">
+<nav class="mo-tabs mo-tabs--primary" aria-label="Mobile menu">
   <ul>
     <li><a class="mo-tabs__tab" href="/menu/" aria-current="page">Menu</a></li>
     <li><a class="mo-tabs__tab" href="/book/">Book</a></li>

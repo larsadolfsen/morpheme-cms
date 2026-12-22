@@ -146,15 +146,16 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 ## Names
 
 - Components and variants use Material 3's names.
-- A CSS class is built from Material 3's component token name, so a class and its tokens always share one name. Where a component has an Expressive token set, that one counts:
+- A CSS class is BEM with the `mo-` prefix, built from Material 3's component token name. Where a component has an Expressive token set, that one counts. [Naming conventions](../docs/develop/naming.md) holds the rules:
 
 | Part of the token name | Class | Example |
 | :--- | :--- | :--- |
-| The component, after `md.comp.` | `mo-` + the component | `md.comp.nav-rail` → `mo-nav-rail` |
-| A variant inside the component's token set | `mo-is-` + the variant | `md.comp.sheet.side` → `mo-sheet mo-is-side` |
-| A part of the component | `__` + the part | `md.comp.rich-tooltip.subhead` → `mo-rich-tooltip__subhead` |
+| The component, after `md.comp.` | `mo-` + the block | `md.comp.nav-rail` → `mo-nav-rail` |
+| A variant | the block + `--` + the variant | `md.comp.sheet.side` → `mo-sheet mo-sheet--side` |
+| A part of the component | `__` + the element | `md.comp.rich-tooltip.subhead` → `mo-rich-tooltip__subhead` |
 
-- A variant that has a token set of its own gets its own class: `md.comp.elevated-card` → `mo-elevated-card`, `md.comp.assist-chip` → `mo-assist-chip`.
+- A variant is always a modifier, also when Material 3 gives it a token set of its own: `md.comp.outlined-card` → `mo-card mo-card--outlined`, `md.comp.assist-chip` → `mo-chip mo-chip--assist`. Its tokens keep Material 3's name.
+- A state that changes at runtime (pressed, selected, expanded, disabled, dragged) is an `aria-*` attribute, or a `data-*` attribute where no `aria-*` fits. There are no global `mo-is-*` or `mo-has-*` classes.
 - A class has no `comp`: there are no `ref` or `sys` classes to tell it apart from.
 - A component without Material 3 tokens, like the Form, takes its own name: `mo-form`.
 - Tokens use Material 3's token names with only the prefix changed:
