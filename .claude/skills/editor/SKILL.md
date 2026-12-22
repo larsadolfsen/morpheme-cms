@@ -11,6 +11,10 @@ The editor is where a site's writers make and publish pages, posts, and the cont
 https://example.com/editor/
 ```
 
+## First rule
+
+The editor is the live site. At every size, it looks and behaves exactly as the published page will, and the user edits directly in that preview.
+
 ## Components
 
 The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own-built UI only where no component exists, and then built from `Site*` parts.
