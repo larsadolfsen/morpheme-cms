@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { clickPreview, openEditor, removeVirtualFile, virtualFile } from '../built-site.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
-import { BUILT_PAGE, LIST_PAGE, ROOT, block, browser, has, problems, shots, site } from './support/context.mjs';
+import { BUILT_PAGE, LIST_PAGE, ROOT, block, browser, problems, shots, site } from './support/context.mjs';
 import {
   animationsSettled,
   barTools,
@@ -485,8 +485,6 @@ async function checkListsAndBlocks(width) {
 
 async function checkLiveList(width, height, { name, hint, items }) {
   const label = `${width}px inline ${name}`;
-  if (name === 'imagegrid' && !has('src/data/files'))
-    return void console.log(`${label}: skipped, the site has no images with tags, which the demo has.`);
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
@@ -509,12 +507,6 @@ async function checkLiveList(width, height, { name, hint, items }) {
     problems.push(`${label}: the block has a heading or subheading field`);
   if (await page.locator('dialog[open]').count()) problems.push(`${label}: Insert opened a sheet`);
   if (!(await page.locator(`.mo-site-block-inline ${items}`).count())) problems.push(`${label}: the block shows none of the demo's items`);
-  if (name === 'imagegrid') {
-    const chips = page.locator('.mo-site-block-inline [data-imagegrid-filter] [data-tag]');
-    if (!(await chips.count()) || !(await chips.first().isVisible())) problems.push(`${label}: the filter's chips are not drawn`);
-    else if ((await chips.first().evaluate((c) => getComputedStyle(c).pointerEvents)) !== 'none')
-      problems.push(`${label}: a chip is not inert`);
-  }
   if (phone) await pressTool(page, 'Edit');
   else await pressMore(page, 'Edit');
   await page.waitForTimeout(500);

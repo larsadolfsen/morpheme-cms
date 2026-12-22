@@ -13,21 +13,6 @@ const load = () => imageData().manifest;
 let records;
 const libraryRecords = () => (records ??= recordsIn(imageData().files, imageData().folder));
 
-export function libraryImages() {
-  const records = libraryRecords();
-  return Object.keys(load()).map((src) => {
-    const record = records.find((stored) => stored.record.src === src)?.record;
-    return {
-      src,
-      tags: record?.categories ?? [],
-      ...(record?.alt ? { alt: record.alt } : {}),
-      ...(record?.decorative ? { decorative: true } : {}),
-      ...(record?.caption ? { caption: record.caption } : {}),
-      ...(record?.credit ? { credit: record.credit.name } : {}),
-    };
-  });
-}
-
 export const libraryAlt = (src) => libraryAltOf(libraryRecords(), src);
 
 export function altFor(src, use = {}) {

@@ -72,11 +72,11 @@ export const RULES = [
   [/^scripts\/check-announce\.mjs$/, 'none'],
   [/^scripts\/(css-tokens-allowlist|renamed-tokens)\.json$/, 'none'],
   [/^scripts\/(check-css-tokens|check-token-names|check-token-registry|check-release-notes|gen-token-registry)\.mjs$/, 'none'],
-  [/^scripts\/check-(save-twice|unlisted|imagegrid|popup-focus|test-page|text-measure|preview)\.mjs$/, 'none'],
+  [/^scripts\/check-(save-twice|unlisted|popup-focus|test-page|text-measure|preview)\.mjs$/, 'none'],
   [/^(release-notes\/|CHANGELOG\.md$)/, ['start-screens']],
 
   [/^src\/Inline(Table)\.tsx$/, ['tables', 'inline-blocks']],
-  [/^src\/Inline(Cards|ImageGrid|Testimonials|Posts)\.tsx$/, ['cards', 'inline-blocks', 'lists']],
+  [/^src\/Inline(Cards|Testimonials|Posts)\.tsx$/, ['cards', 'inline-blocks', 'lists']],
   [/^src\/InlineCarousel\.tsx$/, ['carousel', 'cards', 'inline-blocks']],
   [/^src\/Inline(List|Expand|LiveList|Steps|Buttons|Notice|Video|Single)\.tsx$/, ['inline-blocks', 'lists']],
   [/^src\/(Inline\w*|inline\w*)\.(tsx?|mjs)$/, BLOCKS],

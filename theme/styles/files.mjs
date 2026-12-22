@@ -73,7 +73,6 @@ export const OTHER_BASE_FILES = [
   'blocks/expand.css',
   'blocks/carousel.css',
   'blocks/buttons-links.css',
-  'blocks/row.css',
   'blocks/panel.css',
   'blocks/person-facts.css',
   'blocks/link-row.css',
