@@ -1,9 +1,12 @@
 ---
-import '@theme/styles/global.css';
+import { env } from 'cloudflare:workers';
 import { getLiveEntry } from 'astro:content';
+import PageLayout from '@theme/layouts/PageLayout.astro';
+import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
-import { BLOCK_LINE } from '@morphemecms/cms/lib/storage/storage.mjs';
+import { pageFromDocument } from '@morphemecms/cms/lib/storage/pageBody.mjs';
 import { pageHtml } from '@morphemecms/cms/site/pageMarkdown.mjs';
+import type { Page } from '@morphemecms/cms/site/content';
 
 export const prerender = false;
 
@@ -11,30 +14,18 @@ const { rest } = Astro.params;
 const { entry, error } = await getLiveEntry('webpages', { url: `/${rest ? `${rest}/` : ''}` });
 if (error && error.name !== 'LiveEntryNotFoundError') throw error;
 if (!entry) return new Response(null, { status: 404 });
-const { entry: site, error: siteError } = await getLiveEntry('websites', { id: 'site' });
-if (siteError && siteError.name !== 'LiveEntryNotFoundError') throw siteError;
 
+const { data, body, tags } = await pageFromDocument(
+  lazyGateway(async () => env.CONTENT),
+  entry.data,
+);
 Astro.cache.set(entry);
-if (site) Astro.cache.set(site);
-Astro.cache.set({ maxAge: PAGE_MAX_AGE, tags: [PAGES_TAG] });
+Astro.cache.set({ maxAge: PAGE_MAX_AGE, tags: [PAGES_TAG, ...tags] });
 
-const { name, description, text = '' } = entry.data;
-const siteName = site?.data.name;
-const html = await pageHtml(text.replace(BLOCK_LINE, ''), { frontmatter: { path: `/${rest ? `${rest}/` : ''}` } });
+const page = { id: entry.id, data, body } as unknown as Page;
+const html = await pageHtml(body, { frontmatter: { path: data.path } });
 ---
 
-<!doctype html>
-<html lang={site?.data.inLanguage ?? 'en'}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{siteName ? `${name} | ${siteName}` : name}</title>
-    {description && <meta name="description" content={description} />}
-  </head>
-  <body>
-    <main>
-      <h1>{name}</h1>
-      <div class="mo-prose" set:html={html} />
-    </main>
-  </body>
-</html>
+<PageLayout page={page}>
+  <Fragment set:html={html} />
+</PageLayout>
