@@ -1,39 +1,31 @@
 # Cookie list block
 
-The markup, classes, and tokens of the cookie list block, and how to use and extend it in an app or a theme
+The markup, classes, and tokens of the cookie list block, and how to use and extend them in an app or a theme
 
 ## Names
 
 | Name | Value |
 | :--- | :--- |
-| Block row | An `ItemList` |
-| Markup, classes, and tokens | The component's. See its [Code](../../../components/table/code.md) tab |
-| Blocks folder | `blocks/<type>/` of an app. See [What an app adds](../../apps.md#what-an-app-adds) |
+| Markup, classes, and tokens | None of its own. The cookie policy on a page is drawn by the [Table](../table/code.md) block |
 
 ## Use it in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps.md#what-an-app-adds).
-
-1. Read the block's `source`, which is always `site:cookies`
-2. Choose the component from `componentType` and draw each entry with the [Data table](../../../components/table/code.md) component's markup
+1. Read the block's `source`, `site:cookies`, for the list of cookies
+2. Draw each cookie with the component the block's `componentType` names, like the [data table](../../../components/table/code.md)
 3. Name the block for screen readers with the heading right above it, with `aria-labelledby`
 
 ## Use it in a theme
 
-A theme never styles a block. It sets the tokens of the components the block uses, and the block follows.
-
-1. Open `src/themes/<id>/styles/global.css`
-2. Set the tokens listed on the component's [Code](../../../components/table/code.md) tab
-3. Save the theme. The frontend shows the change within seconds
+A theme never styles a block. It sets the tokens of the data table, listed on its [Code](../../../components/table/code.md) tab.
 
 ## Example
 
-An app places this block in a [template](../../apps.md#templates-from-an-app), in `templates/cookie-list.json`, so a writer can insert it with its text already in place:
+An app places the cookie policy in a [template](../../apps.md#templates-from-an-app), in `templates/cookie-policy.json`:
 
 ```json
 {
-  "name": "Cookie list template",
-  "text": "## Cookie list\n\n::block{#b8c4}",
+  "name": "Cookie policy",
+  "text": "## Cookies\n\n::block{#b8c4}",
   "blocks": [
     {
       "@type": "ItemList",
@@ -49,7 +41,6 @@ An app places this block in a [template](../../apps.md#templates-from-an-app), i
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
 - [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
-- [Data table code](../../../components/table/code.md), for its markup, classes, and tokens
 
 ## What's missing
 
@@ -57,4 +48,4 @@ None.
 
 ## Open questions
 
-None.
+- Does the Cookie list block stay, now that a [Table](../table/overview.md) block with `source` set to `site:cookies` shows the policy?

@@ -1,11 +1,11 @@
 # Blog posts block
 
-The Blog posts block shows the newest posts of the Blog app, and is required on the blog page
+The Blog posts block shows the posts of the Blog app as a list or with the newest post large
 
 - Inserted as **Blog posts**, in the Content group, and added by the [Blog](../../../apps/blog.md) app
 - A special block with a schema.org type of its own, `Blog`
-- Shows posts as a list or as a featured post followed by a list
-- Required on the blog page, so the editor never removes it
+- Two layouts: a list, or the newest post large above the rest
+- Shows all posts, the posts with some tags, or posts a writer picked
 - It never changes into another block, only its layout
 
 ## What it is
@@ -14,16 +14,16 @@ The Blog posts block shows the newest posts of the Blog app, and is required on 
 | :--- | :--- |
 | Kind | Special. See [Kinds of blocks](../../blocks.md#kinds-of-blocks) |
 | Insert menu | **Blog posts**, in the Content group |
-| Component | The theme's components, as the [Blog](../../../apps/blog.md) app draws them |
-| `componentType` | The layouts of the `Blog` block |
+| Component | None of its own |
+| Layouts | `list`, `featured` |
 | Dynamic | No. It always reads the blog's posts |
 
 A block is a pattern a person meets as one thing, and a [component](../../layers.md#the-layers) is a part it is built from.
 
 ## When to use it
 
-1. Use **Blog posts** on the blog page, where it is required
-2. Use [Cards](../cards/overview.md) with `source` set to `/blog/` to show posts anywhere else, as cards, a list, or a table
+1. Use **Blog posts** to show the blog's posts in one block
+2. Use [Cards](../cards/overview.md) with `source` set to `/blog/` to show posts as cards, a list, or a table that changes into other components
 
 ## Example
 
@@ -33,7 +33,10 @@ A blog posts block, as JSON in the `data` column of its row:
 {
   "@type": "Blog",
   "@id": "b9p1",
-  "numberOfItemsShown": 10
+  "design": "featured",
+  "show": "categories",
+  "count": "3",
+  "order": "newest"
 }
 ```
 
@@ -46,8 +49,8 @@ A blog posts block, as JSON in the `data` column of its row:
 
 ## What's missing
 
-- The stored names of the block's layout and of which posts it shows
+- What the Blog app changes about this block when it is installed
 
 ## Open questions
 
-- Is the blog block an `ItemList` over `/blog/` with its own layouts, or a `Blog` document?
+- Are the names of the settings stored as they are, or renamed to schema.org names where it has them?

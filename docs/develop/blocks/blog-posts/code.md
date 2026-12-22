@@ -17,6 +17,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Read the blog's posts
 2. Draw the result with the theme's components. An app reads only design tokens
 3. Name the block for screen readers with the heading right above it, with `aria-labelledby`
+4. Apply its settings: `design`, `show`, `categories`, `count`, `order`, `picked`, `link`
 
 ## Use it in a theme
 
@@ -38,7 +39,10 @@ An app places this block in a [template](../../apps.md#templates-from-an-app), i
     {
       "@type": "Blog",
       "@id": "b9p1",
-      "numberOfItemsShown": 10
+      "design": "featured",
+      "show": "categories",
+      "count": "3",
+      "order": "newest"
     }
   ]
 }

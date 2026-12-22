@@ -56,11 +56,11 @@
 - [Gallery block: Data](develop/blocks/gallery/data.md): What the gallery block stores and reads
 - [Gallery block: Code](develop/blocks/gallery/code.md): The markup, classes, and tokens of the gallery block, and how to use it in an app or a theme
 - [Gallery block: Accessibility](develop/blocks/gallery/accessibility.md): What the gallery block guarantees for people who use a screen reader or a keyboard
-- [Blog posts block](develop/blocks/blog-posts/overview.md): The Blog posts block shows the newest posts of the Blog app, and is required on the blog page
+- [Blog posts block](develop/blocks/blog-posts/overview.md): The Blog posts block shows the posts of the Blog app as a list or with the newest post large
 - [Blog posts block: Data](develop/blocks/blog-posts/data.md): What the blog posts block stores and reads
 - [Blog posts block: Code](develop/blocks/blog-posts/code.md): The markup, classes, and tokens of the blog posts block, and how to use it in an app or a theme
 - [Blog posts block: Accessibility](develop/blocks/blog-posts/accessibility.md): What the blog posts block guarantees for people who use a screen reader or a keyboard
-- [Cookie list block](develop/blocks/cookie-list/overview.md): The Cookie list block shows every cookie the frontend sets, and comes with the Cookie banner app
+- [Cookie list block](develop/blocks/cookie-list/overview.md): The Cookie list block opens the list of cookies in the backend, while the cookie policy on a page is a Table block
 - [Cookie list block: Data](develop/blocks/cookie-list/data.md): What the cookie list block stores and reads
 - [Cookie list block: Code](develop/blocks/cookie-list/code.md): The markup, classes, and tokens of the cookie list block, and how to use it in an app or a theme
 - [Cookie list block: Accessibility](develop/blocks/cookie-list/accessibility.md): What the cookie list block guarantees for people who use a screen reader or a keyboard

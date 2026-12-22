@@ -54,10 +54,26 @@ Each entry is a `ListItem` whose `item` refers to its page by `@id`, as the [Tab
 }
 ```
 
+## Dynamic
+
+One tab for each of the three newest posts, as JSON in the `data` column of its row. A dynamic block reads `source`, and keeps its own entries for when it is static again:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b7t4",
+  "componentType": "PrimaryTabs",
+  "entryMode": "dynamic",
+  "source": "/blog/",
+  "numberOfItems": 3
+}
+```
+
 ## What it reads
 
 - Each tab's page by `@id`, for its address and, without a `name`, its label
 - `icon` on each entry
+- When the block is dynamic, one tab for each entry it reads, with the entry's `name` as the label
 
 ## Read more
 
@@ -67,8 +83,8 @@ Each entry is a `ListItem` whose `item` refers to its page by `@id`, as the [Tab
 
 ## What's missing
 
-- Whether a tabs block can be dynamic, and what it would read
+None.
 
 ## Open questions
 
-None.
+- Does a dynamic block with panel tabs show each entry's `description` as its panel?

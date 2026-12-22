@@ -68,8 +68,8 @@ A tabs block, as JSON in the `data` column of its row:
 
 ## What's missing
 
-- Whether a tabs block can be dynamic, and what it would read
+None.
 
 ## Open questions
 
-None.
+- Does a dynamic block with panel tabs show each entry's `description` as its panel?

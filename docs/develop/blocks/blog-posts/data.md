@@ -10,12 +10,19 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | :--- | :--- | :--- | :--- |
 | `@type` | Text | Yes | `Blog` |
 | `@id` | ID | Yes | A short ID from the editor, like `b4m9`. It never changes, and it's also the `id` column |
+| `design` | Text | No | The layout: empty for a list, or `featured` for the newest post large |
+| `show` | Text | Yes | `all`, `categories` for posts with some tags, or `picked`. The default is `categories` |
+| `categories` | List of tags | No | The tags of the posts shown. Without tags, all posts are shown |
+| `count` | Text | When `show` is `categories` | How many posts: `3`, `4`, `5`, or `6`. The default is `3` |
+| `order` | Text | When `show` is `categories` | `newest` or `random`. The default is `newest` |
+| `picked` | List of posts | When `show` is `picked` | Up to 6 posts, in order |
+| `link` | Text | No | A tag or the whole blog that the **All posts** link opens |
 
 The `type` column of the block's row is `Blog`. See [Rows](../../data-model.md#rows).
 
 ## Entries
 
-The block reads the blog's posts, each a `BlogPosting`, the same as an entries block over `/blog/`. See [What a block reads](../../blocks.md#what-a-block-reads).
+The block has no entries of its own. It reads the blog's posts, each a `BlogPosting`. See [What a block reads](../../blocks.md#what-a-block-reads).
 
 ## Example
 
@@ -23,14 +30,17 @@ The block reads the blog's posts, each a `BlogPosting`, the same as an entries b
 {
   "@type": "Blog",
   "@id": "b9p1",
-  "numberOfItemsShown": 10
+  "design": "featured",
+  "show": "categories",
+  "count": "3",
+  "order": "newest"
 }
 ```
 
 ## What it reads
 
-- The blog's posts, newest first
-- Which posts: every post, the posts of some collections, or posts a writer picked
+- The blog's posts, newest first or in random order
+- Which posts: every post, the posts with some tags, or posts a writer picked
 
 ## Read more
 
@@ -40,8 +50,8 @@ The block reads the blog's posts, each a `BlogPosting`, the same as an entries b
 
 ## What's missing
 
-- The stored names of the block's layout and of which posts it shows
+- What the Blog app changes about this block when it is installed
 
 ## Open questions
 
-- Is the blog block an `ItemList` over `/blog/` with its own layouts, or a `Blog` document?
+- Are the names of the settings stored as they are, or renamed to schema.org names where it has them?

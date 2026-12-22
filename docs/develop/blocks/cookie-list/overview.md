@@ -1,11 +1,11 @@
 # Cookie list block
 
-The Cookie list block shows every cookie the frontend sets, and comes with the Cookie banner app
+The Cookie list block opens the list of cookies in the backend, while the cookie policy on a page is a Table block
 
-- Inserted as **Cookie list**, in the Content group, and added by the [Cookie banner](../../../apps/cookie-banner.md) app
-- Shows the same list as a data table with `source` set to `site:cookies`
-- It has no Dynamic setting and never changes into another block
-- Its list is always current, because the frontend reads it when it renders the page
+- Inserted as **Cookie list**, in the Content group
+- It has no fields of its own: in the backend it opens the list of cookies
+- The cookie policy on a page is a [Table](../table/overview.md) block with `source` set to `site:cookies`, so it changes into any other component
+- Not to be mixed up with the cookie banner, which keeps an app's settings, has no Dynamic setting, and never changes into another block
 
 ## What it is
 
@@ -13,20 +13,17 @@ The Cookie list block shows every cookie the frontend sets, and comes with the C
 | :--- | :--- |
 | Kind | Tools. See [Kinds of blocks](../../blocks.md#kinds-of-blocks) |
 | Insert menu | **Cookie list**, in the Content group |
-| Component | [Data table](../../../components/table/overview.md) |
-| `componentType` | `DataTable` |
-| Dynamic | No. Its `source` is always `site:cookies` |
-
-The block holds the settings of its list, and the data table component draws it. Its list is the Cookie banner app's, so it stays a data table.
+| Component | None of its own |
+| Fields | None |
 
 ## When to use it
 
-1. Use **Cookie list** on the cookie policy page
-2. Use [Table](../table/overview.md) with `source` set to `site:cookies` only when the policy needs another layout of the same list
+1. Use **Cookie list** to reach the list of every cookie an installed app lists, plus the ones a scanner added
+2. Use a [Table](../table/overview.md) block with `source` set to `site:cookies` for the cookie policy on a page, so the policy is never out of date. See the [Cookie banner](../../../apps/cookie-banner.md) app
 
 ## Example
 
-A cookie list block, as JSON in the `data` column of its row:
+The cookie policy on a page, as a Table block, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -41,14 +38,12 @@ A cookie list block, as JSON in the `data` column of its row:
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
 - [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
-- [Data table](../../../components/table/overview.md), for how the component looks and when to use it
-- [Data model](../../data-model.md), for every field of a block and an entry
-- [Layers](../../layers.md), for how a block differs from a component
+- [Cookie banner](../../../apps/cookie-banner.md), for the cookie list, the policy, and the banner
 
 ## What's missing
 
-- Whether the Cookie list block and the Table block with `site:cookies` stay two blocks
+- What the Cookie list block stores in a page, since it has no fields
 
 ## Open questions
 
-None.
+- Does the Cookie list block stay, now that a [Table](../table/overview.md) block with `source` set to `site:cookies` shows the policy?

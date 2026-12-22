@@ -48,4 +48,4 @@ An HTML block, as JSON in the `data` column of its row:
 
 ## Open questions
 
-- Which schema.org type and field store the HTML block, since schema.org has no type for a piece of HTML?
+None.

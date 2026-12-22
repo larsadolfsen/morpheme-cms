@@ -12,6 +12,8 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `@id` | ID | Yes | A short ID from the editor, like `b4m9`. It never changes, and it's also the `id` column |
 | `text` | Text | Yes | The HTML to show |
 
+`WebPageElement` and `text` are Morpheme's choice, because schema.org has no name for embedded code.
+
 The `type` column of the block's row is `WebPageElement`. See [Rows](../../data-model.md#rows).
 
 ## Entries
@@ -44,4 +46,4 @@ The block has no entries. Its HTML is its `text`.
 
 ## Open questions
 
-- Which schema.org type and field store the HTML block, since schema.org has no type for a piece of HTML?
+None.

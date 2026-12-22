@@ -5,7 +5,7 @@ What the blog posts block's markup and keys do for people who use a screen reade
 ## Guarantees
 
 - **Name:** the heading right above the block names the list, with `aria-labelledby`
-- **Pages:** the numbered pages are native links, and the current page is marked
+- **Links:** each post is a native link, and so is **All posts**
 
 ## Keep it when you extend it
 

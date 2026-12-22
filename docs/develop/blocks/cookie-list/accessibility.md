@@ -4,21 +4,18 @@ What the cookie list block's markup and keys do for people who use a screen read
 
 ## Guarantees
 
-- **Structure:** a native `table`, named by the heading right above the block, with the cookie's name as each row's header
+- **Policy on a page:** the Table block that shows it is a native `table`, named by the heading right above the block, with the cookie's name as each row's header. See the [Data table accessibility](../../../components/table/accessibility.md) tab
+- **Backend:** the block opens the list of cookies, which follows the backend's own rules
 
 ## Keep it when you extend it
 
-A block built on this one keeps these guarantees when it follows these rules:
-
-1. Name the block with the heading right above it, with `aria-labelledby`, and store no name in the block
-2. Use the native element of each part, like a link for an entry with a `url`
-3. Keep the alt text of every image, or mark it `decorative`
-4. Keep what the [Data table accessibility](../../../components/table/accessibility.md) tab guarantees
+1. Name the cookie policy with the heading right above its block, with `aria-labelledby`
+2. Keep what the [Data table accessibility](../../../components/table/accessibility.md) tab guarantees
 
 A page's text names the block with its heading, then places the block:
 
 ```markdown
-## Cookie list
+## Cookies
 
 ::block{#b8c4}
 ```
@@ -27,7 +24,6 @@ A page's text names the block with its heading, then places the block:
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
 - [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
-- [Data table accessibility](../../../components/table/accessibility.md), for what the component guarantees
 
 ## What's missing
 
@@ -35,4 +31,4 @@ None.
 
 ## Open questions
 
-None.
+- Does the Cookie list block stay, now that a [Table](../table/overview.md) block with `source` set to `site:cookies` shows the policy?
