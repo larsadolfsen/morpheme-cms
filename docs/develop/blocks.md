@@ -58,6 +58,25 @@ A block differs from a component in what it is for: a [component](layers.md#the-
 | [Cookie list](blocks/cookie-list/overview.md) | Content | Tools |
 | [HTML code](blocks/html/overview.md) | Developer | Special |
 
+## How a block is structured
+
+Each block Morpheme ships is two folders with fixed file names, so you know where each job is without opening a file. `<block>` is the block's folder name.
+
+| File | Job |
+| :--- | :--- |
+| `src/standard/<block>/index.tsx` | Holds the settings |
+| `src/standard/<block>/load.ts` | Gets the data |
+| `src/standard/<block>/view.ts` | Prepares the data for drawing |
+| `theme/blocks/<block>/View.tsx` | Draws the block |
+| `theme/blocks/<block>/script.ts` | Runs in the browser |
+| `theme/blocks/<block>/<Variant>.tsx` | Draws a variant or layout that has its own markup |
+| `shared.ts`, `logic.mjs`, and `logic.test.mjs` in either folder | Hold the types and values both sides read, the block's own logic, and its tests |
+
+- **Only the jobs it does:** a block has a file only for a job it has. A block with nothing to run in the browser has no `script.ts`
+- **Variants:** a variant that only changes styling gets no file
+- **No other names:** the build fails on any other file name in a block's folder
+- **Public files:** apps import `buttons/fields.ts` and `list/leading.ts` from `src/standard/`, so they keep those names
+
 ## Kinds of blocks
 
 | Kind | Data | Changes into another block |
