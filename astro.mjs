@@ -7,18 +7,9 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { config } from './site/siteConfig.mjs';
 import { withSiteModules } from './site/siteModules.mjs';
-import { rehypeResponsiveImages } from './site/images.mjs';
-import { rehypeAutoLinks } from './site/autolinks.mjs';
 import { linksDigest } from './site/linksDigest.mjs';
-import { rehypeVideo } from './lib/video.mjs';
-import { rehypeSanitize } from './lib/rehype-sanitize.mjs';
-import { rehypeEmphasize } from './lib/rehype-emphasize.mjs';
+import { rehypePlugins, remarkPlugins } from './site/markdownPlugins.mjs';
 import { rehypeDivider } from './lib/rehype-divider.mjs';
-import { rehypeAlign } from './lib/text-align.mjs';
-import { rehypeChecklistNames } from './lib/rehype-checklist-names.mjs';
-import { remarkChecklists } from './lib/remark-checklist.mjs';
-import { remarkListHeads } from './lib/remark-list-head.mjs';
-import { remarkBlockLabels } from './lib/remark-block-label.mjs';
 import { csp, joined } from './lib/csp.mjs';
 import { criticalCss } from './lib/criticalCss.mjs';
 import { imageLoading } from './lib/imageLoadingBuild.mjs';
@@ -109,16 +100,8 @@ export async function siteConfig() {
     build: { format: 'directory', inlineStylesheets: 'never' },
     markdown: {
       processor: unified({
-        remarkPlugins: [remarkChecklists, remarkListHeads, remarkBlockLabels],
-        rehypePlugins: [
-          rehypeSanitize,
-          rehypeEmphasize,
-          rehypeChecklistNames,
-          rehypeAlign,
-          [rehypeResponsiveImages, { sizes: '(min-width: 800px) 720px, calc(100vw - 40px)' }],
-          [rehypeAutoLinks, { digest: linksDigest() }],
-          [rehypeVideo, { play: themeIcon('play_arrow-fill') }],
-        ],
+        remarkPlugins,
+        rehypePlugins: rehypePlugins({ digest: linksDigest(), play: themeIcon('play_arrow-fill') }),
       }),
     },
     integrations: [

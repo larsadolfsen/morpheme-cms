@@ -436,7 +436,10 @@ export function themePlugin() {
         const [{ readImageData }, { config }] = await Promise.all([import('./imageData.mjs'), import('./siteConfig.mjs')]);
         return `export default ${JSON.stringify(readImageData(config.fileRecords))};`;
       }
-      if (id === '\0' + VIDEO_DATA) return `export default ${JSON.stringify((await import('../lib/videoFiles.mjs')).readVideoData())};`;
+      if (id === '\0' + VIDEO_DATA) {
+        const data = (await import('../lib/videoFiles.mjs')).readVideoData();
+        return `export default ${JSON.stringify({ ...data, play: themeIcon('play_arrow-fill') ?? data.play })};`;
+      }
       if (id === '\0' + AUTOLINK_DATA) return `export default ${JSON.stringify((await import('./autolinkData.mjs')).readLinkData())};`;
       return null;
     },

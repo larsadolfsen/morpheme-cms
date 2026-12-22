@@ -1,9 +1,9 @@
 ---
 import '@theme/styles/global.css';
 import { getLiveEntry } from 'astro:content';
-import { leanMarkdownHtml } from '@morphemecms/cms/lib/markdownLean.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { BLOCK_LINE } from '@morphemecms/cms/lib/storage/storage.mjs';
+import { pageHtml } from '@morphemecms/cms/site/pageMarkdown.mjs';
 
 export const prerender = false;
 
@@ -20,7 +20,7 @@ Astro.cache.set({ maxAge: PAGE_MAX_AGE, tags: [PAGES_TAG] });
 
 const { name, description, text = '' } = entry.data;
 const siteName = site?.data.name;
-const html = await leanMarkdownHtml(text.replace(BLOCK_LINE, ''));
+const html = await pageHtml(text.replace(BLOCK_LINE, ''), { frontmatter: { path: `/${rest ? `${rest}/` : ''}` } });
 ---
 
 <!doctype html>
