@@ -193,7 +193,7 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 - **Always current:** the site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
 - **Own look:** the `ListItem` keeps its own look, like `containerColor` and `icon`
 - **Not about a page:** an entry like "Free delivery" keeps its own `name` and `description`
-- **Deleted page:** the site leaves the entry out, and the site check reports it
+- **A page that is gone:** a page can't be archived while an entry links to it, so this happens only when something was left behind. The site leaves the entry out, and the site check reports it
 
 ## IDs
 
@@ -238,13 +238,19 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
 | Archived | `creativeWorkStatus: Archived`. Off the site and out of every list. Its address answers 410 Gone |
 
-Deleting a document archives it, so nothing is lost by mistake:
+### Archive and delete
 
-- **Archive:** the document, its blocks, its revisions, and its old addresses stay, and **Restore** brings it all back as it was
+Removing anything archives it, whatever it is: a page, a post, an item, media, a block, a template, a layout, a content type, or an app. Nothing is deleted directly, so nothing is lost by mistake.
+
+- **Archive:** the thing, its blocks, its revisions, and its old addresses stay, and **Restore** brings it all back as it was
+- **Links first:** a link is anything that points at the thing by address or `@id`: a link in text, an entry's `item`, an `image`, a menu item. Before it archives, the editor opens a dialog that lists every link and every use, and **Archive** stays off until no link is left. A person changes or removes each link first. Clicking a link or a use opens the editor on that page, with that item selected. The MCP server's `archive_content` refuses in the same way and names the links
+- **Uses are marked:** a use is where the thing is placed rather than linked to, like an app's block on a page, a copy of a template, or an item that has a layout. Archiving doesn't touch the page. Each block and copy that uses it is marked archived, with `archivedBy` naming the `@id` of what was archived. An archived app's code is left out of the next build, and pages skip the marked uses when they render, so nothing breaks. An item whose layout is archived keeps its `layout` and shows the default layout until the layout is restored. The data stays
+- **Restore:** restoring the thing removes the marks, and everything returns in place, because nothing else was changed
 - **A new page** can take an archived page's address, as it can an old address
-- **Permanent delete** removes an archived document, its blocks, and its revisions for good. Only an archived document can be deleted, and this is how personal data, like an account or a booking, is erased
 - **Media** works the same way: archiving keeps the file, and a permanent delete removes it from file storage
-- **No time limit:** an archived document stays until someone deletes it for good. Archived pages are the site's own content, so no setting deletes them after a time
+- **Deleted after a time:** an archived thing is deleted for good after 30 days. The site setting `archiveKeptDays`, on the [`WebSite`](content-types.md#the-site-and-the-business), changes the number for one site, and `0` turns the deletion off. Each archived thing shows the day it will be deleted, and the editor warns the people with the `delete` permission before things are deleted. The task that publishes scheduled pages also runs this.
+- **Deleted by hand:** a person with the `delete` permission can delete an archived thing at once, and this is how personal data, like an account or a booking, is erased. The editor first lists every place the thing is marked as a use and asks to confirm. Deleting removes those marked blocks and copies from their pages too, whether it's by hand or after the time. An assistant can archive, and only a person deletes by hand
+- **A deleted thing is gone:** its blocks and revisions go with it, and so do its marked uses. Only an archived thing can be deleted
 
 ## Rows
 
@@ -347,13 +353,14 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - `shareImage` is left out. It's only for the `og:image` tag
 - `decorative` is left out. The image is still published, without a description
 - `focalPoint` is left out, because it says how an image is cropped, not what it shows
+- `seoTitle`, `seoDescription`, `shareTitle`, `shareDescription`, `canonicalUrl`, `noindex`, and `nofollow` are left out. They only fill the page's `title`, `meta`, and `link` tags
 - `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 - An Entries block whose items are all plain `Thing`s without a `url`, like a size chart, is left out. It says nothing a search engine can use
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-two fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -374,7 +381,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `scrollEffect` | On a block: how it moves as the page scrolls, `None`, `Reveal`, or `Parallax` | schema.org has no field for how an element moves on scroll |
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
-| `lightbox` | On the `ItemList`: `true` opens an entry's image full size in a full-screen dialog when a visitor chooses it, with the other entries' images one swipe away | schema.org has no field for how a list opens its images |
+| `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |
 | `supportingPane` | On a layout: `true` when its pages can show the supporting pane | schema.org has no field for where a page may show an aside |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
@@ -388,6 +395,13 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `shareImage` | On a page or post: the image social media shows | schema.org lists all of a page's images in `image`, without saying which one is for sharing |
 | `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
+| `seoTitle` | On a page or post: the title a search result shows, when it differs from `name` | schema.org's `alternativeHeadline` is a secondary title of the work, not the title of its search result |
+| `seoDescription` | On a page or post: the snippet a search result shows, when it differs from `description` | schema.org's `abstract` summarizes the work, and isn't the text of its search result |
+| `shareTitle` | On a page or post: the title social media shows, when it differs from `name` | schema.org has no field for the title a share shows, like `shareImage` for its image |
+| `shareDescription` | On a page or post: the text social media shows, when it differs from `description` | schema.org has no field for the text a share shows, like `shareImage` for its image |
+| `canonicalUrl` | On a page or post: a URL, the address search engines keep when the same content is at more than one | schema.org's `url` is where the page is, not which copy search engines keep |
+| `noindex` | On a page or post: `true`, a Boolean, asks search engines to leave the page out of their results | schema.org has no field for asking search engines to skip a page |
+| `nofollow` | On a page or post: `true`, a Boolean, asks search engines not to follow the page's links | schema.org has no field for asking search engines to skip a page's links |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
 | `containerColor` | On a `ListItem`: the background's container color from [Color pairs](#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
@@ -398,13 +412,20 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
 | `backupsKept` | On the `WebSite`: how many encrypted exports a backup destination keeps | It's an instruction to the CMS, not a fact about the content |
+| `archiveKeptDays` | On the `WebSite`: how many days an archived thing is kept before it's deleted, 30 by default, and `0` for never | It's an instruction to the CMS, not a fact about the content |
+| `archivedBy` | On a block or a copy: the `@id` of the app, template, or other thing whose archiving marked it, so restoring that thing removes the mark | schema.org has no field for it |
 | `backupPublicKey` | On the `WebSite`: the public key that encrypts the exports | It's an instruction to the CMS, not a fact about the content |
 | `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
 | `tokenHash` | On an automation: the hash of its access token, so the token itself is never stored. Private | schema.org has no field for a credential, and Morpheme keeps only its hash |
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
 | `additionalProperty` on any type | A field the type doesn't have, each a `PropertyValue`, like a table's extra column, a content type's extra field, or a sent form's answer on a `Message`. Where schema.org lists `additionalProperty`, like on `Product` and `Place`, it's no deviation and is published | schema.org has `additionalProperty` only on some types, like `Product` and `Place`, not on `Thing`, `Message`, or `Recipe` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or the mobile menu as tabs under the header, `tabs` | It's an instruction to the theme, not a fact about the content |
-| `colorSource` | On the `WebSite`: the source color the site's color scheme is made from, like `#1a73e8` | It's an instruction to the theme, not a fact about the content |
+| `activeColorScheme` | On the `WebSite`: the color scheme the site uses, as a reference like `{ "@id": "c8m2" }` to a `ColorScheme` row. Morpheme's choice, because `colorScheme` reads as CSS `color-scheme` | It's an instruction to the theme, not a fact about the content |
+| `colorSource` | On a `ColorScheme`: the source color its roles are made from, like `#1a73e8` | It's an instruction to the theme, not a fact about the content |
+| `variant` | On a `ColorScheme`: the style the roles are made in, `tonalSpot`, `neutral`, `vibrant`, or `expressive`. Without it, `tonalSpot` | It's an instruction to the theme, not a fact about the content |
+| `harmony` | On a `ColorScheme`: `custom` when you choose the secondary and tertiary colors yourself. Without it, the `variant` makes them | It's an instruction to the theme, not a fact about the content |
+| `secondary`, `tertiary` | On a `ColorScheme` with `harmony` `custom`: the colors, like `#c9bc4d`, the secondary and tertiary roles are made from | It's an instruction to the theme, not a fact about the content |
+| `colors` | On a `ColorScheme`: every color role, as `{ "light": { … }, "dark": { … } }`, by the role's camelCase name, like `onPrimaryContainer`, at standard contrast | schema.org's `color` is a product's own color, and a scheme holds a whole set of roles |
 | `tokenValues` | On the `WebSite`: design tokens the site changes, by name, like `{ "--mo-sys-shape-corner-large": "24px" }`. Only Material 3 token names are accepted, and each value must fit the token's type | It's an instruction to the theme, not a fact about the content |
 | `isBasedOn` on a block | On a block of a [template](templates.md) copy: the template's block that it replaces on that copy | schema.org lists `isBasedOn` on creative works and products, not on an `ItemList` |
 | `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
@@ -426,4 +447,4 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## Open questions
 
-None.
+- How long before a deletion the editor warns, and who is told when nobody with the `delete` permission signs in.

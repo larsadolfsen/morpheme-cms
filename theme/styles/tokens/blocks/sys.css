@@ -53,12 +53,6 @@
   Material 3's easing and duration tokens are here as well, for a transition that is not a spring:
     --mo-sys-motion-easing-emphasized, …-emphasized-decelerate, …-emphasized-accelerate, --mo-sys-motion-easing-standard, …-standard-decelerate, …-standard-accelerate
     --mo-sys-motion-duration-short1 … -short4 (50-200ms), -medium1 … -medium4 (250-400ms), -long1 … -long4 (450-600ms), -extra-long1 … -extra-long4 (700-1000ms)
-
-  A site sets the class `js` on <html> as early as it can (this site: Base.astro): then a long
-  testimonial is cut with "Read more" from the start; without it, the whole text is shown.
-  The mark before the name on a testimonial (.mo-block-testimonials__testimonial-mark) is the site's own: it is not shown
-  until the site gives it a look (the standard theme: an avatar with the name's first letter, its data-initial; another:
-  its logo).
 */
 :where(:root) {
   --mo-comp-block-text: var(--mo-sys-color-on-surface);

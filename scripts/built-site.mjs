@@ -209,6 +209,7 @@ export async function openEditor(page, site, texts = {}, store = 'button', dashb
     }
     return r.fulfill({ status: 404 });
   });
+  await page.route(`${site}/api/content/**`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ token: '' }) }));
   await page.route(`${site}/api/github/**`, (r) => {
     const route = new URL(r.request().url()).pathname.slice('/api/github/'.length);
     const found = workerAnswer(route, JSON.parse(r.request().postData() || '{}'), { ...virtual, ...texts });

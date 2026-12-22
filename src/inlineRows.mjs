@@ -22,7 +22,7 @@ export function withoutEmpty(rows) {
   return kept.length === rows.length && kept.every((r, i) => r === rows[i]) ? rows : kept;
 }
 
-/** A row without the empty lines of a list of texts in it (a price card's points); the same row when it has none. @param {Row} row */
+/** A row without the empty lines of a list of texts in it; the same row when it has none. @param {Row} row */
 const tidy = (row) => {
   const lists = Object.entries(row).filter(([, v]) => Array.isArray(v) && v.some((x) => typeof x === 'string' && !has(x)));
   if (!lists.length) return row;

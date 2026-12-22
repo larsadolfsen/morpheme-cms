@@ -11,7 +11,9 @@ import {
   sweepAction,
 } from '../lib/autosave.mjs';
 import { candidatePaths } from '../lib/entryNames.mjs';
+import { pageFiles } from '../lib/storage/pageFiles.mjs';
 import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, WAITING } from '../lib/versions.mjs';
+import { contentGateway } from './editor-content.js';
 import { commitFiles, readFiles } from './github.js';
 import { json } from './not-found.js';
 import { say } from './say.js';
@@ -116,7 +118,37 @@ async function flushAnswer(request, env, ctx, token) {
   return json({ committed: result.result === 'committed', path: result.path });
 }
 
-async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}) {
+const contentPages = (env) => {
+  const gateway = contentGateway(env);
+  return gateway ? pageFiles(gateway, { writer: { kind: 'account', id: 'autosave' } }) : null;
+};
+
+async function flushToDatabase(pages, path, id, text, to) {
+  if (!(await pages.has(path))) return null;
+  const [live] = await pages.get([path]);
+  if (!live) return { result: 'page', path };
+  if (id !== WAITING || (to && to !== path)) return { result: 'moved', path };
+  const save = async (file, body, oid) => {
+    try {
+      await pages.save({ path: file, text: body, oid });
+    } catch (e) {
+      if (e.name !== 'PageFileError') throw e;
+      console.error(`Autosave could not be saved to the database: ${e.message}`);
+      return { result: 'moved', path };
+    }
+    return { result: 'committed', path };
+  };
+  if (!live.published) return live.text === draftPage(text) ? { result: 'same', path } : save(path, draftPage(text), live.oid);
+  if (live.text === text) return { result: 'same', path };
+  const [waiting] = await pages.get([draftPath(path)]);
+  return waiting?.text === text ? { result: 'same', path } : save(draftPath(path), text, waiting?.oid ?? null);
+}
+
+export async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}, pages = contentPages(env)) {
+  if (pages && !create) {
+    const done = await flushToDatabase(pages, path, id, text, to);
+    if (done) return done;
+  }
   const wanted = create || (to && to !== path) ? to : '';
   if (create && !wanted) return { result: 'page', path };
   const names = wanted ? candidatePaths(wanted) : [];

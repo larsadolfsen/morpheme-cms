@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { before, describe, test } from 'node:test';
+import { workerModules } from '../scripts/worker-modules.mjs';
+import { gatewayStorage } from '../lib/gateway/storage.mjs';
+import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { openStorage } from '../lib/storage/storage.mjs';
+import { importDocuments } from '../lib/storage/transfer.mjs';
+
+const NEW = 'a'.repeat(40);
+const STALE = 'b'.repeat(40);
+const COMMIT = 'c'.repeat(40);
+
+describe('/api/content', () => {
+  let handleContent;
+  let publishDueContent;
+  before(async () => {
+    [{ handleContent, publishDueContent }] = await workerModules('editor-content.js');
+  });
+
+  const site = async (published = []) => {
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    const gateway = gatewayStorage(storage, { onPublished: async (ids) => void published.push(...ids) });
+    const folder = await mkdtemp(join(tmpdir(), 'morpheme-content-'));
+    await mkdir(join(folder, 'pages'));
+    await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
+    await importDocuments(gateway, folder);
+    const ask = (route, body, may = { push: true }, router = null) =>
+      handleContent(
+        new Request(`https://site.test/api/content/${route}`, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+        {},
+        {},
+        { mayEdit: async () => may, gateway, router },
+      );
+    return { gateway, ask };
+  };
+
+  test('only someone who may edit gets an answer', async () => {
+    const { ask } = await site();
+    assert.equal((await ask('list', {}, null)).status, 401);
+    assert.equal((await ask('list', {}, { push: false })).status, 403);
+  });
+
+  test('a save answers the new id of each file, and clears the cache of what it published', async () => {
+    const published = [];
+    const { ask } = await site(published);
+    const { files, token } = await (await ask('list', {})).json();
+    assert.deepEqual(
+      files.map((file) => file.path),
+      ['src/content/pages/about.md'],
+    );
+    assert.equal((await (await ask('head')).json()).token, token);
+    const [file] = files;
+    const answer = await (
+      await ask('save', { changes: [{ path: file.path, content: file.text.replace('Hello', 'Hi'), oid: file.oid }] })
+    ).json();
+    assert.deepEqual(Object.keys(answer.saved), [file.path]);
+    assert.notEqual(answer.saved[file.path], file.oid);
+    assert.deepEqual(answer.git, []);
+    assert.ok(published.length >= 1);
+    const stale = await ask('save', { changes: [{ path: file.path, content: 'x', oid: file.oid }] });
+    assert.equal(stale.status, 409);
+    assert.deepEqual(await stale.json(), { conflict: 'changed' });
+  });
+
+  test('a path the database does not hold, and a new page it cannot hold, are left to git', async () => {
+    const { ask } = await site();
+    const oid = '0123456789012345678901234567890123456789';
+    const answer = await (
+      await ask('save', {
+        changes: [
+          { path: 'src/content/pages/in-git.md', content: 'x', oid },
+          { path: 'src/content/pages/news.md', content: '---\ntitle: News\n---\n<div data-block="posts"></div>\n', oid: null },
+        ],
+      })
+    ).json();
+    assert.deepEqual(answer, { saved: {}, git: ['src/content/pages/in-git.md', 'src/content/pages/news.md'] });
+  });
+
+  test('with a router, the page files the database does not hold are saved as the Markdown sent, in one commit', async () => {
+    const { ask } = await site();
+    const asked = [];
+    const router = {
+      saveText: async (message, changes) => {
+        asked.push({ message, changes });
+        return changes.some(({ oid }) => oid === STALE)
+          ? { conflicts: [{ path: changes[0].path, code: 'changed' }] }
+          : { saved: Object.fromEntries(changes.filter(({ text }) => text !== null).map(({ path }) => [path, NEW])), commit: COMMIT };
+      },
+    };
+    const oid = '0123456789012345678901234567890123456789';
+    const news = '---\ntitle: News\n---\n<div data-block="posts"></div>\n';
+    const answer = await (
+      await ask(
+        'save',
+        {
+          message: 'Edit two pages',
+          changes: [
+            { path: 'src/content/pages/in-git.md', content: 'x', oid },
+            { path: 'src/content/pages/news.md', content: news, oid: null },
+            { path: 'src/content/pages/gone.md', content: null, oid },
+          ],
+        },
+        { push: true },
+        router,
+      )
+    ).json();
+    assert.deepEqual(answer, { saved: { 'src/content/pages/in-git.md': NEW, 'src/content/pages/news.md': NEW }, git: [], commit: COMMIT });
+    assert.equal(asked.length, 1);
+    assert.equal(asked[0].message, 'Edit two pages');
+    assert.deepEqual(asked[0].changes, [
+      { path: 'src/content/pages/gone.md', text: null, oid },
+      { path: 'src/content/pages/in-git.md', text: 'x', oid },
+      { path: 'src/content/pages/news.md', text: news, oid: null },
+    ]);
+    const stale = await ask(
+      'save',
+      { changes: [{ path: 'src/content/pages/in-git.md', content: 'y', oid: STALE }] },
+      { push: true },
+      router,
+    );
+    assert.equal(stale.status, 409);
+    assert.deepEqual(await stale.json(), { conflict: 'changed' });
+  });
+
+  test('a save a page in the database cannot take is refused with the reason', async () => {
+    const { ask } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const refused = await ask('save', {
+      changes: [{ path: file.path, content: `${file.text}\n<div data-block="posts"></div>\n`, oid: file.oid }],
+    });
+    assert.equal(refused.status, 422);
+    assert.match((await refused.json()).error, /"posts" block has no data model form/);
+  });
+
+  test('publishing a waiting version saves the page and removes the waiting file in one call', async () => {
+    const { ask } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const draft = 'src/drafts/pages/about.md';
+    const waiting = await (
+      await ask('save', { changes: [{ path: draft, content: file.text.replace('Hello', 'Waiting'), oid: null }] })
+    ).json();
+    assert.deepEqual(waiting.git, []);
+    const publish = await ask('save', {
+      changes: [
+        { path: file.path, content: file.text.replace('Hello', 'Live'), oid: file.oid },
+        { path: draft, content: null, oid: waiting.saved[draft] },
+      ],
+    });
+    assert.equal(publish.status, 200);
+    const { files } = await (await ask('list', {})).json();
+    assert.deepEqual(
+      files.map((f) => f.path),
+      [file.path],
+    );
+    assert.match(files[0].text, /Live/);
+  });
+
+  test('the history lists the revisions, and the scheduled run publishes what is due', async () => {
+    const { ask, gateway } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    await ask('save', { changes: [{ path: file.path, content: file.text.replace('Hello', 'Hi'), oid: file.oid }] });
+    const { revisions } = await (await ask('history', { path: file.path })).json();
+    assert.ok(revisions.length >= 2);
+    assert.match((await (await ask('history', { path: file.path, revision: revisions[0].id })).json()).text, /Hi/);
+    assert.deepEqual(await publishDueContent({}, gateway), []);
+  });
+
+  test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {
+    const { ask } = await site();
+    const answer = await (
+      await ask('get', { paths: ['src/content/pages/about.md', 'src/content/pages/none.md', 'src/data/site.json'] })
+    ).json();
+    assert.deepEqual(
+      answer.files.map((file) => file.path),
+      ['src/content/pages/about.md'],
+    );
+    assert.ok(answer.files[0].at);
+    const none = (route, body) =>
+      handleContent(
+        new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
+        {},
+        {},
+        {
+          mayEdit: async () => ({ push: true }),
+          gateway: null,
+        },
+      );
+    assert.equal((await (await none('head')).json()).token, '');
+    assert.deepEqual((await (await none('history', { path: 'src/content/pages/a.md' })).json()).revisions, []);
+    const changes = [{ path: 'src/content/pages/a.md', content: 'x', oid: null }];
+    assert.deepEqual(await (await none('save', { changes })).json(), { saved: {}, git: ['src/content/pages/a.md'] });
+  });
+});

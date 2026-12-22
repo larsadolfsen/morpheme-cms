@@ -14,3 +14,4 @@ src/themes
 src/apps
 # What npx morpheme app-workers writes ("Don't edit it").
 worker/apps.js
+dist-server

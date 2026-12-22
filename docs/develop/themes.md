@@ -23,7 +23,7 @@ A theme is a folder, `src/themes/<id>/`, and the folder's name is the theme's id
 
 | File | Holds |
 | :--- | :--- |
-| `theme.json` | The theme's `name`, `version`, `author`, and `icon` |
+| `theme.json` | The theme's `name`, `version`, `author`, and `icon`, and the [defaults](#defaults-a-theme-sets) it sets |
 | `styles/global.css` | The [design tokens](../foundations/design-tokens.md) the theme changes |
 
 A theme may also have `icons/` and `templates/`.
@@ -40,7 +40,21 @@ The tokens a theme changes, in its `styles/global.css`:
 - **Token names:** Material 3's token name with only the prefix changed, so `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`
 - **Mobile navigation:** a theme may replace how phones show the main menu, like a bar with more items. The menu's data stays the same, so switching back to the base theme always works
 - **What you leave out:** a token the theme doesn't set keeps the base theme's value, and so does every file the theme doesn't have
-- **A site's own values:** a site can change its colors and tokens without a theme of its own, with `colorSource` and `tokenValues` on its `WebSite` row. They win over the theme's values. See [The site and the business](content-types.md#the-site-and-the-business)
+- **A site's own values:** a site can change its colors and tokens without a theme of its own, with a [color scheme](content-types.md#the-site-and-the-business), chosen by `activeColorScheme`, and `tokenValues` on its `WebSite` row. They win over the theme's values. See [The site and the business](content-types.md#the-site-and-the-business)
+
+## Defaults a theme sets
+
+A block setting a writer leaves empty takes the theme's default. A theme names its defaults in `theme.json`, by the setting's name:
+
+```json
+{ "name": "Material", "imageOpensIn": "gallery" }
+```
+
+- **`imageOpensIn`:** how a card's or carousel's image opens: `none`, `lightbox`, `gallery`, or `link`. The base theme's default is `gallery`
+- **A writer's choice wins:** a block that sets its own `imageOpensIn` keeps it, in every theme
+- **Fallback:** when a block's `imageOpensIn` names a way the theme doesn't provide, the image opens the gallery page
+- **Only what it provides:** a theme's default names only a way the theme provides itself, like a theme's own lightbox. An app's block follows the same rule
+- **The gallery page:** it's Morpheme's, drawn in the theme's tokens, so every theme provides it and the fallback always has somewhere to go. Morpheme's choice
 
 ## Templates from a theme
 
@@ -74,7 +88,7 @@ The editor uses the site's theme. Each person can choose another theme for the e
 
 ## What's missing
 
-None.
+- The gallery page that `imageOpensIn` set to `gallery` opens, and which other block settings a theme may give a default
 
 ## Open questions
 

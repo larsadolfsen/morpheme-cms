@@ -1,39 +1,17 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { cropStyle, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
 import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 import { recordsIn } from '@morphemecms/cms/src/fileRecords.mjs';
 import { libraryAltOf, resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
+import { readImageData } from './imageData.mjs';
 import { config } from './siteConfig.mjs';
 
 const ELEMENT = 'el\u0065ment';
-let manifest;
-function load() {
-  if (!manifest) {
-    const file = path.resolve('src/data/image-manifest.json');
-    manifest = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  }
-  return manifest;
-}
+let data;
+const imageData = () => (data ??= readImageData(config.fileRecords));
+const load = () => imageData().manifest;
 
 let records;
-function libraryRecords() {
-  if (!records) {
-    const folder = path.resolve(config.fileRecords ?? 'src/data/files');
-    const files = fs.existsSync(folder)
-      ? fs
-          .readdirSync(folder)
-          .filter((name) => name.endsWith('.json'))
-          .map((name) => ({
-            path: `${config.fileRecords ?? 'src/data/files'}/${name}`,
-            oid: '',
-            text: fs.readFileSync(path.join(folder, name), 'utf8'),
-          }))
-      : [];
-    records = recordsIn(files, config.fileRecords ?? 'src/data/files');
-  }
-  return records;
-}
+const libraryRecords = () => (records ??= recordsIn(imageData().files, imageData().folder));
 
 export function libraryImages() {
   const records = libraryRecords();
