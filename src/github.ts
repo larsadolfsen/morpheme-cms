@@ -234,7 +234,7 @@ export type Change = { path: string; content: string | Uint8Array | null; oid: s
 export type Saved = { commit: string; blobs: Record<string, string> };
 
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
-  const pages = hasDatabase() ? changes.filter((c) => isPageFilePath(c.path) && (c.content === null || typeof c.content === 'string')) : [];
+  const pages = changes.filter((c) => isPageFilePath(c.path) && (c.content === null || typeof c.content === 'string'));
   const answer = pages.length
     ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {
         message,
