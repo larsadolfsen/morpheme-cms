@@ -1,6 +1,7 @@
 import { config } from '@site/config';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { tagsToClear } from '../lib/storage/cacheTags.mjs';
+import { purges } from '../lib/storage/purges.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
@@ -10,23 +11,29 @@ import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
 
-const purgeTags = async (ids) => {
+const purgeOnHost = async (tags) => {
   const { cache } = await import('cloudflare:workers');
-  await cache.purge({ tags: tagsToClear(ids) });
+  return cache.purge({ tags });
 };
 
 const opened = new WeakMap();
 
 const openedOn = (env, onPublished) => {
   if (!opened.has(env.CONTENT)) {
-    const storage = openStorage(d1Connection(env.CONTENT));
-    opened.set(env.CONTENT, { storage, gateway: gatewayStorage(storage, { onPublished }) });
+    const connection = d1Connection(env.CONTENT);
+    const storage = openStorage(connection);
+    const queue = purges(connection, purgeOnHost);
+    opened.set(env.CONTENT, {
+      storage,
+      queue,
+      gateway: gatewayStorage(storage, { onPublished: onPublished ?? ((ids) => queue.clear(tagsToClear(ids))) }),
+    });
   }
   return opened.get(env.CONTENT);
 };
 
 /** The gateway on the site's D1 `CONTENT` binding, opened once for the Worker; nothing when the site has none. */
-export function contentGateway(env, onPublished = purgeTags) {
+export function contentGateway(env, onPublished) {
   return env.CONTENT ? openedOn(env, onPublished).gateway : null;
 }
 
@@ -40,7 +47,7 @@ function routerOf(request, env, ctx) {
   if (!token) return null;
   const github = githubProvider(pageRepository(env, ctx, token));
   if (config.storage?.content === 'github' || !env.CONTENT) return github;
-  return config.storage?.fallback === 'github' ? withFallback(openedOn(env, purgeTags).storage, github) : null;
+  return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }
 
 const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(value);
@@ -147,4 +154,9 @@ export async function publishDueContent(env, gateway = contentGateway(env)) {
   const published = await gateway.publishDue({ kind: 'account', id: 'scheduled' });
   if (!published.ok) throw new Error(published.error.message);
   return published.value;
+}
+
+/** @param {Record<string, any>} env */
+export async function retryPurges(env) {
+  return env.CONTENT ? openedOn(env).queue.retry() : 0;
 }
