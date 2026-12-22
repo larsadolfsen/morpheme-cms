@@ -226,6 +226,13 @@ const storeFixture = {
 async function content(path, request) {
   const real = await fetch(request.clone()).catch(() => null);
   if (real && ![401, 403, 404].includes(real.status)) return real;
+  if (path === '/api/content/save') {
+    const { changes = [] } = await request
+      .clone()
+      .json()
+      .catch(() => ({}));
+    return json({ saved: {}, git: changes.map((c) => c.path) });
+  }
   return path === '/api/content/head' || !real ? json({ token: '' }) : real;
 }
 
