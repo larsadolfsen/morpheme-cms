@@ -64,6 +64,7 @@ import { addAt, isEmptyRow, moveBy, setField, withoutEmpty } from './inlineRows.
 import { addColumnAt, addRowAt, removeColumnAt, removeRowAt, trimmed } from './inlineGrid.mjs';
 import { chosenAlign, columnAddedAt, columnRemovedAt, columnsCut, withAlign } from './standard/table/rows.mjs';
 import { editorRows } from './standard/rows/view';
+import { hasEntryMode } from './standard/dynamicFields';
 import { fromLine, listPageOf } from './standard/rows/fields';
 import { sourceOf, withPart } from './standard/rows/rows.mjs';
 import { rowParts } from './standard/rows/view';
@@ -1637,7 +1638,7 @@ function blockCard(
     if (inline) {
       card.setAttribute('aria-description', hidden ? t.text.hiddenOnPage : '');
       card.setAttribute('aria-label', block?.nameOf?.(node.attrs.props) ?? block?.label ?? node.attrs.type);
-      const dynamic = block?.fields.some((f) => f.name === 'entryMode') ? undefined : editorRows(node.attrs.props, ask.data);
+      const dynamic = hasEntryMode(block?.fields) ? undefined : editorRows(node.attrs.props, ask.data);
       if (dynamic) {
         active = null;
         focus = null;
@@ -1998,7 +1999,7 @@ function blockCard(
     };
     const dynamicNames = ['dynamic', 'from', 'tags', 'howMany', 'button'];
     const dynamicFields = (block?.fields ?? []).filter((f) => dynamicNames.includes(f.name));
-    const entries = !!block?.fields.some((f) => f.name === 'entryMode');
+    const entries = hasEntryMode(block?.fields);
     const canDynamic = !entries && dynamicFields.some((f) => f.name === 'from');
     const isDynamic = () => !entries && !!sourceOf(node.attrs.props.from);
     const setProps = (props: BlockProps) => {

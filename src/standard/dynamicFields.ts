@@ -2,9 +2,11 @@ import { t } from '../i18n';
 import { materialIcon } from '../icon';
 import type { Field } from '../schema';
 
-const dynamic: Field['only'] = { field: 'entryMode', is: ['dynamic'] };
+const dynamic = { field: 'entryMode', is: ['dynamic'] };
 
-export const whenStatic: Field['only'] = { field: 'entryMode', is: ['dynamic'], not: true };
+export const whenStatic: Field['only'] = { ...dynamic, not: true };
+
+export const hasEntryMode = (fields: Field[] | undefined) => !!fields?.some((f) => f.name === 'entryMode');
 
 export const dynamicFields: Field[] = [
   {
