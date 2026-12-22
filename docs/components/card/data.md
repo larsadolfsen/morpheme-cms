@@ -185,6 +185,7 @@ A gallery of two images, as JSON in the `data` column of its row:
 ## What's missing
 
 - The gallery page that `imageOpensIn` set to `gallery` opens
+- Whether an image entry that has a `url` opens its `url` or the lightbox when the block's `imageOpensIn` is `lightbox`. It follows its `url`, because a card with a `url` is one link
 
 ## Open questions
 
