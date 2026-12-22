@@ -41,6 +41,7 @@ The three newest products as outlined cards, as JSON in the `data` column of the
   "@type": "ItemList",
   "@id": "b7p2",
   "componentType": "OutlinedCard",
+  "entryMode": "dynamic",
   "source": "/products/",
   "numberOfItems": 3
 }

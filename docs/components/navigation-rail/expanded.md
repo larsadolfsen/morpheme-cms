@@ -70,6 +70,7 @@ The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
   "@type": "ItemList",
   "@id": "menu-aside",
   "componentType": "ExpandedNavigationRail",
+  "entryMode": "dynamic",
   "source": "site:menu",
   "nesting": "FoldOut"
 }

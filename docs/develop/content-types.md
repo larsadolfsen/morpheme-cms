@@ -47,7 +47,7 @@ Items of a content type are grouped in three ways, each its own thing:
 | Tag | A loose word on the item. It has no page. Every filter can use it | `keywords` on the item | vegan, summer |
 
 - **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
-- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with a `match` of `all` or `any`, and `rules`, each a `field`, a `comparison`, and a `value`, like `{ "field": "offers.price", "comparison": "lessThan", "value": 20 }`. A comparison is `equals`, `lessThan`, `greaterThan`, or `contains`, which finds a value in a list like `keywords`
+- **By a filter:** the `ItemList` has `entryMode` set to `dynamic`, a `source`, the content type's address like `/shop/`, and a `filter` with a `match` of `all` or `any`, and `rules`, each a `field`, a `comparison`, and a `value`, like `{ "field": "offers.price", "comparison": "lessThan", "value": 20 }`. A comparison is `equals`, `lessThan`, `greaterThan`, or `contains`, which finds a value in a list like `keywords`
 - **The main collection:** a content type with a `path` has one collection page with all its items, like the blog page for posts
 
 
@@ -92,7 +92,7 @@ A `BreadcrumbList` block shows where a page sits in the site, like **Home › Re
 A table of contents is a list block with `source` set to `page:headings`, so it lists the `h2` and `h3` headings of the page it's on and links each to its heading. See [Sources that read the page](blocks.md#sources-that-read-the-page-or-the-site).
 
 ```json
-{ "@type": "ItemList", "@id": "t6w2", "componentType": "StandardList", "source": "page:headings" }
+{ "@type": "ItemList", "@id": "t6w2", "componentType": "StandardList", "entryMode": "dynamic", "source": "page:headings" }
 ```
 
 - **In the supporting pane:** the supporting pane is stored once, so one block there gives every page its own table of contents. It stays beside the text while the page scrolls, and the entry for the heading in view has `aria-current="location"`

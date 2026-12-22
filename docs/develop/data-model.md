@@ -94,7 +94,8 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `moreText` | The label of the text button that opens each card's `url` or detail view, like "Read more". Without it, the whole card is the link or opens the detail view |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
-| `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
+| `entryMode` | Which items the block reads: `static`, its own `itemListElement`, or `dynamic`, the `source`. Without it, `static` |
+| `source` | Where the site reads the items from, like `/blog/`, when `entryMode` is `dynamic` |
 | `numberOfItems` | How many items the site reads from the `source` |
 
 A block stores no heading or intro. They're the page's own text, written right above the block:
@@ -108,7 +109,7 @@ A block stores no heading or intro. They're the page's own text, written right a
 
 ### Make a block dynamic
 
-Any block can read its content from the site instead of storing it. An entries block reads entries, like the three newest posts. You turn on Dynamic in the block's settings, its `source` points to where the content comes from, and an entries block then has no `itemListElement`. See [Make a block dynamic](blocks.md#make-a-block-dynamic).
+Any block that shows shared data can read its content from the site instead of storing it. An entries block reads entries, like the three newest posts. You choose Dynamic in the block's settings, which sets `entryMode` to `dynamic`, and its `source` points to where the content comes from. The block keeps its `itemListElement`, which it doesn't read while it is dynamic. See [Make a block dynamic](blocks.md#make-a-block-dynamic).
 
 A `FilledCard` block that shows the three newest posts, as JSON in the `data` column of its row:
 
@@ -117,6 +118,7 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
   "@type": "ItemList",
   "@id": "b7r2",
   "componentType": "FilledCard",
+  "entryMode": "dynamic",
   "source": "/blog/",
   "numberOfItems": 3,
   "itemListOrder": "https://schema.org/ItemListOrderDescending"
@@ -125,8 +127,9 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 
 - **An Entries block:** it changes into any Entries component, and its items' parts show as they do on stored entries
 - **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
-- **One or the other:** a block has either `source` or `itemListElement`, never both
-- **Never silent:** before you turn Dynamic on for a block with stored entries, the editor asks, and the stored entries stay in the data, so turning it off brings them back
+- **Choosing:** `source` picks the content type, a rule of the `filter` on `keywords` picks a tag, and `numberOfItems` picks how many. See [Make a block dynamic](blocks.md#make-a-block-dynamic)
+- **One active:** a block stores both, and `entryMode` says which one it reads. `source`, `filter` and `numberOfItems` are read only when `entryMode` is `dynamic`
+- **Never silent:** before you choose Dynamic for a block with stored entries, the editor asks, and the stored entries stay in the data, so choosing Static brings them back
 - **What it reads:** a content type, like the blog's posts or an app's recipes, or one of its [collections](content-types.md#collections-categories-and-tags). A block with one is dynamic
 
 ## Entries
@@ -382,7 +385,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |
 | `supportingPane` | On a layout: `true` when its pages can show the supporting pane | schema.org has no field for where a page may show an aside |
-| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
+| `entryMode` | On the `ItemList`: which items it reads, `static` or `dynamic` | schema.org has no field for where a list gets its items from |
+| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/`, or one document's `@id` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
 | `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
