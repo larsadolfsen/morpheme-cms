@@ -1,5 +1,6 @@
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { Svg } from '@morphemecms/cms/src/icon';
+import { siteT } from '@morphemecms/cms/src/i18n';
 import type { LinkCard } from '@morphemecms/cms/src/standard/cards/view';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import Video from '@theme/blocks/video/View';
@@ -83,16 +84,19 @@ function mediaOf(card: LinkCard, kind: CardKind) {
 export default function LinkCards({
   items,
   more,
+  opens = 'none',
   design,
   color,
   className,
 }: {
   items: LinkCard[];
   more: string;
+  opens?: 'none' | 'lightbox' | 'link';
   design?: string;
   color?: string;
   className?: string;
 }) {
+  const say = siteT.blocks.cards;
   const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
   const colored = type === 'filled' && color ? `mo-block-cards__${color} mo-is-colored` : undefined;
   const cardOf = (card: LinkCard) => {
@@ -106,8 +110,15 @@ export default function LinkCards({
         ) : undefined,
       headline: card.title,
       subhead: card.subhead || undefined,
-      supporting: card.text || undefined,
+      supporting: card.text || card.caption || undefined,
     };
+    if (card.imageOnly && card.image) {
+      const name = card.image.alt || card.caption || say.imageName;
+      if (card.href) return <Card {...parts} href={card.href} aria-label={card.image.alt ? undefined : name} />;
+      if (opens === 'lightbox')
+        return <Card {...parts} href={card.image.src} aria-label={card.image.alt ? undefined : name} data-image="" />;
+      return <Card {...parts} />;
+    }
     return card.href ? (
       <Card {...parts} href={card.href}>
         <span className="mo-block-cards__card-more">
@@ -122,7 +133,9 @@ export default function LinkCards({
   return (
     <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}>
       {items.map((card, i) => (
-        <li key={i}>{cardOf(card)}</li>
+        <li key={i} data-caption={card.caption}>
+          {cardOf(card)}
+        </li>
       ))}
     </ul>
   );

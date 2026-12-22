@@ -10,6 +10,7 @@ const labelOf: Record<string, string> = {
   Event: texts.event,
   BlogPosting: texts.blogPosting,
   Review: texts.review,
+  ImageObject: texts.imageObject,
 };
 const only = (name: keyof typeof TYPE_FIELDS) => ({ field: 'itemType', is: TYPE_FIELDS[name] });
 
@@ -19,7 +20,7 @@ export const itemTypeFields: Field[] = [
     label: texts.label,
     type: 'select',
     hint: texts.about,
-    options: ITEM_TYPES.map((type) => ({ label: labelOf[type]!, value: type === 'Thing' ? '' : type })),
+    options: [...ITEM_TYPES, 'ImageObject'].map((type) => ({ label: labelOf[type]!, value: type === 'Thing' ? '' : type })),
   },
   { name: 'price', label: texts.price, type: 'number', only: only('price') },
   {
