@@ -360,7 +360,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds fifty-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-two fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -419,7 +419,12 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
 | `additionalProperty` on any type | A field the type doesn't have, each a `PropertyValue`, like a table's extra column, a content type's extra field, or a sent form's answer on a `Message`. Where schema.org lists `additionalProperty`, like on `Product` and `Place`, it's no deviation and is published | schema.org has `additionalProperty` only on some types, like `Product` and `Place`, not on `Thing`, `Message`, or `Recipe` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or the mobile menu as tabs under the header, `tabs` | It's an instruction to the theme, not a fact about the content |
-| `colorSource` | On the `WebSite`: the source color the site's color scheme is made from, like `#1a73e8` | It's an instruction to the theme, not a fact about the content |
+| `activeColorScheme` | On the `WebSite`: the color scheme the site uses, as a reference like `{ "@id": "c8m2" }` to a `ColorScheme` row. Morpheme's choice, because `colorScheme` reads as CSS `color-scheme` | It's an instruction to the theme, not a fact about the content |
+| `colorSource` | On a `ColorScheme`: the source color its roles are made from, like `#1a73e8` | It's an instruction to the theme, not a fact about the content |
+| `variant` | On a `ColorScheme`: the style the roles are made in, `tonalSpot`, `neutral`, `vibrant`, or `expressive`. Without it, `tonalSpot` | It's an instruction to the theme, not a fact about the content |
+| `harmony` | On a `ColorScheme`: `custom` when you choose the secondary and tertiary colors yourself. Without it, the `variant` makes them | It's an instruction to the theme, not a fact about the content |
+| `secondary`, `tertiary` | On a `ColorScheme` with `harmony` `custom`: the colors, like `#c9bc4d`, the secondary and tertiary roles are made from | It's an instruction to the theme, not a fact about the content |
+| `colors` | On a `ColorScheme`: every color role, as `{ "light": { … }, "dark": { … } }`, by the role's camelCase name, like `onPrimaryContainer`, at standard contrast | schema.org's `color` is a product's own color, and a scheme holds a whole set of roles |
 | `tokenValues` | On the `WebSite`: design tokens the site changes, by name, like `{ "--mo-sys-shape-corner-large": "24px" }`. Only Material 3 token names are accepted, and each value must fit the token's type | It's an instruction to the theme, not a fact about the content |
 | `isBasedOn` on a block | On a block of a [template](templates.md) copy: the template's block that it replaces on that copy | schema.org lists `isBasedOn` on creative works and products, not on an `ItemList` |
 | `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
