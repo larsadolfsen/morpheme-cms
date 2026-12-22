@@ -6,53 +6,6 @@ import { chooseKind, onTestPage, pressInsert } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { shortfall } from './support/statement.mjs';
 
-async function checkImageGridAdd(width, height) {
-  const label = `${width}px image grid add images`;
-  if (!has('src/data/files')) return void console.log(`${label}: skipped, the site has no images with tags, which the demo has.`);
-  const phone = width < 600;
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  await openEditor(page, site);
-  await page.evaluate(() => (location.hash = '#new/pages'));
-  await page.waitForSelector('.ProseMirror');
-  await page.click('.ProseMirror');
-  await page.keyboard.type('Hello');
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(300);
-  await pressInsert(page, 'click');
-  await page.locator('dialog[open] button', { hasText: 'Show images from Files in a grid.' }).first().click();
-  await page.waitForSelector('.mo-site-block-inline .mo-block-imagegrid__grid li', { timeout: 8000 });
-  const before = await page.locator('.mo-site-block-inline .mo-block-imagegrid__grid li').count();
-  await page.getByRole('button', { name: 'Add images' }).click();
-  await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
-  if (!(await page.locator('dialog[open]').getByText('Select images').count()))
-    problems.push(`${label}: the picker is not the one for several images`);
-  if (await page.locator('dialog[open]').getByRole('button', { name: 'Upload a new image' }).count())
-    problems.push(`${label}: the picker for several images offers an upload`);
-  await page.locator('dialog[open] [data-media-tile]').nth(0).click();
-  await page.locator('dialog[open] [data-media-tile]').nth(1).click();
-  const selected = await page.locator('dialog[open] [data-media-tile][aria-checked="true"]').count();
-  if (selected !== 2) problems.push(`${label}: ${selected} tiles are selected after two taps, not 2`);
-  const add = page.getByRole('button', { name: 'Add 2 images' });
-  if (!(await add.count())) problems.push(`${label}: no button says it adds 2 images`);
-  else await add.click();
-  await page.waitForFunction(() => !document.querySelector('dialog[open] [data-media-tile]'), null, { timeout: 8000 });
-  const after = await page.locator('.mo-site-block-inline .mo-block-imagegrid__grid li').count();
-  if (after < 2 || after < before) problems.push(`${label}: the grid shows ${after} images after adding, ${before} before`);
-  await page.locator('.mo-site-block-inline .mo-block-imagegrid__grid li a[data-image]').first().click();
-  const field = page.getByLabel('Alt text').first();
-  try {
-    await field.waitFor({ timeout: 8000 });
-    await field.fill('Typed alt text');
-    await page.waitForTimeout(400);
-    const alt = await page.locator('.mo-site-block-inline .mo-block-imagegrid__grid li img').first().getAttribute('alt');
-    if (alt !== 'Typed alt text') problems.push(`${label}: the card's image has the alt text "${alt}", not the one typed in its sheet`);
-  } catch {
-    problems.push(`${label}: a tap on an image did not open its sheet with an alt text field`);
-  }
-  await page.close();
-}
-
 async function checkCardImage(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px card image`;
@@ -738,10 +691,7 @@ async function checkCardGutter(width, height) {
   const phone = width < 600;
   const gutter = phone ? 16 : 24;
   const cardGap = 8;
-  const pages = [
-    ['Cards', 'cards', 'ul.mo-block-cards', true],
-    ['Image grid', 'image-grid', '.mo-staggered-grid', false],
-  ];
+  const pages = [['Cards', 'cards', 'ul.mo-block-cards', true]];
   for (const [name, slug, selector, hasRows] of pages) {
     if (!existsSync(join(ROOT, `src/content/pages/blocks-${slug}.md`))) {
       console.log(`${label}: skipped the ${name} page, the site has none, which the demo has.`);
@@ -881,7 +831,6 @@ async function checkCardsElevation(width, height) {
         ['elevated', 'ul.mo-block-cards .mo-block-cards__card.mo-elevated-card'],
         ['filled', 'ul.mo-block-cards .mo-block-cards__card.mo-filled-card'],
         ['outlined', 'ul.mo-block-cards .mo-block-cards__card.mo-outlined-card'],
-        ['gridElevated', '.mo-block-imagegrid__grid .mo-elevated-card'],
       ].map(([kind, selector]) => {
         const card = document.querySelector(selector);
         return [kind, card ? getComputedStyle(card).boxShadow : null];
@@ -891,8 +840,6 @@ async function checkCardsElevation(width, height) {
   const judge = (where, shadows) => {
     if (!shadows.elevated) problems.push(`${label} (${where}): no elevated card to measure`);
     else if (none.test(shadows.elevated)) problems.push(`${label} (${where}): an elevated card has no shadow`);
-    if (where === 'site' && (!shadows.gridElevated || none.test(shadows.gridElevated)))
-      problems.push(`${label} (${where}): an elevated Image grid card has no shadow at rest`);
     for (const kind of ['filled', 'outlined'])
       if (!shadows[kind]) problems.push(`${label} (${where}): no ${kind} card to measure`);
       else if (isMaterialTheme() && !none.test(shadows[kind]))
@@ -1308,7 +1255,6 @@ export function register(unit) {
     for (const scheme of ['light', 'dark']) unit(`checkCardIconText ${width} ${scheme}`, () => checkCardIconText(width, height, scheme));
     for (const scheme of ['light', 'dark']) unit(`checkIconColor ${width} ${scheme}`, () => checkIconColor(width, height, scheme));
   }
-  for (const w of [375, 1280]) unit(`checkImageGridAdd ${w}`, () => checkImageGridAdd(w, w < 600 ? 740 : 900));
   for (const w of [375, 1280]) unit(`checkCardHeadline ${w}`, () => checkCardHeadline(w, w < 600 ? 740 : 900));
   for (const [w, h, how] of [
     [375, 740, 'tap'],

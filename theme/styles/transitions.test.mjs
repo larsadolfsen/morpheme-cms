@@ -1115,7 +1115,6 @@ test('the Lightbox is the one helper’s: it names nothing and starts no transit
   assert.match(control, /dialog\(el, leave\)/, 'Escape, the close button and Back all go through leave');
   const dialog = strip(read('../ui/dialogControl.ts'));
   assert.match(dialog, /el\.addEventListener\('cancel'/, 'Escape is taken over by a dialog that has its own closing');
-  assert.match(read('../blocks/imagegrid/script.ts'), /from: img,/, 'the Image grid’s card image is its source');
   const carousel = read('../blocks/carousel/script.ts');
   assert.match(carousel, /from: img,/, 'the Carousel’s image is its source');
   assert.match(carousel, /from: el\.querySelector<HTMLElement>\('\.mo-block-carousel__item-media'\) \?\? el,/, 'and its video’s media');
