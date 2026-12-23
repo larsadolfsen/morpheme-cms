@@ -157,6 +157,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/buttons/fields`
 - `@morphemecms/cms/src/standard/cards/view`
 - `@morphemecms/cms/src/standard/cards/load`
+- `@morphemecms/cms/src/standard/cards/filter.mjs`
 - `@morphemecms/cms/src/standard/carousel/view`
 - `@morphemecms/cms/src/standard/carousel/load`
 - `@morphemecms/cms/src/standard/checklist/view`
@@ -165,9 +166,6 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/cookies/load`
 - `@morphemecms/cms/src/standard/expand/view`
 - `@morphemecms/cms/src/standard/expand/load`
-- `@morphemecms/cms/src/standard/imagegrid/view`
-- `@morphemecms/cms/src/standard/imagegrid/load`
-- `@morphemecms/cms/src/standard/imagegrid/filter.mjs`
 - `@morphemecms/cms/src/standard/list/view`
 - `@morphemecms/cms/src/standard/list/load`
 - `@morphemecms/cms/src/standard/list/leading`

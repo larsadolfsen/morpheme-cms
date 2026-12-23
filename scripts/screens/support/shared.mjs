@@ -448,10 +448,7 @@ export const inlineBlocks = [
   { name: 'tickets', hint: 'Rows with a heading and a text, typed where they stand.', add: 'Add ticket' },
 ].filter((b) => b.name !== 'tickets' || existsSync(join(ROOT, 'src/apps/inline-example')));
 
-export const liveLists = [
-  { name: 'posts', hint: 'Help people find a blog post.', items: '.mo-block-posts__in-text li' },
-  { name: 'imagegrid', hint: 'Show images from Files in a grid.', items: '.mo-block-imagegrid__grid li' },
-];
+export const liveLists = [{ name: 'posts', hint: 'Help people find a blog post.', items: '.mo-block-posts__in-text li' }];
 
 export const inlineSingles = [{ name: 'video', hint: 'Play a video from YouTube or Vimeo.', field: 'title', text: 'My film', slot: false }];
 
