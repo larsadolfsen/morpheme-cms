@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
 import { columnSpanField } from '../columnSpan';
+import { dynamicFields, whenStatic } from '../dynamicFields';
 import { example } from './shared';
 
 const imageInUse = { field: 'media', is: ['image'], or: { field: 'itemType', is: ['ImageObject'] } };
@@ -77,6 +78,7 @@ export default defineBlock({
       only: { field: 'media', is: ['image'] },
       options: FORMATS.map((f) => ({ label: f, value: f })),
     },
+    ...dynamicFields,
     {
       name: 'items',
       label: t.blocks.cards.items,
@@ -84,6 +86,7 @@ export default defineBlock({
       type: 'list',
       summary: 'title',
       required: true,
+      only: whenStatic,
       fields: [
         { ...iconColorField, only: { field: 'media', is: ['icon'] } },
         {
