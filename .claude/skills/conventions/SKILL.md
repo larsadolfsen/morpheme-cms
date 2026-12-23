@@ -28,7 +28,7 @@ description: Use before you open a pull request, and when you review one - "conv
 | No explanatory comments, migrations or shims | `CLAUDE.md`, "Code" | **gap** |
 | The version is unchanged and the changeset is `patch` or empty | `CLAUDE.md`, "Pull requests" | CI checks that a changeset exists; **gap:** `patch` and the version |
 | A component's test page goes in the demo build only, in the pull request that changes the component | `CLAUDE.md`, "Order of work" | `scripts/check-test-page.mjs` covers the core test page only; **gap** for the rest |
-| Public pages (`docs/`, `llms.txt`) hold no Material 3 deviation and no editor spec | skills `docs`, `material-3` and `editor` | **gap** |
+| Public pages (`docs/`, `llms.txt`) call nothing a Material 3 deviation and hold no editor spec | skills `docs`, `material-3` and `editor` | **gap** |
 | A change to data, components, themes, apps or the CLI updates its morpheme.dev page | `CLAUDE.md`, "Pull requests" | **gap** |
 
 ## Before you open the pull request

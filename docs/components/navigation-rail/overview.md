@@ -35,7 +35,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 
 ## Nesting and tabs
 
-The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per breakpoint, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane).
+The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs, so a site with many pages, like documentation, can split its menu into sections. Both can differ per breakpoint, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane).
 
 | Setting | Values | What the rail shows |
 | :--- | :--- | :--- |

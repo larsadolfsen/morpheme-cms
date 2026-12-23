@@ -5,7 +5,7 @@ What a card's markup and keys do for people who use a screen reader, a keyboard,
 ## Guarantees
 
 - **Name:** the heading right above the block names the list of cards, with `aria-labelledby`. The block doesn't store a name of its own
-- **Actionable card:** a card with a `url` has the link role. It's one tab stop, and Enter follows the link
+- **Actionable card:** a card with a `url` has the link role. It's one tab stop, Enter follows the link, and Space scrolls the page: a native link keeps the browser's and the screen reader's own behavior
 - **Non-actionable card:** a card without a `url` or a `text` is purely a container, so it has no role and isn't a tab stop. Every button in it is a tab stop, in order
 - **Detail view:** a card with a `text` has the link role, with `aria-haspopup="dialog"`. It's one tab stop, and Enter opens the detail view. Without JavaScript it follows the link to the entry's `url`
 - **Detail dialog:** the dialog is modal and named by its headline. Escape closes it, and focus returns to the card. The browser makes the page behind it inert

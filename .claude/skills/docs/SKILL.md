@@ -71,6 +71,6 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Describe how the CMS works or should work, never one site's content.
 - A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
-- Check every page against the live m3.material.io tabs. Record each departure, with its reason, in `.claude/skills/material-3/deviations.md`, never on morpheme.dev: Morpheme builds on Material 3, but its design is its own. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
+- Check every page against the live m3.material.io tabs. Where Morpheme works differently, which needs the owner's yes, describe how it works in the page's own sections, with the reason in a few words, and never call it a deviation. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
 - Morpheme follows Material 3 only. Never compare a component with Material 2.
 - End every page with `## What's missing`, what the page doesn't specify yet, and `## Open questions`, what isn't decided yet, each written as a plain question. Write `None.` under a heading with nothing in it.

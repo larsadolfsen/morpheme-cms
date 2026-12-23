@@ -39,7 +39,7 @@ Every decision follows the source for its area below. A deviation from a source 
 
 | Area | Source |
 | :--- | :--- |
-| Product facts: data model, components, themes, apps | morpheme.dev, the Markdown in `docs/` (skill `docs`). The docs are the source of truth: where the code differs, the code gets fixed. To change a page I have seen, discuss it with me first, with the reason. They never hold a Material 3 deviation (skill `material-3`) or the editor's spec (skill `editor`) |
+| Product facts: data model, components, themes, apps | morpheme.dev, the Markdown in `docs/` (skill `docs`). The docs are the source of truth: where the code differs, the code gets fixed. To change a page I have seen, discuss it with me first, with the reason. They describe how Morpheme works, also where that differs from Material 3, and never call it a deviation (skill `material-3`). They never hold the editor's spec (skill `editor`) |
 | Components, UI, CSS and token names | Material 3, Expressive where a component has an Expressive version. Names are Material 3's with the `mo` prefix: `md.comp.x` becomes `--mo-comp-x` |
 | How code is built: HTML, CSS, client-side JavaScript, performance and security | Google's [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) (skill `modern-web-guidance`) |
 | Data names: content, component data, APIs | [schema.org](https://schema.org), typed with `schema-dts` (type imports only). Where it has no name, use its lowerCamelCase style and note the choice in the pull request |
