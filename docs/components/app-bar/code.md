@@ -11,7 +11,7 @@ Its names in the markup and the theme:
 | Class | `mo-app-bar` |
 | Variant classes | Small app bar: `mo-app-bar--small`<br>Medium flexible app bar: `mo-app-bar--medium-flexible`<br>Large flexible app bar: `mo-app-bar--large-flexible` |
 | Center alignment | Left: none<br>Center: `mo-app-bar--center-aligned`<br>Right: `mo-app-bar--trailing-aligned` |
-| Parts | `mo-app-bar__leading`, `mo-app-bar__center`, `mo-app-bar__trailing`, `mo-app-bar__headline`, `mo-app-bar__progress` |
+| Parts | `mo-app-bar__leading`, `mo-app-bar__center`, `mo-app-bar__trailing`, `mo-app-bar__headline-group`, `mo-app-bar__headline`, `mo-app-bar__subtitle`, `mo-app-bar__progress` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*`, `--mo-comp-app-bar-small-*`, `--mo-comp-app-bar-medium-flexible-*`, `--mo-comp-app-bar-large-flexible-*` |
 
 ## Markup
@@ -42,16 +42,20 @@ The header is one `header` element, so it's the page's banner landmark, with one
 </header>
 ```
 
+The `header` element draws no box of its own, with `display: contents`, so a sticky bar stays at the top for the whole page and not only while the header is in view. Sticky bars stack, each under the one above.
+
 An app bar with a `containerColor` takes that color and its content color from [Color pairs](../../develop/data-model.md#color-pairs), and keeps them on scroll.
 
 While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. The bar keeps the progress indicator's Material 3 colors: the active indicator is primary and the track is secondary container.
 
 ```html
-<header class="mo-app-bar mo-app-bar--small">
-  <div class="mo-app-bar__leading">
-    <span class="mo-app-bar__headline">Pricing</span>
+<header>
+  <div class="mo-app-bar mo-app-bar--small">
+    <div class="mo-app-bar__leading">
+      <span class="mo-app-bar__headline">Pricing</span>
+    </div>
+    <progress class="mo-progress-indicator mo-progress-indicator--linear mo-app-bar__progress" aria-label="Publishing your changes to the website"></progress>
   </div>
-  <progress class="mo-progress-indicator mo-progress-indicator--linear mo-app-bar__progress" aria-label="Publishing your changes to the website"></progress>
 </header>
 ```
 

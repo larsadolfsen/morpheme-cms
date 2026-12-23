@@ -12,7 +12,7 @@ The Menu block shows one of your menus as a row of tabs in the header, with drop
 
 | Part | Value |
 | :--- | :--- |
-| Kind | An `ItemList` that reads a menu. It never changes into another block |
+| Kind | Special: an `ItemList` that reads a menu. It never changes into another block |
 | Insert menu | **Menu** |
 | Components | [Tabs](../../../components/tabs/overview.md), and [Menu](../../../components/menu/overview.md) for drop-downs |
 | `componentType` | `MenuTabs` |

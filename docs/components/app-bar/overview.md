@@ -5,7 +5,7 @@ A header is one or more app bars, each with a left, center, and right area that 
 - Build a header from as many app bars as you want
 - Each app bar has three areas: left, center, and right
 - Each app bar has its own size, scroll behavior, and background color
-- Three variants: small, medium flexible, large flexible. A search app bar is a small app bar with Search in the center
+- Sizes: small, medium flexible, and large flexible. A search app bar is a small app bar with Search in the center
 - Make several headers, with one default and a choice for each page
 
 ## Header, app bar, and blocks
@@ -49,6 +49,7 @@ Each app bar in a header picks its own variant. You can start a header from a re
 | Right area | `trailing` | Blocks at the end of the bar |
 
 - **Names:** the data uses Material 3's `leading` and `trailing`, so in a right-to-left language the left area is on the right. The editor calls them **Left**, **Center**, and **Right**
+- **In every theme:** a theme changes how the areas look, and keeps all three
 - **Center fills:** the center takes the space the sides don't use, so an app bar with only a center spans the whole bar
 - **Alignment:** `centerAlignment` puts the center's blocks to the left, in the center, or to the right. Centered means the middle of the page, not of the space between the sides. When a side is too wide for that, the center moves over instead of covering it
 - **Menu button:** made by the site, not a block. It sits in the first app bar, at the left or the right, as the menu's [`openFrom`](../navigation-rail/data.md#global) says
@@ -68,13 +69,13 @@ Each block names the areas it may go in:
 
 - **App blocks:** a block from an app may go in an app bar when it [names the header](../../develop/blocks.md#where-a-block-may-go), in the areas it names
 - **Side blocks:** a [navigation rail or sidebar](../navigation-rail/data.md) block goes in the header's text, not in an app bar, and shows at the side of the page
-- **No limit:** an area takes any number of blocks, so the design is yours. Material 3 advises one action at the end of an app bar, two if necessary
+- **No limit:** an area takes any number of blocks, so the design is yours
 - **Any breakpoint:** you can hide any block, or a whole app bar, from any [breakpoint](data.md#breakpoints) up
 
 ## Several headers
 
 - **One default:** every page shows the site's default header, unless the page or its layout picks another. See [Which header a page shows](data.md#which-header-a-page-shows)
-- **Reused, not copied:** a header is a template from the start. A page points to it, so a change shows on every page that uses it
+- **Reused, not copied:** a page points to its header, so a change to a header shows on every page that uses it
 - **One page only:** to change a header for one page, copy the header, change the copy, and pick it on that page
 
 ## Color
@@ -89,7 +90,7 @@ An app bar takes the page's surface color, and takes the on-scroll container col
 
 Each app bar has its own `scrollBehavior`, so a notice can scroll away while the menu bar under it stays at the top:
 
-- **Sticky:** the default. A sticky bar, also called a pinned bar, stays at the top of the window while the page scrolls
+- **Sticky:** the default. A sticky bar, also called a pinned bar, stays at the top of the window while the page scrolls. Several sticky bars stack, each under the one above
 - **Hide on scroll:** `HideOnScroll` hides the bar when the visitor scrolls down and shows it again when they scroll up, which gives the content more room. In a browser that can't tell the scroll direction from CSS, the bar stays in place
 - **Static:** `Static` lets the bar scroll away with the page
 - **Per breakpoint:** `breakpoints` can set another behavior from a larger window up, like a sticky bar on compact and a static one from expanded

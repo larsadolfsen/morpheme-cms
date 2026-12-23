@@ -75,7 +75,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 - **Same on every type:** a post and an app's content type, like a recipe, keep their text in `text` too
 - **Template:** `::template{#u7r2}` places a copy of a [template](templates.md), a group of blocks saved to reuse. The `@id` is the copy's, and the copy names the template. Same directive syntax as `::block`
 - **Same on the header, footer, and supporting pane:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
-- **Blocks in an app bar:** the header's blocks are [app bars](../components/app-bar/data.md#app-bar), and each keeps its own blocks in `leading`, `center`, and `trailing`, written the same way. It's one level: those blocks place none
+- **Blocks in an app bar:** the header's blocks are [app bars](../components/app-bar/data.md#app-bar) and a navigation rail or sidebar block. Each app bar keeps its own blocks in `leading`, `center`, and `trailing`, written the same way. It's one level: those blocks place none
 
 ## Blocks
 
