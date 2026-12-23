@@ -11,7 +11,7 @@ import { Fields, type FieldContext } from './editor/blocks/fields/context';
 import { useWrongField, WrongField } from './editor/blocks/fields/wrongField';
 import { CreateFab } from './editor/components/CreateFab';
 import { DataFileFields } from './DataFileFields';
-import { dataOf, fieldsOf, valuesOf } from './editor/data/files/dataFileValues';
+import { fieldsOf, valuesOf } from './editor/data/files/dataFileValues';
 import SectionsField from './SectionsField';
 import { notOffered, withPageBlocks } from './editor/data/blocks/registry';
 import { creditedIn, shownAt, useUploads } from './images';
@@ -115,7 +115,7 @@ function Form({
 
   async function save() {
     if (wrongField.stop(problemAt(fields, values))) return;
-    let data = dataOf(fields, values);
+    let data: unknown = clean(fields, values);
     if (collection.kind === 'folder' && collection.fresh) delete (data as Record<string, unknown>)[collection.fresh.field];
     let path = base.path;
     if (isNew) {

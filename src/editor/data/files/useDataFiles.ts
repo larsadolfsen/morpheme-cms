@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { DataFile, FilesCollection } from '../../../schema';
 import { ConflictError, type RepoFile } from '../save/github';
-import { problemAt } from '../save/check';
+import { clean, problemAt } from '../save/check';
 import { useWrongField, type Wrong } from '../../blocks/fields/wrongField';
-import { dataFileIn, dataOf, fieldsOf, valuesOf } from './dataFileValues';
+import { dataFileIn, fieldsOf, valuesOf } from './dataFileValues';
 import { asWritten } from '../settings/site';
 import { changesText, lower, savedText } from '../save/deploy';
 import type { Env } from '../../shell/App';
@@ -37,7 +37,7 @@ export function useDataFiles(env: Env, parts: DataFilePart[], onWrong?: (i: numb
       }
     }
     const texts = changed
-      .map((i) => ({ i, text: `${JSON.stringify(dataOf(fieldsOf(parts[i].dataFile), values[i]), null, 2)}\n` }))
+      .map((i) => ({ i, text: `${JSON.stringify(clean(fieldsOf(parts[i].dataFile), values[i]), null, 2)}\n` }))
       .filter(({ i, text }) => text !== bases[i].text);
     if (!texts.length) {
       notify({ text: t.forms.nothingToSave });

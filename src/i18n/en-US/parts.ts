@@ -562,7 +562,7 @@ export const parts = {
       drawerSections: ['Mail', 'Account'],
       drawerItems: ['Inbox', 'Messages', 'Favorites', 'Trash', 'Profile'],
       drawerBack: ['Main menu'],
-      tabs: 'Tabs in a row: only the text, as under the bar, or primary with an icon and secondary, with a line under the open one. To swipe sideways or across the whole width.',
+      tabs: 'Tabs in a row: only the text, or primary with an icon and secondary, with a line under the open one. To swipe sideways or across the whole width.',
       views: ['Overview', 'Prices', 'Reviews', 'Contact', 'Map', 'Videos'],
       viewList: 'Views',
       fab: "The screen's main action in a large button: only the icon, or the icon and the text, in 3 sizes and 6 colors.",
