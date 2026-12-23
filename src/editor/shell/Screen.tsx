@@ -1,7 +1,10 @@
 import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../../i18n';
-import { MenuButton, useAtLeast, useMenuLayout, type TabChoice } from '../../ui';
+import { MenuButton } from '../components/MenuButton';
+import { useAtLeast } from '../hooks/useAtLeast';
+import { useMenuLayout } from '../hooks/useMenuLayout';
+import type { TabChoice } from '../components/TabChoice';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { ScreenAppBar } from './ScreenAppBar';

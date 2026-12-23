@@ -1,20 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
-import {
-  ActionSheet,
-  Choice,
-  Filters,
-  Preview,
-  SearchRow,
-  BottomSheet,
-  SheetActions,
-  SheetBody,
-  SheetTitle,
-  EmptyNote,
-  ProblemNote,
-  SheetList,
-  atLeastNow,
-  listClass,
-} from './ui';
+import { ActionSheet } from './editor/components/ActionSheet';
+import { Choice, Filters, SearchRow, EmptyNote, ProblemNote, listClass } from './ui';
+import { Preview } from './editor/components/Preview';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetActions } from './editor/components/SheetActions';
+import { SheetBody } from './editor/components/SheetBody';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { SheetList } from './editor/components/SheetList';
+import { atLeastNow } from './editor/components/atLeastNow';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { ScreenAppBar } from './editor/shell/ScreenAppBar';

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Screen from './editor/shell/Screen';
-import { listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote } from './ui';
+import { listClass, EmptyNote, ProblemNote } from './ui';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { SheetBody } from './editor/components/SheetBody';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';

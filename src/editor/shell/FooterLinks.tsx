@@ -1,6 +1,6 @@
 import { t } from '../../i18n';
 import { SiteBadge } from '../../themeUi';
-import { ArrowLink } from '../../ui';
+import { ArrowLink } from '../components/ArrowLink';
 import { FOOTER_LINKS, isExternal, visibleLinks } from '../../../lib/footerLinks.mjs';
 import type { ServiceState } from '../../../lib/serviceStatus.mjs';
 

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { siteShell, documentHtml, PREVIEW_WIDTH } from './pagePreview';
-import { EmptyNote, FieldGroup, FormField, PageFrame } from './ui';
+import { EmptyNote } from './ui';
+import { FieldGroup } from './editor/components/FieldGroup';
+import { FormField } from './editor/components/FormField';
+import { PageFrame } from './editor/components/PageFrame';
 import { t } from './i18n';
 
 const SETTLE = 250;

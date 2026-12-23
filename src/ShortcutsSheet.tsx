@@ -12,7 +12,9 @@ import {
 } from './editor/shell/shortcutsOpen';
 import { shortcutText } from './editor/shell/shortcuts';
 import { t } from './i18n';
-import { BottomSheet, SheetList, SheetTitle } from './ui';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetList } from './editor/components/SheetList';
+import { SheetTitle } from './editor/components/SheetTitle';
 import { ListItem } from '@theme/ui/List';
 
 const SEARCH_KEY = 'Mod+K';

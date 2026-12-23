@@ -6,7 +6,8 @@ import { entriesOf } from '../data/dashboard/entries.mjs';
 import { keepStored, readStored } from '../data/dashboard/startStorage';
 import type { RepoFile } from '../data/save/github';
 import { SiteCard } from '../../themeUi';
-import { CloseButton, segmentedListClass } from '../../ui';
+import { CloseButton } from '../components/CloseButton';
+import { segmentedListClass } from '../../ui';
 import { ListItem } from '@theme/ui/List';
 
 export const FIRST_RUN_CLOSED = 'editor-first-run-closed';

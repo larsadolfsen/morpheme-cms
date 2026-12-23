@@ -5,19 +5,17 @@ import { companyParts, groups, icons } from '../data/settings/site';
 import { AccountRow } from '../../AccountRow';
 import { t } from '../../i18n';
 import { useMenuOpen } from './menuOpen';
-import {
-  MainDrawer,
-  MainDrawerBack,
-  MainDrawerFold,
-  MainDrawerItem,
-  MainDrawerLevel,
-  MainDrawerSection,
-  MainDrawerSectionItem,
-  MainDrawerSubitem,
-  MainRailItem,
-  MainRailSectionItem,
-  useMenuLayout,
-} from '../../ui';
+import { MainDrawer } from '../components/MainDrawer';
+import { MainDrawerBack } from '../components/MainDrawerBack';
+import { MainDrawerFold } from '../components/MainDrawerFold';
+import { MainDrawerItem } from '../components/MainDrawerItem';
+import { MainDrawerLevel } from '../components/MainDrawerLevel';
+import { MainDrawerSection } from '../components/MainDrawerSection';
+import { MainDrawerSectionItem } from '../components/MainDrawerSectionItem';
+import { MainDrawerSubitem } from '../components/MainDrawerSubitem';
+import { MainRailItem } from '../components/MainRailItem';
+import { MainRailSectionItem } from '../components/MainRailSectionItem';
+import { useMenuLayout } from '../hooks/useMenuLayout';
 import type { RepoFile, Viewer } from '../data/save/github';
 import { materialIcon } from '../../icon';
 

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Glyph, Icon } from './icon';
 import { t } from './i18n';
-import { SlotButton } from './ui';
+import { SlotButton } from './editor/components/SlotButton';
 import { SiteButton } from './themeUi';
 import { addAt, isEmptyRow, itemsFromPaste, removeAt, setField } from './inlineRows.mjs';
 

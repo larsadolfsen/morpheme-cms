@@ -7,7 +7,8 @@ import type { Env } from './editor/shell/App';
 import { preview as blockPreview } from './editor/data/blocks/registry';
 import { config, siteOf } from '@site/editor';
 import { parseBlock } from '../lib/blocks.mjs';
-import { FormColumns, Preview } from './ui';
+import { FormColumns } from './editor/components/FormColumns';
+import { Preview } from './editor/components/Preview';
 import { t } from './i18n';
 import type { usePartForm } from './CompanyForm';
 

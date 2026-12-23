@@ -11,34 +11,26 @@ import {
   type ReactNode,
   type ChangeEvent,
 } from 'react';
-import {
-  ArrowLink,
-  ChipField,
-  editorDatePickerTexts,
-  FieldGroup,
-  DateTimeField,
-  FormField,
-  type InField,
-  IconPicker,
-  ImagePick,
-  Label,
-  Group,
-  listClass,
-  MultiChoice,
-  SupportingText,
-  PhoneField,
-  Select,
-  SheetActions,
-  SheetBody,
-  SheetLink,
-  BottomSheet,
-  SheetTitle,
-  ShownValue,
-  subListClass,
-  ProblemNote,
-  type Pickable,
-  atLeastNow,
-} from './ui';
+import { ArrowLink } from './editor/components/ArrowLink';
+import { ChipField } from './editor/components/ChipField';
+import { editorDatePickerTexts, DateTimeField } from './editor/components/DateTimeField';
+import { FieldGroup } from './editor/components/FieldGroup';
+import { FormField } from './editor/components/FormField';
+import type { InField } from './editor/components/InField';
+import { IconPicker } from './editor/components/IconPicker';
+import { ImagePick, Label, Group, listClass, SupportingText, ProblemNote } from './ui';
+import { MultiChoice } from './editor/components/MultiChoice';
+import { PhoneField } from './editor/components/PhoneField';
+import { Select } from './editor/components/Select';
+import { SheetActions } from './editor/components/SheetActions';
+import { SheetBody } from './editor/components/SheetBody';
+import { SheetLink } from './editor/components/SheetLink';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { ShownValue } from './editor/components/ShownValue';
+import { subListClass } from './editor/components/subListClass';
+import type { Pickable } from './editor/components/Pickable';
+import { atLeastNow } from './editor/components/atLeastNow';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import SingleSelectList from '@theme/ui/SingleSelectList';
@@ -87,7 +79,7 @@ import { snackbar } from '../lib/snackbar';
 import { ListItem } from '@theme/ui/List';
 
 export type Option = Pickable & { on?: { everywhere: boolean; pages: string[] }; text?: string; as?: string };
-export type { PageState } from './ui';
+export type { PageState } from './editor/components/PageState';
 
 export const onThePage = (options: Option[], page?: string) =>
   options.filter((o) => !o.on || o.on.everywhere || (!!page && o.on.pages.includes(page)));

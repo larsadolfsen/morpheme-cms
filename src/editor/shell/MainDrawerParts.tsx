@@ -3,16 +3,14 @@ import { icons } from '../data/settings/site';
 import { t } from '../../i18n';
 import { Example } from '../../PartsShown';
 import { AccountRow } from '../../AccountRow';
-import {
-  MainDrawer,
-  MainDrawerBack,
-  MainDrawerFold,
-  MainDrawerItem,
-  MainDrawerLevel,
-  MainDrawerSectionItem,
-  MainDrawerSubitem,
-  MenuButton,
-} from '../../ui';
+import { MainDrawer } from '../components/MainDrawer';
+import { MainDrawerBack } from '../components/MainDrawerBack';
+import { MainDrawerFold } from '../components/MainDrawerFold';
+import { MainDrawerItem } from '../components/MainDrawerItem';
+import { MainDrawerLevel } from '../components/MainDrawerLevel';
+import { MainDrawerSectionItem } from '../components/MainDrawerSectionItem';
+import { MainDrawerSubitem } from '../components/MainDrawerSubitem';
+import { MenuButton } from '../components/MenuButton';
 import Button from '@theme/ui/Button';
 import { materialIcon } from '../../icon';
 

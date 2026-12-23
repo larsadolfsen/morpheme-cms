@@ -1,20 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ask } from './ask';
 import Screen from './editor/shell/Screen';
-import {
-  Choice,
-  EmptyNote,
-  Group,
-  listClass,
-  ProblemNote,
-  SearchRow,
-  SheetBody,
-  SheetTitle,
-  SupportingText,
-  BottomSheet,
-  useKept,
-  atLeastNow,
-} from './ui';
+import { Choice, EmptyNote, Group, listClass, ProblemNote, SearchRow, SupportingText, useKept } from './ui';
+import { SheetBody } from './editor/components/SheetBody';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { atLeastNow } from './editor/components/atLeastNow';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';

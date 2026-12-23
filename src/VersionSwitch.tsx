@@ -1,5 +1,6 @@
 import type { Version } from '../lib/versions.mjs';
-import { Notice, type TabChoice } from './ui';
+import { Notice } from './ui';
+import type { TabChoice } from './editor/components/TabChoice';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import { t } from './i18n';

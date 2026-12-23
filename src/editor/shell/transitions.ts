@@ -5,7 +5,7 @@ import { destinationOf } from '../../../lib/menu.mjs';
 import { moveDirection } from '../../../lib/moves.mjs';
 import { menuPlaceOf, menuTreeOf } from './menuPlace';
 import { collectionsFor } from '../data/settings/site';
-import { atLeastNow } from '../../ui';
+import { atLeastNow } from '../components/atLeastNow';
 import type { RepoFile } from '../data/save/github';
 
 export type Move = 'top-level' | 'forward' | 'backward';

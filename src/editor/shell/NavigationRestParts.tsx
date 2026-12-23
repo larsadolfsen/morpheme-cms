@@ -18,7 +18,8 @@ import {
 import { useState } from 'react';
 import { Example, Part } from '../../PartsShown';
 import { SearchBarButton } from '@theme/ui/Search';
-import { Preview, SupportingText } from '../../ui';
+import { Preview } from '../components/Preview';
+import { SupportingText } from '../../ui';
 import Button from '@theme/ui/Button';
 import { t } from '../../i18n';
 

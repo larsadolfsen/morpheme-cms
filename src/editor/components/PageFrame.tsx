@@ -1,0 +1,40 @@
+import { useRef, useState, useEffect } from 'react';
+
+export function PageFrame({ html, width, title, part }: { html: string; width: number; title: string; part?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [cut, setCut] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new ResizeObserver(([e]) => setSize({ width: e.contentRect.width, height: e.contentRect.height }));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const scale = size.width ? Math.min(1, size.width / width) : 1;
+  const measure = (frame: HTMLIFrameElement) => {
+    const doc = frame.contentDocument;
+    if (doc) doc.documentElement.inert = true;
+    const el = part && doc?.querySelector(part);
+    if (!doc || !el) return;
+    doc.documentElement.style.overflow = 'hidden';
+    const r = el.getBoundingClientRect();
+    setCut({ top: r.top, height: r.height });
+  };
+  const height = part ? (cut ? cut.top + cut.height : width) : size.height / scale;
+  return (
+    <div ref={box} className="mo-editor-block-preview-frame" style={part ? { height: (cut?.height ?? 0) * scale } : undefined}>
+      {size.width > 0 && (
+        <iframe
+          title={title}
+          srcDoc={html}
+          sandbox="allow-same-origin"
+          tabIndex={-1}
+          className="mo-editor-block-preview-iframe"
+          style={{ width, height, top: -(cut?.top ?? 0) * scale, transform: `translateX(-50%) scale(${scale})` }}
+          onLoad={(e) => measure(e.currentTarget)}
+        />
+      )}
+    </div>
+  );
+}

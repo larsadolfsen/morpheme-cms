@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import type { NavigationItem } from './ui';
+import type { NavigationItem } from './editor/components/NavigationItem';
 import { sectionInView, spyLine } from '../lib/section-in-view.mjs';
 import { onlyFirst, withOpen } from '../lib/fold-open.mjs';
 
