@@ -37,7 +37,7 @@ export function useDataFiles(env: Env, parts: DataFilePart[], onWrong?: (i: numb
       }
     }
     const texts = changed
-      .map((i) => ({ i, text: `${JSON.stringify(dataOf(fieldsOf(parts[i].dataFile), values[i], parts[i].dataFile), null, 2)}\n` }))
+      .map((i) => ({ i, text: `${JSON.stringify(dataOf(fieldsOf(parts[i].dataFile), values[i]), null, 2)}\n` }))
       .filter(({ i, text }) => text !== bases[i].text);
     if (!texts.length) {
       notify({ text: t.forms.nothingToSave });

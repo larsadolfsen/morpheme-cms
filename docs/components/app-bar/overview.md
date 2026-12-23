@@ -104,7 +104,7 @@ When the menu's `tabs` is `Header`, the header shows a row of [tabs](../tabs/ove
 
 ## Where it's used
 
-- **Site:** app bars make up the header on every page. The default theme's [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. A site's `mobileNavigation` setting can show the [mobile menu](../tabs/overview.md) as tabs under the header instead
+- **Site:** app bars make up the header on every page. The default theme's [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up.
 - **Editor:** an app bar holds each screen's title and actions
 
 ## Example
@@ -149,4 +149,3 @@ None.
 ## Open questions
 
 - Does a menu's `tabs: Header` still add a row of tabs to the header, now that a Menu block shows menus there?
-- Does the site's `mobileNavigation: tabs` still show the mobile menu under the header, now that a Menu block shows menus there?

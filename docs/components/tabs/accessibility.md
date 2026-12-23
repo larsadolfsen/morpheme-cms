@@ -17,7 +17,7 @@ A block or part built on the tabs keeps these guarantees when it follows these r
 3. Keep every label whole when the row scrolls sideways
 
 ```html
-<nav class="mo-tabs mo-tabs--primary" aria-label="Mobile menu">
+<nav class="mo-tabs mo-tabs--primary" aria-label="Main menu">
   <a href="/menu/" aria-current="page">Menu</a>
   <a href="/contact/">Contact</a>
 </nav>

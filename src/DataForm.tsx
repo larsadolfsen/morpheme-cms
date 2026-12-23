@@ -11,7 +11,7 @@ import { Fields, type FieldContext } from './editor/blocks/fields/context';
 import { useWrongField, WrongField } from './editor/blocks/fields/wrongField';
 import { CreateFab } from './editor/components/CreateFab';
 import { DataFileFields } from './DataFileFields';
-import { dataOf, fieldsOf, listOnly, valuesOf } from './editor/data/files/dataFileValues';
+import { dataOf, fieldsOf, valuesOf } from './editor/data/files/dataFileValues';
 import SectionsField from './SectionsField';
 import { notOffered, withPageBlocks } from './editor/data/blocks/registry';
 import { creditedIn, shownAt, useUploads } from './images';
@@ -115,7 +115,7 @@ function Form({
 
   async function save() {
     if (wrongField.stop(problemAt(fields, values))) return;
-    let data = dataOf(fields, values, dataFile);
+    let data = dataOf(fields, values);
     if (collection.kind === 'folder' && collection.fresh) delete (data as Record<string, unknown>)[collection.fresh.field];
     let path = base.path;
     if (isNew) {
@@ -160,7 +160,7 @@ function Form({
       if (fixed) setSavedAt(new Date());
       const saved = { path, oid: oids[path], text };
       setBase(saved);
-      setValues(listOnly(dataFile) ? { [dataFile!.root!.name]: JSON.parse(text) } : JSON.parse(text));
+      setValues(JSON.parse(text));
       env.onSaved(saved);
       for (const c of recordChanges) if (typeof c.content === 'string') env.onSaved({ path: c.path, oid: oids[c.path], text: c.content });
       notify({ text: savedText(change), kind: 'saved' });

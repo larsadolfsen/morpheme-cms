@@ -41,7 +41,6 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     path: string,
     fields: Parameters<typeof check>[0],
     at?: string,
-    root?: string,
     defaults?: Record<string, unknown>,
     values?: Record<string, unknown>,
     upgrade?: (value: Record<string, unknown>) => Record<string, unknown>,
@@ -55,8 +54,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     } catch {
       return problems.push(`${path}: ${t.app.invalidJson}`);
     }
-    if (root) value = { [root]: value };
-    else if (at) value = { ...defaults, ...((value as Record<string, unknown>)[at] ?? {}) };
+    if (at) value = { ...defaults, ...((value as Record<string, unknown>)[at] ?? {}) };
     else if (values) value = { ...values, ...(value as Record<string, unknown>) };
     if (upgrade) value = upgrade(value as Record<string, unknown>);
     const problem = check(fields, value as Record<string, unknown>);
@@ -64,13 +62,11 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
   };
 
   for (const c of writtenCollections) {
-    if (c.kind === 'files')
-      for (const f of c.files)
-        data(f.file, f.root ? [...f.fields, f.root] : withPageBlocks(f.fields), undefined, f.fields.length ? undefined : f.root?.name);
+    if (c.kind === 'files') for (const f of c.files) data(f.file, f.root ? [...f.fields, f.root] : withPageBlocks(f.fields));
     if (c.kind === 'folder')
       for (const f of files)
         if (f.path.startsWith(`${c.folder}/`) && f.path.endsWith('.json'))
-          data(f.path, c.fields, undefined, undefined, undefined, undefined, c.upgrade && ((v) => c.upgrade!(v, files)));
+          data(f.path, c.fields, undefined, undefined, undefined, c.upgrade && ((v) => c.upgrade!(v, files)));
   }
   for (const part of [
     ...companyParts.flatMap((p) => [p, ...(p.parts ?? [])]),
@@ -79,15 +75,14 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     ...seoParts,
     ...writtenBlockParts,
   ] as Part[])
-    if (part.file && part.fields) data(part.file, part.fields, part.at, undefined, part.defaults, undefined, part.upgrade);
+    if (part.file && part.fields) data(part.file, part.fields, part.at, part.defaults, undefined, part.upgrade);
   data(config.blockSettings, [
     { name: 'off', label: t.app.blocksOff, type: 'list', field: { name: 'type', label: t.app.block, type: 'string' } },
   ]);
   data(config.apps.installed, [
     { name: 'installed', label: t.app.appsInstalled, type: 'list', field: { name: 'id', label: t.app.app, type: 'string' } },
   ]);
-  for (const app of apps)
-    if (app.settings) data(settingsFile(app.id), app.settings.fields, undefined, undefined, undefined, app.settings.values);
+  for (const app of apps) if (app.settings) data(settingsFile(app.id), app.settings.fields, undefined, undefined, app.settings.values);
   for (const id of installedApps(files))
     if (!apps.some((a) => a.id === id)) problems.push(`${config.apps.installed}: ${t.apps.missing(id, appFolder(id))}`);
   for (const app of writtenApps)

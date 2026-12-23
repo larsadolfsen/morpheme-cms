@@ -57,7 +57,7 @@ The mobile menu is a `SiteNavigationElement` global, like the [main menu](../nav
 | `name` | An item | The tab's label instead of the page's name |
 
 - **Built in Globals:** a writer builds it under **Globals › Mobile menu**, picking pages, as for the [main menu](../navigation-rail/data.md#fields)
-- **Always primary tabs:** the mobile menu stores no `componentType`. It sits under the header and holds the main pages, which Material 3 gives primary tabs. Secondary tabs go only below primary tabs
+- **Shown by a Menu block:** a [Menu](../../develop/blocks/menu/overview.md) block shows it, like any menu. The mobile menu stores no `componentType`
 
 ## Tabs block
 

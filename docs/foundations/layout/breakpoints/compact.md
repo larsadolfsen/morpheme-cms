@@ -9,7 +9,7 @@ A compact layout is for windows under 600px wide, and it has one pane
 
 ## Navigation
 
-Use a navigation bar or a modal expanded navigation rail, close to the edge a thumb reaches. A site's menu is a modal expanded rail that opens over the page, and a site's `mobileNavigation` setting can show the mobile menu as tabs under the header instead.
+Use a navigation bar or a modal expanded navigation rail, close to the edge a thumb reaches. A site's menu is a modal expanded rail that opens over the page.
 
 ## Panes
 

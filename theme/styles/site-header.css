@@ -1,5 +1,5 @@
-/* The header and its parts (theme/components/Header.astro, headerParts.ts, MobileNav.astro, MobileMenu.tsx): the bar, its row, the menu's items and
-   the sub-menus that open under them, the menu button, the call to action and the bar of "Mobile menu". They sit in @layer utilities, where the utility
+/* The header and its parts (theme/components/Header.astro, headerParts.ts, MobileMenu.tsx): the bar, its row, the menu's items and
+   the sub-menus that open under them, the menu button and the call to action. They sit in @layer utilities, where the utility
    classes they replace sat, so the cascade does not change: the top app bar's own rules (ui/top-app-bar.css) lose to them, as before.
    Written with Modern Web Guidance's guides css-layout, css and responsive-design: logical properties, `gap`, the breakpoints as literal widths
    (docs/theme-layout-classes.md). A row that crowds out the menu's items gets `data-crowded` from Header.astro's script. */
@@ -89,19 +89,9 @@
     gap: 0.5rem;
     margin-inline-start: 0.25rem;
   }
-  /* The bar of "Mobile menu" under the header, and its row of tabs. */
-  .mo-mobile-nav__list {
-    position: relative;
-    margin-inline: auto;
-    max-inline-size: 72rem;
-    padding-inline: 0.25rem;
-  }
   @media (width >= 37.5rem) {
     .mo-header__cta {
       display: flex;
-    }
-    .mo-mobile-nav__list {
-      padding-inline: 1rem;
     }
   }
   @media (width >= 75rem) {
@@ -112,15 +102,13 @@
     .mo-header__nav {
       display: block;
     }
-    .mo-header__menu,
-    .mo-mobile-nav {
+    .mo-header__menu {
       display: none;
     }
     .mo-header[data-crowded] .mo-header__nav {
       display: none;
     }
-    .mo-header[data-crowded] .mo-header__menu,
-    .mo-header[data-crowded] .mo-mobile-nav {
+    .mo-header[data-crowded] .mo-header__menu {
       display: block;
     }
   }

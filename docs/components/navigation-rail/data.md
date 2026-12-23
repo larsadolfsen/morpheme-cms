@@ -80,7 +80,7 @@ The main menu is a `SiteNavigationElement` global, and each of its items is a `S
 - **Built in Globals:** a writer builds the menu under **Globals › Menu**, picking pages. An item shows its page's name, and the writer can change the label, which stores a `name` of its own
 - **Always current:** a renamed or moved page keeps its menu item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../develop/data-model.md#references)
 
-The mobile menu, the bar of links under the header on a phone, is a second `SiteNavigationElement` with the same fields. [Tabs](../tabs/overview.md) shows it.
+The mobile menu is a second `SiteNavigationElement` with the same fields. A [Menu block](../../develop/blocks/menu/overview.md) shows it as tabs.
 
 ## Read more
 

@@ -52,7 +52,7 @@ See [Backups](backups.md).
 | `footer.json` | The `footer` global: `text` is its text, then the links' heading as a Markdown heading, then a [List](../components/list/data.md) block with the links, placed by `::block{#id}` like on a page |
 | `header.json` | The site's default header, with one small app bar, and `readingProgress` |
 | `contact.json`, `social.json` | The `organization` row: `name`, `telephone`, `email`, `address` (a leading number in the city is the `postalCode`), and `sameAs` from the profiles |
-| `theme.json`, `colors.json`, and `enabled` of the mobile menu | The `site` row: `theme`, `activeColorScheme` (a reference to the scheme below), `name` from the business's name, `publisher`, and `mobileNavigation` as `tabs` when the mobile menu is on, `rail` when it's off. The row keeps its other fields |
+| `theme.json` and `colors.json` | The `site` row: `theme`, `activeColorScheme` (a reference to the scheme below), `name` from the business's name, and `publisher`. The row keeps its other fields |
 | `colors.json` | A `ColorScheme` row that `activeColorScheme` points to: `colorSource`, `variant`, `harmony`, `secondary`, and `tertiary` from `dynamic`, and the saved roles in `colors` |
 
 - **Left out:** `enabled` of the main menu, the footer's contact heading, the header's button, the contact's `role` and `cvr`, the share settings, and in `colors.json` the `contrast`, which is the visitor's setting. The site's language and address are in `src/site/config.ts`, not in a data file, so the site row doesn't get them
