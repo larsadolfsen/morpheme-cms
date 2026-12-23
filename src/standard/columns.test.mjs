@@ -57,6 +57,12 @@ test('Cards has the setting Items per row (columnSpan), the view carries it, and
     /\.mo-block-cards > li \{\s*grid-column: span min\(4, var\(--mo-comp-grid-columns, 4\)\);/,
     'a card is 4 columns by default',
   );
+  for (const file of ['cards.css', 'base.css'])
+    assert.doesNotMatch(
+      read(`${theme}/styles/${file}`),
+      /\.mo-block-cards \{\s*grid-template-columns: repeat\(\d/,
+      `${file}: no fixed count by window width`,
+    );
   const grid = read(`${theme}/styles/tokens/layout/comp/grid.css`);
   for (const [width, all, beside] of [
     ['37.5rem', 8, 4],
