@@ -159,14 +159,14 @@
     background: linear-gradient(to top, var(--mo-comp-theme-scrim-colour), transparent);
   }
   .mo-block-carousel__item-title {
-    font-size: var(--mo-sys-typescale-title-medium-size, 1rem);
-    line-height: var(--mo-sys-typescale-title-medium-line-height, 1.5rem);
-    font-weight: var(--mo-sys-typescale-title-medium-weight, 500);
+    font-size: var(--mo-sys-typescale-title-medium-size);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
+    font-weight: var(--mo-sys-typescale-title-medium-weight);
   }
   .mo-block-carousel__item-subhead,
   .mo-block-carousel__item-text {
-    font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem);
-    line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem);
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
   }
   .mo-block-carousel__item-title,
   .mo-block-carousel__item-subhead,

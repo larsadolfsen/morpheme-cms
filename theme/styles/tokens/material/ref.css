@@ -67,7 +67,7 @@
   --mo-sys-elevation-level4-color: var(--mo-sys-color-surface-container-highest);
   --mo-sys-elevation-level5-color: var(--mo-sys-color-surface-container-highest);
 }
-/* Material's typefaces (the brand and plain typefaces of tokens/base/ref.css), one family for both. */
+/* Material 3's two typefaces (md.ref.typeface.brand and .plain), one family for both. The type scale's fonts read them (`--mo-sys-typescale-*-font`): brand for display, headline and title large, plain for the rest. A theme sets its fonts only through these two. */
 :root {
   --mo-ref-typeface-brand: 'Roboto Variable', Roboto, ui-sans-serif, system-ui, sans-serif;
   --mo-ref-typeface-plain: 'Roboto Variable', Roboto, ui-sans-serif, system-ui, sans-serif;
