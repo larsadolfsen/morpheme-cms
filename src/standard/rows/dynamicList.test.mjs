@@ -26,7 +26,7 @@ test('the switch is over `from`, and `Rows from` shows only while it has a list 
 });
 
 test('the switch is never saved and the form turns it into a list or none', () => {
-  assert.match(read('../../check.ts'), /if \(f\?\.switchFor\) continue;/);
+  assert.match(read('../../editor/data/save/check.ts'), /if \(f\?\.switchFor\) continue;/);
   const form = read('../../fields.tsx');
   assert.match(form, /on \? first : ''/);
   assert.match(read('../../MarkdownEditor.tsx'), /dynamicNames = \['dynamic', 'from'/);
@@ -46,7 +46,7 @@ test('typed rows are set aside, not thrown away, while a list is picked (the liv
   const stub = join(dir, 'stub.mjs');
   writeFileSync(stub, 'export default {}; export const config = {}; export const texts = {}; export const appTexts = {};');
   await build({
-    entryPoints: [fileURLToPath(new URL('../../check.ts', import.meta.url))],
+    entryPoints: [fileURLToPath(new URL('../../editor/data/save/check.ts', import.meta.url))],
     bundle: true,
     format: 'esm',
     platform: 'node',

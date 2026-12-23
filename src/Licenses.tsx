@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SearchRow, SupportingText, useKept } from './ui';
-import { backFrom } from './site';
-import { apps } from './registry';
-import { themes } from './themes';
+import { backFrom } from './editor/data/settings/site';
+import { apps } from './editor/data/blocks/registry';
+import { themes } from './editor/data/store/themes';
 import { byText } from './schema';
 import { PACKAGE } from '../lib/cms-version.mjs';
-import { editionPhotos } from './bundledNotes';
+import { editionPhotos } from './editor/data/save/bundledNotes';
 import { locale, t } from './i18n';
 import {
   CMS_NAME,
@@ -20,7 +20,7 @@ import {
   type LicenseWhere,
   type StoreLicenses,
   type ThirdParty,
-} from './licenseData';
+} from './editor/data/store/licenseData';
 import type { IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';
 

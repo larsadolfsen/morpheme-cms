@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SiteSideSheet, siteSheetLeft, siteStandardSideSheet } from './themeUi';
-import { setPanelOpen } from './sidePanel';
+import { setPanelOpen } from './editor/shell/sidePanel';
 import { t } from './i18n';
 
 export type PaneEntry = {

@@ -1,5 +1,5 @@
 import { useFormPages } from './FormFrame';
-import { useKeepScroll } from './useKeepScroll';
+import { useKeepScroll } from './editor/hooks/useKeepScroll';
 import type { Field, Part } from './schema';
 
 export function useFieldPages(

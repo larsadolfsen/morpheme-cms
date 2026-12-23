@@ -40,7 +40,7 @@ test('every icon of the text toolbar is a Material Symbols file, or one of the t
     );
   }
   for (const name of ['t-small', 't-medium', 't-large', 'h-plain']) {
-    const svg = read(`./icons/text-${name}.svg`);
+    const svg = read(`./editor/components/icons/text-${name}.svg`);
     assert.match(svg, /viewBox="0 0 256 256"/);
     assert.doesNotMatch(svg, /#[0-9a-f]{3,8}\b|fill="(?!currentColor|none)/i);
   }

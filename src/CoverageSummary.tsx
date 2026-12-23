@@ -1,4 +1,4 @@
-import { themeCoverage } from './coverage';
+import { themeCoverage } from './editor/data/lists/coverage';
 import { t } from './i18n';
 
 export function CoverageSummary() {

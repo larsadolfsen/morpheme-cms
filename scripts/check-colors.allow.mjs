@@ -63,7 +63,7 @@ export const allow = [
   },
   {
     kind: 'fixed-colour',
-    file: /favicon\.svg$|^src\/examples\.ts$/,
+    file: /favicon\.svg$|^src\/editor\/screens\/developer\/examples\.ts$/,
     line: any,
     reason: 'the brand mark and the example image are images, not themed parts',
   },

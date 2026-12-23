@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
-import Screen from './Screen';
-import { busyFor } from './busyAction.mjs';
+import Screen from './editor/shell/Screen';
+import { busyFor } from './editor/data/save/busyAction.mjs';
 import { EmptyNote, Group, SupportingText, segmentedListClass } from './ui';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import Button from '@theme/ui/Button';
-import { ringScoreOf, statementOf } from './themeAccessibility.mjs';
+import { ringScoreOf, statementOf } from './editor/data/store/themeAccessibility.mjs';
 import ScoreRing from './editor/components/ScoreRing';
-import { ConflictError, type RepoFile } from './github';
-import type { Env } from './App';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
+import type { Env } from './editor/shell/App';
 import { ask } from './ask';
 import { config } from '@site/editor';
-import { iconPacks, packOfTheme } from './iconPacks';
-import { theme, themes, type ThemeInfo } from './themes';
+import { iconPacks, packOfTheme } from './editor/data/store/iconPacks';
+import { theme, themes, type ThemeInfo } from './editor/data/store/themes';
 import {
   changedFiles,
   newer,
@@ -26,7 +26,7 @@ import {
 import { askUpdate, DeveloperRow } from './AppList';
 import { StoreLicenseRows } from './Licenses';
 import { siteT, t } from './i18n';
-import { kindAndName } from './deploy';
+import { kindAndName } from './editor/data/save/deploy';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { ListItem } from '@theme/ui/List';
 

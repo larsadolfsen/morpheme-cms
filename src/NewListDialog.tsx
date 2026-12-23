@@ -5,12 +5,12 @@ import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { usePane } from './PaneHost';
-import type { RepoFile } from './github';
+import type { RepoFile } from './editor/data/save/github';
 import { t } from './i18n';
-import { collectionsFor } from './site';
+import { collectionsFor } from './editor/data/settings/site';
 import { DEFINITION_VERSION, idOf } from '../lib/ownList.mjs';
 import { definitionText } from '../lib/ownListEdit.mjs';
-import { editListDraft, listDraftIds } from './listDraft';
+import { editListDraft, listDraftIds } from './editor/data/lists/listDraft';
 
 export default function NewListDialog({ files, open, onClose }: { files: RepoFile[]; open: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);

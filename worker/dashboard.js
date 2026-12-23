@@ -1,4 +1,4 @@
-import { validDashboard } from '../src/dashboard.mjs';
+import { validDashboard } from '../src/editor/data/dashboard/dashboard.mjs';
 import { json } from './not-found.js';
 import { access } from './session.js';
 

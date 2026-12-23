@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { EmptyNote } from './ui';
-import type { Env } from './App';
+import type { Env } from './editor/shell/App';
 import { StoreConnectNotice } from './StoreConnectNotice';
-import { connection, type StoreConnection } from './storeConnection';
+import { connection, type StoreConnection } from './editor/data/store/storeConnection';
 import { t } from './i18n';
 
 export function StoreRound({ children }: { children: (again: () => void) => ReactNode }) {

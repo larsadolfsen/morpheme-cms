@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const dir = new URL('.', import.meta.url);
-const files = readdirSync(dir).filter((f) => /\.(tsx?|mjs)$/.test(f) && !f.endsWith('.test.mjs'));
+const files = readdirSync(dir, { recursive: true }).filter((f) => /\.(tsx?|mjs)$/.test(f) && !f.endsWith('.test.mjs'));
 
 test('no sheet draws its rows with optionClass or the menu item class', () => {
   for (const f of files) {

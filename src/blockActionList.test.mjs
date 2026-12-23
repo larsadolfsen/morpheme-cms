@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const { blockActionsOf, blockCtx } = await import('./blockActionList.ts');
-const { createRegistry } = await import('./actions.ts');
+const { createRegistry } = await import('./editor/data/settings/actions.ts');
 
 const ORDER = [
   'change-image',

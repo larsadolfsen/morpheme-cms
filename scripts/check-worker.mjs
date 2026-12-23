@@ -13,7 +13,7 @@ const ROOT = `${process.cwd()}/`;
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const WORK = mkdtempSync(join(tmpdir(), 'check-worker-'));
 await build({
-  entryPoints: [join(SRC, 'r2Caching.ts')],
+  entryPoints: [join(SRC, 'editor/data/save/r2Caching.ts')],
   bundle: true,
   format: 'esm',
   platform: 'neutral',
@@ -291,7 +291,7 @@ globalThis.fetch = async (input, init = {}) => {
 
 const bundle = join(WORK, 'github.mjs');
 await build({
-  entryPoints: [join(SRC, 'github.ts')],
+  entryPoints: [join(SRC, 'editor/data/save/github.ts')],
   bundle: true,
   format: 'esm',
   platform: 'neutral',

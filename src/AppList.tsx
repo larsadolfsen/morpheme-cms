@@ -1,18 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass, type TabChoice } from './ui';
 import Button from '@theme/ui/Button';
 import { pagesWith } from './BlockSettings';
-import { ConflictError, type Change, type RepoFile } from './github';
-import { cookieChanges, inCookieList } from './cookieList';
-import type { Env } from './App';
+import { ConflictError, type Change, type RepoFile } from './editor/data/save/github';
+import { cookieChanges, inCookieList } from './editor/data/lists/cookieList';
+import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
-import { filterByRole, mcpOf, serviceOf } from './sectionChoice.mjs';
+import { filterByRole, mcpOf, serviceOf } from './editor/data/store/sectionChoice.mjs';
 import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
@@ -33,8 +33,8 @@ import {
   type StoreAdd,
   type StoreRecord,
 } from './store';
-import { apps, siteBlocks } from './registry';
-import { asWritten, backFrom, collections, companyParts, partScreens } from './site';
+import { apps, siteBlocks } from './editor/data/blocks/registry';
+import { asWritten, backFrom, collections, companyParts, partScreens } from './editor/data/settings/site';
 import { byText, slugify, type Part } from './schema';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
@@ -43,18 +43,18 @@ import { siteT, siteText, t } from './i18n';
 import { OwnerLicenses, StoreLicenseRows } from './Licenses';
 import { StoreNotice, StoreRound, useStoreConnected, useStoreKey } from './StoreStatus';
 import StoreSections from './StoreSections';
-import type { Section } from './sectionChoice.mjs';
+import type { Section } from './editor/data/store/sectionChoice.mjs';
 import { StoreSearchRow, useStateFilter } from './StoreSearchRow';
-import { sortChoice, useSort } from './storeSort';
-import { told } from './notificationData';
-import { kindAndName } from './deploy';
+import { sortChoice, useSort } from './editor/data/store/storeSort';
+import { told } from './editor/data/notifications/notificationData';
+import { kindAndName } from './editor/data/save/deploy';
 import AppInfoTab from './AppInfoTab';
 import AppAdds from './AppAdds';
 import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
 import AppEnabledSwitch from './AppEnabledSwitch';
 import { INFO_KEY } from '../lib/appRoute.mjs';
-import { busyFor } from './busyAction.mjs';
+import { busyFor } from './editor/data/save/busyAction.mjs';
 import { ListItem } from '@theme/ui/List';
 
 export const appHref = (app: SiteApp) => `#apps/${app.id}`;

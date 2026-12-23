@@ -1,8 +1,8 @@
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { CMS_ROUTE } from './CmsPage';
 import { ReleaseNotes } from './ReleaseNotes';
 import { ArrowLink, EmptyNote, Group } from './ui';
-import { runningLine, runningNotes } from './bundledNotes';
+import { runningLine, runningNotes } from './editor/data/save/bundledNotes';
 import { versionLines } from '../lib/releaseNotes.mjs';
 import { t } from './i18n';
 import { materialIcon } from './icon';

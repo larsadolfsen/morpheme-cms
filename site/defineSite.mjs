@@ -12,7 +12,7 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  * @property {string} domain The site's own domain: a link written with it is a link within the site. The site is at
  *   https://<domain>/ (Astro's `site`, the structured data), and measures only there and at www.<domain> (site/tracking.ts).
  * @property {string} siteDescription What search engines show of the site when a page has no description of its own.
- * @property {{ owner: string; name: string; branch: string }} repo Where a save goes: one commit on this branch (src/github.ts).
+ * @property {{ owner: string; name: string; branch: string }} repo Where a save goes: one commit on this branch (src/editor/data/save/github.ts).
  * @property {{ content?: string; fallback?: string }} [storage] Which storage providers keep the content (docs/develop/data.md,
  *   "Storage providers"): `content` is `'d1'`, `'sqlite'` or `'github'` (or a storage app's id), and `fallback` is `'github'` or
  *   nothing. Default: `'d1'`, with GitHub as its fallback. A site with two database providers fails its check.
@@ -42,7 +42,7 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  *   saved under a new name), by name (samePicture in site/images.mjs).
  * @property {{ rules: string; map: string }} siteRedirects The site's other redirects: rules ("<from> <to> 301", one to a
  *   line) and the Worker's map (`{ ids, paths }`, worker/index.js), shown and changed with the editor's own under
- *   "Redirects" (src/redirectData.ts).
+ *   "Redirects" (src/editor/data/lists/redirectData.ts).
  * @property {string} logo The address of the site's logo in the structured data (the business's `logo`,
  *   site/schema.ts), a path on the site ("/logo.svg").
  * @property {{ categories?: string[] } | null} releasePosts Whether each new version of the CMS on npm's `latest` gets a blog

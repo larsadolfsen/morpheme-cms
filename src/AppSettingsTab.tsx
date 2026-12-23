@@ -3,10 +3,10 @@ import Button from '@theme/ui/Button';
 import AppAdds from './AppAdds';
 import AppConnection from './AppConnection';
 import AppNotificationSwitches from './AppNotificationSwitches';
-import type { RepoFile } from './github';
-import type { Env } from './App';
+import type { RepoFile } from './editor/data/save/github';
+import type { Env } from './editor/shell/App';
 import type { SiteApp } from './apps';
-import { appType } from './notificationData';
+import { appType } from './editor/data/notifications/notificationData';
 import { siteText, t } from './i18n';
 
 export default function AppSettingsTab({

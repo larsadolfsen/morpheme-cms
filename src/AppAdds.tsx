@@ -3,10 +3,10 @@ import { BlockSwitch, blockSwitchTexts, KindSwitch, kindSwitchTexts, pagesWith, 
 import { BottomSheet, Group, ArrowLink, listClass, SheetBody, SupportingText, SheetTitle, atLeastNow } from './ui';
 import Switch from '@theme/ui/Switch';
 import { usePane } from './PaneHost';
-import type { RepoFile } from './github';
-import type { Env } from './App';
+import type { RepoFile } from './editor/data/save/github';
+import type { Env } from './editor/shell/App';
 import { kindKey, type SiteApp } from './apps';
-import { offBlocks, siteBlocks } from './registry';
+import { offBlocks, siteBlocks } from './editor/data/blocks/registry';
 import { t } from './i18n';
 import { entriesOf, kindsOf, listsOf } from './AppList';
 import { ListItem } from '@theme/ui/List';

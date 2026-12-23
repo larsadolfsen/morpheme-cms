@@ -287,7 +287,7 @@ test('a size around a colour is written with the colour around the size', async 
 });
 
 test('a size chosen in a list sizes the touched items and keeps the list; medium takes it away', async () => {
-  const { sizeListText } = await import('./listSize.mjs');
+  const { sizeListText } = await import('./editor/data/lists/listSize.mjs');
   const editor = await makeEditor(document.createElement('div'), '- a\n- b\n  - c\n- d\n').create();
   const out = editor.action((ctx) => {
     const view = ctx.get(editorViewCtx);

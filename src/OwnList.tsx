@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Icon, type IconComponent as PhosphorIcon } from './icon';
 import { config } from '@site/editor';
 import { List } from './Library';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { SaveBar, useFormPages, useUnsavedGuard } from './FormFrame';
 import OwnListSheet from './OwnListSheet';
 import AddFieldMenu from './AddFieldMenu';
@@ -11,14 +11,14 @@ import { LoadingIndicator, SupportingText } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
-import { ConflictError, type RepoFile } from './github';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
 import { siteT, t } from './i18n';
-import { kindAndName, lower, savedText } from './deploy';
-import { ownListOf } from './ownLists';
+import { kindAndName, lower, savedText } from './editor/data/save/deploy';
+import { ownListOf } from './editor/data/lists/ownLists';
 import { DEFINITION_VERSION, parseDefinition } from '../lib/ownList.mjs';
 import { definitionText, entriesIn } from '../lib/ownListEdit.mjs';
-import { definitionPath, discardListDraft, editListDraft, listDraftOf, pendingOf, useListDrafts } from './listDraft';
-import type { Env } from './App';
+import { definitionPath, discardListDraft, editListDraft, listDraftOf, pendingOf, useListDrafts } from './editor/data/lists/listDraft';
+import type { Env } from './editor/shell/App';
 
 const named = (name: string) =>
   (({ size, className }: { size?: number | string; className?: string }) => (

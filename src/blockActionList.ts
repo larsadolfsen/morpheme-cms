@@ -1,4 +1,4 @@
-import type { EditorAction } from './actions';
+import type { EditorAction } from './editor/data/settings/actions';
 import type { BlockBarState } from './blockBar';
 
 const FLOATING_TOOLS_MAX = 4;

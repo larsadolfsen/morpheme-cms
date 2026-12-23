@@ -4,8 +4,8 @@ import type { Field, FolderCollection, KindPart, Opens, OwnedList, PreviewVarian
 import type { ConsentCategory } from '../lib/cookieCategories.mjs';
 import type { LegacyCategory } from '../lib/storeCategories.mjs';
 import type { AppCategory, AppCookie, AppNeeds, AppShot, StoreRecord } from './store';
-import type { ThirdParty } from './licenseData';
-import type { WidgetDefinition } from './widgets';
+import type { ThirdParty } from './editor/data/store/licenseData';
+import type { WidgetDefinition } from './editor/data/dashboard/widgets';
 import type { VersionSwitchProps } from './VersionSwitch';
 import { config } from '@site/config';
 import { activeOf, readAppsFile } from '../lib/appsFile.mjs';

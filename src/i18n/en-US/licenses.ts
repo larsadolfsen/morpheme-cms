@@ -1,4 +1,4 @@
-import type { LicenseKind } from '../../licenseData';
+import type { LicenseKind } from '../../editor/data/store/licenseData';
 
 export const licenses = {
   icons: 'Icon packs',

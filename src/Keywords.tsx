@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Choice, EmptyNote, Filters, Group, listClass, SearchRow, useKept } from './ui';
 import Chip from '@theme/ui/Chip';
-import type { RepoFile } from './github';
-import { readFields, splitFrontmatter } from './frontmatter.mjs';
+import type { RepoFile } from './editor/data/save/github';
+import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { inPreview } from '../lib/previewAddress.mjs';
 import { openAtSeo } from './EntryForm';
 import { headed, letterOf } from './Sheet';
-import { collections } from './site';
+import { collections } from './editor/data/settings/site';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { byText } from './schema';
 import { t } from './i18n';

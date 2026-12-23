@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import { boldParts, searchCrumbs } from './googleResult.mjs';
+import { boldParts, searchCrumbs } from './editor/data/lists/googleResult.mjs';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
-import { tabKeys } from './transitions';
+import { tabKeys } from './editor/shell/transitions';
 import { shortDate } from './when';
 import { t } from './i18n';
 import { Icon } from './icon';

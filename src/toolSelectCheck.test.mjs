@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const source = readFileSync(new URL('./check.ts', import.meta.url), 'utf8');
+const source = readFileSync(new URL('./editor/data/save/check.ts', import.meta.url), 'utf8');
 const body = source.slice(source.indexOf('export function fieldProblem'), source.indexOf('/** As check, with the field'));
 
 test('the "not an option" check skips a select that has optionsFrom', () => {

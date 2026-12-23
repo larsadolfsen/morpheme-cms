@@ -11,7 +11,7 @@ const stub = join(dir, 'stub.mjs');
 writeFileSync(stub, 'export default {}; export const config = {}; export const texts = {}; export const appTexts = {};');
 const outfile = join(dir, 'check.mjs');
 await build({
-  entryPoints: [fileURLToPath(new URL('./check.ts', import.meta.url))],
+  entryPoints: [fileURLToPath(new URL('./editor/data/save/check.ts', import.meta.url))],
   bundle: true,
   format: 'esm',
   platform: 'node',

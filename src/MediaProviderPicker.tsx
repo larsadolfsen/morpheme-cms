@@ -12,7 +12,7 @@ import {
   searchProvider,
   type MediaItem,
   type ProviderRef,
-} from './mediaProviders';
+} from './editor/data/files/mediaProviders';
 
 export default function MediaProviderPicker({
   provider,

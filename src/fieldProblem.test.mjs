@@ -5,7 +5,7 @@ import { test } from 'node:test';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('problemAt makes a field its own checks only through fieldProblem', () => {
-  const source = read('./check.ts');
+  const source = read('./editor/data/save/check.ts');
   const at = source.slice(source.indexOf('export function problemAt'), source.indexOf('// The value as it is saved'));
   assert.match(at, /fieldProblem\(f, v, label\)/);
   for (const own of ['t.check.fillIn', 't.check.notAnOption', 'problemOf(f, v)'])

@@ -35,7 +35,7 @@ const textOf = Object.fromEntries(
     .flatMap((c) => c.files)
     .map((f) => [f.file, f.fields.find((x) => x.type === 'blocks')]),
 );
-const { splitFrontmatter, writeFields } = await import('@morphemecms/cms/src/frontmatter.mjs');
+const { splitFrontmatter, writeFields } = await import('@morphemecms/cms/lib/frontmatter.mjs');
 const { STANDARD_TEMPLATES, templateWritten } = await import('@morphemecms/cms/lib/page-template.mjs');
 
 const walk = (dir) =>
@@ -56,7 +56,7 @@ const processor = await createMarkdownProcessor({
 const render = async (md) => (await processor.render(md)).code.replace(/\s+/g, ' ').trim();
 
 let failed = 0;
-const { firstHeading } = await import('@morphemecms/cms/src/firstHeading.mjs');
+const { firstHeading } = await import('@morphemecms/cms/src/editor/page-editor/firstHeading.mjs');
 const headingLevelsOf = (view) => {
   const levels = [];
   view.state.doc.forEach((node) => void (node.type.name === 'heading' && levels.push(node.attrs.level)));
@@ -76,7 +76,7 @@ for (const [markdown, edit, expected] of [
   if (levels.join() === expected.join()) continue;
   failed++;
   console.log(
-    `\n✗ the first heading is H1 (packages/editor/src/firstHeading.mjs)\n  text:     ${JSON.stringify(markdown)}${edit ? ' (changed)' : ''}\n  expected: ${expected}\n  got:      ${levels}`,
+    `\n✗ the first heading is H1 (packages/editor/src/editor/page-editor/firstHeading.mjs)\n  text:     ${JSON.stringify(markdown)}${edit ? ' (changed)' : ''}\n  expected: ${expected}\n  got:      ${levels}`,
   );
 }
 

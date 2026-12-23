@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ConflictError, type RepoFile } from './github';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
 import FormFrame from './FormFrame';
 import { SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import { SiteCard, SiteLoadingIndicator } from './themeUi';
 import { pickImage } from './images';
-import { BRAND_FILES, FAVICON, iconFiles, LOGO, logoFile, openImage, solid, type Image } from './brand';
-import type { Env } from './App';
+import { BRAND_FILES, FAVICON, iconFiles, LOGO, logoFile, openImage, solid, type Image } from './editor/data/files/brand';
+import type { Env } from './editor/shell/App';
 import { colorsOf } from './Colors';
-import { savedText } from './deploy';
+import { savedText } from './editor/data/save/deploy';
 import { siteName } from '@site/editor';
 import { locale, siteT, t } from './i18n';
 

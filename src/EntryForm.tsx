@@ -1,38 +1,38 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { slugify, slugOf, type Field, type MarkdownCollection } from './schema';
 import { config, frontLeads, headingLooks, sectionLooks, sharing, standardPages, standardPaths } from '@site/editor';
-import { apps, asWritten, placeOf, standardPageAt } from './site';
-import { ConflictError, type Change, type RepoFile } from './github';
-import { addressOf, moveRedirects, REDIRECTS, retarget } from './addresses';
-import { changesOf, flatten, readAll, REDIRECT_FILES, setRedirect } from './redirectData';
+import { apps, asWritten, placeOf, standardPageAt } from './editor/data/settings/site';
+import { ConflictError, type Change, type RepoFile } from './editor/data/save/github';
+import { addressOf, moveRedirects, REDIRECTS, retarget } from './editor/data/lists/addresses';
+import { changesOf, flatten, readAll, REDIRECT_FILES, setRedirect } from './editor/data/lists/redirectData';
 import { TAB_ROUTES } from './Redirects';
 import { choose } from './ask';
 import { firstEmptyRow, withoutEmptyRows } from './pageEmptyRows';
 import { freeTitle } from '../lib/freeTitle.mjs';
-import { offeredTemplatesOf, shownTemplate, templateFieldOf } from './templateField';
+import { offeredTemplatesOf, shownTemplate, templateFieldOf } from './editor/page-editor/templateField';
 import { hasSidebar, templateOf, templateWritten } from '../lib/page-template.mjs';
-import { booleanRead, booleanWrite, readFields, splitFrontmatter, writeFields } from './frontmatter.mjs';
+import { booleanRead, booleanWrite, readFields, splitFrontmatter, writeFields } from '../lib/frontmatter.mjs';
 import MarkdownEditor, { type MarkdownHandle } from './MarkdownEditor';
 import { useBlockDialog } from './BlockDialog';
 import { blockHtml } from '../lib/blocks.mjs';
 import { sectionBlocks } from './blocks';
 import { looksOf, pageH1 } from './sections.mjs';
-import { h1FromTitle, titleFromH1 } from './titleH1.mjs';
+import { h1FromTitle, titleFromH1 } from './editor/page-editor/titleH1.mjs';
 import { useFormSections } from './formSections';
 import { sectionsWithFields } from './formSectionList.mjs';
 import { creditedIn, publicPath, shownAt, useUploads } from './images';
 import { filerAddresses, useMediaPicker } from './Media';
-import { autoTagChanges, newlyUsed } from './autoTags.mjs';
+import { autoTagChanges, newlyUsed } from './editor/page-editor/autoTags.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
-import { inUse, problemAt, problemsAt } from './check';
+import { inUse, problemAt, problemsAt } from './editor/data/save/check';
 import { isOver, untilTime } from '../lib/notice.mjs';
 import { splitPicture } from '../lib/crop.mjs';
-import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './registry';
-import { useAnnounce } from './useAnnounce';
+import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './editor/data/blocks/registry';
+import { useAnnounce } from './editor/hooks/useAnnounce';
 import { BLOCK_PROBLEM, FieldInput, Fields, HeadImage, HeadTitle, useWrongField, WrongField, type FieldContext } from './fields';
 import { SearchPreview } from './SearchPreview';
-import { searchedAs } from './googleResult.mjs';
+import { searchedAs } from './editor/data/lists/googleResult.mjs';
 import {
   CheckList,
   FoldSection,
@@ -46,7 +46,7 @@ import {
 } from './ui';
 import Button from '@theme/ui/Button';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
-import { askToNotify } from './notificationData';
+import { askToNotify } from './editor/data/notifications/notificationData';
 import {
   clean,
   discard as discardWaiting,
@@ -61,23 +61,23 @@ import {
   publish as publishPage,
   unpublish as unpublishPage,
 } from '../lib/versions.mjs';
-import { commitChanges } from './pageVersions.mjs';
+import { commitChanges } from './editor/data/save/pageVersions.mjs';
 import { isPagePath } from '../lib/autosave.mjs';
 import { entryName, untouched } from '../lib/entryNames.mjs';
-import { loadAutosave, restorable } from './autosave.mjs';
-import { useAutosave, type AutosaveState } from './useAutosave';
-import { useFocusWhile } from './focus';
+import { loadAutosave, restorable } from './editor/data/save/autosave.mjs';
+import { useAutosave, type AutosaveState } from './editor/page-editor/useAutosave';
+import { useFocusWhile } from './editor/hooks/focus';
 import VersionSwitch, { versionTabs, WaitingNotice } from './VersionSwitch';
 import { activeApps, versionSwitchOf } from './apps';
 import { usePagePreview } from './pagePreview';
-import { ScreenHidden } from './screenHidden';
+import { ScreenHidden } from './editor/shell/screenHidden';
 import { migrateStatus } from '../lib/status.mjs';
 import { when } from './when';
-import { savedOn, VersionList, VersionNotice, WithVersions, type ShownVersion } from './Versions';
-import type { Env } from './App';
-import { kindAndName, savedText } from './deploy';
+import { savedOn, VersionList, VersionNotice, WithVersions, type ShownVersion } from './editor/blocks/versions/Versions';
+import type { Env } from './editor/shell/App';
+import { kindAndName, savedText } from './editor/data/save/deploy';
 import { siteT, siteText, t } from './i18n';
-import { firstImage, SEO_FIELDS, seoInputOf, seoRating, SHARE_FIELDS, sharedAs, type SeoCheck } from './seo';
+import { firstImage, SEO_FIELDS, seoInputOf, seoRating, SHARE_FIELDS, sharedAs, type SeoCheck } from './editor/data/seo/seo';
 import { ListItem } from '@theme/ui/List';
 import Badge from '@theme/ui/Badge';
 

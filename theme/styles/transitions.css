@@ -257,7 +257,7 @@
     }
   }
 
-  /* Lateral for the content of tabs (M3, Transition patterns, Lateral: "tabs, carousels and image galleries"; the editor's tabs on a screen, src/transitions.ts moveTab; the
+  /* Lateral for the content of tabs (M3, Transition patterns, Lateral: "tabs, carousels and image galleries"; the editor's tabs on a screen, src/editor/shell/transitions.ts moveTab; the
      types tab-next and tab-previous, so a Lightbox over a page with tabs never slides the tabs): the panel is the one named group and slides as the Lightbox's track does (the
      keyframes above, no fade, no bounce), on the default spatial spring, the standard scheme's whatever the site's (lib/motion.ts); with reduced motion only the fade, on the fast effects spring. */
   :root:active-view-transition-type(tab-next, tab-previous) [role='tabpanel'] {

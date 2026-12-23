@@ -12,7 +12,7 @@ export const blockMarkIcon = sized(checkIcon, 18);
 export const duplicateIcon = sized(copyIcon, 20);
 export const selectAllBlocksIcon = sized(selectAllIcon, 20);
 
-import { blockSettingsHereIcon } from './meaningIcons';
+import { blockSettingsHereIcon } from './editor/data/settings/meaningIcons';
 export const blockSettingsIcon = sized(blockSettingsHereIcon, 24);
 
 import swapHorizIcon from '@material-symbols/svg-400/outlined/swap_horiz.svg?raw';

@@ -6,7 +6,7 @@ import { SiteButton, SiteCard } from './themeUi';
 import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import { sharedIn } from './shared';
-import ButtonMenu, { type ButtonPatch } from './ButtonMenu';
+import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
 import { buttonList, type Button } from './standard/buttons/fields';
 import { buttonsOf as resolveButtons } from './standard/buttons/view';
 import shared from './standard/cards/shared';

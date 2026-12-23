@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { config } from '@site/editor';
-import { ConflictError, type RepoFile } from './github';
-import Screen from './Screen';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
+import Screen from './editor/shell/Screen';
 import { ChoiceRow, EmptyNote, Group } from './ui';
-import type { Env } from './App';
-import { kindAndName } from './deploy';
+import type { Env } from './editor/shell/App';
+import { kindAndName } from './editor/data/save/deploy';
 import { ask } from './ask';
 import { activeApps } from './apps';
-import { siteBlocks } from './registry';
-import { backFrom } from './site';
+import { siteBlocks } from './editor/data/blocks/registry';
+import { backFrom } from './editor/data/settings/site';
 import { locale, siteT, t } from './i18n';
 import { sideChoices } from '../lib/side-block.mjs';
 

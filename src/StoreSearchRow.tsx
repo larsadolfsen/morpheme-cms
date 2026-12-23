@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { Filters, SearchRow, useKept } from './ui';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
-import { sortChoice, type Sort } from './storeSort';
+import { sortChoice, type Sort } from './editor/data/store/storeSort';
 import { t } from './i18n';
 
 type Group = ComponentProps<typeof Filters>['groups'][number];

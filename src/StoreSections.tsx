@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
-import type { Env } from './App';
-import type { RepoFile } from './github';
+import type { Env } from './editor/shell/App';
+import type { RepoFile } from './editor/data/save/github';
 import { ThemeStoreScreen } from './ThemeStoreScreen';
 import { RoleStore } from './AppList';
-import { SECTIONS, readSection, saveSection, type Section } from './sectionChoice.mjs';
+import { SECTIONS, readSection, saveSection, type Section } from './editor/data/store/sectionChoice.mjs';
 import { STORE_ROUTE } from './store';
 import { t } from './i18n';
 
