@@ -1,6 +1,9 @@
 import { strict as assert } from 'node:assert';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { test } from 'node:test';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { after, test } from 'node:test';
 
 const PACKAGE = '@morphemecms/cms/';
 const pkg = new URL('../', import.meta.url);
@@ -8,7 +11,35 @@ registerHooks({
   resolve: (specifier, context, next) =>
     specifier.startsWith(PACKAGE) ? next(new URL(specifier.slice(PACKAGE.length), pkg).href, context) : next(specifier, context),
 });
-const { themeIconsModule } = await import('./theme.mjs');
+const site = mkdtempSync(join(tmpdir(), 'theme-'));
+for (const [file, text] of [
+  ['src/data/theme.json', '{"theme":"venus"}'],
+  ['src/themes/venus/theme.json', '{"name":"Venus","version":"1.0.0","author":"a","icon":"a"}'],
+  ['src/themes/venus/styles/global.css', "@import '@morphemecms/cms/theme/styles/global.css';"],
+  ['src/themes/venus/blocks/Buttons.tsx', ''],
+  ['src/themes/venus/blocks/cards/View.tsx', ''],
+  ['src/themes/venus/blocks/cards/script.ts', ''],
+]) {
+  mkdirSync(dirname(join(site, file)), { recursive: true });
+  writeFileSync(join(site, file), text);
+}
+const cwd = process.cwd();
+process.chdir(site);
+after(() => {
+  process.chdir(cwd);
+  rmSync(site, { recursive: true });
+});
+const { themeIconsModule, themePlugin, themeProblems } = await import('./theme.mjs');
+
+test('a theme cannot replace how a block is drawn', async () => {
+  const drawn = themeProblems('venus').filter((p) => p.includes('/blocks/'));
+  assert.deepEqual(drawn.map((p) => p.split(':')[0]).sort(), [
+    'src/themes/venus/blocks/Buttons.tsx',
+    'src/themes/venus/blocks/cards/View.tsx',
+  ]);
+  const found = await themePlugin().resolveId('@theme/blocks/Buttons');
+  assert.ok(found.endsWith('theme/blocks/Buttons.tsx') && !found.includes('src/themes/'), found);
+});
 
 const A = '<svg viewBox="0 0 10 10"><path d="M0 0"/></svg>';
 const B = '<svg viewBox="0 -960 960 960"><path d="B"/></svg>';

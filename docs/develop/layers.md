@@ -48,7 +48,7 @@ A team block built from the card component, with the token it changes and the la
 | Tokens | The `--mo-` values that give every component its color, shape, type, and motion. See [Design tokens](../foundations/design-tokens.md) | A theme, an app's block for its own elements, and a site's own `tokenValues` |
 | Components | Morpheme's own code for each Material 3 component, like the card, the button, and the navigation rail | Morpheme only. A theme, an app, and a site read them and never edit them |
 | Behaviors | Morpheme's own code for one way a component acts, like selecting, dragging to reorder, editing in place, the ripple, and the focus ring. A behavior has no look of its own. See [Behaviors](#behaviors) | Morpheme only. A theme, an app, and a site read them and never edit them |
-| Blocks | What a writer places: a block holds data, and it shows that data with components. See [Blocks](blocks.md) | Anyone builds one: Morpheme, a theme, or an app |
+| Blocks | What a writer places: a block holds data, and it shows that data with components. See [Blocks](blocks.md) | Morpheme and apps build them |
 | Placement | Where a block goes: in a page, a layout, a template, the header, the footer, or the supporting pane | An editor, a theme through its layouts and templates, and an app through the layouts and templates it ships |
 
 - **Down only:** a theme sets tokens and knows no block. A component knows no block either. A block uses components and sets tokens on its own class, and it never reaches into a component's own rules

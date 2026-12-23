@@ -45,6 +45,7 @@ test('a block folder holds only the files docs/develop/blocks.md names', () => {
   const imported = ['buttons/fields.ts', 'list/leading.ts'];
   const theme = new URL('../../theme/blocks/', import.meta.url);
   const themeFolders = readdirSync(theme, { withFileTypes: true }).filter((d) => d.isDirectory());
+  for (const d of themeFolders) assert.ok(folders.includes(d.name), `theme/blocks/${d.name} is not a standard block`);
   const sides = [
     [new URL('.', import.meta.url), folders, ['index.tsx', 'load.ts', 'view.ts', ...either]],
     [theme, themeFolders.map((d) => d.name), ['View.tsx', 'script.ts', ...either]],

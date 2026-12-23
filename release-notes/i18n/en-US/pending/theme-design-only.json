@@ -1,0 +1,6 @@
+{
+  "id": "theme-design-only",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A theme of your own can no longer draw a block with files in its blocks folder. Remove those files, or the site check stops the build"
+}
