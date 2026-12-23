@@ -39,3 +39,18 @@ test('every category is named in each language, and each block has a short descr
     for (const h of hints.slice(0, folders.length + 2)) assert.ok(h.split(/\s+/).length <= 7, `${lang}: "${h}" is too long`);
   }
 });
+
+test('a block folder holds only the files docs/develop/blocks.md names', () => {
+  const either = ['shared.ts', 'logic.mjs', 'logic.test.mjs'];
+  const imported = ['buttons/fields.ts', 'list/leading.ts'];
+  const theme = new URL('../../theme/blocks/', import.meta.url);
+  const themeFolders = readdirSync(theme, { withFileTypes: true }).filter((d) => d.isDirectory());
+  const sides = [
+    [new URL('.', import.meta.url), folders, ['index.tsx', 'load.ts', 'view.ts', ...either]],
+    [theme, themeFolders.map((d) => d.name), ['View.tsx', 'script.ts', ...either]],
+  ];
+  for (const [base, blocks, names] of sides)
+    for (const block of blocks)
+      for (const file of readdirSync(new URL(`${block}/`, base)))
+        assert.ok(names.includes(file) || imported.includes(`${block}/${file}`), `${block}/${file} is not a file a block has`);
+});

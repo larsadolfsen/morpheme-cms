@@ -69,11 +69,10 @@ Each block Morpheme ships is two folders with fixed file names, so you know wher
 | `src/standard/<block>/view.ts` | Prepares the data for drawing |
 | `theme/blocks/<block>/View.tsx` | Draws the block |
 | `theme/blocks/<block>/script.ts` | Runs in the browser |
-| `theme/blocks/<block>/<Variant>.tsx` | Draws a variant or layout that has its own markup |
 | `shared.ts`, `logic.mjs`, and `logic.test.mjs` in either folder | Hold the types and values both sides read, the block's own logic, and its tests |
 
 - **Only the jobs it does:** a block has a file only for a job it has. A block with nothing to run in the browser has no `script.ts`
-- **Variants:** a variant that only changes styling gets no file
+- **Variants:** `View.tsx` draws every variant and layout, so a variant has no file of its own
 - **No other names:** the build fails on any other file name in a block's folder
 - **Public files:** apps import `buttons/fields.ts` and `list/leading.ts` from `src/standard/`, so they keep those names
 
