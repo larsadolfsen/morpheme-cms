@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { DataFile, FilesCollection } from '../../../schema';
 import { ConflictError, type RepoFile } from '../save/github';
 import { problemAt } from '../save/check';
-import { useWrongField, type Wrong } from '../../../fields';
+import { useWrongField, type Wrong } from '../../blocks/fields/wrongField';
 import { dataFileIn, dataOf, fieldsOf, valuesOf } from './dataFileValues';
 import { asWritten } from '../settings/site';
 import { changesText, lower, savedText } from '../save/deploy';

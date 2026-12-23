@@ -154,7 +154,7 @@ import { Ask, ask } from '../../ask';
 import CropViewHost from '../blocks/fields/CropView';
 import { LinkAsk } from '../blocks/fields/LinkSheet';
 import { rowSources } from '../../standard/rows/view';
-import { type ListRows, type Option, type TestimonialRow } from '../../fields';
+import type { ListRows, Option, TestimonialRow } from '../blocks/fields/context';
 import { endOf, entriesOf, lookup, readAll } from '../data/lists/redirectData';
 import { inForm, leaveTo, type Status } from '../../FormFrame';
 import { arrived, restoreScroll, screenOf, up } from './nav';

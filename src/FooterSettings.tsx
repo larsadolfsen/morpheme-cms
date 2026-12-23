@@ -1,5 +1,7 @@
 import FormFrame from './FormFrame';
-import { FieldList, Fields, WrongField, type FieldContext } from './fields';
+import { FieldList } from './editor/blocks/fields/FieldList';
+import { Fields, type FieldContext } from './editor/blocks/fields/context';
+import { WrongField } from './editor/blocks/fields/wrongField';
 import { useDataFiles, type DataFilePart } from './editor/data/files/useDataFiles';
 import { SettingsSections, useSettingsSections, type SettingsSection } from './SettingsSections';
 import { backFrom, collections } from './editor/data/settings/site';

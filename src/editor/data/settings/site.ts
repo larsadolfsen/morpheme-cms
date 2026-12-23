@@ -24,7 +24,7 @@ import {
 } from '../files/appFiles';
 import type { AppManifest } from '../../../../lib/appManifest.mjs';
 import type { BlockDefinition, SiteBlock } from '../../../blocks';
-import type { ListRows } from '../../../fields';
+import type { ListRows } from '../../blocks/fields/context';
 import { isEntryPath } from '../../../../lib/ownList.mjs';
 import { ownListsOf } from '../lists/ownLists';
 import { setRowLists } from '../../../standard/rows/lists';

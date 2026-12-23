@@ -3,7 +3,7 @@ import type { Field } from './schema';
 import { sectionBlocks } from './blocks';
 import { useBlockDialog } from './BlockDialog';
 import MarkdownEditor, { type MarkdownHandle } from './MarkdownEditor';
-import { Fields } from './fields';
+import { Fields } from './editor/blocks/fields/context';
 import { introOf, leadsOfField, looksOf, sectionsFromParts, sectionsToMarkdown } from './sections.mjs';
 import { headingLooks, sectionLooks } from '@site/editor';
 

@@ -1,5 +1,6 @@
 import type { RepoFile } from '../src/editor/data/save/github';
-import type { Option, PageState, TestimonialRow } from '../src/fields';
+import type { Option, TestimonialRow } from '../src/editor/blocks/fields/context';
+import type { PageState } from '../src/editor/components/PageState';
 import type { Status } from '../src/FormFrame';
 import { blocksIn } from '../lib/blocks.mjs';
 import { inPreview } from '../lib/previewAddress.mjs';

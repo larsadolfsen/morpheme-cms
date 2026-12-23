@@ -27,7 +27,7 @@ test('the switch is over `from`, and `Rows from` shows only while it has a list 
 
 test('the switch is never saved and the form turns it into a list or none', () => {
   assert.match(read('../../editor/data/save/check.ts'), /if \(f\?\.switchFor\) continue;/);
-  const form = read('../../fields.tsx');
+  const form = read('../../editor/blocks/fields/FieldList.tsx');
   assert.match(form, /on \? first : ''/);
   assert.match(read('../../MarkdownEditor.tsx'), /dynamicNames = \['dynamic', 'from'/);
 });
