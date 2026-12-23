@@ -17,7 +17,7 @@ test('the Publish button is busy while the website updates and stays until then'
 });
 
 test('only a failed update is a message: a snackbar with one action that stays until dismissed', () => {
-  const app = read('./editor/shell/App.tsx');
+  const app = read('./editor/shell/Editor.tsx');
   assert.match(app, /setBuildState\('updating'\)/);
   assert.match(app, /to: 'status' \} \},\s*!byServer,\s*false,?\s*\)/);
   assert.match(app, /if \(!online\) buildFailedSnackbar\(/);
