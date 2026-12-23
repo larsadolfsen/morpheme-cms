@@ -83,11 +83,7 @@
   }
   /* With a kind: the leading button, the headline (or the search bar) and the trailing elements in a row, and what else
      is in it under them. */
-  .mo-app-bar:is(
-    :where(.mo-app-bar).mo-app-bar--small,
-    :where(.mo-app-bar).mo-app-bar--medium-flexible,
-    :where(.mo-app-bar).mo-app-bar--large-flexible
-  ) {
+  .mo-app-bar:is(.mo-app-bar--small, .mo-app-bar--medium-flexible, .mo-app-bar--large-flexible) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'leading headline trailing';
@@ -150,9 +146,9 @@
   }
   /* In the middle: the headline between two equal sides; a search app bar keeps its width and centres its text. */
   .mo-app-bar--center-aligned:is(
-    :where(.mo-app-bar).mo-app-bar--small:not(:has(> .mo-app-bar__search-bar)),
-    :where(.mo-app-bar).mo-app-bar--medium-flexible[data-collapsed],
-    :where(.mo-app-bar).mo-app-bar--large-flexible[data-collapsed]
+    .mo-app-bar--small:not(:has(> .mo-app-bar__search-bar)),
+    .mo-app-bar--medium-flexible[data-collapsed],
+    .mo-app-bar--large-flexible[data-collapsed]
   ) {
     grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
   }
@@ -165,42 +161,42 @@
   }
   /* Medium and large flexible: the bar with the buttons, the headline under it, larger and wrapping when it is long;
      collapsed, the headline in the bar as in a small one. */
-  .mo-app-bar:is(:where(.mo-app-bar).mo-app-bar--medium-flexible, :where(.mo-app-bar).mo-app-bar--large-flexible) {
+  .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible) {
     grid-template-rows: var(--mo-comp-app-bar-small-container-height, 4rem) auto;
     grid-template-areas:
       'leading . trailing'
       'headline headline headline';
   }
-  .mo-app-bar:is(:where(.mo-app-bar).mo-app-bar--medium-flexible, :where(.mo-app-bar).mo-app-bar--large-flexible):not([data-collapsed])
+  .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible):not([data-collapsed])
     :is(.mo-app-bar__headline, .mo-app-bar__subtitle) {
     white-space: normal;
     overflow-wrap: break-word;
   }
-  :where(.mo-app-bar).mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__headline-group {
+  .mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__headline-group {
     padding-bottom: 0.75rem;
   }
-  :where(.mo-app-bar).mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__headline {
+  .mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__headline {
     font: var(--mo-comp-app-bar-medium-flexible-title-font, var(--mo-sys-typescale-headline-medium));
     letter-spacing: var(--mo-sys-typescale-headline-medium-tracking);
   }
-  :where(.mo-app-bar).mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__subtitle {
+  .mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__subtitle {
     margin-top: 0.125rem;
     font: var(--mo-comp-app-bar-medium-flexible-subtitle-font, var(--mo-sys-typescale-label-large));
     letter-spacing: var(--mo-sys-typescale-label-large-tracking);
   }
-  :where(.mo-app-bar).mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__headline-group {
+  .mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__headline-group {
     padding-bottom: 1rem;
   }
-  :where(.mo-app-bar).mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__headline {
+  .mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__headline {
     font: var(--mo-comp-app-bar-large-flexible-title-font, var(--mo-sys-typescale-display-small));
     letter-spacing: var(--mo-sys-typescale-display-small-tracking);
   }
-  :where(.mo-app-bar).mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__subtitle {
+  .mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__subtitle {
     margin-top: 0.25rem;
     font: var(--mo-comp-app-bar-large-flexible-subtitle-font, var(--mo-sys-typescale-title-medium));
     letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
-  .mo-app-bar:is(:where(.mo-app-bar).mo-app-bar--medium-flexible, :where(.mo-app-bar).mo-app-bar--large-flexible)[data-collapsed] {
+  .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible)[data-collapsed] {
     grid-template-rows: auto;
     grid-template-areas: 'leading headline trailing';
   }
