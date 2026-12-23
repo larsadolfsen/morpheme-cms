@@ -71,7 +71,12 @@ test("an app's own color, type, shape, spacing, elevation or motion value is ref
     'transition: opacity 200ms',
     'animation-timing-function: ease-in',
     'margin-top: var(--mo-ref-space-100, 8px)',
-    '--mo-gap: 8px',
+    '--mo-gap: 8px; padding: var(--mo-gap)',
+    '--mo-weight: 700; font-weight: var(--mo-weight)',
+    '--mo-time: 200ms; --mo-fade: var(--mo-time); transition-duration: var(--mo-fade)',
+    'font-size: 250%',
+    '-webkit-text-stroke: 1px red',
+    '--mo-sys-typescale-body-large-font: Georgia',
     '--mo-comp-filled-card-container-color: oklch(0.5 0.1 200)',
   ];
   const free = [
@@ -88,6 +93,8 @@ test("an app's own color, type, shape, spacing, elevation or motion value is ref
     'box-shadow: var(--mo-sys-elevation-level1-shadow)',
     'transition: opacity var(--mo-sys-motion-duration-short4) var(--mo-sys-motion-easing-standard)',
     '--mo-gap: var(--mo-ref-space-100)',
+    '--mo-min: 16rem; width: var(--mo-min)',
+    'background: rgb(from var(--mo-sys-color-primary) r g b / 50%)',
     'white-space: nowrap',
   ];
   const css = [...own, ...free].map((d) => `.a { ${d} }`).join('\n');

@@ -9,15 +9,17 @@ const here = fileURLToPath(new URL('..', import.meta.url));
 const PAGE_RULE = /(^|[\s,>+~(])(:root|html|body)(?![\w-])/i;
 
 const STRING = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
-const TYPE_PROP = /^(font|font-family|font-size|font-weight|line-height|letter-spacing)$/;
+const TYPE_PROP = /^(font|font-(family|size|weight|stretch|width|variation-settings)|line-height|letter-spacing)$/;
+const TOKEN = /^--mo-(sys|ref|comp)-/;
+const TYPE_TOKEN = /typescale|typeface|-(font|weight|line-height|tracking)$/;
 const TYPE_FREE =
-  /(var|calc|min|max|clamp)\(|-?\d*\.?\d+%|(?<![\w.])0(px|r?em)?(?![\w.])|(?<![\w-])(inherit|initial|unset|revert-layer|revert|normal)(?![\w-])|[\s(),/*+-]/gi;
+  /(var|calc|min|max|clamp)\(|(?<![\w.])100%|(?<![\w.])0(px|r?em)?(?![\w.])|(?<![\w-])(inherit|initial|unset|revert-layer|revert|normal)(?![\w-])|[\s(),/*+-]/gi;
 const SHAPE_PROP = /^border(-[a-z]+){0,2}-radius$/;
 const SPACING_PROP = /^((scroll-)?(margin|padding)(-[a-z]+){0,2}|(grid-)?((row|column)-)?gap)$/;
 const MOTION_PROP = /^(-\w+-)?(transition|animation)(-[a-z-]+)?$/;
 const COLOR_PROP =
-  /^--|color|shadow|filter|^(background(-image)?|border(-[a-z]+){0,2}|outline|fill|stroke|text-decoration|text-emphasis|column-rule)$/;
-const COLOR = /#[0-9a-f]{3,8}(?![\w-])|(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
+  /^--|color|shadow|filter|^(background(-image)?|border(-[a-z]+){0,2}|outline|fill|stroke|-webkit-text-stroke|text-decoration|text-emphasis|column-rule)$/;
+const COLOR = /#[0-9a-f]{3,8}(?![\w-])|(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?!\s*from\s+var\()/i;
 const NAMED_COLORS = new Set(
   `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
   chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
@@ -41,25 +43,50 @@ const nonZero = (pattern, text) => [...text.matchAll(pattern)].some((m) => Numbe
 
 /**
  * Which part of the design a declaration sets with a value of its own, or null when it takes it from tokens or sets layout. Custom property
- * names are dropped first, so what is left of a `var()` is its fallback, which counts.
- * @param {string} prop @param {string} value
+ * names are dropped first, so what is left of a `var()` is its fallback, which counts. An app's own custom property is judged by the
+ * properties that read it, so one that holds a width stays the app's own.
+ * @param {string} prop @param {string} value @param {Map<string, Set<string>>} readers @param {Set<string>} [seen]
+ * @returns {string | null}
  */
-function ownValue(prop, value) {
+function ownValue(prop, value, readers, seen = new Set()) {
   const name = prop.toLowerCase();
   const bare = value.replace(/--[\w-]+/g, '');
-  if (TYPE_PROP.test(name)) return bare.replace(TYPE_FREE, '') ? 'type' : null;
+  const token = TOKEN.test(prop);
+  if (TYPE_PROP.test(name) || (token && TYPE_TOKEN.test(name))) return bare.replace(TYPE_FREE, '') ? 'type' : null;
   const text = bare.replace(STRING, '').replace(/url\([^)]*\)/gi, '');
   const words = text.toLowerCase().match(/(?<![\w-])[a-z]+(?![\w-])/g) ?? [];
   if (COLOR.test(text) || (COLOR_PROP.test(name) && words.some((w) => NAMED_COLORS.has(w)))) return 'color';
+  if (name.startsWith('--') && !token) {
+    if (seen.has(prop)) return null;
+    seen.add(prop);
+    return [...(readers.get(prop) ?? [])].map((reader) => ownValue(reader, value, readers, seen)).find(Boolean) ?? null;
+  }
   const length = nonZero(LENGTH, text);
   if (SHAPE_PROP.test(name)) return length ? 'shape' : null;
   if (SPACING_PROP.test(name)) return length ? 'spacing' : null;
   if (/shadow$/.test(name) || text.includes('drop-shadow(')) return length ? 'elevation' : null;
   const motion = nonZero(TIME, text) || EASING.test(text);
   if (MOTION_PROP.test(name)) return motion ? 'motion' : null;
-  if (!name.startsWith('--') && name !== 'initial-value') return null;
+  if (!token) return null;
   if (motion) return 'motion';
-  return length || (/^--mo-(sys|ref|comp)-/.test(prop) && nonZero(NUMBER, text)) ? 'design' : null;
+  return length || nonZero(NUMBER, text) ? 'design' : null;
+}
+
+/** Which properties read each custom property, over all of an app's CSS. @param {string[]} cssTexts */
+function readersOf(cssTexts) {
+  const readers = new Map();
+  for (const css of cssTexts) {
+    let tree;
+    try {
+      tree = postcss.parse(css);
+    } catch {
+      continue;
+    }
+    tree.walkDecls((decl) => {
+      for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/g)) readers.set(name, (readers.get(name) ?? new Set()).add(decl.prop));
+    });
+  }
+  return readers;
 }
 
 const walk = (dir, test) =>
@@ -83,6 +110,7 @@ export function reportApp(folder, id, cmsNames = new Set()) {
     id,
     cmsNames,
   );
+  const readers = readersOf(texts.map(([, t]) => t));
   const refused = [];
   const values = [];
   const limits = [];
@@ -101,8 +129,10 @@ export function reportApp(folder, id, cmsNames = new Set()) {
     });
     tree.walkDecls((decl) => {
       if (decl.parent?.type === 'atrule' && decl.parent.name === 'font-face') return;
-      const kind = ownValue(decl.prop, decl.value);
-      if (kind) values.push(`${rel}:${decl.source?.start?.line}: ${decl.prop}: ${decl.value} sets the app's own ${kind} value`);
+      const registered = decl.prop === 'initial-value' && decl.parent?.type === 'atrule' && decl.parent.name === 'property';
+      const kind = ownValue(registered ? decl.parent.params.trim() : decl.prop, decl.value, readers);
+      const value = decl.value.replace(/\s+/g, ' ');
+      if (kind) values.push(`${rel}:${decl.source?.start?.line}: ${decl.prop}: ${value} sets the app's own ${kind} value`);
     });
     if (file.endsWith('.astro'))
       limits.push(`${rel}: a ${tag} block is not scoped by the build (only .css files are): move it to a .css file.`);
