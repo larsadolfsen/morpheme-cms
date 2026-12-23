@@ -215,7 +215,8 @@ async function checkMenuDrawerWidth(width) {
   const label = `${width}px menu drawer`;
   const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  await page.goto(new URL('/', site).href, { waitUntil: 'networkidle' });
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForLoadState('networkidle');
   const button = page.locator('[data-editor="header-menu"] button[aria-expanded]').first();
   const shown = (await button.count()) > 0 && (await button.isVisible());
   const compact = width < 600;
