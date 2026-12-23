@@ -8,7 +8,7 @@ import { useSort } from './editor/data/store/storeSort';
 import { byText } from './schema';
 import { headed, letterOf } from './Sheet';
 import { allThemes, ThemeRow, themeInstalled, useThemeCatalog } from './ThemeStore';
-import { backToAppearance } from './Library';
+import { backToAppearance } from './editor/screens/style/themeStatus';
 import { filterThemes } from './editor/blocks/filter-search/themeFilter.mjs';
 import { t } from './i18n';
 

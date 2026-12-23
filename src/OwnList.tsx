@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Icon, type IconComponent as PhosphorIcon } from './icon';
 import { config } from '@site/editor';
-import { List } from './Library';
+import { List } from './editor/screens/lists/List';
 import Screen from './editor/shell/Screen';
 import { SaveBar, useFormPages, useUnsavedGuard } from './FormFrame';
 import OwnListSheet from './OwnListSheet';
