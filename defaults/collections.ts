@@ -734,16 +734,7 @@ export const collections: Collection[] = [
         file: 'src/data/mobile-menu.json',
         label: 'The mobile menu',
         view: '/',
-        fields: [
-          {
-            name: 'enabled',
-            label: 'The mobile menu',
-            type: 'boolean',
-            toggle: ['On', 'Off'],
-            default: false,
-            hint: 'The items are on a line under the header on a phone and can be swiped sideways.',
-          },
-        ],
+        fields: [],
         root: {
           name: 'items',
           label: 'Menu items',

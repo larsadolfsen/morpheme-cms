@@ -2,7 +2,7 @@
   Tabs (Tabs, Tab, tabsClass, tabsClasses, tabClass, tabs.script.ts): .mo-tabs, a row of tabs to swipe sideways, or sharing
   its width (.mo-tabs.mo-is-fixed); .mo-tabs__tab, a link or a role="tab" button, the open one with aria-current or aria-selected, and in it
   .mo-tabs__tab-content with optionally .mo-tabs__tab-icon and .mo-tabs__tab-label (and .mo-tabs__tab-badge, the theme's Badge, on the icon or after the label).
-  Without a kind only the label, the open one's in its own colour (the bar of "Mobile menu"); with one, the divider under
+  Without a kind only the label, the open one's in its own colour; with one, the divider under
   the row and the indicator under the open tab: .mo-tabs.mo-is-primary (each icon over its label, beside it with .mo-tabs.mo-is-inline; the
   indicator under the label) or .mo-tabs.mo-is-secondary (the icon beside the label; the indicator under the whole tab). In a top
   app bar (the editor's screens) the row keeps its own divider: M3 prints one under every tab row, and the Material bar draws no line.
@@ -14,8 +14,7 @@
     --mo-comp-tabs-pressed-surface, --mo-comp-tabs-disabled-opacity
     --mo-comp-tabs-indicator, --mo-comp-tabs-primary-indicator-height, --mo-comp-tabs-primary-indicator-radius,
     --mo-comp-tabs-secondary-indicator-height, --mo-comp-tabs-secondary-selected-text
-  Moved here from ui.css with its rules unchanged and in their order, in the same layer, imported by base.css right after ui.css. A tab row also carries the layout
-  classes of the mobile menu, which win by layer, so the position changes nothing that wins (docs/superpowers/plans/2026-11-16-css-split.md).
+  Moved here from ui.css with its rules unchanged and in their order, in the same layer, imported by base.css right after ui.css (docs/superpowers/plans/2026-11-16-css-split.md).
 */
 @layer components {
   /* Tabs (m3.material.io/components/tabs), scrollable: a row to swipe sideways when it does not fit. */

@@ -15,13 +15,11 @@ const PAGE = `<!doctype html><html><body>
   </ul></nav>
   <a data-editor="header-cta" href="tel:12345678" aria-label="Ring 12 34 56 78">phone</a>
 </div>
-<nav data-editor="mobile-nav"><ul><li><a href="/" class="mo-tabs__tab" aria-current="page">Forside</a></li></ul></nav>
 </header><main></main></body></html>`;
 
 const THEME = {
   menuClass: { start: 'start-class', end: 'end-class' },
   readingProgress: '<div role="progressbar" class="mo-top-app-bar__progress mo-top-app-bar__reading"></div>',
-  mobileNav: '<nav data-editor="mobile-nav" class="bar"><ul class="mo-tabs"><li><a href="/" class="mo-tabs__tab"></a></li></ul></nav>',
   subpagesOf: (label) => `Pages under ${label}`,
   current: '/',
 };
@@ -38,7 +36,6 @@ const SAVED = {
       { label: 'Treatments', href: '/b/', children: [{ label: 'Arm', href: '/b/a/' }] },
     ],
   },
-  mobileMenu: { enabled: true, items: [{ label: 'Home', href: '/' }] },
   header: { menuSide: 'start' },
 };
 const withChange = (change) => ({ ...SAVED, ...change });
@@ -72,14 +69,6 @@ test('headerDraft: the menu items with their sub-items A–Z', () => {
       ],
     },
   ]);
-});
-
-test('headerDraft: "Mobile menu" turned off is an empty bar, turned on its links', () => {
-  assert.deepEqual(headerDraft(SAVED, withChange({ mobileMenu: { ...SAVED.mobileMenu, enabled: false } })), { mobileNav: [] });
-  const off = withChange({ mobileMenu: { enabled: false, items: [{ label: 'Contact', href: '/contact/' }] } });
-  assert.deepEqual(headerDraft(off, withChange({ mobileMenu: { ...off.mobileMenu, enabled: true } })), {
-    mobileNav: [{ label: 'Contact', href: '/contact/' }],
-  });
 });
 
 test('headerDraft: the menu button at the end', () => {
@@ -133,29 +122,6 @@ test('swapHeader: the menu off removes its items and the menu button', () => {
   swapHeader(doc, { nav: null }, THEME);
   assert.equal(part(doc, 'header-nav'), null);
   assert.equal(part(doc, 'header-menu'), null);
-});
-
-test('swapHeader: the bar of "Mobile menu" drawn again, removed, and put in when the page has none', () => {
-  const doc = page();
-  swapHeader(
-    doc,
-    {
-      mobileNav: [
-        { label: 'A', href: '/a/' },
-        { label: 'B', href: '/b/' },
-      ],
-    },
-    THEME,
-  );
-  assert.deepEqual(labels(part(doc, 'mobile-nav')), ['A', 'B']);
-  swapHeader(doc, { mobileNav: [] }, THEME);
-  assert.equal(part(doc, 'mobile-nav'), null);
-  swapHeader(doc, { mobileNav: [{ label: 'C', href: '/' }] }, THEME);
-  const bar = part(doc, 'mobile-nav');
-  assert.equal(bar.className, 'bar');
-  assert.equal(bar.parentElement, part(doc, 'header'));
-  assert.deepEqual(labels(bar), ['C']);
-  assert.equal(bar.querySelector('a').getAttribute('aria-current'), 'page');
 });
 
 test('swapHeader: the menu button at the end and back at the start', () => {

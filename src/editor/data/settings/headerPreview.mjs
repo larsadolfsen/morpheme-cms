@@ -4,20 +4,18 @@ import { headerOf, sortedNav } from '../../../../site/header.mjs';
 /** @typedef {import('../../../../site/header.mjs').NavItem} NavItem */
 
 /**
- * The header's three files as the form has them: menu.json, mobile-menu.json and header.json.
- * @typedef {{ menu: Record<string, any>, mobileMenu: Record<string, any>, header: Record<string, any> }} HeaderValues
+ * The header's files as the form has them: menu.json and header.json.
+ * @typedef {{ menu: Record<string, any>, header: Record<string, any> }} HeaderValues
  */
 
 /**
  * What the form changes in the header; undefined leaves it as it is on the site. `nav` null: the menu is off (no items,
- * no menu button); `mobileNav` empty: no bar.
- * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', readingProgress?: boolean, scrollBehavior?: string }} HeaderDraft
+ * no menu button).
+ * @typedef {{ nav?: NavItem[] | null, menuSide?: 'start' | 'end', readingProgress?: boolean, scrollBehavior?: string }} HeaderDraft
  */
 
 /** @param {Record<string, any>} menu */
 const navOf = (menu) => (menu.enabled !== false ? sortedNav(menu.items ?? []).map(linkOf) : null);
-/** @param {Record<string, any>} mobileMenu */
-const mobileNavOf = (mobileMenu) => (mobileMenu.enabled ? (mobileMenu.items ?? []).map(linkOf) : []);
 /** @param {Record<string, any>} item @returns {NavItem} */
 const linkOf = ({ label = '', href = '', children }) =>
   children?.length ? { label, href, children: children.map(linkOf) } : { label, href };
@@ -36,8 +34,6 @@ export function headerDraft(saved, now) {
   const draft = {};
   const [nav, navBefore] = [navOf(now.menu), navOf(saved.menu)];
   if (!same(nav, navBefore)) draft.nav = nav;
-  const [mobileNav, mobileBefore] = [mobileNavOf(now.mobileMenu), mobileNavOf(saved.mobileMenu)];
-  if (!same(mobileNav, mobileBefore)) draft.mobileNav = mobileNav;
   const [header, before] = [headerOf(now.header), headerOf(saved.header)];
   if (header.menuSide !== before.menuSide) draft.menuSide = header.menuSide;
   if (header.readingProgress !== before.readingProgress) draft.readingProgress = header.readingProgress;
@@ -46,9 +42,8 @@ export function headerDraft(saved, now) {
 }
 
 /**
- * How the theme draws what the page may not have: the menu button's classes on each side, the reading progress bar as HTML, an empty bar of "Mobile menu" with one tab (for a page without
- * one), the name of an item's sub-pages button, and the page's address (for the open page's item).
- * @typedef {{ menuClass: Record<'start' | 'end', string>, readingProgress?: string, mobileNav: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
+ * How the theme draws what the page may not have: the menu button's classes on each side, the reading progress bar as HTML, the name of an item's sub-pages button, and the page's address (for the open page's item).
+ * @typedef {{ menuClass: Record<'start' | 'end', string>, readingProgress?: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
  */
 
 /** @param {ParentNode} doc @param {string} name @returns {HTMLElement | null} */
@@ -111,26 +106,6 @@ function drawNav(nav, items, theme) {
   list.replaceChildren(...drawn);
 }
 
-/** @param {Document} doc @param {NavLink[]} links @param {HeaderTheme} theme */
-function drawMobileNav(doc, links, theme) {
-  let bar = part(doc, 'mobile-nav');
-  if (!links.length) return bar?.remove();
-  if (!bar) {
-    part(doc, 'header')?.append(fromHtml(doc, theme.mobileNav));
-    bar = part(doc, 'mobile-nav');
-  }
-  const list = bar?.querySelector('ul');
-  const one = list?.firstElementChild;
-  if (!list || !one) return;
-  list.replaceChildren(
-    ...links.map((link) => {
-      const row = /** @type {HTMLElement} */ (one.cloneNode(true));
-      setLink(row.querySelector('a'), link, isActive(theme.current, link.href));
-      return row;
-    }),
-  );
-}
-
 /**
  * Puts what the form changes (headerDraft) into the site's page, drawn as the theme draws it (`theme`).
  * @param {Document} doc
@@ -144,7 +119,6 @@ export function swapHeader(doc, draft, theme) {
     nav?.remove();
     menu?.remove();
   } else if (draft.nav && nav) drawNav(nav, draft.nav, theme);
-  if (draft.mobileNav) drawMobileNav(doc, draft.mobileNav, theme);
   if (draft.readingProgress !== undefined) {
     doc.querySelector('.mo-top-app-bar__reading')?.remove();
     if (draft.readingProgress && theme.readingProgress) part(doc, 'header')?.append(fromHtml(doc, theme.readingProgress));

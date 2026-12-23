@@ -1,15 +1,6 @@
-/* The site's page: the mobile-menu scroll padding, the text's first image, the page with a block beside it and the page title.
+/* The site's page: the text's first image, the page with a block beside it and the page title.
    Moved here from components.css with its rules unchanged and in their order; imported by base.css where components.css was, in the same layers
    (docs/superpowers/plans/2026-11-16-css-split.md). */
-@layer components {
-  /* With the bar of "Mobile menu" under the header (MobileNav.astro), a link to a part of a page stops below both. */
-  @media (width < 75rem) {
-    html:has([data-mobile-nav]) {
-      scroll-padding-top: 9.25rem;
-    }
-  }
-}
-
 @layer fallback {
   /* An image that opens the text (a paragraph of its own) starts where a paragraph would: its space above would come on
    top of the space under the page's heading. For every theme, also one with its own text style; outside the

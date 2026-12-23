@@ -19,7 +19,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 ## When to use a navigation rail
 
 1. Use a navigation rail for three to seven main destinations that people move between
-2. Use [tabs](../tabs/overview.md) for the mobile menu under the header on a narrow screen
+2. Use a [Menu block](../../develop/blocks/menu/overview.md) to show a menu as tabs in the header
 3. Use an [app bar](../app-bar/overview.md) for the header that opens the menu
 4. Use a [menu](../menu/overview.md) for the sub-pages of one destination on a wide screen
 
@@ -53,7 +53,7 @@ The editor chooses how the menu shows sub-pages and whether it groups its pages 
 
 ## Where it's used
 
-- **Site:** In the default theme, the main menu is a navigation rail. On a narrow screen, a modal expanded rail opens over the page from the side the menu button is on. From a medium screen up, a rail sits beside the content: collapsed from a medium screen up, and on a compact screen opened expanded as a modal from its menu button. By default the menu drills down: the rail shows one level at a time, and a page with sub-pages opens its own level, with a back arrow and the page's name. A site's `mobileNavigation` setting can show the [mobile menu](../tabs/overview.md) as tabs under the header on a narrow screen instead.
+- **Site:** In the default theme, the main menu is a navigation rail. On a narrow screen, a modal expanded rail opens over the page from the side the menu button is on. From a medium screen up, a rail sits beside the content: collapsed from a medium screen up, and on a compact screen opened expanded as a modal from its menu button. By default the menu drills down: the rail shows one level at a time, and a page with sub-pages opens its own level, with a back arrow and the page's name.
 - **Editor:** A navigation rail holds the editor's main navigation: collapsed from a medium screen up, and on a compact screen opened expanded as a modal from its menu button. Its menu button expands it. On a narrow screen, its menu button opens it as a modal expanded rail, as on the site.
 
 ## Example
@@ -100,7 +100,7 @@ The main menu, as JSON in the `data` column of its row:
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [App bar](../app-bar/overview.md), for the header that opens the menu
-- [Tabs](../tabs/overview.md), for the mobile menu on a narrow screen
+- [Menu block](../../develop/blocks/menu/overview.md), for a menu as tabs in the header
 - [Content types](../../develop/content-types.md#globals), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/navigation-rail/overview), [Specs](https://m3.material.io/components/navigation-rail/specs), [Guidelines](https://m3.material.io/components/navigation-rail/guidelines), and [Accessibility](https://m3.material.io/components/navigation-rail/accessibility) of navigation rails in Material 3

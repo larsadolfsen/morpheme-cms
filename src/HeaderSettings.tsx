@@ -41,7 +41,6 @@ function placeOf(file: number, path: string) {
 type Values = Record<string, unknown>[];
 const shapeOf = (values: Values) => ({
   menu: values[at(FILES.menu)] ?? {},
-  mobileMenu: values[at(FILES.mobileMenu)] ?? {},
   header: values[at(FILES.header)] ?? {},
 });
 

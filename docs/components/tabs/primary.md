@@ -1,6 +1,6 @@
 # Primary tabs
 
-Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like the mobile menu under the header
+Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like the pages of a menu
 
 ## Names and values
 
@@ -15,7 +15,7 @@ Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like 
 The HTML of primary tabs:
 
 ```html
-<nav class="mo-tabs mo-tabs--primary" aria-label="Mobile menu">
+<nav class="mo-tabs mo-tabs--primary" aria-label="Main menu">
   <ul>
     <li><a class="mo-tabs__tab" href="/menu/" aria-current="page">Menu</a></li>
     <li><a class="mo-tabs__tab" href="/book/">Book</a></li>
