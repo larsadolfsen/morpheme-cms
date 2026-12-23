@@ -411,11 +411,6 @@
       scale: 1.03;
     }
   }
-  @media (width >= 37.5rem) {
-    .mo-block-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
   .mo-is-featured {
     box-shadow: inset 0 0 0 2px var(--mo-comp-block-accent);
   }
