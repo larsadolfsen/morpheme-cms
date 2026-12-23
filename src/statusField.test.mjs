@@ -13,5 +13,5 @@ test('the status of pages and posts lists Scheduled as a stored option', () => {
 
 test('the check accepts any option of a select, and the menu hides a stored one unless chosen', () => {
   assert.match(read('./editor/data/save/check.ts'), /!f\.options\.some\(\(o\) => o\.value === v\)/);
-  assert.match(read('./fields.tsx'), /!o\.stored \|\| o\.value === text/);
+  assert.match(read('./editor/blocks/fields/FieldControl.tsx'), /!o\.stored \|\| o\.value === text/);
 });

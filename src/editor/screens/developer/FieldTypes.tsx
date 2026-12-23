@@ -9,7 +9,9 @@ import { exampleData, exampleImage } from './examples';
 import { useGrouped, useSearched, PartGroup, Part } from '../../../PartsShown';
 import { exampleOf } from '../../../blocks';
 import { newValue, problemAt } from '../../data/save/check';
-import { useWrongField, type FieldContext, Fields, WrongField, FieldList } from '../../../fields';
+import { useWrongField, WrongField } from '../../blocks/fields/wrongField';
+import { type FieldContext, Fields } from '../../blocks/fields/context';
+import { FieldList } from '../../blocks/fields/FieldList';
 import { SupportingText } from '../../../ui';
 import Button from '@theme/ui/Button';
 

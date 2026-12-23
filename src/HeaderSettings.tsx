@@ -1,6 +1,9 @@
 import { useMemo, type ReactNode } from 'react';
 import FormFrame from './FormFrame';
-import { FieldList, Fields, ObjectFields, WrongField, type FieldContext } from './fields';
+import { FieldList } from './editor/blocks/fields/FieldList';
+import { Fields, type FieldContext } from './editor/blocks/fields/context';
+import { ObjectFields } from './editor/blocks/fields/ObjectFields';
+import { WrongField } from './editor/blocks/fields/wrongField';
 import { DataFileFields } from './DataFileFields';
 import { useDataFiles, type DataFilePart } from './editor/data/files/useDataFiles';
 import { SettingsSections, useSettingsSections, type SettingsSection } from './SettingsSections';

@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { InlineViewProps } from './inlineViews';
 import type { Block, Edit, Field, Lead, Relation } from './schema';
-import type { ListRows, Option, TestimonialRow } from './fields';
+import type { ListRows, Option, TestimonialRow } from './editor/blocks/fields/context';
 import type { SiteData } from '@site/editor';
 import type { StandardSiteData } from './standard/site';
 import { HTML } from './markdown.mjs';

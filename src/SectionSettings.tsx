@@ -1,4 +1,4 @@
-import { FieldList } from './fields';
+import { FieldList } from './editor/blocks/fields/FieldList';
 import type { Field } from './schema';
 import { Option } from './editor/components/Option';
 import { SiteList } from './themeUi';

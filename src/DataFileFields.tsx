@@ -1,5 +1,6 @@
 import type { DataFile } from './schema';
-import { FieldList, MenuList } from './fields';
+import { FieldList } from './editor/blocks/fields/FieldList';
+import { MenuList } from './editor/blocks/fields/MenuList';
 
 export function DataFileFields({
   dataFile,

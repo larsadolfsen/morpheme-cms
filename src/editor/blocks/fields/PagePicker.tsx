@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
-import type { Option } from '../../../fields';
+import type { Option } from './context';
 import { TextFieldButton } from '@theme/ui/TextField';
 import type { InField } from '../../components/InField';
 import { Option as Choice } from '../../components/Option';
