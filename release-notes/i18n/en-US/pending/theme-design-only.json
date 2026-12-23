@@ -1,0 +1,6 @@
+{
+  "id": "theme-design-only",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A theme now changes only the design. If a theme of your own draws a block its own way, remove that file, or the site check stops the build"
+}

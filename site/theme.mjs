@@ -62,8 +62,6 @@ export const installedThemes = () => {
 
 export const OWN_FILES = ['theme.json', 'styles/global.css'];
 
-const CONTRACT_FILES = ['index.tsx', 'shared.ts', 'texts.ts', 'list.ts', 'fields.ts', 'view.ts', 'load.ts'];
-
 const OLD_LOOK = ['Site.astro', 'draw.tsx'];
 
 const STANDARD_IMPORT = /@import\s+['"]\.\/base\.css['"]/;
@@ -248,6 +246,23 @@ export function themeIconsModule(icons) {
   return `export const themeIcons = ${JSON.stringify(all)};`;
 }
 
+function drawnBlockProblems(theme, standard) {
+  const dir = `${themeFolder(theme)}/blocks`;
+  if (!has(dir)) return [];
+  const url = new URL(`${dir}/`, root);
+  return readdirSync(url, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(fileURLToPath(url), join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
+    .filter((path) => {
+      const [type] = path.split('/');
+      return !(standard.has(type) && path === `${type}/script.ts`);
+    })
+    .map(
+      (path) =>
+        `${dir}/${path}: a theme changes only the design, never how a block is drawn. Style the block in styles/global.css and remove the file.`,
+    );
+}
+
 export function themeProblems(theme) {
   const needed = theme === STANDARD_THEME ? THEME_FILES : OWN_FILES;
   const problems = needed.filter((f) => !has(`${themeFolder(theme)}/${f}`)).map((f) => `${themeFolder(theme)}/${f} is missing.`);
@@ -270,26 +285,7 @@ export function themeProblems(theme) {
     const problem = importProblem(theme, readFileSync(new URL(css, root), 'utf8'));
     if (problem !== null) problems.push(problem);
   }
-  for (const type of folders(new URL(`${themeFolder(theme)}/blocks/`, root))) {
-    const dir = `${themeFolder(theme)}/blocks/${type}`;
-    if (!standard.has(type)) problems.push(`${dir}: a theme can only have the look of a standard block, and "${type}" is not one.`);
-    for (const f of CONTRACT_FILES)
-      if (has(`${dir}/${f}`)) problems.push(`${dir}/${f}: a block's contract belongs to the editor or an app, not to the theme.`);
-    if (theme === STANDARD_THEME || has(`${dir}/View.tsx`)) {
-      if (!has(`${dir}/View.tsx`)) problems.push(`${dir}/View.tsx is missing: it draws the block on the site and in the editor.`);
-    } else
-      for (const entry of readdirSync(new URL(dir, root), { withFileTypes: true }))
-        if (
-          entry.name !== 'script.ts' &&
-          !CONTRACT_FILES.includes(entry.name) &&
-          !has(`${themeFolder(STANDARD_THEME)}/blocks/${type}/${entry.name}`)
-        )
-          problems.push(
-            `${dir}/${entry.name}: the standard theme has no part with that name, so nothing uses it. Give it the same name as the part it replaces, or draw the block with a View.tsx.`,
-          );
-    for (const f of OLD_LOOK)
-      if (has(`${dir}/${f}`)) problems.push(`${dir}/${f}: the block is drawn by View.tsx, both on the site and in the editor.`);
-  }
+  if (theme !== STANDARD_THEME) problems.push(...drawnBlockProblems(theme, standard));
   try {
     const manifest = JSON.parse(readFileSync(new URL(`${themeFolder(theme)}/theme.json`, root), 'utf8'));
     for (const key of ['name', 'version', 'author', 'icon'])
@@ -421,7 +417,7 @@ export function themePlugin() {
       if (!source.startsWith('@theme/')) return null;
       const file = source.slice('@theme/'.length);
       if (file.includes('*')) return themes[0] + file;
-      for (const dir of themes)
+      for (const dir of file.startsWith('blocks/') ? themes.slice(1) : themes)
         for (const ext of ['', '.ts', '.tsx', '.mjs', '.js'])
           if (statSync(dir + file + ext, { throwIfNoEntry: false })?.isFile()) return dir + file + ext;
       return null;

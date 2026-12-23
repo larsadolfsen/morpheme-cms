@@ -1,4 +1,4 @@
-import { appLooks, themeViews } from './siteLooks';
+import { appLooks, standardViews } from './siteLooks';
 import { scoped } from './appScope';
 import { appIdOf } from '../../lib/appId.mjs';
 import type { Contract, View } from './view';
@@ -12,8 +12,7 @@ const defaults = <T>(found: Record<string, { default: T }>) =>
   Object.fromEntries(Object.entries(byType(found)).map(([type, m]) => [type, m.default]));
 
 export const blockViews: Record<string, View<any>> = {
-  ...defaults(themeViews.standard),
-  ...defaults(themeViews.own),
+  ...defaults(standardViews),
   ...Object.fromEntries(Object.entries(appLooks.views).map(([file, m]) => [file.split('/').at(-2)!, scoped(appIdOf(file), m.default)])),
 };
 
