@@ -215,11 +215,12 @@ A block whose `page:` or `site:` source gives no entries shows nothing, not even
 
 ### What a block reads
 
-A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry, which is how a media block reads one media record:
+A `source` is a content type's address, a `page:` or `site:` name, or one document's `@id`, like `{ "@id": "m4c9" }` for a media record or a form. Morpheme's choice: schema.org has no field for it. A source with one document gives a block with one entry, which is how a media block reads one media record. A menu is the exception: it gives one entry for each of its items:
 
 | Block | Reads | Fields it takes from the document |
 | :--- | :--- | :--- |
 | Entries, including a media block | A content type, a collection, `site:media`, or one document's `@id` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
+| Tabs, showing a menu | One [menu](content-types.md#globals), by `@id`, like `{ "@id": "menu" }` | One tab for each top-level item, with its `name`, address, and `icon` |
 | Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 | Blog | The blog's posts | The same as an entries block over `/blog/` |
 
@@ -235,7 +236,7 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 | The [Blog](../apps/blog.md) app's blog block | The blog's collection page | The blog's collection page |
 | An app's "Add to cart" block | The product layout | |
 | An app's checkout block | The checkout page | The checkout page |
-| Buttons and Search | Every page and layout, and the [header](../components/app-bar/data.md#fields) | |
+| Buttons, Search, Tabs, navigation rail, and navigation sidebar | Every page and layout, and the [header](../components/app-bar/overview.md#component-and-blocks) | |
 
 - **No list:** a block that names no layout may go on every page
 - **Insert menu:** offers only the blocks that may go on the layout you edit

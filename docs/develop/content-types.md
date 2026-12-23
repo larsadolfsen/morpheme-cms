@@ -212,7 +212,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Editor name | `@type` | `@id` | Shown by |
 | :--- | :--- | :--- | :--- |
 | Header | `WPHeader` | `header` | [App bar](../components/app-bar/overview.md) |
-| Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
+| Menu | `SiteNavigationElement` | `menu` for the main menu, and a short ID for each other menu | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
 | Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
 | Supporting pane | `WPSideBar` | `supportingPane` | [Side sheet](../components/side-sheet/overview.md) |
@@ -223,7 +223,8 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 - **Same format as a page:** the header, footer, and supporting pane store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
 - **Every breakpoint:** the header, footer, and supporting pane each have `breakpoints`, so the editor can change them at each breakpoint. See [Breakpoints](../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
-- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
+- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Menus and promotions are the exception: a site can have several, so each one you add has a short ID
+- **As many menus as you like:** you make and name menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name`, and a [Tabs block](blocks/tabs/data.md) picks the one it shows. The main menu keeps the `@id` `menu`, and the mobile menu `mobile-menu`
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
 - **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
 - **Notice:** its text is in `description`, and the time it stops showing is in `expires`

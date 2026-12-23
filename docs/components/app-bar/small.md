@@ -1,6 +1,6 @@
 # Small app bar
 
-A small app bar, with `componentType: SmallAppBar`, has the title on the same row as the actions
+A small app bar, with `componentType: SmallAppBar`, has the headline on the same row as the trailing elements
 
 ## Names and values
 

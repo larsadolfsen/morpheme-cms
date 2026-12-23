@@ -1,6 +1,6 @@
 # Large flexible app bar
 
-A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions
+A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest headline on a row under the trailing elements
 
 ## Names and values
 

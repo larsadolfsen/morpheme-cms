@@ -1,11 +1,13 @@
 # App bar
 
-The app bar is the header of every page, with the site's name, its main menu, and a button
+The app bar is the header of every page, with a leading button, a headline, and trailing elements you add blocks to
 
 - Use the app bar for the header on every page of the site
 - Four variants: small, medium flexible, large flexible, search
 - Stored once, as the `header` global
 - On a narrow screen, a menu button opens the main menu in a modal navigation rail
+- The leading button is the menu button or a back arrow, set once for the whole frontend
+- You add search, buttons, and menus to the header as blocks, at any breakpoint
 
 ## Variants
 
@@ -18,6 +20,8 @@ The app bar is the header of every page, with the site's name, its main menu, an
 
 The header is a global, a `WPHeader`. Its `componentType` says which app bar shows it.
 
+In the CMS you see it as **Header**. It's Material 3's app bar, so its tokens start with `--mo-comp-app-bar-` and its class is `mo-app-bar`.
+
 ## When to use an app bar
 
 1. Use an app bar for the header that every page starts with
@@ -29,10 +33,25 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | None | A surface at the top of the page |
-| Navigation button | None | The menu button, shown on a narrow screen |
-| Title | `name` on the site | A link to the home page, beside the site's logo |
-| Main menu | The main menu | Links, or the menu button on a narrow screen |
-| Actions | `text` | At most two blocks, at the end of the bar |
+| Leading button | `backArrow` | The menu button, shown on a narrow screen, or a back arrow |
+| Headline | `name` on the site | A link to the home page, beside the site's logo |
+| Subtitle | None | A second line under the headline |
+| Trailing elements | `text` | At most two actions, at the end of the bar |
+
+## Component and blocks
+
+The header is one app bar component with blocks added to it:
+
+- **Component:** the app bar. It has the parts above, and you set its variant, its back arrow, and its scroll behavior
+- **Blocks:** what you add, from the list below. You add and remove each one at any breakpoint, with the header's [`breakpoints`](data.md#global)
+
+| Block | Where it shows |
+| :--- | :--- |
+| [Search](../search/overview.md) | In the trailing elements |
+| [Buttons](../../develop/blocks/buttons/overview.md) | In the trailing elements |
+| [Tabs](../../develop/blocks/tabs/overview.md), to show a menu as a tab bar | In its own row under the app bar |
+| [Navigation rail](../navigation-rail/collapsed.md#as-a-block) | At the side of the page |
+| [Navigation sidebar](../navigation-rail/expanded.md#as-a-block) | At the side of the page |
 
 ## Menu tabs
 
@@ -50,7 +69,7 @@ When the menu's `tabs` is `Header`, the app bar shows a row of [tabs](../tabs/ov
 
 ## Where it's used
 
-- **Site:** In the default theme, the app bar is the header on every page. It holds the title, the actions, and the menu button. The default theme's [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. A site's `mobileNavigation` setting can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.
+- **Site:** In the default theme, the app bar is the header on every page. It holds the leading button, the headline, and the trailing elements. The default theme's [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. A site's `mobileNavigation` setting can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.
 - **Editor:** In the editor, an app bar holds each screen's title and actions.
 
 ## Example
