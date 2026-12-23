@@ -5,7 +5,7 @@ What a carousel's markup and keys do for people who use a screen reader, a keybo
 ## Guarantees
 
 - **Region:** the carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. Up and Down move focus out of the carousel
-- **Links:** an item with a `url` is a native link. Enter follows it
+- **Links:** an item with a `url` is a native link. Enter follows it, and Space scrolls the page: a native link keeps the browser's and the screen reader's own behavior
 - **Show all:** a native `button` after the carousel opens every item in a grid, so people reach every item without scrolling sideways
 - **Reduced motion:** with it on, items don't change size as they scroll and have no parallax
 

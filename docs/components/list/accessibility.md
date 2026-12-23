@@ -5,7 +5,7 @@ What a list's markup and keys do for people who use a screen reader, a keyboard,
 ## Guarantees
 
 - **Name:** a list is a native `ul`, named by the heading right above the block with `aria-labelledby`. The block stores no name of its own
-- **Links:** a row with a `url` is a native link. Tab moves to each link in turn, and Enter follows it
+- **Links:** a row with a `url` is a native link. Tab moves to each link in turn, Enter follows it, and Space scrolls the page: a native link keeps the browser's and the screen reader's own behavior
 - **No selection:** a list without links isn't interactive and has no key handling. A list draws no selection, so it has no list box or option roles
 - **Link names:** a row's label and supporting text sit inside its link, so together they name the link. Rows that link to different pages need different names
 - **Images:** icons are hidden from screen readers. A leading image's alt text is its `description`, and an image marked `decorative` gets an empty `alt`

@@ -299,7 +299,7 @@
   [data-fab]:dir(rtl) {
     --mo-comp-fab-safe-end: env(safe-area-inset-left);
   }
-  /* Out of the way while the page scrolls down, back when it scrolls up (deviation: .claude/skills/material-3/deviations.md; Modern Web Guidance,
+  /* Out of the way while the page scrolls down, back when it scrolls up (Modern Web Guidance,
      "Maximize content and reduce noise"). Where the scroll-state query is not known the FAB stays. */
   @supports (container-type: scroll-state) {
     :root {
