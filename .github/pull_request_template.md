@@ -22,5 +22,5 @@
 
 ## After the change
 
-- [ ] Own `feature/<name>` branch, pull request into it on light CI
-- [ ] Merged into the feature branch, with a Preview link for frontend work
+- [ ] Own `claude/<topic>` sub-branch of the current version branch, pull request into it on light CI
+- [ ] Merged into the version branch, with a Preview link for frontend work

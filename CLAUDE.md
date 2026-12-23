@@ -22,8 +22,8 @@ Work through this list for every change, before you implement it, and tick it of
 
 After the change:
 
-- [ ] The change is on its own `feature/<name>` branch, however small. Pull requests go into that branch and run the light CI. Only the one pull request from the feature branch into `main` runs the full CI.
-- [ ] It is merged into the feature branch, and frontend work has a Preview link. Nothing is done before that.
+- [ ] The change is on its own sub-branch, `claude/<topic>`, cut from the current version branch: the `feature/<version>` branch with the highest number. Its pull request goes back into the version branch and runs the light CI. Never create a `feature/` branch: only I start a new version branch. Only the one pull request from the version branch into `main` runs the full CI.
+- [ ] It is merged into the version branch, and frontend work has a Preview link. Nothing is done before that.
 
 ## Hard constraints
 
