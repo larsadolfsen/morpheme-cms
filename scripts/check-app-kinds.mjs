@@ -67,7 +67,7 @@ for (const [width, height] of [
     if (!r.hasBox) problems.push(`${label}: the app's box (.kind-box) is missing`);
     else if (r.fill === 'rgba(0, 0, 0, 0)')
       problems.push(`${label}: the app's scoped CSS is not applied to its box (background ${r.fill})`);
-    if (r.noteWeight < 700) problems.push(`${label}: the app's scoped CSS is not applied to its note (font-weight ${r.noteWeight})`);
+    if (r.noteWeight < 500) problems.push(`${label}: the app's scoped CSS is not applied to its note (font-weight ${r.noteWeight})`);
     if (r.noteUnderline === 'none')
       problems.push(`${label}: the app's own paragraph has no underline, so its p rule did not apply in its scope`);
     if (r.leaks) problems.push(`${label}: the app's p rule reaches ${r.leaks} paragraph(s) outside its scope (of ${r.checked})`);

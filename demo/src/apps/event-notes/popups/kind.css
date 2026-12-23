@@ -4,5 +4,5 @@
   color: var(--mo-sys-color-on-secondary-container);
 }
 .event-note-text {
-  font-weight: 700;
+  font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
 }

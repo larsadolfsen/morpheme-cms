@@ -8,6 +8,82 @@ import { SCOPED_CSS_FROM_API, collectNames } from '../lib/appCss.mjs';
 const here = fileURLToPath(new URL('..', import.meta.url));
 const PAGE_RULE = /(^|[\s,>+~(])(:root|html|body)(?![\w-])/i;
 
+const STRING = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
+const TYPE_PROP = /^(font|font-(family|size|weight|stretch|width|variation-settings)|line-height|letter-spacing)$/;
+const TOKEN = /^--mo-(sys|ref|comp)-/;
+const TYPE_TOKEN = /typescale|typeface|-(font|weight|line-height|tracking|text-size)$/;
+const TYPE_FREE =
+  /(var|calc|min|max|clamp)\(|(?<![\w.])100%|(?<![\w.])0(px|r?em)?(?![\w.])|(?<![\w-])(inherit|initial|unset|revert-layer|revert|normal)(?![\w-])|[\s(),/*+-]/gi;
+const SHAPE_PROP = /^border(-[a-z]+){0,2}-radius$|^--mo-(sys|ref|comp)-.*(shape|radius|corner)/;
+const SPACING_PROP =
+  /^((scroll-)?(margin|padding)(-[a-z]+){0,2}|(grid-)?((row|column)-)?gap)$|^--mo-(sys|ref|comp)-.*(space|padding|margin|gap)(-|$)/;
+const MOTION_PROP = /^(-\w+-)?(transition|animation)(-[a-z-]+)?$/;
+const COLOR_PROP =
+  /^--|color|shadow|filter|^(background(-image)?|border(-[a-z]+){0,2}|outline|fill|stroke|-webkit-text-stroke|text-decoration|text-emphasis|column-rule)$/;
+const COLOR = /#[0-9a-f]{3,8}(?![\w-])|(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?!\s*from\s+var\()/i;
+const NAMED_COLORS = new Set(
+  `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
+  chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
+  darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet
+  deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green
+  greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral
+  lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray
+  lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple
+  mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite
+  navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink
+  plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue
+  slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow
+  yellowgreen`.split(/\s+/),
+);
+const LENGTH = /(?<![\w.#-])[-+]?(\d*\.?\d+)(?!(?:fr|m?s|deg|g?rad|turn|x|dpi|dpcm|dppx)(?![a-z]))[a-z]+/gi;
+const TIME = /(?<![\w.-])[-+]?(\d*\.?\d+)m?s(?![\w-])/gi;
+const NUMBER = /(?<![\w.-])[-+]?(\d*\.?\d+)(?![\w.%])/g;
+const EASING = /(?<![\w-])(ease(-in)?(-out)?(?![\w-])|(cubic-bezier|linear|steps)\()/i;
+const nonZero = (pattern, text) => [...text.matchAll(pattern)].some((m) => Number(m[1]) !== 0);
+
+/**
+ * Which part of the design a declaration sets with a value of its own, or null when it takes it from tokens or sets layout. Custom property
+ * names are dropped first, so what is left of a `var()` is its fallback, which counts. An app's own custom property is judged by the
+ * properties that read it, so one that holds a width stays the app's own.
+ * @param {string} prop @param {string} value @param {Map<string, Set<string>>} readers @param {Set<string>} [seen]
+ * @returns {string | null}
+ */
+function ownValue(prop, value, readers, seen = new Set()) {
+  const name = prop.toLowerCase();
+  const bare = value.replace(/--[\w-]+/g, '');
+  const token = TOKEN.test(prop);
+  if (TYPE_PROP.test(name) || (token && TYPE_TOKEN.test(name))) return bare.replace(TYPE_FREE, '') ? 'type' : null;
+  const text = bare.replace(STRING, '').replace(/url\([^)]*\)/gi, '');
+  const named = () => (text.toLowerCase().match(/(?<![\w-])[a-z]+(?![\w-])/g) ?? []).some((w) => NAMED_COLORS.has(w));
+  if (COLOR.test(text) || (COLOR_PROP.test(name) && named())) return 'color';
+  if (name.startsWith('--') && !token) {
+    if (seen.has(prop)) return null;
+    seen.add(prop);
+    for (const reader of readers.get(prop) ?? []) {
+      const kind = ownValue(reader, value, readers, seen);
+      if (kind) return kind;
+    }
+    return null;
+  }
+  const length = nonZero(LENGTH, text);
+  if (SHAPE_PROP.test(name)) return length ? 'shape' : null;
+  if (SPACING_PROP.test(name)) return length ? 'spacing' : null;
+  if (/shadow$/.test(name) || text.includes('drop-shadow(')) return length ? 'elevation' : null;
+  if (token && name.includes('elevation')) return length || nonZero(NUMBER, text) ? 'elevation' : null;
+  const motion = nonZero(TIME, text) || EASING.test(text);
+  return motion && (token || MOTION_PROP.test(name)) ? 'motion' : null;
+}
+
+/** Which properties read each custom property, over all of an app's CSS. @param {import('postcss').Root[]} trees */
+function readersOf(trees) {
+  const readers = new Map();
+  for (const tree of trees)
+    tree.walkDecls((decl) => {
+      for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/g)) readers.set(name, (readers.get(name) ?? new Set()).add(decl.prop));
+    });
+  return readers;
+}
+
 const walk = (dir, test) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(join(dir, e.name), test)) : test(e.name) ? [join(dir, e.name)] : [],
@@ -30,19 +106,31 @@ export function reportApp(folder, id, cmsNames = new Set()) {
     cmsNames,
   );
   const refused = [];
+  const values = [];
   const limits = [];
-  for (const [file, text, tag] of texts) {
-    const rel = relative(folder, file);
-    let tree;
+  const trees = texts.flatMap(([file, text, tag]) => {
     try {
-      tree = postcss.parse(text);
+      return [[file, postcss.parse(text), tag]];
     } catch (e) {
-      limits.push(`${rel}: does not parse (${e.reason ?? e.message})`);
-      continue;
+      limits.push(`${relative(folder, file)}: does not parse (${e.reason ?? e.message})`);
+      return [];
     }
+  });
+  const readers = readersOf(trees.map(([, tree]) => tree));
+  for (const [file, tree, tag] of trees) {
+    const rel = relative(folder, file);
     tree.walkRules((rule) => {
       if (rule.selectors.some((s) => PAGE_RULE.test(s))) refused.push(`${rel}:${rule.source?.start?.line}: a rule on ${rule.selector}`);
       if (/\[\s*data-mo-app/.test(rule.selector)) refused.push(`${rel}:${rule.source?.start?.line}: an attribute selector on data-mo-app`);
+    });
+    tree.walkDecls((decl) => {
+      if (decl.parent?.type === 'atrule' && decl.parent.name === 'font-face') return;
+      const registered = decl.prop === 'initial-value' && decl.parent?.type === 'atrule' && decl.parent.name === 'property';
+      const kind = ownValue(registered ? decl.parent.params.trim() : decl.prop, decl.value, readers);
+      if (kind)
+        values.push(
+          `${rel}:${decl.source?.start?.line}: ${decl.prop}: ${decl.value.replace(/\s+/g, ' ')} sets the app's own ${kind} value`,
+        );
     });
     if (file.endsWith('.astro'))
       limits.push(`${rel}: a ${tag} block is not scoped by the build (only .css files are): move it to a .css file.`);
@@ -62,6 +150,7 @@ export function reportApp(folder, id, cmsNames = new Set()) {
     files: css.map((f) => relative(folder, f)),
     renamed: Object.fromEntries(Object.entries(names).map(([k, v]) => [k, [...v]])),
     refused: [...new Set(refused)],
+    values,
     limits,
   };
 }
@@ -91,16 +180,24 @@ const scopedApps = (site) =>
 
 /**
  * What `check:content` refuses in a site's apps (the spec's "What the build refuses"), only for apps written to the scoped contract: a rule on `:root`, `html` or
- * `body`; a private custom property set or read from code; an attribute selector on `data-mo-app`. One line each, with the file and line.
+ * `body`; a private custom property set or read from code; an attribute selector on `data-mo-app`; a color, type, shape, spacing,
+ * elevation or motion value that is not from a token. One line each, with the file and line.
  * @param {string} [root] the site @param {Set<string>} [cmsNames]
  */
 export function siteProblems(root = process.cwd(), cmsNames = cmsDeclared([join(here, 'theme'), join(here, 'src')])) {
-  return scopedApps(root).flatMap((id) =>
-    reportApp(join(root, 'src/apps', id), id, cmsNames).refused.map(
-      (line) =>
-        `src/apps/${id}/${line}. An app's CSS reaches only its own blocks (lib/app-contract.md, "Scoped CSS"): style the app's own elements, never the page, and keep a private custom property in CSS.`,
-    ),
-  );
+  return scopedApps(root).flatMap((id) => {
+    const { refused, values } = reportApp(join(root, 'src/apps', id), id, cmsNames);
+    return [
+      ...refused.map(
+        (line) =>
+          `src/apps/${id}/${line}. An app's CSS reaches only its own blocks (lib/app-contract.md, "Scoped CSS"): style the app's own elements, never the page, and keep a private custom property in CSS.`,
+      ),
+      ...values.map(
+        (line) =>
+          `src/apps/${id}/${line}. Take it from a --mo- token, so the app's blocks follow the theme (lib/app-contract.md, "Contract 8: scoped CSS"). Layout values like 0, auto, %, fr and an aspect ratio stay the app's own.`,
+      ),
+    ];
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -113,11 +210,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const r of reportSite(site, cms)) {
       apps++;
       const count = Object.values(r.renamed).reduce((n, l) => n + l.length, 0);
+      const refused = [...r.refused, ...r.values];
       console.log(
-        `${relative(process.cwd(), site) || '.'} · ${r.id}: ${r.files.length} css file(s), ${count} name(s) renamed, ${r.refused.length} refused, ${r.limits.length} not scoped`,
+        `${relative(process.cwd(), site) || '.'} · ${r.id}: ${r.files.length} css file(s), ${count} name(s) renamed, ${refused.length} refused, ${r.limits.length} not scoped`,
       );
       for (const [k, l] of Object.entries(r.renamed)) if (l.length) console.log(`  renamed ${k}: ${l.join(', ')}`);
-      for (const p of r.refused) console.log(`  refused: ${p}`);
+      for (const p of refused) console.log(`  refused: ${p}`);
       for (const p of r.limits) console.log(`  limit: ${p}`);
     }
   }
