@@ -70,7 +70,7 @@ An app places this block in a [template](../../apps.md#templates-from-an-app), i
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Expandable list code](../../../components/expandable-list/code.md), for its markup, classes, and tokens
 
 ## What's missing

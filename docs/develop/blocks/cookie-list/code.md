@@ -40,7 +40,7 @@ An app places the cookie policy in a [template](../../apps.md#templates-from-an-
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 
 ## What's missing
 

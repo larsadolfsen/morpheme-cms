@@ -20,7 +20,7 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 
 - [Data](../develop/data.md), for where content is stored and how a site reads and saves it
 - [Data model](../develop/data-model.md), for every field, type and block that's stored
-- [Blocks](../develop/blocks.md), for the one block behind every list of items
+- [Blocks](../develop/blocks.md), for the kinds of blocks and how to make one
 - [Themes](../develop/themes.md), for how a theme sets the look
 - [Design tokens](../foundations/design-tokens.md), for the names every theme fills
 - [Accessibility](../foundations/accessibility.md), for what the base theme guarantees

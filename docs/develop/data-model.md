@@ -83,6 +83,7 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | Field | Value |
 | :--- | :--- |
 | `itemListElement` | The items, in order |
+| `blockType` | On an app's block: its name, like `events/agenda`. See [Name your block](blocks.md#name-your-block) |
 | `componentType` | The Material 3 component and variant that shows the items |
 | `columnSpan` | How many grid columns each item is wide |
 | `breakpoints` | Changes from a breakpoint upward |
@@ -103,9 +104,44 @@ A block stores no heading or intro. They're the page's own text, written right a
 - **Accessible name:** the site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule
 - **No heading:** a block with no heading right above it has no name, which a list doesn't need
 
-[Blocks](blocks.md#components) describes `componentType`, [Grids](../foundations/layout/grids-spacing/grids.md#column-span) describes `columnSpan`, and [Breakpoints](../foundations/layout/breakpoints/overview.md) describes `breakpoints`.
+[Components](#components) lists each `componentType`, [Grids](../foundations/layout/grids-spacing/grids.md#column-span) describes `columnSpan`, and [Breakpoints](../foundations/layout/breakpoints/overview.md) describes `breakpoints`.
 
 [Blocks](blocks.md#kinds-of-blocks) lists the five kinds of blocks, and which change into one another.
+
+### Components
+
+`componentType` is the component's name for the variant, written like a schema.org type name.
+
+| Component | `componentType` |
+| :--- | :--- |
+| [Card](../components/card/overview.md) | `ElevatedCard`, `FilledCard`, `OutlinedCard` |
+| [Carousel](../components/carousel/overview.md) | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
+| [List](../components/list/overview.md) | `StandardList`, `SegmentedList` |
+| [Button group](../components/button-group/overview.md), or one [button](../components/button/overview.md) or [icon button](../components/icon-button/overview.md) | `StandardButtonGroup`, `ConnectedButtonGroup`, or with one entry the entry's own, like `FilledButton` or `StandardIconButton` |
+| [Expandable list](../components/expandable-list/overview.md) | `StandardExpandableList`, `SegmentedExpandableList` |
+| [Data table](../components/table/overview.md) | `DataTable` |
+| [Navigation rail](../components/navigation-rail/collapsed.md#as-a-block) | `NavigationRail` |
+| [Navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) | `NavigationSidebar` |
+| [Steps](../components/steps/overview.md) | `Steps` |
+
+- **Insert menu:** the editor offers each component as its own choice
+- **Switching:** changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
+- **Media:** the insert menu offers one [Media](blocks/media/overview.md) block for images, videos, and other files. How several show is a layout of the block, like cards on the grid with `columnSpan`, or a carousel. See [Media in a card](../components/card/data.md#media-in-a-card)
+- **Unnamed variant:** when a component has a variant without a name of its own, its value starts with `Outlined`, like `OutlinedCard`
+- **Own component in code:** a variant can have its own component in the code, like the segmented list. It's still a variant, with one value and one page
+- **Images:** images are entries too. Cards that show only an image go in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
+
+### Where each part shows
+
+Each component shows the parts of an entry in its own places. A `-` means the component keeps the part but doesn't show it, so it shows again when you change back.
+
+| Component | Icon | Image or video | Avatar | `name` | `disambiguatingDescription` | `description` | Price | Unit | `url` | Buttons |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| List | Leading icon | Leading media | Leading avatar | Label text | Overline | Supporting text | Trailing text | - | Whole row | Trailing icon button, or a menu |
+| Expandable list | Leading icon | Leading media | Leading avatar | Label text | Overline | The folded-out text | - | - | In the folded-out part | In the folded-out part |
+| Card | Media | Media | Thumbnail, or full media | Headline | Subhead | Supporting text | Secondary line | With the price | Whole card | Action area, when the card has no `url` |
+| Carousel | Media | The item | Thumbnail, or the full item | Brief text | Subhead | Supporting text | - | - | Whole item | Action area, when the item has no `url` |
+| Data table | Media column | Media column | Circle in the media column | A column | A column | A column | A column | A column | On the `name` cell | Last column |
 
 ### Make a block dynamic
 
@@ -363,10 +399,11 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-two fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-three fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
+| `blockType` | On an app's `ItemList` or other block: its name, `<app>/<block>` | schema.org names a kind of thing with a `…Type` field, but has none for the block that shows it |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `cardMedia` | On the `ItemList`: whether a card shows its image as a `Thumbnail` or an `Image`, Material 3's names for the two card elements | schema.org has no field for how a list is laid out |
@@ -439,8 +476,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - [Content types](content-types.md), for the type of each page, post, item, global, and `item`, and for prices
 - [Media](media.md), for images, videos, and their media records
 - [Layout](../foundations/layout/layout-overview/overview.md), for the grid, breakpoints, and how a page's parts are placed
-- [Blocks](blocks.md#where-each-part-shows), for where each component shows each part of an entry
-- [Blocks](blocks.md), for each kind of block and the components that show it
+- [Blocks](blocks.md), for each kind of block and how to make one
 - [Templates](templates.md), for blocks you save once and reuse
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page

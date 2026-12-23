@@ -73,7 +73,7 @@ A block that shows two entries as outlined cards:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Blocks](../../develop/blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../develop/blocks.md), for the kinds of blocks and how to make one
 - [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 - [Behaviors](../../develop/layers.md#behaviors), for how a behavior like opening a card is kept in its own code
 - [Dialog](../dialog/overview.md), for the detail view on a larger window and on a phone

@@ -27,7 +27,7 @@ A page's text names the block with its heading, then places the block:
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Data table accessibility](../../../components/table/accessibility.md), for what the component guarantees
 
 ## What's missing
