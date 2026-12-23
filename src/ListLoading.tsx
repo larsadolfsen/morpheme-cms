@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useAtLeast } from './ui';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
-import { useSkeletonLeave } from './useSkeletonLeave';
+import { useSkeletonLeave } from './editor/hooks/useSkeletonLeave';
 
 const PROBE_ROWS = 2;
 const PROBE_TILES = 8;

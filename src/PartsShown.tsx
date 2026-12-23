@@ -3,7 +3,7 @@ import { Choice, EmptyNote, Filters, SearchRow, SupportingText, useKept } from '
 import Chip from '@theme/ui/Chip';
 import { byText } from './schema';
 import { CoverageBadge } from './CoverageBadge';
-import { themeCoverage } from './coverage';
+import { themeCoverage } from './editor/data/lists/coverage';
 import { headed, letterOf } from './Sheet';
 import { t } from './i18n';
 import { materialIcon } from './icon';

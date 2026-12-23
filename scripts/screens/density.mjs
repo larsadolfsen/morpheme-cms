@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STORE_VERSION } from '../../src/startView.mjs';
+import { STORE_VERSION } from '../../src/editor/data/dashboard/startView.mjs';
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, site } from './support/context.mjs';
 

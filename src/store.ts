@@ -1,13 +1,13 @@
 import { config } from '@site/config';
-import type { Change, RepoFile } from './github';
+import type { Change, RepoFile } from './editor/data/save/github';
 import { blobId } from '../lib/git.mjs';
 import { locale, t } from './i18n';
 import { hooksOf, type AppHook } from '../lib/hooks';
-import type { StoreLicenses } from './licenseData';
+import type { StoreLicenses } from './editor/data/store/licenseData';
 import { APP_API, APP_APIS, ICON_PACK_APIS, THEME_API } from '../lib/contracts.mjs';
 import { RECORD, STANDARD, isText, validApp, validIconPack, validTheme } from '../lib/storeEntries.mjs';
 import { categoryOf, type Category, type Role } from '../lib/storeCategories.mjs';
-import { timedFetch } from './storeFetch';
+import { timedFetch } from './editor/data/store/storeFetch';
 import { appChanges as appChangesIn } from '../lib/appChanges.mjs';
 import { placesOf, type AppPlaces } from '../lib/appPlaces.mjs';
 import type { AppManifest } from '../lib/appManifest.mjs';

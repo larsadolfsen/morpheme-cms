@@ -35,7 +35,7 @@ export const CORE_UNITS = [
 
 const BLOCKS = ['inline-blocks', 'lists', 'cards', 'carousel', 'tables', 'sections', 'block-bar', 'page-rows', 'site-checks'];
 
-const s = (names) => new RegExp(`^src/(?:${names})\\.(?:tsx?|mjs|css)$`);
+const s = (names) => new RegExp(`^src/(?:editor/(?:[\\w-]+/)*)?(?:${names})\\.(?:tsx?|mjs|css)$`);
 
 /** @type {Array<[RegExp, string[] | 'all' | 'none']>} */
 export const RULES = [

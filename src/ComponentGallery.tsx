@@ -1,5 +1,5 @@
 import { Example, Part, PartGroup, PartSub } from './PartsShown';
-import FrameParts from './FrameParts';
+import FrameParts from './editor/shell/FrameParts';
 import { Preview } from './ui';
 import {
   SiteButton,
@@ -20,15 +20,15 @@ import {
   SiteChipSet,
   iconButtonWidths,
 } from './themeUi';
-import ContainmentParts from './ContainmentParts';
-import NavigationParts from './NavigationParts';
-import ActionParts from './ActionParts';
-import SelectionParts from './SelectionParts';
-import CommunicationParts from './CommunicationParts';
-import NavigationRestParts from './NavigationRestParts';
-import PickerParts from './PickerParts';
+import ContainmentParts from './editor/screens/developer/ContainmentParts';
+import NavigationParts from './editor/shell/NavigationParts';
+import ActionParts from './editor/screens/developer/ActionParts';
+import SelectionParts from './editor/screens/developer/SelectionParts';
+import CommunicationParts from './editor/screens/developer/CommunicationParts';
+import NavigationRestParts from './editor/shell/NavigationRestParts';
+import PickerParts from './editor/screens/developer/PickerParts';
 import { buttonKinds, iconButtonKinds } from './standard/view';
-import { exampleImage } from './examples';
+import { exampleImage } from './editor/screens/developer/examples';
 import { t } from './i18n';
 import { Svg } from './icon';
 

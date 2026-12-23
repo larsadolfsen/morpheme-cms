@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { PartGroup, Part, PartsShown } from './PartsShown';
 import { CoverageSummary } from './CoverageSummary';
 import { ComponentGallery, galleryGroups } from './ComponentGallery';
 import { Preview } from './ui';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
-import { apps, preview, siteBlocks, standardTypes } from './registry';
-import { exampleImage, exampleData, kindExample } from './examples';
+import { apps, preview, siteBlocks, standardTypes } from './editor/data/blocks/registry';
+import { exampleImage, exampleData, kindExample } from './editor/screens/developer/examples';
 import type { Field, FolderCollection, PreviewVariant } from './schema';
 import { kindDraw } from './apps';
-import { collections } from './site';
+import { collections } from './editor/data/settings/site';
 import { t } from './i18n';
 
 const { screens } = t.parts;

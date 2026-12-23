@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { t } from './i18n';
 import { Icon } from './icon';
-import ButtonMenu, { type ButtonPatch } from './ButtonMenu';
+import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
 import InlineItems, { InlineIcon, InlineSlot } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import Buttons from '@theme/blocks/buttons/Buttons';

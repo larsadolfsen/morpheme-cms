@@ -1,8 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { addressOf, escape, REDIRECTS } from './addresses';
+import { addressOf, escape, REDIRECTS } from './editor/data/lists/addresses';
 import { ask } from './ask';
-import { CreateFab } from './CreateFab';
-import Screen from './Screen';
+import { CreateFab } from './editor/components/CreateFab';
+import Screen from './editor/shell/Screen';
 import {
   Choice,
   Group,
@@ -24,17 +24,26 @@ import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { usePane } from './PaneHost';
-import type { Env } from './App';
-import type { RepoFile } from './github';
-import { changesOf, entriesOf, flatten, lookup, readAll, REDIRECT_FILES, setRedirect, type AllRedirects } from './redirectData';
-import type { Missing } from './notFound';
+import type { Env } from './editor/shell/App';
+import type { RepoFile } from './editor/data/save/github';
+import {
+  changesOf,
+  entriesOf,
+  flatten,
+  lookup,
+  readAll,
+  REDIRECT_FILES,
+  setRedirect,
+  type AllRedirects,
+} from './editor/data/lists/redirectData';
+import type { Missing } from './editor/shell/notFound';
 import { when } from './when';
 import { headed, letterOf } from './Sheet';
 import { byText } from './schema';
-import { savedText } from './deploy';
+import { savedText } from './editor/data/save/deploy';
 import { config, whatIsAt } from '@site/editor';
 import { siteT, t } from './i18n';
-import { backFrom } from './site';
+import { backFrom } from './editor/data/settings/site';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { Icon, materialIcon } from './icon';

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ask } from './ask';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import {
   Choice,
   EmptyNote,
@@ -19,8 +19,8 @@ import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { usePane } from './PaneHost';
-import type { Env } from './App';
-import { CONSENT_API, deleteConsents, loadConsents, type ConsentAnswer } from './consentData';
+import type { Env } from './editor/shell/App';
+import { CONSENT_API, deleteConsents, loadConsents, type ConsentAnswer } from './editor/data/lists/consentData';
 import { CONSENT_CATEGORIES } from '../lib/cookieCategories.mjs';
 import { when } from './when';
 import { t } from './i18n';

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { ask } from './ask';
-import { assistants, disconnect, type Assistants as State, type Connection } from './assistantList';
-import { lastUsedOf } from './assistantsCall';
-import { backFrom } from './site';
+import { assistants, disconnect, type Assistants as State, type Connection } from './editor/data/store/assistantList';
+import { lastUsedOf } from './editor/data/store/assistantsCall';
+import { backFrom } from './editor/data/settings/site';
 import { EmptyNote, Group, segmentedListClass, ProblemNote, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import { locale, t } from './i18n';

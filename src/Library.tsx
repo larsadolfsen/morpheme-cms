@@ -1,19 +1,19 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode, type ChangeEvent } from 'react';
 import { byText, entryData, type Collection, type Part, type PartScreen } from './schema';
 import { config, countsOf, header, relationsOf, siteName } from '@site/editor';
-import { iconPack, iconPacks } from './iconPacks';
-import { theme, themes, type ThemeInfo } from './themes';
-import { partWords, statementOf } from './themeAccessibility.mjs';
-import { StartFab } from './StartFab';
-import { ListFab } from './ListFab';
-import { StartStatus } from './StartStatus';
-import { FirstRunCard } from './FirstRun';
-import { Dashboard } from './DashboardGrid';
-import { DashboardAction, useDashboard } from './DashboardEdit';
-import { StartDataContext } from './startData';
+import { iconPack, iconPacks } from './editor/data/store/iconPacks';
+import { theme, themes, type ThemeInfo } from './editor/data/store/themes';
+import { partWords, statementOf } from './editor/data/store/themeAccessibility.mjs';
+import { StartFab } from './editor/components/StartFab';
+import { ListFab } from './editor/components/ListFab';
+import { StartStatus } from './editor/screens/home/StartStatus';
+import { FirstRunCard } from './editor/shell/FirstRun';
+import { Dashboard } from './editor/screens/home/DashboardGrid';
+import { DashboardAction, useDashboard } from './editor/screens/home/DashboardEdit';
+import { StartDataContext } from './editor/data/dashboard/startData';
 import { UpdatesNotice } from './UpdatesNotice';
 import { BlockedUpdateNotice } from './BlockedUpdateNotice';
-import { loadSavedTimes, saved } from './savedTimes';
+import { loadSavedTimes, saved } from './editor/data/save/savedTimes';
 import {
   appearance,
   backFrom,
@@ -29,12 +29,12 @@ import {
   partScreens,
   seoParts,
   settings,
-} from './site';
-import { readFields, splitFrontmatter } from './frontmatter.mjs';
-import { viewOfSaved } from './savedView.mjs';
-import { ConflictError, type RepoFile, type Viewer } from './github';
+} from './editor/data/settings/site';
+import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
+import { viewOfSaved } from './editor/data/save/savedView.mjs';
+import { ConflictError, type RepoFile, type Viewer } from './editor/data/save/github';
 import { AccountRow } from './AccountRow';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import {
   Choice,
   Filters,
@@ -61,27 +61,27 @@ import Button from '@theme/ui/Button';
 import Switch from '@theme/ui/Switch';
 import { openAtSeo } from './EntryForm';
 import { isRated } from './SeoScores';
-import { fileRating, firstImage } from './seo';
+import { fileRating, firstImage } from './editor/data/seo/seo';
 import { dateName, headed, letterOf } from './Sheet';
-import type { Env } from './App';
-import { kindAndName, savedText } from './deploy';
+import type { Env } from './editor/shell/App';
+import { kindAndName, savedText } from './editor/data/save/deploy';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import SelectionBar from './SelectionBar';
 import { shortDate, when } from './when';
 import { isEntryPath } from '../lib/ownList.mjs';
-import { CreateFab } from './CreateFab';
+import { CreateFab } from './editor/components/CreateFab';
 import NewListDialog from './NewListDialog';
-import { useListDrafts } from './listDraft';
-import { ownListsOf } from './ownLists';
+import { useListDrafts } from './editor/data/lists/listDraft';
+import { ownListsOf } from './editor/data/lists/ownLists';
 import { isOver, untilTime } from '../lib/notice.mjs';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { initials } from '../lib/initials.mjs';
 import { SiteAvatar } from './themeUi';
 import { hiddenFromSearch, isUnlisted } from '../lib/status.mjs';
 import { savedTheme, setTheme, shownMode, type Theme } from './theme';
-import { saveDensity, savedDensity, setDensity, type Density } from './density';
+import { saveDensity, savedDensity, setDensity, type Density } from './editor/data/settings/density';
 import { browserLocale, locale, localeName, locales, savedLocale, setLocale, siteLocale, siteT, siteText, t, type Locale } from './i18n';
-import { appType, EDITOR_TYPES, setDevice, setOn, useNotificationChoices } from './notificationData';
+import { appType, EDITOR_TYPES, setDevice, setOn, useNotificationChoices } from './editor/data/notifications/notificationData';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
 import { pagesWith } from './BlockSettings';
@@ -98,9 +98,9 @@ import { applyMotion } from './theme';
 import { colorsOf } from './Colors';
 import { OwnerLicenses } from './Licenses';
 import { CMS_ROUTE } from './CmsPage';
-import { apps } from './site';
-import { waitingOf } from './pageVersions.mjs';
-import { offBlocks } from './registry';
+import { apps } from './editor/data/settings/site';
+import { waitingOf } from './editor/data/save/pageVersions.mjs';
+import { offBlocks } from './editor/data/blocks/registry';
 import { sideChoicesOf, sideSettingOf } from './SideColumn';
 import { Icon as MaterialIcon, materialIcon, type IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';

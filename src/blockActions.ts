@@ -1,4 +1,4 @@
-import { actions } from './actions';
+import { actions } from './editor/data/settings/actions';
 import { BLOCK_TOOL_ORDER, blockBar, type BlockBarState } from './blockBar';
 import { blockActionsOf } from './blockActionList';
 

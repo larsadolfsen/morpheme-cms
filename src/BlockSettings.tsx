@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import {
   Choice,
   Filters,
@@ -17,25 +17,25 @@ import {
 } from './ui';
 import Chip from '@theme/ui/Chip';
 import Switch from '@theme/ui/Switch';
-import { ConflictError, type RepoFile } from './github';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
 import type { FolderCollection } from './schema';
-import type { Env } from './App';
-import { kindAndName, lower, savedText } from './deploy';
-import { readFields, splitFrontmatter } from './frontmatter.mjs';
+import type { Env } from './editor/shell/App';
+import { kindAndName, lower, savedText } from './editor/data/save/deploy';
+import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { HTML } from './markdown.mjs';
 import { byText } from './schema';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { blocksIn } from '../lib/blocks.mjs';
-import { apps, offBlocks, preview, siteBlocks } from './registry';
+import { apps, offBlocks, preview, siteBlocks } from './editor/data/blocks/registry';
 import { activeApps, kindDraw, kindKey, type SiteApp } from './apps';
 import { entriesOf, kindsOf } from './AppList';
-import { asWritten, backFrom, collections } from './site';
-import { exampleImage, kindExample as newOfKind } from './examples';
+import { asWritten, backFrom, collections } from './editor/data/settings/site';
+import { exampleImage, kindExample as newOfKind } from './editor/screens/developer/examples';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
 import { SiteSideSheet } from './themeUi';
-import { useStandardSideSheet } from './useStandardSideSheet';
+import { useStandardSideSheet } from './editor/hooks/useStandardSideSheet';
 import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 

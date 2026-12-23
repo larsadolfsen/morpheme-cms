@@ -1,21 +1,21 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import Screen, { type Back } from './Screen';
+import Screen, { type Back } from './editor/shell/Screen';
 import type { TopAppBarScrollBehavior } from '@theme/ui/TopAppBar';
-import { ScreenHidden } from './screenHidden';
+import { ScreenHidden } from './editor/shell/screenHidden';
 import { ActionSheet, Group, LoadingIndicator, type TabChoice } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
-import { hasUnsaved, setUnsaved } from './deploy';
-import { useBuildState } from './buildState';
-import { askToNotify } from './notificationData';
+import { hasUnsaved, setUnsaved } from './editor/data/save/deploy';
+import { useBuildState } from './editor/data/save/buildState';
+import { askToNotify } from './editor/data/notifications/notificationData';
 import { choose } from './ask';
 import { when } from './when';
-import type { Env } from './App';
+import type { Env } from './editor/shell/App';
 import { t } from './i18n';
 
 import type { Edit } from './schema';
-import type { EditorType } from './notificationData';
+import type { EditorType } from './editor/data/notifications/notificationData';
 import { ListItem } from '@theme/ui/List';
 
 export type Status = { text: string; error?: boolean; edit?: Edit; kind?: EditorType } | null;

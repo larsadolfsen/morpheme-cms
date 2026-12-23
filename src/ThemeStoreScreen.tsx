@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, useKept } from './ui';
-import type { Env } from './App';
+import type { Env } from './editor/shell/App';
 import { StoreNotice, StoreRound, useStoreConnected, useStoreKey } from './StoreStatus';
 import { StoreSearchRow, useStateFilter } from './StoreSearchRow';
-import { useSort } from './storeSort';
+import { useSort } from './editor/data/store/storeSort';
 import { byText } from './schema';
 import { headed, letterOf } from './Sheet';
 import { allThemes, ThemeRow, themeInstalled, useThemeCatalog } from './ThemeStore';
 import { backToAppearance } from './Library';
-import { filterThemes } from './themeFilter.mjs';
+import { filterThemes } from './editor/blocks/filter-search/themeFilter.mjs';
 import { t } from './i18n';
 
 export function ThemeStoreScreen({ env, header }: { env: Env; header?: ReactNode }) {

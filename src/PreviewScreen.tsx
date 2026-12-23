@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Breakpoint } from '../lib/breakpoints.mjs';
-import { HEIGHT, MAX_WIDTH, MIN_WIDTH, SIZES, siteBreakpoints, sizeAt, widthOf } from './previewBreakpoints';
+import { HEIGHT, MAX_WIDTH, MIN_WIDTH, SIZES, siteBreakpoints, sizeAt, widthOf } from './editor/blocks/preview/previewBreakpoints';
 import { BREAKPOINTS } from '../lib/breakpoints.mjs';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';

@@ -30,7 +30,7 @@ const STATIC = [
   { name: 'check:token-registry', reads: /^(theme\/styles\/tokens|scripts\/gen-token-registry\.mjs)/ },
   {
     name: 'check:release-notes',
-    reads: /^(release-notes\/|CHANGELOG\.md$|src\/bundledNotes|scripts\/(check-release-notes|releases)\.mjs)/,
+    reads: /^(release-notes\/|CHANGELOG\.md$|src\/editor\/data\/save\/bundledNotes|scripts\/(check-release-notes|releases)\.mjs)/,
   },
 ];
 

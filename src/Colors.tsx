@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ConflictError, type RepoFile } from './github';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
 import FormFrame, { useFormPages } from './FormFrame';
 import {
   ColorField,
@@ -20,8 +20,8 @@ import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import Button from '@theme/ui/Button';
-import type { Env } from './App';
-import { savedText } from './deploy';
+import type { Env } from './editor/shell/App';
+import { savedText } from './editor/data/save/deploy';
 import { colorProblems, lowContrast, MODES, withMaterialNames, type Colors as ColorsData, type Mode } from '../lib/colors';
 import {
   completeColors,
@@ -46,7 +46,7 @@ import { colorRoles, config, defaultColors } from '@site/editor';
 import { colorsInImage, pickImage, shownAt } from './images';
 import { holdTheme, shownMode } from './theme';
 import { locale, siteT, t } from './i18n';
-import { colorFields, colorPairs, apps as siteApps } from './site';
+import { colorFields, colorPairs, apps as siteApps } from './editor/data/settings/site';
 import { activeApps, appSettings, type SiteApp } from './apps';
 import { settingsRoute } from './AppList';
 import { splitPicture } from '../lib/crop.mjs';

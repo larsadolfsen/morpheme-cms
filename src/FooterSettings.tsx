@@ -1,10 +1,10 @@
 import FormFrame from './FormFrame';
 import { FieldList, Fields, WrongField, type FieldContext } from './fields';
-import { useDataFiles, type DataFilePart } from './useDataFiles';
+import { useDataFiles, type DataFilePart } from './editor/data/files/useDataFiles';
 import { SettingsSections, useSettingsSections, type SettingsSection } from './SettingsSections';
-import { backFrom, collections } from './site';
+import { backFrom, collections } from './editor/data/settings/site';
 import type { FilesCollection } from './schema';
-import type { Env } from './App';
+import type { Env } from './editor/shell/App';
 import { t } from './i18n';
 
 const collection = collections.find((c): c is FilesCollection => c.id === 'footer' && c.kind === 'files');

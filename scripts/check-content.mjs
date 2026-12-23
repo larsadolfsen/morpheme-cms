@@ -36,7 +36,7 @@ import { notesOf, releaseProblems } from './releases.mjs';
 import { alreadyChecked } from './already-checked.mjs';
 import { usesCiBuild, BUILD_COMMAND } from '../lib/build-command.mjs';
 import { oldPreviewWarnings } from '../lib/previewAddress.mjs';
-import { readFields, splitFrontmatter } from '../src/frontmatter.mjs';
+import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 
 if (process.env.MORPHEME_CONTENT_CHECKED) {
   let head = '';
@@ -79,9 +79,9 @@ const declared = new Set();
 let catalog = {};
 const releases = [];
 try {
-  const { problemsOf } = await server.ssrLoadModule('@morphemecms/cms/src/checkSite.ts');
+  const { problemsOf } = await server.ssrLoadModule('@morphemecms/cms/src/editor/data/save/checkSite.ts');
   result = problemsOf(files);
-  const mine = await server.ssrLoadModule('@morphemecms/cms/src/site.ts');
+  const mine = await server.ssrLoadModule('@morphemecms/cms/src/editor/data/settings/site.ts');
   if (!files.some((f) => f.path.endsWith('/_list.json'))) {
     if (mine.collectionsFor(files) !== mine.collections)
       result.problems.push('Own lists: a site without a _list.json must have the same lists as before.');
@@ -117,7 +117,7 @@ try {
     rows[0].slug !== 'web' ||
     mine.listRowsOf(fixture).team?.length !== 1
   )
-    result.problems.push('Own lists: a list made from a _list.json is not read as a list (src/ownLists.ts).');
+    result.problems.push('Own lists: a list made from a _list.json is not read as a list (src/editor/data/lists/ownLists.ts).');
   enTexts = textProblems((await server.ssrLoadModule('@morphemecms/cms/src/i18n/en-US/index.ts')).enUS);
   if (existsSync('store/catalog.json')) catalog = JSON.parse(readFileSync('store/catalog.json', 'utf8'));
   for (const id of appIds(root)) {

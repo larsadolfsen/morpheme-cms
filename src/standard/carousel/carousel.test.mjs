@@ -14,7 +14,7 @@ writeFileSync(stub, 'export default {}; export const config = {}; export const t
 const bundle = async (name) => {
   const outfile = join(dir, `${name}.mjs`);
   await build({
-    entryPoints: [fileURLToPath(new URL(`./${name === 'check' ? '../../check' : name}.ts`, import.meta.url))],
+    entryPoints: [fileURLToPath(new URL(`./${name === 'check' ? '../../editor/data/save/check' : name}.ts`, import.meta.url))],
     bundle: true,
     format: 'esm',
     platform: 'node',

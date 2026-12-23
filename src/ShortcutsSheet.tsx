@@ -1,9 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { siteName } from '@site/editor';
-import { actions } from './actions';
-import Screen from './Screen';
-import { closeShortcuts, openShortcuts, setShortcutRows, useShortcutRows, useShortcutsOpen, type ShortcutRow } from './shortcutsOpen';
-import { shortcutText } from './shortcuts';
+import { actions } from './editor/data/settings/actions';
+import Screen from './editor/shell/Screen';
+import {
+  closeShortcuts,
+  openShortcuts,
+  setShortcutRows,
+  useShortcutRows,
+  useShortcutsOpen,
+  type ShortcutRow,
+} from './editor/shell/shortcutsOpen';
+import { shortcutText } from './editor/shell/shortcuts';
 import { t } from './i18n';
 import { BottomSheet, SheetList, SheetTitle } from './ui';
 import { ListItem } from '@theme/ui/List';

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { t } from './i18n';
-import { blockedUpdate } from './cmsBlocked.mjs';
-import { blockedText, type Blocked } from './blockedText';
+import { blockedUpdate } from './editor/data/save/cmsBlocked.mjs';
+import { blockedText, type Blocked } from './editor/data/save/blockedText';
 import { CMS_ROUTE } from './CmsPage';
 import { Notice } from './ui';
 import Button from '@theme/ui/Button';

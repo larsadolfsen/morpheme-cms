@@ -1,6 +1,6 @@
-import { inUse } from './check';
+import { inUse } from './editor/data/save/check';
 import { t } from './i18n';
-import { siteBlocks } from './registry';
+import { siteBlocks } from './editor/data/blocks/registry';
 import { typedInPlace } from './typedInPlace.mjs';
 import { firstEmptyRow as first, leaveOut as leave, withoutEmptyRows as without, type EmptyRow } from './emptyRows.mjs';
 

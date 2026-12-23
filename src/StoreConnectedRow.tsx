@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
-import { disconnect } from './storeConnection';
+import { disconnect } from './editor/data/store/storeConnection';
 import { segmentedListClass } from './ui';
 import Button from '@theme/ui/Button';
-import { MorphemeLogo } from './MorphemeLogo';
+import { MorphemeLogo } from './editor/shell/MorphemeLogo';
 import { t } from './i18n';
 import { ListItem } from '@theme/ui/List';
 

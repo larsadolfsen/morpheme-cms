@@ -1,4 +1,4 @@
-import { validSettings } from '../src/settings.mjs';
+import { validSettings } from '../src/editor/data/settings/settings.mjs';
 import { userId } from './dashboard.js';
 import { json } from './not-found.js';
 import { access } from './session.js';

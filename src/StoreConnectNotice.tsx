@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { snackbar } from '../lib/snackbar';
-import { connect } from './storeConnection';
+import { connect } from './editor/data/store/storeConnection';
 import { EmptyNote, Notice } from './ui';
 import Button from '@theme/ui/Button';
 import { t } from './i18n';

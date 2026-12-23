@@ -55,20 +55,31 @@ import type { SiteData } from '@site/editor';
 import { ask, closeChanged } from './ask';
 import MarkdownEditor, { type MarkdownHandle } from './MarkdownEditor';
 import { IMAGE, useBlockDialog } from './BlockDialog';
-import PagePicker, { PageListItem, PageSheet } from './PagePicker';
+import PagePicker, { PageListItem, PageSheet } from './editor/blocks/fields/PagePicker';
 import SectionsField from './SectionsField';
 import { leaveTo } from './FormFrame';
 import { shownAt } from './images';
 import { oneLine } from '../lib/one-line.mjs';
 import { drawnAddress, isSafeImage } from '../lib/section-marker.mjs';
-import { addressOf } from './addresses';
-import { LinkList } from './LinkList';
-import { ToolSelect } from './ToolSelect';
-import { MoveButtons } from './MoveButtons';
+import { addressOf } from './editor/data/lists/addresses';
+import { LinkList } from './editor/blocks/fields/LinkList';
+import { ToolSelect } from './editor/components/ToolSelect';
+import { MoveButtons } from './editor/components/MoveButtons';
 import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import { iconColorOf, iconColorOptions } from './iconColor';
 import { choiceSample, sampleTextOf } from './choiceSamples';
-import { clean, fieldProblem, inPairs, inUse, newItem, phoneParts, phoneText, problemAt, type Around, type Problem } from './check';
+import {
+  clean,
+  fieldProblem,
+  inPairs,
+  inUse,
+  newItem,
+  phoneParts,
+  phoneText,
+  problemAt,
+  type Around,
+  type Problem,
+} from './editor/data/save/check';
 import { Icon, useAllIconNames } from './icon';
 import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';

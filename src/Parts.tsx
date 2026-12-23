@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
-import Screen from './Screen';
-import EditorFooter from './EditorFooter';
-import { MainDrawerSample } from './MainDrawerParts';
-import { NavigationSidebarSample } from './NavigationSidebarSample';
+import Screen from './editor/shell/Screen';
+import EditorFooter from './editor/shell/EditorFooter';
+import { MainDrawerSample } from './editor/shell/MainDrawerParts';
+import { NavigationSidebarSample } from './editor/screens/developer/NavigationSidebarSample';
 import { Example, Part, PartGroup, PartsShown, useGrouped, useSearched } from './PartsShown';
 import {
   EmptyNote,
@@ -56,19 +56,19 @@ import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import Checkbox from '@theme/ui/Checkbox';
 import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
-import { newValue, problemAt } from './check';
+import { newValue, problemAt } from './editor/data/save/check';
 import { Icon, iconOptions, useAllIconNames, materialIcon, type IconComponent } from './icon';
-import { exampleImage, exampleData } from './examples';
+import { exampleImage, exampleData } from './editor/screens/developer/examples';
 import { exampleOf } from './blocks';
-import { siteBlocks } from './registry';
+import { siteBlocks } from './editor/data/blocks/registry';
 import type { Field } from './schema';
 import { defaultColors } from '@site/editor';
 import { BASE_COLORS, canSetBaseColor, wheelColor, wheelColors, wheelDots, withBaseColor, type Dynamic } from '../lib/dynamic-colors';
-import { iconPacks } from './iconPacks';
+import { iconPacks } from './editor/data/store/iconPacks';
 import { SiteList, SiteListItem } from './themeUi';
 import ScoreRing from './editor/components/ScoreRing';
-import { jurisdictionName } from './r2Caching';
-import type { Env } from './App';
+import { jurisdictionName } from './editor/data/save/r2Caching';
+import type { Env } from './editor/shell/App';
 import { t } from './i18n';
 import { ListItemLeadingIcon, ListItem } from '@theme/ui/List';
 import Badge from '@theme/ui/Badge';

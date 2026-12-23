@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { avatarOf, initialsOf } from '../lib/account.mjs';
-import type { Viewer } from './github';
+import type { Viewer } from './editor/data/save/github';
 import { segmentedListClass } from './ui';
 import { ListItem } from '@theme/ui/List';
 

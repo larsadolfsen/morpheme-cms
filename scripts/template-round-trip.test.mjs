@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { writeFields } from '../src/frontmatter.mjs';
+import { writeFields } from '../lib/frontmatter.mjs';
 import { STANDARD_TEMPLATES, templateWritten } from '../lib/page-template.mjs';
 import { templateRoundTripProblem } from './template-round-trip.mjs';
 

@@ -1,7 +1,7 @@
 import FormFrame from './FormFrame';
 import type { Field, Part } from './schema';
-import { problemAt } from './check';
-import { up } from './nav';
+import { problemAt } from './editor/data/save/check';
+import { up } from './editor/shell/nav';
 import type { usePartForm } from './CompanyForm';
 
 export default function PartFieldPage({

@@ -1,12 +1,12 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { ArrowLink, EmptyNote, MenuRow, Notice, ProblemNote, SupportingText } from './ui';
 import Switch from '@theme/ui/Switch';
 import { DRAFTS } from '../lib/versions.mjs';
-import { ConflictError, type RepoFile } from './github';
-import type { Env } from './App';
-import { savedText } from './deploy';
-import { backFrom } from './site';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
+import type { Env } from './editor/shell/App';
+import { savedText } from './editor/data/save/deploy';
+import { backFrom } from './editor/data/settings/site';
 import {
   bucketOf,
   JURISDICTIONS,
@@ -19,9 +19,9 @@ import {
   withR2Caching,
   type BucketState,
   type PaidState,
-} from './r2Caching';
+} from './editor/data/save/r2Caching';
 import { config } from '@site/editor';
-import { buildSettingsOf, withBuildSetting, type BuildSetting } from './buildSettings';
+import { buildSettingsOf, withBuildSetting, type BuildSetting } from './editor/data/save/buildSettings';
 import { BUILD_SETTINGS_PATH } from '../lib/build-settings.mjs';
 import { siteT, t } from './i18n';
 import { materialIcon } from './icon';

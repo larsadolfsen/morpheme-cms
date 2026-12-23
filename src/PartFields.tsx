@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import type { RepoFile } from './github';
+import type { RepoFile } from './editor/data/save/github';
 import Keywords from './Keywords';
 import type { Part } from './schema';
 import { FieldList, FieldRows } from './fields';
-import type { Env } from './App';
-import { preview as blockPreview } from './registry';
+import type { Env } from './editor/shell/App';
+import { preview as blockPreview } from './editor/data/blocks/registry';
 import { config, siteOf } from '@site/editor';
 import { parseBlock } from '../lib/blocks.mjs';
 import { FormColumns, Preview } from './ui';

@@ -6,7 +6,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 test('the top bar has no build chip', () => {
   assert.equal(existsSync(new URL('./BuildChip.tsx', import.meta.url)), false);
-  assert.doesNotMatch(read('./Screen.tsx'), /BuildChip/);
+  assert.doesNotMatch(read('./editor/shell/Screen.tsx'), /BuildChip/);
 });
 
 test('the Publish button is busy while the website updates and stays until then', () => {
@@ -17,7 +17,7 @@ test('the Publish button is busy while the website updates and stays until then'
 });
 
 test('only a failed update is a message: a snackbar with one action that stays until dismissed', () => {
-  const app = read('./App.tsx');
+  const app = read('./editor/shell/App.tsx');
   assert.match(app, /setBuildState\('updating'\)/);
   assert.match(app, /to: 'status' \} \},\s*!byServer,\s*false,?\s*\)/);
   assert.match(app, /if \(!online\) buildFailedSnackbar\(/);

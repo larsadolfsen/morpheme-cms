@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConflictError, type RepoFile } from './github';
+import { ConflictError, type RepoFile } from './editor/data/save/github';
 import FormFrame from './FormFrame';
 import PartFields, { hasPreview } from './PartFields';
 import PartFieldPage from './PartFieldPage';
@@ -7,14 +7,14 @@ import PartFormProviders from './PartFormProviders';
 import { useFieldPages } from './useFieldPages';
 import { partChange } from './partChange';
 import type { Part } from './schema';
-import { clean, problemAt } from './check';
+import { clean, problemAt } from './editor/data/save/check';
 import { partValues } from './partValues.mjs';
 import { useWrongField, type FieldContext } from './fields';
-import type { Env } from './App';
-import { standardFileOf } from './standardFile.mjs';
+import type { Env } from './editor/shell/App';
+import { standardFileOf } from './editor/data/files/standardFile.mjs';
 import { config } from '@site/config';
-import { lower, savedText } from './deploy';
-import { asWritten } from './site';
+import { lower, savedText } from './editor/data/save/deploy';
+import { asWritten } from './editor/data/settings/site';
 import { keptBy } from '@site/editor';
 import { siteT, t } from './i18n';
 

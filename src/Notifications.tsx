@@ -3,11 +3,11 @@ import { EmptyNote, Group } from './ui';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import SelectionBar from './SelectionBar';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import NotificationActions from './NotificationActions';
 import { SiteSideSheet, siteSheetLeft, siteSideSheet, siteSideSheetDialogClass } from './themeUi';
-import { apps } from './registry';
+import { apps } from './editor/data/blocks/registry';
 import {
   clearNotifications,
   markSeen,
@@ -15,9 +15,9 @@ import {
   removeNotifications,
   useNotifications,
   type Notification,
-} from './notificationData';
-import { closeNotifications, useNotificationsOpen } from './notificationsOpen';
-import { useSheetBack } from './useSheetBack';
+} from './editor/data/notifications/notificationData';
+import { closeNotifications, useNotificationsOpen } from './editor/shell/notificationsOpen';
+import { useSheetBack } from './editor/hooks/useSheetBack';
 import { when } from './when';
 import { t } from './i18n';
 import { ListItem } from '@theme/ui/List';

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import Screen from './Screen';
+import Screen from './editor/shell/Screen';
 import { EmptyNote, Group } from './ui';
 import { SiteBadge } from './themeUi';
-import { backFrom } from './site';
+import { backFrom } from './editor/data/settings/site';
 import { t } from './i18n';
-import { serviceStatus } from './statusReport';
+import { serviceStatus } from './editor/data/save/statusReport';
 import type { StatusReport } from '../lib/serviceStatus.mjs';
 import { ListItem } from '@theme/ui/List';
 

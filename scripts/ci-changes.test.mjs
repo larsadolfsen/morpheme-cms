@@ -20,10 +20,10 @@ test('docs-only: skills, docs, changeset and root notes', () => {
   assert.equal(isDocsOnly(['.claude/skills/checks/SKILL.md', 'docs/superpowers/plans/x.md', '.changeset/a-b.md', 'CLAUDE.md']), true);
 });
 test('mixed diff runs everything', () => {
-  assert.equal(isDocsOnly(['docs/theme-grid.md', 'src/store.ts']), false);
+  assert.equal(isDocsOnly(['docs/theme-grid.md', 'src/editor/data/store/store.ts']), false);
 });
 test('code-only diff runs everything', () => {
-  assert.equal(isDocsOnly(['src/store.ts', '.changeset/a.md']), false);
+  assert.equal(isDocsOnly(['src/editor/data/store/store.ts', '.changeset/a.md']), false);
 });
 test('an empty diff runs everything', () => {
   assert.equal(isDocsOnly([]), false);
@@ -99,7 +99,7 @@ test('starter/demo: release notes and the changelog run (the editor build bundle
 });
 test('starter/demo: a src/, theme/, lib/, starter/, demo/, worker/, pages/ or bin/ change runs', () => {
   for (const p of [
-    'src/store.ts',
+    'src/editor/data/store/store.ts',
     'theme/ui/Button.tsx',
     'lib/blocks.mjs',
     'starter/src/site/worker.js',

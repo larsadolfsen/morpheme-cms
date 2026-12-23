@@ -1,6 +1,6 @@
 import arrowDownIcon from '@material-symbols/svg-400/outlined/arrow_downward.svg?raw';
 import arrowUpIcon from '@material-symbols/svg-400/outlined/arrow_upward.svg?raw';
-import { blockSettingsHereIcon } from './meaningIcons';
+import { blockSettingsHereIcon } from './editor/data/settings/meaningIcons';
 import linkIcon from '@material-symbols/svg-400/outlined/link.svg?raw';
 import dynamicIcon from '@material-symbols/svg-400/outlined/dynamic_feed.svg?raw';
 import rowAboveIcon from '@material-symbols/svg-400/outlined/add_row_above.svg?raw';

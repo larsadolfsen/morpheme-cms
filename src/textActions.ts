@@ -1,5 +1,5 @@
-import type { EditorAction } from './actions';
-import { listRows, styleRows } from './styleMenu.mjs';
+import type { EditorAction } from './editor/data/settings/actions';
+import { listRows, styleRows } from './editor/data/settings/styleMenu.mjs';
 
 export type TextApi = {
   bold: () => void;

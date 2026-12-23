@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react';
 import Switch from '@theme/ui/Switch';
 import { t } from './i18n';
-import { setOn, useNotificationChoices } from './notificationData';
+import { setOn, useNotificationChoices } from './editor/data/notifications/notificationData';
 
 export default function AppNotificationSwitches({ notifies }: { notifies: { label: string; type?: string }[] }) {
   const { off } = useNotificationChoices();

@@ -67,7 +67,7 @@ test('every top-level source folder maps to an area list, none or all', () => {
 test('an unknown path, an empty diff and the workflow affect everything', () => {
   assert.equal(areasArg(['brand-new-folder/x.js']), 'all');
   assert.equal(areasArg([]), 'all');
-  assert.equal(areasArg(['src/store.ts', 'docs/a.md']), 'all');
+  assert.equal(areasArg(['src/editor/data/store/store.ts', 'docs/a.md']), 'all');
   assert.equal(areasArg(['.github/workflows/check.yml']), 'all');
   assert.equal(areasArg(['scripts/ci-changes.mjs']), 'all');
   assert.equal(areasArg(['scripts/screens/support/shared.mjs']), 'all');
@@ -79,7 +79,7 @@ test('narrow changes name their area and its neighbours', () => {
   assert.equal(areasArg(['src/Library.tsx']), 'files,sheets');
   assert.equal(areasArg(['src/InlineTable.tsx']), 'inline-blocks,tables');
   assert.equal(areasArg(['scripts/screens/cards.mjs']), 'cards');
-  assert.equal(areasArg(['src/DashboardGrid.tsx', 'src/Library.tsx']), 'files,sheets,start-screens');
+  assert.equal(areasArg(['src/editor/screens/home/DashboardGrid.tsx', 'src/Library.tsx']), 'files,sheets,start-screens');
   assert.deepEqual(screensSelection(['theme/blocks/list/View.tsx']).areas.includes('lists'), true);
   assert.equal(areasArg(['demo/src/content/pages/typography.md']), 'type');
 });
@@ -95,7 +95,7 @@ test('shared parts of the editor and the theme run everything', () => {
   for (const p of [
     'src/ui.tsx',
     'src/editor.css',
-    'src/store.ts',
+    'src/editor/data/store/store.ts',
     'src/fields.tsx',
     'src/i18n/da-DK/x.json',
     'theme/styles/ui.css',

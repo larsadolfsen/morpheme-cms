@@ -13,13 +13,13 @@
 // Without them the bar follows the phone's own light or dark mode; the top bar follows the
 // theme-color tags below.
 // editor-version: the fingerprint of this editor's code, also in /editor/version.json; an editor
-// left open reloads itself when the two differ (packages/editor/src/deploy.ts).
+// left open reloads itself when the two differ (packages/editor/src/editor/data/save/deploy.ts).
 import '@theme/styles/global.css';
-import App from '@morphemecms/cms/src/App.tsx';
+import App from '@morphemecms/cms/src/editor/shell/App.tsx';
 import { editorVersion } from '@morphemecms/cms/site/editor-version.mjs';
 import { config } from '@site/config';
 // The site's colours (the theme's styles/global.css); the editor puts the ones it has loaded in their place, so
-// a change under "Colors" shows at once (packages/editor/src/theme.ts).
+// a change under "Colors" shows at once (packages/editor/src/editor/data/store/theme.ts).
 // A file in the names from before Material 3's roles read as the roles (withMaterialNames), with those a file written before
 // them does not have made (completeColors).
 import colors from '@data/colors.json';
@@ -27,7 +27,7 @@ import { withMaterialNames } from '@morphemecms/cms/lib/colors';
 import { colorsCss, completeColors } from '@morphemecms/cms/lib/dynamic-colors';
 import { colorRoles } from '@site/colors';
 // How the site moves, which the editor moves by too (packages/editor/lib/motion.ts); the editor puts a new choice under
-// "Motion" in its place at once (packages/editor/src/theme.ts).
+// "Motion" in its place at once (packages/editor/src/editor/data/store/theme.ts).
 import { motionCss } from '@morphemecms/cms/lib/motion';
 import { motionScheme } from '@morphemecms/cms/site/motion';
 import { pageColor } from '@morphemecms/cms/lib/colors';
@@ -56,7 +56,7 @@ const shown = completeColors(withMaterialNames(colors), colorRoles);
     <meta name="theme-color" content={pageColor(shown.dark)} data-color={pageColor(shown.dark)} media="(prefers-color-scheme: dark)" />
     <style id="site-colors" is:inline set:html={colorsCss(shown)}></style>
     <style id="site-motion" is:inline set:html={motionCss(motionScheme)}></style>
-    <!-- Light or dark as picked on "Account" (packages/editor/src/theme.ts), before the page is drawn. The
+    <!-- Light or dark as picked on "Account" (packages/editor/src/editor/data/store/theme.ts), before the page is drawn. The
          language (lang) is the site's until the editor has picked its own (packages/editor/src/i18n/). -->
     <script is:inline>
       try {
@@ -70,7 +70,7 @@ const shown = completeColors(withMaterialNames(colors), colorRoles);
         }
       } catch {}
     </script>
-    <!-- Density as picked on "Account" (packages/editor/src/density.ts), before the page is drawn: Small -1 (the theme's base.css; Medium sets none). -->
+    <!-- Density as picked on "Account" (packages/editor/src/editor/data/settings/density.ts), before the page is drawn: Small -1 (the theme's base.css; Medium sets none). -->
     <script is:inline>
       try {
         const density = localStorage.getItem('editor-density');

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { colorFields } from './site';
-import Screen from './Screen';
+import { colorFields } from './editor/data/settings/site';
+import Screen from './editor/shell/Screen';
 import { Group, LeadingToken, type TokenKind } from './ui';
 import { locale, t } from './i18n';
 import { ListItem } from '@theme/ui/List';

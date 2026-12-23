@@ -1,12 +1,12 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { config } from '@site/editor';
-import type { Env } from './App';
-import { kindAndName, savedText } from './deploy';
+import type { Env } from './editor/shell/App';
+import { kindAndName, savedText } from './editor/data/save/deploy';
 import { leaveTo } from './FormFrame';
-import { kindOf } from './FileView';
+import { kindOf } from './editor/blocks/preview/FileView';
 import { recordFor, recordsIn, writeRecords, type StoredRecord } from './fileRecords.mjs';
 import { setTags } from './fileTags.mjs';
-import type { RepoFile } from './github';
+import type { RepoFile } from './editor/data/save/github';
 import { siteT, t } from './i18n';
 import { MultiChoice, SheetLink } from './ui';
 

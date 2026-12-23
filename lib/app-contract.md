@@ -380,7 +380,7 @@ self.id; // 'app_a030dfba69793996'
 - `self.id` is the folder name under `src/apps/`. Apps from the store have a store id such as `app_a030dfba69793996`. An app a site made itself, and an older store copy, keep a plain name such as `cookiescanner` or `mobilepay`.
 - Use `self.id` where the app needs its own id. Don't write the folder name in the code.
 - Only files under `src/apps/<id>/` can import `@app/self`. Any other file fails the build with `@app/self is only for app files: <path>`.
-- The Vite plugin is `appSelf` in `site/appSelf.mjs`. The types are in `src/virtual.d.ts`.
+- The Vite plugin is `appSelf` in `site/appSelf.mjs`. The types are in `src/editor/shell/virtual.d.ts`.
 
 ## Contract 2
 
@@ -429,7 +429,7 @@ An app may add widgets to the editor's start screen. `widgets` is an optional fi
 
 - A widget answers one question about the site, in a card. Each person places, orders and sets up their own widgets.
 - The key in `widgets` is the part after the app id. The full id of a widget is `<appId>:<key>`, such as `booking:today`.
-- A widget is a `WidgetDefinition` (`src/widgets.ts`): `label`, `hint`, `icon`, an optional `settings` (made with `defineSettings`, per placed widget), an optional `span` and a `component`.
+- A widget is a `WidgetDefinition` (`src/editor/data/dashboard/widgets.ts`): `label`, `hint`, `icon`, an optional `settings` (made with `defineSettings`, per placed widget), an optional `span` and a `component`.
 - `span` is the width of the widget's card on the start screen's grid (the theme grid, `docs/theme-grid.md`). It is optional and an app can set it; the CMS's own widgets leave it out. There is no setting for it in edit mode and nothing is stored for it.
   - Left out: the card is full width on a phone (under 600 dp) and one column from 600 dp, as every card was before `span` existed.
   - `'full'`: the card goes across all the columns at every size.

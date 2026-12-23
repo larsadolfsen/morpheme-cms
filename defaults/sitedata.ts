@@ -1,7 +1,7 @@
-import type { RepoFile } from '../src/github';
+import type { RepoFile } from '../src/editor/data/save/github';
 import type { StandardSiteData } from '../src/standard/site';
 import { categoryOf } from '../lib/cookieCategories.mjs';
-import { readFields, splitFrontmatter } from '../src/frontmatter.mjs';
+import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { readingMinutes } from '../site/format';
 import { isUnlisted, stateOf } from '../lib/status.mjs';
 import { blockTexts } from '../site/site';

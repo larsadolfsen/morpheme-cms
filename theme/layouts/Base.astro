@@ -76,7 +76,7 @@ const entry = seo[Astro.url.pathname];
 const noindex = Astro.props.noindex || entry?.noindex || isNoindex(Astro.url.pathname);
 const robots = robotsContent({ noindex, nofollow: Astro.props.nofollow || entry?.nofollow });
 // `||`, not `??`: an empty field (the content schemas default to '') falls through to the next.
-// A page without a title shows only the site's name, without " | " (pageTitle in src/googleResult.mjs).
+// A page without a title shows only the site's name, without " | " (pageTitle in src/editor/data/lists/googleResult.mjs).
 const fullTitle =
   Astro.props.seoTitle || entry?.title || (!title ? siteName : Astro.url.pathname === '/' ? title : `${title} | ${siteName}`);
 const description = Astro.props.seoDescription || entry?.description || Astro.props.description || site.description;

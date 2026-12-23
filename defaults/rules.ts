@@ -1,12 +1,12 @@
-import type { RepoFile } from '../src/github';
+import type { RepoFile } from '../src/editor/data/save/github';
 import type { Option, PageState, TestimonialRow } from '../src/fields';
 import type { Status } from '../src/FormFrame';
 import { blocksIn } from '../lib/blocks.mjs';
 import { inPreview } from '../lib/previewAddress.mjs';
-import { readFields, splitFrontmatter } from '../src/frontmatter.mjs';
+import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { siteText } from '../src/i18n';
-import { promotionTags, recordUse, tagUses, taggedWith } from '../src/tagUses.mjs';
-import type { TagFolders } from '../src/tagUses.mjs';
+import { promotionTags, recordUse, tagUses, taggedWith } from '../src/editor/data/files/tagUses.mjs';
+import type { TagFolders } from '../src/editor/data/files/tagUses.mjs';
 import { byText, fixedName, slugOf, type Collection, type Relation } from '../src/schema';
 import { collections } from '@site/collections';
 import { config } from '@site/config';

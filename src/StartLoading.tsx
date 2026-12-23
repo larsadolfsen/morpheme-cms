@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { defaultDashboard } from './dashboard.mjs';
-import type { StoredDashboard } from './dashboard.mjs';
-import { cmsWidgets } from './cmsWidgets';
-import { sizeClass } from './widgets';
+import { defaultDashboard } from './editor/data/dashboard/dashboard.mjs';
+import type { StoredDashboard } from './editor/data/dashboard/dashboard.mjs';
+import { cmsWidgets } from './editor/screens/home/cmsWidgets';
+import { sizeClass } from './editor/data/dashboard/widgets';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
-import { useSkeletonLeave } from './useSkeletonLeave';
+import { useSkeletonLeave } from './editor/hooks/useSkeletonLeave';
 
 const FULL_HEIGHT: Record<string, string> = { 'cms:continue': '6.25rem' };
 
