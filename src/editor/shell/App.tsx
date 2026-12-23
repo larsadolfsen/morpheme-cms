@@ -49,7 +49,7 @@ import Redirects, { REDIRECTS_ROUTE, TAB_ROUTES } from '../../Redirects';
 import Consents from '../../Consents';
 import SeoScores, { SEO_SCORES_ROUTE } from '../../SeoScores';
 import Deleted from '../../Deleted';
-import Parts from '../../Parts';
+import Parts from '../screens/developer/Parts';
 import { BlocksParts, ComponentParts, KindParts } from '../../BlockParts';
 import { StylePage, type StyleKind } from '../../Tokens';
 import BrandForm from '../../BrandForm';

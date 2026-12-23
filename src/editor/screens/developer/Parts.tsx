@@ -1,108 +1,83 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
-import Screen from './editor/shell/Screen';
-import EditorFooter from './editor/shell/EditorFooter';
-import { MainDrawerSample } from './editor/shell/MainDrawerParts';
-import { NavigationSidebarSample } from './editor/screens/developer/NavigationSidebarSample';
-import { Example, Part, PartGroup, PartsShown, useGrouped, useSearched } from './PartsShown';
+import { t } from '../../../i18n';
+import type { Env } from '../../shell/App';
+import { useState, useRef, useMemo, type ChangeEvent } from 'react';
 import {
-  EmptyNote,
-  ProblemNote,
+  type Dynamic,
+  BASE_COLORS,
+  wheelDots,
+  canSetBaseColor,
+  withBaseColor,
+  wheelColors,
+  wheelColor,
+} from '../../../../lib/dynamic-colors';
+import { examples, use, sample } from './texts';
+import { useAllIconNames, materialIcon, iconOptions, Icon } from '../../../icon';
+import { exampleImage, exampleData } from './examples';
+import Screen from '../../shell/Screen';
+import {
+  SupportingText,
   ImagePick,
+  Label,
+  SearchRow,
   Choice,
   Filters,
   Group,
-  Label,
+  ColorSwatches,
   listClass,
   Notice,
-  SearchRow,
-  ColorSwatches,
+  EmptyNote,
+  ProblemNote,
   ChoiceRow,
-  SupportingText,
-} from './ui';
-import { FoldSection } from './editor/components/FoldSection';
-import { SharePreview } from './editor/components/SharePreview';
-import { SheetList } from './editor/components/SheetList';
-import { ArrowLink } from './editor/components/ArrowLink';
-import { CheckList } from './editor/components/CheckList';
-import { FieldGroup } from './editor/components/FieldGroup';
-import { IconPicker } from './editor/components/IconPicker';
-import { MultiChoice } from './editor/components/MultiChoice';
-import { SheetBody } from './editor/components/SheetBody';
-import { SheetLink } from './editor/components/SheetLink';
-import { ShownValue } from './editor/components/ShownValue';
-import { subListClass } from './editor/components/subListClass';
-import { NewChoice } from './editor/components/NewChoice';
-import { FormColumns } from './editor/components/FormColumns';
-import { ChoiceListItem } from './editor/components/ChoiceListItem';
-import { ColorField } from './editor/components/color-picker/ColorField';
-import { PhoneField } from './editor/components/PhoneField';
-import { LeadingToken } from './editor/components/LeadingToken';
-import { Option } from './editor/components/Option';
-import { PageFrame } from './editor/components/PageFrame';
-import { Preview } from './editor/components/Preview';
-import { Select } from './editor/components/Select';
-import { BottomSheet } from './editor/components/BottomSheet';
-import { SheetActions } from './editor/components/SheetActions';
-import { SheetTitle } from './editor/components/SheetTitle';
-import { ColorTiles } from './editor/components/color-picker/ColorTiles';
-import { ColorWheel } from './editor/components/color-picker/ColorWheel';
-import { ColorsPreview } from './editor/components/color-picker/ColorsPreview';
-import { IconSwatches } from './editor/components/IconSwatches';
-import { MenuRow } from './editor/components/MenuRow';
-import { SectionPane } from './editor/components/SectionPane';
-import IconButton from '@theme/ui/IconButton';
-import Tooltip from '@theme/ui/Tooltip';
-import Button from '@theme/ui/Button';
+} from '../../../ui';
+import { PartsShown, PartGroup, Part, Example } from '../../../PartsShown';
+import { ArrowLink } from '../../components/ArrowLink';
 import TextField from '@theme/ui/TextField';
-import Checkbox from '@theme/ui/Checkbox';
-import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
-import { newValue, problemAt } from './editor/data/save/check';
-import { Icon, iconOptions, useAllIconNames, materialIcon, type IconComponent } from './icon';
-import { exampleImage, exampleData } from './editor/screens/developer/examples';
-import { exampleOf } from './blocks';
-import { siteBlocks } from './editor/data/blocks/registry';
-import type { Field } from './schema';
+import { Select } from '../../components/Select';
+import { FieldGroup } from '../../components/FieldGroup';
+import { ShownValue } from '../../components/ShownValue';
+import { IconPicker } from '../../components/IconPicker';
+import { SiteList, SiteListItem } from '../../../themeUi';
+import Tooltip from '@theme/ui/Tooltip';
+import IconButton from '@theme/ui/IconButton';
+import { MultiChoice } from '../../components/MultiChoice';
+import { SheetLink } from '../../components/SheetLink';
+import { ColorField } from '../../components/color-picker/ColorField';
+import { PhoneField } from '../../components/PhoneField';
+import { ListItem, ListItemLeadingIcon } from '@theme/ui/List';
 import { defaultColors } from '@site/editor';
-import { BASE_COLORS, canSetBaseColor, wheelColor, wheelColors, wheelDots, withBaseColor, type Dynamic } from '../lib/dynamic-colors';
-import { iconPacks } from './editor/data/store/iconPacks';
-import { SiteList, SiteListItem } from './themeUi';
-import ScoreRing from './editor/components/ScoreRing';
-import { jurisdictionName } from './editor/data/save/r2Caching';
-import type { Env } from './editor/shell/App';
-import { t } from './i18n';
-import { ListItemLeadingIcon, ListItem } from '@theme/ui/List';
+import { LeadingToken } from '../../components/LeadingToken';
+import { SelectableSample } from './SelectableSample';
+import { MenuRow } from '../../components/MenuRow';
+import { jurisdictionName } from '../../data/save/r2Caching';
+import Button from '@theme/ui/Button';
+import { subListClass } from '../../components/subListClass';
+import { CheckList } from '../../components/CheckList';
+import ScoreRing from '../../components/ScoreRing';
+import { NewChoice } from '../../components/NewChoice';
+import { ChoiceListItem } from '../../components/ChoiceListItem';
+import { BottomSheet } from '../../components/BottomSheet';
+import { SheetTitle } from '../../components/SheetTitle';
+import { SheetList } from '../../components/SheetList';
+import { Option } from '../../components/Option';
+import { SheetActions } from '../../components/SheetActions';
+import { SheetBody } from '../../components/SheetBody';
+import Checkbox from '@theme/ui/Checkbox';
+import { PageFrame } from '../../components/PageFrame';
+import { FormColumns } from '../../components/FormColumns';
+import { MainDrawerSample } from '../../shell/MainDrawerParts';
+import { NavigationSidebarSample } from './NavigationSidebarSample';
+import EditorFooter from '../../shell/EditorFooter';
+import { FoldSection } from '../../components/FoldSection';
+import { SectionPane } from '../../components/SectionPane';
 import Badge from '@theme/ui/Badge';
-
-const { use, sample, examples } = t.parts;
-
-function SelectableSample() {
-  const [picked, setPicked] = useState<string[]>(['pages']);
-  const rows = [
-    { key: 'pages', icon: materialIcon('edit') as IconComponent | undefined, label: sample.pages },
-    { key: 'media', icon: materialIcon('folder') as IconComponent | undefined, label: sample.media },
-    { key: 'text', icon: undefined, label: sample.versionNow },
-  ];
-  const selecting = picked.length > 0;
-  const toggle = (key: string) => setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]));
-  return (
-    <ul className={listClass}>
-      {rows.map((r) => (
-        <ListItem
-          key={r.key}
-          leadingIcon={r.icon && <r.icon />}
-          headline={r.label}
-          trailingSupporting={r.icon ? 12 : undefined}
-          trailingIcon={r.icon ? 'keyboard_arrow_right' : undefined}
-          href="#developer/parts/editor"
-          selectable
-          selecting={selecting}
-          selected={picked.includes(r.key)}
-          onSelectedChange={() => toggle(r.key)}
-        />
-      ))}
-    </ul>
-  );
-}
+import { SharePreview } from '../../components/SharePreview';
+import { ColorsPreview } from '../../components/color-picker/ColorsPreview';
+import { ColorTiles } from '../../components/color-picker/ColorTiles';
+import { ColorWheel } from '../../components/color-picker/ColorWheel';
+import { iconPacks } from '../../data/store/iconPacks';
+import { IconSwatches } from '../../components/IconSwatches';
+import { Preview } from '../../components/Preview';
+import { FieldTypes } from './FieldTypes';
 
 const GROUPS = (['buttons', 'fields', 'lists', 'sheets', 'messages', 'layout', 'fieldTypes'] as const).map((id) => ({
   id,
@@ -815,258 +790,5 @@ export default function Parts({ env }: { env: Env }) {
         </PartsShown>
       </div>
     </Screen>
-  );
-}
-
-type FieldType = { name: string; use: string; fields: Field[] };
-
-function fieldTypes(): FieldType[] {
-  const { fields: f } = t.parts;
-  const types: FieldType[] = [
-    {
-      name: 'string · required, max, placeholder, pattern, address, digitsInPairs, phone, chips, edit',
-      use: f.use.string,
-      fields: [
-        { name: 'heading', label: f.heading, type: 'string', required: true, max: 60, hint: f.headingHint },
-        { name: 'tagline', label: f.underName, type: 'string', placeholder: () => examples.contact.name, hint: f.underNameHint },
-        { name: 'email', label: f.email, type: 'string', pattern: ['^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$', f.emailForm] },
-        { name: 'path', label: sample.address, type: 'string', address: 'page' },
-        { name: 'cvr', label: f.cvr, type: 'string', digitsInPairs: 8 },
-        { name: 'phone', label: sample.phone, type: 'string', phone: '+45', digitsInPairs: 8 },
-        { name: 'keyword', label: f.keyword, type: 'string', chips: 'one' },
-        { name: 'keywords', label: f.keywords, type: 'string', chips: 'many' },
-        { name: 'linkText', label: f.linkText, type: 'string', edit: { to: 'style/color', text: f.editColors } },
-      ],
-    },
-    {
-      name: 'text · max',
-      use: f.use.text,
-      fields: [{ name: 'description', label: sample.description, type: 'text', required: true, max: 160, hint: f.descriptionHint }],
-    },
-    { name: 'markdown', use: f.use.markdown, fields: [{ name: 'body', label: f.text, type: 'markdown' }] },
-    { name: 'number', use: f.use.number, fields: [{ name: 'price', label: f.price, type: 'number', required: true }] },
-    {
-      name: 'date, datetime',
-      use: f.use.date,
-      fields: [
-        { name: 'date', label: f.date, type: 'date' },
-        { name: 'publish', label: f.publish, type: 'datetime' },
-      ],
-    },
-    {
-      name: 'boolean · toggle',
-      use: f.use.boolean,
-      fields: [
-        { name: 'frontPage', label: f.frontPage, type: 'boolean' },
-        { name: 'popup', label: f.popup, type: 'boolean', toggle: [f.shown, f.hidden] },
-      ],
-    },
-    {
-      name: 'select · options, only, narrow, segments, cards, icons, locked',
-      use: f.use.select,
-      fields: [
-        {
-          name: 'placement',
-          label: sample.placement,
-          type: 'select',
-          required: true,
-          options: [
-            { value: 'top', label: sample.top },
-            { value: 'list', label: sample.inList },
-          ],
-        },
-        { name: 'listText', label: f.listText, type: 'string', hint: f.listTextHint, only: { field: 'placement', is: ['list'] } },
-        {
-          name: 'status',
-          label: sample.status,
-          type: 'select',
-          required: true,
-          narrow: true,
-          options: [
-            { value: 'published', label: t.library.statusShown.published, hint: f.publishedHint },
-            { value: 'draft', label: t.library.statusShown.draft, hint: f.draftHint },
-          ],
-        },
-        {
-          name: 'look',
-          label: f.look,
-          type: 'select',
-          segments: true,
-          options: [
-            { value: 'light', label: t.library.themes.light, icon: materialIcon('light_mode') },
-            { value: 'auto', label: t.library.themes.auto, icon: materialIcon('contrast') },
-            { value: 'dark', label: t.library.themes.dark, icon: materialIcon('dark_mode') },
-          ],
-        },
-        {
-          name: 'layout',
-          label: f.layout,
-          type: 'select',
-          cards: true,
-          default: 'single',
-          options: [
-            { value: 'single', label: f.layouts.single, icon: materialIcon('draft') },
-            { value: 'full', label: f.layouts.wide, icon: materialIcon('swap_horiz') },
-            { value: 'sidebar-left', label: f.layouts.left, icon: materialIcon('add_column_left') },
-            { value: 'sidebar-right', label: f.layouts.right, icon: materialIcon('add_column_right') },
-          ],
-        },
-        { name: 'icon', label: sample.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
-        {
-          name: 'kind',
-          label: f.kind,
-          type: 'select',
-          locked: true,
-          options: [
-            { value: 'standard', label: sample.standardKind, hint: sample.standardKindHint, icon: materialIcon('web_asset') },
-            { value: 'app', label: sample.appKind, hint: sample.appKindHint, icon: materialIcon('mail') },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'relation · to, fixed, multiple, add, maxItems',
-      use: f.use.relation,
-      fields: [
-        { name: 'page', label: f.page, type: 'relation', to: 'pages', fixed: true, required: true },
-        { name: 'post', label: f.post, type: 'relation', to: 'blog' },
-        {
-          name: 'tags',
-          label: f.tags,
-          type: 'relation',
-          to: 'categories',
-          multiple: true,
-          add: sample.addTag,
-          maxItems: 3,
-          hint: f.tagsHint,
-        },
-      ],
-    },
-    { name: 'image', use: f.use.image, fields: [{ name: 'image', label: f.image, type: 'image' }] },
-    { name: 'readonly', use: f.use.readonly, fields: [{ name: 'address', label: sample.address, type: 'readonly' }] },
-    {
-      name: 'object · fields',
-      use: f.use.object,
-      fields: [
-        {
-          name: 'contact',
-          label: f.contact,
-          type: 'object',
-          fields: [
-            { name: 'name', label: f.name, type: 'string', required: true },
-            { name: 'phone', label: sample.phone, type: 'string', phone: '+45', digitsInPairs: 8 },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'list · fields, summary, singular, field, maxItems',
-      use: f.use.list,
-      fields: [
-        {
-          name: 'questions',
-          label: f.questions,
-          type: 'list',
-          singular: f.aQuestion,
-          summary: 'question',
-          fields: [
-            { name: 'question', label: f.question, type: 'string', required: true },
-            { name: 'answer', label: f.answer, type: 'text', required: true },
-          ],
-        },
-        {
-          name: 'pages',
-          label: f.pages,
-          type: 'list',
-          singular: f.aPage,
-          maxItems: 3,
-          field: { name: 'page', label: f.page, type: 'relation', to: 'pages', required: true },
-        },
-      ],
-    },
-  ];
-  types.push({
-    name: 'blocks · blocks',
-    use: f.use.blocks,
-    fields: [{ name: 'sections', label: f.text, singular: f.aSection, type: 'blocks', blocks: siteBlocks.filter((b) => b.standard) }],
-  });
-  return types;
-}
-
-function FieldTypes({ env }: { env: Env }) {
-  const f = t.parts.fields;
-  const types = useMemo(fieldTypes, []);
-  const data = useMemo(exampleData, []);
-  const grouped = useGrouped();
-  const intro = !useSearched() && grouped;
-  const all = types.flatMap((type) => type.fields);
-  const [values, setValues] = useState<Record<string, unknown>>(() => {
-    const page = data.relations.pages[0].value;
-    const sections = siteBlocks
-      .filter((b) => b.standard)
-      .slice(0, 2)
-      .map((b) => ({ type: b.type, ...exampleOf(b, data) }));
-    return {
-      ...newValue(all),
-      heading: f.values.heading,
-      email: f.values.email,
-      path: page,
-      cvr: '12 34 56 78',
-      phone: examples.contact.phone,
-      description: sample.descriptionText,
-      body: f.values.text,
-      price: 950,
-      date: '2026-11-02',
-      publish: '2026-11-02T09:00',
-      frontPage: true,
-      popup: true,
-      placement: 'top',
-      status: 'published',
-      look: 'auto',
-      icon: 'favorite',
-      kind: 'standard',
-      page,
-      tags: data.relations.categories.slice(0, 2).map((o) => o.value),
-      address: page,
-      contact: { name: examples.contact.name, phone: examples.contact.phone },
-      questions: [{ question: f.values.question, answer: f.values.answer }],
-      pages: [page],
-      sections,
-    };
-  });
-  const wrongField = useWrongField((text) => env.notify({ text, error: true }));
-  const context: FieldContext = {
-    relations: data.relations,
-    lists: data.lists,
-    testimonials: data.testimonials,
-    site: data.site,
-    pickImage: async () => exampleImage,
-  };
-  return (
-    <Fields.Provider value={context}>
-      <WrongField.Provider value={wrongField.field}>
-        <PartGroup group="fieldTypes">
-          {intro && <SupportingText medium>{f.intro('packages/editor/src/fields.tsx')}</SupportingText>}
-          {types.map((type) => (
-            <Part key={type.name} name={type.name} use={type.use}>
-              <div className="mo-editor-flow-5">
-                <FieldList fields={type.fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />
-              </div>
-            </Part>
-          ))}
-          <Part name="useWrongField, WrongField, problemAt" use={f.use.check}>
-            <div>
-              <Button
-                onClick={() => {
-                  if (!wrongField.stop(problemAt(all, values))) env.notify({ text: f.allRight });
-                }}
-              >
-                {f.tryToSave}
-              </Button>
-            </div>
-          </Part>
-        </PartGroup>
-      </WrongField.Provider>
-    </Fields.Provider>
   );
 }

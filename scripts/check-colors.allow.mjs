@@ -27,7 +27,7 @@ export const allow = [
   },
   {
     kind: 'fixed-colour',
-    file: /^src\/((ui|Parts)\.tsx$|editor\/components\/color-picker\/)/,
+    file: /^src\/(ui\.tsx$|editor\/screens\/developer\/Parts\.tsx$|editor\/components\/color-picker\/)/,
     line: /linear-gradient|hsl\(\$\{|useState\('#|swatches=|contrast\(|swatchEdge|border-\[rgb\(128/,
     reason: "the colour picker's own gradients, swatches and the text colour on a swatch the owner picked",
   },
