@@ -404,6 +404,10 @@ export const blocks = {
     zoomOut: 'Zoom out',
     position: '{index} of {total}',
     imageName: 'Image',
+    filterLabel: 'Filter by keyword',
+    clear: 'Clear keywords',
+    empty: 'No images have all these keywords.',
+    count: 'Images shown: {count}',
     example: [
       { icon: 'favorite', title: 'About me', text: 'Who I am, and how I work.' },
       { icon: 'forum', title: 'Contact', text: 'How to find me, and how to book an appointment.' },

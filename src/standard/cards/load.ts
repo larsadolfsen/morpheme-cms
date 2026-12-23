@@ -5,7 +5,7 @@ import type { Load } from '../view';
 import { loadButtons } from '../buttons/load';
 import { opensOf } from './opens.mjs';
 import shared from './shared';
-import { cardsOf, DEFAULT_RATIO, ratioProp, type CardsView, type LinkCardProps } from './view';
+import { cardsOf, DEFAULT_RATIO, filterOf, ratioProp, type CardsView, type LinkCardProps } from './view';
 
 export async function loadCards(items: LinkCardProps[], media?: unknown, ratio: string = DEFAULT_RATIO) {
   const buttons = await Promise.all(items.map((card) => loadButtons(card.buttons)));
@@ -19,10 +19,14 @@ export async function loadCards(items: LinkCardProps[], media?: unknown, ratio: 
   });
 }
 
-export const load: Load<CardsView> = async (props, { texts }) => ({
-  design: props.design || undefined,
-  color: props.design === 'filled' ? props.color || undefined : undefined,
-  more: texts.more ?? shared.values.more,
-  opens: opensOf(props.imageOpensIn),
-  items: await loadCards(props.items ?? [], props.media, ratioProp(props)),
-});
+export const load: Load<CardsView> = async (props, { texts }) => {
+  const items = await loadCards(props.items ?? [], props.media, ratioProp(props));
+  return {
+    design: props.design || undefined,
+    color: props.design === 'filled' ? props.color || undefined : undefined,
+    more: texts.more ?? shared.values.more,
+    opens: opensOf(props.imageOpensIn),
+    ...filterOf(props, items),
+    items,
+  };
+};

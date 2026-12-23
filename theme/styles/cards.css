@@ -270,6 +270,16 @@
     padding: 0;
     list-style: none;
   }
+  .mo-block-cards__filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-ref-space-100);
+    margin-bottom: var(--mo-ref-space-200);
+  }
+  .mo-block-cards__empty {
+    color: var(--mo-comp-block-muted);
+  }
   .mo-block-cards__card {
     display: flex;
     height: 100%;

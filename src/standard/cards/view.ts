@@ -12,6 +12,7 @@ import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../video/view';
 import shared from './shared';
 import { cutOf, DEFAULT_RATIO, ratioProp } from './cut.mjs';
+import { keywordList, keywordsOf } from './filter.mjs';
 import { opensOf } from './opens.mjs';
 
 export { DEFAULT_RATIO, ratioProp } from './cut.mjs';
@@ -39,6 +40,7 @@ export type CardsView = {
   color?: string;
   more: string;
   opens: 'none' | 'lightbox' | 'link';
+  filter?: string[];
   items: LinkCard[];
 };
 
@@ -74,6 +76,7 @@ export type LinkCardProps = {
   divider?: boolean;
   caption?: string;
   keywords?: string[];
+  itemData?: Record<string, unknown>;
 };
 
 const MEDIA: CardMedia[] = ['none', 'icon', 'image', 'video'];
@@ -94,6 +97,8 @@ export const cardsOf = (
   },
 ): LinkCard[] =>
   items.map((card, i) => {
+    const keywords = keywordList(card.keywords ?? card.itemData?.keywords);
+    const tagged = keywords.length ? { keywords } : {};
     if (card.itemType === 'ImageObject') {
       return {
         media: 'image',
@@ -102,7 +107,7 @@ export const cardsOf = (
         title: card.title ?? '',
         text: '',
         ...(card.caption ? { caption: card.caption } : {}),
-        ...(card.keywords?.length ? { keywords: card.keywords } : {}),
+        ...tagged,
         ...(card.href ? { href: card.href } : {}),
         buttons: [],
       };
@@ -116,6 +121,7 @@ export const cardsOf = (
       ...(media === 'image' && card.image ? { image: imageOfCard(card, blockRatio, how.image), ratio: blockRatio } : {}),
       ...(video ? { video } : {}),
       title: card.title,
+      ...tagged,
       ...(secondaryLine(card) ? { subhead: secondaryLine(card) } : {}),
       text: card.text ?? '',
       ...(media !== 'video' && card.href ? { href: card.href } : {}),
@@ -132,10 +138,20 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unkn
       (card.buttons ?? []).map((b) => ({ href: b.href ?? '', text: textOf(b, data), kind: kindOf(b), icon: b.icon })).filter((b) => b.text),
   });
 
-export const viewOf: ViewOf<CardsView> = (props, data) => ({
-  design: props.design || undefined,
-  color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
-  more: sharedIn(data.site, 'cards', shared.values).more,
-  opens: opensOf(props.imageOpensIn),
-  items: shownCards(props.items ?? [], data, props.media, ratioProp(props)),
-});
+export const filterOf = (props: Record<string, any>, items: LinkCard[]) => {
+  if (props.filterBy !== 'keywords') return {};
+  const keywords = keywordsOf(items);
+  return keywords.length >= 2 ? { filter: keywords } : {};
+};
+
+export const viewOf: ViewOf<CardsView> = (props, data) => {
+  const items = shownCards(props.items ?? [], data, props.media, ratioProp(props));
+  return {
+    design: props.design || undefined,
+    color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
+    more: sharedIn(data.site, 'cards', shared.values).more,
+    opens: opensOf(props.imageOpensIn),
+    ...filterOf(props, items),
+    items,
+  };
+};
