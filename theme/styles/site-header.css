@@ -1,6 +1,6 @@
 /* The header and its parts (theme/components/Header.astro, headerParts.ts, MobileMenu.tsx): the bar, its row, the menu's items and
    the sub-menus that open under them, the menu button and the call to action. They sit in @layer utilities, where the utility
-   classes they replace sat, so the cascade does not change: the top app bar's own rules (ui/top-app-bar.css) lose to them, as before.
+   classes they replace sat, so the cascade does not change: the app bar's own rules (ui/app-bar.css) lose to them, as before.
    Written with Modern Web Guidance's guides css-layout, css and responsive-design: logical properties, `gap`, the breakpoints as literal widths
    (docs/theme-layout-classes.md). A row that crowds out the menu's items gets `data-crowded` from Header.astro's script. */
 @layer utilities {

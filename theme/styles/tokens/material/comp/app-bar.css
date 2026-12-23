@@ -5,9 +5,7 @@
 :is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
-  /* The header's parts (ui.css): the top app bar on the background, in a surface container once the page scrolls under
-     it (M3 shows its second elevation there by that surface alone), without a line, a shadow or a blur. */
-  --mo-comp-top-app-bar-surface: var(--mo-sys-color-surface);
-  --mo-comp-top-app-bar-line-width: 0;
-  --mo-comp-top-app-bar-backdrop: none;
+  /* The header's parts (ui.css): the app bar on the background, in a surface container once the page scrolls under it
+     (M3 shows its second elevation there by that surface alone). */
+  --mo-comp-app-bar-container-color: var(--mo-sys-color-surface);
 }

@@ -1,0 +1,6 @@
+{
+  "id": "app-bar-names",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A theme styles the header with Material 3's app bar class and token names"
+}

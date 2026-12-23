@@ -26,7 +26,7 @@
   :checked) are drawn with the menu's variables.
     --mo-comp-exposed-dropdown-menu-icon-size, --mo-comp-exposed-dropdown-menu-icon-padding, --mo-comp-exposed-dropdown-menu-icon-color
     (the arrow is 24dp, Menus, Specs: "Leading/trailing icon size 24dp"; and 12dp from the field's end, Text fields, Specs: "Left/right padding with icons: 12dp")
-  Moved here from ui.css with its rules unchanged and in their order, in the same layer, imported by base.css after top-app-bar.css (docs/superpowers/plans/2026-11-16-css-split.md).
+  Moved here from ui.css with its rules unchanged and in their order, in the same layer, imported by base.css after app-bar.css (docs/superpowers/plans/2026-11-16-css-split.md).
 */
 @layer components {
   /* Menu (m3.material.io/components/menus): pages under an item, or actions, on a surface. */
