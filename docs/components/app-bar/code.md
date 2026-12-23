@@ -48,7 +48,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the `header` global, the main menu, and the site's `name`. See [Data](data.md)
 2. Render a `header` element with `mo-app-bar` and the variant class for its `componentType`
-3. Put the leading button first: the menu button, or a back arrow named "Back" on a page that has a previous page when the header's `backArrow` is `true`. Then put the headline in `mo-app-bar__headline`, a link to the home page
+3. Put the menu button first, as the leading button. Then put the headline in `mo-app-bar__headline`, a link to the home page
 4. Render the main menu in a `nav` named "Main menu", with `aria-current="page"` on the open page's link
 5. Render the Search and Buttons blocks in `text` in `mo-app-bar__trailing`, at most two actions, a Tabs block in a row under the bar, and a navigation rail or sidebar block at the side
 6. On a narrow screen, show a menu button that opens the menu in a modal navigation rail
