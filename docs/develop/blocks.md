@@ -74,7 +74,7 @@ src/apps/events/
 | `load.ts` | Gets the data when the frontend renders the page |
 | `view.ts` | Prepares the data for drawing, the same way on the frontend and in the editor |
 | `View.tsx` | Draws the block |
-| `script.ts` | Runs in the browser |
+| `script.ts` | Runs in the browser. It exports one default function |
 | `shared.ts` | Holds the types and values both sides read |
 | `logic.mjs`, `logic.test.mjs` | Hold the block's own logic and its tests |
 
@@ -176,6 +176,19 @@ export default defineBlock({
 });
 ```
 
+A field's `type` is one of these:
+
+| `type` | The writer fills in |
+| :--- | :--- |
+| `string`, `text`, `markdown` | One line, several lines, or formatted text |
+| `number`, `date`, `datetime` | A number, a date, or a date with a time |
+| `boolean` | On or off |
+| `select` | One of the field's `options` |
+| `image` | A file from the media library |
+| `relation` | A reference to another document |
+| `object` | A group of `fields` |
+| `list` | Any number of entries, each with the same `fields` |
+
 2. In `view.ts`, turn the stored `ItemList` into what the view draws:
 
 ```ts
@@ -209,10 +222,11 @@ export const load: Load<AgendaView> = async (block) => agendaOf(block);
 import List, { ListItem } from '@theme/ui/List';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import type { AgendaView } from './view';
+import '../../styles.css';
 
 export default function Agenda({ view }: { view: AgendaView }) {
   return (
-    <List className={useInText('mo-block-agenda')}>
+    <List className={useInText('agenda')}>
       {view.events.map((event, i) => (
         <ListItem
           key={i}
@@ -228,17 +242,17 @@ export default function Agenda({ view }: { view: AgendaView }) {
 
 ## Style the block
 
-A block takes its look from the components it draws with, so often it needs no CSS. When it does:
+A block takes its look from the components it draws with, and their `mo-` classes, so often it needs no CSS. When it does:
 
-1. Name your classes after the block, like `mo-block-agenda`, `mo-block-agenda__date`, and `mo-block-agenda--compact`
+1. Give your own elements plain class names, like `agenda` and `agenda__date`. The build scopes them to your app, and only Morpheme's classes start with `mo-`
 2. Take every design value from a `--mo-` token. The build refuses hard-coded colors, type, spacing, corner radii, elevations, durations, and easing
 3. Set a component's token on your block's own class, never on `:root`, `html`, or `body`
 4. Don't copy a component's CSS into your block
 
-In `src/apps/events/styles.css`:
+In `src/apps/events/styles.css`, which `View.tsx` imports:
 
 ```css
-.mo-block-agenda {
+.agenda {
   --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-tertiary);
 }
 ```
@@ -320,17 +334,17 @@ A text block has no fields, so it has no Dynamic setting. A block that keeps onl
 
 ## Where a block may go
 
-Each block names the layouts it may be placed on, and a layout can require a block. A [template](templates.md) may hold only blocks that may go on the page that shows it. For example, a shop's app names these:
+Each block names the layouts it may be placed on, and a layout can require a block. A [template](templates.md) may hold only blocks that may go on the page that shows it. For example, an events app names these:
 
 | Block | May go on | Required on |
 | :--- | :--- | :--- |
-| "Add to cart" | The product layout | |
-| Checkout | The checkout page | The checkout page |
+| `events/agenda` | Every page and layout | |
+| `events/signup` | The event's item layout | The event's item layout |
 
 - **No list:** a block that names no layout may go on every page
 - **Insert menu:** offers only the blocks that may go on the layout the writer edits, each in its `group`: `cards`, `lists`, `buttons`, `media`, `content`, or `developer`
 - **Header:** only the blocks that name the header may go there
-- **Required:** the editor never removes a required block, so a writer can change everything around a checkout without breaking it
+- **Required:** the editor never removes a required block, so a writer can change everything around a sign-up form without breaking it
 - **Templates:** the insert menu offers a template only where every block in it may go
 
 ## Check the block
@@ -352,6 +366,7 @@ A block's code runs without a sandbox, so the Appstore takes blocks only from fi
 
 ## What's missing
 
+- What `shared.ts` exports, and how `check-page.md` places a block
 - How a block's settings name its `componentType`, the type of its items, and the layouts it may go on or is required on
 - Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 

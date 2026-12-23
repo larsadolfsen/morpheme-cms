@@ -37,7 +37,7 @@ The cookie policy on a page, as a Table block, as JSON in the `data` column of i
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Cookie banner](../../../apps/cookie-banner.md), for the cookie list, the policy, and the banner
 
 ## What's missing

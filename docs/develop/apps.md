@@ -486,7 +486,7 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 ## Read more
 
 - [Data](data.md), for how the content a block shows is stored and saved
-- [Blocks](blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](blocks.md), for the kinds of blocks and how to make one
 - [Design tokens](../foundations/design-tokens.md), for the names an app's CSS reads
 - [CLI](cli.md), for the commands that build the site and run the apps' after-build steps
 
