@@ -1,6 +1,6 @@
 import { shownAt } from '../../images';
 import { player, stillName, videoOf, videoPage, vimeoInfo } from '../../../lib/video-id.mjs';
-import { thumbnailAlt, thumbnailOf } from './thumbnail.mjs';
+import { thumbnailAlt, thumbnailOf } from './logic.mjs';
 import type { ViewOf } from '../view';
 
 export type VideoView = {

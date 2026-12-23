@@ -69,7 +69,7 @@ import type { Change, Focus, Item as Row } from './InlineItems';
 import { leaveOut } from './pageEmptyRows';
 import { addAt, isEmptyRow, moveBy, setField, withoutEmpty } from './inlineRows.mjs';
 import { addColumnAt, addRowAt, removeColumnAt, removeRowAt, trimmed } from './inlineGrid.mjs';
-import { chosenAlign, columnAddedAt, columnRemovedAt, columnsCut, withAlign } from './standard/table/rows.mjs';
+import { chosenAlign, columnAddedAt, columnRemovedAt, columnsCut, withAlign } from './standard/table/logic.mjs';
 import { editorRows } from './standard/rows/view';
 import { hasEntryMode } from './standard/dynamicFields';
 import { fromLine, listPageOf } from './standard/rows/fields';

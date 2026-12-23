@@ -11,7 +11,7 @@
     max-width: var(--mo-comp-block-list-measure-max);
   }
 
-  /* "Steps": numbered steps along a line (steps/StepList.tsx). */
+  /* "Steps": numbered steps along a line (steps/View.tsx). */
   .mo-block-steps {
     position: relative;
   }

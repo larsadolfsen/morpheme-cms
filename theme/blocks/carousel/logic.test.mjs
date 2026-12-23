@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BASE_SIZES, EAGER_IMAGES, LAYOUTS, loadingOf, sizesOf } from './sizes.mjs';
+import { BASE_SIZES, EAGER_IMAGES, LAYOUTS, loadingOf, sizesOf } from './logic.mjs';
 
 test('multi-browse and uncontained have sizes of their own; every other layout keeps the base value', () => {
   assert.deepEqual(LAYOUTS, ['multi-browse', 'uncontained']);

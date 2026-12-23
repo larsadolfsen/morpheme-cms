@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rectangle } from './rows.mjs';
+import { rectangle } from './logic.mjs';
 
 test('a short row is filled up to the longest', () => {
   assert.deepEqual(rectangle([['a', 'b', 'c'], ['d']]), [
@@ -19,7 +19,7 @@ test('a cell is one line and always text', () => {
   assert.deepEqual(rectangle([['a\nb', 3, null]]), [['a b', '3', '']]);
 });
 
-import { alignOf, columnAddedAt, columnRemovedAt, columnsCut, columnsOf, isNumber, withAlign } from './rows.mjs';
+import { alignOf, columnAddedAt, columnRemovedAt, columnsCut, columnsOf, isNumber, withAlign } from './logic.mjs';
 
 test('numbers are recognised', () => {
   for (const v of ['7', '-3', '1,200.50', '3,5 %', '12 kr', '$9', ' 42 ']) assert.equal(isNumber(v), true, v);

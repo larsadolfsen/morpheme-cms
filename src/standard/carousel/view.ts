@@ -10,9 +10,9 @@ import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../video/view';
 import shared from './shared';
 import { ratioOf } from '../../../lib/crop.mjs';
-import { ASPECTS, aspectProp, cutOf, DEFAULT_RATIO, ratioProp, VIDEO_ASPECT } from '../cards/cut.mjs';
+import { ASPECTS, aspectProp, cutOf, DEFAULT_RATIO, ratioProp, VIDEO_ASPECT } from '../cards/logic.mjs';
 
-export { ASPECTS, DEFAULT_ASPECT, DEFAULT_RATIO, VIDEO_ASPECT, aspectProp, ratioProp } from '../cards/cut.mjs';
+export { ASPECTS, DEFAULT_ASPECT, DEFAULT_RATIO, VIDEO_ASPECT, aspectProp, ratioProp } from '../cards/logic.mjs';
 
 export const blockLayouts = ['multi-browse', 'uncontained', 'hero', 'full-screen'] as const;
 export type BlockLayout = (typeof blockLayouts)[number];

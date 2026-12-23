@@ -6,7 +6,7 @@ import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
-import { ASPECTS } from '../cards/cut.mjs';
+import { ASPECTS } from '../cards/logic.mjs';
 import { example } from './shared';
 
 const PLAIN_LAYOUTS = ['multi-browse', 'hero', 'full-screen'];

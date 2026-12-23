@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { thumbnailAlt, thumbnailOf } from './thumbnail.mjs';
+import { thumbnailAlt, thumbnailOf } from './logic.mjs';
 
 test('no thumbnail is none, so the video link gives the still', () => {
   assert.equal(thumbnailOf({}), '');

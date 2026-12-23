@@ -1,7 +1,7 @@
 import { factColumns } from '../../../lib/itemFacts.mjs';
 import { siteLocale, siteT } from '../../i18n';
 import type { ViewOf } from '../view';
-import { alignOf, rectangle } from './rows.mjs';
+import { alignOf, rectangle } from './logic.mjs';
 
 export type TableView = { header: boolean; striped: boolean; rows: string[][]; align: ('left' | 'center' | 'right')[]; label: string };
 

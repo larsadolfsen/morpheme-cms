@@ -1,4 +1,4 @@
-import Buttons from '@theme/blocks/buttons/Buttons';
+import Buttons from '@theme/blocks/Buttons';
 import type { ButtonView } from '@morphemecms/cms/src/standard/buttons/view';
 import Button from '@theme/ui/Button';
 

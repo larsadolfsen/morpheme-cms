@@ -5,7 +5,7 @@ import { InlineField } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import { addRowAt, setCell } from './inlineGrid.mjs';
 import { gridFromPaste } from './inlineRows.mjs';
-import { alignOf, rectangle } from './standard/table/rows.mjs';
+import { alignOf, rectangle } from './standard/table/logic.mjs';
 import { oneLine } from '../lib/one-line.mjs';
 
 const fits = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');

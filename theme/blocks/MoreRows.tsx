@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import Button from '@theme/ui/Button';
-import { cutMoreRows, showMoreRows } from '@theme/blocks/list/more';
+import { cutMoreRows, showMoreRows } from '@theme/blocks/cutRows';
 
 export default function MoreRows({
   cut,

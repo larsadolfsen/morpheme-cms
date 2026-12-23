@@ -1,4 +1,4 @@
-import { cutMoreRows, showMoreRows } from './more';
+import { cutMoreRows, showMoreRows } from '../cutRows';
 
 export default function lists() {
   document.querySelectorAll<HTMLElement>('.mo-block-more[data-max]').forEach(cutMoreRows);

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { EAGER_IMAGES, sizesOf } from '../../theme/blocks/carousel/sizes.mjs';
+import { EAGER_IMAGES, sizesOf } from '../../theme/blocks/carousel/logic.mjs';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, enBlocks, has, problems, shots, site } from './support/context.mjs';
 import { chooseKind, onTestPage, pickChoice, pressInsert, toBlock, toItem } from './support/shared.mjs';

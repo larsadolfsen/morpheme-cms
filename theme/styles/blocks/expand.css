@@ -28,7 +28,7 @@
   .mo-block-list__button.mo-is-link {
     margin-inline-start: 0;
   }
-  /* `Max rows` of "Segmented list" (MoreRows.tsx, segmented/more.ts): without script all rows show and the button is hidden; with
+  /* `Max rows` of "Segmented list" (MoreRows.tsx, cutRows.ts): without script all rows show and the button is hidden; with
      script (data-cut) the rows after the first ones are hidden until the button shows them. The last row left has no line under it. */
   .mo-block-more:not([data-cut]) .mo-block-more__button {
     display: none;
@@ -86,7 +86,7 @@
     text-underline-offset: 0.25em;
   }
   /* "Accordion": a row's text, the link to its page and links to more specific pages under it
-     (accordion/PageRow.tsx). */
+     (expand/View.tsx). */
   .mo-block-accordion__row-text {
     max-width: var(--mo-comp-block-text-measure-max);
     font-size: var(--mo-sys-typescale-body-large-size);
@@ -102,7 +102,7 @@
     gap: 0.75rem 1.5rem;
     margin-top: 1rem;
   }
-  /* Text buttons under a row's text (accordion/Accordion.tsx, accordion/PageRow.tsx): the same shift, so their labels line up with the text above. */
+  /* Text buttons under a row's text (expand/View.tsx): the same shift, so their labels line up with the text above. */
   .mo-block-accordion__row-links:has(> :where(.mo-button).mo-is-text) {
     margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
     column-gap: 0.5rem;

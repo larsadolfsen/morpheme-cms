@@ -13,9 +13,9 @@ import shared from './standard/cards/shared';
 import { columnSpanOf } from './standard/columnSpan';
 import { ratioProp, shownCards, type LinkCard, type LinkCardProps } from './standard/cards/view';
 import { cardKinds, type CardKind } from '@theme/ui/Card';
-import Buttons from '@theme/blocks/buttons/Buttons';
+import Buttons from '@theme/blocks/Buttons';
 import Divider from '@theme/ui/Divider';
-import { CardMedia, columnSpanStyle } from '@theme/blocks/cards/LinkCards';
+import { CardMedia, columnSpanStyle } from '@theme/blocks/CardMedia';
 
 const hasMedia = (card: LinkCard) => !!(card.icon || card.image || card.video);
 

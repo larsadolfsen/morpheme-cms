@@ -263,7 +263,7 @@
   }
 
   /* "Cards": Material 3's cards (the card, ui.css: outlined, filled or elevated), each with an icon, an image, a video or nothing at
-     the top and either a link (the whole card) or buttons (cards/LinkCards.tsx). */
+     the top and either a link (the whole card) or buttons (cards/View.tsx). */
   .mo-block-cards {
     display: grid;
     gap: var(--mo-comp-card-gap);
@@ -303,7 +303,7 @@
   .mo-block-cards__card:where(.mo-outlined-card) {
     border-color: var(--mo-comp-outlined-card-outline-color, var(--mo-comp-block-line));
   }
-  /* A card of the Cards block on the Card's parts (LinkCards.tsx): its text fills the card, so the link at the end and the buttons are at the bottom
+  /* A card of the Cards block on the Card's parts (cards/View.tsx): its text fills the card, so the link at the end and the buttons are at the bottom
      and the cards of a row are as high as the tallest. */
   .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
     flex: 1;
