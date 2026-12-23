@@ -72,7 +72,6 @@ import { clean, fieldProblem, inPairs, inUse, newItem, phoneParts, phoneText, pr
 import { Icon, useAllIconNames } from './icon';
 import { t } from './i18n';
 import { shownLibraryAlt } from './imageAlt.mjs';
-import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
 import { ListItem } from '@theme/ui/List';
 
@@ -104,7 +103,6 @@ export type FieldContext = {
   site: SiteData;
   page?: string;
   libraryAlt?: (src: string) => { alt?: string; decorative?: boolean } | undefined;
-  libraryImages?: ImageItem[];
   pickImage?: () => Promise<string | null>;
   pageOf?: (field: string) => string;
   standardFile?: (key: string) => string | undefined;

@@ -25,7 +25,6 @@ import { filerAddresses, useMediaPicker } from './Media';
 import { autoTagChanges, newlyUsed } from './autoTags.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
-import { libraryItems } from './standard/imagegrid/library';
 import { inUse, problemAt, problemsAt } from './check';
 import { isOver, untilTime } from '../lib/notice.mjs';
 import { splitPicture } from '../lib/crop.mjs';
@@ -221,7 +220,6 @@ function Form({
     [off, template],
   );
   const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
-  const libraryImages = useMemo(() => libraryItems(env.media, fileRecords), [env.media, fileRecords]);
   const libraryAlt = useMemo(() => (src: string) => libraryAltOf(fileRecords, src), [fileRecords]);
   const pickMany = useRef<() => Promise<string[] | null>>(() => Promise.resolve(null));
   const pickImages = useCallback(() => pickMany.current(), []);
@@ -239,7 +237,6 @@ function Form({
       relations: env.relations,
       path: url,
       libraryAlt,
-      libraryImages,
       pickImages,
       ...(standard ? { page: { file: `${config.standardPages}#${standard.key}`, values } } : {}),
     },
@@ -531,7 +528,6 @@ function Form({
     site: env.site,
     pickImage,
     libraryAlt,
-    libraryImages,
     page: collection.id === 'pages' && url ? url : undefined,
   };
 
@@ -1088,7 +1084,6 @@ function Form({
           relations: env.relations,
           path: url,
           libraryAlt,
-          libraryImages,
         },
       };
     });

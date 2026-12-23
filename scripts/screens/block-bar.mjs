@@ -1303,30 +1303,6 @@ async function checkInsertDialogClosesLate(width) {
   await page.close();
 }
 
-async function checkImageGridTap(width) {
-  const label = `image grid tap ${width}`;
-  if (!existsSync(join(ROOT, 'src/content/pages/blocks-image-grid.md')))
-    return console.log(`${label}: skipped, the site has no Image grid page.`);
-  const phone = width < 600;
-  const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  await openEditor(page, site);
-  await page.evaluate(() => (location.hash = '#src/content/pages/blocks-image-grid.md'));
-  await page.waitForSelector('.ProseMirror > .mo-site-block', { timeout: 30_000 });
-  const tile = page.locator('.ProseMirror > .mo-site-block a[data-image]').first();
-  await tile.waitFor({ timeout: 15_000 });
-  await tile.scrollIntoViewIfNeeded();
-  await (phone ? tile.tap({ timeout: 3000 }) : tile.click({ timeout: 3000 }));
-  const row = await page
-    .waitForFunction(() => !!document.querySelector('.ProseMirror > .mo-site-block.mo-site-block-has-row'), null, { timeout: 5000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  if (!row) problems.push(`${label}: a tap on an image did not make its block the active one (no row)`);
-  await page.close();
-}
-
 async function checkRowSwipeScrolls(width = 375) {
   const label = `${width}px swipe after a row was opened`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
@@ -1551,7 +1527,6 @@ export function register(unit) {
   unit('checkTwoFinger', () => checkTwoFinger());
   for (const w of [375, 1280]) unit(`checkBlockDrag ${w}`, () => checkBlockDrag(w));
   for (const w of [375, 768, 1280]) unit(`checkBlockHandleCorner ${w}`, () => checkBlockHandleCorner(w));
-  for (const w of [375, 768, 1280]) unit(`checkImageGridTap ${w}`, () => checkImageGridTap(w));
   for (const w of [375, 1280]) unit(`checkBlockSelect ${w}`, () => checkBlockSelect(w));
   for (const w of [375, 1280]) unit(`checkInsertDialogClosesLate ${w}`, () => checkInsertDialogClosesLate(w));
   for (const w of [375, 1280]) unit(`checkBlockMove ${w}`, () => checkBlockMove(w));

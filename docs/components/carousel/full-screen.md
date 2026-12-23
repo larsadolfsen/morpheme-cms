@@ -63,7 +63,7 @@ The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ## Lightbox
 
-The lightbox shows the images and videos of a [card](../card/data.md#gallery) or carousel block full size, as a full-screen carousel in a modal `dialog`. It isn't a component of its own: the block's `lightbox` turns it on. Choosing an image, in the carousel, in a gallery, or on a carousel's Show all page, opens it
+The lightbox shows the images and videos of a [card](../card/data.md#media-in-a-card) or carousel block full size, as a full-screen carousel in a modal `dialog`. It isn't a component of its own: the block's `lightbox` turns it on. Choosing an image, in the carousel, in a gallery, or on a carousel's Show all page, opens it
 
 - **Layout:** the carousel's own layouts, with the same rules as on the page. In portrait on a compact or medium window it is the full-screen layout: one item at a time, edge to edge. From 840 dp wide and in landscape it is the hero layout: a large item with the edge of the next one showing. The items snap, so a swipe, a trackpad, or the keys move one item. The lightbox shows the whole photo, never cropped, and a video keeps its own proportions and plays while its item is shown
 - **Opening and closing:** the item grows from the image that was chosen, and closing shrinks it back into that image. With reduced motion, or when that image is off screen, the lightbox only fades

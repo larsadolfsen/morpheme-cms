@@ -1,5 +1,5 @@
 import { openEditor } from '../built-site.mjs';
-import { block, browser, enApps, has, problems, site } from './support/context.mjs';
+import { block, browser, enApps, problems, site } from './support/context.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { pressTool, rowButton, toBlock } from './support/shared.mjs';
 
@@ -99,7 +99,6 @@ const CHOICE_PAGE = [
   '---\ntitle: "Choices"\ndescription: "d"\n---\n\n# Choices\n\nIntro.\n',
   block('posts', {}),
   block('cards', { design: 'filled', items: [{ title: 'One', text: 'First' }] }),
-  block('imagegrid', {}),
   block('segmented', { items: [{ title: 'Row', text: 'Text' }] }),
   block('buttons', { items: [{ label: 'Book a time', to: 'page', kind: 'filled' }] }),
 ].join('\n\n');
@@ -133,7 +132,6 @@ async function checkChoiceGroupFields(width, locale) {
   const cards = page.locator('.ProseMirror > .mo-site-block > .mo-site-block-card');
   const count = await cards.count();
   const seen = [];
-  const skipped = [];
   for (let i = 0; i < count; i++) {
     const card = cards.nth(i);
     const name = await card.evaluate((el) => (el.querySelector(':scope > .mo-site-block-card-button') ?? el).getAttribute('aria-label'));
@@ -174,10 +172,6 @@ async function checkChoiceGroupFields(width, locale) {
       }
       if (!(await button.count()) && !(await sheet().count())) {
         if (/^(Buttons|Knapper)$/.test(name)) continue;
-        if (i === 2 && !has('src/data/files')) {
-          skipped.push(name);
-          continue;
-        }
         problems.push(`${label}: ${name} has no ${say.block}`);
         if (process.env.CHOICE_DEBUG) await page.screenshot({ path: `${process.env.CHOICE_DEBUG}-${width}-${i}.png` });
         continue;
@@ -209,7 +203,7 @@ async function checkChoiceGroupFields(width, locale) {
     await page.waitForTimeout(300);
     const groups = await here.evaluate(choiceGroupsIn);
     seen.push(...groups.map((g) => g.name));
-    const expected = [1, 3, 3, 2][i];
+    const expected = [1, 4, 2][i];
     if (groups.length !== expected)
       problems.push(
         `${label} ${name}: ${groups.length} choice groups in its settings, not ${expected} (${groups.map((g) => g.name).join(', ')})`,
@@ -218,10 +212,7 @@ async function checkChoiceGroupFields(width, locale) {
     if (process.env.SHOTS_FULL) await here.screenshot({ path: `${process.env.SHOTS_FULL}-fields-${width}-${locale}-${i}.png` });
     await close();
   }
-  if (skipped.length > 1 || seen.length < 5)
-    problems.push(
-      `${label}: ${seen.length} choice groups seen in the blocks' settings (${seen.join(', ')}); not opened: ${skipped.join(', ') || 'none'}`,
-    );
+  if (seen.length < 5) problems.push(`${label}: ${seen.length} choice groups seen in the blocks' settings (${seen.join(', ')})`);
   await page.close();
 }
 

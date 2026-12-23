@@ -139,17 +139,17 @@ Cards sit on the grid. By default a card spans 4 columns: one card per row on a 
 
 A card whose `item` has only an `image` or a `video`, or is itself an `ImageObject` or a `VideoObject`, shows only its media. Set `columnSpan` to place it in the layout grid. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
-### Gallery
+### Media in a card
 
-A gallery is a card block with only images, on the grid, that opens each image full size. The insert menu offers it as **Gallery**, and it builds on the card, so a writer can change it to any other component and back without losing an image.
+A [Media](../../develop/blocks/media/overview.md) block is a card block of media, on the grid, that opens each image full size. It builds on the card, so a writer can change it to any other component and back without losing an entry.
 
-- **Entries:** each is a `ListItem` whose `item` is an `ImageObject`, with its `description` as the alt text and `caption` as the line under the image. See [Media](../../develop/media.md)
-- **Grid:** the cards keep their image's own proportions and sit in the columns without gaps under the shorter ones. `columnSpan` is `2` in a new gallery, which gives 2 per row at compact and 4 at medium
+- **Entries:** each is a `ListItem` whose `item` is an `ImageObject` or a `VideoObject`, with its `description` as the alt text and `caption` as the line under the image. See [Media](../../develop/media.md)
+- **Grid:** the cards keep their image's own proportions and sit in the columns without gaps under the shorter ones. `columnSpan` is `2` in a new block of images, which gives 2 per row at compact and 4 at medium
 - **Opening:** `imageOpensIn` says how a chosen image opens, and without it the theme's default applies. In the [lightbox](../carousel/full-screen.md#lightbox), the other images of the block follow in order
 - **Logos:** a row of customer or partner logos is the same block with `imageOpensIn` set to `link` and each entry's `url` set to the customer's site
 - **Filter:** `filterBy` set to `keywords` adds filter chips above the images, and the lightbox then follows the images that show. See [Layout](../../foundations/layout/grids-spacing/grids.md#column-span)
 
-A gallery of two images, as JSON in the `data` column of its row:
+A Media block of two images, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -185,6 +185,7 @@ A gallery of two images, as JSON in the `data` column of its row:
 ## What's missing
 
 - The gallery page that `imageOpensIn` set to `gallery` opens
+- Whether an image entry that has a `url` opens its `url` or the lightbox when the block's `imageOpensIn` is `lightbox`. It follows its `url`, because a card with a `url` is one link
 
 ## Open questions
 

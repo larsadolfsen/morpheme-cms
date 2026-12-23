@@ -5,6 +5,7 @@ import type { Contract, View } from './view';
 import { parseBlock } from '../../lib/blocks.mjs';
 import { sideBlockOf } from '../../lib/side-block.mjs';
 import { sideSetting } from '../../site/side';
+import { withDynamic } from './dynamic';
 
 const byType = <T>(found: Record<string, T>) => Object.fromEntries(Object.entries(found).map(([file, m]) => [file.split('/').at(-2)!, m]));
 const defaults = <T>(found: Record<string, { default: T }>) =>
@@ -16,10 +17,18 @@ export const blockViews: Record<string, View<any>> = {
   ...Object.fromEntries(Object.entries(appLooks.views).map(([file, m]) => [file.split('/').at(-2)!, scoped(appIdOf(file), m.default)])),
 };
 
-export const blockLoads: Record<string, Contract<any>> = {
+const dynamic = (loads: Record<string, Contract<any>>): Record<string, Contract<any>> =>
+  Object.fromEntries(
+    Object.entries(loads).map(([type, contract]) => [
+      type,
+      { ...contract, load: async (props, at) => contract.load(await withDynamic(type, props), at) },
+    ]),
+  );
+
+export const blockLoads: Record<string, Contract<any>> = dynamic({
   ...byType(import.meta.glob<Contract<any>>('./*/load.ts', { eager: true })),
   ...byType(appLooks.loads),
-};
+});
 
 export const sideBlock = (template: string): string | null =>
   sideBlockOf(template, sideSetting, (type) => blockLoads[type]?.beside === true);
