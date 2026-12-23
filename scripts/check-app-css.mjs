@@ -11,11 +11,12 @@ const PAGE_RULE = /(^|[\s,>+~(])(:root|html|body)(?![\w-])/i;
 const STRING = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
 const TYPE_PROP = /^(font|font-(family|size|weight|stretch|width|variation-settings)|line-height|letter-spacing)$/;
 const TOKEN = /^--mo-(sys|ref|comp)-/;
-const TYPE_TOKEN = /typescale|typeface|-(font|weight|line-height|tracking)$/;
+const TYPE_TOKEN = /typescale|typeface|-(font|weight|line-height|tracking|text-size)$/;
 const TYPE_FREE =
   /(var|calc|min|max|clamp)\(|(?<![\w.])100%|(?<![\w.])0(px|r?em)?(?![\w.])|(?<![\w-])(inherit|initial|unset|revert-layer|revert|normal)(?![\w-])|[\s(),/*+-]/gi;
-const SHAPE_PROP = /^border(-[a-z]+){0,2}-radius$/;
-const SPACING_PROP = /^((scroll-)?(margin|padding)(-[a-z]+){0,2}|(grid-)?((row|column)-)?gap)$/;
+const SHAPE_PROP = /^border(-[a-z]+){0,2}-radius$|^--mo-(sys|ref|comp)-.*(shape|radius|corner)/;
+const SPACING_PROP =
+  /^((scroll-)?(margin|padding)(-[a-z]+){0,2}|(grid-)?((row|column)-)?gap)$|^--mo-(sys|ref|comp)-.*(space|padding|margin|gap)(-|$)/;
 const MOTION_PROP = /^(-\w+-)?(transition|animation)(-[a-z-]+)?$/;
 const COLOR_PROP =
   /^--|color|shadow|filter|^(background(-image)?|border(-[a-z]+){0,2}|outline|fill|stroke|-webkit-text-stroke|text-decoration|text-emphasis|column-rule)$/;
@@ -68,9 +69,9 @@ function ownValue(prop, value, readers, seen = new Set()) {
   if (SHAPE_PROP.test(name)) return length ? 'shape' : null;
   if (SPACING_PROP.test(name)) return length ? 'spacing' : null;
   if (/shadow$/.test(name) || text.includes('drop-shadow(')) return length ? 'elevation' : null;
+  if (token && name.includes('elevation')) return length || nonZero(NUMBER, text) ? 'elevation' : null;
   const motion = nonZero(TIME, text) || EASING.test(text);
-  if (motion && (token || MOTION_PROP.test(name))) return 'motion';
-  return token && (length || nonZero(NUMBER, text)) ? 'design' : null;
+  return motion && (token || MOTION_PROP.test(name)) ? 'motion' : null;
 }
 
 /** Which properties read each custom property, over all of an app's CSS. @param {import('postcss').Root[]} trees */

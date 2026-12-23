@@ -68,6 +68,8 @@ test("an app's own color, type, shape, spacing, elevation or motion value is ref
     'border-radius: 12px',
     'padding: 0 1rem',
     'padding: 2ic',
+    '--mo-comp-card-padding: 8px',
+    '--mo-comp-card-container-elevation: 3',
     'box-shadow: 0 1px 2px var(--mo-sys-color-shadow)',
     'transition: opacity 200ms',
     'animation-timing-function: ease-in',
@@ -95,6 +97,8 @@ test("an app's own color, type, shape, spacing, elevation or motion value is ref
     'transition: opacity var(--mo-sys-motion-duration-short4) var(--mo-sys-motion-easing-standard)',
     '--mo-gap: var(--mo-ref-space-100)',
     '--mo-min: 16rem; width: var(--mo-min)',
+    '--mo-comp-grid-columns: 3',
+    '--mo-comp-theme-side-width: 24rem',
     'background: rgb(from var(--mo-sys-color-primary) r g b / 50%)',
     'white-space: nowrap',
   ];
