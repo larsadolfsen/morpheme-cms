@@ -20,6 +20,8 @@ The app bar is the header of every page, with a leading button, a headline, and 
 
 The header is a global, a `WPHeader`. Its `componentType` says which app bar shows it.
 
+In the CMS you see it as **Header**. It's Material 3's app bar, so its tokens start with `--mo-comp-app-bar-` and its class is `mo-app-bar`.
+
 ## When to use an app bar
 
 1. Use an app bar for the header that every page starts with
