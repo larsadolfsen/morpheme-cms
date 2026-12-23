@@ -190,7 +190,7 @@ async function checkStartGaps(width, height) {
   });
   if (gaps.some((g) => g !== 8)) problems.push(`${label}: the gaps between the cards are ${gaps.join(', ')} px, not all 8`);
   const flatWhenStatic = await page.evaluate(async () => {
-    const bar = document.querySelector('.mo-top-app-bar');
+    const bar = document.querySelector('.mo-app-bar');
     scrollTo(0, 200);
     await new Promise((done) => setTimeout(done, 200));
     return scrollY === 0 || ['sticky', 'fixed'].includes(getComputedStyle(bar).position) || !bar.hasAttribute('data-stuck');
@@ -201,7 +201,7 @@ async function checkStartGaps(width, height) {
   if (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 400)) {
     const away = () =>
       page.evaluate(() => {
-        const bar = document.querySelector('.mo-top-app-bar');
+        const bar = document.querySelector('.mo-app-bar');
         return bar.getBoundingClientRect().top < 0 || getComputedStyle(bar).visibility !== 'visible';
       });
     const settles = async (expected) => {
@@ -275,7 +275,7 @@ async function checkMainNavColor(width, height) {
 const SURFACE_ROLES = [
   ['Navigation drawer, standard', '.mo-navigation-drawer__standard', 'surface-container-low', ''],
   ['Navigation rail frame', '.mo-editor-main-rail-frame', 'surface-container', ''],
-  ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
+  ['Top app bar, at rest', '.mo-app-bar:not([data-stuck])', 'surface', ''],
   ['Page', 'body', 'surface', ''],
   ['Search bar', '.mo-search-bar', 'surface-container-high', ''],
   ['Dashboard widget (outlined card)', '.mo-editor-widget.mo-outlined-card', 'surface', ''],
@@ -284,7 +284,7 @@ const SURFACE_ROLES = [
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
   ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
   ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container-low', 'developer/parts/ui'],
-  ['Top app bar, scrolled', '.mo-top-app-bar[data-stuck]', 'surface-container', 'developer/parts/ui'],
+  ['Top app bar, scrolled', '.mo-app-bar[data-stuck]', 'surface-container', 'developer/parts/ui'],
   ['Navigation bar', '.mo-nav-bar', 'surface-container', 'developer/parts/ui'],
   ['Toolbar, docked', '.mo-toolbar.mo-is-standard', 'surface-container', 'developer/parts/ui'],
   ['Card, outlined (not selected)', '.mo-outlined-card:not(.mo-is-selected)', 'surface', 'developer/parts/ui'],
@@ -328,7 +328,7 @@ async function checkSurfaceRoles(width, height) {
     const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
     page.on('pageerror', (e) => problems.push(`${label} ${scheme}: ${e.message}`));
     await openEditor(page, site);
-    await page.waitForSelector('.mo-top-app-bar', { state: 'attached' });
+    await page.waitForSelector('.mo-app-bar', { state: 'attached' });
     for (const hash of [...new Set(SURFACE_ROLES.map((r) => r[3]))]) {
       await page.evaluate((h) => (location.hash = h), hash);
       await page.waitForTimeout(900);
@@ -1324,7 +1324,7 @@ async function checkBuildProgress(width, outcome) {
   await page.keyboard.press('End');
   await page.keyboard.type(' saved for the progress');
   await page.getByRole('button', { name: enForms.versions.publish, exact: true }).click();
-  const bar = page.locator('.mo-top-app-bar > [role="progressbar"]');
+  const bar = page.locator('.mo-app-bar > [role="progressbar"]');
   await bar
     .first()
     .waitFor({ timeout: 10_000 })
@@ -1337,7 +1337,7 @@ async function checkBuildProgress(width, outcome) {
   const shown = await bar.first().evaluate((el) => ({
     name: el.getAttribute('aria-label'),
     now: el.getAttribute('aria-valuenow'),
-    edge: Math.round(el.getBoundingClientRect().bottom - el.closest('.mo-top-app-bar').getBoundingClientRect().bottom),
+    edge: Math.round(el.getBoundingClientRect().bottom - el.closest('.mo-app-bar').getBoundingClientRect().bottom),
   }));
   if (shown.name !== text.label || shown.now !== null)
     problems.push(

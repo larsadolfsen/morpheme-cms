@@ -173,7 +173,7 @@ export const ROOTS = {
   'mo-sheet': 'md.comp.sheet',
   'mo-carousel': 'md.comp.carousel',
   'mo-avatar': 'none',
-  'mo-top-app-bar': 'md.comp.top-app-bar',
+  'mo-app-bar': 'md.comp.app-bar',
   'mo-search': 'md.comp.search',
   'mo-search-bar': 'md.comp.search',
   'mo-search-view': 'md.comp.search',

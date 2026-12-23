@@ -113,7 +113,7 @@
         flip-block, --tooltip-top-end, --tooltip-top-start, --tooltip-bottom-end, --tooltip-bottom-start, --tooltip-top-window,
         --tooltip-bottom-window;
     }
-    .mo-top-app-bar .mo-tooltip:where(.mo-is-plain) {
+    .mo-app-bar .mo-tooltip:where(.mo-is-plain) {
       position-area: block-end;
       inset-block: var(--mo-comp-tooltip-gap, 0.25rem) 0.5rem;
     }

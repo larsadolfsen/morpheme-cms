@@ -62,7 +62,7 @@ const surfaces = [
     'background: var(--mo-comp-side-sheet-modal-surface, var(--mo-comp-side-sheet-surface, var(--mo-sys-elevation-level1-color)));',
     2,
   ],
-  ['scrolled top app bar', 'background: var(--mo-comp-top-app-bar-stuck-surface, var(--mo-sys-elevation-level2-color));', 1],
+  ['scrolled app bar', 'background: var(--mo-comp-app-bar-on-scroll-container-color, var(--mo-sys-elevation-level2-color));', 1],
   [
     'menu, menu group and select list',
     'background: var(--mo-comp-menus-standard-container-color, var(--mo-sys-elevation-level2-color));',
@@ -91,7 +91,7 @@ for (const [part, line, times] of surfaces) {
 }
 
 const unchanged = [
-  'background: var(--mo-comp-top-app-bar-surface, color-mix(in oklab, var(--mo-sys-color-surface) 85%, transparent));',
+  'background: var(--mo-comp-app-bar-container-color, var(--mo-sys-color-surface));',
   'background: var(--mo-comp-search-bar-container-color, var(--mo-comp-block-surface));',
   'background: var(--mo-comp-nav-bar-container-color, var(--mo-comp-block-surface));',
   'background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));',
@@ -131,7 +131,7 @@ const restShadows = [
     'var(--mo-comp-date-picker-docked-shadow, var(--mo-comp-dialog-shadow, var(--mo-sys-elevation-level3-rest-shadow)));',
     1,
   ],
-  ['scrolled top app bar', 'box-shadow: var(--mo-comp-top-app-bar-stuck-shadow, var(--mo-sys-elevation-level2-rest-shadow));', 1],
+  ['scrolled app bar', 'box-shadow: var(--mo-comp-app-bar-on-scroll-container-elevation, var(--mo-sys-elevation-level2-rest-shadow));', 1],
   ['modal navigation rail', 'box-shadow: var(--mo-comp-navigation-rail-modal-shadow, var(--mo-sys-elevation-level2-shadow));', 1],
   [
     'modal navigation drawer (the expanded rail, modal: M3 level 2, 3dp)',
@@ -197,8 +197,8 @@ const removedDeclarations = [
   '--mo-comp-side-sheet-modal-surface',
   '--mo-comp-bottom-sheet-surface',
   '--mo-comp-dialog-surface',
-  '--mo-comp-top-app-bar-stuck-surface',
-  '--mo-comp-top-app-bar-stuck-shadow',
+  '--mo-comp-app-bar-on-scroll-container-color',
+  '--mo-comp-app-bar-on-scroll-container-elevation',
   '--mo-comp-tooltip-rich-surface',
   '--mo-comp-search-view-surface',
   '--mo-comp-switch-handle-shadow',

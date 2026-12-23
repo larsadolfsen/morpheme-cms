@@ -781,7 +781,7 @@ async function checkCropView(width, height = 800) {
       return {
         fills: Math.abs(r.width - vp.w) < 1 && Math.abs(r.height - vp.h) < 1,
         title: d.querySelector('h1')?.textContent,
-        bar: !!d.querySelector('header, .mo-top-app-bar'),
+        bar: !!d.querySelector('header, .mo-app-bar'),
         dialogParts: !!d.querySelector('.mo-dialog.mo-is-basic, .mo-dialog__headline'),
         buttons: [...d.querySelectorAll('.mo-sheet__standard.mo-is-bottom button')].map((b) => b.textContent.trim()),
         area: d.querySelector('.mo-editor-crop-view-area').getBoundingClientRect().width,

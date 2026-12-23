@@ -325,7 +325,7 @@ export const parts = {
       navigationDrawer: 'Modal navigation drawer',
       navigationBar: 'Navigation bar',
       navigationRailModal: 'Modal navigation rail',
-      topAppBarStuck: 'Top app bar (scrolled)',
+      appBarStuck: 'App bar (scrolled)',
       fab: 'Floating action button',
       toolbarFloating: 'Floating toolbar',
       searchBar: 'Search',

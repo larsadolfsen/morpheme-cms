@@ -26,7 +26,7 @@ function placeTooltip(anchor: HTMLElement, tip: HTMLElement) {
   const at = anchor.getBoundingClientRect();
   const rich = tip.classList.contains('mo-is-rich');
   const room = { above: at.top - tip.offsetHeight - GAP >= EDGE, below: at.bottom + GAP + tip.offsetHeight <= innerHeight - EDGE };
-  const belowFirst = rich || !!anchor.closest('.mo-top-app-bar');
+  const belowFirst = rich || !!anchor.closest('.mo-app-bar');
   const below = belowFirst ? room.below || !room.above : !room.above && room.below;
   const left = rich ? at.left : at.left + at.width / 2 - tip.offsetWidth / 2;
   tip.style.top = `${below ? at.bottom + GAP : at.top - GAP - tip.offsetHeight}px`;

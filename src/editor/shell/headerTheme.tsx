@@ -8,7 +8,7 @@ export function headerThemeOf(): HeaderTheme {
   return {
     menuClass: { start: headerMenuClass('start'), end: headerMenuClass('end') },
     readingProgress: htmlOf(
-      <LinearProgressIndicator label="" value={0} aria-hidden="true" className="mo-top-app-bar__progress mo-top-app-bar__reading" />,
+      <LinearProgressIndicator label="" value={0} aria-hidden="true" className="mo-app-bar__progress mo-app-bar__reading" />,
     ),
     subpagesOf: siteT.theme.subpagesOf,
     current: '/',
