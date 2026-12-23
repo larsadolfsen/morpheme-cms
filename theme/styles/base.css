@@ -120,7 +120,7 @@
 @layer components {
   .mo-link {
     color: var(--mo-sys-color-primary);
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
@@ -221,7 +221,7 @@
   }
   /* Not the links of a block in the text (mo-is-not-prose): their look is the block's. */
   .mo-prose :where(a):not(:where(.mo-is-not-prose a)) {
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }

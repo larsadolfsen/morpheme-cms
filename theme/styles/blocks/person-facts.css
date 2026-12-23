@@ -76,7 +76,7 @@
   }
   .mo-block-facts dd {
     margin: 0.15rem 0 0;
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
   }
   .mo-block-facts > :last-child {
     text-align: right;

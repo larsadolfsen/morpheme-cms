@@ -32,7 +32,7 @@
   }
   :where(.mo-prose) :where(strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-bold);
-    font-weight: 600;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
   }
   :where(.mo-prose) :where(a strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)),
   :where(.mo-prose) :where(blockquote strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)),
@@ -82,7 +82,7 @@
   }
   :where(.mo-prose) :where(ol > li):not(:where(.mo-is-not-prose, .mo-is-not-prose *))::marker {
     color: var(--mo-comp-prose-counters);
-    font-weight: 400;
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
   }
   :where(.mo-prose) :where(ul > li):not(:where(.mo-is-not-prose, .mo-is-not-prose *))::marker {
     color: var(--mo-comp-prose-bullets);
@@ -90,7 +90,7 @@
   :where(.mo-prose) :where(dt):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-headings);
     margin-block-start: 1.25em;
-    font-weight: 600;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
   }
 
   /* A rule and a quote with its quote marks. */
@@ -125,7 +125,7 @@
   }
   :where(.mo-prose) :where(h1 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
-    font-weight: 900;
+    font-weight: var(--mo-sys-typescale-emphasized-display-small-weight);
   }
   :where(.mo-prose) :where(h2):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-headings);
@@ -134,7 +134,7 @@
   }
   :where(.mo-prose) :where(h2 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
-    font-weight: 800;
+    font-weight: var(--mo-sys-typescale-emphasized-headline-medium-weight);
   }
   :where(.mo-prose) :where(h3):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-headings);
@@ -143,7 +143,7 @@
   }
   :where(.mo-prose) :where(h3 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
-    font-weight: 700;
+    font-weight: var(--mo-sys-typescale-emphasized-title-large-weight);
   }
   :where(.mo-prose) :where(h4):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-headings);
@@ -152,7 +152,7 @@
   }
   :where(.mo-prose) :where(h4 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
-    font-weight: 700;
+    font-weight: var(--mo-sys-typescale-emphasized-title-medium-weight);
   }
 
   /* Media: images, a responsive image's wrapper, video. */

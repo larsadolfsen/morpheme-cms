@@ -41,7 +41,7 @@
      pointed at. */
   .mo-block-link {
     color: var(--mo-comp-block-accent);
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
@@ -54,7 +54,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
     color: var(--mo-comp-block-accent);
     text-decoration: none;
   }

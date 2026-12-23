@@ -482,7 +482,7 @@
     align-items: center;
     gap: 0.5rem;
     padding-top: var(--mo-comp-card-action-gap, 1rem);
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
     color: var(--mo-sys-color-primary);
   }
   .mo-block-carousel.mo-is-colored :is(.mo-block-carousel__card-icon, .mo-block-carousel__card-more) {

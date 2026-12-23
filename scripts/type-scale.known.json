@@ -1,26 +1,9 @@
 {
   "src/editor-forms.css": ["font-size: 20px", "line-height: 26px", "line-height: 22px", "font-weight: 700"],
-  "theme/styles/base.css": ["font-weight: 500", "font-weight: 500", "font-weight: 500"],
-  "theme/styles/blocks/buttons-links.css": ["font-weight: 500", "font-weight: 500"],
-  "theme/styles/blocks/carousel.css": ["font-weight: 500"],
-  "theme/styles/blocks/expand.css": ["font-weight: 600", "font-weight: 500"],
-  "theme/styles/blocks/person-facts.css": ["font-weight: 500", "line-height: 1.1"],
-  "theme/styles/cards.css": [
-    "font-weight: 500",
-    "font-weight: 500",
-    "font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem)",
-    "line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem)"
-  ],
-  "theme/styles/material/block-looks.css": ["font-weight: 400"],
+  "theme/styles/base.css": ["font-weight: 500"],
+  "theme/styles/blocks/person-facts.css": ["line-height: 1.1"],
   "theme/styles/material/navigation.css": ["font-weight: 400"],
   "theme/styles/prose.css": [
-    "font-weight: 600",
-    "font-weight: 400",
-    "font-weight: 600",
-    "font-weight: 900",
-    "font-weight: 800",
-    "font-weight: 700",
-    "font-weight: 700",
     "font-size: 0.875em",
     "font-weight: 500",
     "font-size: 0.875em",
@@ -45,7 +28,7 @@
     "font-weight: bolder",
     "line-height: 1"
   ],
-  "theme/styles/site-blog.css": ["line-height: 1.375", "font-weight: 500"],
+  "theme/styles/site-blog.css": ["line-height: 1.375"],
   "theme/styles/site-header.css": ["line-height: 1.25"],
   "theme/styles/site-logo-post.css": [
     "font-size: var(--mo-comp-theme-logo-name-size)",
@@ -56,8 +39,7 @@
   "theme/styles/site-page.css": [
     "font-size: var(--mo-comp-theme-title-size, var(--mo-sys-typescale-display-small-size))",
     "line-height: var(--mo-comp-theme-title-leading)",
-    "font-size: var(--mo-comp-theme-title-size-large, var(--mo-sys-typescale-display-medium-size))",
-    "font-weight: 500"
+    "font-size: var(--mo-comp-theme-title-size-large, var(--mo-sys-typescale-display-medium-size))"
   ],
   "theme/styles/tokens/base/sys.css": [
     "--mo-comp-theme-logo-name-weight: 500",
