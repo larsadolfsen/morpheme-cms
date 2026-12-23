@@ -1,4 +1,11 @@
-import { chosenFrom, disabledKeywords, fragmentOf, matching, toggled } from '@morphemecms/cms/src/standard/cards/filter.mjs';
+import {
+  chosenFrom,
+  disabledKeywords,
+  fragmentOf,
+  isOtherFragment,
+  matching,
+  toggled,
+} from '@morphemecms/cms/src/standard/cards/filter.mjs';
 import { lightbox, type LightboxControls, type LightboxImage } from '@theme/ui/lightboxControl';
 
 const MAX_LINES = 2;
@@ -9,7 +16,7 @@ function filter(root: HTMLElement) {
   if (!list || !box) return;
   const entries = [...list.querySelectorAll<HTMLElement>(':scope > li')].map((li) => ({
     li,
-    keywords: (li.dataset.keywords ?? '').split(',').filter(Boolean).map(decodeURIComponent),
+    keywords: JSON.parse(li.dataset.keywords ?? '[]') as string[],
   }));
   const chips = [...box.querySelectorAll<HTMLButtonElement>('[data-keyword]')];
   const known = chips.map((chip) => chip.dataset.keyword ?? '');
@@ -42,7 +49,7 @@ function filter(root: HTMLElement) {
 
   box.hidden = false;
   chosen = chosenFrom(location.hash, known);
-  if (set && set.getBoundingClientRect().height > MAX_LINES * (chips[0]?.getBoundingClientRect().height ?? 32) + 16) {
+  if (set && new Set(chips.map((chip) => chip.offsetTop)).size > MAX_LINES) {
     set.classList.replace('mo-chip__set-wrap', 'mo-chip__set-scroll');
   }
   chips.forEach((chip) => chip.addEventListener('click', () => choose(toggled(chosen, chip.dataset.keyword ?? ''))));
@@ -51,6 +58,7 @@ function filter(root: HTMLElement) {
     chips[0]?.focus();
   });
   window.addEventListener('hashchange', () => {
+    if (isOtherFragment(location.hash)) return;
     chosen = chosenFrom(location.hash, known);
     apply(true);
   });

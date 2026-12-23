@@ -12,7 +12,7 @@ import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../video/view';
 import shared from './shared';
 import { cutOf, DEFAULT_RATIO, ratioProp } from './cut.mjs';
-import { keywordsOf } from './filter.mjs';
+import { keywordList, keywordsOf } from './filter.mjs';
 import { opensOf } from './opens.mjs';
 
 export { DEFAULT_RATIO, ratioProp } from './cut.mjs';
@@ -76,6 +76,7 @@ export type LinkCardProps = {
   divider?: boolean;
   caption?: string;
   keywords?: string[];
+  itemData?: Record<string, unknown>;
 };
 
 const MEDIA: CardMedia[] = ['none', 'icon', 'image', 'video'];
@@ -96,6 +97,8 @@ export const cardsOf = (
   },
 ): LinkCard[] =>
   items.map((card, i) => {
+    const keywords = keywordList(card.keywords ?? card.itemData?.keywords);
+    const tagged = keywords.length ? { keywords } : {};
     if (card.itemType === 'ImageObject') {
       return {
         media: 'image',
@@ -104,7 +107,7 @@ export const cardsOf = (
         title: card.title ?? '',
         text: '',
         ...(card.caption ? { caption: card.caption } : {}),
-        ...(card.keywords?.length ? { keywords: card.keywords } : {}),
+        ...tagged,
         ...(card.href ? { href: card.href } : {}),
         buttons: [],
       };
@@ -118,6 +121,7 @@ export const cardsOf = (
       ...(media === 'image' && card.image ? { image: imageOfCard(card, blockRatio, how.image), ratio: blockRatio } : {}),
       ...(video ? { video } : {}),
       title: card.title,
+      ...tagged,
       ...(secondaryLine(card) ? { subhead: secondaryLine(card) } : {}),
       text: card.text ?? '',
       ...(media !== 'video' && card.href ? { href: card.href } : {}),
@@ -135,8 +139,9 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unkn
   });
 
 export const filterOf = (props: Record<string, any>, items: LinkCard[]) => {
-  const keywords = keywordsOf(items.map((card) => ({ keywords: card.keywords ?? [] })));
-  return props.filterBy === 'keywords' && keywords.length >= 2 ? { filter: keywords } : {};
+  if (props.filterBy !== 'keywords') return {};
+  const keywords = keywordsOf(items);
+  return keywords.length >= 2 ? { filter: keywords } : {};
 };
 
 export const viewOf: ViewOf<CardsView> = (props, data) => {

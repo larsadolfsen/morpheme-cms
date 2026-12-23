@@ -1,10 +1,25 @@
 /** @typedef {{ keywords: string[] }} Keyworded */
 
+const FRAGMENT = /(?:^#?|&)keywords=([^&]*)/;
+
+/** @param {string} hash */
+export const isOtherFragment = (hash) => hash.length > 1 && !FRAGMENT.test(hash);
+
 /**
- * @param {Keyworded[]} entries
+ * @param {unknown} value
  * @returns {string[]}
  */
-export const keywordsOf = (entries) => [...new Set(entries.flatMap((entry) => entry.keywords))];
+export const keywordList = (value) =>
+  (typeof value === 'string' ? value.split(',') : Array.isArray(value) ? value : [])
+    .filter((keyword) => typeof keyword === 'string')
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+
+/**
+ * @param {{ keywords?: string[] }[]} entries
+ * @returns {string[]}
+ */
+export const keywordsOf = (entries) => [...new Set(entries.flatMap((entry) => entry.keywords ?? []))];
 
 /**
  * @template {Keyworded} T
@@ -38,7 +53,7 @@ export const toggled = (chosen, keyword) => (chosen.includes(keyword) ? chosen.f
  * @returns {string[]}
  */
 export function chosenFrom(hash, known) {
-  const value = /(?:^#?|&)keywords=([^&]*)/.exec(hash)?.[1] ?? '';
+  const value = FRAGMENT.exec(hash)?.[1] ?? '';
   const decoded = value.split(',').map((keyword) => {
     try {
       return decodeURIComponent(keyword.trim());

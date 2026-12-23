@@ -1,4 +1,5 @@
 import LinkCards from '@theme/blocks/cards/LinkCards';
+import Button from '@theme/ui/Button';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Lightbox from '@theme/ui/Lightbox';
@@ -32,11 +33,11 @@ export default function Cards({ view }: { view: CardsView }) {
                 <Chip key={keyword} kind="filter" label={keyword} data-keyword={keyword} />
               ))}
             </ChipSet>
-            <button type="button" className="mo-block-cards__clear" data-cards-clear="" hidden>
+            <Button kind="text" className="mo-block-cards__clear" data-cards-clear="" hidden>
               {say.clear}
-            </button>
+            </Button>
           </div>
-          <p className="mo-block-cards__count" data-cards-count="" data-template={say.count} aria-live="polite" />
+          <p className="mo-visually-hidden" data-cards-count="" data-template={say.count} aria-live="polite" />
         </>
       )}
       {cards}
