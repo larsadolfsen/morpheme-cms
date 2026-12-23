@@ -259,7 +259,7 @@ function drawnBlockProblems(theme, standard) {
     })
     .map(
       (path) =>
-        `${dir}/${path}: a theme changes only the design, never how a block is drawn. Style the block in styles/global.css and remove the file.`,
+        `${dir}/${path}: a theme changes only the design, never how a block is drawn. Set design tokens in styles/global.css and remove the file.`,
     );
 }
 

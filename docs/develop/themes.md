@@ -28,7 +28,7 @@ A theme is a folder, `src/themes/<id>/`, and the folder's name is the theme's id
 
 A theme may also have `icons/` and `templates/`.
 
-A theme changes how a block looks with tokens and CSS, never how the block is drawn. The build fails on a theme that holds a block's `View.tsx` or another file that draws a block.
+A theme changes how a block looks through the design tokens, never how the block is drawn. The build fails on a theme that holds a block's `View.tsx` or another file that draws a block.
 
 The tokens a theme changes, in its `styles/global.css`:
 
