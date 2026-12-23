@@ -1,0 +1,313 @@
+@layer utilities {
+  .mo-editor-grab {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .mo-editor-group-inset {
+    margin-block-end: var(--mo-comp-editor-rhythm-300);
+    padding-inline: var(--mo-ref-space-200);
+  }
+
+  .mo-editor-grow {
+    flex: 1 1 0%;
+  }
+
+  .mo-editor-hint-space {
+    margin-block-start: var(--mo-ref-space-100);
+  }
+
+  .mo-editor-image-results {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mo-ref-space-100);
+    & > * {
+      min-inline-size: 0;
+    }
+  }
+  @media (width >= 37.5rem) {
+    .mo-editor-image-results {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (width >= 52.5rem) {
+    .mo-editor-image-results {
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    }
+  }
+
+  .mo-editor-inline-icon {
+    display: inline-flex;
+  }
+
+  .mo-editor-intro {
+    margin-block-end: var(--mo-comp-editor-rhythm-200);
+    color: var(--mo-sys-color-on-surface-variant);
+  }
+
+  .mo-editor-key-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-ref-space-150);
+    row-gap: var(--mo-comp-editor-rhythm-150);
+  }
+
+  .mo-editor-license-paragraph {
+    margin-block-end: var(--mo-ref-space-150);
+    padding-inline: var(--mo-ref-space-200);
+    overflow-wrap: break-word;
+    &:last-child {
+      margin-block-end: var(--mo-ref-space-0);
+    }
+  }
+
+  .mo-editor-license-photo {
+    margin-block-end: var(--mo-comp-editor-rhythm-400);
+    display: block;
+    block-size: auto;
+    inline-size: 100%;
+    border-radius: var(--mo-sys-shape-corner-medium);
+  }
+
+  .mo-editor-menu-sample {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-end: 11rem;
+  }
+
+  .mo-editor-menu-sample-top {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: 13rem;
+  }
+
+  .mo-editor-narrow-sample {
+    max-inline-size: 20rem;
+  }
+
+  .mo-editor-narrow-xs {
+    max-inline-size: 20rem;
+  }
+
+  .mo-editor-note-article {
+    margin-block-end: var(--mo-ref-space-400);
+    max-inline-size: 65ch;
+    padding-inline: var(--mo-ref-space-200);
+    &:not(:first-child) {
+      margin-block-start: var(--mo-ref-space-400);
+    }
+  }
+  :where(.mo-editor-note-article > :not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: var(--mo-ref-space-300);
+  }
+  .mo-editor-note-article
+    > :not(
+      :last-child,
+      :has(+ [data-fold-section]),
+      .mo-editor-app-text,
+      .mo-editor-block-label,
+      .mo-editor-empty-note,
+      .mo-editor-field-hint,
+      .mo-editor-field-label,
+      .mo-editor-field-title,
+      .mo-editor-filter-row,
+      .mo-editor-first-run,
+      .mo-editor-group,
+      .mo-editor-group-inset,
+      .mo-editor-group-title,
+      .mo-editor-intro,
+      .mo-editor-library-apps,
+      .mo-editor-library-empty,
+      .mo-editor-library-section,
+      .mo-editor-library-toolbar,
+      .mo-editor-license-note,
+      .mo-editor-license-paragraph,
+      .mo-editor-license-photo,
+      .mo-editor-list-lead,
+      .mo-editor-main-drawer-divider,
+      .mo-editor-media-group-title,
+      .mo-editor-media-used-title,
+      .mo-editor-note,
+      .mo-editor-note-article,
+      .mo-editor-notes,
+      .mo-editor-notice-inset,
+      .mo-editor-own-field,
+      .mo-editor-own-field-held,
+      .mo-editor-photo-credit,
+      .mo-editor-picker-hint,
+      .mo-editor-picker-search,
+      .mo-editor-post-head,
+      .mo-editor-preview-label,
+      .mo-editor-sample-text,
+      .mo-editor-score,
+      .mo-editor-screen-content,
+      .mo-editor-screen-heading,
+      .mo-editor-screen-search-bar,
+      .mo-editor-screen-title-actions,
+      .mo-editor-section,
+      .mo-editor-selection-dividers,
+      .mo-editor-settings-group,
+      .mo-editor-settings-section,
+      .mo-editor-sheet-chips,
+      .mo-editor-sheet-phone,
+      .mo-editor-sheet-search,
+      .mo-editor-subtitle,
+      .mo-editor-subtitle-tight,
+      .mo-editor-swatches-title,
+      .mo-editor-updates-notice,
+      .mo-editor-used-title,
+      .mo-editor-version-nav
+    ) {
+    margin-block-end: var(--mo-comp-editor-rhythm-250);
+  }
+
+  .mo-editor-note-image {
+    display: block;
+    aspect-ratio: 3/2;
+    inline-size: 100%;
+    border-radius: var(--mo-sys-shape-corner-medium);
+    object-fit: cover;
+  }
+
+  .mo-editor-note-section {
+    padding-block-start: var(--mo-ref-space-0);
+  }
+  :where(.mo-editor-note-section > :not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: var(--mo-ref-space-300);
+  }
+  .mo-editor-note-section
+    > :not(
+      :last-child,
+      :has(+ [data-fold-section]),
+      .mo-editor-app-text,
+      .mo-editor-block-label,
+      .mo-editor-empty-note,
+      .mo-editor-field-hint,
+      .mo-editor-field-label,
+      .mo-editor-field-title,
+      .mo-editor-filter-row,
+      .mo-editor-first-run,
+      .mo-editor-group,
+      .mo-editor-group-inset,
+      .mo-editor-group-title,
+      .mo-editor-intro,
+      .mo-editor-library-apps,
+      .mo-editor-library-empty,
+      .mo-editor-library-section,
+      .mo-editor-library-toolbar,
+      .mo-editor-license-note,
+      .mo-editor-license-paragraph,
+      .mo-editor-license-photo,
+      .mo-editor-list-lead,
+      .mo-editor-main-drawer-divider,
+      .mo-editor-media-group-title,
+      .mo-editor-media-used-title,
+      .mo-editor-note,
+      .mo-editor-note-article,
+      .mo-editor-notes,
+      .mo-editor-notice-inset,
+      .mo-editor-own-field,
+      .mo-editor-own-field-held,
+      .mo-editor-photo-credit,
+      .mo-editor-picker-hint,
+      .mo-editor-picker-search,
+      .mo-editor-post-head,
+      .mo-editor-preview-label,
+      .mo-editor-sample-text,
+      .mo-editor-score,
+      .mo-editor-screen-content,
+      .mo-editor-screen-heading,
+      .mo-editor-screen-search-bar,
+      .mo-editor-screen-title-actions,
+      .mo-editor-section,
+      .mo-editor-selection-dividers,
+      .mo-editor-settings-group,
+      .mo-editor-settings-section,
+      .mo-editor-sheet-chips,
+      .mo-editor-sheet-phone,
+      .mo-editor-sheet-search,
+      .mo-editor-subtitle,
+      .mo-editor-subtitle-tight,
+      .mo-editor-swatches-title,
+      .mo-editor-updates-notice,
+      .mo-editor-used-title,
+      .mo-editor-version-nav
+    ) {
+    margin-block-end: var(--mo-comp-editor-rhythm-250);
+  }
+
+  .mo-editor-notes {
+    margin-block-end: var(--mo-ref-space-300);
+    max-inline-size: 65ch;
+    padding-inline: var(--mo-ref-space-200);
+    &:not(:first-child) {
+      margin-block-start: var(--mo-ref-space-400);
+    }
+  }
+  :where(.mo-editor-notes > :not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: var(--mo-ref-space-150);
+  }
+  .mo-editor-notes
+    > :not(
+      :last-child,
+      :has(+ [data-fold-section]),
+      .mo-editor-app-text,
+      .mo-editor-block-label,
+      .mo-editor-empty-note,
+      .mo-editor-field-hint,
+      .mo-editor-field-label,
+      .mo-editor-field-title,
+      .mo-editor-filter-row,
+      .mo-editor-first-run,
+      .mo-editor-group,
+      .mo-editor-group-inset,
+      .mo-editor-group-title,
+      .mo-editor-intro,
+      .mo-editor-library-apps,
+      .mo-editor-library-empty,
+      .mo-editor-library-section,
+      .mo-editor-library-toolbar,
+      .mo-editor-license-note,
+      .mo-editor-license-paragraph,
+      .mo-editor-license-photo,
+      .mo-editor-list-lead,
+      .mo-editor-main-drawer-divider,
+      .mo-editor-media-group-title,
+      .mo-editor-media-used-title,
+      .mo-editor-note,
+      .mo-editor-note-article,
+      .mo-editor-notes,
+      .mo-editor-notice-inset,
+      .mo-editor-own-field,
+      .mo-editor-own-field-held,
+      .mo-editor-photo-credit,
+      .mo-editor-picker-hint,
+      .mo-editor-picker-search,
+      .mo-editor-post-head,
+      .mo-editor-preview-label,
+      .mo-editor-sample-text,
+      .mo-editor-score,
+      .mo-editor-screen-content,
+      .mo-editor-screen-heading,
+      .mo-editor-screen-search-bar,
+      .mo-editor-screen-title-actions,
+      .mo-editor-section,
+      .mo-editor-selection-dividers,
+      .mo-editor-settings-group,
+      .mo-editor-settings-section,
+      .mo-editor-sheet-chips,
+      .mo-editor-sheet-phone,
+      .mo-editor-sheet-search,
+      .mo-editor-subtitle,
+      .mo-editor-subtitle-tight,
+      .mo-editor-swatches-title,
+      .mo-editor-updates-notice,
+      .mo-editor-used-title,
+      .mo-editor-version-nav
+    ) {
+    margin-block-end: var(--mo-comp-editor-rhythm-150);
+  }
+}

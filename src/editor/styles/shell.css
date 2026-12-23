@@ -1,0 +1,68 @@
+/* A sheet that is dragged up by its top on a phone (SheetTitle in ui.tsx) is as tall as the screen allows
+   (--mo-comp-bottom-sheet-top-gap from the top, and below the clock), or as tall as what is in it, if that is less. A sheet
+   starts at --mo-comp-bottom-sheet-start-max-height at most (ui.css). */
+@media (width < 37.5rem) {
+  .mo-editor-sheet[data-tall] {
+    --mo-comp-editor-sheet-tall: calc(100dvh - max(var(--mo-comp-bottom-sheet-top-gap, 4.5rem), env(safe-area-inset-top)));
+    max-height: var(--mo-comp-editor-sheet-tall);
+  }
+  .mo-editor-sheet.mo-sheet__full[data-tall] {
+    height: var(--mo-comp-editor-sheet-tall);
+  }
+}
+
+/* A little motion, so the editor feels like an app (a sheet, a question and the main drawer, ask.tsx, enter and exit as the theme's bottom sheet, dialog and navigation drawer do, in CSS: bottom-sheet.css,
+   dialog.css, navigation-drawer.css); a new screen fades in; a message rises up; an item of a
+   list that is opened shows its fields softly; an image in Files fades in when it has loaded and
+   grows a little under the mouse; a button's colours change softly (pressed, it ripples: the theme's .mo-ripple). Only when
+   the phone or computer does not ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .mo-editor-screen {
+    animation: editor-enter var(--mo-sys-motion-spring-default-spatial);
+    /* A chip set that scrolls reaches out to the screen's edges: the screen's gutter (px-4, medium:px-6 in Screen.tsx). */
+    --mo-comp-chip-set-bleed: 1rem;
+  }
+  @media (width >= 37.5rem) {
+    .mo-editor-screen {
+      --mo-comp-chip-set-bleed: 1.5rem;
+    }
+  }
+
+  /* A move with a transition of its own is the whole motion (src/editor/shell/transitions.ts: Top level, a plain fade out and in; Forward and backward, M3's slide), so the screen it brings
+     leaves out its own rise: "Use subtle fades instead of intense sliding or scaling animations" (Applying transitions), and no second slide under the first. The mark is set
+     with the screen (App.tsx) and stays while it stays, so the animation is not started later when it goes. */
+  [data-move] .mo-editor-screen {
+    animation: none;
+  }
+}
+
+/* The main drawer (MainDrawer in ui.tsx) is the theme's modal navigation drawer, so its enter and exit are the theme's too (navigation-drawer.css: it
+   slides from the start edge, the right one when the text runs right to left, and back on the way out, the scrim fading on its own spring). */
+/* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. A touch needs the value on the
+   panel too: it scrolls itself, so the dialog's value alone does not reach it and the browser ends the swipe with pointercancel. */
+.mo-editor-main-drawer,
+.mo-editor-main-drawer > .mo-editor-main-drawer-panel {
+  touch-action: pan-y;
+}
+
+/* From medium the drawers (MainDrawer in ui.tsx) take the rail's place (MainRail): they share its icon column, the middle
+   of the rail. On a phone the drawer keeps the theme's (Material 3's navigation drawer). The rail's menu button stands
+   level with the top bar's logo, as the drawers' does; the rail's items keep their place. */
+@media (width >= 37.5rem) {
+  .mo-editor-main-drawer-panel {
+    --mo-comp-navigation-drawer-inset: 1.25rem;
+  }
+}
+
+/* The editor's drawers keep one width through their levels and sections (the layout beside them counts on it: the pane's width and
+   the columns); the theme's drawer hugs its content (the expanded rail). An editor-only choice (docs/material-deviations.md, N6). */
+.mo-editor-main-drawer-panel {
+  --mo-comp-navigation-drawer-width: min(22.5rem, calc(100vw - 3.5rem));
+}
+
+@keyframes editor-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

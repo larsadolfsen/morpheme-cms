@@ -1,0 +1,43 @@
+/* The bar with "Save" (FormFrame.tsx) slides up when something has been changed; the messages
+   (App.tsx) then go above it. */
+.mo-editor-save-bar {
+  animation: editor-rise var(--mo-sys-motion-spring-fast-spatial);
+}
+
+@keyframes editor-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Every Save row is the theme's standard bottom sheet (ActionSheet in ui.tsx): the screen leaves room under its last field so
+   nothing is hidden behind it. */
+:root:has(.mo-editor-save-bar) .mo-editor-screen {
+  padding-bottom: max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px));
+}
+
+/* A focused control scrolls clear of the bars that stay on the screen: their heights are measured by useScrollClearance (ui.tsx;
+   the top app bar, the Save bar, the media file bar) and set on the root. */
+:root {
+  scroll-padding-block-start: var(--mo-editor-clearance-top, 0px);
+  scroll-padding-block-end: var(--mo-editor-clearance-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-editor-save-bar {
+    animation: none;
+  }
+}
+
+/* A bar that came with a move of the screen (src/editor/shell/transitions.ts; ActionSheet in ui.tsx marks it) has no rise, as the screen has none (`[data-move]`, below): the transition is the whole motion. */
+.mo-editor-moved {
+  animation: none;
+}
+
+/* A block of the text that keeps a page from being saved (an empty block, showBlock in MarkdownEditor.tsx) is marked by the error
+   role, as a text field's edge is in its error state; it stays until the next try. A field of a form is the field's own error state. */
+.mo-editor-wrong {
+  border-radius: var(--mo-sys-shape-corner-medium);
+  outline: 2px solid var(--mo-sys-color-error);
+  outline-offset: 4px;
+}

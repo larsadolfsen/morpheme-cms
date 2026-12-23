@@ -1,0 +1,478 @@
+/* A block of the site in the text (Book an appointment, Testimonials …; MarkdownEditor.tsx): the block as it
+   looks on the site (src/apps/<app>/blocks/, previews.tsx) in a thin, solid square frame, not text. Tapping it opens a row
+   of icons on it with what can be done with it. The frame stands out a little to the sides, so the block
+   lines up with the text. A image in the text is a card like it (in its paragraph). */
+.mo-editor-text .mo-site-block {
+  position: relative;
+  margin-block: 1.5em;
+  user-select: none;
+}
+
+.mo-editor-text .mo-site-picture {
+  display: block;
+  margin-block: 0;
+}
+
+.mo-editor-text .mo-site-picture :is(img, .mo-site-picture__crop) {
+  margin-block: 0;
+}
+
+.mo-editor-text .mo-site-block-card {
+  display: block;
+  width: calc(100% + 2 * var(--mo-comp-editor-frame-outset));
+  margin-inline: calc(-1 * var(--mo-comp-editor-frame-outset));
+  position: relative;
+  /* The outline is an outlined Card's: 1 px solid outline-variant, its corner radius and padding, the theme's tokens (the same fallbacks as .mo-outlined-card), so the action row, the items and the
+     add button line up inside it. */
+  border-radius: var(--mo-sys-shape-corner-medium);
+  border: var(--mo-comp-editor-frame-line) solid var(--mo-sys-color-outline-variant);
+  padding-block: var(--mo-comp-card-padding, 1rem);
+  padding-inline: calc(var(--mo-comp-editor-frame-outset) - var(--mo-comp-editor-frame-line));
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--mo-sys-motion-spring-default-effects);
+}
+
+.mo-editor-text .mo-site-block-card:hover,
+.mo-editor-text .mo-site-block-card[aria-pressed='true'],
+.mo-editor-text .mo-site-block-card:has(> .mo-site-block-card-button[aria-pressed='true']) {
+  background: var(--mo-sys-color-primary);
+}
+
+/* The button of a block that is not typed in place lies over its frame and its preview, which only draws the block (MarkdownEditor.tsx blockCard): it holds no
+   text, takes the taps, and shows nothing of its own; the frame draws the hover, the selection and the focus. The action row lies over it. */
+.mo-editor-text .mo-editor-divider .mo-site-block-card {
+  /* The Divider is a block with a frame only while it is pointed at, selected or in focus: at rest it is the line alone (the same 44 dp target as the bar's buttons). */
+  min-block-size: 2.75rem;
+  padding-block: 0;
+  display: grid;
+  align-items: center;
+  border-color: transparent;
+}
+.mo-editor-text .mo-editor-divider .mo-site-block-card:hover,
+.mo-editor-text .mo-editor-divider .mo-site-block-card[aria-pressed='true'] {
+  border-color: var(--mo-sys-color-primary);
+}
+.mo-editor-divider__rule {
+  display: block;
+  block-size: var(--mo-comp-divider-thickness, 1px);
+  background: var(--mo-comp-divider-color, var(--mo-sys-color-outline-variant));
+}
+
+.mo-editor-text .mo-site-block-card-button {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mo-editor-text .mo-site-block-card-button:focus-visible {
+  outline: none;
+}
+
+.mo-editor-text .mo-site-block-row:not(.mo-site-block-row-hover) {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(100% + var(--mo-ref-space-100));
+  translate: 0 var(--mo-editor-row-place, 0px);
+  inset-inline-start: calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 1.5rem);
+}
+
+.mo-editor-text .mo-site-block-handle {
+  position: absolute;
+  top: 0.5rem;
+  /* The block's top left corner (owner, 16 Nov): the one place to drag a block. Drawn 40 dp, 4 dp in from the 48 dp target's edge, which is 24 dp in from the frame's left
+     edge, where the selection mark's 48 dp target (centred on the outline's corner curve) ends, so the two never overlap (the card is the frame outset wider than the block on each side). */
+  left: calc(
+    var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 1.5rem + 0.25rem -
+      var(--mo-comp-editor-frame-outset)
+  );
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mo-sys-color-surface);
+  color: var(--mo-sys-color-on-surface-variant);
+  cursor: grab;
+  touch-action: none;
+  transition: opacity var(--mo-sys-motion-spring-default-effects);
+}
+
+/* The handle is drawn 40 dp (Material 3's small icon button); its target is 48 dp, as an icon button's (m3.material.io/components/icon-buttons/specs, Target sizes), an
+   invisible area out from its middle. */
+.mo-editor-text .mo-site-block-handle::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - 3rem) / 2);
+}
+
+.mo-editor-text .mo-site-block-row {
+  display: block;
+  box-sizing: border-box;
+}
+
+/* The row of a block a mouse points at (not the active one): over the top of the block's content, inside its outline, in no flow, so pointing at a block never moves the page.
+   It sits on the surface, as wide as its buttons and the handle, so the content under it stays readable; only the buttons take the pointer. */
+.mo-editor-text .mo-site-block-row-hover {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--mo-comp-editor-frame-line) + var(--mo-comp-card-gap, 0.5rem));
+  inset-inline: calc(var(--mo-comp-editor-frame-outset) - var(--mo-comp-editor-frame-line));
+  pointer-events: none;
+}
+
+/* While blocks are being selected no block shows a row (the rings show on all of them). */
+.mo-editor-text .mo-site-block-marks .mo-site-block-row-hover {
+  display: none;
+}
+
+.mo-editor-text .mo-site-block-row-hover .mo-site-block-row-inner {
+  inline-size: fit-content;
+  margin-inline-start: auto;
+  border-radius: var(--mo-sys-shape-corner-full);
+  background: var(--mo-sys-color-surface);
+  pointer-events: auto;
+  /* The handle is a separate round part at the left on its own surface, so the pill holds only the buttons. */
+  padding-inline-start: 0;
+}
+
+.mo-editor-text .mo-site-block-row-inner {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.mo-editor-text .mo-site-block-row:not(.mo-site-block-row-hover) .mo-site-block-row-inner {
+  padding-inline-start: 3rem;
+}
+
+.mo-editor-text .mo-site-block-row-hover .mo-site-block-row-inner {
+  block-size: 3rem;
+}
+
+/* A hidden block's badge (32 dp, 16 dp from the frame's top and right) lies at the row's end: the buttons stop short of it. */
+.mo-editor-text .mo-site-block-hidden .mo-site-block-row-inner {
+  padding-inline-end: calc(3rem - var(--mo-comp-editor-frame-outset));
+}
+
+/* A row button that cannot be used (a block that cannot move further) is shown in its place with the reason; the theme's icon button draws it
+   (`.mo-icon-button:is(:disabled, [aria-disabled='true'])`), so no opacity rule of the row's own; its hover layer is reset here (0.19.9's; an icon
+   button disabled elsewhere is 0.19.10 step 6.3's). */
+.mo-editor-text .mo-site-block-row [data-row][aria-disabled]:hover {
+  background: transparent;
+}
+
+.mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
+  top: -3.5rem;
+  translate: 0 var(--mo-editor-row-shift, 0px);
+  left: calc(
+    var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 2rem - var(--mo-comp-editor-frame-outset)
+  );
+  z-index: 4;
+  opacity: 1;
+  background: transparent;
+}
+
+/* A block that is not active shows no handle (it is the start of the action row), with a mouse or a touch. A mouse pointing at a block shows the row's buttons over its top but not the handle:
+   at the block's left it would cover the first item. The handle is there while the block is active, being dragged, in focus with the keyboard, or while blocks are being selected. Hidden, it takes no pointer. */
+.mo-editor-text .mo-site-block-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mo-editor-text :is(.mo-site-block-has-row, .mo-site-block-marks, .mo-site-block-dragging) > .mo-site-block-handle,
+.mo-editor-text .mo-site-block-handle:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Disabled while several blocks are selected: the theme's disabled colours, no grab cursor. */
+.mo-editor-text .mo-site-block-handle[aria-disabled] {
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  cursor: default;
+}
+
+/* The mark on a block that can be selected with others (Material's Selection page, the photo grid): a round circle centred on the block's top left corner (so it covers nothing in the block, as in M3's example), empty, filled with a check
+   while the block is selected; a mouse sees it on the block pointed at, the active block shows it, and every block shows it once some block is selected; any other block shows none. Its target is 48 dp. */
+.mo-editor-text .mo-site-block-mark {
+  position: absolute;
+  /* Centred on the outline's corner curve: the card is the frame outset wider than the block on each side, and the 45 degree point of a corner with the Card's radius r (its
+     1.5px line centred) lies r * (1 - cos 45) + 0.53px in from the corner, along both edges. */
+  --mo-sys-mark-in: calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px);
+  top: calc(var(--mo-sys-mark-in) - 1.5rem);
+  left: calc(var(--mo-sys-mark-in) - var(--mo-comp-editor-frame-outset) - 1.5rem);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mo-sys-motion-spring-default-effects);
+}
+
+.mo-editor-text .mo-site-block-mark-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  /* Part of the outline it sits on: the same line (width, style and colour), on the surface the line is drawn on, with no shadow. */
+  box-sizing: border-box;
+  border: var(--mo-comp-editor-frame-line) solid var(--mo-sys-color-outline-variant);
+  border-radius: 50%;
+  background: var(--mo-sys-color-surface);
+  color: transparent;
+  box-shadow: none;
+  transition: border-color var(--mo-sys-motion-spring-default-effects);
+}
+
+.mo-editor-text .mo-site-block:hover .mo-site-block-mark:not([data-mark='on']) .mo-site-block-mark-dot {
+  border-color: var(--mo-sys-color-primary);
+}
+
+.mo-editor-text .mo-site-block-mark[data-mark='on'] .mo-site-block-mark-dot {
+  border-style: solid;
+  border-color: var(--mo-sys-color-primary);
+  background: var(--mo-sys-color-primary);
+  color: var(--mo-sys-color-on-primary);
+  box-shadow: none;
+}
+
+.mo-editor-text :is(.mo-site-block-marks, .mo-site-block-has-row) > .mo-site-block-mark {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .mo-editor-text .mo-site-block:hover .mo-site-block-mark {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* The block while it is dragged: raised, following the finger. A line shows the part it will go next to. */
+.mo-editor-text .mo-site-block-dragging {
+  z-index: 3;
+}
+
+/* The lifted box is the dotted outline with its row inside it, with its corners. */
+.mo-editor-text .mo-site-block-dragging > .mo-site-block-card {
+  /* Material 3's dragged state: elevation level 3 and a 16 % on-surface state layer. */
+  box-shadow: var(--mo-sys-elevation-level3-shadow);
+  background: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-dragged-state-layer-opacity) * 100%),
+    var(--mo-sys-color-surface)
+  );
+}
+
+.mo-editor-text .mo-site-part-drop-above {
+  box-shadow: 0 -3px 0 0 var(--mo-sys-color-primary);
+}
+
+.mo-editor-text .mo-site-part-drop-below {
+  box-shadow: 0 3px 0 0 var(--mo-sys-color-primary);
+}
+
+/* A block in focus shows Material 3's focus ring (md.sys.state.focus-indicator: secondary, 3 dp, 2 dp outside). */
+.mo-editor-text .mo-site-block-card:focus-visible,
+.mo-editor-text .mo-site-block-card:has(> .mo-site-block-card-button:focus-visible) {
+  outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+  outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+}
+
+.mo-editor-text .mo-site-block-hidden-badge {
+  position: absolute;
+  z-index: 1;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: var(--mo-sys-shape-corner-full);
+  background: var(--mo-sys-color-on-surface);
+  color: var(--mo-sys-color-surface);
+}
+
+/* A block typed in place (InlineList.tsx, MarkdownEditor.tsx): the block as the site draws it, its text as fields. The frame is the
+   block itself, not a button; it shows the focus ring while a row is being typed in, and the menu sits on a handle at its corner. */
+.mo-editor-text .mo-site-block-inline {
+  cursor: text;
+}
+
+.mo-editor-text .mo-site-block-inline .mo-site-block-preview {
+  pointer-events: auto;
+}
+
+.mo-editor-text .mo-site-block-inline:focus-within {
+  border-color: var(--mo-sys-color-primary);
+  outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+  outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+}
+
+/* A field typed in a row: no frame of its own, the text of the row as the site draws it, and the height of its text. */
+.mo-editor-text .mo-editor-inline-list-field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  /* WCAG 2.5.8 (target size, minimum): a field is at least 24 px high, also for one line of small text. */
+  min-block-size: 1.5rem;
+  user-select: text;
+}
+
+.mo-editor-text .mo-editor-inline-list-field:focus {
+  outline: none;
+}
+
+/* A row typed in place shows Material 3's focus ring. */
+.mo-editor-text .mo-editor-inline-list-field:focus-visible {
+  outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+  outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+  border-radius: var(--mo-sys-shape-corner-extra-small);
+}
+
+.mo-editor-text .mo-editor-inline-list-field::placeholder {
+  color: currentColor;
+  opacity: 1;
+}
+
+/* The media and link slots over the headline of the active card. */
+.mo-editor-text .mo-editor-inline-card-slots {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* A row of a list the owner made: its fields stacked in the order they were added; a slot has its name above it. */
+.mo-editor-text .mo-editor-inline-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  white-space: normal;
+}
+
+.mo-editor-text .mo-editor-inline-field-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mo-ref-space-50);
+}
+
+/* A field's name: body small (12/16, 400) in on-surface-variant. */
+.mo-editor-text .mo-editor-inline-field-name {
+  color: var(--mo-sys-color-on-surface-variant);
+  font-size: var(--mo-sys-typescale-body-small-size);
+  line-height: var(--mo-sys-typescale-body-small-line-height);
+  font-weight: var(--mo-sys-typescale-body-small-weight);
+}
+
+/* A List that reads a list: the line that says which, over its rows. */
+.mo-editor-text .mo-editor-inline-list-from {
+  margin: 0 0 var(--mo-ref-space-100);
+  color: var(--mo-sys-color-on-surface-variant);
+  font-size: var(--mo-sys-typescale-body-medium-size);
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
+}
+
+/* A dynamic block that can pick the fields of its list: a text button for each part of a row (top line, bottom line, icon, link). */
+.mo-editor-text .mo-editor-inline-list-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+/* A typed row's icon slot is an element that draws nothing while the row is not active and has no icon (InlineIcon). The empty slot would still take the row's gap, so a
+   row's title would start a gap further in than on the site, where a row without an icon has no slot: the rows share one inner padding, left and right. */
+.mo-editor-text .mo-list__item-leading:empty {
+  display: none;
+}
+
+/* An Expandable list in the page editor stays inside the block's box: the theme moves a plain list out by the layer room on each side (so the site's text keeps the text
+   edges); here the block's outline is the edge, so the list takes the box's width and the rows keep their own inner padding. */
+.mo-editor-text .mo-block-accordion.mo-editor-inline-segmented {
+  margin-inline: 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* The row being typed in has a dotted line round it in the text's own colour (3:1 on every section colour, unlike the section frame's quiet line); the empty row of an empty list is faded. */
+.mo-editor-text .mo-editor-inline-list-row-active {
+  outline: 2px dotted color-mix(in srgb, currentColor 70%, transparent);
+  outline-offset: -2px;
+}
+
+.mo-editor-text .mo-editor-inline-list-row-next:not(.mo-editor-inline-list-row-active) {
+  opacity: 0.55;
+}
+/* The chip over the Carousel block typed in place (InlineCarousel.tsx): it names the block, whose items are typed stacked. */
+.mo-editor-text .mo-editor-inline-cards-chip {
+  /* The assist chip (md.comp.assist-chip): 32 dp high, corner small, 16 dp sides, label large in on-surface, a 1 dp outline-variant line. */
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 2rem;
+  margin-bottom: var(--mo-ref-space-100);
+  border: 1px solid var(--mo-sys-color-outline-variant);
+  border-radius: var(--mo-sys-shape-corner-small);
+  padding-inline: 1rem;
+  color: var(--mo-sys-color-on-surface);
+  font-size: var(--mo-sys-typescale-label-large-size);
+  line-height: var(--mo-sys-typescale-label-large-line-height);
+  font-weight: var(--mo-sys-typescale-label-large-weight);
+}
+/* A card's media that is set: the media, and a button laid over it (its sibling, as a control may not hold another); a tap changes it (Cards, InlineCards.tsx). */
+.mo-editor-text .mo-editor-inline-card-media-box {
+  position: relative;
+}
+.mo-editor-text .mo-editor-inline-card-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* A card's buttons while it is active: the text of each is typed on the button itself (InlineCards.tsx), drawn in the theme button of its style. */
+.mo-editor-text .mo-editor-inline-card-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mo-editor-inline-list-slot[data-icon-color] {
+  color: var(--mo-comp-icon-color);
+}
+
+/* In a list the row's icon button is the heading's colour, as the icon is on the site (blocks.css, .mo-block-list). */
+.mo-block-list .mo-editor-inline-list-slot:not([data-icon-color]) {
+  color: var(--mo-comp-block-text);
+}

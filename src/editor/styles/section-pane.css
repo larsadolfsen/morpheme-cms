@@ -1,0 +1,98 @@
+/* The "on this page" area (FormColumns' `pane` in ui.tsx) stands against the window's end edge on large and wider: the
+   content keeps clear of it (its end padding; --mo-sys-column-end tells the column, so it stays centred on the window while
+   there is room), and the save bar ends where the area begins. */
+@media (width >= 75rem) {
+  :root:has(.mo-editor-section-pane:not([hidden] *)) {
+    --mo-sys-column-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + var(--mo-ref-space-200));
+  }
+  .mo-editor-content:has(.mo-editor-section-pane:not([hidden] *)) {
+    padding-inline-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + var(--mo-ref-space-200));
+  }
+  :root:has(.mo-editor-section-pane:not([hidden] *)) .mo-editor-save-bar {
+    inset-inline-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + var(--mo-ref-space-200));
+  }
+
+  /* BottomSheet's `panel` (.mo-editor-side-panel): the theme's modal side sheet at the window's end edge, the full window
+     height like the standard one; its backdrop is clear. */
+  .mo-editor-side-panel {
+    inset: 0 0 0 auto;
+    width: var(--mo-comp-side-panel-width);
+    height: 100dvh;
+  }
+  .mo-editor-side-panel:dir(rtl) {
+    inset: 0 auto 0 0;
+  }
+  .mo-editor-side-panel::backdrop {
+    background: transparent;
+  }
+}
+
+.mo-editor-top-bar-slot {
+  display: contents;
+}
+
+/* The block dialog's standard side sheet (.mo-editor-side-sheet: BlockDialog.tsx, not modal, from expanded) stands at the window's
+   end edge from the top of the window to its bottom (M3), with its divider the whole height. BlockDialog.tsx sets
+   [data-side-panel] on the root while it is open: the top bar (.mo-editor-top-bar-slot, topBarSlot.tsx) ends at the sheet's
+   start edge, it takes the "on this page" area's place (that is hidden), and the content, which stays in use, keeps clear of it. */
+@media (width >= 37.5rem) {
+  :root[data-side-panel] {
+    --mo-sys-column-end: var(--mo-comp-side-panel-width);
+  }
+  :root[data-side-panel] .mo-editor-section-pane {
+    display: none;
+  }
+  :root[data-side-panel] .mo-editor-content {
+    padding-inline-end: var(--mo-comp-side-panel-width);
+  }
+  :root[data-side-panel] .mo-editor-column {
+    margin-inline: auto;
+  }
+  :root[data-side-panel] .mo-editor-save-bar {
+    inset-inline-end: var(--mo-comp-side-panel-width);
+  }
+  /* The screen's create button stands beside the pane, not on it (a redirect or a new list opens the pane from it). */
+  :root[data-side-panel] .mo-editor-fab {
+    --mo-comp-fab-end-offset: var(--mo-comp-side-panel-width);
+  }
+  /* The same for a standard side sheet in the page's own layout (the details in Files), while it reaches (nearly) the window's edge: the button
+     stands beside it, not on it. The column stops growing at 73.5rem, and from there the button has room at its end. */
+  @media (width < 73.5rem) {
+    :root:has(main :where(.mo-sheet__container).mo-is-side:not([hidden])) .mo-editor-fab {
+      --mo-comp-fab-end-offset: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 1rem);
+    }
+  }
+  .mo-editor-side-sheet {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 20;
+    width: var(--mo-comp-side-panel-width);
+    max-width: none;
+    height: 100dvh;
+  }
+  .mo-editor-side-sheet:dir(rtl) {
+    inset: 0 auto 0 0;
+  }
+  :root[data-side-panel] .mo-editor-app-bar-inset {
+    margin-inline-end: var(--mo-comp-side-panel-width);
+  }
+}
+
+/* Like an app: no grey flash when tapping links and buttons on a phone, and no zoom on a double tap.
+   Nothing sticks out at the side: on Android, anything wider than the screen, even for a moment while
+   the page opens, makes Chrome lay the whole page out wider than the screen, and as zooming is off
+   (pages/editor/index.astro) it then stays cut off on the right. */
+html,
+body {
+  overflow-x: clip;
+}
+/* The UI components page (pages/components.astro, "/ui/") draws the gallery with this sheet but is a page of the site, not the editor: it does not clip what
+   sticks out at the side, so a part wider than the screen shows as a sideways scroll (and a check can see it) instead of being hidden. */
+html:has(.mo-ui-components),
+html:has(.mo-ui-components) > body {
+  overflow-x: visible;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}

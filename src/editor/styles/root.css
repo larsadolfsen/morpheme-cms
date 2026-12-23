@@ -1,0 +1,65 @@
+/* The editor is one document: every move in it is a same-document view transition (src/editor/shell/transitions.ts), and its only navigations are its own reloads. It does not take part in the
+   site's cross-document ones (theme/styles/transitions.css opts the site in), which a reload or the demo's service worker's first reload turned into the page error "Transition
+   was aborted because of invalid state" (batch 13 of the plan 2026-12-02-0-19-9). This file comes after the theme's, so this rule is the one that counts. */
+@view-transition {
+  navigation: none;
+}
+
+/* Density (theme/styles/base.css) reaches the editor's own screens, not the page and post editing area: what is typed in place
+   there keeps the theme's own step (--mo-sys-density-base) at every choice, as on the site, so a block is drawn as it will be. The
+   derived variable is computed where they are declared, so it is declared again here. */
+.mo-editor-text .ProseMirror {
+  --mo-sys-density-user: 0;
+  --mo-sys-density: clamp(-3, var(--mo-sys-density-base), 0);
+}
+/* The rows that pick the density are always at the default size, so a person can always go back. */
+[data-density-fixed] {
+  --mo-sys-density-user: 0;
+  --mo-sys-density: 0;
+}
+
+:where(:root) {
+  /* How a check went (CheckList: the SEO rating), as PageSpeed shows it: the mark before a check that is fine and one
+     that can be done better, and the score's ring (from 90 good, from 50 average, else bad) with its number and the
+     light circle in it; the same in every theme. */
+  --mo-comp-editor-status-good: #0cce6b;
+  --mo-comp-editor-status-good-text: light-dark(#008800, var(--mo-comp-editor-status-good));
+  --mo-comp-editor-status-good-surface: color-mix(in srgb, #0cce6b 10%, var(--mo-sys-color-surface-container-lowest));
+  --mo-comp-editor-status-average: #ffa400;
+  --mo-comp-editor-status-average-text: light-dark(#c33300, var(--mo-comp-editor-status-average));
+  --mo-comp-editor-status-average-surface: color-mix(in srgb, #ffa400 10%, var(--mo-sys-color-surface-container-lowest));
+  --mo-comp-editor-status-bad: #ff4e42;
+  --mo-comp-editor-status-bad-text: light-dark(#cc0000, var(--mo-comp-editor-status-bad));
+  --mo-comp-editor-status-bad-surface: color-mix(in srgb, #ff4e42 10%, var(--mo-sys-color-surface-container-lowest));
+
+  /* A Google result (SearchPreview.tsx) in Google's own colours, light and dark (light-dark() follows the
+     root's color-scheme, so the system setting and data-theme both work): its background, the title (on a computer, and on a phone), the site's name, the address and the text, the date before the text, and the 8 px band above and below a
+     phone's result. */
+  --mo-comp-google-background: light-dark(#fff, #1f1f1f);
+  --mo-comp-google-title: light-dark(#1a0dab, #99c3ff);
+  --mo-comp-google-title-phone: light-dark(#1558d6, #99c3ff);
+  --mo-comp-google-site: light-dark(#202124, #dadce0);
+  --mo-comp-google-text: light-dark(#4d5156, #bfbfbf);
+  --mo-comp-google-date: light-dark(#70757a, #9aa0a6);
+  --mo-comp-google-separator: light-dark(#ecedef, #303134);
+  /* The site's circle: its fill and ring and the letter in it, the same in light and dark. */
+  --mo-comp-google-icon-fill: #fff;
+  --mo-comp-google-icon-ring: #dadce0;
+  --mo-comp-google-icon-letter: #202124;
+
+  /* The dotted line of an H2 section of a page or blog post (sectionFrame.ts, 1 dp in outline-variant, the divider's): the space between the
+     line and the text, and the space above a section (the 4 dp grid). */
+  --mo-comp-editor-section-pad: 1rem;
+  --mo-comp-editor-section-gap: 2rem;
+
+  /* The frame the editor draws round a block (the line of .mo-site-block-card, M3 outlined card: 1 dp): it hangs this far outside the text column on each side, a fixed outset
+     (4 dp grid), and the block's own content stays on the column's edge, as on the site. The line's width is part of the outset: the padding inside the
+     line is the outset less the line. The text field's padding (--mo-comp-editor-pad-x) is at least the outset, so the frame is never clipped by the text field. */
+  --mo-comp-editor-frame-outset: 0.5rem;
+  --mo-comp-editor-frame-line: 1px;
+
+  /* The side panel of a block's fields and the section settings (BlockDialog's standard side sheet from expanded, BottomSheet
+     `panel` in ui.tsx from large): M3's side sheet is 400dp (25rem) wide at most; where the window is narrower it is half
+     the space beside the start panel, the content column taking the other half (see below). */
+  --mo-comp-side-panel-width: min(25rem, calc((100vw - var(--mo-sys-column-start)) / 2));
+}
