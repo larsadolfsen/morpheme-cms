@@ -1,0 +1,95 @@
+:root:has(.mo-editor-save-bar) .mo-snackbar__stack {
+  bottom: calc(max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)) + var(--mo-ref-space-100));
+}
+
+/* The screen's main actions (ScreenFab in src/editor/shell) are the theme's page FAB ([data-fab], ui/fab.css), above a bar that stays at the
+   bottom (the Save bar: its height is measured by useScrollClearance); the messages above them. */
+.mo-editor-fab[data-fab] {
+  bottom: max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px));
+}
+
+/* A FAB whose action runs (FabAction.busy): M3's loading indicator in the icon's place, 24 dp (Loading indicator, Guidelines: "can be
+   placed within other components, such as buttons, to indicate that the action is ongoing"; sizes 24 to 240 dp; the shape is 38/48 of it),
+   in the icon's colour. A FAB is never disabled (FAB, Accessibility). */
+.mo-editor-fab__busy {
+  --mo-comp-loading-indicator-active-indicator-size: 1.5rem;
+  --mo-comp-loading-indicator-shape-size: 1.1875rem;
+  --mo-comp-loading-indicator-active-indicator-color: currentColor;
+}
+
+:root:has([data-fab]) .mo-snackbar__stack {
+  bottom: calc(5rem + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
+}
+
+/* From medium the navigation rail stands at the start edge of the window (MainMenu.tsx), so the messages are in the middle of
+   the content next to it and the save bar starts where it ends; at expanded and wider, while the standard drawer is open
+   in the rail's place, they keep clear of the drawer instead. The widths are the theme's. The top bar and its tabs (Screen.tsx)
+   stand beside the rail and the drawer, so they need no room. */
+@media (width >= 37.5rem) {
+  .mo-snackbar__stack {
+    padding-inline-start: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
+  }
+  .mo-editor-save-bar {
+    inset-inline-start: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
+    width: auto;
+  }
+}
+@media (width >= 52.5rem) {
+  :root[data-sidebar='open'] .mo-snackbar__stack {
+    padding-inline-start: var(--mo-comp-navigation-drawer-width, 22.5rem);
+  }
+  :root[data-sidebar='open'] .mo-editor-save-bar {
+    inset-inline-start: var(--mo-comp-navigation-drawer-width, 22.5rem);
+  }
+}
+
+/* The content column (.mo-editor-column: Screen.tsx's tabs row and its main) stands centred on the window, not in the space
+   beside the panels. --mo-sys-column-start and --mo-sys-column-end are the widths of the panels beside the content: the navigation
+   rail from medium, the standard drawer instead of it from expanded while it is open (:root[data-sidebar='open']; the
+   modal drawer below expanded is over the content, so the rail counts), and the "on this page" area at the end from large
+   (.mo-editor-section-pane). The column keeps its width (--mo-sys-column-width, set by Screen.tsx) and moves off the middle only as
+   far as it must to stay clear of the panels: its start margin is the middle of the window less the start panel, but
+   not less than nothing and not more than the space left between the panels less the column. Only when that space is
+   smaller than the column does it get narrower. (Measured against the window's width, 100vw, scrollbar and all.) Below
+   medium nothing stands beside the content and the column is centred by auto margins. While the side panel is open (see
+   the end of this block) the column is centred in the space between the start panel and the side panel by auto margins
+   (the content's end padding keeps it clear of the panel), still no wider than --mo-sys-column-width. */
+:root {
+  --mo-sys-column-start: 0px;
+  --mo-sys-column-end: 0px;
+}
+.mo-editor-column {
+  /* The site's text column (PostLayout.astro: max-w-3xl); a form with its fields beside the text is wider (Screen.tsx `panel`). */
+  --mo-sys-column-width: 48rem;
+  max-width: var(--mo-sys-column-width);
+  margin-inline: auto;
+}
+@media (width >= 37.5rem) {
+  :root {
+    --mo-sys-column-start: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
+  }
+  .mo-editor-column {
+    margin-inline-start: clamp(
+      0px,
+      (100vw - var(--mo-sys-column-width)) / 2 - var(--mo-sys-column-start),
+      100vw - var(--mo-sys-column-start) - var(--mo-sys-column-end) - var(--mo-sys-column-width)
+    );
+    margin-inline-end: auto;
+  }
+}
+@media (width >= 52.5rem) {
+  :root[data-sidebar='open'] {
+    --mo-sys-column-start: var(--mo-comp-navigation-drawer-width, 22.5rem);
+  }
+}
+
+/* While a page is open for editing (focus.ts) the rail and the drawer are not drawn, so nothing stands beside the content. */
+:root[data-focus] {
+  --mo-sys-column-start: 0px;
+}
+:root[data-focus] .mo-snackbar__stack {
+  padding-inline-start: 0;
+}
+:root[data-focus] .mo-editor-save-bar {
+  inset-inline-start: 0;
+}

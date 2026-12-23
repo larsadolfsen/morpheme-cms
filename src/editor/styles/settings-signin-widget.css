@@ -1,0 +1,112 @@
+@layer utilities {
+  .mo-editor-signin {
+    margin-inline: auto;
+    display: flex;
+    min-block-size: 100dvh;
+    max-inline-size: 24rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mo-ref-space-300);
+    padding-inline: var(--mo-ref-space-300);
+    padding-block-end: env(safe-area-inset-bottom);
+    text-align: center;
+    row-gap: var(--mo-comp-editor-rhythm-250);
+  }
+
+  .mo-editor-signin-icon {
+    inline-size: 5rem;
+    block-size: 5rem;
+    border-radius: var(--mo-sys-shape-corner-large);
+    box-shadow: var(--mo-sys-elevation-level1-shadow);
+  }
+
+  @media (width >= 37.5rem) {
+    .mo-editor-split {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--mo-ref-space-300);
+    }
+  }
+
+  .mo-editor-text-anchor {
+    scroll-margin-block-start: calc(1rem + env(safe-area-inset-top));
+  }
+
+  .mo-editor-text-area {
+    max-inline-size: none;
+    padding-inline: var(--mo-sys-grid-margin);
+    padding-block: var(--mo-ref-space-200);
+  }
+
+  /* The text's box is Material 3's outlined card: surface, a 1 dp outline-variant line, the medium corner (12 dp). */
+  .mo-editor-text-surface {
+    border: 1px solid var(--mo-sys-color-outline-variant);
+    border-radius: var(--mo-sys-shape-corner-medium);
+    background-color: var(--mo-sys-color-surface);
+  }
+
+  .mo-editor-tight-row {
+    display: flex;
+    gap: var(--mo-ref-space-25);
+  }
+
+  .mo-editor-tools-bar {
+    position: sticky;
+    inset-block-start: env(safe-area-inset-top);
+    z-index: 10;
+    border-start-start-radius: var(--mo-sys-shape-corner-medium);
+    border-start-end-radius: var(--mo-sys-shape-corner-medium);
+    border-block-start: 0;
+  }
+
+  .mo-editor-two-columns {
+    display: grid;
+    gap: var(--mo-ref-space-300);
+    & > * {
+      min-inline-size: 0;
+    }
+  }
+  @media (width >= 37.5rem) {
+    .mo-editor-two-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .mo-editor-used-title {
+    margin-block-end: var(--mo-ref-space-50);
+    font-size: var(--mo-sys-typescale-title-small-size);
+    line-height: var(--mo-sys-typescale-title-small-line-height);
+    font-weight: var(--mo-sys-typescale-title-small-weight);
+    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
+  }
+
+  /* A widget's frame in edit mode is the theme's elevated Card (Cards, Specs: 16 dp left/right padding, 8 dp between cards): its controls stand at the top
+     start and top end, and the content is inside the card's padding. */
+  .mo-editor-widget-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-ref-space-100);
+  }
+
+  /* While it is dragged it stands in front of the other cards (Cards, Guidelines: "it appears in front of all elements, except app bars and navigation"). */
+  .mo-editor-widget-card.mo-is-dragged {
+    z-index: 10;
+  }
+
+  /* The card under the dragged one: the dragged state's layer (16 %) and a 1 dp outline in the outline role (Material 3 is silent: the nearest pattern). */
+  .mo-editor-widget-target {
+    position: relative;
+    outline: 1px solid var(--mo-sys-color-outline);
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: var(--mo-sys-state-dragged-state-layer-opacity);
+      pointer-events: none;
+    }
+  }
+}

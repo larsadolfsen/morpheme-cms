@@ -1,0 +1,58 @@
+/* Menus are placed by the theme's rules for a dropdown menu (ui.css, under the button, the other side when there is no room), the menu's width
+   112 to 280 dp by the part. */
+/* The text's bar is Material 3's docked toolbar: 64 dp, the container surface-container (the theme's), the box's card corner on its top. */
+.mo-editor-tools.mo-toolbar {
+  justify-content: flex-start;
+}
+
+/* The bar's moving parts (MarkdownEditor.tsx, barMotion.mjs): one clipped row with the contextual tools and their divider, the main tools and the `⋮`.
+   The contextual tools slide in from the left and push the main tools right, and slide out again; the row is as high as the buttons whatever moves
+   in it, and a copy of the tools that left (the ghost) slides out over the row without taking room in it. */
+.mo-editor-tools-slide {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  overflow: hidden;
+}
+
+.mo-editor-tools-context,
+.mo-editor-tools-main {
+  display: flex;
+  flex: none;
+  align-items: center;
+  /* The `⋮` stands the toolbar's 8 dp after Insert block, as every tool does after the one before it (a tool's width in the plan includes it, textBar.mjs). */
+  gap: var(--mo-ref-space-100);
+}
+
+/* Undo, Redo, Insert block and the `⋮` stand at the right end in every place, with no divider (owner decision, 14 Nov). */
+.mo-editor-tools-main {
+  margin-inline-start: auto;
+}
+
+.mo-editor-tools-ghost {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+}
+
+.mo-editor-tools-group {
+  display: flex;
+  gap: var(--mo-ref-space-100);
+  flex: none;
+  align-items: center;
+}
+
+/* A tool with a menu in the top toolbar (ToolbarButton in MarkdownEditor.tsx) is the theme's text button, which is in the accent; it
+   rests as the other tools do, in the standard icon button's colour (never the accent: only a tool that is on has it). */
+.mo-toolbar__menu-button,
+.mo-toolbar__menu-button:hover {
+  color: var(--mo-comp-icon-button-standard-icon-color, var(--mo-comp-block-text));
+}
+
+/* Disabled (Alignment beside a block): on-surface at 38 %, as the standard icon buttons beside it (M3 States: "Disabled state layer opacity 0.38"). */
+.mo-toolbar__menu-button:disabled {
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity, 0.38);
+}

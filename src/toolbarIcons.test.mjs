@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const editor = read('./MarkdownEditor.tsx');
-const css = read('./editor.css');
+const css = read('./editor/styles/tools.css');
 const ui = read('./ui.tsx');
 
 const toolbarCss = css

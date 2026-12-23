@@ -15,13 +15,13 @@ export const allow = [
   },
   {
     kind: 'fixed-colour',
-    file: /^src\/editor\.css$/,
+    file: /^src\/editor\/styles\/root\.css$/,
     line: /--mo-comp-editor-status-/,
     reason: "PageSpeed's own ratings (good, average, bad)",
   },
   {
     kind: 'fixed-colour',
-    file: /^src\/editor\.css$/,
+    file: /^src\/editor\/styles\/root\.css$/,
     line: /--mo-comp-google-/,
     reason: "the search-result preview is Google's own look, light and dark",
   },

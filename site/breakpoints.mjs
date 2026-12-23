@@ -22,7 +22,11 @@ const RULES = [
 ];
 
 export const ALLOWED = [
-  { file: 'src/editor.css', text: '73.5rem', why: 'the editor workspace’s own width, not a window breakpoint of the site' },
+  {
+    file: 'src/editor/styles/section-pane.css',
+    text: '73.5rem',
+    why: 'the editor workspace’s own width, not a window breakpoint of the site',
+  },
   ...[
     ['theme/styles/cards.css', '34rem'],
     ['theme/styles/cards.css', '40rem'],

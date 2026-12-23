@@ -1,0 +1,473 @@
+/* The text field (MarkdownEditor.tsx). The rest of the editor uses the theme's parts and its own rules. */
+.mo-editor-text .ProseMirror {
+  min-height: 50dvh;
+  outline: none;
+}
+@media (width >= 37.5rem) {
+  .mo-editor-text .ProseMirror {
+    --mo-comp-grid-columns: 8;
+  }
+}
+
+/* The text typed in place has no frame of its own: the focus is shown on what has it, the section the cursor is in (data-section-focus,
+   sectionFrame.ts) or the block in focus (its own outline). The frame draws only while the text itself has the focus (:focus-visible), so it is gone when the
+   cursor leaves, and it is a 2 px dotted line in the focus colour, the theme's primary role (a section on a colour swaps it to its on-colour, so it stands 3:1 on every section colour; Modern Web Guidance,
+   accessibility: a focus indicator stays visible). */
+/* A section's focus is shown by its horizontal lines only (sectionFrame.ts; the owner, 25 Nov 2026: a section has dotted lines, no sides): its own line
+   above it (2 px dotted already) and a line under it, both in the focus colour. The first section has no line above it, so it has the one under it:
+   the text with the cursor in it always shows where it is (WCAG 2.4.7). The line under a section is the next section's own line when that is right
+   below it (data-section-focus-below), else a line drawn at the bottom of the section's last text part (data-section-bottom). Blocks are no part of a section
+   and keep their full dotted frame. */
+.mo-editor-text .ProseMirror:focus-visible > [data-section-part='start'][data-section-focus]::before,
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below]::before {
+  border-block-start-color: var(--mo-sys-color-primary);
+  border-block-start-width: 2px;
+}
+/* The line under a focused section on a colour is the next section's line, in the focused section's own on-colour, as the line above it is. */
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary']::before {
+  border-block-start-color: var(--mo-comp-block-page-on-primary);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='error']::before {
+  border-block-start-color: var(--mo-sys-color-on-error);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary-container']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary-container']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary-container']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='error-container']::before {
+  border-block-start-color: var(--mo-sys-color-on-error-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='inverse-surface']::before {
+  border-block-start-color: var(--mo-sys-color-inverse-primary);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary-fixed']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary-fixed-dim']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary-fixed']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary-fixed-dim']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary-fixed']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary-fixed-dim']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary-fixed);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-part='start'][data-section-focus][data-section-color='primary']::before {
+  border-block-start-color: var(--mo-comp-block-page-on-primary);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-bottom] {
+  position: relative;
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-bottom]::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(-1 * var(--mo-comp-editor-pad-x)) -0.5rem;
+  block-size: 0;
+  pointer-events: none;
+  border: 0 dotted var(--mo-sys-color-primary);
+  border-block-end-width: 2px;
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-bottom][data-section-width='full']::after {
+  inset-inline: 0;
+}
+
+/* Helping lines hidden (the bar's grid button, MarkdownEditor.tsx): the resting dotted lines of sections and blocks go; the focus, hover and selection lines stay.
+   A section's start line that marks the focus (data-section-focus, data-section-focus-below) is a focus line only while the text has the focus (:focus-visible,
+   above); without it, it is a resting line like the others and goes too. */
+.mo-editor-text-box[data-guides='off'] .mo-editor-text .ProseMirror:not(:focus-visible) > [data-section-part='start']::before {
+  border-block-start-color: transparent;
+}
+.mo-editor-text-box[data-guides='off']
+  .mo-editor-text
+  .ProseMirror
+  > [data-section-part='start']:not([data-section-focus], [data-section-focus-below])::before {
+  border-block-start-color: transparent;
+}
+/* The 2px the start line is drawn in is only there for the line, so it goes with it (the page keeps the section rhythm only); a focus line drawn then starts at the edge. */
+.mo-editor-text-box[data-guides='off'] .mo-editor-text .ProseMirror > [data-section-part='start'] {
+  border-block-start-width: 0;
+}
+.mo-editor-text-box[data-guides='off'] .mo-editor-text .ProseMirror > [data-section-part='start']::before {
+  inset-block-start: 0;
+}
+.mo-editor-text-box[data-guides='off']
+  .mo-editor-text
+  .mo-site-block-card:not(:hover, [aria-pressed='true'], :has(> .mo-site-block-card-button[aria-pressed='true'])) {
+  border-color: transparent;
+}
+
+/* A text in a field (a section of the front page) is short. */
+.mo-editor-text-short .ProseMirror {
+  min-height: 8rem;
+}
+
+/* ProseMirror puts invisible helpers around an image (empty images and a line break). Next to a
+   full-width image each gets a line of its own, which shows as empty space; hide them there. */
+.mo-editor-text p:has(> .mo-site-picture) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) {
+  display: none !important;
+}
+
+/* A check list (`- [ ]`, "Check list" in the text style menu): Material Symbols' check icon (`check`, the owner's icon rule) in place of the bullet, in the theme's primary colour
+   when the item is checked, dimmed when not, as the site draws it (theme/styles/blocks.css, .task-list-item). The icon is the item's own
+   ::before, in the padding where the bullet was; a tap on it checks or unchecks the item (checkToggle, MarkdownEditor.tsx). */
+.mo-editor-text .ProseMirror li[data-item-type='task'] {
+  list-style: none;
+  position: relative;
+}
+.mo-editor-text .ProseMirror li[data-item-type='task']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1.75em;
+  top: 0.25em;
+  width: 1.25em;
+  height: 1.25em;
+  background-color: color-mix(in srgb, var(--mo-sys-color-primary) 35%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  cursor: pointer;
+}
+.mo-editor-text .ProseMirror li[data-item-type='task'][data-checked='true']::before {
+  background-color: var(--mo-sys-color-primary);
+}
+
+/* Milkdown puts a paragraph in every list item; on the site, short lists have none. */
+.mo-editor-text li > p {
+  margin-block: 0;
+}
+
+/* The text field's own padding (MarkdownEditor.tsx: px-(--mo-sys-grid-margin) py-4); a section of the whole width reaches out of it. The sides are the theme's
+   page margin, as on the site (16 dp compact, 24 dp from medium), so the text starts at the same distance from its edge as on the site. */
+.mo-editor-text {
+  --mo-comp-editor-pad-x: var(--mo-sys-grid-margin, 1rem);
+  --mo-comp-editor-pad-y: 1rem;
+}
+
+/* The dotted line at the start of an H2 section (data-section-part='start', sectionFrame.ts): a divider across the text. The line
+   marks where a section starts; it is not the section's box. */
+.mo-editor-text .ProseMirror > [data-section-part='start'] {
+  position: relative;
+  margin-block-start: var(--mo-comp-editor-section-gap);
+  border-block-start: 1px solid transparent;
+  padding-block-start: var(--mo-comp-editor-section-pad);
+}
+/* The line is full width (the owner, 25 Nov 2026): it reaches out of the text field's padding to both edges, drawn in the border's place. */
+.mo-editor-text .ProseMirror > [data-section-part='start']::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  block-size: 0;
+  pointer-events: none;
+  border-block-start: 1px dotted var(--mo-sys-color-outline-variant);
+}
+/* A coloured section's box is inset, so its line reaches out of the box to the field's edges. */
+.mo-editor-text .ProseMirror > [data-section-part='start'][data-section-box]::before {
+  inset-inline: calc(-1 * var(--mo-comp-editor-pad-x));
+}
+
+/* The line runs edge to edge of the text field, outside its side padding, while the heading keeps the page margin. A coloured section's
+   box (data-section-box) is drawn below and does not change. */
+.mo-editor-text .ProseMirror > [data-section-part='start']:not([data-section-box]) {
+  margin-inline: calc(-1 * var(--mo-comp-editor-pad-x));
+  padding-inline: var(--mo-comp-editor-pad-x);
+}
+
+/* A section's start part is as wide as the field now, so a line drawn at its bottom (data-section-bottom) needs no reach beyond it. */
+.mo-editor-text .ProseMirror:focus-visible > [data-section-part='start'][data-section-bottom]:not([data-section-box])::after {
+  inset-inline: 0;
+}
+
+/* The box of a section with a colour, as the site draws it (data-section-box, data-section-color, sectionFrame.ts): one box made of
+   the parts' own backgrounds. The space between two parts is padding, not margin, so the box has no gaps. */
+.mo-editor-text .ProseMirror > [data-section-box] {
+  margin-block: 0;
+  padding-inline: var(--mo-comp-editor-section-pad);
+  padding-block: var(--mo-ref-space-50);
+}
+
+.mo-editor-text .ProseMirror > :is(ul, ol)[data-section-box] {
+  padding-inline-start: calc(var(--mo-comp-editor-section-pad) + 1.5rem);
+}
+
+.mo-editor-text .ProseMirror > :is([data-section-box='start'], [data-section-box='only']) {
+  border-start-start-radius: var(--mo-comp-block-radius);
+  border-start-end-radius: var(--mo-comp-block-radius);
+  padding-block-start: var(--mo-comp-editor-section-pad);
+}
+
+.mo-editor-text .ProseMirror > :is([data-section-box='end'], [data-section-box='only']) {
+  border-end-start-radius: var(--mo-comp-block-radius);
+  border-end-end-radius: var(--mo-comp-block-radius);
+  /* The space below a section's text belongs inside its colour: it runs down to the next section's divider (or the end of the text). */
+  padding-block-end: calc(var(--mo-comp-editor-section-pad) + var(--mo-comp-editor-section-gap));
+}
+/* The gap above the next section's divider is that padding, not a second margin that would show white between them. */
+.mo-editor-text .ProseMirror > :is([data-section-box='end'], [data-section-box='only']) + [data-section-part='start'] {
+  margin-block-start: 0;
+}
+
+/* A section of the whole width (`width` full) reaches the text field's edges: no margin or corners at the sides, and none above the
+   first section or below the last. Its text stays where the other text is. */
+.mo-editor-text .ProseMirror > [data-section-box][data-section-width='full'] {
+  margin-inline: calc(-1 * var(--mo-comp-editor-pad-x));
+  padding-inline: calc(var(--mo-comp-editor-pad-x) + var(--mo-comp-editor-section-pad));
+  border-radius: 0;
+}
+.mo-editor-text .ProseMirror > :is(ul, ol)[data-section-box][data-section-width='full'] {
+  padding-inline-start: calc(var(--mo-comp-editor-pad-x) + var(--mo-comp-editor-section-pad) + 1.5rem);
+}
+/* flow-root: the first section's negative margin stays on the section, it does not collapse into the text's own. */
+.mo-editor-text .ProseMirror {
+  display: flow-root;
+}
+.mo-editor-text .ProseMirror > [data-section-box][data-section-width='full']:first-child,
+.mo-editor-text .ProseMirror > [data-section-width='full'][data-section-part='start']:first-child {
+  margin-block-start: calc(-1 * var(--mo-comp-editor-pad-y));
+}
+.mo-editor-text .ProseMirror > [data-section-box][data-section-width='full']:last-child {
+  margin-block-end: calc(-1 * var(--mo-comp-editor-pad-y));
+}
+
+/* The colours are the theme's own (blocks.css). On a colour with its own text colour, the prose colours take it, so headings, bold
+   and links stay readable. */
+.mo-editor-text .ProseMirror > [data-section-color='surface'] {
+  background: var(--mo-comp-block-surface);
+}
+
+.mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface']))) {
+  --mo-comp-prose-body: var(--mo-sys-section-on);
+  --mo-comp-prose-headings: var(--mo-sys-section-on);
+  --mo-comp-prose-bold: var(--mo-sys-section-on);
+  --mo-comp-prose-links: var(--mo-sys-section-on);
+  --mo-comp-prose-bullets: var(--mo-sys-section-on);
+  --mo-comp-prose-counters: var(--mo-sys-section-on);
+  --mo-comp-prose-code: var(--mo-sys-section-on);
+  --mo-comp-prose-quotes: var(--mo-sys-section-on);
+  --mo-comp-prose-quote-borders: var(--mo-sys-section-on);
+  --mo-comp-prose-captions: var(--mo-sys-section-on);
+  --mo-comp-prose-hr: var(--mo-sys-section-on);
+  --mo-sys-section-accent: var(--mo-sys-section-fill);
+  --mo-sys-section-on-accent: var(--mo-sys-section-on);
+  background: var(--mo-sys-section-fill);
+  color: var(--mo-sys-section-on);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='primary'] {
+  --mo-sys-section-fill: var(--mo-comp-block-page-primary);
+  --mo-sys-section-on: var(--mo-comp-block-page-on-primary);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='secondary'] {
+  --mo-sys-section-fill: var(--mo-sys-color-secondary);
+  --mo-sys-section-on: var(--mo-sys-color-on-secondary);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='tertiary'] {
+  --mo-sys-section-fill: var(--mo-sys-color-tertiary);
+  --mo-sys-section-on: var(--mo-sys-color-on-tertiary);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='error'] {
+  --mo-sys-section-fill: var(--mo-sys-color-error);
+  --mo-sys-section-on: var(--mo-sys-color-on-error);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='primary-container'] {
+  --mo-sys-section-fill: var(--mo-sys-color-primary-container);
+  --mo-sys-section-on: var(--mo-sys-color-on-primary-container);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='secondary-container'] {
+  --mo-sys-section-fill: var(--mo-sys-color-secondary-container);
+  --mo-sys-section-on: var(--mo-sys-color-on-secondary-container);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-container'] {
+  --mo-sys-section-fill: var(--mo-sys-color-tertiary-container);
+  --mo-sys-section-on: var(--mo-sys-color-on-tertiary-container);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='error-container'] {
+  --mo-sys-section-fill: var(--mo-sys-color-error-container);
+  --mo-sys-section-on: var(--mo-sys-color-on-error-container);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-bright'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-bright);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-lowest'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-lowest);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-low'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-low);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-high'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-high);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-highest'] {
+  --mo-sys-section-fill: var(--mo-sys-color-surface-container-highest);
+  --mo-sys-section-on: var(--mo-sys-color-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='inverse-surface'] {
+  --mo-sys-section-fill: var(--mo-sys-color-inverse-surface);
+  --mo-sys-section-on: var(--mo-sys-color-inverse-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed'] {
+  --mo-sys-section-fill: var(--mo-sys-color-primary-fixed);
+  --mo-sys-section-on: var(--mo-sys-color-on-primary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-primary-fixed-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-primary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed'] {
+  --mo-sys-section-fill: var(--mo-sys-color-secondary-fixed);
+  --mo-sys-section-on: var(--mo-sys-color-on-secondary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-secondary-fixed-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-secondary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed'] {
+  --mo-sys-section-fill: var(--mo-sys-color-tertiary-fixed);
+  --mo-sys-section-on: var(--mo-sys-color-on-tertiary-fixed);
+}
+
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed-dim'] {
+  --mo-sys-section-fill: var(--mo-sys-color-tertiary-fixed-dim);
+  --mo-sys-section-on: var(--mo-sys-color-on-tertiary-fixed);
+}
+
+/* The image behind a section (the widget before its first part, placed over the section's parts by sectionFrame.ts): it fills
+   the section's box behind the text, with the text on a panel of the inverse-surface role as on the site (text-section.css), and the text on it is
+   the inverse-on-surface role. */
+.mo-editor-text .ProseMirror {
+  position: relative;
+}
+
+.mo-editor-text .mo-editor-section-picture {
+  position: absolute;
+  z-index: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--mo-sys-color-inverse-surface);
+  border-radius: var(--mo-comp-block-radius);
+}
+
+.mo-editor-text .mo-editor-section-picture[data-width='full'] {
+  border-radius: 0;
+}
+
+.mo-editor-text .mo-editor-section-picture > img {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mo-editor-text .mo-editor-section-picture::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--mo-comp-editor-section-pad) / 2);
+  border-radius: var(--mo-comp-block-radius-small);
+  background: var(--mo-sys-color-inverse-surface);
+}
+
+.mo-editor-text .mo-editor-section-picture[data-width='full']::after {
+  inset-inline: 0;
+  border-radius: 0;
+}
+
+.mo-editor-text .ProseMirror > [data-section-picture] {
+  position: relative;
+  z-index: 1;
+}
+
+.mo-editor-text .ProseMirror > [data-section-picture]:not([data-section-color='surface']) {
+  background: transparent;
+}
+
+/* The page's own colours, kept before a section's parts swap them (the site keeps them on the section itself, blocks.css; here the parts
+   are the swapped nodes, so they are kept one level up). A part on an image reads them, never its own swapped --block-… (that would
+   point at itself and every colour of the part would be lost: the text then falls back to the page's, dark on the dark scrim). */
+.mo-editor-text .ProseMirror > [data-section-picture]:not([data-section-color='surface']) {
+  --mo-comp-prose-body: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-headings: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-bold: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-links: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-bullets: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-counters: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-code: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-quotes: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-quote-borders: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-captions: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-prose-hr: var(--mo-sys-color-inverse-on-surface);
+  --mo-sys-section-accent: var(--mo-sys-color-inverse-surface);
+  --mo-sys-section-on-accent: var(--mo-sys-color-inverse-on-surface);
+  color: var(--mo-sys-color-inverse-on-surface);
+}
+
+.mo-editor-text .ProseMirror > [data-section-picture][data-section-width='full'] {
+  border-radius: 0;
+}
+
+/* HTML in a line of text is kept as it is but cannot be edited here (on a line of its own it is a
+   block, HTML in markdown.mjs). */
+.mo-editor-text [data-type='html'] {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: var(--mo-sys-shape-corner-small);
+  background: var(--mo-sys-color-surface-container-high);
+  padding: var(--mo-ref-space-50);
+  font-family: ui-monospace, monospace;
+  font-size: var(--mo-sys-typescale-body-small-size);
+  line-height: var(--mo-sys-typescale-body-small-line-height);
+  color: var(--mo-sys-color-on-surface-variant);
+}

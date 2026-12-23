@@ -45,7 +45,7 @@ export const FOCUSED = [
   { name: 'dialog', file: 'theme/styles/ui/dialog.css', selector: '.mo-dialog' },
 ];
 
-const SETS_STEP = /^(theme\/styles\/(base|global)\.css|src\/editor\.css)$/;
+const SETS_STEP = /^(theme\/styles\/(base|global)\.css|src\/editor\.css|src\/editor\/styles\/root\.css)$/;
 
 export const EXEMPT = new Map();
 
@@ -124,6 +124,9 @@ export function readStyles(root) {
     'theme/styles/global.css',
     ...MATERIAL_FILES.map((f) => `theme/styles/${f}`),
     'src/editor.css',
+    ...['root', 'text', 'save-bar', 'shell', 'messages', 'section-pane', 'text-blocks', 'tools'].map(
+      (name) => `src/editor/styles/${name}.css`,
+    ),
   ]) {
     const folder = tokenFolder[f.split('/').pop()];
     const extra = folder ? tokenFiles(`theme/styles/tokens/${folder}/`).map((t) => readFileSync(new URL(t, root), 'utf8')) : [];

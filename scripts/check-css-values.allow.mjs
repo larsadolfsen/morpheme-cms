@@ -1,6 +1,6 @@
 export const allow = [
   {
-    file: /^src\/editor-settings\.css$/,
+    file: /^src\/editor\/styles\/settings-[\w-]+\.css$/,
     line: /^border-radius: (0\.5|0\.75|1|1\.375)rem|^border-radius: 3px/,
     reason:
       "the old text-sm, text-base, text-2xl, leading-snug, rounded-lg, rounded-xl, rounded-2xl and the sign-in icon's and ratio box's own corners of the editor's settings and tools, moved as they were (Tailwind batch T08: the same look first, the type roles and corner steps in the M3 pass, T13)",
@@ -77,7 +77,7 @@ export const allow = [
     reason: 'the kbd key edge has an offset and no blur: it draws the edge of a key, not a height (elevation spec, The check)',
   },
   {
-    file: /^src\/editor\.css$/,
+    file: /^src\/editor\/styles\/text-blocks\.css$/,
     line: /^box-shadow: 0 -?3px 0 0 var\(--mo-sys-color-primary\)$/,
     reason: "the editor's drop indicator is a 3px line above or below a part: an offset and no blur, a line and not a height",
   },
