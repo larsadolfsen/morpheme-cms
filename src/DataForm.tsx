@@ -18,7 +18,7 @@ import { creditedIn, shownAt, useUploads } from './images';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { splitPicture } from '../lib/crop.mjs';
-import { useMediaPicker } from './Media';
+import { useMediaPicker } from './editor/screens/files/useMediaPicker';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
 import { savedOn, VersionNotice, VersionsButton, WithVersions, type ShownVersion } from './editor/blocks/versions/Versions';
 import { CheckList } from './editor/components/CheckList';
