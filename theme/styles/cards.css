@@ -263,7 +263,7 @@
   }
 
   /* "Cards": Material 3's cards (the card, ui.css: outlined, filled or elevated), each with an icon, an image, a video or nothing at
-     the top and either a link (the whole card) or buttons, two side by side from small screens (cards/LinkCards.tsx). */
+     the top and either a link (the whole card) or buttons (cards/LinkCards.tsx). */
   .mo-block-cards {
     display: grid;
     gap: var(--mo-comp-card-gap);
