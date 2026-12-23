@@ -1,6 +1,6 @@
 # Medium flexible app bar
 
-A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger headline on a row under the trailing elements
+A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger headline on a row under the left and right areas
 
 ## Names and values
 
@@ -15,16 +15,24 @@ A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a lar
 The site renders it as this HTML:
 
 ```html
-<header class="mo-app-bar mo-app-bar--medium-flexible">
-  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-    <svg aria-hidden="true">…</svg>
-  </button>
-  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
-  <div class="mo-app-bar__trailing">
-    <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+<header>
+  <div class="mo-app-bar mo-app-bar--medium-flexible">
+    <div class="mo-app-bar__leading">
+      <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <svg aria-hidden="true">…</svg>
+      </button>
+    </div>
+    <div class="mo-app-bar__center">
+      <a class="mo-app-bar__headline" href="/">Harbor Café</a>
+    </div>
+    <div class="mo-app-bar__trailing">
+      <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+    </div>
   </div>
 </header>
 ```
+
+The center sits on a row under the left and right areas, so a long headline can wrap to two lines. On scroll, the bar shrinks to the height of a small app bar, with the center between the sides.
 
 ## Tokens
 

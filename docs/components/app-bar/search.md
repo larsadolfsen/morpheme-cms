@@ -1,22 +1,35 @@
 # Search app bar
 
-A search app bar, with `componentType: SearchAppBar`, is a header that's one wide search bar, and selecting it opens the search view
+A search app bar is a small app bar with a Search block in the center, and selecting the search bar opens the search view
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| `componentType` | `SearchAppBar` |
-| Class | `mo-app-bar` `mo-app-bar--search` |
+| `componentType` | `SmallAppBar`, with a [Search block](../search/overview.md) in `center` |
+| Class | `mo-app-bar` `mo-app-bar--small` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*` |
 
 ## How it works
 
-- **The bar:** a search bar fills the app bar, with its hint text centered
+- **The bar:** the Search block shows as a search bar in the center, with its hint text centered
 - **Icons:** the menu button and other icon buttons can sit inside the search bar or beside it
-- **The Search block:** the bar is the header's [Search block](../search/overview.md). In a small or flexible app bar the same block is a search icon button instead
+- **The same block:** in the left or right area, the Search block is a search icon button instead
 - **Search view:** selecting the bar opens the search view, where a visitor types and sees results
 - **Colors and sizes:** the app bar's search tokens and the Search component's tokens
+
+The app bar, with a logo on the left and a button on the right:
+
+```json
+{
+  "@type": "WebPageElement",
+  "@id": "a7p4",
+  "componentType": "SmallAppBar",
+  "leading": "::block{#t1w4}",
+  "center": "::block{#s2q8}",
+  "trailing": "::block{#b2k5}"
+}
+```
 
 ## Tokens
 
@@ -101,7 +114,8 @@ To change the search app bar in your theme, set these tokens in its `styles/glob
 
 ## What's missing
 
-- The full HTML. It waits for the header's own editor, which adds the Search block. The block's data is on the [Search data](../search/data.md) page.
+- The full HTML.
+- How you place an icon button inside the search bar.
 
 ## Open questions
 

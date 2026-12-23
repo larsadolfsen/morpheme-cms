@@ -50,7 +50,7 @@ See [Backups](backups.md).
 | :--- | :--- |
 | `menu.json`, `mobile-menu.json` | The `menu` and `mobile-menu` globals. Each item is a `SiteNavigationElement` with `about` set to the `@id` of the page at its address, and `name` only when its label isn't the page's name. A child is in the item's `hasPart`. An address outside the site is `url`. A mobile menu item must be a page of the site |
 | `footer.json` | The `footer` global: `text` is its text, then the links' heading as a Markdown heading, then a [List](../components/list/data.md) block with the links, placed by `::block{#id}` like on a page |
-| `header.json` | The `header` global as a `SmallAppBar`, with `readingProgress` |
+| `header.json` | The site's default header, with one small app bar, and `readingProgress` |
 | `contact.json`, `social.json` | The `organization` row: `name`, `telephone`, `email`, `address` (a leading number in the city is the `postalCode`), and `sameAs` from the profiles |
 | `theme.json`, `colors.json`, and `enabled` of the mobile menu | The `site` row: `theme`, `activeColorScheme` (a reference to the scheme below), `name` from the business's name, `publisher`, and `mobileNavigation` as `tabs` when the mobile menu is on, `rail` when it's off. The row keeps its other fields |
 | `colors.json` | A `ColorScheme` row that `activeColorScheme` points to: `colorSource`, `variant`, `harmony`, `secondary`, and `tertiary` from `dynamic`, and the saved roles in `colors` |

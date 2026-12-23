@@ -327,7 +327,7 @@ A `source` is a content type's address, a `page:` or `site:` name, or one docume
 | :--- | :--- |
 | A content type, a collection, or one item's `@id` | Each entry's own fields, as in [Entries](#entries) |
 | A media record | `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
-| A [menu](content-types.md#globals), like `{ "@id": "menu" }` | One entry for each item, with its `name`, address, and `icon`. A block takes the top level or every level |
+| A [menu](content-types.md#globals), like `{ "@id": "menu" }` | One entry for each item, with its `name`, address, and `icon`. A block takes the top level or every level. The Tabs block reads no menu: the [Menu](blocks/menu/overview.md) block shows menus as tabs |
 | A form, a `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 
 A text block has no fields, so it has no Dynamic setting. A block that keeps only an app's settings, which aren't shared data, has no Dynamic setting and never changes into another block.
@@ -343,7 +343,7 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 
 - **No list:** a block that names no layout may go on every page
 - **Insert menu:** offers only the blocks that may go on the layout the writer edits, each in its `group`: `cards`, `lists`, `buttons`, `media`, `content`, or `developer`
-- **Header:** only the blocks that name the header may go there
+- **Header:** only the blocks that name the header may go there, each in the areas of an [app bar](../components/app-bar/overview.md#blocks) that it names
 - **Required:** the editor never removes a required block, so a writer can change everything around a sign-up form without breaking it
 - **Templates:** the insert menu offers a template only where every block in it may go
 

@@ -1,6 +1,6 @@
 # Small app bar
 
-A small app bar, with `componentType: SmallAppBar`, has the headline on the same row as the trailing elements
+A small app bar, with `componentType: SmallAppBar`, has its left, center, and right areas on one row
 
 ## Names and values
 
@@ -15,13 +15,17 @@ A small app bar, with `componentType: SmallAppBar`, has the headline on the same
 The site renders it as this HTML:
 
 ```html
-<header class="mo-app-bar mo-app-bar--small">
-  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-    <svg aria-hidden="true">…</svg>
-  </button>
-  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
-  <div class="mo-app-bar__trailing">
-    <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+<header>
+  <div class="mo-app-bar mo-app-bar--small">
+    <div class="mo-app-bar__leading">
+      <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <svg aria-hidden="true">…</svg>
+      </button>
+      <a class="mo-app-bar__headline" href="/">Harbor Café</a>
+    </div>
+    <div class="mo-app-bar__trailing">
+      <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+    </div>
   </div>
 </header>
 ```
