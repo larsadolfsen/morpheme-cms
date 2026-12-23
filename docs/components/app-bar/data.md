@@ -64,5 +64,4 @@ The header is a `WPHeader` global. [Content types](../../develop/content-types.m
 
 - Does the menu button show on a wide screen when the header has no menu block?
 - Where exactly do the navigation rail and sidebar blocks sit, and does the sidebar's own menu button become the leading button?
-- Can the navigation rail and sidebar blocks show any menu, as the Tabs block does?
 - Is the site's `mobileNavigation` setting still needed when you add and remove the Tabs block per breakpoint?

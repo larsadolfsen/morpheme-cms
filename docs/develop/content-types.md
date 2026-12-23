@@ -224,7 +224,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 - **Every breakpoint:** the header, footer, and supporting pane each have `breakpoints`, so the editor can change them at each breakpoint. See [Breakpoints](../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
 - **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Menus and promotions are the exception: a site can have several, so each one you add has a short ID
-- **As many menus as you like:** you make and name menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name`, and a [Tabs block](blocks/tabs/data.md) picks the one it shows. The main menu keeps the `@id` `menu`, and the mobile menu `mobile-menu`
+- **As many menus as you like:** you make and name menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name`, and a [Tabs](blocks/tabs/data.md), [navigation rail](../components/navigation-rail/collapsed.md#as-a-block), or [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) block picks the one it shows. The main menu keeps the `@id` `menu`, and the mobile menu `mobile-menu`
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
 - **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
 - **Notice:** its text is in `description`, and the time it stops showing is in `expires`

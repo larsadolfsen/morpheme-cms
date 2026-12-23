@@ -207,7 +207,6 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
 | `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url`. A button group of icon buttons on this source is a row of social links, with each network's logo from an installed icon set |
 | `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a Media block of every photo tagged `team` stays current. See [Media providers](data.md#media-providers) |
-| `site:menu` | The site's `menu` global, with its levels. Only the [navigation rail](../components/navigation-rail/collapsed.md#as-a-block) and the [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) read it |
 | `site:cookies` | Every cookie an installed app lists in its `cookies`, plus the ones a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. A data table on this source is the cookie policy's list |
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
 
@@ -221,6 +220,8 @@ A `source` is a content type's address, a `page:` or `site:` name, or one docume
 | :--- | :--- | :--- |
 | Entries, including a media block | A content type, a collection, `site:media`, or one document's `@id` | Each entry's own fields, as in [Entries](#entries). A media record gives `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
 | Tabs, showing a menu | One [menu](content-types.md#globals), by `@id`, like `{ "@id": "menu" }` | One tab for each top-level item, with its `name`, address, and `icon` |
+| Navigation rail, showing a menu | One menu, any of them, by `@id` | One destination for each top-level item, with its `name`, address, and `icon` |
+| Navigation sidebar, showing a menu | One menu, any of them, by `@id` | Every item with its levels, its `name`, address, and `icon` |
 | Form | One `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 | Blog | The blog's posts | The same as an entries block over `/blog/` |
 
