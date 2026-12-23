@@ -213,7 +213,7 @@
     background: var(--mo-sys-color-surface-container-high);
     border-radius: 0.3em;
     padding: 0.1em 0.35em;
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
   }
   .mo-prose :where(:not(pre) > code):not(:where(.mo-is-not-prose code))::before,
   .mo-prose :where(:not(pre) > code):not(:where(.mo-is-not-prose code))::after {

@@ -1,23 +1,7 @@
 {
   "src/editor-forms.css": ["font-size: 20px", "line-height: 26px", "line-height: 22px", "font-weight: 700"],
-  "theme/styles/base.css": ["font-weight: 500"],
   "theme/styles/blocks/person-facts.css": ["line-height: 1.1"],
   "theme/styles/material/navigation.css": ["font-weight: 400"],
-  "theme/styles/prose.css": [
-    "font-size: 0.875em",
-    "font-weight: 500",
-    "font-size: 0.875em",
-    "font-size: 0.875em",
-    "font-size: 0.9em",
-    "font-size: 0.875em",
-    "font-weight: 400",
-    "line-height: 1.71429",
-    "font-size: 0.875em",
-    "line-height: 1.71429",
-    "font-weight: 600",
-    "font-size: 0.875em",
-    "line-height: 1.42857"
-  ],
   "theme/styles/reset.css": [
     "line-height: 1.5",
     "font-weight: bolder",
