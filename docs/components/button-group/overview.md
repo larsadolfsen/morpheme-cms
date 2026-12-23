@@ -73,7 +73,7 @@ A `StandardButtonGroup` block with 2 entries, as JSON in the `data` column of it
 
 - **One button:** a block with one entry is a single button, and its `componentType` is that entry's. Adding a second entry makes it a `StandardButtonGroup`, and removing all but one makes it a single button again
 - **Mixed kinds:** each button has its own `componentType`, so a group can mix kinds, like a filled button beside an outlined button or an icon button, as Material 3 allows
-- **In the header:** a Buttons block may go in the [header](../app-bar/data.md#fields)
+- **In the header:** a Buttons block may go in the left or right area of an [app bar](../app-bar/overview.md#blocks)
 
 ## Read more
 

@@ -69,6 +69,7 @@ Every page is editable, including the pages that show one item. A layout is a pa
 - **Drafts and publishing:** a layout has a draft and a published version, like a page. Publishing it changes every page that uses it at once
 - **Preview:** the editor shows a layout with one of its items filled in, so you see a real page while you edit
 - **Several per type:** a type can have more than one layout, like a product layout for clothing with a size chart and one for gift cards. One of them is the default
+- **Header:** a layout, a page, or an item with a page can pick its own [header](../components/app-bar/data.md#which-header-a-page-shows) with `header`
 - **Each item picks one:** an item's `layout` refers to its layout by `@id`. An item without one uses the default. When a layout is archived, its items keep their `layout` and show the default until it's restored. The archive dialog lists the items that use it, as [Archive and delete](data-model.md#archive-and-delete) says
 - **Item fields:** blocks on an item layout show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the layout places it
 - **Supporting pane:** a layout with `supportingPane: true` can show the [supporting pane](../components/side-sheet/overview.md). Without it, the supporting pane isn't shown on its pages, and the editor doesn't offer it there
@@ -212,8 +213,8 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 
 | Editor name | `@type` | `@id` | Shown by |
 | :--- | :--- | :--- | :--- |
-| Header | `WPHeader` | `header` | [App bar](../components/app-bar/overview.md) |
-| Menu | `SiteNavigationElement` | `menu` for the main menu, and a short ID for each other menu | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
+| Header | `WPHeader` | A short ID each, like `h4m7` | [App bar](../components/app-bar/overview.md) |
+| Menu | `SiteNavigationElement` | `menu` for the main menu, and a short ID for each other menu | [Menu block](blocks/menu/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
 | Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
 | Supporting pane | `WPSideBar` | `supportingPane` | [Side sheet](../components/side-sheet/overview.md) |
@@ -224,8 +225,9 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 - **Same format as a page:** the header, footer, and supporting pane store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
 - **Every breakpoint:** the header, footer, and supporting pane each have `breakpoints`, so the editor can change them at each breakpoint. See [Breakpoints](../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
-- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Menus and promotions are the exception: a site can have several, so each one you add has a short ID
-- **As many menus as you like:** you make and name menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name`, and a [Tabs](blocks/tabs/data.md), [navigation rail](../components/navigation-rail/collapsed.md#as-a-block), or [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) block picks the one it shows. The main menu keeps the `@id` `menu`, and the mobile menu `mobile-menu`
+- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Headers, menus, and promotions are the exception: a site can have several, so each one you add has a short ID
+- **Several headers:** one is the default, and a page or layout can pick another. See [Which header a page shows](../components/app-bar/data.md#which-header-a-page-shows)
+- **As many menus as you like:** you make and name menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name`, and a [Menu](blocks/menu/overview.md), [navigation rail](../components/navigation-rail/collapsed.md#as-a-block), or [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) block picks the one it shows. The main menu keeps the `@id` `menu`, and the mobile menu `mobile-menu`
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
 - **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
 - **Notice:** its text is in `description`, and the time it stops showing is in `expires`
@@ -238,7 +240,7 @@ The site's own settings, the business behind it, each color scheme, and each ins
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
-| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `archiveKeptDays`, `messagesKeptDays`, and `mobileNavigation` |
+| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, `alternativeHeadline`, its subtitle, `header`, its default header, and the site's settings, like `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `archiveKeptDays`, `messagesKeptDays`, and `mobileNavigation` |
 | A color scheme | `ColorScheme` | A short ID the database assigns when the scheme is made or installed | `name`, `identifier` (the Appstore's permanent id, none for a scheme made on the site), the settings the colors are made from, and the colors themselves |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
 | An installed app | `SoftwareApplication` | A short ID the database assigns when the app is installed | `name`, `softwareVersion`, whether it's turned off, `identifier` (the Appstore's permanent id, none for an app written for one site), and the app's settings. Private |
@@ -253,6 +255,7 @@ The site, as JSON in the `data` column of its row:
   "inLanguage": "en",
   "url": "https://harborcafe.example",
   "publisher": { "@id": "organization" },
+  "header": { "@id": "h4m7" },
   "theme": "material",
   "activeColorScheme": { "@id": "c8m2" },
   "tokenValues": { "--mo-sys-shape-corner-large": "24px" }
@@ -281,7 +284,7 @@ A color scheme, with only two of its roles shown. A saved scheme has every role,
 - **Installable:** the site writes `/manifest.webmanifest` from the `WebSite` and the business: `name`, `short_name`, `start_url` as `/`, `display` as `standalone`, `icons` from the business's `logo`, and `theme_color` and `background_color` from the light scheme's `primary` and `surface`. A browser then offers to install the site. It has no service worker, so it works only online
 - **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
-- **Morpheme's own fields:** `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `archiveKeptDays`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
+- **Morpheme's own fields:** `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `archiveKeptDays`, `messagesKeptDays`, `header`, and `mobileNavigation`, which the JSON-LD leaves out
 
 ## Item types
 

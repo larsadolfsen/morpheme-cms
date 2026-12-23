@@ -28,8 +28,8 @@ The block is the same on the website and in the editor. Its place decides how it
 
 | Where | Shown as |
 | :--- | :--- |
-| A [search app bar](../app-bar/search.md) | The search bar, in place of the headline |
-| A small or flexible [app bar](../app-bar/overview.md) | A search icon button at the end of the bar, because search is a secondary action there |
+| The center of an [app bar](../app-bar/overview.md), which makes it a [search app bar](../app-bar/search.md) | The search bar |
+| The left or right area of an app bar | A search icon button, because search is a secondary action there |
 | The editor's top bar | The search bar, in a search app bar, or the icon button on a narrow window |
 
 - **Search view:** each of them opens the same search view, full screen on a compact window and docked under the bar from medium up
@@ -43,10 +43,10 @@ The block is the same on the website and in the editor. Its place decides how it
 ## Add search to the header
 
 1. Save a `SearchAction` row with `componentType: SearchBar`. See [Data](data.md)
-2. Place its `@id` in the header's `text`, as `::block{#id}`. See [App bar](../app-bar/data.md)
+2. Place its `@id` in an app bar's `leading`, `center`, or `trailing`, as `::block{#id}`. See [App bar](../app-bar/data.md)
 3. Write the search bar's hint text in `name`, like `Search the menu`
 
-In the editor, open the header, choose Add at the end of the bar, and choose Search. The editor writes the row and the line for you, and offers only the blocks an app bar may hold.
+In the editor, open the header, choose Add in an app bar's area, and choose Search. The editor writes the row and the line for you, and offers only the blocks that area may hold.
 
 ## Example
 

@@ -2,7 +2,7 @@
 
 What a menu stores and reads: its names, values, and fields
 
-The site stores no data for a menu. Only its names in the markup and the theme are fixed. See [Code](code.md). The menu shows the sub-pages of a main menu item in the [app bar](../app-bar/overview.md).
+The site stores no data for a menu. Only its names in the markup and the theme are fixed. See [Code](code.md). In the header, a [Menu](../../develop/blocks/menu/overview.md) block's drop-down shows the sub-pages of a menu item.
 
 ## Read more
 

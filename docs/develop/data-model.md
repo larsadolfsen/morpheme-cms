@@ -75,6 +75,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 - **Same on every type:** a post and an app's content type, like a recipe, keep their text in `text` too
 - **Template:** `::template{#u7r2}` places a copy of a [template](templates.md), a group of blocks saved to reuse. The `@id` is the copy's, and the copy names the template. Same directive syntax as `::block`
 - **Same on the header, footer, and supporting pane:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
+- **Blocks in an app bar:** the header's blocks are [app bars](../components/app-bar/data.md#app-bar) and a navigation rail or sidebar block. Each app bar keeps its own blocks in `leading`, `center`, and `trailing`, written the same way. It's one level: those blocks place none
 
 ## Blocks
 
@@ -120,6 +121,7 @@ A block stores no heading or intro. They're the page's own text, written right a
 | [Button group](../components/button-group/overview.md), or one [button](../components/button/overview.md) or [icon button](../components/icon-button/overview.md) | `StandardButtonGroup`, `ConnectedButtonGroup`, or with one entry the entry's own, like `FilledButton` or `StandardIconButton` |
 | [Expandable list](../components/expandable-list/overview.md) | `StandardExpandableList`, `SegmentedExpandableList` |
 | [Data table](../components/table/overview.md) | `DataTable` |
+| [Menu block](blocks/menu/overview.md) | `MenuTabs` |
 | [Navigation rail](../components/navigation-rail/collapsed.md#as-a-block) | `NavigationRail` |
 | [Navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) | `NavigationSidebar` |
 | [Steps](../components/steps/overview.md) | `Steps` |
@@ -399,7 +401,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-three fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds seventy-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -412,15 +414,20 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `supportingTextLines` | On the `ItemList`: how many lines of supporting text a card or list row shows before it's cut off, Material 3's "one to three lines" | schema.org has no field for how many lines a text shows |
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
 | `moreText` | On the `ItemList`: the label of a card's text button to its `url` or detail view | schema.org has no field for a button's label on a list |
-| `breakpoints` | On the `ItemList` and on the header, footer, supporting pane, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
+| `breakpoints` | On the `ItemList`, an app bar, and the header, footer, supporting pane, and menu globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `nesting` | On the `menu` global and on an expanded navigation rail block: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the `menu` global and on an expanded navigation rail block: `Header` or `Rail`, where its top-level items show as tabs | schema.org has no field for how a menu groups its items |
 | `openFrom` | On the `menu` global: `Left` or `Right`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
 | `side` | On the navigation sidebar block: `Leading` or `Trailing`, the edge the sidebar sits on | schema.org has no field for the edge a block sits on |
 | `sortable` | On the data table `ItemList`: `true` lets a visitor sort its rows by column | schema.org has no field for how a list behaves |
 | `scrollEffect` | On a block: how it moves as the page scrolls, `None`, `Reveal`, or `Parallax` | schema.org has no field for how an element moves on scroll |
+| `header` | On the `WebSite`: the default header, and on a page or layout: the header it shows instead, as a reference like `{ "@id": "h4m7" }` | schema.org's `WPHeader` is a part of a page, but it has no field that picks one |
+| `leading`, `center`, `trailing` | On an app bar: the Markdown of its three areas | schema.org has no fields for the areas of a header |
+| `centerAlignment` | On an app bar: where the center's blocks sit, `Leading`, `Center`, or `Trailing` | schema.org has no field for alignment |
+| `showLogo`, `showName`, `showSubtitle` | On a Site title block: `false` leaves that part out | schema.org has no field for which parts a block shows |
+| `dropDowns` | On a Menu block: `true` gives items with sub-pages a drop-down | schema.org has no field for how a menu shows its levels |
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
-| `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
+| `scrollBehavior` | On an app bar: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |
 | `supportingPane` | On a layout: `true` when its pages can show the supporting pane | schema.org has no field for where a page may show an aside |
 | `entryMode` | On the `ItemList`: which items it reads, `static` or `dynamic` | schema.org has no field for where a list gets its items from |
@@ -445,7 +452,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `nofollow` | On a page or post: `true`, a Boolean, asks search engines not to follow the page's links | schema.org has no field for asking search engines to skip a page's links |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
-| `containerColor` | On a `ListItem`: the background's container color from [Color pairs](#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
+| `containerColor` | On a `ListItem` or an app bar: the background's container color from [Color pairs](#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |

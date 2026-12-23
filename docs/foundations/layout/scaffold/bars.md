@@ -9,7 +9,7 @@ Bars frame the page: the app bar sits at the top, and a navigation bar can sit a
 
 ## App bar
 
-The app bar is the `header` global. It names the page and holds one or two actions, like search or a way back. A site's header can show a small, medium flexible, or large flexible app bar, and change it at each breakpoint. See [App bar](../../../components/app-bar/overview.md) and [Block breakpoints](../breakpoints/overview.md#header-footer-and-supporting-pane).
+A site's header is one or more app bars. An app bar names the page and holds actions, like search or a way back. Each can be small, medium flexible, or large flexible, and change at each breakpoint. See [App bar](../../../components/app-bar/overview.md) and [Block breakpoints](../breakpoints/overview.md#header-footer-and-supporting-pane).
 
 ## Navigation bar
 

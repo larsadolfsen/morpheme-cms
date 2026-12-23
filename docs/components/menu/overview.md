@@ -3,7 +3,7 @@
 A menu opens a short list of pages or actions next to the thing that opened it
 
 - Use a menu for a short list of choices that belong to one button
-- On the site, a menu shows a main menu item's sub-pages in the header on a wide screen
+- On the site, a menu shows a page's sub-pages in the header, from a [Menu](../../develop/blocks/menu/overview.md) block with drop-downs on
 - In the editor, menus hold the actions of a row or a block, and the choices of a text field
 - A menu opens on hover and with the button beside the item
 - A [text field menu](text-field-menu.md) opens a menu of choices from a field

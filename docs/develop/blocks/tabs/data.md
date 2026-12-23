@@ -13,7 +13,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `componentType` | Text | Yes | `PrimaryTabs` |
 | `itemListElement` | List of `ListItem` | When `entryMode` is `static` | The entries, in order |
 | `entryMode` | Text | No | `static` reads `itemListElement`, `dynamic` reads `source`. Without it, `static` |
-| `source` | Path or reference | When `entryMode` is `dynamic` | Where the frontend reads the entries from: a content type, like `/blog/`, or one menu, like `{ "@id": "menu" }`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
+| `source` | Path or reference | When `entryMode` is `dynamic` | Where the frontend reads the entries from: a content type, like `/blog/`. The Tabs block reads no menu: the [Menu](../menu/overview.md) block shows menus. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
 | `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
 
 The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.md#rows).
@@ -69,23 +69,11 @@ One tab for each of the three newest posts, as JSON in the `data` column of its 
 }
 ```
 
-A tab bar showing a menu, one tab for each top-level item:
-
-```json
-{
-  "@type": "ItemList",
-  "@id": "b7t5",
-  "componentType": "PrimaryTabs",
-  "entryMode": "dynamic",
-  "source": { "@id": "menu" }
-}
-```
-
 ## What it reads
 
 - Each tab's page by `@id`, for its address and, without a `name`, its label
 - `icon` on each entry
-- When the block is dynamic, one tab for each entry it reads, or for each top-level item of its menu, with the `name` as the label
+- When the block is dynamic, one tab for each entry it reads, with the `name` as the label
 
 ## Read more
 

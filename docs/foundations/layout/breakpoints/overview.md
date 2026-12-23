@@ -6,7 +6,7 @@ A breakpoint is a width where a layout changes, and Morpheme has five: compact, 
 - Compact is the base, and each change holds for every larger breakpoint
 - At each step ask what to reveal, divide, resize, reposition, and swap
 - The page frame and navigation follow the width of the window, and a block follows the grid columns it covers
-- A block, the header, the footer, the supporting pane, and the menu each have `breakpoints`
+- A block, the header and its app bars, the footer, the supporting pane, and the menu each have `breakpoints`
 
 ## The five breakpoints
 
@@ -27,7 +27,7 @@ The five widths are the same everywhere, and what they measure depends on what c
 | What changes | Measured by | Written as |
 | :--- | :--- | :--- |
 | The page frame: its panes, bars, and rails | The width of the window | `@media (width ...)` |
-| Navigation: the navigation bar and the navigation rail | The width of the window | `@media (width ...)` |
+| Navigation: the navigation bar, the navigation rail, and the Menu block | The width of the window | `@media (width ...)` |
 | A block's options (`breakpoints`) and its items (`columnSpan`) | The grid columns the block covers | The block's column count, never a width |
 
 A block counts the grid columns it covers: 4, 8, or 12. That is the pane's count, unless the block covers fewer, like a block of 4 columns in a pane of 8. It doesn't read a pixel width and doesn't use container queries. A block's `breakpoints` use the same count: 4 columns behave as compact, 8 as medium, and 12 as large. A supporting pane covers 4 columns, so a card block there behaves as compact, even on a large window, and shows one or two cards per row as on a phone. See [Grids](../grids-spacing/grids.md#column-span) for the columns each pane covers.
@@ -92,18 +92,20 @@ The data stays the same, because every component reads the same entries.
 
 ## Header, footer, and supporting pane
 
-The header, footer, and supporting pane globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Unlike a block's, theirs are the window's, with all five breakpoints, because they are part of the page frame and its navigation. The blocks inside them count their own columns. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that breakpoint up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
+The header and its app bars, the footer and supporting pane globals, and the menu have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Unlike other blocks', theirs are the window's, with all five breakpoints, because they are part of the page frame and its navigation. The blocks inside them count their own columns, except the [Menu block](../../../develop/blocks/menu/data.md#breakpoints), which is navigation. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to a text, like a global's `text` or an app bar's `center`, replaces the whole text from that breakpoint up, so a larger window can place other blocks. See what a change can set on the [header and app bar](../../../components/app-bar/data.md#breakpoints).
+
+An app bar that is small at compact and medium flexible from medium, with an extra button from medium:
 
 ```json
 {
-  "@type": "WPHeader",
-  "@id": "header",
+  "@type": "WebPageElement",
+  "@id": "a2k9",
   "componentType": "SmallAppBar",
-  "text": "::block{#b2k5}",
+  "trailing": "::block{#b2k5}",
   "breakpoints": {
     "medium": {
       "componentType": "MediumFlexibleAppBar",
-      "text": "::block{#b2k5}\n\n::block{#b3n8}"
+      "trailing": "::block{#b2k5}\n\n::block{#b3n8}"
     }
   }
 }

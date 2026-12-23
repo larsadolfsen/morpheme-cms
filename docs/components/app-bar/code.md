@@ -9,34 +9,53 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-app-bar` |
-| Variant classes | Search app bar: `mo-app-bar--search`<br>Small app bar: `mo-app-bar--small`<br>Medium flexible app bar: `mo-app-bar--medium-flexible`<br>Large flexible app bar: `mo-app-bar--large-flexible` |
+| Variant classes | Small app bar: `mo-app-bar--small`<br>Medium flexible app bar: `mo-app-bar--medium-flexible`<br>Large flexible app bar: `mo-app-bar--large-flexible` |
+| Center alignment | Left: none<br>Center: `mo-app-bar--center-aligned`<br>Right: `mo-app-bar--trailing-aligned` |
+| Parts | `mo-app-bar__leading`, `mo-app-bar__center`, `mo-app-bar__trailing`, `mo-app-bar__headline-group`, `mo-app-bar__headline`, `mo-app-bar__subtitle`, `mo-app-bar__progress` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*`, `--mo-comp-app-bar-small-*`, `--mo-comp-app-bar-medium-flexible-*`, `--mo-comp-app-bar-large-flexible-*` |
 
 ## Markup
 
-The header is a `header` element, so it's the page's banner landmark. The main menu inside it is a `nav` element:
+The header is one `header` element, so it's the page's banner landmark, with one `mo-app-bar` for each app bar. Each app bar has its three areas in reading order, and an empty area is left out:
 
 ```html
-<header class="mo-app-bar mo-app-bar--small">
-  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
-  <nav aria-label="Main menu">
-    <ul>
-      <li><a href="/menu/" aria-current="page">Menu</a></li>
-      <li><a href="/contact/">Contact</a></li>
-    </ul>
-  </nav>
-  <div class="mo-app-bar__trailing">
-    <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+<header>
+  <div class="mo-app-bar mo-app-bar--small mo-app-bar--center-aligned">
+    <div class="mo-app-bar__leading">
+      <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <svg aria-hidden="true">…</svg>
+      </button>
+      <a class="mo-app-bar__headline" href="/">Harbor Café</a>
+    </div>
+    <div class="mo-app-bar__center">
+      <nav aria-label="Main menu">
+        <ul>
+          <li><a href="/menu/" aria-current="page">Menu</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="mo-app-bar__trailing">
+      <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
+    </div>
   </div>
 </header>
 ```
 
+The `header` element draws no box of its own, with `display: contents`, so a sticky bar stays at the top for the whole page and not only while the header is in view. Sticky bars stack, each under the one above.
+
+An app bar with a `containerColor` takes that color and its content color from [Color pairs](../../develop/data-model.md#color-pairs), and keeps them on scroll.
+
 While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. The bar keeps the progress indicator's Material 3 colors: the active indicator is primary and the track is secondary container.
 
 ```html
-<header class="mo-app-bar mo-app-bar--small">
-  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
-  <progress class="mo-progress-indicator mo-progress-indicator--linear mo-app-bar__progress" aria-label="Publishing your changes to the website"></progress>
+<header>
+  <div class="mo-app-bar mo-app-bar--small">
+    <div class="mo-app-bar__leading">
+      <span class="mo-app-bar__headline">Pricing</span>
+    </div>
+    <progress class="mo-progress-indicator mo-progress-indicator--linear mo-app-bar__progress" aria-label="Publishing your changes to the website"></progress>
+  </div>
 </header>
 ```
 
@@ -46,12 +65,12 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Read the `header` global, the main menu, and the site's `name`. See [Data](data.md)
-2. Render a `header` element with `mo-app-bar` and the variant class for its `componentType`
-3. Put the menu button first, as the leading button. Then put the headline in `mo-app-bar__headline`, a link to the home page
-4. Render the main menu in a `nav` named "Main menu", with `aria-current="page"` on the open page's link
-5. Render the Search and Buttons blocks in `text` in `mo-app-bar__trailing`, at most two actions, a Tabs block in a row under the bar, and a navigation rail or sidebar block at the side
-6. On a narrow screen, show a menu button that opens the menu in a modal navigation rail
+1. Read the page's [header](data.md#which-header-a-page-shows), the app bars its `text` places, and their blocks
+2. Render one `header` element, and in it an element with `mo-app-bar` and the variant class for each app bar
+3. Put the menu button first in the first app bar, or last when the menu opens from the right
+4. Render each area's blocks in `mo-app-bar__leading`, `mo-app-bar__center`, and `mo-app-bar__trailing`
+5. Render a navigation rail or sidebar block at the side of the page
+6. Apply the header's and each app bar's [`breakpoints`](data.md#breakpoints) by window width
 
 ## On scroll
 
@@ -59,7 +78,7 @@ A bar takes its on-scroll color from the [on scroll](../../develop/behaviors/on-
 
 ## Scroll behavior
 
-In a React component, pass `scrollBehavior` (`Sticky`, `Static`, or `HideOnScroll`) to the app bar. It sets `data-scroll-behavior` on the bar, and the app bar's styles do the rest, so the same value works in a site's header and anywhere else a bar stands. A bar without it is placed by its screen. See [Scroll behavior](overview.md#scroll-behavior) for what each value does.
+In a React component, pass `scrollBehavior` (`Sticky`, `Static`, or `HideOnScroll`) to the app bar. It sets `data-scroll-behavior` on the bar, and the app bar's styles do the rest, so the same value works in a site's header and anywhere else a bar stands. A bar without it is placed by its screen. On a site, each app bar in the header has its own. See [Scroll behavior](overview.md#scroll-behavior) for what each value does.
 
 ## Use the app bar in a theme
 
