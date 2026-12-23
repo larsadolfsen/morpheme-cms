@@ -56,12 +56,9 @@ The header is a `WPHeader` global. [Content types](../../develop/content-types.m
 
 ## What's missing
 
-- What fills the subtitle.
 - A setting that makes the leading button a back arrow, which returns to the previous screen, for web apps.
 - `readingProgress` is one setting for the whole site. Blogs, news and long articles use it most, so it may belong to the post and article layouts instead of the header.
 
 ## Open questions
 
-- Does the menu button show on a wide screen when the header has no menu block?
-- Where exactly do the navigation rail and sidebar blocks sit, and does the sidebar's own menu button become the leading button?
-- Is the site's `mobileNavigation` setting still needed when you add and remove the Tabs block per breakpoint?
+None.
