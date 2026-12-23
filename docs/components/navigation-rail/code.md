@@ -26,7 +26,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Read the `menu` global. See [Data](data.md)
+1. Read the menu to show, like the `menu` global for the main menu. See [Data](data.md)
 2. Render a `nav` with `mo-nav-rail` and `mo-nav-rail--collapsed` or `mo-nav-rail--expanded`, named by the menu's `name`
 3. Render each item as an `a` with `mo-nav-rail__item`, its icon, and its label, and `aria-current` on the open page
 4. For an item with `hasPart`, open a level of its own, with a back arrow named like "Back to Main menu"

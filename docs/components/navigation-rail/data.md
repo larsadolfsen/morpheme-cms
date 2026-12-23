@@ -4,7 +4,7 @@ What a navigation rail stores and reads: its names, values, and fields
 
 ## Global
 
-The main menu is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+The main menu is a global, and every other menu you make is stored the same way under its own `@id`. A navigation rail or sidebar block can show any of them. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |

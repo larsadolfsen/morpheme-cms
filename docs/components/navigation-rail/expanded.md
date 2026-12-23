@@ -57,8 +57,8 @@ The HTML of the level of a page with sub-pages:
 The expanded navigation rail is also a block, the navigation sidebar, which shows only the expanded rail, so a menu can go anywhere a block goes. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
 
 - **Component:** an `ItemList` with `componentType: NavigationSidebar`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
-- **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
-- **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
+- **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or it shows any [menu](../../develop/content-types.md#globals) with all its levels, which its `source` names by `@id`, like `{ "@id": "menu" }` for the main menu
+- **Levels:** when the block shows a menu, it takes its levels from that menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
 - **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
 - **Side:** `side` is `Leading` or `Trailing`, and without it `Leading`. The sidebar's modal opens from that edge, its menu button sits on it, and the layout puts the block there. The value is Morpheme's choice, in the layout's leading and trailing, so it mirrors in right-to-left languages
@@ -72,7 +72,7 @@ The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
   "@id": "menu-aside",
   "componentType": "NavigationSidebar",
   "entryMode": "dynamic",
-  "source": "site:menu",
+  "source": { "@id": "menu" },
   "nesting": "FoldOut",
   "side": "Trailing"
 }
