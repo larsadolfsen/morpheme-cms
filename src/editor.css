@@ -59,96 +59,94 @@
 .mo-editor-text .ProseMirror > h2[data-look] {
   margin-block: 2.5rem 0.75rem;
   color: var(--mo-sys-color-on-surface);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
 }
 
-.mo-editor-text .ProseMirror > [data-look='section'] {
-  font-size: 2.1rem;
-}
-
+.mo-editor-text .ProseMirror > [data-look='section'],
 .mo-editor-text .ProseMirror > [data-look='page-section'] {
-  font-size: 2rem;
+  font-size: var(--mo-sys-typescale-headline-large-size);
+  line-height: var(--mo-sys-typescale-headline-large-line-height);
+  font-weight: var(--mo-sys-typescale-headline-large-weight);
+  letter-spacing: var(--mo-sys-typescale-headline-large-tracking);
 }
 
-.mo-editor-text .ProseMirror > h2[data-look='card-title'] {
-  font-size: 1.5rem;
-  line-height: 2rem;
+.mo-editor-text .ProseMirror > h2[data-look='card-title'],
+.mo-editor-text .ProseMirror > [data-look='hero-subtitle'] {
+  font-size: var(--mo-sys-typescale-headline-small-size);
+  line-height: var(--mo-sys-typescale-headline-small-line-height);
+  font-weight: var(--mo-sys-typescale-headline-small-weight);
+  letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
 }
 
 .mo-editor-text .ProseMirror > h2[data-look='urgent'] {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: var(--mo-sys-typescale-title-large-size);
+  line-height: var(--mo-sys-typescale-title-large-line-height);
+  font-weight: var(--mo-sys-typescale-title-large-weight);
+  letter-spacing: var(--mo-sys-typescale-title-large-tracking);
 }
 
-.mo-editor-text .ProseMirror > [data-look~='section-intro'] {
-  max-width: 52ch;
-  color: var(--mo-sys-color-on-surface-variant);
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-}
-
-.mo-editor-text .ProseMirror > [data-look~='page-section-intro'] {
-  max-width: 52ch;
-  color: var(--mo-sys-color-on-surface-variant);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-
+.mo-editor-text .ProseMirror > [data-look~='section-intro'],
+.mo-editor-text .ProseMirror > [data-look~='page-section-intro'],
 .mo-editor-text .ProseMirror > [data-look~='about'],
-.mo-editor-text .ProseMirror > [data-look~='large'] {
-  font-size: 1.125rem;
-  line-height: 1.625;
-}
-
-.mo-editor-text .ProseMirror > [data-look~='about'][data-look~='rest'],
-.mo-editor-text .ProseMirror > [data-look~='note'] {
-  color: var(--mo-sys-color-on-surface-variant);
-}
-
-.mo-editor-text .ProseMirror > [data-look~='note'] {
-  font-size: 1.0625rem;
-  line-height: 1.5;
+.mo-editor-text .ProseMirror > [data-look~='large'],
+.mo-editor-text .ProseMirror > [data-look~='note'],
+.mo-editor-text .ProseMirror > [data-look='hero-intro'] {
+  font-size: var(--mo-sys-typescale-body-large-size);
+  line-height: var(--mo-sys-typescale-body-large-line-height);
+  font-weight: var(--mo-sys-typescale-body-large-weight);
+  letter-spacing: var(--mo-sys-typescale-body-large-tracking);
 }
 
 .mo-editor-text .ProseMirror > [data-look~='small-note'] {
-  color: var(--mo-sys-color-on-surface-variant);
-  font-size: 0.95rem;
-  line-height: 1.5;
+  font-size: var(--mo-sys-typescale-body-medium-size);
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
+  font-weight: var(--mo-sys-typescale-body-medium-weight);
+  letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
+}
+
+.mo-editor-text .ProseMirror > [data-look~='section-intro'],
+.mo-editor-text .ProseMirror > [data-look~='page-section-intro'] {
+  max-width: 52ch;
 }
 
 .mo-editor-text .ProseMirror > [data-look='hero-subtitle'] {
   max-width: 30ch;
   margin-top: 0;
-  font-size: 1.5rem;
-  line-height: 1.375;
 }
 
 .mo-editor-text .ProseMirror > [data-look='hero-intro'] {
   max-width: 40ch;
+}
+
+.mo-editor-text .ProseMirror > [data-look~='section-intro'],
+.mo-editor-text .ProseMirror > [data-look~='page-section-intro'],
+.mo-editor-text .ProseMirror > [data-look~='about'][data-look~='rest'],
+.mo-editor-text .ProseMirror > [data-look~='note'],
+.mo-editor-text .ProseMirror > [data-look~='small-note'],
+.mo-editor-text .ProseMirror > [data-look='hero-intro'] {
   color: var(--mo-sys-color-on-surface-variant);
-  font-size: 1.125rem;
-  line-height: 1.625;
 }
 
 @media (width >= 37.5rem) {
   .mo-editor-text .ProseMirror > [data-look='section'] {
-    font-size: 3rem;
+    font-size: var(--mo-sys-typescale-display-medium-size);
+    line-height: var(--mo-sys-typescale-display-medium-line-height);
+    font-weight: var(--mo-sys-typescale-display-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-display-medium-tracking);
   }
 
   .mo-editor-text .ProseMirror > [data-look='page-section'] {
-    font-size: 2.25rem;
+    font-size: var(--mo-sys-typescale-display-small-size);
+    line-height: var(--mo-sys-typescale-display-small-line-height);
+    font-weight: var(--mo-sys-typescale-display-small-weight);
+    letter-spacing: var(--mo-sys-typescale-display-small-tracking);
   }
 
-  .mo-editor-text .ProseMirror > h2[data-look='card-title'] {
-    font-size: 1.875rem;
-    line-height: 2.25rem;
-  }
-
+  .mo-editor-text .ProseMirror > h2[data-look='card-title'],
   .mo-editor-text .ProseMirror > [data-look='hero-subtitle'] {
-    font-size: 1.875rem;
-    line-height: 1.375;
+    font-size: var(--mo-sys-typescale-headline-medium-size);
+    line-height: var(--mo-sys-typescale-headline-medium-line-height);
+    font-weight: var(--mo-sys-typescale-headline-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-headline-medium-tracking);
   }
 }
 
@@ -164,30 +162,32 @@
   margin-block: 0.25rem;
 }
 
-.mo-editor-spaced .ProseMirror > p:has(> br:only-child) {
+.mo-editor-spaced .ProseMirror > p:has(> br.ProseMirror-trailingBreak:only-child) {
   margin-block: 0;
   border-radius: var(--mo-sys-shape-corner-small);
   padding-inline: 0;
   padding-block: var(--mo-ref-space-25);
+  block-size: calc(var(--mo-ref-space-100) + 2 * var(--mo-ref-space-25));
   font-size: var(--mo-sys-typescale-body-medium-size);
-  line-height: var(--mo-ref-space-100);
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mo-editor-spaced .ProseMirror > p:has(> br:only-child) {
-    transition: line-height var(--mo-sys-motion-spring-fast-spatial);
+  .mo-editor-spaced .ProseMirror > p:has(> br.ProseMirror-trailingBreak:only-child) {
+    transition: block-size var(--mo-sys-motion-spring-fast-spatial);
   }
   /* A new page's text takes the focus as its screen moves in: the free line under the cursor opens at once, the move is the whole motion. */
-  :root:active-view-transition .mo-editor-spaced .ProseMirror > p:has(> br:only-child) {
+  :root:active-view-transition .mo-editor-spaced .ProseMirror > p:has(> br.ProseMirror-trailingBreak:only-child) {
     transition: none;
   }
 }
 
-.mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br:only-child) {
-  line-height: var(--mo-sys-typescale-body-medium-line-height);
+.mo-editor-spaced .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child),
+.mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br.ProseMirror-trailingBreak:only-child) {
+  block-size: calc(var(--mo-sys-typescale-body-medium-line-height) + 2 * var(--mo-ref-space-25));
 }
 
-.mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br:only-child)::before {
+.mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br.ProseMirror-trailingBreak:only-child)::before {
   content: var(--mo-comp-editor-gap-text);
   position: absolute;
   /* The hint is the placeholder's colour, on-surface-variant, read where the hint is drawn so that on a section colour it is the section's remapped role. */
@@ -196,11 +196,11 @@
 }
 
 @media (hover: hover) {
-  .mo-editor-spaced .ProseMirror > p:has(> br:only-child):hover {
-    line-height: var(--mo-sys-typescale-body-medium-line-height);
+  .mo-editor-spaced .ProseMirror > p:has(> br.ProseMirror-trailingBreak:only-child):hover {
+    block-size: calc(var(--mo-sys-typescale-body-medium-line-height) + 2 * var(--mo-ref-space-25));
   }
 
-  .mo-editor-spaced .ProseMirror > p:has(> br:only-child):hover::before {
+  .mo-editor-spaced .ProseMirror > p:has(> br.ProseMirror-trailingBreak:only-child):hover::before {
     content: var(--mo-comp-editor-gap-text);
     position: absolute;
     color: var(--mo-sys-color-on-surface-variant);
@@ -210,8 +210,8 @@
 
 /* A page with no text and no block yet: one line says what to do (the Insert button is in the toolbar). */
 /* A page that opens on its H1 has the heading first, so the empty line after it counts too (the editor keeps one there, markdown.mjs spacing). */
-.mo-editor-spaced .ProseMirror > p:only-child:has(> br:only-child)::before,
-.mo-editor-spaced .ProseMirror > h1:first-child:nth-last-child(2) + p:last-child:has(> br:only-child)::before {
+.mo-editor-spaced .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before,
+.mo-editor-spaced .ProseMirror > h1:first-child:nth-last-child(2) + p:last-child:has(> br.ProseMirror-trailingBreak:only-child)::before {
   content: var(--mo-comp-editor-empty-text);
   position: absolute;
   color: var(--mo-sys-color-on-surface-variant);
@@ -222,7 +222,7 @@
 .mo-editor-spaced .ProseMirror > h1:first-child:nth-last-child(2) + p:last-child {
   min-height: 3rem;
   margin-block: 0;
-  line-height: 1.5rem;
+  line-height: var(--mo-sys-typescale-body-large-line-height);
   cursor: text;
 }
 
@@ -237,11 +237,11 @@ dialog {
 }
 
 /* The first heading of a page's text is its title, drawn as the site draws it (.mo-page-title in the theme's site-page.css, and
-   PageHeading.astro's width): the display role, by the theme's variables, not the weight of a heading in the middle of the text. */
+   PageHeading.astro's width): the display role, not the weight of a heading in the middle of the text. */
 .mo-editor-text .ProseMirror > h1:first-child {
   max-width: 22ch;
-  font-size: var(--mo-comp-theme-title-size, var(--mo-sys-typescale-display-small-size));
-  line-height: var(--mo-comp-theme-title-leading);
+  font-size: var(--mo-sys-typescale-display-small-size);
+  line-height: var(--mo-sys-typescale-display-small-line-height);
   font-weight: var(--mo-sys-typescale-display-small-weight);
   letter-spacing: var(--mo-sys-typescale-display-small-tracking);
 }
@@ -251,7 +251,8 @@ dialog {
 }
 @media (width >= 37.5rem) {
   .mo-editor-text .ProseMirror > h1:first-child {
-    font-size: var(--mo-comp-theme-title-size-large, var(--mo-sys-typescale-display-medium-size));
+    font-size: var(--mo-sys-typescale-display-medium-size);
+    line-height: var(--mo-sys-typescale-display-medium-line-height);
     font-weight: var(--mo-sys-typescale-display-medium-weight);
     letter-spacing: var(--mo-sys-typescale-display-medium-tracking);
   }
