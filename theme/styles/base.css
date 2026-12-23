@@ -309,14 +309,6 @@
       letter-spacing: var(--mo-sys-typescale-display-medium-tracking);
     }
   }
-  /* Cards placed in the page's full width (a front-page section, PageBlock.astro): three in a row on a computer, as
-   there is room for (in the text, two). */
-  @media (width >= 52.5rem) {
-    .mo-placed-block .mo-block-cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
   /* Boxes side by side ("Links", an app's boxes): the site's panels (outlined cards, ui.css, without a shadow), with
    more room on a computer and the heading of a section in it. */
   .mo-block-panels

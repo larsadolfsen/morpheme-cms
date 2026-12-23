@@ -263,7 +263,7 @@
   }
 
   /* "Cards": Material 3's cards (the card, ui.css: outlined, filled or elevated), each with an icon, an image, a video or nothing at
-     the top and either a link (the whole card) or buttons, two side by side from small screens (cards/LinkCards.tsx). */
+     the top and either a link (the whole card) or buttons (cards/LinkCards.tsx). */
   .mo-block-cards {
     display: grid;
     gap: var(--mo-comp-card-gap);
@@ -409,11 +409,6 @@
       :is(.mo-block-cards__card-picture, :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media))
       img {
       scale: 1.03;
-    }
-  }
-  @media (width >= 37.5rem) {
-    .mo-block-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   .mo-is-featured {
