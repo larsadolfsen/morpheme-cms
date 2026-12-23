@@ -106,13 +106,6 @@
 .mo-editor-text .ProseMirror > [data-look~='section-intro'],
 .mo-editor-text .ProseMirror > [data-look~='page-section-intro'] {
   max-width: 52ch;
-  color: var(--mo-sys-color-on-surface-variant);
-}
-
-.mo-editor-text .ProseMirror > [data-look~='about'][data-look~='rest'],
-.mo-editor-text .ProseMirror > [data-look~='note'],
-.mo-editor-text .ProseMirror > [data-look~='small-note'] {
-  color: var(--mo-sys-color-on-surface-variant);
 }
 
 .mo-editor-text .ProseMirror > [data-look='hero-subtitle'] {
@@ -122,6 +115,14 @@
 
 .mo-editor-text .ProseMirror > [data-look='hero-intro'] {
   max-width: 40ch;
+}
+
+.mo-editor-text .ProseMirror > [data-look~='section-intro'],
+.mo-editor-text .ProseMirror > [data-look~='page-section-intro'],
+.mo-editor-text .ProseMirror > [data-look~='about'][data-look~='rest'],
+.mo-editor-text .ProseMirror > [data-look~='note'],
+.mo-editor-text .ProseMirror > [data-look~='small-note'],
+.mo-editor-text .ProseMirror > [data-look='hero-intro'] {
   color: var(--mo-sys-color-on-surface-variant);
 }
 
