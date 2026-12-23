@@ -6,7 +6,6 @@ The app bar is the header of every page, with a leading button, a headline, and 
 - Four variants: small, medium flexible, large flexible, search
 - Stored once, as the `header` global
 - On a narrow screen, a menu button opens the main menu in a modal navigation rail
-- The leading button is the menu button or a back arrow, set once for the whole frontend
 - You add search, buttons, and menus to the header as blocks, at any breakpoint
 
 ## Variants
@@ -33,7 +32,7 @@ In the CMS you see it as **Header**. It's Material 3's app bar, so its tokens st
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | None | A surface at the top of the page |
-| Leading button | `backArrow` | The menu button, shown on a narrow screen, or a back arrow |
+| Leading button | None | The menu button, shown on a narrow screen |
 | Headline | `name` on the site | A link to the home page, beside the site's logo |
 | Subtitle | None | A second line under the headline |
 | Trailing elements | `text` | At most two actions, at the end of the bar |
@@ -42,7 +41,7 @@ In the CMS you see it as **Header**. It's Material 3's app bar, so its tokens st
 
 The header is one app bar component with blocks added to it:
 
-- **Component:** the app bar. It has the parts above, and you set its variant, its back arrow, and its scroll behavior
+- **Component:** the app bar. It has the parts above, and you set its variant and its scroll behavior
 - **Blocks:** what you add, from the list below. You add and remove each one at any breakpoint, with the header's [`breakpoints`](data.md#global)
 
 | Block | Where it shows |

@@ -7,7 +7,6 @@ What an app bar's markup and keys do for people who use a screen reader, a keybo
 - **Landmarks:** the header is the page's `banner` landmark, and the main menu is a `navigation` landmark named "Main menu"
 - **Current page:** the open page's link has `aria-current="page"`
 - **Menu button:** its name is "Open menu", and `aria-expanded` gives the menu's state
-- **Back arrow:** its name is "Back"
 - **Keyboard:** Tab moves through the leading button, the headline, the links, and the trailing elements, in that order. Space or Enter uses the one that has focus
 
 ## Keep it when you extend it

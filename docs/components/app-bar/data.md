@@ -13,7 +13,6 @@ The header is a global. Store these names and values exactly. The site, themes, 
 | `@id` | ID | Yes | Always `header`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` |
 | `text` | Text | No | The header's blocks, as Markdown with each block on a line of its own as `::block{#b2k5}`, like [a page's text](../../develop/data-model.md#page-text). Only [Buttons](../button-group/data.md), [Search](../search/data.md), [Tabs](../../develop/blocks/tabs/data.md), and [navigation rail and sidebar](../navigation-rail/data.md) blocks. See [Component and blocks](overview.md#component-and-blocks) |
-| `backArrow` | Boolean | No | `true` makes the leading button a back arrow, which returns to the previous page, on pages that have one. Without it, `false`: the leading button is the menu button. One setting for the whole frontend |
 | `scrollBehavior` | Text | No | `Sticky`, `Static`, or `HideOnScroll`. Without it, `Sticky`. See [Scroll behavior](overview.md#scroll-behavior) |
 | `readingProgress` | Boolean | No | `true` shows a thin bar at the header's lower edge that fills as the page scrolls. Without it, `false`. See [Scroll effects](../../styles/motion.md#scroll-effects) |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `componentType`, `text`, `scrollBehavior`, and `readingProgress`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane) |
@@ -41,7 +40,6 @@ The header is a `WPHeader` global. [Content types](../../develop/content-types.m
 | :--- | :--- | :--- |
 | `componentType` | `WPHeader` | The app bar variant |
 | `text` | `WPHeader` | The header's blocks. Search and Buttons show in the trailing elements and at the bottom of the navigation rail |
-| `backArrow` | `WPHeader` | A back arrow as the leading button |
 | `breakpoints` | `WPHeader` | The changes from a breakpoint upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane) |
 | `name` | The site | The headline, a link to the home page, beside the site's logo |
 
@@ -59,11 +57,11 @@ The header is a `WPHeader` global. [Content types](../../develop/content-types.m
 ## What's missing
 
 - What fills the subtitle.
+- A setting that makes the leading button a back arrow, which returns to the previous screen, for web apps.
 - `readingProgress` is one setting for the whole site. Blogs, news and long articles use it most, so it may belong to the post and article layouts instead of the header.
 
 ## Open questions
 
-- Which pages have a back arrow, and where does it lead a visitor who has no previous page?
 - Does the menu button show on a wide screen when the header has no menu block?
 - Where exactly do the navigation rail and sidebar blocks sit, and does the sidebar's own menu button become the leading button?
 - Can the navigation rail and sidebar blocks show any menu, as the Tabs block does?
