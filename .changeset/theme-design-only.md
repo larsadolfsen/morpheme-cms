@@ -2,4 +2,4 @@
 '@morphemecms/cms': patch
 ---
 
-A theme now changes only the design, and the site check stops on a theme of your own that replaces how a block is drawn.
+A theme of your own can no longer draw a block with files in its blocks folder, and the site check stops on a theme that has one.

@@ -251,7 +251,7 @@ function drawnBlockProblems(theme, standard) {
   if (!has(dir)) return [];
   const url = new URL(`${dir}/`, root);
   return readdirSync(url, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
     .map((entry) => relative(fileURLToPath(url), join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
     .filter((path) => {
       const [type] = path.split('/');

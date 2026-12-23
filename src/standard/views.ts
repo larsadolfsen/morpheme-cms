@@ -1,4 +1,5 @@
-import { appLooks, standardViews } from './siteLooks';
+import { appLooks } from './siteLooks';
+import { blockViews as standardViews } from './themeBlocks';
 import { scoped } from './appScope';
 import { appIdOf } from '../../lib/appId.mjs';
 import type { Contract, View } from './view';
@@ -8,11 +9,9 @@ import { sideSetting } from '../../site/side';
 import { withDynamic } from './dynamic';
 
 const byType = <T>(found: Record<string, T>) => Object.fromEntries(Object.entries(found).map(([file, m]) => [file.split('/').at(-2)!, m]));
-const defaults = <T>(found: Record<string, { default: T }>) =>
-  Object.fromEntries(Object.entries(byType(found)).map(([type, m]) => [type, m.default]));
 
 export const blockViews: Record<string, View<any>> = {
-  ...defaults(standardViews),
+  ...standardViews,
   ...Object.fromEntries(Object.entries(appLooks.views).map(([file, m]) => [file.split('/').at(-2)!, scoped(appIdOf(file), m.default)])),
 };
 

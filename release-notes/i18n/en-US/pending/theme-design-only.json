@@ -2,5 +2,5 @@
   "id": "theme-design-only",
   "kind": "line",
   "mark": "improvement",
-  "text": "A theme now changes only the design. If a theme of your own draws a block its own way, remove that file, or the site check stops the build"
+  "text": "A theme of your own can no longer draw a block with files in its blocks folder. Remove those files, or the site check stops the build"
 }
