@@ -8,6 +8,13 @@ import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
 import { example } from './shared';
 
+const imageInUse = { field: 'media', is: ['image'], or: { field: 'itemType', is: ['ImageObject'] } };
+const cardTypeFields = itemTypeFields.map((field) =>
+  field.name === 'itemType'
+    ? { ...field, options: [...field.options!, { label: t.blocks.itemType.imageObject, value: 'ImageObject' }] }
+    : field,
+);
+
 export default defineBlock({
   group: 'cards',
   label: t.blocks.cards.label,
@@ -85,14 +92,14 @@ export default defineBlock({
           options: iconOptions(t.blocks.icons),
           only: { field: 'media', is: ['icon'] },
         },
-        { name: 'image', label: t.blocks.cards.image, type: 'image', only: { field: 'media', is: ['image'] } },
+        { name: 'image', label: t.blocks.cards.image, type: 'image', only: imageInUse },
         {
           name: 'alt',
           label: t.blocks.picture.alt,
           type: 'string',
           hint: t.blocks.picture.altHint,
           libraryText: 'image',
-          only: { field: 'media', is: ['image'] },
+          only: imageInUse,
         },
         {
           name: 'video',
@@ -101,10 +108,17 @@ export default defineBlock({
           pattern: ['(youtube(-nocookie)?\\.com|youtu\\.be|vimeo\\.com)/', t.blocks.video.urlProblem],
           only: { field: 'media', is: ['video'] },
         },
-        { name: 'title', label: t.blocks.cards.title, type: 'string', required: true },
+        {
+          name: 'title',
+          label: t.blocks.cards.title,
+          type: 'string',
+          required: true,
+          keep: true,
+          only: { field: 'itemType', is: ['ImageObject'], not: true },
+        },
         { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
         { name: 'text', label: t.blocks.cards.text, type: 'text' },
-        ...itemTypeFields,
+        ...cardTypeFields,
         {
           name: 'href',
           label: t.blocks.cards.href,

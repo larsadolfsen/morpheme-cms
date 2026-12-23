@@ -12,6 +12,7 @@ import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../video/view';
 import shared from './shared';
 import { cutOf, DEFAULT_RATIO, ratioProp } from './cut.mjs';
+import { opensOf } from './opens.mjs';
 
 export { DEFAULT_RATIO, ratioProp } from './cut.mjs';
 
@@ -29,11 +30,15 @@ export type LinkCard = {
   href?: string;
   buttons: ButtonView[];
   divider?: boolean;
+  imageOnly?: boolean;
+  caption?: string;
+  keywords?: string[];
 };
 export type CardsView = {
   design?: string;
   color?: string;
   more: string;
+  opens: 'none' | 'lightbox' | 'link';
   items: LinkCard[];
 };
 
@@ -67,6 +72,8 @@ export type LinkCardProps = {
   telephone?: string;
   buttons?: Button[];
   divider?: boolean;
+  caption?: string;
+  keywords?: string[];
 };
 
 const MEDIA: CardMedia[] = ['none', 'icon', 'image', 'video'];
@@ -87,6 +94,19 @@ export const cardsOf = (
   },
 ): LinkCard[] =>
   items.map((card, i) => {
+    if (card.itemType === 'ImageObject') {
+      return {
+        media: 'image',
+        ...(card.image ? { image: imageOfCard(card, blockRatio, how.image), ratio: blockRatio } : {}),
+        imageOnly: true,
+        title: card.title ?? '',
+        text: '',
+        ...(card.caption ? { caption: card.caption } : {}),
+        ...(card.keywords?.length ? { keywords: card.keywords } : {}),
+        ...(card.href ? { href: card.href } : {}),
+        buttons: [],
+      };
+    }
     const media = MEDIA.find((m) => m === blockMedia) ?? 'icon';
     const video = media === 'video' && card.video ? how.video(card.video, card.title) : null;
     const buttons = card.href && media !== 'video' ? [] : how.buttons(card, i);
@@ -116,5 +136,6 @@ export const viewOf: ViewOf<CardsView> = (props, data) => ({
   design: props.design || undefined,
   color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
   more: sharedIn(data.site, 'cards', shared.values).more,
+  opens: opensOf(props.imageOpensIn),
   items: shownCards(props.items ?? [], data, props.media, ratioProp(props)),
 });
