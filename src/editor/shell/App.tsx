@@ -44,7 +44,8 @@ import { listDraftOf, pendingOf, restoreKeptLists, settleListDrafts, useListDraf
 import EntryForm, { newMarkdown } from '../../EntryForm';
 import DataForm from '../../DataForm';
 import CompanyForm from '../../CompanyForm';
-import Media, { mediaOf } from '../../Media';
+import Media from '../screens/files/Media';
+import { mediaOf } from '../screens/files/files';
 import Redirects, { REDIRECTS_ROUTE, TAB_ROUTES } from '../../Redirects';
 import Consents from '../../Consents';
 import SeoScores, { SEO_SCORES_ROUTE } from '../../SeoScores';

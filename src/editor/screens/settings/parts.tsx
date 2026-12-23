@@ -3,7 +3,7 @@ import type { RepoFile } from '../../data/save/github';
 import { isEntryPath } from '../../../../lib/ownList.mjs';
 import { t } from '../../../i18n';
 import { listsShown, blockParts, seoParts, appearance, partScreens, collectionsFor, icons } from '../../data/settings/site';
-import { mediaOf, filesOf } from '../../../Media';
+import { mediaOf, filesOf } from '../files/files';
 import { STORE_ROUTE, INSTALLED_ROUTE } from '../../../store';
 import { REDIRECTS_ROUTE } from '../../../Redirects';
 import { CMS_ROUTE } from '../../../CmsPage';
