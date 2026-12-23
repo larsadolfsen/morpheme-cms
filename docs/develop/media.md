@@ -145,7 +145,7 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 
 - [Data model](data-model.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `decorative`, `focalPoint`, and `shareImage`
 - [Grids](../foundations/layout/grids-spacing/grids.md#column-span) and [Breakpoints](../foundations/layout/breakpoints/overview.md#block-breakpoints), for `columnSpan` and `breakpoints`
-- [Blocks](blocks.md#where-each-part-shows), for where each component shows an entry's image or video
+- [Data model](data-model.md#where-each-part-shows), for where each component shows an entry's image or video
 - [Accessibility](../foundations/accessibility.md), for alt text and what the site check reports
 - [Data](data.md#images), for where media files are stored and how images are resized
 - [ImageObject](https://schema.org/ImageObject) and [VideoObject](https://schema.org/VideoObject) on schema.org

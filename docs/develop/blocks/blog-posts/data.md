@@ -41,6 +41,7 @@ The block has no entries of its own. It reads the blog's posts, each a `BlogPost
 
 - The blog's posts, newest first or in random order
 - Which posts: every post, the posts with some tags, or posts a writer picked
+- When the block is dynamic, the same as an entries block over `/blog/`
 
 ## Read more
 

@@ -11,7 +11,7 @@
 
 - [Gateway](develop/gateway.md): Each site has one gateway, the one place where its CMS and its apps reach anything outside themselves, through typed contracts for storage, media, auth, backup, deploy, email, and every other outside call
 - [Data](develop/data.md): The CMS gets and saves all content and media in one place, the gateway's storage and media contracts, whatever system the site runs on, and any app can connect it to a new database
-- [Blocks](develop/blocks.md): A block is one part of a page, and every list of entries, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
+- [Blocks](develop/blocks.md): A block is one thing a writer places on a page, with its own data and settings, and you make a new one in an app
 - [Cards block](develop/blocks/cards/overview.md): The Cards block shows each entry of an ItemList as a card, with its media, text, and actions
 - [Cards block: Data](develop/blocks/cards/data.md): What the cards block stores and reads
 - [Cards block: Code](develop/blocks/cards/code.md): The markup, classes, and tokens of the cards block, and how to use it in an app or a theme

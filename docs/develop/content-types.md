@@ -86,6 +86,7 @@ A `BreadcrumbList` block shows where a page sits in the site, like **Home › Re
 - **Compact:** only the parent, with a back arrow, like **‹ Recipes**
 - **Same data as the JSON-LD:** the site writes the same entries as the page's `BreadcrumbList` in structured data. See [Data](data.md#json-ld)
 - **Where:** a new site's item layouts and collection pages have it under the header. A writer adds it to any layout, and it needs no settings
+- **Built from the page:** breadcrumbs are dynamic by nature, because the site builds them from the page's address, so their Dynamic setting is on and fixed
 
 ### Table of contents
 
@@ -395,7 +396,7 @@ A component without a place for the price keeps it but doesn't show it. A card s
 - [Media](media.md), for `ImageObject` and `VideoObject`
 - [Languages](languages.md), for a page in several languages
 - [Build with AI](../get-started/build-with-ai.md#automations), for how an automation uses its token
-- [Blocks](blocks.md#where-each-part-shows), for where each component shows the price
+- [Data model](data-model.md#where-each-part-shows), for where each component shows the price
 - [WebPage](https://schema.org/WebPage), [BlogPosting](https://schema.org/BlogPosting), [Product](https://schema.org/Product), and [Thing](https://schema.org/Thing) on schema.org
 
 ## What's missing
