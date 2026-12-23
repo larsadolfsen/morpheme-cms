@@ -363,7 +363,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-two fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds sixty-three fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -382,6 +382,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `side` | On the navigation sidebar block: `Leading` or `Trailing`, the edge the sidebar sits on | schema.org has no field for the edge a block sits on |
 | `sortable` | On the data table `ItemList`: `true` lets a visitor sort its rows by column | schema.org has no field for how a list behaves |
 | `scrollEffect` | On a block: how it moves as the page scrolls, `None`, `Reveal`, or `Parallax` | schema.org has no field for how an element moves on scroll |
+| `backArrow` | On the header: `true` makes the leading button a back arrow instead of the menu button | schema.org has no field for an app bar's leading button |
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |

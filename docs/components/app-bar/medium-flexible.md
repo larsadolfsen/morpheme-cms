@@ -1,6 +1,6 @@
 # Medium flexible app bar
 
-A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger title on a row under the actions
+A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger headline on a row under the trailing elements
 
 ## Names and values
 

@@ -6,6 +6,8 @@ The Tabs block links a few related pages as tabs, with the tab of the page you'r
 - Each tab is a link to a page, with a label and an icon
 - Put the same block on each page so the tabs stay in place
 - The tab of the page you're on is chosen
+- Static, with its own tabs, or Dynamic, showing one of your menus
+- Add it to the header to show a menu as a tab bar
 
 ## What it is
 
@@ -22,7 +24,8 @@ The block holds the data and the settings, and the tabs component draws it, so t
 ## When to use it
 
 1. Use **Tabs** to link a few pages that belong together, like the parts of one guide
-2. Use [Buttons](../buttons/overview.md) to prompt an action rather than to move between sibling pages
+2. Use **Tabs** in the [header](../../../components/app-bar/overview.md#component-and-blocks) to show a menu under the app bar
+3. Use [Buttons](../buttons/overview.md) to prompt an action rather than to move between sibling pages
 
 ## Example
 

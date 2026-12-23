@@ -7,7 +7,8 @@ What an app bar's markup and keys do for people who use a screen reader, a keybo
 - **Landmarks:** the header is the page's `banner` landmark, and the main menu is a `navigation` landmark named "Main menu"
 - **Current page:** the open page's link has `aria-current="page"`
 - **Menu button:** its name is "Open menu", and `aria-expanded` gives the menu's state
-- **Keyboard:** Tab moves through the title, the links, and the actions, in that order. Space or Enter uses the one that has focus
+- **Back arrow:** its name is "Back"
+- **Keyboard:** Tab moves through the leading button, the headline, the links, and the trailing elements, in that order. Space or Enter uses the one that has focus
 
 ## Keep it when you extend it
 
@@ -16,7 +17,7 @@ A block or part built on the app bar keeps these guarantees when it follows thes
 1. Use a `header` element, so the landmark comes with it
 2. Name the menu's `nav` "Main menu", and mark the open page with `aria-current="page"`
 3. Keep the menu button named "Open menu", with `aria-expanded`
-4. Keep the title, the links, and the actions in reading order
+4. Keep the leading button, the headline, the links, and the trailing elements in reading order
 
 ```html
 <header class="mo-app-bar mo-app-bar--small">

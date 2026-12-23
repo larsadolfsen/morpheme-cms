@@ -131,14 +131,14 @@
 
 ## Components
 
-- [App bar](components/app-bar/overview.md): The app bar is the header of every page, with the site's name, its main menu, and a button
+- [App bar](components/app-bar/overview.md): The app bar is the header of every page, with a leading button, a headline, and trailing elements you add blocks to
 - [App bar: Data](components/app-bar/data.md): What an app bar stores and reads: its names, values, and fields
 - [App bar: Code](components/app-bar/code.md): The markup, classes, and tokens of an app bar, and how to use and extend them in an app or a theme
 - [App bar: Accessibility](components/app-bar/accessibility.md): What an app bar's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Large flexible app bar](components/app-bar/large-flexible.md): A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions
-- [Medium flexible app bar](components/app-bar/medium-flexible.md): A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger title on a row under the actions
+- [Large flexible app bar](components/app-bar/large-flexible.md): A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest headline on a row under the trailing elements
+- [Medium flexible app bar](components/app-bar/medium-flexible.md): A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger headline on a row under the trailing elements
 - [Search app bar](components/app-bar/search.md): A search app bar, with `componentType: SearchAppBar`, is a header that's one wide search bar, and selecting it opens the search view
-- [Small app bar](components/app-bar/small.md): A small app bar, with `componentType: SmallAppBar`, has the title on the same row as the actions
+- [Small app bar](components/app-bar/small.md): A small app bar, with `componentType: SmallAppBar`, has the headline on the same row as the trailing elements
 - [Badge](components/badge/overview.md): A badge marks something in the editor with a count or a dot, like new updates
 - [Badge: Data](components/badge/data.md): What a badge stores and reads: its names, values, and fields
 - [Badge: Code](components/badge/code.md): The markup, classes, and tokens of a badge, and how to use and extend them in an app or a theme
