@@ -2,7 +2,8 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { setSidebar, useSidebar } from '../data/settings/sidebar';
 import { drawerShown } from './drawerYield.mjs';
 import { setDrawerReopened, useDrawerReopened, usePanelOpen } from './sidePanel';
-import { useAtLeast, useMenuLayout } from '../../ui';
+import { useAtLeast } from '../hooks/useAtLeast';
+import { useMenuLayout } from '../hooks/useMenuLayout';
 
 let modalOpen = false;
 const listeners = new Set<() => void>();

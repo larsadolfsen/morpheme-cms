@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { siteText, t } from '../../../i18n';
 import type { WidgetGroup } from '../../data/dashboard/widgets';
-import { BottomSheet, SheetList, SheetTitle } from '../../../ui';
+import { BottomSheet } from '../../components/BottomSheet';
+import { SheetList } from '../../components/SheetList';
+import { SheetTitle } from '../../components/SheetTitle';
 import { ListItem } from '@theme/ui/List';
 
 export function AddWidget({

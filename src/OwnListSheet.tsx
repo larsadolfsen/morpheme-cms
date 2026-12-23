@@ -1,5 +1,9 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref, type ChangeEvent, type KeyboardEvent } from 'react';
-import { BottomSheet, SheetBody, SheetTitle, SupportingText, atLeastNow } from './ui';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetBody } from './editor/components/SheetBody';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { SupportingText } from './ui';
+import { atLeastNow } from './editor/components/atLeastNow';
 import Button from '@theme/ui/Button';
 import Switch from '@theme/ui/Switch';
 import TextField from '@theme/ui/TextField';

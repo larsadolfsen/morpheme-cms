@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { SiteCarousel } from '../../themeUi';
-import { BottomSheet, SheetBody, SheetTitle } from '../../ui';
+import { BottomSheet } from './BottomSheet';
+import { SheetBody } from './SheetBody';
+import { SheetTitle } from './SheetTitle';
 
 export function ScreenshotCarousel({ label, images }: { label: string; images: { src: string; label: string }[] }) {
   const sheet = useRef<HTMLDialogElement>(null);

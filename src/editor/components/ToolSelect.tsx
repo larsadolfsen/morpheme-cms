@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Select, SupportingText, type InField } from '../../ui';
+import { Select } from './Select';
+import { SupportingText } from '../../ui';
+import type { InField } from './InField';
 import type { Field } from '../../schema';
 import { t } from '../../i18n';
 

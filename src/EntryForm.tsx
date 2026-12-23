@@ -33,17 +33,15 @@ import { useAnnounce } from './editor/hooks/useAnnounce';
 import { BLOCK_PROBLEM, FieldInput, Fields, HeadImage, HeadTitle, useWrongField, WrongField, type FieldContext } from './fields';
 import { SearchPreview } from './SearchPreview';
 import { searchedAs } from './editor/data/lists/googleResult.mjs';
-import {
-  CheckList,
-  FoldSection,
-  FormColumns,
-  LoadingIndicator,
-  type NavigationItem,
-  SectionPane,
-  SharePreview,
-  SheetList,
-  useInView,
-} from './ui';
+import { CheckList } from './editor/components/CheckList';
+import { FoldSection } from './editor/components/FoldSection';
+import { FormColumns } from './editor/components/FormColumns';
+import { LoadingIndicator } from './ui';
+import type { NavigationItem } from './editor/components/NavigationItem';
+import { SectionPane } from './editor/components/SectionPane';
+import { SharePreview } from './editor/components/SharePreview';
+import { SheetList } from './editor/components/SheetList';
+import { useInView } from './editor/hooks/useInView';
 import Button from '@theme/ui/Button';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
 import { askToNotify } from './editor/data/notifications/notificationData';

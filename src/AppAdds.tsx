@@ -1,6 +1,11 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { BlockSwitch, blockSwitchTexts, KindSwitch, kindSwitchTexts, pagesWith, useOnOff } from './BlockSettings';
-import { BottomSheet, Group, ArrowLink, listClass, SheetBody, SupportingText, SheetTitle, atLeastNow } from './ui';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { Group, listClass, SupportingText } from './ui';
+import { ArrowLink } from './editor/components/ArrowLink';
+import { SheetBody } from './editor/components/SheetBody';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { atLeastNow } from './editor/components/atLeastNow';
 import Switch from '@theme/ui/Switch';
 import { usePane } from './PaneHost';
 import type { RepoFile } from './editor/data/save/github';

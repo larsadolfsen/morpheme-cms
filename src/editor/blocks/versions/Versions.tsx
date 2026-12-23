@@ -1,5 +1,8 @@
 import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { EmptyNote, listClass, Notice, BottomSheet, SheetTitle, SheetBody, ProblemNote } from '../../../ui';
+import { EmptyNote, listClass, Notice, ProblemNote } from '../../../ui';
+import { BottomSheet } from '../../components/BottomSheet';
+import { SheetTitle } from '../../components/SheetTitle';
+import { SheetBody } from '../../components/SheetBody';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';

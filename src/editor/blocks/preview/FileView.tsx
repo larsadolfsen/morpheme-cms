@@ -1,4 +1,4 @@
-import { ArrowLink } from '../../../ui';
+import { ArrowLink } from '../../components/ArrowLink';
 import { fileKindOf, type FileKind } from '../../../images';
 import { t } from '../../../i18n';
 import { capital, kindAndName } from '../../data/save/deploy';

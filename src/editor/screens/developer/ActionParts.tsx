@@ -15,7 +15,7 @@ import {
   splitButtonKinds,
 } from '../../../themeUi';
 import { Example, named, Part } from '../../../PartsShown';
-import { Preview } from '../../../ui';
+import { Preview } from '../../components/Preview';
 import { useState } from 'react';
 import { t } from '../../../i18n';
 

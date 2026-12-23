@@ -1,21 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
 import FormFrame, { useFormPages } from './FormFrame';
-import {
-  ColorField,
-  ColorSwatches,
-  ColorTiles,
-  ColorWheel,
-  ColorsPreview,
-  EmptyNote,
-  FormColumns,
-  FormField,
-  Group,
-  Label,
-  Notice,
-  SupportingText,
-  ProblemNote,
-} from './ui';
+import { ColorField } from './editor/components/color-picker/ColorField';
+import { ColorSwatches, EmptyNote, Group, Label, Notice, SupportingText, ProblemNote } from './ui';
+import { ColorTiles } from './editor/components/color-picker/ColorTiles';
+import { ColorWheel } from './editor/components/color-picker/ColorWheel';
+import { ColorsPreview } from './editor/components/color-picker/ColorsPreview';
+import { FormColumns } from './editor/components/FormColumns';
+import { FormField } from './editor/components/FormField';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import ButtonGroup from '@theme/ui/ButtonGroup';

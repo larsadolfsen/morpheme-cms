@@ -1,18 +1,14 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
 import type { Option } from '../../../fields';
 import { TextFieldButton } from '@theme/ui/TextField';
-import {
-  type InField,
-  Option as Choice,
-  SearchRow,
-  BottomSheet,
-  SheetTitle,
-  EmptyNote,
-  SheetList,
-  PickListItem,
-  SupportingText,
-  usePickTools,
-} from '../../../ui';
+import type { InField } from '../../components/InField';
+import { Option as Choice } from '../../components/Option';
+import { SearchRow, EmptyNote, SupportingText } from '../../../ui';
+import { BottomSheet } from '../../components/BottomSheet';
+import { SheetTitle } from '../../components/SheetTitle';
+import { SheetList } from '../../components/SheetList';
+import { PickListItem } from '../../components/PickListItem';
+import { usePickTools } from '../../hooks/usePickTools';
 import { t } from '../../../i18n';
 
 export type Group = { title: string; options: Option[] };

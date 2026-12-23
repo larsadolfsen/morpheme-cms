@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useAtLeast } from './ui';
+import { useAtLeast } from './editor/hooks/useAtLeast';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { useSkeletonLeave } from './editor/hooks/useSkeletonLeave';
 

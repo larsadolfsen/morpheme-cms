@@ -5,7 +5,8 @@ import { entriesOf } from '../../../data/dashboard/entries.mjs';
 import { unfinishedOf } from '../../../data/dashboard/unfinished.mjs';
 import { useStartData } from '../../../data/dashboard/startData';
 import type { WidgetProps } from '../../../data/dashboard/widgets';
-import { keep, segmentedListClass } from '../../../../ui';
+import { keep } from '../../../components/keep';
+import { segmentedListClass } from '../../../../ui';
 import Button from '@theme/ui/Button';
 import { ListItem } from '@theme/ui/List';
 

@@ -6,50 +6,50 @@ import { NavigationSidebarSample } from './editor/screens/developer/NavigationSi
 import { Example, Part, PartGroup, PartsShown, useGrouped, useSearched } from './PartsShown';
 import {
   EmptyNote,
-  FoldSection,
-  SharePreview,
   ProblemNote,
-  SheetList,
-  ArrowLink,
-  CheckList,
-  FieldGroup,
-  IconPicker,
   ImagePick,
-  MultiChoice,
-  SheetBody,
-  SheetLink,
-  ShownValue,
-  subListClass,
   Choice,
-  NewChoice,
   Filters,
-  FormColumns,
-  ChoiceListItem,
-  ColorField,
-  PhoneField,
   Group,
-  LeadingToken,
   Label,
   listClass,
   Notice,
-  Option,
-  PageFrame,
-  Preview,
   SearchRow,
-  Select,
-  BottomSheet,
-  SheetActions,
-  SheetTitle,
   ColorSwatches,
-  ColorTiles,
-  ColorWheel,
-  ColorsPreview,
   ChoiceRow,
-  IconSwatches,
-  MenuRow,
-  SectionPane,
   SupportingText,
 } from './ui';
+import { FoldSection } from './editor/components/FoldSection';
+import { SharePreview } from './editor/components/SharePreview';
+import { SheetList } from './editor/components/SheetList';
+import { ArrowLink } from './editor/components/ArrowLink';
+import { CheckList } from './editor/components/CheckList';
+import { FieldGroup } from './editor/components/FieldGroup';
+import { IconPicker } from './editor/components/IconPicker';
+import { MultiChoice } from './editor/components/MultiChoice';
+import { SheetBody } from './editor/components/SheetBody';
+import { SheetLink } from './editor/components/SheetLink';
+import { ShownValue } from './editor/components/ShownValue';
+import { subListClass } from './editor/components/subListClass';
+import { NewChoice } from './editor/components/NewChoice';
+import { FormColumns } from './editor/components/FormColumns';
+import { ChoiceListItem } from './editor/components/ChoiceListItem';
+import { ColorField } from './editor/components/color-picker/ColorField';
+import { PhoneField } from './editor/components/PhoneField';
+import { LeadingToken } from './editor/components/LeadingToken';
+import { Option } from './editor/components/Option';
+import { PageFrame } from './editor/components/PageFrame';
+import { Preview } from './editor/components/Preview';
+import { Select } from './editor/components/Select';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetActions } from './editor/components/SheetActions';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { ColorTiles } from './editor/components/color-picker/ColorTiles';
+import { ColorWheel } from './editor/components/color-picker/ColorWheel';
+import { ColorsPreview } from './editor/components/color-picker/ColorsPreview';
+import { IconSwatches } from './editor/components/IconSwatches';
+import { MenuRow } from './editor/components/MenuRow';
+import { SectionPane } from './editor/components/SectionPane';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';

@@ -1,20 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './editor/shell/Screen';
-import {
-  Choice,
-  Filters,
-  Group,
-  segmentedListClass,
-  listClass,
-  SupportingText,
-  Preview,
-  SearchRow,
-  BottomSheet,
-  SheetTitle,
-  SheetBody,
-  EmptyNote,
-  useAtLeast,
-} from './ui';
+import { Choice, Filters, Group, segmentedListClass, listClass, SupportingText, SearchRow, EmptyNote } from './ui';
+import { Preview } from './editor/components/Preview';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { SheetBody } from './editor/components/SheetBody';
+import { useAtLeast } from './editor/hooks/useAtLeast';
 import Chip from '@theme/ui/Chip';
 import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './editor/data/save/github';

@@ -1,6 +1,8 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import Screen from './editor/shell/Screen';
-import { ArrowLink, EmptyNote, MenuRow, Notice, ProblemNote, SupportingText } from './ui';
+import { ArrowLink } from './editor/components/ArrowLink';
+import { EmptyNote, Notice, ProblemNote, SupportingText } from './ui';
+import { MenuRow } from './editor/components/MenuRow';
 import Switch from '@theme/ui/Switch';
 import { DRAFTS } from '../lib/versions.mjs';
 import { ConflictError, type RepoFile } from './editor/data/save/github';

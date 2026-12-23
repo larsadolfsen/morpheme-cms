@@ -1,6 +1,6 @@
 import { FieldList } from './fields';
 import type { Field } from './schema';
-import { Option } from './ui';
+import { Option } from './editor/components/Option';
 import { SiteList } from './themeUi';
 import { SECTION_COLORS } from '../lib/section-marker.mjs';
 import { t } from './i18n';

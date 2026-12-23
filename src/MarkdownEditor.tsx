@@ -56,7 +56,7 @@ import Toolbar from '@theme/ui/Toolbar';
 import Button from '@theme/ui/Button';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
-import { atLeastNow } from './ui';
+import { atLeastNow } from './editor/components/atLeastNow';
 import { ariaShortcut, shortcutText } from './editor/shell/shortcuts';
 import { editsInPanel, liveSheet } from './editor/shell/sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';

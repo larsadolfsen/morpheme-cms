@@ -9,7 +9,7 @@ import {
   timePickerTexts,
 } from '../../../themeUi';
 import { Example, Part } from '../../../PartsShown';
-import { Preview } from '../../../ui';
+import { Preview } from '../../components/Preview';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { t } from '../../../i18n';

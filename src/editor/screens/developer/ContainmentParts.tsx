@@ -3,7 +3,7 @@ import { SiteBottomSheet, SiteButton, SiteCard, SiteCarousel, SiteCheckbox, Site
 import ModalSheetSample from '../../../ModalSheetSample';
 import FullScreenDialogSample from '../../../FullScreenDialogSample';
 import { named, Part } from '../../../PartsShown';
-import { Preview } from '../../../ui';
+import { Preview } from '../../components/Preview';
 import { exampleImage } from './examples';
 import { t } from '../../../i18n';
 

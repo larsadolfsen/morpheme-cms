@@ -3,7 +3,7 @@ import Screen from './editor/shell/Screen';
 import { PartGroup, Part, PartsShown } from './PartsShown';
 import { CoverageSummary } from './CoverageSummary';
 import { ComponentGallery, galleryGroups } from './ComponentGallery';
-import { Preview } from './ui';
+import { Preview } from './editor/components/Preview';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { apps, preview, siteBlocks, standardTypes } from './editor/data/blocks/registry';
 import { exampleImage, exampleData, kindExample } from './editor/screens/developer/examples';

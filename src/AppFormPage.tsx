@@ -10,7 +10,7 @@ import type { RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import type { SiteApp } from './apps';
 import type { Back } from './editor/shell/Screen';
-import type { TabChoice } from './ui';
+import type { TabChoice } from './editor/components/TabChoice';
 import { appHref, settingsHome, settingsRoute } from './AppList';
 import { SETTINGS_KEY } from '../lib/appRoute.mjs';
 

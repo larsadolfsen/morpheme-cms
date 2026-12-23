@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { SiteAppBar } from '../../themeUi';
-import { useScrollClearance } from '../../ui';
+import { useScrollClearance } from '../hooks/useScrollClearance';
 import type { TopAppBarProgress, TopAppBarScrollBehavior } from '@theme/ui/TopAppBar';
 
 export function ScreenAppBar({

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Screen from './editor/shell/Screen';
-import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass, type TabChoice } from './ui';
+import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass } from './ui';
+import type { TabChoice } from './editor/components/TabChoice';
 import Button from '@theme/ui/Button';
 import { pagesWith } from './BlockSettings';
 import { ConflictError, type Change, type RepoFile } from './editor/data/save/github';

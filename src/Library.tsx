@@ -35,22 +35,11 @@ import { viewOfSaved } from './editor/data/save/savedView.mjs';
 import { ConflictError, type RepoFile, type Viewer } from './editor/data/save/github';
 import { AccountRow } from './AccountRow';
 import Screen from './editor/shell/Screen';
-import {
-  Choice,
-  Filters,
-  ChoiceListItem,
-  Group,
-  segmentedListClass,
-  SearchRow,
-  useKept,
-  CheckList,
-  scoreOf,
-  EmptyNote,
-  ChoiceRow,
-  ColorSwatches,
-  IconSwatches,
-  useAtLeast,
-} from './ui';
+import { Choice, Filters, Group, segmentedListClass, SearchRow, useKept, scoreOf, EmptyNote, ChoiceRow, ColorSwatches } from './ui';
+import { ChoiceListItem } from './editor/components/ChoiceListItem';
+import { CheckList } from './editor/components/CheckList';
+import { IconSwatches } from './editor/components/IconSwatches';
+import { useAtLeast } from './editor/hooks/useAtLeast';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';

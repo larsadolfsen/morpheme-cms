@@ -17,7 +17,7 @@ import {
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { Svg } from '../../../icon';
 import { Example as Group, named, Part } from '../../../PartsShown';
-import { Preview } from '../../../ui';
+import { Preview } from '../../components/Preview';
 import { t } from '../../../i18n';
 
 const say = t.parts.screens.communication;

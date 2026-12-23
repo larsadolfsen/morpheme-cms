@@ -1,6 +1,6 @@
 import { Example, Part, PartGroup, PartSub } from './PartsShown';
 import FrameParts from './editor/shell/FrameParts';
-import { Preview } from './ui';
+import { Preview } from './editor/components/Preview';
 import {
   SiteButton,
   SiteAvatar,

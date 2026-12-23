@@ -14,9 +14,7 @@ test('no sheet draws its rows with optionClass or the menu item class', () => {
 });
 
 test('Option is a ListItem', () => {
-  const ui = readFileSync(new URL('ui.tsx', dir), 'utf8');
-  const start = ui.indexOf('export function Option(');
-  const option = ui.slice(start, ui.indexOf('\nexport ', start + 1));
+  const option = readFileSync(new URL('editor/components/Option.tsx', dir), 'utf8');
   assert.match(option, /<ListItem\b/);
   assert.doesNotMatch(option, /<button\b/);
 });

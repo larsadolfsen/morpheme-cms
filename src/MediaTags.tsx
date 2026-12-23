@@ -8,7 +8,8 @@ import { recordFor, recordsIn, writeRecords, type StoredRecord } from './fileRec
 import { setTags } from './fileTags.mjs';
 import type { RepoFile } from './editor/data/save/github';
 import { siteT, t } from './i18n';
-import { MultiChoice, SheetLink } from './ui';
+import { MultiChoice } from './editor/components/MultiChoice';
+import { SheetLink } from './editor/components/SheetLink';
 
 const fileName = (src: string) => src.split('/').pop() ?? '';
 

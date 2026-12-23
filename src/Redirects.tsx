@@ -3,20 +3,11 @@ import { addressOf, escape, REDIRECTS } from './editor/data/lists/addresses';
 import { ask } from './ask';
 import { CreateFab } from './editor/components/CreateFab';
 import Screen from './editor/shell/Screen';
-import {
-  Choice,
-  Group,
-  listClass,
-  SupportingText,
-  SearchRow,
-  useKept,
-  BottomSheet,
-  SheetTitle,
-  EmptyNote,
-  SheetBody,
-  ProblemNote,
-  atLeastNow,
-} from './ui';
+import { Choice, Group, listClass, SupportingText, SearchRow, useKept, EmptyNote, ProblemNote } from './ui';
+import { BottomSheet } from './editor/components/BottomSheet';
+import { SheetTitle } from './editor/components/SheetTitle';
+import { SheetBody } from './editor/components/SheetBody';
+import { atLeastNow } from './editor/components/atLeastNow';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Chip from '@theme/ui/Chip';

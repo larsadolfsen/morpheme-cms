@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
-import { DateTimeField } from './ui';
+import { DateTimeField } from './editor/components/DateTimeField';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { SiteDialog, siteDialogModalClass } from './themeUi';

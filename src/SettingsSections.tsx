@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
-import { FoldSection, FormColumns, type NavigationItem, SectionPane, SheetList, useAtLeast } from './ui';
+import { FoldSection } from './editor/components/FoldSection';
+import { FormColumns } from './editor/components/FormColumns';
+import type { NavigationItem } from './editor/components/NavigationItem';
+import { SectionPane } from './editor/components/SectionPane';
+import { SheetList } from './editor/components/SheetList';
+import { useAtLeast } from './editor/hooks/useAtLeast';
 import { useFormSections } from './formSections';
 import { t } from './i18n';
 import { ListItem } from '@theme/ui/List';
