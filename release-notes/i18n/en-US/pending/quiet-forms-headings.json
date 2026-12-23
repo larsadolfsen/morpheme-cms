@@ -1,0 +1,6 @@
+{
+  "id": "quiet-forms-headings",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Headings above groups of fields in the editor have the regular heading weight"
+}
