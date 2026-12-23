@@ -32,13 +32,15 @@ export function coreBlocksPage() {
 
 /**
  * What the temporary copy needs besides the page: the demo's images the page shows and the demo's Library entries for them (their alt
- * texts), for what the site does not have. Library entries are given by name, so one the site has is not replaced.
+ * texts), for what the site does not have, and the demo's header, whose phone button and breakpoints the header checks read. Library
+ * entries are given by name, so one the site has is not replaced.
  * @param {string} root the site's root
  * @returns {{ files: Record<string, string>, copies: { from: string, to: string }[] }}
  */
 export function coreTestSite(root) {
   const library = here('../demo/src/data/files');
-  const files = { [CORE_PAGE_FILE]: coreBlocksPage() };
+  const header = 'src/data/header.json';
+  const files = { [CORE_PAGE_FILE]: coreBlocksPage(), [header]: readFileSync(here(`../demo/${header}`), 'utf8') };
   for (const name of existsSync(library) ? readdirSync(library) : [])
     if (!existsSync(`${root}/src/data/files/${name}`)) files[`src/data/files/${name}`] = readFileSync(`${library}/${name}`, 'utf8');
   const saturn = 'src/content/pages/carousel-saturn.md';
