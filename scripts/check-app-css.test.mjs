@@ -67,6 +67,7 @@ test("an app's own color, type, shape, spacing, elevation or motion value is ref
     'font-family: Georgia, serif',
     'border-radius: 12px',
     'padding: 0 1rem',
+    'padding: 2ic',
     'box-shadow: 0 1px 2px var(--mo-sys-color-shadow)',
     'transition: opacity 200ms',
     'animation-timing-function: ease-in',

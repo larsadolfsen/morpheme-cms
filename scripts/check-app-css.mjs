@@ -34,8 +34,7 @@ const NAMED_COLORS = new Set(
   slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow
   yellowgreen`.split(/\s+/),
 );
-const LENGTH =
-  /(?<![\w.-])[-+]?(\d*\.?\d+)(?:px|r?em|pt|pc|cm|mm|in|q|ch|r?ex|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))(?![\w-])/gi;
+const LENGTH = /(?<![\w.#-])[-+]?(\d*\.?\d+)(?!(?:fr|m?s|deg|g?rad|turn|x|dpi|dpcm|dppx)(?![a-z]))[a-z]+/gi;
 const TIME = /(?<![\w.-])[-+]?(\d*\.?\d+)m?s(?![\w-])/gi;
 const NUMBER = /(?<![\w.-])[-+]?(\d*\.?\d+)(?![\w.%])/g;
 const EASING = /(?<![\w-])(ease(-in)?(-out)?(?![\w-])|(cubic-bezier|linear|steps)\()/i;
@@ -54,38 +53,33 @@ function ownValue(prop, value, readers, seen = new Set()) {
   const token = TOKEN.test(prop);
   if (TYPE_PROP.test(name) || (token && TYPE_TOKEN.test(name))) return bare.replace(TYPE_FREE, '') ? 'type' : null;
   const text = bare.replace(STRING, '').replace(/url\([^)]*\)/gi, '');
-  const words = text.toLowerCase().match(/(?<![\w-])[a-z]+(?![\w-])/g) ?? [];
-  if (COLOR.test(text) || (COLOR_PROP.test(name) && words.some((w) => NAMED_COLORS.has(w)))) return 'color';
+  const named = () => (text.toLowerCase().match(/(?<![\w-])[a-z]+(?![\w-])/g) ?? []).some((w) => NAMED_COLORS.has(w));
+  if (COLOR.test(text) || (COLOR_PROP.test(name) && named())) return 'color';
   if (name.startsWith('--') && !token) {
     if (seen.has(prop)) return null;
     seen.add(prop);
-    return [...(readers.get(prop) ?? [])].map((reader) => ownValue(reader, value, readers, seen)).find(Boolean) ?? null;
+    for (const reader of readers.get(prop) ?? []) {
+      const kind = ownValue(reader, value, readers, seen);
+      if (kind) return kind;
+    }
+    return null;
   }
   const length = nonZero(LENGTH, text);
   if (SHAPE_PROP.test(name)) return length ? 'shape' : null;
   if (SPACING_PROP.test(name)) return length ? 'spacing' : null;
   if (/shadow$/.test(name) || text.includes('drop-shadow(')) return length ? 'elevation' : null;
   const motion = nonZero(TIME, text) || EASING.test(text);
-  if (MOTION_PROP.test(name)) return motion ? 'motion' : null;
-  if (!token) return null;
-  if (motion) return 'motion';
-  return length || nonZero(NUMBER, text) ? 'design' : null;
+  if (motion && (token || MOTION_PROP.test(name))) return 'motion';
+  return token && (length || nonZero(NUMBER, text)) ? 'design' : null;
 }
 
-/** Which properties read each custom property, over all of an app's CSS. @param {string[]} cssTexts */
-function readersOf(cssTexts) {
+/** Which properties read each custom property, over all of an app's CSS. @param {import('postcss').Root[]} trees */
+function readersOf(trees) {
   const readers = new Map();
-  for (const css of cssTexts) {
-    let tree;
-    try {
-      tree = postcss.parse(css);
-    } catch {
-      continue;
-    }
+  for (const tree of trees)
     tree.walkDecls((decl) => {
       for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/g)) readers.set(name, (readers.get(name) ?? new Set()).add(decl.prop));
     });
-  }
   return readers;
 }
 
@@ -110,19 +104,20 @@ export function reportApp(folder, id, cmsNames = new Set()) {
     id,
     cmsNames,
   );
-  const readers = readersOf(texts.map(([, t]) => t));
   const refused = [];
   const values = [];
   const limits = [];
-  for (const [file, text, tag] of texts) {
-    const rel = relative(folder, file);
-    let tree;
+  const trees = texts.flatMap(([file, text, tag]) => {
     try {
-      tree = postcss.parse(text);
+      return [[file, postcss.parse(text), tag]];
     } catch (e) {
-      limits.push(`${rel}: does not parse (${e.reason ?? e.message})`);
-      continue;
+      limits.push(`${relative(folder, file)}: does not parse (${e.reason ?? e.message})`);
+      return [];
     }
+  });
+  const readers = readersOf(trees.map(([, tree]) => tree));
+  for (const [file, tree, tag] of trees) {
+    const rel = relative(folder, file);
     tree.walkRules((rule) => {
       if (rule.selectors.some((s) => PAGE_RULE.test(s))) refused.push(`${rel}:${rule.source?.start?.line}: a rule on ${rule.selector}`);
       if (/\[\s*data-mo-app/.test(rule.selector)) refused.push(`${rel}:${rule.source?.start?.line}: an attribute selector on data-mo-app`);
@@ -131,8 +126,10 @@ export function reportApp(folder, id, cmsNames = new Set()) {
       if (decl.parent?.type === 'atrule' && decl.parent.name === 'font-face') return;
       const registered = decl.prop === 'initial-value' && decl.parent?.type === 'atrule' && decl.parent.name === 'property';
       const kind = ownValue(registered ? decl.parent.params.trim() : decl.prop, decl.value, readers);
-      const value = decl.value.replace(/\s+/g, ' ');
-      if (kind) values.push(`${rel}:${decl.source?.start?.line}: ${decl.prop}: ${value} sets the app's own ${kind} value`);
+      if (kind)
+        values.push(
+          `${rel}:${decl.source?.start?.line}: ${decl.prop}: ${decl.value.replace(/\s+/g, ' ')} sets the app's own ${kind} value`,
+        );
     });
     if (file.endsWith('.astro'))
       limits.push(`${rel}: a ${tag} block is not scoped by the build (only .css files are): move it to a .css file.`);
