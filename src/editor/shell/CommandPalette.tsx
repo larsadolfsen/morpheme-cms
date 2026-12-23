@@ -18,7 +18,7 @@ import { blockCtx } from '../../blockActionList';
 import { watchBlockActions } from '../../blockActions';
 import { editorCtx, useEditorCtx } from './editorCtx';
 import { childrenOf } from './menuChildren';
-import { partOf } from '../../Library';
+import { partOf } from '../screens/settings/parts';
 import { filesOf, mediaOf } from '../../Media';
 import { kindOf } from '../blocks/preview/FileView';
 import { publicPath, shownAt } from '../../images';

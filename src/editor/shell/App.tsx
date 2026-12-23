@@ -102,26 +102,23 @@ import SideColumn from '../../SideColumn';
 import HeaderSettings from '../../HeaderSettings';
 import FooterSettings from '../../FooterSettings';
 import { apps, notOffered } from '../data/blocks/registry';
-import {
-  Account,
-  Blocks,
-  Company,
-  SETTINGS_ROUTE,
-  SettingsScreen,
-  List,
-  Lists,
-  PartsHome,
-  PartsScreen,
-  Seo,
-  Start,
-  Theme,
-  ThemePage,
-  Themes,
-  IconPacks,
-  MotionSchemes,
-  StyleIcons,
-  motionOf,
-} from '../../Library';
+import { Account } from '../screens/settings/Account';
+import { Blocks } from '../screens/lists/Blocks';
+import { Company } from '../screens/settings/Company';
+import { SETTINGS_ROUTE, SettingsScreen } from '../screens/settings/SettingsScreen';
+import { List } from '../screens/lists/List';
+import { Lists } from '../screens/lists/Lists';
+import { PartsHome } from '../screens/settings/PartsHome';
+import { PartsScreen } from '../screens/settings/PartsScreen';
+import { Seo } from '../screens/lists/Seo';
+import { Start } from '../screens/home/Start';
+import { Theme } from '../screens/style/Theme';
+import { ThemePage } from '../screens/style/ThemePage';
+import { Themes } from '../screens/style/Themes';
+import { IconPacks } from '../screens/style/IconPacks';
+import { MotionSchemes } from '../screens/style/MotionSchemes';
+import { StyleIcons } from '../screens/style/StyleIcons';
+import { motionOf } from '../screens/style/motionOf';
 import {
   appearance,
   asWritten,

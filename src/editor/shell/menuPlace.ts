@@ -3,7 +3,7 @@ import { currentPlace, menuTree } from '../../../lib/menu.mjs';
 import { STORE_ROUTE } from '../../store';
 import { collectionOf } from '../../schema';
 import { collectionsFor, groups, lists, partScreens, settings } from '../data/settings/site';
-import { partOf } from '../../Library';
+import { partOf } from '../screens/settings/parts';
 import { childrenOf } from './menuChildren';
 import type { RepoFile } from '../data/save/github';
 

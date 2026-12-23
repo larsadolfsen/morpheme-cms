@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const list = read('./List.tsx');
-const library = read('../../src/Library.tsx');
+const library = read('../../src/editor/screens/lists/List.tsx') + read('../../src/editor/screens/lists/TreeRows.tsx');
 
 test('ListItem counts a blank or non-breaking supporting text as no line', () => {
   assert.match(list, /const shown = \(v: ReactNode\) => .*v\.trim\(\) === ''/, 'shown() does not treat a blank text as none');
@@ -17,7 +17,7 @@ test('ListItem counts a blank or non-breaking supporting text as no line', () =>
 });
 
 test('the pages list reserves no second line with a non-breaking space', () => {
-  assert.doesNotMatch(library, /['"`]\\u00a0['"`]/, 'Library.tsx fills a row with a non-breaking space to keep its height');
+  assert.doesNotMatch(library, /['"`]\\u00a0['"`]/, 'List.tsx fills a row with a non-breaking space to keep its height');
   assert.match(
     library,
     /if \(!address && !status && !line\) return undefined;/,
