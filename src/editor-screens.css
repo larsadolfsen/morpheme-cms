@@ -299,7 +299,7 @@
     }
   }
   .mo-editor-screen-title-plain {
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
   }
   .mo-editor-screen-status {
     color: var(--mo-sys-color-on-surface-variant);
@@ -413,8 +413,8 @@
     }
   }
   .mo-editor-screen-status-line {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-sys-color-on-surface-variant);
   }
   .mo-editor-screen-title-actions {

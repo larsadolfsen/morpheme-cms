@@ -1,19 +1,5 @@
 {
   "src/editor-forms.css": ["font-size: 20px", "line-height: 26px", "line-height: 22px", "font-weight: 700"],
-  "src/editor-screens.css": ["font-weight: 500", "font-size: 0.875rem", "line-height: 1.25rem"],
-  "src/editor-ui.css": [
-    "font-weight: 500",
-    "font-weight: 500",
-    "font-weight: 500",
-    "font-weight: 500",
-    "font-weight: 500",
-    "font-weight: 600",
-    "font-size: var(--mo-comp-top-app-bar-small-headline-font-size, var(--mo-sys-typescale-title-large-size))",
-    "font-weight: var(--mo-comp-top-app-bar-headline-weight, var(--mo-sys-typescale-title-large-weight))",
-    "letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing, var(--mo-sys-typescale-title-large-tracking))",
-    "font-size: 150%",
-    "line-height: 1"
-  ],
   "theme/styles/base.css": ["font-weight: 500", "font-weight: 500", "font-weight: 500"],
   "theme/styles/blocks/buttons-links.css": ["font-weight: 500", "font-weight: 500"],
   "theme/styles/blocks/carousel.css": ["font-weight: 500"],
