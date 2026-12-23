@@ -35,7 +35,7 @@ test('the setting is on when a block has none, and its texts are in both languag
 
 test('the theme draws the setting as data-columns="one" on the list, and the CSS keys on it', () => {
   const theme = '../../theme';
-  for (const f of ['blocks/list/Rows.tsx', 'blocks/expand/Accordion.tsx', 'blocks/posts/View.tsx'])
+  for (const f of ['blocks/list/View.tsx', 'blocks/expand/View.tsx', 'blocks/posts/View.tsx'])
     assert.match(read(`${theme}/${f}`), /data-columns=\{/, `${f} does not draw data-columns`);
   const css = read(`${theme}/styles/blocks/text-section.css`);
   assert.match(css, /\[data-columns='one'\]/);
@@ -48,8 +48,12 @@ test('Cards has the setting Items per row (columnSpan), the view carries it, and
   const span = read('./columnSpan.ts');
   assert.match(span, /options: \[\s*\{ label: '1', value: '4' \},\s*\{ label: '2', value: '2' \}/);
   const theme = '../../theme';
-  const cards = read(`${theme}/blocks/cards/LinkCards.tsx`);
-  assert.match(cards, /span min\(\$\{span\}, var\(--mo-comp-grid-columns, 4\)\)/, 'never wider than the grid');
+  const cards = read(`${theme}/blocks/cards/View.tsx`);
+  assert.match(
+    read(`${theme}/blocks/CardMedia.tsx`),
+    /span min\(\$\{span\}, var\(--mo-comp-grid-columns, 4\)\)/,
+    'never wider than the grid',
+  );
   assert.match(cards, /columnSpanStyle\(columnSpan\)/);
   const css = read(`${theme}/styles/cards.css`);
   assert.match(

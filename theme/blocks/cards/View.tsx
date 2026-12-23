@@ -1,11 +1,16 @@
-import LinkCards from '@theme/blocks/cards/LinkCards';
 import Button from '@theme/ui/Button';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Lightbox from '@theme/ui/Lightbox';
 import { siteT } from '@morphemecms/cms/src/i18n';
-import type { CardsView } from '@morphemecms/cms/src/standard/cards/view';
+import type { CardsView, LinkCard } from '@morphemecms/cms/src/standard/cards/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
+import Card, { type CardKind, CardMedia as MediaBox, cardKinds } from '@theme/ui/Card';
+import ImageFrame from '@theme/ui/ImageFrame';
+import { columnSpanStyle, cutStyle, sizes } from '@theme/blocks/CardMedia';
+import Video from '@theme/blocks/video/View';
+import { Svg } from '@morphemecms/cms/src/icon';
+import Buttons from '@theme/blocks/Buttons';
 
 export default function Cards({ view }: { view: CardsView }) {
   const say = siteT.blocks.cards;
@@ -59,5 +64,98 @@ export default function Cards({ view }: { view: CardsView }) {
         />
       )}
     </div>
+  );
+}
+
+function mediaOf(card: LinkCard, kind: CardKind) {
+  if (card.media === 'image' && card.image) {
+    const [w, h] = card.ratio ? card.ratio.split(':').map(Number) : [3, 2];
+    return (
+      <MediaBox kind={kind} ratio={w && h ? w / h : 3 / 2}>
+        <ImageFrame
+          width={card.image.width}
+          height={card.image.height}
+          sized={card.image.crop ? false : undefined}
+          style={card.image.crop ? { blockSize: '100%' } : undefined}
+        >
+          <img
+            data-mo-hero={card.href ? '' : undefined}
+            style={card.image.crop ? cutStyle(card.image.crop) : undefined}
+            src={card.image.src}
+            srcSet={card.image.srcset}
+            sizes={card.image.srcset ? sizes : undefined}
+            width={card.image.width}
+            height={card.image.height}
+            alt={card.image.alt ?? ''}
+            loading="lazy"
+            decoding="async"
+          />
+        </ImageFrame>
+      </MediaBox>
+    );
+  }
+  if (card.media === 'video' && card.video) return <Video view={card.video} />;
+  return undefined;
+}
+
+function LinkCards({
+  items,
+  more,
+  opens,
+  design,
+  color,
+  columnSpan,
+  className,
+}: {
+  items: LinkCard[];
+  more: string;
+  opens: CardsView['opens'];
+  design?: string;
+  color?: string;
+  columnSpan?: number;
+  className?: string;
+}) {
+  const say = siteT.blocks.cards;
+  const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
+  const colored = type === 'filled' && color ? `mo-block-cards__${color} mo-is-colored` : undefined;
+  const cardOf = (card: LinkCard) => {
+    const parts = {
+      kind: type,
+      className: 'mo-block-cards__card',
+      media: mediaOf(card, type),
+      icon:
+        card.media === 'icon' && card.icon ? (
+          <Svg name={card.icon} size={24} className="mo-block-cards__card-icon" iconColor={card.iconColor} />
+        ) : undefined,
+      headline: card.title,
+      subhead: card.subhead || undefined,
+      supporting: card.text || card.caption || undefined,
+    };
+    if (card.imageOnly && card.image) {
+      const label = card.image.alt || card.title ? undefined : card.caption || say.imageName;
+      if (card.href) return <Card {...parts} href={card.href} aria-label={label} />;
+      if (opens === 'lightbox') return <Card {...parts} href={card.image.src} aria-label={label} data-image="" />;
+      return <Card {...parts} />;
+    }
+    return card.href ? (
+      <Card {...parts} href={card.href}>
+        <span className="mo-block-cards__card-more">
+          {more}
+          <Svg name="arrow_forward" size={18} className="mo-block-cards__card-arrow" />
+        </span>
+      </Card>
+    ) : (
+      <Card {...parts} actions={card.buttons.length > 0 ? <Buttons buttons={card.buttons} /> : undefined} divider={card.divider} />
+    );
+  };
+  const span = columnSpanStyle(columnSpan);
+  return (
+    <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}>
+      {items.map((card, i) => (
+        <li key={i} style={span} data-caption={card.caption} data-keywords={card.keywords && JSON.stringify(card.keywords)}>
+          {cardOf(card)}
+        </li>
+      ))}
+    </ul>
   );
 }

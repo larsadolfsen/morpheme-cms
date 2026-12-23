@@ -8,7 +8,7 @@ const ui = read('../styles/ui/list.css');
 const blocks = readdirSync(new URL('../styles/blocks/', import.meta.url))
   .map((f) => read(`../styles/blocks/${f}`))
   .join('\n');
-const accordion = read('../blocks/expand/Accordion.tsx');
+const accordion = read('../blocks/expand/View.tsx');
 const script = read('../blocks/expand/script.ts');
 
 test('every class of a folding item has a rule in list.css', () => {

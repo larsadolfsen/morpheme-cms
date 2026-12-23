@@ -1,5 +1,5 @@
 import { oneLine } from '../lib/one-line.mjs';
-import { rectangle } from './standard/table/rows.mjs';
+import { rectangle } from './standard/table/logic.mjs';
 import { stripAll } from '../lib/stripAll.mjs';
 
 /** @typedef {Record<string, unknown>} Row */

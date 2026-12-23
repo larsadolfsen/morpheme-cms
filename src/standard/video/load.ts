@@ -2,7 +2,7 @@ import { facadeOf } from '../../../lib/video.mjs';
 import { videoOf } from '../../../lib/video-id.mjs';
 import { imageOf } from '../load';
 import type { Load } from '../view';
-import { thumbnailAlt, thumbnailOf } from './thumbnail.mjs';
+import { thumbnailAlt, thumbnailOf } from './logic.mjs';
 import type { VideoView } from './view';
 
 export function facadeWithThumbnail(video: NonNullable<ReturnType<typeof videoOf>>, props: Record<string, any>, title?: string): VideoView {

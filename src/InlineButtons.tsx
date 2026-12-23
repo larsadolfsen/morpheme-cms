@@ -4,7 +4,7 @@ import { Icon } from './icon';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
 import InlineItems, { InlineIcon, InlineSlot } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
-import Buttons from '@theme/blocks/buttons/Buttons';
+import Buttons from '@theme/blocks/Buttons';
 import { buttonClass } from '@theme/ui/Button';
 import { buttonGroupClass } from '@theme/ui/ButtonGroup';
 import { buttonsOf } from './standard/buttons/view';

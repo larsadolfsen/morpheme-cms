@@ -14,7 +14,7 @@ import shared from './standard/carousel/shared';
 import { cardLayouts, layoutOf, ratioProp, shownItems, type CarouselItem, type CarouselItemProps } from './standard/carousel/view';
 import { CardMedia, cardKinds, type CardKind } from '@theme/ui/Card';
 import { ratioOf } from '@theme/blocks/carousel/View';
-import Buttons from '@theme/blocks/buttons/Buttons';
+import Buttons from '@theme/blocks/Buttons';
 import Divider from '@theme/ui/Divider';
 import Video from '@theme/blocks/video/View';
 import { Svg } from './icon';

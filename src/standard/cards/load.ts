@@ -4,7 +4,7 @@ import { imageOf } from '../load';
 import type { Load } from '../view';
 import { loadButtons } from '../buttons/load';
 import { columnSpanOf } from '../columnSpan';
-import { opensOf } from './opens.mjs';
+import { opensOf } from './logic.mjs';
 import shared from './shared';
 import { cardsOf, DEFAULT_RATIO, filterOf, ratioProp, type CardsView, type LinkCardProps } from './view';
 

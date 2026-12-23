@@ -5,7 +5,7 @@ import {
   isOtherFragment,
   matching,
   toggled,
-} from '@morphemecms/cms/src/standard/cards/filter.mjs';
+} from '@morphemecms/cms/src/standard/cards/logic.mjs';
 import { lightbox, type LightboxControls, type LightboxImage } from '@theme/ui/lightboxControl';
 
 const MAX_LINES = 2;

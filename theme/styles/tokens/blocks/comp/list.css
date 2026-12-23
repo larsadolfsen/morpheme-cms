@@ -1,6 +1,6 @@
 /* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
 
-/* "Questions and answers": rows that fold out, one open at a time (expand/Accordion.tsx). Its rows take the List - Expand kind's own padding, M3's 16 dp (Lists › Specs). */
+/* "Questions and answers": rows that fold out, one open at a time (expand/View.tsx). Its rows take the List - Expand kind's own padding, M3's 16 dp (Lists › Specs). */
 /* A list's row icon and arrow are the row heading's colour (the block's text, which a coloured section swaps to its on-colour), as the
      section's other text is; only the supporting line stays the quieter --mo-comp-block-muted. A row icon with its own colour (below) keeps it. */
 @layer components {
@@ -26,7 +26,7 @@
   }
 }
 /* ---- "Checklist" ---- */
-/* "Checklist" (checklist/Checks.tsx): a list without dividers (.mo-list in
+/* "Checklist" (checklist/View.tsx): a list without dividers (.mo-list in
      ui.css), a check before each line; with six or more, two columns where there is room for 16rem
      each, never more. Nothing in it is tapped, so it is spaced as a bulleted or numbered list in the text (half a
      line between its lines, not the height of a list item one taps); its rows have the list's own 16 dp of side room (M3 Lists › Specs). */

@@ -13,3 +13,8 @@ test('the row link is the plain text, with no {topic} or heading in it', () => {
     assert.ok(m && m[1] && !m[1].includes('{'), l);
   }
 });
+
+test("the row's `buttons` field has maxItems 1", () => {
+  const src = readFileSync(new URL('../rows/listParts.ts', import.meta.url), 'utf8');
+  assert.match(src, /name: 'buttons',[\s\S]*?maxItems: 1,[\s\S]*?summary: 'label'/);
+});

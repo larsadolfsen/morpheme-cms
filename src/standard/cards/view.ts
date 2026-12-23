@@ -12,11 +12,10 @@ import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../video/view';
 import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import shared from './shared';
-import { cutOf, DEFAULT_RATIO, ratioProp } from './cut.mjs';
-import { keywordList, keywordsOf } from './filter.mjs';
-import { opensOf } from './opens.mjs';
+import { cutOf, DEFAULT_RATIO, opensOf, ratioProp } from './logic.mjs';
+import { keywordList, keywordsOf } from './logic.mjs';
 
-export { DEFAULT_RATIO, ratioProp } from './cut.mjs';
+export { DEFAULT_RATIO, ratioProp } from './logic.mjs';
 
 export type CardMedia = 'none' | 'icon' | 'image' | 'video';
 export type LinkCard = {

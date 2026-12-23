@@ -271,7 +271,7 @@ export const blockGroups: { title: string; parts: Part[] }[] = [
   .filter((g) => g.parts.length > 0);
 
 const standardLists = Object.values(
-  import.meta.glob<{ default: (say: typeof t) => OwnedList }>('../../../standard/*/list.ts', { eager: true }),
+  import.meta.glob<{ default: (say: typeof t) => OwnedList }>('../../../standard/ownedLists/*.ts', { eager: true }),
 ).map((m) => {
   const shown = m.default(t);
   written.set(shown, m.default(siteT));
