@@ -123,7 +123,7 @@
   }
   .mo-post-author__name {
     display: block;
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
   }
   .mo-post-author__role {
     display: block;

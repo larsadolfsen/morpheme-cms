@@ -76,11 +76,11 @@
   }
   .mo-block-accordion__answer strong {
     color: var(--mo-comp-block-text);
-    font-weight: 600;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
   }
   .mo-block-accordion__answer a {
     color: var(--mo-comp-block-accent);
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;

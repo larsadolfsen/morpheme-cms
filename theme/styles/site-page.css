@@ -129,7 +129,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
     color: var(--mo-sys-color-primary);
   }
   @media (width >= 37.5rem) {

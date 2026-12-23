@@ -294,7 +294,7 @@
     box-shadow: var(--mo-comp-card-shadow, 0 0 #0000);
     color: inherit;
     /* The same with a page (a link, as the site has links) and without one (not a link). */
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
     text-decoration: none;
     transition:
       border-color var(--mo-sys-motion-spring-default-effects),
@@ -394,7 +394,7 @@
     align-items: center;
     gap: 0.5rem;
     padding-top: var(--mo-comp-card-action-gap, 1rem);
-    font-weight: 500;
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
     color: var(--mo-comp-block-accent);
   }
   .mo-block-cards__card-arrow {
@@ -403,8 +403,8 @@
 
   .mo-block-cards__card-subhead {
     margin-top: var(--mo-comp-card-subhead-gap, 0.25rem);
-    font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem);
-    line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem);
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-comp-block-muted);
   }
   .mo-block-cards.mo-is-colored
