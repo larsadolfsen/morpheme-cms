@@ -21,7 +21,7 @@ A block is a pattern a person meets as one thing, and a [component](../../layers
 ## When to use it
 
 1. Use **HTML code** for a piece of another service's embed code that no other block shows
-2. Use [Video](../video/overview.md) for a video on YouTube or Vimeo, which loads no outside code before it plays
+2. Use [Media](../media/overview.md) for a video on YouTube or Vimeo, which loads no outside code before it plays
 
 ## Example
 

@@ -1,6 +1,6 @@
-# Image block
+# Media block
 
-The markup, classes, and tokens of the image block, and how to use and extend it in an app or a theme
+The markup, classes, and tokens of the media block, and how to use and extend it in an app or a theme
 
 ## Names
 
@@ -17,7 +17,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Read the block's `entryMode`. A `static` block has its entries in `itemListElement`. A `dynamic` block gets them from `source`
 2. Choose the component from `componentType` and draw each entry with the [Card](../../../components/card/code.md) component's markup
 3. Name the block for screen readers with the heading right above it, with `aria-labelledby`
-4. Apply its settings: `columnSpan`, `imageOpensIn`
+4. Apply its settings: `columnSpan`, `imageOpensIn`, `filterBy`, `breakpoints`
 
 ## Use it in a theme
 
@@ -29,26 +29,45 @@ A theme never styles a block. It sets the tokens of the components the block use
 
 ## Example
 
-An app places this block in a [template](../../apps.md#templates-from-an-app), in `templates/image.json`, so a writer can insert it with its text already in place:
+An app places this block in a [template](../../apps.md#templates-from-an-app), in `templates/media.json`, so a writer can insert it with its text already in place:
 
 ```json
 {
-  "name": "Image template",
-  "text": "## Image\n\n::block{#b2n5}",
+  "name": "Media template",
+  "text": "## Media\n\n::block{#m6a1}",
   "blocks": [
     {
       "@type": "ItemList",
-      "@id": "b2n5",
+      "@id": "m6a1",
       "componentType": "FilledCard",
+      "columnSpan": 2,
+      "imageOpensIn": "lightbox",
       "itemListElement": [
         {
           "@type": "ListItem",
-          "@id": "e5h8",
+          "@id": "m6a2",
           "position": 1,
           "item": {
             "@type": "ImageObject",
-            "@id": "m3q7z",
-            "caption": "A morning at the old harbor."
+            "@id": "m2k4",
+            "caption": "The harbor at dawn",
+            "keywords": [
+              "harbor"
+            ]
+          }
+        },
+        {
+          "@type": "ListItem",
+          "@id": "m6a3",
+          "position": 2,
+          "item": {
+            "@type": "VideoObject",
+            "@id": "v5n2",
+            "name": "How we bake the bread",
+            "embedUrl": "https://www.youtube.com/embed/abc123",
+            "thumbnailUrl": {
+              "@id": "m4t7"
+            }
           }
         }
       ]
