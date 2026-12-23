@@ -85,7 +85,7 @@ The three newest posts as a hero carousel, as JSON in the `data` column of its r
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Make a block dynamic](../../blocks.md#make-a-block-dynamic), for `entryMode`, `source`, and `filter`
 
 ## What's missing

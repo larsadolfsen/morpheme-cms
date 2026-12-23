@@ -82,7 +82,7 @@ Ten questions from an app's content type, as JSON in the `data` column of its ro
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Make a block dynamic](../../blocks.md#make-a-block-dynamic), for `entryMode`, `source`, and `filter`
 
 ## What's missing

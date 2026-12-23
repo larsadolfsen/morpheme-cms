@@ -31,7 +31,7 @@ The Cookie list block has no fields. The cookie policy on a page is a [Table](..
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 
 ## What's missing
 

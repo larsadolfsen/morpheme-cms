@@ -41,11 +41,12 @@ The block has no entries of its own. It reads the blog's posts, each a `BlogPost
 
 - The blog's posts, newest first or in random order
 - Which posts: every post, the posts with some tags, or posts a writer picked
+- When the block is dynamic, the same as an entries block over `/blog/`
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Make a block dynamic](../../blocks.md#make-a-block-dynamic), for `entryMode`, `source`, and `filter`
 
 ## What's missing

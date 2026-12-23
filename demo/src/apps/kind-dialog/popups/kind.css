@@ -3,7 +3,7 @@
   background-color: var(--mo-sys-color-tertiary-container);
 }
 .kind-note {
-  font-weight: 700;
+  font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
 }
 /* A probe: this rule is about the page's own paragraphs, and must not reach them. */
 p {

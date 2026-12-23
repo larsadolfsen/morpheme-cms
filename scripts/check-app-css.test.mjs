@@ -39,7 +39,7 @@ function appSite(apps) {
 }
 
 test('an app written to the scoped contract is refused for a rule on :root, html or body, with file and line', () => {
-  const root = appSite({ shop: { api: 8, css: '.mo-a { top: 0 }\n:root { --mo-gap: 1px }\nhtml { margin: 0 }' } });
+  const root = appSite({ shop: { api: 8, css: '.mo-a { top: 0 }\n:root { --mo-gap: var(--mo-ref-space-100) }\nhtml { margin: 0 }' } });
   const problems = siteProblems(root, new Set());
   assert.equal(problems.length, 2);
   assert.match(problems[0], /^src\/apps\/shop\/style\.css:2: a rule on :root/);
@@ -57,6 +57,57 @@ test('a private custom property in code and an attribute selector on data-mo-app
   const problems = siteProblems(root, new Set()).join('\n');
   assert.match(problems, /View\.tsx:1: a custom property in code/);
   assert.match(problems, /style\.css:2: an attribute selector on data-mo-app/);
+});
+
+test("an app's own color, type, shape, spacing, elevation or motion value is refused; tokens and layout values are not", () => {
+  const own = [
+    'color: #fff',
+    'border: 1px solid tomato',
+    'font-weight: 700',
+    'font-family: Georgia, serif',
+    'border-radius: 12px',
+    'padding: 0 1rem',
+    'padding: 2ic',
+    '--mo-comp-card-padding: 8px',
+    '--mo-comp-card-container-elevation: 3',
+    'box-shadow: 0 1px 2px var(--mo-sys-color-shadow)',
+    'transition: opacity 200ms',
+    'animation-timing-function: ease-in',
+    'margin-top: var(--mo-ref-space-100, 8px)',
+    '--mo-gap: 8px; padding: var(--mo-gap)',
+    '--mo-weight: 700; font-weight: var(--mo-weight)',
+    '--mo-time: 200ms; --mo-fade: var(--mo-time); transition-duration: var(--mo-fade)',
+    'font-size: 250%',
+    '-webkit-text-stroke: 1px red',
+    '--mo-sys-typescale-body-large-font: Georgia',
+    '--mo-comp-filled-card-container-color: oklch(0.5 0.1 200)',
+  ];
+  const free = [
+    'margin: 0 auto',
+    'width: 20rem',
+    'border-radius: 50%',
+    'grid-template-columns: repeat(3, 1fr)',
+    'aspect-ratio: 16 / 9',
+    'border: 1px solid var(--mo-sys-color-outline)',
+    'background: color-mix(in srgb, var(--mo-sys-color-primary) 8%, transparent)',
+    'font: inherit',
+    'font-weight: var(--mo-sys-typescale-emphasized-body-large-weight)',
+    'padding: calc(var(--mo-ref-space-100) * 2) 0px',
+    'box-shadow: var(--mo-sys-elevation-level1-shadow)',
+    'transition: opacity var(--mo-sys-motion-duration-short4) var(--mo-sys-motion-easing-standard)',
+    '--mo-gap: var(--mo-ref-space-100)',
+    '--mo-min: 16rem; width: var(--mo-min)',
+    '--mo-comp-grid-columns: 3',
+    '--mo-comp-theme-side-width: 24rem',
+    'background: rgb(from var(--mo-sys-color-primary) r g b / 50%)',
+    'white-space: nowrap',
+  ];
+  const css = [...own, ...free].map((d) => `.a { ${d} }`).join('\n');
+  const problems = siteProblems(appSite({ shop: { api: 8, css } }), new Set());
+  assert.deepEqual(
+    problems.map((p) => Number(p.match(/style\.css:(\d+)/)[1])),
+    own.map((_, i) => i + 1),
+  );
 });
 
 test('an app written to an older contract is not refused: it keeps its global CSS', () => {

@@ -1,0 +1,6 @@
+{
+  "id": "app-css-tokens",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Apps now have to take their colors, fonts, corners, spacing, shadows and motion from your theme, so a site with an app that sets its own no longer builds until that app is updated"
+}

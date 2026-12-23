@@ -69,7 +69,7 @@ A cards block, as JSON in the `data` column of its row:
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
-- [Blocks](../../blocks.md), for the kinds of blocks and the components that show their entries
+- [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Card](../../../components/card/overview.md), for how the component looks and when to use it
 - [Data model](../../data-model.md), for every field of a block and an entry
 - [Layers](../../layers.md), for how a block differs from a component
