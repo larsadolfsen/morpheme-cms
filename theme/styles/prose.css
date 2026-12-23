@@ -28,7 +28,6 @@
   /* Links and strong. */
   :where(.mo-prose) :where(a):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-links);
-    font-weight: 500;
     text-decoration: underline;
   }
   :where(.mo-prose) :where(strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
@@ -110,7 +109,6 @@
     margin-block-end: 1.6em;
     padding-inline-start: 1em;
     font-style: italic;
-    font-weight: 500;
   }
   :where(.mo-prose) :where(blockquote p:first-of-type):not(:where(.mo-is-not-prose, .mo-is-not-prose *)):before {
     content: open-quote;
@@ -124,9 +122,6 @@
     color: var(--mo-comp-prose-headings);
     margin-block-start: 0;
     margin-block-end: 0.888889em;
-    font-size: 2.25em;
-    font-weight: 800;
-    line-height: 1.11111;
   }
   :where(.mo-prose) :where(h1 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
@@ -136,9 +131,6 @@
     color: var(--mo-comp-prose-headings);
     margin-block-start: 2em;
     margin-block-end: 1em;
-    font-size: 1.5em;
-    font-weight: 700;
-    line-height: 1.33333;
   }
   :where(.mo-prose) :where(h2 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
@@ -148,9 +140,6 @@
     color: var(--mo-comp-prose-headings);
     margin-block-start: 1.6em;
     margin-block-end: 0.6em;
-    font-size: 1.25em;
-    font-weight: 600;
-    line-height: 1.6;
   }
   :where(.mo-prose) :where(h3 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
@@ -160,8 +149,6 @@
     color: var(--mo-comp-prose-headings);
     margin-block-start: 1.5em;
     margin-block-end: 0.5em;
-    font-weight: 600;
-    line-height: 1.5;
   }
   :where(.mo-prose) :where(h4 strong):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: inherit;
@@ -209,7 +196,6 @@
   :where(.mo-prose) :where(code):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-code);
     font-size: 0.875em;
-    font-weight: 600;
   }
   :where(.mo-prose) :where(code):not(:where(.mo-is-not-prose, .mo-is-not-prose *)):before,
   :where(.mo-prose) :where(code):not(:where(.mo-is-not-prose, .mo-is-not-prose *)):after {
