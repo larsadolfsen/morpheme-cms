@@ -2,7 +2,7 @@ import { ITEM_LIST_BLOCKS, fromItemList, toItemList } from '../../lib/itemList.m
 import { readDynamic } from '../../lib/dynamicBlock.mjs';
 
 type BuildModule = typeof import('../../lib/storage/buildGateway.mjs');
-export type Reading = Pick<ReturnType<BuildModule['buildGateway']>, 'get' | 'list'>;
+export type Reading = Record<string, (reader: any, query: any) => Promise<any>>;
 
 let gateway: ReturnType<BuildModule['buildGateway']> | undefined;
 
