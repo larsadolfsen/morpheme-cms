@@ -28,7 +28,7 @@ The gateway checks that the app declared `api.example-crm.com`, adds the app's `
 - Nothing calls out directly: not the CMS, not the editor, not the MCP server, and not an app
 - Permissions, secrets, logging, and rate limits are enforced in one place
 - Each contract always returns a fixed shape, so the CMS always gets what it needs
-- The gateway has two storage providers of its own, the database and GitHub, because the CMS needs one to work. Every other provider is an app that fills in a contract
+- The gateway has two storage providers of its own, the database and GitHub, because the CMS needs one to work. Every other provider is an app that fills in a contract. See [Write a provider](providers.md)
 - Runs in each site's own deployment, on any host. Morpheme runs only the Appstore
 
 ## One gateway, many contracts
@@ -41,7 +41,7 @@ A contract is the set of operations one kind of outside source must answer, and 
 | Media | `upload`, and `put`, `delete`, `list`, `address`, `transform` for the provider | A media provider app, for files | [Media providers](data.md#media-providers) |
 | Auth | `start`, `finish`, `signOut` | A sign-in app, for a provider that checks who a person is | [The auth contract](apps.md#the-auth-contract) |
 | Backup | `list`, `create`, `restore` | The host's app for its own restore points, and a destination app for each place exports go | [The backup contract](backups.md#the-backup-contract) |
-| Deploy | `preview`, `publish`, `discard` | A host app, for where the site's code runs | [The deploy contract](apps.md#the-deploy-contract) |
+| Deploy | `preview`, `publish`, `discard`, `update` | A host app, for where the site's code runs | [The deploy contract](apps.md#the-deploy-contract) |
 | Email | `send` | An email sender app, for a mail service | [An email sender](apps.md#an-email-sender) |
 | API | `fetch` | Nothing. It's the contract every other outside call goes through | [The API contract](#the-api-contract) |
 
