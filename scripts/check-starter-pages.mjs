@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { seedSql } from './database-seed.mjs';
 
@@ -80,8 +81,15 @@ export async function checkStarterPages(site, directory) {
       if (missing?.headers.has('cache-tag') || (control && control !== 'no-store'))
         problems.push(`${path} may be cached (${control ?? 'no cache header'}), and only a published page may be`);
     }
-    const raw = await live?.text();
-    if (raw?.includes('::block')) problems.push('/from-database/ shows a block line as text');
+    const home = await get('/');
+    for (const name of ['strict-transport-security', 'x-content-type-options', 'referrer-policy', 'x-frame-options', 'permissions-policy'])
+      if (!home?.headers.has(name) || live?.headers.get(name) !== home.headers.get(name))
+        problems.push(`/from-database/ does not have the ${name} header that / has`);
+    const raw = (await live?.text()) ?? '';
+    const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(raw)?.[1] ?? '';
+    if (!policy.includes("default-src 'self'") || !scriptHashes(raw).every((hash) => policy.includes(hash)))
+      problems.push('/from-database/ has no Content-Security-Policy that allows its own scripts');
+    if (raw.includes('::block')) problems.push('/from-database/ shows a block line as text');
     const css = join(site, 'dist', '_astro');
     const built = readdirSync(css)
       .filter((file) => file.endsWith('.css'))
