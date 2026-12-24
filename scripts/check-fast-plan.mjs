@@ -25,7 +25,7 @@ const STATIC = [
   { name: 'check:css-values', reads: /^(src|theme|demo|starter|scripts\/check-css-values)/ },
   {
     name: 'check:type-scale',
-    reads: /^(src|theme|pages|defaults|demo|starter|site|lib|scripts\/(check-type-scale|allowed|type-scale\.known|m3-tokens\/))/,
+    reads: /^(src|theme|pages|defaults|demo|starter|site|lib|scripts\/(check-type-scale|allowed|m3-tokens\/))/,
   },
   { name: 'check:token-registry', reads: /^(theme\/styles\/tokens|scripts\/gen-token-registry\.mjs)/ },
   {
