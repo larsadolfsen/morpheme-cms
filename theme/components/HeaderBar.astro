@@ -4,7 +4,7 @@ import Icon from '@theme/components/Icon.astro';
 import MobileMenu from '@theme/components/MobileMenu.tsx';
 import Logo from '@theme/components/Logo.astro';
 import Container from '@theme/components/Container.astro';
-import TopAppBar, { type TopAppBarKind } from '@theme/ui/TopAppBar';
+import AppBar, { type AppBarKind } from '@theme/ui/AppBar';
 import SearchBlock from '@theme/components/SearchBlock';
 import { menuClass, menuItemClass } from '@theme/ui/Menu';
 import { headerMenuClass } from '@theme/components/headerParts';
@@ -22,7 +22,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 const markdown = await createMarkdownProcessor();
 const render = async (text: string) => (text.trim() ? (await markdown.render(text)).code : '');
 const [searchHtml, actions] = await Promise.all([render(headerParts.search), render(headerParts.actions)]);
-const kinds: Record<string, TopAppBarKind> = {
+const kinds: Record<string, AppBarKind> = {
   MediumFlexibleAppBar: 'medium-flexible',
   LargeFlexibleAppBar: 'large-flexible',
   SearchAppBar: 'search',
@@ -46,7 +46,7 @@ const menuProps = {
 };
 ---
 
-<TopAppBar
+<AppBar
   data-header
   data-editor="header"
   data-from={many ? bar.from : undefined}
@@ -170,4 +170,4 @@ const menuProps = {
       )}
     </Container>
   )}
-</TopAppBar>
+</AppBar>

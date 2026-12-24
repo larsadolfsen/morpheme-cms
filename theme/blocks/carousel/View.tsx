@@ -10,7 +10,7 @@ import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui
 import Carousel from '@theme/ui/Carousel';
 import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
-import TopAppBar from '@theme/ui/TopAppBar';
+import AppBar from '@theme/ui/AppBar';
 import Lightbox from '@theme/ui/Lightbox';
 import ImageFrame from '@theme/ui/ImageFrame';
 
@@ -182,7 +182,7 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
         .join(' ')}
       data-carousel-block=""
     >
-      <TopAppBar
+      <AppBar
         kind="small"
         className="mo-block-carousel__bar"
         leading={<IconButton icon="arrow_back" label={siteT.common.back} data-carousel-back="" />}

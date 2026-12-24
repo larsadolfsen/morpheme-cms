@@ -8,7 +8,7 @@ import type { TabChoice } from '../components/TabChoice';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { ScreenAppBar } from './ScreenAppBar';
-import type { TopAppBarScrollBehavior } from '@theme/ui/TopAppBar';
+import type { AppBarScrollBehavior } from '@theme/ui/AppBar';
 import { SearchBarButton } from '@theme/ui/Search';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
 import { up } from './nav';
@@ -45,7 +45,7 @@ type Props<T extends string> = {
   wide?: boolean;
   panel?: boolean;
   full?: boolean;
-  appBar?: TopAppBarScrollBehavior;
+  appBar?: AppBarScrollBehavior;
   children: ReactNode;
 };
 

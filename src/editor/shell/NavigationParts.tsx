@@ -121,7 +121,7 @@ function groups(open?: boolean) {
 export default function NavigationParts() {
   return (
     <>
-      <Part name="TopAppBar" m3="md.comp.app-bar" use={say.topAppBar}>
+      <Part name="AppBar" m3="md.comp.app-bar" use={say.topAppBar}>
         <Preview>
           <div className="mo-editor-nav-bars">
             {[false, true].map((stuck) => (
