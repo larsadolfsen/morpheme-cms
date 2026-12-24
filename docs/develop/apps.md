@@ -200,7 +200,7 @@ People sign in to the editor and the MCP server only through the auth contract. 
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `hosts` | no | Every host its server code may call through [`gateway.api.fetch`](gateway.md#the-api-contract). A call to any other host returns `denied`. Connectors only |
 | `csp` | no | The hosts a visitor's browser needs, per Content Security Policy directive. Connectors only |
-| `access` | no | What of the site it may use: documents, files, events, form message checks, and rules. See [Access](#access) |
+| `permissions` | no | What of the site it may use: documents, files, email, events, form message checks, and rules. See [Permissions](#permissions) |
 | `receives` | no | The calls it takes from outside, and how each sender proves who it is. Connectors only. See [Calls in](gateway.md#calls-in) |
 | `tasks` | no | What it runs on a schedule, like `[{ "name": "sync", "repeatFrequency": "PT1H" }]`. See [Tasks](gateway.md#tasks) |
 | `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
@@ -219,7 +219,7 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 | `templates/<name>.json` | A [template](templates.md): blocks saved to reuse, like opening hours or a call to action. See [Templates from an app](#templates-from-an-app) |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
 | `after-build.ts` | Code the build runs once in the sandbox, which writes JSON files for the Worker |
-| `worker.js` | Routes under `/api/<id>/` on the site's Worker, and the functions the [gateway calls](gateway.md#what-comes-to-an-app): `receive`, `event`, `task`, and `check` |
+| `worker.js` | Routes under `/api/<id>/` on the site's Worker, and the functions the [gateway calls](gateway.md#what-comes-to-an-app): `fetch`, `receive`, `event`, `task`, and `check` |
 | `editor.ts` | The app's page in the editor, its widgets on the start screen and its slots |
 | `check-page.md` | A test page with each of the app's blocks, which the checks draw |
 
@@ -368,7 +368,7 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 - **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the service never sees a document, a file, or the key. A destination can lose or refuse an archive, but never read one
 - **Third parties allowed:** because the app runs no code and sees only encrypted data, any publisher may make one. The store's rule that full code comes only from first-party publishers doesn't apply to it
 - **The admin sees what it does:** before it's installed, the editor lists the app's hosts and scopes, like "Sends encrypted backups to api.dropboxapi.com and content.dropboxapi.com, and can read and write files in your Dropbox"
-- **Private credentials:** a token or key is a settings field with `secret: true`. It shows in the editor only as set, never reaches a browser, and no [`access`](#access) returns it. Only the backup contract reads it
+- **Private credentials:** a token or key is a settings field with `secret: true`. It shows in the editor only as set, never reaches a browser, and no [permission](#permissions) returns it. Only the backup contract reads it
 - **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox that's an app folder, `Apps/<app name>/`, never the whole account. Where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
 - **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
 - **Failing:** a destination that fails never fails an export to the others. **Settings › Backups** shows which one failed and when it last worked. See [Checks](backups.md#checks)
@@ -424,12 +424,12 @@ The `storageProvider` field has five parts:
 - **Atomic `batch`:** the database must run a batch as one transaction. An app that declares a `batch` the database can't run atomically fails Morpheme's check, and can't be installed
 - **No server code:** nothing of the app runs on the site. A provider that needs code of its own is a full-code app, and the store accepts that only from first-party publishers
 - **Permissions at install:** the editor lists the app's hosts and says it reads and writes all of the site's content, because the storage code sends every document, public and private, as it's stored. Morpheme shows the permissions and takes no responsibility for the platform
-- **Credentials:** no [`access`](#access) returns a `secret` setting. Only the storage code reads it
+- **Credentials:** no [permission](#permissions) returns a `secret` setting. Only the storage code reads it
 - **One at a time:** a site has one content provider. Activating another doesn't move the content. See [Moving](data.md#storage-providers)
 
 ### An email sender
 
-An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email contract sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. Everything else, like a newsletter, is an app's own job, through its own connector.
+An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email contract sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. An app with the [`email` permission](#permissions) sends its own, like a booking's confirmation, with `gateway.email.send`, which takes `to`, `subject`, `text`, and optional `html` and `replyTo`. Bulk mail, like a newsletter, is an app's own job, through its own connector.
 
 The `emailSender` field has three parts:
 
@@ -437,7 +437,7 @@ The `emailSender` field has three parts:
 | :--- | :--- |
 | `hosts` | Every host the core may call for this app |
 | `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
-| `send` | One request template. It may use only `{from}`, `{to}`, the addresses in the app's `notify` setting, `{replyTo}`, `{subject}`, `{text}`, `{html}`, and `{token}` |
+| `send` | One request template. It may use only `{from}`, `{to}`, which is the app's `notify` setting for the core's note and the `to` of an app's email, `{replyTo}`, `{subject}`, `{text}`, `{html}`, and `{token}` |
 
 ```json
 {
@@ -467,10 +467,10 @@ The `emailSender` field has three parts:
 }
 ```
 
-- **One at a time:** a site has one email sender. Without one, the core sends no email, and new messages are only kept as private messages, which people with the `messages` permission read in the editor
+- **One at a time:** a site has one email sender. Without one, the site sends no email, and new messages are only kept as private messages, which people with the `messages` permission read in the editor
 - **Values are escaped:** Morpheme puts each value into the request template as data, so a visitor's message can't change the request
 - **No visitor address as sender:** `{from}` is always the site's own address and `{replyTo}` the visitor's, so a form can't send mail as someone else
-- **Permissions at install:** the editor lists the app's hosts and says it sends the text of every form message to them. Morpheme shows the permissions and takes no responsibility for the platform
+- **Permissions at install:** the editor lists the app's hosts and says it sends the text of every form message and every app's email to them. Morpheme shows the permissions and takes no responsibility for the platform
 - **Failing:** a failed send is tried again, and the message is kept as a private message whether the email was sent or not
 
 ## Places and access
@@ -482,36 +482,35 @@ Each kind of code runs in one place, with one access level:
 
 A failing app never fails the build. Its result is dropped, and the app's page in the editor shows the problem.
 
-## Access
+## Permissions
 
-An app uses only what its `access` lists, and the gateway refuses the rest. Without `access`, an app reads only what a visitor reads, saves nothing, and hears of nothing:
+An app uses only what its `permissions` list, and the gateway refuses the rest. Without `permissions`, an app reads only what a visitor reads, saves nothing, and hears of nothing:
 
 ```json
-"access": [
+"permissions": [
   { "contract": "storage", "type": "Event", "operations": ["get", "list", "save", "publish"], "events": ["publish"] },
-  { "contract": "storage", "type": "WebPage", "operations": ["get", "save"], "fields": ["previousUrls"] },
-  { "contract": "media", "operations": ["upload", "list"] }
+  { "contract": "media", "operations": ["upload", "list"] },
+  { "contract": "email", "operations": ["send"] }
 ]
 ```
 
 | Field | On | Value |
 | :--- | :--- | :--- |
-| `contract` | Every entry | `storage`, `media`, or `rules`, the gateway's own names |
+| `contract` | Every entry | `storage`, `media`, `email`, or `rules`, the gateway's own names |
 | `type` | `storage` | The documents' `@type`. One type for each entry |
-| `operations` | `storage` and `media` | The operations the app may call: the [storage contract's](data.md#storage-contract) `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, and `history`, or the media contract's `upload`, `list`, and `delete`. `check` on `Message` lets it [check form messages](gateway.md#check-before) |
+| `operations` | `storage`, `media`, and `email` | The operations the app may call: the [storage contract's](data.md#storage-contract) `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, and `history`, the media contract's `upload`, `list`, and `delete`, or the email contract's `send`. `check` on `Message` lets it [check form messages](gateway.md#check-before) |
 | `events` | `storage` | The changes it [hears of](gateway.md#events). It needs `get` in `operations` |
-| `fields` | `storage` | Optional. The only fields `save` may change. The app then can't make a document of the type, only change one |
 
 A `rules` entry is `{ "contract": "rules" }`, for [block and limit rules](gateway.md#block-and-limit-rules).
 
-- **Shown at install:** the editor lists each entry in plain words, like "Reads and publishes events" or "Reads form messages". An update that asks for more shows what's new, and waits for your yes
+- **Shown at install:** the editor lists each entry in plain words, like "Reads and publishes events", "Reads form messages", or "Sends email as the site". An update that asks for more shows what's new, and waits for your yes
 - **Reading:** `get` and `list` also return drafts and private documents of the type, so a mailing-list app that reads `Message` reads what visitors sent
 - **Blocks:** an entry covers the blocks its documents place
-- **Its own content types:** an app lists them in `access` too, so the install shows everything it may do
+- **Its own content types:** an app lists them in `permissions` too, so the install shows everything it may do
 - **Never:** an app can't save a `SoftwareApplication`, the install records and settings, a `Person`, a `Role`, or an `AgreeAction`, a visitor's consent. So no app can give itself more rights. It never reads a `Person`'s private fields, or a `secret` setting
-- **Sandboxed code:** hooks and `after-build.ts` run while the site builds, and get only the published documents `access` lists
+- **Sandboxed code:** hooks and `after-build.ts` run while the site builds, and get only the published documents `permissions` list
 - **History:** a revision an app saved names the app in `saved_by`
-- **Same for every app:** Morpheme's own apps list their access like any other, and none has another way in
+- **Same for every app:** Morpheme's own apps list their permissions like any other, and none has another way in
 
 ## Roles
 

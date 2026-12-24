@@ -52,7 +52,7 @@ Operations with the same name never clash, because a call always names its contr
 
 The same four rules apply to every contract, so no provider, app, or part of the CMS has to enforce them itself:
 
-- **Permissions:** an app lists what it needs in its `app.json`: the site's data and functions in [`access`](apps.md#access), outside hosts in `hosts`, and calls from outside in `receives`. The editor shows all of it when a person installs the app. The gateway refuses every call outside it: a host the app didn't declare, a document type it didn't ask for, a document its reader may not see. Morpheme shows the permissions and takes no responsibility for the platform behind them
+- **Permissions:** an app lists what it needs in its `app.json`: the site's data and functions in [`permissions`](apps.md#permissions), outside hosts in `hosts`, and calls from outside in `receives`. The editor shows all of it when a person installs the app. The gateway refuses every call outside it: a host the app didn't declare, a document type it didn't ask for, a document its reader may not see. Morpheme shows the permissions and takes no responsibility for the platform behind them
 - **Secrets:** a token or key is a settings field with `secret: true`. Only the gateway reads it, and it adds the secret to the outgoing request itself. The app's code, the browser, the log, and the documents an app reads never hold it
 - **Logging:** each call writes one line to the site's log: the app, the contract and operation, the host, the result, and how long it took. Never a body, a header, or a secret. The app's page in the editor shows its recent failures
 - **Rate limits:** each app has a limit per contract and per host. A call over the limit returns `rate-limited` without reaching the outside source, so one app can't use up a service's quota or a site's budget
@@ -101,10 +101,11 @@ It returns the same shape every time:
 
 ## What comes to an app
 
-An app's `worker.js` exports up to four functions, and the gateway calls each only for what the app declared:
+An app's `worker.js` exports up to five functions, and the gateway calls them:
 
 ```ts
 export default {
+  async fetch(request) {},
   async receive(call) {},
   async event(event) {},
   async task(task) {},
@@ -114,13 +115,16 @@ export default {
 
 | The app | Declares | Its code |
 | :--- | :--- | :--- |
+| Answers the site's own pages and the editor, at `/api/<id>/` | Nothing | Answers in `fetch` |
 | Takes [calls from outside](#calls-in) | `receives` | Gets each in `receive` |
-| Hears about [changes](#events) | `events` in `access` | Gets each in `event` |
+| Hears about [changes](#events) | `events` in `permissions` | Gets each in `event` |
 | Runs something [later or on a schedule](#tasks) | `tasks`, or calls `gateway.tasks.save` | Gets each in `task` |
-| [Checks form messages](#check-before) | `check` in `access` | Answers in `check` |
-| Sets [block and limit rules](#block-and-limit-rules) | `rules` in `access` | Calls `gateway.rules` |
+| [Checks form messages](#check-before) | `check` in `permissions` | Answers in `check` |
+| Sets [block and limit rules](#block-and-limit-rules) | `rules` in `permissions` | Calls `gateway.rules` |
 
 A function has a time limit. An app that fails or is too slow never stops a save, a publish, or a page.
+
+Anyone on the internet can call the routes under `/api/<id>/`. The gateway limits how often each visitor may, [block and limit rules](#block-and-limit-rules) apply, and the app checks who's asking before it shows or changes anything private. A call from a service belongs in [`receives`](#calls-in), where the gateway checks the sender.
 
 ## Calls in
 
@@ -145,7 +149,7 @@ A service outside the site can call an app, like a payment service that says an 
 | `hmac-sha256` | An HMAC-SHA256 of the body, in hexadecimal, with or without `sha256=` in front |
 | `token` | That the header holds the key itself |
 
-- **No unchecked calls:** every call in has a `verify`. A call that fails it gets `401`, is logged, and never reaches the app
+- **No unchecked calls:** every call in `receives` has a `verify`. A call that fails it gets `401`, is logged, and never reaches the app
 - **What the code gets:** `receive` gets the call's `name`, `headers`, and `body`, without the header that holds the token
 - **Answer:** the sender gets `200` when `receive` returns, and `500` when it fails, so the service tries again
 - **Repeats:** a service can send one call twice, so handling it a second time must change nothing
@@ -154,14 +158,14 @@ A service outside the site can call an app, like a payment service that says an 
 
 ## Events
 
-An app can hear when a document changes, like a published post that a newsletter connector sends out. It names the changes in `events` on the type's entry in [`access`](apps.md#access), and each change then calls `event`:
+An app can hear when a document changes, like a published post that a newsletter connector sends out. It names the changes in `events` on the type's entry in [`permissions`](apps.md#permissions), and each change then calls `event`:
 
 ```json
 { "operation": "publish", "@type": "BlogPosting", "@id": "p8x2k" }
 ```
 
 - **The changes:** `save`, `publish`, `archive`, `restore`, and `delete`, the storage contract's own names. A scheduled page sends `publish` when it goes live, and a new form message sends `save` for its `Message`
-- **No content:** an event holds the `@type` and the `@id` only. The app reads the document with `gateway.storage.get`, so an event never shows more than `access` allows
+- **No content:** an event holds the `@type` and the `@id` only. The app reads the document with `gateway.storage.get`, so an event never shows more than `permissions` allows
 - **After the change:** the change is done before the event is sent, so an app can't delay or stop it
 - **At least once:** a failed event is sent again, and one can arrive twice
 - **Not its own:** an app gets no event for a change it made itself, so it can't set off itself again and again
@@ -195,7 +199,7 @@ await gateway.tasks.save({
 
 ## Check before
 
-A spam filter looks at a form message before it's saved. It asks for `check` on `Message` in [`access`](apps.md#access), and answers for each message:
+A spam filter looks at a form message before it's saved. It asks for `check` on `Message` in [`permissions`](apps.md#permissions), and answers for each message:
 
 ```json
 { "contract": "storage", "type": "Message", "operations": ["check"] }
@@ -221,7 +225,7 @@ async check(message) {
 
 ## Block and limit rules
 
-A firewall app tells the gateway what to block and how often a visitor may call. The gateway applies the rules itself, so the app's code never sees a request. It asks for `rules` in [`access`](apps.md#access):
+A firewall app tells the gateway what to block and how often a visitor may call. The gateway applies the rules itself, so the app's code never sees a request. It asks for `rules` in [`permissions`](apps.md#permissions):
 
 ```ts
 await gateway.rules.save({
@@ -283,7 +287,9 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 - Signing other than a bearer token, like OAuth 2 refresh and request signatures, for `gateway.api.fetch`.
 - Streaming bodies and uploads larger than the size limit.
 - How `gateway.api.fetch` answers an app's request for a connector's MCP server.
-- Signatures of calls in other than the three, like a signature with its time in one header, or a public key.
+- Signatures of calls in other than the three, like Stripe's, with its time in the signature header, or one made with a public key.
+- How a permission reads the site's cookie list, and how a cookie scanner adds to it.
+- A permission to change only some fields of a document, like a page's old addresses.
 - How many times a failed event or task is tried again.
 - The most rules an app may save.
 
