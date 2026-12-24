@@ -10,5 +10,6 @@ export const config = defineSite({
   domain: 'my-site.com',
   siteDescription: 'My site.',
   storage: { content: 'd1', fallback: 'github' },
+  deploy: { provider: 'cloudflare', pages: 'cached' },
   repo: { owner: 'me', name: 'my-site', branch: 'main' },
 });

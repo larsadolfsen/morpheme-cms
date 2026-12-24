@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
+import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
@@ -79,6 +80,10 @@ describe('/api/content', () => {
     assert.equal(answer.saved[file.path], (await ask('get', { paths: [file.path] })).files[0].oid);
     await otherIsolate();
     assert.equal(live(), '#7a0000');
+    assert.ok(
+      db.prepare('SELECT tag FROM purges WHERE tag = ?').get(PAGES_TAG),
+      'the host was asked to clear every page, and the refusal kept',
+    );
     db.exec(
       "UPDATE rows SET data = json_remove(data, '$.colors'), published = json_remove(published, '$.colors') WHERE type = 'ColorScheme'",
     );
