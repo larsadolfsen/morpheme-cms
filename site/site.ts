@@ -48,6 +48,10 @@ export const site = {
 export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 export const nav: NavItem[] = sortedNav(menu.items);
 export const navShown = menu.enabled !== false;
+const mobileMenu = Object.values(
+  import.meta.glob<{ items?: NavItem[] }>('/src/data/mobile-menu.json', { eager: true, import: 'default' }),
+)[0];
+export const menus = { menu: menu.items as NavItem[], 'mobile-menu': mobileMenu?.items ?? [] };
 
 const withLists = (texts: Record<string, Record<string, any>>): Record<string, Record<string, any>> => {
   const saved = blocks as Record<string, Record<string, unknown> | undefined>;

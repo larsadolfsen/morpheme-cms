@@ -1,0 +1,23 @@
+/* The Menu block: a drop-down's button shows from the breakpoint in data-drop-downs-from upward. */
+@layer components {
+  @media (width < 37.5rem) {
+    nav[data-drop-downs-from='medium'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (width < 52.5rem) {
+    nav[data-drop-downs-from='expanded'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (width < 75rem) {
+    nav[data-drop-downs-from='large'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (width < 100rem) {
+    nav[data-drop-downs-from='extraLarge'] [popovertarget] {
+      display: none;
+    }
+  }
+}

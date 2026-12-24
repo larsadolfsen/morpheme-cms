@@ -1,3 +1,10 @@
+export function showTab(row: Element, tab: Element) {
+  const box = row.getBoundingClientRect();
+  const at = tab.getBoundingClientRect();
+  if (at.left < box.left) row.scrollLeft -= box.left - at.left;
+  else if (at.right > box.right) row.scrollLeft += at.right - box.right;
+}
+
 export default function tabs() {
   document.querySelectorAll<HTMLElement>('.mo-tabs[role="tablist"]').forEach((list) => {
     const all = () =>
@@ -10,11 +17,7 @@ export default function tabs() {
         const panel = tab.getAttribute('aria-controls');
         if (panel) document.getElementById(panel)?.toggleAttribute('hidden', !on);
       }
-      if (!scroll) return;
-      const tab = to.getBoundingClientRect();
-      const row = list.getBoundingClientRect();
-      if (tab.left < row.left) list.scrollLeft -= row.left - tab.left;
-      else if (tab.right > row.right) list.scrollLeft += tab.right - row.right;
+      if (scroll) showTab(list, to);
     };
     const first = all().find((tab) => tab.getAttribute('aria-selected') === 'true') ?? all()[0];
     if (first) open(first, false);
