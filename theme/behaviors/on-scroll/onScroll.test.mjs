@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import trackOnScroll from './onScroll.ts';
 
+globalThis.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
+
 function bar(height, previousElementSibling = null) {
   const attributes = new Set();
   const styles = {};
@@ -52,4 +57,52 @@ test('a flexible bar folds after scrolling the height it loses, keeps that heigh
   assert.equal(element.attributes.has('data-collapsed'), false);
   assert.equal(element.style.marginBlockEnd, '');
   stop();
+});
+
+test('with a scroll timeline the bar shrinks as the page scrolls, over the height it loses, and grows back on the way up', () => {
+  let scroll;
+  let running = 0;
+  const ranges = [];
+  const animate = (frames, options) => {
+    ranges.push([options.rangeStart, options.rangeEnd]);
+    running++;
+    return { cancel: () => running-- };
+  };
+  Object.assign(globalThis, {
+    scrollY: 0,
+    innerWidth: 390,
+    ScrollTimeline: class {},
+    document: { documentElement: {} },
+    matchMedia: () => ({ matches: false }),
+    addEventListener: (type, listener) => type === 'scroll' && (scroll = listener),
+    removeEventListener: () => {},
+    getComputedStyle: () => ({ position: 'sticky', top: '0px', marginBlockEnd: '0px', gridTemplateRows: '64px 88px' }),
+  });
+  const element = Object.assign(bar(152), {
+    animate,
+    querySelector: () => ({ offsetHeight: 60, animate }),
+    getBoundingClientRect: () => ({ top: 0, height: 152 }),
+  });
+  const stop = trackOnScroll(element);
+  const scrollTo = (y) => {
+    globalThis.scrollY = y;
+    scroll();
+  };
+
+  scrollTo(1);
+  assert.deepEqual(ranges, [
+    ['0px', '88px'],
+    ['0px', '88px'],
+  ]);
+  scrollTo(88);
+  assert.equal(element.attributes.has('data-collapsed'), true);
+  assert.equal(element.style.marginBlockEnd, '88px');
+  scrollTo(40);
+  assert.equal(element.attributes.has('data-collapsed'), false);
+  assert.equal(element.style.marginBlockEnd, '');
+  assert.equal(running, 2);
+  scrollTo(0);
+  assert.equal(running, 0);
+  stop();
+  delete globalThis.ScrollTimeline;
 });
