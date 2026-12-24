@@ -302,8 +302,7 @@ await build({
       name: 'site',
       setup(b) {
         b.onResolve({ filter: /^@site\/config$/ }, () => ({ path: join(ROOT, 'src/site/config.ts') }));
-        b.onResolve({ filter: /^\.\/i18n$/ }, () => ({ path: 'i18n', namespace: 'i18n' }));
-        b.onLoad({ filter: /.*/, namespace: 'i18n' }, () => ({
+        b.onLoad({ filter: /[\\/]src[\\/]i18n[\\/]index\.ts$/ }, () => ({
           contents: `import { app } from ${JSON.stringify(join(SRC, 'i18n/en-US/app.ts'))}; export const t = { app };`,
           resolveDir: ROOT,
           loader: 'ts',
