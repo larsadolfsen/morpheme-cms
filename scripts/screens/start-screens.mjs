@@ -284,7 +284,7 @@ const SURFACE_ROLES = [
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
   ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
   ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container-low', 'developer/parts/ui'],
-  ['Top app bar, scrolled', '.mo-app-bar[data-stuck]', 'surface-container', 'developer/parts/ui'],
+  ['Top app bar, scrolled', '.mo-app-bar[data-stuck]:not([data-container-color])', 'surface-container', 'developer/parts/ui'],
   ['Navigation bar', '.mo-nav-bar', 'surface-container', 'developer/parts/ui'],
   ['Toolbar, docked', '.mo-toolbar.mo-is-standard', 'surface-container', 'developer/parts/ui'],
   ['Card, outlined (not selected)', '.mo-outlined-card:not(.mo-is-selected)', 'surface', 'developer/parts/ui'],

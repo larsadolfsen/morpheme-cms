@@ -389,12 +389,11 @@ Apps written to contract 2 build and run as before. Contract 3 only adds `@app/s
 
 ## The theme's UI components by name
 
-An app draws with the theme's parts (`@theme/ui/…`, `@theme/blocks/…`), by Material 3's names. Two have new names; the old
-ones stay as aliases of the same part until a later `THEME_API` removes them, so an app or a theme written with them works as before.
+An app draws with the theme's parts (`@theme/ui/…`, `@theme/blocks/…`), by Material 3's names. The app bar is `@theme/ui/AppBar`, with no old
+alias. One part has a new name and keeps the old one as an alias until a later `THEME_API` removes it, so an app or a theme written with it works as before.
 
 | Import (Material 3's name) | Old name, kept as an alias | Material 3 |
 | :--- | :--- | :--- |
-| `@theme/ui/AppBar`: `AppBar`, `appBarKinds`, `appBarClass`, `appBarClasses`, `AppBarKind` | `@theme/ui/TopAppBar`: `TopAppBar`, `topAppBarKinds`, `topAppBarClass`, `topAppBarClasses`, `TopAppBarKind` | Material 3's app bars page names four variants, one of them the search app bar, and calls them app bars, not top app bars |
 | `@theme/ui/TextFieldMenu`: `TextFieldMenu`, `textFieldMenuClass`, `TextFieldMenuOption` | `@theme/ui/ExposedDropdownMenu`: `ExposedDropdownMenu`, `exposedDropdownMenuClass`, `ExposedDropdownMenuOption` | Material 3's menus page now calls both kinds of dropdown a menu, and its text fields page names the text field's own menu |
 | `@theme/blocks/Panel` | — | An outlined card; the name Panel stays |
 
@@ -406,8 +405,8 @@ The update rewrites this in the site's own themes and apps (`lib/migrate-code.mj
 | :--- | :--- | :--- |
 | `ListItem` (`@theme/ui/List`) | `columns` | removed (a bare `columns` is dropped; `columns={expr}` stops the update and names the line) |
 
-A theme that draws its own bar or menu still does it in `ui/TopAppBar.tsx` and `ui/ExposedDropdownMenu.tsx` while
-the aliases stay; the new names lead to the theme's file, else the standard theme's.
+A theme that draws its own bar does it in `ui/AppBar.tsx`. A theme that draws its own menu still does it in
+`ui/ExposedDropdownMenu.tsx` while the alias stays; the new name leads to the theme's file, else the standard theme's.
 
 ## Slots
 

@@ -49,7 +49,7 @@
     height: var(--mo-comp-carousel-full-screen-height, calc(100vh - 4rem));
     padding-block: 0;
   }
-  /* The screen's height minus the sticky header (4rem, .mo-header__row): the small viewport first (the address bar shown, so nothing hides under it), the dynamic one where the browser has it. */
+  /* The screen's height minus the sticky header (4rem): the small viewport first (the address bar shown, so nothing hides under it), the dynamic one where the browser has it. */
   @supports (height: 100svh) {
     .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items {
       height: var(--mo-comp-carousel-full-screen-height, calc(100svh - 4rem));

@@ -139,6 +139,7 @@ export function resolve(m) {
 }
 
 export const RESTYLES = [
+  'md.comp.app-bar',
   'md.comp.split-button',
   'md.comp.button-group',
   'md.comp.fab-menu',

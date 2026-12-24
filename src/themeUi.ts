@@ -33,7 +33,7 @@ export {
   standardListClass as siteStandardListClass,
   segmentedListClass as siteSegmentedListClass,
 } from '@theme/ui/List';
-export { default as SiteAppBar, default as SiteTopAppBar } from '@theme/ui/AppBar';
+export { default as SiteAppBar } from '@theme/ui/AppBar';
 export {
   Menu as SiteMenu,
   MenuItem as SiteMenuItem,

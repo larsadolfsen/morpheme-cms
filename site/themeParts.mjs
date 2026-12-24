@@ -43,7 +43,7 @@ export const THEME_PARTS = [
   { id: 'DatePicker', group: 'ui', prefixes: ['mo-date-picker'] },
   { id: 'TimePicker', group: 'ui', prefixes: ['mo-time-picker'] },
   { id: 'ScrollField', group: 'ui', prefixes: ['mo-scroll-field'] },
-  { id: 'TopAppBar', group: 'frame', prefixes: ['mo-app-bar'] },
+  { id: 'AppBar', group: 'frame', prefixes: ['mo-app-bar'] },
   { id: 'HeaderMenu', group: 'frame', prefixes: ['mo-header__nav-item', 'mo-header__nav-toggle'] },
   { id: 'NavigationDrawer', group: 'frame', prefixes: ['mo-navigation-drawer'] },
   {

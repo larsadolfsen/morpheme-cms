@@ -3,9 +3,56 @@
 :root,
 :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
 :is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
+.mo-app-bar[data-container-color],
+.mo-app-bar[data-container-color] :is(dialog, [popover], .mo-menu),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
-  /* The header's parts (ui.css): the app bar on the background, in a surface container once the page scrolls under it
-     (M3 shows its second elevation there by that surface alone). */
   --mo-comp-app-bar-container-color: var(--mo-sys-color-surface);
+  --mo-comp-app-bar-title-color: var(--mo-sys-color-on-surface);
+  --mo-comp-app-bar-subtitle-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-app-bar-leading-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-app-bar-trailing-icon-color: var(--mo-sys-color-on-surface-variant);
+}
+:root {
+  --mo-comp-app-bar-search-container-color: var(--mo-sys-color-surface-container);
+  --mo-comp-app-bar-search-label-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-app-bar-search-on-scroll-container-color: var(--mo-sys-color-surface-container-highest);
+  --mo-comp-app-bar-container-elevation: var(--mo-sys-elevation-level0-shadow);
+  --mo-comp-app-bar-container-shape: var(--mo-sys-shape-corner-none);
+  --mo-comp-app-bar-leading-space: var(--mo-ref-space-50);
+  --mo-comp-app-bar-trailing-space: var(--mo-ref-space-50);
+  --mo-comp-app-bar-icon-button-space: var(--mo-ref-space-0);
+  --mo-comp-app-bar-search-leading-space: var(--mo-ref-space-100);
+  --mo-comp-app-bar-search-trailing-space: var(--mo-ref-space-100);
+  --mo-comp-app-bar-avatar-size: 2rem;
+  --mo-comp-app-bar-icon-size: 1.5rem;
+  --mo-comp-app-bar-small-container-height: 4rem;
+  --mo-comp-app-bar-small-title-font: var(--mo-sys-typescale-title-large);
+  --mo-comp-app-bar-small-subtitle-font: var(--mo-sys-typescale-label-medium);
+  --mo-comp-app-bar-small-icon-size: 1.5rem;
+  --mo-comp-app-bar-small-search-container-height: 3.5rem;
+  --mo-comp-app-bar-small-search-container-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-app-bar-medium-flexible-container-height: 7rem;
+  --mo-comp-app-bar-medium-flexible-with-subtitle-container-height: 8.5rem;
+  --mo-comp-app-bar-medium-flexible-title-font: var(--mo-sys-typescale-headline-medium);
+  --mo-comp-app-bar-medium-flexible-subtitle-font: var(--mo-sys-typescale-label-large);
+  --mo-comp-app-bar-large-flexible-container-height: 7.5rem;
+  --mo-comp-app-bar-large-flexible-with-subtitle-container-height: 9.5rem;
+  --mo-comp-app-bar-large-flexible-title-font: var(--mo-sys-typescale-display-small);
+  --mo-comp-app-bar-large-flexible-subtitle-font: var(--mo-sys-typescale-title-medium);
+}
+.mo-app-bar .mo-app-bar__center .mo-search > .mo-search-bar {
+  --mo-comp-search-bar-container-height: var(--mo-comp-app-bar-small-search-container-height);
+  --mo-comp-search-bar-container-shape: var(--mo-comp-app-bar-small-search-container-shape);
+  --mo-comp-search-bar-container-color: var(--mo-comp-app-bar-search-container-color);
+  --mo-comp-search-bar-supporting-text-color: var(--mo-comp-app-bar-search-label-color);
+  --mo-comp-icon-button-standard-icon-color: var(--mo-comp-app-bar-search-label-color);
+  --mo-comp-search-bar-hover: color-mix(
+    in srgb,
+    var(--mo-comp-block-page-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+    var(--mo-comp-app-bar-search-container-color)
+  );
+}
+.mo-app-bar[data-stuck]:not([data-container-color]) .mo-app-bar__center .mo-search > .mo-search-bar {
+  --mo-comp-search-bar-container-color: var(--mo-comp-app-bar-search-on-scroll-container-color);
 }

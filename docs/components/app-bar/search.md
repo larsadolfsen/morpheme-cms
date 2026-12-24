@@ -48,11 +48,11 @@ To change the search app bar in your theme, set these tokens in its `styles/glob
   --mo-comp-app-bar-subtitle-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-app-bar-leading-icon-color: var(--mo-sys-color-on-surface);
   --mo-comp-app-bar-trailing-icon-color: var(--mo-sys-color-on-surface-variant);
-  --mo-comp-app-bar-leading-space: var(--mo-sys-measurement-space50);
-  --mo-comp-app-bar-trailing-space: var(--mo-sys-measurement-space50);
-  --mo-comp-app-bar-icon-button-space: var(--mo-sys-measurement-space0);
-  --mo-comp-app-bar-search-leading-space: var(--mo-sys-measurement-space100);
-  --mo-comp-app-bar-search-trailing-space: var(--mo-sys-measurement-space100);
+  --mo-comp-app-bar-leading-space: var(--mo-ref-space-50);
+  --mo-comp-app-bar-trailing-space: var(--mo-ref-space-50);
+  --mo-comp-app-bar-icon-button-space: var(--mo-ref-space-0);
+  --mo-comp-app-bar-search-leading-space: var(--mo-ref-space-100);
+  --mo-comp-app-bar-search-trailing-space: var(--mo-ref-space-100);
   --mo-comp-app-bar-container-shape: var(--mo-sys-shape-corner-none);
   --mo-comp-app-bar-avatar-size: 32px;
   --mo-comp-app-bar-icon-size: 24px;
