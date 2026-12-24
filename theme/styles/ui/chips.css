@@ -37,24 +37,17 @@
     background: var(--mo-comp-chip-surface, var(--mo-comp-block-surface));
     color: var(--mo-comp-filter-chip-unselected-label-text-color, inherit);
     box-shadow: inset 0 0 0 1px var(--mo-comp-filter-chip-flat-unselected-outline-color, var(--mo-comp-block-line));
-    font-family: inherit;
-    font-size: var(--mo-sys-typescale-label-large-size);
-    line-height: var(--mo-sys-typescale-label-large-line-height);
-    font-weight: var(--mo-sys-typescale-label-large-weight);
-    letter-spacing: var(--mo-sys-typescale-label-large-tracking);
+    font-family: var(--mo-comp-assist-chip-label-text-font, var(--mo-sys-typescale-label-large-font));
+    font-size: var(--mo-comp-assist-chip-label-text-size, var(--mo-sys-typescale-label-large-size));
+    line-height: var(--mo-comp-assist-chip-label-text-line-height, var(--mo-sys-typescale-label-large-line-height));
+    font-weight: var(--mo-comp-assist-chip-label-text-weight, var(--mo-sys-typescale-label-large-weight));
+    letter-spacing: var(--mo-comp-assist-chip-label-text-tracking, var(--mo-sys-typescale-label-large-tracking));
     text-decoration: none;
     cursor: pointer;
     transition:
       background-color var(--mo-sys-motion-spring-default-effects),
       color var(--mo-sys-motion-spring-default-effects),
       box-shadow var(--mo-sys-motion-spring-default-effects);
-  }
-  .mo-chip:where(.mo-is-assist) {
-    font-family: var(--mo-comp-assist-chip-label-text-font, var(--mo-sys-typescale-label-large-font));
-    font-size: var(--mo-comp-assist-chip-label-text-size, var(--mo-sys-typescale-label-large-size));
-    line-height: var(--mo-comp-assist-chip-label-text-line-height, var(--mo-sys-typescale-label-large-line-height));
-    font-weight: var(--mo-comp-assist-chip-label-text-weight, var(--mo-sys-typescale-label-large-weight));
-    letter-spacing: var(--mo-comp-assist-chip-label-text-tracking, var(--mo-sys-typescale-label-large-tracking));
   }
   .mo-chip:where(.mo-is-filter) {
     font-family: var(--mo-comp-filter-chip-label-text-font, var(--mo-sys-typescale-label-large-font));

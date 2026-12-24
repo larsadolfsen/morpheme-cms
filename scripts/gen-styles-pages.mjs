@@ -151,7 +151,7 @@ function m3Tokens(sets) {
   const out = new Map();
   for (const set of sets) {
     const { tokens } = JSON.parse(readFileSync(join(root, 'scripts/m3-tokens', `${set}.json`), 'utf8'));
-    for (const t of tokens) if (!['typography', 'composite'].includes(t.value?.unit)) out.set(cssName(t.token), t.group ?? '');
+    for (const t of tokens) if (t.value?.unit !== 'composite') out.set(cssName(t.token), t.group ?? '');
   }
   return out;
 }
