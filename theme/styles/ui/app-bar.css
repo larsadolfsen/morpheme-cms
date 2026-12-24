@@ -45,6 +45,7 @@
   }
   .mo-app-bar:is([data-scroll-behavior='Sticky'], [data-scroll-behavior='HideOnScroll']) {
     position: sticky;
+    z-index: 44;
     inset-block-start: var(--mo-comp-app-bar-stack-offset, 0px);
   }
   .mo-app-bar[data-scroll-behavior='Static'] {

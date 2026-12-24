@@ -132,7 +132,6 @@ export default function NavigationParts({ scrollSpecimens }: { scrollSpecimens?:
               trailing={<SiteIconButton icon="menu" label={say.open} />}
             />
             <SiteAppBar
-              trackScroll
               scrollBehavior="Static"
               kind="small"
               centerAlignment="Center"
