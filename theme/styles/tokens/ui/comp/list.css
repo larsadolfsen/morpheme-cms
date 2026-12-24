@@ -11,9 +11,7 @@
     --mo-comp-list-item-shape: var(--mo-comp-list-list-item-container-shape, 0);
     /* The height of its first two lines (the headline and the supporting text's first line), where what stands
        beside the text stands (below). */
-    --mo-comp-list-item-first-lines: calc(
-      var(--mo-comp-list-item-headline-line-height, 1lh) + var(--mo-comp-list-item-supporting-line-height, 1lh)
-    );
+    --mo-comp-list-item-first-lines: 2lh;
     /* The heights with the density of lists (--mo-sys-density, which goes to -3: a list is read in bulk), 4 px a step, and never
        below the target (--mo-sys-target-size): the row is the target, so a row that is denser than the target stays at it. */
     --mo-comp-list-item-density: calc(var(--mo-sys-density) * var(--mo-sys-density-step));
@@ -91,16 +89,7 @@
     --mo-comp-list-list-item-leading-space: var(--mo-comp-list-expand-padding-inline, 1rem);
     --mo-comp-list-list-item-trailing-space: var(--mo-comp-list-expand-padding-inline, 1rem);
     --mo-comp-list-list-item-between-space: var(--mo-comp-list-expand-gap-inline, 1rem);
-    --mo-comp-list-item-headline-size: var(--mo-comp-list-expand-headline-size, var(--mo-sys-typescale-body-large-size));
-    --mo-comp-list-item-headline-weight: var(--mo-comp-list-expand-headline-weight, var(--mo-sys-typescale-body-large-weight));
-    --mo-comp-list-item-headline-line-height: var(
-      --mo-comp-list-expand-headline-line-height,
-      var(--mo-sys-typescale-body-large-line-height)
-    );
-    --mo-comp-list-item-headline-letter-spacing: var(
-      --mo-comp-list-expand-headline-letter-spacing,
-      var(--mo-sys-typescale-body-large-tracking)
-    );
+    --mo-comp-list-item-first-lines: calc(var(--mo-sys-typescale-body-large-line-height) + 1lh);
   }
 }
 @layer components {

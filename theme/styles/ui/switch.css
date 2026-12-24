@@ -21,7 +21,7 @@
 */
 @layer components {
   /* A setting's row (SettingRow.tsx): the name and the line under it, then what sets it, on one line; the switch's
-     and the editor's dropdown row both. The name in a list item's label type (--list-item-headline-*), so a row with a
+     and the editor's dropdown row both. The name in a list item's label type (body large), so a row with a
      switch reads as the list rows around it. */
   .mo-setting-row {
     display: flex;
@@ -34,10 +34,10 @@
   }
   .mo-setting-row__label {
     display: block;
-    font-size: var(--mo-comp-list-item-headline-size, var(--mo-sys-typescale-body-large-size));
-    line-height: var(--mo-comp-list-item-headline-line-height, var(--mo-sys-typescale-body-large-line-height));
+    font-size: var(--mo-sys-typescale-body-large-size);
+    line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-comp-setting-row-label-weight, var(--mo-comp-switch-label-weight, 500));
-    letter-spacing: var(--mo-comp-list-item-headline-letter-spacing, var(--mo-sys-typescale-body-large-tracking));
+    letter-spacing: var(--mo-sys-typescale-body-large-tracking);
   }
   .mo-setting-row__supporting {
     display: block;
