@@ -67,7 +67,7 @@
     opacity: var(--mo-comp-text-field-disabled-opacity, 0.6);
   }
   /* A field that is tapped to choose (a button or a link with the field's classes): what is chosen in it, from the start. */
-:where(.mo-text-field.mo-is-outlined) .mo-text-field__input {
+  :where(.mo-text-field.mo-is-outlined) .mo-text-field__input {
     font-size: var(--mo-comp-outlined-text-field-input-text-size, var(--mo-sys-typescale-body-large-size));
   }
   :where(.mo-text-field.mo-is-small) .mo-text-field__input {

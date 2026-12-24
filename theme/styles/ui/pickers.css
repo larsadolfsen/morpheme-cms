@@ -153,7 +153,10 @@
   /* A range's two days, smaller, so they fit on one line. */
   .mo-date-picker[data-range] .mo-date-picker__headline {
     font-size: var(--mo-comp-date-picker-modal-range-selection-header-headline-size, var(--mo-sys-typescale-title-large-size));
-    line-height: var(--mo-comp-date-picker-modal-range-selection-header-headline-line-height, var(--mo-sys-typescale-title-large-line-height));
+    line-height: var(
+      --mo-comp-date-picker-modal-range-selection-header-headline-line-height,
+      var(--mo-sys-typescale-title-large-line-height)
+    );
     font-weight: var(--mo-comp-date-picker-modal-range-selection-header-headline-weight, var(--mo-sys-typescale-title-large-weight));
     letter-spacing: var(--mo-comp-date-picker-modal-range-selection-header-headline-tracking, var(--mo-sys-typescale-title-large-tracking));
   }
