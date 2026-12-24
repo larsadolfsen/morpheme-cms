@@ -2,7 +2,7 @@
    shadow, and the one a card that is a link or a button has when pointed at, are set here by the kind and the state, never by a rule that draws:
    --mo-comp-card-shadow is the shadow a card has now. M3's names where Specs prints one (--mo-comp-elevated-card-container-elevation …); the rest
    read their --mo-sys-* token as the fallback and are not declared (docs/theme-token-files.md, "Adding a token"):
-     --mo-comp-card-headline-*, --mo-comp-card-subhead-*, --mo-comp-card-supporting-*   size, line-height, weight, tracking and colour of the text
+     --mo-comp-card-headline-color, -subhead-color, -supporting-color                    the colour of the text
      --mo-comp-card-icon-color, --mo-comp-card-icon-size                               the icon (primary, 24dp)
      --mo-comp-outlined-card-focus-outline-color                                         the outlined card's edge with focus (on-surface)
      --mo-comp-card-dragged-state-layer-opacity                                          the layer of a dragged card (0.16)

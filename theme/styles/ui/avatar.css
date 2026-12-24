@@ -1,9 +1,8 @@
 /*
   Avatar (Avatar in theme/ui/Avatar.tsx): .mo-avatar, a round mark with a letter, or an <img> of an image (it fills the circle).
-  M3 Lists, Specs, "Leading avatar": 40dp, label 500. Its tokens are in tokens/ui/comp/avatar.css:
+  M3 Lists, Specs, "Leading avatar": 40dp, label title medium. Its tokens are in tokens/ui/comp/avatar.css:
     --mo-comp-avatar-size (else 2.5rem, 40dp), --mo-comp-avatar-container-color (else --mo-sys-color-primary-container),
-    --mo-comp-avatar-label-text-color (else --mo-sys-color-on-primary-container), --mo-comp-avatar-container-shape (else --mo-sys-shape-corner-full),
-    --mo-comp-avatar-label-weight (else 500)
+    --mo-comp-avatar-label-text-color (else --mo-sys-color-on-primary-container), --mo-comp-avatar-container-shape (else --mo-sys-shape-corner-full)
 */
 @layer components {
   .mo-avatar {
@@ -14,8 +13,10 @@
     border-radius: var(--mo-comp-avatar-container-shape, var(--mo-sys-shape-corner-full));
     background: var(--mo-comp-avatar-container-color, var(--mo-sys-color-primary-container));
     color: var(--mo-comp-avatar-label-text-color, var(--mo-sys-color-on-primary-container));
-    font-weight: var(--mo-comp-avatar-label-weight, 500);
-    line-height: 1;
+    font-size: var(--mo-sys-typescale-title-medium-size);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
+    font-weight: var(--mo-sys-typescale-title-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
     object-fit: cover;
   }
 
@@ -35,7 +36,5 @@
       var(--mo-ref-palette-primary10, var(--mo-sys-color-on-primary-container)),
       var(--mo-ref-palette-primary90, var(--mo-sys-color-on-primary-container))
     );
-    font-size: var(--mo-sys-typescale-title-medium-size);
-    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
 }

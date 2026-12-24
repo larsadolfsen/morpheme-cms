@@ -3,7 +3,7 @@
   number); on what it is about in .mo-badge__anchor (an icon, or an icon button: at its icon's top end corner), else after a
   label (a navigation drawer's item: at its end); what screen readers read in .mo-badge__label.
     --mo-comp-badge-surface, --mo-comp-badge-text, --mo-comp-badge-shape
-    --mo-comp-badge-small-size; --mo-comp-badge-large-size, --mo-comp-badge-padding, --mo-comp-badge-font-size, --mo-comp-badge-weight
+    --mo-comp-badge-small-size; --mo-comp-badge-large-size, --mo-comp-badge-padding, --mo-comp-badge-large-label-text-size, -line-height, -weight, -tracking
   Moved here from ui.css with its rules unchanged; imported by base.css right after ui.css, in the same layer. No other rule sets the
   same property on a badge at the same specificity, so the position does not change what wins
   (docs/superpowers/plans/2026-11-16-css-split.md).
@@ -41,11 +41,11 @@
     min-width: var(--mo-comp-badge-large-size, 1rem);
     height: var(--mo-comp-badge-large-size, 1rem);
     padding: 0 var(--mo-comp-badge-padding, 0.25rem);
-    font-size: var(--mo-comp-badge-font-size, var(--mo-sys-typescale-label-small-size));
-    letter-spacing: var(--mo-sys-typescale-label-small-tracking);
-    font-weight: var(--mo-comp-badge-weight, var(--mo-sys-typescale-label-small-weight));
+    font-size: var(--mo-comp-badge-large-label-text-size, var(--mo-sys-typescale-label-small-size));
+    letter-spacing: var(--mo-comp-badge-large-label-text-tracking, var(--mo-sys-typescale-label-small-tracking));
+    font-weight: var(--mo-comp-badge-large-label-text-weight, var(--mo-sys-typescale-label-small-weight));
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: var(--mo-comp-badge-large-label-text-line-height, var(--mo-sys-typescale-label-small-line-height));
   }
   .mo-badge__label {
     position: absolute;

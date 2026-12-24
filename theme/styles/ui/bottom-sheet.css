@@ -388,10 +388,10 @@
         calc(var(--mo-comp-side-sheet-padding, 1.5rem) - var(--mo-comp-sheet-side-icon-inset));
     }
     :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] .mo-sheet__headline {
-      font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size));
-      font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight));
-      line-height: var(--mo-sys-typescale-title-large-line-height);
-      letter-spacing: var(--mo-sys-typescale-title-large-tracking);
+      font-size: var(--mo-comp-sheet-side-docked-headline-size, var(--mo-sys-typescale-title-large-size));
+      font-weight: var(--mo-comp-sheet-side-docked-headline-weight, var(--mo-sys-typescale-title-large-weight));
+      line-height: var(--mo-comp-sheet-side-docked-headline-line-height, var(--mo-sys-typescale-title-large-line-height));
+      letter-spacing: var(--mo-comp-sheet-side-docked-headline-tracking, var(--mo-sys-typescale-title-large-tracking));
     }
     :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__footer {
       min-height: 4.5rem;
