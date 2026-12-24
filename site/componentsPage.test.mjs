@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { defineSite } from './defineSite.mjs';
 
-const own = { name: 'Site', domain: 'example.com' };
+const own = { name: 'Site', domain: 'example.com', storage: { content: 'github' } };
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('a site has no UI components page unless it sets the path', () => {

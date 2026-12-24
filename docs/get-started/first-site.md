@@ -4,7 +4,7 @@ Morpheme is a CMS for websites that is faster, safer and simpler than WordPress,
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
-The button copies the starter into a new GitHub repository and deploys it to Cloudflare Workers. The repository holds your site's code, and the site's database holds its content.
+The button copies the starter into a new GitHub repository and deploys it to Cloudflare Workers. The repository holds your site's code, and the site's database holds its content. Database sites on Cloudflare need [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/), at least $5 a month.
 
 ## How it works
 

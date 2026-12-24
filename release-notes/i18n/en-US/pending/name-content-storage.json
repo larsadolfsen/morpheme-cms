@@ -1,0 +1,6 @@
+{
+  "id": "name-content-storage",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A site now has to name where its content is kept, in src/site/config.ts: storage: { content: 'github' } for content on GitHub only, or storage: { content: 'd1', fallback: 'github' } for Cloudflare's database"
+}

@@ -13,9 +13,9 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  *   https://<domain>/ (Astro's `site`, the structured data), and measures only there and at www.<domain> (site/tracking.ts).
  * @property {string} siteDescription What search engines show of the site when a page has no description of its own.
  * @property {{ owner: string; name: string; branch: string }} repo Where a save goes: one commit on this branch (src/editor/data/save/github.ts).
- * @property {{ content?: string; fallback?: string }} [storage] Which storage providers keep the content (docs/develop/data.md,
+ * @property {{ content: string; fallback?: string }} storage Which storage providers keep the content (docs/develop/data.md,
  *   "Storage providers"): `content` is `'d1'`, `'sqlite'` or `'github'` (or a storage app's id), and `fallback` is `'github'` or
- *   nothing. Default: `'d1'`, with GitHub as its fallback. A site with two database providers fails its check.
+ *   nothing. A site with two database providers, or none named, fails its check.
  */
 
 /**
@@ -123,8 +123,6 @@ const STANDARD = {
 
 /** @typedef {SiteOwn & SiteChoices & typeof STANDARD} SiteConfig */
 
-const STORAGE = { content: 'd1', fallback: 'github' };
-
 const PINNABLE = ['folders.files', 'testimonialsPath', 'contactAnchor'];
 
 /**
@@ -134,13 +132,12 @@ const PINNABLE = ['folders.files', 'testimonialsPath', 'contactAnchor'];
  * @returns {SiteConfig}
  */
 export const defineSite = (own) => {
-  const storage = own.storage ?? STORAGE;
-  const problems = storageProblems(storage);
+  const problems = storageProblems(own.storage);
   if (problems.length) throw new Error(`The site's storage is wrong:\n${problems.join('\n')}`);
   const folders = { ...STANDARD.folders, ...CHOICES.folders, ...own.folders };
   const pinned = PINNABLE.filter((name) => (name === 'folders.files' ? own.folders?.files : own[name]) !== undefined);
   const files = `/${folders.files.replace(/^public\//, '')}/`;
   const reserved = [...new Set([...STANDARD.reserved, files, '/filer/', '/files/', '/ny/'])];
   if (own.componentsPath) reserved.push(own.componentsPath);
-  return { ...STANDARD, ...CHOICES, ...own, storage, folders, reserved, pinned };
+  return { ...STANDARD, ...CHOICES, ...own, folders, reserved, pinned };
 };
