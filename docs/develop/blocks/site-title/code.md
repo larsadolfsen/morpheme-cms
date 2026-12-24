@@ -15,7 +15,7 @@ The markup, classes, and tokens of the Site title block, and how to use and exte
 ```html
 <a class="mo-app-bar__headline mo-row" href="/">
   <img class="mo-keep" src="/media/logo.svg" alt="" width="32" height="32">
-  Harbor Café
+  <span class="mo-truncate">Harbor Café</span>
 </a>
 ```
 
@@ -25,7 +25,7 @@ With a subtitle:
 <div class="mo-app-bar__headline-group">
   <a class="mo-app-bar__headline mo-row" href="/">
     <img class="mo-keep" src="/media/logo.svg" alt="" width="32" height="32">
-    Harbor Café
+    <span class="mo-truncate">Harbor Café</span>
   </a>
   <span class="mo-app-bar__subtitle">Coffee by the water</span>
 </div>

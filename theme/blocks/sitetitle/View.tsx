@@ -6,7 +6,7 @@ export default function SiteTitle({ view: { logo, logoAlt, name, subtitle } }: {
   const link = (logo || name) && (
     <Link href="/" className={['mo-app-bar__headline mo-row', !subtitle && inText].filter(Boolean).join(' ')}>
       {logo && <img className="mo-keep" src={logo} alt={logoAlt} width={32} height={32} />}
-      {name}
+      {name && <span className="mo-truncate">{name}</span>}
     </Link>
   );
   if (!subtitle) return link;
