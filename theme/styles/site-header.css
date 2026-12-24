@@ -56,15 +56,13 @@
     pointer-events: auto;
     transform: none;
   }
-  .mo-header__search {
+  .mo-header__search,
+  .mo-header__cta {
     display: flex;
     flex-shrink: 0;
     align-items: center;
   }
   .mo-header__cta {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
     gap: var(--mo-ref-space-100);
     margin-inline: var(--mo-ref-space-50);
   }

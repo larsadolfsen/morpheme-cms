@@ -25,7 +25,7 @@ const kinds: Record<string, AppBarKind> = {
 const kind = kinds[header.componentType]!;
 const small = kind === 'small';
 const menuEnd = header.menuSide === 'end';
-const menuClass = small ? 'mo-header__menu' : undefined;
+const menuButtonClass = small ? 'mo-header__menu' : undefined;
 const menuProps = {
   items: nav,
   current,
@@ -55,7 +55,7 @@ const menuProps = {
   progress={header.readingProgress ? { label: '', value: 0, reading: true } : undefined}
 >
   {navShown && !menuEnd && (
-    <div slot="leading" data-editor="header-menu" class={menuClass}>
+    <div slot="leading" data-editor="header-menu" class={menuButtonClass}>
       <MobileMenu client:interact {...menuProps}>
         {actions && <RichText html={actions} />}
       </MobileMenu>
@@ -67,7 +67,7 @@ const menuProps = {
     </a>
   )}
   {!small && (
-    <a slot="center" href="/" class="mo-app-bar__headline mo-header__title">
+    <a slot="headline" href="/" class="mo-header__title">
       <Logo />
     </a>
   )}
@@ -132,7 +132,7 @@ const menuProps = {
     </div>
   )}
   {navShown && menuEnd && (
-    <div slot="trailing" data-editor="header-menu" class={menuClass}>
+    <div slot="trailing" data-editor="header-menu" class={menuButtonClass}>
       <MobileMenu client:interact {...menuProps}>
         {actions && <RichText html={actions} />}
       </MobileMenu>

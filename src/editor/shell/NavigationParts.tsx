@@ -121,7 +121,7 @@ function groups(open?: boolean) {
 export default function NavigationParts() {
   return (
     <>
-      <Part name="AppBar" m3="md.comp.app-bar" use={say.topAppBar}>
+      <Part name="AppBar" m3="md.comp.app-bar" use={say.appBar.use}>
         <Preview>
           <div className="mo-editor-nav-bars">
             {[false, true].map((stuck) => (
@@ -189,10 +189,10 @@ export default function NavigationParts() {
               containerColor="tertiary-container"
               center={<p>{bar.notice}</p>}
             />
-            {['primary-container', 'primary', 'surface-container-highest'].map((color) => (
+            {(['primary-container', 'primary', 'surface-container-highest'] as const).map((color) => (
               <SiteAppBar
                 key={color}
-                {...named(`${bar.color}: ${color}`)}
+                {...named(`${bar.color}: ${t.text.sectionColors[color]}`)}
                 kind="small"
                 containerColor={color}
                 leading={back}

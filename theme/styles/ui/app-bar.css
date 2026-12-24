@@ -151,7 +151,13 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .mo-app-bar__center > :is(p, .mo-app-bar__headline) {
+  .mo-app-bar__leading > .mo-app-bar__headline {
+    margin-inline-start: var(--mo-ref-space-50);
+  }
+  .mo-app-bar__leading > .mo-app-bar__headline:first-child {
+    margin-inline-start: var(--mo-ref-space-150);
+  }
+  .mo-app-bar__center > p {
     margin: 0;
     padding-inline: var(--mo-ref-space-150);
   }
