@@ -8,12 +8,11 @@ export default function trackOnScroll(bar: HTMLElement) {
   };
   const fold = () => {
     if (!bar.matches('.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible') || bar.hasAttribute('data-collapsed')) return;
-    const full = bar.offsetHeight;
-    const margin = parseFloat(getComputedStyle(bar).marginBlockEnd);
+    const style = getComputedStyle(bar);
+    const saved = parseFloat(style.gridTemplateRows.split(' ')[1] ?? '');
+    if (!(saved > 0) || scrollY < start + saved) return;
+    bar.style.marginBlockEnd = `${parseFloat(style.marginBlockEnd) + saved}px`;
     bar.setAttribute('data-collapsed', '');
-    const saved = full - bar.offsetHeight;
-    if (saved > 0 && scrollY >= start + saved) bar.style.marginBlockEnd = `${margin + saved}px`;
-    else bar.removeAttribute('data-collapsed');
   };
   const stack = () => {
     let height = 0;
