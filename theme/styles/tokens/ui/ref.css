@@ -59,7 +59,7 @@
   title, body and label, each in a large, a medium and a small size, each with its size, line height, weight and
   tracking (letter spacing). All text on the site is set with one of them: every block (blocks.css), the text
   (base.css) and every part below has the role Material 3 gives it, and keeps its own variable where it has one
-  (--mo-comp-button-font-size, --mo-comp-chip-font-size …), so a theme can still give one part another size. A theme sets the scale to
+  (--mo-comp-assist-chip-label-text-size, --mo-comp-extended-fab-small-label-text …), so a theme can still give one part another size. A theme sets the scale to
   its own look, in :root in its styles/global.css, and it is its text everywhere; the values here are Material 3's.
     --type-<role>-<size>-size, -line-height, -weight, -tracking   <role>: display, headline, title, body or label;
       <size>: large, medium or small
@@ -101,16 +101,22 @@
   --mo-sys-typescale-headline-small-weight: 400;
   --mo-sys-typescale-headline-small-tracking: 0;
   --mo-sys-typescale-headline-small-font: var(--mo-ref-typeface-brand);
+  --mo-sys-typescale-headline-small: var(--mo-sys-typescale-headline-small-weight) var(--mo-sys-typescale-headline-small-size) /
+    var(--mo-sys-typescale-headline-small-line-height) var(--mo-sys-typescale-headline-small-font);
   --mo-sys-typescale-title-large-size: 1.375rem;
   --mo-sys-typescale-title-large-line-height: 1.75rem;
   --mo-sys-typescale-title-large-weight: 400;
   --mo-sys-typescale-title-large-tracking: 0;
   --mo-sys-typescale-title-large-font: var(--mo-ref-typeface-brand);
+  --mo-sys-typescale-title-large: var(--mo-sys-typescale-title-large-weight) var(--mo-sys-typescale-title-large-size) /
+    var(--mo-sys-typescale-title-large-line-height) var(--mo-sys-typescale-title-large-font);
   --mo-sys-typescale-title-medium-size: 1rem;
   --mo-sys-typescale-title-medium-line-height: 1.5rem;
   --mo-sys-typescale-title-medium-weight: 500;
   --mo-sys-typescale-title-medium-tracking: 0.009375rem;
   --mo-sys-typescale-title-medium-font: var(--mo-ref-typeface-plain);
+  --mo-sys-typescale-title-medium: var(--mo-sys-typescale-title-medium-weight) var(--mo-sys-typescale-title-medium-size) /
+    var(--mo-sys-typescale-title-medium-line-height) var(--mo-sys-typescale-title-medium-font);
   --mo-sys-typescale-title-small-size: 0.875rem;
   --mo-sys-typescale-title-small-line-height: 1.25rem;
   --mo-sys-typescale-title-small-weight: 500;
