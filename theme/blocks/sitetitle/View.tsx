@@ -3,17 +3,21 @@ import type { SiteTitleView } from '@morphemecms/cms/src/standard/sitetitle/view
 
 export default function SiteTitle({ view: { logo, logoAlt, name, subtitle } }: { view: SiteTitleView }) {
   const inText = useInText();
-  const link = (logo || name) && (
-    <Link href="/" className={['mo-app-bar__headline mo-row', !subtitle && inText].filter(Boolean).join(' ')}>
+  const line = subtitle && <div className="mo-app-bar__subtitle">{subtitle}</div>;
+  if (!logo && !name) return line && <div className={['mo-app-bar__headline-group', inText].filter(Boolean).join(' ')}>{line}</div>;
+  const title = name && <div className="mo-truncate">{name}</div>;
+  const link = (
+    <Link href="/" className="mo-app-bar__headline mo-row">
       {logo && <img className="mo-keep" src={logo} alt={logoAlt} width={32} height={32} />}
-      {name && <span className="mo-truncate">{name}</span>}
+      {line ? (
+        <div className="mo-fill">
+          {title}
+          {line}
+        </div>
+      ) : (
+        title
+      )}
     </Link>
   );
-  if (!subtitle) return link;
-  return (
-    <div className={['mo-app-bar__headline-group', inText].filter(Boolean).join(' ')}>
-      {link}
-      <span className="mo-app-bar__subtitle">{subtitle}</span>
-    </div>
-  );
+  return inText ? <div className={inText}>{link}</div> : link;
 }

@@ -4,8 +4,8 @@ What the Site title block's markup guarantees for people who use a screen reader
 
 ## Guarantees
 
-- **Link:** the logo and the name are one native link to the home page. The subtitle is text outside it
-- **Name:** the link is named by the site's name, from the text or, with the name switched off, from the logo's `alt`
+- **Link:** the logo, the name, and the subtitle are one native link to the home page
+- **Name:** the link is named by the site's name, from the text or, with the name switched off, from the logo's `alt`, followed by the subtitle
 - **Logo:** beside the name, the logo has an empty `alt`, so the name is read once
 
 ## Keep it when you extend it
