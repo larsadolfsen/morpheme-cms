@@ -118,9 +118,6 @@
     object-fit: cover;
     object-position: 50% 20%;
   }
-  .mo-post-author__text {
-    line-height: 1.375;
-  }
   .mo-post-author__name {
     display: block;
     font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);

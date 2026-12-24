@@ -191,7 +191,6 @@
     background: var(--mo-comp-block-tint);
     color: var(--mo-comp-block-accent);
     text-align: center;
-    line-height: 1.1;
   }
   .mo-block-badge > span {
     font-size: var(--mo-sys-typescale-label-small-size);

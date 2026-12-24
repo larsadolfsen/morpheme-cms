@@ -37,17 +37,18 @@
     }
   }
 
-  /* A page's and a post's title (PageHeader.astro, PageLayout.astro, PostLayout.astro, Home.astro): the display role, by
-   the variables above. */
+  /* A page's and a post's title (PageHeader.astro, PageLayout.astro, PostLayout.astro, Home.astro): display small on a phone,
+     display medium from md. */
   .mo-page-title {
-    font-size: var(--mo-comp-theme-title-size, var(--mo-sys-typescale-display-small-size));
-    line-height: var(--mo-comp-theme-title-leading);
+    font-size: var(--mo-sys-typescale-display-small-size);
+    line-height: var(--mo-sys-typescale-display-small-line-height);
     font-weight: var(--mo-sys-typescale-display-small-weight);
     letter-spacing: var(--mo-sys-typescale-display-small-tracking);
   }
   @media (width >= 37.5rem) {
     .mo-page-title {
-      font-size: var(--mo-comp-theme-title-size-large, var(--mo-sys-typescale-display-medium-size));
+      font-size: var(--mo-sys-typescale-display-medium-size);
+      line-height: var(--mo-sys-typescale-display-medium-line-height);
       font-weight: var(--mo-sys-typescale-display-medium-weight);
       letter-spacing: var(--mo-sys-typescale-display-medium-tracking);
     }
