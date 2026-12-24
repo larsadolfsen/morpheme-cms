@@ -1,0 +1,6 @@
+{
+  "id": "app-bar-stacking",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "App bars that stay at the top now stack under each other instead of covering one another"
+}
