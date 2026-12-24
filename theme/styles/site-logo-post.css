@@ -21,8 +21,10 @@
     height: calc(2rem * var(--mo-comp-theme-logo-mark-scale));
   }
   .mo-logo__name {
-    font-size: var(--mo-comp-theme-logo-name-size);
-    font-weight: var(--mo-comp-theme-logo-name-weight);
+    font-size: var(--mo-sys-typescale-title-medium-size);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
+    font-weight: var(--mo-sys-typescale-title-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
   .mo-logo__role {
     display: var(--mo-comp-theme-logo-role-display);
@@ -78,12 +80,8 @@
   .mo-logo-mark-primary {
     background-color: var(--mo-sys-color-primary);
   }
-  .mo-logo__text {
-    line-height: 1.25;
-  }
   .mo-logo__name {
     display: block;
-    letter-spacing: -0.025em;
   }
   .mo-logo__role {
     color: var(--mo-sys-color-on-surface-variant);

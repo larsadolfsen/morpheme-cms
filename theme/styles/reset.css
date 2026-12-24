@@ -1,4 +1,4 @@
-/* Our own reset: the rules of Tailwind's preflight (4.3.5), as they were, so the site no longer needs Tailwind's. Written in @layer base,
+/* Our own reset: the rules of Tailwind's preflight (4.3.5), with text values from the type scale, so the site no longer needs Tailwind's. Written in @layer base,
    the layer preflight was in. The fonts are the values preflight used when no --default-* font variable is set (none is). */
 @layer base {
   /*
@@ -30,7 +30,7 @@
 
   html,
   :host {
-    line-height: 1.5; /* 1 */
+    line-height: var(--mo-sys-typescale-body-large-line-height); /* 1 */
     -webkit-text-size-adjust: 100%; /* 2 */
     tab-size: 4; /* 3 */
     font-family:
@@ -92,7 +92,7 @@
 
   b,
   strong {
-    font-weight: bolder;
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
   }
 
   /*
@@ -109,15 +109,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; /* 1 */
     font-feature-settings: normal; /* 2 */
     font-variation-settings: normal; /* 3 */
-    font-size: 1em; /* 4 */
-  }
-
-  /*
-    Add the correct font size in all browsers.
-  */
-
-  small {
-    font-size: 80%;
+    font-size: inherit; /* 4 */
   }
 
   /*
@@ -126,8 +118,7 @@
 
   sub,
   sup {
-    font-size: 75%;
-    line-height: 0;
+    line-height: var(--mo-sys-typescale-label-small-line-height);
     position: relative;
     vertical-align: baseline;
   }
@@ -242,7 +233,7 @@
   */
 
   :where(select:is([multiple], [size])) optgroup {
-    font-weight: bolder;
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
   }
 
   /*
@@ -339,7 +330,7 @@
   */
 
   ::-webkit-calendar-picker-indicator {
-    line-height: 1;
+    line-height: var(--mo-sys-typescale-body-small-line-height);
   }
 
   /*

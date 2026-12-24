@@ -44,32 +44,20 @@
   --mo-comp-theme-side-width: 20rem;
   --mo-comp-theme-side-gap: 3rem;
   /* The logo (Logo.astro, and at the top of the menu on a phone): the mark (the site's logo) in a tile, its colour and
-     size (a share of the mark's own), the name's weight and size, and the role (hidden with none; on a phone, and from md). */
+     size (a share of the mark's own), and the role (hidden with none; on a phone, and from md). */
   --mo-comp-theme-logo-tile: transparent;
   --mo-comp-theme-logo-tile-padding: 0;
   --mo-comp-theme-logo-tile-radius: 0;
   --mo-comp-theme-logo-mark: var(--mo-sys-color-primary);
   --mo-comp-theme-logo-mark-scale: 1;
-  --mo-comp-theme-logo-name-weight: 500;
-  --mo-comp-theme-logo-name-size: 1em;
   --mo-comp-theme-logo-role-display: block;
   --mo-comp-theme-logo-role-display-large: block;
   /* The images in the list of posts (PostList.tsx, the blog's other posts). */
   --mo-comp-theme-post-picture-radius: var(--mo-sys-shape-corner-small);
-  /* A page's and a post's title (.mo-page-title): display small on a phone, display medium from md (the type scale,
-     ui.css). */
-  --mo-comp-theme-title-size: var(--mo-sys-typescale-display-small-size);
-  --mo-comp-theme-title-leading: var(--mo-sys-typescale-display-small-line-height);
-  --mo-comp-theme-title-size-large: var(--mo-sys-typescale-display-medium-size);
 }
 /* In right-to-left text a page comes in from the left: the same slide, mirrored (transitions.css). */
 :root:dir(rtl) {
   --mo-comp-theme-page-slide-direction: -1;
-}
-@media (width >= 37.5rem) {
-  :root {
-    --mo-comp-theme-title-leading: var(--mo-sys-typescale-display-medium-line-height);
-  }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {

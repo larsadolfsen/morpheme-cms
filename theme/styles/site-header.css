@@ -99,7 +99,6 @@
   .mo-drawer__title {
     flex: 1;
     min-inline-size: 0;
-    line-height: 1.25;
   }
   .mo-drawer__subitems {
     overflow: hidden;

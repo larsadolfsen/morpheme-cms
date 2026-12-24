@@ -818,14 +818,6 @@ export const customTokens = [
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {
-    token: '--mo-comp-theme-logo-name-size',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-logo-name-weight',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
     token: '--mo-comp-theme-logo-role-display',
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
@@ -907,18 +899,6 @@ export const customTokens = [
   },
   {
     token: '--mo-comp-theme-side-width',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-title-leading',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-title-size',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-title-size-large',
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {
@@ -1666,14 +1646,6 @@ export const customCompTokens = [
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {
-    token: '--mo-comp-theme-logo-name-size',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-logo-name-weight',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
     token: '--mo-comp-theme-logo-role-display',
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
@@ -1755,18 +1727,6 @@ export const customCompTokens = [
   },
   {
     token: '--mo-comp-theme-side-width',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-title-leading',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-title-size',
-    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-theme-title-size-large',
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {
