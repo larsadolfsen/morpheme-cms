@@ -8,12 +8,12 @@ import { Tab, Tabs } from '@theme/ui/Tabs';
 
 export default function MenuTabs({ view: { menu, dropDownsFrom, tabs } }: { view: MenuTabsView }) {
   const id = useId();
-  const hiddenUntilWide = useOnSite() && dropDownsFrom !== 'compact';
+  const onSite = useOnSite();
   return (
     <nav
       className={useInText('mo-block-menutabs')}
       aria-label={menu === 'mobile-menu' ? siteT.theme.mobileMenu : siteT.theme.mainMenu}
-      data-drop-downs-from={dropDownsFrom}
+      data-drop-downs-from={onSite ? dropDownsFrom : undefined}
     >
       <Tabs kind="primary">
         {tabs.map(({ href, text, selected, pages }, i) => {
@@ -30,7 +30,6 @@ export default function MenuTabs({ view: { menu, dropDownsFrom, tabs } }: { view
                       icon="keyboard_arrow_down"
                       label={siteT.theme.subpagesOf(text)}
                       popoverTarget={list}
-                      hidden={hiddenUntilWide}
                       style={{ anchorName: anchorOf(list) } as CSSProperties}
                     />
                     <Menu
