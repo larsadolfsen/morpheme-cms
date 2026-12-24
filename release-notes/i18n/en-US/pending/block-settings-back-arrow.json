@@ -1,0 +1,6 @@
+{
+  "id": "block-settings-back-arrow",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The back arrow no longer goes missing on a block's settings screen or the image crop screen after you scroll down a page"
+}
