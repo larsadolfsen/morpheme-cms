@@ -18,10 +18,9 @@ if (!entry) {
 }
 
 const fromRow = Boolean(entry.load);
-await entry.load?.();
+const [{ entry: website, error }] = await Promise.all([fromRow ? getLiveEntry('websites', { id: 'site' }) : {}, entry.load?.()]);
 const Content = fromRow ? undefined : (await render(entry)).Content;
 const html = fromRow ? await pageHtml(entry.body!, { frontmatter: { path } }) : undefined;
-const { entry: website, error } = fromRow ? await getLiveEntry('websites', { id: 'site' }) : {};
 if (error && error.name !== 'LiveEntryNotFoundError') throw error;
 if (website) Astro.cache.set(website);
 ---

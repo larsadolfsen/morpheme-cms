@@ -31,7 +31,10 @@ if (blockProblems.length) {
 const dir = demoSite();
 try {
   const config = join(dir, 'src/site/config.ts');
-  writeFileSync(config, readFileSync(config, 'utf8').replace("content: 'd1', fallback: 'github'", "content: 'github'"));
+  const database = readFileSync(config, 'utf8');
+  const files = database.replace("content: 'd1', fallback: 'github'", "content: 'github'");
+  if (files === database) throw new Error("The demo's config no longer names content: 'd1', fallback: 'github'.");
+  writeFileSync(config, files);
   const run = (args) => execFileSync(process.execPath, args, { cwd: dir, stdio: 'inherit' });
   run([fileURLToPath(new URL('check-content.mjs', import.meta.url))]);
   run([fileURLToPath(new URL('editor-roundtrip.mjs', import.meta.url))]);

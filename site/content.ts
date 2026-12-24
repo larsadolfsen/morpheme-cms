@@ -46,6 +46,9 @@ export const reading =
   readingWithFiles(database, bundledGateway(import.meta.glob<string>('/src/content/blog/**/*.md', { query: '?raw', import: 'default' })));
 
 export async function movedTo(path: string): Promise<string | undefined> {
+  const held = (await database?.urls(VISITOR)) as GatewayResult | undefined;
+  if (held && !held.ok) throw new Error(held.error.message);
+  if (!held?.value.includes(path)) return undefined;
   const found = (await database?.get(VISITOR, { url: path })) as GatewayResult | undefined;
   if (found && !found.ok) throw new Error(found.error.message);
   const page = found?.ok ? found.value : undefined;
@@ -124,12 +127,6 @@ export async function getCategories() {
   const counts = new Map<string, number>();
   for (const p of posts) for (const c of p.data.categories.filter(isBlogCategory)) counts.set(c, (counts.get(c) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1]).map(([slug, count]) => ({ slug, name: categoryName(slug), count }));
-}
-
-export function parentPage(page: Page, all: Page[]) {
-  const folder = page.data.path.replace(/[^/]+\/$/, '');
-  if (folder === '/') return undefined;
-  return all.find((p) => p.data.path === folder);
 }
 
 export const pageHeading = (page: Page) => pageH1(page.body ?? '').heading ?? displayTitle(page.data.title);

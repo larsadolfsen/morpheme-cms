@@ -69,7 +69,7 @@ const pagesIntegration = () => ({
           entrypoint: fileURLToPath(new URL(`pages/${file}`, import.meta.url)),
           ...(DATABASE && pattern in DRAWN ? { prerender: false } : {}),
         });
-      if (DATABASE) addMiddleware({ entrypoint: new URL('pages/drawn.mjs', import.meta.url), order: 'pre' });
+      addMiddleware({ entrypoint: new URL('pages/drawn.mjs', import.meta.url), order: 'pre' });
     },
   },
 });
