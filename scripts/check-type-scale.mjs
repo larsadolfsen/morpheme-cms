@@ -1,8 +1,7 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
-import prettier from 'prettier';
 import { loadM3Names } from './check-m3-names.mjs';
 import { customTypeRoles, m3TypeRoles } from './allowed.mjs';
 
@@ -14,6 +13,7 @@ const TYPE_PROPS = /^(font-size|line-height|font-weight|letter-spacing|font)$/;
 const CAMEL = { fontSize: 'font-size', lineHeight: 'line-height', fontWeight: 'font-weight', letterSpacing: 'letter-spacing' };
 const KEYWORD = /^(inherit|initial|unset|revert|revert-layer)$/;
 const ROLES = new Set([...m3TypeRoles, ...customTypeRoles]);
+const GOOGLE_RESULT = { file: 'src/editor-forms.css', selector: /^\.mo-editor-search-(title|description|keyword)$/ };
 const SCALE_TOKEN = /^--mo-sys-typescale-(?:emphasized-)?([a-z]+-(?:large|medium|small))(?:-(?:size|line-height|weight|tracking|font))?$/;
 const TYPE_SUFFIX = /-(font|tracking|weight|line-height|leading|letter-spacing)$/;
 
@@ -36,11 +36,12 @@ export function fromScale(value, m3Tokens, typeTokens) {
   return m[2] === undefined || fromScale(m[2], m3Tokens, typeTokens);
 }
 
-/** The type declarations of one source file: `{ line, prop, value }`. Stylesheets are parsed, other sources are read for `font-size: …` and `fontSize: …`. @param {string} file @param {string} text */
+/** The type declarations of one source file: `{ line, prop, value }`. Stylesheets are parsed, other sources are read for `font-size: …` and `fontSize: …`. The search preview's copy of a Google result keeps Google's sizes. @param {string} file @param {string} text */
 export function typeDeclarations(file, text) {
   const out = [];
   if (file.endsWith('.css')) {
     postcss.parse(text, { from: file }).walkDecls((d) => {
+      if (file === GOOGLE_RESULT.file && GOOGLE_RESULT.selector.test(d.parent.selector) && TYPE_PROPS.test(d.prop)) return;
       if (TYPE_PROPS.test(d.prop) || d.prop.startsWith('--mo-')) out.push({ line: d.source.start.line, prop: d.prop, value: d.value });
     });
     return out;
@@ -102,8 +103,6 @@ export function typeProblems(file, text, m3Tokens, typeTokens) {
   return found;
 }
 
-const KNOWN = new URL('./type-scale.known.json', import.meta.url);
-
 /** The problems of the tracked sources: `{ file, line, what, text }`. @param {string} [base] */
 export function findAll(base = root) {
   const { tokens: m3Tokens, typeTokens } = loadM3Names();
@@ -122,46 +121,13 @@ export function findAll(base = root) {
   return files.flatMap((file) => typeProblems(file, readFileSync(base + file, 'utf8'), m3Tokens, typeTokens).map((p) => ({ file, ...p })));
 }
 
-/**
- * The problems that the known list does not cover. The list holds the text styles that were off the scale when the check began, per file; each entry covers one occurrence, so a fixed one
- * makes room for nothing new.
- * @param {{ file: string, text: string }[]} found @param {Record<string, string[]>} known
- */
-export function newProblems(found, known) {
-  const left = new Map(Object.entries(known).map(([file, texts]) => [file, [...texts]]));
-  return found.filter((p) => {
-    const texts = left.get(p.file) ?? [];
-    const i = texts.indexOf(p.text);
-    if (i < 0) return true;
-    texts.splice(i, 1);
-    return false;
-  });
-}
-
-/** The known list of what `found` holds. @param {{ file: string, text: string }[]} found */
-export function knownOf(found) {
-  const out = {};
-  for (const p of found) (out[p.file] ??= []).push(p.text);
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
-}
-
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = findAll();
-  if (process.argv.includes('--write-known')) {
-    const file = fileURLToPath(KNOWN);
-    writeFileSync(file, await prettier.format(JSON.stringify(knownOf(found)), { ...(await prettier.resolveConfig(file)), filepath: file }));
-    console.log(`check:type-scale: ${found.length} text styles off the scale written to scripts/type-scale.known.json.`);
-  } else {
-    const known = JSON.parse(readFileSync(KNOWN, 'utf8'));
-    const fresh = newProblems(found, known);
-    if (fresh.length) {
-      console.error(
-        `check:type-scale failed (${fresh.length}):\n${fresh.map((p) => `${p.file}:${p.line}: ${p.what} (${p.text})`).join('\n')}`,
-      );
-      process.exit(1);
-    }
-    console.log(
-      `check:type-scale: no new text style off the type scale (${found.length} known ones are in scripts/type-scale.known.json, to be moved to the scale).`,
+  if (found.length) {
+    console.error(
+      `check:type-scale failed (${found.length}):\n${found.map((p) => `${p.file}:${p.line}: ${p.what} (${p.text})`).join('\n')}`,
     );
+    process.exit(1);
   }
+  console.log('check:type-scale: every text style is on the type scale.');
 }

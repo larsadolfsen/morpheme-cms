@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadM3Names } from './check-m3-names.mjs';
-import { findAll, fromScale, knownOf, newProblems, typeProblems } from './check-type-scale.mjs';
-import { readFileSync } from 'node:fs';
+import { findAll, fromScale, typeProblems } from './check-type-scale.mjs';
 
 const { tokens, typeTokens } = loadM3Names();
 const css = (decl) => typeProblems('x.css', `.a { ${decl} }`, tokens, typeTokens);
@@ -50,17 +49,15 @@ test('a style object is read, a value from a variable is not', () => {
   assert.equal(typeProblems('x.tsx', 'style={{ fontWeight: weight }}', tokens, typeTokens).length, 0);
 });
 
-test('the known list covers what it holds and nothing new, one entry for one occurrence', () => {
-  const found = [
-    { file: 'a.css', text: 'font-weight: 500' },
-    { file: 'a.css', text: 'font-weight: 500' },
-  ];
-  assert.deepEqual(newProblems(found, knownOf(found)), []);
-  assert.equal(newProblems([...found, found[0]], knownOf(found)).length, 1);
-  assert.equal(newProblems([{ file: 'b.css', text: 'font-weight: 500' }], knownOf(found)).length, 1);
+test('only the search preview copy of a Google result keeps sizes off the scale', () => {
+  const decl = '.mo-editor-search-title { font-size: 20px; }';
+  assert.equal(typeProblems('src/editor-forms.css', decl, tokens, typeTokens).length, 0);
+  assert.equal(typeProblems('src/other.css', decl, tokens, typeTokens).length, 1);
+  const own = '.mo-editor-search-title { --mo-comp-card-hero-weight: 600; }';
+  assert.equal(typeProblems('src/editor-forms.css', own, tokens, typeTokens).length, 1);
+  assert.equal(typeProblems('src/editor-forms.css', '.mo-editor-search-date { font-size: 20px; }', tokens, typeTokens).length, 1);
 });
 
-test('the repository has no text style off the scale that the known list does not hold', () => {
-  const known = JSON.parse(readFileSync(new URL('./type-scale.known.json', import.meta.url), 'utf8'));
-  assert.deepEqual(newProblems(findAll(), known), []);
+test('the repository has no text style off the scale', () => {
+  assert.deepEqual(findAll(), []);
 });

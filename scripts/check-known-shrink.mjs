@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const FILES = ['scripts/type-scale.known.json', 'scripts/names.known.json'];
+const FILES = ['scripts/names.known.json'];
 
 const flat = (json) => Object.entries(json).flatMap(([key, value]) => (Array.isArray(value) ? value.map((v) => `${key}\u0000${v}`) : []));
 

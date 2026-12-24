@@ -30,7 +30,6 @@ jobs:
           locked=(
             scripts/allowed.mjs
             scripts/names.known.json
-            scripts/type-scale.known.json
             scripts/check-type-scale.mjs
             scripts/check-m3-names.mjs
             scripts/check-known-shrink.mjs
