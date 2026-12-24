@@ -7,7 +7,7 @@ import {
   HERO_NAME,
   REDUCED_MOTION_QUERY,
   TRANSITION_TYPES,
-  transitionTypeScript,
+  TRANSITION_TYPE_SCRIPT,
   transitionsReduced,
 } from '../ui/transitions.ts';
 import { DEFAULT_SCHEME, SPRINGS, motionCss, schemeInUse, springCss } from '../../lib/motion.ts';
@@ -288,6 +288,7 @@ function pageOf({ cards = [], hero, store = new Map(), motion = false, storage =
 function load({ hrefs = ['/services', '/about'], here = 'https://site.test/about/', page = pageOf() } = {}) {
   const listeners = {};
   const location = new URL(here);
+  page.env.document.currentScript = { dataset: { destinations: JSON.stringify(hrefs) } };
   new Function(
     'location',
     'navigation',
@@ -296,7 +297,7 @@ function load({ hrefs = ['/services', '/about'], here = 'https://site.test/about
     'matchMedia',
     'getComputedStyle',
     'sessionStorage',
-    transitionTypeScript(hrefs),
+    TRANSITION_TYPE_SCRIPT,
   )(
     location,
     undefined,
@@ -328,6 +329,7 @@ function reveal({
     activation: activation && { navigationType: kind, from: from && { url: from, index: fromIndex }, entry: { url: here, index } },
   };
   const listeners = {};
+  page.env.document.currentScript = { dataset: { destinations: JSON.stringify(hrefs) } };
   new Function(
     'location',
     'navigation',
@@ -336,7 +338,7 @@ function reveal({
     'matchMedia',
     'getComputedStyle',
     'sessionStorage',
-    transitionTypeScript(hrefs),
+    TRANSITION_TYPE_SCRIPT,
   )(
     location,
     navigation,
@@ -418,10 +420,6 @@ test('every other move has no type and fades: the same depth, the same page, ano
   assert.deepEqual(reveal({ from: null }), [], 'no earlier page');
   assert.deepEqual(reveal({ activation: false }), [], 'no activation');
   assert.deepEqual(reveal({ viewTransition: false }), [], 'no view transition');
-});
-
-test('the script is data-safe in a page: no closing tag can come out of an address', () => {
-  assert.ok(!/<\/script/i.test(transitionTypeScript(['/</script><script>alert(1)'])));
 });
 
 test("the hero moves as one group on the site's slow spatial spring, its two snapshots cross-fade on the fast effects spring, and it is only with no-preference", () => {

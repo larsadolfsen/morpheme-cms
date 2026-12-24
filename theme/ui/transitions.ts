@@ -106,8 +106,7 @@ export function transitionHero(
   else name(null);
 }
 
-export function transitionTypeScript(hrefs: string[]): string {
-  return `(function (hrefs) {
+export const TRANSITION_TYPE_SCRIPT = `(function (hrefs) {
   var HERO = ${JSON.stringify(HERO_NAME)};
   var pathOf = function (url) {
     var u = new URL(url, location.origin);
@@ -228,5 +227,4 @@ export function transitionTypeScript(hrefs: string[]): string {
     else if (depthOf(b) < depthOf(a)) type = 'backward';
     if (type) event.viewTransition.types.add(type);
   });
-})(${JSON.stringify(hrefs).replace(/</g, '\\u003c')});`;
-}
+})(JSON.parse(document.currentScript.dataset.destinations));`;
