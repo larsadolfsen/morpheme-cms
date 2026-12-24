@@ -53,7 +53,7 @@ See [Backups](backups.md).
 | `header.json`, or the default header without it | A header with its own `@id` that the site row's `header` points to, with `readingProgress` and one app bar. The app bar takes `componentType` and `scrollBehavior`, and places the [Site title](blocks/site-title/overview.md) block, the main menu as a [Menu](blocks/menu/overview.md) block from the large breakpoint up (none when `menu.json` has `enabled: false`), and the Search and Buttons blocks of `text`. The header's `source` is the menu from `menu.json`, left out too when that file has `enabled: false`, and `menuSide` `end` is the header's `openFrom` `Right` |
 | `contact.json`, `social.json` | The `organization` row: `name`, `telephone`, `email`, `address` (a leading number in the city is the `postalCode`), and `sameAs` from the profiles |
 | `theme.json` and `colors.json` | The `site` row: `theme`, `activeColorScheme` (a reference to the scheme below), `name` from the business's name, `alternativeHeadline` from the contact's `role`, and `publisher`. The row keeps its other fields |
-| `colors.json` | A `ColorScheme` row that `activeColorScheme` points to: `colorSource`, `variant`, `harmony`, `secondary`, and `tertiary` from `dynamic`, and the saved roles in `colors` |
+| `colors.json` | A `ColorScheme` row that `activeColorScheme` points to: `colorSource`, `variant`, `harmony`, `secondary`, `tertiary`, `kept`, and `sourceLocked` from `dynamic`, and the saved roles in `colors` |
 
 - **Left out:** the contact's `cvr`, the share settings, and in `colors.json` the `contrast`, which is the visitor's setting. The site's language and address are in `src/site/config.ts`, not in a data file, so the site row doesn't get them
 
