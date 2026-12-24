@@ -10,7 +10,7 @@ export const prerender = false;
 
 export async function GET({ url, cache }) {
   const found = await (await env.ASSETS.fetch(new URL('/search-files.json', url))).json();
-  const [pages, posts] = await Promise.all([getPages(), getPosts({ unlisted: true })]);
+  const [pages, posts] = await Promise.all([getPages({ rows: false }), getPosts({ unlisted: true, rows: false })]);
   const files = new Set([...pages.map(({ data }) => data.path), ...posts.map(postPath)]);
   try {
     const all = await withDatabaseEntries(

@@ -43,6 +43,13 @@ const PAGES = {
   '/editor/version.json': 'editor/version.json.js',
 };
 
+/** A build without a host's adapter keeps the Worker's own module as an import it never runs.
+ * @returns {import('vite').Plugin} */
+const workersModule = () => ({
+  name: 'morpheme-workers-module',
+  resolveId: (id) => (id === 'cloudflare:workers' ? { id, external: true } : null),
+});
+
 /** @returns {import('astro').AstroIntegration} */
 const pagesIntegration = () => ({
   name: 'morpheme-pages',
@@ -137,7 +144,7 @@ export async function siteConfig() {
     ],
     vite: {
       build: { cssTarget: CSS_TARGET },
-      plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss()],
+      plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss(), workersModule()],
       resolve: { alias: aliases(), noExternal: ssr.noExternal },
       ssr,
     },

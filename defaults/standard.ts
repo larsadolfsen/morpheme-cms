@@ -38,7 +38,7 @@ const listedPost = (p: Post): ListedPost => ({
 
 let pages: Promise<Map<string, Page>> | undefined;
 let tagPages: Promise<Set<string>> | undefined;
-const byPath = () => (pages ??= getPages().then((all) => new Map(all.map((p) => [p.data.path, p]))));
+const byPath = () => (pages ??= getPages({ rows: false }).then((all) => new Map(all.map((p) => [p.data.path, p]))));
 
 type AsRows = { title: string; text?: string; icon?: string; href?: string; tags?: string };
 const rowLists = new Map<string, { folder: string; asRows: AsRows }>(
