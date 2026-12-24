@@ -107,6 +107,8 @@ const blogPage = blogFile ? frontMatter(`src/content/pages/${blogFile}`) : '';
 if ((field(blogPage, 'canonical') && ![blogPath, '/blog/'].includes(field(blogPage, 'canonical'))) || field(blogPage, 'noindex') === 'true')
   elsewhere.push('/blog/');
 
+const drawnListed = (path) => DATABASE && ['/', '/blog/'].includes(path);
+
 export async function siteConfig() {
   const { siteSources } = await import('./site/siteCsp.mjs');
   return defineConfig({
@@ -130,7 +132,8 @@ export async function siteConfig() {
       },
       react(),
       sitemap({
-        filter: (page) => !isNoindex(new URL(page).pathname) && !elsewhere.includes(new URL(page).pathname),
+        filter: (page) =>
+          !isNoindex(new URL(page).pathname) && !elsewhere.includes(new URL(page).pathname) && !drawnListed(new URL(page).pathname),
         ...(DATABASE ? { customSitemaps: [`https://${config.domain}/sitemap-content.xml`] } : {}),
       }),
       criticalCss(),

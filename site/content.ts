@@ -89,10 +89,16 @@ export type PostChoice = {
   link?: string;
 };
 
-const allPages = () =>
-  once('pages', async (): Promise<Page[]> => {
+const pageFiles = () =>
+  once('pageFiles', async () => {
     const files = (await getCollection('pages', ({ data }) => stateHere(data) === 'published')) as Page[];
     for (const page of files) page.data.path = renamedPreview(page.data.path ?? `/${page.id}/`);
+    return files;
+  });
+
+const allPages = () =>
+  once('pages', async (): Promise<Page[]> => {
+    const files = await pageFiles();
     return database
       ? ((await entriesWithRows(database, files, { type: 'WebPage', addressOf: (page) => page.data.path })) as Page[])
       : files;
@@ -101,6 +107,9 @@ const allPages = () =>
 const pagesByPath = () => once('pagesByPath', async () => new Map((await allPages()).map((p) => [p.data.path, p])));
 
 export const pageAt = async (path: string) => readAt(path, (await pagesByPath()).get(path));
+
+/** The page a site can't be without (front, blog, 404): its file when the database holds its address but shows nothing there. */
+export const standardPageAt = async (path: string) => (await pageAt(path)) ?? (await pageFiles()).find((p) => p.data.path === path);
 
 export async function getPages({ previews = true } = {}): Promise<Page[]> {
   readTags(LISTS_TAG);
