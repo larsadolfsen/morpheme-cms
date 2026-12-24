@@ -18,6 +18,7 @@ const { entry: website, error: websiteError } = await getLiveEntry('websites', {
 if (websiteError && websiteError.name !== 'LiveEntryNotFoundError') throw websiteError;
 
 Astro.locals.reading = lazyGateway(async () => env.CONTENT);
+Astro.locals.assets = env.ASSETS;
 const { data, body, tags } = await pageFromDocument(Astro.locals.reading, entry.data);
 Astro.cache.set(entry);
 if (website) Astro.cache.set(website);
