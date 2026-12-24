@@ -119,9 +119,10 @@
     "@material/material-color-utilities": "^0.4.0",
     "@milkdown/kit": "^7.23.0",
     "astro": "^7.4.8",
-    "beasties": "0.5.7",
+    "css-select": "^6.0.0 || ^7.0.0",
     "esbuild": "^0.28.2",
     "github-slugger": "^2.0.0",
+    "htmlparser2": "^12.0.0",
     "jsdom": "^29.1.1 || ^31.0.0",
     "motion": "^14.12.0",
     "playwright": "^1.65.0",
@@ -143,10 +144,13 @@
     "yaml": "^2.9.1"
   },
   "peerDependenciesMeta": {
-    "beasties": {
+    "css-select": {
       "optional": true
     },
     "esbuild": {
+      "optional": true
+    },
+    "htmlparser2": {
       "optional": true
     },
     "jsdom": {
@@ -179,9 +183,10 @@
     "@milkdown/kit": "^7.23.0",
     "astro": "^7.4.8",
     "axe-core": "4.14.1",
-    "beasties": "0.5.7",
+    "css-select": "^6.0.0 || ^7.0.0",
     "esbuild": "^0.28.2",
     "github-slugger": "^2.0.0",
+    "htmlparser2": "^12.0.0",
     "jsdom": "^29.1.1 || ^31.0.0",
     "modern-web-guidance": "1.0.0",
     "motion": "^14.12.0",

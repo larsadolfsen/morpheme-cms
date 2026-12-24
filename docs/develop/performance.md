@@ -25,6 +25,16 @@ The first image of a page and a later one, as the site writes them:
 - **No jump:** `font-display: swap`, and the fallback font is adjusted with `size-adjust`, `ascent-override`, and `descent-override` so the text keeps its size and lines when the font arrives
 - **Few files:** a theme uses at most two families, and variable fonts instead of one file for each weight
 
+## Styles
+
+Morpheme's build writes the styles of each page's first screen into the page, so the first paint waits for no file.
+
+- **Only what applies:** a style is written in only when it matches something in the first screen of that page. A page without a card carries no card styles
+- **Nothing that waits for the visitor:** hover, focus, and pressed styles are in the stylesheet, not in the page
+- **The rest, once:** one stylesheet holds all the styles. It loads after the first screen shows, has a hashed name, and is kept for a year, so the next page doesn't download it again
+- **Drawn by a script:** a page with a part that only a script draws keeps its stylesheet link, because the build can't know what that part needs
+- **The fold is an estimate:** the build doesn't know the visitor's screen, so it guesses where the first screen ends, on the generous side
+
 ## Scripts
 
 - **Never blocking:** a script is a module or has `defer`, and none stops the first paint
