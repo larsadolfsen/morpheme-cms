@@ -533,8 +533,8 @@ export function useBlockDialog(
   };
   const offered =
     open?.step === 'choose'
-      ? [...(open.image && room(image) ? [image] : []), ...list.filter((b) => !b.written && !b.former && room(b))].sort((a, b) =>
-          byText(a.label, b.label),
+      ? [...(open.image && room(image) ? [image] : []), ...list.filter((b) => !b.written && !b.former && !b.headerOnly && room(b))].sort(
+          (a, b) => byText(a.label, b.label),
         )
       : [];
   const rank = (g: string) => (standardGroups.includes(g) ? standardGroups.indexOf(g) : standardGroups.length);

@@ -206,7 +206,7 @@ export function goActions(
   return [...out.values()];
 }
 
-type BlockInfo = { type: string; label: string; group?: string; written?: boolean; former?: boolean };
+type BlockInfo = { type: string; label: string; group?: string; written?: boolean; former?: boolean; headerOnly?: boolean };
 
 export function insertActions(
   blocks: BlockInfo[],
@@ -215,7 +215,7 @@ export function insertActions(
   groupLabel: (group: string | undefined) => string | undefined = () => undefined,
 ): EditorAction[] {
   return blocks
-    .filter((b) => !b.written && !b.former)
+    .filter((b) => !b.written && !b.former && !b.headerOnly)
     .map((b) => ({
       id: `insert.${b.type}`,
       label: labelOf(b),

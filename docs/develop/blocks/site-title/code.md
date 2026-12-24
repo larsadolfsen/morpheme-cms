@@ -7,38 +7,38 @@ The markup, classes, and tokens of the Site title block, and how to use and exte
 | Name | Value |
 | :--- | :--- |
 | Block row | A `WebPageElement` with `componentType: SiteTitle` |
-| Markup | A link to the home page, in `mo-app-bar__headline`. With a subtitle, the link and `mo-app-bar__subtitle` are in `mo-app-bar__headline-group` |
+| Markup | A link to the home page, in `mo-app-bar__headline`. With a subtitle, the name and `mo-app-bar__subtitle` are stacked beside the logo, inside the link |
 | Tokens | The app bar's title and subtitle tokens. See the variant pages of the [app bar](../../../components/app-bar/overview.md#variants) |
 
 ## Markup
 
 ```html
-<a class="mo-app-bar__headline" href="/">
-  <img src="/media/logo.svg" alt="" width="32" height="32">
-  Harbor Café
+<a class="mo-app-bar__headline mo-row" href="/">
+  <img class="mo-keep" src="/media/logo.svg" alt="" width="32" height="32">
+  <div class="mo-truncate">Harbor Café</div>
 </a>
 ```
 
 With a subtitle:
 
 ```html
-<div class="mo-app-bar__headline-group">
-  <a class="mo-app-bar__headline" href="/">
-    <img src="/media/logo.svg" alt="" width="32" height="32">
-    Harbor Café
-  </a>
-  <span class="mo-app-bar__subtitle">Coffee by the water</span>
-</div>
+<a class="mo-app-bar__headline mo-row" href="/">
+  <img class="mo-keep" src="/media/logo.svg" alt="" width="32" height="32">
+  <div class="mo-fill">
+    <div class="mo-truncate">Harbor Café</div>
+    <div class="mo-app-bar__subtitle">Coffee by the water</div>
+  </div>
+</a>
 ```
 
-With the name switched off, the logo's `alt` is the site's name. With the logo and the name both off, there's no link, only the subtitle.
+With the name switched off, the logo's `alt` is the site's name. With the logo and the name both off, there's no link, only the subtitle in `mo-app-bar__headline-group`.
 
 ## Use it in an app
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps.md#what-an-app-adds).
 
 1. Read the site's `name` and `alternativeHeadline`, and the business's `logo`
-2. Render a link to the home page with `mo-app-bar__headline`, and the subtitle outside it
+2. Render a link to the home page with `mo-app-bar__headline`, and the subtitle inside it, under the name
 3. Render each part whose switch isn't `false` and has a value
 
 ## Use it in a theme

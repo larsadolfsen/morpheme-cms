@@ -4,8 +4,8 @@ What the Site title block's markup guarantees for people who use a screen reader
 
 ## Guarantees
 
-- **Link:** the logo and the name are one native link to the home page. The subtitle is text outside it
-- **Name:** the link is named by the site's name, from the text or, with the name switched off, from the logo's `alt`
+- **Link:** the logo, the name, and the subtitle are one native link to the home page
+- **Name:** the link is named by the site's name, from the text or, with the name switched off, from the logo's `alt`, followed by the subtitle
 - **Logo:** beside the name, the logo has an empty `alt`, so the name is read once
 
 ## Keep it when you extend it
@@ -14,8 +14,8 @@ What the Site title block's markup guarantees for people who use a screen reader
 2. Give a logo that stands alone the site's name as `alt`
 
 ```html
-<a class="mo-app-bar__headline" href="/">
-  <img src="/media/logo.svg" alt="Harbor Café" width="32" height="32">
+<a class="mo-app-bar__headline mo-row" href="/">
+  <img class="mo-keep" src="/media/logo.svg" alt="Harbor Café" width="32" height="32">
 </a>
 ```
 
