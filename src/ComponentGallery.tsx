@@ -633,7 +633,11 @@ const GROUPS = [
   },
   { id: 'containment', title: () => screens.containment.title, parts: () => <ContainmentParts /> },
   { id: 'cards', title: () => screens.cardsAndLists.title, parts: () => <CardParts /> },
-  { id: 'navigation', title: () => screens.navigation.title, parts: () => <NavigationParts /> },
+  {
+    id: 'navigation',
+    title: () => screens.navigation.title,
+    parts: (editor?: boolean) => <NavigationParts scrollSpecimens={!editor} />,
+  },
   { id: 'actions', title: () => screens.actions.title, parts: () => <ActionParts /> },
   { id: 'selection', title: () => screens.selection.title, parts: () => <SelectionParts /> },
   { id: 'communication', title: () => screens.communication.title, parts: () => <CommunicationParts /> },
@@ -650,7 +654,7 @@ export function ComponentGallery({ editor = false }: { editor?: boolean }) {
     <>
       {GROUPS.filter((g) => editor || !g.editorOnly).map((g) => (
         <PartGroup key={g.id} group={g.id} title={g.title()}>
-          {g.parts()}
+          {g.parts(editor)}
         </PartGroup>
       ))}
     </>

@@ -361,7 +361,7 @@
   .mo-block-carousel[data-view] {
     position: fixed;
     inset: 0;
-    z-index: 43;
+    z-index: 44;
     margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
