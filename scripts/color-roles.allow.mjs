@@ -25,5 +25,4 @@ export const allow = [
   { file: 'theme/styles/ui/side-sheet.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/ui/switch.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/ui/toolbar.css', rule: 'mix', max: 1, why: REST },
-  { file: 'theme/styles/ui/top-app-bar.css', rule: 'mix', max: 2, why: REST },
 ];

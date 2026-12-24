@@ -9,7 +9,7 @@ export const UI_PART_FILES = [
   'ui/bottom-sheet.css',
   'ui/card.css',
   'ui/list.css',
-  'ui/top-app-bar.css',
+  'ui/app-bar.css',
   'ui/menus.css',
   'ui/navigation-drawer.css',
   'ui/tabs.css',

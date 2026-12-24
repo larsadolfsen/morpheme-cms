@@ -2711,8 +2711,8 @@ async function checkCarousel(width, height) {
     return {
       view: el.hasAttribute('data-view'),
       grid: getComputedStyle(el.querySelector('[data-carousel-items]')).display,
-      title: bar.querySelector('.mo-top-app-bar__headline').textContent.trim(),
-      focus: document.activeElement === bar.querySelector('.mo-top-app-bar__headline'),
+      title: bar.querySelector('.mo-app-bar__headline').textContent.trim(),
+      focus: document.activeElement === bar.querySelector('.mo-app-bar__headline'),
       whole: Math.abs(box.width - innerWidth) < 1 && Math.abs(box.height - innerHeight) < 1,
       address: location.href,
       state: history.state?.moView ?? null,
@@ -3017,11 +3017,11 @@ async function checkCarouselHeader(width, height) {
         forward: visible(arrow),
         showAll: !!el.querySelector('.mo-block-carousel__show-all'),
         stacked: el.hasAttribute('data-view'),
-        title: el.querySelector('.mo-top-app-bar__headline')?.textContent.trim() ?? null,
-        titleFocus: document.activeElement === el.querySelector('.mo-top-app-bar__headline'),
+        title: el.querySelector('.mo-app-bar__headline')?.textContent.trim() ?? null,
+        titleFocus: document.activeElement === el.querySelector('.mo-app-bar__headline'),
         columns: getComputedStyle(el.querySelector('[data-carousel-items]')).gridTemplateColumns.split(' ').length,
         focus: document.activeElement === arrow,
-        headerShown: !!el.querySelector('.mo-top-app-bar__headline') && visible(el.querySelector('.mo-top-app-bar')),
+        headerShown: !!el.querySelector('.mo-app-bar__headline') && visible(el.querySelector('.mo-app-bar')),
       };
     });
   const closed = await state();
@@ -4492,7 +4492,7 @@ async function checkCarouselShowAllBar(width, height, rtl) {
       const r = el.querySelector(selector).getBoundingClientRect();
       return r.top + r.height / 2;
     };
-    return { bar: bar.top + bar.height / 2, back: mid('[data-carousel-back]'), title: mid('.mo-top-app-bar__headline') };
+    return { bar: bar.top + bar.height / 2, back: mid('[data-carousel-back]'), title: mid('.mo-app-bar__headline') };
   });
   if (Math.abs(m.back - m.title) > 1)
     problems.push(`${label}: the title's centre is ${m.title.toFixed(1)} px, the back arrow's ${m.back.toFixed(1)} px`);

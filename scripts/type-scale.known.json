@@ -162,15 +162,5 @@
     "font-size: var(--mo-comp-tooltip-plain-font-size, var(--mo-sys-typescale-body-small-size))",
     "font-weight: var(--mo-comp-tooltip-plain-weight, var(--mo-sys-typescale-body-small-weight))",
     "font-weight: var(--mo-comp-tooltip-rich-subhead-weight, var(--mo-sys-typescale-title-small-weight))"
-  ],
-  "theme/styles/ui/top-app-bar.css": [
-    "font-size: var(--mo-comp-top-app-bar-small-headline-font-size, var(--mo-sys-typescale-title-large-size))",
-    "font-weight: var(--mo-comp-top-app-bar-headline-weight, var(--mo-sys-typescale-title-large-weight))",
-    "letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing, var(--mo-sys-typescale-title-large-tracking))",
-    "font-size: var(--mo-comp-top-app-bar-small-subtitle-font-size, var(--mo-sys-typescale-label-medium-size))",
-    "font-size: var(--mo-comp-top-app-bar-medium-headline-font-size, var(--mo-sys-typescale-headline-medium-size))",
-    "font-size: var(--mo-comp-top-app-bar-medium-subtitle-font-size, var(--mo-sys-typescale-label-large-size))",
-    "font-size: var(--mo-comp-top-app-bar-large-headline-font-size, var(--mo-sys-typescale-display-small-size))",
-    "font-size: var(--mo-comp-top-app-bar-large-subtitle-font-size, var(--mo-sys-typescale-title-medium-size))"
   ]
 }

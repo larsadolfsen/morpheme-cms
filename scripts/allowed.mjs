@@ -981,17 +981,6 @@ export const customTokens = [
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
   },
-  { token: '--mo-comp-top-app-bar-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
-  {
-    token: '--mo-comp-top-app-bar-line-width',
-    reason:
-      "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
-  },
-  {
-    token: '--mo-comp-top-app-bar-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
   { token: '--mo-sys-section-*', reason: "The section colours and panes of the site's text sections; M3 has no sections." },
   {
     token: '--mo-sys-elevation-level*',
@@ -1868,17 +1857,6 @@ export const customCompTokens = [
     token: '--mo-comp-tooltip-rich-line',
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
-  },
-  { token: '--mo-comp-top-app-bar-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
-  {
-    token: '--mo-comp-top-app-bar-line-width',
-    reason:
-      "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
-  },
-  {
-    token: '--mo-comp-top-app-bar-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   {
     token: '--mo-comp-scroll-field-item-selected-label-text-weight',

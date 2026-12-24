@@ -10,14 +10,10 @@ export type TopAppBarProgress = { label: string; value?: number; reading?: boole
 
 export const topAppBarKinds: TopAppBarKind[] = ['search', 'small', 'medium-flexible', 'large-flexible'];
 
-export const topAppBarClass = 'mo-top-app-bar';
+export const topAppBarClass = 'mo-app-bar';
 
 export const topAppBarClasses = (kind?: TopAppBarKind, align: TopAppBarAlign = 'start') =>
-  [
-    topAppBarClass,
-    kind && (kind === 'search' ? 'mo-top-app-bar__search' : `mo-is-${kind}`),
-    kind && align === 'center' && 'mo-top-app-bar__center',
-  ]
+  [topAppBarClass, kind && `mo-app-bar--${kind === 'search' ? 'small' : kind}`, kind && align === 'center' && 'mo-app-bar--center-aligned']
     .filter(Boolean)
     .join(' ');
 
@@ -65,24 +61,24 @@ export default function TopAppBar({
       data-scroll-behavior={scrollBehavior}
       {...rest}
     >
-      {kind && leading && <div className="mo-top-app-bar__leading">{leading}</div>}
+      {kind && leading && <div className="mo-app-bar__leading">{leading}</div>}
       {kind === 'search'
-        ? search && <div className="mo-top-app-bar__search-bar">{search}</div>
+        ? search && <div className="mo-app-bar__search-bar">{search}</div>
         : kind &&
           headline !== undefined && (
-            <div className="mo-top-app-bar__headline-group">
-              <Heading className="mo-top-app-bar__headline">{headline}</Heading>
-              {subtitle && <p className="mo-top-app-bar__subtitle">{subtitle}</p>}
+            <div className="mo-app-bar__headline-group">
+              <Heading className="mo-app-bar__headline">{headline}</Heading>
+              {subtitle && <p className="mo-app-bar__subtitle">{subtitle}</p>}
             </div>
           )}
-      {kind && trailing && <div className="mo-top-app-bar__trailing">{trailing}</div>}
+      {kind && trailing && <div className="mo-app-bar__trailing">{trailing}</div>}
       {children}
       {progress && (
         <LinearProgressIndicator
           label={progress.label}
           value={progress.value}
           aria-hidden={progress.reading || undefined}
-          className={['mo-top-app-bar__progress', progress.reading && 'mo-top-app-bar__reading'].filter(Boolean).join(' ')}
+          className={['mo-app-bar__progress', progress.reading && 'mo-app-bar__reading'].filter(Boolean).join(' ')}
         />
       )}
     </header>

@@ -86,6 +86,8 @@
   --mo-sys-typescale-display-small-weight: 400;
   --mo-sys-typescale-display-small-tracking: 0;
   --mo-sys-typescale-display-small-font: var(--mo-ref-typeface-brand);
+  --mo-sys-typescale-display-small: var(--mo-sys-typescale-display-small-weight) var(--mo-sys-typescale-display-small-size) /
+    var(--mo-sys-typescale-display-small-line-height) var(--mo-sys-typescale-display-small-font);
   --mo-sys-typescale-headline-large-size: 2rem;
   --mo-sys-typescale-headline-large-line-height: 2.5rem;
   --mo-sys-typescale-headline-large-weight: 400;
@@ -96,6 +98,8 @@
   --mo-sys-typescale-headline-medium-weight: 400;
   --mo-sys-typescale-headline-medium-tracking: 0;
   --mo-sys-typescale-headline-medium-font: var(--mo-ref-typeface-brand);
+  --mo-sys-typescale-headline-medium: var(--mo-sys-typescale-headline-medium-weight) var(--mo-sys-typescale-headline-medium-size) /
+    var(--mo-sys-typescale-headline-medium-line-height) var(--mo-sys-typescale-headline-medium-font);
   --mo-sys-typescale-headline-small-size: 1.5rem;
   --mo-sys-typescale-headline-small-line-height: 2rem;
   --mo-sys-typescale-headline-small-weight: 400;
@@ -142,11 +146,15 @@
   --mo-sys-typescale-label-large-weight: 500;
   --mo-sys-typescale-label-large-tracking: 0.00625rem;
   --mo-sys-typescale-label-large-font: var(--mo-ref-typeface-plain);
+  --mo-sys-typescale-label-large: var(--mo-sys-typescale-label-large-weight) var(--mo-sys-typescale-label-large-size) /
+    var(--mo-sys-typescale-label-large-line-height) var(--mo-sys-typescale-label-large-font);
   --mo-sys-typescale-label-medium-size: 0.75rem;
   --mo-sys-typescale-label-medium-line-height: 1rem;
   --mo-sys-typescale-label-medium-weight: 500;
   --mo-sys-typescale-label-medium-tracking: 0.03125rem;
   --mo-sys-typescale-label-medium-font: var(--mo-ref-typeface-plain);
+  --mo-sys-typescale-label-medium: var(--mo-sys-typescale-label-medium-weight) var(--mo-sys-typescale-label-medium-size) /
+    var(--mo-sys-typescale-label-medium-line-height) var(--mo-sys-typescale-label-medium-font);
   --mo-sys-typescale-label-small-size: 0.6875rem;
   --mo-sys-typescale-label-small-line-height: 1rem;
   --mo-sys-typescale-label-small-weight: 500;

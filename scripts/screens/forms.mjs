@@ -252,7 +252,7 @@ async function checkVersionTabs(width, height) {
     await list.waitFor({ timeout: 10_000 });
     if (await page.locator('[role="radiogroup"][aria-label="Version to edit"]').count())
       problems.push(`${label}: a segmented control is still drawn`);
-    const inBar = await list.evaluate((el) => !!el.closest('header, .mo-top-app-bar'));
+    const inBar = await list.evaluate((el) => !!el.closest('header, .mo-app-bar'));
     if (!inBar) problems.push(`${label}: the tabs are not inside the top app bar`);
     const tabs = list.getByRole('tab');
     const names = await tabs.evaluateAll((els) => els.map((e) => `${e.textContent.trim()}:${e.getAttribute('aria-selected')}`));
@@ -310,7 +310,7 @@ async function checkOtherTabs(width, height) {
     const modes = page.getByRole('tablist', { name: 'Mode' });
     await modes.waitFor({ timeout: 15_000 });
     const bar = await modes.evaluate((el) => {
-      const b = el.closest('header, .mo-top-app-bar');
+      const b = el.closest('header, .mo-app-bar');
       const r = el.getBoundingClientRect();
       return {
         inBar: !!b,
@@ -341,7 +341,7 @@ async function checkOtherTabs(width, height) {
     await preview.first().waitFor({ timeout: 10_000 });
     const tab = await preview.first().evaluate((el) => ({
       secondary: el.classList.contains('mo-is-secondary'),
-      inBar: !!el.closest('header, .mo-top-app-bar'),
+      inBar: !!el.closest('header, .mo-app-bar'),
       icons: el.querySelectorAll('svg, .mo-tabs__tab-icon').length,
       names: [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim()).join(),
       line: getComputedStyle(el, '::after').height,

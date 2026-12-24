@@ -79,7 +79,11 @@ const shadows: Token[] = [
     label: say.partShadows.navigationRailModal,
     fallback: '--mo-sys-elevation-level2-shadow',
   },
-  { token: '--mo-comp-top-app-bar-stuck-shadow', label: say.partShadows.topAppBarStuck, fallback: '--mo-sys-elevation-level2-shadow' },
+  {
+    token: '--mo-comp-app-bar-on-scroll-container-elevation',
+    label: say.partShadows.appBarStuck,
+    fallback: '--mo-sys-elevation-level2-shadow',
+  },
   { token: '--mo-comp-fab-shadow', label: say.partShadows.fab, fallback: '--mo-sys-elevation-level3-shadow' },
   { token: '--mo-comp-toolbar-floating-shadow', label: say.partShadows.toolbarFloating, fallback: '--mo-sys-elevation-level3-shadow' },
   { token: '--mo-comp-search-bar-shadow', label: say.partShadows.searchBar, fallback: '--mo-sys-elevation-level3-shadow' },

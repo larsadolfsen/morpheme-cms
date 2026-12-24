@@ -19,7 +19,7 @@ const PAGE = `<!doctype html><html><body>
 
 const THEME = {
   menuClass: { start: 'start-class', end: 'end-class' },
-  readingProgress: '<div role="progressbar" class="mo-top-app-bar__progress mo-top-app-bar__reading"></div>',
+  readingProgress: '<div role="progressbar" class="mo-app-bar__progress mo-app-bar__reading"></div>',
   subpagesOf: (label) => `Pages under ${label}`,
   current: '/',
 };
@@ -150,7 +150,7 @@ test('reading progress turned on adds the bar to the header, turned off takes it
   const doc = page();
   swapHeader(doc, draft, THEME);
   swapHeader(doc, draft, THEME);
-  assert.equal(doc.querySelectorAll('header .mo-top-app-bar__reading').length, 1);
+  assert.equal(doc.querySelectorAll('header .mo-app-bar__reading').length, 1);
   swapHeader(doc, headerDraft(on, SAVED), THEME);
-  assert.equal(doc.querySelectorAll('.mo-top-app-bar__reading').length, 0);
+  assert.equal(doc.querySelectorAll('.mo-app-bar__reading').length, 0);
 });

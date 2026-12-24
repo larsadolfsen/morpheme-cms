@@ -59,7 +59,7 @@ export default function carouselBlock() {
     const button = target?.closest<HTMLButtonElement>('[data-carousel-show-all]');
     const root = (button ?? target)?.closest<HTMLElement>('[data-carousel-block]');
     if (!root) return;
-    if (button) openPageView(root, button, root.querySelector<HTMLElement>('.mo-top-app-bar__headline'));
+    if (button) openPageView(root, button, root.querySelector<HTMLElement>('.mo-app-bar__headline'));
     else if (target?.closest('[data-carousel-back]')) closePageView();
   });
 

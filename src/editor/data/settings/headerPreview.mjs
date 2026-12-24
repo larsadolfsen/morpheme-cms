@@ -120,7 +120,7 @@ export function swapHeader(doc, draft, theme) {
     menu?.remove();
   } else if (draft.nav && nav) drawNav(nav, draft.nav, theme);
   if (draft.readingProgress !== undefined) {
-    doc.querySelector('.mo-top-app-bar__reading')?.remove();
+    doc.querySelector('.mo-app-bar__reading')?.remove();
     if (draft.readingProgress && theme.readingProgress) part(doc, 'header')?.append(fromHtml(doc, theme.readingProgress));
   }
   if (draft.scrollBehavior) {
