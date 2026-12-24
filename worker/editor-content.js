@@ -70,24 +70,32 @@ const footerOf = (file) => {
 
 /** The globals the database holds, by the path of the file the editor knows each as. */
 const GLOBALS = {
-  [config.colors]: { file: colorFile, parse: schemeColors, incomplete: 'These colors are not complete, so they were not saved.' },
-  [FOOTER]: { file: footerFile, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
+  [config.colors]: {
+    file: colorFile,
+    bundled: bundledColors,
+    parse: schemeColors,
+    incomplete: 'These colors are not complete, so they were not saved.',
+  },
+  [FOOTER]: { file: footerFile, bundled: bundledFooter, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
 };
 
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {
   if (!env.CONTENT || config.storage?.content === 'github') return;
   const database = openedOn(env);
-  if (database.isSetUp) return;
-  await database.storage.setup();
-  for (const [path, bundled] of [
-    [config.colors, bundledColors],
-    [FOOTER, bundledFooter],
-  ]) {
-    const value = GLOBALS[path].parse(bundled);
-    if (value) await GLOBALS[path].file(database.gateway).fill(value);
+  database.setUp ??= fillDatabase(database).catch((error) => {
+    database.setUp = undefined;
+    throw error;
+  });
+  await database.setUp;
+}
+
+async function fillDatabase({ storage, gateway }) {
+  await storage.setup();
+  for (const { file, parse, bundled } of Object.values(GLOBALS)) {
+    const value = parse(bundled);
+    if (value) await file(gateway).fill(value);
   }
-  database.isSetUp = true;
 }
 
 /**
@@ -140,8 +148,13 @@ export async function handleContent(
       : Object.fromEntries(Object.entries(GLOBALS).map(([path, { file }]) => [path, file(gateway, options)]));
   const globalsHeld = async (paths = Object.keys(globals)) => {
     const read = paths.filter((path) => Object.hasOwn(globals, path));
-    const files = await Promise.all(read.map(async (path) => ({ path, ...(await globals[path].read()) })));
-    return files.filter((file) => file.text !== undefined);
+    const files = await Promise.all(
+      read.map(async (path) => {
+        const held = await globals[path].read();
+        return held && { path, ...held };
+      }),
+    );
+    return files.filter(Boolean);
   };
   const listed = async () => {
     const [{ files, token }, held] = await Promise.all([pages.list(), globalsHeld()]);
