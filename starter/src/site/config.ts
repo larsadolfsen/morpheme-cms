@@ -9,5 +9,6 @@ export const config = defineSite({
   locale: 'en-US',
   domain: 'my-site.com',
   siteDescription: 'My site.',
+  storage: { content: 'd1', fallback: 'github' },
   repo: { owner: 'me', name: 'my-site', branch: 'main' },
 });

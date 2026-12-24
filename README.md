@@ -14,6 +14,8 @@ standard pages and the standard theme, ready for Cloudflare.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
+Database sites on Cloudflare need [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/), at least $5 a month.
+
 Releases are published to npm from GitHub Actions (`.github/workflows/publish.yml`, with npm's trusted publishing)
 when a release is made on GitHub with the tag `v<version>`.
 
@@ -34,7 +36,7 @@ The whole guide is in `docs/editor.md` in the site's repo. This file holds only 
 ## What the site needs
 
 - **`src/site/`**, which the package takes as `@site`, and only from there; a file the site does not have is the package's in `defaults/`:
-  - `config.ts` and `worker.js` the site must have itself (`config.ts` with `defineSite` from `@morphemecms/cms/site/defineSite.mjs`: only what is the site's own); the rest it can have to give more than the default (such as the default's from `@morphemecms/cms/defaults/<file>` with its own added).
+  - `config.ts` and `worker.js` the site must have itself (`config.ts` with `defineSite` from `@morphemecms/cms/site/defineSite.mjs`: only what is the site's own, with `storage`, where its content is kept); the rest it can have to give more than the default (such as the default's from `@morphemecms/cms/defaults/<file>` with its own added).
   - `@site/editor`: `collections`, `groups`, `lists`, `icons`, `siteName`, `companyParts`, `blockParts`, `relationsOf`, `usedBy`, `usesOf`, `countsOf`, `whatIsAt`, `testimonialsOf`, `siteOf`, `fixedPages`, `everyFixedPage`, `Texts`, `sectionLooks`, `headingLooks` and `config`, and the types `Props` and `SiteData`.
   - `@site/config`: the site's name, domain, GitHub repo and folders.
   - `@site/worker` (for the Worker): `apps`, `contact`, `moved`, `standard`, `oldAddresses` (the site's redirects from old addresses, `{ ids, paths }`) and the apps' part of the Worker (`appWorkers`, `appTexts`).
