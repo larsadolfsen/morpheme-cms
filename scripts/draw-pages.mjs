@@ -123,7 +123,7 @@ async function draw(site, out, dist, sql) {
   if (settings.storage?.content === 'github') return console.log('The pages are built: none to draw.');
   const worker = await startWorker(site, resolve(dist, '../dist-server/wrangler.json'), sql);
   const problems = [];
-  let count = 0;
+  const drawn = new Map();
   const save = async (address, status = 200, file = address.endsWith('/') ? `${address}index.html` : address) => {
     const response = await fetch(`${worker.base}${address}`, { redirect: 'manual' });
     const body = Buffer.from(await response.arrayBuffer());
@@ -138,9 +138,7 @@ async function draw(site, out, dist, sql) {
         else if (!scriptHashes(html).every((hash) => policy.includes(hash)))
           problems.push(`${address} has an inline script that its Content-Security-Policy blocks`);
       }
-      mkdirSync(dirname(join(out, file)), { recursive: true });
-      writeFileSync(join(out, file), body);
-      count++;
+      drawn.set(file, body);
     }
     return body.toString();
   };
@@ -157,7 +155,11 @@ async function draw(site, out, dist, sql) {
     await worker.stop();
   }
   if (problems.length) throw new Error(`The built site's Worker answered wrongly:\n${problems.join('\n')}`);
-  console.log(`Drew ${count} addresses into ${out}.`);
+  for (const [file, body] of drawn) {
+    mkdirSync(dirname(join(out, file)), { recursive: true });
+    writeFileSync(join(out, file), body);
+  }
+  console.log(`Drew ${drawn.size} addresses into ${out}.`);
 }
 
 /** Draws the pages of a build that is not deployed into its own folder. @param {string} site @param {string} dist */
