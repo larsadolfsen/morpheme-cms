@@ -511,7 +511,7 @@ export const parts = {
     navigation: {
       title: 'Navigation',
       topAppBar:
-        'The bar at the top of a page: a left, center, and right area, small, medium flexible, or large flexible, with a search bar, tabs, or a notice in the center. It gets another surface when the page scrolls under it.',
+        'The bar at the top of a page: a left, center, and right area, small, medium flexible, or large flexible, with a search bar, tabs, or a notice in the center. It can have a container color of its own, and gets another surface when the page scrolls under it without one.',
       stuck: 'When the page scrolls',
       appBar: {
         kinds: { small: 'Small', 'medium-flexible': 'Medium', 'large-flexible': 'Large' },
@@ -521,6 +521,7 @@ export const parts = {
         tabs: 'Tab bar',
         noticeName: 'Notice',
         notice: 'Closed on Monday.',
+        color: 'Container color',
         long: 'A long headline that may run over several lines',
         collapsed: 'collapsed',
         back: 'Back',

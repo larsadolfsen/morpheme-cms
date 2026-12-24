@@ -20,6 +20,7 @@ export const appBarClasses = (kind?: AppBarKind, centerAlignment: AppBarCenterAl
 export default function AppBar({
   kind,
   centerAlignment,
+  containerColor,
   leading,
   headline,
   subtitle,
@@ -36,6 +37,7 @@ export default function AppBar({
 }: {
   kind?: AppBarKind;
   centerAlignment?: AppBarCenterAlignment;
+  containerColor?: string;
   leading?: ReactNode;
   headline?: ReactNode;
   subtitle?: ReactNode;
@@ -58,6 +60,7 @@ export default function AppBar({
     <header
       ref={bar}
       className={[appBarClasses(kind, centerAlignment), className].filter(Boolean).join(' ')}
+      data-container-color={containerColor}
       data-collapsed={(flexible && collapsed) || undefined}
       data-scroll-behavior={scrollBehavior}
       {...rest}

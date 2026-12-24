@@ -36,7 +36,7 @@
       display: none;
     }
   }
-  .mo-app-bar[data-stuck] {
+  .mo-app-bar[data-stuck]:where(:not([data-container-color])) {
     background: var(--mo-comp-app-bar-on-scroll-container-color, var(--mo-sys-elevation-level2-color));
     box-shadow: var(--mo-comp-app-bar-on-scroll-container-elevation, var(--mo-sys-elevation-level2-rest-shadow));
   }

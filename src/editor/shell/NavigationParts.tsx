@@ -186,7 +186,33 @@ export default function NavigationParts() {
               {...named(bar.noticeName)}
               kind="small"
               centerAlignment="Center"
+              containerColor="tertiary-container"
               center={<p>{bar.notice}</p>}
+            />
+            {['primary-container', 'primary', 'surface-container-highest'].map((color) => (
+              <SiteAppBar
+                key={color}
+                {...named(`${bar.color}: ${color}`)}
+                kind="small"
+                containerColor={color}
+                leading={back}
+                headline={bar.kinds.small}
+                trailing={
+                  <>
+                    <SiteIconButton icon="person" label={bar.profile} />
+                    <SiteButton icon="calendar_today">{say.book}</SiteButton>
+                  </>
+                }
+              />
+            ))}
+            <SiteAppBar
+              {...named(`${bar.color}, ${say.stuck}`)}
+              data-stuck
+              kind="small"
+              containerColor="secondary-container"
+              leading={back}
+              center={search(true)}
+              trailing={<SiteIconButton icon="favorite" label={bar.favourite} />}
             />
             {[
               { name: bar.progress.indeterminate, progress: {} },
