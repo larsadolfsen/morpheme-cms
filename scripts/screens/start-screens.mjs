@@ -704,8 +704,12 @@ async function checkSettingsAndMenu(width, height) {
   page.on('pageerror', (e) => problems.push(`${label} menu: ${e.message}`));
   await openEditor(page, site);
   const go = async (hash) => {
+    const before = await page.title();
     await page.evaluate((h) => (location.hash = h), hash);
-    await page.waitForTimeout(250);
+    await page
+      .waitForFunction((title) => document.title !== title, before)
+      .catch(() => problems.push(`${label} #${hash}: the screen did not open`));
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   };
 
   await go('settings');
@@ -726,7 +730,6 @@ async function checkSettingsAndMenu(width, height) {
     problems.push(`${label} #settings: forkerte links: ${names}`);
 
   await go('appearance/icon-packs');
-  await page.waitForTimeout(150);
   const packs = await page.evaluate(() =>
     [...document.querySelectorAll('main [role=img][aria-label] svg')]
       .map((svg) => svg.closest('[role=img]'))
