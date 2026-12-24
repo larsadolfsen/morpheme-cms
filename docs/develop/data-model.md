@@ -401,7 +401,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds seventy-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds seventy-six fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` and `isBasedOn` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -473,6 +473,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `variant` | On a `ColorScheme`: the style the roles are made in, `tonalSpot`, `neutral`, `vibrant`, or `expressive`. Without it, `tonalSpot` | It's an instruction to the theme, not a fact about the content |
 | `harmony` | On a `ColorScheme`: `custom` when you choose the secondary and tertiary colors yourself. Without it, the `variant` makes them | It's an instruction to the theme, not a fact about the content |
 | `secondary`, `tertiary` | On a `ColorScheme` with `harmony` `custom`: the colors, like `#c9bc4d`, the secondary and tertiary roles are made from | It's an instruction to the theme, not a fact about the content |
+| `kept` | On a `ColorScheme` with `harmony` `custom`: `["primary"]` keeps the primary color even where it is hard to read on the surfaces | It's an instruction to the theme, not a fact about the content |
+| `sourceLocked` | On a `ColorScheme` without `harmony` `custom`: `true` when the source color is locked. Choosing a new source color removes it | It's an instruction to the theme, not a fact about the content |
 | `colors` | On a `ColorScheme`: every color role, as `{ "light": { … }, "dark": { … } }`, by the role's camelCase name, like `onPrimaryContainer`, at standard contrast | schema.org's `color` is a product's own color, and a scheme holds a whole set of roles |
 | `tokenValues` | On the `WebSite`: design tokens the site changes, by name, like `{ "--mo-sys-shape-corner-large": "24px" }`. Only Material 3 token names are accepted, and each value must fit the token's type | It's an instruction to the theme, not a fact about the content |
 | `isBasedOn` on a block | On a block of a [template](templates.md) copy: the template's block that it replaces on that copy | schema.org lists `isBasedOn` on creative works and products, not on an `ItemList` |

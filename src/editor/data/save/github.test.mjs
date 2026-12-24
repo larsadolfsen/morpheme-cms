@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -38,7 +38,7 @@ describe('the editor saves pages of the database through /api/content and everyt
             b.onLoad({ filter: /.*/, namespace: 'stub' }, (args) => ({
               contents:
                 args.path === '@site/config'
-                  ? "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' } };"
+                  ? "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, colors: 'src/data/colors.json' };"
                   : "const any = new Proxy(function () { return 'text'; }, { get: () => any, apply: () => 'text' }); export const t = any;",
               loader: 'js',
             }));
@@ -114,6 +114,15 @@ describe('the editor saves pages of the database through /api/content and everyt
     const only = await github.commit('Edit', [{ path: page.path, content: again.text.replace('Hi', 'Yo'), oid: again.oid }]);
     assert.equal(only.commit, '');
     assert.equal(gitCommits.length, 1);
+  });
+
+  test('the colors of a database site are saved in the database, not to git', async () => {
+    const before = gitCommits.length;
+    const content = await readFile(new URL('../../../../demo/src/data/colors.json', import.meta.url), 'utf8');
+    const saved = await github.commit('Colors', [{ path: 'src/data/colors.json', content, oid: null }]);
+    const [file] = await github.loadFiles(['src/data/colors.json']);
+    assert.equal(file.oid, saved.blobs[file.path]);
+    assert.equal(gitCommits.length, before);
   });
 
   test('a page that is a file, and a new page the database cannot hold, are committed to git', async () => {

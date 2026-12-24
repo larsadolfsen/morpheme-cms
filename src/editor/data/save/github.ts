@@ -51,6 +51,8 @@ let database: boolean | undefined;
 
 const hasDatabase = () => database !== false;
 
+const inDatabase = (path: string) => isPageFilePath(path) || path === config.colors;
+
 const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);
 
 export async function graphql<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
@@ -157,7 +159,7 @@ export async function loadFiles(paths: string[], tree?: string): Promise<RepoFil
 }
 
 async function pagesAt(paths: string[]): Promise<Page[]> {
-  const wanted = paths.filter(isPageFilePath);
+  const wanted = paths.filter(inDatabase);
   if (!wanted.length) return [];
   const { files } = await content<{ files: Page[] }>('get', { paths: wanted });
   rememberTexts(files);
@@ -234,14 +236,16 @@ export type Change = { path: string; content: string | Uint8Array | null; oid: s
 export type Saved = { commit: string; blobs: Record<string, string> };
 
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
-  const pages = changes.filter((c) => isPageFilePath(c.path) && (c.content === null || typeof c.content === 'string'));
-  const answer = pages.length
+  const held = changes.filter(
+    (c) => (isPageFilePath(c.path) || (c.path === config.colors && hasDatabase())) && (c.content === null || typeof c.content === 'string'),
+  );
+  const answer = held.length
     ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {
         message,
-        changes: pages.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
+        changes: held.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
       })
     : { saved: {}, git: [], commit: '' };
-  const toGit = changes.filter((c) => !pages.includes(c) || answer.git.includes(c.path));
+  const toGit = changes.filter((c) => !held.includes(c) || answer.git.includes(c.path));
   const saved = toGit.length
     ? await api<Saved>('commit', {
         message,

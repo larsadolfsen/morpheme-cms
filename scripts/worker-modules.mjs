@@ -14,8 +14,14 @@ export async function workerModules(...names) {
   const dir = mkdtempSync(join(tmpdir(), 'worker-modules-'));
   const outfile = join(dir, 'worker.mjs');
   const config = join(dir, 'config.mjs');
-  writeFileSync(config, "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' } };");
+  writeFileSync(
+    config,
+    "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' }, colors: 'src/data/colors.json' };",
+  );
   const own = alias['@site/config'] && existsSync(join(ROOT, alias['@site/config']));
+  const data = existsSync(join(ROOT, 'src/data/colors.json'))
+    ? join(ROOT, 'src/data')
+    : fileURLToPath(new URL('../demo/src/data', import.meta.url));
   await build({
     stdin: {
       contents: names
@@ -32,6 +38,7 @@ export async function workerModules(...names) {
     alias: {
       ...Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])),
       ...(own ? {} : { '@site/config': config }),
+      '@data': data,
     },
     plugins: [
       {
