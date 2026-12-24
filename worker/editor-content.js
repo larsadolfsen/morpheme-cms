@@ -37,6 +37,15 @@ export function contentGateway(env, onPublished) {
   return env.CONTENT ? openedOn(env, onPublished).gateway : null;
 }
 
+/** @param {Record<string, any>} env */
+export async function setUpContent(env) {
+  if (!env.CONTENT || config.storage?.content === 'github') return;
+  const database = openedOn(env);
+  if (database.isSetUp) return;
+  await database.storage.setup();
+  database.isSetUp = true;
+}
+
 /**
  * The storage router of a request: the database with the GitHub provider as its fallback, or the GitHub provider alone when the
  * site names it (`storage.content`) or has no database. GitHub is the editor's own session, so a request without one (the demo) has
@@ -73,6 +82,7 @@ export async function handleContent(
   const may = await mayEdit(request);
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
+  if (route === 'save') await setUpContent(env);
   if (!gateway) {
     if (route === 'save') return await save(await request.json().catch(() => ({})), null, router);
     return json({ token: '', files: [], archived: [], revisions: [], text: null });

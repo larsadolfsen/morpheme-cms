@@ -87,7 +87,7 @@ The storage and media contracts have eleven operations between them: ten of `gat
 - **Every content type:** the same operations serve pages, posts, every app's content type, layouts, templates, collections, and change sets. A new content type needs no new operation
 - **Limit:** the limit is part of the connection, never a row, because the host's plan is not content. On D1 it is 500 MB, the free plan's, until the site's `storage` config gives the paid plan's, so the warning comes early rather than late. A storage provider app declares its own in [`limit`](apps.md#a-storage-provider)
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
-- **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
+- **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which [setup](#setup) creates and every save updates
 
 A site chooses a service for its content and one for its media, each on its own:
 
@@ -154,8 +154,8 @@ A media provider is an app that connects Morpheme's media contract to a place fo
 ## Setup
 
 - **Choosing services:** the site's `src/site/config.ts` names the apps that fill in the gateway's contracts: its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: 'cloudflare'`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy contract](apps.md#the-deploy-contract). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
-- **Tables:** `morpheme setup` creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`. It records the data model's version in `schemaVersion` on the `site` row, like `"1"`, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
-- **Changes to the data model:** `morpheme setup` changes the tables, and `morpheme migrate` rewrites the documents that use an older form of a block. Both run before the new version of the site goes live
+- **Tables:** the site's Worker creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`, because the first deploy creates the database and nothing can set it up before. Its scheduled task does it, and so does a save, never a visitor's request. Until then a page from the database isn't found. It only creates what's missing and never overwrites a row. For a SQLite file, `morpheme setup` does the same. It records the data model's version in `schemaVersion` on the `site` row, like `"1"`, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
+- **Changes to the data model:** setup adds the tables a newer Morpheme needs, and `morpheme migrate` rewrites the documents that use an older form of a block
 - **On your computer:** `morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`, so you need no account at a host
 
 ## Reading
@@ -194,7 +194,7 @@ Publishing copies `data` into `published` in one transaction and clears the chan
 
 A publish clears the cache with one request. A site's Worker has the limits of Cloudflare's free plan for this, five purge requests a minute and 100 tags in each, whatever plan the account is on. A publish that changes more than 100 documents therefore clears every page with one tag instead of only the changed ones, and the pages are drawn again on their next visit.
 
-When the host refuses a purge, the gateway keeps its tags in the database, and the Worker's run each minute sends all kept tags again in one request, or the one tag every page carries when there are more than 100. A page that a refused purge left in the cache is then stale for about a minute. The kept tags live in the `purges` table that `morpheme setup` creates, so run it again on a database made before.
+When the host refuses a purge, the gateway keeps its tags in the database, and the Worker's run each minute sends all kept tags again in one request, or the one tag every page carries when there are more than 100. A page that a refused purge left in the cache is then stale for about a minute. The kept tags live in the `purges` table that [setup](#setup) creates, also on a database made before.
 
 With the database provider, neither a save nor a publish starts a build. Astro draws a page on its first visit and the cache keeps it until the next publish, and after a publish the host's app requests the page once, so the cache holds the finished page before the first visitor. With the GitHub provider a save is a commit, and the host's build makes the change visible.
 
