@@ -6,9 +6,9 @@ import {
   categoryName,
   displayTitle,
   getCategories,
-  getPages,
   getPosts,
   openingText,
+  pageAt,
   pageHeading,
   postPath,
   postsFor,
@@ -35,8 +35,6 @@ const listedPost = (p: Post): ListedPost => ({
   date: p.data.date.toISOString(),
   minutes: readingMinutes(p.body),
 });
-
-const byPath = () => once('pagesByPath', async () => new Map((await getPages()).map((p) => [p.data.path, p])));
 
 type AsRows = { title: string; text?: string; icon?: string; href?: string; tags?: string };
 const rowLists = new Map<string, { folder: string; asRows: AsRows }>(
@@ -88,17 +86,16 @@ export const standard: StandardSite = {
     return { items: entries.map((e) => itemOfEntry(e, list.asRows) as SourceItem) };
   },
   async pageOpening(href, preview) {
-    const all = await byPath();
-    const page = all.get(href);
+    const page = await pageAt(href);
     if (!page) return undefined;
-    return openingText(((preview && all.get(PREVIEW + href.slice(1))) || page).body);
+    return openingText(((preview && (await pageAt(PREVIEW + href.slice(1)))) || page).body);
   },
   async pageName(href) {
-    const page = (await byPath()).get(href);
+    const page = await pageAt(href);
     return page ? pageHeading(page) : (nav.flatMap((n) => [n, ...(n.children ?? [])]).find((n) => n.href === href)?.label ?? href);
   },
   async pageTitle(href) {
-    const page = (await byPath()).get(href);
+    const page = await pageAt(href);
     return page ? displayTitle(page.data.title) : nav.flatMap((n) => [n, ...(n.children ?? [])]).find((n) => n.href === href)?.label;
   },
   buttons: {

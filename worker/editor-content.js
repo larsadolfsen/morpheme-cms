@@ -23,11 +23,8 @@ const openedOn = (env, onLiveChange) => {
     const connection = d1Connection(env.CONTENT);
     const storage = openStorage(connection);
     const queue = purges(connection, purgeOnHost);
-    opened.set(env.CONTENT, {
-      storage,
-      queue,
-      gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? ((ids) => queue.clear(tagsToClear(ids))) }),
-    });
+    const clear = async (ids) => queue.clear(tagsToClear(ids, await storage.urls(null, ids)));
+    opened.set(env.CONTENT, { storage, queue, gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? clear }) });
   }
   return opened.get(env.CONTENT);
 };

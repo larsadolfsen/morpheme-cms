@@ -2,16 +2,15 @@
 import { getLiveEntry, render } from 'astro:content';
 import PageLayout from '@theme/layouts/PageLayout.astro';
 import PostLayout from '@theme/layouts/PostLayout.astro';
-import { getPages, getPosts, movedTo, postPath } from '@morphemecms/cms/site/content';
+import { movedTo, pageAt, postAt } from '@morphemecms/cms/site/content';
 import { standardPaths } from '@morphemecms/cms/site/standardPages';
 import { pageHtml } from '@morphemecms/cms/site/pageMarkdown.mjs';
 
 const { slug } = Astro.params;
 const path = `/${slug ? `${slug}/` : ''}`;
-const [pages, posts] = await Promise.all([getPages(), getPosts({ unlisted: true })]);
 const standard = [standardPaths.front, standardPaths.blog, standardPaths.notFound];
-const page = standard.includes(path) ? undefined : pages.find((each) => each.data.path === path);
-const post = page ? undefined : posts.find((each) => postPath(each) === path);
+const page = standard.includes(path) ? undefined : await pageAt(path);
+const post = page ? undefined : await postAt(path);
 const entry = page ?? post;
 if (!entry) {
   const moved = await movedTo(path);
@@ -19,12 +18,11 @@ if (!entry) {
 }
 
 const fromRow = Boolean(entry.load);
-const read = await entry.load?.();
+await entry.load?.();
 const Content = fromRow ? undefined : (await render(entry)).Content;
 const html = fromRow ? await pageHtml(entry.body!, { frontmatter: { path } }) : undefined;
 const { entry: website, error } = fromRow ? await getLiveEntry('websites', { id: 'site' }) : {};
 if (error && error.name !== 'LiveEntryNotFoundError') throw error;
-if (read) Astro.cache.set({ tags: read });
 if (website) Astro.cache.set(website);
 ---
 

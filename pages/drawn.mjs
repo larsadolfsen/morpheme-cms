@@ -1,5 +1,5 @@
-import { LISTS_TAG, PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
-import { inRequest } from '../lib/requestOnce.mjs';
+import { addressTag, PAGE_MAX_AGE, pageTags } from '../lib/storage/cacheTags.mjs';
+import { inRequest, tagsRead } from '../lib/requestOnce.mjs';
 
 export const DRAWN = {
   '/': 'index.astro',
@@ -19,6 +19,9 @@ export const onRequest = (context, next) =>
     const { env } = await import('cloudflare:workers');
     context.locals.assets = env.ASSETS;
     const response = await next();
-    if (response.status === 200) context.cache.set({ maxAge: PAGE_MAX_AGE, lastModified: new Date(), tags: [PAGES_TAG, LISTS_TAG] });
-    return response;
+    if (response.status !== 200) return response;
+    const body = await response.arrayBuffer();
+    const tags = pageTags([addressTag(decodeURIComponent(context.url.pathname)), ...tagsRead()]);
+    context.cache.set({ maxAge: PAGE_MAX_AGE, lastModified: new Date(), tags });
+    return new Response(body, response);
   });
