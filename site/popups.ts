@@ -1,4 +1,4 @@
-import { getPosts, postPath } from './content';
+import { postAt } from './content';
 import standardPages from '@data/standard-pages.json';
 import { fromContactBar } from '../lib/contactBar';
 
@@ -64,7 +64,7 @@ export const popups: Popup[] = Object.entries(files)
 export async function popupsAt(path: string) {
   const at = path.endsWith('/') ? path : `${path}/`;
   const tag = at.match(/^\/blog\/tags\/([^/]+)\/$/)?.[1];
-  const post = !tag && popups.some((p) => p.tags.length) ? (await getPosts({ unlisted: true })).find((p) => postPath(p) === at) : undefined;
+  const post = !tag && popups.some((p) => p.tags.length) ? await postAt(at) : undefined;
   const tags = tag ? [tag] : (post?.data.categories ?? []);
   return popups.filter((p) => p.everywhere || p.pages.includes(at) || p.tags.some((t) => tags.includes(t)));
 }

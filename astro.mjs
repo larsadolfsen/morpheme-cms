@@ -16,12 +16,14 @@ import { imageLoading } from './lib/imageLoadingBuild.mjs';
 import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';
 import { appCss } from './site/appCss.mjs';
+import { DRAWN } from './pages/drawn.mjs';
 import { isNoindex } from './site/noindex.mjs';
 import { writeMaterialShards } from './site/materialSymbols.mjs';
 import { activeTheme, aliases, ssr, iconPackLicenses, STANDARD_THEME, themeIcon, themePlugin } from './site/theme.mjs';
 import { licensesIntegration, siteOwners } from './lib/licenses.mjs';
 
 const ROOT = `${process.cwd()}/`;
+const DATABASE = config.storage?.content !== 'github';
 
 const PAGES = {
   '/': 'index.astro',
@@ -43,21 +45,31 @@ const PAGES = {
   '/editor/version.json': 'editor/version.json.js',
 };
 
+/** A build without a host's adapter keeps the Worker's own module as an import it never runs.
+ * @returns {import('vite').Plugin} */
+const workersModule = () => ({
+  name: 'morpheme-workers-module',
+  resolveId: (id) => (id === 'cloudflare:workers' ? { id, external: true } : null),
+});
+
 /** @returns {import('astro').AstroIntegration} */
 const pagesIntegration = () => ({
   name: 'morpheme-pages',
   hooks: {
-    'astro:config:setup': ({ injectRoute }) => {
+    'astro:config:setup': ({ injectRoute, addMiddleware }) => {
       const componentsPath = (config.componentsPath || process.env.MORPHEME_COMPONENTS_PATH)?.replace(/\/$/, '');
       const pages = {
         ...PAGES,
         ...(componentsPath ? { [componentsPath]: 'components.astro' } : {}),
-        ...(fs.existsSync(`${ROOT}src/live.config.ts`)
-          ? { '/[...rest]': 'database-page.astro', '/search-files.json': 'search.json.js', '/search.json': 'database-search.json.js' }
-          : {}),
+        ...(DATABASE ? DRAWN : {}),
       };
       for (const [pattern, file] of Object.entries(pages))
-        injectRoute({ pattern, entrypoint: fileURLToPath(new URL(`pages/${file}`, import.meta.url)) });
+        injectRoute({
+          pattern,
+          entrypoint: fileURLToPath(new URL(`pages/${file}`, import.meta.url)),
+          ...(DATABASE && pattern in DRAWN ? { prerender: false } : {}),
+        });
+      addMiddleware({ entrypoint: new URL('pages/drawn.mjs', import.meta.url), order: 'pre' });
     },
   },
 });
@@ -119,6 +131,7 @@ export async function siteConfig() {
       react(),
       sitemap({
         filter: (page) => !isNoindex(new URL(page).pathname) && !elsewhere.includes(new URL(page).pathname),
+        ...(DATABASE ? { customSitemaps: [`https://${config.domain}/sitemap-content.xml`] } : {}),
       }),
       criticalCss(),
       {
@@ -137,7 +150,7 @@ export async function siteConfig() {
     ],
     vite: {
       build: { cssTarget: CSS_TARGET },
-      plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss()],
+      plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss(), workersModule()],
       resolve: { alias: aliases(), noExternal: ssr.noExternal },
       ssr,
     },

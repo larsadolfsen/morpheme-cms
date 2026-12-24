@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { installedThemes, themeFolder } from '@morphemecms/cms/site/theme.mjs';
 import { binOf } from './bin.mjs';
 import { demoSite } from './demo-site.mjs';
+import { drawInto } from './draw-pages.mjs';
 
 const ROOT = `${process.cwd()}/`;
 const themes = process.argv.length > 2 ? process.argv.slice(2) : installedThemes();
@@ -47,6 +48,7 @@ try {
     const out = join(demo, 'dist');
     try {
       execFileSync(process.execPath, [binOf('astro'), 'build', '--outDir', out], { cwd: demo, stdio: 'inherit' });
+      drawInto(demo, out);
       const server = await serve(out);
       const site = `http://localhost:${server.address().port}`;
       const folder = join(ROOT, `${themeFolder(theme)}/screenshots`);

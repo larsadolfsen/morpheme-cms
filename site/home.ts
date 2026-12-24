@@ -1,5 +1,5 @@
 import setting from '@data/standard-pages.json';
-import { getPages, type Page, type PostChoice } from './content';
+import { standardPageAt, type Page, type PostChoice } from './content';
 import { isBlogCategory } from './categories';
 import { pageH1, partsOfMarkdown, sectionsFromParts } from '@morphemecms/cms/src/sections.mjs';
 import { frontLeads } from '@site/standardPages';
@@ -35,8 +35,9 @@ export const frontPath = setting.front;
 export type FrontPage = { page: Page; heading: string; headingHtml?: string; sections: HomeSection[] };
 
 export async function frontPage(): Promise<FrontPage> {
-  const page = (await getPages({ previews: false })).find((p) => p.data.path === frontPath);
+  const page = await standardPageAt(frontPath);
   if (!page) throw new Error(`src/data/standard-pages.json: the front page, ${frontPath}, does not exist, or it is a draft.`);
+  await page.load?.();
   const body = page.body ?? '';
   const sections = sectionsFromParts(partsOfMarkdown(body), frontLeads, { colors: true }) as HomeSection[];
   const h1 = pageH1(body);

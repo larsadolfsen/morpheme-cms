@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { activeTheme, installedThemes } from '@morphemecms/cms/site/theme.mjs';
 import { binOf } from './bin.mjs';
 import { buildOutDir } from './build-out.mjs';
+import { drawInto } from './draw-pages.mjs';
 import { openEditor, serveBuilt } from './built-site.mjs';
 import { blockHtml } from '../lib/blocks.mjs';
 import { demoBlocksTestBody } from './demo-blocks.mjs';
@@ -371,6 +372,7 @@ try {
     const out = buildOutDir(ROOT, `contrast-${theme}`);
     try {
       execFileSync(process.execPath, [binOf('astro'), 'build', '--outDir', out], { cwd: ROOT, stdio: 'pipe' });
+      drawInto(ROOT, out);
       const { server, site } = await serveBuilt(out);
       try {
         for (const scheme of SCHEMES) {

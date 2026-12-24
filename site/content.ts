@@ -6,12 +6,20 @@ import { renamedPreview } from '../lib/previewAddress.mjs';
 import { isUnlisted, stateOf } from '@morphemecms/cms/lib/status.mjs';
 import { pageH1 } from '@morphemecms/cms/src/sections.mjs';
 import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/without-h1.mjs';
+import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
+import { entriesWithRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
+import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
+import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
+import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
+import type { GatewayResult } from '@morphemecms/cms/lib/gateway/storage.mjs';
+import { config } from './siteConfig.mjs';
 
 export { displayTitle, openingText } from './text';
 export { h1Section, h1SectionColor, stateOf, withoutH1 };
 
-export type Post = CollectionEntry<'blog'>;
-export type Page = CollectionEntry<'pages'> & { data: { path: string } };
+type FromRow = { rowIds?: string[]; load?: () => Promise<void> };
+export type Post = CollectionEntry<'blog'> & FromRow;
+export type Page = CollectionEntry<'pages'> & { data: { path: string } } & FromRow;
 
 export const postPath = (post: Post) => `/${post.id}/`;
 
@@ -19,10 +27,50 @@ const stateHere = (data: { status?: string; publishAt?: string }) => {
   const state = stateOf(data);
   return state === 'draft' && import.meta.env.DEV ? 'published' : state;
 };
-export async function getPosts({ unlisted = false } = {}) {
-  return (await getCollection('blog', ({ data }) => stateHere(data) === 'published' && (unlisted || !isUnlisted(data)))).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+
+const VISITOR = { kind: 'visitor' } as const;
+
+const opened =
+  config.storage?.content === 'github'
+    ? undefined
+    : lazyGateway(() =>
+        import('cloudflare:workers').then(
+          ({ env }) => env.CONTENT,
+          () => undefined,
+        ),
+      );
+const database = opened && { ...opened, urls: (reader: typeof VISITOR) => once('urls', () => opened.urls(reader)) };
+
+export const reading =
+  database &&
+  readingWithFiles(database, bundledGateway(import.meta.glob<string>('/src/content/blog/**/*.md', { query: '?raw', import: 'default' })));
+
+export async function movedTo(path: string): Promise<string | undefined> {
+  const held = (await database?.urls(VISITOR)) as GatewayResult | undefined;
+  if (held && !held.ok) throw new Error(held.error.message);
+  if (!held?.value.includes(path)) return undefined;
+  const found = (await database?.get(VISITOR, { url: path })) as GatewayResult | undefined;
+  if (found && !found.ok) throw new Error(found.error.message);
+  const page = found?.ok ? found.value : undefined;
+  return page?.previousUrls?.some((old: { url: string }) => old.url === path) ? page.url : undefined;
+}
+
+const allPosts = () =>
+  once('posts', async (): Promise<Post[]> => {
+    const files = await getCollection('blog', ({ data }) => stateHere(data) === 'published');
+    return database ? ((await entriesWithRows(database, files, { type: 'BlogPosting', addressOf: postPath })) as Post[]) : files;
+  });
+
+export const postAt = async (path: string) =>
+  readAt(
+    path,
+    (await allPosts()).find((p) => postPath(p) === path),
   );
+
+export async function getPosts({ unlisted = false } = {}): Promise<Post[]> {
+  readTags(LISTS_TAG);
+  const posts = await allPosts();
+  return posts.filter(({ data }) => unlisted || !isUnlisted(data)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
 export async function postsFor(
@@ -44,10 +92,31 @@ export type PostChoice = {
   link?: string;
 };
 
+const pageFiles = () =>
+  once('pageFiles', async () => {
+    const files = (await getCollection('pages', ({ data }) => stateHere(data) === 'published')) as Page[];
+    for (const page of files) page.data.path = renamedPreview(page.data.path ?? `/${page.id}/`);
+    return files;
+  });
+
+const allPages = () =>
+  once('pages', async (): Promise<Page[]> => {
+    const files = await pageFiles();
+    return database
+      ? ((await entriesWithRows(database, files, { type: 'WebPage', addressOf: (page) => page.data.path })) as Page[])
+      : files;
+  });
+
+const pagesByPath = () => once('pagesByPath', async () => new Map((await allPages()).map((p) => [p.data.path, p])));
+
+export const pageAt = async (path: string) => readAt(path, (await pagesByPath()).get(path));
+
+/** The page a site can't be without (front, blog, 404): its file when the database holds its address but shows nothing there. */
+export const standardPageAt = async (path: string) => (await pageAt(path)) ?? (await pageFiles()).find((p) => p.data.path === path);
+
 export async function getPages({ previews = true } = {}): Promise<Page[]> {
-  const pages = await getCollection('pages', ({ data }) => stateHere(data) === 'published');
-  for (const page of pages) page.data.path = renamedPreview(page.data.path ?? `/${page.id}/`);
-  return (previews ? pages : pages.filter((p) => !isPreview(p.data.path!))) as Page[];
+  readTags(LISTS_TAG);
+  return (await allPages()).filter((p) => previews || !isPreview(p.data.path));
 }
 
 const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
@@ -58,12 +127,6 @@ export async function getCategories() {
   const counts = new Map<string, number>();
   for (const p of posts) for (const c of p.data.categories.filter(isBlogCategory)) counts.set(c, (counts.get(c) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1]).map(([slug, count]) => ({ slug, name: categoryName(slug), count }));
-}
-
-export function parentPage(page: Page, all: Page[]) {
-  const folder = page.data.path.replace(/[^/]+\/$/, '');
-  if (folder === '/') return undefined;
-  return all.find((p) => p.data.path === folder);
 }
 
 export const pageHeading = (page: Page) => pageH1(page.body ?? '').heading ?? displayTitle(page.data.title);

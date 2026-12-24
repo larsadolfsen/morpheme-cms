@@ -4,7 +4,7 @@ import { extname, join } from 'node:path';
 import { pathInside } from './static-path.mjs';
 import { chromium } from 'playwright';
 
-const dist = join(process.cwd(), 'dist');
+const dist = join(process.cwd(), process.argv[2] ?? 'dist');
 const TYPES = {
   '.html': 'text/html',
   '.css': 'text/css',

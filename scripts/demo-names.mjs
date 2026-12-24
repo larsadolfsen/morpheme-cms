@@ -22,7 +22,13 @@ export function blockNames(md) {
     .map(([, type]) => `${type}=${names[type] ?? type}`);
 }
 
-/** Puts the script in every page of `dist` (not the editor's). @param {string} site the demo site's folder */
+const scriptOf = (list) => {
+  const data = list.length ? ` data-blocks="${list.join('|').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : '';
+  return `<script src="/demo-names.js" defer${data}></script>`;
+};
+
+/** Puts the script in every built page of `dist` (not the editor's), and lists it in `dist/demo-scripts.json` for the pages the demo's
+ * Worker draws. @param {string} site the demo site's folder */
 export function addNamesView(site) {
   const pages = join(site, 'src/content/pages');
   const blocksOf = new Map();
@@ -32,15 +38,15 @@ export function addNamesView(site) {
     if (path) blocksOf.set(path, blockNames(md));
   }
   const dist = join(site, 'dist');
+  const scripts = { '*': scriptOf([]), ...Object.fromEntries([...blocksOf].map(([path, list]) => [path, scriptOf(list)])) };
+  writeFileSync(join(dist, 'demo-scripts.json'), JSON.stringify(scripts));
   let n = 0;
   for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
     if (!file.endsWith('.html') || file.split(/[\\/]/)[0] === 'editor') continue;
     const path = `/${file.replace(/\\/g, '/').replace(/index\.html$/, '')}`;
-    const list = blocksOf.get(path) ?? [];
     const html = readFileSync(join(dist, file), 'utf8');
     if (!html.includes('</body>')) continue;
-    const data = list.length ? ` data-blocks="${list.join('|').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : '';
-    writeFileSync(join(dist, file), html.replace('</body>', `<script src="/demo-names.js" defer${data}></script></body>`));
+    writeFileSync(join(dist, file), html.replace('</body>', `${scripts[path] ?? scripts['*']}</body>`));
     n++;
   }
   return n;

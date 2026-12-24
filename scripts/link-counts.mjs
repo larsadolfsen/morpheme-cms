@@ -6,8 +6,8 @@ import { loadLinks } from '@morphemecms/cms/site/autolinks.mjs';
 const ROOT = `${process.cwd()}/`;
 const DIST = join(ROOT, process.argv[2] ?? 'dist');
 const LINK = /<a href="([^"]+)" data-link="auto">([^<]+)<\/a>/g;
-const { enabled, maxPerPage } = loadLinks();
-const words = {};
+const { enabled, maxPerPage, words: rules } = loadLinks();
+const words = Object.fromEntries([...rules].map(([word, href]) => [word, { href, pages: 0 }]));
 for (const file of readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('index.html'))) {
   const path = `/${file.replace(/index\.html$/, '')}`;
   if (path.startsWith('/editor/') || isPreview(path)) continue;

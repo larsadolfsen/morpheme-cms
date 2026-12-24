@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
+import { drawInto } from './draw-pages.mjs';
 
 export const NOT_COPIED = new Set(['node_modules', 'dist', '.astro', '.morpheme', '.git', '.wrangler', '.claude']);
 
@@ -52,6 +53,7 @@ export function buildTestSite(root, files, copies = []) {
       stdio: 'pipe',
       maxBuffer: 64 * 1024 * 1024,
     });
+    drawInto(copy, dist);
     return { copy, dist, remove };
   } catch (error) {
     remove();

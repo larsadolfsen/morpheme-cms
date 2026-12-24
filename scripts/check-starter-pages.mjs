@@ -1,10 +1,9 @@
-import { execFileSync, spawn } from 'node:child_process';
-import { createServer } from 'node:net';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { seedSql } from './database-seed.mjs';
+import { startWorker } from './draw-pages.mjs';
 
 const documents = [
   { '@type': 'WebSite', '@id': 'site', name: 'Harbor Cafe', inLanguage: 'nb', creativeWorkStatus: 'Published' },
@@ -26,16 +25,6 @@ const documents = [
   },
 ];
 
-const freePort = () =>
-  new Promise((resolve) => {
-    const server = createServer().listen(0, () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 /**
  * Runs the built site's Worker with a local database and checks which address is answered by what: a file page, the editor and the
  * CMS's own routes keep winning, and only a published page of the database is drawn at an address that has no file.
@@ -43,16 +32,9 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 export async function checkStarterPages(site, directory) {
   const config = join(site, 'dist-server', 'wrangler.json');
-  const wrangler = join(site, 'node_modules', '.bin', 'wrangler');
-  execFileSync(wrangler, ['d1', 'execute', 'CONTENT', '--local', '--config', config, '--file', await seedSql(documents, directory)], {
-    cwd: site,
-    stdio: 'ignore',
-  });
-  const port = await freePort();
-  const worker = spawn(wrangler, ['dev', '--config', config, '--port', String(port), '--ip', '127.0.0.1'], { cwd: site, stdio: 'ignore' });
-  const get = (path) => fetch(`http://127.0.0.1:${port}${path}`, { redirect: 'manual' }).catch(() => null);
+  const worker = await startWorker(site, config, await seedSql(documents, directory));
+  const get = (path) => fetch(`${worker.base}${path}`, { redirect: 'manual' }).catch(() => null);
   try {
-    for (let tries = 0; tries < 60 && !(await get('/')); tries++) await wait(1000);
     const problems = [];
     const expect = async (path, status, text) => {
       const response = await get(path);
@@ -100,6 +82,6 @@ export async function checkStarterPages(site, directory) {
       problems.push('the built CSS turned :dir(rtl) into :lang(), which a page without a lang attribute never matches');
     if (problems.length) throw new Error(`The built site's Worker answered wrongly:\n${problems.join('\n')}`);
   } finally {
-    worker.kill();
+    await worker.stop();
   }
 }

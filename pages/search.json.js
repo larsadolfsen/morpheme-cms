@@ -6,7 +6,9 @@ export async function GET() {
   const [posts, pages] = await Promise.all([getPosts(), getPages({ previews: false })]);
   const found = [
     ...pages
-      .filter((page) => page.data.path !== standardPaths.notFound && !page.data.noindex && !isNoindex(page.data.path))
+      .filter(
+        (page) => page.data.path !== standardPaths.notFound && !page.data.noindex && !page.data.unlisted && !isNoindex(page.data.path),
+      )
       .map((page) => ({ name: page.data.title, description: page.data.description, url: page.data.path })),
     ...posts
       .filter((post) => !post.data.noindex)

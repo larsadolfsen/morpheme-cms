@@ -15,7 +15,7 @@ import PageHeading from '@theme/components/PageHeading.astro';
 import EndBlock from '@theme/components/EndBlock.astro';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
 import { blockLoads, endBlock, sideBlock } from '@morphemecms/cms/src/standard/views';
-import { getPages, h1Section, pageHeading, pageHeadingHtml, parentPage, withoutH1, type Page } from '@morphemecms/cms/site/content';
+import { h1Section, pageAt, pageHeading, pageHeadingHtml, withoutH1, type Page } from '@morphemecms/cms/site/content';
 import { hiddenFromSearch, nofollowLinks } from '@morphemecms/cms/lib/status.mjs';
 import { blockTexts, nav } from '@morphemecms/cms/site/site';
 import { firstPicture, picturesOf } from '@morphemecms/cms/site/images.mjs';
@@ -36,10 +36,9 @@ interface Props {
   lang?: string;
 }
 const { page, siteName, lang } = Astro.props;
-const all = await getPages();
-const parentEntry = parentPage(page, all);
-// The parent can also be a bespoke page (e.g. /contact/), which is not in the collection.
 const parentPath = page.data.path.replace(/[^/]+\/$/, '');
+const parentEntry = parentPath === '/' ? undefined : await pageAt(parentPath);
+// The parent can also be a bespoke page (e.g. /contact/), which is not in the collection.
 const parentNav = nav.find((n) => n.href === parentPath);
 const parent = parentEntry
   ? { href: parentEntry.data.path, title: pageHeading(parentEntry) }

@@ -2,9 +2,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { clickPreview, openEditor, serveBuilt } from './built-site.mjs';
+import { builtFolder } from './draw-pages.mjs';
 
 const ROOT = `${process.cwd()}/`;
-const DIST = resolve(ROOT, process.argv[2] ?? 'dist');
+const DIST = resolve(ROOT, process.argv[2] ?? (await builtFolder()));
 if (!existsSync(join(DIST, 'editor/index.html'))) {
   console.error(`There is no built site in ${DIST}. Run npm run build first.`);
   process.exit(1);

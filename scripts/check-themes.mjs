@@ -6,6 +6,7 @@ import { activeTheme, installedThemes } from '@morphemecms/cms/site/theme.mjs';
 import { binOf } from './bin.mjs';
 import { buildOutDir } from './build-out.mjs';
 import { checkSide } from './check-side.mjs';
+import { drawInto } from './draw-pages.mjs';
 import { forwarded, shardOf } from './theme-shards.mjs';
 import { cardDesignProblems, cssIn } from './card-designs.mjs';
 
@@ -39,6 +40,7 @@ try {
     try {
       if (FIRST) run(process.execPath, [fileURLToPath(new URL('check-content.mjs', import.meta.url))]);
       run(process.execPath, [binOf('astro'), 'build', '--outDir', out]);
+      drawInto(ROOT, out);
       const cards = FIRST ? cardDesignProblems(cssIn(out)) : [];
       if (cards.length) {
         console.error(cards.map((p) => `  ${p}`).join('\n'));

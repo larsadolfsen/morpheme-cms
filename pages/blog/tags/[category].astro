@@ -4,15 +4,12 @@ import Category from '@theme/templates/Category.astro';
 import { getCategories, getPosts } from '@morphemecms/cms/site/content';
 
 export async function getStaticPaths() {
-  const [categories, posts] = await Promise.all([getCategories(), getPosts()]);
-  return categories.map((c) => ({
-    params: { category: c.slug },
-    props: { name: c.name, posts: posts.filter((p) => p.data.categories.includes(c.slug)) },
-  }));
+  return (await getCategories()).map((c) => ({ params: { category: c.slug } }));
 }
 
-const { category } = Astro.params;
-const { name, posts } = Astro.props;
+const [categories, posts] = await Promise.all([getCategories(), getPosts()]);
+const found = categories.find((c) => c.slug === Astro.params.category);
+if (!found) return new Response(null, { status: 404 });
 ---
 
-<Category category={category} name={name} posts={posts} />
+<Category category={found.slug} name={found.name} posts={posts.filter((p) => p.data.categories.includes(found.slug))} />

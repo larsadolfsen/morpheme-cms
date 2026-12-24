@@ -6,14 +6,13 @@ import {
   categoryName,
   displayTitle,
   getCategories,
-  getPages,
   getPosts,
   openingText,
+  pageAt,
   pageHeading,
   postPath,
   postsFor,
   testimonialId,
-  type Page,
   type Post,
 } from '../site/content';
 import { allPostsCategory, allPostsLink } from '../site/home';
@@ -22,6 +21,7 @@ import { readingMinutes } from '../site/format';
 import { testimonials, testimonialsPath } from '../site/testimonials';
 import { cookieList } from '../site/cookieList';
 import { PREVIEW } from '../site/noindex.mjs';
+import { once } from '../lib/requestOnce.mjs';
 import { blockTexts, menus, nav, site } from '../site/site';
 import { popups } from '../site/popups';
 import { opensOf } from '@site/opens';
@@ -35,10 +35,6 @@ const listedPost = (p: Post): ListedPost => ({
   date: p.data.date.toISOString(),
   minutes: readingMinutes(p.body),
 });
-
-let pages: Promise<Map<string, Page>> | undefined;
-let tagPages: Promise<Set<string>> | undefined;
-const byPath = () => (pages ??= getPages().then((all) => new Map(all.map((p) => [p.data.path, p]))));
 
 type AsRows = { title: string; text?: string; icon?: string; href?: string; tags?: string };
 const rowLists = new Map<string, { folder: string; asRows: AsRows }>(
@@ -90,17 +86,16 @@ export const standard: StandardSite = {
     return { items: entries.map((e) => itemOfEntry(e, list.asRows) as SourceItem) };
   },
   async pageOpening(href, preview) {
-    const all = await byPath();
-    const page = all.get(href);
+    const page = await pageAt(href);
     if (!page) return undefined;
-    return openingText(((preview && all.get(PREVIEW + href.slice(1))) || page).body);
+    return openingText(((preview && (await pageAt(PREVIEW + href.slice(1)))) || page).body);
   },
   async pageName(href) {
-    const page = (await byPath()).get(href);
+    const page = await pageAt(href);
     return page ? pageHeading(page) : (nav.flatMap((n) => [n, ...(n.children ?? [])]).find((n) => n.href === href)?.label ?? href);
   },
   async pageTitle(href) {
-    const page = (await byPath()).get(href);
+    const page = await pageAt(href);
     return page ? displayTitle(page.data.title) : nav.flatMap((n) => [n, ...(n.children ?? [])]).find((n) => n.href === href)?.label;
   },
   buttons: {
@@ -120,10 +115,10 @@ export const standard: StandardSite = {
     page: testimonialsPath,
     anchor: testimonialId,
     async tag(slug) {
-      tagPages ??= getCategories().then((all) => new Set(all.map((c) => c.slug)));
+      const tags = await once('categories', getCategories);
       return {
         name: categoryName(slug),
-        href: (await tagPages).has(slug) ? `/blog/tags/${slug}/` : undefined,
+        href: tags.some((c) => c.slug === slug) ? `/blog/tags/${slug}/` : undefined,
       };
     },
   },

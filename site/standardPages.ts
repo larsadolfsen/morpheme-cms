@@ -1,6 +1,6 @@
 import { slug } from 'github-slugger';
 import paths from '@data/standard-pages.json';
-import { getPages, type Page } from './content';
+import { pageAt, standardPageAt, type Page } from './content';
 import { pageH1, partsOfMarkdown, sectionsFromParts } from '@morphemecms/cms/src/sections.mjs';
 
 export const standardPaths: {
@@ -16,8 +16,9 @@ export type PageSection = { type: string; hidden?: boolean; heading?: string; bo
 export type StandardPageView = { page: Page; heading: string; intro?: string; sections: PageSection[] };
 
 async function read(key: 'blog' | 'notFound'): Promise<StandardPageView> {
-  const page = (await getPages({ previews: false })).find((p) => p.data.path === standardPaths[key]);
+  const page = await standardPageAt(standardPaths[key]);
   if (!page) throw new Error(`src/data/standard-pages.json: the page ${standardPaths[key]} doesn't exist, or it is a draft.`);
+  await page.load?.();
   const sections = (sectionsFromParts(partsOfMarkdown(page.body ?? '')) as PageSection[]).filter((s) => !s.hidden);
   let intro: string | undefined;
   const first = sections[0];
@@ -38,7 +39,7 @@ export const shownAt = (path: string) => (path === standardPaths.front ? '/' : p
 export async function cookiesHref(): Promise<string> {
   const path = standardPaths.cookies;
   if (path !== standardPaths.privacy) return path;
-  const page = (await getPages({ previews: false })).find((p) => p.data.path === path);
+  const page = await pageAt(path);
   const heading = (page?.body ?? '').match(/^#{2,6}\s+(.*cookie.*?)\s*#*\s*$/im)?.[1];
   return heading ? `${path}#${slug(heading)}` : path;
 }

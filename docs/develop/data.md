@@ -63,7 +63,7 @@ Every read says who's asking: a visitor, a signed-in account, or an app. The gat
 
 ### Operations
 
-The storage and media contracts have eleven operations between them: ten of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media contracts have twelve operations between them: eleven of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -74,6 +74,7 @@ The storage and media contracts have eleven operations between them: ten of `gat
 | `archive` | An `@id` | Done. Its blocks are archived with it, and the uses of it are marked. The CMS checks the links first, as [Archive and delete](data-model.md#archive-and-delete) says. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
+| `urls` | Nothing, from a visitor or an account | The address of every page and post, drafts and archived ones included, with its old addresses, and no content. A page or post from a file at one of these addresses isn't shown |
 | `history` | An `@id` | Its revisions, newest first |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
@@ -116,7 +117,7 @@ A storage provider is what the gateway's storage contract stores documents with.
 - **The editor sends Markdown until the 0.21 page editor works on documents:** the editor sends a page's Markdown, and the gateway gives it to the provider that holds the page. The GitHub provider writes it as it was sent, in one commit, so a page that a database can't hold yet still saves, as a file. Apps and the MCP server send documents. A save that changes a page and a file that isn't a page, like a picture or a data file, is two commits until the media gateway keeps files
 - **One database:** a site has one database provider, because two would split its content. The site's configuration check fails when `src/site/config.ts` names two
 
-A storage provider app, for another database, doesn't implement the eleven operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
+A storage provider app, for another database, doesn't implement the twelve operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
 
 | Part | Holds |
 | :--- | :--- |
