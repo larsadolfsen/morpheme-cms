@@ -334,18 +334,8 @@ export const customTokens = [
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
   {
-    token: '--mo-comp-button-font-size',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  {
     token: '--mo-comp-button-group-selected-radius',
     reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-button-letter-spacing',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-button-outlined-surface',
@@ -371,11 +361,6 @@ export const customTokens = [
     token: '--mo-comp-button-tonal-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-button-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-card-action-gap',
@@ -1169,18 +1154,8 @@ export const customCompTokens = [
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
   {
-    token: '--mo-comp-button-font-size',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  {
     token: '--mo-comp-button-group-selected-radius',
     reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-button-letter-spacing',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-button-outlined-surface',
@@ -1211,11 +1186,6 @@ export const customCompTokens = [
     token: '--mo-comp-button-tonal-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-button-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-card-action-gap',

@@ -30,10 +30,6 @@
     "--mo-comp-theme-title-leading: var(--mo-sys-typescale-display-small-line-height)",
     "--mo-comp-theme-title-leading: var(--mo-sys-typescale-display-medium-line-height)"
   ],
-  "theme/styles/tokens/material/comp/button.css": [
-    "--mo-comp-button-weight: var(--mo-sys-typescale-label-large-weight)",
-    "--mo-comp-button-letter-spacing: var(--mo-sys-typescale-label-large-tracking)"
-  ],
   "theme/styles/tokens/material/comp/menu.css": ["--mo-comp-menu-item-selected-weight: var(--mo-sys-typescale-label-large-weight)"],
   "theme/styles/tokens/material/comp/navigation.css": [
     "--mo-comp-nav-bar-label-selected-weight: 500",
@@ -57,24 +53,6 @@
     "font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size))",
     "font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight))"
   ],
-  "theme/styles/ui/buttons.css": [
-    "font-weight: var(--mo-comp-button-weight, var(--mo-sys-typescale-title-medium-weight))",
-    "font-size: var(--mo-comp-button-font-size, var(--mo-sys-typescale-title-medium-size))",
-    "letter-spacing: var(--mo-comp-button-letter-spacing, var(--mo-sys-typescale-title-medium-tracking))",
-    "line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem)",
-    "font-size: var(--mo-comp-button-medium-label-text-size, var(--mo-sys-typescale-title-medium-size))",
-    "font-weight: var(--mo-comp-button-medium-label-text-weight, var(--mo-sys-typescale-title-medium-weight))",
-    "letter-spacing: var(--mo-comp-button-medium-label-text-tracking, var(--mo-sys-typescale-title-medium-tracking))",
-    "line-height: var(--mo-comp-button-medium-label-text-line-height, var(--mo-sys-typescale-title-medium-line-height, 1.5rem))",
-    "font-size: var(--mo-comp-button-large-label-text-size, var(--mo-sys-typescale-headline-small-size))",
-    "font-weight: var(--mo-comp-button-large-label-text-weight, var(--mo-sys-typescale-headline-small-weight))",
-    "letter-spacing: var(--mo-comp-button-large-label-text-tracking, var(--mo-sys-typescale-headline-small-tracking))",
-    "line-height: var(--mo-comp-button-large-label-text-line-height, var(--mo-sys-typescale-headline-small-line-height, 2rem))",
-    "font-size: var(--mo-comp-button-xlarge-label-text-size, var(--mo-sys-typescale-headline-large-size))",
-    "font-weight: var(--mo-comp-button-xlarge-label-text-weight, var(--mo-sys-typescale-headline-large-weight))",
-    "letter-spacing: var(--mo-comp-button-xlarge-label-text-tracking, var(--mo-sys-typescale-headline-large-tracking))",
-    "line-height: var(--mo-comp-button-xlarge-label-text-line-height, var(--mo-sys-typescale-headline-large-line-height, 2.5rem))"
-  ],
   "theme/styles/ui/card.css": [
     "font-size: var(--mo-comp-card-headline-size, var(--mo-sys-typescale-title-large-size))",
     "line-height: var(--mo-comp-card-headline-line-height, var(--mo-sys-typescale-title-large-line-height))",
@@ -90,21 +68,6 @@
     "letter-spacing: var(--mo-comp-card-supporting-tracking, var(--mo-sys-typescale-body-medium-tracking))"
   ],
   "theme/styles/ui/checkbox.css": ["font-weight: var(--mo-comp-checkbox-label-weight, 500)"],
-  "theme/styles/ui/chips.css": ["font-size: var(--mo-comp-chip-font-size, var(--mo-sys-typescale-label-large-size))"],
-  "theme/styles/ui/fab.css": [
-    "font-size: var(--mo-comp-fab-label-font-size, var(--mo-sys-typescale-label-large-size))",
-    "line-height: var(--mo-comp-fab-label-line-height, var(--mo-sys-typescale-label-large-line-height))",
-    "font-weight: var(--mo-comp-fab-label-weight, var(--mo-sys-typescale-label-large-weight))",
-    "letter-spacing: var(--mo-comp-fab-label-letter-spacing, var(--mo-sys-typescale-label-large-tracking))",
-    "font-size: var(--mo-comp-fab-medium-label-font-size, var(--mo-sys-typescale-title-large-size))",
-    "line-height: var(--mo-comp-fab-medium-label-line-height, var(--mo-sys-typescale-title-large-line-height))",
-    "font-weight: var(--mo-comp-fab-medium-label-weight, var(--mo-sys-typescale-title-large-weight))",
-    "letter-spacing: var(--mo-comp-fab-medium-label-letter-spacing, var(--mo-sys-typescale-title-large-tracking))",
-    "font-size: var(--mo-comp-fab-large-label-font-size, var(--mo-sys-typescale-headline-small-size))",
-    "line-height: var(--mo-comp-fab-large-label-line-height, var(--mo-sys-typescale-headline-small-line-height))",
-    "font-weight: var(--mo-comp-fab-large-label-weight, var(--mo-sys-typescale-headline-small-weight))",
-    "letter-spacing: var(--mo-comp-fab-large-label-letter-spacing, var(--mo-sys-typescale-headline-small-tracking))"
-  ],
   "theme/styles/ui/lightbox.css": [
     "font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem)",
     "line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem)",
