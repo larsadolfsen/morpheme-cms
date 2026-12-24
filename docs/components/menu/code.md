@@ -13,6 +13,9 @@ The HTML of the menu that opens a page's sub-pages in the header:
 </button>
 <ul id="menu-0" class="mo-menu">
   <li><a class="mo-menu__item" href="/menu/lunch/">Lunch</a></li>
+  <li>
+    <a class="mo-menu__item" href="https://example.com/gift-cards/" target="_blank" rel="noopener">Gift cards<svg aria-hidden="true">…</svg></a>
+  </li>
 </ul>
 ```
 

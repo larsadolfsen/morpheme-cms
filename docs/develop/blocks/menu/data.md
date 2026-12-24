@@ -12,8 +12,8 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `@id` | ID | Yes | A short ID from the editor, like `m6c2`. It never changes, and it's also the `id` column |
 | `componentType` | Text | Yes | `MenuTabs` |
 | `entryMode` | Text | Yes | `dynamic` |
-| `source` | Reference | Yes | One menu, like `{ "@id": "menu" }` for the main menu |
-| `dropDowns` | Boolean | No | `true` gives items with sub-pages a drop-down. Without it, `false` |
+| `source` | Reference | Yes | One menu, like `{ "@id": "k7d2" }` |
+| `dropDowns` | Boolean | No | `true` gives items with sub-pages a drop-down. Without it, `false`. An item with no link has one either way |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `dropDowns` |
 
 `MenuTabs` and `dropDowns` are Morpheme's choice. See [Deviations from schema.org](../../data-model.md#deviations-from-schemaorg).
@@ -26,7 +26,7 @@ A menu is navigation, so this block's breakpoints are the window's five widths, 
 
 ## Entries
 
-The block stores no entries. It reads one for each item of its menu, with the item's label and address. See the [menu's data](../../../components/navigation-rail/data.md).
+The block stores no entries. It reads one for each item of its menu, with the item's label, its address when it has one, and whether it opens in a new tab. See the [menu's data](../../../components/navigation-rail/data.md).
 
 ## Example
 
@@ -36,7 +36,7 @@ The block stores no entries. It reads one for each item of its menu, with the it
   "@id": "m6c2",
   "componentType": "MenuTabs",
   "entryMode": "dynamic",
-  "source": { "@id": "menu" },
+  "source": { "@id": "k7d2" },
   "dropDowns": false,
   "breakpoints": {
     "expanded": {
@@ -48,7 +48,7 @@ The block stores no entries. It reads one for each item of its menu, with the it
 
 ## What it reads
 
-- The menu its `source` names: each item's `name` or page name, its `about` or `url`, and, for drop-downs, its `hasPart`
+- The menu its `source` names: each item's `name` or page name, its `about` or `url`, its `opensInNewTab`, and, for drop-downs, its `hasPart`
 
 ## Read more
 

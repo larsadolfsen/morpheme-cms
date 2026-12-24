@@ -43,7 +43,7 @@ Each app bar in a header picks its own variant. You can start a header from a re
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | `containerColor` | A surface as wide as the window |
-| Menu button | None | Opens the main menu on a narrow screen |
+| Menu button | None | Opens the header's menu on a narrow screen |
 | Left area | `leading` | Blocks at the start of the bar |
 | Center area | `center` | Blocks in the space the sides leave |
 | Right area | `trailing` | Blocks at the end of the bar |
@@ -52,7 +52,7 @@ Each app bar in a header picks its own variant. You can start a header from a re
 - **In every theme:** a theme changes how the areas look, and keeps all three
 - **Center fills:** the center takes the space the sides don't use, so an app bar with only a center spans the whole bar
 - **Alignment:** `centerAlignment` puts the center's blocks to the left, in the center, or to the right. Centered means the middle of the page, not of the space between the sides. When a side is too wide for that, the center moves over instead of covering it
-- **Menu button:** made by the site, not a block. It sits in the first app bar, at the left or the right, as the menu's [`openFrom`](../navigation-rail/data.md#global) says
+- **Menu button:** made by the site, not a block. It sits in the first app bar, at the left or the right, as the header's [`openFrom`](data.md#header) says. It opens the menu the header's `source` names
 
 ## Blocks
 
@@ -100,7 +100,7 @@ Each app bar has its own `scrollBehavior`, so a notice can scroll away while the
 
 ## Menu tabs
 
-When the menu's `tabs` is `Header`, the header shows a row of [tabs](../tabs/overview.md) under its first app bar, one for each top-level page of the main menu. They switch which pages the [navigation rail](../navigation-rail/overview.md#nesting-and-tabs) lists, and they follow that app bar's `scrollBehavior`. On a compact window the tabs move into the modal rail, unless the editor chose otherwise with the menu's `breakpoints`.
+When the header's `tabs` is `Header`, it shows a row of [tabs](../tabs/overview.md) under its first app bar, one for each top-level item of its menu. They switch which pages the [navigation rail](../navigation-rail/overview.md#nesting-and-tabs) lists, and they follow that app bar's `scrollBehavior`. On a compact window the tabs move into the modal rail, unless the editor chose otherwise with the header's `breakpoints`.
 
 ## Where it's used
 
@@ -148,4 +148,5 @@ None.
 
 ## Open questions
 
-- Does a menu's `tabs: Header` still add a row of tabs to the header, now that a Menu block shows menus there?
+- Does the header's `tabs: Header` still add a row of tabs, now that a Menu block shows menus there?
+- A navigation sidebar block has a menu button of its own. When a header's text places one and the header's `source` also names a menu, is it one button or two?

@@ -30,7 +30,7 @@ npx morpheme import wordpress export.xml
 | Permalink | The page's `url`, and the old address in `previousUrls` when it changes |
 | Excerpt | `description` |
 | Draft, pending, and private | A draft. Nothing is published by the import |
-| Navigation menu | The `menu` global |
+| Navigation menu | A menu |
 | Title, date, and modified date | `name`, `datePublished`, and `dateModified` |
 
 - **Text:** WordPress's blocks become Markdown text and Morpheme's blocks. A paragraph, heading, list, quote, and image become text. A gallery becomes a Media block of images, a buttons block becomes a Buttons block, and columns become the layout grid

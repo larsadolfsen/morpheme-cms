@@ -5,7 +5,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 - Use a navigation rail for the main destinations, in two variants: collapsed, expanded
 - The expanded navigation rail replaces the navigation drawer, so there is no separate drawer component
 - Two blocks are built on it: the [navigation rail](collapsed.md#as-a-block), which shows the collapsed rail, and the [navigation sidebar](expanded.md#as-a-block), which shows only the expanded rail. An editor can place either anywhere a block goes
-- On the site: the main menu, stored once as the `menu` global and shown by the navigation sidebar block, which always has a menu button that shows it and acts like a traditional sidebar: modal on compact and medium windows, beside the content from expanded up
+- On the site: the main menu, a [menu](data.md) like any other, shown by the navigation sidebar block, which always has a menu button that shows it and acts like a traditional sidebar: modal on compact and medium windows, beside the content from expanded up
 - In the editor: the main navigation, shown by the navigation rail block, collapsed from a medium screen up, and on a compact screen opened expanded as a modal from its menu button
 - Its menu button expands it
 
@@ -31,11 +31,12 @@ A navigation rail holds the main destinations in a column at the side of the scr
 | Menu button | None | Expands the rail |
 | Destination icon | `icon` | The icon, shown in the collapsed rail |
 | Destination label | `name`, or the page's name from `about` | The label |
-| Sub-pages | `hasPart` | A level of its own, with a back arrow and the page's name |
+| Sub-pages | `hasPart` | A level of its own, with a back arrow and the item's label |
+| New tab icon | `opensInNewTab` | `open_in_new`, after the label |
 
 ## Nesting and tabs
 
-The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs, so a site with many pages, like documentation, can split its menu into sections. Both can differ per breakpoint, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane).
+You choose how a menu shows sub-pages, and whether it groups its pages in tabs, where you place it: on a navigation sidebar block, or on the header for the menu its menu button opens. So a site with many pages, like documentation, can split its menu into sections, and one menu can drill down in one place and fold out in another. Both can differ per breakpoint, with `breakpoints` there. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane).
 
 | Setting | Values | What the rail shows |
 | :--- | :--- | :--- |
@@ -47,9 +48,14 @@ The editor chooses how the menu shows sub-pages and whether it groups its pages 
 
 - **Fold-out in a collapsed rail:** a collapsed rail shows only icons, so a fold-out page opens its sub-pages in a menu beside its icon
 - **Panel on a narrow screen:** a panel needs room, so below the expanded breakpoint a page with `Panel` drills down
-- **Default:** a menu with tabs shows them in the `Rail` on a compact window, where the header has no room, and in the `Header` from a medium window up, so the rail has all its height for the pages. The editor sets both with `breakpoints`: `"tabs": "Rail"` as the base and `"medium": { "tabs": "Header" }`, and can choose either place at any breakpoint
+- **Default:** the header's tabs show in the `Rail` on a compact window, where the header has no room, and in the `Header` from a medium window up, so the rail has all its height for the pages. The editor sets both with `breakpoints`: `"tabs": "Rail"` as the base and `"medium": { "tabs": "Header" }`, and can choose either place at any breakpoint
 - **Tabs:** the tab that holds the current page is selected when the page opens, and choosing another tab changes only what the rail lists, not the page. A tab has a label and, in a collapsed rail, only its icon. The tabs and the list below follow each setting of `nesting`
 - **One level of tabs:** a tab's own sub-pages are the first level of its list
+
+## Items
+
+- **No link:** an item with sub-pages and no page or address only opens them, so you can group links without making an empty page. Its level's name isn't a link
+- **New tab:** an item with `opensInNewTab` shows the [Material Symbols](https://fonts.google.com/icons) `open_in_new` icon after its label, in drop-downs, tabs, and the rail, so a visitor sees it before choosing
 
 ## Where it's used
 
@@ -58,12 +64,12 @@ The editor chooses how the menu shows sub-pages and whether it groups its pages 
 
 ## Example
 
-The main menu, as JSON in the `data` column of its row:
+A menu, as JSON in the `data` column of its row:
 
 ```json
 {
   "@type": "SiteNavigationElement",
-  "@id": "menu",
+  "@id": "k7d2",
   "name": "Main menu",
   "hasPart": [
     {
@@ -91,6 +97,20 @@ The main menu, as JSON in the `data` column of its row:
       "about": {
         "@id": "p7c2d"
       }
+    },
+    {
+      "@type": "SiteNavigationElement",
+      "@id": "n6d5",
+      "name": "More",
+      "hasPart": [
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "n7h3",
+          "name": "Gift cards",
+          "url": "https://example.com/gift-cards/",
+          "opensInNewTab": true
+        }
+      ]
     }
   ]
 }

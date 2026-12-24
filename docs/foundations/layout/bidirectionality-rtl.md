@@ -46,7 +46,7 @@ Mirror an icon that points a direction, like back, forward, and send. Some icons
 - **Badge:** sits at the top left of its icon
 - **Toolbar:** the order of its actions mirrors, and a floating one puts its FAB on the left
 - **App bar:** its layout mirrors, and arrows flip
-- **Navigation rail:** sits on the leading edge, on the right, and an expanded or modal rail opens from there. The menu's `openFrom` sets the side a modal rail opens from on a compact window
+- **Navigation rail:** sits on the leading edge, on the right, and an expanded or modal rail opens from there. The header's `openFrom` sets the side its modal rail opens from on a compact window
 - **Text field:** the leading and trailing icons change sides
 - **Chip:** the trailing icon sits at the end of the container, on the left
 - **Swipe:** a gesture that reveals an action from the right in a left-to-right language reveals it from the left. Back and swipe-between-tabs mirror as well

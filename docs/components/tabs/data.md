@@ -2,62 +2,9 @@
 
 What tabs store and read: their names, values, and fields
 
-## Mobile menu
+## Menu tabs
 
-The mobile menu is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
-
-| Name | On | Type | Required | Value |
-| :--- | :--- | :--- | :--- | :--- |
-| `type` column | Menu | Text | Yes | `SiteNavigationElement`. See [Rows](../../develop/data-model.md#rows) |
-| `@type` | Menu, item | Text | Yes | `SiteNavigationElement` |
-| `@id` | Menu, item | ID | Yes | On the menu, always `mobile-menu`, because a site has one. It's also the `id` column |
-| `name` | Menu | Text | Yes | The menu's name, like `Mobile menu` |
-| `name` | Item | Text | No | The item's label, when it isn't the page's name |
-| `about` | Item | Reference | Yes | The page, like `{ "@id": "p3m8q" }` |
-| `hasPart` | Menu | List of items | Yes | The items, in order |
-
-See [SiteNavigationElement](https://schema.org/SiteNavigationElement) on schema.org.
-
-## Example
-
-The mobile menu, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "SiteNavigationElement",
-  "@id": "mobile-menu",
-  "name": "Mobile menu",
-  "hasPart": [
-    {
-      "@type": "SiteNavigationElement",
-      "@id": "n4m2",
-      "about": {
-        "@id": "p3m8q"
-      }
-    },
-    {
-      "@type": "SiteNavigationElement",
-      "@id": "n5b8",
-      "name": "Book",
-      "about": {
-        "@id": "p9b4k"
-      }
-    }
-  ]
-}
-```
-
-## Fields
-
-The mobile menu is a `SiteNavigationElement` global, like the [main menu](../navigation-rail/data.md#fields):
-
-| Field | On | Shown as |
-| :--- | :--- | :--- |
-| `about` | An item | The page the tab opens. Its name is the tab's label |
-| `name` | An item | The tab's label instead of the page's name |
-
-- **Built in Globals:** a writer builds it under **Globals › Mobile menu**, picking pages, as for the [main menu](../navigation-rail/data.md#fields)
-- **Shown by a Menu block:** a [Menu](../../develop/blocks/menu/overview.md) block shows it, like any menu. The mobile menu stores no `componentType`
+Tabs that show a menu store nothing of their own: each tab is one of the menu's items. A [Menu](../../develop/blocks/menu/overview.md) block shows any menu this way. See the [menu's data](../navigation-rail/data.md).
 
 ## Tabs block
 

@@ -21,6 +21,8 @@ The Menu block shows one of your menus as a row of tabs in the header, with drop
 ## How it shows a menu
 
 - **Tabs:** one tab for each top-level item, a link with the item's label. The tab of the page you're on is chosen and scrolled into view
+- **No link:** the tab of an item with sub-pages and no page or address opens its drop-down, also where drop-downs are off
+- **New tab:** an item with `opensInNewTab` has the `open_in_new` icon after its label, on its tab and in a drop-down
 - **Scrolling:** when the tabs don't fit, the row scrolls sideways
 - **Drop-downs:** off until you switch them on. With `dropDowns`, an item with sub-pages has a button beside its tab that opens a menu of them, and a level below that opens as a submenu
 - **Per breakpoint:** you choose from which [breakpoint](data.md#breakpoints) up the drop-downs show, like expanded
@@ -41,7 +43,7 @@ A Menu block that shows the main menu, with drop-downs from expanded up, as JSON
   "@id": "m6c2",
   "componentType": "MenuTabs",
   "entryMode": "dynamic",
-  "source": { "@id": "menu" },
+  "source": { "@id": "k7d2" },
   "dropDowns": false,
   "breakpoints": {
     "expanded": {
@@ -63,4 +65,5 @@ None.
 
 ## Open questions
 
-- Does a drop-down follow the menu's `nesting: Panel`, showing a wide menu with a column for each sub-page?
+- Can a drop-down be a wide menu with a column for each sub-page, like the header's `nesting: Panel`?
+- Do the tabs and drop-downs show each item's `icon`?
