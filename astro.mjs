@@ -11,7 +11,7 @@ import { linksDigest } from './site/linksDigest.mjs';
 import { rehypePlugins, remarkPlugins } from './site/markdownPlugins.mjs';
 import { rehypeDivider } from './lib/rehype-divider.mjs';
 import { csp, joined } from './lib/csp.mjs';
-import { criticalCss } from './lib/criticalCss.mjs';
+import { criticalCss } from './lib/criticalBuild.mjs';
 import { imageLoading } from './lib/imageLoadingBuild.mjs';
 import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';

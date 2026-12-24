@@ -32,6 +32,7 @@ Morpheme's build writes the styles of each page's first screen into the page, so
 - **Only what applies:** a style is written in only when it matches something in the first screen of that page. A page without a card carries no card styles
 - **Nothing that waits for the visitor:** hover, focus, and pressed styles are in the stylesheet, not in the page
 - **The rest, once:** one stylesheet holds all the styles. It loads after the first screen shows, has a hashed name, and is kept for a year, so the next page doesn't download it again
+- **Drawn from the database:** a page that isn't built gets the same styles, made when it's drawn and kept with the page until the kept copy is cleared
 - **Drawn by a script:** a page with a `client:only` component keeps its stylesheet link, because the build can't know what that component needs
 - **The fold is an estimate:** the build doesn't know the visitor's screen, so it guesses where the first screen ends, on the generous side
 

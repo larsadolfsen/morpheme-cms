@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { relative, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { listOf, scriptsOf, scriptStates } from '../lib/criticalExtract.mjs';
 import { serveBuilt } from './built-site.mjs';
@@ -155,13 +155,15 @@ export function compareSnapshots(first, full) {
  * @param {string} dist a built site @returns {Promise<string[]>} one line per page and problem */
 export async function criticalBoxProblems(dist) {
   const files = new Map();
-  const pages = htmlFiles(dist).flatMap((file) => {
+  const pages = [];
+  for (const file of htmlFiles(dist)) {
     const html = readFileSync(file, 'utf8');
-    if (!html.includes('<style data-critical>')) return [];
-    const { classes, attributes } = scriptStates(scriptsOf(html, dist, files));
+    if (!html.includes('<style data-critical>')) continue;
+    const scripts = await scriptsOf(html, (path) => readFileSync(join(dist, path), 'utf8'), files);
+    const { classes, attributes } = scriptStates(scripts);
     const path = `/${relative(dist, file).split(sep).join('/')}`.replace(/index\.html$/, '');
-    return [{ path, set: { classes: [...classes], attributes: [...attributes] } }];
-  });
+    pages.push({ path, set: { classes: [...classes], attributes: [...attributes] } });
+  }
   const { server, site } = await serveBuilt(dist);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const problems = [];

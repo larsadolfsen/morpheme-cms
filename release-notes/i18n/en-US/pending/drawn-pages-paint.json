@@ -1,0 +1,6 @@
+{
+  "id": "drawn-pages-paint",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Pages from the database show faster, because they now carry the styles of their first screen, like built pages"
+}
