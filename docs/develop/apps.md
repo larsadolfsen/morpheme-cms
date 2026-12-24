@@ -122,9 +122,9 @@ What visitors get changes only through the deploy contract: new code, like an ap
 | `update` | Takes the `@id` of every document whose live version changed, makes the change show, and returns `live` or `building` |
 
 - **Only for code:** `preview`, `publish`, and `discard` are for a change to the site's code. Content, settings, colors, and token values are saved through the gateway's storage contract and never deployed. A draft of a page is previewed on the site itself, for a signed-in writer
-- **Live changes:** when a publish, a scheduled publish, an archive, or a delete changes what's live, the gateway calls `update` with every `@id` it changed, also of a document that's no longer public. The host's app decides what to build and how, and nothing else in the CMS builds or clears pages
+- **Live changes:** when a publish, a scheduled publish, an archive, a restore, a delete, or a restored backup changes what's live, the gateway calls `update` with every `@id` it changed, also of a document that's no longer public. The host's app decides what to build and how, and nothing else in the CMS builds or clears pages
 - **Live or building:** `live` means the change shows now. `building` means it shows when the host's build is done, like after a commit by the GitHub provider
-- **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
+- **Who deploys code:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
 - **Who sees a failure:** whoever made the change. An Admin sees the reason in the editor, an assistant gets it in `save_app`'s result, a developer sees it in the deploy's output, and the Appstore refuses an author's version with the reason. When a Morpheme update no longer fits an installed app, the site keeps running the old version
@@ -138,8 +138,8 @@ The Cloudflare host app has one setting, `pages`, for how a page reaches a visit
 
 | `pages` | A page | A change to one page | A change to a global, like the header or the colors |
 | :--- | :--- | :--- | :--- |
-| `'cached'`, the default | Drawn on its first visit, then kept at the edge | Clears that page's kept copy | Clears every kept copy |
-| `'html'` | Built as HTML before anyone visits | Builds that page | Builds every page, and `update` returns `building` |
+| `'cached'`, the default | Drawn on its first visit, then kept at the edge | Clears the kept copies of the pages that show it | Clears every kept copy |
+| `'html'` | Built as HTML before anyone visits | Builds that page and the pages that show it | Builds every page, and `update` returns `building` |
 
 - **Waiting:** with `'cached'`, a visitor who finds no kept copy waits while the page is drawn
 - **GitHub provider:** a save is a commit that the host builds, so a page is built whatever the setting

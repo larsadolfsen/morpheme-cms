@@ -14,7 +14,7 @@ signIn: 'github',
 
 | To connect | Contract | You write | How |
 | :--- | :--- | :--- | :--- |
-| A database for content | Storage | `app.json` only | [A storage provider](apps.md#a-storage-provider) |
+| A SQLite database for content | Storage | `app.json` only | [A storage provider](apps.md#a-storage-provider) |
 | A place for files | Media | `app.json` only | [Media providers](data.md#media-providers) |
 | A mail service | Email | `app.json` only | [An email sender](apps.md#an-email-sender) |
 | A place for backups | Backup | `app.json` only | [A backup destination](apps.md#a-backup-destination) |
@@ -26,7 +26,7 @@ Any other outside service needs no provider: your app calls it with [`gateway.ap
 ## Write one without code
 
 1. Make an app folder with an `app.json` whose `job` names the kind, like `storage-provider`
-2. Add the field for the kind, like `storageProvider`, with every host it calls, how the admin connects, and its request templates
+2. Add the field for the kind, like `storageProvider`, with every host it calls, how the admin connects, and its request templates, unless Morpheme already speaks its protocol, like `s3`
 3. Keep every token or key in a setting marked `secret`
 4. Run `npm run check`
 5. Install it, and for content or files, name the app's id in `src/site/config.ts`
@@ -36,14 +36,13 @@ Any other outside service needs no provider: your app calls it with [`gateway.ap
 A host app fills in the four operations of the [deploy contract](apps.md#the-deploy-contract). It decides what to build and how, and answers `update` with `live` or `building`. It also:
 
 - brings what renders pages on that host, like Astro's adapter, and pins its version. See [Rendering pages on a host](apps.md#rendering-pages-on-a-host)
-- fills in the [backup contract](backups.md#the-backup-contract) for the host's own restore points
+- can fill in the [backup contract](backups.md#the-backup-contract) for the host's own restore points
 
 ## What every provider keeps to
 
 - **Fixed shape:** the CMS sees only what the contract returns, so it works the same with every provider
 - **The gateway's rules:** permissions, secrets, logging, and rate limits are enforced by the gateway, never by the provider
 - **Permissions at install:** the editor lists the provider's hosts and what it can do before it's installed
-- **Code:** a host app and a sign-in app run without a sandbox, and the Appstore accepts such code only from first-party publishers
 - **Built in:** the database and GitHub storage providers are part of the gateway and need no install
 
 ## Read more

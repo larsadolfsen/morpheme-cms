@@ -6,7 +6,7 @@ The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
 npx morpheme dev
 ```
 
-- Content lives in the site's database, so a change to a page needs no build. You build only when the site's code changes
+- Content lives in the site's database, so a change to a page needs no build from you. You build only when the site's code changes
 - Every command works with every [storage service](data.md#storage-contract), through the gateway's storage contract
 - A command exits with `0` when it passes and `1` when it fails
 

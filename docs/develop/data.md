@@ -70,7 +70,7 @@ The storage and media contracts have eleven operations between them: ten of `gat
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
 | `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at, for a change to a live page that should go live later, a `publishAt`, and for a [change set](data-model.md#change-sets), its `changeSet` | The saved documents, or a conflict that names the documents someone else saved in between |
-| `publish` | An `@id`, or a change set's, which publishes every document in it, and for a scheduled change, the `revision` to publish | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
+| `publish` | An `@id`, or a change set's, which publishes every document in it, and for a scheduled change, the `revision` to publish | The published document and its blocks, after [`gateway.deploy.update`](apps.md#the-deploy-contract) answers. Publishing a layout or a template changes every page that uses it |
 | `archive` | An `@id` | Done. Its blocks are archived with it, and the uses of it are marked. The CMS checks the links first, as [Archive and delete](data-model.md#archive-and-delete) says. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
@@ -106,7 +106,7 @@ A storage provider is what the gateway's storage contract stores documents with.
 
 | Provider | Keeps content as | After a save | Comes from |
 | :--- | :--- | :--- | :--- |
-| Database | One row per document in SQLite, which is D1 on Cloudflare | The change shows in seconds, with no build. See [Saving](#saving) | The gateway |
+| Database | One row per document in SQLite, which is D1 on Cloudflare | The change shows in seconds, with no build, unless the host builds pages as HTML. See [Saving](#saving) | The gateway |
 | GitHub | Markdown files with front matter for pages and posts, and JSON files for globals and settings, in the site's repository | The save is a commit, and the change shows when the host's build is done | The gateway |
 | Another database | As the database provider, in the database the app connects | As the database provider | A storage provider app |
 

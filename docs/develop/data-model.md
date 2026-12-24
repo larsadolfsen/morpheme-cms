@@ -313,7 +313,7 @@ Lists and references read these rows with SQL. A list reads only the fields it s
 - **Indexes:** on `type`, `status`, `date_published`, and `url`, the columns that lists, scheduling, and redirects filter by
 - **Fields inside the JSON:** a field like a tag gets an index of its own only when a site's lists are measured as slow
 - **Drafts:** a page that was never published has `status` `Draft` and an empty `published`, so no visitor sees it. While you edit a live page, the draft changes in `data`, and the live version stays in `published`
-- **Scheduled:** a public read asks for `date_published` up to now. A task on the site runs every few minutes and clears the cache of the pages whose time has just come
+- **Scheduled:** a public read asks for `date_published` up to now. A task on the site runs every few minutes and hands the pages whose time has just come to [`gateway.deploy.update`](apps.md#the-deploy-contract)
 
 ### Public and private
 
@@ -341,7 +341,7 @@ The `@type` sets what's private:
 A row keeps two versions, so you can edit a live page without changing the site:
 
 - **Save:** writes `data` only. The site keeps showing `published`
-- **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and clears the page from the cache
+- **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and [`gateway.deploy.update`](apps.md#the-deploy-contract) makes the change show
 - **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, the whole document in `data`, and, for a scheduled change, the time to publish it in `publish_at`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
 - **Scheduled change:** to change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time, and the live page and `data` stay as they are, so you can keep editing. At that time the site publishes the revision, as if you pressed **Publish** then. A page can have several scheduled changes, each with its own time, and a scheduled revision is kept until it's published or cancelled
