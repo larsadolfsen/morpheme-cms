@@ -6,6 +6,7 @@ import { hasSidebar, templateOf, templatesOf } from '@morphemecms/cms/lib/page-t
 import { activeTheme, themeFolder } from '@morphemecms/cms/site/theme.mjs';
 import { binOf } from './bin.mjs';
 import { buildOutDir } from './build-out.mjs';
+import { drawInto } from './draw-pages.mjs';
 import { textClasses, widthProblem } from './side-width.mjs';
 
 const fixtures = fileURLToPath(new URL('fixtures/side/', import.meta.url));
@@ -52,6 +53,7 @@ export function checkSide(root) {
     cpSync(join(fixtures, 'side.json'), sideFile);
     for (const [p] of PAGES) cpSync(join(fixtures, `${p}.md`), join(root, `src/content/pages/${p}.md`));
     execFileSync(process.execPath, [binOf('astro'), 'build', '--outDir', out], { cwd: root, stdio: 'inherit' });
+    drawInto(root, out);
     const problems = [];
     let drawn = false;
     for (const [page, template, side] of expectedFor(offered)) {

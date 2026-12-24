@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { serveBuilt, virtualFile } from '../../built-site.mjs';
+import { builtFolder } from '../../draw-pages.mjs';
 import { iconPack } from '@morphemecms/cms/site/theme.mjs';
 import { packFolder } from '@morphemecms/cms/site/icons.mjs';
 import { glyphProblems } from './icon-pack.mjs';
@@ -64,7 +65,7 @@ const areasAt = args.indexOf('--areas');
 export const AREAS_ARG = areasAt >= 0 ? (args[areasAt + 1] ?? '') : null;
 export const DIST = resolve(
   ROOT,
-  args.find((a, i) => !a.startsWith('--') && !['--shard', '--only', '--areas'].includes(args[i - 1])) ?? 'dist',
+  args.find((a, i) => !a.startsWith('--') && !['--shard', '--only', '--areas'].includes(args[i - 1])) ?? (await builtFolder()),
 );
 if (!existsSync(join(DIST, 'editor/index.html'))) {
   console.error(`There is no built site in ${DIST}. Run npm run build first.`);

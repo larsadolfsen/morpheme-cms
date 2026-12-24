@@ -192,6 +192,9 @@ jobs:
         uses: ./.github/actions/prepare
       - if: steps.kept.outputs.cache-hit != 'true'
         run: npm run build
+      # The database demo draws its pages on request: the screen checks read them from .astro/drawn, outside what is deployed.
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: npm run draw
       # A tarball, not a list of files: it keeps the link .morpheme/demo/site/node_modules and the file modes.
       - if: steps.kept.outputs.cache-hit != 'true'
         run: tar -czf "$RUNNER_TEMP/build.tgz" .morpheme/demo/site node_modules/@morphemecms/cms

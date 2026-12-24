@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = `${process.cwd()}/`;
-const dist = join(ROOT, 'dist');
+const dist = join(ROOT, process.argv[2] ?? 'dist');
 const read = (file) => (existsSync(join(dist, file)) ? readFileSync(join(dist, file), 'utf8') : '');
 const folder = join(ROOT, 'src/content/blog');
 const unlisted = readdirSync(folder)
@@ -15,7 +15,7 @@ const lists = ['index.html', '404.html', 'rss.xml', 'blog/index.html'];
 for (const dir of existsSync(join(dist, 'blog/tags')) ? readdirSync(join(dist, 'blog/tags')) : [])
   lists.push(`blog/tags/${dir}/index.html`);
 const sitemap = readdirSync(dist)
-  .filter((f) => /^sitemap-\d+\.xml$/.test(f))
+  .filter((f) => /^sitemap-(\d+|content)\.xml$/.test(f))
   .map(read)
   .join('\n');
 for (const slug of unlisted) {

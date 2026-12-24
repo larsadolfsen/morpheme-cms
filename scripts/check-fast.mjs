@@ -84,7 +84,11 @@ for (const r of plan.run) {
   } else if (r.id === 'unit tests') ok = sh('node', r.command.split(' ').slice(1));
   else if (r.id === 'screens') {
     const areas = wantAll && plan.areas === 'all' ? 'all' : plan.areas === 'all' ? 'none' : plan.areas;
-    ok = sh('node', ['../../../bin/morpheme.mjs', 'check:screens', '--shard', '1/1', '--areas', areas], '.morpheme/demo/site');
+    ok = sh(
+      'node',
+      ['../../../bin/morpheme.mjs', 'check:screens', '.astro/drawn', '--shard', '1/1', '--areas', areas],
+      '.morpheme/demo/site',
+    );
   } else ok = sh('npm', r.command.replace(/^npm /, '').split(' '));
   timings.push(`${r.id} ${Math.round((Date.now() - t) / 1000)} s`);
   if (!ok) {
