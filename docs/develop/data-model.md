@@ -323,7 +323,7 @@ Everything is a document with an `@id`, saved and read through the gateway's sto
 | :--- | :--- |
 | A visitor, through the site | Published, public documents, without their private fields |
 | A signed-in account | What its `role` allows, private documents and fields included |
-| An app | What its access in `app.json` allows |
+| An app | What its [`access`](apps.md#access) in `app.json` allows |
 
 The `@type` sets what's private:
 

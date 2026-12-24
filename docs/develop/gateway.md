@@ -27,6 +27,7 @@ The gateway checks that the app declared `api.example-crm.com`, adds the app's `
 - One gateway per site, one API with a namespace for each contract: `gateway.storage.*`, `gateway.media.*`, `gateway.auth.*`, `gateway.backup.*`, `gateway.deploy.*`, `gateway.email.*`, and `gateway.api.*`
 - Nothing calls out directly: not the CMS, not the editor, not the MCP server, and not an app
 - Permissions, secrets, logging, and rate limits are enforced in one place
+- It also brings calls from outside, events, timed tasks, and form messages to an app, and applies an app's block and limit rules. An app calls `gateway.tasks.*` for tasks and `gateway.rules.*` for rules
 - Each contract always returns a fixed shape, so the CMS always gets what it needs
 - The gateway has two storage providers of its own, the database and GitHub, because the CMS needs one to work. Every other provider is an app that fills in a contract. See [Write a provider](providers.md)
 - Runs in each site's own deployment, on any host. Morpheme runs only the Appstore
@@ -51,8 +52,8 @@ Operations with the same name never clash, because a call always names its contr
 
 The same four rules apply to every contract, so no provider, app, or part of the CMS has to enforce them itself:
 
-- **Permissions:** an app lists what it needs in its `app.json`, and the editor shows the list when a person installs it. The gateway refuses every call outside it: a host the app didn't declare, a contract it didn't ask for, a document its reader may not see. Morpheme shows the permissions and takes no responsibility for the platform behind them
-- **Secrets:** a token or key is a settings field with `secret: true`. Only the gateway reads it, and it adds the secret to the outgoing request itself. The app's code, the browser, the log, and the app's `reads` never hold it
+- **Permissions:** an app lists what it needs in its `app.json`: the site's data and functions in [`access`](apps.md#access), outside hosts in `hosts`, and calls from outside in `receives`. The editor shows all of it when a person installs the app. The gateway refuses every call outside it: a host the app didn't declare, a document type it didn't ask for, a document its reader may not see. Morpheme shows the permissions and takes no responsibility for the platform behind them
+- **Secrets:** a token or key is a settings field with `secret: true`. Only the gateway reads it, and it adds the secret to the outgoing request itself. The app's code, the browser, the log, and the documents an app reads never hold it
 - **Logging:** each call writes one line to the site's log: the app, the contract and operation, the host, the result, and how long it took. Never a body, a header, or a secret. The app's page in the editor shows its recent failures
 - **Rate limits:** each app has a limit per contract and per host. A call over the limit returns `rate-limited` without reaching the outside source, so one app can't use up a service's quota or a site's budget
 
@@ -98,6 +99,161 @@ It returns the same shape every time:
 - **Time and size:** a call has a time limit and a size limit for its body and its answer, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call
 - **No redirect off the host:** the gateway follows no redirect to a host the app didn't declare
 
+## What comes to an app
+
+An app's `worker.js` exports up to four functions, and the gateway calls each only for what the app declared:
+
+```ts
+export default {
+  async receive(call) {},
+  async event(event) {},
+  async task(task) {},
+  async check(message) {},
+}
+```
+
+| The app | Declares | Its code |
+| :--- | :--- | :--- |
+| Takes [calls from outside](#calls-in) | `receives` | Gets each in `receive` |
+| Hears about [changes](#events) | `events` in `access` | Gets each in `event` |
+| Runs something [later or on a schedule](#tasks) | `tasks`, or calls `gateway.tasks.save` | Gets each in `task` |
+| [Checks form messages](#check-before) | `check` in `access` | Answers in `check` |
+| Sets [block and limit rules](#block-and-limit-rules) | `rules` in `access` | Calls `gateway.rules` |
+
+A function has a time limit. An app that fails or is too slow never stops a save, a publish, or a page.
+
+## Calls in
+
+A service outside the site can call an app, like a payment service that says an order is paid. The app declares each call, and how the sender proves who it is, in `receives`. The gateway checks the proof before any of the app's code runs:
+
+```json
+"receives": [
+  { "name": "paid", "verify": "standard-webhooks", "secret": "signingSecret" }
+]
+```
+
+| Field | Required | Value |
+| :--- | :--- | :--- |
+| `name` | yes | The call's name. Its address is `/api/<id>/in/<name>` |
+| `verify` | yes | `standard-webhooks`, `hmac-sha256`, or `token` |
+| `secret` | yes | The name of the app's `secret` setting that holds the key |
+| `header` | with `hmac-sha256` and `token` | The header that holds the signature or the token |
+
+| `verify` | The gateway checks |
+| :--- | :--- |
+| `standard-webhooks` | The [Standard Webhooks](https://www.standardwebhooks.com) signature, and that the call is at most five minutes old, so an old call can't be sent again |
+| `hmac-sha256` | An HMAC-SHA256 of the body, in hexadecimal, with or without `sha256=` in front |
+| `token` | That the header holds the key itself |
+
+- **No unchecked calls:** every call in has a `verify`. A call that fails it gets `401`, is logged, and never reaches the app
+- **What the code gets:** `receive` gets the call's `name`, `headers`, and `body`, without the header that holds the token
+- **Answer:** the sender gets `200` when `receive` returns, and `500` when it fails, so the service tries again
+- **Repeats:** a service can send one call twice, so handling it a second time must change nothing
+- **Connectors only:** a call from outside is outside access, so only a connector has `receives`
+- **Address:** the app's page in the editor shows each call's address, for you to copy into the service
+
+## Events
+
+An app can hear when a document changes, like a published post that a newsletter connector sends out. It names the changes in `events` on the type's entry in [`access`](apps.md#access), and each change then calls `event`:
+
+```json
+{ "operation": "publish", "@type": "BlogPosting", "@id": "p8x2k" }
+```
+
+- **The changes:** `save`, `publish`, `archive`, `restore`, and `delete`, the storage contract's own names. A scheduled page sends `publish` when it goes live, and a new form message sends `save` for its `Message`
+- **No content:** an event holds the `@type` and the `@id` only. The app reads the document with `gateway.storage.get`, so an event never shows more than `access` allows
+- **After the change:** the change is done before the event is sent, so an app can't delay or stop it
+- **At least once:** a failed event is sent again, and one can arrive twice
+- **Not its own:** an app gets no event for a change it made itself, so it can't set off itself again and again
+
+## Tasks
+
+An app runs something on a schedule or later. A schedule is in `app.json`, with schema.org's `repeatFrequency`:
+
+```json
+"tasks": [{ "name": "sync", "repeatFrequency": "PT1H" }]
+```
+
+Its code saves a task for one time, with schema.org's `scheduledTime`:
+
+```ts
+await gateway.tasks.save({
+  name: 'reminder-b4m9',
+  scheduledTime: '2027-01-05T09:00:00Z',
+  data: { booking: 'b4m9' },
+})
+```
+
+| Operation | Takes | Does |
+| :--- | :--- | :--- |
+| `save` | A `name`, a `scheduledTime`, and optional `data` | Saves the task, in place of one with the same name |
+| `delete` | A `name` | Removes the task |
+
+- **When it runs:** the site's scheduled task starts it within a few minutes after its time, and `task` gets its `name` and `data`
+- **Shortest schedule:** `PT5M`, every five minutes. Morpheme's choice
+- **Long jobs:** a task that can't finish in one call saves the next one
+
+## Check before
+
+A spam filter looks at a form message before it's saved. It asks for `check` on `Message` in [`access`](apps.md#access), and answers for each message:
+
+```json
+{ "contract": "storage", "type": "Message", "operations": ["check"] }
+```
+
+```ts
+async check(message) {
+  const result = await gateway.api.fetch({
+    host: 'api.example-filter.com',
+    path: '/v1/check',
+    method: 'POST',
+    secret: 'filterKey',
+    body: message,
+  })
+  return { spam: result.ok && result.body.spam === true }
+}
+```
+
+- **Form messages only:** nothing else waits for an app, so no page and no save gets slower
+- **Spam is archived:** a message an app calls spam is saved as `Archived`, so it sends no email and no event. It can be restored, and it's [deleted](data-model.md#archive-and-delete) like anything archived
+- **No answer:** when the filter fails or is too slow, the message is saved as usual, so a real message is never lost
+- **It can only mark:** the app can't change the message or refuse it
+
+## Block and limit rules
+
+A firewall app tells the gateway what to block and how often a visitor may call. The gateway applies the rules itself, so the app's code never sees a request. It asks for `rules` in [`access`](apps.md#access):
+
+```ts
+await gateway.rules.save({
+  rules: [
+    { ipAddress: '203.0.113.0/24' },
+    { addressCountry: 'AQ' },
+    { url: '/xmlrpc.php' },
+    { userAgent: 'ExampleBot' },
+    { url: '/api/', limit: 60 },
+  ],
+})
+```
+
+| A rule with | Matches |
+| :--- | :--- |
+| `ipAddress` | An IP address, or a range |
+| `addressCountry` | A country, on a host that tells the visitor's country |
+| `url` | Addresses that start with it |
+| `userAgent` | A browser whose name holds it |
+| `limit` | With `url` or alone: how many calls a visitor may make each minute |
+
+| Operation | Takes | Returns |
+| :--- | :--- | :--- |
+| `save` | The app's rules | The saved rules, in place of the ones before |
+| `list` | Nothing | The app's rules |
+| `log` | Nothing | What the app's rules blocked: the time, `ipAddress`, `addressCountry`, `userAgent`, `url`, and the rule |
+
+- **Before the page:** the gateway checks every request before the site answers, cached pages too. A blocked visitor gets `403`, and one over a limit gets `429`
+- **Never locked out:** no rule applies to sign-in, to a signed-in person, or to a [call in](#calls-in) that passes its check, so you can always turn a firewall app off
+- **Limits are approximate:** a host with many servers can count each one by itself
+- **Personal data:** the log holds IP addresses, so it's deleted after seven days. Morpheme's choice
+
 ## Providers are apps
 
 Apart from the gateway's own database and GitHub storage providers, Morpheme keeps no code for any provider. Where a contract needs one, a developer writes an app that fills it in, and a person installs it from the Appstore, like any app. Most providers need no code: they declare the service's hosts, how the admin connects, and one request for each operation, and the gateway makes the requests. See [A backup destination](apps.md#a-backup-destination), [A storage provider](apps.md#a-storage-provider), [An email sender](apps.md#an-email-sender), and [Media providers](data.md#media-providers).
@@ -119,6 +275,7 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 - [Data](data.md), for the storage and media contracts
 - [Backups](backups.md), for the backup contract
 - [Security](security.md), for the headers, the Content Security Policy, and sessions
+- [Standard Webhooks](https://www.standardwebhooks.com), the signature scheme for calls in
 
 ## What's missing
 
@@ -126,6 +283,9 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 - Signing other than a bearer token, like OAuth 2 refresh and request signatures, for `gateway.api.fetch`.
 - Streaming bodies and uploads larger than the size limit.
 - How `gateway.api.fetch` answers an app's request for a connector's MCP server.
+- Signatures of calls in other than the three, like a signature with its time in one header, or a public key.
+- How many times a failed event or task is tried again.
+- The most rules an app may save.
 
 ## Open questions
 
