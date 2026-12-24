@@ -1,0 +1,6 @@
+{
+  "id": "round-cards-stay",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Cards with a picture keep their rounded corners while a page loads"
+}
