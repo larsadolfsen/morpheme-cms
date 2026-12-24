@@ -21,6 +21,7 @@ export type SitePost = {
   minutes: number;
 };
 export type SiteData = {
+  menus: StandardSiteData['menus'];
   pages: SitePage[];
   posts: SitePost[];
   contact: { name: string; role: string; phone: string; email: string; street: string; city: string };
@@ -57,6 +58,7 @@ export function siteOf(files: RepoFile[]): SiteData {
   const payment: Record<string, unknown> = json('src/data/payment.json') ?? {};
   const booking = json('src/data/booking.json');
   return {
+    menus: { menu: json('src/data/menu.json').items ?? [], 'mobile-menu': json('src/data/mobile-menu.json').items ?? [] },
     pages: md('src/content/pages').map(({ file, data, body }) => ({
       path: text(data.path) || `/${file.replace(/\/index$/, '')}/`,
       title: text(data.title),

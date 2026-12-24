@@ -18,7 +18,7 @@ export const menuClasses = (color: MenuColor = 'standard', groups: MenuGroups = 
 
 const InMenu = createContext(false);
 
-const anchorOf = (id: string) => `--menu-${id.replace(/[^\w-]/g, '')}`;
+export const anchorOf = (id: string) => `--menu-${id.replace(/[^\w-]/g, '')}`;
 
 export function Menu({
   color,

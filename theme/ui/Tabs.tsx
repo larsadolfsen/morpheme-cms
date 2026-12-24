@@ -49,6 +49,7 @@ export function Tab({
   selected,
   icon,
   badge,
+  after,
   children,
   ...rest
 }: {
@@ -57,6 +58,7 @@ export function Tab({
   selected?: boolean;
   icon?: IconRef;
   badge?: true | number;
+  after?: ReactNode;
   children: ReactNode;
 } & Record<string, unknown>) {
   const mark = badge !== undefined && <Badge count={badge === true ? undefined : badge} className="mo-tabs__tab-badge" />;
@@ -89,10 +91,11 @@ export function Tab({
       </button>
     </li>
   ) : (
-    <li>
+    <li className={after ? 'mo-row' : undefined}>
       <Link href={href} className={tabClass} aria-current={selected ? 'page' : undefined} {...rest}>
         {content}
       </Link>
+      {after}
     </li>
   );
 }

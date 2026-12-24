@@ -22,7 +22,7 @@ import { readingMinutes } from '../site/format';
 import { testimonials, testimonialsPath } from '../site/testimonials';
 import { cookieList } from '../site/cookieList';
 import { PREVIEW } from '../site/noindex.mjs';
-import { blockTexts, nav, site } from '../site/site';
+import { blockTexts, menus, nav, site } from '../site/site';
 import { popups } from '../site/popups';
 import { opensOf } from '@site/opens';
 
@@ -56,6 +56,7 @@ const ownDefinitions = import.meta.glob<string>('@data/*/_list.json', { query: '
 
 export const standard: StandardSite = {
   identity: { name: site.name ?? '', alternativeHeadline: site.role ?? '', logo: site.logo },
+  menus,
   texts: blockTexts,
   async source(id): Promise<{ items: SourceItem[]; page?: string }> {
     if (id === 'posts') {
