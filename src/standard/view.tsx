@@ -1,5 +1,6 @@
 import { createContext, useContext, type ComponentType, type ReactNode } from 'react';
 import type { BlockData } from '../blocks';
+import type { Reading } from './dynamic';
 import { shownAt } from '../images';
 
 const Editor = createContext(false);
@@ -60,7 +61,14 @@ export const shownImage = (src: string): Image => ({ src: shownAt(src) });
 
 export type ViewOf<V> = (props: Record<string, any>, data: BlockData) => V | null;
 
-export type LoadContext = { texts: Record<string, any>; index: number; path?: string; preview?: boolean; html?: string };
+export type LoadContext = {
+  texts: Record<string, any>;
+  index: number;
+  path?: string;
+  preview?: boolean;
+  html?: string;
+  reading?: Reading;
+};
 
 export type Load<V> = (props: Record<string, any>, at: LoadContext) => Promise<V | null>;
 

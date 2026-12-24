@@ -18,7 +18,7 @@ const purgeOnHost = async (tags) => {
 
 const opened = new WeakMap();
 
-const openedOn = (env, onPublished) => {
+const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
     const storage = openStorage(connection);
@@ -26,15 +26,15 @@ const openedOn = (env, onPublished) => {
     opened.set(env.CONTENT, {
       storage,
       queue,
-      gateway: gatewayStorage(storage, { onPublished: onPublished ?? ((ids) => queue.clear(tagsToClear(ids))) }),
+      gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? ((ids) => queue.clear(tagsToClear(ids))) }),
     });
   }
   return opened.get(env.CONTENT);
 };
 
 /** The gateway on the site's D1 `CONTENT` binding, opened once for the Worker; nothing when the site has none. */
-export function contentGateway(env, onPublished) {
-  return env.CONTENT ? openedOn(env, onPublished).gateway : null;
+export function contentGateway(env, onLiveChange) {
+  return env.CONTENT ? openedOn(env, onLiveChange).gateway : null;
 }
 
 /** @param {Record<string, any>} env */
