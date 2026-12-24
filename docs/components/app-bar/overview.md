@@ -94,7 +94,7 @@ Each app bar has its own `scrollBehavior`, so a notice can scroll away while the
 - **Hide on scroll:** `HideOnScroll` hides the bar when the visitor scrolls down and shows it again when they scroll up, which gives the content more room. In a browser that can't tell the scroll direction from CSS, the bar stays in place
 - **Static:** `Static` lets the bar scroll away with the page
 - **Per breakpoint:** `breakpoints` can set another behavior from a larger window up, like a sticky bar on compact and a static one from expanded
-- **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, with its center between the sides, and stays small until the page is back at the top
+- **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, with its center between the sides, and stays small until the page is nearly back at the top, where it grows again
 - **On-scroll color:** a bar is flat at the top of the page and takes the on-scroll color once the page scrolls under it, so a static bar stays flat. The [on scroll](../../develop/behaviors/on-scroll.md) behavior sets it, the same in a site's header and in the editor
 - **Motion:** with `prefers-reduced-motion`, a bar changes at once and doesn't animate
 

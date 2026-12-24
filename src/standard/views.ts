@@ -19,7 +19,7 @@ const dynamic = (loads: Record<string, Contract<any>>): Record<string, Contract<
   Object.fromEntries(
     Object.entries(loads).map(([type, contract]) => [
       type,
-      { ...contract, load: async (props, at) => contract.load(await withDynamic(type, props), at) },
+      { ...contract, load: async (props, at) => contract.load(await withDynamic(type, props, at?.reading), at) },
     ]),
   );
 
