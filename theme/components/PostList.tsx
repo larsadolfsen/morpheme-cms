@@ -4,14 +4,7 @@ import type { PostView } from '@theme/components/posts';
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { useOnSite } from '@morphemecms/cms/src/standard/view';
 import List, { ListItem } from '@theme/ui/List';
-
-const PICK = `(() => {
-  const list = document.currentScript.previousElementSibling;
-  const items = [...list.children];
-  const shown = new Set();
-  while (shown.size < Number(list.dataset.randomPosts)) shown.add(Math.floor(Math.random() * items.length));
-  items.forEach((li, i) => (li.hidden = !shown.has(i)));
-})();`;
+import { PICK } from './pickPosts.mjs';
 
 export default function PostList({
   posts,
