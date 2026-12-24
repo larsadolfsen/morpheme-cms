@@ -226,15 +226,21 @@ const [
 function memoryBucket() {
   const objects = new Map();
   const puts = new Map();
+  const misses = new Map();
+  const missed = (key) => misses.set(key, (misses.get(key) ?? 0) + 1);
   return {
     objects,
     puts,
+    misses,
     async get(key) {
       const value = objects.get(key);
+      if (!value) missed(key);
       return value ? { arrayBuffer: async () => value.slice().buffer } : null;
     },
     async head(key) {
-      return objects.has(key) ? {} : null;
+      if (objects.has(key)) return {};
+      missed(key);
+      return null;
     },
     async delete(key) {
       objects.delete(key);
@@ -814,7 +820,13 @@ try {
       expect((await treeId(JSON.parse(new TextDecoder().decode(value)).entries)) === oid, `R2: ${key} does not give its tree id`);
     else problems.push(`R2: ${key} is neither a blob nor a tree`);
   }
-  for (const [key, n] of bucket.puts) expect(n === 1 || key.split('/')[2] === 'autosave', `R2: ${key} was written ${n} times`);
+  for (const [key, n] of bucket.puts) {
+    const missed = bucket.misses.get(key) ?? 0;
+    expect(
+      n <= missed || key.split('/')[2] === 'autosave',
+      `R2: ${key} was written ${n} times, but looked up and not found ${missed} times`,
+    );
+  }
   for (const oid of truncated)
     expect(!bucket.objects.has(`${owner}/${name}/blob/${oid}`), `R2: a file that GitHub gave only a part of was kept`);
 
