@@ -11,13 +11,13 @@ export default function trackOnScroll(bar: HTMLElement) {
   };
   const fold = () => {
     if (!bar.matches('.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible') || bar.hasAttribute('data-collapsed')) return;
-    const style = getComputedStyle(bar);
-    const saved = bar.offsetHeight - parseFloat(style.gridTemplateRows);
-    if (!(saved > 0) || scrollY < start + saved) return;
-    const margin = parseFloat(style.marginBlockEnd) + saved;
-    folded = true;
+    const full = bar.offsetHeight;
+    const margin = parseFloat(getComputedStyle(bar).marginBlockEnd);
     bar.setAttribute('data-collapsed', '');
-    bar.style.marginBlockEnd = `${margin}px`;
+    const saved = full - bar.offsetHeight;
+    folded = saved > 0 && scrollY >= start + saved;
+    if (folded) bar.style.marginBlockEnd = `${margin + saved}px`;
+    else bar.removeAttribute('data-collapsed');
   };
   const stack = () => {
     let height = 0;

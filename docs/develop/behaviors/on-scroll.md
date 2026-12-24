@@ -41,7 +41,7 @@ A resize unfolds the bar and measures it again. The bar changes size at once, wi
 
 ## Stacking
 
-Sticky bars that are siblings stack. The behavior sets `--mo-comp-app-bar-stack-offset` on each bar it tracks to the height of the sticky bars before it, and the app bar's styles use it as the bar's `top`, so a sticky bar stops under the ones above. A static bar between them scrolls away with the page.
+Sticky bars that are siblings stack. The behavior sets `--mo-comp-app-bar-stack-offset` on each bar it tracks to the height of the sticky bars before it, and the app bar's styles use it as the bar's `top`, so a sticky bar stops under the ones above. A static bar between them scrolls away with the page. A hide-on-scroll bar doesn't count towards the offset.
 
 ## Use it
 
