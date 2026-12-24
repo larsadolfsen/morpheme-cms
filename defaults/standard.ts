@@ -13,7 +13,6 @@ import {
   postPath,
   postsFor,
   testimonialId,
-  type Page,
   type Post,
 } from '../site/content';
 import { allPostsCategory, allPostsLink } from '../site/home';
@@ -22,6 +21,7 @@ import { readingMinutes } from '../site/format';
 import { testimonials, testimonialsPath } from '../site/testimonials';
 import { cookieList } from '../site/cookieList';
 import { PREVIEW } from '../site/noindex.mjs';
+import { once } from '../lib/requestOnce.mjs';
 import { blockTexts, menus, nav, site } from '../site/site';
 import { popups } from '../site/popups';
 import { opensOf } from '@site/opens';
@@ -36,9 +36,7 @@ const listedPost = (p: Post): ListedPost => ({
   minutes: readingMinutes(p.body),
 });
 
-let pages: Promise<Map<string, Page>> | undefined;
-let tagPages: Promise<Set<string>> | undefined;
-const byPath = () => (pages ??= getPages({ rows: false }).then((all) => new Map(all.map((p) => [p.data.path, p]))));
+const byPath = () => once('pagesByPath', async () => new Map((await getPages()).map((p) => [p.data.path, p])));
 
 type AsRows = { title: string; text?: string; icon?: string; href?: string; tags?: string };
 const rowLists = new Map<string, { folder: string; asRows: AsRows }>(
@@ -120,10 +118,10 @@ export const standard: StandardSite = {
     page: testimonialsPath,
     anchor: testimonialId,
     async tag(slug) {
-      tagPages ??= getCategories().then((all) => new Set(all.map((c) => c.slug)));
+      const tags = await once('categories', getCategories);
       return {
         name: categoryName(slug),
-        href: (await tagPages).has(slug) ? `/blog/tags/${slug}/` : undefined,
+        href: tags.some((c) => c.slug === slug) ? `/blog/tags/${slug}/` : undefined,
       };
     },
   },

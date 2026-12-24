@@ -18,6 +18,7 @@ export type StandardPageView = { page: Page; heading: string; intro?: string; se
 async function read(key: 'blog' | 'notFound'): Promise<StandardPageView> {
   const page = (await getPages({ previews: false })).find((p) => p.data.path === standardPaths[key]);
   if (!page) throw new Error(`src/data/standard-pages.json: the page ${standardPaths[key]} doesn't exist, or it is a draft.`);
+  await page.load?.();
   const sections = (sectionsFromParts(partsOfMarkdown(page.body ?? '')) as PageSection[]).filter((s) => !s.hidden);
   let intro: string | undefined;
   const first = sections[0];

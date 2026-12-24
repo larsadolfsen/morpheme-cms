@@ -8,6 +8,9 @@
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"], // public fetch: the store is on this account
   "main": "./src/worker.js",
+  // The Worker cache keeps the drawn pages only (DrawnPages in src/worker.js): the CMS's Worker in front runs on every request.
+  "cache": { "enabled": false },
+  "exports": { "DrawnPages": { "type": "worker", "cache": { "enabled": true } } },
   // What the Worker has from this site: its settings and src/site/worker.js (its redirects, apps and contact). Read by
   // `npm run check:worker`; the Vite build resolves the same names itself and says it ignores this line.
   "alias": { "@site/config": "./src/site/config.ts", "@site/worker": "./src/site/worker.js" },

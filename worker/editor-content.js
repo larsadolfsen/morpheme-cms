@@ -12,8 +12,8 @@ import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
 
 const purgeOnHost = async (tags) => {
-  const { cache } = await import('cloudflare:workers');
-  return cache.purge({ tags });
+  const { exports } = await import('cloudflare:workers');
+  return exports.DrawnPages.purge(tags);
 };
 
 const opened = new WeakMap();

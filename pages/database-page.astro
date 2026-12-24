@@ -1,33 +1,37 @@
 ---
-import { env } from 'cloudflare:workers';
-import { getLiveEntry } from 'astro:content';
+import { getLiveEntry, render } from 'astro:content';
 import PageLayout from '@theme/layouts/PageLayout.astro';
-import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
-import { PAGE_MAX_AGE, PAGES_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
-import { pageFromDocument } from '@morphemecms/cms/lib/storage/pageBody.mjs';
+import PostLayout from '@theme/layouts/PostLayout.astro';
+import { getPages, getPosts, movedTo, postPath } from '@morphemecms/cms/site/content';
+import { standardPaths } from '@morphemecms/cms/site/standardPages';
 import { pageHtml } from '@morphemecms/cms/site/pageMarkdown.mjs';
-import type { Page } from '@morphemecms/cms/site/content';
 
-export const prerender = false;
+const { slug } = Astro.params;
+const path = `/${slug ? `${slug}/` : ''}`;
+const [pages, posts] = await Promise.all([getPages(), getPosts({ unlisted: true })]);
+const standard = [standardPaths.front, standardPaths.blog, standardPaths.notFound];
+const page = standard.includes(path) ? undefined : pages.find((each) => each.data.path === path);
+const post = page ? undefined : posts.find((each) => postPath(each) === path);
+const entry = page ?? post;
+if (!entry) {
+  const moved = await movedTo(path);
+  return moved ? Astro.redirect(moved, 301) : new Response(null, { status: 404 });
+}
 
-const { rest } = Astro.params;
-const { entry, error } = await getLiveEntry('webpages', { url: `/${rest ? `${rest}/` : ''}` });
+const fromRow = Boolean(entry.load);
+const read = await entry.load?.();
+const Content = fromRow ? undefined : (await render(entry)).Content;
+const html = fromRow ? await pageHtml(entry.body!, { frontmatter: { path } }) : undefined;
+const { entry: website, error } = fromRow ? await getLiveEntry('websites', { id: 'site' }) : {};
 if (error && error.name !== 'LiveEntryNotFoundError') throw error;
-if (!entry) return new Response(null, { status: 404 });
-const { entry: website, error: websiteError } = await getLiveEntry('websites', { id: 'site' });
-if (websiteError && websiteError.name !== 'LiveEntryNotFoundError') throw websiteError;
-
-Astro.locals.reading = lazyGateway(async () => env.CONTENT);
-Astro.locals.assets = env.ASSETS;
-const { data, body, tags } = await pageFromDocument(Astro.locals.reading, entry.data);
-Astro.cache.set(entry);
+if (read) Astro.cache.set({ tags: read });
 if (website) Astro.cache.set(website);
-Astro.cache.set({ maxAge: PAGE_MAX_AGE, lastModified: new Date(), tags: [PAGES_TAG, ...tags] });
-
-const page = { id: entry.id, data, body } as unknown as Page;
-const html = await pageHtml(body, { frontmatter: { path: data.path } });
 ---
 
-<PageLayout page={page} siteName={website?.data.name} lang={website?.data.inLanguage}>
-  <Fragment set:html={html} />
-</PageLayout>
+{post ? (
+  <PostLayout post={post}>{Content ? <Content /> : <Fragment set:html={html} />}</PostLayout>
+) : (
+  <PageLayout page={page!} siteName={website?.data.name} lang={website?.data.inLanguage}>
+    {Content ? <Content /> : <Fragment set:html={html} />}
+  </PageLayout>
+)}

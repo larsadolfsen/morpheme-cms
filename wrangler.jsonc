@@ -9,6 +9,9 @@
   "compatibility_flags": ["nodejs_compat"],
   // The Worker the build wrote (its @site settings and the starter's src/worker.js are in it already).
   "main": "./.morpheme/demo/site/dist-server/entry.mjs",
+  // The Worker cache keeps the drawn pages only (DrawnPages in src/worker.js): the CMS's Worker in front runs on every request.
+  "cache": { "enabled": false },
+  "exports": { "DrawnPages": { "type": "worker", "cache": { "enabled": true } } },
   // Read by the tests that bundle the CMS's own Worker files (scripts/worker-modules.mjs); the built Worker has these resolved.
   "alias": {
     "@site/config": "./.morpheme/demo/site/src/site/config.ts",

@@ -8,7 +8,6 @@ declare module 'astro' {
 declare global {
   namespace App {
     interface Locals {
-      reading?: import('./src/standard/dynamic').Reading;
       assets?: { fetch: (request: Request) => Promise<Response> };
     }
   }
