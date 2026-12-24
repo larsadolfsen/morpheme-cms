@@ -1,5 +1,6 @@
 import { atLeast, type Breakpoint } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { placeMenu, supportsAnchors } from '@theme/ui/menuControl';
+import { showTab } from '@theme/ui/tabs.script';
 
 export default function menuTabs() {
   document.querySelectorAll<HTMLElement>('.mo-block-menutabs').forEach((nav) => {
@@ -11,20 +12,14 @@ export default function menuTabs() {
       wide.addEventListener('change', show);
       show();
     }
-    const row = nav.querySelector<HTMLElement>('.mo-tabs')!;
+    const row = nav.querySelector('.mo-tabs')!;
     const chosen = row.querySelector('.mo-tabs__tab[aria-current]');
-    if (chosen) {
-      const tab = chosen.getBoundingClientRect();
-      const box = row.getBoundingClientRect();
-      row.scrollLeft += Math.min(0, tab.left - box.left) + Math.max(0, tab.right - box.right);
-    }
+    if (chosen) showTab(row, chosen);
     if (supportsAnchors) return;
-    buttons.forEach((button) => {
-      const menu = document.getElementById(button.getAttribute('popovertarget')!)!;
-      const place = () => menu.matches(':popover-open') && placeMenu(menu, button);
-      menu.addEventListener('toggle', place);
-      addEventListener('scroll', place, { capture: true, passive: true });
-      addEventListener('resize', place, { passive: true });
-    });
+    const menus = [...buttons].map((button) => ({ button, menu: document.getElementById(button.getAttribute('popovertarget')!)! }));
+    const place = () => menus.forEach(({ button, menu }) => menu.matches(':popover-open') && placeMenu(menu, button));
+    menus.forEach(({ menu }) => menu.addEventListener('toggle', place));
+    addEventListener('scroll', place, { capture: true, passive: true });
+    addEventListener('resize', place, { passive: true });
   });
 }

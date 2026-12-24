@@ -1,4 +1,5 @@
 import type { CookieCategory } from '../../lib/cookieCategories.mjs';
+import type { NavItem } from '../../site/header.mjs';
 
 export type ButtonTargetName = { value: string; label: string; note?: string; pick?: string; pickLabel?: string };
 
@@ -25,8 +26,7 @@ export type ListedPost = {
 
 export type SiteIdentity = { name: string; alternativeHeadline: string; logo: string };
 
-type MenuLink = { label: string; href: string };
-export type SiteMenus = Record<'menu' | 'mobile-menu', (MenuLink & { children?: MenuLink[] })[]>;
+export type SiteMenus = Record<'menu' | 'mobile-menu', NavItem[]>;
 
 export type StandardSiteData = {
   identity: SiteIdentity;

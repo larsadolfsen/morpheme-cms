@@ -17,10 +17,10 @@ A special block for the header: one of your menus as a row of tabs.
 
 The main menu. From a window 840 pixels wide, a page with sub-pages has a button that opens them.
 
-<div data-block="menutabs" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;MenuTabs&quot;,&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;dropDowns&quot;:false,&quot;breakpoints&quot;:{&quot;expanded&quot;:{&quot;dropDowns&quot;:true}}}"></div>
+<div data-block="menutabs" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;MenuTabs&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;dropDowns&quot;:false,&quot;breakpoints&quot;:{&quot;expanded&quot;:{&quot;dropDowns&quot;:true}}}"></div>
 
 ## A long menu
 
 The mobile menu. When the tabs don't fit, the row scrolls sideways.
 
-<div data-block="menutabs" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;MenuTabs&quot;,&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;mobile-menu&quot;},&quot;dropDowns&quot;:false}"></div>
+<div data-block="menutabs" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;MenuTabs&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;mobile-menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;dropDowns&quot;:false}"></div>
