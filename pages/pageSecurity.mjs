@@ -8,9 +8,13 @@ const BUILT = [...'__MO_BUILT_SCRIPTS__'.split(' '), ...scriptHashes(`<script>${
 /** @type {import('astro').MiddlewareHandler} */
 export const onRequest = async ({ isPrerendered }, next) => {
   const response = await next();
-  if (isPrerendered || !response.headers.get('content-type')?.startsWith('text/html')) return response;
-  const html = await response.text();
-  const page = new Response(withPolicy(html, pagePolicy(html, { site: __CSP_SOURCES__, built: BUILT })) ?? html, response);
+  if (isPrerendered) return response;
+  let body = response.body;
+  if (response.headers.get('content-type')?.startsWith('text/html')) {
+    const html = await response.text();
+    body = withPolicy(html, pagePolicy(html, { site: __CSP_SOURCES__, built: BUILT })) ?? html;
+  }
+  const page = new Response(body, response);
   page.headers.delete('content-length');
   for (const [, name, value] of EVERY_PAGE) page.headers.set(name, value);
   return page;
