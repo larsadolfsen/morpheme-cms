@@ -19,7 +19,14 @@ export default function trackOnScroll(bar: HTMLElement) {
     bar.setAttribute('data-collapsed', '');
     bar.style.marginBlockEnd = `${margin}px`;
   };
+  const stack = () => {
+    let height = 0;
+    for (let other = bar.previousElementSibling; other; other = other.previousElementSibling)
+      if (other.matches(".mo-app-bar[data-scroll-behavior='Sticky']")) height += (other as HTMLElement).offsetHeight;
+    bar.style.setProperty('--mo-comp-app-bar-stack-offset', `${height}px`);
+  };
   const update = () => {
+    stack();
     const top = parseFloat(getComputedStyle(bar).top) || 0;
     const rect = bar.getBoundingClientRect();
     const stuck = scrollY > 0 && pinned(bar) && rect.top <= top + 1;
@@ -39,5 +46,6 @@ export default function trackOnScroll(bar: HTMLElement) {
     removeEventListener('scroll', update);
     removeEventListener('resize', resize);
     unfold();
+    bar.style.removeProperty('--mo-comp-app-bar-stack-offset');
   };
 }
