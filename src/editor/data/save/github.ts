@@ -1,6 +1,6 @@
 import { config } from '@site/config';
 import { blobId } from '../../../../lib/git.mjs';
-import { isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
+import { FOOTER, isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
 
 export const REPO = config.repo;
@@ -51,7 +51,9 @@ let database: boolean | undefined;
 
 const hasDatabase = () => database !== false;
 
-const inDatabase = (path: string) => isPageFilePath(path) || path === config.colors;
+const isGlobal = (path: string) => path === config.colors || path === FOOTER;
+
+const inDatabase = (path: string) => isPageFilePath(path) || isGlobal(path);
 
 const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);
 
@@ -237,7 +239,7 @@ export type Saved = { commit: string; blobs: Record<string, string> };
 
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
   const held = changes.filter(
-    (c) => (isPageFilePath(c.path) || (c.path === config.colors && hasDatabase())) && (c.content === null || typeof c.content === 'string'),
+    (c) => (isPageFilePath(c.path) || (isGlobal(c.path) && hasDatabase())) && (c.content === null || typeof c.content === 'string'),
   );
   const answer = held.length
     ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {

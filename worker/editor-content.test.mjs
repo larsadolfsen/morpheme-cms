@@ -59,16 +59,20 @@ describe('/api/content', () => {
     assert.equal(db.prepare("SELECT json_extract(data, '$.name') AS name FROM rows WHERE id = 'site'").get().name, 'Harbor');
   });
 
-  test('the colors are filled once, and a saved color is the live one', async () => {
+  const filled = () => {
     const env = { CONTENT: d1() };
-    const { db } = env.CONTENT;
     const ask = async (route, body) => {
       const request = new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) });
       return (await handleContent(request, env, {}, { mayEdit: async () => ({ push: true }), router: null })).json();
     };
+    const otherIsolate = () => setUpContent({ CONTENT: { ...env.CONTENT } });
+    return { env, db: env.CONTENT.db, ask, otherIsolate };
+  };
+
+  test('the colors are filled once, and a saved color is the live one', async () => {
+    const { env, db, ask, otherIsolate } = filled();
     const live = () =>
       db.prepare("SELECT json_extract(published, '$.colors.light.primary') AS color FROM rows WHERE type = 'ColorScheme'").get().color;
-    const otherIsolate = () => setUpContent({ CONTENT: { ...env.CONTENT } });
     await setUpContent(env);
     const [file] = (await ask('get', { paths: ['src/data/colors.json'] })).files;
     const colors = JSON.parse(file.text);
@@ -84,6 +88,26 @@ describe('/api/content', () => {
     );
     await otherIsolate();
     assert.equal(live(), null);
+  });
+
+  test('the footer is filled once, keeps its blocks on a save, and an archived one is not filled again', async () => {
+    const { env, db, ask, otherIsolate } = filled();
+    const path = 'src/data/footer.json';
+    const live = () => JSON.parse(db.prepare("SELECT published FROM rows WHERE id = 'footer'").get().published).text;
+    await setUpContent(env);
+    const [file] = (await ask('get', { paths: [path] })).files;
+    const before = live();
+    assert.match(before, /::block\{#/);
+    const content = JSON.stringify({ text: JSON.parse(file.text).text.replace('## Explore', '## Look around') });
+    const answer = await ask('save', { changes: [{ path, content, oid: file.oid }] });
+    assert.equal(answer.saved[path], (await ask('get', { paths: [path] })).files[0].oid);
+    await otherIsolate();
+    assert.equal(live(), before.replace('## Explore', '## Look around'));
+    db.exec(
+      "UPDATE rows SET status = 'Archived', data = json_set(json_remove(data, '$.text'), '$.creativeWorkStatus', 'Archived'), published = json_remove(published, '$.text') WHERE id = 'footer'",
+    );
+    await otherIsolate();
+    assert.equal(live(), undefined);
   });
 
   test('only someone who may edit gets an answer', async () => {

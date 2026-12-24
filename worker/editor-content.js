@@ -1,4 +1,5 @@
 import bundledColors from '@data/colors.json';
+import bundledFooter from '@data/footer.json';
 import { config } from '@site/config';
 import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
@@ -6,9 +7,11 @@ import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-c
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { tagsToClear } from '../lib/storage/cacheTags.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
+import { footerFile } from '../lib/storage/footerFile.mjs';
 import { purges } from '../lib/storage/purges.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
+import { FOOTER } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
@@ -56,14 +59,34 @@ function schemeColors(file) {
   }
 }
 
+const footerOf = (file) => {
+  try {
+    const parsed = typeof file === 'string' ? JSON.parse(file) : file;
+    return typeof parsed?.text === 'string' ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+/** The globals the database holds, by the path of the file the editor knows each as. */
+const GLOBALS = {
+  [config.colors]: { file: colorFile, parse: schemeColors, incomplete: 'These colors are not complete, so they were not saved.' },
+  [FOOTER]: { file: footerFile, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
+};
+
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {
   if (!env.CONTENT || config.storage?.content === 'github') return;
   const database = openedOn(env);
   if (database.isSetUp) return;
   await database.storage.setup();
-  const colors = schemeColors(bundledColors);
-  if (colors) await colorFile(database.gateway).fill(colors);
+  for (const [path, bundled] of [
+    [config.colors, bundledColors],
+    [FOOTER, bundledFooter],
+  ]) {
+    const value = GLOBALS[path].parse(bundled);
+    if (value) await GLOBALS[path].file(database.gateway).fill(value);
+  }
   database.isSetUp = true;
 }
 
@@ -83,13 +106,13 @@ function routerOf(request, env, ctx) {
 const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(value);
 
 /**
- * `/api/content/*`: the editor's way to the pages, posts and colors, as the files it reads. Behind the editor's GitHub session like
+ * `/api/content/*`: the editor's way to the pages, posts and globals, as the files it reads. Behind the editor's GitHub session like
  * `/api/github/*`. `head` and `list` say what is there; `save` takes the editor's changes (path, text or null, the id of the file as it
  * was opened) and answers the new id of each. A file the database holds, or a new page it can hold, is saved in the database; every
  * other page file goes to the GitHub provider through the storage router, as the Markdown the editor sent, in one commit. Until the
  * 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub session (the demo) or a fallback, `git`
- * lists the paths that no provider took, which the editor commits as before. The colors are the database's on a site with one,
- * and in `git` on a GitHub site.
+ * lists the paths that no provider took, which the editor commits as before. The colors and the footer are the database's on a
+ * site with one, and in `git` on a GitHub site.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
@@ -106,18 +129,22 @@ export async function handleContent(
   if (!may.push) return json({ error: 'forbidden' }, 403);
   if (route === 'save') await setUpContent(env);
   if (!gateway) {
-    if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, null);
+    if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
   const options = writer ? { writer } : undefined;
   const pages = pageFiles(gateway, options);
-  const colors = config.storage?.content === 'github' ? null : colorFile(gateway, options);
-  const colorsHeld = async () => {
-    const file = await colors?.read();
-    return file ? [{ path: config.colors, ...file }] : [];
+  const globals =
+    config.storage?.content === 'github'
+      ? {}
+      : Object.fromEntries(Object.entries(GLOBALS).map(([path, { file }]) => [path, file(gateway, options)]));
+  const globalsHeld = async (paths = Object.keys(globals)) => {
+    const read = paths.filter((path) => Object.hasOwn(globals, path));
+    const files = await Promise.all(read.map(async (path) => ({ path, ...(await globals[path].read()) })));
+    return files.filter((file) => file.text !== undefined);
   };
   const listed = async () => {
-    const [{ files, token }, held] = await Promise.all([pages.list(), colorsHeld()]);
+    const [{ files, token }, held] = await Promise.all([pages.list(), globalsHeld()]);
     return { files: [...files, ...held], token: [token, ...held.map((file) => file.at)].join('-') };
   };
   try {
@@ -128,13 +155,10 @@ export async function handleContent(
     if (route === 'get') {
       const paths = Array.isArray(body.paths) ? body.paths : [];
       const pagePaths = paths.filter(isPageFilePath);
-      const [files, held] = await Promise.all([
-        pagePaths.length ? pages.get(pagePaths) : [],
-        paths.includes(config.colors) ? colorsHeld() : [],
-      ]);
+      const [files, held] = await Promise.all([pagePaths.length ? pages.get(pagePaths) : [], globalsHeld(paths)]);
       return json({ files: [...files, ...held] });
     }
-    if (route === 'save') return await save(body, pages, router, colors);
+    if (route === 'save') return await save(body, pages, router, globals);
     if (route === 'history') return await history(body, pages);
     return json({ error: 'not found' }, 404);
   } catch (e) {
@@ -148,13 +172,13 @@ const failure = (e) =>
     ? json({ conflict: e.code === 'exists' ? 'exists' : 'changed' }, 409)
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
 
-async function save({ changes, message }, pages, router, colors) {
+async function save({ changes, message }, pages, router, globals) {
   const valid =
     Array.isArray(changes) &&
     changes.length > 0 &&
     changes.every(
       (c) =>
-        (c?.path === config.colors || isPageFilePath(c?.path)) &&
+        (Object.hasOwn(GLOBALS, c?.path) || isPageFilePath(c?.path)) &&
         (c.content === null || typeof c.content === 'string') &&
         (c.oid === null || isOid(c.oid)),
     );
@@ -166,14 +190,15 @@ async function save({ changes, message }, pages, router, colors) {
   const ordered = [...changes.filter((c) => c.content === null), ...changes.filter((c) => c.content !== null)];
   try {
     for (const change of ordered) {
-      if (change.path === config.colors) {
-        if (!colors) {
+      const global = GLOBALS[change.path];
+      if (global) {
+        if (!Object.hasOwn(globals, change.path)) {
           inGit.push(change.path);
           continue;
         }
-        const next = schemeColors(change.content);
-        if (!next) throw new PageFileError('refused', 'These colors are not complete, so they were not saved.');
-        saved[change.path] = await colors.save(next, change.oid);
+        const value = global.parse(change.content);
+        if (!value) throw new PageFileError('refused', global.incomplete);
+        saved[change.path] = await globals[change.path].save(value, change.oid);
         continue;
       }
       const known = pages ? await pages.has(change.path) : false;
