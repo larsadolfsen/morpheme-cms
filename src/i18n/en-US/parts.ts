@@ -510,13 +510,17 @@ export const parts = {
     },
     navigation: {
       title: 'Navigation',
-      topAppBar:
-        "The bar at the top of a page: only the surface with the website's own header, or the button at the start, the headline, and the buttons at the end, small, medium, or large, or with the search field. It gets another surface when the page scrolls under it.",
       stuck: 'When the page scrolls',
       appBar: {
-        kinds: { search: 'Search', small: 'Small', 'medium-flexible': 'Medium', 'large-flexible': 'Large' },
+        use: 'The bar at the top of a page: a left, center, and right area, small, medium flexible, or large flexible, with a search bar, tabs, or a notice in the center. It can have a container color of its own, and gets another surface when the page scrolls under it without one.',
+        kinds: { small: 'Small', 'medium-flexible': 'Medium', 'large-flexible': 'Large' },
         subtitle: 'Subtitle',
         center: 'in the middle',
+        right: 'to the right',
+        tabs: 'Tab bar',
+        noticeName: 'Notice',
+        notice: 'Closed on Monday.',
+        color: 'Container color',
         long: 'A long headline that may run over several lines',
         collapsed: 'collapsed',
         back: 'Back',

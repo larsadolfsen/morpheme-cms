@@ -1,18 +1,8 @@
-/*
-  App bar (TopAppBar, topAppBarClass, topAppBarClasses; Material's app bar, docs/components/app-bar/): .mo-app-bar, another
-  surface and level once the page scrolls under it ([data-stuck], set by behaviors/on-scroll). Without a kind what is in it is
-  the header's own; with one, Material's elements in their places: .mo-app-bar__leading (the leading button),
-  .mo-app-bar__headline-group (.mo-app-bar__headline and .mo-app-bar__subtitle) or, in a search app bar, .mo-app-bar__search-bar
-  (the theme's search bar), and .mo-app-bar__trailing (icon buttons, an avatar, a filled button). The kinds: .mo-app-bar--small
-  (the headline in the bar), .mo-app-bar--medium-flexible and .mo-app-bar--large-flexible (a larger headline under the bar,
-  wrapping; in the bar once [data-collapsed]); with .mo-app-bar--center-aligned the headline (or the search bar's text) in the
-  middle. [data-scroll-behavior] (Sticky, Static, HideOnScroll) is how the bar behaves when the page scrolls. A bar also carries
-  part rules in @layer utilities (the header's `mo-header`, site-header.css), which win by layer.
-*/
 @layer components {
-  /* App bar (m3.material.io/components/app-bars). */
   .mo-app-bar {
+    border-radius: var(--mo-comp-app-bar-container-shape);
     background: var(--mo-comp-app-bar-container-color, var(--mo-sys-color-surface));
+    box-shadow: var(--mo-comp-app-bar-container-elevation);
     transition:
       background-color var(--mo-sys-motion-spring-default-effects),
       box-shadow var(--mo-sys-motion-spring-default-effects);
@@ -46,14 +36,10 @@
       display: none;
     }
   }
-  .mo-app-bar[data-stuck] {
+  .mo-app-bar[data-stuck]:where(:not([data-container-color])) {
     background: var(--mo-comp-app-bar-on-scroll-container-color, var(--mo-sys-elevation-level2-color));
     box-shadow: var(--mo-comp-app-bar-on-scroll-container-elevation, var(--mo-sys-elevation-level2-rest-shadow));
   }
-  /* scrollBehavior (TopAppBar's prop, the header's setting, docs/components/app-bar/overview.md#scroll-behavior): Sticky stays at the top of the window; Static
-     scrolls away with the page (relative, not static, so its z-index and the menus that open from it stay above the page); HideOnScroll is sticky and slides out
-     while the page scrolls down and back when it scrolls up, by the root's scroll-state query that fab.css sets up (where it is not known the bar stays, as the FAB
-     does). With reduced motion it changes at once. A bar without the attribute is placed by its screen. */
   .mo-app-bar[data-scroll-behavior] {
     z-index: 43;
   }
@@ -81,56 +67,77 @@
       }
     }
   }
-  /* With a kind: the leading button, the headline (or the search bar) and the trailing elements in a row, and what else
-     is in it under them. */
   .mo-app-bar:is(.mo-app-bar--small, .mo-app-bar--medium-flexible, .mo-app-bar--large-flexible) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'leading headline trailing';
+    grid-template-areas: 'leading center trailing';
     align-items: center;
-    column-gap: var(--mo-comp-app-bar-icon-button-space, 0.25rem);
-    min-height: var(--mo-comp-app-bar-small-container-height, 4rem);
-    padding-inline: var(--mo-comp-app-bar-leading-space, 0.5rem) var(--mo-comp-app-bar-trailing-space, 0.5rem);
-    color: var(--mo-comp-app-bar-title-color, var(--mo-comp-block-text));
+    min-height: var(--mo-comp-app-bar-small-container-height);
+    padding-inline: var(--mo-comp-app-bar-leading-space) var(--mo-comp-app-bar-trailing-space);
+    color: var(--mo-comp-app-bar-title-color);
   }
-  .mo-app-bar > :not(.mo-app-bar__leading, .mo-app-bar__headline-group, .mo-app-bar__search-bar, .mo-app-bar__trailing) {
+  .mo-app-bar > :not(.mo-app-bar__leading, .mo-app-bar__center, .mo-app-bar__trailing) {
     grid-column: 1 / -1;
   }
   .mo-app-bar__leading,
+  .mo-app-bar__center,
   .mo-app-bar__trailing {
     display: flex;
+    min-width: 0;
     align-items: center;
-    gap: var(--mo-comp-app-bar-icon-button-space, 0.25rem);
+    gap: var(--mo-comp-app-bar-icon-button-space);
   }
   .mo-app-bar__leading {
     grid-area: leading;
+  }
+  .mo-app-bar__center {
+    grid-area: center;
+  }
+  .mo-app-bar__center > * {
+    min-width: 0;
   }
   .mo-app-bar__trailing {
     grid-area: trailing;
     justify-content: flex-end;
   }
+  :is(.mo-app-bar__leading, .mo-app-bar__trailing) .mo-icon-button:not(:is(dialog, [popover]) *) {
+    --mo-comp-icon-button-small-icon-size: var(--mo-comp-app-bar-icon-size);
+    margin-inline: var(--mo-ref-space-50);
+  }
+  .mo-app-bar--small :is(.mo-app-bar__leading, .mo-app-bar__trailing) .mo-icon-button:not(:is(dialog, [popover]) *) {
+    --mo-comp-icon-button-small-icon-size: var(--mo-comp-app-bar-small-icon-size);
+  }
+  .mo-app-bar__leading .mo-icon-button:not(:is(dialog, [popover]) *) {
+    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-app-bar-leading-icon-color);
+  }
+  .mo-app-bar__trailing .mo-icon-button:not(:is(dialog, [popover]) *) {
+    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-app-bar-trailing-icon-color);
+  }
   .mo-app-bar__trailing > .mo-button {
-    margin-inline: 0.25rem;
+    margin-inline: var(--mo-ref-space-50);
   }
   .mo-app-bar__trailing > img {
-    width: var(--mo-comp-app-bar-avatar-size, 2rem);
-    height: var(--mo-comp-app-bar-avatar-size, 2rem);
-    margin-inline: 0.5rem;
+    width: var(--mo-comp-app-bar-avatar-size);
+    height: var(--mo-comp-app-bar-avatar-size);
+    margin-inline: var(--mo-ref-space-100);
     border-radius: var(--mo-sys-shape-corner-full);
     object-fit: cover;
   }
-  .mo-app-bar__headline-group,
-  .mo-app-bar__search-bar {
-    grid-area: headline;
-    min-width: 0;
-  }
   .mo-app-bar__headline-group {
-    padding-inline: 0.5rem;
+    min-width: 0;
+    flex: 1;
+    padding-inline: var(--mo-ref-space-150);
+  }
+  .mo-app-bar:is(.mo-app-bar--small, [data-collapsed]):not(.mo-app-bar--center-aligned)
+    > .mo-app-bar__leading
+    + .mo-app-bar__center
+    > .mo-app-bar__headline-group {
+    padding-inline-start: var(--mo-ref-space-50);
   }
   .mo-app-bar__headline {
     margin: 0;
     overflow: hidden;
-    font: var(--mo-comp-app-bar-small-title-font, var(--mo-sys-typescale-title-large));
+    font: var(--mo-comp-app-bar-small-title-font);
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -138,67 +145,92 @@
   .mo-app-bar__subtitle {
     margin: 0;
     overflow: hidden;
-    color: var(--mo-comp-app-bar-subtitle-color, var(--mo-comp-block-muted));
-    font: var(--mo-comp-app-bar-small-subtitle-font, var(--mo-sys-typescale-label-medium));
+    color: var(--mo-comp-app-bar-subtitle-color);
+    font: var(--mo-comp-app-bar-small-subtitle-font);
     letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  /* In the middle: the headline between two equal sides; a search app bar keeps its width and centres its text. */
-  .mo-app-bar--center-aligned:is(
-    .mo-app-bar--small:not(:has(> .mo-app-bar__search-bar)),
-    .mo-app-bar--medium-flexible[data-collapsed],
-    .mo-app-bar--large-flexible[data-collapsed]
-  ) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  .mo-app-bar__leading > .mo-app-bar__headline {
+    margin-inline-start: var(--mo-ref-space-50);
   }
-  .mo-app-bar--center-aligned .mo-app-bar__headline-group {
-    text-align: center;
+  .mo-app-bar__leading > .mo-app-bar__headline:first-child {
+    margin-inline-start: var(--mo-ref-space-150);
   }
-  .mo-app-bar--center-aligned .mo-search-bar__placeholder {
+  .mo-app-bar__center > :is(p, .mo-app-bar__headline) {
+    margin: 0;
+    padding-inline: var(--mo-ref-space-150);
+  }
+  .mo-app-bar__center > .mo-search {
+    flex: 1;
+    margin-inline: var(--mo-comp-app-bar-search-leading-space) var(--mo-comp-app-bar-search-trailing-space);
+  }
+  .mo-app-bar__center .mo-search > .mo-search-bar {
+    color: var(--mo-comp-block-page-on-surface);
+  }
+  .mo-app-bar__center > .mo-search .mo-search-bar__placeholder {
     flex: 1;
     text-align: center;
   }
-  /* Medium and large flexible: the bar with the buttons, the headline under it, larger and wrapping when it is long;
-     collapsed, the headline in the bar as in a small one. */
-  .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible) {
-    grid-template-rows: var(--mo-comp-app-bar-small-container-height, 4rem) auto;
+  .mo-app-bar--center-aligned .mo-app-bar__center {
+    justify-content: safe center;
+    text-align: center;
+  }
+  .mo-app-bar--trailing-aligned .mo-app-bar__center {
+    justify-content: safe flex-end;
+    text-align: end;
+  }
+  .mo-app-bar--center-aligned:is(
+      .mo-app-bar--small,
+      .mo-app-bar--medium-flexible[data-collapsed],
+      .mo-app-bar--large-flexible[data-collapsed]
+    ):not(:has(> .mo-app-bar__center > .mo-search)) {
+    grid-template-columns: 1fr minmax(0, max-content) 1fr;
+  }
+  .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible):not([data-collapsed]) {
+    grid-template-rows: var(--mo-comp-app-bar-small-container-height) 1fr;
     grid-template-areas:
       'leading . trailing'
-      'headline headline headline';
+      'center center center';
+  }
+  .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible):not([data-collapsed]) > .mo-app-bar__center {
+    align-self: end;
+    padding-block-end: var(--mo-ref-space-150);
   }
   .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible):not([data-collapsed])
     :is(.mo-app-bar__headline, .mo-app-bar__subtitle) {
     white-space: normal;
     overflow-wrap: break-word;
   }
-  .mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__headline-group {
-    padding-bottom: var(--mo-ref-space-150);
+  .mo-app-bar--medium-flexible:not([data-collapsed]) {
+    min-height: var(--mo-comp-app-bar-medium-flexible-container-height);
+  }
+  .mo-app-bar--medium-flexible:not([data-collapsed]):has(.mo-app-bar__subtitle) {
+    min-height: var(--mo-comp-app-bar-medium-flexible-with-subtitle-container-height);
   }
   .mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__headline {
-    font: var(--mo-comp-app-bar-medium-flexible-title-font, var(--mo-sys-typescale-headline-medium));
+    font: var(--mo-comp-app-bar-medium-flexible-title-font);
     letter-spacing: var(--mo-sys-typescale-headline-medium-tracking);
   }
   .mo-app-bar--medium-flexible:not([data-collapsed]) .mo-app-bar__subtitle {
-    margin-top: 0.125rem;
-    font: var(--mo-comp-app-bar-medium-flexible-subtitle-font, var(--mo-sys-typescale-label-large));
+    margin-top: var(--mo-ref-space-25);
+    font: var(--mo-comp-app-bar-medium-flexible-subtitle-font);
     letter-spacing: var(--mo-sys-typescale-label-large-tracking);
   }
-  .mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__headline-group {
-    padding-bottom: var(--mo-ref-space-200);
+  .mo-app-bar--large-flexible:not([data-collapsed]) {
+    min-height: var(--mo-comp-app-bar-large-flexible-container-height);
+  }
+  .mo-app-bar--large-flexible:not([data-collapsed]):has(.mo-app-bar__subtitle) {
+    min-height: var(--mo-comp-app-bar-large-flexible-with-subtitle-container-height);
   }
   .mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__headline {
-    font: var(--mo-comp-app-bar-large-flexible-title-font, var(--mo-sys-typescale-display-small));
+    font: var(--mo-comp-app-bar-large-flexible-title-font);
     letter-spacing: var(--mo-sys-typescale-display-small-tracking);
   }
   .mo-app-bar--large-flexible:not([data-collapsed]) .mo-app-bar__subtitle {
-    margin-top: 0.25rem;
-    font: var(--mo-comp-app-bar-large-flexible-subtitle-font, var(--mo-sys-typescale-title-medium));
+    margin-top: var(--mo-ref-space-50);
+    font: var(--mo-comp-app-bar-large-flexible-subtitle-font);
     letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
-  }
-  .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible)[data-collapsed] {
-    grid-template-rows: auto;
-    grid-template-areas: 'leading headline trailing';
   }
 }
 @keyframes app-bar-reading-active {

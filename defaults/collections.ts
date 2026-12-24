@@ -767,7 +767,6 @@ export const collections: Collection[] = [
               { label: 'Small', value: 'SmallAppBar' },
               { label: 'Medium flexible', value: 'MediumFlexibleAppBar' },
               { label: 'Large flexible', value: 'LargeFlexibleAppBar' },
-              { label: 'Search', value: 'SearchAppBar' },
             ],
             hint: 'Small keeps the menu items in the bar. The others have the menu button at every width.',
           },

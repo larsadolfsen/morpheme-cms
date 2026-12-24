@@ -4,21 +4,20 @@ import { JSDOM } from 'jsdom';
 import { headerDraft, swapHeader } from './headerPreview.mjs';
 
 const PAGE = `<!doctype html><html><body>
-<header data-editor="header"><div data-header-row>
-  <div data-editor="header-menu" class="start-class"><button>Menu</button></div>
-  <a href="/" class="title">Logo</a>
-  <nav data-editor="header-nav"><ul>
+<header data-editor="header" class="mo-app-bar">
+  <div class="mo-app-bar__leading">
+    <div data-editor="header-menu"><button>Menu</button></div>
+    <a href="/" class="title">Logo</a>
+  </div>
+  <div class="mo-app-bar__center"><nav data-editor="header-nav"><ul>
     <li data-nav-item><a href="/" class="mo-header__nav-item" aria-current="page">Forside</a></li>
     <li data-nav-item><a href="/b/" class="mo-header__nav-item mo-has-children">Treatments</a>
       <button data-nav-toggle aria-controls="menu-1" aria-label="Pages under Treatments"></button>
       <div id="menu-1"><ul><li><a href="/b/a/">Arm</a></li></ul></div></li>
-  </ul></nav>
-  <a data-editor="header-cta" href="tel:12345678" aria-label="Ring 12 34 56 78">phone</a>
-</div>
+  </ul></nav></div>
 </header><main></main></body></html>`;
 
 const THEME = {
-  menuClass: { start: 'start-class', end: 'end-class' },
   readingProgress: '<div role="progressbar" class="mo-app-bar__progress mo-app-bar__reading"></div>',
   subpagesOf: (label) => `Pages under ${label}`,
   current: '/',
@@ -128,10 +127,10 @@ test('swapHeader: the menu button at the end and back at the start', () => {
   const doc = page();
   swapHeader(doc, { menuSide: 'end' }, THEME);
   const menu = part(doc, 'header-menu');
-  assert.equal(menu.className, 'end-class');
+  assert.equal(menu.parentElement.className, 'mo-app-bar__trailing');
   assert.equal(menu.parentElement.lastElementChild, menu);
   swapHeader(doc, { menuSide: 'start' }, THEME);
-  assert.equal(menu.className, 'start-class');
+  assert.equal(menu.parentElement.className, 'mo-app-bar__leading');
   assert.equal(menu.parentElement.firstElementChild, menu);
 });
 

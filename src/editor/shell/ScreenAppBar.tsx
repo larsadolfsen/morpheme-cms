@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { SiteAppBar } from '../../themeUi';
 import { useScrollClearance } from '../hooks/useScrollClearance';
-import type { TopAppBarProgress, TopAppBarScrollBehavior } from '@theme/ui/TopAppBar';
+import type { AppBarProgress, AppBarScrollBehavior } from '@theme/ui/AppBar';
 
 export function ScreenAppBar({
   children,
@@ -9,8 +9,8 @@ export function ScreenAppBar({
   scrollBehavior = 'HideOnScroll',
 }: {
   children: ReactNode;
-  progress?: TopAppBarProgress;
-  scrollBehavior?: TopAppBarScrollBehavior;
+  progress?: AppBarProgress;
+  scrollBehavior?: AppBarScrollBehavior;
 }) {
   useScrollClearance('top', '.mo-editor-app-bar-inset');
   return (

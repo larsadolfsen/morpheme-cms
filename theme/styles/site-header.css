@@ -1,16 +1,9 @@
-/* The header and its parts (theme/components/Header.astro, headerParts.ts, MobileMenu.tsx): the bar, its row, the menu's items and
-   the sub-menus that open under them, the menu button and the call to action. They sit in @layer utilities, where the utility
-   classes they replace sat, so the cascade does not change: the app bar's own rules (ui/app-bar.css) lose to them, as before.
-   Written with Modern Web Guidance's guides css-layout, css and responsive-design: logical properties, `gap`, the breakpoints as literal widths
-   (docs/theme-layout-classes.md). A row that crowds out the menu's items gets `data-crowded` from Header.astro's script. */
 @layer utilities {
-  /* The row: mo-row with a 4 dp gap, 64 dp high. */
-  .mo-header__row {
-    --mo-comp-row-gap: 0.25rem;
-    block-size: 4rem;
+  .mo-app-bar__leading > .mo-header__title {
+    margin-inline-start: var(--mo-ref-space-50);
   }
-  .mo-header__title {
-    margin-inline-end: auto;
+  .mo-app-bar__leading > .mo-header__title:first-child {
+    margin-inline-start: var(--mo-ref-space-150);
   }
   .mo-header__nav {
     display: none;
@@ -63,36 +56,15 @@
     pointer-events: auto;
     transform: none;
   }
-  /* The menu button's box at either side of the row: shown where the menu's items are not (below 1200 dp, or when they do not fit). */
-  .mo-header__menu.mo-is-start {
-    margin-inline: -0.5rem 0.25rem;
-  }
-  .mo-header__menu.mo-is-end {
-    margin-inline: 0.25rem -0.5rem;
-  }
-  /* The trailing slot of a flexible or search app bar: the Search block and the buttons in a row. */
-  .mo-header__end {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-  .mo-header__search {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-  }
-  /* The header's blocks (the phone and the button): in a row, from 600 dp up (on a phone they are in the navigation drawer). */
+  .mo-header__search,
   .mo-header__cta {
-    display: none;
+    display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
-    margin-inline-start: 0.25rem;
   }
-  @media (width >= 37.5rem) {
-    .mo-header__cta {
-      display: flex;
-    }
+  .mo-header__cta {
+    gap: var(--mo-ref-space-100);
+    margin-inline: var(--mo-ref-space-50);
   }
   @media (width >= 75rem) {
     .mo-header__title {

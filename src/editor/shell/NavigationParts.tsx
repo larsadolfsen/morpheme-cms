@@ -121,7 +121,7 @@ function groups(open?: boolean) {
 export default function NavigationParts() {
   return (
     <>
-      <Part name="TopAppBar" m3="md.comp.app-bar" use={say.topAppBar}>
+      <Part name="AppBar" m3="md.comp.app-bar" use={say.appBar.use}>
         <Preview>
           <div className="mo-editor-nav-bars">
             {[false, true].map((stuck) => (
@@ -136,12 +136,12 @@ export default function NavigationParts() {
             ))}
             <SiteAppBar
               {...named(eg(3))}
-              kind="search"
+              kind="small"
               leading={<SiteIconButton icon="menu" label={say.open} />}
-              search={search(true)}
+              center={search(true)}
               trailing={<SiteIconButton icon="favorite" label={bar.favourite} />}
             />
-            <SiteAppBar {...named(eg(4))} kind="search" align="center" search={search()} />
+            <SiteAppBar {...named(eg(4))} kind="small" center={search()} />
             <SiteAppBar {...named(eg(5))} kind="small" leading={back} headline={bar.kinds.small} trailing={actions} />
             <SiteAppBar
               {...named(eg(6))}
@@ -154,11 +154,65 @@ export default function NavigationParts() {
             <SiteAppBar
               {...named(eg(7))}
               kind="small"
-              align="center"
+              centerAlignment="Center"
               leading={back}
               headline={`${bar.kinds.small}, ${bar.center}`}
               subtitle={bar.subtitle}
               trailing={<SiteIconButton icon="person" label={bar.profile} />}
+            />
+            <SiteAppBar
+              {...named(eg(8))}
+              kind="small"
+              centerAlignment="Trailing"
+              leading={back}
+              headline={`${bar.kinds.small}, ${bar.right}`}
+              trailing={<SiteIconButton icon="person" label={bar.profile} />}
+            />
+            <SiteAppBar
+              {...named(bar.tabs)}
+              kind="small"
+              centerAlignment="Center"
+              center={
+                <SiteTabs kind="primary" aria-label={bar.tabs}>
+                  <SiteTab href="">{home}</SiteTab>
+                  <SiteTab href="" selected>
+                    {open}
+                  </SiteTab>
+                  <SiteTab href="">{contact}</SiteTab>
+                </SiteTabs>
+              }
+            />
+            <SiteAppBar
+              {...named(bar.noticeName)}
+              kind="small"
+              centerAlignment="Center"
+              containerColor="tertiary-container"
+              center={<p>{bar.notice}</p>}
+            />
+            {(['primary-container', 'primary', 'surface-container-highest'] as const).map((color) => (
+              <SiteAppBar
+                key={color}
+                {...named(`${bar.color}: ${t.text.sectionColors[color]}`)}
+                kind="small"
+                containerColor={color}
+                leading={back}
+                headline={bar.kinds.small}
+                trailing={
+                  <>
+                    <SiteIconButton icon="person" label={bar.profile} />
+                    <SiteButton icon="calendar_today">{say.book}</SiteButton>
+                  </>
+                }
+              />
+            ))}
+            <SiteAppBar
+              {...named(`${bar.color}, ${say.stuck}`)}
+              data-stuck
+              kind="small"
+              containerColor="secondary-container"
+              leading={back}
+              center={search(true)}
+              trailing={<SiteIconButton icon="favorite" label={bar.favourite} />}
             />
             {[
               { name: bar.progress.indeterminate, progress: {} },
@@ -189,7 +243,7 @@ export default function NavigationParts() {
                 <SiteAppBar
                   {...named(`${bar.kinds[kind]}, ${eg(2)}`)}
                   kind={kind}
-                  align="center"
+                  centerAlignment="Center"
                   leading={back}
                   headline={bar.long}
                   subtitle={bar.subtitle}

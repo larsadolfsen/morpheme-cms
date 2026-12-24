@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Screen, { type Back } from './editor/shell/Screen';
-import type { TopAppBarScrollBehavior } from '@theme/ui/TopAppBar';
+import type { AppBarScrollBehavior } from '@theme/ui/AppBar';
 import { ScreenHidden } from './editor/shell/screenHidden';
 import { ActionSheet } from './editor/components/ActionSheet';
 import { Group, LoadingIndicator } from './ui';
@@ -47,7 +47,7 @@ type Props<T extends string> = {
   publish?: Publish;
   panel?: boolean;
   wide?: boolean;
-  appBar?: TopAppBarScrollBehavior;
+  appBar?: AppBarScrollBehavior;
   children: ReactNode;
 };
 
