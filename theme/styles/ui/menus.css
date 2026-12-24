@@ -397,6 +397,7 @@
     padding: 0;
     background: none;
     font-size: inherit;
+    line-height: var(--mo-sys-typescale-body-large-line-height);
     transform: translateY(-50%);
   }
   @supports (appearance: base-select) {

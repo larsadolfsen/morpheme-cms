@@ -8,7 +8,7 @@
   role="listbox", the option the arrow keys are on with aria-selected), .mo-search-view__filters (the filter chips under the bar, a .mo-chip__set-scroll) and .mo-search-view__empty (when nothing fits).
     --mo-comp-search-bar-container-height, --mo-comp-search-bar-container-shape, --mo-comp-search-bar-leading-space, --mo-comp-search-bar-leading-icon-leading-icon-label-space, --mo-comp-search-bar-container-color,
     --mo-comp-search-bar-line, --mo-comp-search-bar-shadow, --mo-comp-search-bar-hover, --mo-comp-search-bar-text, --mo-comp-search-bar-supporting-text-color,
-    --mo-comp-search-bar-font-size
+    --mo-comp-search-bar-input-text-*, --mo-comp-search-view-header-input-text-*
     --mo-comp-search-view-surface, --mo-comp-search-view-docked-container-shape, --mo-comp-search-view-line, --mo-comp-search-view-shadow, --mo-comp-search-view-scrim,
     --mo-comp-search-view-header-height, --mo-comp-search-view-header-surface, --mo-comp-search-view-header-radius, --mo-comp-search-view-header-margin,
     --mo-comp-search-view-container-surface, --mo-comp-search-view-docked-surface, --mo-comp-search-view-contained-docked-results-shape, --mo-comp-search-view-docked-gap, --mo-comp-search-view-docked-shadow, --mo-comp-search-view-max-height, --mo-comp-search-view-results-padding,
@@ -55,7 +55,10 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size));
+    font-size: var(--mo-comp-search-bar-input-text-size, var(--mo-sys-typescale-body-large-size));
+    line-height: var(--mo-comp-search-bar-input-text-line-height, var(--mo-sys-typescale-body-large-line-height));
+    font-weight: var(--mo-comp-search-bar-input-text-weight, var(--mo-sys-typescale-body-large-weight));
+    letter-spacing: var(--mo-comp-search-bar-input-text-tracking, var(--mo-sys-typescale-body-large-tracking));
     text-align: start;
     cursor: text;
   }
@@ -249,7 +252,10 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size));
+    font-size: var(--mo-comp-search-view-header-input-text-size, var(--mo-sys-typescale-body-large-size));
+    line-height: var(--mo-comp-search-view-header-input-text-line-height, var(--mo-sys-typescale-body-large-line-height));
+    font-weight: var(--mo-comp-search-view-header-input-text-weight, var(--mo-sys-typescale-body-large-weight));
+    letter-spacing: var(--mo-comp-search-view-header-input-text-tracking, var(--mo-sys-typescale-body-large-tracking));
     outline: none;
   }
   /* Keyboard focus in the field: M3's focus indicator (colour, thickness) as the search bar's, drawn on the bar container (the M3 search page

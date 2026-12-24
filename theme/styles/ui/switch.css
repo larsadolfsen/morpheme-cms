@@ -1,8 +1,8 @@
 /*
   Setting rows (SettingRow.tsx): .mo-setting-row, with its text (.mo-setting-row__text: .mo-setting-row__label and
   .mo-setting-row__supporting) and after it what sets it.
-    --mo-comp-setting-row-gap, --mo-comp-setting-row-label-weight, --mo-comp-setting-row-supporting-color   the room before what sets it, the name
-      and the line under it (else the switch's --mo-comp-switch-label-weight and --mo-comp-switch-supporting-color)
+    --mo-comp-setting-row-gap, --mo-comp-setting-row-supporting-color   the room before what sets it, and the line
+      under the name (else the switch's --mo-comp-switch-supporting-color)
   Switches (Switch.tsx, switchClass; m3.material.io/components/switch): .mo-switch, a setting row, a <label>, and after the name the track
   (.mo-switch__track: the <input role="switch">,
   .mo-switch__input, drawn as the track with appearance: none, and its handle, .mo-switch__handle, with the theme's icons,
@@ -14,7 +14,7 @@
       handle off, off with its icon, on, and while it is pressed
     --mo-comp-switch-unselected-handle-color, --mo-comp-switch-selected-handle-color, --mo-comp-switch-handle-shadow   the handle off and on
     --mo-comp-switch-icon-size, --mo-comp-switch-unselected-icon-color, --mo-comp-switch-selected-icon-color   the icons in the handle, off and on
-    --mo-comp-switch-label-weight, --mo-comp-switch-supporting-color   the name and the line under it
+    --mo-comp-switch-supporting-color   the line under the name
     --mo-comp-switch-disabled-opacity   a switch that cannot be changed
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
   the same property on these parts at the same specificity, so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md).
@@ -36,7 +36,7 @@
     display: block;
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
-    font-weight: var(--mo-comp-setting-row-label-weight, var(--mo-comp-switch-label-weight, 500));
+    font-weight: var(--mo-sys-typescale-body-large-weight);
     letter-spacing: var(--mo-sys-typescale-body-large-tracking);
   }
   .mo-setting-row__supporting {

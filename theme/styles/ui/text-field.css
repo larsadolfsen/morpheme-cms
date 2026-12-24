@@ -15,7 +15,8 @@
   the .mo-text-field__input (textFieldInputClass) in the container; with aria-expanded while its menu is open (its edge and name in the accent,
   its arrow up), and in .mo-text-field.mo-is-small a small box as wide as what is chosen. A read-only field ([readonly]) looks as an enabled one; with the focus its edge is the
   line's colour.
-    --mo-comp-filled-text-field-container-height, --mo-comp-text-field-padding, --mo-comp-text-field-radius, --mo-comp-text-field-font-size   the field
+    --mo-comp-filled-text-field-container-height, --mo-comp-text-field-padding, --mo-comp-text-field-radius, --mo-comp-filled-text-field-input-text-size
+    (and -outlined-)   the field
     --text-field-<kind>-surface, -line, -hover-line, -focus-line   each kind's colours and edge (resting, pointed at,
       written in)
     --mo-comp-text-field-label-color, --mo-comp-text-field-supporting-color, --mo-comp-text-field-error   the name, the line, and what is wrong
@@ -57,7 +58,7 @@
     background: transparent;
     color: var(--mo-comp-block-text);
     font: inherit;
-    font-size: var(--mo-comp-text-field-font-size, var(--mo-sys-typescale-body-large-size));
+    font-size: var(--mo-comp-filled-text-field-input-text-size, var(--mo-sys-typescale-body-large-size));
   }
   .mo-text-field__input:focus {
     outline: none;
@@ -66,6 +67,12 @@
     opacity: var(--mo-comp-text-field-disabled-opacity, 0.6);
   }
   /* A field that is tapped to choose (a button or a link with the field's classes): what is chosen in it, from the start. */
+:where(.mo-text-field.mo-is-outlined) .mo-text-field__input {
+    font-size: var(--mo-comp-outlined-text-field-input-text-size, var(--mo-sys-typescale-body-large-size));
+  }
+  :where(.mo-text-field.mo-is-small) .mo-text-field__input {
+    font-size: var(--mo-sys-typescale-body-medium-size);
+  }
   :is(button, a).mo-text-field__input {
     display: flex;
     align-items: center;
@@ -164,7 +171,7 @@
     max-width: calc(100% - var(--mo-comp-text-field-label-start) - var(--mo-comp-text-field-padding, 1.25rem));
     overflow: hidden;
     color: var(--mo-comp-text-field-label-color, var(--mo-comp-block-muted));
-    line-height: 1.25;
+    line-height: var(--mo-sys-typescale-body-large-line-height);
     white-space: nowrap;
     text-overflow: ellipsis;
     pointer-events: none;
@@ -182,6 +189,7 @@
   .mo-text-field__input:focus + .mo-text-field__label,
   .mo-text-field__input:not(:placeholder-shown) + .mo-text-field__label {
     font-size: var(--mo-sys-typescale-body-small-size);
+    line-height: var(--mo-sys-typescale-body-small-line-height);
   }
   .mo-text-field__input:focus + .mo-text-field__label {
     color: var(--mo-comp-outlined-text-field-focus-outline-color, var(--mo-comp-block-accent));

@@ -663,11 +663,6 @@ export const customTokens = [
     token: '--mo-comp-radio-button-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
   },
-  {
-    token: '--mo-comp-radio-group-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
   { token: '--mo-comp-row-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
   {
     token: '--mo-comp-search-bar-hover',
@@ -697,11 +692,6 @@ export const customTokens = [
   {
     token: '--mo-comp-search-view-scrim',
     reason: 'The scrim of this part; M3 holds one scrim role (md.sys.color.scrim) and prints no token per part.',
-  },
-  {
-    token: '--mo-comp-setting-row-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-slider-active-track',
@@ -1021,10 +1011,6 @@ export const customTokens = [
   },
   { token: '--mo-comp-lightbox-ink', reason: "The lightbox's text colour; M3 has no lightbox." },
   { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
-  {
-    token: '--mo-comp-scroll-field-item-selected-label-text-weight',
-    reason: 'The weight of the selected value in a scroll field; M3 prints the selected value in a larger size, not a weight.',
-  },
   { token: '--mo-comp-radio-button-offset', reason: "The radio button's offset in its target; M3 prints it on the specs page." },
   { token: '--mo-comp-ripple-opacity', reason: "The ripple's opacity; the ripple is a script effect, not an M3 component." },
   { token: '--mo-comp-side-panel-width', reason: "The editor's side panel width; M3's side sheet has its own tokens." },
@@ -1511,11 +1497,6 @@ export const customCompTokens = [
     token: '--mo-comp-radio-button-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
   },
-  {
-    token: '--mo-comp-radio-group-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
   { token: '--mo-comp-row-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
   {
     token: '--mo-comp-search-bar-hover',
@@ -1555,11 +1536,6 @@ export const customCompTokens = [
   {
     token: '--mo-comp-search-view-scrim',
     reason: 'The scrim of this part; M3 holds one scrim role (md.sys.color.scrim) and prints no token per part.',
-  },
-  {
-    token: '--mo-comp-setting-row-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-sheet-side-scrim',
@@ -1827,10 +1803,5 @@ export const customCompTokens = [
     token: '--mo-comp-tooltip-rich-line',
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
-  },
-  {
-    token: '--mo-comp-scroll-field-item-selected-label-text-weight',
-    reason:
-      'The weight of the selected value in a scroll field; M3 prints the selected value in a larger size (display-large), not a weight.',
   },
 ];

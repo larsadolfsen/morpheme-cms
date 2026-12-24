@@ -14,8 +14,6 @@
   --mo-comp-scroll-field-container-color: var(--mo-sys-color-surface-container-lowest);
   --mo-comp-scroll-field-item-unselected-color: var(--mo-sys-color-outline);
   --mo-comp-scroll-field-item-selected-color: var(--mo-sys-color-on-surface);
-  /* The selected number: display large, emphasized (weight 500); the others display medium. */
-  --mo-comp-scroll-field-item-selected-label-text-weight: 500;
   /* The state layer, and the active field (the one that has focus): a 2 dp outline and its selected number in the primary colour. */
   --mo-comp-scroll-field-state-layer-color: var(--mo-sys-color-on-surface);
   --mo-comp-scroll-field-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);

@@ -8,5 +8,4 @@
   /* Radio buttons: 20px, the name after 16px (M3's 48px target around it), as the checkbox. */
   --mo-comp-radio-button-icon-size: 1.25rem;
   --mo-comp-radio-button-gap: 1rem;
-  --mo-comp-radio-group-label-weight: 500;
 }

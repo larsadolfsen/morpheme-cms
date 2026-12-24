@@ -14,7 +14,7 @@
   and .mo-date-picker__actions.
     --mo-comp-date-picker-width   how wide it is
     --mo-comp-date-picker-docked-container-shape, --mo-comp-date-picker-docked-shadow   a docked picker's corners and shadow (else the dialog's)
-    --mo-comp-date-picker-supporting-color, --mo-comp-date-picker-headline-size, --mo-comp-date-picker-headline-weight
+    --mo-comp-date-picker-supporting-color, --mo-comp-date-picker-modal-header-headline-*, -modal-range-selection-header-headline-*
                      a modal picker's header: the line over the headline, the headline, and the line under the header
     --mo-comp-date-picker-menu-button-text, --mo-comp-date-picker-weekday-text   the month and year over the days, and the weekdays
     --mo-comp-date-picker-day-size, --mo-comp-date-picker-docked-date-container-shape, --mo-comp-date-picker-day-text, --mo-comp-date-picker-day-hover   a day (also a
@@ -37,8 +37,8 @@
     --mo-comp-time-picker-width, --mo-comp-time-picker-horizontal-width, --mo-comp-time-picker-horizontal-gap   how wide it is, and a
                      horizontal one, with the room between the boxes and the dial
     --mo-comp-time-picker-headline-color   the headline
-    --mo-comp-time-picker-box-width, --mo-comp-time-picker-box-height, --mo-comp-time-picker-box-radius, --mo-comp-time-picker-box-font-size,
-    --mo-comp-time-picker-box-weight   the boxes (also the input mode's fields)
+    --mo-comp-time-picker-box-width, --mo-comp-time-picker-box-height, --mo-comp-time-picker-box-radius   the boxes (also the input mode's fields)
+    --mo-comp-time-picker-time-selector-label-text-*, -time-selector-separator-*, --mo-comp-time-input-time-input-field-label-text-*   their text
     --mo-comp-time-picker-box-surface, --mo-comp-time-picker-box-text, --mo-comp-time-picker-box-selected-surface, --mo-comp-time-picker-box-selected-text
     --mo-comp-time-picker-dial-size, --mo-comp-time-picker-dial-surface, --mo-comp-time-picker-dial-text, --mo-comp-time-picker-dial-knob   the dial and
                      the circle round a number on it
@@ -145,14 +145,17 @@
   }
   .mo-date-picker__headline {
     margin: 0;
-    font-size: var(--mo-comp-date-picker-headline-size, var(--mo-sys-typescale-headline-large-size));
-    font-weight: var(--mo-comp-date-picker-headline-weight, var(--mo-sys-typescale-headline-large-weight));
-    line-height: var(--mo-sys-typescale-headline-large-line-height);
-    letter-spacing: var(--mo-sys-typescale-headline-large-tracking);
+    font-size: var(--mo-comp-date-picker-modal-header-headline-size, var(--mo-sys-typescale-headline-large-size));
+    line-height: var(--mo-comp-date-picker-modal-header-headline-line-height, var(--mo-sys-typescale-headline-large-line-height));
+    font-weight: var(--mo-comp-date-picker-modal-header-headline-weight, var(--mo-sys-typescale-headline-large-weight));
+    letter-spacing: var(--mo-comp-date-picker-modal-header-headline-tracking, var(--mo-sys-typescale-headline-large-tracking));
   }
   /* A range's two days, smaller, so they fit on one line. */
   .mo-date-picker[data-range] .mo-date-picker__headline {
-    font-size: calc(var(--mo-comp-date-picker-headline-size, var(--mo-sys-typescale-headline-large-size)) * 0.75);
+    font-size: var(--mo-comp-date-picker-modal-range-selection-header-headline-size, var(--mo-sys-typescale-title-large-size));
+    line-height: var(--mo-comp-date-picker-modal-range-selection-header-headline-line-height, var(--mo-sys-typescale-title-large-line-height));
+    font-weight: var(--mo-comp-date-picker-modal-range-selection-header-headline-weight, var(--mo-sys-typescale-title-large-weight));
+    letter-spacing: var(--mo-comp-date-picker-modal-range-selection-header-headline-tracking, var(--mo-sys-typescale-title-large-tracking));
   }
   .mo-date-picker__controls {
     display: flex;
@@ -341,7 +344,7 @@
     visibility: visible;
   }
   .mo-date-picker__menu-item[aria-selected='true'] {
-    font-weight: 600;
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
   }
 
   /* The input mode: the theme's text fields, on the dialog's surface (behind an outlined field's name too). */
@@ -390,8 +393,10 @@
     place-items: center;
     width: 1.5rem;
     height: var(--mo-comp-time-picker-box-height, 5rem);
-    font-size: var(--mo-comp-time-picker-box-font-size, var(--mo-sys-typescale-display-large-size));
-    line-height: 1;
+    font-size: var(--mo-comp-time-picker-time-selector-separator-size, var(--mo-sys-typescale-display-large-size));
+    line-height: var(--mo-comp-time-picker-time-selector-separator-line-height, var(--mo-sys-typescale-display-large-line-height));
+    font-weight: var(--mo-comp-time-picker-time-selector-separator-weight, var(--mo-sys-typescale-display-large-weight));
+    letter-spacing: var(--mo-comp-time-picker-time-selector-separator-tracking, var(--mo-sys-typescale-display-large-tracking));
   }
   .mo-time-picker__box,
   .mo-time-picker__text-field .mo-text-field__container {
@@ -402,11 +407,18 @@
     background: var(--mo-comp-time-picker-box-surface, var(--mo-comp-block-tint));
     color: var(--mo-comp-time-picker-box-text, var(--mo-comp-block-text));
     font: inherit;
-    font-size: var(--mo-comp-time-picker-box-font-size, var(--mo-sys-typescale-display-large-size));
-    font-weight: var(--mo-comp-time-picker-box-weight, var(--mo-sys-typescale-display-large-weight));
+    font-size: var(--mo-comp-time-picker-time-selector-label-text-size, var(--mo-sys-typescale-display-large-size));
+    line-height: var(--mo-comp-time-picker-time-selector-label-text-line-height, var(--mo-sys-typescale-display-large-line-height));
+    font-weight: var(--mo-comp-time-picker-time-selector-label-text-weight, var(--mo-sys-typescale-display-large-weight));
+    letter-spacing: var(--mo-comp-time-picker-time-selector-label-text-tracking, var(--mo-sys-typescale-display-large-tracking));
     font-variant-numeric: tabular-nums;
-    line-height: 1;
     text-align: center;
+  }
+  .mo-time-picker__text-field .mo-text-field__container {
+    font-size: var(--mo-comp-time-input-time-input-field-label-text-size, var(--mo-sys-typescale-display-medium-size));
+    line-height: var(--mo-comp-time-input-time-input-field-label-text-line-height, var(--mo-sys-typescale-display-medium-line-height));
+    font-weight: var(--mo-comp-time-input-time-input-field-label-text-weight, var(--mo-sys-typescale-display-medium-weight));
+    letter-spacing: var(--mo-comp-time-input-time-input-field-label-text-tracking, var(--mo-sys-typescale-display-medium-tracking));
   }
   .mo-time-picker__box {
     cursor: pointer;
@@ -431,8 +443,9 @@
     color: inherit;
     font-size: inherit;
     font-weight: inherit;
+    letter-spacing: inherit;
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: inherit;
     text-align: center;
   }
   .mo-time-picker__text-field .mo-text-field__supporting-row {
