@@ -150,3 +150,4 @@ None.
 
 - Does the header's `tabs: Header` still add a row of tabs, now that a Menu block shows menus there?
 - A navigation sidebar block has a menu button of its own. When a header's text places one and the header's `source` also names a menu, is it one button or two?
+- Do the header's tabs also switch what a navigation sidebar block lists, and what happens when the two name different menus?

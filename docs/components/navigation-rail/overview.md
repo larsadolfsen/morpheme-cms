@@ -40,10 +40,10 @@ You choose how a menu shows sub-pages, and whether it groups its pages in tabs, 
 
 | Setting | Values | What the rail shows |
 | :--- | :--- | :--- |
-| `nesting` | `DrillDown`, the default | One level at a time. A page with sub-pages opens its own level, with a back arrow and the page's name |
+| `nesting` | `DrillDown`, the default | One level at a time. An item with sub-pages opens its own level, with a back arrow and the item's label |
 | | `FoldOut` | The sub-pages under their page, in the same list, indented. The page's row folds them in and out, and the rail keeps what you opened |
 | | `Panel` | In the header, a page's sub-pages open in a wide [menu](../menu/overview.md) under it, with a column for each sub-page that has pages of its own |
-| `tabs` | `Header` | A row of [tabs](../tabs/overview.md) under the header's title, one for each top-level page. The rail lists only the pages of the selected tab, like **Guides**, **Components**, or **API** |
+| `tabs` | `Header` | A row of [tabs](../tabs/overview.md) under the header's title, one for each top-level item. The rail lists only the pages of the selected tab, like **Guides**, **Components**, or **API** |
 | | `Rail` | The same tabs at the top of the rail, above the pages of the selected tab |
 
 - **Fold-out in a collapsed rail:** a collapsed rail shows only icons, so a fold-out page opens its sub-pages in a menu beside its icon

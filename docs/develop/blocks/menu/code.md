@@ -45,7 +45,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Read the menu that `source` names
 2. Render each top-level item as a tab link in a `nav`, with `aria-current="page"` on the open page
 3. Let the row scroll sideways, and scroll the chosen tab into view
-4. Where `dropDowns` is `true`, add a button and a `popover` list for each item with sub-pages
+4. Where `dropDowns` is `true`, add a button and a `popover` list for each item with a link and sub-pages
 5. Render an item with no link as a button with its own `popover` list, also where `dropDowns` is `false`
 6. For an item with `opensInNewTab`, add `target="_blank"`, `rel="noopener"`, and the `open_in_new` icon after the label
 

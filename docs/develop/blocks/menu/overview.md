@@ -20,11 +20,11 @@ The Menu block shows one of your menus as a row of tabs in the header, with drop
 
 ## How it shows a menu
 
-- **Tabs:** one tab for each top-level item, a link with the item's label. The tab of the page you're on is chosen and scrolled into view
+- **Tabs:** one tab for each top-level item, with the item's label, and a link to its page or address when it has one. The tab of the page you're on is chosen and scrolled into view
 - **No link:** the tab of an item with sub-pages and no page or address opens its drop-down, also where drop-downs are off
 - **New tab:** an item with `opensInNewTab` has the `open_in_new` icon after its label, on its tab and in a drop-down
 - **Scrolling:** when the tabs don't fit, the row scrolls sideways
-- **Drop-downs:** off until you switch them on. With `dropDowns`, an item with sub-pages has a button beside its tab that opens a menu of them, and a level below that opens as a submenu
+- **Drop-downs:** off until you switch them on. With `dropDowns`, an item with a link and sub-pages has a button beside its tab that opens a menu of them, and a level below that opens as a submenu
 - **Per breakpoint:** you choose from which [breakpoint](data.md#breakpoints) up the drop-downs show, like expanded
 
 ## When to use it
