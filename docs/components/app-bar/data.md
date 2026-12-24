@@ -16,7 +16,11 @@ The header is a [global](../../develop/content-types.md#globals), and a site can
 | `name` | Text | Yes | The header's name in the list of headers, like `Main header` |
 | `text` | Text | No | The app bars, from top to bottom, each on a line of its own as `::block{#a2k9}`, like [a page's text](../../develop/data-model.md#page-text). A [navigation rail or sidebar](../navigation-rail/data.md) block can go here too, and shows at the side |
 | `readingProgress` | Boolean | No | `true` shows a thin bar at the header's lower edge that fills as the page scrolls. Without it, `false`. See [Scroll effects](../../styles/motion.md#scroll-effects) |
-| `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `text` and `readingProgress`. See [Breakpoints](#breakpoints) |
+| `source` | Reference | No | The [menu](../navigation-rail/data.md) the menu button opens, like `{ "@id": "k7d2" }`. Without it, there's no menu button |
+| `nesting` | Text | No | How that menu shows sub-pages: `DrillDown`, `FoldOut`, or `Panel`. Without it, `DrillDown`. See [Nesting and tabs](../navigation-rail/overview.md#nesting-and-tabs) |
+| `tabs` | Text | No | `Header` or `Rail`: where that menu's top-level items show as tabs. Without it, there are no tabs |
+| `openFrom` | Text | No | `Left` or `Right`: the side the modal rail opens from on a compact window, and the menu button sits on. Without it, `Left` |
+| `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `text`, `readingProgress`, `nesting`, `tabs`, and `openFrom`. See [Breakpoints](#breakpoints) |
 
 ## App bar
 
@@ -88,7 +92,8 @@ A header with a notice that scrolls away, above an app bar that stays. The heade
   "@type": "WPHeader",
   "@id": "h4m7",
   "name": "Main header",
-  "text": "::block{#a5t3}\n\n::block{#a2k9}"
+  "text": "::block{#a5t3}\n\n::block{#a2k9}",
+  "source": { "@id": "k7d2" }
 }
 ```
 
@@ -130,7 +135,7 @@ The app bar under it:
 | `header` | `WebSite`, page, or layout | The header the page shows |
 
 - **Same format as a page:** a writer edits a header in the editor like a page's text, and a button is a block
-- **Made by the site:** the menu button. It isn't a block
+- **Made by the site:** the menu button. It isn't a block, and it opens the menu `source` names
 - **A phone button:** a Buttons block with one icon button whose `url` is a `tel:` address. See [Icon button](../icon-button/data.md)
 
 ## Read more

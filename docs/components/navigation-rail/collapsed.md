@@ -24,8 +24,8 @@ The HTML of a collapsed navigation rail:
 The collapsed navigation rail is also a block, the navigation rail, so an editor can place a narrow column of destinations anywhere a block goes. The [navigation sidebar](expanded.md#as-a-block) is the block that only shows the expanded rail.
 
 - **Component:** an `ItemList` with `componentType: NavigationRail`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
-- **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or it shows the top level of any [menu](../../develop/content-types.md#globals), which its `source` names by `@id`, like `{ "@id": "menu" }` for the main menu
-- **Sub-pages:** an entry with sub-pages is a link to its own page, and its sub-pages open in a menu beside its icon
+- **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or it shows the top level of any [menu](../../develop/content-types.md#globals), which its `source` names by `@id`, like `{ "@id": "k7d2" }`
+- **Sub-pages:** an entry with sub-pages is a link to its own page, and its sub-pages open in a menu beside its icon. An entry with no link only opens that menu
 - **Place:** it follows the window size, like the navigation rail itself. From medium windows up it shows the collapsed rail. On compact windows it shows only the menu button, which opens the expanded rail as a modal over the page, with a scrim. Material 3's navigation rail guidelines say a compact window never gets a standard rail
 - **Look:** the same markup and tokens as above
 
@@ -37,7 +37,7 @@ The block's data, as JSON in a page's `text` as `::block{#rail-aside}`:
   "@id": "rail-aside",
   "componentType": "NavigationRail",
   "entryMode": "dynamic",
-  "source": { "@id": "menu" }
+  "source": { "@id": "k7d2" }
 }
 ```
 
