@@ -42,8 +42,8 @@ export function headerDraft(saved, now) {
 }
 
 /**
- * How the theme draws what the page may not have: the menu button's classes on each side, the reading progress bar as HTML, the name of an item's sub-pages button, and the page's address (for the open page's item).
- * @typedef {{ menuClass: Record<'start' | 'end', string>, readingProgress?: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
+ * How the theme draws what the page may not have: the reading progress bar as HTML, the name of an item's sub-pages button, and the page's address (for the open page's item).
+ * @typedef {{ readingProgress?: string, subpagesOf: (label: string) => string, current: string }} HeaderTheme
  */
 
 /** @param {ParentNode} doc @param {string} name @returns {HTMLElement | null} */
@@ -128,9 +128,17 @@ export function swapHeader(doc, draft, theme) {
     const view = doc.defaultView;
     view?.dispatchEvent(new view.Event('scroll'));
   }
-  if (draft.menuSide && menu?.isConnected && menu.parentElement) {
-    menu.className = theme.menuClass[draft.menuSide];
-    if (draft.menuSide === 'start') menu.parentElement.prepend(menu);
-    else menu.parentElement.append(menu);
+  const bar = menu?.closest('.mo-app-bar');
+  if (draft.menuSide && menu && bar) {
+    const end = draft.menuSide === 'end';
+    const name = `mo-app-bar__${end ? 'trailing' : 'leading'}`;
+    let area = bar.querySelector(`.${name}`);
+    if (!area) {
+      area = doc.createElement('div');
+      area.className = name;
+      bar.append(area);
+    }
+    if (end) area.append(menu);
+    else area.prepend(menu);
   }
 }

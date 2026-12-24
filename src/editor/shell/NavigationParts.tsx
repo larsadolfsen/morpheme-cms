@@ -136,12 +136,12 @@ export default function NavigationParts() {
             ))}
             <SiteAppBar
               {...named(eg(3))}
-              kind="search"
+              kind="small"
               leading={<SiteIconButton icon="menu" label={say.open} />}
-              search={search(true)}
+              center={search(true)}
               trailing={<SiteIconButton icon="favorite" label={bar.favourite} />}
             />
-            <SiteAppBar {...named(eg(4))} kind="search" align="center" search={search()} />
+            <SiteAppBar {...named(eg(4))} kind="small" center={search()} />
             <SiteAppBar {...named(eg(5))} kind="small" leading={back} headline={bar.kinds.small} trailing={actions} />
             <SiteAppBar
               {...named(eg(6))}
@@ -154,11 +154,39 @@ export default function NavigationParts() {
             <SiteAppBar
               {...named(eg(7))}
               kind="small"
-              align="center"
+              centerAlignment="Center"
               leading={back}
               headline={`${bar.kinds.small}, ${bar.center}`}
               subtitle={bar.subtitle}
               trailing={<SiteIconButton icon="person" label={bar.profile} />}
+            />
+            <SiteAppBar
+              {...named(eg(8))}
+              kind="small"
+              centerAlignment="Trailing"
+              leading={back}
+              headline={`${bar.kinds.small}, ${bar.right}`}
+              trailing={<SiteIconButton icon="person" label={bar.profile} />}
+            />
+            <SiteAppBar
+              {...named(bar.tabs)}
+              kind="small"
+              centerAlignment="Center"
+              center={
+                <SiteTabs kind="primary" aria-label={bar.tabs}>
+                  <SiteTab href="">{home}</SiteTab>
+                  <SiteTab href="" selected>
+                    {open}
+                  </SiteTab>
+                  <SiteTab href="">{contact}</SiteTab>
+                </SiteTabs>
+              }
+            />
+            <SiteAppBar
+              {...named(bar.noticeName)}
+              kind="small"
+              centerAlignment="Center"
+              center={<p>{bar.notice}</p>}
             />
             {[
               { name: bar.progress.indeterminate, progress: {} },
@@ -189,7 +217,7 @@ export default function NavigationParts() {
                 <SiteAppBar
                   {...named(`${bar.kinds[kind]}, ${eg(2)}`)}
                   kind={kind}
-                  align="center"
+                  centerAlignment="Center"
                   leading={back}
                   headline={bar.long}
                   subtitle={bar.subtitle}

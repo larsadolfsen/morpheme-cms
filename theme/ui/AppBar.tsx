@@ -2,30 +2,30 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import trackOnScroll from '@theme/behaviors/on-scroll/onScroll';
 import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 
-export type AppBarKind = 'search' | 'small' | 'medium-flexible' | 'large-flexible';
-export type AppBarAlign = 'start' | 'center';
+export type AppBarKind = 'small' | 'medium-flexible' | 'large-flexible';
+export type AppBarCenterAlignment = 'Leading' | 'Center' | 'Trailing';
 export type AppBarScrollBehavior = 'Sticky' | 'Static' | 'HideOnScroll';
 
 export type AppBarProgress = { label: string; value?: number; reading?: boolean };
 
-export const appBarKinds: AppBarKind[] = ['search', 'small', 'medium-flexible', 'large-flexible'];
+export const appBarKinds: AppBarKind[] = ['small', 'medium-flexible', 'large-flexible'];
 
 export const appBarClass = 'mo-app-bar';
 
-export const appBarClasses = (kind?: AppBarKind, align: AppBarAlign = 'start') =>
-  [appBarClass, kind && `mo-app-bar--${kind === 'search' ? 'small' : kind}`, kind && align === 'center' && 'mo-app-bar--center-aligned']
-    .filter(Boolean)
-    .join(' ');
+const aligned = { Leading: false, Center: 'mo-app-bar--center-aligned', Trailing: 'mo-app-bar--trailing-aligned' } as const;
+
+export const appBarClasses = (kind?: AppBarKind, centerAlignment: AppBarCenterAlignment = 'Leading') =>
+  [appBarClass, kind && `mo-app-bar--${kind}`, kind && aligned[centerAlignment]].filter(Boolean).join(' ');
 
 export default function AppBar({
   kind,
-  align,
+  centerAlignment,
   leading,
   headline,
   subtitle,
   headingLevel,
+  center,
   trailing,
-  search,
   collapsed,
   progress,
   trackScroll,
@@ -35,13 +35,13 @@ export default function AppBar({
   ...rest
 }: {
   kind?: AppBarKind;
-  align?: AppBarAlign;
+  centerAlignment?: AppBarCenterAlignment;
   leading?: ReactNode;
   headline?: ReactNode;
   subtitle?: ReactNode;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  center?: ReactNode;
   trailing?: ReactNode;
-  search?: ReactNode;
   collapsed?: boolean;
   progress?: AppBarProgress;
   trackScroll?: boolean;
@@ -53,24 +53,27 @@ export default function AppBar({
   useEffect(() => (trackScroll && bar.current ? trackOnScroll(bar.current) : undefined), [trackScroll]);
   const Heading = headingLevel ? (`h${headingLevel}` as const) : 'p';
   const flexible = kind === 'medium-flexible' || kind === 'large-flexible';
+  const hasHeadline = headline !== undefined;
   return (
     <header
       ref={bar}
-      className={[appBarClasses(kind, align), className].filter(Boolean).join(' ')}
+      className={[appBarClasses(kind, centerAlignment), className].filter(Boolean).join(' ')}
       data-collapsed={(flexible && collapsed) || undefined}
       data-scroll-behavior={scrollBehavior}
       {...rest}
     >
       {kind && leading && <div className="mo-app-bar__leading">{leading}</div>}
-      {kind === 'search'
-        ? search && <div className="mo-app-bar__search-bar">{search}</div>
-        : kind &&
-          headline !== undefined && (
+      {kind && (hasHeadline || center) && (
+        <div className="mo-app-bar__center">
+          {hasHeadline && (
             <div className="mo-app-bar__headline-group">
               <Heading className="mo-app-bar__headline">{headline}</Heading>
               {subtitle && <p className="mo-app-bar__subtitle">{subtitle}</p>}
             </div>
           )}
+          {center}
+        </div>
+      )}
       {kind && trailing && <div className="mo-app-bar__trailing">{trailing}</div>}
       {children}
       {progress && (

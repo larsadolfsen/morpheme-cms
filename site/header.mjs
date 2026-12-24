@@ -1,9 +1,8 @@
-import { blocksIn } from '../lib/blocks.mjs';
 import { BREAKPOINTS } from '../lib/breakpoints.mjs';
 
 /** @typedef {import('../lib/breakpoints.mjs').Breakpoint} Breakpoint */
 
-/** @typedef {'SmallAppBar' | 'MediumFlexibleAppBar' | 'LargeFlexibleAppBar' | 'SearchAppBar'} AppBar */
+/** @typedef {'SmallAppBar' | 'MediumFlexibleAppBar' | 'LargeFlexibleAppBar'} AppBar */
 /** @typedef {{ componentType: AppBar, text: string, menuSide: 'start' | 'end', readingProgress: boolean, scrollBehavior: 'Sticky' | 'Static' | 'HideOnScroll' }} Header */
 
 /**
@@ -49,22 +48,21 @@ export function headerBars(raw) {
   return bars.map((bar, i) => ({ ...bar, until: bars[i + 1]?.from }));
 }
 
-const APP_BARS = /** @type {const} */ (['SmallAppBar', 'MediumFlexibleAppBar', 'LargeFlexibleAppBar', 'SearchAppBar']);
+const APP_BARS = /** @type {const} */ (['SmallAppBar', 'MediumFlexibleAppBar', 'LargeFlexibleAppBar']);
 
 const SEARCH_LINE = /data-block="search"/;
 
 /**
- * The header's text split by lines (each block is a line of its own): the Search block's lines, always in the bar, and the rest, the
- * buttons, which are in the bar from 600 dp up and at the bottom of the navigation drawer.
+ * The header's text split by lines (each block is a line of its own): the Search block's lines and the rest, the buttons, which are
+ * in the bar and at the bottom of the navigation drawer.
  * @param {string} text
- * @returns {{ search: string, searchLabel: string, actions: string }}
+ * @returns {{ search: string, actions: string }}
  */
 export function headerBlocks(text) {
   const lines = text.split('\n');
   const search = lines.filter((line) => SEARCH_LINE.test(line)).join('\n');
   return {
     search,
-    searchLabel: String(blocksIn(search)[0]?.props.name ?? '').trim(),
     actions: lines.filter((line) => !SEARCH_LINE.test(line)).join('\n'),
   };
 }
