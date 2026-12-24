@@ -12,7 +12,7 @@
     --mo-comp-card-gap                              the room between cards (8px, M3 Cards: "Padding between cards 8dp max") and the editor's small step for a block's row and handle
     --mo-comp-card-media-gap, --mo-comp-card-subhead-gap, --mo-comp-card-text-gap, --mo-comp-card-action-gap   the media to the headline (16dp), the
                                     headline to the subhead (4dp), to the supporting text and the content (8dp), the text to the buttons (16dp); M3 is silent
-    --mo-comp-card-headline-* / -subhead-* / -supporting-* (-size, -line-height, -weight, -tracking, -color), --mo-comp-card-icon-color / -icon-size
+    --mo-comp-card-headline-color / -subhead-color / -supporting-color, --mo-comp-card-icon-color / -icon-size
     --mo-comp-<kind>-card-container-color, --mo-comp-outlined-card-outline-color, --mo-comp-outlined-card-focus-outline-color
     the states by kind and the shadows: tokens/ui/comp/card.css
 */
@@ -167,10 +167,10 @@
   }
   :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline) {
     margin: 0;
-    font-size: var(--mo-comp-card-headline-size, var(--mo-sys-typescale-title-large-size));
-    line-height: var(--mo-comp-card-headline-line-height, var(--mo-sys-typescale-title-large-line-height));
-    font-weight: var(--mo-comp-card-headline-weight, var(--mo-sys-typescale-title-large-weight));
-    letter-spacing: var(--mo-comp-card-headline-tracking, var(--mo-sys-typescale-title-large-tracking));
+    font-size: var(--mo-sys-typescale-title-large-size);
+    line-height: var(--mo-sys-typescale-title-large-line-height);
+    font-weight: var(--mo-sys-typescale-title-large-weight);
+    letter-spacing: var(--mo-sys-typescale-title-large-tracking);
     color: var(--mo-comp-card-headline-color, inherit);
   }
   :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
@@ -184,17 +184,17 @@
   :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
     > :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead) {
     margin-top: var(--mo-comp-card-subhead-gap, var(--mo-ref-space-50));
-    font-size: var(--mo-comp-card-subhead-size, var(--mo-sys-typescale-label-small-size));
-    line-height: var(--mo-comp-card-subhead-line-height, var(--mo-sys-typescale-label-small-line-height));
-    font-weight: var(--mo-comp-card-subhead-weight, var(--mo-sys-typescale-label-small-weight));
-    letter-spacing: var(--mo-comp-card-subhead-tracking, var(--mo-sys-typescale-label-small-tracking));
+    font-size: var(--mo-sys-typescale-label-small-size);
+    line-height: var(--mo-sys-typescale-label-small-line-height);
+    font-weight: var(--mo-sys-typescale-label-small-weight);
+    letter-spacing: var(--mo-sys-typescale-label-small-tracking);
     color: var(--mo-comp-card-subhead-color, var(--mo-comp-block-muted));
   }
   :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting) {
-    font-size: var(--mo-comp-card-supporting-size, var(--mo-sys-typescale-body-medium-size));
-    line-height: var(--mo-comp-card-supporting-line-height, var(--mo-sys-typescale-body-medium-line-height));
-    font-weight: var(--mo-comp-card-supporting-weight, var(--mo-sys-typescale-body-medium-weight));
-    letter-spacing: var(--mo-comp-card-supporting-tracking, var(--mo-sys-typescale-body-medium-tracking));
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
     color: var(--mo-comp-card-supporting-color, var(--mo-comp-block-muted));
   }
   /* The action area (M3: buttons, icon buttons, selection controls): in a row at the bottom of the card, the card's height taken up above it. */

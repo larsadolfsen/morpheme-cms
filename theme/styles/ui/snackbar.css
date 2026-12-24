@@ -5,8 +5,8 @@
   action, a text button, .mo-snackbar__action, and the close button, a standard icon button, .mo-snackbar__close), under the
   text with .mo-snackbar.mo-is-longer-action. The buttons on it get the snackbar's colours.
     --mo-comp-snackbar-container-color, --mo-comp-snackbar-supporting-text-color, --mo-comp-snackbar-container-shape, --mo-comp-snackbar-shadow, --mo-comp-snackbar-backdrop (the blur behind it)
-    --mo-comp-snackbar-padding-block, --mo-comp-snackbar-padding-inline, --mo-comp-snackbar-max-width, --mo-comp-snackbar-font-size,
-    --mo-comp-snackbar-line-height, --mo-comp-snackbar-link-weight
+    --mo-comp-snackbar-padding-block, --mo-comp-snackbar-padding-inline, --mo-comp-snackbar-max-width, --mo-comp-snackbar-supporting-text-* and
+    --mo-comp-snackbar-action-label-text-* (-size, -line-height, -weight, -tracking)
     --mo-comp-snackbar-action-label-text-color, --mo-comp-snackbar-action-hover, --mo-comp-snackbar-close-text, --mo-comp-snackbar-close-size
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after
   ui.css, in the same layers. No other rule sets the same property on a snackbar at the same specificity, so the position does not change what wins
@@ -50,9 +50,10 @@
     background: var(--mo-comp-snackbar-container-color, var(--mo-sys-color-inverse-surface));
     padding: var(--mo-comp-snackbar-padding-block, 0.75rem) var(--mo-comp-snackbar-padding-inline, 1rem);
     color: var(--mo-comp-snackbar-supporting-text-color, var(--mo-sys-color-inverse-on-surface));
-    font-size: var(--mo-comp-snackbar-font-size, var(--mo-sys-typescale-body-medium-size));
-    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-    line-height: var(--mo-comp-snackbar-line-height, var(--mo-sys-typescale-body-medium-line-height));
+    font-size: var(--mo-comp-snackbar-supporting-text-size, var(--mo-sys-typescale-body-medium-size));
+    letter-spacing: var(--mo-comp-snackbar-supporting-text-tracking, var(--mo-sys-typescale-body-medium-tracking));
+    font-weight: var(--mo-comp-snackbar-supporting-text-weight, var(--mo-sys-typescale-body-medium-weight));
+    line-height: var(--mo-comp-snackbar-supporting-text-line-height, var(--mo-sys-typescale-body-medium-line-height));
     box-shadow: var(--mo-comp-snackbar-shadow, var(--mo-sys-elevation-level3-shadow));
     -webkit-backdrop-filter: var(--mo-comp-snackbar-backdrop, blur(8px));
     backdrop-filter: var(--mo-comp-snackbar-backdrop, blur(8px));
@@ -64,7 +65,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-weight: var(--mo-comp-snackbar-link-weight, 500);
+    font-size: var(--mo-comp-snackbar-action-label-text-size, var(--mo-sys-typescale-label-large-size));
+    line-height: var(--mo-comp-snackbar-action-label-text-line-height, var(--mo-sys-typescale-label-large-line-height));
+    font-weight: var(--mo-comp-snackbar-action-label-text-weight, var(--mo-sys-typescale-label-large-weight));
+    letter-spacing: var(--mo-comp-snackbar-action-label-text-tracking, var(--mo-sys-typescale-label-large-tracking));
     text-decoration-line: underline;
     text-underline-offset: 2px;
   }

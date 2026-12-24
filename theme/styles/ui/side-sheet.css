@@ -9,7 +9,7 @@
     --mo-comp-side-sheet-modal-surface, --mo-comp-sheet-side-docked-modal-container-shape, --mo-comp-side-sheet-shadow   a modal one's surface, its corners towards
       the page, and its shadow
     --mo-comp-sheet-side-scrim   the shade over the page behind a modal one (else --mo-comp-theme-scrim-colour, as the dialog's)
-    --mo-comp-side-sheet-padding, --mo-comp-side-sheet-headline-size, --mo-comp-side-sheet-headline-weight   the
+    --mo-comp-side-sheet-padding, --mo-comp-sheet-side-docked-headline-size, -line-height, -weight, -tracking   the
       room inside it and the headline (the line over the actions is the divider)
     --mo-comp-side-sheet-content-top   the room over the content (1rem: the first outlined field's label stands above its edge)
   M3's measures (m3.material.io/components/side-sheets/specs), the same in the standard and the modal look and in the
@@ -73,10 +73,10 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size));
-    font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight));
-    line-height: var(--mo-sys-typescale-title-large-line-height);
-    letter-spacing: var(--mo-sys-typescale-title-large-tracking);
+    font-size: var(--mo-comp-sheet-side-docked-headline-size, var(--mo-sys-typescale-title-large-size));
+    font-weight: var(--mo-comp-sheet-side-docked-headline-weight, var(--mo-sys-typescale-title-large-weight));
+    line-height: var(--mo-comp-sheet-side-docked-headline-line-height, var(--mo-sys-typescale-title-large-line-height));
+    letter-spacing: var(--mo-comp-sheet-side-docked-headline-tracking, var(--mo-sys-typescale-title-large-tracking));
   }
   :where(.mo-is-side) .mo-sheet__content {
     flex: 1;

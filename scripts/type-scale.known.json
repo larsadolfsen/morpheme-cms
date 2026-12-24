@@ -32,37 +32,7 @@
   "theme/styles/tokens/material/comp/radio.css": ["--mo-comp-radio-group-label-weight: 500"],
   "theme/styles/tokens/material/comp/scroll-field.css": ["--mo-comp-scroll-field-item-selected-label-text-weight: 500"],
   "theme/styles/tokens/material/comp/setting.css": ["--mo-comp-setting-row-label-weight: var(--mo-sys-typescale-body-large-weight)"],
-  "theme/styles/ui/avatar.css": ["font-weight: var(--mo-comp-avatar-label-weight, 500)", "line-height: 1"],
-  "theme/styles/ui/badge.css": [
-    "font-size: var(--mo-comp-badge-font-size, var(--mo-sys-typescale-label-small-size))",
-    "font-weight: var(--mo-comp-badge-weight, var(--mo-sys-typescale-label-small-weight))",
-    "line-height: 1"
-  ],
-  "theme/styles/ui/bottom-sheet.css": [
-    "font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size))",
-    "font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight))"
-  ],
-  "theme/styles/ui/card.css": [
-    "font-size: var(--mo-comp-card-headline-size, var(--mo-sys-typescale-title-large-size))",
-    "line-height: var(--mo-comp-card-headline-line-height, var(--mo-sys-typescale-title-large-line-height))",
-    "font-weight: var(--mo-comp-card-headline-weight, var(--mo-sys-typescale-title-large-weight))",
-    "letter-spacing: var(--mo-comp-card-headline-tracking, var(--mo-sys-typescale-title-large-tracking))",
-    "font-size: var(--mo-comp-card-subhead-size, var(--mo-sys-typescale-label-small-size))",
-    "line-height: var(--mo-comp-card-subhead-line-height, var(--mo-sys-typescale-label-small-line-height))",
-    "font-weight: var(--mo-comp-card-subhead-weight, var(--mo-sys-typescale-label-small-weight))",
-    "letter-spacing: var(--mo-comp-card-subhead-tracking, var(--mo-sys-typescale-label-small-tracking))",
-    "font-size: var(--mo-comp-card-supporting-size, var(--mo-sys-typescale-body-medium-size))",
-    "line-height: var(--mo-comp-card-supporting-line-height, var(--mo-sys-typescale-body-medium-line-height))",
-    "font-weight: var(--mo-comp-card-supporting-weight, var(--mo-sys-typescale-body-medium-weight))",
-    "letter-spacing: var(--mo-comp-card-supporting-tracking, var(--mo-sys-typescale-body-medium-tracking))"
-  ],
   "theme/styles/ui/checkbox.css": ["font-weight: var(--mo-comp-checkbox-label-weight, 500)"],
-  "theme/styles/ui/lightbox.css": [
-    "font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem)",
-    "line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem)",
-    "font-size: var(--mo-sys-typescale-label-medium-size, 0.75rem)",
-    "line-height: var(--mo-sys-typescale-label-medium-line-height, 1rem)"
-  ],
   "theme/styles/ui/pickers.css": [
     "font-size: var(--mo-comp-date-picker-headline-size, var(--mo-sys-typescale-headline-large-size))",
     "font-weight: var(--mo-comp-date-picker-headline-weight, var(--mo-sys-typescale-headline-large-weight))",
@@ -84,24 +54,10 @@
     "font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size))",
     "font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size))"
   ],
-  "theme/styles/ui/side-sheet.css": [
-    "font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size))",
-    "font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight))"
-  ],
   "theme/styles/ui/slider.css": ["font-weight: var(--mo-comp-slider-label-weight, 500)"],
-  "theme/styles/ui/snackbar.css": [
-    "font-size: var(--mo-comp-snackbar-font-size, var(--mo-sys-typescale-body-medium-size))",
-    "line-height: var(--mo-comp-snackbar-line-height, var(--mo-sys-typescale-body-medium-line-height))",
-    "font-weight: var(--mo-comp-snackbar-link-weight, 500)"
-  ],
   "theme/styles/ui/switch.css": ["font-weight: var(--mo-comp-setting-row-label-weight, var(--mo-comp-switch-label-weight, 500))"],
   "theme/styles/ui/text-field.css": [
     "font-size: var(--mo-comp-text-field-font-size, var(--mo-sys-typescale-body-large-size))",
     "line-height: 1.25"
-  ],
-  "theme/styles/ui/tooltip.css": [
-    "font-size: var(--mo-comp-tooltip-plain-font-size, var(--mo-sys-typescale-body-small-size))",
-    "font-weight: var(--mo-comp-tooltip-plain-weight, var(--mo-sys-typescale-body-small-weight))",
-    "font-weight: var(--mo-comp-tooltip-rich-subhead-weight, var(--mo-sys-typescale-title-small-weight))"
   ]
 }

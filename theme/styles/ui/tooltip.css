@@ -3,8 +3,10 @@
   .mo-tooltip (popover="manual", shown by ../ui/tooltip.script.ts; with `open` it has no popover and is drawn where it is), .mo-tooltip.mo-is-plain (a short label) or .mo-tooltip.mo-is-rich
   (.mo-tooltip__subhead, .mo-tooltip__supporting-text and optionally .mo-tooltip__actions with a text button, .mo-tooltip__action).
     --mo-comp-tooltip-gap (between it and its anchor)
-    --mo-comp-plain-tooltip-container-color, -text, -radius, -padding, -font-size, -weight, -max-width
-    --mo-comp-tooltip-rich-surface, -text, -subhead, -subhead-weight, -radius, -padding, -line, -shadow, -max-width
+    --mo-comp-plain-tooltip-container-color, -text, -radius, -padding, -max-width
+    --mo-comp-plain-tooltip-supporting-text-size, -line-height, -weight, -tracking
+    --mo-comp-rich-tooltip-subhead-* and -supporting-text-* (-size, -line-height, -weight, -tracking)
+    --mo-comp-tooltip-rich-surface, -text, -subhead, -radius, -padding, -line, -shadow, -max-width
 */
 @layer components {
   .mo-tooltip__anchor {
@@ -49,10 +51,10 @@
     background: var(--mo-comp-plain-tooltip-container-color, var(--mo-comp-block-text));
     padding: var(--mo-comp-tooltip-plain-padding, 0.25rem 0.5rem);
     color: var(--mo-comp-plain-tooltip-supporting-text-color, var(--mo-sys-color-surface));
-    font-size: var(--mo-comp-tooltip-plain-font-size, var(--mo-sys-typescale-body-small-size));
-    letter-spacing: var(--mo-sys-typescale-body-small-tracking);
-    font-weight: var(--mo-comp-tooltip-plain-weight, var(--mo-sys-typescale-body-small-weight));
-    line-height: var(--mo-sys-typescale-body-small-line-height);
+    font-size: var(--mo-comp-plain-tooltip-supporting-text-size, var(--mo-sys-typescale-body-small-size));
+    letter-spacing: var(--mo-comp-plain-tooltip-supporting-text-tracking, var(--mo-sys-typescale-body-small-tracking));
+    font-weight: var(--mo-comp-plain-tooltip-supporting-text-weight, var(--mo-sys-typescale-body-small-weight));
+    line-height: var(--mo-comp-plain-tooltip-supporting-text-line-height, var(--mo-sys-typescale-body-small-line-height));
   }
   /* Rich: a subhead, a text and optionally an action on a surface. The pointer can move onto it. */
   :where(.mo-tooltip).mo-is-rich {
@@ -65,10 +67,10 @@
     background: var(--mo-comp-tooltip-rich-surface, var(--mo-sys-elevation-level2-color));
     padding: 0.75rem 1rem 0.5rem;
     color: var(--mo-comp-rich-tooltip-supporting-text-color, var(--mo-comp-block-muted));
-    font-size: var(--mo-sys-typescale-body-medium-size);
-    line-height: var(--mo-sys-typescale-body-medium-line-height);
-    font-weight: var(--mo-sys-typescale-body-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
+    font-size: var(--mo-comp-rich-tooltip-supporting-text-size, var(--mo-sys-typescale-body-medium-size));
+    line-height: var(--mo-comp-rich-tooltip-supporting-text-line-height, var(--mo-sys-typescale-body-medium-line-height));
+    font-weight: var(--mo-comp-rich-tooltip-supporting-text-weight, var(--mo-sys-typescale-body-medium-weight));
+    letter-spacing: var(--mo-comp-rich-tooltip-supporting-text-tracking, var(--mo-sys-typescale-body-medium-tracking));
     box-shadow:
       0 0 0 1px var(--mo-comp-tooltip-rich-line, var(--mo-comp-block-line)),
       var(--mo-comp-tooltip-rich-shadow, var(--mo-sys-elevation-level2-shadow));
@@ -78,10 +80,10 @@
   }
   .mo-tooltip__subhead {
     color: var(--mo-comp-rich-tooltip-subhead-color, var(--mo-comp-block-text));
-    font-size: var(--mo-sys-typescale-title-small-size);
-    line-height: var(--mo-sys-typescale-title-small-line-height);
-    font-weight: var(--mo-comp-tooltip-rich-subhead-weight, var(--mo-sys-typescale-title-small-weight));
-    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
+    font-size: var(--mo-comp-rich-tooltip-subhead-size, var(--mo-sys-typescale-title-small-size));
+    line-height: var(--mo-comp-rich-tooltip-subhead-line-height, var(--mo-sys-typescale-title-small-line-height));
+    font-weight: var(--mo-comp-rich-tooltip-subhead-weight, var(--mo-sys-typescale-title-small-weight));
+    letter-spacing: var(--mo-comp-rich-tooltip-subhead-tracking, var(--mo-sys-typescale-title-small-tracking));
   }
   .mo-tooltip__actions {
     display: flex;

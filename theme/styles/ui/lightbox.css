@@ -128,8 +128,10 @@
   }
   .mo-lightbox__caption {
     max-width: 40rem;
-    font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem);
-    line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem);
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
     text-align: center;
   }
   .mo-lightbox__count {
@@ -140,8 +142,10 @@
     margin: 0;
     padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom));
     pointer-events: none;
-    font-size: var(--mo-sys-typescale-label-medium-size, 0.75rem);
-    line-height: var(--mo-sys-typescale-label-medium-line-height, 1rem);
+    font-size: var(--mo-sys-typescale-label-medium-size);
+    line-height: var(--mo-sys-typescale-label-medium-line-height);
+    font-weight: var(--mo-sys-typescale-label-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
     text-align: center;
   }
   /* The page's action bar (a bottom sheet) is not drawn while a lightbox is open: the dialog's layer is see-through, so on a phone the bar showed
