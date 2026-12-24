@@ -8,6 +8,8 @@
   app bar (the editor's screens) the row keeps its own divider: M3 prints one under every tab row, and the Material bar draws no line.
     --mo-comp-tabs-height, --mo-comp-tabs-padding, --mo-comp-tabs-text, --mo-comp-tabs-hover-surface, --mo-comp-tabs-hover-text,
     --mo-comp-tabs-selected-text
+    --mo-comp-primary-navigation-tab-with-label-text-label-text-size, -tracking, -weight   the label (title small)
+    --mo-comp-secondary-navigation-tab-label-text-size, -tracking, -weight   a secondary tab's label
     --mo-comp-tabs-stacked-height   a primary tab with its icon over its label
     --mo-comp-tabs-min-width   a scrollable primary or secondary tab at least
     --mo-comp-tabs-icon-size, --mo-comp-tabs-gap   the icon, and the room between it and the label

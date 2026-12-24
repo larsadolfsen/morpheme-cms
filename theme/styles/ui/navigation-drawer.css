@@ -441,6 +441,7 @@
     color: var(--mo-comp-navigation-drawer-subitem-text, color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent));
     font-size: var(--mo-sys-typescale-body-medium-size);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
     transition: color var(--mo-sys-motion-spring-fast-effects);
   }
   .mo-navigation-drawer__subitem:hover,

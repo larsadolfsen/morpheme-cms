@@ -12,7 +12,7 @@
     --mo-comp-menu-width, --mo-comp-menu-min-width, --mo-comp-menu-max-width, --mo-comp-menu-max-height, --mo-comp-menus-container-shape, --mo-comp-menus-standard-container-color, --mo-comp-menu-line,
     --mo-comp-menu-container-elevation (level 2), --mo-comp-menu-padding
     --mo-comp-menus-menu-item-height, --mo-comp-menu-item-padding, --mo-comp-menus-menu-item-shape, --mo-comp-menus-menu-item-first-child-shape, --mo-comp-menus-menu-item-selected-shape,
-    --mo-comp-menu-item-gap, --mo-comp-menus-menu-item-label-text-size,
+    --mo-comp-menu-item-gap, --mo-comp-menus-menu-item-label-text-size, --mo-comp-menus-menu-item-label-text-line-height,
     --mo-comp-menus-menu-item-label-text-weight, --mo-comp-menus-menu-item-label-text-tracking, --mo-comp-menu-list-item-label-text-color, --mo-comp-menu-item-icon-color, --mo-comp-menu-item-supporting-text,
     --mo-comp-menu-item-hover-surface, --mo-comp-menu-item-hover-text, --mo-comp-menu-item-pressed-surface, --mo-comp-menus-standard-menu-item-selected-container-color,
     --mo-comp-menus-standard-menu-item-selected-label-text-color, --mo-comp-menu-item-disabled-opacity
