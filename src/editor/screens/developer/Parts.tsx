@@ -86,7 +86,7 @@ const GROUPS = (['buttons', 'fields', 'lists', 'sheets', 'messages', 'layout', '
 
 function sampleFrameStyle() {
   const probe = document.body.appendChild(document.createElement('span'));
-  probe.className = 'mo-type-body-large';
+  probe.className = 'mo-typescale-body-large';
   const { fontFamily, fontSize, lineHeight, fontWeight } = getComputedStyle(probe);
   probe.remove();
   return `font: ${fontWeight} ${fontSize}/${lineHeight} ${fontFamily}; padding: 1.5rem`.replaceAll('"', "'");
@@ -397,7 +397,7 @@ export default function Parts({ env }: { env: Env }) {
                 <ListItemLeadingIcon icon="edit" selected />
               </div>
               <section>
-                <h2 className="mo-type-label-large mo-editor-group-title">{sample.rows}</h2>
+                <h2 className="mo-typescale-label-large mo-editor-group-title">{sample.rows}</h2>
                 <ul className={listClass}>
                   <ListItem headline={sample.versionNow} />
                   <ListItem disabled headline={t.library.pageGone} />
@@ -566,7 +566,7 @@ export default function Parts({ env }: { env: Env }) {
               <BottomSheet ref={dialog} aria-label={sample.aSheet} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
                 <SheetTitle title={sample.aSheet} onClose={() => dialog.current?.close()} />
                 <SheetList div>
-                  <h3 className="mo-type-label-large mo-editor-sheet-group-title">{sample.group}</h3>
+                  <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{sample.group}</h3>
                   <ul className={listClass}>
                     {['a', 'b', 'c'].map((v) => (
                       <Option key={v} selected={picked === v} onClick={() => setPicked(v)}>
@@ -654,7 +654,9 @@ export default function Parts({ env }: { env: Env }) {
               <FormColumns
                 first={<Label>{sample.status}</Label>}
                 main={<TextField multiline id="parts-columns" label={t.forms.text} rows={4} />}
-                side={<h2 className="mo-type-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>}
+                side={
+                  <h2 className="mo-typescale-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>
+                }
               />
             </Part>
 

@@ -7,7 +7,7 @@ export default function AppNotificationSwitches({ notifies }: { notifies: { labe
   const { off } = useNotificationChoices();
   return (
     <section className="mo-editor-group">
-      <h2 className="mo-type-label-large mo-editor-group-title">{t.apps.notifications}</h2>
+      <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.notifications}</h2>
       <div className="mo-editor-stack-250 mo-editor-inset">
         {notifies.map((n) => (
           <Switch

@@ -125,8 +125,8 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
             </ButtonGroup>
           </div>
         </div>
-        <p className="mo-type-body-medium mo-editor-preview-width" data-preview-width>
-          <span className="mo-type-title-medium mo-editor-preview-width-value">{width}</span> · {t.preview.sizes[size]}
+        <p className="mo-typescale-body-medium mo-editor-preview-width" data-preview-width>
+          <span className="mo-typescale-title-medium mo-editor-preview-width-value">{width}</span> · {t.preview.sizes[size]}
         </p>
       </SiteToolbar>
       <div className="mo-editor-preview-place">

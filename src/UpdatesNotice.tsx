@@ -107,17 +107,17 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
           </div>
         )}
         <div className="mo-editor-updates-notice-text">
-          <h2 id="updates-title" className="mo-type-headline-small mo-editor-updates-notice-title">
+          <h2 id="updates-title" className="mo-typescale-headline-small mo-editor-updates-notice-title">
             {title}
           </h2>
           {place && (
-            <p className="mo-type-body-medium mo-editor-updates-notice-place">
+            <p className="mo-typescale-body-medium mo-editor-updates-notice-place">
               {place}
               <PhotoCredit by={edition.by} line={edition.line} />
             </p>
           )}
           {news.length > 0 && (
-            <p className="mo-type-body-medium mo-editor-updates-notice-counts">{t.library.noteCounts(features, improvements)}</p>
+            <p className="mo-typescale-body-medium mo-editor-updates-notice-counts">{t.library.noteCounts(features, improvements)}</p>
           )}
           <div className="mo-editor-updates-notice-actions">
             {cms && (

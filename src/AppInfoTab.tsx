@@ -69,13 +69,13 @@ export default function AppInfoTab({
     <>
       {images.length > 0 && (
         <section className="mo-editor-group">
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.apps.screenshots}</h2>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.screenshots}</h2>
           <ScreenshotCarousel label={t.apps.screenshots} images={images} />
         </section>
       )}
       {description && (
         <section className="mo-editor-group">
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.apps.about}</h2>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.about}</h2>
           {description.split(/\n\s*\n/).map((p) => (
             <p key={p} className="mo-editor-app-text">
               {p}
@@ -85,10 +85,10 @@ export default function AppInfoTab({
       )}
       {news.length > 0 && (
         <section className="mo-editor-group">
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.apps.news}</h2>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.news}</h2>
           {news.map((n) => (
             <div key={n.version} className="mo-editor-app-text">
-              <h3 className="mo-type-title-small">{t.apps.version(n.version)}</h3>
+              <h3 className="mo-typescale-title-small">{t.apps.version(n.version)}</h3>
               {n.text.split(/\n\s*\n/).map((p) => (
                 <p key={p} className="mo-editor-muted">
                   {p}

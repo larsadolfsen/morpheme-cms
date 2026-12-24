@@ -235,7 +235,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         ) : undefined
       }
     >
-      <p className="mo-type-body-medium mo-editor-note">{t.history.deletedNote}</p>
+      <p className="mo-typescale-body-medium mo-editor-note">{t.history.deletedNote}</p>
       {problem && <ProblemNote>{problem}</ProblemNote>}
       {!deleted && !problem && <EmptyNote busy>{t.history.loadingDeleted}</EmptyNote>}
       {deleted && (
@@ -266,7 +266,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         {shown && (
           <SheetBody>
             <FileView src={shown.src} name={fileName(shown.file.path)} />
-            <p className="mo-type-body-medium mo-editor-caption">{capital(t.history.deletedAt(when(shown.file.at), shown.file.by))}</p>
+            <p className="mo-typescale-body-medium mo-editor-caption">{capital(t.history.deletedAt(when(shown.file.at), shown.file.by))}</p>
             <Button busy={restoring} disabled={busy} onClick={() => restore(shown.file, shown.bytes)}>
               {t.history.restore}
             </Button>

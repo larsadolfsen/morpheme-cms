@@ -47,11 +47,11 @@ export function CheckList({ title, items }: { title?: string; items: Check[] }) 
       <div className="mo-stack mo-editor-score">
         <div ref={ring} className={`mo-editor-score-ring-large ${tone.ring}`}>
           <SiteCircularProgressIndicator value={seen ? score / 100 : 0} label={t.common.check.score(good.length, items.length)} />
-          <span aria-hidden="true" className="mo-type-display-small mo-editor-score-ring-value-large">
+          <span aria-hidden="true" className="mo-typescale-display-small mo-editor-score-ring-value-large">
             {score}
           </span>
         </div>
-        {title && <h3 className="mo-type-title-large">{title}</h3>}
+        {title && <h3 className="mo-typescale-title-large">{title}</h3>}
       </div>
       {bad.length > 0 && <Group title={`${t.common.check.notOk} (${bad.length})`}>{bad.map(row)}</Group>}
       {good.length > 0 && <Group title={`${t.common.check.ok} (${good.length})`}>{good.map(row)}</Group>}

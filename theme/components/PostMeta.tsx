@@ -17,7 +17,9 @@ export default function PostMeta({
   const inOverline = Tag === 'span';
   return (
     <Tag
-      className={['mo-post-meta', inOverline ? 'mo-is-overline' : 'mo-type-body-medium mo-is-body', className].filter(Boolean).join(' ')}
+      className={['mo-post-meta', inOverline ? 'mo-is-overline' : 'mo-typescale-body-medium mo-is-body', className]
+        .filter(Boolean)
+        .join(' ')}
     >
       <time dateTime={post.date} className={inOverline ? 'mo-keep' : undefined}>
         {post.dateText}

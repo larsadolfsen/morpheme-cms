@@ -67,7 +67,7 @@ test('classifyTokens sorts M3, renamed, ours and unknown names', () => {
 
 test('classifyClasses sorts M3, renamed, ours, type and unknown classes', () => {
   const r = classifyClasses(
-    ['mo-menu__item', 'mo-old', 'mo-footer__about', 'mo-type-body-large', 'mo-mystery', 'mo-filled-card-x'],
+    ['mo-menu__item', 'mo-old', 'mo-footer__about', 'mo-typescale-body-large', 'mo-mystery', 'mo-filled-card-x'],
     { sets: new Set(['menu']) },
     { classes: { 'mo-old': 'mo-new' } },
     { classes: [{ class: 'mo-footer' }] },

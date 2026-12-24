@@ -333,8 +333,8 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         </Group>
       ) : (
         <div>
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.media.usedOn}</h2>
-          <p className="mo-type-body-medium mo-editor-media-muted">{t.media.noPages}</p>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.media.usedOn}</h2>
+          <p className="mo-typescale-body-medium mo-editor-media-muted">{t.media.noPages}</p>
         </div>
       )}
       {kindOf(src) === 'image' && <MediaAlt key={src} src={src} files={files} env={env} />}

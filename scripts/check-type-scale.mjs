@@ -58,7 +58,7 @@ export function typeDeclarations(file, text) {
 
 /**
  * What is not the type scale in one file: a type property set to anything but a scale token, a type token of a component that is not M3's or holds a value off the scale,
- * a type scale token or `mo-type-*` class of a role M3 does not have.
+ * a type scale token or `mo-typescale-*` class of a role M3 does not have.
  * @param {string} file @param {string} text @param {Set<string>} m3Tokens @param {Set<string>} typeTokens the M3 tokens that hold a text value
  * @returns {{ line: number, text: string, what: string }[]}
  */
@@ -75,7 +75,7 @@ export function typeProblems(file, text, m3Tokens, typeTokens) {
         found.push({
           line: d.line,
           text: at,
-          what: 'a text style off the type scale: use a role of the scale (mo-type-* class or --mo-sys-typescale-<role>-*)',
+          what: 'a text style off the type scale: use a role of the scale (mo-typescale-* class or --mo-sys-typescale-<role>-*)',
         });
     } else if (/^--mo-comp-/.test(d.prop) && (TYPE_SUFFIX.test(d.prop) || usedAsType.has(d.prop) || typeTokens.has(d.prop))) {
       if (!m3Tokens.has(d.prop))
@@ -96,7 +96,7 @@ export function typeProblems(file, text, m3Tokens, typeTokens) {
     if (!isScaleToken(m[0], m3Tokens, typeTokens) && !found.some((f) => f.line === at))
       found.push({ line: at, text: m[0], what: "a type scale token that is not M3's" });
   }
-  for (const m of stripped.matchAll(/(?<![\w-])mo-type-([a-z0-9-]+)(?![\w-])/g))
+  for (const m of stripped.matchAll(/(?<![\w-])mo-typescale-([a-z0-9-]+)(?![\w-])/g))
     if (!m[1].endsWith('-') && !ROLES.has(m[1].replace(/^emphasized-/, '')))
       found.push({ line: stripped.slice(0, m.index).split('\n').length, text: m[0], what: 'a type class of a role M3 does not have' });
   return found;

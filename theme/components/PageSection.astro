@@ -14,7 +14,7 @@ const { title, intro, class: className, id } = Astro.props;
 ---
 
 <Container class={className} id={id} data-reveal>
-  {title && <h2 class="mo-type-headline-large mo-page-section__title">{title}</h2>}
+  {title && <h2 class="mo-typescale-headline-large mo-page-section__title">{title}</h2>}
   {intro && (
     <p class="mo-page-section__intro">
       <Inline text={intro} />

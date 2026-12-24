@@ -77,13 +77,13 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
       <ThemeStoreButtons of={of} env={env} files={files} top />
       {of.screenshots.length > 0 && (
         <section className="mo-editor-library-section">
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
           <ScreenshotCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
         </section>
       )}
       {description && (
         <section className="mo-editor-library-section">
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
           <p className="mo-editor-library-inset">{description}</p>
         </section>
       )}

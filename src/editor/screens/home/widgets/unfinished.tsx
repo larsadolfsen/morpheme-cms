@@ -31,7 +31,7 @@ export function UnfinishedWidget({ editing }: WidgetProps) {
   if (!rows.length && !editing) return null;
   return (
     <>
-      <h2 className="mo-type-title-medium mo-editor-widget-list-title">{t.library.unfinishedTitle}</h2>
+      <h2 className="mo-typescale-title-medium mo-editor-widget-list-title">{t.library.unfinishedTitle}</h2>
       {rows.length ? (
         <ul className={segmentedListClass}>
           {rows.slice(0, shown).map((row) => {
@@ -49,7 +49,7 @@ export function UnfinishedWidget({ editing }: WidgetProps) {
           })}
         </ul>
       ) : (
-        <p className="mo-type-body-medium mo-editor-widget-empty">{t.library.unfinishedEmpty}</p>
+        <p className="mo-typescale-body-medium mo-editor-widget-empty">{t.library.unfinishedEmpty}</p>
       )}
       {rows.length > shown && (
         <Button kind="tonal" href={`#list/${rows[0].collection}`} onClick={() => keep(`${rows[0].collection}-status`, 'unfinished')}>

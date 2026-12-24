@@ -348,7 +348,7 @@ function Form({
               }
               side={
                 <>
-                  <h2 className="mo-type-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>
+                  <h2 className="mo-typescale-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>
                   <FieldInput
                     field={{ name: 'path', label: t.forms.address, type: 'readonly' }}
                     value={dataFile!.view}

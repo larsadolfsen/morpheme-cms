@@ -20,7 +20,7 @@ function FileTile({ src, selected, ...rest }: { src: string; selected?: boolean;
     >
       <span className="mo-stack mo-editor-media-file-tile">
         <Icon size={40} className="mo-keep mo-editor-media-muted" />
-        <span className="mo-type-body-small mo-clamp-2 mo-editor-media-file-name">{nameOfSrc(src)}</span>
+        <span className="mo-typescale-body-small mo-clamp-2 mo-editor-media-file-name">{nameOfSrc(src)}</span>
       </span>
     </SiteCard>
   );

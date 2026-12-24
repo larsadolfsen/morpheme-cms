@@ -156,7 +156,7 @@ export default function ActionParts() {
             <StyleChoice styles={['filled', 'tonal', 'outlined']} />
             <StyleChoice styles={['filled', 'tonal', 'outlined']} form="list" />
             <div className="mo-editor-flow-2">
-              <p className="mo-type-label-large">{say.narrow}</p>
+              <p className="mo-typescale-label-large">{say.narrow}</p>
               <div className="mo-editor-narrow-sample" data-choice-narrow>
                 <StyleChoice styles={buttonStyles} />
               </div>

@@ -82,15 +82,15 @@ test('the token files hold no prominent weight and no lead step', () => {
 });
 
 test('type.css has one class for each of the 15 roles, each reading its own four tokens', () => {
-  const classes = [...typeCss.matchAll(/^ {2}\.(mo-type-[a-z-]+) \{\n([^}]*)\}/gm)];
+  const classes = [...typeCss.matchAll(/^ {2}\.(mo-typescale-[a-z-]+) \{\n([^}]*)\}/gm)];
   assert.deepEqual(
     classes.map((m) => m[1]),
     Object.keys(M3)
-      .map((s) => `mo-type-${s}`)
+      .map((s) => `mo-typescale-${s}`)
       .sort((a, b) => typeCss.indexOf(`.${a} {`) - typeCss.indexOf(`.${b} {`)),
   );
   for (const [, name, body] of classes) {
-    const role = name.slice('mo-type-'.length);
+    const role = name.slice('mo-typescale-'.length);
     const lines = body
       .trim()
       .split('\n')

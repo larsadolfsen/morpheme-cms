@@ -32,7 +32,9 @@ export default function PopupView({ popup, Part, part, appId }: { popup: PopupBo
       <div className="mo-popup__body">
         <h2
           id={`popup-${popup.slug}`}
-          className={popup.image ? 'mo-type-headline-small mo-popup__title' : 'mo-type-headline-small mo-popup__title mo-has-close-space'}
+          className={
+            popup.image ? 'mo-typescale-headline-small mo-popup__title' : 'mo-typescale-headline-small mo-popup__title mo-has-close-space'
+          }
         >
           {popup.heading}
         </h2>

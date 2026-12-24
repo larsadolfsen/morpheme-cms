@@ -14,13 +14,13 @@ Find it in the editor under Apps. An app adds something new to your site, like a
 
 ![The Andromeda galaxy among thousands of stars](/images/uploads/2026/10/andromeda.webp)
 
-<p class="mo-type-label-medium">How it works</p>
+<p class="mo-typescale-label-medium">How it works</p>
 
 ## Install, update, remove
 
 <div data-block="steps" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;Steps&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Browse&quot;,&quot;description&quot;:&quot;Each app has its own page with screenshots, a description, the cookies it sets and the addresses it loads from.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Install&quot;,&quot;description&quot;:&quot;The app is added to your site in a single change. Its blocks and settings appear in the editor right away.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Update or remove&quot;,&quot;description&quot;:&quot;See what’s new before every update; bigger changes wait for you. Removing an app is one change too.&quot;}}]}"></div>
 
-<p class="mo-type-label-medium">Available now</p>
+<p class="mo-typescale-label-medium">Available now</p>
 
 ## Apps in the store
 
@@ -42,7 +42,7 @@ Built in
 - [x] No tracking or ad cookies before a visitor says yes
 - [x] Release notes for every version
 
-<p class="mo-type-label-medium">FAQ</p>
+<p class="mo-typescale-label-medium">FAQ</p>
 
 ## Questions, answered
 

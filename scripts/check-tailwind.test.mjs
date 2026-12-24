@@ -74,7 +74,7 @@ test('the package and the Prettier config fail', () => {
 
 test('mo- names, prose, parts and plain words pass', () => {
   const ok = [
-    '<div className="mo-card mo-is-selected mo-has-media mo-row mo-stack mo-type-body-small">x</div>',
+    '<div className="mo-card mo-is-selected mo-has-media mo-row mo-stack mo-typescale-body-small">x</div>',
     '<div className="mo-prose mo-is-not-prose mo-block-cards__card dark js">x</div>',
     '<div className="mo-row medium:mo-grid">x</div>'.replace('medium:', ''),
     '<div className={`mo-card ${on ? "mo-is-filled" : ""}`}>x</div>',

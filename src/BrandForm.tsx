@@ -119,14 +119,14 @@ export default function BrandForm({ env }: { env: Env }) {
       onSave={save}
     >
       <section>
-        <h2 className="mo-type-title-medium mo-editor-brand-heading">{t.company.brand.logo}</h2>
+        <h2 className="mo-typescale-title-medium mo-editor-brand-heading">{t.company.brand.logo}</h2>
         <SupportingText medium className="mo-editor-brand-hint">
           {t.company.brand.logoHint}
         </SupportingText>
         <div className="mo-editor-brand-column">
           <SiteCard kind="outlined" data-logo-preview="" className="mo-editor-brand-logo-preview">
             <span aria-hidden="true" className="mo-keep mo-editor-brand-logo-mark" style={mask} />
-            <span className="mo-type-title-medium">{siteName}</span>
+            <span className="mo-typescale-title-medium">{siteName}</span>
           </SiteCard>
           <div className="mo-editor-brand-actions">
             <Button kind="outlined" disabled={saving} onClick={newLogo}>
@@ -136,7 +136,7 @@ export default function BrandForm({ env }: { env: Env }) {
         </div>
       </section>
       <section>
-        <h2 className="mo-type-title-medium mo-editor-brand-heading">{t.company.brand.icon}</h2>
+        <h2 className="mo-typescale-title-medium mo-editor-brand-heading">{t.company.brand.icon}</h2>
         <SupportingText medium className="mo-editor-brand-hint">
           {t.company.brand.iconHint}
         </SupportingText>

@@ -21,11 +21,11 @@ export function Label({ htmlFor, children, hint }: { htmlFor?: string; children:
   return (
     <>
       {htmlFor ? (
-        <label htmlFor={htmlFor} className="mo-type-label-large mo-editor-field-label mo-editor-field-label-block">
+        <label htmlFor={htmlFor} className="mo-typescale-label-large mo-editor-field-label mo-editor-field-label-block">
           {children}
         </label>
       ) : (
-        <p className="mo-type-label-large mo-editor-field-label">{children}</p>
+        <p className="mo-typescale-label-large mo-editor-field-label">{children}</p>
       )}
       {hint && <SupportingText className="mo-editor-field-hint">{hint}</SupportingText>}
     </>
@@ -44,7 +44,7 @@ export function SupportingText({
   medium?: boolean;
 }) {
   return (
-    <span id={id} className={`${medium ? 'mo-type-body-medium' : 'mo-type-body-small'} mo-editor-supporting-text ${className}`}>
+    <span id={id} className={`${medium ? 'mo-typescale-body-medium' : 'mo-typescale-body-small'} mo-editor-supporting-text ${className}`}>
       {children}
     </span>
   );
@@ -70,8 +70,8 @@ export function Notice({
       className={onClose ? 'mo-editor-gapped-100 mo-editor-notice mo-editor-notice-closable' : 'mo-editor-gapped-100 mo-editor-notice'}
     >
       {role === 'alert' && <Announce text={`${title} ${nodeText(children)}`} urgent />}
-      <p className="mo-type-title-small mo-editor-notice-title">{title}</p>
-      <div className="mo-type-body-medium mo-editor-notice-text">{children}</div>
+      <p className="mo-typescale-title-small mo-editor-notice-title">{title}</p>
+      <div className="mo-typescale-body-medium mo-editor-notice-text">{children}</div>
       {action}
       {onClose && <CloseButton onClick={onClose} />}
     </SiteCard>
@@ -269,7 +269,7 @@ export function EmptyNote({ item, busy, children }: { item?: boolean; busy?: boo
 
 export function ProblemNote({ alert, children }: { alert?: boolean; children: ReactNode }) {
   return (
-    <div className="mo-type-body-medium mo-editor-problem-note">
+    <div className="mo-typescale-body-medium mo-editor-problem-note">
       {alert && <Announce text={nodeText(children)} urgent />}
       {children}
     </div>
@@ -279,7 +279,7 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
 export function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="mo-editor-section">
-      {title && <h2 className="mo-type-label-large mo-editor-group-title">{title}</h2>}
+      {title && <h2 className="mo-typescale-label-large mo-editor-group-title">{title}</h2>}
       <ul className={segmentedListClass}>{children}</ul>
     </section>
   );
@@ -390,7 +390,7 @@ export function Filters({
             return (
               <section key={g.title}>
                 {lone ? (
-                  <h3 className="mo-type-label-large mo-editor-sheet-group-title">{g.title}</h3>
+                  <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{g.title}</h3>
                 ) : (
                   <ul>
                     <ListItem
@@ -408,7 +408,7 @@ export function Filters({
                       <Fragment key={o.value}>
                         {o.group && o.group !== g.options[i - 1]?.group && (
                           <li>
-                            <h3 className="mo-type-label-large mo-editor-sheet-group-title">{o.group}</h3>
+                            <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{o.group}</h3>
                           </li>
                         )}
                         <Option lang={o.lang} selected={o.value === g.value} onClick={() => g.onChange(o.value)}>

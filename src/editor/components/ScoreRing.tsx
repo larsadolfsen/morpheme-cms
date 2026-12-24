@@ -13,7 +13,7 @@ export default function ScoreRing({ score, label, onClick }: { score: number; la
   return (
     <span onClick={onClick} className={`mo-keep mo-editor-score-ring ${tone.ring}`}>
       <SiteCircularProgressIndicator value={score / 100} label={label} />
-      <span aria-hidden="true" className="mo-type-label-large mo-editor-score-ring-value">
+      <span aria-hidden="true" className="mo-typescale-label-large mo-editor-score-ring-value">
         {score}
       </span>
     </span>

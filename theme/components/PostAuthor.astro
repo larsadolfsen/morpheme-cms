@@ -15,6 +15,6 @@ const { name, role, portrait } = Astro.props;
   {portrait && <Img src={portrait} alt="" loading="eager" class="mo-post-author__portrait" sizes="44px" />}
   <div class="mo-post-author__text">
     <span class="mo-post-author__name">{name}</span>
-    {role && <span class="mo-type-body-medium mo-post-author__role">{role}</span>}
+    {role && <span class="mo-typescale-body-medium mo-post-author__role">{role}</span>}
   </div>
 </div>

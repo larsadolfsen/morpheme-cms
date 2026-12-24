@@ -843,7 +843,7 @@ async function checkLabelOnAnyLine(width) {
   const rowNames = () => page.locator('[role=menu] [role^=menuitem]:visible').evaluateAll((rows) => rows.map((x) => x.textContent.trim()));
   const labelNow = () =>
     page.evaluate(() => {
-      const el = document.querySelector('.ProseMirror p.mo-type-label-medium');
+      const el = document.querySelector('.ProseMirror p.mo-typescale-label-medium');
       return el
         ? { text: el.textContent, size: getComputedStyle(el).fontSize, tops: [...el.parentElement.children].map((c) => c.tagName) }
         : null;
@@ -912,7 +912,7 @@ async function checkHeadingToLabel(width) {
     .click();
   await page.waitForTimeout(200);
   const now = await page.evaluate(() => ({
-    label: document.querySelector('.ProseMirror p.mo-type-label-medium')?.textContent ?? null,
+    label: document.querySelector('.ProseMirror p.mo-typescale-label-medium')?.textContent ?? null,
     headings: document.querySelectorAll('.ProseMirror h1, .ProseMirror h2, .ProseMirror h3').length,
   }));
   if (now.label !== 'Opening hours') problems.push(`${label}: Label on a heading does not make it a label with its text (${now.label})`);

@@ -152,7 +152,7 @@ const frontSections = async (body, parts) => [
     '<div data-align="center"></div>',
     'A centred **line**',
     '<div data-align="right"></div>',
-    '<p class="mo-type-body-small">Small and right</p>',
+    '<p class="mo-typescale-body-small">Small and right</p>',
     '<div data-align="center"></div>',
     '### Centred subheading',
     'Plain.',
@@ -165,7 +165,7 @@ const frontSections = async (body, parts) => [
   const ok =
     saved.trim() === alignSample &&
     html.includes('<p class="mo-has-text-align-center">A centred') &&
-    html.includes('<p class="mo-type-body-small mo-has-text-align-right">') &&
+    html.includes('<p class="mo-typescale-body-small mo-has-text-align-right">') &&
     html.includes('<h3 class="mo-has-text-align-center"') &&
     !html.includes('data-align');
   if (!ok) {

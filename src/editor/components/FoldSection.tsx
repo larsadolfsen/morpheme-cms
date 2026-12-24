@@ -21,7 +21,7 @@ export function FoldSection({
     <section ref={ref} aria-labelledby={`${id}-title`} data-fold-section="" className="mo-editor-fold-section">
       {fixed ? (
         <>
-          <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
+          <h2 id={`${id}-title`} className="mo-typescale-title-large mo-editor-fold-title">
             {title}
           </h2>
           <div className="mo-editor-rhythm-300 mo-editor-section-body">{children}</div>

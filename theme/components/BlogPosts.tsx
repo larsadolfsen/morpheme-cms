@@ -11,7 +11,7 @@ export default function BlogPosts({ posts }: { posts: PostView[] }) {
   if (!featured)
     return (
       <div className="mo-blog-empty">
-        <p className="mo-type-title-medium">{siteT.theme.noPosts}</p>
+        <p className="mo-typescale-title-medium">{siteT.theme.noPosts}</p>
         <Link href="/blog/" className="mo-link mo-blog-empty__link">
           {siteT.theme.seeAllPosts}
         </Link>
@@ -34,7 +34,7 @@ export default function BlogPosts({ posts }: { posts: PostView[] }) {
         )}
         <div className="mo-blog-featured__text">
           <PostMeta post={featured} />
-          <h2 className="mo-type-headline-medium mo-blog-featured__title">{featured.title}</h2>
+          <h2 className="mo-typescale-headline-medium mo-blog-featured__title">{featured.title}</h2>
           <p className="mo-blog-featured__description">{featured.description}</p>
         </div>
       </Link>

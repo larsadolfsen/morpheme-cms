@@ -14,9 +14,9 @@ export function SharePreview({ image, domain, title, description }: { image: str
         onLoad={(e) => setTall(e.currentTarget.naturalHeight >= e.currentTarget.naturalWidth)}
       />
       <figcaption className="mo-editor-gapped-25 mo-editor-share-preview-text">
-        <span className="mo-truncate mo-type-label-small mo-editor-share-preview-domain">{domain}</span>
-        <span className="mo-clamp-2 mo-type-title-small mo-editor-share-preview-title">{title}</span>
-        <span className="mo-clamp-2 mo-type-body-medium mo-editor-share-preview-description">{description}</span>
+        <span className="mo-truncate mo-typescale-label-small mo-editor-share-preview-domain">{domain}</span>
+        <span className="mo-clamp-2 mo-typescale-title-small mo-editor-share-preview-title">{title}</span>
+        <span className="mo-clamp-2 mo-typescale-body-medium mo-editor-share-preview-description">{description}</span>
       </figcaption>
     </figure>
   );

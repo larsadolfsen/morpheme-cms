@@ -30,7 +30,7 @@ function VersionEntry({ entry, photo, first }: { entry: VersionNotes; photo: boo
       {!first && <SiteDivider />}
       <div className="mo-editor-flow-3">
         <div>
-          <h3 className="mo-type-title-large">{t.cms.newIn(name)}</h3>
+          <h3 className="mo-typescale-title-large">{t.cms.newIn(name)}</h3>
           {entry.date && (
             <p>
               <SupportingText medium>
@@ -47,7 +47,7 @@ function VersionEntry({ entry, photo, first }: { entry: VersionNotes; photo: boo
           />
         )}
       </div>
-      {!notes.length && entry.text && <p className="mo-type-body-large">{entry.text}</p>}
+      {!notes.length && entry.text && <p className="mo-typescale-body-large">{entry.text}</p>}
       {paragraphs.map((note) => (
         <ReleaseNoteSection key={note.id} note={note} />
       ))}
@@ -59,7 +59,7 @@ function VersionEntry({ entry, photo, first }: { entry: VersionNotes; photo: boo
 export function ReleaseNotes({ title, entries }: { title?: string; entries: VersionNotes[] }) {
   return (
     <article className="mo-editor-note-article">
-      {title && <h2 className="mo-type-headline-small">{title}</h2>}
+      {title && <h2 className="mo-typescale-headline-small">{title}</h2>}
       {entries.map((entry, i) => (
         <VersionEntry key={entry.version} entry={entry} photo={entry.edition?.line !== entries[i - 1]?.edition?.line} first={i === 0} />
       ))}

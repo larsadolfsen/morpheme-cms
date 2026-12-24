@@ -153,7 +153,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
         </ArrowLink>
       )}
       <div>
-        <p className="mo-type-title-small">{t.apps.used}</p>
+        <p className="mo-typescale-title-small">{t.apps.used}</p>
         {open.uses.length ? (
           <ul className={listClass}>
             {open.uses.map((u) => (
