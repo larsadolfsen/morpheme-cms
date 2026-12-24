@@ -30,7 +30,7 @@ A page's blocks, the header, the menu, the supporting pane, and the footer are s
 | Part | Stored as | Shown by |
 | :--- | :--- | :--- |
 | Top bar | The header | [App bar](../../../components/app-bar/overview.md) |
-| Leading rail | The `menu` global | [Navigation rail](../../../components/navigation-rail/overview.md) |
+| Leading rail | A menu | [Navigation rail](../../../components/navigation-rail/overview.md) |
 | Primary pane | The page's `text` and its blocks | Each block's component |
 | Supporting pane | The `supportingPane` global, on a [layout](../../../develop/content-types.md#layouts) with `supportingPane: true` | [Side sheet](../../../components/side-sheet/overview.md) |
 | End of the page | The `footer` global | [Footer](../../../components/footer/overview.md) |

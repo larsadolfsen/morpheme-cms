@@ -74,4 +74,4 @@ None.
 
 ## Open questions
 
-None.
+- What does a bar that reads a menu's top-level items do with an item that has no link, and does it show `open_in_new` for one that opens in a new tab?

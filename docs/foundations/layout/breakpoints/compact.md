@@ -25,12 +25,13 @@ Compact layouts must change to a larger one on the fly when a foldable unfolds, 
 
 ## Example
 
-A menu whose modal rail opens from the right on a compact window:
+A header whose menu opens from the right on a compact window:
 
 ```json
 {
-  "@type": "SiteNavigationElement",
-  "@id": "menu",
+  "@type": "WPHeader",
+  "@id": "h4m7",
+  "source": { "@id": "k7d2" },
   "openFrom": "Right"
 }
 ```

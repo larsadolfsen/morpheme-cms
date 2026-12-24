@@ -26,12 +26,9 @@ export function criticalInlineProblems(dist) {
         problems.push(`${page}: no critical CSS (<style data-critical>).`);
       continue;
     }
-    for (const [, href] of html.matchAll(/<link\b[^>]*data-mo-css[^>]*href="([^"]+)"/g)) {
-      const sheet = join(dist, href.replace(/^\//, ''));
-      try {
-        if (Buffer.byteLength(critical) >= statSync(sheet).size) problems.push(`${page}: the critical CSS is the whole sheet (${href}).`);
-      } catch {}
-    }
+    const sheets = [...html.matchAll(/<link\b[^>]*href="([^"?]+)[^>]*data-mo-css/g)].map(([, href]) => join(dist, href));
+    if (sheets.length && Buffer.byteLength(critical) >= sheets.reduce((sum, sheet) => sum + statSync(sheet).size, 0))
+      problems.push(`${page}: the critical CSS is the whole sheet.`);
   }
   return problems;
 }

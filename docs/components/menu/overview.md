@@ -3,7 +3,8 @@
 A menu opens a short list of pages or actions next to the thing that opened it
 
 - Use a menu for a short list of choices that belong to one button
-- On the site, a menu shows a page's sub-pages in the header, from a [Menu](../../develop/blocks/menu/overview.md) block with drop-downs on
+- On the site, a menu shows a page's sub-pages in the header, from a [Menu](../../develop/blocks/menu/overview.md) block with drop-downs on, or from a tab whose item has no link
+- A link that opens in a new tab has the `open_in_new` icon after its label
 - In the editor, menus hold the actions of a row or a block, and the choices of a text field
 - A menu opens on hover and with the button beside the item
 - A [text field menu](text-field-menu.md) opens a menu of choices from a field
@@ -22,6 +23,7 @@ A menu opens a short list of pages or actions next to the thing that opened it
 | Button | The button that opens and closes the menu |
 | Container | The surface that holds the items |
 | Item | A link or an action, with a label |
+| Trailing icon | `open_in_new`, on a link that opens in a new tab |
 | Submenu | A menu inside an item |
 | Panel | A wide menu under a header link, with a column for each sub-page that has pages of its own. See [Nesting and tabs](../navigation-rail/overview.md#nesting-and-tabs) |
 

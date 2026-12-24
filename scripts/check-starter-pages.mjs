@@ -72,6 +72,7 @@ export async function checkStarterPages(site, directory) {
     if (!policy.includes("default-src 'self'") || !scriptHashes(raw).every((hash) => policy.includes(hash)))
       problems.push('/from-database/ has no Content-Security-Policy that allows its own scripts');
     if (raw.includes('::block')) problems.push('/from-database/ shows a block line as text');
+    if (!raw.includes('<style data-critical>')) problems.push('/from-database/ has no critical CSS of its own');
     const css = join(site, 'dist', '_astro');
     const built = readdirSync(css)
       .filter((file) => file.endsWith('.css'))

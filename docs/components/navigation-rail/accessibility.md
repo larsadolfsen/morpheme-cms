@@ -43,7 +43,7 @@ Contrast and focus indicators are covered by [Accessibility](../../foundations/a
 
 ## What's missing
 
-None.
+- How a destination that opens in a new tab says so to a screen reader
 
 ## Open questions
 
