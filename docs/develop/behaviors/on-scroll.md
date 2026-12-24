@@ -13,7 +13,7 @@ At the top of the page the bar has no `data-stuck` attribute and sits flat on th
 ## Takeaways
 
 - A behavior with no look of its own: the on-scroll color, line, and elevation are the app bar's tokens
-- It folds a medium or large flexible app bar to the height of a small app bar as the page scrolls
+- It folds a medium or large flexible app bar to the height of a small app bar as the page scrolls, in step with the scroll
 - The same code runs in a site's header and in the editor's app bar
 - The bar gets `data-stuck` when the page has scrolled and the bar is held at its place at the top, and loses it when the bar leaves that place
 - A bar that is not sticky has nothing scrolling under it, so it never gets `data-stuck`
@@ -34,10 +34,13 @@ At the top of the page the bar has no `data-stuck` attribute and sits flat on th
 A medium or large flexible app bar folds to the height of a small app bar while the page scrolls:
 
 1. The bar sticks
-2. Once the page has scrolled on by the height the bar is about to lose, the behavior sets `data-collapsed` and adds that height to the bar's end margin, so the page keeps its height and the content doesn't jump
-3. The bar stays folded until the page is back where the bar started to stick, which for a bar at the top of the page is the top. Then both are removed
+2. As the page scrolls on, the bar shrinks by the same distance, and the content follows it without jumping. The center fades and slides up under the sides
+3. Once the page has scrolled by the height the bar loses, the behavior sets `data-collapsed`, and the center shows between the sides
+4. On the way back up, the bar grows again over the same distance, and is at its full height where it started to stick, which for a bar at the top of the page is the top
 
-A change of the window's width unfolds the bar and measures it again. The bar changes size at once, without animation. A bar that is collapsed from the start keeps its `data-collapsed`.
+The shrinking is a [scroll-driven animation](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations) on the page's scroll. In a browser without it, or when the reader asks for reduced motion, the bar changes size at once when `data-collapsed` is set, and stays folded until the page is back where the bar started to stick.
+
+A change of the window's width unfolds the bar and measures it again. A bar that is collapsed from the start keeps its `data-collapsed`.
 
 ## Stacking
 

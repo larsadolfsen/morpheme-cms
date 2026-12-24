@@ -2,5 +2,5 @@
   "id": "app-bar-folding",
   "kind": "line",
   "mark": "improvement",
-  "text": "A medium or large app bar that stays at the top now shrinks to the height of a small one while you scroll down"
+  "text": "A medium or large app bar that stays at the top now shrinks smoothly to the height of a small one as you scroll down"
 }
