@@ -48,14 +48,14 @@ See [Backups](backups.md).
 
 | File | Becomes |
 | :--- | :--- |
-| `menu.json`, `mobile-menu.json` | The `menu` and `mobile-menu` globals. Each item is a `SiteNavigationElement` with `about` set to the `@id` of the page at its address, and `name` only when its label isn't the page's name. A child is in the item's `hasPart`. An address outside the site is `url`. A mobile menu item must be a page of the site |
-| `footer.json` | The `footer` global: `text` is its text, then the links' heading as a Markdown heading, then a [List](../components/list/data.md) block with the links, placed by `::block{#id}` like on a page |
+| `menu.json`, `mobile-menu.json` | The `menu` and `mobile-menu` globals. Each item is a `SiteNavigationElement` with `about` set to the `@id` of the page at its address, and `name` only when its label isn't the page's name. A child is in the item's `hasPart`. An address outside the site is `url`, and so is the address of a page that isn't in the database yet. A mobile menu item must be a page of the site |
+| `footer.json` | The `footer` global: `text` is its text, and each block in it is a row of its own, placed by `::block{#id}` like on a page |
 | `header.json` | The site's default header, with one small app bar, and `readingProgress` |
 | `contact.json`, `social.json` | The `organization` row: `name`, `telephone`, `email`, `address` (a leading number in the city is the `postalCode`), and `sameAs` from the profiles |
-| `theme.json` and `colors.json` | The `site` row: `theme`, `activeColorScheme` (a reference to the scheme below), `name` from the business's name, and `publisher`. The row keeps its other fields |
+| `theme.json` and `colors.json` | The `site` row: `theme`, `activeColorScheme` (a reference to the scheme below), `name` from the business's name, `alternativeHeadline` from the contact's `role`, and `publisher`. The row keeps its other fields |
 | `colors.json` | A `ColorScheme` row that `activeColorScheme` points to: `colorSource`, `variant`, `harmony`, `secondary`, and `tertiary` from `dynamic`, and the saved roles in `colors` |
 
-- **Left out:** `enabled` of the main menu, the footer's contact heading, the header's button, the contact's `role` and `cvr`, the share settings, and in `colors.json` the `contrast`, which is the visitor's setting. The site's language and address are in `src/site/config.ts`, not in a data file, so the site row doesn't get them
+- **Left out:** `enabled` of the main menu, the header's button, the contact's `cvr`, the share settings, and in `colors.json` the `contrast`, which is the visitor's setting. The site's language and address are in `src/site/config.ts`, not in a data file, so the site row doesn't get them
 
 ### Check
 
