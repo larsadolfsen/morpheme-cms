@@ -50,11 +50,12 @@ export const reading =
 /** The footer's Markdown: the database's on a site that keeps its content there, else `src/data/footer.json`'s. */
 export const footerText = (): Promise<string> =>
   once('footer', async () => {
-    const held = await footerFromRows(async (id) => {
+    const get = async (id: string) => {
       const found = (await reading?.get(VISITOR, { id })) as GatewayResult | undefined;
       if (found && !found.ok) throw new Error(found.error.message);
       return found?.value;
-    });
+    };
+    const held = await footerFromRows(get, { drawn: true });
     return held.text ?? footer.text ?? '';
   });
 

@@ -127,7 +127,7 @@ export async function handleContent(
   const may = await mayEdit(request);
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
-  if (route === 'save') await setUpContent(env);
+  await setUpContent(env);
   if (!gateway) {
     if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
@@ -198,7 +198,12 @@ async function save({ changes, message }, pages, router, globals) {
         }
         const value = global.parse(change.content);
         if (!value) throw new PageFileError('refused', global.incomplete);
-        saved[change.path] = await globals[change.path].save(value, change.oid);
+        try {
+          saved[change.path] = await globals[change.path].save(value, change.oid);
+        } catch (e) {
+          if (e instanceof PageFileError && e.code === 'git') files.push(change);
+          else throw e;
+        }
         continue;
       }
       const known = pages ? await pages.has(change.path) : false;

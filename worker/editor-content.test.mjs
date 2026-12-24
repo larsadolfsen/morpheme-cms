@@ -94,7 +94,6 @@ describe('/api/content', () => {
     const { env, db, ask, otherIsolate } = filled();
     const path = 'src/data/footer.json';
     const live = () => JSON.parse(db.prepare("SELECT published FROM rows WHERE id = 'footer'").get().published).text;
-    await setUpContent(env);
     const [file] = (await ask('get', { paths: [path] })).files;
     const before = live();
     assert.match(before, /::block\{#/);
@@ -103,6 +102,11 @@ describe('/api/content', () => {
     assert.equal(answer.saved[path], (await ask('get', { paths: [path] })).files[0].oid);
     await otherIsolate();
     assert.equal(live(), before.replace('## Explore', '## Look around'));
+    db.exec("UPDATE rows SET data = json_remove(data, '$.text'), published = json_remove(published, '$.text') WHERE id = 'footer'");
+    const unknown = await ask('save', {
+      changes: [{ path, content: JSON.stringify({ text: '<div data-block="map"></div>' }), oid: null }],
+    });
+    assert.deepEqual(unknown.git, [path]);
     db.exec(
       "UPDATE rows SET status = 'Archived', data = json_set(json_remove(data, '$.text'), '$.creativeWorkStatus', 'Archived'), published = json_remove(published, '$.text') WHERE id = 'footer'",
     );
