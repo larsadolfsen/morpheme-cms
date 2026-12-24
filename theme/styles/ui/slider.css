@@ -25,7 +25,7 @@
     --mo-comp-slider-stop-size, --mo-comp-slider-inactive-stop-indicator-container-color, --mo-comp-slider-active-stop-indicator-container-color   the stops, on the inactive and the active track
     --mo-comp-slider-value-indicator-container-color, --mo-comp-slider-value-indicator-label-label-text-color, --mo-comp-slider-value-radius   the value's label
     --mo-comp-slider-value-room   the room over a slider whose values are always shown, for their labels
-    --mo-comp-slider-label-weight, --mo-comp-slider-disabled-active-track-opacity   the name, and a slider that cannot be moved
+    --mo-comp-slider-disabled-active-track-opacity   a slider that cannot be moved
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
   the same property on these parts at the same specificity, so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md).
 */
@@ -40,7 +40,7 @@
     min-width: 0;
   }
   .mo-slider__label {
-    font-weight: var(--mo-comp-slider-label-weight, 500);
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
   }
   .mo-slider__control {
     position: relative;

@@ -6,7 +6,7 @@
   is wrong (the <input> aria-invalid, and the line under it saying what is wrong).
     --mo-comp-checkbox-container-size, --mo-comp-checkbox-offset, --mo-comp-checkbox-gap, --mo-comp-checkbox-color   the box, how far down beside the name it
       stands, the room before the name, and its colour ticked
-    --mo-comp-checkbox-label-weight, --mo-comp-checkbox-supporting-color   the name and the line under it
+    --mo-comp-checkbox-supporting-color   the line under the name
     --mo-comp-checkbox-error   a wrong one's box, the ring round it and the line under it (else the text field's error)
   Moved here from ui.css with its rules unchanged and in their order, in the same layer. Unlike the other parts it is imported by base.css BEFORE ui.css:
   the list's selection box (theme/ui/List.tsx) is a .mo-checkbox and a .mo-list__item-select-box, and the list's rules, still in ui.css, set display and
@@ -65,7 +65,7 @@
   }
   .mo-checkbox__label {
     display: block;
-    font-weight: var(--mo-comp-checkbox-label-weight, 500);
+    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
   }
   .mo-checkbox__supporting {
     display: block;

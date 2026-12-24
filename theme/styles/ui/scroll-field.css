@@ -54,10 +54,10 @@
   }
   .mo-scroll-field__item[data-selected] {
     color: var(--mo-comp-scroll-field-item-selected-color, var(--mo-sys-color-on-surface));
-    font-size: var(--mo-sys-typescale-display-large-size);
-    line-height: var(--mo-sys-typescale-display-large-line-height);
-    font-weight: var(--mo-comp-scroll-field-item-selected-label-text-weight, 500);
-    letter-spacing: var(--mo-sys-typescale-display-large-tracking);
+    font-size: var(--mo-sys-typescale-emphasized-display-large-size);
+    line-height: var(--mo-sys-typescale-emphasized-display-large-line-height);
+    font-weight: var(--mo-sys-typescale-emphasized-display-large-weight);
+    letter-spacing: var(--mo-sys-typescale-emphasized-display-large-tracking);
   }
   @media (prefers-reduced-motion: no-preference) {
     .mo-scroll-field__item {

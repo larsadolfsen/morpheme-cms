@@ -28,36 +28,5 @@
     "--mo-comp-theme-logo-name-weight: 500",
     "--mo-comp-theme-title-leading: var(--mo-sys-typescale-display-small-line-height)",
     "--mo-comp-theme-title-leading: var(--mo-sys-typescale-display-medium-line-height)"
-  ],
-  "theme/styles/tokens/material/comp/radio.css": ["--mo-comp-radio-group-label-weight: 500"],
-  "theme/styles/tokens/material/comp/scroll-field.css": ["--mo-comp-scroll-field-item-selected-label-text-weight: 500"],
-  "theme/styles/tokens/material/comp/setting.css": ["--mo-comp-setting-row-label-weight: var(--mo-sys-typescale-body-large-weight)"],
-  "theme/styles/ui/checkbox.css": ["font-weight: var(--mo-comp-checkbox-label-weight, 500)"],
-  "theme/styles/ui/pickers.css": [
-    "font-size: var(--mo-comp-date-picker-headline-size, var(--mo-sys-typescale-headline-large-size))",
-    "font-weight: var(--mo-comp-date-picker-headline-weight, var(--mo-sys-typescale-headline-large-weight))",
-    "font-size: calc(var(--mo-comp-date-picker-headline-size, var(--mo-sys-typescale-headline-large-size)) * 0.75)",
-    "font-weight: 600",
-    "font-size: var(--mo-comp-time-picker-box-font-size, var(--mo-sys-typescale-display-large-size))",
-    "line-height: 1",
-    "font-size: var(--mo-comp-time-picker-box-font-size, var(--mo-sys-typescale-display-large-size))",
-    "font-weight: var(--mo-comp-time-picker-box-weight, var(--mo-sys-typescale-display-large-weight))",
-    "line-height: 1",
-    "line-height: 1"
-  ],
-  "theme/styles/ui/radio-button.css": [
-    "font-weight: var(--mo-comp-radio-button-label-weight, 500)",
-    "font-weight: var(--mo-comp-radio-group-label-weight, 600)"
-  ],
-  "theme/styles/ui/scroll-field.css": ["font-weight: var(--mo-comp-scroll-field-item-selected-label-text-weight, 500)"],
-  "theme/styles/ui/search.css": [
-    "font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size))",
-    "font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size))"
-  ],
-  "theme/styles/ui/slider.css": ["font-weight: var(--mo-comp-slider-label-weight, 500)"],
-  "theme/styles/ui/switch.css": ["font-weight: var(--mo-comp-setting-row-label-weight, var(--mo-comp-switch-label-weight, 500))"],
-  "theme/styles/ui/text-field.css": [
-    "font-size: var(--mo-comp-text-field-font-size, var(--mo-sys-typescale-body-large-size))",
-    "line-height: 1.25"
   ]
 }
