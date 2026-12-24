@@ -24,7 +24,7 @@ describe('/api/content', () => {
   const site = async (published = []) => {
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
-    const gateway = gatewayStorage(storage, { onPublished: async (ids) => void published.push(...ids) });
+    const gateway = gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) });
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-content-'));
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
