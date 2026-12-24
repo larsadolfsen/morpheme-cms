@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { relative, sep } from 'node:path';
 import { chromium } from 'playwright';
+import { listOf, scriptsOf, scriptStates } from '../lib/criticalExtract.mjs';
 import { serveBuilt } from './built-site.mjs';
+import { htmlFiles } from './critical-inline.mjs';
 
-export const BOX_PAGES = ['/', '/contact/', '/blocks/carousel/', '/blocks/tables/', '/blocks/section-colours/'];
+const AT_ONCE = 4;
 export const BOX_SCREENS = [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
@@ -57,6 +61,47 @@ const elementsOf = (page, properties) =>
     return out;
   }, properties);
 
+const STYLE_SELECTORS = () => {
+  const found = [];
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) found.push(rule.selectorText);
+      else if (rule.cssRules) walk(rule.cssRules);
+    }
+  };
+  walk(document.querySelector('style[data-critical]').sheet.cssRules);
+  return found;
+};
+
+const UNSHOWN = 'last-child|last-of-type|only-child|only-of-type|popover-open|modal|open|placeholder-shown|visited|target';
+
+/** The selectors of the page's inline CSS that apply to nothing on it, asked of the browser about the page as it is sent (no script
+ * ran). A selector that names a class or attribute a script sets passes, and pseudo-elements and the states markup cannot show are not asked.
+ * @param {import('playwright').Page} page @param {{ classes: string[], attributes: string[] }} set what the page's scripts set */
+async function unusedOn(page, { classes, attributes }) {
+  const scripted = [...classes.map((c) => `\\.${c}(?![\\w-])`), ...attributes.map((a) => `\\[${a}[\\]=~|^$*]`)];
+  const bySomeScript = scripted.length ? new RegExp(scripted.join('|')) : /(?!)/;
+  const unasked = new RegExp(
+    [
+      `:not\\(:(${UNSHOWN})\\)`,
+      '::[\\w-]+(\\((?:[^()]|\\([^()]*\\))*\\))?',
+      `:(${UNSHOWN}|before|after|first-line|first-letter|host|-moz-[\\w-]+)(?![\\w-])`,
+      ':(dir|active-view-transition-type|nth-last-child|nth-last-of-type)\\([^)]*\\)',
+      ...(attributes.includes('checked') ? [':checked(?![\\w-])'] : []),
+      ...(attributes.includes('disabled') ? [':(disabled|enabled)(?![\\w-])'] : []),
+    ].join('|'),
+    'g',
+  );
+  const asked = (await page.evaluate(STYLE_SELECTORS))
+    .flatMap(listOf)
+    .filter((selector) => !bySomeScript.test(selector) && !/^(:root|html)(\[data-|:not\()/.test(selector))
+    .map((selector) => ({
+      selector,
+      query: selector.replace(unasked, (...found) => (/(^|[\s>+~(,])$/.test(selector.slice(0, found.at(-2))) ? '*' : '')),
+    }));
+  return page.evaluate((asked) => asked.filter(({ query }) => !document.querySelector(query)).map(({ selector }) => selector), asked);
+}
+
 /** @param {import('playwright').Browser} browser @param {string} site @param {string} path @param {{ width: number, height: number }} screen @param {'light'|'dark'} scheme @param {boolean} full */
 async function snapshot(browser, site, path, screen, scheme, full) {
   const context = await browser.newContext({ viewport: screen, colorScheme: scheme });
@@ -67,6 +112,18 @@ async function snapshot(browser, site, path, screen, scheme, full) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(600);
     return await elementsOf(page, STYLE_PROPERTIES);
+  } finally {
+    await context.close();
+  }
+}
+
+/** @param {import('playwright').Browser} browser @param {string} address @param {{ classes: string[], attributes: string[] }} set */
+async function unusedSelectors(browser, address, set) {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(address, { waitUntil: 'load' });
+    return await unusedOn(page, set);
   } finally {
     await context.close();
   }
@@ -93,27 +150,50 @@ export function compareSnapshots(first, full) {
   });
 }
 
-/** The elements of the first viewport whose box or look changes when the full sheet applies.
- * @param {string} dist a built site @returns {Promise<string[]>} one line per page and width with the first elements that changed */
+/** What is wrong with the critical CSS of every page of a built site, in a browser: an element of the first viewport whose box or
+ * look changes when the full sheet applies (CSS is missing), and a selector that applies to nothing on its page (CSS too much).
+ * @param {string} dist a built site @returns {Promise<string[]>} one line per page and problem */
 export async function criticalBoxProblems(dist) {
+  const files = new Map();
+  const pages = htmlFiles(dist).flatMap((file) => {
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('<style data-critical>')) return [];
+    const { classes, attributes } = scriptStates(scriptsOf(html, dist, files));
+    const path = `/${relative(dist, file).split(sep).join('/')}`.replace(/index\.html$/, '');
+    return [{ path, set: { classes: [...classes], attributes: [...attributes] } }];
+  });
   const { server, site } = await serveBuilt(dist);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const problems = [];
+  const jobs = pages.flatMap(({ path, set }) => [
+    async () => {
+      const unused = await unusedSelectors(browser, site + path, set);
+      if (unused.length)
+        problems.push(
+          `${path}: ${unused.length} selectors of the critical CSS apply to nothing on the page, e.g. ${unused.slice(0, 4).join(' | ')}`,
+        );
+    },
+    ...BOX_SCREENS.flatMap((screen) =>
+      BOX_SCHEMES.map((scheme) => async () => {
+        const first = await snapshot(browser, site, path, screen, scheme, false);
+        const full = await snapshot(browser, site, path, screen, scheme, true);
+        const moved = compareSnapshots(first, full);
+        if (moved.length)
+          problems.push(
+            `${path} at ${screen.width} (${scheme}): ${moved.length} differences between the critical CSS alone and the full sheet, e.g. ${moved.slice(0, 4).join('; ')}`,
+          );
+      }),
+    ),
+  ]);
   try {
-    for (const path of BOX_PAGES)
-      for (const screen of BOX_SCREENS)
-        for (const scheme of BOX_SCHEMES) {
-          const first = await snapshot(browser, site, path, screen, scheme, false);
-          const full = await snapshot(browser, site, path, screen, scheme, true);
-          const moved = compareSnapshots(first, full);
-          if (moved.length)
-            problems.push(
-              `${path} at ${screen.width} (${scheme}): ${moved.length} differences between the critical CSS alone and the full sheet, e.g. ${moved.slice(0, 4).join('; ')}`,
-            );
-        }
+    let next = 0;
+    const work = async () => {
+      for (let job; (job = jobs[next++]);) await job();
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, work));
   } finally {
     await browser.close();
     server.close();
   }
-  return problems;
+  return problems.sort();
 }
