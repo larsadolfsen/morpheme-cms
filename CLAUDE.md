@@ -107,7 +107,7 @@ Every decision follows the source for its area below. A deviation from a source 
 - The description follows `.github/pull_request_template.md`: the four headings **What changed**, **Why**, **How to test** (numbered steps on the Preview) and **Not tested**, and the ticked checklist.
 - Before you merge a code pull request, run `/code-review` and `/simplify` on it and fix what they find. File-split pull requests stay pure moves: no optimisation until all splits are done.
 - Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Merging into a feature branch needs no approval from me. Then tell me what merged.
-- A pull request that changes a locked file (`scripts/allowed.mjs`, the two `*.known.json` lists, the type scale and name checks, `.github/workflows/locked-files.yml`, and the working rules above) waits for my approval of the `locked-files` environment in GitHub. Never merge one before I have approved it.
+- A pull request that changes a locked file (`scripts/allowed.mjs`, `scripts/names.known.json`, the type scale and name checks, `.github/workflows/locked-files.yml`, and the working rules above) waits for my approval of the `locked-files` environment in GitHub. Never merge one before I have approved it.
 - Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask (skill `release`).
 
 ## Order of work
