@@ -127,8 +127,12 @@ export async function handleContent(
     if (route === 'list') return json({ ...(await listed()), archived: await pages.archived() });
     if (route === 'get') {
       const paths = Array.isArray(body.paths) ? body.paths : [];
-      const held = paths.includes(config.colors) ? await colorsHeld() : [];
-      return json({ files: [...(await pages.get(paths.filter(isPageFilePath))), ...held] });
+      const pagePaths = paths.filter(isPageFilePath);
+      const [files, held] = await Promise.all([
+        pagePaths.length ? pages.get(pagePaths) : [],
+        paths.includes(config.colors) ? colorsHeld() : [],
+      ]);
+      return json({ files: [...files, ...held] });
     }
     if (route === 'save') return await save(body, pages, router, colors);
     if (route === 'history') return await history(body, pages);

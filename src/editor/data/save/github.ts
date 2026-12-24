@@ -237,7 +237,7 @@ export type Saved = { commit: string; blobs: Record<string, string> };
 
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
   const held = changes.filter(
-    (c) => inDatabase(c.path) && (isPageFilePath(c.path) || hasDatabase()) && (c.content === null || typeof c.content === 'string'),
+    (c) => (isPageFilePath(c.path) || (c.path === config.colors && hasDatabase())) && (c.content === null || typeof c.content === 'string'),
   );
   const answer = held.length
     ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {

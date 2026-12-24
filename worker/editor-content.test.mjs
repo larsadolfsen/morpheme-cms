@@ -76,6 +76,7 @@ describe('/api/content', () => {
     colors.light.primary = '#7a0000';
     const answer = await ask('save', { changes: [{ path: file.path, content: JSON.stringify(colors), oid: file.oid }] });
     assert.deepEqual(answer.git, []);
+    assert.equal(answer.saved[file.path], (await ask('get', { paths: [file.path] })).files[0].oid);
     await otherIsolate();
     assert.equal(live(), '#7a0000');
     db.exec(
