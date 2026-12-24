@@ -3,8 +3,7 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
-import { criticalBoxProblems } from './critical-boxes.mjs';
-import { criticalInlineProblems } from './critical-inline.mjs';
+import { criticalProblems } from './critical-boxes.mjs';
 import { demoSite } from './demo-site.mjs';
 import {
   demoBlockPages,
@@ -43,10 +42,8 @@ try {
   const critical = /<style data-critical>([\s\S]*?)<\/style>/.exec(home)?.[1];
   if (!critical) throw new Error('The built home page has no critical CSS (<style data-critical>).');
   if (!critical.includes('@font-face')) throw new Error("The home page's critical CSS has no @font-face.");
-  const notInline = criticalInlineProblems(join(dir, 'dist'));
-  if (notInline.length) throw new Error(notInline.join('\n'));
-  const moved = await criticalBoxProblems(join(dir, 'dist'));
-  if (moved.length) throw new Error(moved.join('\n'));
+  const wrong = await criticalProblems(join(dir, 'dist'));
+  if (wrong.length) throw new Error(wrong.join('\n'));
   console.log('\nThe demo works with the CMS.');
 } catch (error) {
   if (error?.message) console.error(error.message);

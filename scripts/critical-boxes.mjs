@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { relative, sep } from 'node:path';
+import { relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { builtFile } from '../lib/criticalBuild.mjs';
 import { listOf, scriptsOf, scriptStates } from '../lib/criticalExtract.mjs';
 import { serveBuilt } from './built-site.mjs';
-import { htmlFiles } from './critical-inline.mjs';
+import { criticalInlineProblems, htmlFiles } from './critical-inline.mjs';
 
 const AT_ONCE = 4;
 export const BOX_SCREENS = [
@@ -199,4 +200,17 @@ export async function criticalBoxProblems(dist) {
     server.close();
   }
   return problems.sort();
+}
+
+/** What is wrong with the critical CSS of a built site: the pages without it, else what the browser finds. @param {string} dist */
+export async function criticalProblems(dist) {
+  const notInline = criticalInlineProblems(dist);
+  return notInline.length ? notInline : criticalBoxProblems(dist);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const dist = resolve(process.argv[2] ?? 'dist');
+  const problems = await criticalProblems(dist);
+  if (problems.length) throw new Error(problems.join('\n'));
+  console.log(`The critical CSS of the pages in ${dist} holds.`);
 }

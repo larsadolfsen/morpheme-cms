@@ -74,7 +74,7 @@
     "check:fast": "node scripts/check-fast.mjs",
     "check:screens": "npm run draw && npm run check:screens:shard -- 1/1 && npm run check:screens:extra",
     "check:screens:shard": "cd .morpheme/demo/site && node ../../../bin/morpheme.mjs check:screens .astro/drawn --shard",
-    "check:screens:extra": "cd .morpheme/demo/site && node ../../../scripts/check-save-twice.mjs && node ../../../scripts/check-unlisted.mjs .astro/drawn && node ../../../scripts/check-preview.mjs .astro/drawn && node ../../../scripts/check-popup-focus.mjs .astro/drawn && node ../../../scripts/check-app-kinds.mjs .astro/drawn && node ../../../scripts/check-test-page.mjs && node ../../../scripts/check-text-measure.mjs .astro/drawn && node ../../../scripts/check-scroll-back.mjs .astro/drawn",
+    "check:screens:extra": "cd .morpheme/demo/site && node ../../../scripts/check-save-twice.mjs && node ../../../scripts/check-unlisted.mjs .astro/drawn && node ../../../scripts/check-preview.mjs .astro/drawn && node ../../../scripts/check-popup-focus.mjs .astro/drawn && node ../../../scripts/check-app-kinds.mjs .astro/drawn && node ../../../scripts/check-test-page.mjs && node ../../../scripts/check-text-measure.mjs .astro/drawn && node ../../../scripts/check-scroll-back.mjs .astro/drawn && node ../../../scripts/critical-boxes.mjs .astro/drawn",
     "check:preview": "cd .morpheme/demo/site && node ../../../bin/morpheme.mjs check:preview .astro/drawn",
     "accessibility": "cd .morpheme/demo/site && node ../../../bin/morpheme.mjs accessibility",
     "check:contrast": "cd .morpheme/demo/site && node ../../../bin/morpheme.mjs check:contrast",
