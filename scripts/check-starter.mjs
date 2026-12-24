@@ -4,7 +4,6 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { criticalInlineProblems } from './critical-inline.mjs';
 import { checkStarterPages } from './check-starter-pages.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 

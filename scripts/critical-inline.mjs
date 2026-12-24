@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { DRAWN_BY_SCRIPT } from '../lib/criticalCss.mjs';
 
 /** @param {string} dir */
 export function htmlFiles(dir) {
@@ -21,15 +22,14 @@ export function criticalInlineProblems(dist) {
     const critical = /<style data-critical>([\s\S]*?)<\/style>/.exec(html)?.[1];
     const page = relative(dist, file);
     if (critical === undefined) {
-      if (/<link\b[^>]*rel="stylesheet"/i.test(html) && !/<astro-island\b[^>]*\sclient="only"/i.test(html))
+      if (/<link\b[^>]*rel="stylesheet"/i.test(html) && !DRAWN_BY_SCRIPT.test(html))
         problems.push(`${page}: no critical CSS (<style data-critical>).`);
       continue;
     }
-    const bytes = Buffer.byteLength(critical);
     for (const [, href] of html.matchAll(/<link\b[^>]*data-mo-css[^>]*href="([^"]+)"/g)) {
       const sheet = join(dist, href.replace(/^\//, ''));
       try {
-        if (bytes >= statSync(sheet).size) problems.push(`${page}: the critical CSS is the whole sheet (${href}).`);
+        if (Buffer.byteLength(critical) >= statSync(sheet).size) problems.push(`${page}: the critical CSS is the whole sheet (${href}).`);
       } catch {}
     }
   }

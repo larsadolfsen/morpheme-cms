@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 import { chromium } from 'playwright';
-import { scriptsOf, scriptStates } from '../lib/criticalExtract.mjs';
+import { listOf, scriptsOf, scriptStates } from '../lib/criticalExtract.mjs';
 import { serveBuilt } from './built-site.mjs';
 import { htmlFiles } from './critical-inline.mjs';
 
@@ -61,44 +61,46 @@ const elementsOf = (page, properties) =>
     return out;
   }, properties);
 
+const STYLE_SELECTORS = () => {
+  const found = [];
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) found.push(rule.selectorText);
+      else if (rule.cssRules) walk(rule.cssRules);
+    }
+  };
+  walk(document.querySelector('style[data-critical]').sheet.cssRules);
+  return found;
+};
+
+const UNSHOWN = 'last-child|last-of-type|only-child|only-of-type|popover-open|modal|open|placeholder-shown|visited|target';
+
 /** The selectors of the page's inline CSS that apply to nothing on it, asked of the browser about the page as it is sent (no script
  * ran). A selector that names a class or attribute a script sets passes, and pseudo-elements and the states markup cannot show are not asked.
  * @param {import('playwright').Page} page @param {{ classes: string[], attributes: string[] }} set what the page's scripts set */
-const unusedOn = (page, set) =>
-  page.evaluate(({ classes, attributes }) => {
-    const scripted = [...classes.map((c) => `\\.${c}(?![\\w-])`), ...attributes.map((a) => `\\[${a}[\\]=~|^$*]`)];
-    const bySomeScript = scripted.length ? new RegExp(scripted.join('|')) : /(?!)/;
-    const unasked =
-      /:not\(:(last-child|last-of-type|only-child|only-of-type)\)|::[\w-]+(\((?:[^()]|\([^()]*\))*\))?|:(before|after|popover-open|modal|open|placeholder-shown|host|-moz-[\w-]+)(?![\w-])|:(last-child|last-of-type|only-child|only-of-type)(?![\w-])|:(dir|active-view-transition-type|nth-last-child|nth-last-of-type)\([^)]*\)/g;
-    const list = (text) => {
-      const out = [];
-      let depth = 0;
-      let at = 0;
-      for (let i = 0; i < text.length; i++) {
-        if (text[i] === '(' || text[i] === '[') depth++;
-        else if (text[i] === ')' || text[i] === ']') depth--;
-        else if (text[i] === ',' && !depth) {
-          out.push(text.slice(at, i));
-          at = i + 1;
-        }
-      }
-      return [...out, text.slice(at)].map((part) => part.trim());
-    };
-    const unused = [];
-    const walk = (rules) => {
-      for (const rule of rules) {
-        if (rule instanceof CSSStyleRule) {
-          for (const selector of list(rule.selectorText)) {
-            if (bySomeScript.test(selector) || /^(:root|html)(\[data-|:not\()/.test(selector)) continue;
-            const query = selector.replace(unasked, (...found) => (/(^|[\s>+~(,])$/.test(selector.slice(0, found.at(-2))) ? '*' : ''));
-            if (!document.querySelector(query)) unused.push(selector);
-          }
-        } else if (rule.cssRules) walk(rule.cssRules);
-      }
-    };
-    walk(document.querySelector('style[data-critical]').sheet.cssRules);
-    return unused;
-  }, set);
+async function unusedOn(page, { classes, attributes }) {
+  const scripted = [...classes.map((c) => `\\.${c}(?![\\w-])`), ...attributes.map((a) => `\\[${a}[\\]=~|^$*]`)];
+  const bySomeScript = scripted.length ? new RegExp(scripted.join('|')) : /(?!)/;
+  const unasked = new RegExp(
+    [
+      `:not\\(:(${UNSHOWN})\\)`,
+      '::[\\w-]+(\\((?:[^()]|\\([^()]*\\))*\\))?',
+      `:(${UNSHOWN}|before|after|first-line|first-letter|host|-moz-[\\w-]+)(?![\\w-])`,
+      ':(dir|active-view-transition-type|nth-last-child|nth-last-of-type)\\([^)]*\\)',
+      ...(attributes.includes('checked') ? [':checked(?![\\w-])'] : []),
+      ...(attributes.includes('disabled') ? [':(disabled|enabled)(?![\\w-])'] : []),
+    ].join('|'),
+    'g',
+  );
+  const asked = (await page.evaluate(STYLE_SELECTORS))
+    .flatMap(listOf)
+    .filter((selector) => !bySomeScript.test(selector) && !/^(:root|html)(\[data-|:not\()/.test(selector))
+    .map((selector) => ({
+      selector,
+      query: selector.replace(unasked, (...found) => (/(^|[\s>+~(,])$/.test(selector.slice(0, found.at(-2))) ? '*' : '')),
+    }));
+  return page.evaluate((asked) => asked.filter(({ query }) => !document.querySelector(query)).map(({ selector }) => selector), asked);
+}
 
 /** @param {import('playwright').Browser} browser @param {string} site @param {string} path @param {{ width: number, height: number }} screen @param {'light'|'dark'} scheme @param {boolean} full */
 async function snapshot(browser, site, path, screen, scheme, full) {
