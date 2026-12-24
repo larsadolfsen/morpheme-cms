@@ -52,7 +52,9 @@ const pagesIntegration = () => ({
       const pages = {
         ...PAGES,
         ...(componentsPath ? { [componentsPath]: 'components.astro' } : {}),
-        ...(fs.existsSync(`${ROOT}src/live.config.ts`) ? { '/[...rest]': 'database-page.astro' } : {}),
+        ...(fs.existsSync(`${ROOT}src/live.config.ts`)
+          ? { '/[...rest]': 'database-page.astro', '/search-files.json': 'search.json.js', '/search.json': 'database-search.json.js' }
+          : {}),
       };
       for (const [pattern, file] of Object.entries(pages))
         injectRoute({ pattern, entrypoint: fileURLToPath(new URL(`pages/${file}`, import.meta.url)) });

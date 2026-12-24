@@ -97,6 +97,7 @@ export function Svg({
       fallback={found.fallback}
       pending={found.pending}
       missing={found.file || found.pending ? undefined : name}
+      weight={weight}
       size={size}
       className={className}
       label={label}
@@ -147,6 +148,7 @@ function Drawn({
   fallback,
   pending,
   missing,
+  weight,
   size,
   className,
   label,
@@ -156,6 +158,7 @@ function Drawn({
   fallback?: string;
   pending?: boolean;
   missing?: string;
+  weight?: 'fill';
   size: number;
   className?: string;
   label?: string;
@@ -170,7 +173,7 @@ function Drawn({
       height={size}
       fill="currentColor"
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
-      {...(parts || pending ? {} : { 'data-icon-missing': missing ?? '' })}
+      {...(parts || pending ? {} : { 'data-icon-missing': missing ?? '', 'data-icon-weight': weight })}
       {...(parts && fallback !== undefined ? { 'data-icon-fallback': fallback } : {})}
       {...(iconColor ? { 'data-icon-color': iconColor } : {})}
       suppressHydrationWarning={pending}
