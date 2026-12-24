@@ -36,5 +36,4 @@
   --mo-comp-menu-item-hover-text: var(--mo-sys-color-on-surface);
   --mo-comp-menus-standard-menu-item-selected-container-color: var(--mo-sys-color-tertiary-container);
   --mo-comp-menus-standard-menu-item-selected-label-text-color: var(--mo-sys-color-on-tertiary-container);
-  --mo-comp-menu-item-selected-weight: var(--mo-sys-typescale-label-large-weight);
 }

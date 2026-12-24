@@ -120,7 +120,7 @@ export function resolve(m) {
       ['primary-container', 'secondary-container', 'tertiary-container', 'primary', 'secondary', 'tertiary', 'surface'].find((x) =>
         has(m, `mo-is-${x}`),
       ) ?? 'primary-container';
-    const ours = pick(m, 'mo-is-', ['small', 'medium', 'large'], 'baseline');
+    const ours = pick(m, 'mo-is-', ['small', 'medium', 'large'], m.root === 'mo-fab' ? 'baseline' : 'small');
     const base = m.root === 'mo-fab' ? 'md.comp.fab' : 'md.comp.extended-fab';
     return {
       family: m.root === 'mo-fab' ? 'fab' : 'extended-fab',

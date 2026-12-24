@@ -22,11 +22,10 @@
     --mo-comp-navigation-drawer-shadow (the modal one: level 2, the lift shadow), --mo-comp-navigation-drawer-scrim-color, --mo-comp-navigation-drawer-inset (12dp each side, from
     the edges to the items), --mo-comp-navigation-drawer-padding (all of it, with room for the home indicator),
     --mo-comp-navigation-drawer-section-gap (8dp around the divider), --mo-comp-navigation-drawer-section-label-text
-    --mo-comp-navigation-drawer-item-height (56dp), -padding (16dp start and end), -gap (12dp), -radius (full), -font-size,
-    -line-height, -letter-spacing, -weight (label large), -text (on surface variant), -hover and -pressed (state
-    layers), -active-surface (secondary container), -active-text (on secondary container), -active-weight (700)
+    --mo-comp-navigation-drawer-item-height (56dp), -padding (16dp start and end), -gap (12dp), -radius (full), -text (on surface variant), -hover and -pressed (state
+    layers), -active-surface (secondary container), -active-text (on secondary container)
     --mo-comp-navigation-drawer-row-gap, --mo-comp-navigation-drawer-toggle-size, --mo-comp-navigation-drawer-toggle-hover
-    --mo-comp-navigation-drawer-subitem-indent, -line, -padding, -font-size, -text, -active-text
+    --mo-comp-navigation-drawer-subitem-indent, -line, -padding, -text, -active-text
   Moved here from ui.css with its rules unchanged and in their order, in the same layer, imported by base.css right after ui.css (docs/superpowers/plans/2026-11-16-css-split.md).
 */
 @layer components {
@@ -112,10 +111,10 @@
     padding: var(--mo-comp-navigation-drawer-item-padding, 0 1rem);
     color: var(--mo-comp-navigation-drawer-item-text, var(--mo-comp-block-muted));
     text-decoration: none;
-    font-size: var(--mo-comp-navigation-drawer-item-font-size, var(--mo-sys-typescale-label-large-size));
-    line-height: var(--mo-comp-navigation-drawer-item-line-height, var(--mo-sys-typescale-label-large-line-height));
-    letter-spacing: var(--mo-comp-navigation-drawer-item-letter-spacing, var(--mo-sys-typescale-label-large-tracking));
-    font-weight: var(--mo-comp-navigation-drawer-item-weight, var(--mo-sys-typescale-label-large-weight));
+    font-size: var(--mo-sys-typescale-label-large-size);
+    line-height: var(--mo-sys-typescale-label-large-line-height);
+    letter-spacing: var(--mo-sys-typescale-label-large-tracking);
+    font-weight: var(--mo-sys-typescale-label-large-weight);
     transition:
       background-color var(--mo-sys-motion-spring-fast-effects),
       color var(--mo-sys-motion-spring-fast-effects);
@@ -307,7 +306,7 @@
   .mo-navigation-drawer__item[data-active] {
     background: var(--mo-comp-navigation-drawer-item-active-surface, var(--mo-sys-color-secondary-container));
     color: var(--mo-comp-navigation-drawer-item-active-text, var(--mo-sys-color-on-secondary-container));
-    font-weight: var(--mo-comp-navigation-drawer-item-active-weight, 700);
+    font-weight: var(--mo-sys-typescale-emphasized-label-large-weight);
   }
   .mo-navigation-drawer__item[data-active]:hover {
     background: color-mix(
@@ -440,15 +439,13 @@
     border-left: 1px solid var(--mo-comp-navigation-drawer-subitem-line, var(--mo-comp-block-line));
     padding: var(--mo-comp-navigation-drawer-subitem-padding, 0.625rem 0.75rem 0.625rem 1rem);
     color: var(--mo-comp-navigation-drawer-subitem-text, color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent));
-    font-size: var(--mo-comp-navigation-drawer-subitem-font-size, var(--mo-sys-typescale-body-medium-size));
+    font-size: var(--mo-sys-typescale-body-medium-size);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
     transition: color var(--mo-sys-motion-spring-fast-effects);
   }
   .mo-navigation-drawer__subitem:hover,
   .mo-navigation-drawer__subitem[data-active] {
     color: var(--mo-comp-navigation-drawer-subitem-active-text, var(--mo-comp-block-accent));
-  }
-  .mo-navigation-drawer__subitem[data-active] {
-    font-weight: 500;
   }
 }

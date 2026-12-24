@@ -19,10 +19,6 @@
     --mo-comp-list-list-item-container-height, --mo-comp-list-list-item-two-line-container-height, --mo-comp-list-list-item-three-line-container-height   by its lines
     --mo-comp-list-list-item-top-space, --mo-comp-list-list-item-leading-space, --mo-comp-list-list-item-between-space
     --mo-comp-list-list-item-container-shape, --mo-comp-list-list-item-hovered-container-expressive-shape, --mo-comp-list-list-item-pressed-container-expressive-shape (also focused), --mo-comp-list-list-item-selected-container-expressive-shape
-    --mo-comp-list-item-headline-size, --mo-comp-list-item-headline-weight   the headline of every item
-    --mo-comp-list-item-headline-line-height, --mo-comp-list-item-headline-letter-spacing   the headline of every item
-    --mo-comp-list-item-supporting-size, --mo-comp-list-item-supporting-line-height, --mo-comp-list-item-overline-size,
-    --mo-comp-list-item-overline-line-height, --mo-comp-list-item-trailing-supporting-size   the other texts' size
     --mo-comp-list-item-supporting-text, --mo-comp-list-item-trailing-text, --mo-comp-list-item-overline-text   their colours
     --mo-comp-list-item-hover-surface   an item that links or is a choice, pointed at (only the state layer: its text and icons do not change)
     --mo-comp-list-item-pressed-surface (else the hover surface), --mo-comp-list-item-focus-surface (else the pressed one),
@@ -110,10 +106,7 @@
     align-self: stretch;
     align-items: center;
     /* Also beside a text that is not an item's (the editor's rows): the lines' height. */
-    max-height: var(
-      --mo-comp-list-item-first-lines,
-      calc(var(--mo-comp-list-item-headline-line-height, 1lh) + var(--mo-comp-list-item-supporting-line-height, 1lh))
-    );
+    max-height: var(--mo-comp-list-item-first-lines, 2lh);
   }
   /* An image higher than the lines stands in the middle of the item. */
   :is(.mo-list__item-leading-image, .mo-list__item-leading-video) {
@@ -128,17 +121,17 @@
     display: block;
   }
   .mo-list__item-headline {
-    font-size: var(--mo-comp-list-item-headline-size, var(--mo-sys-typescale-body-large-size));
-    font-weight: var(--mo-comp-list-item-headline-weight, var(--mo-sys-typescale-body-large-weight));
-    line-height: var(--mo-comp-list-item-headline-line-height, var(--mo-sys-typescale-body-large-line-height));
-    letter-spacing: var(--mo-comp-list-item-headline-letter-spacing, var(--mo-sys-typescale-body-large-tracking));
+    font-size: var(--mo-sys-typescale-body-large-size);
+    font-weight: var(--mo-sys-typescale-body-large-weight);
+    line-height: var(--mo-sys-typescale-body-large-line-height);
+    letter-spacing: var(--mo-sys-typescale-body-large-tracking);
     overflow-wrap: anywhere;
   }
   .mo-list__item-supporting {
     color: var(--mo-comp-list-item-supporting-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-list-item-supporting-size, var(--mo-sys-typescale-body-medium-size));
+    font-size: var(--mo-sys-typescale-body-medium-size);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-    line-height: var(--mo-comp-list-item-supporting-line-height, var(--mo-sys-typescale-body-medium-line-height));
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
     overflow-wrap: anywhere;
   }
   .mo-list__item-trailing {
@@ -202,8 +195,8 @@
   .mo-list__item-overline {
     display: block;
     color: var(--mo-comp-list-item-overline-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-list-item-overline-size, var(--mo-sys-typescale-label-small-size));
-    line-height: var(--mo-comp-list-item-overline-line-height, var(--mo-sys-typescale-label-small-line-height));
+    font-size: var(--mo-sys-typescale-label-small-size);
+    line-height: var(--mo-sys-typescale-label-small-line-height);
     font-weight: var(--mo-sys-typescale-label-small-weight);
     letter-spacing: var(--mo-sys-typescale-label-small-tracking);
   }
@@ -211,7 +204,7 @@
     display: flex;
     flex-shrink: 0;
     color: var(--mo-comp-list-item-trailing-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-list-item-trailing-supporting-size, var(--mo-sys-typescale-label-small-size));
+    font-size: var(--mo-sys-typescale-label-small-size);
     font-weight: var(--mo-sys-typescale-label-small-weight);
     line-height: var(--mo-sys-typescale-label-small-line-height);
     letter-spacing: var(--mo-sys-typescale-label-small-tracking);
@@ -383,7 +376,6 @@
        --mo-comp-list-expand-container-shape, --mo-comp-list-expand-surface, --mo-comp-list-expand-shadow   the list's container
        --mo-comp-list-expand-gap, --mo-comp-list-expand-item-surface, --mo-comp-list-expand-item-radius   items on surfaces of their own (segmented)
        --mo-comp-list-expand-padding-inline, --mo-comp-list-expand-padding-block, --mo-comp-list-expand-gap-inline   the item's padding and gap
-       --mo-comp-list-expand-headline-size, -weight, -line-height, -letter-spacing   its headline
        --mo-comp-list-expand-icon-size, --mo-comp-list-expand-icon-radius, --mo-comp-list-expand-icon-open-surface   the trailing icon
        --mo-comp-list-expand-body-padding-bottom   the room under what folds out (the item's own padding-block unless set)
        --mo-comp-list-expand-open-radius   the corners of an item while it is open (M3 prints a selected item's corners: 16dp all around) */

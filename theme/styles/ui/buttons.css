@@ -10,11 +10,10 @@
   in its kind's selected colours with its corners square (round when it is square), its icon filled
   (.mo-button__selected-icon in .mo-button__unselected-icon's place) where the site draws it filled. Pressed, the corners are
   the pressed ones, where the theme has them (else as they are).
-    --mo-comp-button-small-container-height, --mo-comp-button-small-leading-space, --mo-comp-button-small-icon-label-space, --mo-comp-button-small-container-shape-round, --mo-comp-button-font-size, --mo-comp-button-weight,
-    --mo-comp-button-letter-spacing, --mo-comp-button-small-icon-size   the small size, its label and its round corners
+    --mo-comp-button-small-container-height, --mo-comp-button-small-leading-space, --mo-comp-button-small-icon-label-space, --mo-comp-button-small-container-shape-round,
+    --mo-comp-button-small-icon-size   the small size and its round corners
     --mo-comp-button-<size>-container-height, -leading-space, -icon-size, -icon-label-space, -container-shape-square, -pressed-container-shape
-      (size: xsmall, small, medium, large, xlarge: Material 3's md.comp.button.<size>), and --mo-comp-button-<size>-label-text-size, -weight, -tracking
-      (medium, large, xlarge), -outlined-outline-width (large, xlarge)   the sizes; the square corners are also an icon button's of the size, where it has none of its own
+      (size: xsmall, small, medium, large, xlarge: Material 3's md.comp.button.<size>), and -outlined-outline-width (large, xlarge)   the sizes; the square corners are also an icon button's of the size, where it has none of its own
     --mo-comp-button-filled-container-color, -hover, -text, -shadow, -hover-shadow
     --mo-comp-button-tonal-container-color, -hover, -text, -shadow, -hover-shadow
     --mo-comp-button-elevated-surface, -text, -shadow, -hover-shadow   (the shadows: at rest, and pointed at; a theme that
@@ -63,10 +62,10 @@
     min-height: calc(var(--mo-comp-button-box) + var(--mo-sys-density) * var(--mo-sys-density-step));
     padding: 0 var(--mo-comp-button-inline);
     font-family: inherit;
-    font-weight: var(--mo-comp-button-weight, var(--mo-sys-typescale-title-medium-weight));
-    font-size: var(--mo-comp-button-font-size, var(--mo-sys-typescale-title-medium-size));
-    letter-spacing: var(--mo-comp-button-letter-spacing, var(--mo-sys-typescale-title-medium-tracking));
-    line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem);
+    font-size: var(--mo-sys-typescale-label-large-size);
+    line-height: var(--mo-sys-typescale-label-large-line-height);
+    font-weight: var(--mo-sys-typescale-label-large-weight);
+    letter-spacing: var(--mo-sys-typescale-label-large-tracking);
     text-decoration: none;
     cursor: pointer;
     transition:
@@ -123,22 +122,22 @@
   /* The sizes: Material 3's five (xsmall 32, small 40, medium 56, large 96, xlarge 136 dp), the small one the default. Each has its label type:
      label large (14) up to small, title medium (16), headline small (24) and headline large (32). */
   :where(.mo-button).mo-is-medium {
-    font-size: var(--mo-comp-button-medium-label-text-size, var(--mo-sys-typescale-title-medium-size));
-    font-weight: var(--mo-comp-button-medium-label-text-weight, var(--mo-sys-typescale-title-medium-weight));
-    letter-spacing: var(--mo-comp-button-medium-label-text-tracking, var(--mo-sys-typescale-title-medium-tracking));
-    line-height: var(--mo-comp-button-medium-label-text-line-height, var(--mo-sys-typescale-title-medium-line-height, 1.5rem));
+    font-size: var(--mo-sys-typescale-title-medium-size);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
+    font-weight: var(--mo-sys-typescale-title-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
   :where(.mo-button).mo-is-large {
-    font-size: var(--mo-comp-button-large-label-text-size, var(--mo-sys-typescale-headline-small-size));
-    font-weight: var(--mo-comp-button-large-label-text-weight, var(--mo-sys-typescale-headline-small-weight));
-    letter-spacing: var(--mo-comp-button-large-label-text-tracking, var(--mo-sys-typescale-headline-small-tracking));
-    line-height: var(--mo-comp-button-large-label-text-line-height, var(--mo-sys-typescale-headline-small-line-height, 2rem));
+    font-size: var(--mo-sys-typescale-headline-small-size);
+    line-height: var(--mo-sys-typescale-headline-small-line-height);
+    font-weight: var(--mo-sys-typescale-headline-small-weight);
+    letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
   }
   :where(.mo-button).mo-is-xlarge {
-    font-size: var(--mo-comp-button-xlarge-label-text-size, var(--mo-sys-typescale-headline-large-size));
-    font-weight: var(--mo-comp-button-xlarge-label-text-weight, var(--mo-sys-typescale-headline-large-weight));
-    letter-spacing: var(--mo-comp-button-xlarge-label-text-tracking, var(--mo-sys-typescale-headline-large-tracking));
-    line-height: var(--mo-comp-button-xlarge-label-text-line-height, var(--mo-sys-typescale-headline-large-line-height, 2.5rem));
+    font-size: var(--mo-sys-typescale-headline-large-size);
+    line-height: var(--mo-sys-typescale-headline-large-line-height);
+    font-weight: var(--mo-sys-typescale-headline-large-weight);
+    letter-spacing: var(--mo-sys-typescale-headline-large-tracking);
   }
   /* The outline of an outlined button grows with the size (md.comp.button.<size>.outlined.outline.width: 1, 1, 1, 2 and 3 dp). */
   :where(.mo-button).mo-is-large.mo-is-outlined {

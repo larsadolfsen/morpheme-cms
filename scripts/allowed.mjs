@@ -216,11 +216,6 @@ export const customTokens = [
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   {
-    token: '--mo-comp-nav-bar-label-selected-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  {
     token: '--mo-comp-nav-bar-line',
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
@@ -238,11 +233,6 @@ export const customTokens = [
     token: '--mo-comp-nav-rail-indicator-text',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-nav-rail-label-selected-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-nav-rail-line',
@@ -334,18 +324,8 @@ export const customTokens = [
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
   {
-    token: '--mo-comp-button-font-size',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  {
     token: '--mo-comp-button-group-selected-radius',
     reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-button-letter-spacing',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-button-outlined-surface',
@@ -371,11 +351,6 @@ export const customTokens = [
     token: '--mo-comp-button-tonal-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-button-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-card-action-gap',
@@ -627,11 +602,6 @@ export const customTokens = [
     token: '--mo-comp-menu-item-padding',
     reason:
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
-  },
-  {
-    token: '--mo-comp-menu-item-selected-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-menu-line',
@@ -1169,18 +1139,8 @@ export const customCompTokens = [
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
   {
-    token: '--mo-comp-button-font-size',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  {
     token: '--mo-comp-button-group-selected-radius',
     reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-button-letter-spacing',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-button-outlined-surface',
@@ -1211,11 +1171,6 @@ export const customCompTokens = [
     token: '--mo-comp-button-tonal-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-button-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-card-action-gap',
@@ -1455,11 +1410,6 @@ export const customCompTokens = [
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
   },
   {
-    token: '--mo-comp-menu-item-selected-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  {
     token: '--mo-comp-menu-line',
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
@@ -1494,11 +1444,6 @@ export const customCompTokens = [
     token: '--mo-comp-nav-bar-indicator-text',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-nav-bar-label-selected-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-nav-bar-line',
@@ -1547,11 +1492,6 @@ export const customCompTokens = [
     token: '--mo-comp-nav-rail-indicator-text',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-nav-rail-label-selected-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-nav-rail-line',
