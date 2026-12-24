@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { relative, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { builtFile } from '../lib/criticalBuild.mjs';
 import { listOf, scriptsOf, scriptStates } from '../lib/criticalExtract.mjs';

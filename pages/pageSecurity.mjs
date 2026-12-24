@@ -24,7 +24,7 @@ async function withPageCss(html, assets, origin) {
     if (!response.ok) throw new Error(`${path}: ${response.status}`);
     return response.text();
   };
-  extractor ??= pageExtractor(read).catch(() => undefined);
+  extractor ??= pageExtractor().catch(() => undefined);
   const extract = await extractor;
   return (extract && (await withCriticalCss(html, read, extract))) || html;
 }
