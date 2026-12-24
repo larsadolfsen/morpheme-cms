@@ -382,6 +382,19 @@ async function checkPhoneSheet(width = 375, height = 740) {
       if ((await place()).step === 'mo-editor-block-page') problems.push(`${label}: the subpage's step is still in the history after Save`);
     }
   }
+  await openSheet();
+  await sheet.getByRole('button', { name: /^Aspect ratio/ }).tap();
+  const crop = page.locator('dialog[open].mo-editor-crop-page');
+  await crop.waitFor({ timeout: 5000 });
+  await page.setViewportSize({ width: height, height: width });
+  await page.waitForTimeout(400);
+  await crop.evaluate((d) => d.scrollTo(0, d.scrollHeight));
+  const arrow = await crop.getByRole('button', { name: /^Back to / }).evaluate((b) => ({
+    top: Math.round(b.getBoundingClientRect().top),
+    shown: b.checkVisibility({ visibilityProperty: true }),
+  }));
+  if (!arrow.shown || arrow.top < 0)
+    problems.push(`${label}: the crop page's back arrow is out of view on a ${height}x${width} screen (top ${arrow.top})`);
   await page.close();
 }
 

@@ -337,7 +337,7 @@ function CropDialog({
     >
       {shown && (
         <>
-          <ScreenAppBar scrollBehavior="Static">
+          <ScreenAppBar scrollBehavior="Sticky">
             <div className="mo-editor-crop-bar">
               <Tooltip text={t.common.backTo(t.text.image)}>
                 <IconButton icon="arrow_back" label={t.common.backTo(t.text.image)} onClick={() => void leave()} />
