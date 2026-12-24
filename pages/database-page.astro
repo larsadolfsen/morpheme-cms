@@ -21,7 +21,7 @@ Astro.locals.reading = lazyGateway(async () => env.CONTENT);
 const { data, body, tags } = await pageFromDocument(Astro.locals.reading, entry.data);
 Astro.cache.set(entry);
 if (website) Astro.cache.set(website);
-Astro.cache.set({ maxAge: PAGE_MAX_AGE, tags: [PAGES_TAG, ...tags] });
+Astro.cache.set({ maxAge: PAGE_MAX_AGE, lastModified: new Date(), tags: [PAGES_TAG, ...tags] });
 
 const page = { id: entry.id, data, body } as unknown as Page;
 const html = await pageHtml(body, { frontmatter: { path: data.path } });
