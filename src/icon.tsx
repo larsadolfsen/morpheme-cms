@@ -96,7 +96,7 @@ export function Svg({
       file={found.file}
       fallback={found.fallback}
       pending={found.pending}
-      missing={found.file || found.pending ? undefined : name}
+      missing={found.file || found.pending ? undefined : weight ? `${name}-fill` : name}
       size={size}
       className={className}
       label={label}
