@@ -43,7 +43,7 @@ export function ChoiceSheet<T extends string>({
           <Fragment key={o.value}>
             {o.group && o.group !== shown[i - 1]?.group && (
               <li>
-                <h3 className="mo-type-label-large mo-editor-sheet-group-title">{o.group}</h3>
+                <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{o.group}</h3>
               </li>
             )}
             <Option

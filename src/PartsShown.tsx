@@ -141,7 +141,7 @@ export function PartsShown({
         <div ref={list} className={sort === 'group' ? 'mo-editor-flow-10' : 'mo-editor-settings-parts-list'}>
           {headings.map((h) => (
             <div key={h.key} style={{ order: h.order }}>
-              <h2 className="mo-type-title-large mo-editor-form-heading">{h.key}</h2>
+              <h2 className="mo-typescale-title-large mo-editor-form-heading">{h.key}</h2>
             </div>
           ))}
           {children}
@@ -159,7 +159,7 @@ export function PartGroup({ group, title, children }: { group: string; title?: s
   return (
     <div className="mo-editor-parts-group">
       {!shown.group && (
-        <h2 className="mo-type-title-large mo-editor-form-heading">{shown.groups.find((g) => g.id === group)?.title ?? title}</h2>
+        <h2 className="mo-typescale-title-large mo-editor-form-heading">{shown.groups.find((g) => g.id === group)?.title ?? title}</h2>
       )}
       {children}
     </div>
@@ -214,7 +214,7 @@ export function Part({
       style={{ order: shown.order.get(name) }}
     >
       <div>
-        <Name id={heading} className="mo-type-title-small mo-editor-part-name">
+        <Name id={heading} className="mo-typescale-title-small mo-editor-part-name">
           {name}
         </Name>
         {use && <SupportingText>{use}</SupportingText>}
@@ -230,7 +230,7 @@ export function PartSub({ name, children }: { name: string; children: ReactNode 
   const heading = useId();
   return (
     <div role="group" aria-labelledby={heading} className="mo-editor-part-sub">
-      <Tag id={heading} className="mo-type-label-medium mo-editor-part-sub-name">
+      <Tag id={heading} className="mo-typescale-label-medium mo-editor-part-sub-name">
         {name}
       </Tag>
       {children}

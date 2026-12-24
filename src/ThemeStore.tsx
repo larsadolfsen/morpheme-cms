@@ -281,13 +281,13 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
           )}
           {images.length > 0 && (
             <section className="mo-editor-settings-section">
-              <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
+              <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
               <ScreenshotCarousel label={t.library.themeLooks} images={images.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
             </section>
           )}
           {of.description && (
             <section className="mo-editor-settings-section">
-              <h2 className="mo-type-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
+              <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
               <p className="mo-editor-settings-inset">{of.description}</p>
             </section>
           )}

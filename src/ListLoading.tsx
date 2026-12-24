@@ -34,7 +34,7 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
               />
             </div>
             <section className={tiles ? 'mo-editor-media-group' : 'mo-editor-section'}>
-              <h2 className="mo-type-label-large mo-editor-group-title">
+              <h2 className="mo-typescale-label-large mo-editor-group-title">
                 <SkeletonLoader shape="text" width="2rem" className="mo-editor-list-loading-group" />
               </h2>
               {tiles ? (

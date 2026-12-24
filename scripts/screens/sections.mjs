@@ -236,7 +236,7 @@ async function checkLabelGap() {
   const labelGap = 8;
   const probe = await browser.newPage({ locale: 'en-US' });
   const response = await probe.goto(new URL('/about/', site).href).catch(() => null);
-  const hasLabels = !!response && response.status() < 400 && (await probe.locator('main .mo-type-label-medium').count()) > 0;
+  const hasLabels = !!response && response.status() < 400 && (await probe.locator('main .mo-typescale-label-medium').count()) > 0;
   await probe.close();
   if (!hasLabels) return;
   for (const width of [375, 768, 1280])
@@ -251,7 +251,7 @@ async function checkLabelGap() {
         }
         const gaps = await page.evaluate(() => {
           const headings = [...document.querySelectorAll('h1, h2, h3')];
-          return [...document.querySelectorAll('main .mo-type-label-medium')].map((el) => {
+          return [...document.querySelectorAll('main .mo-typescale-label-medium')].map((el) => {
             const heading = headings.find((h) => el.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING);
             return {
               text: el.textContent,

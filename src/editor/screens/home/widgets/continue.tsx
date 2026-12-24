@@ -38,7 +38,7 @@ export function ContinueWidget() {
   });
   return (
     <>
-      <h2 className="mo-type-title-medium mo-editor-widget-list-title">{t.library.continueTitle}</h2>
+      <h2 className="mo-typescale-title-medium mo-editor-widget-list-title">{t.library.continueTitle}</h2>
       {rows.length ? (
         <ul className={segmentedListClass}>
           {rows.slice(0, SHOWN).map(({ edit, collection, file }) => {
@@ -56,7 +56,7 @@ export function ContinueWidget() {
           })}
         </ul>
       ) : (
-        <p className="mo-type-body-medium mo-editor-widget-empty">{history ? t.library.continueEmpty : t.app.loading}</p>
+        <p className="mo-typescale-body-medium mo-editor-widget-empty">{history ? t.library.continueEmpty : t.app.loading}</p>
       )}
     </>
   );

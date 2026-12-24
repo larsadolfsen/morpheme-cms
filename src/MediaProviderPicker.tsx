@@ -105,7 +105,7 @@ export default function MediaProviderPicker({
           void connect();
         }}
       >
-        <p className="mo-type-title-small">{text.keyTitle(provider.label)}</p>
+        <p className="mo-typescale-title-small">{text.keyTitle(provider.label)}</p>
         <SupportingText medium>{text.keyText(provider.label)}</SupportingText>
         <TextField
           label={text.keyLabel}

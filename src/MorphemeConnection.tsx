@@ -18,7 +18,7 @@ function Connection({ again }: { again: () => void }) {
   if (!body) return null;
   return (
     <section className="mo-editor-group">
-      <h2 className="mo-type-label-large mo-editor-group-title">{t.cms.storeConnection}</h2>
+      <h2 className="mo-typescale-label-large mo-editor-group-title">{t.cms.storeConnection}</h2>
       <div className="mo-editor-inset">{body}</div>
     </section>
   );

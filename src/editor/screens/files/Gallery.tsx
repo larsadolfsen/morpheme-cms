@@ -216,7 +216,9 @@ export function Gallery({
       )}
       {groups.map((g) => (
         <section key={g.key ?? 'all'} className="mo-editor-media-group">
-          {g.key !== null && <h2 className="mo-type-label-large mo-editor-group-title">{sort === 'name' ? g.key : dateName(g.key)}</h2>}
+          {g.key !== null && (
+            <h2 className="mo-typescale-label-large mo-editor-group-title">{sort === 'name' ? g.key : dateName(g.key)}</h2>
+          )}
           <Grid srcs={g.items} picked={picked} onPick={onPick} selection={selection} />
         </section>
       ))}

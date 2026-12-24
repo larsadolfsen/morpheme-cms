@@ -35,8 +35,8 @@ const necessary = category('necessary');
   class:list={[dialogClass, 'mo-cookie']}
   style="margin-bottom: env(safe-area-inset-bottom)"
 >
-  <p class="mo-type-title-large">{cookies.heading}</p>
-  <p class="mo-type-body-medium mo-cookie__text">
+  <p class="mo-typescale-title-large">{cookies.heading}</p>
+  <p class="mo-typescale-body-medium mo-cookie__text">
     {cookies.text}{' '}
     <a href={more} class="mo-cookie__link">
       {cookies.more}
@@ -57,13 +57,13 @@ const necessary = category('necessary');
       {cookies.yes}
     </button>
   </div>
-  <button type="button" data-consent="choose" class="mo-link mo-type-body-medium mo-cookie__choose">
+  <button type="button" data-consent="choose" class="mo-link mo-typescale-body-medium mo-cookie__choose">
     {cookies.choose}
   </button>
   <button type="button" data-consent="save" hidden class={`${buttonClass('outlined')} mo-cookie__save`}>
     {cookies.save}
   </button>
-  <p data-consent-id hidden class="mo-type-body-small mo-cookie__id">
+  <p data-consent-id hidden class="mo-typescale-body-small mo-cookie__id">
     {cookies.consentId}: <span></span>
   </p>
 </div>

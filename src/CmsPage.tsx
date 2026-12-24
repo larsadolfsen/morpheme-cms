@@ -133,7 +133,7 @@ export default function CmsPage() {
               <LineNav line={runningLine} />
             </>
           )}
-          <section className="mo-editor-notes mo-type-body-large">
+          <section className="mo-editor-notes mo-typescale-body-large">
             <div>
               <p>{t.cms.running(view.running)}</p>
               {!view.latest && <SupportingText medium>{t.cms.upToDate}</SupportingText>}

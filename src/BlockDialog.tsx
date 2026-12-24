@@ -728,7 +728,7 @@ export function useBlockDialog(
               {headings.map((h) => [
                 h.key && (
                   <li key={`heading-${h.key}`}>
-                    <h3 className="mo-type-label-large mo-editor-sheet-group-title">{h.key}</h3>
+                    <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{h.key}</h3>
                   </li>
                 ),
                 ...h.items.map((b) => (

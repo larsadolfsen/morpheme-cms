@@ -342,7 +342,7 @@ function CropDialog({
               <Tooltip text={t.common.backTo(t.text.image)}>
                 <IconButton icon="arrow_back" label={t.common.backTo(t.text.image)} onClick={() => void leave()} />
               </Tooltip>
-              <h1 id={headline} className="mo-fill mo-truncate mo-type-title-large">
+              <h1 id={headline} className="mo-fill mo-truncate mo-typescale-title-large">
                 {t.media.crop.title}
               </h1>
             </div>

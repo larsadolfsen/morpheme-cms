@@ -27,7 +27,7 @@ const rows = pages
       <ul class="mo-new__list">
         {rows.map(({ page, current }) => (
           <li id={previewId(page.data.path)} class="mo-new__item">
-            <p class="mo-type-title-medium">{pageHeading(page)}</p>
+            <p class="mo-typescale-title-medium">{pageHeading(page)}</p>
             <p class="mo-new__links">
               <a href={page.data.path} class="mo-new__link">
                 {siteT.theme.newVersion} <Icon name="arrow_forward" size={16} />
@@ -40,7 +40,7 @@ const rows = pages
                 <span class="mo-new__note">{siteT.theme.newPage}</span>
               )}
             </p>
-            {page.data.review && <p class="mo-type-body-medium mo-new__review">{page.data.review}</p>}
+            {page.data.review && <p class="mo-typescale-body-medium mo-new__review">{page.data.review}</p>}
           </li>
         ))}
       </ul>

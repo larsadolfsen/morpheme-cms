@@ -13,7 +13,7 @@ const numbers = [1, 2, 3, 4, 5, 6];
 function Shown({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mo-editor-contain-example" {...named(label)}>
-      <p className="mo-type-body-medium mo-editor-parts-label">{label}</p>
+      <p className="mo-typescale-body-medium mo-editor-parts-label">{label}</p>
       {children}
     </div>
   );

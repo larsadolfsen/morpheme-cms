@@ -145,7 +145,7 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
         )
       }
     >
-      <p className="mo-type-body-medium mo-editor-note">{t.consents.intro}</p>
+      <p className="mo-typescale-body-medium mo-editor-note">{t.consents.intro}</p>
       <SearchRow
         value={query}
         onChange={setQuery}

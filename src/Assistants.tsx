@@ -65,7 +65,7 @@ export default function Assistants() {
       )}
       {state?.ready && (
         <section className="mo-editor-settings-section">
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.assistants.connectTitle}</h2>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.assistants.connectTitle}</h2>
           <div className="mo-editor-settings-inset">
             <SupportingText>{t.assistants.connectText}</SupportingText>
             <ul className={segmentedListClass}>
@@ -84,7 +84,7 @@ export default function Assistants() {
       )}
       {state && (
         <section className="mo-editor-settings-section">
-          <h2 className="mo-type-label-large mo-editor-group-title">{t.assistants.connectedTitle}</h2>
+          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.assistants.connectedTitle}</h2>
           {state.connections.length === 0 ? (
             <EmptyNote>{t.assistants.none}</EmptyNote>
           ) : (

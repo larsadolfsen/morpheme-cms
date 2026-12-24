@@ -13,7 +13,7 @@ export function ColorsPreview({ colors, title }: { colors: Record<string, string
   } as CSSProperties;
   return (
     <div style={vars} aria-label={title} role="img" className="mo-editor-rhythm-150 mo-editor-colors-preview">
-      <p className="mo-type-body-large mo-editor-colors-preview-heading">{p.heading}</p>
+      <p className="mo-typescale-body-large mo-editor-colors-preview-heading">{p.heading}</p>
       <SupportingText medium>{p.text}</SupportingText>
       <p>
         <span className="mo-link">{p.link}</span>

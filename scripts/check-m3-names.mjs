@@ -126,7 +126,7 @@ export function classifyTokens(names, m3, map, ours) {
 }
 
 /**
- * Sorts every class into: `m3` (the component is on the allowed list as M3's), `renamed` (the map names its new one), `ours` (on the allowed list as custom), `type` (`mo-type-*`: check:type-scale
+ * Sorts every class into: `m3` (the component is on the allowed list as M3's), `renamed` (the map names its new one), `ours` (on the allowed list as custom), `type` (`mo-typescale-*`: check:type-scale
  * reads those) or `unknown`. The lists are scripts/allowed.mjs.
  * @param {Iterable<string>} names @param {{ sets: Set<string> }} m3 @param {{ classes: Record<string, unknown> }} map @param {{ classes: { class: string }[] }} ours
  */
@@ -135,7 +135,7 @@ export function classifyClasses(names, m3, map, ours) {
   for (const n of [...names].sort()) {
     const word = componentOf(n);
     if (Object.hasOwn(map.classes, n)) out.renamed.push(n);
-    else if (/^type(-|$)/.test(word)) out.type.push(n);
+    else if (/^typescale(-|$)/.test(word)) out.type.push(n);
     else if (m3.sets.has(word)) out.m3.push(n);
     else if (inList(`mo-${word}`, ours.classes, 'class')) out.ours.push(n);
     else out.unknown.push(n);

@@ -499,7 +499,7 @@
   :where(.mo-editor-contain-example > :not(:last-child)) {
     margin-block-end: var(--mo-ref-space-100);
   }
-  /* The name above a sample in the parts gallery: one class, in the body-medium role (mo-type-body-medium). */
+  /* The name above a sample in the parts gallery: one class, in the body-medium role (mo-typescale-body-medium). */
   .mo-editor-parts-label {
     color: var(--mo-sys-color-on-surface-variant);
   }

@@ -212,11 +212,11 @@ export default function Screen<T extends string>({
         <div
           className={`mo-editor-screen-title ${searchBar ? 'mo-editor-screen-title-search' : `${home ? 'mo-editor-screen-title-home' : 'mo-editor-screen-title-sub'} ${full ? '' : 'mo-editor-screen-narrow-only'}`}`}
         >
-          <h1 tabIndex={-1} data-screen-title="" className="mo-truncate mo-type-title-large">
+          <h1 tabIndex={-1} data-screen-title="" className="mo-truncate mo-typescale-title-large">
             {title}
           </h1>
           {status && (
-            <p data-subtitle className="mo-truncate mo-type-label-medium mo-editor-screen-status">
+            <p data-subtitle className="mo-truncate mo-typescale-label-medium mo-editor-screen-status">
               {status}
             </p>
           )}
@@ -299,7 +299,7 @@ export default function Screen<T extends string>({
             <h1
               tabIndex={-1}
               data-screen-title=""
-              className={searchBar ? 'mo-truncate mo-type-title-large' : 'mo-truncate mo-editor-screen-title-plain'}
+              className={searchBar ? 'mo-truncate mo-typescale-title-large' : 'mo-truncate mo-editor-screen-title-plain'}
             >
               {title}
             </h1>

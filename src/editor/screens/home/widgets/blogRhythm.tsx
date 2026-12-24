@@ -18,17 +18,17 @@ export function BlogRhythmWidget({ settings, editing }: WidgetProps) {
   if (!due && !editing) return null;
   return (
     <>
-      <h2 className="mo-type-label-large">{t.library.blogRhythmWidgetLabel}</h2>
+      <h2 className="mo-typescale-label-large">{t.library.blogRhythmWidgetLabel}</h2>
       <div>
         {last === null ? (
-          <p className="mo-type-body-medium">{t.library.blogRhythmNone}</p>
+          <p className="mo-typescale-body-medium">{t.library.blogRhythmNone}</p>
         ) : due ? (
           <>
-            <p className="mo-type-display-small">{t.library.blogRhythmWeeks(weeksSince(last, now))}</p>
-            <p className="mo-type-body-medium">{t.library.blogRhythmSince}</p>
+            <p className="mo-typescale-display-small">{t.library.blogRhythmWeeks(weeksSince(last, now))}</p>
+            <p className="mo-typescale-body-medium">{t.library.blogRhythmSince}</p>
           </>
         ) : (
-          <p className="mo-type-body-medium">
+          <p className="mo-typescale-body-medium">
             {t.library.blogRhythmNext(
               nextDue(last, every).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
             )}

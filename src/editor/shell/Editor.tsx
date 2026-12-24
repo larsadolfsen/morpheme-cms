@@ -501,7 +501,7 @@ export function Editor() {
     return (
       <main className="mo-editor-signin">
         <img src="/editor/icon-192.png" alt="" className="mo-editor-signin-icon" />
-        <h1 className="mo-type-headline-small">{siteName}</h1>
+        <h1 className="mo-typescale-headline-small">{siteName}</h1>
         {signedIn === null && !error ? <EmptyNote busy>{t.app.loading}</EmptyNote> : <Button onClick={login}>{t.app.logIn}</Button>}
         {error && <ProblemNote>{error}</ProblemNote>}
       </main>
@@ -516,7 +516,7 @@ export function Editor() {
           files &&
           user &&
           !user.canSave && (
-            <SiteCard kind="outlined" role="status" className="mo-type-body-medium mo-editor-read-only-bar">
+            <SiteCard kind="outlined" role="status" className="mo-typescale-body-medium mo-editor-read-only-bar">
               {t.app.cannotSave(user.login)}
             </SiteCard>
           )

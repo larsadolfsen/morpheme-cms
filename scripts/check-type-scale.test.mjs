@@ -36,10 +36,13 @@ test('a type token of a component that M3 does not have is refused, an M3 one wi
   assert.equal(css('--mo-comp-menus-menu-item-label-text-size: var(--mo-sys-typescale-label-large-size);').length, 0);
 });
 
-test('a type scale token or mo-type class of a role M3 does not have is refused', () => {
+test('a type scale token or mo-typescale class of a role M3 does not have is refused', () => {
   assert.equal(css('--mo-sys-typescale-hero-large-size: 3rem;').length, 1);
-  assert.equal(typeProblems('x.tsx', '<p className="mo-type-hero">', tokens, typeTokens).length, 1);
-  assert.equal(typeProblems('x.tsx', '<p className="mo-type-emphasized-body-large mo-type-body-large">', tokens, typeTokens).length, 0);
+  assert.equal(typeProblems('x.tsx', '<p className="mo-typescale-hero">', tokens, typeTokens).length, 1);
+  assert.equal(
+    typeProblems('x.tsx', '<p className="mo-typescale-emphasized-body-large mo-typescale-body-large">', tokens, typeTokens).length,
+    0,
+  );
 });
 
 test('a style object is read, a value from a variable is not', () => {
