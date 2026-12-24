@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { chromium } from 'playwright';
+import { builtFile } from '../lib/criticalBuild.mjs';
 import { listOf, scriptsOf, scriptStates } from '../lib/criticalExtract.mjs';
 import { serveBuilt } from './built-site.mjs';
 import { htmlFiles } from './critical-inline.mjs';
@@ -159,7 +160,7 @@ export async function criticalBoxProblems(dist) {
   for (const file of htmlFiles(dist)) {
     const html = readFileSync(file, 'utf8');
     if (!html.includes('<style data-critical>')) continue;
-    const scripts = await scriptsOf(html, (path) => readFileSync(join(dist, path), 'utf8'), files);
+    const scripts = await scriptsOf(html, (path) => builtFile(dist, path), files);
     const { classes, attributes } = scriptStates(scripts);
     const path = `/${relative(dist, file).split(sep).join('/')}`.replace(/index\.html$/, '');
     pages.push({ path, set: { classes: [...classes], attributes: [...attributes] } });

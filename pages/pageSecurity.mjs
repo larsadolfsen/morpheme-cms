@@ -20,7 +20,9 @@ let extractor;
 async function withPageCss(html, assets, origin) {
   const read = async (path) => {
     const response = await assets.fetch(new URL(path, origin));
-    return response.ok ? response.text() : undefined;
+    if (response.status === 404) return undefined;
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return response.text();
   };
   extractor ??= pageExtractor(read).catch(() => undefined);
   const extract = await extractor;
