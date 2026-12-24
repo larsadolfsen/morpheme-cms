@@ -573,9 +573,24 @@ async function checkDangerNav(width, height) {
         { timeout: 5000 },
       )
       .catch(() => problems.push(`${label}: the jump did not open Danger`));
-    await page.waitForTimeout(800);
-    const top = await danger.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    await page
+      .waitForFunction(
+        () => {
+          const folding = [...document.querySelectorAll('.mo-list__item-expand-body')].some((body) => body.getAnimations().length);
+          window.__moStill = !folding && scrollY === window.__moAt ? window.__moStill + 1 : 0;
+          window.__moAt = scrollY;
+          return window.__moStill >= 30;
+        },
+        null,
+        { polling: 'raf', timeout: 10_000 },
+      )
+      .catch(() => problems.push(`${label}: the page did not come to rest after the jump`));
+    const { top, short } = await danger.evaluate((el) => ({
+      top: Math.round(el.getBoundingClientRect().top),
+      short: Math.round(document.documentElement.scrollHeight - innerHeight - scrollY),
+    }));
     if (top < -2 || top > innerHeightOf(height)) problems.push(`${label}: Danger is at ${top}px after the jump, not in view`);
+    if (short > 1) problems.push(`${label}: the jump stopped ${short}px before the end of the page, with Danger at ${top}px`);
     const current = await nav.locator('[aria-current="location"]').textContent();
     if (current?.trim() !== 'Danger') problems.push(`${label}: "${current?.trim()}" is marked, not Danger`);
   } finally {

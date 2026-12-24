@@ -63,7 +63,13 @@ export function useFormSections<S extends string>(sections: NavigationItem[], st
   const goTo = (id: S, box?: HTMLElement | null) => {
     if (!open.has(id)) flushSync(() => unfold(id));
     steer(id);
-    requestAnimationFrame(() => (box ?? boxes.current[id])?.scrollIntoView({ block: 'start', behavior: scrolling() }));
+    requestAnimationFrame(() => {
+      const folds = order.current.flatMap((s) => boxes.current[s]?.querySelector('.mo-list__item-expand-body')?.getAnimations() ?? []);
+      void Promise.allSettled(folds.map((a) => a.finished)).then(() => {
+        steer(id);
+        (box ?? boxes.current[id])?.scrollIntoView({ block: 'start', behavior: scrolling() });
+      });
+    });
   };
   return {
     section,
