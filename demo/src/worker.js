@@ -9,9 +9,18 @@ import { demoWrite } from './demoWrite.js';
 
 const write = demoWrite({ handleContent });
 
+const withDemoScripts = async (response, request, assets) => {
+  if (!response.headers.get('content-type')?.startsWith('text/html')) return response;
+  const listed = await assets.fetch(new URL('/demo-scripts.json', request.url));
+  if (!listed.ok) return response;
+  const scripts = await listed.json();
+  const script = scripts[new URL(request.url).pathname] ?? scripts['*'];
+  return new HTMLRewriter().on('body', { element: (body) => void body.append(script, { html: true }) }).transform(response);
+};
+
 export class DrawnPages extends WorkerEntrypoint {
-  fetch(request) {
-    return handle(request, this.env, this.ctx);
+  async fetch(request) {
+    return withDemoScripts(await handle(request, this.env, this.ctx), request, this.env.ASSETS);
   }
 
   purge(tags) {

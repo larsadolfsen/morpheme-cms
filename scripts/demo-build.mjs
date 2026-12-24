@@ -38,6 +38,6 @@ console.log(`Developer manual: ${addManual(site)} pages`);
 run([join(self, 'scripts/check-content.mjs')]);
 run([binOf('astro', 'astro', site), 'build']);
 console.log(`Names view: ${addNamesView(site)} pages`);
-console.log(`Typography view: ${addTypeView(site)} page`);
+addTypeView(site);
 run([join(self, 'bin/morpheme.mjs'), 'after-build']);
 console.log(`Demo editor: ${addDemoEditor(site)} files the editor can read`);
