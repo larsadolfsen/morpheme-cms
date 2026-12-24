@@ -37,7 +37,7 @@ A medium or large flexible app bar folds to the height of a small app bar while 
 2. Once the page has scrolled on by the height the bar is about to lose, the behavior sets `data-collapsed` and adds that height to the bar's end margin, so the page keeps its height and the content doesn't jump
 3. The bar stays folded until the page is back where the bar started to stick, which for a bar at the top of the page is the top. Then both are removed
 
-A resize unfolds the bar and measures it again. The bar changes size at once, without animation. A bar that is collapsed from the start keeps its `data-collapsed`.
+A change of the window's width unfolds the bar and measures it again. The bar changes size at once, without animation. A bar that is collapsed from the start keeps its `data-collapsed`.
 
 ## Stacking
 

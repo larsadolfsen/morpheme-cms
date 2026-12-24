@@ -30,6 +30,7 @@ test('a flexible bar folds after scrolling the height it loses, keeps that heigh
   let scroll;
   Object.assign(globalThis, {
     scrollY: 0,
+    innerWidth: 390,
     addEventListener: (type, listener) => type === 'scroll' && (scroll = listener),
     removeEventListener: () => {},
     getComputedStyle: () => ({ position: 'sticky', top: '0px', marginBlockEnd: '0px' }),

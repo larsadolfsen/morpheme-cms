@@ -38,7 +38,7 @@ const { colors } = await pageColors({ path: Astro.url.pathname, pictures: [] });
     <main id="main-content" class="mo-main">
       <PageHeader title={siteT.theme.uiComponents} />
       <Container as="section" class="mo-ui-components">
-        <ComponentGallery client:only="react" scrollSpecimens />
+        <ComponentGallery client:only="react" />
       </Container>
     </main>
   </body>

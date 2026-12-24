@@ -1,11 +1,8 @@
-const pinned = (bar: HTMLElement) => ['sticky', 'fixed'].includes(getComputedStyle(bar).position);
-
 export default function trackOnScroll(bar: HTMLElement) {
   let start = 0;
-  let folded = false;
+  let width = innerWidth;
   const unfold = () => {
-    if (!folded) return;
-    folded = false;
+    if (!bar.style.marginBlockEnd) return;
     bar.removeAttribute('data-collapsed');
     bar.style.marginBlockEnd = '';
   };
@@ -15,8 +12,7 @@ export default function trackOnScroll(bar: HTMLElement) {
     const margin = parseFloat(getComputedStyle(bar).marginBlockEnd);
     bar.setAttribute('data-collapsed', '');
     const saved = full - bar.offsetHeight;
-    folded = saved > 0 && scrollY >= start + saved;
-    if (folded) bar.style.marginBlockEnd = `${margin + saved}px`;
+    if (saved > 0 && scrollY >= start + saved) bar.style.marginBlockEnd = `${margin + saved}px`;
     else bar.removeAttribute('data-collapsed');
   };
   const stack = () => {
@@ -27,16 +23,18 @@ export default function trackOnScroll(bar: HTMLElement) {
   };
   const update = () => {
     stack();
-    const top = parseFloat(getComputedStyle(bar).top) || 0;
+    const { position, top: inset } = getComputedStyle(bar);
+    const top = parseFloat(inset) || 0;
     const rect = bar.getBoundingClientRect();
-    const stuck = scrollY > 0 && pinned(bar) && rect.top <= top + 1;
+    const stuck = scrollY > 0 && (position === 'sticky' || position === 'fixed') && rect.top <= top + 1;
     bar.toggleAttribute('data-stuck', stuck);
     if (stuck) return fold();
     start = Math.max(0, rect.top + scrollY - top);
     unfold();
   };
   const resize = () => {
-    unfold();
+    if (innerWidth !== width) unfold();
+    width = innerWidth;
     update();
   };
   update();
