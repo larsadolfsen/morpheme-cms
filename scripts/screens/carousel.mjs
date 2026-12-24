@@ -1110,6 +1110,9 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
     reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
   });
   page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+  const requests = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(2000));
   if (rtl)
     await page.route('**/*', async (route) => {
       if (route.request().resourceType() !== 'document') return route.continue();
@@ -1229,7 +1232,7 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
       await page.touchscreen.tap(point.x, point.y);
     } else await page.mouse.dblclick(point.x, point.y);
   };
-  return { page, mode, touch, dialog, tapper, settled, read, first, start, limit, expected, spot, near, tap, double };
+  return { page, mode, touch, dialog, tapper, settled, read, first, start, limit, expected, spot, near, tap, double, requests };
 }
 
 async function checkLightboxZoom(kind, width, height, rtl) {
@@ -1517,11 +1520,9 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
       },
     });
     if (!setup) return;
-    const { page, mode, dialog, settled, read, first, start, spot, double } = setup;
+    const { page, mode, dialog, settled, read, first, start, spot, double, requests } = setup;
     const largest = largestOf(first.fit.srcset);
     const file = largest.url.split('/').pop();
-    const requests = [];
-    page.on('request', (request) => requests.push(request.url()));
     const look = () =>
       dialog.evaluate((d) => {
         const track = d.querySelector('[data-lightbox-track]');
@@ -1556,11 +1557,30 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
       await route.fulfill({ response });
     });
     const before = requests.length;
+    const atFit = {
+      currentSrc: fit.source,
+      requests: requests.filter((url) => url.includes(`/${file}`)),
+      resources: await page.evaluate(
+        (name) =>
+          performance
+            .getEntriesByType('resource')
+            .filter((e) => e.name.includes(`/${name}`))
+            .map((e) => ({
+              name: e.name,
+              by: e.initiatorType,
+              start: Math.round(e.startTime),
+              end: Math.round(e.responseEnd),
+              bytes: e.transferSize,
+            })),
+        file,
+      ),
+    };
+    const saw = () => `; before the double tap ${JSON.stringify(atFit)}`;
     await double(spot);
     await page.waitForTimeout(500);
     let now = await look();
     if (named(now.source, largest.url))
-      problems.push(`${label}: ${mode}: the largest copy was shown before it was decoded (it is held back 1.5 s)`);
+      problems.push(`${label}: ${mode}: the largest copy was shown before it was decoded (it is held back 1.5 s)${saw()}`);
     if (!now.drawn) problems.push(`${label}: ${mode}: the image is blank while the largest copy loads`);
     if (!(await until(zoomedShows(), file)))
       problems.push(`${label}: ${mode}: the zoomed image never took the largest copy (${file}; it shows ${(await look()).source})`);
@@ -1621,7 +1641,9 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
       problems.push(`${label}: ${mode}: zoomed in again after a move the image never took the largest copy (${file})`);
     const asked = requests.slice(before).filter((url) => url.includes(`/${file}`)).length;
     if (asked !== 1)
-      problems.push(`${label}: ${mode}: the largest copy ${file} was asked for ${asked} times while the Lightbox was open, not once`);
+      problems.push(
+        `${label}: ${mode}: the largest copy ${file} was asked for ${asked} times while the Lightbox was open, not once${saw()}`,
+      );
     await page.close();
   };
   await run(false);

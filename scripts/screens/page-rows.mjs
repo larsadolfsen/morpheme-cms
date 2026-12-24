@@ -597,6 +597,17 @@ async function checkLongPressDelete() {
   page.on('pageerror', (e) => problems.push(`long press: ${e.message}`));
   await openEditor(page, site);
   const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'contextmenu', 'click', 'hashchange'])
+      addEventListener(
+        type,
+        (e) =>
+          window.__moPress?.push(
+            `${type} at ${Math.round(e.timeStamp)}, handled ${Math.round(performance.now())}, row ${window.__moRow.isConnected ? 'kept' : 'replaced'}${e.target instanceof Node && window.__moRow.contains(e.target) ? ', on the row' : ''}`,
+          ),
+        true,
+      );
+  });
   for (const list of ['pages', 'blog']) {
     await page.evaluate((l) => (location.hash = `#list/${l}`), list);
     await page.waitForSelector('main a.mo-list__item-container');
@@ -613,12 +624,26 @@ async function checkLongPressDelete() {
       await page.waitForTimeout(300);
     };
     const here = await page.evaluate(() => location.hash);
+    await row.evaluate((el) => {
+      window.__moRow = el;
+      window.__moPress = [];
+    });
     await hold();
+    const saw = async () => {
+      const now = await page.evaluate(() => ({
+        hash: location.hash,
+        events: window.__moPress,
+        rowReplaced: !window.__moRow.isConnected,
+      }));
+      return `; saw ${JSON.stringify({ hashBefore: here, ...now })}`;
+    };
     if ((await page.evaluate(() => location.hash)) !== here)
-      problems.push(`long press (${list}): a press and hold opened the row instead of selecting it`);
+      problems.push(`long press (${list}): a press and hold opened the row instead of selecting it${await saw()}`);
     const del = page.getByRole('button', { name: /^Delete 1 selected$/ });
     if (!(await del.count())) {
-      problems.push(`long press (${list}): a press and hold on a row does not select it (no "Delete 1 selected" in the top bar)`);
+      problems.push(
+        `long press (${list}): a press and hold on a row does not select it (no "Delete 1 selected" in the top bar)${await saw()}`,
+      );
       continue;
     }
     await del.click();
