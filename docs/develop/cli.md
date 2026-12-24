@@ -17,7 +17,7 @@ npx morpheme dev
 | Command | What it does |
 | :--- | :--- |
 | `morpheme dev` | Runs the site and the editor on your computer, with a SQLite file and a media folder in `.morpheme/`. It runs `morpheme setup` on them first |
-| `morpheme setup` | Creates or updates the database's tables, and the rows with fixed `@id`s, on the site's content service. Running it again changes nothing that's up to date |
+| `morpheme setup` | Creates or updates the tables, and the rows with fixed `@id`s, in a SQLite file. A host's database, like D1, is set up by the site's Worker. Running it again changes nothing that's up to date |
 | `morpheme migrate` | Rewrites the documents that use an older form of a block into the form the editor saves. `--check` only lists them |
 | `morpheme locale <code>` | Run once, in a new site: sets the site's language and lays `i18n/<code>/` over the starter's texts |
 
@@ -79,7 +79,7 @@ The starter's `package.json` runs these commands:
 
 - **`npm run dev`:** `morpheme dev`
 - **`npm run build`:** builds the site's code with `astro build`. Content isn't part of the build
-- **`npm run deploy`:** runs `morpheme setup` and `morpheme migrate` on the live services, then deploys the code
+- **`npm run deploy`:** builds the site and deploys the code. The site's Worker then [sets up its database](data.md#setup)
 - **`npm run check`:** runs Prettier, the types, and `morpheme check:content`
 
 ## Output

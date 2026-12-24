@@ -38,6 +38,21 @@ export function contentGateway(env, onPublished) {
 }
 
 /**
+ * Creates what is missing of the site's database, the tables and the fixed rows, once for a running Worker. The scheduled run and a
+ * save call it, never a visitor's request.
+ * @param {Record<string, any>} env
+ */
+export async function setUpContent(env) {
+  if (!env.CONTENT || config.storage?.content === 'github') return;
+  const database = openedOn(env);
+  database.setUp ??= database.storage.setup().catch((error) => {
+    database.setUp = undefined;
+    throw error;
+  });
+  await database.setUp;
+}
+
+/**
  * The storage router of a request: the database with the GitHub provider as its fallback, or the GitHub provider alone when the
  * site names it (`storage.content`) or has no database. GitHub is the editor's own session, so a request without one (the demo) has
  * no GitHub provider, and nothing when the site names no fallback.
@@ -73,6 +88,7 @@ export async function handleContent(
   const may = await mayEdit(request);
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
+  if (route === 'save') await setUpContent(env);
   if (!gateway) {
     if (route === 'save') return await save(await request.json().catch(() => ({})), null, router);
     return json({ token: '', files: [], archived: [], revisions: [], text: null });

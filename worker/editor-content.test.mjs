@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
@@ -37,6 +38,30 @@ describe('/api/content', () => {
       );
     return { gateway, ask };
   };
+
+  test('a save sets up an empty database before it writes, and keeps what is there', async () => {
+    const db = new DatabaseSync(':memory:');
+    const env = {
+      CONTENT: {
+        prepare: (sql) => ({ bind: (...args) => ({ sql, args, all: async () => ({ results: db.prepare(sql).all(...args) }) }) }),
+        batch: async (prepared) => prepared.forEach(({ sql, args }) => db.prepare(sql).run(...args)),
+      },
+    };
+    const save = async (name) => {
+      const request = new Request('https://site.test/api/content/save', {
+        method: 'POST',
+        body: JSON.stringify({
+          changes: [{ path: `src/content/pages/${name}.md`, content: `---\ntitle: ${name}\npath: /${name}/\n---\n`, oid: null }],
+        }),
+      });
+      const answer = await handleContent(request, env, {}, { mayEdit: async () => ({ push: true }), router: null });
+      return (await answer.json()).saved;
+    };
+    assert.equal(Object.keys(await save('first')).length, 1);
+    db.exec("UPDATE rows SET data = json_set(data, '$.name', 'Harbor') WHERE id = 'site'");
+    assert.equal(Object.keys(await save('second')).length, 1);
+    assert.equal(db.prepare("SELECT json_extract(data, '$.name') AS name FROM rows WHERE id = 'site'").get().name, 'Harbor');
+  });
 
   test('only someone who may edit gets an answer', async () => {
     const { ask } = await site();

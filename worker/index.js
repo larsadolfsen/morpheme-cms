@@ -14,7 +14,7 @@ import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent, retryPurges } from './editor-content.js';
+import { handleContent, publishDueContent, retryPurges, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -169,7 +169,10 @@ export default {
           waitForBuilds(env),
           watchUpdate(env),
           postRelease(env),
-          retryPurges(env).catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
+          setUpContent(env)
+            .catch((e) => console.error(`The database could not be set up: ${e.message}`))
+            .then(() => retryPurges(env))
+            .catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
         ]),
       );
     ctx.waitUntil(
