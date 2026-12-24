@@ -66,13 +66,13 @@
   .mo-text-field__container:has(> .mo-text-field__input:disabled) {
     opacity: var(--mo-comp-text-field-disabled-opacity, 0.6);
   }
-  /* A field that is tapped to choose (a button or a link with the field's classes): what is chosen in it, from the start. */
   :where(.mo-text-field.mo-is-outlined) .mo-text-field__input {
     font-size: var(--mo-comp-outlined-text-field-input-text-size, var(--mo-sys-typescale-body-large-size));
   }
   :where(.mo-text-field.mo-is-small) .mo-text-field__input {
     font-size: var(--mo-sys-typescale-body-medium-size);
   }
+  /* A field that is tapped to choose (a button or a link with the field's classes): what is chosen in it, from the start. */
   :is(button, a).mo-text-field__input {
     display: flex;
     align-items: center;
@@ -171,7 +171,7 @@
     max-width: calc(100% - var(--mo-comp-text-field-label-start) - var(--mo-comp-text-field-padding, 1.25rem));
     overflow: hidden;
     color: var(--mo-comp-text-field-label-color, var(--mo-comp-block-muted));
-    line-height: var(--mo-sys-typescale-body-large-line-height);
+    line-height: var(--mo-comp-filled-text-field-label-text-line-height, var(--mo-sys-typescale-body-large-line-height));
     white-space: nowrap;
     text-overflow: ellipsis;
     pointer-events: none;
@@ -183,13 +183,20 @@
       font-size var(--mo-sys-motion-spring-fast-spatial),
       color var(--mo-sys-motion-spring-default-effects);
   }
+  :where(.mo-text-field.mo-is-outlined) .mo-text-field__label {
+    line-height: var(--mo-comp-outlined-text-field-label-text-line-height, var(--mo-sys-typescale-body-large-line-height));
+  }
   .mo-text-field:has(.mo-text-field__label) .mo-text-field__input:not(:focus)::placeholder {
     color: transparent;
   }
   .mo-text-field__input:focus + .mo-text-field__label,
   .mo-text-field__input:not(:placeholder-shown) + .mo-text-field__label {
     font-size: var(--mo-sys-typescale-body-small-size);
-    line-height: var(--mo-sys-typescale-body-small-line-height);
+    line-height: var(--mo-comp-filled-text-field-label-text-populated-line-height, var(--mo-sys-typescale-body-small-line-height));
+  }
+  :where(.mo-text-field).mo-is-outlined .mo-text-field__input:focus + .mo-text-field__label,
+  :where(.mo-text-field).mo-is-outlined .mo-text-field__input:not(:placeholder-shown) + .mo-text-field__label {
+    line-height: var(--mo-comp-outlined-text-field-label-text-populated-line-height, var(--mo-sys-typescale-body-small-line-height));
   }
   .mo-text-field__input:focus + .mo-text-field__label {
     color: var(--mo-comp-outlined-text-field-focus-outline-color, var(--mo-comp-block-accent));

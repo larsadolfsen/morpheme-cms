@@ -38,7 +38,7 @@
                      horizontal one, with the room between the boxes and the dial
     --mo-comp-time-picker-headline-color   the headline
     --mo-comp-time-picker-box-width, --mo-comp-time-picker-box-height, --mo-comp-time-picker-box-radius   the boxes (also the input mode's fields)
-    --mo-comp-time-picker-time-selector-label-text-*, -time-selector-separator-*, --mo-comp-time-input-time-input-field-label-text-*   their text
+    --mo-comp-time-picker-time-selector-label-text-*, -time-selector-separator-*, --mo-comp-time-input-time-input-field-label-text-*, -field-separator-*   their text
     --mo-comp-time-picker-box-surface, --mo-comp-time-picker-box-text, --mo-comp-time-picker-box-selected-surface, --mo-comp-time-picker-box-selected-text
     --mo-comp-time-picker-dial-size, --mo-comp-time-picker-dial-surface, --mo-comp-time-picker-dial-text, --mo-comp-time-picker-dial-knob   the dial and
                      the circle round a number on it
@@ -400,6 +400,12 @@
     line-height: var(--mo-comp-time-picker-time-selector-separator-line-height, var(--mo-sys-typescale-display-large-line-height));
     font-weight: var(--mo-comp-time-picker-time-selector-separator-weight, var(--mo-sys-typescale-display-large-weight));
     letter-spacing: var(--mo-comp-time-picker-time-selector-separator-tracking, var(--mo-sys-typescale-display-large-tracking));
+  }
+  .mo-time-picker__input .mo-time-picker__separator {
+    font-size: var(--mo-comp-time-input-time-input-field-separator-size, var(--mo-sys-typescale-display-large-size));
+    line-height: var(--mo-comp-time-input-time-input-field-separator-line-height, var(--mo-sys-typescale-display-large-line-height));
+    font-weight: var(--mo-comp-time-input-time-input-field-separator-weight, var(--mo-sys-typescale-display-large-weight));
+    letter-spacing: var(--mo-comp-time-input-time-input-field-separator-tracking, var(--mo-sys-typescale-display-large-tracking));
   }
   .mo-time-picker__box,
   .mo-time-picker__text-field .mo-text-field__container {
