@@ -1658,6 +1658,7 @@ async function recordTransitions(page) {
           on: `${e.target.localName}.${String(e.target.getAttribute('class') ?? '').split(' ')[0]}`,
           properties,
           during: window.__moRunning > 0,
+          loading: e.target.closest('.mo-editor-loading') ? e.target : undefined,
         });
       },
       true,
@@ -1745,6 +1746,31 @@ async function settledMoves(page, count) {
     .catch(() => {});
   await page.waitForTimeout(400);
   return page.evaluate(() => window.__moTransitions);
+}
+
+async function loadedScreen(page, before, label) {
+  await page.evaluate(() => (window.__moStill = { seen: '', polls: 0 }));
+  await page
+    .waitForFunction(
+      (before) => {
+        const main = document.querySelector('main');
+        const still = window.__moStill;
+        const seen = `${main?.textContent} ${main?.getElementsByTagName('*').length} ${window.__moOwn?.length}`;
+        const moving =
+          [...(main?.querySelectorAll('.mo-editor-loading, [aria-busy="true"]') ?? [])].some((e) => !e.closest('[data-part]')) ||
+          document
+            .getAnimations()
+            .some(
+              (a) => a.timeline === document.timeline && a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity,
+            );
+        still.polls = !moving && seen === still.seen ? still.polls + 1 : 0;
+        still.seen = seen;
+        return still.polls >= 5 && (main?.innerText.trim().slice(0, 200) ?? '') !== before;
+      },
+      before,
+      { polling: 100, timeout: 90_000 },
+    )
+    .catch(() => problems.push(`${label}: the screen did not load and settle`));
 }
 
 async function checkTabTransition(width, height, dir, reduced) {
@@ -1992,12 +2018,13 @@ async function checkForwardBackwardTransition(width, height, dir, reduced, scena
   await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
   await page.waitForTimeout(800);
   const start = inSettings ? '#settings' : '#list/pages';
+  const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
+  const home = await main();
   await page.evaluate((h) => (location.hash = h), start);
-  await page.waitForTimeout(2500);
+  await loadedScreen(page, home, `${label}: the start`);
   await recordTransitions(page);
   const fast = await springMs(page, 'fast-effects');
   if (!(fast > 0)) problems.push(`${label}: the fast effects spring has no duration (${fast})`);
-  const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
   const hash = (value) => page.evaluate((h) => (location.hash = h), value);
   const first = inSettings ? '#appearance' : '#src/content/pages/about.md';
   const second = inSettings ? '#privacy' : '#src/content/pages/blocks-cards.md';
@@ -2006,15 +2033,13 @@ async function checkForwardBackwardTransition(width, height, dir, reduced, scena
   const expectMove = async (what, type, act) => {
     const before = await main();
     await act();
-    if (!phone) {
-      await page.waitForTimeout(1500);
-      return;
-    }
+    if (!phone) return loadedScreen(page, before, `${label}: ${what}`);
     const moves = await settledMoves(page, ++count);
     if (moves.length !== count) {
       problems.push(`${label}: ${what} made ${moves.length - count + 1} view transitions, not one`);
       count = moves.length;
     }
+    await loadedScreen(page, before, `${label}: ${what}`);
     const move = moves[count - 1];
     if ((await main()) === before) problems.push(`${label}: ${what} did not change the screen`);
     if (!move) return;
@@ -2094,8 +2119,10 @@ async function checkForwardBackwardTransition(width, height, dir, reduced, scena
       await expectMove(`${name} to Settings`, 'backward', () => hash(start));
     }
     await expectMove('Settings to Appearance, to end', 'forward', () => hash(first));
+    const appearance = await main();
     await hash('#developer/parts/ui');
-    await page.waitForTimeout(1500);
+    await page.locator('[data-part]').first().waitFor({ state: 'attached', timeout: 90_000 });
+    await loadedScreen(page, appearance, `${label}: the UI components`);
     if ((await page.evaluate(() => window.__moTransitions.length)) !== (phone ? count : 0))
       problems.push(`${label}: Components to its UI components made a transition`);
     await expectMove('UI components to Components with Back', 'backward', () => page.evaluate(() => history.back()));
@@ -2112,12 +2139,14 @@ async function checkForwardBackwardTransition(width, height, dir, reduced, scena
     await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
     await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
   }
-  for (const a of (await page.evaluate(() => window.__moOwn)).filter((a) => a.during && movesSomething(a)))
+  const own = await page.evaluate(() => window.__moOwn.filter((a) => !a.loading || a.loading.isConnected).map(({ loading, ...a }) => a));
+  for (const a of own.filter((a) => a.during && movesSomething(a)))
     problems.push(
       `${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the transition: the transition is the whole motion`,
     );
+  const last = await main();
   await hash(second);
-  await page.waitForTimeout(1500);
+  await loadedScreen(page, last, `${label}: the last move`);
   const moves = await page.evaluate(() => window.__moTransitions);
   if (moves.length !== (phone ? count : 0))
     problems.push(`${label}: one page to another made a transition (${moves.length} in all, ${phone ? count : 0} expected)`);
