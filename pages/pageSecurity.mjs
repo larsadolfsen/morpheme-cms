@@ -1,0 +1,15 @@
+import { pagePolicy, withPolicy } from '../lib/csp.mjs';
+import headers from './_headers.txt?raw';
+
+const EVERY_PAGE = [...headers.match(/^\/\*\r?\n((?:[ \t]+.*\r?\n)+)/m)[1].matchAll(/([\w-]+):[ \t]*(.*\S)/g)];
+
+/** @type {import('astro').MiddlewareHandler} */
+export const onRequest = async ({ isPrerendered }, next) => {
+  const response = await next();
+  if (isPrerendered || !response.headers.get('content-type')?.startsWith('text/html')) return response;
+  const html = await response.text();
+  const page = new Response(withPolicy(html, pagePolicy(html, { site: __CSP_SOURCES__ })) ?? html, response);
+  page.headers.delete('content-length');
+  for (const [, name, value] of EVERY_PAGE) page.headers.set(name, value);
+  return page;
+};
