@@ -39,10 +39,6 @@ A medium or large flexible app bar folds to the height of a small app bar while 
 
 A change of the window's width unfolds the bar and measures it again. The bar changes size at once, without animation. A bar that is collapsed from the start keeps its `data-collapsed`.
 
-## Stacking
-
-Sticky bars that are siblings stack. The behavior sets `--mo-comp-app-bar-stack-offset` on each bar it tracks to the height of the sticky bars before it, and the app bar's styles use it as the bar's `top`, so a sticky bar stops under the ones above. A static bar between them scrolls away with the page. A hide-on-scroll bar doesn't count towards the offset.
-
 ## Use it
 
 1. In a React component, pass `trackScroll` to the [app bar](../../components/app-bar/code.md#on-scroll). It starts the behavior when the bar mounts and stops it when the bar goes

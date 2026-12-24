@@ -2,17 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import trackOnScroll from './onScroll.ts';
 
-function bar(height, previousElementSibling = null) {
+function bar(height) {
   const attributes = new Set();
-  const styles = {};
   return {
     attributes,
-    styles,
-    previousElementSibling,
     style: {
       marginBlockEnd: '',
-      setProperty: (name, value) => (styles[name] = value),
-      removeProperty: (name) => delete styles[name],
     },
     offsetHeight: height,
     matches: () => true,
@@ -33,7 +28,7 @@ test('a flexible bar folds after scrolling the height it loses, keeps that heigh
     removeEventListener: () => {},
     getComputedStyle: () => ({ position: 'sticky', top: '0px', marginBlockEnd: '0px', gridTemplateRows: '64px 88px' }),
   });
-  const element = bar(152, bar(64));
+  const element = bar(152);
   const stop = trackOnScroll(element);
   const scrollTo = (y) => {
     globalThis.scrollY = y;
@@ -45,7 +40,6 @@ test('a flexible bar folds after scrolling the height it loses, keeps that heigh
   scrollTo(88);
   assert.equal(element.attributes.has('data-collapsed'), true);
   assert.equal(element.style.marginBlockEnd, '88px');
-  assert.equal(element.styles['--mo-comp-app-bar-stack-offset'], '64px');
   scrollTo(10);
   assert.equal(element.attributes.has('data-collapsed'), true);
   scrollTo(0);
