@@ -14,8 +14,8 @@ What the Site title block's markup guarantees for people who use a screen reader
 2. Give a logo that stands alone the site's name as `alt`
 
 ```html
-<a class="mo-app-bar__headline" href="/">
-  <img src="/media/logo.svg" alt="Harbor Café" width="32" height="32">
+<a class="mo-app-bar__headline mo-row" href="/">
+  <img class="mo-keep" src="/media/logo.svg" alt="Harbor Café" width="32" height="32">
 </a>
 ```
 

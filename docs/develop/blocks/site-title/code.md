@@ -13,8 +13,8 @@ The markup, classes, and tokens of the Site title block, and how to use and exte
 ## Markup
 
 ```html
-<a class="mo-app-bar__headline" href="/">
-  <img src="/media/logo.svg" alt="" width="32" height="32">
+<a class="mo-app-bar__headline mo-row" href="/">
+  <img class="mo-keep" src="/media/logo.svg" alt="" width="32" height="32">
   Harbor Café
 </a>
 ```
@@ -23,8 +23,8 @@ With a subtitle:
 
 ```html
 <div class="mo-app-bar__headline-group">
-  <a class="mo-app-bar__headline" href="/">
-    <img src="/media/logo.svg" alt="" width="32" height="32">
+  <a class="mo-app-bar__headline mo-row" href="/">
+    <img class="mo-keep" src="/media/logo.svg" alt="" width="32" height="32">
     Harbor Café
   </a>
   <span class="mo-app-bar__subtitle">Coffee by the water</span>

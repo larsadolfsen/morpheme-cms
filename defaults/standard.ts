@@ -55,6 +55,7 @@ const dataFiles = import.meta.glob<Record<string, unknown>>('@data/*/*.json', { 
 const ownDefinitions = import.meta.glob<string>('@data/*/_list.json', { query: '?raw', import: 'default' });
 
 export const standard: StandardSite = {
+  identity: { name: site.name, alternativeHeadline: site.role, logo: site.logo },
   texts: blockTexts,
   async source(id): Promise<{ items: SourceItem[]; page?: string }> {
     if (id === 'posts') {

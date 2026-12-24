@@ -1,0 +1,6 @@
+{
+  "id": "site-title-block",
+  "kind": "line",
+  "mark": "feature",
+  "text": "The block settings now list a Site title block with your logo, name, and subtitle, which you can't place in the header yet"
+}

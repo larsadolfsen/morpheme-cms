@@ -479,6 +479,14 @@ export const blocks = {
     target: 'Results address',
     targetHint: 'Where the results are, with the search words in {q}.',
   },
+  siteTitle: {
+    label: 'Site title',
+    hint: 'Your logo and name, linked home.',
+    logo: 'Logo',
+    name: 'Name',
+    subtitle: 'Subtitle',
+    toggle: ['On', 'Off'] as [string, string],
+  },
   video: {
     label: 'Video',
     hint: 'Play a video from YouTube or Vimeo.',

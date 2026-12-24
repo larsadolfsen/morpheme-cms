@@ -30,6 +30,7 @@ export type SiteData = {
   blocks: BlockTexts;
   buttons: StandardSiteData['buttons'];
   tagsOffBlog: string[];
+  identity: StandardSiteData['identity'];
   apps: Record<string, Record<string, unknown>>;
   installed: string[];
   cookies: StandardSiteData['cookies'];
@@ -90,6 +91,7 @@ export function siteOf(files: RepoFile[]): SiteData {
     },
     booking: { heading: text(booking.heading), text: text(booking.text) },
     labels: { book: text(booking.book), call: text(booking.call) },
+    identity: { name: text(contact.name), alternativeHeadline: text(contact.role), logo: config.logo || '/logo.svg' },
     tagsOffBlog: files
       .filter((f) => f.path.startsWith('src/data/categories/') && f.path.endsWith('.json') && JSON.parse(f.text).blogCategory === false)
       .map((f) => f.path.slice('src/data/categories/'.length, -'.json'.length)),

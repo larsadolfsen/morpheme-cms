@@ -23,7 +23,10 @@ export type ListedPost = {
   minutes: number;
 };
 
+export type SiteIdentity = { name: string; alternativeHeadline: string; logo: string };
+
 export type StandardSiteData = {
+  identity: SiteIdentity;
   pages: { path: string; title: string }[];
   posts: {
     slug: string;
@@ -63,6 +66,7 @@ export type SourceItem = {
 };
 
 export type StandardSite = {
+  identity: SiteIdentity;
   source(id: string): Promise<{ items: SourceItem[]; page?: string }>;
   texts: Record<string, Record<string, any>>;
   pageOpening(href: string, preview?: boolean): Promise<string | undefined>;

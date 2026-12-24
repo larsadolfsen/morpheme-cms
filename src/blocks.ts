@@ -27,6 +27,7 @@ export type SiteBlock = {
   nameOf?: (props: BlockProps) => string;
   written?: boolean;
   former?: boolean;
+  headerOnly?: boolean;
   lead?: Lead;
   inline?: InlineSpec;
   shown?: boolean;

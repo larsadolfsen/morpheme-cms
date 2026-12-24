@@ -111,6 +111,7 @@ export const blockPages = {
   'blog-posts': { title: 'Blog posts', kind: 'special', types: ['posts'] },
   video: { title: 'Video', kind: 'special', types: ['video'] },
   search: { title: 'Search', kind: 'special', types: ['search'] },
+  'site-title': { title: 'Site title', kind: 'special', types: ['sitetitle'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
   'item-types': { title: 'Item types', kind: 'sections', types: [] },
 };
