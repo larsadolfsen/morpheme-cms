@@ -8,24 +8,36 @@ On scroll is the behavior that gives an app bar its on-scroll color once the pag
 </header>
 ```
 
-At the top of the page the bar has no `data-stuck` attribute and sits flat on the page's color. After the first pixel of scrolling the attribute is there on a bar that stays in view, and the bar takes the on-scroll container color, line, and elevation of its [tokens](../../components/app-bar/small.md).
+At the top of the page the bar has no `data-stuck` attribute and sits flat on the page's color. Once the page has scrolled and a bar that stays in view reaches the place where it sticks, the attribute is there, and the bar takes the on-scroll container color, line, and elevation of its [tokens](../../components/app-bar/small.md).
 
 ## Takeaways
 
 - A behavior with no look of its own: the on-scroll color, line, and elevation are the app bar's tokens
+- It folds a medium or large flexible app bar to the height of a small app bar as the page scrolls
 - The same code runs in a site's header and in the editor's app bar
-- The bar gets `data-stuck` when the page has scrolled and the bar stays in view, and loses it at the top again
+- The bar gets `data-stuck` when the page has scrolled and the bar is held at its place at the top, and loses it when the bar leaves that place
 - A bar that is not sticky has nothing scrolling under it, so it never gets `data-stuck`
 
 ## How it works
 
-`trackOnScroll(bar)` in `theme/behaviors/on-scroll/onScroll.ts` sets `data-stuck` on the bar while `scrollY` is above 0 and the bar's `position` is `sticky` or `fixed`. It checks once when it starts, and again on every `scroll` and `resize` event, with passive listeners, so a bar that is sticky from one breakpoint up follows it. It returns a function that removes the listeners.
+`trackOnScroll(bar)` in `theme/behaviors/on-scroll/onScroll.ts` sets `data-stuck` on the bar while `scrollY` is above 0, the bar's `position` is `sticky` or `fixed`, and the bar has reached its `top` offset. A sticky bar that starts lower in the page gets it only when it gets there. The behavior checks once when it starts, and again on every `scroll` and `resize` event, with passive listeners, so a bar that is sticky from one breakpoint up follows it. It returns a function that removes the listeners and unfolds the bar.
 
 | State | `data-stuck` | The bar |
 | :--- | :--- | :--- |
 | The page is at the top | Absent | Flat: the surface color |
 | The page has scrolled, and the bar is not sticky or fixed | Absent | Flat: it scrolls away with the page |
-| The page has scrolled, and the bar is sticky or fixed | Present | On scroll: the surface container color, with its line and elevation |
+| A sticky bar is still below the place where it sticks | Absent | Flat: it moves with the page |
+| The page has scrolled, and the sticky or fixed bar is at that place | Present | On scroll: the surface container color, with its line and elevation |
+
+## Folding
+
+A medium or large flexible app bar folds to the height of a small app bar while the page scrolls:
+
+1. The bar sticks
+2. Once the page has scrolled on by the height the bar is about to lose, the behavior sets `data-collapsed` and adds that height to the bar's end margin, so the page keeps its height and the content doesn't jump
+3. The bar stays folded until the page is back where the bar started to stick, which for a bar at the top of the page is the top. Then both are removed
+
+A resize unfolds the bar and measures it again. The bar changes size at once, without animation. A bar that is collapsed from the start keeps its `data-collapsed`.
 
 ## Use it
 

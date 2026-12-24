@@ -118,10 +118,38 @@ function groups(open?: boolean) {
   );
 }
 
-export default function NavigationParts() {
+export default function NavigationParts({ scrollSpecimens }: { scrollSpecimens?: boolean }) {
   return (
     <>
       <Part name="AppBar" m3="md.comp.app-bar" use={say.appBar.use}>
+        {scrollSpecimens && (
+          <>
+            <SiteAppBar
+              trackScroll
+              scrollBehavior="Sticky"
+              kind="small"
+              headline={say.name}
+              trailing={<SiteIconButton icon="menu" label={say.open} />}
+            />
+            <SiteAppBar
+              trackScroll
+              scrollBehavior="Static"
+              kind="small"
+              centerAlignment="Center"
+              containerColor="tertiary-container"
+              center={<p>{bar.notice}</p>}
+            />
+            <SiteAppBar
+              trackScroll
+              scrollBehavior="Sticky"
+              kind="large-flexible"
+              leading={back}
+              headline={bar.kinds['large-flexible']}
+              subtitle={bar.subtitle}
+              trailing={actions}
+            />
+          </>
+        )}
         <Preview>
           <div className="mo-editor-nav-bars">
             {[false, true].map((stuck) => (

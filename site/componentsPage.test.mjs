@@ -26,6 +26,6 @@ test('the demo sets it, the starter (every new site) does not', () => {
 test('the page and its route follow the setting: injected only with a path, in NOINDEX, one gallery for the editor and the page', () => {
   assert.match(read('astro.mjs'), /componentsPath \? \{ \[componentsPath\]: 'components\.astro' \} : \{\}/);
   assert.match(read('site/noindex.mjs'), /config\.componentsPath \? \[config\.componentsPath\] : \[\]/);
-  assert.match(read('pages/components.astro'), /<ComponentGallery client:only="react" \/>/);
+  assert.match(read('pages/components.astro'), /<ComponentGallery client:only="react" scrollSpecimens \/>/);
   assert.match(read('src/BlockParts.tsx'), /<ComponentGallery editor \/>/);
 });
