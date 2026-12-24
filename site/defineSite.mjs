@@ -16,6 +16,9 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  * @property {{ content: string; fallback?: string }} storage Which storage providers keep the content (docs/develop/data.md,
  *   "Storage providers"): `content` is `'d1'`, `'sqlite'` or `'github'` (or a storage app's id), and `fallback` is `'github'` or
  *   nothing. A site with two database providers, or none named, fails its check.
+ * @property {{ provider: string; pages?: 'cached' }} [deploy] Which host makes a change to the site's content show
+ *   (docs/develop/apps.md, "The deploy contract"), like `{ provider: 'cloudflare', pages: 'cached' }`. A site whose content is in
+ *   a database names it, or fails its check.
  */
 
 /**
@@ -125,6 +128,19 @@ const STANDARD = {
 
 const PINNABLE = ['folders.files', 'testimonialsPath', 'contactAnchor'];
 
+/** @param {SiteOwn['deploy']} deploy @param {SiteOwn['storage']} storage */
+const deployProblems = (deploy, storage) => {
+  if (!deploy)
+    return storage.content === 'github'
+      ? []
+      : ["deploy is missing: name the host in src/site/config.ts, like deploy: { provider: 'cloudflare', pages: 'cached' }."];
+  const problems = [];
+  if (deploy.provider !== 'cloudflare') problems.push(`deploy.provider is "${deploy.provider}", and only "cloudflare" is built.`);
+  if (deploy.pages !== undefined && deploy.pages !== 'cached')
+    problems.push(`deploy.pages is "${deploy.pages}", and only "cached" is built.`);
+  return problems;
+};
+
 /**
  * A site's settings: what it says of itself (`own`), with the standard ones for the rest. `folders` is merged key by key, so
  * `folders: { files: 'public/files' }` alone is valid. `pinned` lists the settings the site set itself.
@@ -134,6 +150,8 @@ const PINNABLE = ['folders.files', 'testimonialsPath', 'contactAnchor'];
 export const defineSite = (own) => {
   const problems = storageProblems(own.storage);
   if (problems.length) throw new Error(`The site's storage is wrong:\n${problems.join('\n')}`);
+  const hosting = deployProblems(own.deploy, own.storage);
+  if (hosting.length) throw new Error(`The site's host is wrong:\n${hosting.join('\n')}`);
   const folders = { ...STANDARD.folders, ...CHOICES.folders, ...own.folders };
   const pinned = PINNABLE.filter((name) => (name === 'folders.files' ? own.folders?.files : own[name]) !== undefined);
   const files = `/${folders.files.replace(/^public\//, '')}/`;

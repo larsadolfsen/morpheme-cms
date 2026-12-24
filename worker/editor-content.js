@@ -4,11 +4,10 @@ import { config } from '@site/config';
 import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
+import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
-import { tagsToClear } from '../lib/storage/cacheTags.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
-import { purges } from '../lib/storage/purges.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER } from '../lib/storage/pagePaths.mjs';
@@ -19,20 +18,18 @@ import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
 
-const purgeOnHost = async (tags) => {
-  const { exports } = await import('cloudflare:workers');
-  return exports.DrawnPages.purge(tags);
-};
-
 const opened = new WeakMap();
 
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
     const storage = openStorage(connection);
-    const queue = purges(connection, purgeOnHost);
-    const clear = async (ids) => queue.clear(tagsToClear(ids, await storage.urls(null, ids)));
-    opened.set(env.CONTENT, { storage, queue, gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? clear }) });
+    const deploy = gatewayDeploy(config.deploy, { connection, storage });
+    const update = async (ids) => {
+      const answer = await deploy.update(ids);
+      if (!answer.ok) throw new Error(answer.error.message);
+    };
+    opened.set(env.CONTENT, { storage, deploy, gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }) });
   }
   return opened.get(env.CONTENT);
 };
@@ -265,5 +262,5 @@ export async function publishDueContent(env, gateway = contentGateway(env)) {
 
 /** @param {Record<string, any>} env */
 export async function retryPurges(env) {
-  return env.CONTENT ? openedOn(env).queue.retry() : 0;
+  return env.CONTENT ? openedOn(env).deploy.retry() : 0;
 }
