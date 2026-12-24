@@ -1,0 +1,6 @@
+{
+  "id": "name-content-storage",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A site now has to name where its content is kept, with the storage setting in src/site/config.ts"
+}

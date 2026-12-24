@@ -14,6 +14,8 @@ standard pages and the standard theme, ready for Cloudflare.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
+Database sites on Cloudflare need [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/), at least $5 a month.
+
 Releases are published to npm from GitHub Actions (`.github/workflows/publish.yml`, with npm's trusted publishing)
 when a release is made on GitHub with the tag `v<version>`.
 

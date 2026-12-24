@@ -123,8 +123,6 @@ const STANDARD = {
 
 /** @typedef {SiteOwn & SiteChoices & typeof STANDARD} SiteConfig */
 
-const STORAGE = { content: 'd1', fallback: 'github' };
-
 const PINNABLE = ['folders.files', 'testimonialsPath', 'contactAnchor'];
 
 /**
@@ -134,13 +132,12 @@ const PINNABLE = ['folders.files', 'testimonialsPath', 'contactAnchor'];
  * @returns {SiteConfig}
  */
 export const defineSite = (own) => {
-  const storage = own.storage ?? STORAGE;
-  const problems = storageProblems(storage);
+  const problems = storageProblems(own.storage);
   if (problems.length) throw new Error(`The site's storage is wrong:\n${problems.join('\n')}`);
   const folders = { ...STANDARD.folders, ...CHOICES.folders, ...own.folders };
   const pinned = PINNABLE.filter((name) => (name === 'folders.files' ? own.folders?.files : own[name]) !== undefined);
   const files = `/${folders.files.replace(/^public\//, '')}/`;
   const reserved = [...new Set([...STANDARD.reserved, files, '/filer/', '/files/', '/ny/'])];
   if (own.componentsPath) reserved.push(own.componentsPath);
-  return { ...STANDARD, ...CHOICES, ...own, storage, folders, reserved, pinned };
+  return { ...STANDARD, ...CHOICES, ...own, folders, reserved, pinned };
 };
