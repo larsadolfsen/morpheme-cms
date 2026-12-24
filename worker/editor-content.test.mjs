@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
+import { d1 } from './fixtures/d1.mjs';
 
 const NEW = 'a'.repeat(40);
 const STALE = 'b'.repeat(40);
@@ -40,13 +40,8 @@ describe('/api/content', () => {
   };
 
   test('a save sets up an empty database before it writes, and keeps what is there', async () => {
-    const db = new DatabaseSync(':memory:');
-    const env = {
-      CONTENT: {
-        prepare: (sql) => ({ bind: (...args) => ({ sql, args, all: async () => ({ results: db.prepare(sql).all(...args) }) }) }),
-        batch: async (prepared) => prepared.forEach(({ sql, args }) => db.prepare(sql).run(...args)),
-      },
-    };
+    const env = { CONTENT: d1() };
+    const { db } = env.CONTENT;
     const save = async (name) => {
       const request = new Request('https://site.test/api/content/save', {
         method: 'POST',
