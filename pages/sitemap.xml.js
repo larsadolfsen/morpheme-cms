@@ -8,15 +8,7 @@ const listed = (path, data, kind) => !hiddenFromSearch(data, kind) && !isNoindex
 export async function GET({ site }) {
   const [pages, posts, categories] = await Promise.all([getPages({ previews: false }), getPosts({ unlisted: true }), getCategories()]);
   const standard = [standardPaths.front, standardPaths.blog, standardPaths.notFound];
-  const main = [
-    [standardPaths.front, '/'],
-    [standardPaths.blog, '/blog/'],
-  ].filter(([path, shown]) => {
-    const data = pages.find((page) => page.data.path === path)?.data ?? {};
-    return !hiddenFromSearch(data, 'page') && !isNoindex(shown) && [undefined, path, shown].includes(data.canonical);
-  });
   const paths = [
-    ...main.map(([, shown]) => shown),
     ...pages.filter(({ data }) => !standard.includes(data.path) && listed(data.path, data, 'page')).map(({ data }) => data.path),
     ...posts.filter((post) => listed(postPath(post), post.data, 'post')).map(postPath),
     ...categories.map((category) => `/blog/tags/${category.slug}/`),
