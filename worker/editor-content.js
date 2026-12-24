@@ -37,19 +37,13 @@ export function contentGateway(env, onPublished) {
   return env.CONTENT ? openedOn(env, onPublished).gateway : null;
 }
 
-/**
- * Creates what is missing of the site's database, the tables and the fixed rows, once for a running Worker. The scheduled run and a
- * save call it, never a visitor's request.
- * @param {Record<string, any>} env
- */
+/** @param {Record<string, any>} env */
 export async function setUpContent(env) {
   if (!env.CONTENT || config.storage?.content === 'github') return;
   const database = openedOn(env);
-  database.setUp ??= database.storage.setup().catch((error) => {
-    database.setUp = undefined;
-    throw error;
-  });
-  await database.setUp;
+  if (database.isSetUp) return;
+  await database.storage.setup();
+  database.isSetUp = true;
 }
 
 /**
