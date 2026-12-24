@@ -65,7 +65,11 @@ describe('onward and redirectFor with the table', () => {
       platform: 'node',
       outfile,
       banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
-      alias: { '@site/config': join(dir, 'config.js'), '@site/worker': join(dir, 'worker.js') },
+      alias: {
+        '@site/config': join(dir, 'config.js'),
+        '@site/worker': join(dir, 'worker.js'),
+        '@data': fileURLToPath(new URL('../demo/src/data', import.meta.url)),
+      },
       plugins: [
         {
           name: 'cloudflare-workers-stub',

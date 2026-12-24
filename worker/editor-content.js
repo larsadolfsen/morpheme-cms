@@ -1,6 +1,11 @@
+import bundledColors from '@data/colors.json';
 import { config } from '@site/config';
+import { colorRoles } from '../defaults/colors';
+import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
+import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { tagsToClear } from '../lib/storage/cacheTags.mjs';
+import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { purges } from '../lib/storage/purges.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
@@ -34,12 +39,31 @@ export function contentGateway(env, onLiveChange) {
   return env.CONTENT ? openedOn(env, onLiveChange).gateway : null;
 }
 
+/** Colors a `ColorScheme` can hold, from the colors file or its text: every role, at standard contrast. `null` when they are not. */
+function schemeColors(file) {
+  try {
+    const parsed = typeof file === 'string' ? JSON.parse(file) : file;
+    const colors = completeColors(withMaterialNames(parsed), colorRoles);
+    if (colorProblems(colors, Object.keys(colorRoles)).length) return null;
+    for (const mode of MODES) declarations(colors[mode]);
+    const { dynamic } = colors;
+    if (dynamic === undefined) return colors;
+    if (dynamicProblems(dynamic).length) return null;
+    if (dynamic.contrast === 'standard') return colors;
+    return { ...colors, ...dynamicColors({ ...dynamic, contrast: 'standard' }, colorRoles) };
+  } catch {
+    return null;
+  }
+}
+
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {
   if (!env.CONTENT || config.storage?.content === 'github') return;
   const database = openedOn(env);
   if (database.isSetUp) return;
   await database.storage.setup();
+  const colors = schemeColors(bundledColors);
+  if (colors) await colorFile(database.gateway).fill(colors);
   database.isSetUp = true;
 }
 
@@ -59,12 +83,13 @@ function routerOf(request, env, ctx) {
 const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(value);
 
 /**
- * `/api/content/*`: the editor's way to the pages and posts, as the files it reads. Behind the editor's GitHub session like
+ * `/api/content/*`: the editor's way to the pages, posts and colors, as the files it reads. Behind the editor's GitHub session like
  * `/api/github/*`. `head` and `list` say what is there; `save` takes the editor's changes (path, text or null, the id of the file as it
  * was opened) and answers the new id of each. A file the database holds, or a new page it can hold, is saved in the database; every
  * other page file goes to the GitHub provider through the storage router, as the Markdown the editor sent, in one commit. Until the
  * 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub session (the demo) or a fallback, `git`
- * lists the paths that no provider took, which the editor commits as before.
+ * lists the paths that no provider took, which the editor commits as before. The colors are the database's on a site with one,
+ * and in `git` on a GitHub site.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
@@ -81,17 +106,31 @@ export async function handleContent(
   if (!may.push) return json({ error: 'forbidden' }, 403);
   if (route === 'save') await setUpContent(env);
   if (!gateway) {
-    if (route === 'save') return await save(await request.json().catch(() => ({})), null, router);
+    if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, null);
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
-  const pages = pageFiles(gateway, writer ? { writer } : undefined);
+  const options = writer ? { writer } : undefined;
+  const pages = pageFiles(gateway, options);
+  const colors = config.storage?.content === 'github' ? null : colorFile(gateway, options);
+  const colorsHeld = async () => {
+    const file = await colors?.read();
+    return file ? [{ path: config.colors, ...file }] : [];
+  };
+  const listed = async () => {
+    const [{ files, token }, held] = await Promise.all([pages.list(), colorsHeld()]);
+    return { files: [...files, ...held], token: [token, ...held.map((file) => file.at)].join('-') };
+  };
   try {
-    if (route === 'head' && request.method === 'GET') return json({ token: (await pages.list()).token });
+    if (route === 'head' && request.method === 'GET') return json({ token: (await listed()).token });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     const body = await request.json().catch(() => ({}));
-    if (route === 'list') return json({ ...(await pages.list()), archived: await pages.archived() });
-    if (route === 'get') return json({ files: Array.isArray(body.paths) ? await pages.get(body.paths.filter(isPageFilePath)) : [] });
-    if (route === 'save') return await save(body, pages, router);
+    if (route === 'list') return json({ ...(await listed()), archived: await pages.archived() });
+    if (route === 'get') {
+      const paths = Array.isArray(body.paths) ? body.paths : [];
+      const held = paths.includes(config.colors) ? await colorsHeld() : [];
+      return json({ files: [...(await pages.get(paths.filter(isPageFilePath))), ...held] });
+    }
+    if (route === 'save') return await save(body, pages, router, colors);
     if (route === 'history') return await history(body, pages);
     return json({ error: 'not found' }, 404);
   } catch (e) {
@@ -105,20 +144,34 @@ const failure = (e) =>
     ? json({ conflict: e.code === 'exists' ? 'exists' : 'changed' }, 409)
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
 
-async function save({ changes, message }, pages, router) {
+async function save({ changes, message }, pages, router, colors) {
   const valid =
     Array.isArray(changes) &&
     changes.length > 0 &&
     changes.every(
-      (c) => isPageFilePath(c?.path) && (c.content === null || typeof c.content === 'string') && (c.oid === null || isOid(c.oid)),
+      (c) =>
+        (c?.path === config.colors || isPageFilePath(c?.path)) &&
+        (c.content === null || typeof c.content === 'string') &&
+        (c.oid === null || isOid(c.oid)),
     );
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
   const files = [];
+  const inGit = [];
   let commit = '';
   const ordered = [...changes.filter((c) => c.content === null), ...changes.filter((c) => c.content !== null)];
   try {
     for (const change of ordered) {
+      if (change.path === config.colors) {
+        if (!colors) {
+          inGit.push(change.path);
+          continue;
+        }
+        const next = schemeColors(change.content);
+        if (!next) throw new PageFileError('refused', 'These colors are not complete, so they were not saved.');
+        saved[change.path] = await colors.save(next, change.oid);
+        continue;
+      }
       const known = pages ? await pages.has(change.path) : false;
       if (!known && (!pages || change.oid !== null || change.content === null)) {
         files.push(change);
@@ -136,7 +189,7 @@ async function save({ changes, message }, pages, router) {
     if (e instanceof PageFileError) return failure(e);
     throw e;
   }
-  if (files.length && !router) return json({ saved, git: files.map((c) => c.path) });
+  if (files.length && !router) return json({ saved, git: [...inGit, ...files.map((c) => c.path)] });
   if (files.length) {
     const answer = await router.saveText(
       message?.trim() || `Save ${files.length === 1 ? files[0].path : `${files.length} page files`}`,
@@ -146,7 +199,7 @@ async function save({ changes, message }, pages, router) {
     Object.assign(saved, answer.saved);
     commit = answer.commit;
   }
-  return json({ saved, git: [], commit });
+  return json({ saved, git: inGit, commit });
 }
 
 async function history({ path, revision }, pages) {
