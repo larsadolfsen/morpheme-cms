@@ -5,4 +5,11 @@ declare module 'astro' {
     'client:interact'?: boolean;
   }
 }
+declare global {
+  namespace App {
+    interface Locals {
+      reading?: import('./src/standard/dynamic').Reading;
+    }
+  }
+}
 export {};
