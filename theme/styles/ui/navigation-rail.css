@@ -17,8 +17,7 @@
     --mo-comp-navigation-rail-indicator-width, --mo-comp-navigation-rail-indicator-height, --mo-comp-navigation-rail-expanded-indicator-height,
     --mo-comp-navigation-rail-active-indicator-shape, --mo-comp-navigation-rail-active-indicator-color, --mo-comp-nav-rail-indicator-text,
     --mo-comp-nav-rail-indicator-hover
-    --mo-comp-navigation-rail-label-font-size, --mo-comp-navigation-rail-expanded-label-font-size, --mo-comp-navigation-rail-label-weight,
-    --mo-comp-nav-rail-label-selected-weight, --mo-comp-navigation-rail-section-label-text
+    --mo-comp-navigation-rail-section-label-text
   The badges on their icons are the theme's Badge (.mo-badge, its --badge-* variables), placed at the icon's corner.
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
   the same property on these parts at the same specificity, so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md).
@@ -258,12 +257,9 @@
     color: var(--mo-comp-nav-rail-indicator-text, var(--mo-comp-block-accent));
   }
   .mo-nav-rail__label {
-    font-size: var(--mo-comp-navigation-rail-label-font-size, var(--mo-sys-typescale-label-medium-size));
+    font-size: var(--mo-sys-typescale-label-medium-size);
     letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
-    font-weight: var(--mo-comp-navigation-rail-label-weight, var(--mo-sys-typescale-label-medium-weight));
-  }
-  .mo-nav-rail__item[aria-current] .mo-nav-rail__label {
-    font-weight: var(--mo-comp-nav-rail-label-selected-weight, 700);
+    font-weight: var(--mo-sys-typescale-label-medium-weight);
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__item {
     align-items: stretch;
@@ -293,7 +289,7 @@
     color: var(--mo-comp-nav-rail-indicator-text, var(--mo-comp-block-accent));
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__label {
-    font-size: var(--mo-comp-navigation-rail-expanded-label-font-size, var(--mo-sys-typescale-label-large-size));
+    font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
   }
   .mo-nav-rail .mo-list {

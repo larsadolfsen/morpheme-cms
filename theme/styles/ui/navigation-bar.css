@@ -11,10 +11,8 @@
     --mo-comp-nav-bar-item-vertical-active-indicator-width, --mo-comp-navigation-bar-indicator-height, --mo-comp-nav-bar-item-active-indicator-shape,
     --mo-comp-nav-bar-item-active-indicator-color, --mo-comp-nav-bar-indicator-text, --mo-comp-nav-bar-indicator-hover,
     --mo-comp-navigation-bar-indicator-pressed
-    --mo-comp-navigation-bar-label-font-size, --mo-comp-navigation-bar-label-weight, --mo-comp-nav-bar-label-selected-weight
     --mo-comp-navigation-bar-horizontal-indicator-height, --mo-comp-navigation-bar-horizontal-indicator-padding,
-    --mo-comp-navigation-bar-horizontal-gap, --mo-comp-navigation-bar-horizontal-item-max-width,
-    --mo-comp-navigation-bar-horizontal-label-font-size   horizontal items
+    --mo-comp-navigation-bar-horizontal-gap, --mo-comp-navigation-bar-horizontal-item-max-width   horizontal items
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
   the same property on these parts at the same specificity, so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md).
 */
@@ -100,12 +98,9 @@
     line-height: var(--mo-sys-typescale-label-medium-line-height);
   }
   .mo-nav-bar__label {
-    font-size: var(--mo-comp-navigation-bar-label-font-size, var(--mo-sys-typescale-label-medium-size));
+    font-size: var(--mo-sys-typescale-label-medium-size);
     letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
-    font-weight: var(--mo-comp-navigation-bar-label-weight, var(--mo-sys-typescale-label-medium-weight));
-  }
-  .mo-nav-bar__item[aria-current] .mo-nav-bar__label {
-    font-weight: var(--mo-comp-nav-bar-label-selected-weight, 700);
+    font-weight: var(--mo-sys-typescale-label-medium-weight);
   }
   /* Horizontal items (M3 Expressive): the icon beside the label, the items as wide as their content in the middle of the
      bar, the pill behind both. Always with .mo-nav-bar__start; with .mo-nav-bar__auto once the bar (its container)
@@ -143,7 +138,7 @@
     color: inherit;
   }
   .mo-nav-bar__start .mo-nav-bar__label {
-    font-size: var(--mo-comp-navigation-bar-horizontal-label-font-size, var(--mo-sys-typescale-label-large-size));
+    font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
   }
   .mo-nav-bar__start .mo-nav-bar__badge:not(:where(.mo-badge).mo-is-small) {
@@ -200,7 +195,7 @@
       color: inherit;
     }
     .mo-nav-bar__auto .mo-nav-bar__label {
-      font-size: var(--mo-comp-navigation-bar-horizontal-label-font-size, var(--mo-sys-typescale-label-large-size));
+      font-size: var(--mo-sys-typescale-label-large-size);
       line-height: var(--mo-sys-typescale-label-large-line-height);
     }
     .mo-nav-bar__auto .mo-nav-bar__badge:not(:where(.mo-badge).mo-is-small) {

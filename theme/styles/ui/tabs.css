@@ -6,7 +6,7 @@
   the row and the indicator under the open tab: .mo-tabs.mo-is-primary (each icon over its label, beside it with .mo-tabs.mo-is-inline; the
   indicator under the label) or .mo-tabs.mo-is-secondary (the icon beside the label; the indicator under the whole tab). In a top
   app bar (the editor's screens) the row keeps its own divider: M3 prints one under every tab row, and the Material bar draws no line.
-    --mo-comp-tabs-height, --mo-comp-tabs-padding, --mo-comp-tabs-font-size, --mo-comp-tabs-weight, --mo-comp-tabs-text, --mo-comp-tabs-hover-surface, --mo-comp-tabs-hover-text,
+    --mo-comp-tabs-height, --mo-comp-tabs-padding, --mo-comp-tabs-text, --mo-comp-tabs-hover-surface, --mo-comp-tabs-hover-text,
     --mo-comp-tabs-selected-text
     --mo-comp-tabs-stacked-height   a primary tab with its icon over its label
     --mo-comp-tabs-min-width   a scrollable primary or secondary tab at least
@@ -36,12 +36,17 @@
     padding: var(--mo-comp-tabs-padding, 0 1rem);
     white-space: nowrap;
     color: var(--mo-comp-tabs-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-tabs-font-size, var(--mo-sys-typescale-title-small-size));
-    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
-    font-weight: var(--mo-comp-tabs-weight, var(--mo-sys-typescale-title-small-weight));
+    font-size: var(--mo-comp-primary-navigation-tab-with-label-text-label-text-size, var(--mo-sys-typescale-title-small-size));
+    letter-spacing: var(--mo-comp-primary-navigation-tab-with-label-text-label-text-tracking, var(--mo-sys-typescale-title-small-tracking));
+    font-weight: var(--mo-comp-primary-navigation-tab-with-label-text-label-text-weight, var(--mo-sys-typescale-title-small-weight));
     transition:
       background-color var(--mo-sys-motion-spring-default-effects),
       color var(--mo-sys-motion-spring-default-effects);
+  }
+  .mo-tabs.mo-is-secondary .mo-tabs__tab {
+    font-size: var(--mo-comp-secondary-navigation-tab-label-text-size, var(--mo-sys-typescale-title-small-size));
+    letter-spacing: var(--mo-comp-secondary-navigation-tab-label-text-tracking, var(--mo-sys-typescale-title-small-tracking));
+    font-weight: var(--mo-comp-secondary-navigation-tab-label-text-weight, var(--mo-sys-typescale-title-small-weight));
   }
   .mo-tabs__tab:hover {
     background: var(

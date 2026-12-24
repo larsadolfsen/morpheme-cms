@@ -15,7 +15,7 @@
     --mo-comp-menu-item-gap, --mo-comp-menus-menu-item-label-text-size,
     --mo-comp-menus-menu-item-label-text-weight, --mo-comp-menus-menu-item-label-text-tracking, --mo-comp-menu-list-item-label-text-color, --mo-comp-menu-item-icon-color, --mo-comp-menu-item-supporting-text,
     --mo-comp-menu-item-hover-surface, --mo-comp-menu-item-hover-text, --mo-comp-menu-item-pressed-surface, --mo-comp-menus-standard-menu-item-selected-container-color,
-    --mo-comp-menus-standard-menu-item-selected-label-text-color, --mo-comp-menu-item-selected-weight, --mo-comp-menu-item-disabled-opacity
+    --mo-comp-menus-standard-menu-item-selected-label-text-color, --mo-comp-menu-item-disabled-opacity
     --mo-comp-menu-group-gap, --mo-comp-menus-menu-item-first-child-inner-corner-corner-size, --mo-comp-menu-group-label-text, --mo-comp-menu-divider-margin
     --mo-comp-menu-vibrant-surface, --mo-comp-menu-vibrant-text, --mo-comp-menu-vibrant-selected-surface, --mo-comp-menu-vibrant-selected-text
     --mo-comp-menu-submenu-gap, --mo-comp-dropdown-menu-gap   between a submenu and its item, and a dropdown menu and its button
@@ -53,7 +53,7 @@
     color: var(--mo-comp-menu-list-item-label-text-color, color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent));
     font-size: var(--mo-comp-menus-menu-item-label-text-size, var(--mo-sys-typescale-body-medium-size));
     /* M3 Menus, Specs: the item's label is label large, 14/20; its line height goes with its size (the page's 24 would be inherited otherwise). */
-    line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem);
+    line-height: var(--mo-comp-menus-menu-item-label-text-line-height, var(--mo-sys-typescale-label-large-line-height));
     font-weight: var(--mo-comp-menus-menu-item-label-text-weight, inherit);
     letter-spacing: var(--mo-comp-menus-menu-item-label-text-tracking, var(--mo-sys-typescale-body-medium-tracking));
     transition:
@@ -71,7 +71,6 @@
   .mo-menu__item:is([aria-current='page'], [aria-current='true'], [aria-checked='true'], [aria-pressed='true'], [aria-selected='true']) {
     background: var(--mo-comp-menus-standard-menu-item-selected-container-color, transparent);
     color: var(--mo-comp-menus-standard-menu-item-selected-label-text-color, var(--mo-comp-block-accent));
-    font-weight: var(--mo-comp-menu-item-selected-weight, 500);
   }
   /* Material 3 menus page, Specs: an item has a 4dp corner, the first and last item of a menu or group 12dp on the outer
      corners, and the selected item 12dp. */
@@ -111,7 +110,7 @@
     font: inherit;
     font-size: var(--mo-comp-menus-menu-item-label-text-size, var(--mo-sys-typescale-body-medium-size));
     /* M3 Menus, Specs: the item's label is label large, 14/20; its line height goes with its size (the page's 24 would be inherited otherwise). */
-    line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem);
+    line-height: var(--mo-comp-menus-menu-item-label-text-line-height, var(--mo-sys-typescale-label-large-line-height));
     font-weight: var(--mo-comp-menus-menu-item-label-text-weight, inherit);
     letter-spacing: var(--mo-comp-menus-menu-item-label-text-tracking, var(--mo-sys-typescale-body-medium-tracking));
     text-align: start;
@@ -443,7 +442,6 @@
     .mo-select__option:checked {
       background: var(--mo-comp-menus-standard-menu-item-selected-container-color, transparent);
       color: var(--mo-comp-menus-standard-menu-item-selected-label-text-color, var(--mo-comp-block-accent));
-      font-weight: var(--mo-comp-menu-item-selected-weight, 500);
     }
     .mo-select__option:is(:hover, :focus-visible) {
       outline: none;

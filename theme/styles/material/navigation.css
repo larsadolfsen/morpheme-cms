@@ -229,6 +229,6 @@
   .mo-navigation-drawer__subitem[data-active] {
     background: var(--mo-sys-color-secondary-container);
     color: var(--mo-sys-color-on-secondary-container);
-    font-weight: 400;
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
   }
 }
