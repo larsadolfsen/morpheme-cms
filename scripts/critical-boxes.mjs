@@ -202,9 +202,15 @@ export async function criticalBoxProblems(dist) {
   return problems.sort();
 }
 
+/** What is wrong with the critical CSS of a built site: the pages without it, else what the browser finds. @param {string} dist */
+export async function criticalProblems(dist) {
+  const notInline = criticalInlineProblems(dist);
+  return notInline.length ? notInline : criticalBoxProblems(dist);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dist = resolve(process.argv[2] ?? 'dist');
-  const problems = [...criticalInlineProblems(dist), ...(await criticalBoxProblems(dist))];
+  const problems = await criticalProblems(dist);
   if (problems.length) throw new Error(problems.join('\n'));
   console.log(`The critical CSS of the pages in ${dist} holds.`);
 }
