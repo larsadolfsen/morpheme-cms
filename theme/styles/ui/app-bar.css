@@ -157,7 +157,7 @@
   .mo-app-bar__leading > .mo-app-bar__headline:first-child {
     margin-inline-start: var(--mo-ref-space-150);
   }
-  .mo-app-bar__center > p {
+  .mo-app-bar__center > :is(p, .mo-app-bar__headline) {
     margin: 0;
     padding-inline: var(--mo-ref-space-150);
   }
