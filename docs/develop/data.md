@@ -74,7 +74,7 @@ The storage and media contracts have twelve operations between them: eleven of `
 | `archive` | An `@id` | Done. Its blocks are archived with it, and the uses of it are marked. The CMS checks the links first, as [Archive and delete](data-model.md#archive-and-delete) says. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
-| `urls` | Nothing, from any reader | The address of every page and post, drafts and archived ones included, with its old addresses, and no content. A page or post from a file at one of these addresses isn't shown |
+| `urls` | Nothing, from a visitor or an account | The address of every page and post, drafts and archived ones included, with its old addresses, and no content. A page or post from a file at one of these addresses isn't shown |
 | `history` | An `@id` | Its revisions, newest first |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
