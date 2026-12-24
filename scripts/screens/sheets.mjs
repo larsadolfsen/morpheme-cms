@@ -172,6 +172,8 @@ async function checkPhoneSheet(width = 375, height = 740) {
     }));
   const openSheet = async () => {
     await card.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 40);
+    await page.waitForTimeout(300);
     await card.tap();
     await page.waitForTimeout(300);
     if (!(await sheet.count())) await pressTool(page, 'Edit', 'tap');
@@ -244,6 +246,7 @@ async function checkPhoneSheet(width = 375, height = 740) {
       }),
       title: d.querySelector('h1')?.textContent.trim(),
       topButtons: names(top),
+      backShown: named(/^Back to /).some((b) => d.contains(b) && reachable(b)),
       barButtons: names(bar),
       saveFilled: !!save && /filled/i.test(save.className + (save.dataset.kind ?? '')),
       saveAtBottom: !!save && Math.abs(save.getBoundingClientRect().bottom - window.innerHeight) < 40,
@@ -266,6 +269,7 @@ async function checkPhoneSheet(width = 375, height = 740) {
   if (look.topButtons.join() !== 'Back to T')
     problems.push(`${label}: the top bar has ${look.topButtons.join(', ')}, not only the back arrow named "Back to T"`);
   if (look.barButtons.join() !== 'Save') problems.push(`${label}: the bottom bar has ${look.barButtons.join(', ')}, not only Save`);
+  if (!look.backShown) problems.push(`${label}: the back arrow is hidden after the page was scrolled down`);
   if (!look.saveAtBottom) problems.push(`${label}: Save is not at the bottom of the screen`);
   if (!look.standardSheet) problems.push(`${label}: the Save row is not the theme's standard bottom sheet`);
   if (!look.sheetSurface) problems.push(`${label}: the Save row's surface is not a bottom sheet's`);

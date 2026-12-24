@@ -776,7 +776,7 @@ export function useBlockDialog(
             void leave();
           }}
         >
-          <ScreenAppBar>
+          <ScreenAppBar scrollBehavior="Static">
             <div className="mo-editor-block-dialog-bar">
               <Tooltip text={t.common.backTo(back || t.forms.text)}>
                 <IconButton icon="arrow_back" label={t.common.backTo(back || t.forms.text)} onClick={() => void leave()} />
