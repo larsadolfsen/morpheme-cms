@@ -60,7 +60,7 @@ A template is something you place inside a page. A layout is the page that holds
 
 - **Owner:** a template owns its blocks, as a page owns its own. A block that a save leaves out of a template's `text` is archived
 - **No address of its own:** a template has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that have a copy
-- **Drafts and publishing:** a template has a draft and a published version, like a page. Publishing it changes every page that has a copy at once, and the site clears those pages from the cache
+- **Drafts and publishing:** a template has a draft and a published version, like a page. Publishing it changes every page that has a copy at once, through [`gateway.deploy.update`](apps.md#the-deploy-contract)
 - **History:** every save of a template is a revision, like a page's
 - **Blocks that fit:** a template may hold only blocks that may go on the pages that show it, so the editor offers a template only where every block in it may go. See [Where a block may go](blocks.md#where-a-block-may-go)
 - **No template in a template:** a template holds blocks and text, never a copy of another template. This is Morpheme's choice, so no template can ever contain itself

@@ -107,38 +107,53 @@ A site has one [gateway](gateway.md), the one place where its CMS and its apps r
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits, and the gateway enforces permissions, secrets, logging, and rate limits for every call
 - **The contracts:** [storage](data.md#storage-contract), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-contract), [auth](#the-auth-contract), [backup](backups.md#the-backup-contract), and [API](gateway.md#the-api-contract). Each has fixed operations and a fixed shape for what they return
-- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider except the gateway's own database and GitHub storage providers
+- **Providers are apps:** an app fills in a contract to add a provider. Adding one never changes the rest of the CMS, and Morpheme keeps no code for any provider except the gateway's own database and GitHub storage providers. See [Write a provider](providers.md)
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## The deploy contract
 
-Code reaches a site only through the deploy contract, the same way content reaches its service only through the storage contract. Morpheme defines its operations, and an app for each host fills them in:
+What visitors get changes only through the deploy contract: new code, like an app or a theme, and new content. Morpheme defines its operations, and an app for each host fills them in:
 
 | Operation | Does |
 | :--- | :--- |
 | `preview` | Deploys the site's code with a change, like a new app or theme, to a preview, and returns the preview's address |
 | `publish` | Makes a preview the live site |
 | `discard` | Removes a preview that wasn't published |
+| `update` | Takes the `@id` of every document whose live version changed, makes the change show, and returns `live` or `building` |
 
-- **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the gateway's storage contract and, with the database provider, show within seconds, with no deploy. With the GitHub provider a save is a commit and the host's build shows it. A draft of a page is previewed on the site itself, for a signed-in writer, with no deploy either
-- **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
+- **Only for code:** `preview`, `publish`, and `discard` are for a change to the site's code. Content, settings, colors, and token values are saved through the gateway's storage contract and never deployed. A draft of a page is previewed on the site itself, for a signed-in writer
+- **Live changes:** when a publish, a scheduled publish, an archive, a restore, a delete, or a restored backup changes what's live, the gateway calls `update` with every `@id` it changed, also of a document that's no longer public. The host's app decides what to build and how, and nothing else in the CMS builds or clears pages
+- **Live or building:** `live` means the change shows now. `building` means it shows when the host's build is done, like after a commit by the GitHub provider
+- **Who deploys code:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
 - **Who sees a failure:** whoever made the change. An Admin sees the reason in the editor, an assistant gets it in `save_app`'s result, a developer sees it in the deploy's output, and the Appstore refuses an author's version with the reason. When a Morpheme update no longer fits an installed app, the site keeps running the old version
 - **Who may publish:** a person with the `apps` permission. A preview never changes the live site
 - **Hosts:** a host app fills in the deploy contract. Running Morpheme on another host means installing the apps that fill in the storage and deploy contracts for it, and nothing else
-- **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side calls the gateway, and only the host's app knows how that host builds and publishes
+- **Choosing the host:** the site's `src/site/config.ts` names it and its settings, like `deploy: { provider: 'cloudflare', pages: 'cached' }`, next to its storage services. The CMS's own server side calls the gateway, and only the host's app knows how that host builds and publishes
+
+### Cached or HTML
+
+The Cloudflare host app has one setting, `pages`, for how a page reaches a visitor:
+
+| `pages` | A page | A change to one page | A change to a global, like the header or the colors |
+| :--- | :--- | :--- | :--- |
+| `'cached'`, the default | Drawn on its first visit, then kept at the edge | Clears the kept copies of the pages that show it | Clears every kept copy |
+| `'html'` | Built as HTML before anyone visits | Builds that page and the pages that show it | Builds every page, and `update` returns `building` |
+
+- **Waiting:** with `'cached'`, a visitor who finds no kept copy waits while the page is drawn
+- **GitHub provider:** a save is a commit that the host builds, so a page is built whatever the setting
 
 ### Rendering pages on a host
 
-Every page is rendered on demand, so the host app also brings what renders it. On Cloudflare, the Cloudflare host app brings Astro's Cloudflare adapter, and the site's own configuration never names an adapter. Another host app brings that host's adapter the same way.
+With `pages: 'cached'`, a page is drawn when it's first asked for, so the host app also brings what renders it. On Cloudflare, the Cloudflare host app brings Astro's Cloudflare adapter, and the site's own configuration never names an adapter. Another host app brings that host's adapter the same way.
 
 - **The Worker answers first:** the CMS's Worker is the site's entry. Its permissions, secrets, logging, and rate limits apply to every request before Astro sees it. A request for a file in the build is served from the build, and any other address goes to Astro's handler, which renders the page from the database
 - **Files stay files:** the build writes the site's static files to `dist/`, and the server code beside it to `dist-server/`, which holds the Worker's generated configuration. Anything that reads `dist/` today reads the same files
 - **Deploying:** the site's `wrangler.jsonc` names the Worker in `src/worker.js`. The build writes a redirect to the generated configuration in `dist-server/wrangler.json`, so `wrangler deploy` and the host's build deploy it with no flag. The preview and publish operations of the deploy contract do the same for the host
 - **Building:** the host's build setting runs `npx morpheme ci-build`, because the Worker's configuration is generated and its `build` line is not read. On Cloudflare, you set the Build command once in the site's build settings, and leave the Deploy command as `npx wrangler deploy`. The site's `predeploy` script runs the same build for a deploy by hand
 - **Pages from the database:** an address that is not a file in the build goes to a route that reads the page by its `url` from the live collection, and answers 404 when there is none. Only published pages are found, so a draft, an unpublished edit, and a private document never show. The page's `text` is drawn as sanitised Markdown with its block lines left out. The page takes the site's name for its title and `inLanguage` for its `lang` from the `site` row, read through its own live collection
-- **Cache:** a page from the database is kept in the host's cache for an hour (`PAGE_MAX_AGE`) and tagged with its own `@id`, the rows it reads, and one tag for all pages. Publishing clears the tags of the rows that went live, and a global (the site, the business, the header, the menus, the footer) clears every page. Only a found, published page carries cache headers; every other response is `no-store`. The gateway's storage takes an `onPublished` function from the host that clears the cache, and when it fails the publish still stands and the answer carries a warning, so a page can be out of date for at most the hour
+- **Cache:** a page from the database is kept in the host's cache for an hour (`PAGE_MAX_AGE`) and tagged with its own `@id`, the rows it reads, and one tag for all pages. `update` clears the tags of the `@id`s it gets, and a global (the site, the business, the header, the menus, the footer) clears every page. Only a found, published page carries cache headers; every other response is `no-store`. When clearing fails, the publish still stands and the answer carries a warning, so a page can be out of date for at most the hour
 - **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and the adapter's image transforms are off
 - **The database binding:** the site's database is a D1 binding the storage provider names, which the Worker and the live loader share
 - **Pinned version:** the host app pins the adapter's version, because a new major version of the adapter can change how the site is configured and deployed

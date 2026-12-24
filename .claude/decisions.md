@@ -98,7 +98,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 
 - Morpheme must be a true alternative to WordPress, for small and large sites alike.
 - Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
-- Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without a rebuild. Every site renders the same way.
+- Pages are cached first: a page is drawn on its first visit and kept, and publishing clears only the kept pages it changes, so a change shows within seconds without a rebuild. Built HTML comes later, as a setting of the Cloudflare host app. GitHub can only build HTML.
 - A page's text is Markdown, in schema.org's `text`. Each block is a document of its own, and the text places it on a line of its own as `::block{#b4m9}`, by its `@id`.
 - A block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too. Anything that shows on every page is a global.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
@@ -116,7 +116,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The gateway's storage contract handles every read and every save of content and media, wherever the site is hosted. Nothing reaches a service directly.
 - The gateway's storage contract returns each document as it's stored, minus what the reader may not see. The live loader fills in references from the rows they point to, so themes and apps never look one up.
 - There's no separate index of summaries. Lists and references read the entries' own rows with SQL, so each fact is stored once.
-- The editor, the MCP server, and apps save through the gateway's storage contract, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published` and clears the page from the cache.
+- The editor, the MCP server, and apps save through the gateway's storage contract, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published`, and the deploy contract's `update` makes the change show.
 - A page's `image` always holds its featured image, so reading it takes no extra query. The writer chooses it in the page's settings or on an image block, and a page saved without one gets its first image that isn't marked `decorative`.
 - A page keeps its old addresses in `previousUrls`, each with its own `@id`. A redirect always goes straight to the current address, never through another redirect.
 - A save names the version the writer started from. When the document changed since, the gateway's storage contract refuses the save, and the editor merges the two by each entry's `@id`.
@@ -130,7 +130,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The gateway's storage contract decides what each reader gets. Every read names who's asking, and private documents and fields are left out for a reader who may not see them.
 - The MCP server writes through the gateway's storage contract with five tools: `save_content`, `publish_content`, `archive_content`, `restore_content`, and `upload_media`. The assistant acts as the signed-in person, within their role. Deleting for good stays in the editor.
 - The MCP server also has `save_app` and `save_theme`. Code reaches the site only through a preview deploy that a person with the `apps` permission publishes. Colors and token values are site settings in the database, not code: `colorSource` and `tokenValues` on the `WebSite` row.
-- Code reaches a site only through the deploy contract, with the operations `preview`, `publish`, and `discard`, filled in once per host by a host app, like the storage contract. A new host needs the apps that fill in the storage and deploy contracts, and nothing else.
+- Code reaches a site only through the deploy contract, with the operations `preview`, `publish`, and `discard`, filled in once per host by a host app, like the storage contract. A change to live content shows through its `update`, which answers live or building: the CMS saves and builds nothing itself, and the host app decides what to build and how. A new host needs the apps that fill in the storage and deploy contracts, and nothing else.
 - An app's checks run in the deploy contract's `preview` on every code change, Morpheme's own updates included, and in the Appstore when an author publishes. They're automatic, and whoever made the change sees a failure.
 - An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
 - The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy. The base theme's id is `material`, the same as its name.

@@ -70,7 +70,7 @@ The storage and media contracts have eleven operations between them: ten of `gat
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
 | `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at, for a change to a live page that should go live later, a `publishAt`, and for a [change set](data-model.md#change-sets), its `changeSet` | The saved documents, or a conflict that names the documents someone else saved in between |
-| `publish` | An `@id`, or a change set's, which publishes every document in it, and for a scheduled change, the `revision` to publish | The published document and its blocks, once the cache is cleared. Publishing a layout or a template changes every page that uses it |
+| `publish` | An `@id`, or a change set's, which publishes every document in it, and for a scheduled change, the `revision` to publish | The published document and its blocks, after [`gateway.deploy.update`](apps.md#the-deploy-contract) answers. Publishing a layout or a template changes every page that uses it |
 | `archive` | An `@id` | Done. Its blocks are archived with it, and the uses of it are marked. The CMS checks the links first, as [Archive and delete](data-model.md#archive-and-delete) says. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
@@ -102,11 +102,11 @@ The gateway gives each media file as an address that the browser fetches directl
 
 ### Storage providers
 
-A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers are part of the gateway, because the CMS needs one to work: they aren't apps and need no install. Every other provider is an app. A [media provider](#media-providers) does the same for files.
+A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers are part of the gateway, because the CMS needs one to work: they aren't apps and need no install. Every other provider is an app. A [media provider](#media-providers) does the same for files. To add one, see [Write a provider](providers.md).
 
 | Provider | Keeps content as | After a save | Comes from |
 | :--- | :--- | :--- | :--- |
-| Database | One row per document in SQLite, which is D1 on Cloudflare | The change shows in seconds, with no build. See [Saving](#saving) | The gateway |
+| Database | One row per document in SQLite, which is D1 on Cloudflare | The change shows in seconds, with no build, unless the host builds pages as HTML. See [Saving](#saving) | The gateway |
 | GitHub | Markdown files with front matter for pages and posts, and JSON files for globals and settings, in the site's repository | The save is a commit, and the change shows when the host's build is done | The gateway |
 | Another database | As the database provider, in the database the app connects | As the database provider | A storage provider app |
 
@@ -153,7 +153,7 @@ A media provider is an app that connects Morpheme's media contract to a place fo
 
 ## Setup
 
-- **Choosing services:** the site's `src/site/config.ts` names the apps that fill in the gateway's contracts: its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: 'cloudflare'`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy contract](apps.md#the-deploy-contract). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
+- **Choosing services:** the site's `src/site/config.ts` names the apps that fill in the gateway's contracts: its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: { provider: 'cloudflare', pages: 'cached' }`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy contract](apps.md#the-deploy-contract). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
 - **Tables:** the site's Worker creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`, because the first deploy creates the database and nothing can set it up before. Its scheduled task does it, and so does a save, never a visitor's request. Until then a page from the database isn't found. It only creates what's missing and never overwrites a row. For a SQLite file, `morpheme setup` does the same. It records the data model's version in `schemaVersion` on the `site` row, like `"1"`, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
 - **Changes to the data model:** setup adds the tables a newer Morpheme needs, and `morpheme migrate` rewrites the documents that use an older form of a block
 - **On your computer:** `morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`, so you need no account at a host
@@ -178,7 +178,7 @@ Each layer has one job, so a reference is filled in once, the same way on every 
 - **A missing reference:** when what an entry points to is deleted, the loader leaves the entry out
 - **One query:** the loader fills in every reference on a page with one query to the rows
 
-Every page is rendered on demand and cached at the edge. Saving a page clears only that page from the cache, so a change shows within seconds. The host's adapter renders them, as [Rendering pages on a host](apps.md#rendering-pages-on-a-host) describes.
+How a page reaches a visitor is the host's [`pages` setting](apps.md#cached-or-html). With `'cached'`, the default, a page is rendered on its first visit and cached at the edge, and publishing it clears only that page, so the change shows within seconds. The host's adapter renders them, as [Rendering pages on a host](apps.md#rendering-pages-on-a-host) describes.
 
 ## Saving
 
@@ -190,13 +190,13 @@ The editor, the MCP server, and apps save through the gateway's storage contract
 
 A save can name a [change set](data-model.md#change-sets), which groups drafts so one `publish` of the set makes them all live together.
 
-Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. Publishing a layout or a [template](templates.md) clears every page that uses it. See [Drafts and history](data-model.md#drafts-and-history).
+Publishing copies `data` into `published` in one transaction, and the gateway hands the changed `@id`s to [`gateway.deploy.update`](apps.md#the-deploy-contract), which makes the change show. Publishing a layout or a [template](templates.md) changes every page that uses it. See [Drafts and history](data-model.md#drafts-and-history).
 
-A publish clears the cache with one request. A site's Worker has the limits of Cloudflare's free plan for this, five purge requests a minute and 100 tags in each, whatever plan the account is on. A publish that changes more than 100 documents therefore clears every page with one tag instead of only the changed ones, and the pages are drawn again on their next visit.
+With `pages: 'cached'`, a publish clears the cache with one request. A site's Worker has the limits of Cloudflare's free plan for this, five purge requests a minute and 100 tags in each, whatever plan the account is on. A publish that changes more than 100 documents therefore clears every page with one tag instead of only the changed ones, and the pages are drawn again on their next visit.
 
 When the host refuses a purge, the gateway keeps its tags in the database, and the Worker's run each minute sends all kept tags again in one request, or the one tag every page carries when there are more than 100. A page that a refused purge left in the cache is then stale for about a minute. The kept tags live in the `purges` table that [setup](#setup) creates, also on a database made before.
 
-With the database provider, neither a save nor a publish starts a build. Astro draws a page on its first visit and the cache keeps it until the next publish, and after a publish the host's app requests the page once, so the cache holds the finished page before the first visitor. With the GitHub provider a save is a commit, and the host's build makes the change visible.
+With the database provider, a save never starts a build. With `pages: 'cached'`, a publish doesn't either: Astro draws a page on its first visit and the cache keeps it until the next publish, and after a publish the host's app requests the page once, so the cache holds the finished page before the first visitor. With `'html'`, a publish builds the pages it changes. With the GitHub provider a save is a commit, and the host's build makes the change visible.
 
 Nothing writes content any other way, and an app saves its own content types through the gateway's storage contract too.
 

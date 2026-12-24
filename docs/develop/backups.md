@@ -5,7 +5,7 @@ The CMS makes and restores backups only through the backup contract, so any host
 ```ts
 export default defineSite({
   storage: { content: 'd1', media: 'r2' },
-  deploy: 'cloudflare',
+  deploy: { provider: 'cloudflare', pages: 'cached' },
   backup: 'd1-time-travel',
 });
 ```
