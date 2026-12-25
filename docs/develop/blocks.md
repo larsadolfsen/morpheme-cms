@@ -318,7 +318,7 @@ The same block showing only the events tagged `music`:
 Your loader needs no extra code: it gets the entries the `source` gives, in the same `itemListElement`.
 
 - **By type:** `source` names the content type, like `/events/`, so the block shows the entries of that type and no other
-- **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](data.md#storage-contract)
+- **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](../gateway/storage.md)
 - **One setting for every such block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own. The [Tabs block](blocks/tabs/overview.md) can show a [saved menu](#what-a-block-reads) instead
 - **One active:** a block stores its `itemListElement` and its `source`, `filter` and `numberOfItems` together, and `entryMode` says which it reads. Exactly one is active, so switching between Static and Dynamic loses nothing
 - **Same blocks:** it switches to any other Entries block, just like a block with stored entries
@@ -336,7 +336,7 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 | `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](content-types.md#table-of-contents) |
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
 | `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url` |
-| `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a block of every photo tagged `team` stays current. See [Media providers](data.md#media-providers) |
+| `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a block of every photo tagged `team` stays current. See [Media providers](../gateway/media.md#media-providers) |
 | `site:cookies` | Every cookie in the site's [cookie list](content-types.md#cookie-list): the ones installed apps list in their `cookies`, plus the ones you or a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category |
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
 

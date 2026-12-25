@@ -15,6 +15,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | :--- | :--- |
 | `get-started/` | a first site in minutes, for vibe coders and their AI |
 | `develop/` | data (schema.org), themes, apps, the CLI and the site's Worker |
+| `gateway/` | the gateway: an overview, one page per contract, calls and events that come to an app, and how to write a provider |
 | `foundations/` | design tokens, accessibility, content design, layout and interaction |
 | `styles/` | color, elevation, icons, motion, shape, spacing and typography, with every token |
 | `components/` | one folder per component |
