@@ -15,7 +15,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `entryMode` | Text | No | `static` reads `itemListElement`, `dynamic` reads `source`. Without it, `static` |
 | `source` | Path or reference | When `entryMode` is `dynamic` | Where the frontend reads the entries from: a content type, like `/blog/`, or one menu, like `{ "@id": "k7d2" }`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
 | `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
-| `showIcons` | Boolean | No | **Show icons**, on primary tabs: `false` leaves the icons out. Without it, `true` |
+| `showIcons` | Boolean | No | **Show icons**: `false` leaves the icons out. Without it, `true` |
 | `dropDowns` | Boolean | No | **Show submenus**, when `source` is a menu: `true` gives items with sub-pages a submenu. Without it, `false`, and an item with no page or address of its own is hidden in the block |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. When `source` is a menu, a change can set `dropDowns`. See [Breakpoints](#breakpoints) |
 

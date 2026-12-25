@@ -425,7 +425,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `leading`, `center`, `trailing` | On an app bar: the Markdown of its three areas | schema.org has no fields for the areas of a header |
 | `centerAlignment` | On an app bar: where the center's blocks sit, `Leading`, `Center`, or `Trailing` | schema.org has no field for alignment |
 | `showLogo`, `showName`, `showSubtitle` | On a Site title block: `false` leaves that part out | schema.org has no field for which parts a block shows |
-| `showIcons` | On a Tabs block: `false` leaves the icons off primary tabs | schema.org has no field for which parts a block shows |
+| `showIcons` | On a Tabs block: `false` leaves the icons off the tabs | schema.org has no field for which parts a block shows |
 | `dropDowns` | On a Tabs block that shows a menu: `true` gives items with sub-pages a submenu | schema.org has no field for how a menu shows its levels |
 | `opensInNewTab` | On a menu item: `true` opens its page or address in a new tab | schema.org has no field for how a link opens |
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |

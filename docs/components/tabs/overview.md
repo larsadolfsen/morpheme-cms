@@ -27,14 +27,14 @@ Tabs switch between pages or views, like the pages of a menu
 | :--- | :--- | :--- |
 | Container | None | A row of tabs |
 | Tab label | `name` on the `ListItem`, or the page's name | The label |
-| Tab icon | `icon` | An icon above the label |
+| Tab icon | `icon` | An icon with the label |
 | Link | `item` | The page the tab opens |
 | New tab icon | `opensInNewTab` on a menu's item | `open_in_new`, after the label |
 | Active indicator | None | Marks the tab of the page you're on |
 
 ## Where it's used
 
-- **Page:** A tabs block shows primary or secondary tabs, each a link to a page with its label, and on primary tabs its icon. The tab of the page you're on is chosen. Put the same block on each of the pages so the tabs stay in place as you move between them.
+- **Page:** A tabs block shows primary or secondary tabs, each a link to a page with its label and its icon. The tab of the page you're on is chosen. Put the same block on each of the pages so the tabs stay in place as you move between them.
 - **Site:** A [tabs block](../../develop/blocks/tabs/overview.md) shows a menu as tabs in an app bar. The row scrolls sideways when the links don't fit, and the open page's tab is chosen and scrolled into view. A tab whose item has `opensInNewTab` opens in a new tab and has the `open_in_new` icon after its label.
 - **Editor:** Tabs switch between the views of a screen.
 - **Pages or content:** a tab links to a page or switches content, depending on the block it's in. In a tabs block, in a page or in the header, it links to a page.
