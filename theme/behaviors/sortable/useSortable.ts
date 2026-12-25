@@ -8,7 +8,7 @@ const ROW = '[data-sortable-row]';
 const NOT_A_GRIP = 'input, textarea, select, .mo-list__item-expand-actions, .mo-list__item-selectable';
 const CLOSED = '.mo-list__item-expand:not([open]) > .mo-list__item-expand-body *';
 
-export type SortInfo = { id: string; position: number; count: number; level: number; cancelled: boolean };
+export type SortInfo = { id: string; position: number; numberOfItems: number; level: number; cancelled: boolean };
 
 export type SortOptions = {
   levels?: number;
@@ -34,7 +34,6 @@ type Drag = {
   size: number;
   extent: number;
   reach: [number, number];
-  indent: number;
   dir: number;
   box: HTMLElement | null;
   scroll: number;
@@ -69,7 +68,6 @@ function measure(root: HTMLElement, id: string) {
   const bottom = Math.max(...boxes.slice(start, end).map((box) => box.bottom));
   const list = root.getBoundingClientRect();
   const parents = items.map((el, i) => items.findLastIndex((other, j) => j < i && other !== el && other.contains(el)));
-  const child = rows.findIndex((r, i) => i > 0 && r.depth === rows[i - 1]!.depth + 1);
   return {
     rows,
     items,
@@ -81,7 +79,6 @@ function measure(root: HTMLElement, id: string) {
     size: end - start,
     reach: [list.top - top, list.bottom - bottom] as [number, number],
     extent: bottom - top + (parseFloat(getComputedStyle(items[start]!.parentElement!).rowGap) || 0),
-    indent: (child > 0 && Math.abs(rects[child]!.left - rects[child - 1]!.left)) || 16,
   };
 }
 
@@ -128,7 +125,8 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
       const y = shifts[i]! - (parent < 0 ? 0 : shifts[parent]!);
       el.style.translate = y ? `0 ${y}px` : '';
     });
-    run.items[start]!.style.marginInlineStart = `${(run.to.depth - run.rows[start]!.depth) * run.indent}px`;
+    const moved = run.to.depth - run.rows[start]!.depth;
+    run.items[start]!.style.marginInlineStart = moved ? `calc(${moved} * var(--mo-comp-list-expand-padding-inline, 1rem))` : '';
   };
 
   const tick = () => {

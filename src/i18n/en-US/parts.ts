@@ -25,7 +25,7 @@ export const parts = {
     group:
       'Rows in a frame under a small heading: the start screen and the lists. The icon looks the same everywhere: gray, and in the primary color for the open part in the menu. A small image or a sample of one of the theme’s values can stand before the name instead. A number may stand at the right. A row can also do something, in the primary color; delete, in the middle; or only be shown, with no color under the mouse and perhaps gray.',
     sortRow:
-      'Rows that a person can move: press and hold a row, or drag the handle with a mouse. Drag sideways to move a row in under the one above, or out again.',
+      'Rows that a person can move: press and hold a row, or drag the handle with a mouse. Drag sideways to move a row in under the one above, or out again. The menu on each row has the same moves.',
     selectRow:
       'A row that can be selected: press and hold it, or tap its icon or image, and then tap more rows. A checkbox stands at the right of a row with an icon or image, and at the left of a row with only text. With a mouse the checkbox shows on the row you point at, and on every row once one is selected. A selected row has the selected color and rounder corners.',
     checkList:
@@ -81,6 +81,9 @@ export const parts = {
   sample: {
     moved: (name: string, position: number, count: number, level: number) => `${name} moved to ${position} of ${count}, level ${level}`,
     notMoved: (name: string) => `${name} not moved`,
+    moveMenu: (name: string) => `Move ${name}`,
+    moveIn: 'Move in',
+    moveOut: 'Move out',
     domain: 'example.com',
     status: 'Status',
     addTag: 'Add tag',

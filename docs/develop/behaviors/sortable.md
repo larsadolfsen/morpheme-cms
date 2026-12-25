@@ -13,8 +13,8 @@ function Items({ items, onMove, announce }) {
   const sort = useSortable({
     levels: 2,
     onMove,
-    say: ({ id, position, count, level, cancelled }) =>
-      announce(cancelled ? `${id} not moved` : `${id} moved to ${position} of ${count}, level ${level}`),
+    say: ({ id, position, numberOfItems, level, cancelled }) =>
+      announce(cancelled ? `${id} not moved` : `${id} moved to ${position} of ${numberOfItems}, level ${level}`),
   });
   const rows = (list, depth) =>
     list.map((item) => (
@@ -59,7 +59,7 @@ function Items({ items, onMove, announce }) {
 | Drop | Releasing moves the row to the gap. A tap or a click on a row that didn't move still opens it |
 | Cancel | The Escape key, or a cancel from the device, puts the row back |
 
-- **Parents and sub-items:** a row never lands between a parent and its sub-items at a level that would split them, never goes deeper than the list allows, and never drops into a closed row
+- **Parents and sub-items:** a row never lands between a parent and its sub-items at a level that would split them, never goes deeper than the list allows, and never drops into a closed row. A part that may not be passed, like a block a template locks, stops the dragged one before it
 - **Lists that select:** a list that selects on a [long press](long-press.md) keeps the long press for selecting, and moves its rows with buttons or menu items
 - **Levels:** the sideways drag is Morpheme's choice, on top of pick up and move
 
@@ -73,7 +73,7 @@ The behavior stores nothing. The list owns its order and its levels, and the beh
 | :--- | :--- | :--- | :--- |
 | `levels` | `number` | no | The deepest level of sub-items. `0`, the default, turns the sideways drag off. `Infinity` sets no limit |
 | `onMove` | `(move: { id, parent, before }) => void` | yes | Put the row `id`, with its sub-items, under `parent` (`null` is the top level), before the sibling `before` (`null` is last) |
-| `say` | `(info: { id, position, count, level, cancelled }) => void` | yes | Announce the new place after a move, or the old one after a cancel, to a screen reader, for example in a polite live region. `position` and `level` count from 1 |
+| `say` | `(info: { id, position, numberOfItems, level, cancelled }) => void` | yes | Announce the new place after a move, or the old one after a cancel, to a screen reader, for example in a polite live region. `position` and `level` count from 1 |
 
 It returns:
 
@@ -89,9 +89,9 @@ The same moves work without a drag, as pure functions in `moveTree.mjs`. `rows` 
 | Rule | Result |
 | :--- | :--- |
 | `stepMove(rows, id, how, levels)` | The move for `'up'`, `'down'`, `'in'`, or `'out'`, in the shape `onMove` takes, or `null` when the row can't go that way |
-| `moveInfo(rows, move)` | The `position`, `count`, and `level` to announce |
+| `moveInfo(rows, move)` | The `position`, `numberOfItems`, and `level` to announce |
 
-A list that only swaps neighbors uses `movedList(list, from, to)` from `moveItem.mjs`: a copy of the list with the two items swapped. A block editor that draws a drop line instead of moving rows uses `dragSteps` and `limitSteps` from `blockDrag.mjs`.
+A list that only swaps neighbors uses `movedList(list, from, to)` from `moveItem.mjs`: a copy of the list with the two items swapped.
 
 ## Code
 

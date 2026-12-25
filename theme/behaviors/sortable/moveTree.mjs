@@ -87,11 +87,11 @@ export function stepMove(rows, id, how, levels = 0) {
 }
 
 /**
- * What to say about a move: the place among its siblings (from 1), how many they are, and the level (from 1).
+ * What to say about a move: the place among its siblings (from 1), how many they are (`numberOfItems`), and the level (from 1).
  * @param {SortRow[]} rows @param {SortMove} move
  */
 export function moveInfo(rows, { id, parent, before }) {
   const others = siblings(rows, id, parent);
   const level = parent === null ? 1 : rows.find((r) => r.id === parent).depth + 2;
-  return { id, level, count: others.length + 1, position: (before === null ? others.length : others.indexOf(before)) + 1 };
+  return { id, level, numberOfItems: others.length + 1, position: (before === null ? others.length : others.indexOf(before)) + 1 };
 }

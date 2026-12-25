@@ -30,5 +30,5 @@ test('the menu moves give the same answer as a drag, or null where there is nowh
   assert.deepEqual(stepMove(rows, 'a1', 'out'), { id: 'a1', parent: null, before: 'b' });
   assert.equal(stepMove(rows, 'a', 'up'), null);
   assert.equal(stepMove(rows, 'c', 'in', 1), null);
-  assert.deepEqual(moveInfo(rows, stepMove(rows, 'b', 'in', 1)), { id: 'b', level: 2, count: 2, position: 2 });
+  assert.deepEqual(moveInfo(rows, stepMove(rows, 'b', 'in', 1)), { id: 'b', level: 2, numberOfItems: 2, position: 2 });
 });
