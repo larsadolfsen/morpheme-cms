@@ -1,7 +1,8 @@
 import { seal, open } from '../lib/vault.mjs';
 import { tokenOf } from './mcp-client.js';
+import { isMcpToken } from '../lib/appDefinition.mjs';
 
-const ROUTE = /^\/api\/apps\/([\w-]+)\/secrets\/([\w-]+)$/;
+export const SECRET_ROUTE = /^\/api\/apps\/([\w-]+)\/secrets\/([\w-]+)$/;
 const VALUE = /^[\x20-\x7e]{1,2000}$/;
 
 const json = (data, status = 200) =>
@@ -18,21 +19,17 @@ async function tables(db) {
   ready.add(db);
 }
 
-const row = async (env, app, name) => {
-  await tables(env.CONSENT);
-  return (await env.CONSENT.prepare('SELECT secret FROM app_secrets WHERE app = ? AND name = ?').bind(app, name).all()).results[0];
-};
-
 async function secretOf(env, app, name) {
   if (!env.CONSENT || !env.MCP_VAULT_KEY) return null;
-  const found = await row(env, app, name);
+  await tables(env.CONSENT);
+  const found = (await env.CONSENT.prepare('SELECT secret FROM app_secrets WHERE app = ? AND name = ?').bind(app, name).all()).results[0];
   return found ? open(env.MCP_VAULT_KEY, found.secret) : null;
 }
 
 /** @param {Record<string, any>} env @param {string} app @param {string[] | undefined} names @param {{ auth: string } | undefined} mcp */
 export const secretsOf = (env, app, names = [], mcp) => ({
   secrets: names,
-  secretOf: (name) => (name === 'token' && mcp?.auth === 'token' ? tokenOf(env, app) : secretOf(env, app, name)),
+  secretOf: (name) => (isMcpToken(name, mcp) ? tokenOf(env, app) : secretOf(env, app, name)),
 });
 
 /** @param {Record<string, any>} env @param {string[]} installed */
@@ -47,7 +44,7 @@ export async function forgetAppSecrets(env, installed) {
 /** @param {Request} request @param {Record<string, any>} env @param {Record<string, string[]>} secrets
  * @param {(request: Request) => Promise<boolean>} mayEdit */
 export async function handleAppSecrets(request, env, secrets, mayEdit) {
-  const [, app, name] = ROUTE.exec(new URL(request.url).pathname) ?? [];
+  const [, app, name] = SECRET_ROUTE.exec(new URL(request.url).pathname) ?? [];
   if (!secrets[app]?.includes(name)) return json({ error: 'not found' }, 404);
   if (!(await mayEdit(request))) return json({ error: 'forbidden' }, 403);
   if (!env.CONSENT) return json({ error: 'no database' }, 503);

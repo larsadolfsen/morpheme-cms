@@ -2,33 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openApi } from '../lib/gateway/api.mjs';
 import { forgetAppSecrets, handleAppSecrets, secretsOf } from './app-secrets.js';
+import { d1 } from './fixtures/d1.mjs';
 
-function database() {
-  const rows = new Map();
-  return {
-    rows,
-    prepare(sql) {
-      return {
-        args: [],
-        bind(...args) {
-          this.args = args;
-          return this;
-        },
-        async run() {
-          if (/^INSERT/.test(sql)) rows.set(this.args.slice(0, 2).join('/'), this.args[2]);
-          if (/^DELETE/.test(sql)) for (const key of rows.keys()) if (`${key}/`.startsWith(`${this.args.join('/')}/`)) rows.delete(key);
-        },
-        async all() {
-          if (/^SELECT DISTINCT/.test(sql)) return { results: [...rows.keys()].map((key) => ({ app: key.split('/')[0] })) };
-          const secret = rows.get(this.args.join('/'));
-          return { results: secret ? [{ secret }] : [] };
-        },
-      };
-    },
-  };
-}
-
-const env = () => ({ CONSENT: database(), MCP_VAULT_KEY: 'k'.repeat(43) });
+const env = () => ({ CONSENT: d1(), MCP_VAULT_KEY: 'k'.repeat(43) });
+const rowsOf = (e) => e.CONSENT.db.prepare('SELECT * FROM app_secrets').all();
 const declared = { crm: ['crmKey'], mail: ['crmKey'] };
 const call = (e, path, init, edits = true) =>
   handleAppSecrets(new Request(`https://site.test${path}`, init), e, declared, async () => edits);
@@ -39,7 +16,7 @@ test('a secret goes in sealed, is never returned, and only its app gets it', asy
   assert.deepEqual(await (await call(e, '/api/apps/crm/secrets/crmKey')).json(), { set: false });
   assert.equal(await (await call(e, '/api/apps/crm/secrets/crmKey', put('sk-live-123'))).text(), '{"set":true}');
   assert.equal(await (await call(e, '/api/apps/crm/secrets/crmKey')).text(), '{"set":true}');
-  assert.doesNotMatch(JSON.stringify([...e.CONSENT.rows]), /sk-live-123/);
+  assert.doesNotMatch(JSON.stringify(rowsOf(e)), /sk-live-123/);
 
   const sent = [];
   const api = openApi({ send: async (url, init) => (sent.push(init), new Response('ok')), log: () => {} });
@@ -68,5 +45,5 @@ test('nothing is saved without a database, by someone who cannot save the site, 
   assert.equal((await call(e, '/api/apps/crm/secrets/crmKey', put('x'), false)).status, 403);
   assert.equal((await call(e, '/api/apps/crm/secrets/other', put('x'))).status, 404);
   assert.equal((await call(e, '/api/apps/crm/secrets/crmKey', put('a\nb'))).status, 400);
-  assert.equal(e.CONSENT.rows.size, 0);
+  assert.equal(rowsOf(e).length, 0);
 });

@@ -3,7 +3,7 @@ import Button from '@theme/ui/Button';
 import AppAdds from './AppAdds';
 import AppConnection from './AppConnection';
 import AppKeys from './AppKeys';
-import { secretFields } from '../lib/appDefinition.mjs';
+import { isMcpToken, secretFields } from '../lib/appDefinition.mjs';
 import AppNotificationSwitches from './AppNotificationSwitches';
 import type { RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
@@ -30,7 +30,7 @@ export default function AppSettingsTab({
   stuck: boolean;
   onUninstall: () => void;
 }) {
-  const keys = secretFields(app.settings?.fields).filter((field) => !(field.name === 'token' && app.mcp?.auth === 'token'));
+  const keys = secretFields(app.settings?.fields).filter((field) => !isMcpToken(field.name, app.mcp));
   const notifies = Object.entries(app.notifications?.types ?? {}).map(([id, label]) => ({
     label: siteText(label),
     type: appType(app.id, id),

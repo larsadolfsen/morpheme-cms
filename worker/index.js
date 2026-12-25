@@ -14,7 +14,7 @@ import { forgetOldConsents, handleConsent } from './consent.js';
 import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
-import { forgetAppSecrets, handleAppSecrets, secretsOf } from './app-secrets.js';
+import { forgetAppSecrets, handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { access, mayEdit } from './session.js';
 import { handleContent, publishDueContent, retryPurges, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
@@ -136,7 +136,7 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
-    if (/^\/api\/apps\/[\w-]+\/secrets\/[\w-]+$/.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit);
+    if (SECRET_ROUTE.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit);
     if (url.pathname === '/api/autosave' || url.pathname === '/api/autosave/flush') return handleAutosave(request, env, ctx);
     if (url.pathname === '/api/r2') return handleR2(request, env);
     if (url.pathname === '/api/plan') return handlePlan(request, env);
