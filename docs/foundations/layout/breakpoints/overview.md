@@ -111,12 +111,12 @@ An app bar that is small at compact and medium flexible from medium, with an ext
 }
 ```
 
-The supporting pane shows only on a layout that has `supportingPane: true`. See [Layouts](../../../develop/content-types.md#layouts).
+The supporting pane shows only on a layout that has `supportingPane: true`. See [Layouts](../../../data/pages-and-posts.md#layouts).
 
 ## Read more
 
 - [Compact](compact.md), [Medium](medium.md), [Expanded](expanded.md), and [Large and extra-large](large-extra-large.md), the guidance for each breakpoint
-- [Data model](../../../develop/data-model.md), for the [fields Morpheme adds to schema.org](../../../develop/data-model.md#deviations-from-schemaorg), like `breakpoints`
+- [Data model](../../../data/overview.md), for the [fields Morpheme adds to schema.org](../../../data/schema-org-differences.md#deviations-from-schemaorg), like `breakpoints`
 - [Adaptive design](../layout-overview/adaptive-design.md), for how components adapt inside a pane
 - [Block](../../../develop/blocks.md), for the `breakpoints` field
 - [Breakpoints](https://m3.material.io/foundations/layout/breakpoints) in Material 3, for usage advice and its Do and Don't pairs

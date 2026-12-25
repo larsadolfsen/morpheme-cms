@@ -15,9 +15,9 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `showName` | Boolean | No | `false` leaves out the name. Without it, `true` |
 | `showSubtitle` | Boolean | No | `false` leaves out the subtitle. Without it, `true` |
 
-`SiteTitle`, `showLogo`, `showName`, and `showSubtitle` are Morpheme's choice. See [Deviations from schema.org](../../data-model.md#deviations-from-schemaorg).
+`SiteTitle`, `showLogo`, `showName`, and `showSubtitle` are Morpheme's choice. See [Deviations from schema.org](../../../data/schema-org-differences.md#deviations-from-schemaorg).
 
-The `type` column of the block's row is `WebPageElement`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `WebPageElement`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Example
 
@@ -32,7 +32,7 @@ The `type` column of the block's row is `WebPageElement`. See [Rows](../../data-
 
 ## What it reads
 
-- `name` and `alternativeHeadline` of the [site](../../content-types.md#the-site-and-the-business), a `WebSite`
+- `name` and `alternativeHeadline` of the [site](../../../data/globals.md#the-site-and-the-business), a `WebSite`
 - `logo` of the business, an `Organization`
 
 ## Read more

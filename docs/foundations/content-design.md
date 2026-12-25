@@ -19,7 +19,7 @@ export const texts = {
 ## Read more
 
 - [inLanguage](https://schema.org/inLanguage) on schema.org, for the property that names a content's language
-- [Data](../develop/data.md), for how a site's content and its JSON-LD are stored
+- [Data](../data/overview.md), for how a site's content and its JSON-LD are stored
 - [Content design](https://m3.material.io/foundations/content-design/overview) in Material 3, for how to write clear interface text
 
 ## What's missing

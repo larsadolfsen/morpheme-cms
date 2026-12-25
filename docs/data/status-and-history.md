@@ -1,0 +1,70 @@
+# Status and history
+
+Every document is a draft, published, or archived, and keeps its earlier versions
+
+## Status
+
+| State | Stored as |
+| :--- | :--- |
+| Draft | `creativeWorkStatus: Draft`, and the row's `published` column is empty. Not on the site |
+| Published | `creativeWorkStatus: Published`, with `datePublished` now or in the past, and the live version in `published` |
+| Scheduled | `creativeWorkStatus: Published`, with `datePublished` in the future. The site shows it from that moment |
+| Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
+| Archived | `creativeWorkStatus: Archived`. Off the site and out of every list. Its address answers 410 Gone |
+
+## Drafts and history
+
+A row keeps two versions, so you can edit a live page without changing the site:
+
+- **Save:** writes `data` only. The site keeps showing `published`
+- **Publish:** copies `data` into `published`, with the page's blocks and the media records it uses that were never published in the same transaction, and [`gateway.deploy.update`](../gateway/deploy.md#the-deploy-contract) makes the change show
+- **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, an app as `app:` and its id, the whole document in `data`, and, for a scheduled change, the time to publish it in `publish_at`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
+- **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
+- **Scheduled change:** to change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time, and the live page and `data` stay as they are, so you can keep editing. At that time the site publishes the revision, as if you pressed **Publish** then. A page can have several scheduled changes, each with its own time, and a scheduled revision is kept until it's published or cancelled
+- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](globals.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the people with the `settings` permission decide how much space history takes. The revisions apps saved and those people saved are counted apart, so an app's saves never push out a person's, and a document can hold up to twice the number. When the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../gateway/storage.md#operations)
+- **Default:** `revisionsKept` is 50 revisions of each document, Morpheme's choice. A block is a row of its own, so a revision stores one block, not a page, and 50 of them stay small. A site that edits one document very often can lower it
+- **Everything with a row:** pages, posts, blocks, globals, layouts, and the site's settings in the `site` row each keep history, because each is a row. In the editor, every one of them has a **History** action
+- **Not files:** an image or video file isn't versioned. A file is never overwritten: replacing an image uploads a new file and a new media record, so the old file stays until its record is deleted for good
+- **Not a backup:** history lives in the same database, so a lost database takes it along. See [Backups](../develop/backups.md)
+
+`revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
+
+## Change sets
+
+A change set groups the drafts of one piece of work, so a person reviews them together and publishes them in one step. An assistant that edits twelve pages saves them into one change set, and the person publishes the twelve or none.
+
+A change set is a document of its own, a schema.org `UpdateAction`, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "UpdateAction",
+  "@id": "c4w9",
+  "name": "New spring prices",
+  "agent": { "@id": "u5n2" },
+  "actionStatus": "ActiveActionStatus",
+  "startTime": "2026-12-17T09:30:00Z",
+  "object": [{ "@id": "p8x2k" }, { "@id": "p3d1n" }]
+}
+```
+
+- **Fields:** `name` is what a person reads in a list, `agent` is whoever started it, `object` lists the documents in it, and `startTime` is when it started
+- **Status:** `ActiveActionStatus` while it's open, and `CompletedActionStatus`, with an `endTime`, once it's published
+- **Saving into one:** a `save` can name a `changeSet`. The drafts are saved as usual, each with its own revision, and each document is added to `object`. A document is in one open change set at a time, and a save into another one is refused with the name of the set that holds it
+- **Publishing:** `publish` with a change set's `@id` publishes every document in it in one transaction, with their blocks and new media. Either the site shows all of them, or none. It needs the `publish` permission, and the same rights over each document as publishing it alone
+- **Discarding:** a person with the rights to publish it, or its `agent`, can discard a set. The gateway's storage code saves each document's revision from before the set as a new revision, archives the documents the set created, and archives the set. Nothing is deleted
+- **Not scheduled:** a change set publishes when a person publishes it. A scheduled change belongs to one document, as [Scheduled change](#drafts-and-history) says
+- **Reading:** `get` and `list` read a change set like any other document, with `@type` `UpdateAction`. The MCP server's `list_change_sets` and `publish_change_set` are these operations
+
+No new operation: `save`, `publish`, `get`, `list`, and `archive` of the [storage contract](../gateway/storage.md#operations) serve change sets too, so every storage provider already does.
+
+## Read more
+
+- [Data](overview.md), for where content lives and every page about data
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

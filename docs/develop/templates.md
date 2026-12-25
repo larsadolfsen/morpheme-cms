@@ -45,7 +45,7 @@ A page places a copy of it with a `::template` line. The copy is a row of its ow
 | Block | One piece of content on a page | A row of its own, placed by a `::block` line |
 | Dynamic | A setting of a block, not a block of its own: the site fills the block from data, like the three newest posts. See [Make a block dynamic](blocks.md#make-a-block-dynamic) | `source` on the block's `ItemList` |
 | Template | One or more blocks saved to reuse | A `CreativeWork` row with `text` |
-| Layout | A page you build once for every page of one kind, like every post. See [Layouts](content-types.md#layouts) | A `WebPage` row with `layoutFor` |
+| Layout | A page you build once for every page of one kind, like every post. See [Layouts](../data/pages-and-posts.md#layouts) | A `WebPage` row with `layoutFor` |
 
 A template is something you place inside a page. A layout is the page that holds the page's own content. A template can sit in a layout, and a block in a template can be dynamic.
 
@@ -56,7 +56,7 @@ A template is something you place inside a page. A layout is the page that holds
 | `@type` | `CreativeWork`. schema.org has no type for a reusable group of blocks, and the exact type keeps a template apart from pages, posts, and items, which all have a more specific one |
 | `@id` | A short ID that never changes, like `t4k8` |
 | `name` | What a person reads in a list, like "Call to action" |
-| `text` | Markdown, with the blocks on lines of their own as `::block{#b9d2}`. See [Page text](data-model.md#page-text) |
+| `text` | Markdown, with the blocks on lines of their own as `::block{#b9d2}`. See [Page text](../data/page-text-and-blocks.md#page-text) |
 
 - **Owner:** a template owns its blocks, as a page owns its own. A block that a save leaves out of a template's `text` is archived
 - **No address of its own:** a template has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that have a copy
@@ -64,7 +64,7 @@ A template is something you place inside a page. A layout is the page that holds
 - **History:** every save of a template is a revision, like a page's
 - **Blocks that fit:** a template may hold only blocks that may go on the pages that show it, so the editor offers a template only where every block in it may go. See [Where a block may go](blocks.md#where-a-block-may-go)
 - **No template in a template:** a template holds blocks and text, never a copy of another template. This is Morpheme's choice, so no template can ever contain itself
-- **Who:** only a role with the `globals` permission makes a template or changes it everywhere, because it changes every page that has a copy. See [Roles](content-types.md#roles)
+- **Who:** only a role with the `globals` permission makes a template or changes it everywhere, because it changes every page that has a copy. See [Roles](../data/people-and-roles.md#roles)
 
 ## Place a copy
 
@@ -165,7 +165,7 @@ The page then has plain blocks. A later change to the template doesn't reach it.
 
 ## Delete and archive
 
-- **Archive:** archiving a template marks its copies archived, and they show nothing until it's restored. The archive dialog lists the pages that have a copy. To keep the blocks, unlink the copies first. See [Archive and delete](data-model.md#archive-and-delete)
+- **Archive:** archiving a template marks its copies archived, and they show nothing until it's restored. The archive dialog lists the pages that have a copy. To keep the blocks, unlink the copies first. See [Archive and delete](../data/archive-and-delete.md)
 - **Archived page:** a page's copies are archived with it. When the page is restored, the copies are restored and still follow the template
 - **Permanent delete:** an archived template is deleted for good by a person, or after 30 days. Its marked copies go with it
 
@@ -195,9 +195,9 @@ The assistant's role decides what it may do, as for a person.
 ## Read more
 
 - [Blocks](blocks.md), for what a block is, the Dynamic setting, and where a block may go
-- [Data model](data-model.md#page-text), for page text and the `::block` and `::template` lines
+- [Data model](../data/page-text-and-blocks.md#page-text), for page text and the `::block` and `::template` lines
 - [Apps](../apps/templates.md) and [Themes](themes.md#templates-from-a-theme), for the templates they ship
-- [Content types](content-types.md#layouts), for layouts, the pages a template can sit in
+- [Content types](../data/pages-and-posts.md#layouts), for layouts, the pages a template can sit in
 - [Languages](languages.md), for how a template and its copies are translated
 - [Build with AI](../get-started/build-with-ai.md), for the tools an assistant uses
 - [CreativeWork](https://schema.org/CreativeWork), [WebPageElement](https://schema.org/WebPageElement), and [isBasedOn](https://schema.org/isBasedOn) on schema.org

@@ -34,7 +34,7 @@ Every site has an MCP server at `/mcp`, so an assistant such as Claude can read 
 2. Add it to your assistant as a custom connector
 3. Sign in when the assistant asks
 
-You sign in as you do in the editor, and the assistant works as you: it can do only what your [role](../develop/content-types.md#roles) allows. It stops working when you lose access to the site.
+You sign in as you do in the editor, and the assistant works as you: it can do only what your [role](../data/people-and-roles.md#roles) allows. It stops working when you lose access to the site.
 
 | Tool | Gives |
 | :--- | :--- |
@@ -63,7 +63,7 @@ The write tools save through the gateway's storage contract, like the editor:
 - **Nothing is lost:** every save is a revision, so you can undo any change in the editor's history
 - **No deleting for good:** an assistant can archive, but only a person in the editor deletes for good, or the archive does after 30 days
 
-See [Saving](../develop/data.md#saving).
+See [Saving](../data/reading-and-saving.md#saving).
 
 An app or a theme is code, so `save_app` and `save_theme` never change the live site:
 
@@ -77,7 +77,7 @@ Only a role with the `apps` permission can use these two tools. The site's color
 
 ### Review before it goes live
 
-An assistant that changes many pages saves them into one [change set](../develop/data-model.md#change-sets), so you review the work as a whole and publish it in one step.
+An assistant that changes many pages saves them into one [change set](../data/status-and-history.md#change-sets), so you review the work as a whole and publish it in one step.
 
 1. The assistant saves each page with `save_content` and the same `changeSet`, and nothing on the live site changes
 2. It gives you the change set's name and the preview address of each page, which shows the draft on the site itself, signed in as you
@@ -91,7 +91,7 @@ An assistant that changes many pages saves them into one [change set](../develop
 
 ### Automations
 
-A script, a scheduled job, or a no-code tool can use the MCP server without a person signing in, with an [automation](../develop/content-types.md#automations) of its own.
+A script, a scheduled job, or a no-code tool can use the MCP server without a person signing in, with an [automation](../data/automations.md) of its own.
 
 1. In **Settings** › **Assistants**, an Admin or anyone with the `accounts` permission adds an automation, and chooses its name, its role, and when it expires
 2. Morpheme shows its access token once. Copy it, because Morpheme keeps only its hash
@@ -130,7 +130,7 @@ save the fixes into one change set, and tell me what you couldn't fix.
 
 ## Published data
 
-Every page publishes its content as schema.org JSON-LD, so search engines and AI answers read what the page is, not only its text. See [Published data](../develop/data-model.md#published-data).
+Every page publishes its content as schema.org JSON-LD, so search engines and AI answers read what the page is, not only its text. See [Published data](../data/schema-org-differences.md#published-data).
 
 ## Names an AI already knows
 
@@ -145,8 +145,8 @@ Morpheme uses the names of the standards it follows, so an AI that knows those s
 ## Read more
 
 - [Your first site](first-site.md), for a site to build on
-- [Data model](../develop/data-model.md), for every type and field a site stores
-- [Data](../develop/data.md), for how a site, theme, or app reads and saves content
+- [Data model](../data/overview.md), for every type and field a site stores
+- [Data](../data/overview.md), for how a site, theme, or app reads and saves content
 - [Content checks](../develop/content-checks.md), for what `check_content` finds
 - [Import from WordPress](../develop/wordpress-import.md), for moving a site over
 - [Languages](../develop/languages.md), for translating a site

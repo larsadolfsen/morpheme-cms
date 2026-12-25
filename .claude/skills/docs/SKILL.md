@@ -14,7 +14,8 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | Folder | Contents |
 | :--- | :--- |
 | `get-started/` | a first site in minutes, for vibe coders and their AI |
-| `develop/` | data (schema.org), themes, apps, the CLI and the site's Worker |
+| `data/` | how content is stored: an overview and one page per thing, like IDs, blocks, status, globals, and roles, with schema.org's names |
+| `develop/` | blocks, themes, media, the CLI and the site's Worker |
 | `gateway/` | the gateway: an overview, one page per contract, calls and events that come to an app, and how to write a provider |
 | `foundations/` | design tokens, accessibility, content design, layout and interaction |
 | `styles/` | color, elevation, icons, motion, shape, spacing and typography, with every token |
@@ -23,7 +24,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | `blog/` | release notes: one post per released version, `blog/<version>.md` |
 
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.
-- One topic per file, for example `docs/data.md` and `docs/themes.md`.
+- One topic per file, for example `docs/data/automations.md` and `docs/develop/themes.md`.
 - morpheme.dev is a developer guide, not a design guide. Material 3 already says how a component looks and when to use it: link to it, never copy it. Material 3 links go last in Read more.
 - A component has a folder, `docs/components/<name>/`, with four tabs, like a component on m3.material.io, and one page per variant. Each tab is a file, so an AI reads only the tab it needs:
 

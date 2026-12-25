@@ -8,7 +8,7 @@ Each menu is a global, stored under its own `@id`. A navigation rail or sidebar 
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
-| `type` column | Menu | Text | Yes | `SiteNavigationElement`. See [Rows](../../develop/data-model.md#rows) |
+| `type` column | Menu | Text | Yes | `SiteNavigationElement`. See [Rows](../../data/documents-and-ids.md#rows) |
 | `@type` | Menu, item | Text | Yes | `SiteNavigationElement` |
 | `@id` | Menu, item | ID | Yes | A short ID from the editor, like `k7d2`. On the menu it's also the `id` column |
 | `name` | Menu | Text | Yes | The menu's name, like `Main menu` |
@@ -19,7 +19,7 @@ Each menu is a global, stored under its own `@id`. A navigation rail or sidebar 
 | `opensInNewTab` | Item | Boolean | No | `true` opens the item's page or address in a new tab. Without it, `false` |
 | `hasPart` | Menu, item | List of items | Without `about` and `url`, on an item | The items, in order. On an item: its sub-pages |
 
-See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -77,7 +77,7 @@ A menu, as JSON in the `data` column of its row:
 
 ## Fields
 
-A menu is a `SiteNavigationElement` global, and each of its items is a `SiteNavigationElement` too. [Content types](../../develop/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
+A menu is a `SiteNavigationElement` global, and each of its items is a `SiteNavigationElement` too. [Content types](../../data/globals.md) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -89,9 +89,9 @@ A menu is a `SiteNavigationElement` global, and each of its items is a `SiteNavi
 | `hasPart` | The menu, or an item | The menu's items, in order. On an item: its sub-pages. An item with no `about` or `url` only opens them |
 
 - **Built in Globals:** a writer builds each menu under **Globals › Menu**, picking pages. An item shows its page's name, and the writer can change the label, which stores a `name` of its own
-- **Always current:** a renamed or moved page keeps its menu item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../develop/data-model.md#references)
+- **Always current:** a renamed or moved page keeps its menu item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../data/entries-and-item-types.md#references)
 - **As many menus as you like:** you add, rename, and delete menus, and none is fixed. A new site starts with one, named `Main menu`
-- **Delete:** a menu is [archived](../../develop/data-model.md#archive-and-delete) like anything else, after you remove it from the blocks that show it
+- **Delete:** a menu is [archived](../../data/archive-and-delete.md) like anything else, after you remove it from the blocks that show it
 
 ## Where a menu is placed
 
@@ -121,7 +121,7 @@ A navigation sidebar block whose menu opens from the trailing side:
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../develop/content-types.md#globals), for the globals
+- [Content types](../../data/globals.md), for the globals
 
 ## What's missing
 

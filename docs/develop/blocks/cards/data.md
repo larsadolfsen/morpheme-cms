@@ -22,7 +22,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `imageOpensIn` | Text | No | How a card's image opens: `none`, `lightbox`, `gallery`, or `link`. Without it, the theme's default applies |
 | `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `ItemList`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Entries
 

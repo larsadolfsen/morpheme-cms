@@ -41,7 +41,7 @@ The header is one `header` element, so it's the page's banner landmark, with one
 
 The `header` element draws no box of its own, with `display: contents`, so a sticky bar stays at the top for the whole page and not only while the header is in view. Sticky bars stack, each under the one above, when each runs the [on scroll](../../develop/behaviors/on-scroll.md#stacking) behavior.
 
-An app bar with a `containerColor` takes that color and its content color from [Color pairs](../../develop/data-model.md#color-pairs), and keeps them on scroll. In a React component, pass `containerColor` to the app bar. It sets `data-container-color` on the bar, and the app bar's styles take the colors from it.
+An app bar with a `containerColor` takes that color and its content color from [Color pairs](../../data/entries-and-item-types.md#color-pairs), and keeps them on scroll. In a React component, pass `containerColor` to the app bar. It sets `data-container-color` on the bar, and the app bar's styles take the colors from it.
 
 While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. The bar keeps the progress indicator's Material 3 colors: the active indicator is primary and the track is secondary container.
 
