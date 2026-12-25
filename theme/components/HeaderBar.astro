@@ -1,7 +1,7 @@
 ---
 import HeaderArea from '@theme/components/HeaderArea.astro';
 import HeaderMenuButtons from '@theme/components/HeaderMenuButtons.astro';
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { markdownHtml } from '@morphemecms/cms/lib/inline';
 import AppBar, { type AppBarKind } from '@theme/ui/AppBar';
 import { site } from '@morphemecms/cms/site/site';
 import { menuItems, type headerFor } from '@morphemecms/cms/site/content';
@@ -31,10 +31,9 @@ const menuProps = {
     subpages: items.map((item) => siteT.theme.subpagesOf(item.name)),
   },
 };
-const markdown = await createMarkdownProcessor();
 const menuButtons = await Promise.all(
   bar.menuVariants.map(async ({ from, until, text }, i) => ({
-    actions: text ? (await markdown.render(text)).code : '',
+    actions: text ? await markdownHtml(text) : '',
     idPrefix: index || i ? `${index}-${i}-` : '',
     wrap: from || until ? { 'data-part': true, 'data-from': from, 'data-until': until } : undefined,
   })),
