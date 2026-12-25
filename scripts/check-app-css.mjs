@@ -164,7 +164,8 @@ export function reportSite(site, cmsNames) {
     .map((e) => reportApp(join(dir, e.name), e.name, cmsNames));
 }
 
-const scopedApps = (site) =>
+/** The apps of a site that are written to the scoped contract or later. @param {string} site @returns {string[]} */
+export const scopedApps = (site) =>
   existsSync(join(site, 'src/apps'))
     ? readdirSync(join(site, 'src/apps'), { withFileTypes: true })
         .filter((e) => e.isDirectory())

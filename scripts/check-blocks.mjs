@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
 import { m3Components } from './allowed.mjs';
+import { scopedApps } from './check-app-css.mjs';
 import { specifiers } from './check-imports.mjs';
 import { added } from './check-known-shrink.mjs';
 
@@ -49,22 +50,27 @@ export function blockNames(root) {
   return [...new Set([...folders(root, 'theme/blocks'), ...defined])].sort();
 }
 
-const appBlockFiles = (root) => folders(root, 'demo/src/apps').flatMap((a) => walk(root, `demo/src/apps/${a}/blocks`));
+const DEMO_APPS = 'demo/src/apps';
+const appBlockFiles = (root) => folders(root, DEMO_APPS).flatMap((a) => walk(root, `${DEMO_APPS}/${a}/blocks`));
 const siteBlockFiles = (root) => [...walk(root, 'theme/blocks'), ...blockNames(root).flatMap((n) => walk(root, `src/standard/${n}`))];
 
-function scripts(root) {
+function scriptsIn(root, files) {
   const found = [];
-  const blockFiles = [...siteBlockFiles(root), ...appBlockFiles(root)].filter((f) => CODE.test(f));
-  const written = new Set();
-  for (const file of blockFiles) {
+  for (const file of files) {
     const text = source(root, file);
     if (/(^|\/)script\.(ts|js|mjs)$/.test(file) || /<script\b/.test(text)) found.push(`${file}: has a script`);
     for (const [, event] of matches(text, /addEventListener\(\s*['"]([\w:-]+)['"]/g))
       if (INPUT_EVENTS.test(event)) found.push(`${file}: listens for ${event}`);
     for (const [, event] of matches(text, /\bon(Click|DoubleClick|ContextMenu|Key[A-Z]\w*|Pointer\w+|Mouse\w+|Touch\w+)=\{/g))
       found.push(`${file}: listens for ${event.toLowerCase()}`);
-    for (const [, name] of matches(text, /\s(data-[a-z][\w-]*)(?=[\s=/>])/g)) written.add(name);
   }
+  return found;
+}
+
+function scripts(root) {
+  const blockFiles = [...siteBlockFiles(root), ...appBlockFiles(root)].filter((f) => CODE.test(f));
+  const found = scriptsIn(root, blockFiles);
+  const written = new Set(blockFiles.flatMap((f) => matches(source(root, f), /\s(data-[a-z][\w-]*)(?=[\s=/>])/g).map((m) => m[1])));
   for (const file of [...walk(root, 'theme/layouts'), ...walk(root, 'theme/templates')].filter((f) => CODE.test(f))) {
     for (const [, name] of matches(source(root, file), /querySelector(?:All)?(?:<[^>]*>)?\(\s*['"`][^'"`]*\[(data-[\w-]+)/g))
       if (written.has(name)) found.push(`${file}: runs a block's [${name}]`);
@@ -72,22 +78,26 @@ function scripts(root) {
   return found;
 }
 
-function controls(root) {
+function controlsIn(root, files) {
   const found = [];
-  const files = [
-    ...siteBlockFiles(root),
-    ...walk(root, 'theme/components'),
-    ...walk(root, 'theme/layouts'),
-    ...walk(root, 'theme/templates'),
-    ...walk(root, 'demo/src/apps'),
-    ...walk(root, 'src/editor/blocks'),
-  ].filter((f) => CODE.test(f));
   for (const file of files) {
     const text = source(root, file);
     for (const [, tag] of matches(text, CONTROL)) found.push(`${file}: <${tag}>`);
     for (const [, helper] of matches(text, CONTROL_CLASS)) found.push(`${file}: ${helper}()`);
   }
   return found;
+}
+
+function controls(root) {
+  const files = [
+    ...siteBlockFiles(root),
+    ...walk(root, 'theme/components'),
+    ...walk(root, 'theme/layouts'),
+    ...walk(root, 'theme/templates'),
+    ...walk(root, DEMO_APPS),
+    ...walk(root, 'src/editor/blocks'),
+  ].filter((f) => CODE.test(f));
+  return controlsIn(root, files);
 }
 
 /** The class names of Morpheme's components: each block name of a component stylesheet, and Material 3's components. @param {string} root */
@@ -107,22 +117,17 @@ const classesOn = (compound) =>
     return [];
   });
 
-function handsOff(root) {
-  const components = componentClasses(root);
+function insideIn(root, files, components) {
   const found = [];
-  const isBlockSheet = (f) => f.startsWith('theme/styles/blocks/') || f.startsWith('demo/src/apps/');
-  const files = [...walk(root, 'theme/styles'), ...appBlockFiles(root)].filter(
-    (f) => f.endsWith('.css') && !f.startsWith('theme/styles/tokens/') && !f.startsWith('theme/styles/ui/'),
-  );
   for (const file of files) {
-    postcss.parse(read(root, file)).walkRules((rule) => {
+    postcss.parse(read(root, file), { from: join(root, file) }).walkRules((rule) => {
       if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
       let onlyPlaces = true;
       rule.walkDecls((d) => {
         if (!PLACEMENT.test(d.prop)) onlyPlaces = false;
       });
       for (const selector of rule.selectors) {
-        if (!isBlockSheet(file) && !selector.includes('.mo-block-')) continue;
+        if (file.startsWith('theme/') && !file.startsWith('theme/styles/blocks/') && !selector.includes('.mo-block-')) continue;
         let inside = false;
         selectorParser((ast) => {
           const compounds = ast.first.split((n) => n.type === 'combinator');
@@ -142,14 +147,36 @@ function handsOff(root) {
   return found;
 }
 
-const blockOf = (path, blocks) => {
-  const m = /^(?:theme\/blocks|src\/standard|src\/editor\/blocks|demo\/src\/apps\/[\w-]+\/blocks)\/([\w-]+)\//.exec(path);
-  return m && (path.startsWith('src/editor/') || path.startsWith('demo/') || blocks.includes(m[1])) ? m[1] : null;
+function handsOff(root) {
+  const files = [...walk(root, 'theme/styles'), ...walk(root, DEMO_APPS)].filter(
+    (f) => f.endsWith('.css') && !f.startsWith('theme/styles/tokens/') && !f.startsWith('theme/styles/ui/'),
+  );
+  return insideIn(root, files, componentClasses(root));
+}
+
+const blockOf = (root, path, blocks) => {
+  const app = /^(?:demo\/)?src\/apps\/([\w-]+)\/blocks\/([\w-]+)\//.exec(path);
+  if (app) return existsSync(join(root, app[0])) ? `${app[1]}/${app[2]}` : null;
+  const m = /^(?:theme\/blocks|src\/standard|src\/editor\/blocks)\/([\w-]+)\//.exec(path);
+  return m && (path.startsWith('src/editor/') || blocks.includes(m[1])) ? m[1] : null;
 };
 const resolve = (spec, from) =>
   spec.startsWith('.')
     ? posix.join(dirname(from), spec)
     : spec.replace(/^@theme\//, 'theme/').replace(/^@morphemecms\/cms\/(?=(theme|src)\/)/, '');
+
+function importsIn(root, files, blocks) {
+  const found = [];
+  for (const file of files) {
+    const own = blockOf(root, file, blocks) ?? (/^theme\/blocks\/[^/]+$/.test(file) ? 'part' : null);
+    if (!own) continue;
+    for (const { spec } of specifiers(read(root, file), file)) {
+      const other = blockOf(root, `${resolve(spec, file)}/`, blocks);
+      if (other && other !== own) found.push(`${file}: imports ${spec}`);
+    }
+  }
+  return found;
+}
 
 function direction(root) {
   const blocks = blockNames(root);
@@ -164,7 +191,7 @@ function direction(root) {
       found.push(`${file}: names ${name}`);
     for (const { spec } of CODE.test(file) ? specifiers(read(root, file), file) : []) {
       const to = resolve(spec, file);
-      if (to.startsWith('theme/blocks/') || blockOf(`${to}/`, blocks)) found.push(`${file}: imports ${spec}`);
+      if (to.startsWith('theme/blocks/') || blockOf(root, `${to}/`, blocks)) found.push(`${file}: imports ${spec}`);
     }
   }
   const blockFiles = [
@@ -173,15 +200,8 @@ function direction(root) {
     ...walk(root, 'src/editor/blocks'),
     ...appBlockFiles(root),
   ];
-  for (const file of blockFiles.filter((f) => CODE.test(f))) {
-    const own = blockOf(file, blocks) ?? (/^theme\/blocks\/[^/]+$/.test(file) ? 'part' : null);
-    if (!own) continue;
-    for (const { spec } of specifiers(read(root, file), file)) {
-      const other = blockOf(`${resolve(spec, file)}/`, blocks);
-      if (other && other !== own) found.push(`${file}: imports ${spec}`);
-    }
-  }
-  return found;
+  const code = blockFiles.filter((f) => CODE.test(f));
+  return [...found, ...importsIn(root, code, blocks)];
 }
 
 const unique = (list) => [...new Set(list)].sort();
@@ -243,6 +263,27 @@ const RULES = {
   'docs-token': 'A theme value the docs name is read by code.',
   'docs-setting': 'A setting a data page names exists in code.',
 };
+
+const BLOCK_GUIDE = 'docs/develop/blocks.md, "Build from components"';
+
+/**
+ * What `check:content` refuses in the blocks of a site's apps: a script, a control of the block's own, a rule on the inside of a component,
+ * and an import of another block. One line each, for each app written to contract 8 or later.
+ * @param {string} [root] the site
+ * @returns {string[]}
+ */
+export function siteProblems(root = process.cwd()) {
+  const apps = scopedApps(root).map((id) => `src/apps/${id}`);
+  const code = apps.flatMap((app) => walk(root, `${app}/blocks`)).filter((f) => CODE.test(f));
+  const css = apps.flatMap((app) => walk(root, app)).filter((f) => f.endsWith('.css'));
+  const say = (found, rule) => found.map((line) => `${line}. ${rule} (${BLOCK_GUIDE}).`);
+  return [
+    ...say(scriptsIn(root, code), 'A block has no script and listens for no click or key: a component does it'),
+    ...say(controlsIn(root, code), 'A block makes no button, field, form or dialog of its own: use the component'),
+    ...say(insideIn(root, css, componentClasses(here)), "An app's CSS never changes the inside of a component: set the component's token"),
+    ...say(importsIn(root, code, blockNames(here)), 'A block imports no other block: use the same component in both'),
+  ];
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = casesOf(here);
