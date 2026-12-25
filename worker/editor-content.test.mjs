@@ -45,7 +45,7 @@ describe('/api/content', () => {
     return { gateway, ask };
   };
 
-  test('a menu is saved and published with only its own fields, refuses a script address, and stays while a block shows it', async () => {
+  test('a saved menu waits until it is published, keeps only its own fields, refuses a script address, and stays while a block shows it', async () => {
     const { gateway, ask } = await site();
     const act = async (action, input) => {
       const answer = await ask('documents', { type: 'SiteNavigationElement', action, ...input });
@@ -53,7 +53,7 @@ describe('/api/content', () => {
     };
     const { id } = await act('create', { name: 'Main menu' });
     const { menu, openedAt, pages } = await act('open', { id });
-    assert.deepEqual((await act('links')).menus, { [id]: [] });
+    assert.deepEqual((await act('links')).menus, {}, 'a new menu is a draft');
     const about = { '@id': pages.find((page) => page.name === 'About').id };
     const items = (hasPart) => ({ menu: { ...menu, hasPart }, openedAt });
     assert.equal((await act('save', items([{ name: 'Run', url: 'javascript:alert(1)' }]))).status, 422);
@@ -62,8 +62,14 @@ describe('/api/content', () => {
     const [item] = saved.menu.hasPart;
     assert.deepEqual(Object.keys(item), ['@type', '@id', 'about', 'hasPart']);
     assert.ok(!item['@id'].startsWith('new-'));
-    assert.deepEqual((await gateway.get({ kind: 'visitor' }, { id })).value.hasPart, saved.menu.hasPart);
-    assert.equal((await act('save', items([]))).status, 409);
+    const live = async () => (await gateway.get({ kind: 'visitor' }, { id })).value?.hasPart;
+    assert.deepEqual([saved.state, await live()], ['draft', undefined]);
+    assert.equal((await act('publish', items([]))).status, 409);
+    const published = await act('publish', saved);
+    assert.deepEqual([published.state, await live()], ['published', saved.menu.hasPart]);
+    const emptied = await act('save', { ...published, menu: { ...published.menu, hasPart: [] } });
+    assert.deepEqual([emptied.state, await live()], ['waiting', saved.menu.hasPart]);
+    assert.equal((await act('list')).menus[0].state, 'waiting');
     const [drawn] = (await act('links')).menus[id];
     assert.deepEqual([drawn.name, drawn.hasPart], ['About', [{ name: 'Call', url: 'tel:123' }]]);
 
@@ -190,10 +196,13 @@ describe('/api/content', () => {
     const menus = (action, input) => ask('documents', { type: 'SiteNavigationElement', action, ...input });
     const opened = await menus('open', { id: 'm1' });
     const saved = await menus('save', { menu: { ...opened.menu, hasPart: [{ name: 'Call', url: 'tel:1' }] }, openedAt: opened.openedAt });
-    assert.deepEqual(JSON.parse(files.store.get('src/data/menus/m1.json'))['@graph'][0].hasPart, saved.menu.hasPart);
+    const live = () => JSON.parse(files.store.get('src/data/menus/m1.json'))['@graph'][0].hasPart;
+    assert.deepEqual([saved.state, live()], ['waiting', undefined]);
+    assert.deepEqual([(await menus('publish', saved)).state, live()], ['published', saved.menu.hasPart]);
+    assert.ok(!files.store.has('src/drafts/data/menus/m1.json'));
     assert.equal((await menus('list')).menus[0].items, 1);
     const { id } = await menus('create', { name: 'Footer' });
-    assert.ok(files.store.has(`src/data/menus/${id}.json`));
+    assert.ok(files.store.has(`src/drafts/data/menus/${id}.json`));
     assert.equal((await menus('archive', { id })).menus.find((each) => each.id === id).archived, true);
     const stale = await ask('save', { changes: [{ path: 'src/data/footer.json', content: footer, oid: STALE }] });
     assert.equal(stale.status, 409);

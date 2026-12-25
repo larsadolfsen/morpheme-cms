@@ -58,7 +58,15 @@ export const headerList = (action: string, input: object = {}): Promise<{ header
   content('documents', { type: 'WPHeader', action, ...input });
 
 export type MenuLinks = { main: string; menus: SiteMenus };
-export type MenuEntry = { id: string; name: string; items: number; archived: boolean; usedOn: { type: string; name?: string }[] };
+export type MenuState = 'draft' | 'waiting' | 'published';
+export type MenuEntry = {
+  id: string;
+  name: string;
+  items: number;
+  state: MenuState;
+  archived: boolean;
+  usedOn: { type: string; name?: string }[];
+};
 
 export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
   content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
