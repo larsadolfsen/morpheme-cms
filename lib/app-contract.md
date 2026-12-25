@@ -178,6 +178,10 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/video/view`
 - `@morphemecms/cms/src/standard/video/load`
 
+**The gateway, for an app's server code.**
+
+- `@morphemecms/cms/gateway`
+
 **The editor's parts.**
 
 - `@morphemecms/cms/src/apps`
@@ -266,6 +270,7 @@ reads contract 8 only (`APP_APIS` in `lib/contracts.mjs`; 8 has the same keys ag
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `mediaProviders` | `MediaProviderDecl[]` | no | Sources of images for the image picker; connectors only, see "Media providers". |
+| `hosts` | `string[]` | no | The hosts the app's Worker may call with `gateway.api.fetch`; connectors only, see `docs/develop/gateway.md`. |
 | `role` | `"connector"` or `"plugin"` | no | What the app is. A connector sends data to, or loads code from, an outside service. A plugin has no outside access. With no role, the editor reads an app with an `mcp` server or any host in its `csp` as a connector, and any other as a plugin. |
 | `mcp` | `{ server, auth, tools }` | no | The MCP server a connector calls. `server` is an https address, `auth` is `"oauth"`, `"token"` or `"none"`, `tools` lists the tools the app may call. |
 

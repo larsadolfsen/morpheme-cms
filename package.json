@@ -18,6 +18,7 @@
     "astro.mjs",
     "astro.d.mts",
     "client.d.ts",
+    "gateway.js",
     "bin",
     "defaults",
     "demo",
