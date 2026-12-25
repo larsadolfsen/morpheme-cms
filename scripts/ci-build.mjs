@@ -6,7 +6,7 @@ import { BUILD_SETTINGS_PATH, readBuildSettings } from '../lib/build-settings.mj
 import { laneFor } from '../lib/build-lane.mjs';
 import { APP_APIS, THEME_API } from '../lib/contracts.mjs';
 import { changedSinceLive } from '../site/live-diff.mjs';
-import { installForBuild, installMessages, bindingMessages, writeInstalls } from './build-install.mjs';
+import { installForBuild, installMessages, writeInstalls } from './build-install.mjs';
 import { stepCommand } from './step-command.mjs';
 
 function installedVersion() {
@@ -81,7 +81,7 @@ async function installStep(cwd, lane) {
   if (!needsInstallStep(lane)) return writeInstalls(cwd, [], installedVersion());
   const { config } = await import('../site/siteConfig.mjs');
   const folders = { apps: config.apps.folder, themes: config.themes };
-  const { status, installs, problems, workers, bindings } = await installForBuild({ cwd, folders, next: ownContracts() });
+  const { status, installs, problems, workers } = await installForBuild({ cwd, folders, next: ownContracts() });
   if (problems.length) {
     for (const line of installMessages(problems, folders)) console.error(`ci-build: ${line}`);
     process.exit(1);
@@ -94,7 +94,6 @@ async function installStep(cwd, lane) {
     process.exit(1);
   }
   if (status === 'unreachable') console.log('ci-build: store themes and apps not checked (the store did not answer)');
-  for (const line of bindingMessages(bindings ?? [])) console.warn(`ci-build: ${line}`);
   for (const i of installs) console.log(`ci-build: ${i.kind} ${i.id} ${i.from} → ${i.version} (the editor commits it on its first start)`);
   writeInstalls(cwd, installs, installedVersion(), workers);
 }
