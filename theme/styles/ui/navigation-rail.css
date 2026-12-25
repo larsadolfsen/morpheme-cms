@@ -111,6 +111,10 @@
   .mo-nav-rail[popover]:not(:popover-open) {
     display: none;
   }
+  .mo-nav-rail[popover][data-expanded]:popover-open,
+  .mo-nav-rail__scrim[popover]:popover-open {
+    visibility: visible;
+  }
   .mo-nav-rail--trailing[popover] {
     inset-inline: auto 0;
   }
