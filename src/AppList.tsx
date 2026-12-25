@@ -75,7 +75,7 @@ export function settingsHome(app: SiteApp): { route: string; label: string } | u
 export function settingsRoute(app: SiteApp): string | null {
   if (!app.settings) return null;
   const home = settingsHome(app);
-  return home ? `${home.route}/${app.id}` : `apps/${app.id}`;
+  return home && formFields(app.settings.fields).length ? `${home.route}/${app.id}` : `apps/${app.id}`;
 }
 
 export function appSettingsPart(app: SiteApp): Part | null {

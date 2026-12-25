@@ -43,17 +43,17 @@ function AppKey({ app, field }: { app: SiteApp; field: Field }) {
   useEffect(() => void load(), [load]);
   const open = state === 'set' || state === 'notSet';
 
-  async function call(init: RequestInit) {
+  async function call(init: RequestInit, failed = t.apps.keyFailed) {
     setBusy(true);
     setProblem(undefined);
     try {
       const res = await fetch(address, { cache: 'no-store', ...init });
       if (res.status === 400) return setProblem(t.apps.keyWrong);
-      if (!res.ok) throw new Error(t.apps.keyFailed);
+      if (!res.ok) throw new Error(failed);
       setState(await stateOf(res));
       setValue('');
     } catch {
-      snackbar({ text: t.apps.keyFailed, error: true });
+      snackbar({ text: failed, error: true });
     } finally {
       setBusy(false);
     }
@@ -63,7 +63,7 @@ function AppKey({ app, field }: { app: SiteApp; field: Field }) {
     if (value.trim()) void call({ method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ value }) });
   };
   const remove = async () => {
-    if (await ask(t.apps.keyRemoveAsk(field.label), t.apps.keyRemove)) await call({ method: 'DELETE' });
+    if (await ask(t.apps.keyRemoveAsk(field.label), t.apps.keyRemove)) await call({ method: 'DELETE' }, t.apps.keyRemoveFailed);
   };
 
   return (

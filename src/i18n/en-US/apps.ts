@@ -95,6 +95,7 @@ export const apps = {
   keyUnavailable: 'Keys can’t be saved right now. Try again after the website has updated.',
   keyWrong: 'The key wasn’t saved. Use letters, digits and symbols on one line.',
   keyFailed: 'The key wasn’t saved. Try again.',
+  keyRemoveFailed: 'The key wasn’t removed. Try again.',
   mcpToken: 'Token',
   mcpTokenHint: 'Paste the token from the service. It is kept as a secret in the website’s Worker and never shown again.',
   mcpDisconnectAsk: (host: string) => `Disconnect from ${host}? The app stops using the service until you connect again.`,
