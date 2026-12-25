@@ -185,6 +185,10 @@ const jsonLd = {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') setColorScheme(t);
       } catch {}
+      try {
+        const side = sessionStorage.getItem('navigation-rail');
+        if (side) document.documentElement.dataset.navigationRailRoom = side;
+      } catch {}
       // Safety net: never leave content hidden if the motion script fails to load. When it has loaded
       // (the theme's scripts/motion.ts sets data-motion), the sections not yet scrolled to wait for it.
       setTimeout(

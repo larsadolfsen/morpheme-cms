@@ -5,7 +5,7 @@
   extended FAB with only its icon while the rail is collapsed) and .mo-nav-rail__items; each .mo-nav-rail__item
   (the open one with aria-current) with .mo-nav-rail__indicator (the pill: behind the icon, .mo-nav-rail__icon with
   optionally .mo-nav-rail__badge, while collapsed, and behind the icon and .mo-nav-rail__label when expanded). The
-  expanded rail's modality: standard (beside the content, which makes room for it) or .mo-nav-rail__modal (over the
+  expanded rail's modality: standard (beside the content, which makes room for it) or .mo-nav-rail--modal (over the
   content, which keeps its place, with its shadow and corners, over .mo-nav-rail__scrim just before it); its
   behaviour: back into the collapsed rail, or .mo-nav-rail__hide, nothing while it is collapsed; its side:
   leading, or .mo-nav-rail--trailing.
@@ -63,7 +63,7 @@
   }
   /* Modal: expanded over the content, which keeps its place (the margin takes back what the rail grows by), over the
      scrim. The rail stands in a row beside the content, so its z-index holds without a position of its own. */
-  .mo-nav-rail__modal[data-expanded] {
+  .mo-nav-rail--modal[data-expanded] {
     z-index: 50;
     margin-inline-end: calc(var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem) - var(--mo-comp-nav-rail-expanded-width, 16rem));
     border-start-end-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
@@ -96,20 +96,56 @@
     visibility: hidden;
     box-shadow: none;
   }
-  .mo-nav-rail__hide.mo-nav-rail__modal[data-expanded] {
+  .mo-nav-rail__hide.mo-nav-rail--modal[data-expanded] {
     margin-inline-end: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
+  }
+  /* A rail that hides and opens over the page lies in the top layer (popover), so no parent can clip or cover it. An adaptive
+     one is modal below expanded windows; from expanded up it is standard, and the page makes room for it. */
+  .mo-nav-rail[popover] {
+    position: fixed;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    height: auto;
+    margin: 0;
+    border: 0;
+    color: var(--mo-sys-color-on-surface);
+  }
+  .mo-nav-rail[popover]:not(:popover-open),
+  .mo-nav-rail__scrim[popover]:not(:popover-open) {
+    display: none;
+  }
+  .mo-nav-rail--trailing[popover] {
+    inset-inline: auto 0;
+  }
+  .mo-nav-rail__scrim[popover] {
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  @media (width >= 52.5rem) {
+    html[data-navigation-rail-room='leading'] body:has([data-navigation-rail-adaptive]:not(.mo-nav-rail--trailing)) {
+      padding-inline-start: var(--mo-comp-nav-rail-expanded-width, 16rem);
+    }
+    html[data-navigation-rail-room='trailing'] body:has([data-navigation-rail-adaptive].mo-nav-rail--trailing) {
+      padding-inline-end: var(--mo-comp-nav-rail-expanded-width, 16rem);
+    }
+  }
+  html[data-navigation-rail-motion] body {
+    transition: padding-inline var(--mo-sys-motion-spring-default-spatial);
   }
   .mo-nav-rail--trailing {
     box-shadow: inset 1px 0 0 var(--mo-comp-nav-rail-line, var(--mo-comp-block-line));
   }
-  .mo-nav-rail--trailing.mo-nav-rail__modal[data-expanded] {
+  .mo-nav-rail--trailing.mo-nav-rail--modal[data-expanded] {
     margin-inline-start: calc(var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem) - var(--mo-comp-nav-rail-expanded-width, 16rem));
     margin-inline-end: 0;
     border-radius: 0;
     border-start-start-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
     border-end-start-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
   }
-  .mo-nav-rail--trailing.mo-nav-rail__hide.mo-nav-rail__modal[data-expanded] {
+  .mo-nav-rail--trailing.mo-nav-rail__hide.mo-nav-rail--modal[data-expanded] {
     margin-inline-start: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
   }
   .mo-nav-rail__header {
@@ -142,6 +178,10 @@
   .mo-nav-rail[data-expanded] .mo-nav-rail__header:has(> .mo-nav-rail__header-content) {
     flex-flow: row wrap;
     align-items: center;
+  }
+  .mo-nav-rail .mo-nav-rail__header-content[hidden],
+  .mo-nav-rail__items[hidden] {
+    display: none;
   }
   .mo-nav-rail__back:dir(rtl) {
     scale: -1 1;
@@ -218,6 +258,9 @@
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__indicator > svg {
     display: block;
+  }
+  .mo-nav-rail__label + svg {
+    margin-inline-start: 0;
   }
   .mo-nav-rail__indicator > svg:dir(rtl) {
     scale: -1 1;
@@ -319,7 +362,8 @@
     --mo-comp-list-list-item-leading-space: calc(var(--mo-comp-nav-rail-item-icon-size, 1.5rem) + var(--mo-ref-space-150));
   }
   @media (prefers-reduced-motion: reduce) {
-    .mo-nav-rail {
+    .mo-nav-rail,
+    html[data-navigation-rail-motion] body {
       transition: none;
     }
     .mo-nav-rail__scrim {

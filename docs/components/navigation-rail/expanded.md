@@ -27,15 +27,15 @@ On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens
 
 - **Header:** a back arrow, the level's name, and a button at the end that closes the rail. The top level has no back arrow, and its name is the menu's
 - **Divider:** under the header
-- **Destinations:** each with its icon and its label. An item with sub-pages opens its own level in the rail, with an arrow at the end of its row
+- **Destinations:** each with its label, and its icon when it has one. An item without an icon shows its text only. An item with sub-pages opens its own level in the rail, with an arrow at the end of its row
 - **A level's name:** links to its page, so the page itself is one tap away. An item with no link shows its label only
 - **New tab:** a destination that opens in a new tab has the `open_in_new` icon after its label
 
 The HTML of the level of a page with sub-pages, with a destination that opens in a new tab:
 
 ```html
-<div class="mo-nav-rail__scrim"></div>
-<nav id="site-menu" class="mo-nav-rail mo-nav-rail--expanded mo-nav-rail--modal" aria-label="Main menu">
+<div class="mo-nav-rail__scrim" popover="manual"></div>
+<nav id="site-menu" class="mo-nav-rail mo-nav-rail--expanded mo-nav-rail--modal" aria-label="Main menu" popover="manual">
   <div class="mo-nav-rail__header">
     <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Back to Main menu"><svg aria-hidden="true">…</svg></button>
     <a class="mo-nav-rail__headline" href="/menu/">Menu</a>
@@ -61,10 +61,10 @@ The HTML of the level of a page with sub-pages, with a destination that opens in
 The expanded navigation rail is also a block, the navigation sidebar, which shows only the expanded rail, so a menu can go anywhere a block goes. A site's main menu is this block. It is what a navigation drawer is in other design systems, so there is no separate component for it. The [collapsed navigation rail](collapsed.md#as-a-block) is a block of its own.
 
 - **Component:** an `ItemList` with `componentType: NavigationSidebar`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
-- **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or it shows any [menu](../../develop/content-types.md#globals) with all its levels, which its `source` names by `@id`, like `{ "@id": "k7d2" }`
+- **Entries:** its own entries, each with a `name`, a `url` or a page, and optionally an `icon`, in one level. Or it shows any [menu](../../develop/content-types.md#globals) with all its levels, which its `source` names by `@id`, like `{ "@id": "k7d2" }`
 - **Levels:** when the block shows a menu, it takes its levels from that menu. `nesting` can be `DrillDown` or `FoldOut`. `tabs` can be `Rail`, the tabs at the top of the block
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
-- **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
+- **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. A sidebar you open there stays open, also on the next page, until you close it. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
 - **Side:** `side` is `Leading` or `Trailing`, and without it `Leading`. The sidebar's modal opens from that edge, its menu button sits on it, and the layout puts the block there. The value is Morpheme's choice, in the layout's leading and trailing, so it mirrors in right-to-left languages
 - **Look:** the same markup and tokens as above
 
