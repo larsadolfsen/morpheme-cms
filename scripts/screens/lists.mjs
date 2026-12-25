@@ -1472,9 +1472,11 @@ async function checkOpenPlainExpand(width) {
     problems.push(`${label}: no plain Expandable list with three items on the Lists page`);
     return page.close();
   }
-  const segmentedSurface = await page.evaluate(() => {
+  const segmentedSurface = await page.evaluate(async () => {
     const li = document.querySelector('.mo-is-expand.mo-is-segmented > li');
-    return li ? getComputedStyle(li).backgroundColor : null;
+    if (!li) return null;
+    await Promise.all(li.getAnimations().map((a) => a.finished));
+    return getComputedStyle(li).backgroundColor;
   });
   const items = plain.locator(':scope > li > details.mo-list__item-expand');
   await items.nth(1).scrollIntoViewIfNeeded();
