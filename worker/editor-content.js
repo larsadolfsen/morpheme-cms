@@ -135,8 +135,9 @@ function routerOf(env, repository) {
 }
 
 function unsavableOn(env, repository) {
-  if (!databaseOf(env)) return 'An app saves to a database, and this installation has none.';
-  if (config.storage?.fallback === 'github' && !repository)
+  if (repository) return undefined;
+  if (!databaseOf(env)) return 'Without a database an app saves to the repository, so the Worker needs the GITHUB_PUBLISH_TOKEN secret.';
+  if (config.storage?.fallback === 'github')
     return 'An app saves only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.';
   return undefined;
 }
@@ -147,14 +148,25 @@ function unsavableOn(env, repository) {
  * @returns {import('../lib/gateway/api.mjs').AppStorage}
  */
 export function appStorage(env, ctx, reader) {
-  let repository;
+  const open = () => (env.GITHUB_PUBLISH_TOKEN ? batched(pageRepository(env, ctx)) : null);
+  let reading;
   return async (operation, ...args) => {
-    repository ??= env.GITHUB_PUBLISH_TOKEN ? batched(pageRepository(env, ctx)) : null;
+    const saving = operation === 'save';
+    const repository = saving ? open() : (reading ??= open());
     const storage = routerOf(env, repository) ?? (databaseOf(env) ? openedOn(env).storage : null);
-    if (storage || operation === 'save')
-      return gatewayStorage(storage, { unsavable: unsavableOn(env, repository) })[operation](reader, ...args);
-    const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
-    return { ok: false, error: { code: 'failed', message } };
+    if (!storage && !saving) {
+      const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
+      return { ok: false, error: { code: 'failed', message } };
+    }
+    const answer = await gatewayStorage(storage, { unsavable: unsavableOn(env, repository) })[operation](reader, ...args);
+    if (!saving || !repository || !answer.ok) return answer;
+    reading = undefined;
+    try {
+      await repository.flush(`Save from the app ${reader.id}`);
+      return answer;
+    } catch {
+      return { ok: false, error: { code: 'failed', message: 'The repository did not take the save. Read the documents and try again.' } };
+    }
   };
 }
 

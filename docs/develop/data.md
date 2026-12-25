@@ -142,7 +142,14 @@ The code never says who's asking: the gateway treats every call as that app's, t
 - **Placing:** a `::block{#id}` line names a new block, or one that only documents the app may save place
 - **History:** an app's saves never remove a revision a person saved. See [Drafts and history](data-model.md#drafts-and-history)
 - **Limits:** 60 saves a minute for each app, and a call over it returns `rate-limited`. A save holds at most 1 MiB, and a larger one returns `failed`. Morpheme's choice
-- **GitHub:** on a site with a database and the GitHub [fallback](#storage-providers), the gateway checks the repository's files before it saves, so a save never shadows one. The Worker needs its `GITHUB_PUBLISH_TOKEN` secret for that, and without it `save` returns `failed`
+- **GitHub:** on a site without a database, a save is one commit of drafts, in the [files](#storage-providers) below. On a site with a database and the GitHub [fallback](#storage-providers), new documents go to the database, and the gateway checks the repository's files first, so a save never shadows one. Both need the Worker's `GITHUB_PUBLISH_TOKEN` secret, and without it `save` returns `failed`
+- **What the repository can't take:** on a site without a database, `save` also returns `denied` for:
+  - private data, like a `Message`, a `ReserveAction`, or a `Person`'s `email` inside another document, so an app for bookings or leads needs a database
+  - a page or a post
+  - a block or a media record without the document that places it
+  - a `@type` that isn't letters and digits starting with a capital, at most 64, or whose folder holds other files, like a list of your own, `apps`, or `testimonials`
+  - a new `@id` that doesn't start with a letter or a digit, or is longer than 100 characters, and two that differ only in case
+- **A file that can't be read:** when the gateway can't read a file it has to check, `save` returns `failed` until the file is fixed
 
 ### Storage providers
 
@@ -156,6 +163,8 @@ A storage provider is what the gateway's storage contract stores documents with.
 
 - **The GitHub provider translates:** it writes each page as a Markdown file and reads it back as a document, as [`morpheme import`](cli.md) and `morpheme export` do. It does the same with the footer and colors files. The editor, the MCP server, and apps see documents only, never the files
 - **Data files:** on GitHub, each header is `src/data/headers/<id>.json` and each menu `src/data/menus/<id>.json`, a JSON-LD `@graph` of the document, its blocks, and their images. The footer is `src/data/footer.json`, the colors are `src/data/colors.json`, the [cookie list](content-types.md#cookie-list) is one file per cookie in `src/data/cookie-list/`, and the header the site uses by default is in `src/data/site.json`. A change that isn't published waits under `src/drafts/data/`, an archived header or menu stays in its file with `creativeWorkStatus` `Archived`, and the file's history in git is the document's. What a data file holds can't be scheduled
+- **Apps' documents:** a document of any other type that an app [saves](#saving-from-an-app) is a file of its own, `src/data/<types>/<id>.json`, where `<types>` is the `@type` in lowercase and plural, with a hyphen between words: an `Event` is in `src/data/events/`, and a `LocalBusiness` in `src/data/local-businesses/`. It's the same `@graph`, with the blocks and the new images the document places, and its draft waits under `src/drafts/data/`, so a visitor sees it only once a person publishes it
+- **Private data:** a `Message`, a booking, and every other private document is never saved to the repository, so a site that keeps them needs a database
 - **Choosing:** the site's `src/site/config.ts` names the providers in `storage`, like `storage: { content: 'd1', fallback: 'github' }`. Morpheme has no default: the way you install a site writes the line, and the site's configuration check fails without it. `content` is `'d1'` for Cloudflare's database, `'sqlite'` for a SQLite file, `'github'`, or the name of a storage provider app, and `fallback` is `'github'` or left out. The choice is in code because the site reads it before the database exists
 - **A fallback:** the GitHub provider may sit next to a database as a fallback, and no other pair is allowed. The gateway saves a document where it already lives, a new document goes to the primary, and when the primary refuses a document, like a page with a block it can't hold yet, the fallback takes it. This is Morpheme's choice, so every page stays editable on a site that has both, and the editor, the MCP server, and apps never see which provider holds a document
 - **The editor sends Markdown until the 0.21 page editor works on documents:** the editor sends a page's Markdown, and the footer and colors as their files, and the gateway gives each to the provider that holds it. The GitHub provider writes each as it was sent, in one commit, so a page that a database can't hold yet still saves, as a file. Apps and the MCP server send documents. A save that changes a page, the footer, or the colors and also another file, like a picture, is two commits until the media gateway keeps files
@@ -264,10 +273,9 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- Where private documents, like messages, are kept with the GitHub provider, because the repository is not a place for private data.
 - Whether a request made after a publish fills the edge cache on every host.
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.
 
 ## Open questions
 
-None.
+- How does an app save a page or a post on a site without a database, when a page file keeps no `@id`?
