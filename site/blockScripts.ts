@@ -1,4 +1,4 @@
-import { appIdOf } from '../lib/appId.mjs';
+import { appIdOf, scopeAttr } from '../lib/appId.mjs';
 
 type Script = () => void;
 type Load = () => Promise<Script>;
@@ -44,18 +44,15 @@ const themeScripts: Record<string, Load> = {
   ...byFile(import.meta.glob<Script>('@theme/{ui,components}/*.script.ts', { import: 'default' })),
 };
 
-const appScripts = {
-  ...import.meta.glob<Script>('/src/apps/*/blocks/*/script.ts', { import: 'default' }),
-  ...import.meta.glob<Script>('/src/apps/*/*/script.ts', { import: 'default' }),
-};
+const appScripts = import.meta.glob<Script>(['/src/apps/*/blocks/*/script.ts', '/src/apps/*/*/script.ts'], { import: 'default' });
 
 const scripts: [string, Load][] = [
   ...Object.entries(themeScripts).map(([name, load]): [string, Load] => [USED_BY[name] ?? '*', load]),
-  ...Object.entries(appScripts).map(([file, load]): [string, Load] => [`[data-mo-app="${appIdOf(file)}"]`, load]),
+  ...Object.entries(appScripts).map(([file, load]): [string, Load] => [scopeAttr(appIdOf(file)), load]),
 ];
 
 export async function runPageScripts() {
   const used = scripts.filter(([selector]) => document.querySelector(selector));
-  const runs = await Promise.all(used.map(([, load]) => load()));
-  runs.forEach((run) => run());
+  const loaded = await Promise.allSettled(used.map(([, load]) => load()));
+  loaded.forEach((script) => (script.status === 'fulfilled' ? queueMicrotask(script.value) : reportError(script.reason)));
 }
