@@ -129,9 +129,6 @@ function routerOf(env, repository) {
 }
 
 /**
- * One read of an app's server code, on the storage the editor uses, with the Worker's own key to the repository in place of a
- * person's session. `reader` is made by the Worker, never by the app.
- *
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {import('../lib/gateway/storage.mjs').Reader} reader @param {'get' | 'list'} operation @param {object} [query]
  */
