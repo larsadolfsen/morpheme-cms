@@ -133,7 +133,7 @@ An app file imports from its own folder, from `@app/self`, and from these three 
 
 The generator's `dynamic` choice in `lib/dynamic-colors` is `source`, `variant` (one of M3's schemes, default `tonalSpot`) and `contrast`. A site that chose Custom (Primary, Secondary and Tertiary set itself) has `harmony: 'custom'`, `secondary` and `tertiary` instead of `variant`. `dynamicColors(dynamic, roles)` keeps its signature. A file of the older generator has a `harmony` (`analogous` and the others) and is read as Tonal spot from its `source`; `sourceLocked` and `kept` of older files are still read and ignored. A hook that reads `dynamic` must accept a `harmony` it does not know.
 
-The version functions (`publish`, `schedule`, `unpublish`, `discard` and `saveDraft`, with a version id) are in `@morphemecms/cms/lib/versions.mjs`. An app's `editor.ts` and Worker part have full access, so they import them like any module. A hook or after-build step may not, because that module isn't one of the three above.
+The version functions (`publish`, `schedule`, `unpublish`, `discard` and `saveDraft`, with a version id) are in `@morphemecms/cms/lib/versions.mjs`. An app's `editor.ts` has full access, so it imports them like any module. A hook or after-build step may not, because that module isn't one of the three above, and [server code](../docs/develop/gateway.md#what-server-code-may-use) may not either.
 
 ### Public imports
 
@@ -282,7 +282,7 @@ Rules:
 - `mcp.auth: "token"` needs a settings field named `token` with `"secret": true`.
 - Only `role: "connector"` may declare `mcp`.
 - An app with `role: "plugin"` lists no host in `csp` (only keywords such as `'self'` and schemes such as `data:`). The build refuses it otherwise.
-- A plugin's `worker.js` and its other code outside the sandbox (`build.mjs`, `slots/`, `blocks/`, `script.ts`) may not use `fetch`, `WebSocket`, `XMLHttpRequest`, `connect` or `import()` of a URL. `npm run check:content` refuses it (`fullCodeProblems` in `lib/sandbox/bundle.mjs`). This scan stops mistakes, not a determined author, which is why `full` places are for first-party publishers only.
+- A plugin's code outside the sandbox (`build.mjs`, `slots/`, `blocks/`, `script.ts`) may not use `fetch`, `WebSocket`, `XMLHttpRequest`, `connect` or `import()` of a URL. `npm run check:content` refuses it (`fullCodeProblems` in `lib/sandbox/bundle.mjs`). This scan stops mistakes, not a determined author, which is why `full` places are for first-party publishers only. Its `worker.js` has the stricter [server code check](../docs/develop/gateway.md#what-server-code-may-use), as every app's has.
 - The site's Content Security Policy is built from the active apps' `csp`. A plugin lists no host, so it adds none, and the browser refuses any load a plugin tries from another host.
 
 ### Media providers
@@ -334,7 +334,8 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 - **The helpers.** See [What the code gets](../docs/develop/gateway.md#what-the-code-gets). `fetch` and `scheduled` each have 30 seconds. In `scheduled`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
 - **Removed.** The `env`, `ctx` and `tools` arguments, and with them `tools.json`, `tools.github` and every binding. An app can't save content until it can use the storage contract.
 - **The request.** It arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`.
-- **Not a sandbox.** The code runs in the same Worker as the CMS, so it can still import modules, such as `env` from `cloudflare:workers`, and read and change globals.
+- **The build check.** `lib/serverCode.mjs` reads `worker.js`, `texts.ts` and every file they import. What server code may use is in [What server code may use](../docs/develop/gateway.md#what-server-code-may-use). `npm run check:content` fails and names the file and line. In a build (`npm run build`, `npx morpheme ci-build`) it warns instead, writes `worker/apps.js` without that app, and the app's page lists why. An app in the site's own code (no `store.json`) with an older `api` doesn't stop the build either; its server code is left out.
+- **Not a sandbox.** The code runs in the same Worker as the CMS. The check is a rule, not a lock.
 
 ### The app's editor folder
 

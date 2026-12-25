@@ -17,7 +17,9 @@ import {
   themeProblems,
 } from '@morphemecms/cms/site/theme.mjs';
 import { svgFileProblems } from '@morphemecms/cms/site/icons.mjs';
-import { appFoldersPlugin, appIds, appWorkersProblems } from '@morphemecms/cms/lib/apps.mjs';
+import { appFoldersPlugin, appIds, appWorkersProblems, leftOutApps, writeAppWorkers } from '@morphemecms/cms/lib/apps.mjs';
+import { olderApi } from '@morphemecms/cms/lib/serverCode.mjs';
+import { RECORD } from '@morphemecms/cms/lib/storeEntries.mjs';
 import { readManifest } from '@morphemecms/cms/lib/appManifest.mjs';
 import { appSelf } from '@morphemecms/cms/site/appSelf.mjs';
 import { appCss } from '@morphemecms/cms/site/appCss.mjs';
@@ -49,6 +51,7 @@ if (process.env.MORPHEME_CONTENT_CHECKED) {
   }
 }
 
+const building = Boolean(process.env.MORPHEME_BUILD) || process.env.npm_lifecycle_event === 'prebuild';
 const root = `${process.cwd()}/`;
 const own = relative(root, fileURLToPath(new URL('..', import.meta.url)));
 const { allowedCspProblems, appCspProblems } = await import('../site/siteCsp.mjs');
@@ -125,7 +128,13 @@ try {
     const app =
       manifest.manifest ??
       (existsSync(join(root, 'src/apps', id, 'index.ts')) ? (await server.ssrLoadModule(`/src/apps/${id}/index.ts`)).default : null);
-    for (const problem of manifest.problems) result.problems.push(`src/apps/${id}/app.json: ${problem}`);
+    const dir = join(root, 'src/apps', id);
+    const older = building && !existsSync(join(dir, RECORD)) && olderApi(dir) !== undefined;
+    for (const problem of manifest.problems) {
+      const found = `src/apps/${id}/app.json: ${problem}`;
+      if (older && problem.startsWith('The key "api"')) console.warn(`Warning: ${found}`);
+      else result.problems.push(found);
+    }
     if (!app) continue;
     if (manifest.manifest?.role === 'plugin') {
       const { fullCodeProblems } = await import('@morphemecms/cms/lib/sandbox/bundle.mjs');
@@ -171,7 +180,16 @@ result.problems.push(...themeTokenProblems(root));
 result.problems.push(...appCspProblems());
 result.problems.push(...allowedCspProblems());
 result.problems.push(...appCookieProblems());
-result.problems.push(...appWorkersProblems(root));
+const refused = leftOutApps(root);
+const leftOut = building ? Object.keys(refused) : [];
+if (leftOut.length) writeAppWorkers(root, leftOut);
+result.problems.push(...appWorkersProblems(root, leftOut));
+for (const [id, problems] of Object.entries(refused))
+  for (const { file, line, message } of problems) {
+    const found = `src/apps/${id}/${file}${line ? `:${line}` : ''}: ${message}`;
+    if (building) console.warn(`Warning: left out of the website: ${found}`);
+    else result.problems.push(found);
+  }
 result.problems.push(...caseCollisionProblems(root, [own, 'src']));
 for (const theme of installedThemes())
   for (const x of JSON.parse(readFileSync(`${themeFolder(theme)}/theme.json`, 'utf8')).thirdParty ?? [])

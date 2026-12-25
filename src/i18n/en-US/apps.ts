@@ -26,7 +26,7 @@ export const apps = {
   problemsTitle: 'Problems in the last build',
   problemPages: (n: number) => `${n} pages`,
   problemLine: (where: string, message: string) => `${where}: ${message}`,
-  problemPlaces: { hook: 'Change', 'after-build': 'Step after the build', bundle: 'Code', manifest: 'app.json' },
+  problemPlaces: { hook: 'Change', 'after-build': 'Step after the build', bundle: 'Code', manifest: 'app.json', server: 'Server code' },
   notifications: 'Notifications',
   notifiesNone: 'Sends no notifications',
   cookies: 'Cookies',
