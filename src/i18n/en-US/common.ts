@@ -26,6 +26,7 @@ export const common = {
   notSaved: (error: string) => `Couldn’t save: ${error}`,
   backTo: (to: string) => `Back to ${to}`,
   back: 'Back',
+  pageTools: 'Page tools',
   clearSearch: 'Clear search',
   closeSearch: 'Close search',
   pickColor: (name: string) => `${name}: select a color`,
