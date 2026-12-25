@@ -134,17 +134,25 @@ function routerOf(env, repository) {
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }
 
+function unsavableOn(env, repository) {
+  if (!databaseOf(env)) return 'An app saves to a database, and this installation has none.';
+  if (config.storage?.fallback === 'github' && !repository)
+    return 'An app saves only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.';
+  return undefined;
+}
+
 /**
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {import('../lib/gateway/storage.mjs').Reader} reader
- * @returns {(operation: 'get' | 'list', query?: object) => Promise<import('../lib/gateway/storage.mjs').GatewayResult>}
+ * @returns {import('../lib/gateway/api.mjs').AppStorage}
  */
-export function appReads(env, ctx, reader) {
+export function appStorage(env, ctx, reader) {
   let repository;
-  return async (operation, query) => {
+  return async (operation, ...args) => {
     repository ??= env.GITHUB_PUBLISH_TOKEN ? batched(pageRepository(env, ctx)) : null;
     const storage = routerOf(env, repository) ?? (databaseOf(env) ? openedOn(env).storage : null);
-    if (storage) return gatewayStorage(storage)[operation](reader, query);
+    if (storage || operation === 'save')
+      return gatewayStorage(storage, { unsavable: unsavableOn(env, repository) })[operation](reader, ...args);
     const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
     return { ok: false, error: { code: 'failed', message } };
   };

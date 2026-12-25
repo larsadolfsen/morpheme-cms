@@ -119,6 +119,31 @@ const event = await gateway.storage.get({ id: 'e4k9' })
 - **Rate limit:** 600 reads a minute for each app, and a call over it returns `rate-limited`. A host with many servers can count each one by itself. Morpheme's choice
 - **GitHub:** the Worker reads the repository with its `GITHUB_PUBLISH_TOKEN` secret. Without it, an app reads only what a database holds, and on a site without a database, its reads return `failed`
 
+### Saving from an app
+
+An app's server code saves drafts with `save`, of the types its [`permissions`](apps.md#permissions) list with `save`:
+
+```ts
+const { value: current } = await gateway.storage.get({ id: 'e4k9' })
+const { ok, error } = await gateway.storage.save([
+  { document: { ...current, name: 'Summer concert' }, openedAt: current.dateModified },
+])
+```
+
+The code never says who's asking: the gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. `save` takes a list of changes, each a `document` and the `dateModified` it was opened at in `openedAt`, `null` for a new one. Any other field, like `publishAt`, and any option, like `changeSet`, is refused. One change that breaks a rule refuses the whole save with `denied`:
+
+- **Types:** the app lists the document's `@type`, and a save never changes it, also not that of an archived document
+- **Never saved:** whatever it lists, no app saves a `SoftwareApplication`, the install records, settings, and automations, a `Person`, a `Role`, the `WebSite`, an `AgreeAction`, a change set, an `UpdateAction`, or the cookie list
+- **Status:** a save never changes `creativeWorkStatus`, and a new document is `Draft`. An app can't publish, schedule, archive, or bring back a page, or save an archived document
+- **Addresses:** an app gives an address only to a new document. One that exists keeps its `url` and `previousUrls`, and a published or scheduled one its `datePublished` too. A new address starts and ends with `/`, isn't in use, old addresses included, and a page or post has one. A block or a media record gets none. Until a person saves or publishes it, an app's draft takes no page's place on the site
+- **Fields:** the fields the CMS reads keep their kinds, like `text` as text and `keywords` as a list, and a placed block is one the editor knows
+- **Blocks and media:** the blocks a document places are saved with it, when they're an `ItemList`, a `WebPageElement`, or a `SearchAction`, and so are its new media records. A block of any other type needs its own entry in `permissions`
+- **Only its own:** an app changes a block or a media record only when every document that uses it is one the app may save, and no [scheduled change](data-model.md#drafts-and-history) uses it, because that change would publish the edit. A block whose type it doesn't list also needs one of those documents to place it, and it changes a media record that exists only when it lists the type
+- **Placing:** a `::block{#id}` line names a new block, or one that only documents the app may save place
+- **History:** an app's saves never remove a revision a person saved. See [Drafts and history](data-model.md#drafts-and-history)
+- **Limits:** 60 saves a minute for each app, and a call over it returns `rate-limited`. A save holds at most 1 MiB, and a larger one returns `failed`. Morpheme's choice
+- **GitHub:** on a site with a database and the GitHub [fallback](#storage-providers), the gateway checks the repository's files before it saves, so a save never shadows one. The Worker needs its `GITHUB_PUBLISH_TOKEN` secret for that, and without it `save` returns `failed`
+
 ### Storage providers
 
 A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers are part of the gateway, because the CMS needs one to work: they aren't apps and need no install. Every other provider is an app. A [media provider](#media-providers) does the same for files. To add one, see [Write a provider](providers.md).

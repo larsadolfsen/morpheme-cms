@@ -16,7 +16,16 @@ import { gateway } from ${JSON.stringify(fileURLToPath(new URL('../gateway.js', 
 export const apps = { installed: ['probe', 'other', 'broken'] }, appTexts = {}, contact = {}, standard = {}, moved = {};
 export const oldAddresses = { ids: {}, paths: {} };
 export const appHosts = { probe: ['api.example.com'] };
-export const appPermissions = { probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }] };
+export const appPermissions = {
+  probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }, { contract: 'storage', type: 'Event', operations: ['save'] }],
+};
+
+const write = async () => {
+  const answers = await Promise.all(
+    ['Event', 'WebSite'].map((type) => gateway.storage.save([{ document: { '@type': type, '@id': type + 'saved' }, openedAt: null }])),
+  );
+  return answers.map((answer) => answer.error?.code ?? 'ok');
+};
 
 const outside = gateway.storage.list({ type: 'Message' });
 const read = async () => {
@@ -32,6 +41,7 @@ const probe = {
   async fetch(request, context, ...more) {
     const path = new URL(request.url).pathname;
     if (path.endsWith('/reads')) return Response.json(await read());
+    if (path.endsWith('/save')) return Response.json(await write());
     if (path.endsWith('/crash')) throw new Error('private detail');
     if (path.endsWith('/nothing')) return;
     if (path.endsWith('/slow')) return new Promise(() => {});
@@ -51,18 +61,16 @@ const probe = {
   },
 };
 
-export const appWorkers = { probe, other: { fetch: async () => Response.json(await read()) }, broken: { scheduled: () => { throw new Error('crash'); } } };
+export const appWorkers = { probe, other: { fetch: async (request) => Response.json(request.url.endsWith('/save') ? await write() : await read()) }, broken: { scheduled: () => { throw new Error('crash'); } } };
 `;
 
 const HELPERS = ['mayEdit', 'waitUntil', 'mcp', 'notify'];
 let worker;
+let fallingBack;
 
-before(async () => {
+async function built(storage) {
   const dir = mkdtempSync(join(tmpdir(), 'app-door-'));
-  writeFileSync(
-    join(dir, 'config.js'),
-    "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, storage: { content: 'd1' } };",
-  );
+  writeFileSync(join(dir, 'config.js'), `export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, storage: ${storage} };`);
   writeFileSync(join(dir, 'worker.js'), SITE);
   const outfile = join(dir, 'index.mjs');
   await build({
@@ -88,7 +96,12 @@ before(async () => {
     ],
     logLevel: 'silent',
   });
-  worker = (await import(pathToFileURL(outfile).href)).default;
+  return (await import(pathToFileURL(outfile).href)).default;
+}
+
+before(async () => {
+  worker = await built("{ content: 'd1' }");
+  fallingBack = await built("{ content: 'd1', fallback: 'github' }");
 });
 
 const context = () => {
@@ -127,6 +140,19 @@ test('an app reads as itself, by its own permissions, and nothing outside its ow
   const got = async (app) => (await worker.fetch(new Request(`https://site.test/api/${app}/reads`), env, context())).json();
   assert.deepEqual(await got('probe'), { own: 1, claimed: 0, other: 0, outside: 'denied' });
   assert.deepEqual(await got('other'), { own: 0, claimed: 0, other: 0, outside: 'denied' });
+});
+
+test('an app saves as itself, and nothing on an installation whose repository it cannot check', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const env = { CONTENT: d1() };
+  const storage = openStorage(d1Connection(env.CONTENT));
+  await storage.setup();
+  const save = async (app, site) => (await site.fetch(new Request(`https://site.test/api/${app}/save`), env, context())).json();
+  assert.deepEqual(await save('probe', fallingBack), ['failed', 'denied']);
+  assert.deepEqual(await save('other', worker), ['denied', 'denied']);
+  assert.deepEqual(await save('probe', worker), ['ok', 'denied']);
+  const revisions = await storage.history({ kind: 'account' }, 'Eventsaved');
+  assert.deepEqual([revisions.length, revisions[0].savedBy], [1, 'app:probe']);
 });
 
 test('an app that crashes, answers nothing or is too slow gives an error that says nothing', async (t) => {

@@ -4,13 +4,16 @@
   "publisher": "Morpheme",
   "license": "MIT",
   "icon": "dns",
-  "hint": "A made-up connector that shows what app server code gets, calls hosts and reads content through the gateway.",
-  "description": "The demo's own app: a connector that lists example.com, and answers at /api/host-check/ with what its server code got (the sign-in headers, the helpers and the names in process.env) and with what the gateway said to a call to example.com and to one to example.org, which it doesn't list. It also answers how many menus it reads, which it lists, and how many pages, which it doesn't, with their statuses.",
+  "hint": "A made-up connector that shows what app server code gets, calls hosts, and reads and saves content through the gateway.",
+  "description": "The demo's own app: a connector that lists example.com, and answers at /api/host-check/ with what its server code got (the sign-in headers, the helpers and the names in process.env) and with what the gateway said to a call to example.com and to one to example.org, which it doesn't list. It also answers how many menus it reads, which it lists, and how many pages, which it doesn't, with their statuses. It saves one draft post, and shows that saving the site settings is refused.",
   "category": "content",
   "version": "1.0.0",
   "role": "connector",
   "hosts": ["example.com"],
-  "permissions": [{ "contract": "storage", "type": "SiteNavigationElement", "operations": ["get", "list"] }],
+  "permissions": [
+    { "contract": "storage", "type": "SiteNavigationElement", "operations": ["get", "list"] },
+    { "contract": "storage", "type": "BlogPosting", "operations": ["save"] }
+  ],
   "settings": {
     "fields": [{ "name": "apiKey", "label": "API key", "type": "string", "secret": true }],
     "values": {}
