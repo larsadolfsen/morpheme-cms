@@ -1,7 +1,7 @@
 import { config } from '@site/config';
 import { filesOf, toBase64 } from './files.js';
 
-const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts'];
+const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts', 'src/data'];
 const ARCHIVED = FOLDERS.slice(0, 2);
 const LATEST = 40;
 const NODE = 'oid tree { oid } committedDate author { name user { name login } }';
@@ -11,7 +11,7 @@ const isMarkdown = (path) => path.endsWith('.md');
 const byOf = (author) => author.user?.name || author.name || author.user?.login || '';
 
 /**
- * The page and post files of the site's repository, as `githubProvider` reads and writes them (`PageFiles`), for one request. The
+ * The page, post and data files of the site's repository, as `githubProvider` reads and writes them (`PageFiles`), for one request. The
  * files are read at the head of the branch as it was when the repository first needed it, and a commit is made on that head, so a
  * branch that moved in between is refused by GitHub and the provider's conflict check never sees a half-saved set.
  *
@@ -99,7 +99,7 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
       const lists = await files.filesIn(tree, FOLDERS, 6);
       return lists
         .flat()
-        .filter((file) => isMarkdown(file.path) && !file.binary)
+        .filter((file) => (isMarkdown(file.path) || file.path.endsWith('.json')) && !file.binary)
         .map((file) => file.path);
     },
 
