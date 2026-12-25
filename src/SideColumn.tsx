@@ -11,12 +11,13 @@ import { siteBlocks } from './editor/data/blocks/registry';
 import { backFrom } from './editor/data/settings/site';
 import { locale, siteT, t } from './i18n';
 import { sideChoices } from '../lib/side-block.mjs';
+import { blockNameOf } from '../lib/appId.mjs';
 
 const sources: Record<string, string> = Object.fromEntries(
   Object.entries({
     ...import.meta.glob<string>('./standard/*/load.ts', { eager: true, query: '?raw', import: 'default' }),
     ...import.meta.glob<string>('/src/apps/*/blocks/*/load.ts', { eager: true, query: '?raw', import: 'default' }),
-  }).map(([path, text]) => [path.split('/').at(-2)!, text]),
+  }).map(([path, text]) => [blockNameOf(path), text]),
 );
 
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);

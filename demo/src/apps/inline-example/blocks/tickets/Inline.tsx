@@ -8,7 +8,7 @@ export default function Inline({ items, active, focus, onChange }: InlineViewPro
       items={items}
       active={active}
       focus={focus}
-      fields={['title', 'text']}
+      fields={['item.name', 'item.description']}
       add="Add ticket"
       onChange={onChange}
       wrap={(rows) => <ul className="mo-block-list mo-editor-inline-list">{rows}</ul>}
@@ -27,8 +27,8 @@ export default function Inline({ items, active, focus, onChange }: InlineViewPro
             .filter(Boolean)
             .join(' ')}
         >
-          <strong>{field('title', 'Heading', next ? 'New ticket' : 'Heading')}</strong>
-          {here || items[i]?.text ? <p>{field('text', 'Text', 'Text')}</p> : null}
+          <strong>{field('item.name', 'Heading', next ? 'New ticket' : 'Heading')}</strong>
+          {here || items[i]?.item?.description ? <p>{field('item.description', 'Text', 'Text')}</p> : null}
         </li>
       )}
     />

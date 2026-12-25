@@ -28,6 +28,8 @@ export type SiteBlock = {
   written?: boolean;
   former?: boolean;
   headerOnly?: boolean;
+  componentType?: string;
+  itemType?: string;
   lead?: Lead;
   inline?: InlineSpec;
   shown?: boolean;
@@ -129,7 +131,7 @@ export const exampleOf = (block: SiteBlock, data: BlockData): BlockProps => bloc
 
 export const plain = (s: unknown) =>
   withoutColors(String(s))
-    .replace(/<div data-block="[a-z]+"[^>]*><\/div>/g, ' ')
+    .replace(/<div data-block="[^"]+"[^>]*><\/div>/g, ' ')
     .replace(/!\[(?:\\.|[^\\\]])*\]\([^)]*\)/g, ' ')
     .replace(/\]\([^)]*\)/g, ']')
     .replace(/[*_`#>[\]]/g, '')
@@ -160,7 +162,7 @@ export function valueText(f: Field, v: unknown, data: BlockData, n = 140): strin
         f.field
           ? valueText(f.field, item, data, 60)
           : (f
-              .fields!.filter((g) => !f.summary || [f.summary].flat().includes(g.name))
+              .fields!.filter((g) => !f.summary || [f.summary].flat().some((path) => path.split('.')[0] === g.name))
               .map((g) => valueText(g, (item as BlockProps)[g.name], data, 60))
               .find(Boolean) ?? '');
       return `${f.label}: ${(v as unknown[]).map(one).filter(Boolean).join(' · ')}`;

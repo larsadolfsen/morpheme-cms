@@ -37,6 +37,13 @@ test('a field is set, and left out when emptied (the title stays)', () => {
   assert.deepEqual(rows, [{ title: 'A', text: 'x' }]);
 });
 
+test('a field of an app block is set inside its entry, and a filled-in type alone is not content', () => {
+  const rows = addAt([], 0, 'item.name');
+  assert.deepEqual(setField(rows, 0, 'item.description', 'Soon', 'item.name'), [{ item: { name: '', description: 'Soon' } }]);
+  assert.equal(isEmptyRow({ '@type': 'ListItem', '@id': 'e1', position: 1, item: { '@type': 'Event', name: '' } }), true);
+  assert.equal(isEmptyRow({ position: 1, item: { '@id': 'p1' } }), false);
+});
+
 test('a list in a row (its buttons) is kept while it has an entry, and left out when emptied', () => {
   const buttons = [{ label: 'More', href: '/a/' }];
   const rows = setField([{ title: 'A' }], 0, 'buttons', buttons);

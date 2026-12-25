@@ -1,8 +1,8 @@
-// What "Tickets" shows: the rows that have a heading.
-export type TicketsView = { items: { title: string; text?: string }[] };
+// What "Tickets" shows: the tickets that have a name.
+export type TicketsView = { tickets: { name: string; description?: string }[] };
 
-export const ticketsOf = (props: Record<string, any>): TicketsView => ({
-  items: ((props.items ?? []) as { title?: string; text?: string }[]).flatMap((r) =>
-    r.title?.trim() ? [{ title: r.title, text: r.text }] : [],
+export const ticketsOf = (block: Record<string, any>): TicketsView => ({
+  tickets: ((block.itemListElement ?? []) as { item?: { name?: string; description?: string } }[]).flatMap(({ item }) =>
+    item?.name?.trim() ? [{ name: item.name, description: item.description }] : [],
   ),
 });

@@ -30,7 +30,8 @@ import { ownListsOf } from '../lists/ownLists';
 import { setRowLists } from '../../../standard/rows/lists';
 import { inSiteLanguage, siteT, siteText, t, translatingSite } from '../../../i18n';
 import { byText, type Block, type Collection, type DataFile, type Edit, type Field, type OwnedList, type Part } from '../../../schema';
-import { blockTypeOf, type SharedTexts } from '../../../shared';
+import type { SharedTexts } from '../../../shared';
+import { blockNameOf } from '../../../../lib/appId.mjs';
 import { appFolder, needsOf, SCREENSHOTS, shotFiles } from '../../../store';
 
 const written = new WeakMap<object, object>();
@@ -138,7 +139,7 @@ function sharedPartsOf(blocks: Folders<BlockDefinition>, shared: Folders<SharedT
   return Object.entries(shared).flatMap(([path, m]): Part[] => {
     const block = blocks[path.replace(/shared\.ts$/, 'index.tsx')]?.default;
     if (!block) return [];
-    const type = blockTypeOf(path);
+    const type = blockNameOf(path);
     const { fields, values, preview, upgradeValues } = m.default;
     return [
       {
@@ -157,17 +158,14 @@ function sharedPartsOf(blocks: Folders<BlockDefinition>, shared: Folders<SharedT
   });
 }
 export const sharedParts = sharedPartsOf(appBlocks, appShared);
-const owned = new Set(Object.keys(appBlocks).map(blockTypeOf));
 const standardParts = sharedPartsOf(
   import.meta.glob<{ default: BlockDefinition }>('../../../standard/*/index.tsx', { eager: true }),
   import.meta.glob<{ default: SharedTexts }>('../../../standard/*/shared.ts', { eager: true }),
-)
-  .filter((p) => !owned.has(p.id))
-  .map((p) => {
-    const label = (siteT.blocks as Record<string, { label?: string }>)[p.id]?.label;
-    if (label) written.set(p, { ...p, label });
-    return p;
-  });
+).map((p) => {
+  const label = (siteT.blocks as Record<string, { label?: string }>)[p.id]?.label;
+  if (label) written.set(p, { ...p, label });
+  return p;
+});
 
 export const writtenBlockParts: Part[] = [...site.blockParts, ...sharedParts, ...standardParts];
 
@@ -236,7 +234,7 @@ export const writtenApps: SiteApp[] = [...fromManifests, ...fromIndexes]
       ...definition,
       ...(definition.kinds ? { kinds: scopedKinds(id, definition.kinds) } : {}),
       id,
-      blocks: appBlockPaths.filter((p) => appIdOf(p) === id).map((p) => p.split('/').at(-2)!),
+      blocks: appBlockPaths.filter((p) => appIdOf(p) === id).map(blockNameOf),
       needs: needsOf(
         appFolders[id]?.files ?? [],
         manifest ? manifest.csp : appFolders[id]?.csp,
@@ -261,11 +259,10 @@ function withImages(app: SiteApp): SiteApp {
   return { ...app, images };
 }
 
-const appOfType = new Map(appBlockPaths.map((p) => [blockTypeOf(p), appIdOf(p)]));
-const standardIds = new Set(standardParts.map((p) => p.id));
+const appOfType = new Map(appBlockPaths.map((p) => [blockNameOf(p), appIdOf(p)]));
 export const blockGroups: { title: string; parts: Part[] }[] = [
-  { title: t.blockSettings.standard, parts: blockParts.filter((p) => standardIds.has(p.id) || !appOfType.has(p.id)) },
-  ...apps.map((a) => ({ title: a.label, parts: blockParts.filter((p) => !standardIds.has(p.id) && appOfType.get(p.id) === a.id) })),
+  { title: t.blockSettings.standard, parts: blockParts.filter((p) => !appOfType.has(p.id)) },
+  ...apps.map((a) => ({ title: a.label, parts: blockParts.filter((p) => appOfType.get(p.id) === a.id) })),
 ]
   .map((g) => ({ ...g, parts: [...g.parts].sort((a, b) => byText(a.label, b.label)) }))
   .filter((g) => g.parts.length > 0);

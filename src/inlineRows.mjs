@@ -10,11 +10,27 @@ const has = (v) =>
     : Array.isArray(v)
       ? v.some(has)
       : v && typeof v === 'object'
-        ? Object.values(v).some(has)
+        ? Object.entries(v).some(([k, each]) => !FILLED_IN.includes(k) && has(each))
         : v === true;
 
+/** A row's value at a field's path, such as `item.name`. @param {Row | undefined} row @param {string} path @returns {unknown} */
+export const getField = (row, path) => path.split('.').reduce((at, key) => /** @type {any} */ (at)?.[key], /** @type {unknown} */ (row));
+
+/** The row with the value at `path` set, or left out when `value` is undefined. @param {Row} row @param {string} path @param {unknown} value @returns {Row} */
+const withField = (row, path, value) => {
+  const [key, ...rest] = path.split('.');
+  const next = { ...row };
+  if (rest.length) next[key] = withField(/** @type {Row} */ (row[key] ?? {}), rest.join('.'), value);
+  else if (value === undefined) delete next[key];
+  else next[key] = value;
+  return next;
+};
+
+/** What an app block's stored entry holds that nobody typed. */
+const FILLED_IN = ['@type', 'position'];
+
 /** A row with nothing in it (no icon, link, heading or text: an icon or a link counts as content; any field with text does, and a list with something in it, a card's buttons). @param {Row | undefined} row */
-export const isEmptyRow = (row) => !row || !Object.values(row).some(has);
+export const isEmptyRow = (row) => !has({ ...row, '@id': '' });
 
 /** The rows without the completely empty ones. @param {Row[]} rows */
 export function withoutEmpty(rows) {
@@ -34,15 +50,14 @@ const tidy = (row) => {
  * @param {Row[]} rows @param {number} i @param {string} field @param {unknown} value @param {string} [first] the field that stays as typed */
 export function setField(rows, i, field, value, first = 'title') {
   const next = rows.slice();
-  const row = { ...(next[i] ?? { [first]: '' }), [field]: value };
-  if (field !== first && !has(value)) delete row[field];
-  if (typeof row[first] !== 'string') row[first] = '';
+  let row = withField(next[i] ?? withField({}, first, ''), field, field !== first && !has(value) ? undefined : value);
+  if (typeof getField(row, first) !== 'string') row = withField(row, first, '');
   next[Math.min(i, next.length)] = row;
   return next;
 }
 
 /** An empty row put in at `at` (0 to rows.length). @param {Row[]} rows @param {number} at @param {string} [first] */
-export const addAt = (rows, at, first = 'title') => [...rows.slice(0, at), { [first]: '' }, ...rows.slice(at)];
+export const addAt = (rows, at, first = 'title') => [...rows.slice(0, at), withField({}, first, ''), ...rows.slice(at)];
 
 /** A heading among the lines of a paste: `#` to `######` and a space at the start of a line, or h1 to h6 in the html. @param {string[]} lines @param {string} html */
 const hasHeading = (lines, html) => /<h[1-6][\s>]/i.test(html) || lines.some((l) => /^#{1,6}\s/.test(l));
@@ -76,7 +91,8 @@ export function itemsFromPaste(text, html = '', fields = ['title', 'text']) {
       .slice(tab + 1)
       .replace(/\t+/g, ' ')
       .trim();
-    return rest && second ? { [first]: head, [second]: rest } : { [first]: head };
+    const row = withField({}, first, head);
+    return rest && second ? withField(row, second, rest) : row;
   });
 }
 
