@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HEADERS, SITE } from '../lib/storage/pagePaths.mjs';
 import { binOf } from './bin.mjs';
 import { criticalProblems } from './critical-boxes.mjs';
 import { demoSite } from './demo-site.mjs';
@@ -39,12 +40,12 @@ try {
       { '@type': 'WPHeader', '@id': id, name: id, text: `::block{#${id}-bar}` },
       { '@type': 'WebPageElement', '@id': `${id}-bar`, componentType },
     ];
-    mkdirSync(join(dir, 'src/data/headers'), { recursive: true });
-    writeFileSync(join(dir, `src/data/headers/${id}.json`), JSON.stringify({ '@graph': documents }));
+    mkdirSync(join(dir, HEADERS), { recursive: true });
+    writeFileSync(join(dir, `${HEADERS}${id}.json`), JSON.stringify({ '@graph': documents }));
   };
   header('chosen', 'LargeFlexibleAppBar');
   header('own', 'MediumFlexibleAppBar');
-  writeFileSync(join(dir, 'src/data/site.json'), JSON.stringify({ header: { '@id': 'chosen' } }));
+  writeFileSync(join(dir, SITE), JSON.stringify({ header: { '@id': 'chosen' } }));
   const about = join(dir, 'src/content/pages/about.md');
   writeFileSync(about, readFileSync(about, 'utf8').replace('---\n', '---\nheader: own\n'));
   const run = (args) => execFileSync(process.execPath, args, { cwd: dir, stdio: 'inherit' });

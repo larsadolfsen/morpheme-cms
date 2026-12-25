@@ -23,8 +23,8 @@ export { displayTitle, openingText } from './text';
 export { h1Section, h1SectionColor, stateOf, withoutH1 };
 
 type FromRow = { rowIds?: string[]; load?: () => Promise<void> };
-export type Post = CollectionEntry<'blog'> & { data: { header?: string } } & FromRow;
-export type Page = CollectionEntry<'pages'> & { data: { path: string; header?: string } } & FromRow;
+export type Post = CollectionEntry<'blog'> & FromRow;
+export type Page = CollectionEntry<'pages'> & { data: { path: string } } & FromRow;
 
 export const postPath = (post: Post) => `/${post.id}/`;
 
@@ -64,16 +64,25 @@ const dataFiles = bundledGateway(
   import.meta.glob<string>(['/src/data/site.json', '/src/data/headers/*.json'], { query: '?raw', import: 'default' }),
 );
 const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
-let fileLayout: ReturnType<typeof layoutOf> | undefined;
+const fileLayouts = new Map<string, ReturnType<typeof layoutOf>>();
 
 const layoutOf = ({ header, rows }: NonNullable<Awaited<ReturnType<typeof headerRows>>>) =>
   headerLayout(header, rows, (text) => bodyOf({ text, url: '' }, rows));
 
+const fileLayout = async (pageHeader = '') => {
+  let layout = fileLayouts.get(pageHeader);
+  if (!layout) {
+    layout = layoutOf((await headerRows(dataFiles, pageHeader)) ?? headerFromFiles(headerFile, menu));
+    fileLayouts.set(pageHeader, layout);
+  }
+  return layout;
+};
+
 /** The header a page shows, as the app bars it draws: the one the site keeps in its database or data files, else `src/data/header.json`'s. */
 export const headerFor = (pageHeader?: string) =>
   once(`header:${pageHeader ?? ''}`, async () => {
-    const found = (database && (await headerRows(database, pageHeader))) || (await headerRows(dataFiles, pageHeader));
-    return found ? layoutOf(found) : (fileLayout ??= layoutOf(headerFromFiles(headerFile, menu)));
+    const found = database && (await headerRows(database, pageHeader));
+    return found ? layoutOf(found) : fileLayout(pageHeader);
   });
 
 export async function movedTo(path: string): Promise<string | undefined> {
