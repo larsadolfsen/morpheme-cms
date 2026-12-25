@@ -78,7 +78,7 @@ Each block names the areas it may go in:
 
 - **Tabs in the header:** they're ordinary links that open pages, and they never open or change a navigation rail or sidebar
 - **App blocks:** a block from an app may go in an app bar when it [names the header](../../develop/blocks.md#where-a-block-may-go), in the areas it names
-- **Side blocks:** a [navigation rail or sidebar](../navigation-rail/data.md) block in the header's text shows at the side of the page. A sidebar block can also go in an app bar's left or right area, which sets the side it sits on. A rail block can't
+- **Side blocks:** a [navigation rail or sidebar](../navigation-rail/data.md) block in the header's `text` shows at the side of the page. A rail block can't go in an app bar
 - **No limit:** an area takes any number of blocks, so the design is yours
 - **Any breakpoint:** you can hide any block, or a whole app bar, from any [breakpoint](data.md#breakpoints) up
 
