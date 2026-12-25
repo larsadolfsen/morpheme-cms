@@ -1,6 +1,6 @@
 ---
 import RichText from '@theme/components/RichText.astro';
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { markdownHtml } from '@morphemecms/cms/lib/inline';
 import type { headerFor } from '@morphemecms/cms/site/content';
 import type { LoadContext } from '@morphemecms/cms/src/standard/view';
 
@@ -9,7 +9,6 @@ const { variants, path, area } = Astro.props as {
   path: string;
   area?: LoadContext['area'];
 };
-const markdown = await createMarkdownProcessor();
 const hooks: Record<string, { name: string; class: string }> = {
   search: { name: 'header-search', class: 'mo-header__search' },
   menutabs: { name: 'header-nav', class: 'mo-placed-block' },
@@ -18,7 +17,7 @@ const hooks: Record<string, { name: string; class: string }> = {
 const drawn = await Promise.all(
   variants.map(async ({ from, until, parts }) => ({
     wrap: from || until ? { 'data-part': true, 'data-from': from, 'data-until': until } : undefined,
-    parts: await Promise.all(parts.map(async ({ kind, text }) => ({ hook: hooks[kind ?? ''], html: (await markdown.render(text)).code }))),
+    parts: await Promise.all(parts.map(async ({ kind, text }) => ({ hook: hooks[kind ?? ''], html: await markdownHtml(text) }))),
   })),
 );
 ---

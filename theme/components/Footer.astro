@@ -6,7 +6,7 @@
 // thematic break is the bottom row. Beneath that, the cookie settings and the colour scheme (Light, Auto, Dark) as a
 // connected button group. What a page puts in the slot `footer-column` (a blog post's related posts) is one more column.
 // data-editor marks the footer (the editor's preview of Globals › Footer).
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { markdownHtml } from '@morphemecms/cms/lib/inline';
 import { footerParts } from '@morphemecms/cms/lib/text-sections.mjs';
 import Icon from '@theme/components/Icon.astro';
 import Container from '@theme/components/Container.astro';
@@ -26,7 +26,7 @@ const contact = [
   { href: `mailto:${site.email}`, icon: 'mail', title: site.email },
   { href: `${site.contactPath}#${site.contactAnchor}`, icon: 'location_on', title: `${site.address.street}, ${site.address.city}` },
 ];
-const { lead, columns, bottom } = footerParts((await (await createMarkdownProcessor()).render(await footerText())).code);
+const { lead, columns, bottom } = footerParts(await markdownHtml(await footerText()));
 ---
 
 <footer class="mo-footer" data-editor="footer">

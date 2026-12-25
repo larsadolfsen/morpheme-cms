@@ -5,6 +5,14 @@ const focusableSelector = `${itemSelector}, .mo-nav-rail__header button, .mo-nav
 
 const arrowKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 
+export const NAVIGATION_RAIL_STORAGE = 'navigation-rail';
+
+export const NAVIGATION_RAIL_RESTORE_SCRIPT = `try {
+  for (const side of ['leading', 'trailing'])
+    if (sessionStorage.getItem('${NAVIGATION_RAIL_STORAGE}-' + side) !== null)
+      document.documentElement.setAttribute('data-navigation-rail-room-' + side, '');
+} catch {}`;
+
 const visible = (root: HTMLElement, selector: string) =>
   [...root.querySelectorAll<HTMLElement>(selector)].filter(
     (el) => !el.hidden && !el.hasAttribute('disabled') && el.getClientRects().length > 0,
