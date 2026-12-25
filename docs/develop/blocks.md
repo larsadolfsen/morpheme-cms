@@ -318,7 +318,7 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
 | `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url` |
 | `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a block of every photo tagged `team` stays current. See [Media providers](data.md#media-providers) |
-| `site:cookies` | Every cookie an installed app lists in its `cookies`, plus the ones a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category |
+| `site:cookies` | Every cookie in the site's [cookie list](content-types.md#cookie-list): the ones installed apps list in their `cookies`, plus the ones you or a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category |
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
 
 A block whose `page:` or `site:` source gives no entries shows nothing, not even its heading.

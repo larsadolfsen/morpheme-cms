@@ -4,29 +4,31 @@ What the cookie list block stores and reads: its names, values, and fields
 
 ## Block
 
-The Cookie list block has no fields. The cookie policy on a page is a [Table](../table/data.md) block, which stores these names:
+Store these names and values exactly. The frontend, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `@type` | Text | Yes | `ItemList` |
+| `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | A short ID from the editor, like `b4m9`. It never changes, and it's also the `id` column |
-| `componentType` | Text | Yes | `DataTable`, or any other entries component |
-| `source` | Path | Yes | `site:cookies` |
+| `componentType` | Text | Yes | `CookieList` |
+
+`CookieList` is Morpheme's choice. See [Deviations from schema.org](../../data-model.md#deviations-from-schemaorg).
+
+The `type` column of the block's row is `WebPageElement`. See [Rows](../../data-model.md#rows).
 
 ## Example
 
 ```json
 {
-  "@type": "ItemList",
+  "@type": "WebPageElement",
   "@id": "b8c4",
-  "componentType": "DataTable",
-  "source": "site:cookies"
+  "componentType": "CookieList"
 }
 ```
 
 ## What it reads
 
-- Every cookie an installed app lists in its `cookies`, plus the ones a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. See [Sources that read the page or the site](../../blocks.md#sources-that-read-the-page-or-the-site)
+- The site's [cookie list](../../content-types.md#cookie-list), the `ItemList` with the `@id` `cookieList`: every cookie an installed app lists in its `cookies`, plus the ones you or a scanner added
 
 ## Read more
 
@@ -35,8 +37,8 @@ The Cookie list block has no fields. The cookie policy on a page is a [Table](..
 
 ## What's missing
 
-- What the Cookie list block stores in a page, since it has no fields
+None.
 
 ## Open questions
 
-- Does the Cookie list block stay, now that a [Table](../table/overview.md) block with `source` set to `site:cookies` shows the policy?
+None.

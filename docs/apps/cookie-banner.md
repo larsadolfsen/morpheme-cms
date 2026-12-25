@@ -20,7 +20,7 @@ The Cookie banner app asks visitors about cookies and keeps the site's list of c
 
 - **The banner:** a [dialog](../components/dialog/overview.md)'s surface that doesn't block the page, with two equal answers and the cookie categories under **Advanced**
 - **The cookie list:** shows every installed app's `cookies`, with the setting that turns each on. The list itself, and each visitor's consent, are [core](../develop/apps.md#core-and-apps)
-- **The cookie policy:** a [data table](../components/table/overview.md) block with `source` set to `site:cookies` shows the same list on any page, so the policy page is never out of date. See [Sources that read the page or the site](../develop/blocks.md#sources-that-read-the-page-or-the-site)
+- **The cookie policy:** the [Cookie list block](../develop/blocks/cookie-list/overview.md), or a [data table](../components/table/overview.md) block with `source` set to `site:cookies`, shows the same list on any page, so the policy page is never out of date. See [Sources that read the page or the site](../develop/blocks.md#sources-that-read-the-page-or-the-site)
 - **Cookie settings:** the footer's button that opens the banner again, shown only when there's something to ask
 - **Consent:** saves each visitor's answer through the core, as an `AgreeAction`. See [Data model](../develop/data-model.md)
 

@@ -219,6 +219,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Supporting pane | `WPSideBar` | `supportingPane` | [Side sheet](../components/side-sheet/overview.md) |
 | FAB | `WebPageElement` | `fab` | [Extended FAB](../components/extended-fab/overview.md) or [FAB menu](../components/fab-menu/overview.md) |
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
+| Cookie list | `ItemList` | `cookieList` | [Cookie list block](blocks/cookie-list/overview.md) and the [cookie banner](../apps/cookie-banner.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
 - **Same format as a page:** the header, footer, and supporting pane store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
@@ -232,6 +233,45 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 - **Notice:** its text is in `description`, and the time it stops showing is in `expires`
 - **Promotion:** its `componentType` says how it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. It needs only its buttons in `potentialAction`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
 - **Component pages:** each one has the global's fields, its stored JSON, and the markup the site writes
+
+### Cookie list
+
+The cookies the site sets are one global. Each cookie is a `ListItem` with its `name`, and its `additionalProperty` holds the rest:
+
+| `name` of the `PropertyValue` | `value` |
+| :--- | :--- |
+| `provider` | Who sets the cookie |
+| `purpose` | What the cookie is for |
+| `duration` | How long it lasts, as text |
+| `category` | `necessary`, `preferences`, `statistics`, `marketing`, or `targeting` |
+| `app` | The id of the app that lists the cookie in its [`cookies`](apps.md#appjson), left out for one you or a scanner added |
+| `new` | `true` while a cookie a scanner added waits for your approval |
+
+The list, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "cookieList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "k2m4",
+      "position": 1,
+      "name": "_ga",
+      "additionalProperty": [
+        { "@type": "PropertyValue", "@id": "q7r1", "name": "provider", "value": "Example Analytics" },
+        { "@type": "PropertyValue", "@id": "q7r2", "name": "purpose", "value": "Tells one visitor from another" },
+        { "@type": "PropertyValue", "@id": "q7r3", "name": "duration", "value": "2 years" },
+        { "@type": "PropertyValue", "@id": "q7r4", "name": "category", "value": "statistics" }
+      ]
+    }
+  ]
+}
+```
+
+- **Installing an app:** adds the cookies it lists, and removing the app takes them out again
+- **The banner:** asks about the categories the list holds, and removes the cookies of a category the visitor turns down
 
 ### The site and the business
 
