@@ -9,6 +9,7 @@ import { added } from './check-known-shrink.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const KNOWN = 'scripts/blocks.known.json';
+const DOCS = 'scripts/blocks.docs.json';
 const CODE = /\.(tsx?|jsx?|mjs|astro)$/;
 const TEST = /\.test\.[a-z]+$/;
 const CONTROL = /(?:<|createElement\(\s*['"])(button|input|select|textarea|form|dialog)(?=['"\s/>])/g;
@@ -246,22 +247,29 @@ const RULES = {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = casesOf(here);
   if (process.argv.includes('--write')) {
-    writeFileSync(join(here, KNOWN), `${JSON.stringify(found, null, 2)}\n`);
-    console.log(`check:blocks: wrote ${KNOWN}.`);
+    for (const [file, docsLists] of [
+      [KNOWN, false],
+      [DOCS, true],
+    ]) {
+      const lists = Object.fromEntries(Object.entries(found).filter(([key]) => key.startsWith('docs-') === docsLists));
+      writeFileSync(join(here, file), `${JSON.stringify(lists, null, 2)}\n`);
+    }
+    console.log(`check:blocks: wrote ${KNOWN} and ${DOCS}.`);
     process.exit(0);
   }
-  const known = JSON.parse(read(here, KNOWN));
+  const known = { ...JSON.parse(read(here, KNOWN)), ...JSON.parse(read(here, DOCS)) };
   const fresh = added(known, found);
   const gone = added(found, known);
   for (const key of Object.keys(RULES)) {
     const cases = fresh.filter((e) => e.startsWith(`${key}: `));
     if (cases.length) console.error(`\n${RULES[key]}\n${cases.map((e) => `  ${e}`).join('\n')}`);
+    if (cases.length && key.startsWith('docs-')) console.error(`  Docs written before the code: add the line to ${DOCS}.`);
   }
-  if (gone.length) console.error(`\nFixed: remove these lines from ${KNOWN}.\n${gone.map((e) => `  ${e}`).join('\n')}`);
+  if (gone.length) console.error(`\nFixed: remove these lines from ${KNOWN} or ${DOCS}.\n${gone.map((e) => `  ${e}`).join('\n')}`);
   if (fresh.length || gone.length) {
     console.error(`\ncheck:blocks failed: ${fresh.length} new, ${gone.length} fixed.`);
     process.exit(1);
   }
   const count = Object.values(found).reduce((n, list) => n + list.length, 0);
-  console.log(`check:blocks: no new case; ${count} known cases in ${KNOWN} are left.`);
+  console.log(`check:blocks: no new case; ${count} known cases are left.`);
 }

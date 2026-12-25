@@ -16,7 +16,7 @@ const STATIC = [
   { name: 'check:density', reads: /\.(css|mjs)$|^(theme|docs)\// },
   {
     name: 'check:blocks',
-    reads: /^(theme|src|site|lib|pages|defaults|worker|docs|demo|scripts\/(check-blocks|blocks\.known|allowed))|^astro\.mjs$/,
+    reads: /^(theme|src|site|lib|pages|defaults|worker|docs|demo|scripts\/(check-blocks|blocks\.(known|docs)|allowed))|^astro\.mjs$/,
   },
   {
     name: 'check:inventory',
