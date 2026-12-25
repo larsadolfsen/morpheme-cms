@@ -72,7 +72,7 @@ const layoutOf = ({ header, rows }: NonNullable<Awaited<ReturnType<typeof header
 /** The header a page shows, as the app bars it draws: the one the site keeps in its database or data files, else `src/data/header.json`'s. */
 export const headerFor = (pageHeader?: string) =>
   once(`header:${pageHeader ?? ''}`, async () => {
-    const found = await headerRows(database ?? dataFiles, pageHeader);
+    const found = (database && (await headerRows(database, pageHeader))) || (await headerRows(dataFiles, pageHeader));
     return found ? layoutOf(found) : (fileLayout ??= layoutOf(headerFromFiles(headerFile, menu)));
   });
 
