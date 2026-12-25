@@ -1,11 +1,12 @@
 # Cookie list block
 
-The Cookie list block opens the list of cookies in the backend, while the cookie policy on a page is a Table block
+The Cookie list block shows the cookies the site sets, in a table on the page
 
 - Inserted as **Cookie list**, in the Content group
-- It has no fields of its own: in the backend it opens the list of cookies
-- The cookie policy on a page is a [Table](../table/overview.md) block with `source` set to `site:cookies`, so it changes into any other component
-- Not to be mixed up with the cookie banner, which keeps an app's settings, has no Dynamic setting, and never changes into another block
+- One row for each cookie in the site's [cookie list](../../content-types.md#cookie-list): who sets it, its name, what it's for, how long it lasts, and its category
+- It has no fields of its own: in the backend it opens the cookie list, so you edit each cookie in one place
+- A [Table](../table/overview.md) block with `source` set to `site:cookies` reads the same list, and changes into any other component. The Cookie list block never does
+- Not to be mixed up with the cookie banner, which asks visitors for consent
 
 ## What it is
 
@@ -13,24 +14,23 @@ The Cookie list block opens the list of cookies in the backend, while the cookie
 | :--- | :--- |
 | Kind | Tools. See [Kinds of blocks](../../blocks.md#kinds-of-blocks) |
 | Insert menu | **Cookie list**, in the Content group |
-| Component | None of its own |
+| Component | [Table](../table/overview.md) |
 | Fields | None |
 
 ## When to use it
 
-1. Use **Cookie list** to reach the list of every cookie an installed app lists, plus the ones a scanner added
-2. Use a [Table](../table/overview.md) block with `source` set to `site:cookies` for the cookie policy on a page, so the policy is never out of date. See the [Cookie banner](../../../apps/cookie-banner.md) app
+1. Use **Cookie list** for the cookie policy on a page, so the policy is never out of date
+2. Use a [Table](../table/overview.md) block with `source` set to `site:cookies` when the list should change into another component, like a list or cards
 
 ## Example
 
-The cookie policy on a page, as a Table block, as JSON in the `data` column of its row:
+The block on a page, as JSON in the `data` column of its row:
 
 ```json
 {
-  "@type": "ItemList",
+  "@type": "WebPageElement",
   "@id": "b8c4",
-  "componentType": "DataTable",
-  "source": "site:cookies"
+  "componentType": "CookieList"
 }
 ```
 
@@ -42,8 +42,8 @@ The cookie policy on a page, as a Table block, as JSON in the `data` column of i
 
 ## What's missing
 
-- What the Cookie list block stores in a page, since it has no fields
+None.
 
 ## Open questions
 
-- Does the Cookie list block stay, now that a [Table](../table/overview.md) block with `source` set to `site:cookies` shows the policy?
+None.
