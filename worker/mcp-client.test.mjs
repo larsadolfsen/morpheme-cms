@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { d1 } from './fixtures/d1.mjs';
+import { secretsOf } from './app-secrets.js';
 import { store } from './mcp-store.js';
 import { callTool, forgetUninstalled, handleMcpClient, MAX_BYTES, optionsOf, seal } from './mcp-client.js';
 
@@ -56,6 +57,7 @@ test('a field lists the items of a tool, and the browser sees no credential', as
   ]);
   const text = JSON.stringify(rows(e));
   assert.ok(!text.includes('secret-token-123'), 'encrypted at rest');
+  assert.equal(await secretsOf(e, 'news', ['token'], decl).secretOf('token'), 'secret-token-123');
   const state = await (await handleMcpClient(req('news'), e, deps(ask))).text();
   assert.ok(!state.includes('secret-token-123'));
 });

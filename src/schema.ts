@@ -59,6 +59,7 @@ export type Field = {
   }[];
   optionsFrom?: { app: string; tool: string; label: string; value: string };
   offered?: 'templates';
+  secret?: boolean;
   iconColor?: boolean;
   icons?: boolean;
   iconsOpen?: boolean;

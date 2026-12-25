@@ -11,6 +11,7 @@ import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
+import { formFields } from '../lib/appDefinition.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { filterByRole, mcpOf, serviceOf } from './editor/data/store/sectionChoice.mjs';
@@ -78,14 +79,15 @@ export function settingsRoute(app: SiteApp): string | null {
 }
 
 export function appSettingsPart(app: SiteApp): Part | null {
-  if (!app.settings) return null;
+  const fields = formFields(app.settings?.fields);
+  if (!app.settings || !fields.length) return null;
   const home = settingsHome(app);
   return {
     id: app.id,
     label: app.label,
     icon: app.icon,
     file: settingsFile(app.id),
-    fields: app.settings.fields,
+    fields,
     defaults: app.settings.values,
     commit: siteT.apps.settingsOf(asWritten(app).label),
     changedTo: app.settings.changedTo,

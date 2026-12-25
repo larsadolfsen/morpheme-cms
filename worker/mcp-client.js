@@ -60,6 +60,11 @@ async function keep(env, app, secret, state = 'ok') {
     .bind(app, await seal(env, secret), state, new Date().toISOString())
     .run();
 }
+export async function tokenOf(env, app) {
+  if (!env.CONSENT) return null;
+  const secret = (await secretOf(env, app))?.secret;
+  return secret?.kind === 'token' ? secret.token : null;
+}
 export async function forgetApp(env, app) {
   if (!env.CONSENT) return;
   await tables(env.CONSENT);

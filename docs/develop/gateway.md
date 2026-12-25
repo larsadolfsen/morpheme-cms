@@ -53,7 +53,7 @@ Operations with the same name never clash, because a call always names its contr
 The same four rules apply to every contract, so no provider, app, or part of the CMS has to enforce them itself:
 
 - **Permissions:** an app lists what it needs in its `app.json`: the site's data and functions in [`permissions`](apps.md#permissions), outside hosts in `hosts`, and calls from outside in `receives`. The editor shows all of it when a person installs the app. The gateway refuses every call outside it: a host the app didn't declare, a document type it didn't ask for, a document its reader may not see. Morpheme shows the permissions and takes no responsibility for the platform behind them
-- **Secrets:** a token or key is a settings field with `secret: true`. Only the gateway reads it, and it adds the secret to the outgoing request itself. The app's code, the browser, the log, and the documents an app reads never hold it
+- **Secrets:** a token or key is a settings field with `secret: true`. You type it on the app's page in the editor, and it can't be read back: the page shows only that it's set. It's stored encrypted in the installation's database, never in the repository. Without a database, or without the Worker's secret `MCP_VAULT_KEY` that encrypts it, it can't be saved, and the app's page says so. Only the gateway reads it, and it adds the secret to the outgoing request itself. The app's code, the browser, the log, and the documents an app reads never hold it
 - **Logging:** each call writes one line to the site's log: the app, the contract and operation, the host, the result, and how long it took. Never a body, a header, or a secret. The app's page in the editor shows its recent failures
 - **Rate limits:** each app has a limit per contract and per host. A call over the limit returns `rate-limited` without reaching the outside source, so one app can't use up a service's quota or a site's budget
 
@@ -82,6 +82,7 @@ Every call to an outside service that isn't storage, media, sign-in, backup, dep
 | `headers` | Optional. The gateway refuses `Authorization`, `Cookie`, and `Host`, because it sets them |
 | `body` | Optional. JSON, or text |
 | `secret` | Optional. The name of one of the app's `secret` settings. The gateway sends it as a bearer token, or in the header named by `secretHeader` |
+| `secretHeader` | Optional. The header that holds the secret, without `Bearer`. The gateway refuses `Cookie`, `Host`, and `Set-Cookie` |
 
 It returns the same shape every time:
 
@@ -95,6 +96,7 @@ It returns the same shape every time:
 
 - **Hosts are declared:** an app lists the hosts its server code may call in `hosts` in `app.json`. A call to any other host returns `denied`
 - **Connectors only:** only an app with the role `connector` has `hosts`. A plugin has no outside access. See [Roles](apps.md#roles)
+- **Own secrets only:** a `secret` the app doesn't declare returns `denied`, and one that isn't set returns `failed`. An answer that holds the secret returns `failed` too, so a service can't send it back to the app
 - **The browser is separate:** the hosts a visitor's browser may load from are the app's `csp`, and a browser never calls the gateway
 - **Time and size:** a call has 10 seconds, and its body and its answer each hold at most 1 MiB, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call. Morpheme's choice
 - **Rate limit:** an app makes at most 60 calls a minute to each host, and a call over it returns `rate-limited`. A host with many servers can count each one by itself. Morpheme's choice

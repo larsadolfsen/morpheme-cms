@@ -2,6 +2,8 @@ import { SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import AppAdds from './AppAdds';
 import AppConnection from './AppConnection';
+import AppKeys from './AppKeys';
+import { secretFields } from '../lib/appDefinition.mjs';
 import AppNotificationSwitches from './AppNotificationSwitches';
 import type { RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
@@ -28,6 +30,7 @@ export default function AppSettingsTab({
   stuck: boolean;
   onUninstall: () => void;
 }) {
+  const keys = secretFields(app.settings?.fields).filter((field) => !(field.name === 'token' && app.mcp?.auth === 'token'));
   const notifies = Object.entries(app.notifications?.types ?? {}).map(([id, label]) => ({
     label: siteText(label),
     type: appType(app.id, id),
@@ -40,6 +43,7 @@ export default function AppSettingsTab({
         </div>
       )}
       {app.mcp && enabled && <AppConnection app={app} />}
+      {enabled && keys.length > 0 && <AppKeys app={app} fields={keys} />}
       <AppAdds app={app} env={env} files={files} on />
       {notifies.length > 0 && <AppNotificationSwitches notifies={notifies} />}
       <div>
