@@ -14,6 +14,7 @@ export const config = defineSite({
   siteDescription:
     'Morpheme is the website editor for people who would rather run their business than their website. Edit any page from your phone, and every change is saved and checked.',
   storage: { content: 'd1', fallback: 'github' },
+  deploy: { provider: 'cloudflare', pages: 'cached' },
   repo: { owner: 'morpheme', name: 'demo', branch: 'main' },
   booking: { path: '/get-started/', thanks: [] },
   aboutPath: '/about/',

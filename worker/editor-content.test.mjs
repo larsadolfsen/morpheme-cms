@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
+import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
@@ -17,8 +18,9 @@ const COMMIT = 'c'.repeat(40);
 describe('/api/content', () => {
   let handleContent;
   let publishDueContent;
+  let setUpContent;
   before(async () => {
-    [{ handleContent, publishDueContent }] = await workerModules('editor-content.js');
+    [{ handleContent, publishDueContent, setUpContent }] = await workerModules('editor-content.js');
   });
 
   const site = async (published = []) => {
@@ -56,6 +58,37 @@ describe('/api/content', () => {
     db.exec("UPDATE rows SET data = json_set(data, '$.name', 'Harbor') WHERE id = 'site'");
     assert.equal(Object.keys(await save('second')).length, 1);
     assert.equal(db.prepare("SELECT json_extract(data, '$.name') AS name FROM rows WHERE id = 'site'").get().name, 'Harbor');
+  });
+
+  test('the colors are filled once, and a saved color is the live one', async () => {
+    const env = { CONTENT: d1() };
+    const { db } = env.CONTENT;
+    const ask = async (route, body) => {
+      const request = new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) });
+      return (await handleContent(request, env, {}, { mayEdit: async () => ({ push: true }), router: null })).json();
+    };
+    const live = () =>
+      db.prepare("SELECT json_extract(published, '$.colors.light.primary') AS color FROM rows WHERE type = 'ColorScheme'").get().color;
+    const otherIsolate = () => setUpContent({ CONTENT: { ...env.CONTENT } });
+    await setUpContent(env);
+    const [file] = (await ask('get', { paths: ['src/data/colors.json'] })).files;
+    const colors = JSON.parse(file.text);
+    assert.equal(live(), colors.light.primary);
+    colors.light.primary = '#7a0000';
+    const answer = await ask('save', { changes: [{ path: file.path, content: JSON.stringify(colors), oid: file.oid }] });
+    assert.deepEqual(answer.git, []);
+    assert.equal(answer.saved[file.path], (await ask('get', { paths: [file.path] })).files[0].oid);
+    await otherIsolate();
+    assert.equal(live(), '#7a0000');
+    assert.ok(
+      db.prepare('SELECT tag FROM purges WHERE tag = ?').get(PAGES_TAG),
+      'the host was asked to clear every page, and the refusal kept',
+    );
+    db.exec(
+      "UPDATE rows SET data = json_remove(data, '$.colors'), published = json_remove(published, '$.colors') WHERE type = 'ColorScheme'",
+    );
+    await otherIsolate();
+    assert.equal(live(), null);
   });
 
   test('only someone who may edit gets an answer', async () => {
@@ -211,7 +244,10 @@ describe('/api/content', () => {
       );
     assert.equal((await (await none('head')).json()).token, '');
     assert.deepEqual((await (await none('history', { path: 'src/content/pages/a.md' })).json()).revisions, []);
-    const changes = [{ path: 'src/content/pages/a.md', content: 'x', oid: null }];
-    assert.deepEqual(await (await none('save', { changes })).json(), { saved: {}, git: ['src/content/pages/a.md'] });
+    const changes = ['src/content/pages/a.md', 'src/data/colors.json'].map((path) => ({ path, content: 'x', oid: null }));
+    assert.deepEqual(
+      (await (await none('save', { changes })).json()).git.sort(),
+      changes.map((change) => change.path),
+    );
   });
 });

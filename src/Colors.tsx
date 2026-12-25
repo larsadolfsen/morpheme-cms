@@ -323,21 +323,23 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                   />
                 </div>
               </FormField>
-              <FormField label={d.contrast} hint={d.contrastHint}>
-                <ButtonGroup
-                  kind="connected"
-                  label={d.contrast}
-                  selection="required"
-                  value={[choice.contrast]}
-                  onChange={([contrast]) => contrast && setDynamic({ contrast: contrast as Contrast })}
-                >
-                  {(Object.keys(CONTRASTS) as Contrast[]).map((c) => (
-                    <Button key={c} kind="filled" value={c}>
-                      {d.contrasts[c]}
-                    </Button>
-                  ))}
-                </ButtonGroup>
-              </FormField>
+              {config.storage?.content === 'github' && (
+                <FormField label={d.contrast} hint={d.contrastHint}>
+                  <ButtonGroup
+                    kind="connected"
+                    label={d.contrast}
+                    selection="required"
+                    value={[choice.contrast]}
+                    onChange={([contrast]) => contrast && setDynamic({ contrast: contrast as Contrast })}
+                  >
+                    {(Object.keys(CONTRASTS) as Contrast[]).map((c) => (
+                      <Button key={c} kind="filled" value={c}>
+                        {d.contrasts[c]}
+                      </Button>
+                    ))}
+                  </ButtonGroup>
+                </FormField>
+              )}
             </section>
           }
           side={
