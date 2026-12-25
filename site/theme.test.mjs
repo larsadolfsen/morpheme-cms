@@ -21,7 +21,8 @@ for (const [file, text] of [
   ['src/themes/venus/blocks/cards/script.ts', ''],
   ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"apps","home":"nope"}}'],
   ['node_modules/@material-symbols/svg-400/outlined/menu.svg', ''],
-  ['node_modules/@material-symbols/svg-400/outlined/apps.svg', ''],
+  ['node_modules/@material-symbols/svg-400/outlined/apps.svg', '<svg viewBox="0 0 1 1"><path d="material-apps"/></svg>'],
+  ['src/themes/venus/icons/menu.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
   ['node_modules/@material-symbols/svg-400/outlined/home.svg', ''],
 ]) {
   mkdirSync(dirname(join(site, file)), { recursive: true });
@@ -71,4 +72,10 @@ test('a theme cannot replace an icon with a name Material Symbols does not have'
   const found = themeProblems('mars').filter((p) => p.includes('iconReplacements'));
   assert.equal(found.length, 1);
   assert.match(found[0], /"nope"/);
+});
+
+test('an icon imported by its name is the one drawn for it, from the theme or else Material', async () => {
+  const load = (name) => themePlugin().load(`\0virtual:icon/${name}`);
+  assert.match(await load('apps'), /d=\\"material-apps\\"/);
+  assert.match(await load('menu'), /d=\\"theme-menu\\"/);
 });
