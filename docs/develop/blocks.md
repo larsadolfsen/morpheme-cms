@@ -1,6 +1,6 @@
 # Blocks
 
-A block is one thing a writer places on a page, with its own data and settings, and you make a new one in an app
+A block is one thing a writer places on a page, built from components, with its own data and settings, and you make a new one in an app
 
 An `events/agenda` block with 2 entries, as JSON in the `data` column of its [row](data.md#rows):
 
@@ -40,9 +40,29 @@ An `events/agenda` block with 2 entries, as JSON in the `data` column of its [ro
 
 - A new block comes in an [app](apps.md). A [theme](themes.md) adds no blocks and changes only the design
 - A block is one pattern that people recognise as one thing, never a technical split of code. See [Layers](layers.md)
-- It draws with Morpheme's components, `mo-` classes, and `--mo-` tokens, so every theme styles it
+- It's built from [components](layers.md#block-component-and-app), and never makes its own button or field
+- It has no script: what acts in the browser is a component
+- It takes its design from `--mo-` tokens, so every theme styles it
 - It stores schema.org data in the shared data model, so other blocks, apps, and assistants read it too
 - It never writes to a database. The gateway's storage contract saves it
+
+## Build from components
+
+A block says what to show, and components do the work. Every control a person presses or types in, and every part that moves or reacts, comes from a component, Morpheme's or your app's. A button is the [button](../components/button/overview.md) component, never one you design yourself:
+
+```tsx
+import Button from '@theme/ui/Button';
+
+export default function SignUp({ view }: { view: { url: string } }) {
+  return <Button href={view.url}>Sign up</Button>;
+}
+```
+
+- **No controls of your own:** never write your own button, field, form, dialog, or table. Use the component, like [button](../components/button/overview.md), [text field](../components/text-field/overview.md), [form](../components/form/overview.md), [dialog](../components/dialog/overview.md), or [table](../components/table/overview.md)
+- **Arrange, don't redraw:** your CSS places components and styles your own elements. It never changes the inside of a component. To change how one looks in your block, set its [token](#style-the-block)
+- **No script:** opening, sliding, selecting, and sending happen in the component, so they work the same in every block
+- **No other blocks:** a block never imports another block's code. Two blocks that need the same part use the same component
+- **Something missing:** when no component does what you need, add one to your app. See [Components from an app](apps.md#components-from-an-app)
 
 ## Name your block
 
@@ -74,11 +94,10 @@ src/apps/events/
 | `load.ts` | Gets the data when the frontend renders the page |
 | `view.ts` | Prepares the data for drawing, the same way on the frontend and in the editor |
 | `View.tsx` | Draws the block |
-| `script.ts` | Runs in the browser, only on a page that shows one of the app's blocks. It exports one default function |
 | `shared.ts` | Holds the types and values both sides read |
 | `logic.mjs`, `logic.test.mjs` | Hold the block's own logic and its tests |
 
-- **Only the jobs it does:** a block with nothing to run in the browser has no `script.ts`
+- **Only the jobs it does:** a block with no types or values to share has no `shared.ts`
 - **Variants:** `View.tsx` draws every variant and layout, so a variant has no file of its own
 - **No other names:** the build fails on any other file name in a block's folder
 - **The app:** `app.json` names the app. See [app.json](apps.md#appjson)
@@ -220,7 +239,7 @@ import { agendaOf, type AgendaView } from './view';
 export const load: Load<AgendaView> = async (block) => agendaOf(block);
 ```
 
-4. In `View.tsx`, draw with Morpheme's components:
+4. In `View.tsx`, build the block from components:
 
 ```tsx
 import List, { ListItem } from '@theme/ui/List';
@@ -246,12 +265,12 @@ export default function Agenda({ view }: { view: AgendaView }) {
 
 ## Style the block
 
-A block takes its look from the components it draws with, and their `mo-` classes, so often it needs no CSS. When it does:
+A block takes its look from the components it's built from, so often it needs no CSS. When it does:
 
 1. Give your own elements plain class names, like `agenda` and `agenda__date`. The build scopes them to your app, and only Morpheme's classes start with `mo-`
 2. Take every design value from a `--mo-` token. The build refuses hard-coded colors, type, spacing, corner radii, elevations, durations, and easing
 3. Set a component's token on your block's own class, never on `:root`, `html`, or `body`
-4. Don't copy a component's CSS into your block
+4. Don't copy a component's CSS into your block, or style what's inside a component
 
 In `src/apps/events/styles.css`, which `View.tsx` imports:
 
@@ -354,7 +373,7 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 ## Check the block
 
 1. Add the block to the app's `check-page.md`, a test page that the checks draw
-2. Run `npm run check`. The same checks run when the site deploys and when you publish a version to the Appstore
+2. Run `npm run check`. It refuses a block with a script, a control of its own, a rule on the inside of a component, or an import of another block. The same checks run when the site deploys and when you publish a version to the Appstore
 
 A block's code runs without a sandbox, so the Appstore takes blocks only from first-party publishers. See [Places and access](apps.md#places-and-access).
 
