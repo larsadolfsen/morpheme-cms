@@ -1,4 +1,5 @@
 ---
+id: ywyz0
 title: "Secure from day one"
 date: 2026-09-10
 description: "Security isn’t a setting you have to remember. It’s how every Morpheme site is built."

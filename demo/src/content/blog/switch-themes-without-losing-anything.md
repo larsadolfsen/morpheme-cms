@@ -1,4 +1,5 @@
 ---
+id: xa5l6
 title: "Switch themes without losing anything"
 date: 2026-10-16
 description: "A theme changes how your site looks, never what it says."

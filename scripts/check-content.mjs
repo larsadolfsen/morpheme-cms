@@ -39,6 +39,7 @@ import { alreadyChecked } from './already-checked.mjs';
 import { usesCiBuild, BUILD_COMMAND } from '../lib/build-command.mjs';
 import { oldPreviewWarnings } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
+import { idProblems } from '../lib/pageIds.mjs';
 
 if (process.env.MORPHEME_CONTENT_CHECKED) {
   let head = '';
@@ -215,6 +216,13 @@ try {
   tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
 } catch {}
 result.problems.push(...casingProblems(tracked));
+result.problems.push(
+  ...idProblems(
+    files.filter(
+      ({ path }) => path.endsWith('.md') && [config.folders.pages, config.folders.blog].some((dir) => path.startsWith(`${dir}/`)),
+    ),
+  ),
+);
 result.problems.push(
   ...buildSettingsProblems(BUILD_SETTINGS_PATH, existsSync(BUILD_SETTINGS_PATH) ? readFileSync(BUILD_SETTINGS_PATH, 'utf8') : undefined),
 );

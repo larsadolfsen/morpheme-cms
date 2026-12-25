@@ -39,7 +39,7 @@ test('relative links to manual files become addresses, anchors kept; the rest st
 
 test('a page is Published and hidden from search engines', () => {
   const page = pageOf('# Color\n\ntext\n', 'styles/color.md', new Set(['styles/color.md']));
-  assert.match(page, /^---\ntitle: "Color"\npath: "\/developer\/styles\/color\/"\nnoindex: true\n---\n\n# Color/);
+  assert.match(page, /^---\nid: [a-z][a-z0-9]{4}\ntitle: "Color"\npath: "\/developer\/styles\/color\/"\nnoindex: true\n---\n\n# Color/);
   assert.doesNotMatch(page, /status:/);
 });
 
@@ -59,8 +59,8 @@ test('without docs/manual nothing is written; with it pages and the menu entry a
   const pages = join(site, 'src/content/pages');
   const home = readFileSync(join(pages, 'developer-index.md'), 'utf8');
   const start = readFileSync(join(pages, 'developer-get-started.md'), 'utf8');
-  assert.match(home, /^---\ntitle: "Manual"\npath: "\/developer\/"\nnoindex: true\n---/);
-  assert.match(start, /^---\ntitle: "Start"\npath: "\/developer\/get-started\/"\nnoindex: true\n---/);
+  assert.match(home, /^---\nid: [a-z][a-z0-9]{4}\ntitle: "Manual"\npath: "\/developer\/"\nnoindex: true\n---/);
+  assert.match(start, /^---\nid: [a-z][a-z0-9]{4}\ntitle: "Start"\npath: "\/developer\/get-started\/"\nnoindex: true\n---/);
   assert.match(start, /\[home\]\(\/developer\/#top\)/);
   assert.ok(start.includes(code), 'the code block stays unchanged');
   assert.equal(JSON.parse(readFileSync(menuFile, 'utf8'))['@graph'][0].hasPart[0].url, '/developer/');

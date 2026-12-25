@@ -1,4 +1,5 @@
 ---
+id: p8aal
 title: "Home"
 ---
 
@@ -8,4 +9,4 @@ title: "Home"
 
 A short text about the site goes here.
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;}"></div>
+<div data-block="buttons" data-props="{&quot;@id&quot;:&quot;ywq6y&quot;,&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;}"></div>

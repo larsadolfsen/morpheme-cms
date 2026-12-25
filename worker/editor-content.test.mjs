@@ -33,7 +33,7 @@ describe('/api/content', () => {
     const gateway = gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) });
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-content-'));
     await mkdir(join(folder, 'pages'));
-    await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
+    await writeFile(join(folder, 'pages', 'about.md'), '---\nid: a1abc\ntitle: About\npath: /about/\n---\n\nHello\n');
     await importDocuments(gateway, folder);
     const ask = (route, body, may = { push: true }, router = null) =>
       handleContent(

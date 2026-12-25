@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { posix, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stampIds } from '../lib/pageIds.mjs';
 
 const ROOT = '/developer/';
 
@@ -35,7 +36,7 @@ export function rewriteLinks(md, file, files) {
 
 export function pageOf(md, file, files) {
   const title = JSON.stringify(titleOf(md));
-  return `---\ntitle: ${title}\npath: ${JSON.stringify(addressOf(file))}\nnoindex: true\n---\n\n${rewriteLinks(md, file, files)}`;
+  return stampIds(`---\ntitle: ${title}\npath: ${JSON.stringify(addressOf(file))}\nnoindex: true\n---\n\n${rewriteLinks(md, file, files)}`);
 }
 
 /** Writes the manual's pages and the menu entry into the demo's build copy; how many pages. Without docs/manual: 0 and nothing else.

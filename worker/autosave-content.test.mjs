@@ -22,11 +22,11 @@ describe('an autosave of a page in the database is flushed to the database, not 
     const gateway = gatewayStorage(storage);
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-autosave-'));
     await mkdir(join(folder, 'pages'));
-    await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
-    await writeFile(join(folder, 'pages', 'soon.md'), '---\ntitle: Soon\nstatus: draft\npath: /soon/\n---\n\nLater\n');
+    await writeFile(join(folder, 'pages', 'about.md'), '---\nid: a1abc\ntitle: About\npath: /about/\n---\n\nHello\n');
+    await writeFile(join(folder, 'pages', 'soon.md'), '---\nid: s1abc\ntitle: Soon\nstatus: draft\npath: /soon/\n---\n\nLater\n');
     await writeFile(
       join(folder, 'pages', 'later.md'),
-      '---\ntitle: Later\nstatus: scheduled\npublishAt: "2099-01-01T10:00:00Z"\npath: /later/\n---\n\nSoon\n',
+      '---\nid: l1abc\ntitle: Later\nstatus: scheduled\npublishAt: "2099-01-01T10:00:00Z"\npath: /later/\n---\n\nSoon\n',
     );
     await importDocuments(gateway, folder);
     return pageFiles(gateway, { writer: { kind: 'account', id: 'autosave' } });

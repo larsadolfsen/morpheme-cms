@@ -1,4 +1,5 @@
 ---
+id: x2h2z
 title: "Meet the app store"
 date: 2026-09-03
 description: "Booking, newsletters and colors drawn from your photos: apps add new features and stay put when you change themes."

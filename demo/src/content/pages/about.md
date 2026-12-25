@@ -1,4 +1,5 @@
 ---
+id: ul1yp
 title: "About Morpheme"
 description: "What Morpheme is built on, and why your site stays fast and safe."
 seoTitle: "About Morpheme"
@@ -15,7 +16,7 @@ Morpheme is a website editor for sites built with [Astro](https://astro.build) a
 
 ## Three proven parts
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;auto_stories&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;GitHub&quot;,&quot;description&quot;:&quot;Your content lives as plain files in your own repository. Every save is one commit.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Astro&quot;,&quot;description&quot;:&quot;Your site is built ahead of time into finished pages that open instantly.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;icon&quot;:&quot;support&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Cloudflare&quot;,&quot;description&quot;:&quot;Pages are served from a location near each visitor, and sign-in runs on Cloudflare Workers.&quot;}}]}"></div>
+<div data-block="list" data-props="{&quot;@id&quot;:&quot;tk2f0&quot;,&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;auto_stories&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;GitHub&quot;,&quot;description&quot;:&quot;Your content lives as plain files in your own repository. Every save is one commit.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Astro&quot;,&quot;description&quot;:&quot;Your site is built ahead of time into finished pages that open instantly.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;icon&quot;:&quot;support&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Cloudflare&quot;,&quot;description&quot;:&quot;Pages are served from a location near each visitor, and sign-in runs on Cloudflare Workers.&quot;}}]}"></div>
 
 <p class="mo-typescale-label-medium">Step by step</p>
 

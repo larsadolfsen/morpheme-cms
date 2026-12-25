@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { stampIds } from '../lib/pageIds.mjs';
 import { blockHtml } from '../lib/blocks.mjs';
 import { demoBlocksTestBody } from './demo-blocks.mjs';
 
@@ -27,7 +28,9 @@ export function coreBlocksPage() {
   const extra = coreBlockTypes()
     .filter((type) => !shown.has(type))
     .map((type) => `## ${type}\n\n${blockHtml(type, EXTRA_BLOCKS[type] ?? {})}`);
-  return `---\ntitle: "Morpheme check page"\ndescription: "Every core block, for the checks."\nnoindex: true\nnofollow: true\n---\n${body.trimEnd()}\n\n${extra.join('\n\n')}\n`;
+  return stampIds(
+    `---\ntitle: "Morpheme check page"\ndescription: "Every core block, for the checks."\nnoindex: true\nnofollow: true\n---\n${body.trimEnd()}\n\n${extra.join('\n\n')}\n`,
+  );
 }
 
 /**

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { activeTheme, installedThemes } from '@morphemecms/cms/site/theme.mjs';
+import { stampIds } from '../lib/pageIds.mjs';
 import { binOf } from './bin.mjs';
 import { buildOutDir } from './build-out.mjs';
 import { drawInto } from './draw-pages.mjs';
@@ -332,7 +333,9 @@ const kinds = `## Button kinds\n\n${blockHtml('buttons', {
   })),
 })}\n`;
 const on = (c) => `${body}\n${kinds}`.replace(/^(#{1,2} )/gm, `<div data-section="${c}"></div>\n\n$1`);
-const testPage = `---\ntitle: "Contrast test"\ndescription: "Made by check:contrast, never saved."\n---\n\n${SECTIONS.map(on).join('\n\n')}\n`;
+const testPage = stampIds(
+  `---\ntitle: "Contrast test"\ndescription: "Made by check:contrast, never saved."\n---\n\n${SECTIONS.map(on).join('\n\n')}\n`,
+);
 
 const pages = [
   ...(TARGET_ONLY ? ['/ui/'] : []),
