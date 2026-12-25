@@ -29,7 +29,8 @@ const bundle = async (name) => {
           b.onResolve({ filter: /^virtual:/ }, (a) => ({ path: a.path, namespace: 'raw' }));
           b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: a.path, namespace: 'raw' }));
           b.onLoad({ filter: /.*/, namespace: 'raw' }, () => ({
-            contents: "export default { dirs: [], pageAddresses: [], contactText: '' }; export const themeIcons = {}",
+            contents:
+              "export default { dirs: [], pageAddresses: [], contactText: '' }; export const themeIcons = {}; export const iconReplacements = {}",
             loader: 'js',
           }));
         },

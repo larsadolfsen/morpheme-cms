@@ -1,0 +1,6 @@
+{
+  "id": "theme-icon-replacements",
+  "kind": "line",
+  "mark": "feature",
+  "text": "A theme can choose which icon is shown in place of any standard icon"
+}

@@ -20,6 +20,7 @@ declare module 'virtual:old-page-colors' {
 
 declare module 'virtual:theme-icons' {
   export const themeIcons: Record<string, string>;
+  export const iconReplacements: Record<string, string>;
 }
 
 declare module 'virtual:theme-coverage' {
