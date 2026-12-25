@@ -32,6 +32,7 @@ A navigation sidebar block whose menu opens from the trailing side:
   "@type": "ItemList",
   "@id": "m6c2",
   "componentType": "NavigationSidebar",
+  "entryMode": "dynamic",
   "source": { "@id": "k7d2" },
   "side": "Trailing"
 }

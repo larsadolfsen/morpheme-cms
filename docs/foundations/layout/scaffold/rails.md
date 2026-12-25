@@ -29,6 +29,7 @@ A navigation sidebar block that opens from the trailing side. See [Navigation ra
   "@type": "ItemList",
   "@id": "m6c2",
   "componentType": "NavigationSidebar",
+  "entryMode": "dynamic",
   "source": { "@id": "k7d2" },
   "side": "Trailing"
 }

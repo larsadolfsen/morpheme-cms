@@ -22,9 +22,6 @@ The header is one `header` element, so it's the page's banner landmark, with one
 <header>
   <div class="mo-app-bar mo-app-bar--small mo-app-bar--center-aligned">
     <div class="mo-app-bar__leading">
-      <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-        <svg aria-hidden="true">…</svg>
-      </button>
       <a class="mo-app-bar__headline" href="/">Harbor Café</a>
     </div>
     <div class="mo-app-bar__center">
