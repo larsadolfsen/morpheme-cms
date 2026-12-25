@@ -142,7 +142,7 @@ The code never says who's asking: the gateway treats every call as that app's, t
 - **Placing:** a `::block{#id}` line names a new block, or one that only documents the app may save place
 - **History:** an app's saves never remove a revision a person saved. See [Drafts and history](data-model.md#drafts-and-history)
 - **Limits:** 60 saves a minute for each app, and a call over it returns `rate-limited`. A save holds at most 1 MiB, and a larger one returns `failed`. Morpheme's choice
-- **GitHub:** on a site without a database, a save is one commit of drafts, in the [files](#storage-providers) below. On a site with a database and the GitHub [fallback](#storage-providers), new documents go to the database, and the gateway checks the repository's files first, so a save never shadows one. Both need the Worker's `GITHUB_PUBLISH_TOKEN` secret, and without it `save` returns `failed`
+- **GitHub:** on a site without a database, a save is one commit of drafts, in the [files](#storage-providers) below. On a site with a database and the GitHub [fallback](#storage-providers), new documents go to the database, and the gateway checks the repository's files first, so a save never shadows one. An app saves no page or post that is kept in a file, and no block on one. Both need the Worker's `GITHUB_PUBLISH_TOKEN` secret, and without it `save` returns `failed`
 - **What the repository can't take:** on a site without a database, `save` also returns `denied` for:
   - private data, like a `Message`, a `ReserveAction`, or a `Person`'s `email` inside another document, so an app for bookings or leads needs a database
   - a page or a post
@@ -273,9 +273,10 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
+- Apps saving a page or a post that is kept in a file: a page file keeps no `@id`.
 - Whether a request made after a publish fills the edge cache on every host.
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.
 
 ## Open questions
 
-- How does an app save a page or a post on a site without a database, when a page file keeps no `@id`?
+None.

@@ -167,7 +167,8 @@ export function appStorage(env, ctx, reader) {
     try {
       await repository.flush(`Save from the app ${reader.id}`);
       return answer;
-    } catch {
+    } catch (error) {
+      console.error(JSON.stringify({ app: reader.id, operation: 'save', result: 'failed', error: String(error?.message ?? error) }));
       return { ok: false, error: { code: 'failed', message: 'The repository did not take the save. Read the documents and try again.' } };
     }
   };
