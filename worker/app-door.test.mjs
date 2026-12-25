@@ -28,7 +28,7 @@ const probe = {
       body: await request.text(),
       mayEdit: await context.mayEdit(),
       out: out.status,
-    });
+    }, { headers: { 'set-cookie': 'editor_session=theirs', 'x-kept': '1' } });
   },
   async scheduled(context) {
     globalThis.scheduledGot = [Object.keys(context), await context.mayEdit()];
@@ -86,7 +86,9 @@ test('an app gets the request without the sign-in headers, and only the four hel
   );
   const ctx = context();
   const headers = { cookie: 'editor_session=key', authorization: 'Bearer key', 'sec-fetch-site': 'same-origin', 'x-own': '1' };
-  const got = await (await ask('/', { method: 'POST', headers, body: 'hello' }, ctx)).json();
+  const answer = await ask('/', { method: 'POST', headers, body: 'hello' }, ctx);
+  assert.deepEqual([answer.headers.get('set-cookie'), answer.headers.get('x-kept')], [null, '1']);
+  const got = await answer.json();
   assert.deepEqual([got.more, got.context, got.body, got.out, got.mayEdit], [0, HELPERS, 'hello', 200, true]);
   assert.deepEqual([got.headers.cookie, got.headers.authorization, got.headers['x-own']], [undefined, undefined, '1']);
   assert.equal((await (await ask('/')).json()).mayEdit, false);

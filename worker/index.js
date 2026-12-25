@@ -77,7 +77,9 @@ async function fetchApp(id, request, env, ctx) {
     const context = contextOf(id, env, ctx, request);
     const response = await runApp(id, env, () => installed[id].fetch(withoutSignIn(request), context));
     if (!(response instanceof Response)) throw new TypeError('fetch returned no Response.');
-    return response;
+    const answer = new Response(response.body, response);
+    answer.headers.delete('set-cookie');
+    return answer;
   } catch (error) {
     appFailed(id, 'fetch', error);
     return json({ error: 'app failed' }, 500);

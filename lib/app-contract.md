@@ -333,7 +333,7 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 - **The helpers.** See [What the code gets](../docs/develop/gateway.md#what-the-code-gets). In `scheduled`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
 - **Removed.** The `env`, `ctx` and `tools` arguments, and with them `tools.json`, `tools.github` and every binding. An app can't save content until it can use the storage contract.
-- **The request.** It arrives without `Cookie` and `Authorization`.
+- **The request.** It arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`.
 - **Not a sandbox.** The code runs in the same Worker as the CMS, so it can still import modules, such as `env` from `cloudflare:workers`, and read and change globals.
 
 ### The app's editor folder
