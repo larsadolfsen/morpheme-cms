@@ -41,6 +41,7 @@ export default function NavigationRail({
   label,
   menuLabel,
   menuIcon = 'menu',
+  closeIcon,
   expanded,
   modality = 'standard',
   expandedBehavior = 'collapse',
@@ -61,6 +62,7 @@ export default function NavigationRail({
   label: string;
   menuLabel?: string;
   menuIcon?: string;
+  closeIcon?: string;
   expanded?: boolean;
   modality?: NavigationRailModality;
   expandedBehavior?: NavigationRailExpandedBehavior;
@@ -147,7 +149,7 @@ export default function NavigationRail({
             onClick={onExpandedChange && (() => onExpandedChange(!expanded))}
           >
             <Svg name={menuIcon} size={24} />
-            <Svg name={side === 'trailing' ? 'keyboard_arrow_right' : 'keyboard_arrow_left'} size={24} />
+            <Svg name={closeIcon ?? (side === 'trailing' ? 'keyboard_arrow_right' : 'keyboard_arrow_left')} size={24} />
           </button>
         )}
         {fab && <ExtendedFab {...fab} collapsed={!expanded} />}
