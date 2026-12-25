@@ -152,6 +152,8 @@ export default defineBlock({
   label: 'Agenda',
   hint: 'Events with their dates',
   icon: materialIcon('event'),
+  componentType: 'StandardList',
+  itemType: 'Event',
   fields: [
     {
       name: 'itemListElement',
@@ -175,6 +177,8 @@ export default defineBlock({
   ],
 });
 ```
+
+An entries block names its `componentType`. `itemType` is the schema.org type of a new entry's `item`, like `Event`. Without it, a new item is a `Thing`. A stored entry keeps its own type.
 
 A field's `type` is one of these:
 
@@ -367,7 +371,7 @@ A block's code runs without a sandbox, so the Appstore takes blocks only from fi
 ## What's missing
 
 - What `shared.ts` exports, and how `check-page.md` places a block
-- How a block's settings name its `componentType`, the type of its items, and the layouts it may go on or is required on
+- How a block's settings name the layouts it may go on or is required on
 - Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 
 ## Open questions
