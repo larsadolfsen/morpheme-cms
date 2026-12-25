@@ -55,6 +55,76 @@ describe('an autosave of a page in the database is flushed to the database, not 
     assert.match(after.text, /status: draft/);
   });
 
+  test('a new page at the address of an archived page is kept in the database, and its next edits are saved', async (t) => {
+    const empty = { ref: { target: { oid: 'c1', tree: { oid: 'empty' } } }, t0: { entries: [] } };
+    t.mock.method(globalThis, 'fetch', async () => Response.json({ data: { repository: empty } }));
+    const pages = await site();
+    const [live] = await pages.get([about]);
+    await pages.remove({ path: about, oid: live.oid });
+    const ctx = { waitUntil() {} };
+    const make = (text) => flushText({}, ctx, 'src/content/pages/new.md', 'waiting', text, 'token', { create: true, to: about }, pages);
+    const block = '---\ntitle: New\n---\n\n<div data-block="posts"></div>\n';
+    await assert.rejects(pages.save({ path: about, text: block, oid: null }), { code: 'refused' });
+    await assert.rejects(pages.save({ path: 'src/drafts/pages/about.md', text: block, oid: null }), { code: 'conflict' });
+    const made = await make('---\ntitle: New\n---\n\nFirst\n');
+    assert.deepEqual(made, { result: 'committed', path: about });
+    const [file] = await pages.get([about]);
+    assert.match(file.text, /First/);
+    assert.equal((await flush(pages, about, file.text.replace('First', 'Second'))).result, 'committed');
+    assert.match((await pages.get([about]))[0].text, /Second/);
+    const to = 'src/content/pages/newer.md';
+    const retitled = await flushText({}, ctx, about, 'waiting', file.text.replace('New', 'Newer'), 'token', { to }, pages);
+    assert.deepEqual(retitled, { result: 'committed', path: about });
+    assert.equal((await pages.archived()).length, 1);
+  });
+
+  test('a draft in git stays at its own address when its new title is the address of an archived page', async (t) => {
+    const pages = await site();
+    const [live] = await pages.get([about]);
+    await pages.remove({ path: about, oid: live.oid });
+    const draft = 'src/content/pages/new-page.md';
+    const commits = [];
+    const entry = (name, oid, type) => ({ name, oid, type, mode: type === 'tree' ? 16384 : 33188, object: { isBinary: false } });
+    const trees = {
+      root: [entry('src', 'src', 'tree')],
+      src: [entry('content', 'content', 'tree')],
+      content: [entry('pages', 'pages', 'tree')],
+    };
+    trees.pages = [entry('new-page.md', 'draft', 'blob')];
+    t.mock.method(globalThis, 'fetch', async (_url, init) => {
+      const { query, variables } = JSON.parse(init.body);
+      if (query.includes('createCommitOnBranch')) {
+        commits.push(variables.input.fileChanges);
+        const commit = { oid: 'c2', tree: { oid: 'root2' }, f0: { oid: 'saved', object: { isBinary: false } } };
+        return Response.json({ data: { createCommitOnBranch: { commit } } });
+      }
+      const text = '---\ntitle: New page\nstatus: draft\n---\n\nHi\n';
+      const asked = Object.entries(trees).filter(([oid]) => init.body.includes(`"${oid}"`) || init.body.includes(`\\"${oid}\\"`));
+      const answer = Object.fromEntries(asked.map(([, entries], i) => [`t${i}`, { entries }]));
+      return Response.json({
+        data: {
+          repository: {
+            ref: { target: { oid: 'c1', tree: { oid: 'root' } } },
+            b0: { text, isBinary: false, isTruncated: false },
+            ...answer,
+          },
+        },
+      });
+    });
+    const flushed = await flushText(
+      {},
+      { waitUntil() {} },
+      draft,
+      'waiting',
+      '---\ntitle: About\n---\n\nHi\n',
+      'token',
+      { to: about },
+      pages,
+    );
+    assert.deepEqual(flushed, { result: 'committed', path: draft });
+    assert.deepEqual([commits[0].additions.map((file) => file.path), commits[0].deletions], [[draft], []]);
+  });
+
   test('an autosave of a scheduled page stays where it is, so the schedule is kept', async () => {
     const pages = await site();
     const later = 'src/content/pages/later.md';

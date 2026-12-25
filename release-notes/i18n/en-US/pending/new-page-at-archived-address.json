@@ -1,0 +1,6 @@
+{
+  "id": "new-page-at-archived-address",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "You can make a new page at the address of a page you deleted, and a redirect on that address works until the new page is published"
+}

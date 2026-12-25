@@ -279,7 +279,8 @@ async function save({ changes, message }, pages, router, globals, cookies) {
       (c) =>
         (Object.hasOwn(GLOBALS, c?.path) || isPageFilePath(c?.path) || isCookiePath(c?.path)) &&
         (c.content === null || typeof c.content === 'string') &&
-        (c.oid === null || isOid(c.oid)),
+        (c.oid === null || isOid(c.oid)) &&
+        (c.restore === undefined || typeof c.restore === 'string'),
     );
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
@@ -315,7 +316,10 @@ async function save({ changes, message }, pages, router, globals, cookies) {
       }
       try {
         if (change.content === null) await pages.remove({ path: change.path, oid: change.oid });
-        else saved[change.path] = (await pages.save({ path: change.path, text: change.content, oid: change.oid })).oid;
+        else
+          saved[change.path] = (
+            await pages.save({ path: change.path, text: change.content, oid: change.oid, restore: change.restore })
+          ).oid;
       } catch (e) {
         if (e instanceof PageFileError && e.code === 'git') files.push(change);
         else throw e;

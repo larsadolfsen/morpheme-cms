@@ -16,7 +16,7 @@ import { ask } from './ask';
 import { REDIRECT_FILES } from './editor/data/lists/redirectData';
 import { slugOf, type Collection } from './schema';
 import { asWritten, collections } from './editor/data/settings/site';
-import { ConflictError, type DeletedFile, type RepoFile } from './editor/data/save/github';
+import { type Change, ConflictError, type DeletedFile, type RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import { when } from './when';
 import { kindAndName, nameOf, savedText } from './editor/data/save/deploy';
@@ -29,14 +29,15 @@ export const restorable = (c: Collection) => c.kind !== 'files' && !!c.deletable
 const MEDIA = config.folders.media;
 const FILES: string | undefined = (config.folders as { files?: string }).files;
 
+const keyOf = (file: DeletedFile) => file.id ?? file.path;
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 
 const fileName = (path: string) => path.split('/').pop() ?? path;
 const lower = (s: string) => s.charAt(0).toLocaleLowerCase(locale) + s.slice(1);
 
 type Context = { redirects?: Awaited<ReturnType<Env['load']>>; records: DeletedFile[] };
-type Prepared =
-  { changes: { path: string; content: string | Uint8Array; oid: string | null }[]; content: string | Uint8Array } | { taken: string };
+type Restoring = Change & { content: string | Uint8Array };
+type Prepared = { changes: Restoring[]; content: string | Uint8Array } | { taken: string };
 
 export default function Deleted({ id, files, env }: { id: string; files: RepoFile[]; env: Env }) {
   const images = id === 'files';
@@ -58,7 +59,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
       .catch((e) => setProblem(t.history.deletedNotLoaded((e as Error).message)));
   }, [folder]);
 
-  const selection = useSelection({ order: deleted?.map((f) => f.path) ?? [], enabled: !!deleted, spaceStarts: true, primary: true });
+  const selection = useSelection({ order: deleted?.map(keyOf) ?? [], enabled: !!deleted, spaceStarts: true, primary: true });
 
   if (!folder)
     return (
@@ -103,7 +104,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
       const { order: _, ...rest } = JSON.parse(file.text) as Record<string, unknown>;
       content = `${JSON.stringify({ order: env.nextOrder(collection!) + extra, ...rest }, null, 2)}\n`;
     }
-    const changes: { path: string; content: string | Uint8Array; oid: string | null }[] = [{ path: file.path, content, oid: null }];
+    const changes: Restoring[] = [{ path: file.path, content, oid: null, restore: file.id }];
     if (images) {
       const record = deletedRecordFor(publicPath(file.path), file.at, ctx.records, recordsIn(files, config.fileRecords));
       if (record) changes.push({ path: record.path, content: record.text, oid: null });
@@ -134,7 +135,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
           ? { files: changes.slice(1).map((c) => ({ path: c.path, oid: oids[c.path], text: String(c.content) })), removed: [] }
           : undefined,
       );
-      setDeleted((all) => all?.filter((f) => f.path !== file.path) ?? null);
+      setDeleted((all) => all?.filter((f) => f !== file) ?? null);
       dialog.current?.close();
       env.notify({ text: savedText(change), kind: 'saved', edit: images ? undefined : { to: file.path, text: t.history.open } });
     } catch (e) {
@@ -150,7 +151,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
   }
 
   async function restoreSelected() {
-    const picked = (deleted ?? []).filter((f) => selection.keys.includes(f.path));
+    const picked = (deleted ?? []).filter((f) => selection.keys.includes(keyOf(f)));
     const what = images ? t.history.files : lower(collection!.label);
     if (!picked.length || !(await ask(t.history.restoreMany(picked.length, what), t.history.restore))) return;
     setBusy(true);
@@ -158,12 +159,12 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     env.notify({ text: t.history.restoring });
     try {
       const ctx = await context();
-      const changes: { path: string; content: string | Uint8Array; oid: string | null }[] = [];
+      const changes: Restoring[] = [];
       const first: DeletedFile[] = [];
       const left: string[] = [];
       for (const file of picked) {
         const made = await prepare(file, ctx, undefined, first.length);
-        if ('taken' in made) left.push(nameOf(collection, file));
+        if ('taken' in made || first.some((f) => f.path === file.path)) left.push(nameOf(collection, file));
         else {
           first.push(file);
           changes.push(...made.changes);
@@ -218,7 +219,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
             onClose={selection.clear}
           >
             {images && selection.count === 1 && (
-              <Button kind="text" disabled={busy} onClick={() => open((deleted ?? []).find((f) => selection.keys.includes(f.path))!)}>
+              <Button kind="text" disabled={busy} onClick={() => open((deleted ?? []).find((f) => selection.keys.includes(keyOf(f)))!)}>
                 {t.history.preview}
               </Button>
             )}
@@ -242,8 +243,8 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         <ul className={listClass}>
           {deleted.map((f) => (
             <ListItem
-              key={f.path}
-              {...selection.row(f.path)}
+              key={keyOf(f)}
+              {...selection.row(keyOf(f))}
               disabled={busy}
               headline={nameOf(collection, f)}
               supporting={capital(t.history.deletedAt(when(f.at), f.by))}
