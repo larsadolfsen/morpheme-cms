@@ -15,6 +15,7 @@ import { FOOTER } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
+import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
@@ -159,9 +160,7 @@ export async function handleContent(
       if (route === 'documents' && repository)
         return await repositoryDocuments(await request.json().catch(() => ({})), repository, options);
     } catch (e) {
-      if (e instanceof PageFileError) return failure(e);
-      if (e instanceof GitHubError) return json({ error: e.message || undefined, status: e.status }, e.status === 401 ? 401 : 502);
-      throw e;
+      return failure(e);
     }
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
@@ -197,15 +196,18 @@ export async function handleContent(
     if (route === 'documents') return await documents(body, gateway, options);
     return json({ error: 'not found' }, 404);
   } catch (e) {
-    if (e instanceof PageFileError) return failure(e);
-    throw e;
+    return failure(e);
   }
 }
 
-const failure = (e) =>
-  e.code === 'conflict' || e.code === 'exists'
+/** The answer of a request that failed; any other error is thrown on. @param {unknown} e */
+function failure(e) {
+  if (e instanceof GitHubError) return githubFailure(e);
+  if (!(e instanceof PageFileError)) throw e;
+  return e.code === 'conflict' || e.code === 'exists'
     ? json({ conflict: e.code === 'exists' ? 'exists' : 'changed' }, 409)
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
+}
 
 async function save({ changes, message }, pages, router, globals) {
   const valid =
@@ -220,7 +222,6 @@ async function save({ changes, message }, pages, router, globals) {
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
   const files = [];
-  const inGit = [];
   let commit = '';
   const ordered = [...changes.filter((c) => c.content === null), ...changes.filter((c) => c.content !== null)];
   try {
@@ -228,12 +229,8 @@ async function save({ changes, message }, pages, router, globals) {
       const global = GLOBALS[change.path];
       if (global) {
         const inDatabase = Object.hasOwn(globals, change.path);
-        if (!inDatabase && !router) {
-          inGit.push(change.path);
-          continue;
-        }
         const value = global.parse(change.content);
-        if (!value) throw new PageFileError('refused', global.incomplete);
+        if (!value && (inDatabase || router)) throw new PageFileError('refused', global.incomplete);
         if (!inDatabase) {
           files.push(change);
           continue;
@@ -260,10 +257,9 @@ async function save({ changes, message }, pages, router, globals) {
       }
     }
   } catch (e) {
-    if (e instanceof PageFileError) return failure(e);
-    throw e;
+    return failure(e);
   }
-  if (files.length && !router) return json({ saved, git: [...inGit, ...files.map((c) => c.path)] });
+  if (files.length && !router) return json({ saved, git: files.map((c) => c.path) });
   if (files.length) {
     const answer = await router.saveText(
       message?.trim() || `Save ${files.length === 1 ? files[0].path : `${files.length} files`}`,
@@ -273,7 +269,7 @@ async function save({ changes, message }, pages, router, globals) {
     Object.assign(saved, answer.saved);
     commit = answer.commit;
   }
-  return json({ saved, git: inGit, commit });
+  return json({ saved, git: [], commit });
 }
 
 async function documents({ type, action, ...input }, gateway, options) {

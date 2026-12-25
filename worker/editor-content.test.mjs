@@ -6,10 +6,10 @@ import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
-import { blobId } from '../lib/git.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
+import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
@@ -121,7 +121,7 @@ describe('/api/content', () => {
 
     const save = async (path, content) => {
       const now = files.store.get(path);
-      const oid = now === undefined ? null : await blobId(new TextEncoder().encode(now));
+      const oid = now === undefined ? null : await oidOf(now);
       return ask('save', { message: 'Style', changes: [{ path, content, oid }] });
     };
     const red = JSON.stringify({ ...JSON.parse(colors), light: { ...JSON.parse(colors).light, primary: '#7a0000' } });
