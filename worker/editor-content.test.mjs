@@ -197,6 +197,34 @@ describe('/api/content', () => {
     assert.equal(files.store.get('src/data/colors.json'), red);
   });
 
+  test('a page opens as a document with its status, from the database or from a file with a block that has no data form', async () => {
+    const { gateway, ask } = await site();
+    const open = async (url, asking = ask) => {
+      const answer = await asking('documents', { type: 'WebPage', action: 'open', url });
+      return answer.json();
+    };
+    const about = await open('/about/');
+    assert.deepEqual([about.page.name, about.status], ['About', 'published']);
+    assert.deepEqual(await open('/none/'), { page: null });
+    const stored = (await gateway.get(writer, { url: '/about/' })).value;
+    await gateway.save(writer, [{ document: { ...stored, name: 'About us' }, openedAt: stored.dateModified }]);
+    assert.equal((await open('/about/')).status, 'changed');
+    await gateway.save(writer, [{ document: { '@type': 'WebPage', '@id': 'p2', name: 'New', url: '/new/' }, openedAt: null }]);
+    assert.equal((await open('/new/')).status, 'draft');
+
+    const files = repository({ 'src/content/pages/news.md': '---\ntitle: News\n---\n\n<div data-block="posts"></div>\n' });
+    const fromFiles = async (route, body) =>
+      handleContent(
+        new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
+        {},
+        {},
+        { mayEdit: async () => ({ push: true }), gateway: null, repository: files },
+      );
+    const news = await open('/news/', fromFiles);
+    assert.deepEqual([news.page.text, news.status], ['<div data-block="posts"></div>', 'published']);
+    assert.equal(files.commits.length, 0);
+  });
+
   test('a save sets up an empty database before it writes, and keeps what is there', async () => {
     const env = { CONTENT: d1() };
     const { db } = env.CONTENT;

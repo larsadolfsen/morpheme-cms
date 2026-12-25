@@ -61,6 +61,14 @@ export type MenuEntry = { id: string; name: string; items: number; archived: boo
 export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
   content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
 
+export type OpenedPage = {
+  page: Record<string, any> | null;
+  rows?: Record<string, any>[];
+  status?: 'draft' | 'scheduled' | 'changed' | 'published';
+};
+
+export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });
+
 const isContent = (path: string) => isPageFilePath(path) || path === config.colors || path === FOOTER;
 
 const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);

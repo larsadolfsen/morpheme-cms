@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import type { RepoFile, Viewer } from '../data/save/github';
 import { type Part, collectionOf } from '../../schema';
 import { companyParts, blockParts, seoParts, appearance, partScreens, collectionsFor, isOwnList } from '../data/settings/site';
@@ -63,6 +64,8 @@ import Screen from './Screen';
 import { t } from '../../i18n';
 import { EmptyNote } from '../../ui';
 
+const PageEditor = lazy(() => import('../page-editor/PageEditor'));
+
 function partAt(route: string, files: RepoFile[]): Part | null {
   const [, companyId, ownId, ...more] = route.split('/');
   const company = route.startsWith('company/') && !more.length && companyParts.find((p) => p.id === companyId);
@@ -90,6 +93,12 @@ type PageProps = { route: string; files: RepoFile[]; env: Env; user: Viewer | nu
 
 export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) {
   if (!route) return <Start builtAt={builtAt} files={files} env={env} />;
+  if (route.startsWith('page-editor/'))
+    return (
+      <Suspense fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
+        <PageEditor key={route} url={route.slice('page-editor'.length)} files={files} />
+      </Suspense>
+    );
   if (route === 'shortcuts') return <ShortcutsPage />;
   if (route === 'account') return <Account user={user} files={files} onLogout={onLogout} />;
   if (route === 'notifications')
