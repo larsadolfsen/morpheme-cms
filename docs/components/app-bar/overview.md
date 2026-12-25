@@ -31,6 +31,10 @@ In the CMS you see the header as **Header**. Each of its rows is Material 3's ap
 
 Each app bar in a header picks its own variant. You can start a header from a ready-made one for each variant and change what you like.
 
+- **Small:** one app bar with the Site title block and the main menu as a Tabs block
+- **Medium and large flexible:** the Site title block, and the Tabs block in a second small app bar
+- **Search:** the Site title block with its logo only, a Search block in the center, and the Tabs block in a second small app bar
+
 ## When to use an app bar
 
 1. Use an app bar for the header that every page starts with

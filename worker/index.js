@@ -27,13 +27,13 @@ import { handleStatus } from './service-status.js';
 import { handleR2 } from './r2-status.js';
 import { publishScheduled, SCHEDULED_LIST } from './publish.js';
 import { handleAutosave, sweepAutosaves } from './autosave.js';
-import { commitFiles, readFiles } from './github.js';
 import { handlePush, notifyAll, waitForBuilds } from './push.js';
 import { dailyCheck, handleCms, watchUpdate } from './cms-update.js';
 import { postRelease } from './release-post.js';
 
 const STAGING = /\.workers\.dev$/i;
 const EACH_MINUTE = '* * * * *';
+const APP_TIMEOUT_MS = 30_000;
 
 const appsState = readAppsFile(JSON.stringify(apps));
 const active = activeOf(appsState);
@@ -43,30 +43,53 @@ const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).fi
 const appHosts = siteWorker.appHosts ?? {};
 const appSecrets = Object.fromEntries(Object.entries(siteWorker.appSecrets ?? {}).filter(([id]) => appsState.installed.includes(id)));
 const grantOf = (env, app) => ({ hosts: appHosts[app], ...secretsOf(env, app, appSecrets[app], appMcp[app]) });
-const tools = (app, ctx) => ({
-  mayEdit,
-  json,
-  github: {
-    read: async (env, paths, as) => readFiles(env, paths, ctx, as && (await signedIn(as))),
-    commit: async (env, head, headline, files, as) => commitFiles(env, head, headline, files, ctx, as && (await signedIn(as))),
-  },
-  mcp: { call: (env, tool, args) => api.mcp(app, appMcp[app]?.server, args, () => callTool(env, app, appMcp[app], tool, args)) },
-  notify: (env, n) => notifyAll(env, { ...n, type: `${app}/${n.type}` }, appTexts[app]),
+const appFailed = (app, operation, error) =>
+  console.error(JSON.stringify({ app, operation, result: 'failed', error: String(error?.stack ?? error) }));
+
+const contextOf = (app, env, ctx, request) => ({
+  mayEdit: async () => (request ? mayEdit(request).catch(() => false) : false),
+  waitUntil: (work) => ctx.waitUntil(Promise.resolve(work).catch((error) => appFailed(app, 'waitUntil', error))),
+  mcp: { call: (tool, args) => api.mcp(app, appMcp[app]?.server, args, () => callTool(env, app, appMcp[app], tool, args)) },
+  notify: (message) => notifyAll(env, { ...message, type: `${app}/${message.type}` }, appTexts[app]),
 });
 
-async function signedIn(request) {
-  const signIn = await access(request);
-  if (!signIn?.push) throw new Error('Only someone who can save the site can save.');
-  return signIn.token;
+async function runApp(app, env, work) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`The app took more than ${APP_TIMEOUT_MS} ms.`)), APP_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([api.runAs(app, grantOf(env, app), work), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function withoutSignIn(request) {
+  const headers = new Headers(request.headers);
+  headers.delete('cookie');
+  headers.delete('authorization');
+  return new Request(request, { headers });
+}
+
+async function fetchApp(id, request, env, ctx) {
+  try {
+    const context = contextOf(id, env, ctx, request);
+    const response = await runApp(id, env, () => installed[id].fetch(withoutSignIn(request), context));
+    if (!(response instanceof Response)) throw new TypeError('fetch returned no Response.');
+    const answer = new Response(response.body, response);
+    answer.headers.delete('set-cookie');
+    return answer;
+  } catch (error) {
+    appFailed(id, 'fetch', error);
+    return json({ error: 'app failed' }, 500);
+  }
 }
 
 function appAnswer(request, url, env, ctx) {
   const id = /^\/api\/([\w-]+)(?:\/|$)/.exec(url.pathname)?.[1];
   if (!id || !(id in appWorkers)) return undefined;
-  const app = installed[id];
-  return app?.fetch
-    ? api.runAs(id, grantOf(env, id), () => app.fetch(request, env, ctx, tools(id, ctx)))
-    : json({ error: 'not installed' }, 404);
+  return installed[id]?.fetch ? fetchApp(id, request, env, ctx) : json({ error: 'not installed' }, 404);
 }
 
 const shownAt = (pages) => ({ [pages.front]: '/', [pages.blog]: '/blog/' });
@@ -195,7 +218,9 @@ export default {
         forgetProviderKeys(env, appMedia),
         forgetAppSecrets(env, appsState.installed),
         ...Object.entries(installed).map(
-          ([id, app]) => app.scheduled && api.runAs(id, grantOf(env, id), () => app.scheduled(env, ctx, tools(id, ctx))),
+          ([id, app]) =>
+            app.scheduled &&
+            runApp(id, env, () => app.scheduled(contextOf(id, env, ctx))).catch((error) => appFailed(id, 'scheduled', error)),
         ),
       ]),
     );
