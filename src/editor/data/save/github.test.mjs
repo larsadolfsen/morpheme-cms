@@ -18,6 +18,7 @@ describe('the editor saves pages of the database through /api/content and everyt
   let handleContent;
   let gateway;
   const gitCommits = [];
+  let gitFails = false;
   const realFetch = globalThis.fetch;
 
   before(async () => {
@@ -38,7 +39,7 @@ describe('the editor saves pages of the database through /api/content and everyt
             b.onLoad({ filter: /.*/, namespace: 'stub' }, (args) => ({
               contents:
                 args.path === '@site/config'
-                  ? "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, colors: 'src/data/colors.json' };"
+                  ? "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, colors: 'src/data/colors.json', cookieList: 'src/data/cookie-list' };"
                   : "const any = new Proxy(function () { return 'text'; }, { get: () => any, apply: () => 'text' }); export const t = any;",
               loader: 'js',
             }));
@@ -67,6 +68,7 @@ describe('the editor saves pages of the database through /api/content and everyt
       if (route === 'files')
         return json({ commit: 'c1', tree: OID(1), folders: (body.folders ?? []).map(() => []), paths: (body.paths ?? []).map(() => null) });
       if (route === 'commit') {
+        if (gitFails) return new Response('{}', { status: 409 });
         gitCommits.push(body);
         return json({
           commit: 'c2',
@@ -122,6 +124,35 @@ describe('the editor saves pages of the database through /api/content and everyt
     const saved = await github.commit('Colors', [{ path: 'src/data/colors.json', content, oid: null }]);
     const [file] = await github.loadFiles(['src/data/colors.json']);
     assert.equal(file.oid, saved.blobs[file.path]);
+    assert.equal(gitCommits.length, before);
+  });
+
+  test('a cookie is saved in the database and its folder no longer reads git', async () => {
+    const before = gitCommits.length;
+    const path = 'src/data/cookie-list/ga.json';
+    const saved = await github.commit('Cookie', [{ path, content: '{ "name": "_ga", "provider": "Google" }', oid: null }]);
+    const [file] = await github.loadFiles([path]);
+    assert.equal(file.oid, saved.blobs[path]);
+    assert.match(file.text, /_ga/);
+    const renamed = await github.commit('Rename', [{ path, content: file.text.replace('_ga', '_gid'), oid: file.oid }]);
+    const { versions } = await github.versionsOf(path);
+    assert.equal(versions.length, 2);
+    assert.equal(await github.versionText(versions[1], path), file.text);
+
+    gitFails = true;
+    await assert.rejects(
+      github.commit('Uninstall', [
+        { path: 'src/data/apps.json', content: '{}', oid: OID(9) },
+        { path, content: null, oid: renamed.blobs[path] },
+      ]),
+    );
+    gitFails = false;
+    assert.equal((await github.loadFiles([path])).length, 1);
+
+    await github.commit('Remove', [{ path, content: null, oid: renamed.blobs[path] }]);
+    assert.deepEqual(await github.loadFiles([path]), []);
+    const [deleted] = await github.deletedFiles('src/data/cookie-list');
+    assert.deepEqual([deleted.path, deleted.text], [path, file.text.replace('_ga', '_gid')]);
     assert.equal(gitCommits.length, before);
   });
 

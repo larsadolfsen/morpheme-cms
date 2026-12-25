@@ -11,6 +11,9 @@ import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
 import { blockRows, bodyOf, entriesWithRows, headerRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
 import { headerFromFiles } from '@morphemecms/cms/lib/storage/headerDocuments.mjs';
 import { headerLayout, mainMenuId, navItems } from './header.mjs';
+import { cookieItem, cookieList } from './cookieList';
+import { COOKIE_LIST, cookieFields } from '@morphemecms/cms/lib/storage/cookieList.mjs';
+import type { CookieItem } from '@morphemecms/cms/src/standard/site';
 import { idOf } from '@morphemecms/cms/lib/storage/githubProvider.mjs';
 import { lookupBy, referencesIn } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
@@ -59,6 +62,15 @@ export const footerText = (): Promise<string> =>
     const held = found?.value;
     if (held?.text === undefined) return footer.text ?? '';
     return bodyOf(held, await blockRows(lookupBy(database, VISITOR), [held]));
+  });
+
+export const cookieItems = (): Promise<CookieItem[]> =>
+  once('cookies', async () => {
+    readTags(COOKIE_LIST);
+    const found = (await database?.get(VISITOR, { id: COOKIE_LIST })) as GatewayResult | undefined;
+    if (found && !found.ok) throw new Error(found.error.message);
+    const entries: Record<string, unknown>[] | undefined = found?.value?.itemListElement;
+    return entries ? entries.map((entry) => cookieItem(cookieFields(entry))) : cookieList;
   });
 
 const dataFiles = bundledGateway(

@@ -1,6 +1,6 @@
 import { config } from '@site/config';
 import { blobId } from '../../../../lib/git.mjs';
-import { FOOTER, isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
+import { FOOTER, isJsonIn, isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
 import type { SiteMenus } from '../../../standard/site';
 
@@ -63,7 +63,10 @@ export type MenuEntry = { id: string; name: string; items: number; archived: boo
 export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
   content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
 
-const isContent = (path: string) => isPageFilePath(path) || path === config.colors || path === FOOTER;
+export const inCookieList = (path: string) => isJsonIn(path, config.cookieList);
+
+const isContent = (path: string) =>
+  isPageFilePath(path) || path === config.colors || path === FOOTER || (hasDatabase() && inCookieList(path));
 
 const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);
 
@@ -141,14 +144,17 @@ export async function loadFolders<K extends string>(
   at?: Head,
 ): Promise<{ folders: Record<K, RepoFile[]>; commit: string }> {
   const keys = Object.keys(folders) as K[];
-  const [listed, pages] = await Promise.all([
+  const [listed, held] = await Promise.all([
     listFiles({ tree: at?.tree, folders: keys.map((k) => folders[k]), depth }),
-    hasDatabase() ? content<{ files: Page[] }>('list', {}).then((answer) => answer.files) : [],
+    hasDatabase() ? content<{ files: Page[]; token: string }>('list', {}) : { files: [] as Page[], token: '' },
   ]);
+  const pages = held.files;
   rememberTexts(pages);
-  const files = await withTexts(listed.folders.flat());
+  database = held.token !== '';
+  const inGit = listed.folders.map((folder) => folder.filter((f) => !(database && inCookieList(f.path))));
+  const files = await withTexts(inGit.flat());
   const byPath = new Map(files.map((f) => [f.path, f]));
-  const fromGit = keys.map((k, i) => listed.folders[i].map((f) => byPath.get(f.path)!));
+  const fromGit = keys.map((k, i) => inGit[i].map((f) => byPath.get(f.path)!));
   const merged = keys.map((k, i) => {
     const here = pages.filter((p) => inFolder(p.path, folders[k]));
     return [...fromGit[i].filter((f) => !here.some((p) => p.path === f.path)), ...here.map(({ path, oid, text }) => ({ path, oid, text }))];
@@ -161,7 +167,7 @@ export async function loadFolders<K extends string>(
 
 export async function loadFiles(paths: string[], tree?: string): Promise<RepoFile[]> {
   const pages = !tree && hasDatabase() ? await pagesAt(paths) : [];
-  const rest = paths.filter((p) => !pages.some((f) => f.path === p));
+  const rest = paths.filter((p) => !pages.some((f) => f.path === p) && !(!tree && database && inCookieList(p)));
   const listed: { paths: (Listed | null)[] } = rest.length ? await listFiles({ tree, paths: rest }) : { paths: [] };
   const found = await withTexts(listed.paths.filter((f): f is Listed => !!f));
   return paths.flatMap((p) => {
@@ -249,12 +255,16 @@ export type Saved = { commit: string; blobs: Record<string, string> };
 
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
   const held = changes.filter((c) => isContent(c.path) && (c.content === null || typeof c.content === 'string'));
-  const answer = held.length
-    ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {
-        message,
-        changes: held.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
-      })
-    : { saved: {}, git: [], commit: '' };
+  type Answer = { saved: Record<string, string>; git: string[]; commit?: string };
+  const save = async (list: Change[]): Promise<Answer> =>
+    list.length
+      ? content<Answer>('save', {
+          message,
+          changes: list.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
+        })
+      : { saved: {}, git: [], commit: '' };
+  const removedCookie = (c: Change) => c.content === null && inCookieList(c.path);
+  const answer = await save(held.filter((c) => !removedCookie(c)));
   const toGit = changes.filter((c) => !held.includes(c) || answer.git.includes(c.path));
   const saved = toGit.length
     ? await api<Saved>('commit', {
@@ -266,6 +276,7 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
         })),
       })
     : { commit: '', blobs: {} };
+  await save(held.filter(removedCookie));
   const blobs = { ...saved.blobs, ...answer.saved };
   for (const c of changes) if (typeof c.content === 'string' && blobs[c.path]) known.set(blobs[c.path], c.content);
   return { commit: saved.commit || answer.commit || '', blobs };
@@ -296,7 +307,7 @@ const versionOf = (n: HistoryNode): Version => ({
 });
 
 export async function versionsOf(path: string, after?: string): Promise<{ versions: Version[]; more: string | null }> {
-  if (!after && isPageFilePath(path) && hasDatabase()) {
+  if (!after && (isPageFilePath(path) || inCookieList(path)) && hasDatabase()) {
     const { revisions } = await content<{ revisions: { id: string; at: string; by: string }[] }>('history', { path });
     if (revisions.length) return { versions: revisions.map((r) => ({ commit: r.id, tree: '', at: new Date(r.at), by: r.by })), more: null };
   }
@@ -340,9 +351,9 @@ async function foldersAt(at: { root: string; path: string }[]): Promise<({ oid: 
 
 export async function deletedFiles(folder: string, options: { last?: number; text?: boolean } = {}): Promise<DeletedFile[]> {
   const [fromGit, archived] = await Promise.all([
-    gitDeletedFiles(folder, options),
+    database && folder === config.cookieList ? [] : gitDeletedFiles(folder, options),
     hasDatabase()
-      ? content<{ archived: Page[] }>('list', {}).then((answer) => answer.archived.filter((p) => inFolder(p.path, folder)))
+      ? content<{ archived: Page[] }>('list', { deleted: folder }).then((answer) => answer.archived.filter((p) => inFolder(p.path, folder)))
       : [],
   ]);
   const fromDatabase = archived.map((p) => ({

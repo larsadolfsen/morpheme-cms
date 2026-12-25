@@ -5,7 +5,7 @@ import shared from './shared';
 import { rowsOf, type CookiesTexts, type CookiesView } from './view';
 
 export const load: Load<CookiesView> = async (_, { texts }) => ({
-  cookies: rowsOf(standard.cookies),
+  cookies: rowsOf(await standard.cookies()),
   texts: { ...shared.values, ...texts } as CookiesTexts,
   label: siteT.blocks.cookies.label,
 });

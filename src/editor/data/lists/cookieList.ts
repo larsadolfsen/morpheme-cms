@@ -1,5 +1,5 @@
 import { config } from '@site/config';
-import type { Change, RepoFile } from '../save/github';
+import { inCookieList, type Change, type RepoFile } from '../save/github';
 import { slugify } from '../../../schema';
 import { categoryOf, type CookieCategory } from '../../../../lib/cookieCategories.mjs';
 import type { AppCookie } from '../../../store';
@@ -14,8 +14,6 @@ export type CookieEntry = {
   new?: boolean;
   scanned?: boolean;
 };
-
-export const inCookieList = (path: string) => path.startsWith(`${config.cookieList}/`) && path.endsWith('.json');
 
 function entryOf(file: RepoFile): Partial<CookieEntry> {
   try {

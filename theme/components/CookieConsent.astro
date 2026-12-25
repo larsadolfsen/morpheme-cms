@@ -11,7 +11,7 @@
 // "Cookie banner"); "Read more" goes to the cookie policy ("Default pages", cookiesHref in packages/editor/site/standardPages.ts).
 // Its `enabled` is read by Base.astro: switched off, neither the banner nor this script (and so no
 // Google tag) is on the site.
-import type { CookieCategory } from '@morphemecms/cms/lib/cookieCategories.mjs';
+import { isConsentCategory, type CookieCategory } from '@morphemecms/cms/lib/cookieCategories.mjs';
 import { buttonClass } from '@theme/ui/Button';
 import Checkbox from '@theme/ui/Checkbox';
 import { dialogClass } from '@theme/ui/Dialog';
@@ -19,8 +19,10 @@ import cookies from '@data/cookies.json';
 import { cookiesHref } from '@morphemecms/cms/site/standardPages';
 import { consentCategories } from '../../site/consent';
 import { siteT } from '@morphemecms/cms/src/i18n';
+import { cookieItems } from '../../site/content';
 
-const more = await cookiesHref();
+const [items, more] = await Promise.all([cookieItems(), cookiesHref()]);
+const listed = JSON.stringify(items.filter((c) => isConsentCategory(c.category)).map((c) => [c.name, c.category]));
 // Each category with its name and what it is for.
 const category = (id: CookieCategory) => ({ id, label: cookies[id], text: cookies[`${id}Text`] });
 const choices = consentCategories.map(category);
@@ -29,6 +31,7 @@ const necessary = category('necessary');
 
 <div
   id="cookie-consent"
+  data-cookies={listed}
   role="region"
   aria-label={siteT.theme.cookies}
   hidden
