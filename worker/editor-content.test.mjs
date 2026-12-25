@@ -362,6 +362,11 @@ describe('/api/content', () => {
     const stale = await ask('save', { changes: [{ path: file.path, content: 'x', oid: file.oid }] });
     assert.equal(stale.status, 409);
     assert.deepEqual(await stale.json(), { conflict: 'changed' });
+    const path = file.path;
+    await ask('save', { changes: [{ path, content: null, oid: answer.saved[path] }] });
+    const [gone] = (await (await ask('list', {})).json()).archived;
+    await ask('save', { changes: [{ path, content: gone.text, oid: null, id: gone.id }] });
+    assert.deepEqual((await (await ask('list', {})).json()).archived, []);
   });
 
   test('a path the database does not hold, and a new page it cannot hold, are left to git', async () => {

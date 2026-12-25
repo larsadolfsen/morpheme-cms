@@ -46,7 +46,7 @@ const api = <T>(path: string, body?: unknown) => request<T>('/api/github/', path
 
 const content = <T>(path: string, body?: unknown) => request<T>('/api/content/', path, body);
 
-type Page = RepoFile & { at: string };
+type Page = RepoFile & { at: string; id?: string };
 
 export type HeaderEntry = { id: string; name: string; default: boolean; archived: boolean; usedOn: string[] };
 
@@ -258,7 +258,7 @@ async function gitSavedAt(paths: string[]): Promise<Record<string, Date>> {
   );
 }
 
-export type Change = { path: string; content: string | Uint8Array | null; oid: string | null };
+export type Change = { path: string; content: string | Uint8Array | null; oid: string | null; id?: string };
 
 export type Saved = { commit: string; blobs: Record<string, string> };
 
@@ -269,7 +269,7 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
     list.length
       ? content<Answer>('save', {
           message,
-          changes: list.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
+          changes: list.map(({ path, content: text, oid, id }) => ({ path, content: text, oid, id })),
         })
       : { saved: {}, git: [], commit: '' };
   const removedCookie = (c: Change) => c.content === null && inCookieList(c.path);
@@ -345,7 +345,7 @@ export async function versionText(version: Version, path: string): Promise<strin
   return file ? file.text : null;
 }
 
-export type DeletedFile = { path: string; oid: string; text: string; at: Date; by: string };
+export type DeletedFile = { path: string; oid: string; text: string; at: Date; by: string; id?: string };
 
 type Entry = { name: string; oid: string; type: string; binary: boolean };
 
@@ -371,6 +371,7 @@ export async function deletedFiles(folder: string, options: { last?: number; tex
     text: options.text === false ? '' : p.text,
     at: new Date(p.at),
     by: '',
+    id: p.id,
   }));
   return [...fromDatabase, ...fromGit].sort((a, b) => b.at.getTime() - a.at.getTime());
 }
