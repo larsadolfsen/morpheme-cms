@@ -102,7 +102,7 @@ The same menu can show differently in two places, so these settings are on the b
 | `source` | Block | Reference | No | The menu to show, like `{ "@id": "k7d2" }` |
 | `nesting` | Navigation sidebar block | Text | No | `DrillDown` or `FoldOut`. Without it, `DrillDown`. See [Nesting and tabs](overview.md#nesting-and-tabs) |
 | `tabs` | Navigation sidebar block | Text | No | `Rail`: the top-level items show as tabs at the top of the rail, with each one's `hasPart` as the list below. Without it, there are no tabs. See [Nesting and tabs](overview.md#nesting-and-tabs) |
-| `side` | Navigation sidebar block | Text | No | `Leading` or `Trailing`: the edge the sidebar sits on, with its modal and its menu button. Without it, `Leading`. See [Expanded navigation rail](expanded.md#as-a-block) |
+| `side` | Navigation sidebar block | Text | No | `Leading` or `Trailing`: the edge the sidebar sits on, with its modal and its menu button. Without it, `Leading`. In an app bar's left or right area, the area sets the edge instead. See [Expanded navigation rail](expanded.md#as-a-block) |
 | `breakpoints` | Navigation sidebar block | Object | No | The changes from a breakpoint upward. A change can set `nesting` and `tabs`. Compact is the base |
 
 A navigation sidebar block whose menu opens from the trailing side:
