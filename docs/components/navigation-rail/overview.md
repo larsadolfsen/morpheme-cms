@@ -28,7 +28,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | None | A column at the side of the screen |
-| Menu button | None | Expands the rail |
+| Menu button | None | Expands the rail. It shows `menu` while the rail is collapsed, and `menu_open` while it's expanded, mirrored where needed to point to the side the rail closes to |
 | Destination icon | `icon` | The icon, shown in the collapsed rail |
 | Destination label | `name`, or the page's name from `about` | The label |
 | Sub-pages | `hasPart` | A level of its own, with a back arrow and the item's label |
