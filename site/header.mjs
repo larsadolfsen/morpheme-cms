@@ -1,3 +1,4 @@
+import { BLOCK_LINE, splitBlocks } from '../lib/blocks.mjs';
 import { BREAKPOINTS } from '../lib/breakpoints.mjs';
 
 /** @typedef {import('../lib/breakpoints.mjs').Breakpoint} Breakpoint */
@@ -70,13 +71,128 @@ export function headerBlocks(text) {
 /** @typedef {{ label: string, href: string }} NavLink */
 /** @typedef {NavLink & { children?: NavLink[] }} NavItem */
 
+const SIZES = /** @type {Breakpoint[]} */ (Object.keys(BREAKPOINTS));
+const PLACED = /data-block="(search|menutabs|buttons)"/;
+
+/** A header or app bar with the changes of its `breakpoints` up to the size at `index`. @param {Record<string, any>} doc @param {number} index */
+const at = (doc, index) => SIZES.slice(1, index + 1).reduce((state, size) => ({ ...state, ...doc.breakpoints?.[size] }), doc);
+
+/** @param {unknown} text */
+const blockIds = (text) => [...String(text ?? '').matchAll(BLOCK_LINE)].map((match) => match[1]);
+
+/** Whether the address `href` is the open page or the section it is in. @param {string | undefined} current @param {string} href */
+export const inSection = (current, href) => current === href || (href !== '/' && !!current?.startsWith(href));
+
 /**
- * The main menu's items (menu.json) as the header draws them: the sub-items in alphabetical order (Danish order: ae, oe and aa letters last).
- * @template {NavItem} T
- * @param {T[]} items
- * @returns {T[]}
+ * An area's drawn text in runs of lines: one for each block that has its own place in the header (`search`, `menutabs`, `buttons`),
+ * and one for everything between them.
+ * @param {string} text
+ * @returns {{ kind: string | undefined, text: string }[]}
  */
-export const sortedNav = (items) =>
-  items.map((item) =>
-    item.children ? { ...item, children: [...item.children].sort((a, b) => a.label.localeCompare(b.label, 'da')) } : item,
-  );
+function headerParts(text) {
+  /** @type {{ kind: string | undefined, text: string }[]} */
+  const parts = [];
+  for (const line of text.split('\n')) {
+    const kind = line.match(PLACED)?.[1];
+    const last = parts.at(-1);
+    if (last && (!line.trim() || last.kind === kind)) last.text += `\n${line}`;
+    else if (line.trim()) parts.push({ kind, text: line });
+  }
+  return parts;
+}
+
+/**
+ * The runs of equal values from the size at `start` to before the one at `end`. A run has `from` and `until` only where it
+ * starts or ends inside that range.
+ * @template T
+ * @param {T[]} values one for each size
+ */
+function runs(values, start = 0, end = SIZES.length) {
+  /** @type {{ start: number, end: number, value: T }[]} */
+  const found = [];
+  for (let i = start; i < end; i++) {
+    const last = found.at(-1);
+    if (last && JSON.stringify(last.value) === JSON.stringify(values[i])) last.end = i + 1;
+    else found.push({ start: i, end: i + 1, value: values[i] });
+  }
+  return found.map((run) => ({
+    start: run.start,
+    end: run.end,
+    from: run.start > start ? SIZES[run.start] : undefined,
+    until: run.end < end ? SIZES[run.end] : undefined,
+    value: run.value,
+  }));
+}
+
+/**
+ * The app bars a header draws. A bar is drawn once for all the sizes it stays the same at; inside it, each area and the menu
+ * button have one variant for each content they have (`from` and `until` say at which sizes). The menu button's text is the
+ * buttons it repeats in the drawer; it is left out from large upward where the Menu block shows the menu in the header.
+ * @param {Record<string, any>} header the WPHeader
+ * @param {Map<string, Record<string, any>>} rows its app bars by `@id`
+ * @param {(text: string) => string} drawn an area's text with its `::block{#id}` lines as the blocks' divs
+ */
+export function headerLayout(header, rows, drawn) {
+  const sizes = SIZES.map((_, index) => {
+    const state = at(header, index);
+    const bars = blockIds(state.text)
+      .map((id) => rows.get(id))
+      .filter((bar) => String(bar?.componentType).endsWith('AppBar'))
+      .map((bar) => {
+        const each = at(/** @type {Record<string, any>} */ (bar), index);
+        const [leading, center, trailing] = [each.leading, each.center, each.trailing].map((text) => drawn(text ?? ''));
+        return { id: each['@id'], bar: each, areas: { leading, center, trailing } };
+      });
+    const lines = bars.flatMap(({ areas }) => Object.values(areas).flatMap((text) => text.split('\n')));
+    return {
+      header: state,
+      bars,
+      hasTabs: splitBlocks(lines.join('\n'), ['menutabs']).some((part) => part.type === 'menutabs'),
+      actions: [...new Set(lines.filter((line) => line.includes('data-block="buttons"')))].join('\n\n'),
+    };
+  });
+  const ids = [...new Set(sizes.flatMap(({ bars }) => bars.map((bar) => bar.id)))];
+  return ids.flatMap((id) => {
+    const each = sizes.map(({ bars }) => bars.find((bar) => bar.id === id));
+    const states = sizes.map(({ header: state, bars }, index) => {
+      const found = each[index];
+      if (!found) return null;
+      const order = bars.indexOf(found);
+      const { bar } = found;
+      const { componentType, scrollBehavior } = headerOf(bar);
+      const source = order === 0 ? state.source?.['@id'] : undefined;
+      return {
+        componentType,
+        scrollBehavior,
+        centerAlignment: bar.centerAlignment,
+        containerColor: bar.containerColor,
+        readingProgress: order === bars.length - 1 && state.readingProgress === true,
+        menu: source && { source, side: state.openFrom === 'Right' ? 'end' : 'start' },
+      };
+    });
+    return runs(states)
+      .filter((run) => run.value)
+      .map(({ start, end, from, until, value }) => {
+        const area = (name) =>
+          runs(
+            each.map((bar) => bar?.areas[name]),
+            start,
+            end,
+          ).flatMap((run) => (run.value ? [{ from: run.from, until: run.until, parts: headerParts(run.value) }] : []));
+        const menus = runs(
+          sizes.map(({ hasTabs, actions }, index) => (index >= SIZES.indexOf('large') && hasTabs ? null : actions)),
+          start,
+          end,
+        ).flatMap((run) => (run.value === null ? [] : [{ from: run.from, until: run.until, text: run.value }]));
+        return {
+          .../** @type {NonNullable<(typeof states)[number]>} */ (value),
+          from,
+          until,
+          menuVariants: value?.menu ? menus : [],
+          leading: area('leading'),
+          center: area('center'),
+          trailing: area('trailing'),
+        };
+      });
+  });
+}

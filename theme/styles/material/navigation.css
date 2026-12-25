@@ -1,4 +1,4 @@
-/* The Material theme's navigation and the rest of the site's header and menu (components/Header.astro, MobileMenu.tsx): the menu items (.md-nav-*), the open page in a menu,
+/* The Material theme's navigation and the rest of the site's header and menu (components/Header.astro, MobileMenu.tsx): the open page in a menu,
    the extended FAB at the bottom right, the site's menu in the navigation drawer (.md-drawer-*, the drawer rows and sub-items) and the action bar's order of buttons.
    Moved here from global.css with its rules unchanged and in their order; imported by global.css (never by base.css: a theme that imports only base.css
    must not get Material's values) before material/footer.css, as the rules were before the footer's. No rule left in global.css sets the same property on these parts at
@@ -6,89 +6,6 @@
 @layer fallback {
   /* The Material theme's own parts (components/Header.astro, MobileMenu.tsx, Footer.astro). */
 
-  /* The top app bar (its variables above, Header.astro): 64px high, above the cookie banner, so its menus are too. */
-  /* The menu's items: a label in medium weight, a state layer, the open page in an active indicator (the secondary
-   container). 40px high, and 48px to touch. */
-  .mo-header__nav-item,
-  .mo-header__nav-toggle {
-    position: relative;
-  }
-  .mo-header__nav-item::after {
-    content: '';
-    position: absolute;
-    inset: -0.25rem 0;
-  }
-  .mo-header__nav-toggle::after {
-    content: '';
-    position: absolute;
-    inset: -0.25rem -0.125rem -0.25rem -0.5rem;
-  }
-  .mo-header__nav-item {
-    display: inline-flex;
-    min-height: 2.5rem;
-    align-items: center;
-    gap: 0.25rem;
-    border-radius: var(--mo-sys-shape-corner-full);
-    padding: 0 1rem;
-    white-space: nowrap;
-    color: var(--mo-sys-color-on-surface-variant);
-    font-size: var(--mo-sys-typescale-label-large-size);
-    line-height: var(--mo-sys-typescale-label-large-line-height);
-    font-weight: var(--mo-sys-typescale-label-large-weight);
-    letter-spacing: var(--mo-sys-typescale-label-large-tracking);
-    transition:
-      background-color var(--mo-sys-motion-spring-default-effects),
-      color var(--mo-sys-motion-spring-default-effects);
-  }
-  .mo-header__nav-item:hover {
-    background: var(--mo-sys-state-hover-state-layer-color);
-    color: var(--mo-sys-color-on-surface);
-  }
-  .mo-header__nav-item:focus-visible,
-  .mo-header__nav-item:active {
-    background: var(--mo-sys-state-pressed-state-layer-color);
-    color: var(--mo-sys-color-on-surface);
-  }
-  /* An item with sub-pages: its label, then the button that opens them. */
-  :where(.mo-header__nav-item).mo-has-children {
-    padding-right: 0.25rem;
-  }
-  .mo-header__nav-toggle {
-    display: grid;
-    width: 2rem;
-    height: 2.5rem;
-    place-items: center;
-    border-radius: var(--mo-sys-shape-corner-full);
-    color: var(--mo-sys-color-on-surface-variant);
-    transition:
-      background-color var(--mo-sys-motion-spring-default-effects),
-      color var(--mo-sys-motion-spring-default-effects);
-  }
-  .mo-header__nav-toggle:hover {
-    background: var(--mo-sys-state-hover-state-layer-color);
-    color: var(--mo-sys-color-on-surface);
-  }
-  .mo-header__nav-toggle:focus-visible,
-  .mo-header__nav-toggle:active {
-    background: var(--mo-sys-state-pressed-state-layer-color);
-    color: var(--mo-sys-color-on-surface);
-  }
-  /* M3's "Active (main menu reveals submenu)": the item whose menu is open keeps the state layer (menus Specs, States, 6). */
-  .mo-header__nav-toggle[aria-expanded='true'] {
-    background: var(--mo-sys-state-hover-state-layer-color);
-    color: var(--mo-sys-color-on-surface);
-  }
-  .mo-header__nav-toggle > svg {
-    transition: transform var(--mo-sys-motion-spring-fast-spatial);
-  }
-  .mo-header__nav-toggle[aria-expanded='true'] > svg {
-    transform: rotate(180deg);
-  }
-  .mo-header__nav-item[aria-current='page'],
-  li:has(.mo-menu__item[aria-current='page']) > .mo-header__nav-item {
-    background: var(--mo-sys-color-surface-container-high);
-    color: var(--mo-sys-color-on-surface);
-  }
   /* A menu (its variables above): a state layer with focus from the keyboard (the ripple when pressed), and the open page
    in the menu's selected container also when pointed at (the same tokens as the Menu component). */
   .mo-menu__item:focus-visible {

@@ -1,39 +1,7 @@
-/* The site's logo and post list (Logo.astro, MobileMenu.tsx, the post list).
+/* The post list.
    Moved here from components.css with its rules unchanged and in their order; imported by base.css where components.css was, in the same layers
    (docs/superpowers/plans/2026-11-16-css-split.md). */
 @layer components {
-  /* The logo (Logo.astro, MobileMenu.tsx): the mark in its tile, the name and the role. */
-  .mo-logo__tile {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    border-radius: var(--mo-comp-theme-logo-tile-radius);
-    background: var(--mo-comp-theme-logo-tile);
-    padding: var(--mo-comp-theme-logo-tile-padding);
-  }
-  .mo-logo__mark {
-    width: calc(2.25rem * var(--mo-comp-theme-logo-mark-scale));
-    height: calc(2.5rem * var(--mo-comp-theme-logo-mark-scale));
-    background-color: var(--mo-comp-theme-logo-mark, var(--mo-sys-color-primary));
-  }
-  :where(.mo-logo__mark).mo-is-small {
-    width: calc(1.75rem * var(--mo-comp-theme-logo-mark-scale));
-    height: calc(2rem * var(--mo-comp-theme-logo-mark-scale));
-  }
-  .mo-logo__name {
-    font-size: var(--mo-sys-typescale-title-medium-size);
-    line-height: var(--mo-sys-typescale-title-medium-line-height);
-    font-weight: var(--mo-sys-typescale-title-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
-  }
-  .mo-logo__role {
-    display: var(--mo-comp-theme-logo-role-display);
-  }
-  @media (width >= 37.5rem) {
-    .mo-logo__role {
-      display: var(--mo-comp-theme-logo-role-display-large);
-    }
-  }
   .mo-post-list.mo-list > li {
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-sys-color-outline-variant));
   }
@@ -70,20 +38,9 @@
   }
 }
 
-/* The logo's layout (Logo.astro): the tile and the text in a row, the name and the role. In @layer utilities, where the utility classes they
-   replace sat. */
 @layer utilities {
-  .mo-logo {
-    --mo-comp-row-gap: 0.625rem;
-  }
   /* The mark in the accent colour, when the caller gives no other. */
   .mo-logo-mark-primary {
     background-color: var(--mo-sys-color-primary);
-  }
-  .mo-logo__name {
-    display: block;
-  }
-  .mo-logo__role {
-    color: var(--mo-sys-color-on-surface-variant);
   }
 }

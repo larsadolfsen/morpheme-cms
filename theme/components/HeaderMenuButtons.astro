@@ -1,0 +1,24 @@
+---
+import MobileMenu from '@theme/components/MobileMenu.tsx';
+import RichText from '@theme/components/RichText.astro';
+import type { ComponentProps } from 'react';
+
+interface Props {
+  buttons: { actions: string; idPrefix: string; wrap?: Record<string, unknown> }[];
+  menu: Omit<ComponentProps<typeof MobileMenu>, 'idPrefix' | 'children'>;
+}
+const { buttons, menu } = Astro.props;
+---
+
+{buttons.map(({ actions, idPrefix, wrap }) => {
+  const Variant = wrap ? 'div' : Fragment;
+  return (
+    <Variant {...wrap}>
+      <div data-editor="header-menu">
+        <MobileMenu client:interact {...menu} idPrefix={idPrefix}>
+          {actions && <RichText html={actions} />}
+        </MobileMenu>
+      </div>
+    </Variant>
+  );
+})}

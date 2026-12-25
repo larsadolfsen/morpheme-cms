@@ -15,7 +15,7 @@ import { standardPaths, type StandardPageView } from '@morphemecms/cms/site/stan
 import { siteT } from '@morphemecms/cms/src/i18n';
 
 type Props = StandardPageView;
-const { heading, intro, sections } = Astro.props;
+const { page, heading, intro, sections } = Astro.props;
 // The front page is at / and the blog page at /blog/ (their own addresses send on there); the 404 page is not a page to go to.
 const own = [standardPaths.front, standardPaths.blog, standardPaths.notFound];
 const pages = (await getPages({ previews: false })).filter((p) => !own.includes(p.data.path));
@@ -31,7 +31,7 @@ const index: [string, string][] = [
 const spaceOf = (i: number) => (i === 0 ? 'mo-space-near' : space(i));
 ---
 
-<Base title={siteT.theme.notFound} noindex>
+<Base title={siteT.theme.notFound} noindex header={page.data.header}>
   <PageHeader title={heading} intro={intro} />
 
   <Container as="div" class="mo-page__body">

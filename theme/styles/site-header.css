@@ -1,60 +1,18 @@
 @layer utilities {
-  .mo-app-bar__leading > .mo-header__title {
-    margin-inline-start: var(--mo-ref-space-50);
+  .mo-header :is(.mo-app-bar__leading, .mo-app-bar__center, [data-part]) > .mo-is-in-text {
+    margin-block: 0;
   }
-  .mo-app-bar__leading > .mo-header__title:first-child {
+  .mo-header :is(.mo-app-bar__leading, .mo-app-bar__center, [data-part]) > :is(.mo-is-in-text, .mo-placed-block) {
+    min-width: 0;
+  }
+  .mo-header .mo-app-bar__leading .mo-app-bar__headline {
     margin-inline-start: var(--mo-ref-space-150);
   }
-  .mo-header__nav {
-    display: none;
-    flex-shrink: 0;
+  .mo-header .mo-app-bar__leading:has([data-editor='header-menu']) .mo-app-bar__headline {
+    margin-inline-start: var(--mo-ref-space-50);
   }
-  .mo-header__list {
-    --mo-comp-row-gap: 0.25rem;
-  }
-  .mo-header__item {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  /* The menu that opens under an item (m3.material.io/components/menus), on hover and with the button before it. The last two open towards the start. */
-  .mo-header__submenu {
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline-start: 0;
-    visibility: hidden;
-    padding-block-start: 0.25rem;
-    opacity: 0;
-    /* Enter and exit, as the Menu's popovers (ui/menus.css has the M3 quotes and the reasons): the fast springs both ways, a short fade, and along y from
-       its item without scale. visibility holds the menu on screen until its exit has ended; a leaving menu takes no input. */
-    pointer-events: none;
-    transition:
-      opacity var(--mo-sys-motion-spring-fast-effects),
-      transform var(--mo-sys-motion-spring-fast-spatial),
-      visibility var(--mo-sys-motion-spring-fast-spatial-duration);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .mo-header__submenu {
-      transform: translateY(-1rem);
-    }
-  }
-  .mo-header__submenu.mo-is-end {
-    inset-inline-start: auto;
-    inset-inline-end: 0;
-  }
-  @media (hover: hover) {
-    .mo-header__item:hover .mo-header__submenu {
-      visibility: visible;
-      opacity: 1;
-      pointer-events: auto;
-      transform: none;
-    }
-  }
-  .mo-header__item[data-open] .mo-header__submenu {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    transform: none;
+  .mo-header .mo-app-bar__center .mo-is-in-text > .mo-app-bar__headline {
+    padding-inline: var(--mo-ref-space-150);
   }
   .mo-header__search,
   .mo-header__cta {
@@ -67,21 +25,8 @@
     margin-inline: var(--mo-ref-space-50);
   }
   @media (width >= 75rem) {
-    .mo-header__title {
+    .mo-header .mo-app-bar__headline {
       flex-shrink: 0;
-      white-space: nowrap;
-    }
-    .mo-header__nav {
-      display: block;
-    }
-    .mo-header__menu {
-      display: none;
-    }
-    .mo-header[data-crowded] .mo-header__nav {
-      display: none;
-    }
-    .mo-header[data-crowded] .mo-header__menu {
-      display: block;
     }
   }
   /* The navigation drawer's head (MobileMenu.tsx): the mark, the name and the role; the sub-items that unfold; the phone in the actions. */
@@ -105,58 +50,59 @@
   }
 }
 
-/* A header with `breakpoints` (header.json, Header.astro) has one bar for each size that changes it, and only the one for the window's size shows: a bar is
-   hidden below its breakpoint (data-from) and from the next bar's (data-until). Hidden, it is not in the page's layout, its tab stops or its landmarks. */
 @layer utilities {
+  .mo-header [data-part] {
+    display: contents;
+  }
   @media (width < 37.5rem) {
-    .mo-header[data-from='medium'],
-    .mo-header[data-from='expanded'],
-    .mo-header[data-from='large'],
-    .mo-header[data-from='extraLarge'] {
+    :is(.mo-header, .mo-header [data-part])[data-from='medium'],
+    :is(.mo-header, .mo-header [data-part])[data-from='expanded'],
+    :is(.mo-header, .mo-header [data-part])[data-from='large'],
+    :is(.mo-header, .mo-header [data-part])[data-from='extraLarge'] {
       display: none;
     }
   }
   @media (width < 52.5rem) {
-    .mo-header[data-from='expanded'],
-    .mo-header[data-from='large'],
-    .mo-header[data-from='extraLarge'] {
+    :is(.mo-header, .mo-header [data-part])[data-from='expanded'],
+    :is(.mo-header, .mo-header [data-part])[data-from='large'],
+    :is(.mo-header, .mo-header [data-part])[data-from='extraLarge'] {
       display: none;
     }
   }
   @media (width < 75rem) {
-    .mo-header[data-from='large'],
-    .mo-header[data-from='extraLarge'] {
+    :is(.mo-header, .mo-header [data-part])[data-from='large'],
+    :is(.mo-header, .mo-header [data-part])[data-from='extraLarge'] {
       display: none;
     }
   }
   @media (width < 100rem) {
-    .mo-header[data-from='extraLarge'] {
+    :is(.mo-header, .mo-header [data-part])[data-from='extraLarge'] {
       display: none;
     }
   }
   @media (width >= 37.5rem) {
-    .mo-header[data-until='medium'] {
+    :is(.mo-header, .mo-header [data-part])[data-until='medium'] {
       display: none;
     }
   }
   @media (width >= 52.5rem) {
-    .mo-header[data-until='medium'],
-    .mo-header[data-until='expanded'] {
+    :is(.mo-header, .mo-header [data-part])[data-until='medium'],
+    :is(.mo-header, .mo-header [data-part])[data-until='expanded'] {
       display: none;
     }
   }
   @media (width >= 75rem) {
-    .mo-header[data-until='medium'],
-    .mo-header[data-until='expanded'],
-    .mo-header[data-until='large'] {
+    :is(.mo-header, .mo-header [data-part])[data-until='medium'],
+    :is(.mo-header, .mo-header [data-part])[data-until='expanded'],
+    :is(.mo-header, .mo-header [data-part])[data-until='large'] {
       display: none;
     }
   }
   @media (width >= 100rem) {
-    .mo-header[data-until='medium'],
-    .mo-header[data-until='expanded'],
-    .mo-header[data-until='large'],
-    .mo-header[data-until='extraLarge'] {
+    :is(.mo-header, .mo-header [data-part])[data-until='medium'],
+    :is(.mo-header, .mo-header [data-part])[data-until='expanded'],
+    :is(.mo-header, .mo-header [data-part])[data-until='large'],
+    :is(.mo-header, .mo-header [data-part])[data-until='extraLarge'] {
       display: none;
     }
   }

@@ -9,12 +9,12 @@ const PAGE = `<!doctype html><html><body>
     <div data-editor="header-menu"><button>Menu</button></div>
     <a href="/" class="title">Logo</a>
   </div>
-  <div class="mo-app-bar__center"><nav data-editor="header-nav"><ul>
-    <li data-nav-item><a href="/" class="mo-header__nav-item" aria-current="page">Forside</a></li>
-    <li data-nav-item><a href="/b/" class="mo-header__nav-item mo-has-children">Treatments</a>
-      <button data-nav-toggle aria-controls="menu-1" aria-label="Pages under Treatments"></button>
-      <div id="menu-1"><ul><li><a href="/b/a/">Arm</a></li></ul></div></li>
-  </ul></nav></div>
+  <div class="mo-app-bar__center"><div data-editor="header-nav"><nav><ul class="mo-tabs">
+    <li><a href="/" class="mo-tabs__tab" aria-current="page"><span class="mo-tabs__tab-label">Forside</span></a></li>
+    <li class="mo-row"><a href="/b/" class="mo-tabs__tab"><span class="mo-tabs__tab-label">Treatments</span></a>
+      <button popovertarget="x-1" aria-label="Pages under Treatments" style="anchor-name:--menu-x-1"></button>
+      <ul id="x-1" popover="auto" style="position-anchor:--menu-x-1"><li><a href="/b/a/" class="mo-menu__item"><span class="mo-menu__item-label">Arm</span></a></li></ul></li>
+  </ul></nav></div></div>
 </header><main></main></body></html>`;
 
 const THEME = {
@@ -25,7 +25,7 @@ const THEME = {
 
 const page = () => new JSDOM(PAGE).window.document;
 const part = (doc, name) => doc.querySelector(`[data-editor="${name}"]`);
-const labels = (el) => [...el.querySelectorAll(':scope > ul > li > a')].map((a) => a.textContent);
+const labels = (el) => [...el.querySelectorAll('.mo-tabs > li > a')].map((a) => a.textContent);
 
 const SAVED = {
   menu: {
@@ -47,7 +47,7 @@ test('headerDraft: the menu turned off is no items and no menu button', () => {
   assert.deepEqual(headerDraft(SAVED, withChange({ menu: { ...SAVED.menu, enabled: false } })), { nav: null });
 });
 
-test('headerDraft: the menu items with their sub-items A–Z', () => {
+test('headerDraft: the menu items with their sub-items in the menu’s order', () => {
   const items = [
     {
       label: 'About',
@@ -63,8 +63,8 @@ test('headerDraft: the menu items with their sub-items A–Z', () => {
       label: 'About',
       href: '/about/',
       children: [
-        { label: 'Arm', href: '/a/' },
         { label: 'Zone', href: '/z/' },
+        { label: 'Arm', href: '/a/' },
       ],
     },
   ]);
@@ -100,15 +100,16 @@ test('swapHeader: the menu items drawn again, with and without sub-items', () =>
   swapHeader(doc, { nav }, THEME);
   const el = part(doc, 'header-nav');
   assert.deepEqual(labels(el), ['Contact', 'About', 'Home']);
-  const [contact, about, home] = el.querySelectorAll(':scope > ul > li');
-  assert.equal(contact.querySelector('[data-nav-toggle]'), null);
+  const [contact, about, home] = el.querySelectorAll('.mo-tabs > li');
+  assert.equal(contact.querySelector('[popovertarget]'), null);
   assert.equal(contact.querySelector('a').hasAttribute('aria-current'), false);
   assert.equal(home.querySelector('a').getAttribute('aria-current'), 'page');
-  const toggle = about.querySelector('[data-nav-toggle]');
-  assert.equal(toggle.getAttribute('aria-controls'), 'menu-1');
+  const toggle = about.querySelector('[popovertarget]');
+  assert.equal(toggle.getAttribute('popovertarget'), 'header-nav-0-1');
+  assert.equal(toggle.getAttribute('style'), 'anchor-name:--menu-header-nav-0-1');
   assert.equal(toggle.getAttribute('aria-label'), 'Pages under About');
   assert.deepEqual(
-    [...about.querySelectorAll('#menu-1 a')].map((a) => [a.textContent, a.getAttribute('href')]),
+    [...about.querySelectorAll('#header-nav-0-1 a')].map((a) => [a.textContent, a.getAttribute('href')]),
     [
       ['Team', '/about/team/'],
       ['Price', '/about/price/'],

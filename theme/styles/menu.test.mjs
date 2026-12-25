@@ -25,10 +25,3 @@ test('the standard menu is on surface-container-low and the chosen item on the t
   assert.equal(declared('--mo-comp-menus-standard-menu-item-selected-container-color'), 'var(--mo-sys-color-tertiary-container)');
   assert.equal(declared('--mo-comp-menus-standard-menu-item-selected-label-text-color'), 'var(--mo-sys-color-on-tertiary-container)');
 });
-
-test('the header sub-menu draws the Menu component, not rules of its own', () => {
-  const header = read('../components/HeaderBar.astro');
-  assert.match(header, /class=\{menuClass\}/);
-  assert.match(header, /class=\{menuItemClass\}/);
-  assert.doesNotMatch(read('./site-header.css'), /\.mo-header__submenu[^{]*\{[^}]*(background|border-radius|box-shadow|min-height)/);
-});

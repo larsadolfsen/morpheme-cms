@@ -17,6 +17,7 @@ const { page, heading, intro, sections } = Astro.props;
   title={heading}
   intro={intro ?? ''}
   seo={{
+    header: page.data.header,
     description: page.data.description,
     seoTitle: page.data.seoTitle,
     seoDescription: page.data.seoDescription,

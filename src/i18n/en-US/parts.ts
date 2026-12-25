@@ -364,7 +364,6 @@ export const parts = {
     },
     frame: {
       title: 'Site frame',
-      headerMenu: "The top app bar's menu items and the button that opens a sub-menu.",
       drawerHead: "The site's name and role at the top of the navigation drawer.",
       footer: 'The footer: its columns, headings, links and the bottom line.',
       actionBar: "The bar with the page's actions.",

@@ -410,8 +410,8 @@ async function flowSite(ctx) {
     if (!page.url().endsWith('/blog/')) ctx.add('unreachable', 'site: Enter on Blog in the drawer does not follow it');
   } else {
     await audit('[data-header]', 'the header');
-    const toggles = await page.evaluate(expandables, '[data-header] [data-nav-item]');
-    if (!toggles.length) ctx.add('unreachable', 'site: the header has no menu with sub-pages');
+    if (!(await page.locator('[data-header] .mo-tabs [popovertarget]:visible').count()))
+      ctx.add('unreachable', 'site: the header has no menu with sub-pages');
   }
   await audit('body', 'the page');
   await siteParts(ctx);
@@ -443,7 +443,7 @@ async function siteParts(ctx) {
   });
   if (fab && !(fab[0] && fab[1])) ctx.add('unreachable', 'site: the floating button is not after the main content and before the footer');
   for (const [name, css] of [
-    ['the logo', '.mo-header__title'],
+    ['the logo', '.mo-header .mo-app-bar__headline'],
     ['a link in the text', 'main a:not([class])'],
   ]) {
     const link = page.locator(css).first();
@@ -486,32 +486,26 @@ async function siteParts(ctx) {
   await page.keyboard.press('ArrowLeft');
   if (width >= 600) {
     await page.goto(`${ctx.site}/contact/`, { waitUntil: 'networkidle' });
-    const toggle = page.locator('[data-nav-toggle]').first();
+    const toggle = page.locator('[data-header] .mo-tabs [popovertarget]:visible').first();
     if (await toggle.count()) {
       await toggle.focus();
-      const top = await scrolled();
-      const first = () =>
-        page.evaluate(() =>
-          document.activeElement?.closest?.('.mo-header__submenu')
-            ? [...document.activeElement.closest('.mo-header__submenu').querySelectorAll('a')].indexOf(document.activeElement)
-            : -1,
-        );
+      const state = () =>
+        toggle.evaluate((button) => {
+          const menu = document.getElementById(button.getAttribute('popovertarget'));
+          return {
+            open: menu.matches(':popover-open'),
+            inside: menu.contains(document.activeElement),
+            back: document.activeElement === button,
+          };
+        });
       await press(ctx, 'Enter');
-      if ((await first()) !== 0) ctx.add('flow-lost-focus', 'site: opening the header menu does not focus its first item');
-      await page.keyboard.press('ArrowDown');
-      if ((await first()) !== 1) ctx.add('unreachable', 'site: the Down arrow does not move in the header menu');
-      await page.keyboard.press('End');
-      const last = await first();
-      await page.keyboard.press('Home');
-      if (last < 1 || (await first()) !== 0) ctx.add('unreachable', 'site: Home and End do not move in the header menu');
-      if ((await scrolled()) !== top) ctx.add('flow-lost-focus', 'site: the header menu scrolls the page');
+      if (!(await state()).open) ctx.add('unreachable', 'site: Enter does not open the header menu');
+      await page.keyboard.press('Tab');
+      if (!(await state()).inside) ctx.add('unreachable', 'site: Tab does not go into the header menu');
       await press(ctx, 'Escape');
-      if (!(await page.evaluate(() => document.activeElement?.matches?.('[data-nav-toggle][aria-expanded=false]'))))
+      const closed = await state();
+      if (closed.open || !closed.back)
         ctx.add('flow-lost-focus', 'site: Escape does not close the header menu and return the focus to its button');
-      await toggle.focus();
-      await press(ctx, 'Space');
-      if ((await first()) !== 0) ctx.add('flow-lost-focus', 'site: Space on the header menu button does not open it on its first item');
-      await press(ctx, 'Escape');
     }
   }
 }
