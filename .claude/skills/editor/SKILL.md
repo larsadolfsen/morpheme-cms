@@ -64,7 +64,7 @@ The editor's main menu:
 | Content | Pages (All pages, Layouts), Promotion, Tags, Files |
 | One menu per [content type from an app](../../../docs/develop/apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Layouts, Collections, and Categories when its type has them |
 | Business | The business's details |
-| Style | The theme, colors, and icons |
+| Style | Color, Elevation, Icons, Motion, Shape, Spacing, and Typography, one page each |
 | Globals | Header, Menu, Footer, Supporting pane, FAB, [Templates](#templates) |
 | Apps | Store, Connectors, Plugins, Themes |
 | Settings | The site's settings, and Backups |

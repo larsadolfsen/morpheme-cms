@@ -1,0 +1,22 @@
+{
+  "@graph": [
+    { "@type": "WPHeader", "@id": "sidebar-header", "name": "Header with sidebars", "text": "::block{#sidebar-bar}" },
+    {
+      "@type": "WebPageElement",
+      "@id": "sidebar-bar",
+      "componentType": "SmallAppBar",
+      "leading": "::block{#sidebar-left}\n\n::block{#sidebar-title}",
+      "trailing": "::block{#sidebar-right}",
+      "scrollBehavior": "HideOnScroll"
+    },
+    { "@type": "WebPageElement", "@id": "sidebar-title", "componentType": "SiteTitle" },
+    { "@type": "ItemList", "@id": "sidebar-left", "componentType": "NavigationSidebar", "entryMode": "dynamic", "source": { "@id": "menu" } },
+    {
+      "@type": "ItemList",
+      "@id": "sidebar-right",
+      "componentType": "NavigationSidebar",
+      "entryMode": "dynamic",
+      "source": { "@id": "mobile-menu" }
+    }
+  ]
+}
