@@ -52,7 +52,7 @@ Morpheme's build writes the styles of each page's first screen into the page, so
 ## Caching and the next page
 
 - **Kept a year:** files from the build have a hash in their name and `Cache-Control: public, max-age=31536000, immutable`
-- **Pages:** HTML is revalidated, so with `pages: 'cached'` a published change shows within seconds. See [Cached or HTML](apps.md#cached-or-html)
+- **Pages:** HTML is revalidated, so with `pages: 'cached'` a published change shows within seconds. See [Cached or HTML](../gateway/deploy.md#cached-or-html)
 - **Next page:** the site prefetches a link on hover or touch with Speculation Rules, and prerenders only the page it's most likely to open, never one with a form that sends data
 
 ## Read more

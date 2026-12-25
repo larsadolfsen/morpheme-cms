@@ -26,32 +26,6 @@ History and backups answer different mistakes, so Morpheme keeps both.
 
 A restore point never replaces history, and history never replaces a restore point: a database that's lost takes its `revisions` table with it.
 
-## The backup contract
-
-Morpheme defines the operations, and apps fill them in: a host app for the host's own restore points, and a destination app for each place exports go. A destination app runs no code: the gateway makes its requests for it. Like the [storage contract](data.md#storage-contract), the backup contract is one of the [gateway](gateway.md)'s contracts, and nothing else in the CMS knows which app fills it.
-
-| Operation | Takes | Returns |
-| :--- | :--- | :--- |
-| `list` | Nothing | The restore points of the host and of every destination app, newest first |
-| `create` | An optional `name` | The new restore point |
-| `restore` | A restore point's `@id` | The restore point that undoes this restore |
-
-A restore point is a [`DataDownload`](https://schema.org/DataDownload):
-
-| Field | Holds |
-| :--- | :--- |
-| `@id` | The source's own ID for the point, like a D1 bookmark or an object key |
-| `name` | A name the admin gave it, or the time it was made, like `Before the redesign` |
-| `dateCreated` | When the point was made, as an ISO 8601 time |
-| `contentSize` | Its size in bytes, when the source knows it |
-| `provider` | What holds it: the host's id, like `d1-time-travel`, or a destination app's id, like `dropbox-backup` |
-
-- **Undo is a restore:** `restore` first makes a restore point of the site as it is now, and returns it. To undo a restore, restore that point. A source that can't return one can't restore
-- **All or nothing:** a restore puts back every document and every file, or none. While it runs, the site shows its last published pages from the edge cache, and saving is refused with a message
-- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](content-types.md#roles). Every restore is written to the site's history, with who made it
-- **Never silent:** the editor asks first, and names the point and what it replaces
-- **Choosing the host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services. Destination apps aren't named there: an app is active once installed, and a site can have several
-
 ## The host's restore points
 
 The host's app fills in the contract with the host's own restore points, which need no outside access of their own. These are three examples:
@@ -66,7 +40,7 @@ The retention of D1 and Turso comes from Cloudflare's [Time Travel](https://deve
 
 ## Encrypted exports
 
-An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then the gateway's backup contract pushes the encrypted bytes to each active [backup destination](apps.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
+An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then the gateway's backup contract pushes the encrypted bytes to each active [backup destination](../gateway/backup.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
 
 - **Who holds the key:** the owner. The site holds only a public key, so it can write backups and can never read one. `morpheme backup key` makes the key pair on the owner's computer, stores the public key as the site's `backupPublicKey` setting, and prints the private key once, to keep in a password manager. Restoring from an export asks for it, and Morpheme never stores it
 - **How it's encrypted:** each archive gets its own random AES-256-GCM key, and the public key (RSA-OAEP) wraps that key, using the Web Crypto API on every host. A stolen token, bucket, or archive reveals nothing without the private key
@@ -103,13 +77,13 @@ The first restore returns a restore point of the site as it was just before, her
 
 ## Read more
 
-- [Gateway](gateway.md), for what every contract enforces
+- [Gateway](../gateway/overview.md), for what every contract enforces
 - [Data](data.md), for the storage contract, and for history and revisions
 - [CLI](cli.md), for `morpheme backup`, `morpheme export`, and `morpheme import`
 - [Data model](data-model.md#drafts-and-history), for revisions and `revisionsKept`
 - [Roles](content-types.md#roles), for the `backups` permission
-- [Apps](apps.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
-- [Apps](apps.md#the-auth-contract), for the auth contract, which plugs in the same way
+- [Apps](../gateway/backup.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
+- [Apps](../gateway/auth.md#the-auth-contract), for the auth contract, which plugs in the same way
 
 ## What's missing
 
