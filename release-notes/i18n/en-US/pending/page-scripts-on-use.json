@@ -1,0 +1,6 @@
+{
+  "id": "page-scripts-on-use",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Pages load faster, because a page now downloads only the scripts for what is on it"
+}
