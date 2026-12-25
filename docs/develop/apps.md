@@ -484,21 +484,21 @@ A failing app never fails the build. Its result is dropped, and the app's page i
 
 ## Permissions
 
-An app uses only what its `permissions` list, and the gateway refuses the rest. Without `permissions`, an app reads only what a visitor reads, saves nothing, and hears of nothing:
+An app uses only what its `permissions` list, and the gateway refuses the rest. Without `permissions`, an app saves nothing, hears of nothing, and reads no more than a visitor:
 
 ```json
 "permissions": [
   { "contract": "storage", "type": "Event", "operations": ["get", "list", "save", "publish"], "events": ["publish"] },
-  { "contract": "media", "operations": ["upload", "list"] },
+  { "contract": "media", "operations": ["upload"] },
   { "contract": "email", "operations": ["send"] }
 ]
 ```
 
 | Field | On | Value |
 | :--- | :--- | :--- |
-| `contract` | Every entry | `storage`, `media`, `email`, or `rules`, the gateway's own names |
+| `contract` | Every entry | What's used, by its name in the gateway: `storage`, `media`, `email`, or `rules` |
 | `type` | `storage` | The documents' `@type`. One type for each entry |
-| `operations` | `storage`, `media`, and `email` | The operations the app may call: the [storage contract's](data.md#storage-contract) `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, and `history`, the media contract's `upload`, `list`, and `delete`, or the email contract's `send`. `check` on `Message` lets it [check form messages](gateway.md#check-before) |
+| `operations` | `storage`, `media`, and `email` | The operations the app may call: the [storage contract's](data.md#storage-contract) `get`, `list`, `save`, `publish`, `archive`, `restore`, and `history`, the media contract's `upload`, or the email contract's `send`. `check` on `Message` lets it [check form messages](gateway.md#check-before) |
 | `events` | `storage` | The changes it [hears of](gateway.md#events). It needs `get` in `operations` |
 
 A `rules` entry is `{ "contract": "rules" }`, for [block and limit rules](gateway.md#block-and-limit-rules).
@@ -507,7 +507,9 @@ A `rules` entry is `{ "contract": "rules" }`, for [block and limit rules](gatewa
 - **Reading:** `get` and `list` also return drafts and private documents of the type, so a mailing-list app that reads `Message` reads what visitors sent
 - **Blocks:** an entry covers the blocks its documents place
 - **Its own content types:** an app lists them in `permissions` too, so the install shows everything it may do
-- **Never:** an app can't save a `SoftwareApplication`, the install records and settings, a `Person`, a `Role`, or an `AgreeAction`, a visitor's consent. So no app can give itself more rights. It never reads a `Person`'s private fields, or a `secret` setting
+- **Never deletes:** no app can `delete`. It can `archive`, and [only a person deletes by hand](data-model.md#archive-and-delete)
+- **Never changes:** no app can save, publish, archive, or restore a `SoftwareApplication`, the install records, settings, and automations, a `Person`, a `Role`, the `WebSite`, or an `AgreeAction`, a visitor's consent, which the core saves. So no app can give itself more rights
+- **Never reads:** no app reads a `Person`'s private fields, an automation's `role` or `tokenHash`, or a `secret` setting
 - **Sandboxed code:** hooks and `after-build.ts` run while the site builds, and get only the published documents `permissions` list
 - **History:** a revision an app saved names the app in `saved_by`
 - **Same for every app:** Morpheme's own apps list their permissions like any other, and none has another way in

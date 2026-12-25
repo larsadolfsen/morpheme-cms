@@ -168,7 +168,7 @@ An app can hear when a document changes, like a published post that a newsletter
 - **No content:** an event holds the `@type` and the `@id` only. The app reads the document with `gateway.storage.get`, so an event never shows more than `permissions` allows
 - **After the change:** the change is done before the event is sent, so an app can't delay or stop it
 - **At least once:** a failed event is sent again, and one can arrive twice
-- **Not its own:** an app gets no event for a change it made itself, so it can't set off itself again and again
+- **Not its own:** an app gets no event for a change it made itself
 
 ## Tasks
 
@@ -206,15 +206,17 @@ A spam filter looks at a form message before it's saved. It asks for `check` on 
 ```
 
 ```ts
-async check(message) {
-  const result = await gateway.api.fetch({
-    host: 'api.example-filter.com',
-    path: '/v1/check',
-    method: 'POST',
-    secret: 'filterKey',
-    body: message,
-  })
-  return { spam: result.ok && result.body.spam === true }
+export default {
+  async check(message) {
+    const result = await gateway.api.fetch({
+      host: 'api.example-filter.com',
+      path: '/v1/check',
+      method: 'POST',
+      secret: 'filterKey',
+      body: message,
+    })
+    return { spam: result.ok && result.body.spam === true }
+  },
 }
 ```
 
@@ -292,6 +294,10 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 - A permission to change only some fields of a document, like a page's old addresses.
 - How many times a failed event or task is tried again.
 - The most rules an app may save.
+- How an app's `fetch` learns who's asking, without getting the session cookie.
+- How two apps are kept from setting each other off with events, again and again.
+- How an app declares the roles it adds.
+- The `permissions` of the preinstalled apps, like Redirects, which changes old addresses on every type of page.
 
 ## Open questions
 
