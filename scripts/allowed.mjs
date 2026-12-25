@@ -121,6 +121,10 @@ export const customComponents = [
   },
   { class: 'mo-avatar', reason: 'M3 prints the avatar on its Lists page, not as a component with tokens.' },
   { class: 'mo-back-link', reason: 'A site link; a site part.' },
+  {
+    class: 'mo-block-navigationsidebar*',
+    reason: 'The navigation sidebar block: the place of the expanded navigation rail at the side of the page.',
+  },
   { class: 'mo-blog*', reason: "The blog's pages and lists; a site part, not an M3 component." },
   { class: 'mo-body', reason: 'The body of a page; a layout class.' },
   { class: 'mo-center', reason: 'A layout utility.' },

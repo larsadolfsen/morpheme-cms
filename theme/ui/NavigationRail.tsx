@@ -185,15 +185,17 @@ export function NavigationRailItem({
   );
 }
 
-export function NavigationRailBack({ label, onClick }: { label: string; onClick: () => void }) {
-  return <IconButton icon="arrow_back" label={label} onClick={onClick} className="mo-nav-rail__back" />;
+export function NavigationRailBack({ label, ...rest }: { label: string } & Record<string, unknown>) {
+  return <IconButton icon="arrow_back" label={label} className="mo-nav-rail__back" {...rest} />;
 }
 
-export function NavigationRailHeadline({ href, children }: { href?: string; children: ReactNode }) {
+export function NavigationRailHeadline({ href, children, ...rest }: { href?: string; children: ReactNode } & Record<string, unknown>) {
   return href === undefined ? (
-    <span className="mo-nav-rail__headline">{children}</span>
+    <span className="mo-nav-rail__headline" {...rest}>
+      {children}
+    </span>
   ) : (
-    <Link href={href} className="mo-nav-rail__headline">
+    <Link href={href} className="mo-nav-rail__headline" {...rest}>
       {children}
     </Link>
   );

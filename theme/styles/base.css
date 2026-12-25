@@ -33,6 +33,7 @@
 @import './blocks/person-facts.css';
 @import './blocks/link-row.css';
 @import './blocks/menutabs.css';
+@import './blocks/navigationsidebar.css';
 @import './blocks/cta-prices.css';
 @import './blocks/checklist.css';
 /* The fallback layer of the blocks (prose, the video facade, the heading parts, the colours, the text alignment): right before the lists. */

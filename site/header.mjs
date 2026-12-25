@@ -125,6 +125,17 @@ function runs(values, start = 0, end = SIZES.length) {
 }
 
 /**
+ * The navigation sidebar block that the header's text places, drawn, or undefined.
+ * @param {Record<string, any>} header the WPHeader
+ * @param {Map<string, Record<string, any>>} rows the header's blocks by `@id`
+ * @param {(text: string) => string} drawn
+ */
+export function headerSidebar(header, rows, drawn) {
+  const id = blockIds(header.text).find((each) => rows.get(each)?.componentType === 'NavigationSidebar');
+  return id ? drawn(`::block{#${id}}`) : undefined;
+}
+
+/**
  * The app bars a header draws. A bar is drawn once for all the sizes it stays the same at; inside it, each area and the menu
  * button have one variant for each content they have (`from` and `until` say at which sizes). The menu button's text is the
  * buttons it repeats in the drawer; it is left out from large upward where the Menu block shows the menu in the header.
