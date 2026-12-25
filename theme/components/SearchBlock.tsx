@@ -1,10 +1,10 @@
 import Search from '@theme/ui/Search';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
-export default function SearchBlock({ label, source = '/search.json' }: { label?: string; source?: string }) {
+export default function SearchBlock({ label, bar, source = '/search.json' }: { label?: string; bar?: boolean; source?: string }) {
   return (
     <Search
-      opener="icon"
+      opener={bar ? 'bar' : 'icon'}
       source={source}
       label={label || siteT.theme.searchHint}
       backLabel={siteT.theme.searchBack}

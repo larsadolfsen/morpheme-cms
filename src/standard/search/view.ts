@@ -1,6 +1,6 @@
 import type { ViewOf } from '../view';
 
-export type SearchView = { label: string };
+export type SearchView = { label: string; bar?: boolean };
 
 export const searchViewOf = (props: Record<string, any>): SearchView => ({ label: String(props.name ?? '').trim() });
 

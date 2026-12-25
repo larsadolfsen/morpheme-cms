@@ -98,6 +98,13 @@ export const common = {
     files: 'From the site’s files',
     name: 'Header',
     new: 'New header',
+    readyMade: {
+      small: 'Small app bar',
+      mediumFlexible: 'Medium flexible app bar',
+      largeFlexible: 'Large flexible app bar',
+      search: 'Search app bar',
+    },
+    searchName: 'Search',
     actions: (name: string) => `${name} actions`,
     default: 'Default',
     usedOn: (pages: string) => `Used on ${pages}`,

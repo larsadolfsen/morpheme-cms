@@ -19,11 +19,18 @@ const fileForm = 'global/header/file';
 
 type Row = Omit<HeaderEntry, 'id'> & { id: string | null };
 
+const readyMade = [
+  ['small', 'web_asset'],
+  ['mediumFlexible', 'title'],
+  ['largeFlexible', 'format_size'],
+  ['search', 'search'],
+] as const;
+
 export default function HeaderList({ env, files }: { env: Env; files: RepoFile[] }) {
   const [headers, setHeaders] = useState<HeaderEntry[] | null>();
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; header: Row } | null>(null);
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; header?: Row } | null>(null);
 
   async function run(action: string, input?: object) {
     setMenu(null);
@@ -81,6 +88,8 @@ export default function HeaderList({ env, files }: { env: Env; files: RepoFile[]
   const active = headers?.filter((header) => !header.archived) ?? [];
   const archived = headers?.filter((header) => header.archived) ?? [];
   const chosen = menu?.header;
+  const create = (key: (typeof readyMade)[number][0]) =>
+    run('create', { name: t.common.headers.name, readyMade: key, searchName: t.common.headers.searchName });
   return (
     <Screen title={t.common.parts.header} back={back}>
       {headers === undefined ? (
@@ -102,11 +111,21 @@ export default function HeaderList({ env, files }: { env: Env; files: RepoFile[]
             {active.map(row)}
           </Group>
           {archived.length > 0 && <Group title={t.common.headers.archived}>{archived.map(row)}</Group>}
-          <CreateFab label={t.common.headers.new} busy={busy} onClick={() => run('create', { name: t.common.headers.name })} />
+          <CreateFab label={t.common.headers.new} busy={busy} onClick={(e) => setMenu({ anchor: e.currentTarget })} />
         </>
       )}
-      <Menu anchor={menu?.anchor ?? null} label={chosen ? t.common.headers.actions(chosen.name) : ''} onClose={() => setMenu(null)}>
-        {chosen?.archived ? (
+      <Menu
+        anchor={menu?.anchor ?? null}
+        label={chosen ? t.common.headers.actions(chosen.name) : t.common.headers.new}
+        onClose={() => setMenu(null)}
+      >
+        {menu && !chosen ? (
+          readyMade.map(([key, icon]) => (
+            <MenuItem key={key} icon={icon} onClick={() => create(key)}>
+              {t.common.headers.readyMade[key]}
+            </MenuItem>
+          ))
+        ) : chosen?.archived ? (
           <MenuItem icon="unarchive" onClick={() => run('restore', { id: chosen.id })}>
             {t.common.headers.restore}
           </MenuItem>

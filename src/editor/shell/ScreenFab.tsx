@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../../i18n';
 import { materialIcon, type IconComponent as Icon } from '../../icon';
@@ -6,7 +6,7 @@ import { SiteFab, SiteFabMenu, SiteLoadingIndicator, setUpFabMenu } from '../../
 import { useAtLeast } from '../hooks/useAtLeast';
 import { getFabSlot, watchFabSlot } from './fabSlot';
 
-export type FabAction = { icon: Icon; label: string; href?: string; onClick?: () => void; busy?: boolean };
+export type FabAction = { icon: Icon; label: string; href?: string; onClick?: (event: MouseEvent<HTMLElement>) => void; busy?: boolean };
 
 const iconOf = ({ icon: Item, busy }: FabAction) =>
   busy ? <SiteLoadingIndicator label="" aria-hidden className="mo-editor-fab__busy" /> : <Item />;

@@ -18,8 +18,9 @@ interface Props {
   preview?: boolean;
   // false: the text only, its blocks left as written (a blog post's text, which draws none).
   blocks?: boolean;
+  area?: 'leading' | 'center' | 'trailing';
 }
-const { path, preview, blocks = true } = Astro.props;
+const { path, preview, blocks = true, area } = Astro.props;
 const html = Astro.props.html ?? (await Astro.slots.render('default'));
 
 // A section with a colour (lib/text-sections.mjs) is a run of its own, drawn as a panel around its parts (blocks.css).
@@ -50,7 +51,7 @@ const runs = sectionsOf(html).map((run) => ({
       {run.parts.map((p) => {
         if (p.html !== undefined) return <Fragment set:html={p.html} />;
         const Block = blockSites[p.type];
-        return <Block type={p.type} props={p.props} index={p.index} path={path} preview={preview} texts={blockTexts[p.type]} />;
+        return <Block type={p.type} props={p.props} index={p.index} path={path} preview={preview} texts={blockTexts[p.type]} area={area} />;
       })}
     </Run>
   );
