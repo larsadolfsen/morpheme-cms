@@ -21,6 +21,9 @@ import { access, sessionToken } from './session.js';
 
 const opened = new WeakMap();
 
+/** The `CONTENT` binding, unless the site keeps its content in GitHub. @param {Record<string, any>} env */
+const databaseOf = (env) => (config.storage?.content === 'github' ? undefined : env.CONTENT);
+
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
@@ -35,9 +38,10 @@ const openedOn = (env, onLiveChange) => {
   return opened.get(env.CONTENT);
 };
 
-/** The gateway on the site's D1 `CONTENT` binding, opened once for the Worker; nothing when the site has none. */
+/** The gateway on the site's D1 `CONTENT` binding, opened once for the Worker; nothing when the site has none or keeps its
+ * content in GitHub. */
 export function contentGateway(env, onLiveChange) {
-  return env.CONTENT ? openedOn(env, onLiveChange).gateway : null;
+  return databaseOf(env) ? openedOn(env, onLiveChange).gateway : null;
 }
 
 /** Colors a `ColorScheme` can hold, from the colors file or its text: every role, at standard contrast. `null` when they are not. */
@@ -81,7 +85,7 @@ const LISTS = { WPHeader: headerList };
 
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {
-  if (!env.CONTENT || config.storage?.content === 'github') return;
+  if (!databaseOf(env)) return;
   const database = openedOn(env);
   database.setUp ??= fillDatabase(database).catch((error) => {
     database.setUp = undefined;
@@ -106,8 +110,8 @@ async function fillDatabase({ storage, gateway }) {
 function routerOf(request, env, ctx) {
   const token = sessionToken(request);
   if (!token) return null;
-  const github = githubProvider(pageRepository(env, ctx, token));
-  if (config.storage?.content === 'github' || !env.CONTENT) return github;
+  const github = githubProvider(pageRepository(env, ctx, token), { colors: config.colors });
+  if (!databaseOf(env)) return github;
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }
 
@@ -143,10 +147,7 @@ export async function handleContent(
   }
   const options = writer ? { writer } : undefined;
   const pages = pageFiles(gateway, options);
-  const globals =
-    config.storage?.content === 'github'
-      ? {}
-      : Object.fromEntries(Object.entries(GLOBALS).map(([path, { file }]) => [path, file(gateway, options)]));
+  const globals = Object.fromEntries(Object.entries(GLOBALS).map(([path, { file }]) => [path, file(gateway, options)]));
   const globalsHeld = async (paths = Object.keys(globals)) => {
     const read = paths.filter((path) => Object.hasOwn(globals, path));
     const files = await Promise.all(
@@ -273,5 +274,5 @@ export async function publishDueContent(env, gateway = contentGateway(env)) {
 
 /** @param {Record<string, any>} env */
 export async function retryPurges(env) {
-  return env.CONTENT ? openedOn(env).deploy.retry() : 0;
+  return databaseOf(env) ? openedOn(env).deploy.retry() : 0;
 }
