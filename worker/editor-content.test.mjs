@@ -64,6 +64,8 @@ describe('/api/content', () => {
     assert.ok(!item['@id'].startsWith('new-'));
     assert.deepEqual((await gateway.get({ kind: 'visitor' }, { id })).value.hasPart, saved.menu.hasPart);
     assert.equal((await act('save', items([]))).status, 409);
+    const [drawn] = (await act('links')).menus[id];
+    assert.deepEqual([drawn.name, drawn.hasPart], ['About', [{ name: 'Call', url: 'tel:123' }]]);
 
     await gateway.save(writer, [
       { document: { '@type': 'ItemList', '@id': 'tabs1', source: { '@id': id } }, openedAt: null },

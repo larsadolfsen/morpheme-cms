@@ -43,9 +43,14 @@ export default function MenuTabs({ view: { menu, dropDownsFrom, tabs } }: { view
                       style={{ positionAnchor: anchorOf(list) } as CSSProperties}
                     >
                       {pages.map((page, at) => (
-                        <MenuItem key={at} href={page.href} selected={page.selected} {...newTabProps(page.newTab)}>
+                        <MenuItem
+                          key={at}
+                          href={page.href}
+                          selected={page.selected}
+                          trailingIcon={page.newTab ? 'open_in_new' : undefined}
+                          {...newTabProps(page.newTab)}
+                        >
                           {page.text}
-                          {page.newTab && <Svg name="open_in_new" size={20} />}
                         </MenuItem>
                       ))}
                     </Menu>

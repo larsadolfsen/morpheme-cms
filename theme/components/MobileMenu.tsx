@@ -67,13 +67,9 @@ export default function MobileMenu({
     if (shown && dialog.current) lightDismiss(dialog.current, close);
   }, [shown]);
 
-  const keyOf = (item: NavItem) => item.url ?? item.name;
   const isCurrent = (url: string) => current === url || current.startsWith(url);
   const holdsCurrent = (item: NavItem) => (!!item.url && isCurrent(item.url)) || !!item.hasPart?.some((c) => c.url === current);
-  const [expanded, setExpanded] = useState<string | null>(() => {
-    const open = items.find((i) => i.hasPart && holdsCurrent(i));
-    return open ? keyOf(open) : null;
-  });
+  const [expanded, setExpanded] = useState(() => items.findIndex((i) => i.hasPart && holdsCurrent(i)));
   const linkProps = ({ url, opensInNewTab }: NavItem) => ({
     href: url,
     onClick: close,
@@ -129,8 +125,7 @@ export default function MobileMenu({
             <NavigationDrawerSection>
               <nav aria-label={texts.menu}>
                 <ul>
-                  {items.map((item) => {
-                    const key = keyOf(item);
+                  {items.map((item, key) => {
                     const subpages = item.hasPart?.flatMap((child) => [child, ...(child.hasPart ?? [])]).filter((child) => child.url);
                     return (
                       <li key={key}>
@@ -140,7 +135,7 @@ export default function MobileMenu({
                               trailing="keyboard_arrow_down"
                               aria-expanded={expanded === key}
                               aria-controls={`${idPrefix}sub-${key}`}
-                              onClick={() => setExpanded(expanded === key ? null : key)}
+                              onClick={() => setExpanded(expanded === key ? -1 : key)}
                             >
                               {item.name}
                             </NavigationDrawerItem>

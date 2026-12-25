@@ -249,12 +249,12 @@ export function Editor() {
   const [menus, setMenus] = useState<Pick<SiteData, 'menus' | 'mainMenu'>>({ menus: {}, mainMenu: [] });
   const onGlobals = route.startsWith('global');
   useEffect(() => {
-    if (!user || onGlobals) return;
+    if (!user) return;
     menuList<MenuLinks>('links').then(
       ({ main, menus }) => setMenus({ menus, mainMenu: menus[main] ?? [] }),
       (e) => notify({ text: (e as Error).message, error: true }),
     );
-  }, [user, onGlobals]);
+  }, [user?.login, onGlobals]);
 
   const relations = useMemo<Record<Relation, Option[]>>(() => {
     setOwnRowLists(files ?? []);
