@@ -38,7 +38,7 @@ export default function PartFields({
     const line = new RegExp(`<div data-block="${type}"[^\n]*?></div>`);
     const found = files.map((f) => f.path.startsWith(`${config.folders.pages}/`) && f.text.match(line)?.[0]).find(Boolean);
     const own = (!shared && !variants && found && parseBlock(found)?.props) || props;
-    const shownWith = { lists: env.lists, testimonials: env.testimonials, relations: env.relations, site: siteOf(edited) };
+    const shownWith = { lists: env.lists, testimonials: env.testimonials, relations: env.relations, site: siteOf(edited, env.site) };
     return (variants ?? [{ label: '', props: {} }]).map((v) => ({
       label: v.label,
       block: blockPreview(type, { ...own, ...v.props }, shownWith),

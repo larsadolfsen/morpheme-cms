@@ -1,0 +1,11 @@
+{
+  "@graph": [
+    {
+      "@type": "SiteNavigationElement",
+      "@id": "menu",
+      "name": "Main menu",
+      "hasPart": [],
+      "creativeWorkStatus": "Published"
+    }
+  ]
+}

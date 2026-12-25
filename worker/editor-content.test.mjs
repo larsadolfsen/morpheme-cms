@@ -53,6 +53,7 @@ describe('/api/content', () => {
     };
     const { id } = await act('create', { name: 'Main menu' });
     const { menu, openedAt, pages } = await act('open', { id });
+    assert.deepEqual((await act('links')).menus, { [id]: [] });
     const about = { '@id': pages.find((page) => page.name === 'About').id };
     const items = (hasPart) => ({ menu: { ...menu, hasPart }, openedAt });
     assert.equal((await act('save', items([{ name: 'Run', url: 'javascript:alert(1)' }]))).status, 422);
@@ -63,6 +64,8 @@ describe('/api/content', () => {
     assert.ok(!item['@id'].startsWith('new-'));
     assert.deepEqual((await gateway.get({ kind: 'visitor' }, { id })).value.hasPart, saved.menu.hasPart);
     assert.equal((await act('save', items([]))).status, 409);
+    const [drawn] = (await act('links')).menus[id];
+    assert.deepEqual([drawn.name, drawn.hasPart], ['About', [{ name: 'Call', url: 'tel:123' }]]);
 
     await gateway.save(writer, [
       { document: { '@type': 'ItemList', '@id': 'tabs1', source: { '@id': id } }, openedAt: null },
@@ -82,7 +85,7 @@ describe('/api/content', () => {
       { document: { '@type': 'SiteNavigationElement', '@id': 'm1', name: 'Main menu', creativeWorkStatus: 'Published' }, openedAt: null },
     ]);
     await gateway.publish(writer, 'm1');
-    const first = (await act('create', { name: 'Main header', header: { readingProgress: true }, menu: { items: [] } })).headers[0];
+    const first = (await act('create', { name: 'Main header', header: { readingProgress: true } })).headers[0];
     const copy = (await act('copy', { id: first.id, name: 'Main header' })).headers.find((header) => header.id !== first.id);
     assert.equal(copy.name, 'Main header 2');
     await act('makeDefault', { id: copy.id });
@@ -147,7 +150,7 @@ describe('/api/content', () => {
       return { status: answer.status, ...(await answer.json()) };
     };
     const act = (action, input) => ask('documents', { type: 'WPHeader', action, ...input });
-    const [header] = (await act('create', { name: 'Main header', header: {}, menu: { items: [] } })).headers;
+    const [header] = (await act('create', { name: 'Main header', header: {} })).headers;
     assert.equal(files.commits.length, 1);
     assert.ok(files.store.has(`src/data/headers/${header.id}.json`));
     assert.deepEqual(
@@ -231,6 +234,7 @@ describe('/api/content', () => {
     const live = () =>
       db.prepare("SELECT json_extract(published, '$.colors.light.primary') AS color FROM rows WHERE type = 'ColorScheme'").get().color;
     await setUpContent(env);
+    assert.equal(db.prepare("SELECT json_extract(published, '$.name') AS name FROM rows WHERE id = 'menu'").get().name, 'Main menu');
     const [file] = (await ask('get', { paths: ['src/data/colors.json'] })).files;
     const colors = JSON.parse(file.text);
     assert.equal(live(), colors.light.primary);

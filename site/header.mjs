@@ -68,8 +68,34 @@ export function headerBlocks(text) {
   };
 }
 
-/** @typedef {{ label: string, href: string }} NavLink */
-/** @typedef {NavLink & { children?: NavLink[] }} NavItem */
+/** @typedef {{ name: string, url?: string, icon?: string, opensInNewTab?: boolean, hasPart?: NavItem[] }} NavItem */
+
+/**
+ * A menu's items as they are drawn: an item shows its own label or its page's name, and opens its page's address or its own.
+ * One with nothing to open, like an item whose page isn't published, is left out.
+ *
+ * @param {Record<string, any>[] | undefined} items
+ * @param {Map<string, { name: string, url: string }>} pages the published pages by `@id`
+ * @returns {NavItem[]}
+ */
+export function navItems(items, pages) {
+  return (items ?? []).flatMap((item) => {
+    const page = pages.get(item.about?.['@id']);
+    const name = item.name ?? page?.name;
+    const url = item.about ? page?.url : item.url;
+    const hasPart = navItems(item.hasPart, pages);
+    if (!name || (!url && !hasPart.length)) return [];
+    return [
+      {
+        name,
+        ...(url ? { url } : {}),
+        ...(item.icon ? { icon: item.icon } : {}),
+        ...(item.opensInNewTab ? { opensInNewTab: true } : {}),
+        ...(hasPart.length ? { hasPart } : {}),
+      },
+    ];
+  });
+}
 
 const SIZES = /** @type {Breakpoint[]} */ (Object.keys(BREAKPOINTS));
 const PLACED = /data-block="(search|menutabs|buttons)"/;
@@ -79,6 +105,21 @@ const at = (doc, index) => SIZES.slice(1, index + 1).reduce((state, size) => ({ 
 
 /** @param {unknown} text */
 const blockIds = (text) => [...String(text ?? '').matchAll(BLOCK_LINE)].map((match) => match[1]);
+
+/**
+ * The site's main menu is the one its default header shows: its first Tabs block's, else the header's own `source`.
+ *
+ * @param {Record<string, any>} header the WPHeader
+ * @param {Map<string, Record<string, any>>} rows its app bars and blocks by `@id`
+ * @returns {string | undefined} the menu's `@id`
+ */
+export function mainMenuId(header, rows) {
+  const tabs = blockIds(header.text)
+    .flatMap((bar) => ['leading', 'center', 'trailing'].flatMap((area) => blockIds(rows.get(bar)?.[area])))
+    .map((id) => rows.get(id))
+    .find((block) => block?.componentType === 'MenuTabs');
+  return tabs?.source?.['@id'] ?? header.source?.['@id'];
+}
 
 /** Whether the address `href` is the open page or the section it is in. @param {string | undefined} current @param {string} href */
 export const inSection = (current, href) => current === href || (href !== '/' && !!current?.startsWith(href));

@@ -1,4 +1,4 @@
-import { config, relationsOf, testimonialsOf, siteOf, usedBy, siteName } from '@site/editor';
+import { config, relationsOf, testimonialsOf, siteOf, usedBy, siteName, type SiteData } from '@site/editor';
 import {
   type RepoFile,
   type Viewer,
@@ -18,6 +18,8 @@ import {
   loadBytes,
   ConflictError,
   login,
+  menuList,
+  type MenuLinks,
 } from '../data/save/github';
 import { movedRoute } from './movedRoutes.mjs';
 import { screenOf, arrived, restoreScroll, up } from './nav';
@@ -72,7 +74,16 @@ import { setBuildState } from '../data/save/buildState';
 import { buildFailedSnackbar } from '../../buildFailed';
 import { forgetRecent } from './paletteRecent';
 import { type Env, taken } from './App';
-import { storeConnected, readCatalog, readThemes, readIconPacks, readApp, readScreenshots, readThemeScreenshots } from '../../store';
+import {
+  storeConnected,
+  readCatalog,
+  readThemes,
+  readIconPacks,
+  readApp,
+  readHosts,
+  readScreenshots,
+  readThemeScreenshots,
+} from '../../store';
 import { loadNotFound, forgetNotFound } from './notFound';
 import { rememberEdit } from '../data/dashboard/startStorage';
 import { ask, Ask } from '../../ask';
@@ -244,14 +255,24 @@ export function Editor() {
     if (files && user && commitOf.current) writeCache({ commit: commitOf.current, files, user, folders: FOLDERS_KEY });
   }, [files, user]);
 
+  const [menus, setMenus] = useState<Pick<SiteData, 'menus' | 'mainMenu'>>({ menus: {}, mainMenu: [] });
+  const onGlobals = route.startsWith('global');
+  useEffect(() => {
+    if (!user) return;
+    menuList<MenuLinks>('links').then(
+      ({ main, menus }) => menus && setMenus({ menus, mainMenu: menus[main] ?? [] }),
+      (e) => notify({ text: (e as Error).message, error: true }),
+    );
+  }, [user?.login, onGlobals]);
+
   const relations = useMemo<Record<Relation, Option[]>>(() => {
     setOwnRowLists(files ?? []);
     return {
-      ...relationsOf(files ?? []),
+      ...relationsOf(files ?? [], menus.mainMenu),
       rowSources: rowSources(t.blocks.rows),
       contentTypes: [{ value: '/blog/', label: t.blocks.dynamicBlock.blog }],
     };
-  }, [files]);
+  }, [files, menus]);
   const linkGroups = useMemo(() => {
     const fixed = relations.fixed.filter((f) => !relations.pages.some((o) => o.value === f.value));
     return [
@@ -272,7 +293,7 @@ export function Editor() {
     if (files) applyMotion(motionOf(files));
   }, [motionFile, files === null]);
 
-  const siteData = useMemo(() => siteOf(files ?? []), [files]);
+  const siteData = useMemo(() => siteOf(files ?? [], menus), [files, menus]);
   const media = useMemo(() => mediaOf(files ?? []), [files]);
 
   function notify(next: Status, device = true, toast = true) {
@@ -365,6 +386,7 @@ export function Editor() {
       themes: readThemes,
       iconPacks: readIconPacks,
       files: readApp,
+      hosts: readHosts,
       screenshots: readScreenshots,
       themeScreenshots: readThemeScreenshots,
     },

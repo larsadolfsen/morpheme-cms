@@ -79,7 +79,7 @@ function objectOf(oid) {
 const kindOf = (oid) => objectOf(oid)?.type ?? null;
 const bytesOf = (oid) => objectOf(oid).bytes;
 const isBinary = (oid) => bytesOf(oid).subarray(0, 8000).includes(0);
-const TRUNCATED = 'src/data/menu.json';
+const TRUNCATED = 'src/data/menus/menu.json';
 const truncated = new Set([out('rev-parse', `HEAD:${TRUNCATED}`)]);
 const blobOf = (oid) =>
   isBinary(oid)

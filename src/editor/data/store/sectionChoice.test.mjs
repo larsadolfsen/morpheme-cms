@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterByRole, readSection, saveSection, mcpOf, serviceOf, SECTIONS } from './sectionChoice.mjs';
+import { filterByRole, readSection, saveSection, mcpOf, serviceOf, connectionsOf, declaredHosts, SECTIONS } from './sectionChoice.mjs';
 
 const catalog = [
   { id: 'a', role: 'connector' },
@@ -64,4 +64,21 @@ test('mcpOf: the host and tools of a connector entry, nothing for a missing or b
   assert.equal(mcpOf(undefined), undefined);
   assert.equal(mcpOf({ server: 'not a url' }), undefined);
   assert.equal(mcpOf({ tools: ['a'] }), undefined);
+});
+
+test('connectionsOf: a row per host, none twice, and no unnamed service beside them', () => {
+  const unnamed = { service: '', name: '' };
+  const server = { ...unnamed, mcp: { host: 'mcp.example.com' } };
+  const hosts = ['api.example.com', 'files.example.com', 'api.example.com', 'mcp.example.com'];
+  assert.deepEqual(connectionsOf(hosts, server, 'unnamed'), { hosts: ['api.example.com', 'files.example.com'], service: '' });
+  assert.equal(connectionsOf(['api.example.com'], { service: 'cdn.example.com', name: '' }, 'unnamed').service, '');
+  assert.equal(connectionsOf(['api.example.com'], { service: 'Calendly', name: 'Calendly' }, 'unnamed').service, 'Calendly');
+  assert.equal(connectionsOf(undefined, unnamed, 'unnamed').service, 'unnamed');
+  assert.equal(connectionsOf(['mcp.example.com'], server, 'unnamed').service, '');
+});
+
+test('declaredHosts: the hosts and the MCP server of an app.json', () => {
+  const manifest = { hosts: ['api.example.com', 3], mcp: { server: 'https://mcp.example.com/mcp' } };
+  assert.deepEqual(declaredHosts(manifest), ['api.example.com', 'mcp.example.com']);
+  assert.deepEqual(declaredHosts(null), []);
 });

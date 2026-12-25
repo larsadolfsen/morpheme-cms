@@ -219,7 +219,8 @@ export function List({
   );
   const shown = sorts.length ? [...found].sort(compare[sort]) : found;
   const [view, setView] = useState(() => savedView(collection));
-  const tree = pages && view === 'menu' && !q && !chips.length ? menuOf(dated, files) : null;
+  const hasTree = pages && env.site.mainMenu.length > 0;
+  const tree = hasTree && view === 'menu' && !q && !chips.length ? menuOf(dated, env.site.mainMenu) : null;
   const [openBranches, setOpenBranches] = useState(() => savedOpen(collection));
   const orderable = collection.kind === 'folder' && collection.orderable && !q;
   function pickSort(s: Sort) {
@@ -442,7 +443,7 @@ export function List({
             )
           }
           view={
-            pages && (
+            hasTree && (
               <Tooltip text={view === 'menu' ? t.library.showAsList : t.library.showAsMenu}>
                 <IconButton
                   icon={view === 'menu' ? 'format_list_bulleted' : 'list'}
