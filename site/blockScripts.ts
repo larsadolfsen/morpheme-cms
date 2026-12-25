@@ -28,26 +28,27 @@ const USED_BY: Record<string, string> = {
   'ui/textField': '[data-text-field], .mo-text-field:has([data-error])',
   'ui/timePicker': '[data-time-picker]',
   'ui/toolbar': '.mo-toolbar[role="toolbar"]',
-  'ui/tooltip': '[data-tooltip]',
+  'ui/tooltip': '*',
 };
 
-const byType = (found: Record<string, Load>) =>
-  Object.fromEntries(Object.entries(found).map(([file, load]) => [file.split('/').at(-2)!, load]));
+const nameOf = (file: string) =>
+  file.endsWith('/script.ts') ? file.split('/').at(-2)! : file.split('/').slice(-2).join('/').replace('.script.ts', '');
 
-const byFile = (found: Record<string, Load>) =>
-  Object.fromEntries(Object.entries(found).map(([file, load]) => [file.split('/').slice(-2).join('/').replace('.script.ts', ''), load]));
+const byName = (found: Record<string, Load>) =>
+  Object.fromEntries(Object.entries(found).map(([file, load]) => [nameOf(file), { file, load }]));
 
-const themeScripts: Record<string, Load> = {
-  ...byType(import.meta.glob<Script>('@saturn/blocks/*/script.ts', { import: 'default' })),
-  ...byType(import.meta.glob<Script>('@theme/blocks/*/script.ts', { import: 'default' })),
-  ...byFile(import.meta.glob<Script>('@saturn/{ui,components}/*.script.ts', { import: 'default' })),
-  ...byFile(import.meta.glob<Script>('@theme/{ui,components}/*.script.ts', { import: 'default' })),
-};
+const standard = byName(
+  import.meta.glob<Script>(['@saturn/blocks/*/script.ts', '@saturn/{ui,components}/*.script.ts'], { import: 'default' }),
+);
+const theme = byName(import.meta.glob<Script>(['@theme/blocks/*/script.ts', '@theme/{ui,components}/*.script.ts'], { import: 'default' }));
 
 const appScripts = import.meta.glob<Script>(['/src/apps/*/blocks/*/script.ts', '/src/apps/*/*/script.ts'], { import: 'default' });
 
 const scripts: [string, Load][] = [
-  ...Object.entries(themeScripts).map(([name, load]): [string, Load] => [USED_BY[name] ?? '*', load]),
+  ...Object.entries({ ...standard, ...theme }).map(([name, { file, load }]): [string, Load] => [
+    file === standard[name]?.file ? (USED_BY[name] ?? '*') : '*',
+    load,
+  ]),
   ...Object.entries(appScripts).map(([file, load]): [string, Load] => [scopeAttr(appIdOf(file)), load]),
 ];
 
