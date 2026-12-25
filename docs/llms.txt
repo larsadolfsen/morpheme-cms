@@ -85,7 +85,7 @@
 - [On scroll](develop/behaviors/on-scroll.md): On scroll is the behavior that gives an app bar its on-scroll color once the page has scrolled under it, so a bar that is flat at the top separates itself from the content below
 - [Ripple](develop/behaviors/ripple.md): The ripple is a behavior that draws a wave of the pressed state from where a person pressed a component until it covers the component
 - [Selectable](develop/behaviors/selectable.md): Selectable is the behavior that lets a person pick one or more parts of a list or a page, so that one action acts on all of them
-- [Sortable](develop/behaviors/sortable.md): Sortable is the behavior that lets a person change the order of the parts in a list by dragging one, or by moving it up or down with a button
+- [Sortable](develop/behaviors/sortable.md): Sortable is the behavior that lets a person pick up a part of a list and move it, by dragging it or from a menu
 
 ## Foundations
 

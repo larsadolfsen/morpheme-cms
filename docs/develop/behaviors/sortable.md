@@ -1,72 +1,114 @@
 # Sortable
 
-Sortable is the behavior that lets a person change the order of the parts in a list by dragging one, or by moving it up or down with a button
+Sortable is the behavior that lets a person pick up a part of a list and move it, by dragging it or from a menu
 
-A list that moves an item one place up or down with buttons, which is the way that needs no pointer drag:
+A list a person can reorder, with sub-items:
 
 ```tsx
-import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
+import List, { ListItem } from '@theme/ui/List';
+import IconButton from '@theme/ui/IconButton';
+import { useSortable } from '@theme/behaviors/sortable/useSortable';
 
-function Items({ items, onChange }) {
-  const move = (from, to) => onChange(movedList(items, from, to));
-  return items.map((item, i) => (
-    <li key={item.id}>
-      {item.name}
-      <IconButton label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)} />
-      <IconButton label="Move down" disabled={i === items.length - 1} onClick={() => move(i, i + 1)} />
-    </li>
-  ));
+function Items({ items, onMove, announce }) {
+  const sort = useSortable({
+    levels: 2,
+    onMove,
+    say: ({ id, position, numberOfItems, level, cancelled }) =>
+      announce(cancelled ? `${id} not moved` : `${id} moved to ${position} of ${numberOfItems}, level ${level}`),
+  });
+  const rows = (list, depth) =>
+    list.map((item) => (
+      <ListItem
+        key={item.id}
+        headline={item.name}
+        dragged={sort.dragged === item.id}
+        actions={<IconButton icon="drag_indicator" label={`Drag ${item.name} to move it`} {...sort.handle} />}
+        {...(item.items.length
+          ? { expand: true, expandOpen: true, expandToggle: { label: item.name, onToggle: () => {} } }
+          : { onClick: () => {} })}
+        {...sort.row(item.id, depth)}
+      >
+        {item.items.length > 0 && <List kind="segmented">{rows(item.items, depth + 1)}</List>}
+      </ListItem>
+    ));
+  return (
+    <List kind="segmented" expand ref={sort.list}>
+      {rows(items, 0)}
+    </List>
+  );
 }
 ```
 
 ## Overview
 
-- One behavior for every list a person can reorder: the blocks of a page, the items of a list field, the links of a menu
-- Material 3 has no sortable component. It treats the order as the [dragged state](https://m3.material.io/foundations/interaction/states/overview) and the pick-up-and-move [gesture](https://m3.material.io/foundations/interaction/gestures) of a component that exists, so the behavior has no look of its own
-- A person lifts a part by its handle, with a mouse, a touch, or a pen. A component that selects on a [long press](long-press.md) keeps the long press for selecting
-- Every drag has an alternative for one pointer: a move up and a move down button or menu item, so a person who can't drag still reorders
-- A component attaches it, and a block switches it on
+- One behavior for every list a person can reorder, like the links of a menu
+- A finger or a pen picks up a row with a long press, and a mouse drags it by its handle
+- The other rows make room, so the gap shows where the row will land
+- Where a list has sub-items, a drag to the side changes the level
+- Material 3 has no sortable component. The behavior uses its pick-up-and-move [gesture](https://m3.material.io/foundations/interaction/gestures) and its [dragged state](https://m3.material.io/foundations/interaction/states/applying-states), and has no look of its own
+- Every drag has an alternative for one pointer, like menu items that move the row
 
 ## How it acts
 
 | Step | What happens |
 | :--- | :--- |
-| Lift | A pointer that goes down on the part's handle and moves lifts the part. The part rises to the dragged state and follows the pointer |
-| Drag | The part follows the pointer up and down. Near the top or the bottom edge of the list the list scrolls, with the same edge rule as the long press |
-| Target | A line shows the part the dragged one will go next to, above it or below it. Parts the dragged one may not pass, like a block a template locks, stop it before them |
-| Drop | Releasing moves the part to the place it was over. A cancel, or the Escape key, puts it back |
-| Move one place | The move up and move down buttons swap the part with its neighbour. The first part has no move up and the last has no move down |
+| Lift with a finger or a pen | Holding a row for 500 ms picks it up, with a short vibration where the device has one. Moving more than 10 px before that cancels, so a scroll never moves a row |
+| Lift with a mouse | Dragging the row's handle picks it up. The handle shows only where the device's main pointer is a mouse |
+| Drag | The row rises to the dragged state and follows the pointer up and down, with its sub-items. The other rows make room. Near the top or the bottom edge the list's scroll container scrolls |
+| Level | Each 48 px dragged toward the end of the line moves the row one level in, under the row above, and toward the start moves it out. The row shows its new indent before you let go. In a right-to-left language, the directions are mirrored |
+| Drop | Releasing moves the row to the gap. A tap or a click on a row that didn't move still opens it |
+| Cancel | The Escape key, or a cancel from the device, puts the row back |
 
-The other parts don't move out of the way while a part is dragged. Only the line shows where it will land.
+- **Parents and sub-items:** a row never lands between a parent and its sub-items at a level that would split them, never goes deeper than the list allows, and never drops into a closed row. A part that may not be passed, like a block a template locks, stops the dragged one before it
+- **Lists that select:** a list that selects on a [long press](long-press.md) keeps the long press for selecting, and moves its rows with buttons or menu items
+- **Levels:** the sideways drag is Morpheme's choice, on top of pick up and move
 
 ## Data
 
-The behavior stores nothing. The list owns its order, and the behavior gives it the new place. It is three rules, all pure functions:
+The behavior stores nothing. The list owns its order and its levels, and the behavior tells it where a row goes.
 
-| Rule | Arguments | Result |
-| :--- | :--- | :--- |
-| `dragSteps(centres, self, y)` | The vertical centre of each part from top to bottom (the dragged part's too), the dragged part's index, and the pointer's vertical place | How many places the part moves: positive down, negative up. The parts whose centre is above the pointer are before it |
-| `limitSteps(locked, self, steps)` | For each part whether it is locked, the dragged part's index, and the places wanted | The places the part may move. It stops before the first locked part it would pass |
-| `movedList(list, from, to)` | A list and two places in it, next to each other for a move of one place | A copy of the list with the two items swapped, so a move of more places is repeated one place at a time. The list itself when either place isn't in it, and the list given is never changed |
+`useSortable` takes:
+
+| Option | Type | Required | What it does |
+| :--- | :--- | :--- | :--- |
+| `levels` | `number` | no | The deepest level of sub-items. `0`, the default, turns the sideways drag off. `Infinity` sets no limit |
+| `onMove` | `(move: { id, parent, before }) => void` | yes | Put the row `id`, with its sub-items, under `parent` (`null` is the top level), before the sibling `before` (`null` is last) |
+| `say` | `(info: { id, position, numberOfItems, level, cancelled }) => void` | yes | Announce the new place after a move, or the old one after a cancel, to a screen reader, for example in a polite live region. `position` and `level` count from 1 |
+
+It returns:
+
+| Name | What it's for |
+| :--- | :--- |
+| `list` | The `ref` of the outer list. One call covers a list and every list nested in it |
+| `row(id, depth, below)` | Spread on each row. `id` is unique and stays the same after a move. `depth` is the row's level, from 0. `below` is how many levels of sub-items a closed row hides |
+| `handle` | Spread on the row's handle button |
+| `dragged` | The `id` of the row in the air, or `null`. Give it to the row's dragged state |
+
+The same moves work without a drag, as pure functions in `moveTree.mjs`. `rows` is the list as shown, top to bottom, each as `{ id, depth, below }`:
+
+| Rule | Result |
+| :--- | :--- |
+| `stepMove(rows, id, how, levels)` | The move for `'up'`, `'down'`, `'in'`, or `'out'`, in the shape `onMove` takes, or `null` when the row can't go that way |
+| `moveInfo(rows, move)` | The `position`, `numberOfItems`, and `level` to announce |
+
+A list that only swaps neighbors uses `movedList(list, from, to)` from `moveItem.mjs`: a copy of the list with the two items swapped.
 
 ## Code
 
-The rules sit in `theme/behaviors/sortable/` as `.mjs` files so a test checks them without a browser: `blockDrag.mjs` holds `dragSteps` and `limitSteps`, and `moveItem.mjs` holds `movedList`.
+1. Call `useSortable` once, where the outer list is drawn
+2. Give `sort.list` to the list, and spread `sort.row` on every row. A row is a list item, or nested in one
+3. Set the row's `dragged` from `sort.dragged`
+4. Put a button with `sort.handle` in the row's actions, with a label that names the row. A button can't sit inside a row that is a button itself
+5. In `onMove`, move the item in your data. Use the same function for your menu items, with `stepMove`
 
-1. Import the rules the part needs: `import { dragSteps, limitSteps } from '@theme/behaviors/sortable/blockDrag.mjs'`
-2. On every pointer move, find the places with `dragSteps`, then cut them with `limitSteps` when some parts are locked
-3. Draw the lifted part with the component's dragged state and show the line at the target part. Never draw it in the behavior
-4. On drop, move the part one place at a time, as many times as `limitSteps` gave, each with `movedList` on neighbours
-5. Offer the same move on move up and move down, with `movedList(list, i, i - 1)` and `movedList(list, i, i + 1)`
-
-The dragged look comes from the component's own tokens, never from the behavior. In Material 3 the dragged state is a 0.16 state layer under elevation level 4.
+The dragged look comes from the component's own tokens, never from the behavior. In Material 3 the dragged state is a 0.16 state layer under elevation level 4. Rows glide with the `--mo-sys-motion-spring-default-spatial` token, and jump where a person prefers reduced motion.
 
 ## Accessibility
 
-- Keep another way: a part that drags must offer move up and move down, as buttons or as menu items, for the same action. Material 3 asks for a single-pointer alternative for every drag
-- A menu that moves a part must not cover the part
-- The behavior takes no keyboard focus and sets no role. The handle is a button with a label that names the part, like "Drag Intro to move it"
-- The Escape key cancels a drag, so a person who started one by mistake loses nothing
+- Keep another way: a part that drags must offer the same moves as buttons or menu items, including in and out where the list has levels. Material 3 asks for a single-pointer alternative for every drag
+- A menu that moves a row must not cover the row
+- Announce the new place in `say`: the behavior calls it after every drop that moved a row and after every cancel
+- The handle is a button with a label that names the row, like "Drag Intro to move it"
 
 ## Read more
 
@@ -74,13 +116,13 @@ The dragged look comes from the component's own tokens, never from the behavior.
 - [List](../../components/list/overview.md), the component whose items a person can reorder
 - [Accessibility](../../foundations/accessibility.md), for what every part must keep
 - [Gestures](https://m3.material.io/foundations/interaction/gestures) in Material 3, for pick up and move
-- [Cards](https://m3.material.io/components/cards/guidelines) in Material 3, for raising a part that moves
+- [Applying states](https://m3.material.io/foundations/interaction/states/applying-states) in Material 3, for the dragged state
 
 ## What's missing
 
-- Which other components attach it, like the card and the table row
+- Which components besides the list attach it, like the card and the table row
 - A setting that lets a block turn sorting on or off
-- The same page for the other behaviors: selecting and editing in place
+- Moving several rows at once
 
 ## Open questions
 

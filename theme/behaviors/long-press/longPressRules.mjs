@@ -1,5 +1,7 @@
 export const MOVE = 10;
 
+export const HOLD = 500;
+
 export const canPress = (pointerType, isPrimary) => pointerType !== 'mouse' && !!isPrimary;
 
 export const secondFinger = (pointerType, isPrimary, pressing) => pointerType !== 'mouse' && !isPrimary && !!pressing;

@@ -47,6 +47,7 @@ import { ListItem, ListItemLeadingIcon } from '@theme/ui/List';
 import { defaultColors } from '@site/editor';
 import { LeadingToken } from '../../components/LeadingToken';
 import { SelectableSample } from './SelectableSample';
+import { SortableSample } from './SortableSample';
 import { MenuRow } from '../../components/MenuRow';
 import { jurisdictionName } from '../../data/save/r2Caching';
 import Button from '@theme/ui/Button';
@@ -408,6 +409,10 @@ export default function Parts({ env }: { env: Env }) {
 
             <Part name="ListItem selectable, selecting, selected, selectOnLeading" use={use.selectRow}>
               <SelectableSample />
+            </Part>
+
+            <Part name="useSortable" use={use.sortRow}>
+              <SortableSample />
             </Part>
 
             <Part name="MenuRow" use={use.menuRow}>
