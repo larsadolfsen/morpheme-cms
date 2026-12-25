@@ -599,7 +599,8 @@
       linear-gradient(var(--mo-comp-list-item-dragged-surface, var(--mo-sys-state-dragged-state-layer-color)) 0 0),
       var(--mo-comp-list-list-item-selected-container-color, transparent);
   }
-  .mo-is-segmented > li:has(> .mo-list__item-dragged, > .mo-list__item-multi-action > .mo-list__item-dragged) {
+  .mo-is-segmented > li:has(> .mo-list__item-dragged, > .mo-list__item-multi-action > .mo-list__item-dragged),
+  .mo-is-expand > li:has(> .mo-list__item-expand > .mo-list__item-dragged) {
     background: var(--mo-comp-list-list-item-segmented-container-color, var(--mo-comp-block-tint));
     box-shadow: var(--mo-comp-list-item-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
     --mo-comp-list-item-shape: var(
@@ -607,8 +608,60 @@
       var(--mo-comp-list-segmented-selected-radius, var(--mo-sys-shape-corner-large))
     );
   }
-  .mo-is-segmented > li > .mo-list__item-dragged {
+  .mo-is-segmented > li > .mo-list__item-dragged,
+  .mo-is-expand > li > .mo-list__item-expand > .mo-list__item-dragged {
     box-shadow: none;
+  }
+  /* A dragged item with actions of its own takes the dragged layer on the whole item, not only on the part that opens it. */
+  .mo-list__item-multi-action:has(> .mo-list__item-dragged) {
+    background: var(--mo-comp-list-item-dragged-surface, var(--mo-sys-state-dragged-state-layer-color));
+  }
+  .mo-list__item-multi-action > .mo-list__item-dragged {
+    background: transparent;
+    box-shadow: none;
+  }
+  /* Sortable (theme/behaviors/sortable): a mouse drags by the handle, a finger by a long press on the row. While sorting, the lifted item stays on top
+     and nothing clips it, and the others glide to make room. */
+  .mo-list [data-sortable-row] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .mo-list [data-sortable-handle] {
+    cursor: grab;
+    touch-action: none;
+  }
+  @media not all and (pointer: fine) {
+    .mo-list [data-sortable-handle] {
+      display: none;
+    }
+  }
+  .mo-list[data-sorting] {
+    cursor: grabbing;
+  }
+  .mo-list[data-sorting],
+  .mo-list[data-sorting] :is(.mo-is-expand, .mo-is-expand > li) {
+    align-content: start;
+    overflow: visible;
+  }
+  .mo-list[data-sorting] > li {
+    flex-shrink: 0;
+  }
+  .mo-list[data-sorting] .mo-list__item-expand::details-content {
+    overflow: visible;
+  }
+  .mo-list[data-sorting] li:is([data-dragged], :has(li[data-dragged])) {
+    position: relative;
+    z-index: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-list[data-sorting] li:not([data-dragged]),
+    .mo-list[data-sorting='drop'] li {
+      transition:
+        translate var(--mo-sys-motion-spring-default-spatial),
+        height var(--mo-sys-motion-spring-default-spatial),
+        margin-inline-start var(--mo-sys-motion-spring-default-spatial);
+    }
   }
   /* The open one's icon, where the item is not drawn selected (ListItemLeadingIcon's `selected`: the editor's open part). */
   .mo-list__item-leading-icon-selected {

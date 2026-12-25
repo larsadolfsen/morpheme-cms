@@ -1,7 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
-import { canPress, clickAfter, movedAway, secondFinger } from './longPressRules.mjs';
-
-const HOLD = 500;
+import { HOLD, canPress, clickAfter, movedAway, secondFinger } from './longPressRules.mjs';
 
 export function useLongPress(action: (() => void) | undefined, tapToo = false, onDrag?: (x: number, y: number) => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
