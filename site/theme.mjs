@@ -108,14 +108,24 @@ function iconProblems(theme) {
 
 const manifestOf = (theme) => JSON.parse(readFileSync(new URL(`${themeFolder(theme)}/theme.json`, root), 'utf8'));
 
+const ownSvg = (name) => {
+  const file = new URL(`src/editor/icons/${name}.svg`, pkg);
+  return existsSync(file) ? readFileSync(file, 'utf8') : null;
+};
+
 function replacementProblems(where, replacements) {
   if (replacements === undefined) return [];
   if (!replacements || typeof replacements !== 'object' || Array.isArray(replacements))
     return [`${where}: "iconReplacements" names the icon drawn in place of another, e.g. { "menu": "apps" }.`];
-  return Object.entries(replacements)
-    .flat()
-    .filter((name) => typeof name !== 'string' || !isIconName(name) || name.endsWith('-fill') || materialSvg(name) === null)
-    .map((name) => `${where}: "iconReplacements" names ${JSON.stringify(name)}, which is not a Material Symbols icon (without -fill).`);
+  const named = (name) => typeof name === 'string' && isIconName(name) && !name.endsWith('-fill');
+  return Object.entries(replacements).flatMap(([from, to]) =>
+    [
+      [from, named(from) && (materialSvg(from) ?? ownSvg(from)) !== null],
+      [to, named(to) && materialSvg(to) !== null],
+    ]
+      .filter(([, known]) => !known)
+      .map(([name]) => `${where}: "iconReplacements" names ${JSON.stringify(name)}, which is not an icon (without -fill).`),
+  );
 }
 
 const ownPacks = (theme) =>
@@ -261,7 +271,7 @@ export function themeIconsModule(icons, replacements = {}) {
 }
 
 function iconModule(name) {
-  const { viewBox, inner } = svgParts(themeIcon(name) ?? materialSvg(name));
+  const { viewBox, inner } = svgParts(themeIcon(name) ?? ownSvg(name) ?? materialSvg(name));
   return `export default ${JSON.stringify(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="${viewBox}">${inner}</svg>`)};`;
 }
 
