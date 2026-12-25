@@ -59,7 +59,14 @@ const menuButtons = await Promise.all(
   progress={bar.readingProgress ? { label: '', value: 0, reading: true } : undefined}
 >
   <Fragment slot="leading">
-    {sidebar === 'leading' && <NavigationSidebarButton side="leading" />}
+    {
+      sidebar === 'leading' &&
+        bar.sidebarButtons.map(({ from, until }) => (
+          <div data-part data-from={from} data-until={until}>
+            <NavigationSidebarButton side="leading" />
+          </div>
+        ))
+    }
     {side === 'start' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
     <HeaderArea variants={bar.leading} path={current} />
   </Fragment>
@@ -69,6 +76,13 @@ const menuButtons = await Promise.all(
   <Fragment slot="trailing">
     <HeaderArea variants={bar.trailing} path={current} />
     {side === 'end' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
-    {sidebar === 'trailing' && <NavigationSidebarButton side="trailing" />}
+    {
+      sidebar === 'trailing' &&
+        bar.sidebarButtons.map(({ from, until }) => (
+          <div data-part data-from={from} data-until={until}>
+            <NavigationSidebarButton side="trailing" />
+          </div>
+        ))
+    }
   </Fragment>
 </AppBar>

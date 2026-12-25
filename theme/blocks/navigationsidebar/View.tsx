@@ -33,13 +33,13 @@ const newTab = (entry: NavigationEntry) => (entry.opensInNewTab ? { target: '_bl
 
 const newTabIcon = (entry: NavigationEntry) => (entry.opensInNewTab ? 'open_in_new' : undefined);
 
-type Level = { id: string; name: string; url?: string; parent: string; parts: NavigationEntry[] };
+type Level = { id: string; name: string; url?: string; on: boolean; parent: string; parts: NavigationEntry[] };
 
 const levelsOf = (entries: NavigationEntry[], parent: string): Level[] =>
   entries
     .filter((entry) => entry.hasPart.length)
     .flatMap((entry) => [
-      { id: entry.id, name: entry.name, url: entry.url, parent, parts: entry.hasPart },
+      { id: entry.id, name: entry.name, url: entry.url, on: entry.selected || entry.within, parent, parts: entry.hasPart },
       ...levelsOf(entry.hasPart, entry.id),
     ]);
 
@@ -48,7 +48,7 @@ export default function NavigationSidebar({ view: { name, side, nesting, opener,
   const id = kept ? headerId(side) : own;
   const menu = name === 'mobile-menu' ? siteT.theme.mobileMenu : siteT.theme.mainMenu;
   const levels = nesting === 'DrillDown' ? levelsOf(entries, '') : [];
-  const current = levels.findLast((level) => level.parts.some((part) => part.selected))?.id ?? '';
+  const current = levels.findLast((level) => level.on)?.id ?? '';
   const className = useInText('mo-block-navigationsidebar', side === 'trailing' && 'mo-block-navigationsidebar--trailing');
   const at = (id: string) => ({ 'data-level': id, hidden: id !== current });
 

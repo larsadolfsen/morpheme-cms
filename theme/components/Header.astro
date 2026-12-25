@@ -13,7 +13,7 @@ const side = shown && (shown.side === 'Trailing' ? 'trailing' : 'leading');
 
 {shown && <Block type="navigationsidebar" props={{ ...shown, opener: bars.length === 0, kept: true }} path={Astro.url.pathname} />}
 {bars.map((bar, index) => (
-  <HeaderBar bar={bar} index={index} sidebar={index === 0 ? side : undefined} />
+  <HeaderBar bar={bar} index={index} sidebar={side} />
 ))}
 <script>
   import trackOnScroll from '@theme/behaviors/on-scroll/onScroll';

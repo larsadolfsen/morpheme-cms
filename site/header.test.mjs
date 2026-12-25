@@ -120,6 +120,10 @@ test('headerLayout: a bar added above from a breakpoint comes first and takes th
       ['medium', undefined, false],
     ],
   );
+  assert.deepEqual(
+    bars.map(({ sidebarButtons }) => sidebarButtons.length),
+    [1, 1, 0],
+  );
 });
 
 test('headerSidebar: the Sidebar block the header places is drawn, and a header without one has none', () => {
