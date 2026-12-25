@@ -18,7 +18,8 @@ import {
 } from '@morphemecms/cms/site/theme.mjs';
 import { svgFileProblems } from '@morphemecms/cms/site/icons.mjs';
 import { appFoldersPlugin, appIds, appWorkersProblems, leftOutApps, writeAppWorkers } from '@morphemecms/cms/lib/apps.mjs';
-import { APP_API } from '@morphemecms/cms/lib/contracts.mjs';
+import { olderApi } from '@morphemecms/cms/lib/serverCode.mjs';
+import { RECORD } from '@morphemecms/cms/lib/storeEntries.mjs';
 import { readManifest } from '@morphemecms/cms/lib/appManifest.mjs';
 import { appSelf } from '@morphemecms/cms/site/appSelf.mjs';
 import { appCss } from '@morphemecms/cms/site/appCss.mjs';
@@ -55,15 +56,6 @@ const root = `${process.cwd()}/`;
 const own = relative(root, fileURLToPath(new URL('..', import.meta.url)));
 const { allowedCspProblems, appCspProblems } = await import('../site/siteCsp.mjs');
 const { appCookieProblems } = await import('../site/appCookies.mjs');
-
-function olderOwnApp(dir) {
-  if (existsSync(join(dir, 'store.json'))) return false;
-  try {
-    return JSON.parse(readFileSync(join(dir, 'app.json'), 'utf8')).api < APP_API;
-  } catch {
-    return false;
-  }
-}
 
 const files = ['src/content', 'src/data']
   .filter((dir) => existsSync(dir))
@@ -136,7 +128,8 @@ try {
     const app =
       manifest.manifest ??
       (existsSync(join(root, 'src/apps', id, 'index.ts')) ? (await server.ssrLoadModule(`/src/apps/${id}/index.ts`)).default : null);
-    const older = building && olderOwnApp(join(root, 'src/apps', id));
+    const dir = join(root, 'src/apps', id);
+    const older = building && !existsSync(join(dir, RECORD)) && olderApi(dir) !== undefined;
     for (const problem of manifest.problems) {
       const found = `src/apps/${id}/app.json: ${problem}`;
       if (older && problem.startsWith('The key "api"')) console.warn(`Warning: ${found}`);
