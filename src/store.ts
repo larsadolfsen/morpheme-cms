@@ -3,6 +3,7 @@ import type { Change, RepoFile } from './editor/data/save/github';
 import { blobId } from '../lib/git.mjs';
 import { locale, t } from './i18n';
 import { hooksOf, type AppHook } from '../lib/hooks';
+import { declaredHosts } from './editor/data/store/sectionChoice.mjs';
 import type { StoreLicenses } from './editor/data/store/licenseData';
 import { APP_API, APP_APIS, ICON_PACK_APIS, THEME_API } from '../lib/contracts.mjs';
 import { RECORD, STANDARD, isText, validApp, validIconPack, validTheme } from '../lib/storeEntries.mjs';
@@ -42,6 +43,7 @@ export function needsOf(
   manifest: AppManifest | null = null,
 ): AppNeeds {
   const hosts = (kinds: string[]) => [...new Set(kinds.flatMap((k) => csp[k] ?? []).map((a) => a.replace(/^https:\/\//, '')))].sort();
+  const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
     loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
@@ -52,7 +54,7 @@ export function needsOf(
     widgets,
     places: placesOf(files, manifest),
     ...(manifest?.reads?.length ? { reads: [...manifest.reads] } : {}),
-    ...(manifest?.hosts?.length ? { hosts: [...manifest.hosts] } : {}),
+    ...(declared.length ? { hosts: declared } : {}),
   };
 }
 
@@ -348,8 +350,7 @@ export async function readApp(app: {
 export async function readHosts(app: Pick<StoreApp, 'files'>): Promise<string[]> {
   const oid = app.files.find((f) => f.path === 'app.json')?.oid;
   if (!oid) return [];
-  const { hosts } = JSON.parse(new TextDecoder().decode(await readFile(oid)));
-  return Array.isArray(hosts) ? hosts.filter(isText) : [];
+  return declaredHosts(JSON.parse(new TextDecoder().decode(await readFile(oid))));
 }
 
 export async function readScreenshots(app: StoreApp): Promise<{ src: string; label: string }[]> {

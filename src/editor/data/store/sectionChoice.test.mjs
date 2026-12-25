@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterByRole, readSection, saveSection, mcpOf, serviceOf, connectionsOf, SECTIONS } from './sectionChoice.mjs';
+import { filterByRole, readSection, saveSection, mcpOf, serviceOf, connectionsOf, declaredHosts, SECTIONS } from './sectionChoice.mjs';
 
 const catalog = [
   { id: 'a', role: 'connector' },
@@ -75,4 +75,10 @@ test('connectionsOf: a row per host, none twice, and no unnamed service beside t
   assert.equal(connectionsOf(['api.example.com'], { service: 'Calendly', name: 'Calendly' }, 'unnamed').service, 'Calendly');
   assert.equal(connectionsOf(undefined, unnamed, 'unnamed').service, 'unnamed');
   assert.equal(connectionsOf(['mcp.example.com'], server, 'unnamed').service, '');
+});
+
+test('declaredHosts: the hosts and the MCP server of an app.json', () => {
+  const manifest = { hosts: ['api.example.com', 3], mcp: { server: 'https://mcp.example.com/mcp' } };
+  assert.deepEqual(declaredHosts(manifest), ['api.example.com', 'mcp.example.com']);
+  assert.deepEqual(declaredHosts(null), []);
 });

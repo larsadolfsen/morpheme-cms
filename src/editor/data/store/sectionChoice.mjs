@@ -1,4 +1,5 @@
 import { roleOf } from '../../../../lib/storeCategories.mjs';
+import { isText } from '../../../../lib/storeEntries.mjs';
 
 export const SECTIONS = /** @type {const} */ (['themes', 'connectors', 'plugins']);
 
@@ -68,6 +69,17 @@ export function serviceOf(app) {
   if (named) return named;
   const hosts = [...new Set([...(app.needs?.loads ?? []), ...(app.needs?.sends ?? [])])];
   return hosts.slice(0, 2).join(', ');
+}
+
+/**
+ * The hosts an app.json says its server code may call: its `hosts` and its MCP server.
+ * @param {{ hosts?: unknown, mcp?: unknown } | null | undefined} manifest
+ * @returns {string[]}
+ */
+export function declaredHosts(manifest) {
+  const hosts = Array.isArray(manifest?.hosts) ? manifest.hosts : [];
+  const server = mcpOf(manifest?.mcp)?.host;
+  return (server ? [...hosts, server] : hosts).filter(isText);
 }
 
 /**
