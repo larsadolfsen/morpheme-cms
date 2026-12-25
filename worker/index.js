@@ -2,6 +2,7 @@ import * as siteWorker from '@site/worker';
 import { config } from '@site/config';
 import { apps, appTexts, appWorkers, moved, oldAddresses as map, standard } from '@site/worker';
 import { activeOf, readAppsFile } from '../lib/appsFile.mjs';
+import { api } from '../lib/gateway/api.mjs';
 import { handleOAuth } from './oauth.js';
 import { handleMcpOAuth } from './mcp-oauth.js';
 import { handleMcp } from './mcp.js';
@@ -37,6 +38,7 @@ const active = activeOf(readAppsFile(JSON.stringify(apps)));
 const installed = Object.fromEntries(Object.entries(appWorkers).filter(([id]) => active.includes(id)));
 const appMcp = Object.fromEntries(Object.entries(siteWorker.appMcp ?? {}).filter(([id]) => active.includes(id)));
 const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).filter(([id]) => active.includes(id)));
+const appHosts = siteWorker.appHosts ?? {};
 const tools = (app, ctx) => ({
   mayEdit,
   json,
@@ -44,7 +46,7 @@ const tools = (app, ctx) => ({
     read: async (env, paths, as) => readFiles(env, paths, ctx, as && (await signedIn(as))),
     commit: async (env, head, headline, files, as) => commitFiles(env, head, headline, files, ctx, as && (await signedIn(as))),
   },
-  mcp: { call: (env, tool, args) => callTool(env, app, appMcp[app], tool, args) },
+  mcp: { call: (env, tool, args) => api.mcp(app, appMcp[app]?.server, args, () => callTool(env, app, appMcp[app], tool, args)) },
   notify: (env, n) => notifyAll(env, { ...n, type: `${app}/${n.type}` }, appTexts[app]),
 });
 
@@ -58,7 +60,9 @@ function appAnswer(request, url, env, ctx) {
   const id = /^\/api\/([\w-]+)(?:\/|$)/.exec(url.pathname)?.[1];
   if (!id || !(id in appWorkers)) return undefined;
   const app = installed[id];
-  return app?.fetch ? app.fetch(request, env, ctx, tools(id, ctx)) : json({ error: 'not installed' }, 404);
+  return app?.fetch
+    ? api.runAs(id, appHosts[id], () => app.fetch(request, env, ctx, tools(id, ctx)))
+    : json({ error: 'not installed' }, 404);
 }
 
 const shownAt = (pages) => ({ [pages.front]: '/', [pages.blog]: '/blog/' });
@@ -184,7 +188,9 @@ export default {
         forgetOldConsents(env),
         forgetUninstalled(env, appMcp),
         forgetProviderKeys(env, appMedia),
-        ...Object.entries(installed).map(([id, app]) => app.scheduled?.(env, ctx, tools(id, ctx))),
+        ...Object.entries(installed).map(
+          ([id, app]) => app.scheduled && api.runAs(id, appHosts[id], () => app.scheduled(env, ctx, tools(id, ctx))),
+        ),
       ]),
     );
   },

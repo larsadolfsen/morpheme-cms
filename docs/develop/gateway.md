@@ -96,8 +96,10 @@ It returns the same shape every time:
 - **Hosts are declared:** an app lists the hosts its server code may call in `hosts` in `app.json`. A call to any other host returns `denied`
 - **Connectors only:** only an app with the role `connector` has `hosts`. A plugin has no outside access. See [Roles](apps.md#roles)
 - **The browser is separate:** the hosts a visitor's browser may load from are the app's `csp`, and a browser never calls the gateway
-- **Time and size:** a call has a time limit and a size limit for its body and its answer, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call
-- **No redirect off the host:** the gateway follows no redirect to a host the app didn't declare
+- **Time and size:** a call has 10 seconds, and its body and its answer each hold at most 1 MiB, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call. Morpheme's choice
+- **Rate limit:** an app makes at most 60 calls a minute to each host, and a call over it returns `rate-limited`. A host with many servers can count each one by itself. Morpheme's choice
+- **Redirects:** the gateway follows at most three redirects, and only to the same host. A redirect to any other host returns `denied`, also to another host the app declared. Morpheme's choice
+- **MCP servers:** a call a connector's server code makes to its own MCP server has the same time limit and rate limit, and writes the same line to the log
 
 ## What comes to an app
 
@@ -285,7 +287,7 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 
 ## What's missing
 
-- The values of the time limit, the size limit, and each app's rate limit.
+- The rate limits of the other contracts.
 - Signing other than a bearer token, like OAuth 2 refresh and request signatures, for `gateway.api.fetch`.
 - Streaming bodies and uploads larger than the size limit.
 - How `gateway.api.fetch` answers an app's request for a connector's MCP server.
