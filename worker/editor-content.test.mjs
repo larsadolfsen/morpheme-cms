@@ -256,7 +256,7 @@ describe('/api/content', () => {
   });
 
   test('the cookie list is filled once, and one that was emptied stays empty', async (t) => {
-    globalThis.moCookieFiles = { '/src/data/cookie-list/a1b2.json': { position: 1, name: '_ga' } };
+    globalThis.moCookieFiles = { '/src/data/cookie-list/a1b2.json': { name: '_ga' } };
     t.after(() => delete globalThis.moCookieFiles);
     const { env, db, otherIsolate } = filled();
     await setUpContent(env);

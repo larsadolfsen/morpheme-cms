@@ -271,7 +271,7 @@ The list, as JSON in the `data` column of its row:
 ```
 
 - **Installing an app:** adds the cookies it lists, and removing the app takes them out again
-- **On GitHub:** each cookie is a file in `src/data/cookie-list/` with `name`, `position` and these names as its keys, and the file's name is the cookie's `@id`
+- **On GitHub:** each cookie is a file in `src/data/cookie-list/` with `name` and these names as its keys, and the file's name is the cookie's `@id`
 
 ### The site and the business
 
