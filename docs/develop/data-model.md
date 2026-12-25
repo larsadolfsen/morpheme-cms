@@ -331,6 +331,7 @@ The `@type` sets what's private:
 | :--- | :--- |
 | `Person` | `email`, `role`, and `identifier`, the sign-in provider's user ID |
 | `SoftwareApplication` | The whole document: an app's install record and its settings |
+| `Message` | The whole document: what a visitor sent through a form |
 | An action a visitor creates, like `AgreeAction` for a cookie consent or `ReserveAction` for a booking | The whole document |
 
 - **One rule for every reader:** the site, the editor, the MCP server, apps, and exports all read through the gateway's storage contract, so a private field never reaches the JSON-LD or a page

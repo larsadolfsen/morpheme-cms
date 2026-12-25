@@ -16,7 +16,7 @@ import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
 import { forgetAppSecrets, handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent, retryPurges, setUpContent } from './editor-content.js';
+import { handleContent, publishDueContent, appReads, retryPurges, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -42,7 +42,12 @@ const appMcp = Object.fromEntries(Object.entries(siteWorker.appMcp ?? {}).filter
 const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).filter(([id]) => active.includes(id)));
 const appHosts = siteWorker.appHosts ?? {};
 const appSecrets = Object.fromEntries(Object.entries(siteWorker.appSecrets ?? {}).filter(([id]) => appsState.installed.includes(id)));
-const grantOf = (env, app) => ({ hosts: appHosts[app], ...secretsOf(env, app, appSecrets[app], appMcp[app]) });
+const appPermissions = siteWorker.appPermissions ?? {};
+const grantOf = (env, ctx, app) => ({
+  hosts: appHosts[app],
+  ...secretsOf(env, app, appSecrets[app], appMcp[app]),
+  read: appReads(env, ctx, { kind: 'app', id: app, permissions: appPermissions[app] }),
+});
 const appFailed = (app, operation, error) =>
   console.error(JSON.stringify({ app, operation, result: 'failed', error: String(error?.stack ?? error) }));
 
@@ -53,13 +58,13 @@ const contextOf = (app, env, ctx, request) => ({
   notify: (message) => notifyAll(env, { ...message, type: `${app}/${message.type}` }, appTexts[app]),
 });
 
-async function runApp(app, env, work) {
+async function runApp(app, env, ctx, work) {
   let timer;
   const late = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error(`The app took more than ${APP_TIMEOUT_MS} ms.`)), APP_TIMEOUT_MS);
   });
   try {
-    return await Promise.race([api.runAs(app, grantOf(env, app), work), late]);
+    return await Promise.race([api.runAs(app, grantOf(env, ctx, app), work), late]);
   } finally {
     clearTimeout(timer);
   }
@@ -75,7 +80,7 @@ function withoutSignIn(request) {
 async function fetchApp(id, request, env, ctx) {
   try {
     const context = contextOf(id, env, ctx, request);
-    const response = await runApp(id, env, () => installed[id].fetch(withoutSignIn(request), context));
+    const response = await runApp(id, env, ctx, () => installed[id].fetch(withoutSignIn(request), context));
     if (!(response instanceof Response)) throw new TypeError('fetch returned no Response.');
     const answer = new Response(response.body, response);
     answer.headers.delete('set-cookie');
@@ -220,7 +225,7 @@ export default {
         ...Object.entries(installed).map(
           ([id, app]) =>
             app.scheduled &&
-            runApp(id, env, () => app.scheduled(contextOf(id, env, ctx))).catch((error) => appFailed(id, 'scheduled', error)),
+            runApp(id, env, ctx, () => app.scheduled(contextOf(id, env, ctx))).catch((error) => appFailed(id, 'scheduled', error)),
         ),
       ]),
     );

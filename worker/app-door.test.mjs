@@ -5,17 +5,33 @@ import { join } from 'node:path';
 import { before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { d1Connection } from '../lib/storage/connection.mjs';
+import { openStorage } from '../lib/storage/storage.mjs';
+import { d1 } from './fixtures/d1.mjs';
 
 const SITE = `
 import { api } from ${JSON.stringify(fileURLToPath(new URL('../lib/gateway/api.mjs', import.meta.url)))};
+import { gateway } from ${JSON.stringify(fileURLToPath(new URL('../gateway.js', import.meta.url)))};
 
-export const apps = { installed: ['probe', 'broken'] }, appTexts = {}, contact = {}, standard = {}, moved = {};
+export const apps = { installed: ['probe', 'other', 'broken'] }, appTexts = {}, contact = {}, standard = {}, moved = {};
 export const oldAddresses = { ids: {}, paths: {} };
 export const appHosts = { probe: ['api.example.com'] };
+export const appPermissions = { probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }] };
+
+const outside = gateway.storage.list({ type: 'Message' });
+const read = async () => {
+  const [own, claimed, other] = await Promise.all([
+    gateway.storage.list({ type: 'Message' }),
+    gateway.storage.list({ kind: 'account', type: 'UpdateAction' }),
+    gateway.storage.list({ type: 'Person' }),
+  ]);
+  return { own: own.value.length, claimed: claimed.value.length, other: other.value.length, outside: (await outside).error.code };
+};
 
 const probe = {
   async fetch(request, context, ...more) {
     const path = new URL(request.url).pathname;
+    if (path.endsWith('/reads')) return Response.json(await read());
     if (path.endsWith('/crash')) throw new Error('private detail');
     if (path.endsWith('/nothing')) return;
     if (path.endsWith('/slow')) return new Promise(() => {});
@@ -35,7 +51,7 @@ const probe = {
   },
 };
 
-export const appWorkers = { probe, broken: { scheduled: () => { throw new Error('crash'); } } };
+export const appWorkers = { probe, other: { fetch: async () => Response.json(await read()) }, broken: { scheduled: () => { throw new Error('crash'); } } };
 `;
 
 const HELPERS = ['mayEdit', 'waitUntil', 'mcp', 'notify'];
@@ -43,7 +59,10 @@ let worker;
 
 before(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'app-door-'));
-  writeFileSync(join(dir, 'config.js'), "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' } };");
+  writeFileSync(
+    join(dir, 'config.js'),
+    "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, storage: { content: 'd1' } };",
+  );
   writeFileSync(join(dir, 'worker.js'), SITE);
   const outfile = join(dir, 'index.mjs');
   await build({
@@ -94,6 +113,20 @@ test('an app gets the request without the sign-in headers, and only the four hel
   assert.equal((await (await ask('/')).json()).mayEdit, false);
   await Promise.all(ctx.waiting);
   assert.match(errors.mock.calls[0].arguments[0], /late crash/);
+});
+
+test('an app reads as itself, by its own permissions, and nothing outside its own request', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const env = { CONTENT: d1() };
+  const storage = openStorage(d1Connection(env.CONTENT));
+  await storage.setup();
+  await storage.save(
+    { kind: 'account', id: 'u5n2' },
+    ['Message', 'UpdateAction', 'Person'].map((type) => ({ document: { '@type': type, '@id': `${type}1` }, openedAt: null })),
+  );
+  const got = async (app) => (await worker.fetch(new Request(`https://site.test/api/${app}/reads`), env, context())).json();
+  assert.deepEqual(await got('probe'), { own: 1, claimed: 0, other: 0, outside: 'denied' });
+  assert.deepEqual(await got('other'), { own: 0, claimed: 0, other: 0, outside: 'denied' });
 });
 
 test('an app that crashes, answers nothing or is too slow gives an error that says nothing', async (t) => {
