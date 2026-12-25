@@ -4,6 +4,9 @@ import IconButton from '@theme/ui/IconButton';
 import List, { ListItem } from '@theme/ui/List';
 import { Menu as ActionMenu, MenuGroup, MenuItem as Action } from '@theme/ui/Menu';
 import Tooltip from '@theme/ui/Tooltip';
+import { moveInfo, placeOf as rowPlaceOf, stepMove, type SortMove } from '@theme/behaviors/sortable/moveTree.mjs';
+import { useSortable, type SortInfo } from '@theme/behaviors/sortable/useSortable';
+import { announce } from '../../../../lib/announce';
 import { ask } from '../../../ask';
 import FormFrame from '../../../FormFrame';
 import { t } from '../../../i18n';
@@ -12,7 +15,7 @@ import { menuList } from '../../data/save/github';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
 import ItemEditor, { type MenuPage } from './ItemEditor';
-import { addedAfter, addedUnder, moved, movedIn, movedOut, placeOf, removed, replaced, type MenuItem } from './menuItems.mjs';
+import { addedAfter, addedUnder, movedTo, placeOf, removed, replaced, rowsOf, type MenuItem } from './menuItems.mjs';
 
 type Opened = { menu?: { '@id': string; name: string; hasPart?: MenuItem[] }; openedAt?: string; pages?: MenuPage[] };
 
@@ -39,6 +42,23 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
     menuList<Opened>('open', { id }).then(show, (e: Error) => setProblem(e.message));
   }, [id]);
 
+  const pageOf = (item: MenuItem) => opened?.pages.find((page) => page.id === item.about?.['@id']);
+  const nameOf = (item: MenuItem) => item.name ?? pageOf(item)?.name ?? say.newItem;
+  const announceMove = ({ id: itemId, position, numberOfItems, level, cancelled }: SortInfo) => {
+    const place = placeOf(items, itemId)!;
+    const name = nameOf(place.list[place.index]);
+    announce(cancelled ? say.notMoved(name) : say.moved(name, position, numberOfItems, level));
+  };
+  const move = (to: SortMove) => {
+    const open = new Set(folded);
+    if (to.parent) open.delete(to.parent);
+    const next = movedTo(items, to);
+    setFolded(open);
+    setItems(next);
+    return rowsOf(next, open);
+  };
+  const sort = useSortable({ levels: Infinity, onMove: move, say: announceMove });
+
   const dirty = !!opened && JSON.stringify(items) !== JSON.stringify(opened.menu.hasPart ?? []);
   const save = async () => {
     setSaving(true);
@@ -60,16 +80,9 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
       </Screen>
     );
 
-  const pageOf = (item: MenuItem) => opened.pages.find((page) => page.id === item.about?.['@id']);
-  const nameOf = (item: MenuItem) => item.name ?? pageOf(item)?.name ?? say.newItem;
-
   const create = (place: (items: MenuItem[], item: MenuItem) => MenuItem[], opener: HTMLElement | null) => {
     made.current += 1;
     setEditing({ item: { '@type': 'SiteNavigationElement', '@id': `new-${made.current}` }, place, opener });
-  };
-  const change = (next: MenuItem[]) => {
-    setActions(null);
-    setItems(next);
   };
   const remove = async (item: MenuItem) => {
     setActions(null);
@@ -90,7 +103,9 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
     if (head?.parentElement === e.currentTarget && !target.closest('button')) edit(item, head);
   };
 
-  const row = (item: MenuItem) => {
+  const rows = rowsOf(items, folded);
+  const row = (item: MenuItem, depth: number) => {
+    const itemId = item['@id'];
     const name = nameOf(item);
     const props = {
       leadingIcon: item.icon,
@@ -99,39 +114,56 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
       truncate: true,
       trailingIcon: item.opensInNewTab ? 'open_in_new' : undefined,
       onClick: (e: MouseEvent<HTMLElement>) => edit(item, e.currentTarget),
+      dragged: sort.dragged === itemId,
       actions: (
-        <Tooltip text={say.actions(name)}>
-          <IconButton
-            icon="more_vert"
-            label={say.actions(name)}
-            aria-haspopup="menu"
-            onClick={(e: MouseEvent<HTMLButtonElement>) => setActions({ anchor: e.currentTarget, item })}
-          />
-        </Tooltip>
+        <>
+          <IconButton icon="drag_indicator" label={t.text.dragBlock(name)} {...sort.handle} />
+          <Tooltip text={say.actions(name)}>
+            <IconButton
+              icon="more_vert"
+              label={say.actions(name)}
+              aria-haspopup="menu"
+              onClick={(e: MouseEvent<HTMLButtonElement>) => setActions({ anchor: e.currentTarget, item })}
+            />
+          </Tooltip>
+        </>
       ),
+      ...sort.row(itemId, depth, rows.find((shown) => shown.id === itemId)?.below),
     };
-    if (!item.hasPart?.length) return <ListItem key={item['@id']} {...props} />;
+    if (!item.hasPart?.length) return <ListItem key={itemId} {...props} />;
     return (
       <ListItem
-        key={item['@id']}
+        key={itemId}
         {...props}
         expand
         expandProps={{ onClick: editFromHead(item) }}
-        expandOpen={!folded.has(item['@id'])}
-        expandToggle={{ label: say.subItemsOf(name), onToggle: () => fold(item['@id']) }}
+        expandOpen={!folded.has(itemId)}
+        expandToggle={{ label: say.subItemsOf(name), onToggle: () => fold(itemId) }}
       >
-        <List kind="segmented">{item.hasPart.map(row)}</List>
+        <List kind="segmented">{item.hasPart.map((child) => row(child, depth + 1))}</List>
       </ListItem>
     );
   };
 
   const chosen = actions?.item;
-  const place = chosen && placeOf(items, chosen['@id']);
+  const moveAction = (how: 'up' | 'down' | 'in' | 'out', icon: string, label: string) => {
+    const to = chosen && stepMove(rows, chosen['@id'], how, Infinity);
+    const run = () => {
+      setActions(null);
+      const shown = move(to!);
+      announceMove({ ...moveInfo(shown, rowPlaceOf(shown, to!.id)!), cancelled: false });
+    };
+    return (
+      <Action icon={icon} disabled={!to} onClick={run}>
+        {label}
+      </Action>
+    );
+  };
   return (
     <FormFrame title={opened.menu.name} back={back} dirty={dirty} saving={saving} onSave={save}>
       {items.length ? (
-        <List kind="segmented" expand>
-          {items.map(row)}
+        <List kind="segmented" expand ref={sort.list}>
+          {items.map((item) => row(item, 0))}
         </List>
       ) : (
         <p className="mo-typescale-body-medium">{say.empty}</p>
@@ -146,7 +178,7 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
         </Button>
       </div>
       <ActionMenu anchor={actions?.anchor ?? null} label={chosen ? say.actions(nameOf(chosen)) : ''} onClose={() => setActions(null)}>
-        {chosen && place && (
+        {chosen && (
           <>
             <MenuGroup>
               <Action
@@ -169,22 +201,10 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
               </Action>
             </MenuGroup>
             <MenuGroup>
-              <Action icon="arrow_upward" disabled={place.index === 0} onClick={() => change(moved(items, chosen['@id'], -1))}>
-                {t.common.moveUp}
-              </Action>
-              <Action
-                icon="arrow_downward"
-                disabled={place.index === place.list.length - 1}
-                onClick={() => change(moved(items, chosen['@id'], 1))}
-              >
-                {t.common.moveDown}
-              </Action>
-              <Action icon="format_indent_increase" disabled={place.index === 0} onClick={() => change(movedIn(items, chosen['@id']))}>
-                {say.moveIn}
-              </Action>
-              <Action icon="format_indent_decrease" disabled={!place.parent} onClick={() => change(movedOut(items, chosen['@id']))}>
-                {say.moveOut}
-              </Action>
+              {moveAction('up', 'arrow_upward', t.common.moveUp)}
+              {moveAction('down', 'arrow_downward', t.common.moveDown)}
+              {moveAction('in', 'format_indent_increase', say.moveIn)}
+              {moveAction('out', 'format_indent_decrease', say.moveOut)}
             </MenuGroup>
             <MenuGroup>
               <Action icon="delete" onClick={() => remove(chosen)}>
