@@ -301,6 +301,17 @@ describe('/api/content', () => {
     assert.equal(list(), emptied);
   });
 
+  test('a cookie saved from an old copy of the list is a conflict, and the newer one stays', async () => {
+    const { ask } = filled();
+    const path = 'src/data/cookie-list/c3d4.json';
+    const saved = await ask('save', { changes: [{ path, content: '{ "name": "_ga" }', oid: null }] });
+    await ask('save', { changes: [{ path, content: '{ "name": "_gid" }', oid: saved.saved[path] }] });
+    const stale = await ask('save', { changes: [{ path, content: '{ "name": "_gat" }', oid: saved.saved[path] }] });
+    assert.equal(stale.conflict, 'changed');
+    const [file] = (await ask('get', { paths: [path] })).files;
+    assert.equal(JSON.parse(file.text).name, '_gid');
+  });
+
   test('the footer is filled once, keeps its blocks on a save, and an archived one is not filled again', async () => {
     const { env, db, ask, otherIsolate } = filled();
     const path = 'src/data/footer.json';

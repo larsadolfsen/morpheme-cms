@@ -16,7 +16,7 @@ export async function workerModules(...names) {
   const config = join(dir, 'config.mjs');
   writeFileSync(
     config,
-    "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' }, colors: 'src/data/colors.json' };",
+    "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' }, colors: 'src/data/colors.json', cookieList: 'src/data/cookie-list' };",
   );
   const own = alias['@site/config'] && existsSync(join(ROOT, alias['@site/config']));
   const data = existsSync(join(ROOT, 'src/data/colors.json'))

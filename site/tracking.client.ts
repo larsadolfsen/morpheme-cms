@@ -1,5 +1,4 @@
 import { CONSENT_CATEGORIES, isConsentCategory, type ConsentCategory } from '@morphemecms/cms/lib/cookieCategories.mjs';
-import { cookieList } from './cookieList';
 import { tracking } from './tracking';
 import { site } from './site';
 
@@ -88,10 +87,13 @@ const COOKIES: Record<ConsentCategory, RegExp[]> = {
   marketing: [/^_gcl_.+$/],
   targeting: [],
 };
-for (const c of cookieList) if (isConsentCategory(c.category)) COOKIES[c.category].push(pattern(c.name));
 
 function removeCookies(categories: ConsentCategory[]) {
-  const patterns = categories.flatMap((category) => COOKIES[category]);
+  const listed: [string, ConsentCategory][] = JSON.parse(document.getElementById('cookie-consent')?.dataset.cookies ?? '[]');
+  const patterns = [
+    ...categories.flatMap((category) => COOKIES[category]),
+    ...listed.filter(([, category]) => categories.includes(category)).map(([name]) => pattern(name)),
+  ];
   const names = document.cookie
     .split(';')
     .map((c) => c.split('=')[0].trim())
