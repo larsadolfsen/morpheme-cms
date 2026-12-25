@@ -114,7 +114,9 @@ export async function siteShell(addresses: string | string[], has: string): Prom
 
 export async function documentHtml(doc: Document): Promise<string> {
   doc.querySelectorAll('img').forEach((img) => {
-    if (img.closest('[data-built], .mo-image-frame')) return;
+    const built = img.hasAttribute('data-built');
+    img.removeAttribute('data-built');
+    if (built || img.closest('.mo-image-frame')) return;
     const outer = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
     const box = doc.createElement('span');
     box.className = frameOf({ sized: false })?.className ?? 'mo-image-frame';
