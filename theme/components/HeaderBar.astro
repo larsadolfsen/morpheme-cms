@@ -54,13 +54,13 @@ const menuButtons = await Promise.all(
 >
   <Fragment slot="leading">
     {side === 'start' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
-    <HeaderArea variants={bar.leading} path={current} />
+    <HeaderArea variants={bar.leading} path={current} area="leading" />
   </Fragment>
   <Fragment slot="center">
     <HeaderArea variants={bar.center} path={current} area="center" />
   </Fragment>
   <Fragment slot="trailing">
-    <HeaderArea variants={bar.trailing} path={current} />
+    <HeaderArea variants={bar.trailing} path={current} area="trailing" />
     {side === 'end' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
   </Fragment>
 </AppBar>
