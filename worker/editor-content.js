@@ -8,6 +8,7 @@ import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-c
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
+import { cookieListDocument } from '../lib/storage/cookieList.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
@@ -20,6 +21,7 @@ import { openStorage } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
+import { cookieFiles } from './cookie-files.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
@@ -105,10 +107,11 @@ async function fillDatabase({ storage, gateway }) {
     const value = parse(bundled);
     if (value) await file(gateway).fill(value);
   }
-  const [menu] = bundledMenu['@graph'];
-  const found = await gateway.get(WRITER, { id: menu['@id'] });
-  if (!found.ok) throw new Error(found.error.message);
-  if (!found.value) await saveAndPublish(gateway, bundledMenu['@graph']);
+  for (const documents of [bundledMenu['@graph'], [cookieListDocument(cookieFiles())]]) {
+    const found = await gateway.get(WRITER, { id: documents[0]['@id'] });
+    if (!found.ok) throw new Error(found.error.message);
+    if (!found.value) await saveAndPublish(gateway, documents);
+  }
 }
 
 function repositoryOf(request, env, ctx) {

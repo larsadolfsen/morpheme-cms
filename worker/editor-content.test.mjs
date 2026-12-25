@@ -255,6 +255,17 @@ describe('/api/content', () => {
     assert.equal(live(), null);
   });
 
+  test('the cookie list is filled once, and one that was emptied stays empty', async () => {
+    const { env, db, otherIsolate } = filled();
+    await setUpContent(env);
+    const list = () => db.prepare("SELECT published FROM rows WHERE id = 'cookieList'").get();
+    assert.ok(list(), 'the first setup saved and published the list');
+    db.exec("UPDATE rows SET published = json_set(published, '$.itemListElement', json('[]')), data = published WHERE id = 'cookieList'");
+    const emptied = list().published;
+    await otherIsolate();
+    assert.equal(list().published, emptied);
+  });
+
   test('the footer is filled once, keeps its blocks on a save, and an archived one is not filled again', async () => {
     const { env, db, ask, otherIsolate } = filled();
     const path = 'src/data/footer.json';
