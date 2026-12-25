@@ -4,14 +4,15 @@
 // contract puts right after it (`after`: a script that runs as the page is read, structured data). Nothing when there
 // is no view (a notice that is over).
 import type { SiteProps } from '../schema';
+import type { LoadContext } from './view';
 import { blockLoads, blockViews } from './views';
 import { reading } from '../../site/content';
 
-type Props = SiteProps & { type: string };
-const { type, props, index, path, preview, texts, html } = Astro.props;
+type Props = SiteProps & { type: string } & Pick<LoadContext, 'area'>;
+const { type, props, index, path, preview, texts, html, area } = Astro.props;
 const contract = blockLoads[type];
 const View = blockViews[type];
-const view = contract && View ? await contract.load(props ?? {}, { texts: texts ?? {}, index, path, preview, html, reading }) : null;
+const view = contract && View ? await contract.load(props ?? {}, { texts: texts ?? {}, index, path, preview, html, reading, area }) : null;
 const after = view === null ? undefined : contract.after?.(view);
 ---
 
