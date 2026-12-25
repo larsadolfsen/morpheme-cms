@@ -104,7 +104,6 @@ export const common = {
       largeFlexible: 'Large flexible app bar',
       search: 'Search app bar',
     },
-    searchName: 'Search',
     actions: (name: string) => `${name} actions`,
     default: 'Default',
     usedOn: (pages: string) => `Used on ${pages}`,

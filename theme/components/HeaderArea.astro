@@ -2,11 +2,12 @@
 import RichText from '@theme/components/RichText.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import type { headerFor } from '@morphemecms/cms/site/content';
+import type { LoadContext } from '@morphemecms/cms/src/standard/view';
 
 const { variants, path, area } = Astro.props as {
   variants: Awaited<ReturnType<typeof headerFor>>[number]['leading'];
   path: string;
-  area?: 'center';
+  area?: LoadContext['area'];
 };
 const markdown = await createMarkdownProcessor();
 const hooks: Record<string, { name: string; class: string }> = {

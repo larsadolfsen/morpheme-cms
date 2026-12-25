@@ -20,7 +20,7 @@
     flex-shrink: 0;
     align-items: center;
   }
-  .mo-header .mo-app-bar__center > .mo-header__search {
+  .mo-header .mo-app-bar__center .mo-header__search {
     flex: 1;
   }
   .mo-header__cta {

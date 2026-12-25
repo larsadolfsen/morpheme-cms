@@ -10,6 +10,7 @@ import { splitBlocks } from '@morphemecms/cms/lib/blocks.mjs';
 import { sectionClass, sectionsOf } from '@morphemecms/cms/lib/text-sections.mjs';
 import Img from '@theme/components/Img.astro';
 import { blockSites } from '@morphemecms/cms/src/standard/sites';
+import type { LoadContext } from '@morphemecms/cms/src/standard/view';
 import { blockTexts } from '@morphemecms/cms/site/site';
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
   preview?: boolean;
   // false: the text only, its blocks left as written (a blog post's text, which draws none).
   blocks?: boolean;
-  area?: 'leading' | 'center' | 'trailing';
+  area?: LoadContext['area'];
 }
 const { path, preview, blocks = true, area } = Astro.props;
 const html = Astro.props.html ?? (await Astro.slots.render('default'));

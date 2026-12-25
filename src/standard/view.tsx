@@ -68,7 +68,7 @@ export type LoadContext = {
   preview?: boolean;
   html?: string;
   reading?: Reading;
-  area?: 'leading' | 'center' | 'trailing';
+  area?: 'center';
 };
 
 export type Load<V> = (props: Record<string, any>, at: LoadContext) => Promise<V | null>;

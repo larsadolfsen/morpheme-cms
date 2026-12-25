@@ -11,7 +11,7 @@ import { headerList, type HeaderEntry, type RepoFile } from './editor/data/save/
 import { backFrom } from './editor/data/settings/site';
 import type { Env } from './editor/shell/App';
 import Screen from './editor/shell/Screen';
-import { t } from './i18n';
+import { siteT, t } from './i18n';
 import { Group, LoadingIndicator, ProblemNote } from './ui';
 
 const back = backFrom('header');
@@ -88,8 +88,6 @@ export default function HeaderList({ env, files }: { env: Env; files: RepoFile[]
   const active = headers?.filter((header) => !header.archived) ?? [];
   const archived = headers?.filter((header) => header.archived) ?? [];
   const chosen = menu?.header;
-  const create = (key: (typeof readyMade)[number][0]) =>
-    run('create', { name: t.common.headers.name, readyMade: key, searchName: t.common.headers.searchName });
   return (
     <Screen title={t.common.parts.header} back={back}>
       {headers === undefined ? (
@@ -119,13 +117,17 @@ export default function HeaderList({ env, files }: { env: Env; files: RepoFile[]
         label={chosen ? t.common.headers.actions(chosen.name) : t.common.headers.new}
         onClose={() => setMenu(null)}
       >
-        {menu && !chosen ? (
+        {!chosen &&
           readyMade.map(([key, icon]) => (
-            <MenuItem key={key} icon={icon} onClick={() => create(key)}>
+            <MenuItem
+              key={key}
+              icon={icon}
+              onClick={() => run('create', { name: t.common.headers.name, readyMade: key, searchName: siteT.theme.searchHint })}
+            >
               {t.common.headers.readyMade[key]}
             </MenuItem>
-          ))
-        ) : chosen?.archived ? (
+          ))}
+        {chosen?.archived ? (
           <MenuItem icon="unarchive" onClick={() => run('restore', { id: chosen.id })}>
             {t.common.headers.restore}
           </MenuItem>
