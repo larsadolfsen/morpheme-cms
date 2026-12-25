@@ -465,6 +465,8 @@ You can type a block where it stands in the text, instead of filling it in a she
 
 From contract 9 an app's block does not opt in: the editor draws the site block, with the app's `View.tsx`, and types in it. The app writes no `Inline.tsx`, and `@morphemecms/cms/src/inline` is gone. A block with `inline` keeps its card that opens the sheet, so it can always be filled in.
 
+An app block's `inline` names the props the block stores: `item` is `itemListElement`, and each of `fields` is a path in an entry, like `item.name`.
+
 The demo has a working example: the app `demo/src/apps/inline-example/` and its block `tickets` (`index.tsx` with `inline`, `View.tsx`, `viewOf.ts`, `load.ts`). `check:screens` opens it on a phone (375 px) and a computer (1280 px) and types in it.
 
 This opens nothing to the sandbox. A block is a `full` place that runs in the editor, as `View.tsx` does; hooks and after-build steps still import only the three modules of *Imports*, and the sandbox that runs them (QuickJS) is unchanged. It is not a change of contract: no key and no file an app has today changes meaning, so `APP_API` stays as it was and apps written to it work as before. (`APP_API` rises only when an app written to the one before stops working, as it does in contract 9 for the editor's parts.)

@@ -1,4 +1,5 @@
 import type { Field, PreviewVariant } from './schema';
+import { blockNameOf } from '../lib/appId.mjs';
 
 export type SharedTexts = {
   fields: Field[];
@@ -8,14 +9,12 @@ export type SharedTexts = {
 };
 export const defineShared = (texts: SharedTexts) => texts;
 
-export const blockTypeOf = (path: string) => path.split('/').at(-2)!;
-
 export function sharedTexts(
   declared: Record<string, SharedTexts>,
   saved: Record<string, Record<string, unknown> | undefined>,
 ): Record<string, Record<string, any>> {
   return Object.fromEntries(
-    Object.entries(declared).map(([path, texts]) => [blockTypeOf(path), { ...texts.values, ...saved[blockTypeOf(path)] }]),
+    Object.entries(declared).map(([path, texts]) => [blockNameOf(path), { ...texts.values, ...saved[blockNameOf(path)] }]),
   );
 }
 

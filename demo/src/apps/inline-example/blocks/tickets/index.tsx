@@ -8,9 +8,11 @@ export default defineBlock({
   label: 'Tickets',
   icon: materialIcon('confirmation_number'),
   hint: 'Rows with a heading and a text, typed where they stand.',
+  componentType: 'StandardList',
+  itemType: 'Offer',
   inline: {
-    item: 'items',
-    fields: ['title', 'text'],
+    item: 'itemListElement',
+    fields: ['item.name', 'item.description'],
     texts: {
       addAbove: 'Add above',
       addBelow: 'Add below',
@@ -22,18 +24,25 @@ export default defineBlock({
   },
   fields: [
     {
-      name: 'items',
+      name: 'itemListElement',
       label: 'Tickets',
       singular: 'Ticket',
       type: 'list',
-      summary: 'title',
+      summary: 'item.name',
       required: true,
       fields: [
-        { name: 'title', label: 'Heading', type: 'string' },
-        { name: 'text', label: 'Text', type: 'text' },
+        {
+          name: 'item',
+          label: 'Ticket',
+          type: 'object',
+          fields: [
+            { name: 'name', label: 'Heading', type: 'string' },
+            { name: 'description', label: 'Text', type: 'text' },
+          ],
+        },
       ],
     },
   ],
-  example: { items: [{ title: 'Early bird', text: 'Until the end of the month.' }] },
-  detail: (p) => [((p.items ?? []) as { title?: string }[]).map((r) => r.title ?? '').join(' · ')],
+  example: { itemListElement: [{ item: { name: 'Early bird', description: 'Until the end of the month.' } }] },
+  detail: (p) => [((p.itemListElement ?? []) as { item?: { name?: string } }[]).map((e) => e.item?.name ?? '').join(' · ')],
 });

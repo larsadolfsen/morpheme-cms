@@ -1,0 +1,6 @@
+{
+  "id": "app-block-names",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A block from an app now keeps its own name and data, so it never clashes with another block; add an app's blocks to your pages again after you update the app"
+}

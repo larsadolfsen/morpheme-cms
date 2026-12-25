@@ -169,7 +169,7 @@ checkInlineBlock 375 segmented
 checkInlineBlock 375 cards
 checkInlineBlock 375 buttons
 checkInlineBlock 375 faq
-checkInlineBlock 375 tickets
+checkInlineBlock 375 inline-example/tickets
 checkInlineSingle 375 notice
 checkInlineSingle 1280 notice
 checkInlineSingle 375 video
@@ -180,7 +180,7 @@ checkInlineBlock 1280 segmented
 checkInlineBlock 1280 cards
 checkInlineBlock 1280 buttons
 checkInlineBlock 1280 faq
-checkInlineBlock 1280 tickets
+checkInlineBlock 1280 inline-example/tickets
 checkSegmentedArrow 375
 checkSegmentedArrow 1280
 checkLiveList 375 posts

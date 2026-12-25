@@ -1,9 +1,9 @@
-// What "Events" shows: the rows that have a title, and the layout the block picked.
-export type EventsView = { layout: string; items: { title: string; date?: string; text?: string }[] };
+// What "Events" shows: the events that have a name, as a list or as cards.
+export type EventsView = { cards: boolean; events: { name: string; startDate?: string; description?: string }[] };
 
-export const eventsOf = (props: Record<string, any>): EventsView => ({
-  layout: props.layout === 'cards' ? 'cards' : 'list',
-  items: ((props.items ?? []) as { title?: string; date?: string; text?: string }[]).flatMap((r) =>
-    r.title?.trim() ? [{ title: r.title, date: r.date, text: r.text }] : [],
+export const eventsOf = (block: Record<string, any>): EventsView => ({
+  cards: block.componentType === 'OutlinedCard',
+  events: ((block.itemListElement ?? []) as { item?: { name?: string; startDate?: string; description?: string } }[]).flatMap(({ item }) =>
+    item?.name?.trim() ? [{ name: item.name, startDate: item.startDate, description: item.description }] : [],
   ),
 });

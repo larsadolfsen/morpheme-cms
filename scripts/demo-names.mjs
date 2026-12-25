@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const BLOCK = /<div data-block="([a-z]+)"(?: data-props="([^"]*)")?\s*><\/div>/g;
+const BLOCK = /<div data-block="([^"]+)"(?: data-props="([^"]*)")?\s*><\/div>/g;
 const names = {};
 let key = '';
 for (const line of readFileSync(fileURLToPath(new URL('../src/i18n/en-US/blocks.ts', import.meta.url)), 'utf8').split('\n')) {

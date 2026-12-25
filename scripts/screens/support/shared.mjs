@@ -445,8 +445,13 @@ export const inlineBlocks = [
   { name: 'expand', hint: 'Show list items that expand and collapse.', add: 'Add list row', noRowLink: true, surface: true },
   { name: 'cards', hint: 'Show content and actions in cards.', add: 'Add card', surface: true, start: 3 },
   { name: 'buttons', hint: 'Prompt actions with buttons.', add: 'Add button', surface: true, field: 'label', noEdit: true },
-  { name: 'tickets', hint: 'Rows with a heading and a text, typed where they stand.', add: 'Add ticket' },
-].filter((b) => b.name !== 'tickets' || existsSync(join(ROOT, 'src/apps/inline-example')));
+  {
+    name: 'inline-example/tickets',
+    hint: 'Rows with a heading and a text, typed where they stand.',
+    add: 'Add ticket',
+    field: 'item.name',
+  },
+].filter((b) => b.name !== 'inline-example/tickets' || existsSync(join(ROOT, 'src/apps/inline-example')));
 
 export const liveLists = [{ name: 'posts', hint: 'Help people find a blog post.', items: '.mo-block-posts__in-text li' }];
 

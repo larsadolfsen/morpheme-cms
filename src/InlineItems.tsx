@@ -3,7 +3,7 @@ import { Glyph, Icon } from './icon';
 import { t } from './i18n';
 import { SlotButton } from './editor/components/SlotButton';
 import { SiteButton } from './themeUi';
-import { addAt, isEmptyRow, itemsFromPaste, removeAt, setField } from './inlineRows.mjs';
+import { addAt, getField, isEmptyRow, itemsFromPaste, removeAt, setField } from './inlineRows.mjs';
 
 export type Item = Record<string, any>;
 export type Focus = { row: number; field: string };
@@ -219,7 +219,7 @@ export default function InlineItems({
       field: (name, label, placeholder) => (
         <InlineField
           name={name}
-          value={String(item[name] ?? '')}
+          value={String(getField(item, name) ?? '')}
           label={label}
           placeholder={placeholder}
           onType={(v) =>

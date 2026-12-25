@@ -1,5 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { activeApps, appIdOf } from '../../../apps';
+import { blockNameOf } from '../../../../lib/appId.mjs';
+import { appShapes } from '../../../../lib/blocks.mjs';
 import { htmlBlock, type BlockData, type BlockDefinition, type BlockProps, type DrawBlock, type SiteBlock } from '../../../blocks';
 import { check, templateProblems } from '../save/check';
 import { slugOf, type Field, type Lead, type Template } from '../../../schema';
@@ -14,13 +16,13 @@ import { blocksIn, splitBlocks } from '../../../../lib/blocks.mjs';
 import { t } from '../../../i18n';
 import { localSiteBlock } from '../settings/site';
 import { scoped } from '../../../standard/appScope';
+import { whenStatic } from '../../../standard/dynamicFields';
 
 export { apps } from '../settings/site';
 
 const standard = import.meta.glob<{ default: BlockDefinition }>('../../../standard/*/index.tsx', { eager: true });
 const views = import.meta.glob<{ viewOf: ViewOf<unknown> }>('../../../standard/*/view.ts', { eager: true });
 const fromApps = appBlocks;
-const typeOf = (path: string) => path.split('/').at(-2)!;
 
 function drawn(View: View<unknown> | undefined, viewOf: ViewOf<unknown> | undefined): SiteBlock['draw'] {
   if (!View || !viewOf) return undefined;
@@ -34,25 +36,28 @@ const scopedOf = <P extends object>(path: string, Component: ComponentType<P> | 
 
 const beside = (path: string, file: string) => `${path.slice(0, path.lastIndexOf('/'))}/${file}`;
 
-export const standardTypes = new Set(Object.keys(standard).map(typeOf));
+export const standardTypes = new Set(Object.keys(standard).map(blockNameOf));
 
 export const siteBlocks: SiteBlock[] = [
   ...Object.entries(standard).map(([path, m]) => ({
     ...m.default,
-    draw: drawn(blockViews[typeOf(path)], views[beside(path, 'view.ts')]?.viewOf),
-    inlineView: inlineViews[typeOf(path)],
-    type: typeOf(path),
+    draw: drawn(blockViews[blockNameOf(path)], views[beside(path, 'view.ts')]?.viewOf),
+    inlineView: inlineViews[blockNameOf(path)],
+    type: blockNameOf(path),
     standard: true,
   })),
-  ...Object.entries(fromApps).map(([path, m]) =>
-    localSiteBlock({
+  ...Object.entries(fromApps).map(([path, m]) => {
+    const { componentType, itemType } = m.default;
+    appShapes.set(blockNameOf(path), { componentType, itemType });
+    return localSiteBlock({
       ...m.default,
+      fields: m.default.fields.map((f) => (f.name === 'itemListElement' ? { only: whenStatic, keep: true, ...f } : f)),
       draw: drawn(scopedOf(path, appViews[beside(path, 'View.tsx')]?.default), appViewOfs[beside(path, 'viewOf.ts')]?.viewOf),
       inlineView: scopedOf(path, appInlines[beside(path, 'Inline.tsx')]?.default),
-      type: typeOf(path),
+      type: blockNameOf(path),
       app: appIdOf(path),
-    }),
-  ),
+    });
+  }),
   htmlBlock,
 ];
 
