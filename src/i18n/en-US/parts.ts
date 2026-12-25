@@ -269,7 +269,6 @@ export const parts = {
       blockControlRadius: 'Buttons and fields in blocks',
       imageRadius: 'Large images',
       postImageRadius: 'Images in lists',
-      logoTileRadius: 'The logo’s tile',
     },
     parts: {
       button: 'Buttons',

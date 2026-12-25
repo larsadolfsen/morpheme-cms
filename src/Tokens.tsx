@@ -18,7 +18,6 @@ const shape: Token[] = [
   { token: '--mo-comp-block-control-radius', label: say.shape.blockControlRadius },
   { token: '--mo-comp-theme-picture-radius', label: say.shape.imageRadius },
   { token: '--mo-comp-theme-post-picture-radius', label: say.shape.postImageRadius },
-  { token: '--mo-comp-theme-logo-tile-radius', label: say.shape.logoTileRadius },
 ];
 
 const parts: Token[] = [
