@@ -14,6 +14,14 @@ const STATIC = [
     reads: /\.(css|mjs|ts|tsx)$|^(docs\/css-tokens\.md|scripts\/css-tokens-allowlist\.json)$|^(starter|theme|src|demo)\//,
   },
   { name: 'check:density', reads: /\.(css|mjs)$|^(theme|docs)\// },
+  {
+    name: 'check:blocks',
+    reads: /^(theme|src|site|lib|pages|defaults|worker|docs|demo|scripts\/(check-blocks|blocks\.known|allowed))|^astro\.mjs$/,
+  },
+  {
+    name: 'check:inventory',
+    reads: /^(theme|src\/(standard|editor\/(blocks|components))|docs\/components|scripts\/(gen-inventory|check-blocks))/,
+  },
   { name: 'check:phosphor', reads: /^(src|theme|lib|pages|site|scripts\/check-phosphor\.mjs)/ },
   { name: 'check:web', reads: /^(src|theme|pages|lib|worker|starter|demo|scripts\/(check-web\.mjs|web-allowlist\.json))/ },
   { name: 'check:editor-colors', reads: /^(src\/(editor\.css|Inline\w*|editor\/.+\.css)|scripts\/check-editor-colors\.mjs|theme\/styles)/ },
