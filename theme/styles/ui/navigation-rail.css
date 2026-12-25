@@ -181,7 +181,8 @@
   .mo-nav-rail__items[hidden] {
     display: none;
   }
-  .mo-nav-rail__menu > svg + svg:dir(rtl),
+  .mo-nav-rail:not(.mo-nav-rail--trailing) .mo-nav-rail__menu > svg + svg:dir(rtl),
+  .mo-nav-rail--trailing .mo-nav-rail__menu > svg + svg:dir(ltr),
   .mo-nav-rail__back:dir(rtl) {
     scale: -1 1;
   }
