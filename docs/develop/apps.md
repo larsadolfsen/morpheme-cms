@@ -1,6 +1,6 @@
 # Apps
 
-An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS
+An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS
 
 An app's `app.json`, in its folder `src/apps/events/`:
 
@@ -215,7 +215,8 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 
 | Folder or file | Adds |
 | :--- | :--- |
-| `blocks/<type>/` | A block, with its markup, its editor form, and the layouts it may go on or is required on. See [Where a block may go](blocks.md#where-a-block-may-go). Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
+| `components/<name>/` | A [component](#components-from-an-app) the app's blocks are built from, with its look and how it acts |
+| `blocks/<type>/` | A block, built from components, with its editor form and the layouts it may go on or is required on. See [Where a block may go](blocks.md#where-a-block-may-go). Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
 | `pages/` | The [layouts](content-types.md#layouts) it adds: an item layout and a collection page for each content type with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
 | `templates/<name>.json` | A [template](templates.md): blocks saved to reuse, like opening hours or a call to action. See [Templates from an app](#templates-from-an-app) |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
@@ -224,9 +225,21 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 | `editor.ts` | The app's page in the editor, its widgets on the start screen and its slots |
 | `check-page.md` | A test page with each of the app's blocks, which the checks draw |
 
-An app draws with the theme's components, like `FilledCard`, and reads only the [design tokens](../foundations/design-tokens.md), like `--mo-sys-color-primary`. It uses no utility classes, and its CSS is scoped to its own blocks.
+An app's blocks are built from components: Morpheme's, like the [card](../components/card/overview.md), and the app's own. See [Build from components](blocks.md#build-from-components). An app reads only the [design tokens](../foundations/design-tokens.md), like `--mo-sys-color-primary`. It uses no utility classes, and its CSS is scoped to its own blocks and components.
 
 Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. The Products app, which manages products and services for any block to show, and testimonials are two of them.
+
+### Components from an app
+
+A [component](layers.md#block-component-and-app) is a part that blocks are built from. Add one to your app when no Morpheme component does the job, like a color swatch or a quantity stepper. It lives in `src/apps/<app>/components/<name>/`, and its name starts with the app's, like `shop/swatches`.
+
+- **Never replaces:** it takes the place of no component of Morpheme's or of another app
+- **Morpheme's controls:** it never makes its own button or field. It uses Morpheme's
+- **All design from the theme:** it reads `--mo-` tokens, so every theme styles it
+- **Behaviors:** it attaches Morpheme's [behaviors](layers.md#behaviors), like selecting or dragging, instead of writing its own
+- **Data:** it knows no block, and gets data only from the block that uses it and from its own app
+- **Script:** it may run code in the browser, only on a page that shows a block that uses it
+- **One app:** only its own app's blocks use it. Apps share data, never code. When two apps need the same part, like rating stars, it becomes a Morpheme component
 
 ### Templates from an app
 
@@ -263,7 +276,7 @@ A block changes a theme's token for its own elements by setting it on the class 
 - **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. The build refuses hard-coded colors, type, spacing, corner radii, elevations, durations, and easing in the app's CSS, with the file and line
 - **Structural values:** `0`, `auto`, `100%`, `1fr`, and aspect ratios like `16 / 9` aren't design choices and stay as they are. So do widths, heights, positions, and border widths, also in a token that sets one, like `--mo-comp-grid-columns`
 - **A missing token:** define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so another app's `--mo-gap` never clashes with it
-- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-card--filled`. The build stops that rule at the boundary of another app's block
+- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only the components your block draws itself, set the token on the component's class, like `.mo-card--filled`. The build stops that rule at the boundary of another app's block
 - **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
 
 ```css
@@ -479,7 +492,7 @@ The `emailSender` field has three parts:
 Each kind of code runs in one place, with one access level:
 
 - **Sandboxed:** hooks and `after-build.ts` run in a sandbox with time, memory and output limits. They import only from their own folder and the CMS's public modules
-- **Full:** blocks, pages, `editor.ts` and `worker.js` run without a sandbox. The store accepts full code only from first-party publishers
+- **Full:** blocks, components, pages, `editor.ts` and `worker.js` run without a sandbox. The store accepts full code only from first-party publishers
 
 A failing app never fails the build. Its result is dropped, and the app's page in the editor shows the problem. [Server code that reaches too far](gateway.md#what-server-code-may-use) is left out the same way, and `npm run check` fails on it.
 
@@ -528,11 +541,13 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 
 - [Data](data.md), for how the content a block shows is stored and saved
 - [Blocks](blocks.md), for the kinds of blocks and how to make one
+- [Layers](layers.md), for how blocks, components, and apps fit together
 - [Design tokens](../foundations/design-tokens.md), for the names an app's CSS reads
 - [CLI](cli.md), for the commands that build the site and run the apps' after-build steps
 
 ## What's missing
 
+- Which files a component's folder holds, and how a block imports it.
 - SQL dialects other than `sqlite` for storage providers.
 - How an app moves to another site with its id, when the id is the site's own.
 - Whether a media provider needs a request template to read a file back, for backups of files.
