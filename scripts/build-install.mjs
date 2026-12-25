@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { appWorkersFile, writeAppWorkers } from '../lib/apps.mjs';
-import { missingNames } from '../lib/appWorkerBindings.mjs';
 import { installsFile, planInstall } from '../lib/buildInstall.mjs';
 import { folderChanges } from '../lib/folderChanges.mjs';
 import { blobId } from '../lib/git.mjs';
@@ -67,7 +66,7 @@ async function itemsIn(cwd, folders) {
  * @param {{ theme: number, apps: number[] }} o.next the contracts of this CMS
  * @param {NodeJS.ProcessEnv} [o.env] MORPHEME_STORE_KEY, MORPHEME_STORE_URL
  * @param {typeof globalThis.fetch} [o.fetch]
- * @returns {Promise<{ status: 'nothing' | 'no-key' | 'unreachable' | 'ok', installs: import('../lib/buildInstall.mjs').Install[], problems: import('../lib/buildInstall.mjs').Problem[], workers?: string, bindings?: { id: string, names: string[] }[] }>}
+ * @returns {Promise<{ status: 'nothing' | 'no-key' | 'unreachable' | 'ok', installs: import('../lib/buildInstall.mjs').Install[], problems: import('../lib/buildInstall.mjs').Problem[], workers?: string }>}
  */
 export async function installForBuild({ cwd, folders, next, env = process.env, fetch = globalThis.fetch }) {
   const items = await itemsIn(cwd, folders);
@@ -140,19 +139,10 @@ export async function installForBuild({ cwd, folders, next, env = process.env, f
     const workers = appWorkersFile(cwd);
     mkdirSync(join(cwd, 'worker'), { recursive: true });
     writeAppWorkers(cwd);
-    const wrangler = ['wrangler.jsonc', 'wrangler.json'].map((f) => join(cwd, f)).find((f) => existsSync(f));
-    const bindings = missingNames(
-      apps.flatMap(({ id }) => {
-        const file = join(cwd, folders.apps, id, 'worker.js');
-        return existsSync(file) ? [{ id, code: readFileSync(file, 'utf8') }] : [];
-      }),
-      wrangler ? readFileSync(wrangler, 'utf8') : '',
-    );
     return {
       status: 'ok',
       installs: plan.install,
       problems: [],
-      bindings,
       ...(workers !== before?.replace(/\r\n/g, '\n') ? { workers } : {}),
     };
   } catch {
@@ -175,18 +165,6 @@ export function installMessages(problems, folders) {
       return `The update stopped: ${where} was changed in the site (${(p.files ?? []).join(', ')}), so the build does not write over it. Reset it to the store's version in the editor, then update.`;
     return `The update stopped: the store has no version of the ${p.kind} ${p.id} (installed: ${p.version}) that this CMS accepts. Its publisher must release one.`;
   });
-}
-
-/**
- * The lines for the names an installed app's Worker reads that wrangler.jsonc does not declare.
- * @param {{ id: string, names: string[] }[]} bindings
- * @returns {string[]}
- */
-export function bindingMessages(bindings) {
-  return bindings.map(
-    ({ id, names }) =>
-      `The app ${id} reads ${names.join(', ')} in its Worker, which wrangler.jsonc does not declare: add ${names.length > 1 ? 'them' : 'it'} to the site's wrangler.jsonc (the update does not).`,
-  );
 }
 
 /**

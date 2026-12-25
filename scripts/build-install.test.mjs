@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { blobId } from '../lib/git.mjs';
-import { bindingMessages, installForBuild, installMessages, writeInstalls, INSTALLS_PATH } from './build-install.mjs';
+import { installForBuild, installMessages, writeInstalls, INSTALLS_PATH } from './build-install.mjs';
 
 const NEXT = { theme: 8, apps: [8] };
 const FOLDERS = { themes: 'src/themes', apps: 'src/apps' };
@@ -202,13 +202,12 @@ test('writeInstalls leaves the file for the editor, and removes a stale one when
   }
 });
 
-test('an installed app with a Worker part is written into worker/apps.js, and the names it reads that wrangler.jsonc lacks are named', async () => {
+test('an installed app with a Worker part is written into worker/apps.js', async () => {
   const dir = await site([{ root: FOLDERS.apps, id: A, version: '1.0.0', files: { 'index.ts': 'x' } }]);
   try {
     mkdirSync(join(dir, 'worker'), { recursive: true });
     writeFileSync(join(dir, 'worker/apps.js'), '// old\n');
-    writeFileSync(join(dir, 'wrangler.jsonc'), '{ "d1_databases": [{ "binding": "CONSENT" }] }');
-    const code = 'export default { fetch(req, env) { return env.CONSENT && env.SCAN_QUEUE; } };';
+    const code = 'export default { fetch: () => new Response() };';
     const entry = {
       id: A,
       handle: 'p/scan',
@@ -229,9 +228,6 @@ test('an installed app with a Worker part is written into worker/apps.js, and th
     assert.equal(r.status, 'ok');
     assert.match(r.workers, new RegExp(`import ${A.replace(/-(\w)/g, '$1')} from '../src/apps/${A}/worker.js'`));
     assert.equal(readFileSync(join(dir, 'worker/apps.js'), 'utf8'), r.workers);
-    assert.deepEqual(r.bindings, [{ id: A, names: ['SCAN_QUEUE'] }]);
-    assert.match(bindingMessages(r.bindings)[0], /SCAN_QUEUE.*wrangler\.jsonc/);
-    assert.equal(readFileSync(join(dir, 'wrangler.jsonc'), 'utf8').includes('SCAN_QUEUE'), false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

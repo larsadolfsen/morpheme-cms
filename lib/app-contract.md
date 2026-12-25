@@ -313,6 +313,29 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 **The raise.** `APP_API` is 9 and `APP_APIS` in `lib/contracts.mjs` is `[9]`, replacing 8. `THEME_API` stays 8: no theme imports a specifier that changes. The editor reads contract 9 only, the store offers a CMS at 9 only apps written to 9, and an installed app written to 8 is refused with `The key "api" must be 9.` until its author publishes a new version; a published version is not rewritten. Contract 9 has contract 8's keys. What it changes is below.
 
+### The app's server code
+
+- **Signature.** `worker.js` exports up to two functions. Neither gets `env`, `ctx`, or tools:
+
+  ```ts
+  export default {
+    async fetch(request: Request, context: AppContext): Promise<Response> {},
+    async scheduled(context: AppContext): Promise<void> {},
+  }
+
+  type AppContext = {
+    mayEdit(): Promise<boolean>
+    waitUntil(work: Promise<unknown>): void
+    mcp: { call(tool: string, args?: object): Promise<unknown> }
+    notify(message: { type: string; id: string; text: string; error?: boolean; to?: string }): Promise<void>
+  }
+  ```
+
+- **The helpers.** See [What the code gets](../docs/develop/gateway.md#what-the-code-gets). In `scheduled`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
+- **Removed.** The `env`, `ctx` and `tools` arguments, and with them `tools.json`, `tools.github` and every binding. An app can't save content until it can use the storage contract.
+- **The request.** It arrives without `Cookie` and `Authorization`.
+- **Not a sandbox.** The code runs in the same Worker as the CMS, so it can still import modules, such as `env` from `cloudflare:workers`, and read and change globals.
+
 ### The app's editor folder
 
 - **Editor-side files.** An app's editor pages and helpers live in the app's `editor/` folder, and `editor.ts` stays the entry beside it. These files run in the editor only, so they may import the editor's own parts.

@@ -109,11 +109,11 @@ An app's `worker.js` exports up to five functions, and the gateway calls them:
 
 ```ts
 export default {
-  async fetch(request) {},
-  async receive(call) {},
-  async event(event) {},
-  async task(task) {},
-  async check(message) {},
+  async fetch(request, context) {},
+  async receive(call, context) {},
+  async event(event, context) {},
+  async task(task, context) {},
+  async check(message, context) {},
 }
 ```
 
@@ -126,9 +126,25 @@ export default {
 | [Checks form messages](#check-before) | `check` in `permissions` | Answers in `check` |
 | Sets [block and limit rules](#block-and-limit-rules) | `rules` in `permissions` | Calls `gateway.rules` |
 
-A function has a time limit. An app that fails or is too slow never stops a save, a publish, or a page.
+An app that fails or is too slow never stops a save, a publish, or a page.
 
-Anyone on the internet can call the routes under `/api/<id>/`. The gateway limits how often each visitor may, [block and limit rules](#block-and-limit-rules) apply, and the app checks who's asking before it shows or changes anything private. A call from a service belongs in [`receives`](#calls-in), where the gateway checks the sender.
+Anyone on the internet can call the routes under `/api/<id>/`. The gateway limits how often each visitor may, [block and limit rules](#block-and-limit-rules) apply, and the app asks `context.mayEdit()` before it shows or changes anything private. A call from a service belongs in [`receives`](#calls-in), where the gateway checks the sender.
+
+### What the code gets
+
+Server code gets no keys, databases, cookies, or GitHub access. Its second argument, `context`, holds four helpers:
+
+| Helper | Does |
+| :--- | :--- |
+| `mayEdit()` | Returns `true` when the person who sent the request may edit the site, and `false` otherwise, or when there's no request. It never returns a key |
+| `waitUntil(work)` | Finishes `work` after the answer is sent |
+| `mcp.call(tool, args)` | Calls a tool listed in the connector's `mcp.tools` on its own MCP server, with the connection the site owner made |
+| `notify(message)` | Sends a notification to the phones that turned on the editor's notifications. `message` holds a `type`, an `id`, a `text`, and optionally `error` and `to`, the editor page it opens |
+
+- **No sign-in headers:** the request arrives without `Cookie` and `Authorization`
+- **Time limit:** a function has 30 seconds. Morpheme's choice
+- **Failures:** a `fetch` that throws, returns no `Response`, or is too slow answers `500` without the error's text, and the error goes to the site's log
+- **Not a sandbox:** `worker.js` runs in the same Worker as the CMS, so it can still import modules and read globals. The store accepts [full code](apps.md#places-and-access) only from first-party publishers
 
 ## Calls in
 
@@ -298,7 +314,7 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 - A permission to change only some fields of a document, like a page's old addresses.
 - How many times a failed event or task is tried again.
 - The most rules an app may save.
-- How an app's `fetch` learns who's asking, without getting the session cookie.
+- How an app learns which person is asking, beyond whether they may edit the site.
 - How two apps are kept from setting each other off with events, again and again.
 - How an app declares the roles it adds.
 - The `permissions` of the preinstalled apps, like Redirects, which changes old addresses on every type of page.

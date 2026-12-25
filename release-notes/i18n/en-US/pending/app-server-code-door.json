@@ -1,0 +1,6 @@
+{
+  "id": "app-server-code-door",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app's server code no longer gets your website's keys, database, sign-in or GitHub access; apps need a new version for this, and if your website has an app of its own with server code, add nodejs_compat_do_not_populate_process_env to compatibility_flags in wrangler.jsonc"
+}
