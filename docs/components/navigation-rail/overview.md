@@ -19,7 +19,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 ## When to use a navigation rail
 
 1. Use a navigation rail for three to seven main destinations that people move between
-2. Use a [Menu block](../../develop/blocks/menu/overview.md) to show a menu as tabs in the header
+2. Use a [tabs block](../../develop/blocks/tabs/overview.md) to show a menu as tabs in the header
 3. Use an [app bar](../app-bar/overview.md) for the header that opens the menu
 4. Use a [menu](../menu/overview.md) for the sub-pages of one destination on a wide screen
 
@@ -43,19 +43,18 @@ You choose how a menu shows sub-pages, and whether it groups its pages in tabs, 
 | `nesting` | `DrillDown`, the default | One level at a time. An item with sub-pages opens its own level, with a back arrow and the item's label |
 | | `FoldOut` | The sub-pages under their page, in the same list, indented. The page's row folds them in and out, and the rail keeps what you opened |
 | | `Panel` | In the header, a page's sub-pages open in a wide [menu](../menu/overview.md) under it, with a column for each sub-page that has pages of its own |
-| `tabs` | `Header` | A row of [tabs](../tabs/overview.md) under the header's title, one for each top-level item. The rail lists only the pages of the selected tab, like **Guides**, **Components**, or **API** |
-| | `Rail` | The same tabs at the top of the rail, above the pages of the selected tab |
+| `tabs` | `Rail` | [Tabs](../tabs/overview.md) at the top of the rail, one for each top-level item. The rail lists only the pages of the selected tab, like **Guides**, **Components**, or **API** |
 
 - **Fold-out in a collapsed rail:** a collapsed rail shows only icons, so a fold-out page opens its sub-pages in a menu beside its icon
 - **Panel on a narrow screen:** a panel needs room, so below the expanded breakpoint a page with `Panel` drills down
-- **Default:** the header's tabs show in the `Rail` on a compact window, where the header has no room, and in the `Header` from a medium window up, so the rail has all its height for the pages. The editor sets both with `breakpoints`: `"tabs": "Rail"` as the base and `"medium": { "tabs": "Header" }`, and can choose either place at any breakpoint
+- **Only at the top of the rail:** tabs that switch what a rail or sidebar lists sit only at its top, also when the header's menu button opens it. Tabs in the header are ordinary links that open pages, and never open or change a rail or sidebar
 - **Tabs:** the tab that holds the current page is selected when the page opens, and choosing another tab changes only what the rail lists, not the page. A tab has a label and, in a collapsed rail, only its icon. The tabs and the list below follow each setting of `nesting`
 - **One level of tabs:** a tab's own sub-pages are the first level of its list
 
 ## Items
 
 - **No link:** an item with sub-pages and no page or address only opens them, so you can group links without making an empty page. Its level's name isn't a link
-- **New tab:** an item with `opensInNewTab` shows the [Material Symbols](https://fonts.google.com/icons) `open_in_new` icon after its label, in drop-downs, tabs, and the rail, so a visitor sees it before choosing
+- **New tab:** an item with `opensInNewTab` shows the [Material Symbols](https://fonts.google.com/icons) `open_in_new` icon after its label, in submenus, tabs, and the rail, so a visitor sees it before choosing
 
 ## Where it's used
 
@@ -120,7 +119,7 @@ A menu, as JSON in the `data` column of its row:
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [App bar](../app-bar/overview.md), for the header that opens the menu
-- [Menu block](../../develop/blocks/menu/overview.md), for a menu as tabs in the header
+- [Tabs block](../../develop/blocks/tabs/overview.md), for a menu as tabs in the header
 - [Content types](../../develop/content-types.md#globals), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/navigation-rail/overview), [Specs](https://m3.material.io/components/navigation-rail/specs), [Guidelines](https://m3.material.io/components/navigation-rail/guidelines), and [Accessibility](https://m3.material.io/components/navigation-rail/accessibility) of navigation rails in Material 3
@@ -131,4 +130,4 @@ None.
 
 ## Open questions
 
-None.
+- Which part of the header opens a `Panel`, now that a header shows its menu in a Tabs block?

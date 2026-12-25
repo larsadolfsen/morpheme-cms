@@ -31,8 +31,8 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Read the menu that a Menu block's `source` names, or the tabs block's entries. See [Data](data.md)
-2. For tabs that open pages, render a `nav` with `mo-tabs` and `mo-tabs--primary`, and each tab as an `a` with `aria-current="page"` on the open page. For a menu item with `opensInNewTab`, add `target="_blank"`, `rel="noopener"`, and the `open_in_new` icon after the label
+1. Read the menu that a tabs block's `source` names, or the block's entries. See [Data](data.md)
+2. For tabs that open pages, render a `nav` with `mo-tabs` and `mo-tabs--primary` or `mo-tabs--secondary`, and each tab as an `a` with `aria-current="page"` on the open page. For a menu item with `opensInNewTab`, add `target="_blank"`, `rel="noopener"`, and the `open_in_new` icon after the label
 3. For tabs that switch views on one screen, use `focusgroup="tablist nomemory"` with `focusgroupstart` on the selected tab, `aria-selected` on the selected tab, and `role="tabpanel"` with `aria-labelledby` on each panel. Hide the other panels with `hidden="until-found"`, and don't add `aria-controls`
 4. Scroll the row sideways when the tabs don't fit, and scroll the chosen tab into view
 

@@ -88,7 +88,7 @@ A theme draws one thing without a block: the page frame, which is the [scaffold]
 | Area | Filled with |
 | :--- | :--- |
 | The page's content | The page's `text` and its `::block` lines |
-| The header | App bars, and in their areas the blocks that name the header, like Site title, Menu, Buttons, and Search. See [Where a block may go](blocks.md#where-a-block-may-go) |
+| The header | App bars, and in their areas the blocks that name the header, like Site title, Tabs, Buttons, and Search. See [Where a block may go](blocks.md#where-a-block-may-go) |
 | The footer | Blocks in the footer's `text` |
 | The supporting pane | Blocks |
 | Anything else a site shows, like a floating action button, a banner, or a dialog | A block, placed by an editor, a layout, a template, or an app |

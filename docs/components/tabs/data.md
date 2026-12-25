@@ -4,7 +4,7 @@ What tabs store and read: their names, values, and fields
 
 ## Menu tabs
 
-Tabs that show a menu store nothing of their own: each tab is one of the menu's items. A [Menu](../../develop/blocks/menu/overview.md) block shows any menu this way. See the [menu's data](../navigation-rail/data.md).
+Tabs that show a menu store nothing of their own: each tab is one of the menu's items. A [tabs block](../../develop/blocks/tabs/overview.md) shows any menu this way. See the [menu's data](../navigation-rail/data.md).
 
 ## Tabs block
 
@@ -13,7 +13,7 @@ A tabs block in a page is an `ItemList`, like the other blocks. Each tab is a `L
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
 | `@type` | Block | Text | Yes | `ItemList` |
-| `componentType` | Block | Text | Yes | `PrimaryTabs` |
+| `componentType` | Block | Text | Yes | `PrimaryTabs` or `SecondaryTabs` |
 | `itemListElement` | Block | List of `ListItem` | Yes | The tabs, in order |
 | `name` | `ListItem` | Text | No | The tab's label. Without it, the tab shows the page's name |
 | `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `info` |
@@ -52,7 +52,7 @@ A tabs block with two tabs, as JSON in the `data` column of its row:
 
 The tab whose page is the page you're on is chosen.
 
-A tab is a link or a panel, depending on the block it's in. The header's menu-set tabs and the tabs block link pages. A block whose tabs switch content has panel tabs, and a panel tab opens in place and chooses its panel. One block holds tabs of one kind. A panel tab as JSON:
+A tab is a link or a panel, depending on the block it's in. The tabs block's tabs link pages. A block whose tabs switch content has panel tabs, and a panel tab opens in place and chooses its panel. One block holds tabs of one kind. A panel tab as JSON:
 
 ```json
 {
