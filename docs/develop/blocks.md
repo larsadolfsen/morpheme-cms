@@ -296,7 +296,7 @@ Your loader needs no extra code: it gets the entries the `source` gives, in the 
 
 - **By type:** `source` names the content type, like `/events/`, so the block shows the entries of that type and no other
 - **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](data.md#storage-contract)
-- **One setting for every such block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own
+- **One setting for every such block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own. The [Tabs block](blocks/tabs/overview.md) can show a [saved menu](#what-a-block-reads) instead
 - **One active:** a block stores its `itemListElement` and its `source`, `filter` and `numberOfItems` together, and `entryMode` says which it reads. Exactly one is active, so switching between Static and Dynamic loses nothing
 - **Same blocks:** it switches to any other Entries block, just like a block with stored entries
 - **Only what it shows:** the frontend reads only the fields a list shows from the entries' rows, with SQL
@@ -327,7 +327,7 @@ A `source` is a content type's address, a `page:` or `site:` name, or one docume
 | :--- | :--- |
 | A content type, a collection, or one item's `@id` | Each entry's own fields, as in [Entries](#entries) |
 | A media record | `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
-| A [menu](content-types.md#globals), like `{ "@id": "k7d2" }` | One entry for each item, with its `name`, address when it has one, `icon`, and `opensInNewTab`. A block takes the top level or every level. The Tabs block reads no menu: the [Menu](blocks/menu/overview.md) block shows menus as tabs |
+| A [menu](content-types.md#globals), like `{ "@id": "k7d2" }` | One entry for each item, with its `name`, address when it has one, `icon`, and `opensInNewTab`. A block takes the top level or every level. The [Tabs](blocks/tabs/overview.md) block shows a menu as tabs |
 | A form, a `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 
 A text block has no fields, so it has no Dynamic setting. A block that keeps only an app's settings, which aren't shared data, has no Dynamic setting and never changes into another block.

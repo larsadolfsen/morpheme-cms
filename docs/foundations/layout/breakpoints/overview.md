@@ -27,7 +27,7 @@ The five widths are the same everywhere, and what they measure depends on what c
 | What changes | Measured by | Written as |
 | :--- | :--- | :--- |
 | The page frame: its panes, bars, and rails | The width of the window | `@media (width ...)` |
-| Navigation: the navigation bar, the navigation rail, and the Menu block | The width of the window | `@media (width ...)` |
+| Navigation: the navigation bar, the navigation rail, and a Tabs block that shows a menu | The width of the window | `@media (width ...)` |
 | A block's options (`breakpoints`) and its items (`columnSpan`) | The grid columns the block covers | The block's column count, never a width |
 
 A block counts the grid columns it covers: 4, 8, or 12. That is the pane's count, unless the block covers fewer, like a block of 4 columns in a pane of 8. It doesn't read a pixel width and doesn't use container queries. A block's `breakpoints` use the same count: 4 columns behave as compact, 8 as medium, and 12 as large. A supporting pane covers 4 columns, so a card block there behaves as compact, even on a large window, and shows one or two cards per row as on a phone. See [Grids](../grids-spacing/grids.md#column-span) for the columns each pane covers.
@@ -92,7 +92,7 @@ The data stays the same, because every component reads the same entries.
 
 ## Header, footer, and supporting pane
 
-The header and its app bars, and the footer and supporting pane globals have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Unlike other blocks', theirs are the window's, with all five breakpoints, because they are part of the page frame and its navigation. The blocks inside them count their own columns, except the [Menu block](../../../develop/blocks/menu/data.md#breakpoints), which is navigation. On the header, a change can set `nesting`, `tabs`, and `openFrom`. A change to a text, like a global's `text` or an app bar's `center`, replaces the whole text from that breakpoint up, so a larger window can place other blocks. See what a change can set on the [header and app bar](../../../components/app-bar/data.md#breakpoints).
+The header and its app bars, and the footer and supporting pane globals have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Unlike other blocks', theirs are the window's, with all five breakpoints, because they are part of the page frame and its navigation. The blocks inside them count their own columns, except a [Tabs block that shows a menu](../../../develop/blocks/tabs/data.md#breakpoints), which is navigation. On the header, a change can set `nesting`, `tabs`, and `openFrom`. A change to a text, like a global's `text` or an app bar's `center`, replaces the whole text from that breakpoint up, so a larger window can place other blocks. See what a change can set on the [header and app bar](../../../components/app-bar/data.md#breakpoints).
 
 An app bar that is small at compact and medium flexible from medium, with an extra button from medium:
 

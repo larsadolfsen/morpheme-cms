@@ -64,9 +64,9 @@ Each block names the areas it may go in:
 | [Search](../search/overview.md) | As an icon button | As a search bar | As an icon button |
 | [Buttons](../../develop/blocks/buttons/overview.md), with text or icons | Yes | No | Yes |
 | [Tabs](../../develop/blocks/tabs/overview.md) | No | Yes | No |
-| [Menu](../../develop/blocks/menu/overview.md) | No | Yes | No |
 | Plain text, like a notice | No | Yes | No |
 
+- **Tabs in the header:** they're ordinary links that open pages, and they never open or change a navigation rail or sidebar
 - **App blocks:** a block from an app may go in an app bar when it [names the header](../../develop/blocks.md#where-a-block-may-go), in the areas it names
 - **Side blocks:** a [navigation rail or sidebar](../navigation-rail/data.md) block goes in the header's text, not in an app bar, and shows at the side of the page
 - **No limit:** an area takes any number of blocks, so the design is yours
@@ -97,10 +97,6 @@ Each app bar has its own `scrollBehavior`, so a notice can scroll away while the
 - **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, with its center between the sides, and stays small until the page is nearly back at the top, where it grows again
 - **On-scroll color:** a bar is flat at the top of the page and takes the on-scroll color once the page scrolls under it, so a static bar stays flat. The [on scroll](../../develop/behaviors/on-scroll.md) behavior sets it, the same in a site's header and in the editor
 - **Motion:** with `prefers-reduced-motion`, a bar changes at once and doesn't animate
-
-## Menu tabs
-
-When the header's `tabs` is `Header`, it shows a row of [tabs](../tabs/overview.md) under its first app bar, one for each top-level item of its menu. They switch which pages the [navigation rail](../navigation-rail/overview.md#nesting-and-tabs) lists, and they follow that app bar's `scrollBehavior`. On a compact window the tabs move into the modal rail, unless the editor chose otherwise with the header's `breakpoints`.
 
 ## Where it's used
 
@@ -148,6 +144,4 @@ None.
 
 ## Open questions
 
-- Does the header's `tabs: Header` still add a row of tabs, now that a Menu block shows menus there?
 - A navigation sidebar block has a menu button of its own. When a header's text places one and the header's `source` also names a menu, is it one button or two?
-- Do the header's tabs also switch what a navigation sidebar block lists, and what happens when the two name different menus?
