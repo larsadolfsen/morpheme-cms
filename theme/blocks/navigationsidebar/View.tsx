@@ -45,6 +45,7 @@ export default function NavigationSidebar({ view: { menu, side, entries } }: { v
         id={id}
         label={name}
         menuLabel={siteT.theme.closeMenu}
+        closeIcon="close"
         modality="adaptive"
         expandedBehavior="hide"
         side={side}
