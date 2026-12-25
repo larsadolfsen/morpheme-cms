@@ -16,7 +16,7 @@ import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
 import { forgetAppSecrets, handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent, appReads, retryPurges, setUpContent } from './editor-content.js';
+import { handleContent, publishDueContent, appStorage, retryPurges, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -46,7 +46,7 @@ const appPermissions = siteWorker.appPermissions ?? {};
 const grantOf = (env, ctx, app) => ({
   hosts: appHosts[app],
   ...secretsOf(env, app, appSecrets[app], appMcp[app]),
-  read: appReads(env, ctx, { kind: 'app', id: app, permissions: appPermissions[app] }),
+  storage: appStorage(env, ctx, { kind: 'app', id: app, permissions: appPermissions[app] }),
 });
 const appFailed = (app, operation, error) =>
   console.error(JSON.stringify({ app, operation, result: 'failed', error: String(error?.stack ?? error) }));

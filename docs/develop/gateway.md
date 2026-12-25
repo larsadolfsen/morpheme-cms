@@ -141,7 +141,7 @@ Server code gets no keys, databases, cookies, or GitHub access. Its second argum
 | `mcp.call(tool, args)` | Calls a tool listed in the connector's `mcp.tools` on its own MCP server, with the connection the site owner made |
 | `notify(message)` | Sends a notification to the phones that turned on the editor's notifications. `message` holds a `type`, an `id`, a `text`, and optionally `error` and `to`, the editor page it opens |
 
-To read the site's content, the code calls [`gateway.storage`](data.md#reading-from-an-app).
+For the site's content, the code calls `gateway.storage`, to [read](data.md#reading-from-an-app) and to [save drafts](data.md#saving-from-an-app).
 
 - **No sign-in headers:** the request arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`
 - **Time limit:** a function has 30 seconds. Morpheme's choice

@@ -1,0 +1,6 @@
+{
+  "id": "app-saves",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app's server code can now save the kinds of content the app lists, as drafts: it can't publish a page or change who may do what"
+}

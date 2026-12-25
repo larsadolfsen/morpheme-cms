@@ -119,6 +119,31 @@ const event = await gateway.storage.get({ id: 'e4k9' })
 - **Rate limit:** 600 reads a minute for each app, and a call over it returns `rate-limited`. A host with many servers can count each one by itself. Morpheme's choice
 - **GitHub:** the Worker reads the repository with its `GITHUB_PUBLISH_TOKEN` secret. Without it, an app reads only what a database holds, and on a site without a database, its reads return `failed`
 
+### Saving from an app
+
+An app's server code saves drafts with `save`, of the types its [`permissions`](apps.md#permissions) list with `save`:
+
+```ts
+const { value: current } = await gateway.storage.get({ id: 'e4k9' })
+const { ok, error } = await gateway.storage.save([
+  { document: { ...current, name: 'Summer concert' }, openedAt: current.dateModified },
+])
+```
+
+The code never says who's asking: the gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. `save` takes a list of changes, each a `document` and the `dateModified` it was opened at in `openedAt`, `null` for a new one. Any other field, like `publishAt`, and any option, like `changeSet`, is refused. One change that breaks a rule refuses the whole save with `denied`:
+
+- **Types:** the app lists the document's `@type`, and a save never changes it, also not that of an archived document
+- **Never saved:** whatever it lists, no app saves a `SoftwareApplication`, the install records, settings, and automations, a `Person`, a `Role`, the `WebSite`, an `AgreeAction`, or a change set, an `UpdateAction`
+- **Status:** a save never changes `creativeWorkStatus`, and a new document is `Draft`. An app can't publish, schedule, archive, or bring back a page, or save an archived document
+- **Addresses:** a published or scheduled document keeps its `url`, `datePublished`, and `previousUrls`. An app can't take an address in use, old addresses included. An address it gives starts and ends with `/`, and a page or post has a `url`
+- **Blocks and media:** the blocks a document places are saved with it, when they're an `ItemList`, a `WebPageElement`, or a `SearchAction`, and so are its new media records. A block of any other type needs its own entry in `permissions`
+- **Only its own:** an app changes a block or a media record only when every document that uses it is one the app may save, and no [scheduled change](data-model.md#drafts-and-history) uses it, because that change would publish the edit
+- **Placing:** a `::block{#id}` line names a new block, or one that only documents the app may save place
+- **History:** an app's saves never remove a revision a person saved. See [Drafts and history](data-model.md#drafts-and-history)
+
+- **Limits:** 60 saves a minute for each app, and a call over it returns `rate-limited`. A save holds at most 1 MiB, and a larger one returns `failed`. Morpheme's choice
+- **GitHub:** before it saves, the gateway checks the site's files, so a save never shadows one. On a site that keeps content in GitHub, as its provider or its [fallback](#storage-providers), the Worker needs its `GITHUB_PUBLISH_TOKEN` secret, and without it `save` returns `failed`
+
 ### Storage providers
 
 A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers are part of the gateway, because the CMS needs one to work: they aren't apps and need no install. Every other provider is an app. A [media provider](#media-providers) does the same for files. To add one, see [Write a provider](providers.md).
