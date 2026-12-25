@@ -101,6 +101,24 @@ A site chooses a service for its content and one for its media, each on its own:
 
 The gateway gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside the gateway's media contract.
 
+### Reading from an app
+
+An app's server code reads with `get` and `list`, and never says who's asking: the gateway treats every call as that app's, and returns what its [`permissions`](apps.md#permissions) allow:
+
+```ts
+import { gateway } from '@morphemecms/cms/gateway'
+
+const { ok, value } = await gateway.storage.list({ type: 'Event', sort: { field: 'startDate', direction: 'asc' }, limit: 10 })
+const event = await gateway.storage.get({ id: 'e4k9' })
+```
+
+- **A type to list:** an app's `list` names a `@type`, and without one it returns `denied`
+- **Permitted types:** drafts, archived and private documents included, and `creativeWorkStatus` tells them apart
+- **Other types:** only published, public documents, as a visitor gets them
+- **Only the app's own code:** a call from anywhere else, like a block, returns `denied`
+- **Rate limit:** 600 reads a minute for each app, and a call over it returns `rate-limited`. A host with many servers can count each one by itself. Morpheme's choice
+- **GitHub:** the Worker reads the repository with its `GITHUB_PUBLISH_TOKEN` secret. Without it, an app reads only what a database holds, and on a site without a database, its reads return `failed`
+
 ### Storage providers
 
 A storage provider is what the gateway's storage contract stores documents with. The contract speaks one format, documents, and each provider keeps them its own way. Two providers are part of the gateway, because the CMS needs one to work: they aren't apps and need no install. Every other provider is an app. A [media provider](#media-providers) does the same for files. To add one, see [Write a provider](providers.md).

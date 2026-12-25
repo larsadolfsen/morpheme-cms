@@ -505,12 +505,13 @@ An app uses only what its `permissions` list, and the gateway refuses the rest. 
 A `rules` entry is `{ "contract": "rules" }`, for [block and limit rules](gateway.md#block-and-limit-rules).
 
 - **Shown at install:** the editor lists each entry in plain words, like "Reads and publishes events", "Reads form messages", or "Sends email as the site". An update that asks for more shows what's new, and waits for your yes
-- **Reading:** `get` and `list` also return drafts and private documents of the type, so a mailing-list app that reads `Message` reads what visitors sent
-- **Blocks:** an entry covers the blocks its documents place
+- **Reading:** `get` and `list` also return drafts and private documents of the type, so a mailing-list app that reads `Message` reads what visitors sent. Of every other type, they return what a visitor sees. See [Reading from an app](data.md#reading-from-an-app)
+- **Blocks:** an entry covers the blocks its documents place, blocks inside blocks included. The app gets each one with `get` and its `@id`. A page, a post, a person, or a private document is never covered this way, and a private document, like a visitor's `Message`, places no blocks
+- **Only server code:** a block's own code gets nothing from `gateway.storage`
 - **Its own content types:** an app lists them in `permissions` too, so the install shows everything it may do
 - **Never deletes:** no app can `delete`. It can `archive`, and [only a person deletes by hand](data-model.md#archive-and-delete)
 - **Never changes:** no app can save, publish, archive, or restore a `SoftwareApplication`, the install records, settings, and automations, a `Person`, a `Role`, the `WebSite`, or an `AgreeAction`, a visitor's consent, which the core saves. So no app can give itself more rights
-- **Never reads:** no app reads a `Person`'s private fields, an automation's `role` or `tokenHash`, or a `secret` setting
+- **Never reads:** no app reads a `Person`'s private fields, an automation's `role`, `expires`, or `tokenHash`, or a `secret` setting. A filter, a sort, or a search can't match them either
 - **Sandboxed code:** hooks and `after-build.ts` run while the site builds, and get only the published documents `permissions` list
 - **History:** a revision an app saved names the app in `saved_by`
 - **Same for every app:** Morpheme's own apps list their permissions like any other, and none has another way in

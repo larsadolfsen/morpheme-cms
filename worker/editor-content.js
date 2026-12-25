@@ -128,6 +128,21 @@ function routerOf(env, repository) {
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }
 
+/**
+ * One read of an app's server code, on the storage the editor uses, with the Worker's own key to the repository in place of a
+ * person's session. `reader` is made by the Worker, never by the app.
+ *
+ * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
+ * @param {import('../lib/gateway/storage.mjs').Reader} reader @param {'get' | 'list'} operation @param {object} [query]
+ */
+export async function readForApp(env, ctx, reader, operation, query) {
+  const repository = env.GITHUB_PUBLISH_TOKEN ? batched(pageRepository(env, ctx)) : null;
+  const storage = routerOf(env, repository) ?? (databaseOf(env) ? openedOn(env).storage : null);
+  if (storage) return gatewayStorage(storage)[operation](reader, query);
+  const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
+  return { ok: false, error: { code: 'failed', message } };
+}
+
 const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(value);
 
 /**
