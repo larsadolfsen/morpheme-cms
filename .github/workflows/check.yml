@@ -149,11 +149,11 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: node scripts/check-known-shrink.mjs "origin/$BASE"
-      # The language, tokens, colours and rules, the unit tests and the package's types (npm run check without Prettier and the build).
-      - run: npm run check:source
       - name: The demo built (a docs-only pull request has no build to take)
         if: needs.changes.outputs.docs_only == 'true'
         run: npm run build
+      # The language, tokens, colours and rules, the unit tests and the package's types (npm run check without Prettier and the build).
+      - run: npm run check:source
       # The demo's types and each of its pages the same after a save in the editor.
       - run: npm run check:built
       # Material's accessibility score is measured, never a gate (skill `theme`, section 5): the command measures theme/ again and the step fails only when the
