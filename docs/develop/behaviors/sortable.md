@@ -9,24 +9,31 @@ import List, { ListItem } from '@theme/ui/List';
 import IconButton from '@theme/ui/IconButton';
 import { useSortable } from '@theme/behaviors/sortable/useSortable';
 
-function Items({ rows, onMove }) {
+function Items({ items, onMove }) {
   const sort = useSortable({
     levels: 2,
     onMove,
-    say: ({ id, position, count, level }) => `${id} moved to ${position} of ${count}, level ${level}`,
+    say: ({ id, position, count, level, cancelled }) =>
+      cancelled ? `${id} not moved` : `${id} moved to ${position} of ${count}, level ${level}`,
   });
+  const rows = (list, depth) =>
+    list.map((item) => (
+      <ListItem
+        key={item.id}
+        headline={item.name}
+        dragged={sort.dragged === item.id}
+        actions={<IconButton icon="drag_indicator" label={`Drag ${item.name} to move it`} {...sort.handle} />}
+        {...(item.items.length
+          ? { expand: true, expandOpen: true, expandToggle: { label: item.name, onToggle: () => {} } }
+          : { onClick: () => {} })}
+        {...sort.row(item.id, depth)}
+      >
+        {item.items.length > 0 && <List kind="segmented">{rows(item.items, depth + 1)}</List>}
+      </ListItem>
+    ));
   return (
-    <List kind="segmented" ref={sort.list}>
-      {rows.map((row) => (
-        <ListItem
-          key={row.id}
-          headline={row.name}
-          onClick={() => {}}
-          dragged={sort.dragged === row.id}
-          actions={<IconButton icon="drag_indicator" label={`Drag ${row.name} to move it`} {...sort.handle} />}
-          {...sort.row(row.id, row.depth)}
-        />
-      ))}
+    <List kind="segmented" expand ref={sort.list}>
+      {rows(items, 0)}
     </List>
   );
 }
@@ -52,9 +59,9 @@ function Items({ rows, onMove }) {
 | Drop | Releasing moves the row to the gap. A tap or a click on a row that didn't move still opens it |
 | Cancel | The Escape key, or a cancel from the device, puts the row back |
 
-- **Parents and sub-items:** a row never lands between a parent and its sub-items at a level that would split them, and never goes deeper than the list allows
+- **Parents and sub-items:** a row never lands between a parent and its sub-items at a level that would split them, never goes deeper than the list allows, and never drops into a closed row
 - **Lists that select:** a list that selects on a [long press](long-press.md) keeps the long press for selecting, and moves its rows with buttons or menu items
-- **Levels are Morpheme's choice:** Material 3 describes no sideways drag
+- **Levels:** the sideways drag is Morpheme's choice, on top of pick up and move
 
 ## Data
 

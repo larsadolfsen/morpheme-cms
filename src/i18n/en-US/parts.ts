@@ -80,6 +80,7 @@ export const parts = {
   },
   sample: {
     moved: (name: string, position: number, count: number, level: number) => `${name} moved to ${position} of ${count}, level ${level}`,
+    notMoved: (name: string) => `${name} not moved`,
     domain: 'example.com',
     status: 'Status',
     addTag: 'Add tag',

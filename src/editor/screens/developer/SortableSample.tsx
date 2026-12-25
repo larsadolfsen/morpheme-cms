@@ -32,7 +32,7 @@ export function SortableSample() {
   const sort = useSortable({
     levels: Infinity,
     onMove: (move) => setTree((now) => moved(now, move)),
-    say: ({ id, position, count, level }) => sample.moved(id, position, count, level),
+    say: ({ id, position, count, level, cancelled }) => (cancelled ? sample.notMoved(id) : sample.moved(id, position, count, level)),
   });
   const rows = (list: Node[], depth: number) =>
     list.map((node) => (
