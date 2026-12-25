@@ -1,6 +1,6 @@
 import { cloneElement, isValidElement, useEffect, useState, type ComponentType, type ReactElement, type SVGProps } from 'react';
-import { materialName, materialNames, resolveIcon } from '../lib/materialIcon.mjs';
-import { themeIcons } from 'virtual:theme-icons';
+import { materialName, materialNames, replacedName, resolveIcon } from '../lib/materialIcon.mjs';
+import { iconReplacements, themeIcons } from 'virtual:theme-icons';
 import { brandOf, type BRANDS } from '../lib/brandLogos.mjs';
 import { svgParts } from '../lib/svg.mjs';
 import ssrMaterial from 'virtual:material-symbols-ssr';
@@ -71,7 +71,12 @@ export function iconFile(name: string, weight?: 'fill'): string | undefined {
   return weight ? themeIcons[`${name}-fill`] : themeIcons[name];
 }
 
-export const drawsFilled = (name: string) => FILLED.has(name) || !!iconFile(name, 'fill');
+const drawnName = (name: string) => replacedName(name, iconReplacements);
+
+export const drawsFilled = (name: string) => {
+  const drawn = drawnName(name);
+  return FILLED.has(drawn) || !!iconFile(drawn, 'fill');
+};
 
 export function Svg({
   name,
@@ -89,14 +94,15 @@ export function Svg({
   iconColor?: string;
 }) {
   const brand = brandOf(name);
-  const found = brand ? { file: BRAND_FILES[brand] } : resolveIcon(name, weight, { list: iconFile, material: materialLookup() });
+  const drawn = drawnName(name);
+  const found = brand ? { file: BRAND_FILES[brand] } : resolveIcon(drawn, weight, { list: iconFile, material: materialLookup() });
   useMaterialLoaded(!!found.pending);
   return (
     <Drawn
       file={found.file}
       fallback={found.fallback}
       pending={found.pending}
-      missing={found.file || found.pending ? undefined : name}
+      missing={found.file || found.pending ? undefined : drawn}
       weight={weight}
       size={size}
       className={className}
@@ -108,32 +114,33 @@ export function Svg({
 
 export function AnyIcon({ name, size = 20 }: { name: string; size?: number }) {
   const brand = brandOf(name);
+  const drawn = drawnName(name);
   const [found, setFound] = useState<{ file: string | null; fallback?: boolean } | undefined>(() => {
     if (brand) return { file: BRAND_FILES[brand] };
-    const file = iconFile(name);
+    const file = iconFile(drawn);
     return file ? { file } : undefined;
   });
   useEffect(() => {
     if (brand) return setFound({ file: BRAND_FILES[brand] });
-    const own = iconFile(name);
+    const own = iconFile(drawn);
     if (own) return setFound({ file: own });
     setFound(undefined);
     let on = true;
     (async () => {
-      if (materialName(name)) await loadMaterial();
-      const backup = resolveIcon(name, undefined, { list: () => undefined, material: materialLookup() });
+      if (materialName(drawn)) await loadMaterial();
+      const backup = resolveIcon(drawn, undefined, { list: () => undefined, material: materialLookup() });
       if (on) setFound(backup.file ? { file: backup.file, fallback: true } : { file: null });
     })();
     return () => {
       on = false;
     };
-  }, [name, brand]);
+  }, [drawn, brand]);
   if (found === undefined) return null;
   return (
     <Drawn
       file={found.file ?? undefined}
-      fallback={found.fallback ? name : undefined}
-      missing={found.file ? undefined : name}
+      fallback={found.fallback ? drawn : undefined}
+      missing={found.file ? undefined : drawn}
       size={size}
     />
   );

@@ -19,6 +19,10 @@ for (const [file, text] of [
   ['src/themes/venus/blocks/Buttons.tsx', ''],
   ['src/themes/venus/blocks/cards/View.tsx', ''],
   ['src/themes/venus/blocks/cards/script.ts', ''],
+  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"apps","home":"nope"}}'],
+  ['node_modules/@material-symbols/svg-400/outlined/menu.svg', ''],
+  ['node_modules/@material-symbols/svg-400/outlined/apps.svg', ''],
+  ['node_modules/@material-symbols/svg-400/outlined/home.svg', ''],
 ]) {
   mkdirSync(dirname(join(site, file)), { recursive: true });
   writeFileSync(join(site, file), text);
@@ -43,7 +47,7 @@ test('a theme cannot replace how a block is drawn', async () => {
 
 const A = '<svg viewBox="0 0 10 10"><path d="M0 0"/></svg>';
 const B = '<svg viewBox="0 -960 960 960"><path d="B"/></svg>';
-const parse = (code) => JSON.parse(code.slice('export const themeIcons = '.length, -1));
+const parse = (code) => JSON.parse(code.split('\n')[0].slice('export const themeIcons = '.length, -1));
 
 test('the keys are the icons names, sorted', () => {
   assert.deepEqual(Object.keys(parse(themeIconsModule({ b: B, a: A, 'play_arrow-fill': A }))), ['a', 'b', 'play_arrow-fill']);
@@ -61,4 +65,10 @@ test('a file that does not draw has no key', () => {
 
 test('the code is a module that exports themeIcons', () => {
   assert.ok(themeIconsModule({}).startsWith('export const themeIcons = '));
+});
+
+test('a theme cannot replace an icon with a name Material Symbols does not have', () => {
+  const found = themeProblems('mars').filter((p) => p.includes('iconReplacements'));
+  assert.equal(found.length, 1);
+  assert.match(found[0], /"nope"/);
 });

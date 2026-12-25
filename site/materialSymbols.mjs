@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -15,6 +15,12 @@ export function materialFiles(dir) {
 }
 
 const outlined = () => new URL(`node_modules/@material-symbols/svg-400/outlined/`, pathToFileURL(`${process.cwd()}/`));
+
+/** @param {string} name */
+export function materialSvg(name) {
+  const file = new URL(`${name}.svg`, outlined());
+  return existsSync(file) ? readFileSync(file, 'utf8') : null;
+}
 
 export function materialModule() {
   return `export default ${JSON.stringify(materialFiles(outlined()))};`;
