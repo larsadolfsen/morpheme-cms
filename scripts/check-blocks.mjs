@@ -39,7 +39,7 @@ export const folders = (root, dir) =>
 const read = (root, file) => readFileSync(join(root, file), 'utf8');
 const source = (root, file) =>
   read(root, file)
-    .replace(/(?<![^\s{}();,>])\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '')
+    .replace(/(?<![^\s{}();,>])\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|\s)\/\/.*$/gm, '$1');
 const matches = (text, re) => [...text.matchAll(re)];
 
