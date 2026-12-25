@@ -293,8 +293,8 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
 
 function connectsOf(app: { role?: unknown; category?: unknown; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
   if (!('needs' in app) || !app.needs) return null;
-  if (roleOf(app) !== 'connector') return { connector: false, service: '' };
-  return { connector: true, service: serviceOf(app), mcp: mcpOf(app.mcp) };
+  if (roleOf(app) !== 'connector') return { connector: false, service: '', name: '' };
+  return { connector: true, service: serviceOf(app), name: serviceOf({ service: app.service }), mcp: mcpOf(app.mcp) };
 }
 
 const developerHref = (name: string) => `#${DEVELOPER_ROUTE}/${slugify(name)}`;
@@ -763,12 +763,27 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
   return images;
 }
 
+function useStoreHosts(env: Env, app: ShownApp | undefined) {
+  const [hosts, setHosts] = useState<string[]>([]);
+  useEffect(() => {
+    if (!app) return;
+    let on = true;
+    env.store.hosts(app).then((found) => on && setHosts(found));
+    return () => {
+      on = false;
+      setHosts([]);
+    };
+  }, [app?.id, app?.version]);
+  return hosts;
+}
+
 export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: RepoFile[] }) {
   const catalog = useCatalog(env);
   const { saving, busy, install, uninstall } = useStoreActions(env, files);
   const pending = installedApps(files).includes(id);
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
+  const hosts = useStoreHosts(env, app);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
   const kinds = app?.adds.kinds ?? [];
@@ -797,7 +812,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             images={images}
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
-            needs={app.needs}
+            needs={app.needs && { ...app.needs, hosts }}
             connects={connectsOf(app)}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}

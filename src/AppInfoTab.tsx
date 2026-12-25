@@ -3,6 +3,7 @@ import { Group } from './ui';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import { t } from './i18n';
 import { categoryOf } from '../lib/cookieCategories.mjs';
+import { connectionsOf } from './editor/data/store/sectionChoice.mjs';
 import type { AppCookie, AppNeeds } from './store';
 import { DeveloperRow } from './AppList';
 import AppPlaces from './AppPlaces';
@@ -30,7 +31,7 @@ export default function AppInfoTab({
   description?: string;
   news?: { version: string; text: string }[];
   needs?: AppNeeds;
-  connects?: { service: string; connector: boolean; mcp?: { host: string; tools: string[] } } | null;
+  connects?: { service: string; name: string; connector: boolean; mcp?: { host: string; tools: string[] } } | null;
   notifies?: { label: string }[];
   cookies: AppCookie[];
   consent: boolean;
@@ -42,15 +43,17 @@ export default function AppInfoTab({
   const row = (glyph: IconRef, text: string, more?: string) => (
     <ListItem key={text} leadingIcon={glyph} headline={text} supporting={more} />
   );
+  const { service, hosts } = connectionsOf(needs?.hosts, connects, t.apps.otherService);
   const needed = needs
     ? [
-        connects?.connector && row('globe', t.apps.connectsTo(connects.service || t.apps.otherService)),
+        connects?.connector && service && row('globe', t.apps.connectsTo(service)),
         connects?.mcp &&
           row(
             'globe',
             t.apps.mcpConnectsTo(connects.mcp.host),
             connects.mcp.tools.length ? t.apps.mcpUses(connects.mcp.tools.join(', ')) : undefined,
           ),
+        ...hosts.map((host) => row('globe', t.apps.connectsTo(host))),
         connects && !connects.connector && !needs.loads.length && !needs.sends.length && row('verified_user', t.apps.noOutsideAccess),
         needs.pages && row('code', t.apps.needsPages),
         needs.loads.length > 0 && row('globe', t.apps.needsLoads, needs.loads.join(', ')),

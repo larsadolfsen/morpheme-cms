@@ -32,6 +32,7 @@ export type AppNeeds = {
   widgets?: boolean;
   places?: AppPlaces;
   reads?: string[];
+  hosts?: string[];
 };
 
 export function needsOf(
@@ -51,6 +52,7 @@ export function needsOf(
     widgets,
     places: placesOf(files, manifest),
     ...(manifest?.reads?.length ? { reads: [...manifest.reads] } : {}),
+    ...(manifest?.hosts?.length ? { hosts: [...manifest.hosts] } : {}),
   };
 }
 
@@ -341,6 +343,17 @@ export async function readApp(app: {
       }
     }),
   );
+}
+
+export async function readHosts(app: Pick<StoreApp, 'files'>): Promise<string[]> {
+  const oid = app.files.find((f) => f.path === 'app.json')?.oid;
+  if (!oid) return [];
+  try {
+    const { hosts } = JSON.parse(new TextDecoder().decode(await readFile(oid)));
+    return Array.isArray(hosts) ? hosts.filter(isText) : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function readScreenshots(app: StoreApp): Promise<{ src: string; label: string }[]> {

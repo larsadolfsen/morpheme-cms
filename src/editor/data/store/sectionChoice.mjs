@@ -62,6 +62,18 @@ export function serviceOf(app) {
 }
 
 /**
+ * The outside places an app's information names: `service`, the name in a connector's own row ('' for no row), and `hosts`,
+ * a row for each host it may call that no other row names. `unnamed` stands in only when no row names a host.
+ * @param {string[] | undefined} declared
+ * @param {{ service: string, name: string, mcp?: { host: string } } | null | undefined} connects
+ * @param {string} unnamed
+ */
+export function connectionsOf(declared, connects, unnamed) {
+  const hosts = [...new Set(declared)].filter((h) => h !== connects?.mcp?.host && h !== connects?.name);
+  return { hosts, service: hosts.length ? connects?.name : connects?.service || (connects?.mcp ? '' : unnamed) };
+}
+
+/**
  * A connector's MCP server from its catalog entry: its host and the tools it uses, or undefined when the entry has none
  * (or its address is not a URL). Shown before install, as the hosts and what it reads are.
  * @param {unknown} mcp
