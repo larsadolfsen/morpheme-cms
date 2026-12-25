@@ -25,7 +25,7 @@ The block holds the data and the settings, and the tabs component draws it, so t
 - **Pages you pick:** a static block has its own tabs, each a link to a page, with a label and an icon. Put the same block on each page so the tabs stay in place
 - **A content type:** a dynamic block shows one tab for each entry it reads, like your newest posts
 - **A saved menu:** a dynamic block shows one tab for each top-level item of the menu, with the item's label, and a link to its page or address when it has one
-- **Icons:** on primary tabs, **Show icons** shows each tab's icon above its label, and you can switch it off. Secondary tabs have no icons
+- **Icons:** on primary tabs, **Show icons** shows each tab's icon above its label, and you can switch it off. The tabs show the icons there are, also when some have none. Secondary tabs have no icons
 - **Scrolling:** when the tabs don't fit, the row scrolls sideways, and the chosen tab is scrolled into view
 
 ## With a saved menu
@@ -94,5 +94,4 @@ None.
 
 - Does a dynamic block with panel tabs show each entry's `description` as its panel?
 - Can a submenu be a wide menu with a column for each sub-page, like the header's `nesting: Panel`?
-- When only some tabs have an icon, what do primary tabs show?
 - Does **Show icons** also cover a menu's submenus?
