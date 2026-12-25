@@ -63,6 +63,9 @@ describe('an autosave of a page in the database is flushed to the database, not 
     await pages.remove({ path: about, oid: live.oid });
     const ctx = { waitUntil() {} };
     const make = (text) => flushText({}, ctx, 'src/content/pages/new.md', 'waiting', text, 'token', { create: true, to: about }, pages);
+    const block = '---\ntitle: New\n---\n\n<div data-block="posts"></div>\n';
+    await assert.rejects(pages.save({ path: about, text: block, oid: null }), { code: 'refused' });
+    await assert.rejects(pages.save({ path: 'src/drafts/pages/about.md', text: block, oid: null }), { code: 'conflict' });
     const made = await make('---\ntitle: New\n---\n\nFirst\n');
     assert.deepEqual(made, { result: 'committed', path: about });
     const [file] = await pages.get([about]);

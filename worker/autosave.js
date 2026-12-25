@@ -184,9 +184,12 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
     const texts = names.map((each, i) => held.get(each) ?? others[i]);
     const same = texts.indexOf(body);
     if (same >= 0) return { result: 'same', path: names[same] };
-    const free = names[texts.indexOf(undefined)];
-    if (!free) return { result: 'moved', path };
-    return (await pages?.has(free)) ? createDraft(pages, free, body) : commit([{ path: free, text: body }], free);
+    for (const free of names.filter((_, i) => texts[i] === undefined)) {
+      if (!(await pages?.has(free))) return commit([{ path: free, text: body }], free);
+      const made = await createDraft(pages, free, body);
+      if (made.result === 'committed') return made;
+    }
+    return { result: 'moved', path };
   }
   if (typeof page !== 'string') return { result: 'page', path };
   if (published(page) || typeof draft === 'string' || !isDraftPage(page)) {
