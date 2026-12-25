@@ -20,6 +20,7 @@ test('the depth never splits a parent from its sub-items or passes the deepest l
   assert.equal(placeAt(rows, 'b', 0, 1, Infinity).depth, 0);
   assert.equal(placeAt(rows, 'c', 1, 1, 1), null);
   assert.equal(placeAt(rows, 'b', 2, 1, 0).depth, 0);
+  assert.equal(placeAt([{ id: 'closed', depth: 0, below: 1 }, rows[2]], 'b', 1, 1, Infinity).depth, 0);
 });
 
 test('the menu moves give the same answer as a drag, or null where there is nowhere to go', () => {

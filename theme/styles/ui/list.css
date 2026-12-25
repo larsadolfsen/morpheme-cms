@@ -612,7 +612,6 @@
   .mo-is-expand > li > .mo-list__item-expand > .mo-list__item-dragged {
     box-shadow: none;
   }
-  /* A dragged item with actions of its own takes the dragged layer on the whole item, not only on the part that opens it. */
   .mo-list__item-multi-action:has(> .mo-list__item-dragged) {
     background: var(--mo-comp-list-item-dragged-surface, var(--mo-sys-state-dragged-state-layer-color));
   }
@@ -620,8 +619,6 @@
     background: transparent;
     box-shadow: none;
   }
-  /* Sortable (theme/behaviors/sortable): a mouse drags by the handle, a finger by a long press on the row. While sorting, the lifted item stays on top
-     and nothing clips it, and the others glide to make room. */
   .mo-list [data-sortable-row] {
     -webkit-user-select: none;
     user-select: none;

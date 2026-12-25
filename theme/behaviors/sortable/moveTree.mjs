@@ -35,7 +35,7 @@ export function placeAt(rows, id, at, depth, levels) {
   const prev = rest[at - 1];
   const next = rest[at];
   const min = next?.depth ?? 0;
-  const max = Math.min(prev ? prev.depth + 1 : 0, levels - heightOf(rows, block.start, block.end));
+  const max = Math.min(prev ? prev.depth + (prev.below ? 0 : 1) : 0, levels - heightOf(rows, block.start, block.end));
   if (max < min) return null;
   const d = Math.min(max, Math.max(min, depth));
   return { id, depth: d, parent: parentOf(rest, at, d), before: next?.depth === d ? next.id : null };

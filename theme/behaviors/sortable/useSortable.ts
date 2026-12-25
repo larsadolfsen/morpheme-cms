@@ -84,6 +84,7 @@ function measure(root: HTMLElement, id: string) {
 function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: (id: string | null) => void) {
   let press: Press | null = null;
   let run: Drag | null = null;
+  let hush: ReturnType<typeof setTimeout> | undefined;
 
   const follow = () => {
     if (!run) return;
@@ -166,6 +167,10 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     e.preventDefault();
     e.stopPropagation();
   };
+  const unswallow = () => window.removeEventListener('click', swallow, true);
+  const quiet = () => {
+    hush = setTimeout(unswallow, 100);
+  };
 
   const settle = (id: string, from: DOMRect) => {
     requestAnimationFrame(() => {
@@ -211,7 +216,8 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
 
   const down = (e: PointerEvent) => {
     if (run || press || e.button !== 0) return;
-    window.removeEventListener('click', swallow, true);
+    clearTimeout(hush);
+    unswallow();
     const target = e.target as Element;
     const handle = target.closest('[data-sortable-handle]');
     const item = handle ? handle.closest('li') : target.closest(ROW)?.closest('li');
@@ -251,7 +257,10 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
   const stop = (e: PointerEvent, cancelled: boolean) => {
     if (e.pointerId !== (run?.pointer ?? press?.pointer)) return;
     release();
-    end(cancelled);
+    if (run) {
+      end(cancelled);
+      quiet();
+    }
     unlisten();
   };
   const up = (e: PointerEvent) => stop(e, false);
@@ -263,6 +272,7 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     e.stopPropagation();
     end(true);
     unlisten();
+    window.addEventListener('pointerup', quiet, { once: true });
   };
 
   const lost = (e: PointerEvent) => {
@@ -287,7 +297,9 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     if (run) cancelAnimationFrame(run.frame);
     run = null;
     unlisten();
-    window.removeEventListener('click', swallow, true);
+    clearTimeout(hush);
+    unswallow();
+    window.removeEventListener('pointerup', quiet);
     window.removeEventListener('keydown', escape, true);
     root.removeEventListener('pointerdown', down);
     root.removeEventListener('lostpointercapture', lost);
