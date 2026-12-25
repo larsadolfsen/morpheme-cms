@@ -133,6 +133,7 @@ function AdaptiveRailExample() {
         id={id}
         label={say.name}
         menuLabel={say.menu}
+        closeIcon="close"
         modality="adaptive"
         expandedBehavior="hide"
         header={<SiteNavigationRailHeadline>{say.name}</SiteNavigationRailHeadline>}
