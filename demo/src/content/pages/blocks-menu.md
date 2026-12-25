@@ -25,7 +25,7 @@ The mobile menu. When the tabs don't fit, the row scrolls sideways.
 
 <div data-block="menutabs" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;MenuTabs&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;mobile-menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;dropDowns&quot;:false}"></div>
 
-[A header with a sidebar on each side](/blocks/sidebar-header/)
+[A header with a sidebar on each side](/sidebar-header/)
 
 ## Sidebar
 

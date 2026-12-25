@@ -1,7 +1,7 @@
 ---
 title: "Sidebar in the header"
 description: "A header with a sidebar in its left area and one in its right area, shown live."
-path: "/blocks/sidebar-header/"
+path: "/sidebar-header/"
 seoTitle: "Sidebar in the header | Morpheme"
 seoDescription: "A header with a sidebar in its left area and one in its right area, shown live."
 header: sidebar-header
