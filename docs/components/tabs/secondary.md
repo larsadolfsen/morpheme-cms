@@ -1,6 +1,6 @@
 # Secondary tabs
 
-Secondary tabs, with `componentType: SecondaryTabs`, switch between related views inside one area of a screen
+Secondary tabs, with `componentType: SecondaryTabs`, switch between related views inside one area of a screen, or link pages in a second row
 
 ## Names and values
 
@@ -12,7 +12,7 @@ Secondary tabs, with `componentType: SecondaryTabs`, switch between related view
 
 ## Example
 
-The HTML of secondary tabs:
+The HTML of secondary tabs that switch views. In a [tabs block](../../develop/blocks/tabs/overview.md), they're links, like [primary tabs](primary.md), with the class `mo-tabs--secondary`:
 
 ```html
 <div class="mo-tabs mo-tabs--secondary" focusgroup="tablist nomemory" aria-label="Media">

@@ -296,7 +296,7 @@ Your loader needs no extra code: it gets the entries the `source` gives, in the 
 
 - **By type:** `source` names the content type, like `/events/`, so the block shows the entries of that type and no other
 - **By tag:** a `filter` rule on `keywords` with the comparison `contains` keeps the entries that have the tag. Rules on other fields and `match: any` work the same way, because every list, collection page and dynamic block [filters alike](data.md#storage-contract)
-- **One setting for every such block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own
+- **One setting for every such block:** the settings of every entries block show the same three choices, **Content type**, **Tag** and **How many**, so no block has a dynamic setting of its own. The [Tabs block](blocks/tabs/overview.md) can show a [saved menu](#what-a-block-reads) instead
 - **One active:** a block stores its `itemListElement` and its `source`, `filter` and `numberOfItems` together, and `entryMode` says which it reads. Exactly one is active, so switching between Static and Dynamic loses nothing
 - **Same blocks:** it switches to any other Entries block, just like a block with stored entries
 - **Only what it shows:** the frontend reads only the fields a list shows from the entries' rows, with SQL

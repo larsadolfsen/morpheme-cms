@@ -130,4 +130,4 @@ None.
 
 ## Open questions
 
-None.
+- Which part of the header opens a `Panel`, now that a header shows its menu in a Tabs block?

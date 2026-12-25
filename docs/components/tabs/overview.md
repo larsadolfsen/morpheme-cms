@@ -4,7 +4,7 @@ Tabs switch between pages or views, like the pages of a menu
 
 - Use tabs to switch between a few related pages or views, in two variants: primary, secondary
 - On the site: a [tabs block](../../develop/blocks/tabs/overview.md) shows a menu as tabs in the header
-- In a page: a tabs block links a few related pages, each tab with a label and an icon
+- In a page: a tabs block links a few related pages or shows a saved menu, as primary or secondary tabs
 - In the editor: switching between the views of a screen
 
 ## Variants
@@ -34,7 +34,7 @@ Tabs switch between pages or views, like the pages of a menu
 
 ## Where it's used
 
-- **Page:** A tabs block shows primary tabs, each a link to a page with its label and an icon. The tab of the page you're on is chosen. Put the same block on each of the pages so the tabs stay in place as you move between them.
+- **Page:** A tabs block shows primary or secondary tabs, each a link to a page with its label, and on primary tabs its icon. The tab of the page you're on is chosen. Put the same block on each of the pages so the tabs stay in place as you move between them.
 - **Site:** A [tabs block](../../develop/blocks/tabs/overview.md) shows a menu as tabs in an app bar. The row scrolls sideways when the links don't fit, and the open page's tab is chosen and scrolled into view. A tab whose item has `opensInNewTab` opens in a new tab and has the `open_in_new` icon after its label.
 - **Editor:** Tabs switch between the views of a screen.
 - **Pages or content:** a tab links to a page or switches content, depending on the block it's in. In a tabs block, in a page or in the header, it links to a page.

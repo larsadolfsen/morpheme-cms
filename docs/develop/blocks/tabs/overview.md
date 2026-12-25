@@ -25,7 +25,7 @@ The block holds the data and the settings, and the tabs component draws it, so t
 - **Pages you pick:** a static block has its own tabs, each a link to a page, with a label and an icon. Put the same block on each page so the tabs stay in place
 - **A content type:** a dynamic block shows one tab for each entry it reads, like your newest posts
 - **A saved menu:** a dynamic block shows one tab for each top-level item of the menu, with the item's label, and a link to its page or address when it has one
-- **Icons:** on primary tabs, **Show icons** shows each tab's icon above its label, and you can switch it off. The tabs show the icons there are, also when some have none. Secondary tabs have no icons
+- **Icons:** on primary tabs, **Show icons** shows each tab's icon above its label, and you can switch it off. The tabs show the icons there are, also when some have none, so you see what you chose. Secondary tabs have no icons
 - **Scrolling:** when the tabs don't fit, the row scrolls sideways, and the chosen tab is scrolled into view
 
 ## With a saved menu
@@ -42,6 +42,7 @@ The block holds the data and the settings, and the tabs component draws it, so t
 2. Use **Tabs** with a saved menu to put a menu in the header, like the pages visitors use most
 3. Use a [navigation rail or sidebar](../../../components/navigation-rail/overview.md) for all the pages of a site, at its side
 4. Use [Buttons](../buttons/overview.md) to prompt an action rather than to move between sibling pages
+5. Use secondary tabs only below primary tabs, to split one page further
 
 ## Example
 
