@@ -53,17 +53,15 @@ let database: boolean | undefined;
 
 const hasDatabase = () => database !== false;
 
-export const headerList = async (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
-  hasDatabase() ? content('documents', { type: 'WPHeader', action, ...input }) : {};
+export const headerList = (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
+  content('documents', { type: 'WPHeader', action, ...input });
 
 export type MenuEntry = { id: string; name: string; items: number; archived: boolean; usedOn: { type: string; name?: string }[] };
 
-export const menuList = async <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
-  hasDatabase() ? content<T>('documents', { type: 'SiteNavigationElement', action, ...input }) : ({} as T);
+export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
+  content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
 
-const isGlobal = (path: string) => path === config.colors || path === FOOTER;
-
-const inDatabase = (path: string) => isPageFilePath(path) || isGlobal(path);
+const isContent = (path: string) => isPageFilePath(path) || path === config.colors || path === FOOTER;
 
 const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);
 
@@ -171,7 +169,7 @@ export async function loadFiles(paths: string[], tree?: string): Promise<RepoFil
 }
 
 async function pagesAt(paths: string[]): Promise<Page[]> {
-  const wanted = paths.filter(inDatabase);
+  const wanted = paths.filter(isContent);
   if (!wanted.length) return [];
   const { files } = await content<{ files: Page[] }>('get', { paths: wanted });
   rememberTexts(files);
@@ -248,9 +246,7 @@ export type Change = { path: string; content: string | Uint8Array | null; oid: s
 export type Saved = { commit: string; blobs: Record<string, string> };
 
 export async function commit(message: string, changes: Change[]): Promise<Saved> {
-  const held = changes.filter(
-    (c) => (isPageFilePath(c.path) || (isGlobal(c.path) && hasDatabase())) && (c.content === null || typeof c.content === 'string'),
-  );
+  const held = changes.filter((c) => isContent(c.path) && (c.content === null || typeof c.content === 'string'));
   const answer = held.length
     ? await content<{ saved: Record<string, string>; git: string[]; commit?: string }>('save', {
         message,

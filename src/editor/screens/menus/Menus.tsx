@@ -3,7 +3,6 @@ import IconButton from '@theme/ui/IconButton';
 import List, { ListItem } from '@theme/ui/List';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import Tooltip from '@theme/ui/Tooltip';
-import HeaderSettings from '../../../HeaderSettings';
 import { ask, choose } from '../../../ask';
 import { t } from '../../../i18n';
 import { LoadingIndicator, ProblemNote } from '../../../ui';
@@ -21,7 +20,7 @@ const partNames: Record<string, string> = {
 };
 
 export default function Menus({ env }: { env: Env }) {
-  const [menus, setMenus] = useState<MenuEntry[] | null>();
+  const [menus, setMenus] = useState<MenuEntry[]>();
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [actions, setActions] = useState<{ anchor: HTMLElement; menu: MenuEntry } | null>(null);
@@ -32,7 +31,7 @@ export default function Menus({ env }: { env: Env }) {
     setBusy(true);
     try {
       const answer = await menuList(action, input);
-      if (!answer.id) setMenus(answer.menus ?? null);
+      if (!answer.id) setMenus(answer.menus ?? []);
       return answer.id;
     } catch (e) {
       setProblem((e as Error).message);
@@ -42,8 +41,6 @@ export default function Menus({ env }: { env: Env }) {
     }
   }
   useEffect(() => void run('list'), []);
-
-  if (menus === null) return <HeaderSettings env={env} from={{ href: '#global', label: t.common.parts.menu }} />;
 
   const create = async () => {
     const id = await run('create', { name: say.name });

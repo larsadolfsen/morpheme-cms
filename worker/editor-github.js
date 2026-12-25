@@ -7,6 +7,9 @@ const OID = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 const isOid = (s) => typeof s === 'string' && OID.test(s);
 const isPath = (s) => typeof s === 'string' && s.length > 0 && s.length <= 1000 && !s.startsWith('/') && !s.split('/').includes('..');
 
+/** @param {GitHubError} e */
+export const githubFailure = (e) => json({ error: e.message || undefined, status: e.status }, e.status === 401 ? 401 : 502);
+
 export async function handleGitHub(request, env, ctx) {
   const route = new URL(request.url).pathname.slice('/api/github/'.length);
   const method = request.method;
@@ -29,7 +32,7 @@ export async function handleGitHub(request, env, ctx) {
     if (route === 'commit') return await commit(body, files);
     return json({ error: 'not found' }, 404);
   } catch (e) {
-    if (e instanceof GitHubError) return json({ error: e.message || undefined, status: e.status }, e.status === 401 ? 401 : 502);
+    if (e instanceof GitHubError) return githubFailure(e);
     throw e;
   } finally {
     await files.finish(route.replace(/\/.*/, ''));
