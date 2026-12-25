@@ -32,7 +32,7 @@ const entriesOf = (items: MenuItem[], path: string | undefined, parent: string):
         id,
         hasPart,
         selected: item.url === path,
-        within: hasPart.some((part) => part.selected || part.within) || (!!item.url && item.url !== path && inSection(path, item.url)),
+        within: item.url === path || hasPart.some((part) => part.within) || (!!item.url && inSection(path, item.url)),
       };
     });
 

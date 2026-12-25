@@ -131,7 +131,7 @@ test('headerSidebar: the Sidebar block the header places is drawn, and a header 
     ['bar', { componentType: 'SmallAppBar' }],
     ['side', { componentType: 'NavigationSidebar' }],
   ]);
-  const drawn = (text) => text;
-  assert.equal(headerSidebar({ text: '::block{#side}\n::block{#bar}' }, rows, drawn), '::block{#side}');
+  const drawn = () => '<div data-block="navigationsidebar" data-props="{&quot;side&quot;:&quot;Trailing&quot;}"></div>';
+  assert.deepEqual(headerSidebar({ text: '::block{#side}\n::block{#bar}' }, rows, drawn), { side: 'Trailing' });
   assert.equal(headerSidebar({ text: '::block{#bar}' }, rows, drawn), undefined);
 });

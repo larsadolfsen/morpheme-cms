@@ -1,17 +1,14 @@
 ---
 import HeaderBar from '@theme/components/HeaderBar.astro';
 import { headerFor } from '@morphemecms/cms/site/content';
-import { parseBlock } from '@morphemecms/cms/lib/blocks.mjs';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
 
 const { header } = Astro.props as { header?: string };
 const { bars, sidebar } = await headerFor(header);
-const block = sidebar ? parseBlock(sidebar) : null;
-const shown = block && !block.props.hidden ? block.props : undefined;
-const side = shown && (shown.side === 'Trailing' ? 'trailing' : 'leading');
+const side = sidebar && (sidebar.side === 'Trailing' ? 'trailing' : 'leading');
 ---
 
-{shown && <Block type="navigationsidebar" props={{ ...shown, opener: bars.length === 0, kept: true }} path={Astro.url.pathname} />}
+{sidebar && <Block type="navigationsidebar" props={{ ...sidebar, opener: bars.length === 0, kept: true }} path={Astro.url.pathname} />}
 {bars.map((bar, index) => (
   <HeaderBar bar={bar} index={index} sidebar={side} />
 ))}

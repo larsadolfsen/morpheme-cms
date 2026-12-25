@@ -86,20 +86,16 @@
       display: block;
       inset-inline: 0 auto;
       width: var(--mo-comp-nav-rail-expanded-width, 16rem);
-    }
-    :is(.mo-block-navigationsidebar--trailing[data-open], html[data-sidebar] .mo-block-navigationsidebar--trailing[data-kept]):not(
-      :popover-open
-    ) {
-      inset-inline: auto 0;
-    }
-    :is(.mo-block-navigationsidebar[data-open], html[data-sidebar] .mo-block-navigationsidebar[data-kept]):not(:popover-open)
+      &.mo-block-navigationsidebar--trailing {
+        inset-inline: auto 0;
+      }
       .mo-block-navigationsidebar__scroller {
-      display: block;
-      overflow: visible;
-    }
-    :is(.mo-block-navigationsidebar[data-open], html[data-sidebar] .mo-block-navigationsidebar[data-kept]):not(:popover-open)
-      .mo-block-navigationsidebar__scroller::after {
-      content: none;
+        display: block;
+        overflow: visible;
+        &::after {
+          content: none;
+        }
+      }
     }
     .mo-body:has(.mo-block-navigationsidebar[data-open]:not(.mo-block-navigationsidebar--trailing)),
     html[data-sidebar] .mo-body:has(.mo-block-navigationsidebar[data-kept]:not(.mo-block-navigationsidebar--trailing)) {

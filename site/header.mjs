@@ -1,4 +1,4 @@
-import { BLOCK_LINE, splitBlocks } from '../lib/blocks.mjs';
+import { BLOCK_LINE, parseBlock, splitBlocks } from '../lib/blocks.mjs';
 import { BREAKPOINTS } from '../lib/breakpoints.mjs';
 
 /** @typedef {import('../lib/breakpoints.mjs').Breakpoint} Breakpoint */
@@ -125,14 +125,15 @@ function runs(values, start = 0, end = SIZES.length) {
 }
 
 /**
- * The navigation sidebar block that the header's text places, drawn, or undefined.
+ * The settings of the navigation sidebar block that the header's text places and shows, or undefined.
  * @param {Record<string, any>} header the WPHeader
  * @param {Map<string, Record<string, any>>} rows the header's blocks by `@id`
  * @param {(text: string) => string} drawn
  */
 export function headerSidebar(header, rows, drawn) {
   const id = blockIds(header.text).find((each) => rows.get(each)?.componentType === 'NavigationSidebar');
-  return id ? drawn(`::block{#${id}}`) : undefined;
+  const props = id ? parseBlock(drawn(`::block{#${id}}`))?.props : undefined;
+  return props?.hidden ? undefined : props;
 }
 
 /**

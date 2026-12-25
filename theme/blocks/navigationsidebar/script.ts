@@ -1,10 +1,13 @@
 import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { focusFirstRailItem } from '@theme/ui/navigationRailControl';
+import { inertOutside } from '@theme/ui/pageView';
 
 const KEPT = 'mo-sidebar';
 
 export default function navigationSidebar(root: ParentNode = document) {
   const wide = matchMedia(atLeast('expanded'));
+  const listening = new AbortController();
+  const { signal } = listening;
   root.querySelectorAll<HTMLElement>('.mo-block-navigationsidebar').forEach((panel) => {
     const scroller = panel.querySelector<HTMLElement>('.mo-block-navigationsidebar__scroller')!;
     const sheet = panel.querySelector<HTMLElement>('.mo-block-navigationsidebar__sheet')!;
@@ -33,19 +36,10 @@ export default function navigationSidebar(root: ParentNode = document) {
       } catch {}
     };
 
-    const outside = () => {
-      const found: HTMLElement[] = [];
-      for (let element = panel; element !== document.body && element.parentElement; element = element.parentElement)
-        for (const sibling of element.parentElement.children)
-          if (sibling !== element && sibling instanceof HTMLElement && !sibling.inert) found.push(sibling);
-      return found;
-    };
-
     const openModal = async () => {
       seen = false;
       panel.setAttribute('aria-modal', 'true');
-      inert = outside();
-      inert.forEach((element) => (element.inert = true));
+      inert = inertOutside(panel);
       rail.classList.add('mo-nav-rail__modal');
       panel.showPopover();
       mark(true);
@@ -103,7 +97,7 @@ export default function navigationSidebar(root: ParentNode = document) {
         else void open();
       }),
     );
-    wide.addEventListener('change', follow);
+    wide.addEventListener('change', follow, { signal });
     follow();
 
     new IntersectionObserver(
@@ -130,11 +124,16 @@ export default function navigationSidebar(root: ParentNode = document) {
         rail.querySelector<HTMLElement>(`[data-opens="${from}"]`)?.focus();
       } else if (!sheet.contains(target) || target.closest('.mo-nav-rail__menu') || (modal() && target.closest('a[href]'))) close();
     });
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !(modal() || panel.contains(document.activeElement))) return;
-      const back = rail.querySelector<HTMLElement>('[data-back]:not([hidden])');
-      if (back) back.click();
-      else if (modal()) slideOut();
-    });
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape' || !(modal() || panel.contains(document.activeElement))) return;
+        const back = rail.querySelector<HTMLElement>('[data-back]:not([hidden])');
+        if (back) back.click();
+        else if (modal()) slideOut();
+      },
+      { signal },
+    );
   });
+  return () => listening.abort();
 }
