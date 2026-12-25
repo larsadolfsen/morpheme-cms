@@ -1,6 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import footer from '@data/footer.json';
-import menu from '@data/menu.json';
 import { categories, isBlogCategory } from './categories';
 import { displayTitle } from './text';
 import { isPreview } from './noindex.mjs';
@@ -11,8 +10,9 @@ import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/witho
 import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
 import { blockRows, bodyOf, entriesWithRows, headerRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
 import { headerFromFiles } from '@morphemecms/cms/lib/storage/headerDocuments.mjs';
-import { headerLayout } from './header.mjs';
-import { lookupBy } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
+import { headerLayout, mainMenuId, navItems } from './header.mjs';
+import { idOf } from '@morphemecms/cms/lib/storage/githubProvider.mjs';
+import { lookupBy, referencesIn } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
 import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
@@ -21,6 +21,7 @@ import { config } from './siteConfig.mjs';
 
 export { displayTitle, openingText } from './text';
 export { h1Section, h1SectionColor, stateOf, withoutH1 };
+export type { NavItem } from './header.mjs';
 
 type FromRow = { rowIds?: string[]; load?: () => Promise<void> };
 export type Post = CollectionEntry<'blog'> & FromRow;
@@ -61,29 +62,58 @@ export const footerText = (): Promise<string> =>
   });
 
 const dataFiles = bundledGateway(
-  import.meta.glob<string>(['/src/data/site.json', '/src/data/headers/*.json'], { query: '?raw', import: 'default' }),
+  import.meta.glob<string>(['/src/data/site.json', '/src/data/headers/*.json', '/src/data/menus/*.json'], {
+    query: '?raw',
+    import: 'default',
+  }),
 );
 const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
-const fileLayouts = new Map<string, ReturnType<typeof layoutOf>>();
+type Held = NonNullable<Awaited<ReturnType<typeof headerRows>>>;
+const fileHeaders = new Map<string, Held>();
+const layouts = new WeakMap<Held, ReturnType<typeof headerLayout>>();
 
-const layoutOf = ({ header, rows }: NonNullable<Awaited<ReturnType<typeof headerRows>>>) =>
-  headerLayout(header, rows, (text) => bodyOf({ text, url: '' }, rows));
+const fileHeader = async (pageHeader = '') => {
+  let held = fileHeaders.get(pageHeader);
+  if (!held) {
+    held = ((await headerRows(dataFiles, pageHeader)) ?? headerFromFiles(headerFile)) as Held;
+    fileHeaders.set(pageHeader, held);
+  }
+  return held;
+};
 
-const fileLayout = async (pageHeader = '') => {
-  let layout = fileLayouts.get(pageHeader);
+const heldHeader = (pageHeader?: string) =>
+  once(`header:${pageHeader ?? ''}`, async () => (database && (await headerRows(database, pageHeader))) || fileHeader(pageHeader));
+
+/** The header a page shows, as the app bars it draws: the one the site keeps in its database or data files, else `src/data/header.json`'s. */
+export const headerFor = async (pageHeader?: string) => {
+  const held = await heldHeader(pageHeader);
+  let layout = layouts.get(held);
   if (!layout) {
-    layout = layoutOf((await headerRows(dataFiles, pageHeader)) ?? headerFromFiles(headerFile, menu));
-    fileLayouts.set(pageHeader, layout);
+    layout = headerLayout(held.header, held.rows, (text) => bodyOf({ text, url: '' }, held.rows));
+    layouts.set(held, layout);
   }
   return layout;
 };
 
-/** The header a page shows, as the app bars it draws: the one the site keeps in its database or data files, else `src/data/header.json`'s. */
-export const headerFor = (pageHeader?: string) =>
-  once(`header:${pageHeader ?? ''}`, async () => {
-    const found = database && (await headerRows(database, pageHeader));
-    return found ? layoutOf(found) : fileLayout(pageHeader);
+/** A published menu's items as they are drawn, from the database, else the data files; none when neither has it. */
+export const menuItems = (id: string) =>
+  once(`menu:${id}`, async () => {
+    readTags(id);
+    const menu = (database && (await lookupBy(database, VISITOR)([id])).get(id)) || (await lookupBy(dataFiles, VISITOR)([id])).get(id);
+    if (!menu) return [];
+    readTags(...referencesIn(menu.hasPart));
+    const pages = (await allPages()).map(
+      (page) => [page.rowIds?.[0] ?? idOf(page.filePath!), { name: displayTitle(page.data.title), url: page.data.path }] as const,
+    );
+    return navItems(menu.hasPart, new Map(pages));
   });
+
+/** The items of the menu the site's default header shows. */
+export const mainMenu = async () => {
+  const { header, rows } = await heldHeader();
+  const id = mainMenuId(header, rows);
+  return id ? menuItems(id) : [];
+};
 
 export async function movedTo(path: string): Promise<string | undefined> {
   const held = (await database?.urls(VISITOR)) as GatewayResult | undefined;

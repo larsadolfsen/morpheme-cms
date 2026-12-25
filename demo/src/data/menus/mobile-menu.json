@@ -1,0 +1,54 @@
+{
+  "@graph": [
+    {
+      "@type": "SiteNavigationElement",
+      "@id": "mobile-menu",
+      "name": "Mobile menu",
+      "hasPart": [
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "h3edp",
+          "about": {
+            "@id": "rzou2"
+          }
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "u47dp",
+          "about": {
+            "@id": "hvv15"
+          }
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "lpctk",
+          "about": {
+            "@id": "orhfy"
+          }
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "vhu1k",
+          "name": "Blog",
+          "url": "/blog/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "gs8t3",
+          "name": "About",
+          "about": {
+            "@id": "xo1hl"
+          }
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "svdvb",
+          "about": {
+            "@id": "esigm"
+          }
+        }
+      ],
+      "creativeWorkStatus": "Published"
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 import contact from '@data/contact.json';
 import booking from '@data/booking.json';
-import menu from '@data/menu.json';
 import blocks from '@data/blocks.json';
 import standardPages from '@data/standard-pages.json';
 import { config } from '@site/config';
@@ -40,14 +39,6 @@ export const site = {
   social: socialOf(socialFile),
   logo: config.logo || '/logo.svg',
 };
-
-export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
-export const nav: NavItem[] = menu.items;
-export const navShown = menu.enabled !== false;
-const mobileMenu = Object.values(
-  import.meta.glob<{ items?: NavItem[] }>('/src/data/mobile-menu.json', { eager: true, import: 'default' }),
-)[0];
-export const menus = { menu: menu.items as NavItem[], 'mobile-menu': mobileMenu?.items ?? [] };
 
 const withLists = (texts: Record<string, Record<string, any>>): Record<string, Record<string, any>> => {
   const saved = blocks as Record<string, Record<string, unknown> | undefined>;

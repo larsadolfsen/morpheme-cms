@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
+import { Svg } from '@morphemecms/cms/src/icon';
 import { swipeCloses } from '@morphemecms/cms/lib/drawer-swipe.mjs';
 import { lightDismiss } from '@theme/ui/lightDismiss';
+import type { NavItem } from '@morphemecms/cms/site/content';
 import { left } from '@theme/ui/sideSheetControl';
 import IconButton from '@theme/ui/IconButton';
 import Divider from '@theme/ui/Divider';
@@ -18,9 +20,6 @@ import {
   navigationDrawerEndClass,
 } from '@theme/ui/NavigationDrawer';
 
-type Link = { label: string; href: string };
-type Item = Link & { children?: Link[] };
-
 export default function MobileMenu({
   items,
   current,
@@ -31,7 +30,7 @@ export default function MobileMenu({
   role,
   texts,
 }: {
-  items: Item[];
+  items: NavItem[];
   current: string;
   side?: 'start' | 'end';
   idPrefix?: string;
@@ -68,9 +67,19 @@ export default function MobileMenu({
     if (shown && dialog.current) lightDismiss(dialog.current, close);
   }, [shown]);
 
-  const isCurrent = (href: string) => current === href || current.startsWith(href);
-  const holdsCurrent = (item: Item) => isCurrent(item.href) || !!item.children?.some((c) => c.href === current);
-  const [expanded, setExpanded] = useState<string | null>(() => items.find((i) => i.children && holdsCurrent(i))?.href ?? null);
+  const keyOf = (item: NavItem) => item.url ?? item.name;
+  const isCurrent = (url: string) => current === url || current.startsWith(url);
+  const holdsCurrent = (item: NavItem) => (!!item.url && isCurrent(item.url)) || !!item.hasPart?.some((c) => c.url === current);
+  const [expanded, setExpanded] = useState<string | null>(() => {
+    const open = items.find((i) => i.hasPart && holdsCurrent(i));
+    return open ? keyOf(open) : null;
+  });
+  const linkProps = ({ url, opensInNewTab }: NavItem) => ({
+    href: url,
+    onClick: close,
+    'aria-current': current === url ? ('page' as const) : undefined,
+    ...(opensInNewTab ? { target: '_blank', rel: 'noopener' } : {}),
+  });
 
   return (
     <>
@@ -120,53 +129,50 @@ export default function MobileMenu({
             <NavigationDrawerSection>
               <nav aria-label={texts.menu}>
                 <ul>
-                  {items.map((item, i) => (
-                    <li key={item.href}>
-                      <NavigationDrawerRow data-active={holdsCurrent(item) || undefined}>
-                        {item.children ? (
-                          <NavigationDrawerItem
-                            trailing="keyboard_arrow_down"
-                            aria-expanded={expanded === item.href}
-                            aria-controls={`${idPrefix}sub-${item.href}`}
-                            onClick={() => setExpanded(expanded === item.href ? null : item.href)}
-                          >
-                            {item.label}
-                          </NavigationDrawerItem>
-                        ) : (
-                          <NavigationDrawerItem href={item.href} onClick={close} aria-current={current === item.href ? 'page' : undefined}>
-                            {item.label}
-                          </NavigationDrawerItem>
-                        )}
-                      </NavigationDrawerRow>
-                      <AnimatePresence initial={false}>
-                        {item.children && expanded === item.href && (
-                          <motion.ul
-                            id={`${idPrefix}sub-${item.href}`}
-                            className="mo-drawer__subitems"
-                            initial={reduce ? false : { height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1, transition: spring.enter }}
-                            exit={reduce ? undefined : { height: 0, opacity: 0, transition: spring.leave }}
-                          >
-                            {(item.children.some((c) => c.href === item.href)
-                              ? item.children
-                              : [{ label: item.label, href: item.href }, ...item.children]
-                            ).map((child) => (
-                              <li key={child.href}>
-                                <NavigationDrawerSubitem
-                                  href={child.href}
-                                  active={current === child.href}
-                                  onClick={close}
-                                  aria-current={current === child.href ? 'page' : undefined}
-                                >
-                                  {child.label}
-                                </NavigationDrawerSubitem>
-                              </li>
-                            ))}
-                          </motion.ul>
-                        )}
-                      </AnimatePresence>
-                    </li>
-                  ))}
+                  {items.map((item) => {
+                    const key = keyOf(item);
+                    const subpages = item.hasPart?.flatMap((child) => [child, ...(child.hasPart ?? [])]).filter((child) => child.url);
+                    return (
+                      <li key={key}>
+                        <NavigationDrawerRow data-active={holdsCurrent(item) || undefined}>
+                          {subpages?.length ? (
+                            <NavigationDrawerItem
+                              trailing="keyboard_arrow_down"
+                              aria-expanded={expanded === key}
+                              aria-controls={`${idPrefix}sub-${key}`}
+                              onClick={() => setExpanded(expanded === key ? null : key)}
+                            >
+                              {item.name}
+                            </NavigationDrawerItem>
+                          ) : (
+                            <NavigationDrawerItem {...linkProps(item)} trailing={item.opensInNewTab ? 'open_in_new' : undefined}>
+                              {item.name}
+                            </NavigationDrawerItem>
+                          )}
+                        </NavigationDrawerRow>
+                        <AnimatePresence initial={false}>
+                          {subpages?.length && expanded === key && (
+                            <motion.ul
+                              id={`${idPrefix}sub-${key}`}
+                              className="mo-drawer__subitems"
+                              initial={reduce ? false : { height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1, transition: spring.enter }}
+                              exit={reduce ? undefined : { height: 0, opacity: 0, transition: spring.leave }}
+                            >
+                              {(!item.url || subpages.some((c) => c.url === item.url) ? subpages : [item, ...subpages]).map((child) => (
+                                <li key={child.url}>
+                                  <NavigationDrawerSubitem {...linkProps(child)} href={child.url!} active={current === child.url}>
+                                    {child.name}
+                                    {child.opensInNewTab && <Svg name="open_in_new" size={20} />}
+                                  </NavigationDrawerSubitem>
+                                </li>
+                              ))}
+                            </motion.ul>
+                          )}
+                        </AnimatePresence>
+                      </li>
+                    );
+                  })}
                 </ul>
               </nav>
             </NavigationDrawerSection>
