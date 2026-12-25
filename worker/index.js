@@ -14,6 +14,7 @@ import { forgetOldConsents, handleConsent } from './consent.js';
 import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
+import { forgetAppSecrets, handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { access, mayEdit } from './session.js';
 import { handleContent, publishDueContent, retryPurges, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
@@ -34,11 +35,14 @@ import { postRelease } from './release-post.js';
 const STAGING = /\.workers\.dev$/i;
 const EACH_MINUTE = '* * * * *';
 
-const active = activeOf(readAppsFile(JSON.stringify(apps)));
+const appsState = readAppsFile(JSON.stringify(apps));
+const active = activeOf(appsState);
 const installed = Object.fromEntries(Object.entries(appWorkers).filter(([id]) => active.includes(id)));
 const appMcp = Object.fromEntries(Object.entries(siteWorker.appMcp ?? {}).filter(([id]) => active.includes(id)));
 const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).filter(([id]) => active.includes(id)));
 const appHosts = siteWorker.appHosts ?? {};
+const appSecrets = Object.fromEntries(Object.entries(siteWorker.appSecrets ?? {}).filter(([id]) => appsState.installed.includes(id)));
+const grantOf = (env, app) => ({ hosts: appHosts[app], ...secretsOf(env, app, appSecrets[app], appMcp[app]) });
 const tools = (app, ctx) => ({
   mayEdit,
   json,
@@ -61,7 +65,7 @@ function appAnswer(request, url, env, ctx) {
   if (!id || !(id in appWorkers)) return undefined;
   const app = installed[id];
   return app?.fetch
-    ? api.runAs(id, appHosts[id], () => app.fetch(request, env, ctx, tools(id, ctx)))
+    ? api.runAs(id, grantOf(env, id), () => app.fetch(request, env, ctx, tools(id, ctx)))
     : json({ error: 'not installed' }, 404);
 }
 
@@ -132,6 +136,7 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
+    if (SECRET_ROUTE.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit);
     if (url.pathname === '/api/autosave' || url.pathname === '/api/autosave/flush') return handleAutosave(request, env, ctx);
     if (url.pathname === '/api/r2') return handleR2(request, env);
     if (url.pathname === '/api/plan') return handlePlan(request, env);
@@ -188,8 +193,9 @@ export default {
         forgetOldConsents(env),
         forgetUninstalled(env, appMcp),
         forgetProviderKeys(env, appMedia),
+        forgetAppSecrets(env, appsState.installed),
         ...Object.entries(installed).map(
-          ([id, app]) => app.scheduled && api.runAs(id, appHosts[id], () => app.scheduled(env, ctx, tools(id, ctx))),
+          ([id, app]) => app.scheduled && api.runAs(id, grantOf(env, id), () => app.scheduled(env, ctx, tools(id, ctx))),
         ),
       ]),
     );

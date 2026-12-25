@@ -17,6 +17,7 @@ import { APP_HOOKS, hooksOf } from '../../../../lib/hooks';
 import { slugOf, type OwnedList, type Part } from '../../../schema';
 import { apps, asStandardTemplate, blockProblems, siteBlocks, standardPageOf, withPageBlocks } from '../blocks/registry';
 import { installedApps, settingsFile } from '../../../apps';
+import { formFields } from '../../../../lib/appDefinition.mjs';
 import { appFolder, SCREENSHOTS, shotFiles, shotOf } from '../../../store';
 import { appFolders } from '../files/appFiles';
 import { widgetsWithoutComponent } from '../dashboard/widgets';
@@ -82,7 +83,8 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
   data(config.apps.installed, [
     { name: 'installed', label: t.app.appsInstalled, type: 'list', field: { name: 'id', label: t.app.app, type: 'string' } },
   ]);
-  for (const app of apps) if (app.settings) data(settingsFile(app.id), app.settings.fields, undefined, undefined, app.settings.values);
+  for (const app of apps)
+    if (app.settings) data(settingsFile(app.id), formFields(app.settings.fields), undefined, undefined, app.settings.values);
   for (const id of installedApps(files))
     if (!apps.some((a) => a.id === id)) problems.push(`${config.apps.installed}: ${t.apps.missing(id, appFolder(id))}`);
   for (const app of writtenApps)

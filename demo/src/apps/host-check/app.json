@@ -9,5 +9,9 @@
   "category": "content",
   "version": "1.0.0",
   "role": "connector",
-  "hosts": ["example.com"]
+  "hosts": ["example.com"],
+  "settings": {
+    "fields": [{ "name": "apiKey", "label": "API key", "type": "string", "secret": true }],
+    "values": {}
+  }
 }

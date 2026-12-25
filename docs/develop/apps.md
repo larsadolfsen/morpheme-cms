@@ -192,7 +192,7 @@ People sign in to the editor and the MCP server only through the auth contract. 
 | `icon` | yes | A Material Symbols name |
 | `description` | yes | One sentence about what it does |
 | `role` | yes | `plugin` or `connector`. See [Roles](#roles) |
-| `settings` | no | The settings form: its fields and their values. A field with `secret: true` holds a credential. See [A backup destination](#a-backup-destination) |
+| `settings` | no | The settings form: its fields and their values. A field with `secret: true` holds a credential, stored encrypted in the database and never in the repository. See [Secrets](gateway.md#what-the-gateway-enforces) |
 | `backupDestination` | no | Where backups go, for an app with the job `backup-destination`: its protocol, hosts, authentication, and requests. It needs no code. See [A backup destination](#a-backup-destination) |
 | `storageProvider` | no | The database it connects, for an app with the job `storage-provider`: its dialect, hosts, authentication, and requests. It needs no code. See [A storage provider](#a-storage-provider) |
 | `emailSender` | no | How the site sends email, for an app with the job `email-sender`: its hosts, authentication, and one request. It needs no code. See [An email sender](#an-email-sender) |
@@ -368,7 +368,7 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 - **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the service never sees a document, a file, or the key. A destination can lose or refuse an archive, but never read one
 - **Third parties allowed:** because the app runs no code and sees only encrypted data, any publisher may make one. The store's rule that full code comes only from first-party publishers doesn't apply to it
 - **The admin sees what it does:** before it's installed, the editor lists the app's hosts and scopes, like "Sends encrypted backups to api.dropboxapi.com and content.dropboxapi.com, and can read and write files in your Dropbox"
-- **Private credentials:** a token or key is a settings field with `secret: true`. It shows in the editor only as set, never reaches a browser, and no [permission](#permissions) returns it. Only the backup contract reads it
+- **Private credentials:** a token or key is a settings field with `secret: true`. It's [stored encrypted](gateway.md#what-the-gateway-enforces) in the installation's database, shows in the editor only as set, is never sent back to a browser, and no [permission](#permissions) returns it. Only the backup contract reads it
 - **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox that's an app folder, `Apps/<app name>/`, never the whole account. Where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
 - **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
 - **Failing:** a destination that fails never fails an export to the others. **Settings › Backups** shows which one failed and when it last worked. See [Checks](backups.md#checks)
