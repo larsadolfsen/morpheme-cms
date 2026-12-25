@@ -44,7 +44,7 @@ const menuButtons = await Promise.all(
 <AppBar
   data-header
   data-editor="header"
-  data-from={bar.from}
+  data-from={bar.from ?? 'compact'}
   data-until={bar.until}
   kind={kind}
   centerAlignment={bar.centerAlignment}
