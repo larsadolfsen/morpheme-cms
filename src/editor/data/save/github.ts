@@ -258,7 +258,7 @@ async function gitSavedAt(paths: string[]): Promise<Record<string, Date>> {
   );
 }
 
-export type Change = { path: string; content: string | Uint8Array | null; oid: string | null };
+export type Change = { path: string; content: string | Uint8Array | null; oid: string | null; restore?: string };
 
 export type Saved = { commit: string; blobs: Record<string, string> };
 
@@ -269,7 +269,7 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
     list.length
       ? content<Answer>('save', {
           message,
-          changes: list.map(({ path, content: text, oid }) => ({ path, content: text, oid })),
+          changes: list.map(({ path, content: text, oid, restore }) => ({ path, content: text, oid, restore })),
         })
       : { saved: {}, git: [], commit: '' };
   const removedCookie = (c: Change) => c.content === null && inCookieList(c.path);
@@ -345,7 +345,7 @@ export async function versionText(version: Version, path: string): Promise<strin
   return file ? file.text : null;
 }
 
-export type DeletedFile = { path: string; oid: string; text: string; at: Date; by: string };
+export type DeletedFile = { id?: string; path: string; oid: string; text: string; at: Date; by: string };
 
 type Entry = { name: string; oid: string; type: string; binary: boolean };
 
@@ -362,10 +362,13 @@ export async function deletedFiles(folder: string, options: { last?: number; tex
   const [fromGit, archived] = await Promise.all([
     database && folder === config.cookieList ? [] : gitDeletedFiles(folder, options),
     hasDatabase()
-      ? content<{ archived: Page[] }>('list', { deleted: folder }).then((answer) => answer.archived.filter((p) => inFolder(p.path, folder)))
+      ? content<{ archived: (Page & { id?: string })[] }>('list', { deleted: folder }).then((answer) =>
+          answer.archived.filter((p) => inFolder(p.path, folder)),
+        )
       : [],
   ]);
   const fromDatabase = archived.map((p) => ({
+    id: p.id,
     path: p.path,
     oid: p.oid,
     text: options.text === false ? '' : p.text,
