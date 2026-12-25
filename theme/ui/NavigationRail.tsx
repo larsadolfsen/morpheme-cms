@@ -147,7 +147,7 @@ export default function NavigationRail({
             onClick={onExpandedChange && (() => onExpandedChange(!expanded))}
           >
             <Svg name={menuIcon} size={24} />
-            <Svg name="keyboard_arrow_left" size={24} />
+            <Svg name={side === 'trailing' ? 'keyboard_arrow_right' : 'keyboard_arrow_left'} size={24} />
           </button>
         )}
         {fab && <ExtendedFab {...fab} collapsed={!expanded} />}
