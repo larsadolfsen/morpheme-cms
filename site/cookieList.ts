@@ -5,10 +5,12 @@ const files = import.meta.glob<Record<string, unknown>>('@data/cookie-list/*.jso
 
 const text = (v: unknown) => (v == null ? '' : String(v));
 
-export const cookieList: CookieItem[] = Object.values(files).map((c) => ({
+export const cookieItem = (c: Record<string, unknown>): CookieItem => ({
   name: text(c.name),
   provider: text(c.provider),
   purpose: text(c.purpose) || undefined,
   duration: text(c.duration) || undefined,
   category: categoryOf(c),
-}));
+});
+
+export const cookieList: CookieItem[] = Object.values(files).map(cookieItem);

@@ -9,13 +9,14 @@ import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { COOKIE_LIST, cookieListDocument } from '../lib/storage/cookieList.mjs';
+import { cookieListFiles } from '../lib/storage/cookieListFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
-import { FOOTER } from '../lib/storage/pagePaths.mjs';
+import { FOOTER, isJsonIn } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
@@ -90,6 +91,8 @@ const GLOBALS = {
 };
 
 const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList, WebPage: pageList };
+
+const isCookiePath = (path) => isJsonIn(path, config.cookieList);
 
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {
@@ -178,10 +181,10 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * was opened) and answers the new id of each. A file the database holds, or a new page it can hold, is saved in the database; every
  * other page file goes to the GitHub provider through the storage router, as the Markdown the editor sent, in one commit. Until the
  * 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub session (the demo) or a fallback, `git`
- * lists the paths that no provider took, which the editor commits as before. The colors and the footer are saved in the database
- * on a site with one, and by the GitHub provider, as they were sent, on a site without. `documents` lists a type of `LISTS` and runs
- * one of its actions, as one commit on a site without a database; without a database or a GitHub session it answers nothing. A page
- * is read from the database and its GitHub fallback alike.
+ * lists the paths that no provider took, which the editor commits as before. The colors, the footer and the cookie list are saved in
+ * the database on a site with one, and by the GitHub provider, as they were sent, on a site without. `documents` lists a type of `LISTS`
+ * and runs one of its actions, as one commit on a site without a database; without a database or a GitHub session it answers nothing.
+ * A page is read from the database and its GitHub fallback alike.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
@@ -226,23 +229,31 @@ export async function handleContent(
     );
     return files.filter(Boolean);
   };
+  const cookies = cookieListFiles(gateway, config.cookieList, options);
   const listed = async () => {
-    const [{ files, token }, held] = await Promise.all([pages.list(), globalsHeld()]);
-    return { files: [...files, ...held], token: [token, ...held.map((file) => file.at)].join('-') };
+    const [{ files, token }, held, list] = await Promise.all([pages.list(), globalsHeld(), cookies.read()]);
+    return { files: [...files, ...held, ...list.files], token: [token, ...held.map((file) => file.at), list.at].join('-') };
   };
   try {
     if (route === 'head' && request.method === 'GET') return json({ token: (await listed()).token });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     const body = await request.json().catch(() => ({}));
-    if (route === 'list') return json({ ...(await listed()), archived: await pages.archived() });
+    if (route === 'list') {
+      if (body.deleted === config.cookieList) return json({ archived: await cookies.archived() });
+      return json({ ...(await listed()), archived: await pages.archived() });
+    }
     if (route === 'get') {
       const paths = Array.isArray(body.paths) ? body.paths : [];
       const pagePaths = paths.filter(isPageFilePath);
-      const [files, held] = await Promise.all([pagePaths.length ? pages.get(pagePaths) : [], globalsHeld(paths)]);
-      return json({ files: [...files, ...held] });
+      const [files, held, list] = await Promise.all([
+        pagePaths.length ? pages.get(pagePaths) : [],
+        globalsHeld(paths),
+        paths.some(isCookiePath) ? cookies.read() : { files: [] },
+      ]);
+      return json({ files: [...files, ...held, ...list.files.filter((file) => paths.includes(file.path))] });
     }
-    if (route === 'save') return await save(body, pages, router, globals);
-    if (route === 'history') return await history(body, pages);
+    if (route === 'save') return await save(body, pages, router, globals, cookies);
+    if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
     if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? gatewayStorage(router) : gateway, options);
     return json({ error: 'not found' }, 404);
   } catch (e) {
@@ -259,13 +270,13 @@ function failure(e) {
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
 }
 
-async function save({ changes, message }, pages, router, globals) {
+async function save({ changes, message }, pages, router, globals, cookies) {
   const valid =
     Array.isArray(changes) &&
     changes.length > 0 &&
     changes.every(
       (c) =>
-        (Object.hasOwn(GLOBALS, c?.path) || isPageFilePath(c?.path)) &&
+        (Object.hasOwn(GLOBALS, c?.path) || isPageFilePath(c?.path) || isCookiePath(c?.path)) &&
         (c.content === null || typeof c.content === 'string') &&
         (c.oid === null || isOid(c.oid)),
     );
@@ -273,8 +284,11 @@ async function save({ changes, message }, pages, router, globals) {
   const saved = {};
   const files = [];
   let commit = '';
-  const ordered = [...changes.filter((c) => c.content === null), ...changes.filter((c) => c.content !== null)];
+  const listed = cookies ? changes.filter((c) => isCookiePath(c.path)) : [];
+  const single = changes.filter((c) => !listed.includes(c));
+  const ordered = [...single.filter((c) => c.content === null), ...single.filter((c) => c.content !== null)];
   try {
+    if (listed.length) Object.assign(saved, await cookies.save(listed));
     for (const change of ordered) {
       const global = GLOBALS[change.path];
       if (global) {
@@ -335,10 +349,10 @@ async function repositoryDocuments(input, repository, options) {
   return answer;
 }
 
-async function history({ path, revision }, pages) {
-  if (!isPageFilePath(path)) return json({ error: 'request' }, 400);
-  if (typeof revision === 'string') return json({ text: await pages.revisionText(path, revision) });
-  return json({ revisions: await pages.history(path) });
+async function history({ path, revision }, held) {
+  if (!isPageFilePath(path) && !isCookiePath(path)) return json({ error: 'request' }, 400);
+  if (typeof revision === 'string') return json({ text: await held.revisionText(path, revision) });
+  return json({ revisions: await held.history(path) });
 }
 
 /** Publishes the changes of the database's pages whose time has come, and clears the cache of each. The Worker's scheduled run calls it. @param {Record<string, any>} env */
