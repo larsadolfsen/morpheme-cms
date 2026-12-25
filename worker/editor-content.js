@@ -34,9 +34,10 @@ const openedOn = (env, onLiveChange) => {
   return opened.get(env.CONTENT);
 };
 
-/** The gateway on the site's D1 `CONTENT` binding, opened once for the Worker; nothing when the site has none. */
+/** The gateway on the site's D1 `CONTENT` binding, opened once for the Worker; nothing when the site has none or keeps its
+ * content in GitHub. */
 export function contentGateway(env, onLiveChange) {
-  return env.CONTENT ? openedOn(env, onLiveChange).gateway : null;
+  return env.CONTENT && config.storage?.content !== 'github' ? openedOn(env, onLiveChange).gateway : null;
 }
 
 /** Colors a `ColorScheme` can hold, from the colors file or its text: every role, at standard contrast. `null` when they are not. */
@@ -103,7 +104,7 @@ async function fillDatabase({ storage, gateway }) {
 function routerOf(request, env, ctx) {
   const token = sessionToken(request);
   if (!token) return null;
-  const github = githubProvider(pageRepository(env, ctx, token));
+  const github = githubProvider(pageRepository(env, ctx, token), { colors: config.colors });
   if (config.storage?.content === 'github' || !env.CONTENT) return github;
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }

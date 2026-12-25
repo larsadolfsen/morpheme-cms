@@ -1,0 +1,6 @@
+{
+  "id": "github-documents",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A site that keeps its content on GitHub now saves to GitHub even when a database is attached to it"
+}
