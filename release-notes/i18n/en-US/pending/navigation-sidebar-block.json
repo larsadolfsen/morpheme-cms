@@ -1,0 +1,6 @@
+{
+  "id": "navigation-sidebar-block",
+  "kind": "line",
+  "mark": "feature",
+  "text": "A new Sidebar block shows a menu in a sidebar that opens over the page, and stays open on wide windows"
+}
