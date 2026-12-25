@@ -1,7 +1,7 @@
 ---
 // The footer in Material: a surface container with extra-large corners at the top. It is built from the site's blocks: the business
 // (mark, name, how to reach it as a list block with leading icons) and the footer's text (footer.json, Globals › Footer in the
-// editor), Markdown with blocks like a page's text, which it places by its structure: the text before the first heading is the
+// editor, or the database's), Markdown with blocks like a page's text, which it places by its structure: the text before the first heading is the
 // lead, each heading with what follows it is a column (a link column is a heading and a list block), and what follows the last
 // thematic break is the bottom row. Beneath that, the cookie settings and the colour scheme (Light, Auto, Dark) as a
 // connected button group. What a page puts in the slot `footer-column` (a blog post's related posts) is one more column.
@@ -15,7 +15,7 @@ import RichText from '@theme/components/RichText.astro';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
-import footer from '@data/footer.json';
+import { footerText } from '@morphemecms/cms/site/content';
 import { site } from '@morphemecms/cms/site/site';
 import { cookieBanner } from '@morphemecms/cms/site/consent';
 import { siteT } from '@morphemecms/cms/src/i18n';
@@ -26,7 +26,7 @@ const contact = [
   { href: `mailto:${site.email}`, icon: 'mail', title: site.email },
   { href: `${site.contactPath}#${site.contactAnchor}`, icon: 'location_on', title: `${site.address.street}, ${site.address.city}` },
 ];
-const { lead, columns, bottom } = footerParts((await (await createMarkdownProcessor()).render(footer.text ?? '')).code);
+const { lead, columns, bottom } = footerParts((await (await createMarkdownProcessor()).render(await footerText())).code);
 ---
 
 <footer class="mo-footer" data-editor="footer">

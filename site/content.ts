@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import footer from '@data/footer.json';
 import { categories, isBlogCategory } from './categories';
 import { displayTitle } from './text';
 import { isPreview } from './noindex.mjs';
@@ -7,7 +8,8 @@ import { isUnlisted, stateOf } from '@morphemecms/cms/lib/status.mjs';
 import { pageH1 } from '@morphemecms/cms/src/sections.mjs';
 import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/without-h1.mjs';
 import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
-import { entriesWithRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
+import { blockRows, bodyOf, entriesWithRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
+import { lookupBy } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
 import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
@@ -44,6 +46,16 @@ const database = opened && { ...opened, urls: (reader: typeof VISITOR) => once('
 export const reading =
   database &&
   readingWithFiles(database, bundledGateway(import.meta.glob<string>('/src/content/blog/**/*.md', { query: '?raw', import: 'default' })));
+
+/** The footer's Markdown: the database's on a site that keeps its content there, else `src/data/footer.json`'s. */
+export const footerText = (): Promise<string> =>
+  once('footer', async () => {
+    const found = (await database?.get(VISITOR, { id: 'footer' })) as GatewayResult | undefined;
+    if (found && !found.ok) throw new Error(found.error.message);
+    const held = found?.value;
+    if (held?.text === undefined) return footer.text ?? '';
+    return bodyOf(held, await blockRows(lookupBy(database, VISITOR), [held]));
+  });
 
 export async function movedTo(path: string): Promise<string | undefined> {
   const held = (await database?.urls(VISITOR)) as GatewayResult | undefined;
