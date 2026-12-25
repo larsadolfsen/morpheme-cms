@@ -1646,9 +1646,7 @@ async function checkPageRowsList(width, height) {
   await openEditor(page, site);
   const child = { name: 'Check child', url: '/zz-check-child/' };
   const links = { main: 'menu', menus: { menu: [{ name: 'Check parent', url: '/zz-check-parent/', hasPart: [child] }] } };
-  await page.route(`${site}/api/content/documents`, (r) =>
-    r.fulfill({ contentType: 'application/json', body: JSON.stringify(links) }),
-  );
+  await page.route(`${site}/api/content/documents`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(links) }));
   await page.reload();
   for (const hash of ['#list/pages', '#list/blog']) {
     await page.evaluate((h) => (location.hash = h), hash);

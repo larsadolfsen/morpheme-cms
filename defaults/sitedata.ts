@@ -44,7 +44,10 @@ export type BlockTexts = typeof blockTexts;
 
 const text = (v: unknown) => (v == null ? '' : String(v));
 
-export function siteOf(files: RepoFile[], { menus, mainMenu }: Pick<SiteData, 'menus' | 'mainMenu'> = { menus: {}, mainMenu: [] }): SiteData {
+export function siteOf(
+  files: RepoFile[],
+  { menus, mainMenu }: Pick<SiteData, 'menus' | 'mainMenu'> = { menus: {}, mainMenu: [] },
+): SiteData {
   const md = (folder: string) =>
     files
       .filter((f) => f.path.startsWith(`${folder}/`) && f.path.endsWith('.md'))
