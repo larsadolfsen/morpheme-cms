@@ -2,6 +2,7 @@ import { config } from '@site/config';
 import { blobId } from '../../../../lib/git.mjs';
 import { FOOTER, isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
+import type { SiteMenus } from '../../../standard/site';
 
 export const REPO = config.repo;
 
@@ -56,6 +57,7 @@ const hasDatabase = () => database !== false;
 export const headerList = (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
   content('documents', { type: 'WPHeader', action, ...input });
 
+export type MenuLinks = { main: string; menus: SiteMenus };
 export type MenuEntry = { id: string; name: string; items: number; archived: boolean; usedOn: { type: string; name?: string }[] };
 
 export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>

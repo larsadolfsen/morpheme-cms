@@ -4,9 +4,11 @@ import { WorkerEntrypoint } from 'cloudflare:workers';
 import cms from '@morphemecms/cms/worker/index.js';
 import { handleContent } from '@morphemecms/cms/worker/editor-content.js';
 import { handle } from '@astrojs/cloudflare/handler';
+import { demoDocuments } from './demoDocuments.js';
 import { demoWrite } from './demoWrite.js';
 
 const write = demoWrite({ handleContent });
+const documents = demoDocuments({ handleContent });
 
 const withDemoScripts = async (response, request, assets) => {
   if (!response.headers.get('content-type')?.startsWith('text/html')) return response;
@@ -30,7 +32,7 @@ export class DrawnPages extends WorkerEntrypoint {
 export default {
   ...cms,
   async fetch(request, env, ctx) {
-    const mine = await write(request, env, ctx);
+    const mine = (await write(request, env, ctx)) ?? (await documents(request, env, ctx));
     if (mine) return mine;
     const assets = {
       fetch: async (asked) => {

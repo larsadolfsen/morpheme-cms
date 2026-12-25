@@ -21,18 +21,15 @@ const page = {
 };
 
 const data = (name) => JSON.parse(readFileSync(join(import.meta.dirname, '..', 'demo', 'src', 'data', `${name}.json`), 'utf8'));
-const menu = { items: [{ label: page.name, href: page.url }] };
-
 const { documents: globals, problems } = documentsFromGlobals(
   {
-    menu,
-    mobileMenu: { ...data('mobile-menu'), ...menu },
+    menus: [data('menus/menu'), data('menus/mobile-menu')],
     footer: data('footer'),
     header: data('header'),
     contact: data('contact'),
     colors: data('colors'),
   },
-  { newId: idMaker(new Set()), pages: new Map([[page.url, { id: page['@id'], name: page.name }]]) },
+  { newId: idMaker(new Set()) },
 );
 if (problems.length) throw new Error(problems.join('\n'));
 

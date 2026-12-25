@@ -1,4 +1,5 @@
 import { roleOf } from '../../../../lib/storeCategories.mjs';
+import { isText } from '../../../../lib/storeEntries.mjs';
 
 export const SECTIONS = /** @type {const} */ (['themes', 'connectors', 'plugins']);
 
@@ -50,15 +51,47 @@ export function saveSection(storage, section) {
 }
 
 /**
+ * The `service` a connector's entry names, or ''.
+ * @param {{ service?: unknown }} app
+ */
+export function namedService(app) {
+  return typeof app.service === 'string' ? app.service.trim() : '';
+}
+
+/**
  * The service a connector connects to: the `service` of its entry, else the hosts it loads from or sends to.
  * Empty when it has none to name.
  * @param {{ service?: unknown, needs?: { loads?: string[], sends?: string[] } }} app
  * @returns {string}
  */
 export function serviceOf(app) {
-  if (typeof app.service === 'string' && app.service.trim()) return app.service.trim();
+  const named = namedService(app);
+  if (named) return named;
   const hosts = [...new Set([...(app.needs?.loads ?? []), ...(app.needs?.sends ?? [])])];
   return hosts.slice(0, 2).join(', ');
+}
+
+/**
+ * The hosts an app.json says its server code may call: its `hosts` and its MCP server.
+ * @param {{ hosts?: unknown, mcp?: unknown } | null | undefined} manifest
+ * @returns {string[]}
+ */
+export function declaredHosts(manifest) {
+  const hosts = Array.isArray(manifest?.hosts) ? manifest.hosts : [];
+  const server = mcpOf(manifest?.mcp)?.host;
+  return (server ? [...hosts, server] : hosts).filter(isText);
+}
+
+/**
+ * The outside places an app's information names: `service`, the name in a connector's own row ('' for no row), and `hosts`,
+ * a row for each host it may call that no other row names. `unnamed` stands in only when no row names a host.
+ * @param {string[] | undefined} declared
+ * @param {{ service: string, name: string, mcp?: { host: string } } | null | undefined} connects
+ * @param {string} unnamed
+ */
+export function connectionsOf(declared, connects, unnamed) {
+  const hosts = [...new Set(declared)].filter((h) => h !== connects?.mcp?.host && h !== connects?.name);
+  return { hosts, service: hosts.length ? connects?.name : connects?.service || (connects?.mcp ? '' : unnamed) };
 }
 
 /**

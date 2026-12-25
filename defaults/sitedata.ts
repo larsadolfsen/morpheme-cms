@@ -1,5 +1,6 @@
 import type { RepoFile } from '../src/editor/data/save/github';
 import type { StandardSiteData } from '../src/standard/site';
+import type { NavItem } from '../site/header.mjs';
 import { categoryOf } from '../lib/cookieCategories.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { readingMinutes } from '../site/format';
@@ -22,6 +23,7 @@ export type SitePost = {
 };
 export type SiteData = {
   menus: StandardSiteData['menus'];
+  mainMenu: NavItem[];
   pages: SitePage[];
   posts: SitePost[];
   contact: { name: string; role: string; phone: string; email: string; street: string; city: string };
@@ -42,7 +44,10 @@ export type BlockTexts = typeof blockTexts;
 
 const text = (v: unknown) => (v == null ? '' : String(v));
 
-export function siteOf(files: RepoFile[]): SiteData {
+export function siteOf(
+  files: RepoFile[],
+  { menus, mainMenu }: Pick<SiteData, 'menus' | 'mainMenu'> = { menus: {}, mainMenu: [] },
+): SiteData {
   const md = (folder: string) =>
     files
       .filter((f) => f.path.startsWith(`${folder}/`) && f.path.endsWith('.md'))
@@ -58,7 +63,8 @@ export function siteOf(files: RepoFile[]): SiteData {
   const payment: Record<string, unknown> = json('src/data/payment.json') ?? {};
   const booking = json('src/data/booking.json');
   return {
-    menus: { menu: json('src/data/menu.json').items ?? [], 'mobile-menu': json('src/data/mobile-menu.json').items ?? [] },
+    menus,
+    mainMenu,
     pages: md('src/content/pages').map(({ file, data, body }) => ({
       path: text(data.path) || `/${file.replace(/\/index$/, '')}/`,
       title: text(data.title),

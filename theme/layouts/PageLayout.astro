@@ -15,9 +15,9 @@ import PageHeading from '@theme/components/PageHeading.astro';
 import EndBlock from '@theme/components/EndBlock.astro';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
 import { blockLoads, endBlock, sideBlock } from '@morphemecms/cms/src/standard/views';
-import { h1Section, pageAt, pageHeading, pageHeadingHtml, withoutH1, type Page } from '@morphemecms/cms/site/content';
+import { h1Section, mainMenu, pageAt, pageHeading, pageHeadingHtml, withoutH1, type Page } from '@morphemecms/cms/site/content';
 import { hiddenFromSearch, nofollowLinks } from '@morphemecms/cms/lib/status.mjs';
-import { blockTexts, nav } from '@morphemecms/cms/site/site';
+import { blockTexts } from '@morphemecms/cms/site/site';
 import { firstPicture, picturesOf } from '@morphemecms/cms/site/images.mjs';
 import { splitBlocks } from '@morphemecms/cms/lib/blocks.mjs';
 import { hasSidebar, templateOf } from '@morphemecms/cms/lib/page-template.mjs';
@@ -39,11 +39,11 @@ const { page, siteName, lang } = Astro.props;
 const parentPath = page.data.path.replace(/[^/]+\/$/, '');
 const parentEntry = parentPath === '/' ? undefined : await pageAt(parentPath);
 // The parent can also be a bespoke page (e.g. /contact/), which is not in the collection.
-const parentNav = nav.find((n) => n.href === parentPath);
+const parentNav = (await mainMenu()).find((n) => n.url === parentPath);
 const parent = parentEntry
   ? { href: parentEntry.data.path, title: pageHeading(parentEntry) }
   : parentNav
-    ? { href: parentNav.href, title: parentNav.label }
+    ? { href: parentPath, title: parentNav.name }
     : undefined;
 const { description, path } = page.data;
 const template = templateOf(page.data, offeredTemplates);

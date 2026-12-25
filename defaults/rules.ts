@@ -1,4 +1,5 @@
 import type { RepoFile } from '../src/editor/data/save/github';
+import type { NavItem } from '../site/header.mjs';
 import type { Option, TestimonialRow } from '../src/editor/blocks/fields/context';
 import type { PageState } from '../src/editor/components/PageState';
 import type { Status } from '../src/FormFrame';
@@ -34,19 +35,12 @@ const stateOf = (f: RepoFile): PageState => {
   const s = fm(f).status;
   return s === 'draft' || s === 'scheduled' ? s : 'published';
 };
-type MenuEntry = { href: string; children?: MenuEntry[] };
-function menuAddresses(files: RepoFile[]): Set<string> {
-  let entries: MenuEntry[] = [];
-  try {
-    entries = JSON.parse(files.find((f) => f.path === config.menu)?.text ?? '{}').items ?? [];
-  } catch {}
-  const all = (e: MenuEntry[]): string[] => e.flatMap((x) => [String(x.href ?? '').replace(/#.*/, ''), ...all(x.children ?? [])]);
-  return new Set(all(entries));
-}
+const menuAddresses = (items: NavItem[]): string[] =>
+  items.flatMap((item) => [(item.url ?? '').replace(/#.*/, ''), ...menuAddresses(item.hasPart ?? [])]);
 
-export function relationsOf(files: RepoFile[]): Record<Relation, Option[]> {
+export function relationsOf(files: RepoFile[], mainMenu: NavItem[] = []): Record<Relation, Option[]> {
   const inFolder = (folder: string, ext: string) => files.filter((f) => f.path.startsWith(`${folder}/`) && f.path.endsWith(ext));
-  const menu = menuAddresses(files);
+  const menu = new Set(menuAddresses(mainMenu));
   const page = (f: RepoFile): Option => ({
     value: pagePath(f),
     label: String(fm(f).title),

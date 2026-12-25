@@ -169,7 +169,7 @@
     "mo-navigation-bar__badge": "mo-nav-bar__badge",
     "mo-navigation-rail__badge": "mo-nav-rail__badge",
     "mo-navigation-rail": "mo-nav-rail",
-    "mo-navigation-rail__modal": "mo-nav-rail__modal",
+    "mo-navigation-rail__modal": "mo-nav-rail--modal",
     "mo-navigation-rail__scrim": "mo-nav-rail__scrim",
     "mo-navigation-rail__hide": "mo-nav-rail__hide",
     "mo-navigation-rail__header": "mo-nav-rail__header",

@@ -101,7 +101,6 @@ const STANDARD = {
   themes: 'src/themes',
   csp: 'src/data/csp.json',
   colors: 'src/data/colors.json',
-  menu: 'src/data/menu.json',
   reserved: ['/editor/', '/admin/', '/oauth/', '/images/', '/new/', '/404/'],
   lists: { testimonials: 'testimonials', tags: 'tags', cookies: 'cookies' },
   cookieList: 'src/data/cookie-list',

@@ -38,7 +38,6 @@ export const icons: Record<string, Icon> = {
   pages: materialIcon('description'),
   header: materialIcon('web'),
   menu: materialIcon('list'),
-  'mobile-menu': materialIcon('mobile'),
   tags: materialIcon('sell'),
   popups: materialIcon('campaign'),
   company: materialIcon('apartment'),
@@ -115,4 +114,4 @@ export const settings: string[] = ['appearance', 'assistants', 'block-settings',
 
 export const lists: string[] = [];
 
-export const header = ['menu', 'mobile-menu', 'header-button'];
+export const header = ['header-button'];

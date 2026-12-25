@@ -1307,16 +1307,6 @@ async function checkLinkAndItemPanes(width) {
   await expect(page, 'Add link');
   await closeIt(page, 'Add link', null);
   await page.close();
-  page = await open();
-  await page.evaluate(() => (location.hash = '#src/data/menu.json'));
-  const addItem = page
-    .getByRole('button', { name: /^Add/ })
-    .filter({ hasNotText: /^Add link/ })
-    .first();
-  await addItem.waitFor({ timeout: 10_000 });
-  await addItem.click();
-  await expect(page, "a menu item's fields");
-  await page.close();
   if (!phone) {
     page = await open();
     await page.evaluate(() => (location.hash = '#new/pages'));

@@ -49,7 +49,7 @@ export default function HeaderList({ env, files }: { env: Env; files: RepoFile[]
   if (headers === null) return <HeaderSettings env={env} />;
 
   const json = (path: string) => JSON.parse(files.find((f) => f.path === path)?.text ?? '{}');
-  const fromFiles = (name: string) => ({ name, header: json(`${config.folders.data}/header.json`), menu: json(config.menu) });
+  const fromFiles = (name: string) => ({ name, header: json(`${config.folders.data}/header.json`) });
   const copy = ({ id, name }: Row) => {
     const copied = t.common.headers.copyOf(name);
     return id ? run('copy', { id, name: copied }) : run('create', fromFiles(copied));

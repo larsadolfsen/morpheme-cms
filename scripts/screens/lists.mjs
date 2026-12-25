@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { clickPreview, openEditor, removeVirtualFile, virtualFile } from '../built-site.mjs';
+import { clickPreview, openEditor, virtualFile } from '../built-site.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { BUILT_PAGE, LIST_PAGE, ROOT, block, browser, problems, shots, site } from './support/context.mjs';
 import {
@@ -780,12 +780,12 @@ async function checkDynamicPicker(width, height) {
 
 async function checkListMenuOpens(width, height, touch) {
   const label = `${width}px list menu${touch ? ' (touch)' : ''}`;
-  virtualFile('src/data/menus/_list.json', JSON.stringify({ version: 1, label: 'Menus', fields: ['title'] }));
-  virtualFile('src/data/menus/one.json', JSON.stringify({ order: 1, title: 'One' }));
+  virtualFile('src/data/dishes/_list.json', JSON.stringify({ version: 1, label: 'Dishes', fields: ['title'] }));
+  virtualFile('src/data/dishes/one.json', JSON.stringify({ order: 1, title: 'One' }));
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
-  await page.evaluate(() => (location.hash = '#list/menus'));
+  await page.evaluate(() => (location.hash = '#list/dishes'));
   const button = page.getByRole('button', { name: 'List menu' }).locator('visible=true').first();
   await button.waitFor({ timeout: 15000 }).catch(() => problems.push(`${label}: no visible List menu button`));
   await (touch ? button.tap() : button.click());
@@ -1643,24 +1643,11 @@ async function checkPageRowsList(width, height) {
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  const MENU_FILE = 'src/data/menu.json';
-  let menu = { enabled: true, items: [] };
-  try {
-    menu = JSON.parse(readFileSync(join(ROOT, MENU_FILE), 'utf8'));
-  } catch {}
-  const madeMenu = !(menu.items ?? []).some((i) => i.children?.length);
-  if (madeMenu)
-    virtualFile(
-      MENU_FILE,
-      JSON.stringify({
-        ...menu,
-        items: [
-          ...(menu.items ?? []),
-          { label: 'Check parent', href: '/zz-check-parent/', children: [{ label: 'Check child', href: '/zz-check-child/' }] },
-        ],
-      }),
-    );
   await openEditor(page, site);
+  const child = { name: 'Check child', url: '/privacy-policy/' };
+  const links = { main: 'menu', menus: { menu: [{ name: 'Check parent', url: '/contact/', hasPart: [child] }] } };
+  await page.route(`${site}/api/content/documents`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(links) }));
+  await page.reload();
   for (const hash of ['#list/pages', '#list/blog']) {
     await page.evaluate((h) => (location.hash = h), hash);
     await page.waitForSelector('main .mo-editor-section .mo-list__item-container', { timeout: 30_000 }).catch(() => {});
@@ -1770,11 +1757,8 @@ async function checkPageRowsList(width, height) {
   if (await asMenu.count()) await asMenu.first().click();
   await page.waitForTimeout(500);
   const parentToggle = await page.$('main button[aria-expanded="false"][aria-label^="Show subpages of "]');
-  if (!parentToggle) {
-    if (!(menu.items ?? []).some((i) => i.children?.length))
-      console.log(`${label}: skipped menu tree subpages, the site has no subpages in menu.json.`);
-    else problems.push(`${label}: the menu tree has no page with subpages to open`);
-  } else {
+  if (!parentToggle) problems.push(`${label}: the menu tree has no page with subpages to open`);
+  else {
     await parentToggle.click();
     await page.waitForTimeout(500);
     const edges = await page.evaluate(() => {
@@ -1825,7 +1809,6 @@ async function checkPageRowsList(width, height) {
         `${label}: a tap on a score ring does not open the page at "Search engines" (its heading is at ${top == null ? 'nowhere' : Math.round(top)} px of ${height})`,
       );
   } else problems.push(`${label}: no score ring shows with the Google button on`);
-  if (madeMenu) removeVirtualFile(MENU_FILE);
   await page.close();
 }
 

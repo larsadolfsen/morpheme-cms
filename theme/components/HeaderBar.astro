@@ -1,10 +1,10 @@
 ---
 import HeaderArea from '@theme/components/HeaderArea.astro';
 import HeaderMenuButtons from '@theme/components/HeaderMenuButtons.astro';
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { markdownHtml } from '@morphemecms/cms/lib/inline';
 import AppBar, { type AppBarKind } from '@theme/ui/AppBar';
-import { site, nav, navShown, menus } from '@morphemecms/cms/site/site';
-import type { headerFor } from '@morphemecms/cms/site/content';
+import { site } from '@morphemecms/cms/site/site';
+import { menuItems, type headerFor } from '@morphemecms/cms/site/content';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
 const { bar, index } = Astro.props as { bar: Awaited<ReturnType<typeof headerFor>>[number]; index: number };
@@ -16,7 +16,7 @@ const kinds: Record<string, AppBarKind> = {
 };
 const kind = kinds[bar.componentType]!;
 const side = bar.menu?.side;
-const items = bar.menu?.source === 'mobile-menu' ? menus['mobile-menu'] : nav;
+const items = bar.menu ? await menuItems(bar.menu.source) : [];
 const menuProps = {
   items,
   current,
@@ -28,13 +28,12 @@ const menuProps = {
     close: siteT.theme.closeMenu,
     menu: siteT.theme.mainMenu,
     drawer: siteT.theme.mobileMenu,
-    subpages: items.map((item) => siteT.theme.subpagesOf(item.label)),
+    subpages: items.map((item) => siteT.theme.subpagesOf(item.name)),
   },
 };
-const markdown = await createMarkdownProcessor();
 const menuButtons = await Promise.all(
-  (navShown ? bar.menuVariants : []).map(async ({ from, until, text }, i) => ({
-    actions: text ? (await markdown.render(text)).code : '',
+  bar.menuVariants.map(async ({ from, until, text }, i) => ({
+    actions: text ? await markdownHtml(text) : '',
     idPrefix: index || i ? `${index}-${i}-` : '',
     wrap: from || until ? { 'data-part': true, 'data-from': from, 'data-until': until } : undefined,
   })),

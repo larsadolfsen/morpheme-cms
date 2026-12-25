@@ -1,4 +1,5 @@
 import type { RepoFile } from '../../data/save/github';
+import type { NavItem } from '../../../../site/header.mjs';
 import { isOver, untilTime } from '../../../../lib/notice.mjs';
 import { isUnlisted, hiddenFromSearch } from '../../../../lib/status.mjs';
 import { when } from '../../../when';
@@ -8,7 +9,7 @@ import { isEntryPath } from '../../../../lib/ownList.mjs';
 import { waitingOf } from '../../data/save/pageVersions.mjs';
 import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
 import { firstImage } from '../../data/seo/seo';
-import { countsOf, config } from '@site/editor';
+import { countsOf } from '@site/editor';
 
 export type Item = {
   href: string;
@@ -157,21 +158,15 @@ export function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
 
 export type Branch = { key: string; item: Item; children: Branch[] };
 
-type MenuEntry = { label: string; href: string; children?: MenuEntry[] };
-
-export function menuOf(items: Item[], files: RepoFile[]): { menu: Branch[]; rest: Item[] } {
-  let entries: MenuEntry[] = [];
-  try {
-    entries = JSON.parse(files.find((f) => f.path === config.menu)?.text ?? '{}').items ?? [];
-  } catch {}
+export function menuOf(items: Item[], entries: NavItem[]): { menu: Branch[]; rest: Item[] } {
   const used = new Set<Item>();
-  const branch = (e: MenuEntry, key: string): Branch => {
-    const page = items.find((i) => i.path === e.href.replace(/#.*/, ''));
+  const branch = (e: NavItem, key: string): Branch => {
+    const page = items.find((i) => i.path === e.url?.replace(/#.*/, ''));
     if (page) used.add(page);
     return {
       key,
-      item: { ...(page ?? { href: '', detail: '' }), title: e.label },
-      children: (e.children ?? []).map((c, i) => branch(c, `${key}-${i}`)),
+      item: { ...(page ?? { href: '', detail: '' }), title: e.name },
+      children: (e.hasPart ?? []).map((c, i) => branch(c, `${key}-${i}`)),
     };
   };
   const menu = entries.map((e, i) => branch(e, `m${i}`));

@@ -333,8 +333,6 @@ export const icons = [
   ['Letter', 'mail'],
 ].map(([label, value]) => ({ label, value }));
 
-const menuHref: Field = { name: 'href', label: 'Page', type: 'relation', to: 'pages', fixed: true, required: true };
-
 export const collections: Collection[] = [
   {
     kind: 'markdown',
@@ -679,70 +677,6 @@ export const collections: Collection[] = [
             template: { blocks: ['list', 'buttons', 'image'] },
           },
         ],
-      },
-    ],
-  },
-  {
-    kind: 'files',
-    id: 'menu',
-    label: 'Main menu',
-    singular: 'main menu',
-    files: [
-      {
-        file: 'src/data/menu.json',
-        label: 'The main menu',
-        view: '/',
-        fields: [
-          {
-            name: 'enabled',
-            label: 'The main menu',
-            type: 'boolean',
-            toggle: ['On', 'Off'],
-            default: true,
-            hint: 'When the menu is off, the header has neither menu nor menu button.',
-          },
-        ],
-        root: {
-          name: 'items',
-          label: 'Menu items',
-          singular: 'menu item',
-          type: 'list',
-          summary: 'label',
-          fields: [
-            { name: 'label', label: 'Text', type: 'string', required: true },
-            menuHref,
-            {
-              name: 'children',
-              label: 'Submenu',
-              singular: 'item',
-              type: 'list',
-              summary: 'label',
-              fields: [{ name: 'label', label: 'Text', type: 'string', required: true }, menuHref],
-            },
-          ],
-        },
-      },
-    ],
-  },
-  {
-    kind: 'files',
-    id: 'mobile-menu',
-    label: 'Mobile menu',
-    singular: 'mobile menu',
-    files: [
-      {
-        file: 'src/data/mobile-menu.json',
-        label: 'The mobile menu',
-        view: '/',
-        fields: [],
-        root: {
-          name: 'items',
-          label: 'Menu items',
-          singular: 'menu item',
-          type: 'list',
-          summary: 'label',
-          fields: [{ name: 'label', label: 'Text', type: 'string', required: true }, menuHref],
-        },
       },
     ],
   },
