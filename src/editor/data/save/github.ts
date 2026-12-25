@@ -67,6 +67,7 @@ export type OpenedPage = {
   page: Record<string, any> | null;
   rows?: Record<string, any>[];
   status?: 'draft' | 'scheduled' | 'changed' | 'published';
+  others?: string[];
 };
 
 export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });

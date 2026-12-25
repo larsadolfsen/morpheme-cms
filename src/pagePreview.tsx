@@ -111,9 +111,9 @@ export async function siteShell(addresses: string | string[], has: string): Prom
   throw new Error(t.preview.notHere);
 }
 
-export async function documentHtml(doc: Document): Promise<string> {
+export async function documentHtml(doc: Document, built = new Set<Element>()): Promise<string> {
   doc.querySelectorAll('img').forEach((img) => {
-    if (img.closest('.mo-image-frame')) return;
+    if (built.has(img) || img.closest('.mo-image-frame')) return;
     const outer = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
     const box = doc.createElement('span');
     box.className = frameOf({ sized: false })?.className ?? 'mo-image-frame';
@@ -131,6 +131,7 @@ export async function documentHtml(doc: Document): Promise<string> {
 
 export async function pageDocument(draft: PageDraft): Promise<string> {
   const doc = await siteShell(draft.shell, '[data-editor="text"]');
+  const built = new Set<Element>(doc.querySelectorAll('img'));
 
   const heading = doc.querySelector('[data-editor="heading"]');
   if (heading && draft.headingHtml) heading.innerHTML = draft.headingHtml;
@@ -196,7 +197,7 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
     setH1Panel(doc, h1Settings, runs(intro));
     text.innerHTML = runs(below);
   }
-  return documentHtml(doc);
+  return documentHtml(doc, built);
 }
 
 export const PREVIEW_WIDTH: Record<Breakpoint, number> = { ...BREAKPOINTS, compact: 390 };

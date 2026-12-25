@@ -96,7 +96,7 @@ export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) 
   if (route.startsWith('page-editor/'))
     return (
       <Suspense fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
-        <PageEditor key={route} url={route.slice('page-editor'.length)} files={files} />
+        <PageEditor key={route} url={route.slice('page-editor'.length)} env={env} />
       </Suspense>
     );
   if (route === 'shortcuts') return <ShortcutsPage />;

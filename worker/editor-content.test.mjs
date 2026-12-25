@@ -213,7 +213,8 @@ describe('/api/content', () => {
     await gateway.save(writer, [{ document: { ...stored, name: 'About us' }, openedAt: stored.dateModified }]);
     assert.equal((await open('/about/')).status, 'changed');
     await gateway.save(writer, [{ document: { '@type': 'WebPage', '@id': 'p2', name: 'New', url: '/new/' }, openedAt: null }]);
-    assert.equal((await open('/new/')).status, 'draft');
+    const draft = await open('/new/');
+    assert.deepEqual([draft.status, draft.others], ['draft', ['/about/']]);
 
     const files = repository({ 'src/content/pages/news.md': '---\ntitle: News\n---\n\n<div data-block="posts"></div>\n' });
     const fromFiles = async (route, body) =>
