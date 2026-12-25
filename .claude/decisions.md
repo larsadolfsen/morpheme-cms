@@ -51,7 +51,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it. Two blocks are built on the one Nav Rail component: the navigation rail (`NavigationRail`, collapsed) and the navigation sidebar (`NavigationSidebar`, expanded). Either can go anywhere a block goes. The site's main menu uses the navigation sidebar. The editor's main menu uses the navigation rail.
 - In Material 3, a grid is a layout, not a component, so it's described under layouts.
 - Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, with Data and Code in place of its Specs and Guidelines, because morpheme.dev is a developer guide.
-- A Tabs block links a few related pages as primary tabs, each with a label and an icon.
+- The Tabs block shows pages you pick, a content type, or a saved menu, as primary or secondary tabs. There's no separate Menu block.
 - A page's divider is `---` in its text, drawn as Material 3's divider.
 - A table is either a simple Markdown table in a page's text, or a data table block whose rows are entries.
 - Material 3 has no form. `Form` is Morpheme's own block, built from the text field, checkbox, radio button, switch, slider, date picker, and time picker.

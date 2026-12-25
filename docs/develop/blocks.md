@@ -327,7 +327,7 @@ A `source` is a content type's address, a `page:` or `site:` name, or one docume
 | :--- | :--- |
 | A content type, a collection, or one item's `@id` | Each entry's own fields, as in [Entries](#entries) |
 | A media record | `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
-| A [menu](content-types.md#globals), like `{ "@id": "k7d2" }` | One entry for each item, with its `name`, address when it has one, `icon`, and `opensInNewTab`. A block takes the top level or every level. The Tabs block reads no menu: the [Menu](blocks/menu/overview.md) block shows menus as tabs |
+| A [menu](content-types.md#globals), like `{ "@id": "k7d2" }` | One entry for each item, with its `name`, address when it has one, `icon`, and `opensInNewTab`. A block takes the top level or every level. The [Tabs](blocks/tabs/overview.md) block shows a menu as tabs |
 | A form, a `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 
 A text block has no fields, so it has no Dynamic setting. A block that keeps only an app's settings, which aren't shared data, has no Dynamic setting and never changes into another block.

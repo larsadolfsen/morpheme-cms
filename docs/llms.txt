@@ -36,7 +36,7 @@
 - [Buttons block: Data](develop/blocks/buttons/data.md): What the buttons block stores and reads
 - [Buttons block: Code](develop/blocks/buttons/code.md): The markup, classes, and tokens of the buttons block, and how to use it in an app or a theme
 - [Buttons block: Accessibility](develop/blocks/buttons/accessibility.md): What the buttons block guarantees for people who use a screen reader or a keyboard
-- [Tabs block](develop/blocks/tabs/overview.md): The Tabs block links a few related pages as tabs, with the tab of the page you're on chosen
+- [Tabs block](develop/blocks/tabs/overview.md): The Tabs block shows pages you pick, a content type, or one of your menus as a row of tabs, with the tab of the page you're on chosen
 - [Tabs block: Data](develop/blocks/tabs/data.md): What the tabs block stores and reads
 - [Tabs block: Code](develop/blocks/tabs/code.md): The markup, classes, and tokens of the tabs block, and how to use it in an app or a theme
 - [Tabs block: Accessibility](develop/blocks/tabs/accessibility.md): What the tabs block guarantees for people who use a screen reader or a keyboard
@@ -44,10 +44,6 @@
 - [Site title block: Data](develop/blocks/site-title/data.md): What the Site title block stores and reads
 - [Site title block: Code](develop/blocks/site-title/code.md): The markup, classes, and tokens of the Site title block, and how to use it in an app or a theme
 - [Site title block: Accessibility](develop/blocks/site-title/accessibility.md): What the Site title block guarantees for people who use a screen reader or a keyboard
-- [Menu block](develop/blocks/menu/overview.md): The Menu block shows one of your menus as a row of tabs in the header, with drop-downs you can switch on
-- [Menu block: Data](develop/blocks/menu/data.md): What the menu block stores and reads
-- [Menu block: Code](develop/blocks/menu/code.md): The markup, classes, and tokens of the menu block, and how to use it in an app or a theme
-- [Menu block: Accessibility](develop/blocks/menu/accessibility.md): What the menu block guarantees for people who use a screen reader or a keyboard
 - [Table block](develop/blocks/table/overview.md): The Table block shows the entries of an ItemList as rows of a data table, with a column for each field
 - [Table block: Data](develop/blocks/table/data.md): What the table block stores and reads
 - [Table block: Code](develop/blocks/table/code.md): The markup, classes, and tokens of the table block, and how to use it in an app or a theme
