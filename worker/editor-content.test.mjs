@@ -73,6 +73,10 @@ describe('/api/content', () => {
     const [drawn] = (await act('links')).menus[id];
     assert.deepEqual([drawn.name, drawn.hasPart], ['About', [{ name: 'Call', url: 'tel:123' }]]);
 
+    await gateway.archive(writer, id);
+    assert.equal((await act('publish', emptied)).status, 422, 'a deleted menu is restored before it is changed');
+    await gateway.restore(writer, id);
+
     await gateway.save(writer, [
       { document: { '@type': 'ItemList', '@id': 'tabs1', source: { '@id': id } }, openedAt: null },
       { document: { '@type': 'WPHeader', '@id': 'h1', name: 'Top', text: '::block{#tabs1}' }, openedAt: null },
@@ -88,6 +92,7 @@ describe('/api/content', () => {
       return { status: answer.status, ...(await answer.json()) };
     };
     await gateway.save(writer, [
+      { document: { '@type': 'SiteNavigationElement', '@id': 'm0', name: 'Main menu', creativeWorkStatus: 'Draft' }, openedAt: null },
       { document: { '@type': 'SiteNavigationElement', '@id': 'm1', name: 'Main menu', creativeWorkStatus: 'Published' }, openedAt: null },
     ]);
     await gateway.publish(writer, 'm1');
