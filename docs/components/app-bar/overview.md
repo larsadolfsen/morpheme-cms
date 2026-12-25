@@ -61,7 +61,7 @@ Each app bar in a header picks its own variant. You can start a header from a re
 The header has no menu button of its own. To show a menu, place one of these:
 
 - **Tabs:** a [Tabs block](../../develop/blocks/tabs/overview.md) in an app bar, on any window size
-- **Sidebar:** a [navigation sidebar](../navigation-rail/expanded.md#as-a-block) block in the header's `text`, which has a menu button of its own
+- **Sidebar:** a [navigation sidebar](../navigation-rail/expanded.md#as-a-block) block, which has a menu button of its own. Place it in an app bar's left area to open it from the left, in its right area to slide it in from the right, or in the header's `text`
 
 ## Blocks
 
@@ -74,10 +74,11 @@ Each block names the areas it may go in:
 | [Buttons](../../develop/blocks/buttons/overview.md), with text or icons | Yes | No | Yes |
 | [Tabs](../../develop/blocks/tabs/overview.md) | No | Yes | No |
 | Plain text, like a notice | No | Yes | No |
+| [Navigation sidebar](../navigation-rail/expanded.md#as-a-block) | Yes | No | Yes |
 
 - **Tabs in the header:** they're ordinary links that open pages, and they never open or change a navigation rail or sidebar
 - **App blocks:** a block from an app may go in an app bar when it [names the header](../../develop/blocks.md#where-a-block-may-go), in the areas it names
-- **Side blocks:** a [navigation rail or sidebar](../navigation-rail/data.md) block goes in the header's text, not in an app bar, and shows at the side of the page
+- **Side blocks:** a [navigation rail or sidebar](../navigation-rail/data.md) block in the header's text shows at the side of the page. A sidebar block can also go in an app bar's left or right area, which sets the side it sits on. A rail block can't
 - **No limit:** an area takes any number of blocks, so the design is yours
 - **Any breakpoint:** you can hide any block, or a whole app bar, from any [breakpoint](data.md#breakpoints) up
 
@@ -109,7 +110,7 @@ Each app bar has its own `scrollBehavior`, so a notice can scroll away while the
 
 ## Where it's used
 
-- **Site:** app bars make up the header on every page. A [navigation sidebar](../navigation-rail/expanded.md#as-a-block) block in the header's `text` shows at the side of the page.
+- **Site:** app bars make up the header on every page. A [navigation sidebar](../navigation-rail/expanded.md#as-a-block) block in the header shows at the side of the page.
 - **Editor:** an app bar holds each screen's title and actions
 
 ## Example

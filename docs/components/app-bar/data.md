@@ -14,7 +14,7 @@ The header is a [global](../../develop/content-types.md#globals), and a site can
 | `@type` | Text | Yes | `WPHeader` |
 | `@id` | ID | Yes | A short ID from the editor, like `h4m7`. It's also the `id` column |
 | `name` | Text | Yes | The header's name in the list of headers, like `Main header` |
-| `text` | Text | No | The app bars, from top to bottom, each on a line of its own as `::block{#a2k9}`, like [a page's text](../../develop/data-model.md#page-text). A [navigation rail or sidebar](../navigation-rail/data.md) block can go here too, and shows at the side |
+| `text` | Text | No | The app bars, from top to bottom, each on a line of its own as `::block{#a2k9}`, like [a page's text](../../develop/data-model.md#page-text). A [navigation rail or sidebar](../navigation-rail/data.md) block can go here too, and shows at the side. A sidebar block can also go in an app bar's `leading` or `trailing`, which sets its side |
 | `readingProgress` | Boolean | No | `true` shows a thin bar at the header's lower edge that fills as the page scrolls. Without it, `false`. See [Scroll effects](../../styles/motion.md#scroll-effects) |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `text` and `readingProgress`. See [Breakpoints](#breakpoints) |
 
