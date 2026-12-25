@@ -130,14 +130,18 @@ function routerOf(env, repository) {
 
 /**
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
- * @param {import('../lib/gateway/storage.mjs').Reader} reader @param {'get' | 'list'} operation @param {object} [query]
+ * @param {import('../lib/gateway/storage.mjs').Reader} reader
+ * @returns {(operation: 'get' | 'list', query?: object) => Promise<import('../lib/gateway/storage.mjs').GatewayResult>}
  */
-export async function readForApp(env, ctx, reader, operation, query) {
-  const repository = env.GITHUB_PUBLISH_TOKEN ? batched(pageRepository(env, ctx)) : null;
-  const storage = routerOf(env, repository) ?? (databaseOf(env) ? openedOn(env).storage : null);
-  if (storage) return gatewayStorage(storage)[operation](reader, query);
-  const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
-  return { ok: false, error: { code: 'failed', message } };
+export function appReads(env, ctx, reader) {
+  let repository;
+  return async (operation, query) => {
+    repository ??= env.GITHUB_PUBLISH_TOKEN ? batched(pageRepository(env, ctx)) : null;
+    const storage = routerOf(env, repository) ?? (databaseOf(env) ? openedOn(env).storage : null);
+    if (storage) return gatewayStorage(storage)[operation](reader, query);
+    const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
+    return { ok: false, error: { code: 'failed', message } };
+  };
 }
 
 const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(value);
