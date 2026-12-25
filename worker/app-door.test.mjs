@@ -67,6 +67,7 @@ export const appWorkers = { probe, other: { fetch: async (request) => Response.j
 const HELPERS = ['mayEdit', 'waitUntil', 'mcp', 'notify'];
 let worker;
 let fallingBack;
+let github;
 
 async function built(storage) {
   const dir = mkdtempSync(join(tmpdir(), 'app-door-'));
@@ -102,6 +103,7 @@ async function built(storage) {
 before(async () => {
   worker = await built("{ content: 'd1' }");
   fallingBack = await built("{ content: 'd1', fallback: 'github' }");
+  github = await built("{ content: 'github' }");
 });
 
 const context = () => {
@@ -153,6 +155,32 @@ test('an app saves as itself, and nothing on an installation whose repository it
   assert.deepEqual(await save('probe', worker), ['ok', 'denied']);
   const revisions = await storage.history({ kind: 'account' }, 'Eventsaved');
   assert.deepEqual([revisions.length, revisions[0].savedBy], [1, 'app:probe']);
+});
+
+test('on a site without a database, an app’s save is one commit to the repository, and needs its token', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const commits = [];
+  let moved = false;
+  t.mock.method(globalThis, 'fetch', async (_url, { body }) => {
+    const { query, variables } = JSON.parse(body);
+    if (query.includes('createCommitOnBranch')) {
+      if (moved) return Response.json({ errors: [{ message: 'Expected branch to point to c1' }] });
+      commits.push(variables.input);
+      const file = { oid: 'b1', object: { isBinary: false } };
+      return Response.json({ data: { createCommitOnBranch: { commit: { oid: 'c2', tree: { oid: 't2' }, f0: file } } } });
+    }
+    const target = { oid: 'c1', tree: { oid: 't1' } };
+    return Response.json({ data: { repository: { ref: { target }, t0: { entries: [] } } } });
+  });
+  const save = async (env) => (await github.fetch(new Request('https://site.test/api/probe/save'), env, context())).json();
+  assert.deepEqual(await save({}), ['failed', 'denied']);
+  assert.deepEqual(await save({ GITHUB_PUBLISH_TOKEN: 'key' }), ['ok', 'denied']);
+  assert.deepEqual(
+    commits.map((commit) => [commit.message.headline, commit.fileChanges.additions.map((file) => file.path)]),
+    [['Save from the app probe', ['src/drafts/data/events/Eventsaved.json']]],
+  );
+  moved = true;
+  assert.deepEqual(await save({ GITHUB_PUBLISH_TOKEN: 'key' }), ['failed', 'denied']);
 });
 
 test('an app that crashes, answers nothing or is too slow gives an error that says nothing', async (t) => {
