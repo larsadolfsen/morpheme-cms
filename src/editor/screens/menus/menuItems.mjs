@@ -1,5 +1,3 @@
-import { movedList } from '../../../../theme/behaviors/sortable/moveItem.mjs';
-
 /**
  * The items of a menu as the Menu screen changes them. Every function answers a new list and leaves the given one as it was.
  *
@@ -44,20 +42,27 @@ export const addedAfter = (items, id, item) => changed(items, id, (list, index) 
 export const addedUnder = (items, id, item) =>
   changed(items, id, (list, index) => list.with(index, { ...list[index], hasPart: [...(list[index].hasPart ?? []), item] }));
 
-/** Moved one place up (-1) or down (1) among its siblings.
- * @param {MenuItem[]} items @param {string} id @param {number} by @returns {MenuItem[]} */
-export const moved = (items, id, by) => changed(items, id, (list, index) => movedList(list, index, index + by));
-
-/** Made the last sub-item of the sibling above it. @param {MenuItem[]} items @param {string} id @returns {MenuItem[]} */
-export function movedIn(items, id) {
+/** Moved, with its sub-items, under `parent` (null: the top level), before the sibling `before` (null: last).
+ * @param {MenuItem[]} items @param {{ id: string, parent: string | null, before: string | null }} move @returns {MenuItem[]} */
+export function movedTo(items, { id, parent, before }) {
   const place = placeOf(items, id);
-  if (!place || place.index === 0) return items;
-  return addedUnder(removed(items, id), place.list[place.index - 1]['@id'], place.list[place.index]);
+  if (!place) return items;
+  const put = (list) =>
+    list.toSpliced(before === null ? list.length : list.findIndex((item) => item['@id'] === before), 0, place.list[place.index]);
+  const rest = removed(items, id);
+  return parent === null
+    ? put(rest)
+    : changed(rest, parent, (list, index) => list.with(index, { ...list[index], hasPart: put(list[index].hasPart ?? []) }));
 }
 
-/** Moved out a level, right after the item it was under. @param {MenuItem[]} items @param {string} id @returns {MenuItem[]} */
-export function movedOut(items, id) {
-  const place = placeOf(items, id);
-  if (!place?.parent) return items;
-  return addedAfter(removed(items, id), place.parent['@id'], place.list[place.index]);
-}
+/** @param {MenuItem} item @returns {number} */
+const levelsUnder = (item) => (item.hasPart?.length ? 1 + Math.max(...item.hasPart.map(levelsUnder)) : 0);
+
+/** The rows the screen shows, top to bottom, as the pick up and move behavior reads them.
+ * @param {MenuItem[]} items @param {ReadonlySet<string>} folded @returns {{ id: string, depth: number, below: number }[]} */
+export const rowsOf = (items, folded, depth = 0) =>
+  items.flatMap((item) =>
+    folded.has(item['@id'])
+      ? [{ id: item['@id'], depth, below: levelsUnder(item) }]
+      : [{ id: item['@id'], depth, below: 0 }, ...rowsOf(item.hasPart ?? [], folded, depth + 1)],
+  );

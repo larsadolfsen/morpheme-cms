@@ -147,6 +147,9 @@ export const common = {
     newTab: 'Open in new tab',
     apply: 'Apply',
     subItemsOf: (name: string) => `Sub-items of ${name}`,
+    moved: (name: string, position: number, numberOfItems: number, level: number) =>
+      `${name} moved to ${position} of ${numberOfItems}, level ${level}`,
+    notMoved: (name: string) => `${name} not moved`,
     missingLabel: 'Give an item without a page a label.',
     missingAddress: 'Write an address.',
     missingPage: 'Choose a page.',
