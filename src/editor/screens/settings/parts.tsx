@@ -25,6 +25,7 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   if (id === 'company') return { label: parts.company, href: '#company', count: null };
   if (id === 'logo') return { label: parts.brand, href: '#company/logo', count: null };
   if (id === 'header') return { label: parts.header, href: '#global/header', count: null };
+  if (id === 'menu') return { label: parts.menu, href: '#global/menu', count: null };
   if (id === 'footer') return { label: parts.footer, href: '#global/footer', count: null };
   if (id === 'side-column') return { label: parts.sideColumn, href: '#global/side-column', count: null };
   if (id === 'colors') return { label: parts.styleColor, href: '#style/color', count: null };

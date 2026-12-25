@@ -56,6 +56,11 @@ const hasDatabase = () => database !== false;
 export const headerList = (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
   content('documents', { type: 'WPHeader', action, ...input });
 
+export type MenuEntry = { id: string; name: string; items: number; archived: boolean; usedOn: { type: string; name?: string }[] };
+
+export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
+  content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
+
 const isContent = (path: string) => isPageFilePath(path) || path === config.colors || path === FOOTER;
 
 const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);

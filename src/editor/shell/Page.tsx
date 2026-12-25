@@ -26,6 +26,8 @@ import { StyleIcons } from '../screens/style/StyleIcons';
 import { StylePage, type StyleKind } from '../../Tokens';
 import SideColumn from '../../SideColumn';
 import HeaderList from '../../HeaderList';
+import Menu from '../screens/menus/Menu';
+import Menus from '../screens/menus/Menus';
 import HeaderSettings from '../../HeaderSettings';
 import FooterSettings from '../../FooterSettings';
 import { themes } from '../data/store/themes';
@@ -116,6 +118,8 @@ export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) 
   if (route === 'global/side-column') return <SideColumn env={env} files={files} />;
   if (route === 'global/header') return <HeaderList env={env} files={files} />;
   if (route === 'global/header/file') return <HeaderSettings env={env} from={{ href: '#global/header', label: t.common.parts.header }} />;
+  if (route === 'global/menu') return <Menus env={env} />;
+  if (route.startsWith('global/menu/')) return <Menu key={route} id={route.slice('global/menu/'.length)} env={env} />;
   if (route === 'global/footer') return <FooterSettings env={env} />;
   const themeShown = route.startsWith('appearance/themes/') && themes.find((x) => x.id === route.slice('appearance/themes/'.length));
   if (themeShown) return <ThemePage key={themeShown.id} of={themeShown} env={env} files={files} />;
