@@ -32,7 +32,7 @@ test('a CSS file in the theme selects the theme checks, the theme tests, the bui
 
 test('a docs file selects almost nothing', () => {
   const p = plan(['docs/superpowers/plans/x.md']);
-  assert.deepEqual(ids(p), ['format', 'check:token-names', 'check:density']);
+  assert.deepEqual(ids(p), ['format', 'check:token-names', 'check:density', 'check:blocks']);
   for (const id of ['build', 'check:editor', 'screens', 'check:types', 'unit tests']) assert.ok(skipped(p).includes(id), id);
 });
 

@@ -15,9 +15,10 @@ import {
   SiteToolbar,
   SiteButton,
 } from '../../themeUi';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Example, Part } from '../../PartsShown';
 import { SearchBarButton } from '@theme/ui/Search';
+import navigationRail from '@theme/ui/navigationRail.script';
 import { Preview } from '../components/Preview';
 import { SupportingText } from '../../ui';
 import Button from '@theme/ui/Button';
@@ -121,6 +122,36 @@ function SearchViewExample({ kind }: { kind?: 'divided' }) {
   );
 }
 
+function AdaptiveRailExample() {
+  const root = useRef<HTMLDivElement>(null);
+  const id = useId();
+  useEffect(() => navigationRail(root.current!), []);
+  return (
+    <div ref={root}>
+      <SiteIconButton icon="menu" label={say.openRail} aria-controls={id} aria-expanded="false" data-navigation-rail-menu="" />
+      <SiteNavigationRail
+        id={id}
+        label={say.name}
+        menuLabel={say.menu}
+        modality="adaptive"
+        expandedBehavior="hide"
+        header={<SiteNavigationRailHeadline>{say.name}</SiteNavigationRailHeadline>}
+        levels={[
+          {
+            id: 'messages',
+            headline: say.levelHeadline,
+            backLabel: say.levelBack,
+            items: say.levelItems.map((label, i) => <SiteNavigationRailItem key={label} href="" label={label} newTab={i === 2} />),
+          },
+        ]}
+      >
+        <SiteNavigationRailItem href="" icon={icons[0]} label={say.destinations[0]} selected />
+        <SiteNavigationRailItem icon={icons[2]} label={say.destinations[2]} opens="messages" aria-label={say.levelOpens} />
+      </SiteNavigationRail>
+    </div>
+  );
+}
+
 export default function NavigationRestParts() {
   return (
     <>
@@ -216,6 +247,9 @@ export default function NavigationRestParts() {
             </div>
             <Example label={eg(9)} flat>
               <ModalRailExample />
+            </Example>
+            <Example label={eg(10)} flat>
+              <AdaptiveRailExample />
             </Example>
             <div className="mo-editor-nav-rail-frame">
               <Example label={eg(3)} flat>
