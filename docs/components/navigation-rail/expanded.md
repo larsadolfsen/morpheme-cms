@@ -23,7 +23,7 @@ The HTML of an expanded navigation rail:
 
 ## Modal
 
-On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens over the page from the side the block's `side` names, leading or trailing, since many sites open their menu from the trailing side. The menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
+On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens over the page from the side of its block, leading or trailing, since many sites open their menu from the trailing side. The menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
 
 - **Header:** a back arrow, the level's name, and a button at the end that closes the rail. The top level has no back arrow, and its name is the menu's
 - **Divider:** under the header
@@ -65,7 +65,7 @@ The expanded navigation rail is also a block, the navigation sidebar, which show
 - **Levels:** when the block shows a menu, it takes its levels from that menu. `nesting` can be `DrillDown` or `FoldOut`. `tabs` can be `Rail`, the tabs at the top of the block
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
 - **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. A sidebar you open there stays open, also on the next page, until you close it. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
-- **Side:** `side` is `Leading` or `Trailing`, and without it `Leading`. The sidebar's modal opens from that edge, its menu button sits on it, and the layout puts the block there. The value is Morpheme's choice, in the layout's leading and trailing, so it mirrors in right-to-left languages
+- **Side:** in an app bar's left or right area, the area sets the side, and the block has no side setting there. Anywhere else, `side` is `Leading` or `Trailing`, and without it `Leading`. The sidebar's modal opens from that edge, its menu button sits on it, and the layout puts the block there. The value is Morpheme's choice, in the layout's leading and trailing, so it mirrors in right-to-left languages
 - **Icons:** the sidebar has the rail's [menu button icons](overview.md#anatomy): `menu` on the button that opens it, and `menu_open` on the button that closes it
 - **Look:** the same markup and tokens as above
 

@@ -58,6 +58,8 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Title a component page in the singular when you add one of it, like "Card" or "Button", and in the plural when you always get more than one, like "Tabs" or "Steps".
 - Write the summary under the H1 as one plain line without a period, like "Cards show each entry of a list as a card, with its media, text, and actions".
 - Open an overview with three to five short takeaways, without periods, like "Three variants: elevated, filled, outlined".
+- Start with what the reader can do, not with how it works inside
+- Explain a technical word, like "contract" or "provider", in one short sentence the first time a page uses it
 - Speak to the reader as "you", in the present tense, and say why in a few words: "Each reads the same data, so the variant you choose depends on style alone."
 - Prefer labelled lists to long paragraphs: "- **Link:** a card with a `url` is an `a` element".
 - Leave the period off steps, takeaways and short list items. Full sentences in paragraphs keep their periods.
