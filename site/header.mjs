@@ -175,7 +175,7 @@ export function headerLayout(header, rows, drawn) {
         centerAlignment: bar.centerAlignment,
         containerColor: bar.containerColor,
         readingProgress: order === bars.length - 1 && state.readingProgress === true,
-        menu: source && { source, side: state.openFrom === 'Trailing' ? 'end' : 'start' },
+        menu: source && { source, side: state.openFrom === 'Right' ? 'end' : 'start' },
       };
     });
     return runs(states)

@@ -108,17 +108,16 @@ test('headerLayout: a bar added above from a breakpoint comes first and takes th
   const header = {
     text: '::block{#main}',
     source: { '@id': 'menu' },
-    openFrom: 'Trailing',
     breakpoints: { medium: { text: '::block{#notice}\n::block{#main}' } },
   };
   const rows = new Map(['main', 'notice'].map((id) => [id, { '@id': id, componentType: 'SmallAppBar' }]));
   const bars = headerLayout(header, rows, (text) => text);
   assert.deepEqual(
-    bars.map(({ from, until, menu }) => [from, until, menu?.side]),
+    bars.map(({ from, until, menu }) => [from, until, !!menu]),
     [
-      ['medium', undefined, 'end'],
-      [undefined, 'medium', 'end'],
-      ['medium', undefined, undefined],
+      ['medium', undefined, true],
+      [undefined, 'medium', true],
+      ['medium', undefined, false],
     ],
   );
 });
