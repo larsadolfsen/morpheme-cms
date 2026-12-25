@@ -1,0 +1,6 @@
+{
+  "id": "app-host-rows",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app's information now lists each address it may connect to, one per line, before and after you install it"
+}

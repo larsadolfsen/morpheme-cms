@@ -72,7 +72,16 @@ import { setBuildState } from '../data/save/buildState';
 import { buildFailedSnackbar } from '../../buildFailed';
 import { forgetRecent } from './paletteRecent';
 import { type Env, taken } from './App';
-import { storeConnected, readCatalog, readThemes, readIconPacks, readApp, readScreenshots, readThemeScreenshots } from '../../store';
+import {
+  storeConnected,
+  readCatalog,
+  readThemes,
+  readIconPacks,
+  readApp,
+  readHosts,
+  readScreenshots,
+  readThemeScreenshots,
+} from '../../store';
 import { loadNotFound, forgetNotFound } from './notFound';
 import { rememberEdit } from '../data/dashboard/startStorage';
 import { ask, Ask } from '../../ask';
@@ -365,6 +374,7 @@ export function Editor() {
       themes: readThemes,
       iconPacks: readIconPacks,
       files: readApp,
+      hosts: readHosts,
       screenshots: readScreenshots,
       themeScreenshots: readThemeScreenshots,
     },
