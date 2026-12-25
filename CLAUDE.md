@@ -78,7 +78,7 @@ Every decision follows the source for its area below. A deviation from a source 
 
 ## Working style
 
-- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents and no other sessions unless I ask.
+- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. A plan is one GitHub issue, and nobody builds it before I approve it. No other planning documents, and no other sessions unless I ask.
 - Do the simplest thing that works, run the relevant tests, open the PR.
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once I've confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and take the next task. End your turn only when nothing is left that you can do.
