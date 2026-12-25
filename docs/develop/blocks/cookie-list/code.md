@@ -6,12 +6,12 @@ The markup, classes, and tokens of the cookie list block, and how to use and ext
 
 | Name | Value |
 | :--- | :--- |
-| Markup, classes, and tokens | None of its own. The cookie policy on a page is drawn by the [Table](../table/code.md) block |
+| Markup, classes, and tokens | None of its own. The [Table](../table/code.md) component draws it |
 
 ## Use it in an app
 
-1. Read the block's `source`, `site:cookies`, for the list of cookies
-2. Draw each cookie with the component the block's `componentType` names, like the [data table](../../../components/table/code.md)
+1. Read the site's [cookie list](../../content-types.md#cookie-list) through the gateway's storage contract, or place the block and let it read the list itself
+2. Draw each cookie as a row of the [data table](../../../components/table/code.md), in the order of the categories, then by who sets it and its name
 3. Name the block for screen readers with the heading right above it, with `aria-labelledby`
 
 ## Use it in a theme
@@ -20,7 +20,7 @@ A theme never styles a block. It sets the tokens of the data table, listed on it
 
 ## Example
 
-An app places the cookie policy in a [template](../../apps.md#templates-from-an-app), in `templates/cookie-policy.json`:
+An app places the block in a [template](../../apps.md#templates-from-an-app), in `templates/cookie-policy.json`:
 
 ```json
 {
@@ -28,10 +28,9 @@ An app places the cookie policy in a [template](../../apps.md#templates-from-an-
   "text": "## Cookies\n\n::block{#b8c4}",
   "blocks": [
     {
-      "@type": "ItemList",
+      "@type": "WebPageElement",
       "@id": "b8c4",
-      "componentType": "DataTable",
-      "source": "site:cookies"
+      "componentType": "CookieList"
     }
   ]
 }
@@ -48,4 +47,4 @@ None.
 
 ## Open questions
 
-- Does the Cookie list block stay, now that a [Table](../table/overview.md) block with `source` set to `site:cookies` shows the policy?
+None.

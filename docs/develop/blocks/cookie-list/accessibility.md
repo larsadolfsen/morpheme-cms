@@ -4,12 +4,12 @@ What the cookie list block's markup and keys do for people who use a screen read
 
 ## Guarantees
 
-- **Policy on a page:** the Table block that shows it is a native `table`, named by the heading right above the block, with the cookie's name as each row's header. See the [Data table accessibility](../../../components/table/accessibility.md) tab
-- **Backend:** the block opens the list of cookies, which follows the backend's own rules
+- **On a page:** the list is a native `table`, named by the heading right above the block, with the cookie's name as each row's header. See the [Data table accessibility](../../../components/table/accessibility.md) tab
+- **Backend:** the block opens the cookie list, which follows the backend's own rules
 
 ## Keep it when you extend it
 
-1. Name the cookie policy with the heading right above its block, with `aria-labelledby`
+1. Name the cookie list with the heading right above its block, with `aria-labelledby`
 2. Keep what the [Data table accessibility](../../../components/table/accessibility.md) tab guarantees
 
 A page's text names the block with its heading, then places the block:
@@ -31,4 +31,4 @@ None.
 
 ## Open questions
 
-- Does the Cookie list block stay, now that a [Table](../table/overview.md) block with `source` set to `site:cookies` shows the policy?
+None.
