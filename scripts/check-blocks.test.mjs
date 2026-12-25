@@ -59,7 +59,7 @@ test("a site's own check refuses a block with a script, a control, a rule inside
   };
   const good = {
     'styles.css':
-      '.agenda { --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-tertiary); }\n.agenda .mo-list { margin: 0; }',
+      '.agenda { --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-tertiary); }\n.agenda .mo-list { --mo-gap: 0; width: 100%; }\n.agenda:has(.mo-list__item) { color: var(--mo-sys-color-primary); }\n.mo-list__item-content .agenda__date { color: var(--mo-sys-color-primary); }',
     'components/swatch/Swatch.tsx': 'export default () => <i onPointerDown={pick} />;',
     'blocks/agenda/View.tsx':
       "import List from '@theme/ui/List';\nimport { day } from '../format';\nimport Swatch from '../../components/swatch/Swatch';\nimport '../../styles.css';\nexport default () => <List><Swatch />{day}</List>;",
@@ -72,6 +72,7 @@ test("a site's own check refuses a block with a script, a control, a rule inside
   app('old', 7, { 'blocks/agenda/View.tsx': 'export default () => <button />;' });
   app('shop', 9, {
     'styles.css': '.stock .mo-list__item-content { color: var(--mo-sys-color-primary); }',
+    'broken.css': '.stock {',
     'blocks/stock/View.tsx': 'export default () => <button />;',
     'blocks/stock/script.ts': 'export {};',
     'blocks/agenda/View.tsx':
@@ -84,6 +85,7 @@ test("a site's own check refuses a block with a script, a control, a rule inside
     'src/apps/shop/blocks/agenda/View.tsx: imports @morphemecms/cms/src/standard/cards/view',
     'src/apps/shop/blocks/stock/View.tsx: <button>',
     'src/apps/shop/blocks/stock/script.ts: has a script',
+    'src/apps/shop/broken.css:1: Unclosed block.',
     'src/apps/shop/styles.css: .stock .mo-list__item-content',
   ]);
 });
