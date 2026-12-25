@@ -1,6 +1,6 @@
-import tuneIcon from '@material-symbols/svg-400/outlined/tune.svg?raw';
+import tuneIcon from 'virtual:icon/tune';
 import blockSettingsFile from '../../../icons/block-settings.svg?raw';
-import editIcon from '@material-symbols/svg-400/outlined/edit.svg?raw';
+import editIcon from 'virtual:icon/edit';
 
 export const settingsHereIcon: string = tuneIcon;
 export const editElsewhereIcon: string = editIcon;
