@@ -53,7 +53,7 @@ export default function NavigationSidebar({ view: { menu, side, entries } }: { v
           id: entry.id,
           headline: entry.name,
           href: entry.url,
-          backLabel: siteT.theme.backTo(parent?.name ?? name),
+          backLabel: siteT.common.backTo(parent?.name ?? name),
           items: entry.hasPart.map(item),
         }))}
         level={levels.findLast(({ entry }) => entry.within)?.entry.id}
