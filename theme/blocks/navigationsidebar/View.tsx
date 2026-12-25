@@ -48,7 +48,7 @@ export default function NavigationSidebar({ view: { name, side, nesting, opener,
     nesting === 'DrillDown' && entry.hasPart.length ? (
       <NavigationRailItem
         key={entry.id}
-        icon={entry.icon || 'help'}
+        icon={entry.icon}
         label={entry.name}
         selected={entry.within}
         trailing="keyboard_arrow_right"
@@ -60,7 +60,7 @@ export default function NavigationSidebar({ view: { name, side, nesting, opener,
       <NavigationRailItem
         key={entry.id}
         href={entry.url}
-        icon={entry.icon || 'help'}
+        icon={entry.icon}
         label={entry.name}
         selected={entry.selected}
         trailing={newTabIcon(entry)}

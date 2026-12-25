@@ -154,7 +154,7 @@ export function NavigationRailItem({
   ...rest
 }: {
   href?: string;
-  icon: IconRef;
+  icon?: IconRef;
   label: ReactNode;
   selected?: boolean;
   badge?: true | number;
@@ -163,10 +163,12 @@ export function NavigationRailItem({
 } & Record<string, unknown>) {
   const content = (
     <span className="mo-nav-rail__indicator">
-      <span className="mo-nav-rail__icon">
-        <Glyph icon={icon} size={24} />
-        {badge !== undefined && <Badge count={badge === true ? undefined : badge} className="mo-nav-rail__badge" />}
-      </span>
+      {icon && (
+        <span className="mo-nav-rail__icon">
+          <Glyph icon={icon} size={24} />
+          {badge !== undefined && <Badge count={badge === true ? undefined : badge} className="mo-nav-rail__badge" />}
+        </span>
+      )}
       <span className="mo-nav-rail__label">{label}</span>
       {trailingSupporting != null && trailingSupporting !== '' && (
         <span className="mo-nav-rail__trailing-supporting">{trailingSupporting}</span>
