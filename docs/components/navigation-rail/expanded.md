@@ -23,7 +23,7 @@ The HTML of an expanded navigation rail:
 
 ## Modal
 
-On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens over the page from the side the header's `openFrom` or the block's `side` names, left or right, since many sites open their menu from the right. The menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
+On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens over the page from the side the header's `openFrom` or the block's `side` names, leading or trailing, since many sites open their menu from the trailing side. The menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
 
 - **Header:** a back arrow, the level's name, and a button at the end that closes the rail. The top level has no back arrow, and its name is the menu's
 - **Divider:** under the header

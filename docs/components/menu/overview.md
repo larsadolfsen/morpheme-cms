@@ -23,6 +23,7 @@ A menu opens a short list of pages or actions next to the thing that opened it
 | Button | The button that opens and closes the menu |
 | Container | The surface that holds the items |
 | Item | A link or an action, with a label |
+| Leading icon | A menu item's `icon`, in a [tabs block](../../develop/blocks/tabs/overview.md)'s submenu with **Show icons** on |
 | Trailing icon | `open_in_new`, on a link that opens in a new tab |
 | Submenu | A menu inside an item |
 | Panel | A wide menu under a header link, with a column for each sub-page that has pages of its own. See [Nesting and tabs](../navigation-rail/overview.md#nesting-and-tabs) |

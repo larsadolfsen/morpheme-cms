@@ -45,7 +45,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the block's `entryMode`. A `static` block has its entries in `itemListElement`. A `dynamic` block gets them from `source`
 2. Choose the component from `componentType` and draw each entry as a tab link in a `nav`, with the [Tabs](../../../components/tabs/code.md) component's markup and `aria-current="page"` on the open page
-3. Draw each tab's `icon`, unless `showIcons` is `false`
+3. Draw the `icon` of each tab and submenu item, unless `showIcons` is `false`
 4. Let the row scroll sideways, and scroll the chosen tab into view
 5. Name the block for screen readers: a menu's `nav` by the menu's name, and any other with the heading right above it, with `aria-labelledby`
 6. For a menu item with `opensInNewTab`, add `target="_blank"`, `rel="noopener"`, and the `open_in_new` icon after the label

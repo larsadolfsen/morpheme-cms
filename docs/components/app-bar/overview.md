@@ -52,7 +52,7 @@ Each app bar in a header picks its own variant. You can start a header from a re
 - **In every theme:** a theme changes how the areas look, and keeps all three
 - **Center fills:** the center takes the space the sides don't use, so an app bar with only a center spans the whole bar
 - **Alignment:** `centerAlignment` puts the center's blocks to the left, in the center, or to the right. Centered means the middle of the page, not of the space between the sides. When a side is too wide for that, the center moves over instead of covering it
-- **Menu button:** made by the site, not a block. It sits in the first app bar, at the left or the right, as the header's [`openFrom`](data.md#header) says. It opens the menu the header's `source` names
+- **Menu button:** made by the site, not a block. It sits in the first app bar, at its leading or trailing end, as the header's [`openFrom`](data.md#header) says. It opens the menu the header's `source` names
 
 ## Blocks
 
