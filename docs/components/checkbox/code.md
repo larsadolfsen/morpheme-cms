@@ -126,7 +126,7 @@ To change the checkbox in your theme, set these tokens in its `styles/global.css
 
 ## Use a checkbox in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render an `input` of type `checkbox` inside its `label`, so a click on the text ticks it
 2. Add `mo-checkbox` to the `label`

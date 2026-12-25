@@ -38,7 +38,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a time picker in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `div` with `mo-time-input`, `role="group"`, and a name for an input time picker
 2. Give the hour, the minute, and AM or PM their own inputs, each with a name

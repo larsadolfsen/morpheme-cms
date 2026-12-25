@@ -1,6 +1,6 @@
 # Planned decisions
 
-Lars's decisions that aren't in the code or the docs yet, word for word, with their dates, then the open questions and the unfinished plans. Collected on 25 December 2026 from project memory and the plan files, and checked against `feature/0.20` by reading the code and docs. Nothing was run. "(not checked)" means it couldn't be settled whether the decision is already in.
+Lars's decisions that aren't in the code or the docs yet, word for word, with their dates, then the open questions. The plans are GitHub issues. Collected on 25 December 2026 from project memory and the plan files, and checked against `feature/0.20` by reading the code and docs. Nothing was run. "(not checked)" means it couldn't be settled whether the decision is already in.
 
 Venus theme decisions are left out except one: the theme isn't maintained for now.
 
@@ -36,7 +36,7 @@ Venus theme decisions are left out except one: the theme isn't maintained for no
 - 2026-12-25: "Everything should have an id"
   `data-model.md` covers what's in the database; the rule isn't fully in.
 - 2026-12-25: "Reinstalling an app brings back setting is okay, but it should be based on the app id"
-  Not in `docs/develop/apps.md`. The app ID plan isn't approved.
+  Not in `docs/develop/apps.md`. The plan is issue #2219.
 - 2026-12-25: "Inline Json in files storage, entries in databases. Correct"
   Blocks: inline JSON in file storage, own entries in databases, both with IDs. `data.md` doesn't say how a page file holds a block. The build is held (see open questions).
 - 2026-12-25: "We don't edit by hand. We edit in. The cms or with llm"
@@ -179,6 +179,7 @@ Venus theme decisions are left out except one: the theme isn't maintained for no
 - 2026-12-17: all the ideas from the Prismic comparison, plus a free self-run start, no seat or traffic pricing, and a proof-by-example figure. Most are in the docs; pricing and the figure aren't.
 - 2026-12-16: analytics and outside scripts are parked until the first part of the CMS is done. Lars wants full Google event coverage, explained plainly.
 - 2026-12-25: keep the Sanzo Wada colour list for later. No use decided; rights to the book not checked.
+- Looks an app adds to core blocks: a design idea, not approved, with no plan.
 
 ## How to work
 
@@ -216,88 +217,57 @@ Venus theme decisions are left out except one: the theme isn't maintained for no
 
 App IDs:
 
-1. Is the app ID plan approved? <https://claude.ai/artifact/QLt4jPMi3ZfZ456PLwwaLQ>
-2. For apps you write yourself, is the folder name the app's ID, as in the store? (recommended: yes)
-3. When an app is removed and installed again, do its saved keys and sign-ins come back too, within 30 days? (recommended: yes)
-4. May the parts of the plan in `morpheme-apps` and the store be done, although this project works only in `morpheme-cms`?
+1. For apps you write yourself, is the folder name the app's ID, as in the store? (recommended: yes)
+2. When an app is removed and installed again, do its saved keys and sign-ins come back too, within 30 days? (recommended: yes)
+3. May the parts of the plan in `morpheme-apps` and the store be done, although this project works only in `morpheme-cms`?
 
 Icons:
 
-5. Should a check stop icons drawn any other way than by the icon component?
+4. Should a check stop icons drawn any other way than by the icon component?
 
 Built work against the docs:
 
-6. Which of the remaining mismatches still need a plan? Changing the icon pack or theme without a build (this clashes with "Global needs full build"); the base theme's name; and the editor menu items to remove, which Lars should see first.
+5. Which of the remaining mismatches still need a plan? Changing the icon pack or theme without a build (this clashes with "Global needs full build"); the base theme's name; and the editor menu items to remove, which Lars should see first.
 
 Docs split:
 
-7. Split the app and data model docs as the plan lists? (recommended: yes)
-8. Fix the links in the `editor` and `docs` skills, the architect agent and `.claude/decisions.md` in the same pull request? (recommended: yes)
+6. Fix the links in the `editor` and `docs` skills, the architect agent and `.claude/decisions.md` in the same pull request? (recommended: yes)
 
 Pages and editor:
 
-9. "Should all blocks also be there own file anyway?" (Lars's question, 25 December; the page ID work is held for it)
-10. Is it OK that the page editor shows the page in a frame? Built that way in PR 2183.
-11. Do templates become one file each in git? (a proposal)
+7. "Should all blocks also be there own file anyway?" (Lars's question, 25 December; the page ID work is held for it)
+8. Is it OK that the page editor shows the page in a frame? Built that way in PR 2183.
+9. Do templates become one file each in git? (a proposal)
 
 Frontend:
 
-12. New and imported sites: what header do they get now that the header has no menu button of its own? (a) Tabs on every size (recommended), (b) a sidebar block.
-13. Back arrow on the frontend (not to be built yet): what does it do when the visitor came straight in, and which pages show it? Lars asked: "isn't there a difference between the back arrow in the browser and going back on the page?"
-14. Should the header block's names follow Material 3 too?
-15. The sidebar: now the rail is built, what else is needed and what should be kept?
-16. Should the old "file pages" be removed? Don't build the removal without an answer.
-17. Page colours: does "the first image" mean the page's own image, else the first in the text?
-18. May the "Later: credit" line leave `media.md`? Unsplash's API guidelines ask for a visible credit (not read in full).
-19. May the header's Style screen logo settings be removed, or should they work again?
+10. New and imported sites: what header do they get now that the header has no menu button of its own? (a) Tabs on every size (recommended), (b) a sidebar block.
+11. Back arrow on the frontend (not to be built yet): what does it do when the visitor came straight in, and which pages show it? Lars asked: "isn't there a difference between the back arrow in the browser and going back on the page?"
+12. Should the header block's names follow Material 3 too?
+13. The sidebar: now the rail is built, what else is needed and what should be kept?
+14. Should the old "file pages" be removed? Don't build the removal without an answer.
+15. Page colours: does "the first image" mean the page's own image, else the first in the text?
+16. May the "Later: credit" line leave `media.md`? Unsplash's API guidelines ask for a visible credit (not read in full).
+17. May the header's Style screen logo settings be removed, or should they work again?
 
 Themes, apps and store:
 
-20. Should themes also lose their own components and scripts, and may they still replace the phone menu? (recommended: themes keep only `theme.json`, styles, icons and templates)
-21. May outside store sellers ship block and component code? `apps.md` allows full code from first-party publishers only; `CLAUDE.md` says sellers sell blocks.
-22. Products and Testimonials pages: may "The app has no block of its own" change?
-23. Price cards and testimonials as apps: highlight, badge, included points, free price and the review row.
+18. Should themes also lose their own components and scripts, and may they still replace the phone menu? (recommended: themes keep only `theme.json`, styles, icons and templates)
+19. May outside store sellers ship block and component code? `apps.md` allows full code from first-party publishers only; `CLAUDE.md` says sellers sell blocks.
+20. Products and Testimonials pages: may "The app has no block of its own" change?
+21. Price cards and testimonials as apps: highlight, badge, included points, free price and the review row.
 
 Other:
 
-24. `CLAUDE.md` says "Morpheme keeps no per-provider code", but the database and GitHub providers are built in. Should the line change?
-25. May a site owner set a higher contrast for the whole frontend, and how are dark-mode brand colours handled?
-26. May the FAB menu on the Colors page be recorded as a departure from Material 3?
-27. Does your own sign-in move to the later release with roles?
-28. Does a dynamic block without an order show the newest first?
-29. What do a sound, a PDF or another file show in a Media block?
-30. Should a subtype such as `Restaurant` show its parent's facts now, or with the type catalog? (recommended: later)
-31. Should `docs/` say "frontend" instead of "site"?
-32. Removing `.claude/decisions.md`: it needs a plan and your yes, including where Promotion sits.
-33. May old remote branches be deleted, for example `claude/header-open-from` (pushed by mistake) and the `feature/architecture-*` scratch branches?
-34. The gallery page is its own later job: you see a sketch before it's built.
-35. WordPress import, change sets, automations, content checks and translations were suggestions only. Are they wanted?
-
-## Plans
-
-Project files named here are in this project's files, not in the repository. Download them before the project is closed.
-
-| Plan | What it does and what's left | Approved by Lars | Link |
-| :--- | :--- | :--- | :--- |
-| Built work against the docs | Make code and docs match. A first fix in saving is built but not merged; the other points are in `code-gaps.md` | Yes, 25 Dec ("1 yes") | `architecture/docs-match-jobs.md` |
-| Every app has its own ID | One ID per app, the same on every install. Not to be built | No | <https://claude.ai/artifact/QLt4jPMi3ZfZ456PLwwaLQ> |
-| Split the app and data docs | New `docs/apps/` and `docs/data/` folders, one subject per file; old files deleted and links rewritten. Nothing moved | No | `architecture/docs-split-plan.md` |
-| IDs in page files | Page and block IDs written into GitHub files. Unfinished on `claude/project-thread-nt5vfs`; don't merge it as it is | Held: first approval withdrawn, then "Correct" to inline JSON | <https://claude.ai/artifact/J9GD6cW7WcRbwMpUB1x5zL> |
-| Theme icons | Step 1: a theme names which icon replaces another (merged, PR 2203). Left: two unmerged branches, `claude/theme-icons-raw-files` and, on top of it, `claude/theme-icons-own-drawings`. Step 2, theme icon sets, needs its own plan | Yes, 25 Dec | No link |
-| Gateways, steps 1 to 5 | One gateway for everything outside. Step 3 pieces 4 and 5 and steps 4 and 5 are left | Yes | <https://claude.ai/artifact/TS68MeuqSR9zR7vBHnUdKR> (step 3: <https://claude.ai/artifact/KA46dvDrvQ15yfSq8KB8E6>) |
-| Database content and page building | Header, footer and menus from the database, pages built as HTML. Providers by others come after; a signed-in save on Cloudflare is untested | Yes, 24 Dec | <https://claude.ai/artifact/9vFoeuj1jPGDRCM1B917RM> |
-| App block names | Stored names for app blocks. Left: the built-in blocks' names, with the page editor | Yes, 24 Dec | `architecture/app-blocks-plan.md` |
-| Menus | Menus as documents and a Tabs block. Left: step 3 (the Menu block into Tabs, submenus, icons) and the rest of step 4 | Yes, 25 Dec | <https://claude.ai/artifact/Jn3UL5gCB6qVPuBniMFwCA> |
-| New page editor | Edit on the page itself. Piece 1 merged (PR 2183); pieces 2 to 8 and the Media block are left | Yes | <https://claude.ai/artifact/HC5sTjd85aakWea5SHXTBX> |
-| Block fix plan, 16 pieces | Blocks built from shared components. Pieces 1 to 4 merged; 5 to 16 left, the Image component after piece 7 | Yes, 25 Dec | <https://claude.ai/artifact/B5ikxzQzKTBt6ZrQGrS2Q5> |
-| Blocks, components and apps | Apps can add components. Step 1 (docs) merged; step 3 is left, steps 6 to 8 after 0.20 | Yes, 25 Dec | <https://claude.ai/artifact/PkmjPmo3En9r9JtgganAV2> |
-| Header | A header built from blocks. Left: piece 11, editing it in the page editor | Yes, 23 Dec | <https://claude.ai/artifact/E4piW37iGjNyNNM8oWfS7x> |
-| Sidebar and rail | Part of the menu plan. Left: fold-out levels, rail tabs and breakpoints | Yes | `architecture/docs-match-jobs.md` |
-| GitHub and database sites match | The same header, menus, footer and colors on both | Yes, 25 Dec | <https://claude.ai/artifact/AiHdPJQbVc4KRiL9tNmmRh> |
-| Cookie list in the database | The cookie list saved in the database. Three pull requests merged; follow-ups are open | Yes, 25 Dec | `architecture/cookie-list-database-plan.md` |
-| Backend migration | Shared layouts, screens, the check that keeps backend parts off the frontend, removing `src/ui.tsx` | Yes, 18 Dec | `migration/migration-plan.md` |
-| Color screens | Scheme list, scheme and edit pages | Sketch approved; not started in 0.20 | `colours/picker-sketch/build-plan.md` |
-| Theme defaults check | Merge or redo `feature/theme-provides` | Yes (the rule) | branch `feature/theme-provides` |
-| Text styles | Only Material 3 type styles. All 11 pieces merged; the locked-files approval on the pull request into `main` is left | Yes, 23 Dec | <https://claude.ai/artifact/DBrmfNmwmbF6nmbBTfjp4z> |
-| Remove `.claude/decisions.md` | A plan is still to be written | Planning agreed only | None |
-| Looks an app adds to core blocks | A design idea | No | None |
+22. `CLAUDE.md` says "Morpheme keeps no per-provider code", but the database and GitHub providers are built in. Should the line change?
+23. May a site owner set a higher contrast for the whole frontend, and how are dark-mode brand colours handled?
+24. May the FAB menu on the Colors page be recorded as a departure from Material 3?
+25. Does your own sign-in move to the later release with roles?
+26. Does a dynamic block without an order show the newest first?
+27. What do a sound, a PDF or another file show in a Media block?
+28. Should a subtype such as `Restaurant` show its parent's facts now, or with the type catalog? (recommended: later)
+29. Should `docs/` say "frontend" instead of "site"?
+30. Removing `.claude/decisions.md` (issue #2231): where does Promotion sit?
+31. May old remote branches be deleted, for example `claude/header-open-from` (pushed by mistake) and the `feature/architecture-*` scratch branches?
+32. The gallery page is its own later job: you see a sketch before it's built.
+33. WordPress import, change sets, automations, content checks and translations were suggestions only. Are they wanted?

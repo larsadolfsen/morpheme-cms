@@ -36,7 +36,7 @@ The rules are the same on every site and every host, so a theme or an app never 
 Each page carries a policy of its own in a `meta` element that comes first in its `head`, because it names the page's own scripts:
 
 - **Scripts by hash:** `script-src` lists the SHA-256 hash of each script the page has, and never `unsafe-inline` or `unsafe-eval`. A script that isn't in the build doesn't run
-- **Hosts from apps:** a host appears only when an installed app lists it in `csp`, or when the page uses a video from it. See [Roles](apps.md#roles)
+- **Hosts from apps:** a host appears only when an installed app lists it in `csp`, or when the page uses a video from it. See [Roles](../apps/permissions.md#roles)
 - **Closed by default:** `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, and `form-action` limited to the site and the hosts a form app lists
 - **Trusted Types:** `require-trusted-types-for 'script'`, so a script can't write a string into the page as HTML. Code that must write HTML does it through a policy that sanitizes
 - **Reports:** a violation goes to the Worker at `/api/csp-report`, which keeps the blocked address without its query string and shows it in the editor's site check. A change to the policy first runs report-only
@@ -46,7 +46,7 @@ Each page carries a policy of its own in a `meta` element that comes first in it
 - **Name:** a session cookie starts with `__Host-`, so only the exact site can set it
 - **Flags:** `HttpOnly`, `Secure`, and `SameSite=Strict` for the editor session, `Lax` only for the short sign-in step that has to come back from the provider
 - **Session:** only the Worker can read it, so the browser's scripts never hold the provider's token. See [The auth contract](../gateway/auth.md#the-auth-contract)
-- **Visitors:** a site sets no cookie of its own. An app that does lists it in `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks first
+- **Visitors:** a site sets no cookie of its own. An app that does lists it in `cookies`, and the [Cookie banner](../apps/preinstalled/cookie-banner.md) asks first
 
 ## Content from people
 
@@ -66,7 +66,7 @@ Text a person types is data, never code:
 ## Read more
 
 - [Gateway](../gateway/overview.md), for the one place where permissions, secrets, logging, and rate limits are enforced
-- [Apps](apps.md), for `csp`, `hosts`, `cookies`, and roles
+- [Apps](../apps/overview.md), for `csp`, `hosts`, `cookies`, and roles
 - [Media](media.md), for embeds that load on request
 - [Accessibility](../foundations/accessibility.md), the other guarantee a base theme keeps
 - [Performance](performance.md), for what the page loads and when

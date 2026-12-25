@@ -78,7 +78,7 @@ Every decision follows the source for its area below. A deviation from a source 
 
 ## Working style
 
-- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents and no other sessions unless I ask.
+- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. A plan is one GitHub issue, and nobody builds it before I approve it. No other planning documents, and no other sessions unless I ask.
 - Do the simplest thing that works, run the relevant tests, open the PR.
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once I've confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and take the next task. End your turn only when nothing is left that you can do.
@@ -105,7 +105,7 @@ Every decision follows the source for its area below. A deviation from a source 
 ## Pull requests
 
 - Add a changeset: `npx changeset` with one plain English sentence for site owners, always `patch`, or `npx changeset --empty` when nothing changes for them.
-- One pull request per component or task. Don't bundle extra changes: a cleanup you notice becomes a gap line in `.claude/code-gaps.md`. A security weakness that isn't fixed never goes there, or in a pull request, commit or comment, because the repository is public: tell me in the chat.
+- One pull request per component or task. Don't bundle extra changes: a problem you notice outside the task becomes a GitHub issue only if it could lose content or break a site. Leave the rest for the final check. A security weakness that isn't fixed never goes in an issue, pull request, commit or comment, because the repository is public: tell me in the chat.
 - If you change data, components, themes, apps or the CLI, update the morpheme.dev page in the same pull request. Component test pages go only in the demo build, in the pull request that changes the component; the starter gets none.
 - The description follows `.github/pull_request_template.md`: the headings **What changed**, **Why**, **How to test** (numbered steps on the Preview), **Not tested** and **Docs rules**, and the ticked checklist.
 - Before you merge a code pull request, run `/code-review` and `/simplify` on it, and `/security-review` when it touches sign-in, saving, uploads, apps or the gateway, and fix what they find. File-split pull requests stay pure moves: no optimisation until all splits are done.

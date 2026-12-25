@@ -8,7 +8,7 @@ The markup, classes, and tokens of the tabs block, and how to use and extend it 
 | :--- | :--- |
 | Block row | An `ItemList` with its `componentType` |
 | Markup, classes, and tokens | The [Tabs](../../../components/tabs/code.md) component's, and the [Menu](../../../components/menu/code.md) component's for submenus |
-| Blocks folder | `blocks/<type>/` of an app. See [What an app adds](../../apps.md#what-an-app-adds) |
+| Blocks folder | `blocks/<type>/` of an app. See [What an app adds](../../../apps/overview.md#what-an-app-adds) |
 
 ## Markup
 
@@ -41,7 +41,7 @@ The tabs of a menu are links in a `nav` named by the menu. A submenu is a button
 
 ## Use it in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../../apps/overview.md#what-an-app-adds).
 
 1. Read the block's `entryMode`. A `static` block has its entries in `itemListElement`. A `dynamic` block gets them from `source`
 2. Choose the component from `componentType` and draw each entry as a tab link in a `nav`, with the [Tabs](../../../components/tabs/code.md) component's markup and `aria-current="page"` on the open page
@@ -62,7 +62,7 @@ A theme never styles a block. It sets the tokens of the components the block use
 
 ## Example
 
-An app places this block in a [template](../../apps.md#templates-from-an-app), in `templates/tabs.json`, so a writer can insert it with its text already in place:
+An app places this block in a [template](../../../apps/templates.md), in `templates/tabs.json`, so a writer can insert it with its text already in place:
 
 ```json
 {

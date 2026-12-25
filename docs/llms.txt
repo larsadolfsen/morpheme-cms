@@ -78,7 +78,6 @@
 - [Layers](develop/layers.md): A site is built in layers: a theme changes tokens, components and behaviors read them, blocks are built from those, and editors, themes, and apps place the blocks
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content
 - [Backups](develop/backups.md): The CMS makes and restores backups only through the gateway's backup contract, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
-- [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS, and an app can declare an email sender, a media provider, a database or a backup destination, which the gateway connects to the outside
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
 - [Naming conventions](develop/naming.md): Every name in Morpheme follows one source: Material 3 for components, classes and tokens, schema.org for data, and Morpheme's own terms for what neither has
 - [Data model](develop/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
@@ -136,12 +135,21 @@
 
 ## Apps
 
-- [Blog](apps/blog.md): The Blog app adds posts, the blog page, the post layout, and the feed, and every new site has it installed, though you can remove it
-- [Redirects](apps/redirects.md): The Redirects app shows a site's old addresses and where they lead, and every new site has it installed, though you can remove it
-- [Link checker](apps/link-checker.md): The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed, though you can remove it
-- [Cookie banner](apps/cookie-banner.md): The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed, though you can remove it
-- [Products](apps/products.md): The Products app adds products and services, each with a page of its own, and any block can show them as cards, a list, or a table
-- [Testimonials](apps/testimonials.md): The Testimonials app adds customer quotes as reviews, and any block can show them as cards or a list
+- [Apps](apps/overview.md): An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS, and an app can declare an email sender, a media provider, a database or a backup destination, which the gateway connects to the outside
+- [Install an app](apps/install.md): You install an app from the Appstore or write it in your site's code, and you can remove it and bring it back
+- [app.json](apps/app-json.md): Every app has an `app.json` that says what it is, what it needs, and what it may do
+- [Permissions and roles](apps/permissions.md): Your app lists what it uses of the site, and the gateway refuses everything else
+- [Content types from apps](apps/content-types.md): Your app adds a type of content, like events or recipes, and each item can have its own page
+- [Components and styles from an app](apps/components.md): Your app's blocks use Morpheme's components, its own, and the theme's design tokens
+- [Templates from an app](apps/templates.md): Your app adds templates, blocks saved to reuse, like opening hours or a call to action
+- [Side sheets from an app](apps/side-sheets.md): Your app opens a side sheet of its own, like a shop's cart
+- [Widgets from an app](apps/widgets.md): Your app adds widgets to the editor's start screen
+- [Blog](apps/preinstalled/blog.md): The Blog app adds posts, the blog page, the post layout, and the feed, and every new site has it installed, though you can remove it
+- [Redirects](apps/preinstalled/redirects.md): The Redirects app shows a site's old addresses and where they lead, and every new site has it installed, though you can remove it
+- [Link checker](apps/preinstalled/link-checker.md): The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed, though you can remove it
+- [Cookie banner](apps/preinstalled/cookie-banner.md): The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed, though you can remove it
+- [Products](apps/preinstalled/products.md): The Products app adds products and services, each with a page of its own, and any block can show them as cards, a list, or a table
+- [Testimonials](apps/preinstalled/testimonials.md): The Testimonials app adds customer quotes as reviews, and any block can show them as cards or a list
 
 ## Components
 

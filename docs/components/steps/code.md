@@ -63,7 +63,7 @@ Steps have no tokens of their own. If you make a theme, fill the tokens of the p
 
 ## Use a steps in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the block's entries in order. Each step's number is its `position`. See [Data](data.md)
 2. Render an `ol` with `mo-block-steps`

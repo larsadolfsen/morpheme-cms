@@ -33,7 +33,7 @@ To change the divider in your theme, set these tokens in its `styles/global.css`
 
 ## Use a divider in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read `divider` on the entry. See [Data](data.md)
 2. When it is `true`, render an `hr` element with `mo-divider` above the entry's buttons

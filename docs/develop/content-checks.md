@@ -34,7 +34,7 @@ A check's answer for a site, as the MCP server's `check_content` returns it:
 | `missingFocusKeyword` | A page or post whose `focusKeyword` isn't in its title and first paragraph. See [Tags and SEO words](content-types.md#tags-and-seo-words) | The page's row |
 | `missingTranslation` | A page that has no translation in one of the site's languages. See [Languages](languages.md) | The site's `inLanguage` |
 | `outdatedTranslation` | A translation older than its original | `dateModified` of both |
-| `brokenLink` | A link in a page's text or blocks that leads nowhere | The [Link checker](../apps/link-checker.md) app |
+| `brokenLink` | A link in a page's text or blocks that leads nowhere | The [Link checker](../apps/preinstalled/link-checker.md) app |
 
 - **Core checks:** the first five are the CMS's own and read only the site's rows, so they run on any site with no app
 - **Broken links:** need an app with the job `link-checker`. Without one, `check_content` leaves `brokenLink` out and says so
@@ -57,12 +57,12 @@ A check's answer for a site, as the MCP server's `check_content` returns it:
 
 ## Add a check
 
-An app with the job `link-checker` fills in `brokenLink`. See [Link checker](../apps/link-checker.md). Whether other apps can add checks of their own isn't decided yet.
+An app with the job `link-checker` fills in `brokenLink`. See [Link checker](../apps/preinstalled/link-checker.md). Whether other apps can add checks of their own isn't decided yet.
 
 ## Read more
 
 - [Build with AI](../get-started/build-with-ai.md), for the MCP server and its tools
-- [Link checker](../apps/link-checker.md), for broken links
+- [Link checker](../apps/preinstalled/link-checker.md), for broken links
 - [Languages](languages.md), for translations
 - [Media](media.md), for alt text
 - [Content types](content-types.md), for descriptions and SEO words

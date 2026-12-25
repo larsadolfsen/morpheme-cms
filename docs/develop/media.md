@@ -100,8 +100,8 @@ A video that lives on YouTube or Vimeo has an `embedUrl` and no `contentUrl`, an
 - **Privacy:** YouTube plays from its no-cookie player and Vimeo with tracking off, and neither is contacted before the visitor presses play
 - **Without JavaScript:** the thumbnail is a link to the video's own page
 - **No thumbnail:** the site takes the service's own still image
-- **Map:** a `Place` shows its `address` and a button to `hasMap`, which opens the map on the service's own page. A map drawn on the page needs an outside service, so it's a [connector app](apps.md#roles), and the Appstore offers one
-- **Privacy:** an embed that sets cookies is listed in the app's `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks before it loads
+- **Map:** a `Place` shows its `address` and a button to `hasMap`, which opens the map on the service's own page. A map drawn on the page needs an outside service, so it's a [connector app](../apps/permissions.md#roles), and the Appstore offers one
+- **Privacy:** an embed that sets cookies is listed in the app's `cookies`, and the [Cookie banner](../apps/preinstalled/cookie-banner.md) asks before it loads
 
 A YouTube video, as an entry's `item`:
 

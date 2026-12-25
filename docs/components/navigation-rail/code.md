@@ -32,7 +32,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a navigation rail in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the menu that the block's `source` names, and the settings [where it's placed](data.md#where-a-menu-is-placed)
 2. Render a `nav` with `mo-nav-rail` and `mo-nav-rail--collapsed` or `mo-nav-rail--expanded`, named by the menu's `name`

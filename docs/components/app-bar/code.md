@@ -60,7 +60,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use the app bar in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the page's [header](data.md#which-header-a-page-shows), the app bars its `text` places, and their blocks
 2. Render one `header` element, and in it an element with `mo-app-bar` and the variant class for each app bar

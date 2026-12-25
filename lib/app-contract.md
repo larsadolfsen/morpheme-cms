@@ -366,7 +366,7 @@ An app written to an older contract keeps its global CSS. `npm run check:app-css
 
 **What the check refuses** (`check:content`, from an app written to 8; one line with the file and line, shown on the app's page):
 
-- a rule on `:root`, `html` or `body` (style the app's own elements; a CMS token is overridden on the block's outer element, `docs/develop/apps.md`, "Override a token for a block");
+- a rule on `:root`, `html` or `body` (style the app's own elements; a CMS token is overridden on the block's outer element, `docs/apps/components.md`, "Override a token for a block");
 - a private custom property set or read from code (`style` objects, `setProperty`, `getPropertyValue`, a `var(--mo-…)` string in `View.tsx` or `script.ts`), because the build renames CSS only;
 - an attribute selector on `data-mo-app`;
 - a color, type, shape, spacing, elevation or motion value of the app's own, in any `.css` file or `.astro` `<style>` block: take it from a `--mo-` token. A `var()` fallback counts, and so does a value in a custom property that one of these properties reads. Layout stays the app's own: `0`, `auto`, percentages, `fr`, aspect ratios, widths, heights and positions, as do border and outline widths, `transparent`, `currentColor`, system colors, `inherit` and `linear`. A token override follows the same rule by what the token sets, so a column count or a width token takes the app's own number;

@@ -17,7 +17,7 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  *   "Storage providers"): `content` is `'d1'`, `'sqlite'` or `'github'` (or a storage app's id), and `fallback` is `'github'` or
  *   nothing. A site with two database providers, or none named, fails its check.
  * @property {{ provider: string; pages?: 'cached' }} [deploy] Which host makes a change to the site's content show
- *   (docs/develop/apps.md, "The deploy contract"), like `{ provider: 'cloudflare', pages: 'cached' }`. A site whose content is in
+ *   (docs/gateway/deploy.md, "The deploy contract"), like `{ provider: 'cloudflare', pages: 'cached' }`. A site whose content is in
  *   a database names it, or fails its check.
  */
 

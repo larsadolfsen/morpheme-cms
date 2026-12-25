@@ -25,7 +25,7 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 
 ## Use the banner in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the `notice` global. See [Data](data.md)
 2. Skip the banner when `expires` is in the past, so it is not written to the page

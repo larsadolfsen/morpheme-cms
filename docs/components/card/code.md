@@ -90,7 +90,7 @@ A card with a `text` is a link to the entry's `url`, so it works without JavaScr
 
 ## Use a card in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes, and its CSS is scoped to its own blocks. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes, and its CSS is scoped to its own blocks. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Save a block with a card `componentType`, or let the site read one from a content type with `source`. See [Data](data.md)
 2. Render each entry with the card's classes, as in the markup above. Render an entry with a `text` as a link to its `url`, with the detail view's dialog after the list
@@ -195,7 +195,7 @@ The build adds `:where([data-mo-app="a4k9"])` before the selector, so the rule r
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Apps](../../develop/apps.md), for what an app adds and how its code runs
+- [Apps](../../apps/overview.md), for what an app adds and how its code runs
 - [Themes](../../develop/themes.md), for how a theme sets tokens
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/cards/specs) of cards in Material 3
