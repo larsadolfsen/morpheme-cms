@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { sample } from './texts';
 import { t } from '../../../i18n';
+import { announce } from '../../../../lib/announce';
 import List, { ListItem } from '@theme/ui/List';
 import IconButton from '@theme/ui/IconButton';
 import { useSortable } from '@theme/behaviors/sortable/useSortable';
@@ -32,7 +33,8 @@ export function SortableSample() {
   const sort = useSortable({
     levels: Infinity,
     onMove: (move) => setTree((now) => moved(now, move)),
-    say: ({ id, position, count, level, cancelled }) => (cancelled ? sample.notMoved(id) : sample.moved(id, position, count, level)),
+    say: ({ id, position, count, level, cancelled }) =>
+      announce(cancelled ? sample.notMoved(id) : sample.moved(id, position, count, level)),
   });
   const rows = (list: Node[], depth: number) =>
     list.map((node) => (

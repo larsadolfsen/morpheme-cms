@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { announce } from '@morphemecms/cms/lib/announce';
 import { HOLD, canPress, edgeScroll, movedAway } from '../long-press/longPressRules.mjs';
 import { dragSteps } from './blockDrag.mjs';
 import { blockOf, moveInfo, placeAt, placeOf, type SortMove, type SortRow } from './moveTree.mjs';
@@ -14,7 +13,7 @@ export type SortInfo = { id: string; position: number; count: number; level: num
 export type SortOptions = {
   levels?: number;
   onMove: (move: SortMove) => void;
-  say: (info: SortInfo) => string;
+  say: (info: SortInfo) => void;
 };
 
 type Press = { id: string; pointer: number; x: number; y: number; timer?: ReturnType<typeof setTimeout> };
@@ -215,7 +214,7 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     const was = placeOf(rows, id)!;
     const moved = !cancelled && (to.parent !== was.parent || to.before !== was.before);
     if (moved) options.current.onMove({ id, parent: to.parent, before: to.before });
-    if (moved || cancelled) announce(options.current.say({ ...moveInfo(rows, moved ? to : was), cancelled }));
+    if (moved || cancelled) options.current.say({ ...moveInfo(rows, moved ? to : was), cancelled });
     settle(id, from);
   };
 

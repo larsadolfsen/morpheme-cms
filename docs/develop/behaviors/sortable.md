@@ -9,12 +9,12 @@ import List, { ListItem } from '@theme/ui/List';
 import IconButton from '@theme/ui/IconButton';
 import { useSortable } from '@theme/behaviors/sortable/useSortable';
 
-function Items({ items, onMove }) {
+function Items({ items, onMove, announce }) {
   const sort = useSortable({
     levels: 2,
     onMove,
     say: ({ id, position, count, level, cancelled }) =>
-      cancelled ? `${id} not moved` : `${id} moved to ${position} of ${count}, level ${level}`,
+      announce(cancelled ? `${id} not moved` : `${id} moved to ${position} of ${count}, level ${level}`),
   });
   const rows = (list, depth) =>
     list.map((item) => (
@@ -73,7 +73,7 @@ The behavior stores nothing. The list owns its order and its levels, and the beh
 | :--- | :--- | :--- | :--- |
 | `levels` | `number` | no | The deepest level of sub-items. `0`, the default, turns the sideways drag off. `Infinity` sets no limit |
 | `onMove` | `(move: { id, parent, before }) => void` | yes | Put the row `id`, with its sub-items, under `parent` (`null` is the top level), before the sibling `before` (`null` is last) |
-| `say` | `(info: { id, position, count, level, cancelled }) => string` | yes | The text a screen reader hears after a move or a cancel. `position` and `level` count from 1 |
+| `say` | `(info: { id, position, count, level, cancelled }) => void` | yes | Announce the new place after a move, or the old one after a cancel, to a screen reader, for example in a polite live region. `position` and `level` count from 1 |
 
 It returns:
 
@@ -107,7 +107,7 @@ The dragged look comes from the component's own tokens, never from the behavior.
 
 - Keep another way: a part that drags must offer the same moves as buttons or menu items, including in and out where the list has levels. Material 3 asks for a single-pointer alternative for every drag
 - A menu that moves a row must not cover the row
-- The behavior announces the new place after a drop, and the old one after a cancel
+- Announce the new place in `say`: the behavior calls it after every drop that moved a row and after every cancel
 - The handle is a button with a label that names the row, like "Drag Intro to move it"
 
 ## Read more
