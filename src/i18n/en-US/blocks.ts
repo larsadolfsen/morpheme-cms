@@ -196,6 +196,16 @@ export const blocks = {
     large: 'Large and up',
     extraLarge: 'Extra-large',
   },
+  navigationSidebar: {
+    label: 'Sidebar',
+    hint: 'Show a menu in a sidebar.',
+    menu: 'Menu',
+    main: 'Main menu',
+    mobile: 'Mobile menu',
+    side: 'Side',
+    leading: 'Left',
+    trailing: 'Right',
+  },
   steps: {
     label: 'Steps',
     hint: 'Show the steps in order.',

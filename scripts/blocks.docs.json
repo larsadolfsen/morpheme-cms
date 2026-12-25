@@ -2341,6 +2341,7 @@
     "docs/components/form/data.md: valueOptions",
     "docs/components/form/data.md: valueRequired",
     "docs/components/list/data.md: supportingTextLines",
+    "docs/components/navigation-rail/data.md: nesting",
     "docs/components/radio-button/data.md: valueName",
     "docs/components/radio-button/data.md: valueOptions",
     "docs/develop/blocks/cards/data.md: cardMedia",

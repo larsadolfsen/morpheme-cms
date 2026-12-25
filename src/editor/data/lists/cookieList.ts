@@ -8,7 +8,7 @@ export type CookieEntry = {
   name: string;
   provider: string;
   purpose: string;
-  lasts?: string;
+  duration?: string;
   category: CookieCategory;
   app?: string;
   new?: boolean;
@@ -45,7 +45,7 @@ export function cookieChanges(app: string, cookies: AppCookie[] | null, files: R
       name: c.name!,
       provider: c.provider ?? '',
       purpose: c.purpose,
-      ...(c.lasts ? { lasts: c.lasts } : {}),
+      ...(c.duration ? { duration: c.duration } : {}),
       category: categoryOf(c),
       app,
     };

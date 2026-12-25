@@ -116,7 +116,7 @@ export function siteOf(
         name: text(c.name),
         provider: text(c.provider),
         purpose: text(c.purpose) || undefined,
-        lasts: text(c.lasts) || undefined,
+        duration: text(c.duration) || undefined,
         category: categoryOf(c),
       })),
     buttons: { booking: { text: text(booking.book) }, phone: { text: text(booking.call), after: text(contact.phone) } },
