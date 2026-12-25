@@ -102,6 +102,7 @@ export async function siteShell(addresses: string | string[], has: string): Prom
     const doc = await sitePage(address);
     if (!doc.querySelector(has)) continue;
     doc.querySelectorAll('script').forEach((s) => s.remove());
+    doc.querySelectorAll('img').forEach((img) => img.toggleAttribute('data-built', true));
     const base = doc.createElement('base');
     base.href = new URL(address, location.href).href;
     base.target = '_blank';
@@ -111,9 +112,9 @@ export async function siteShell(addresses: string | string[], has: string): Prom
   throw new Error(t.preview.notHere);
 }
 
-export async function documentHtml(doc: Document, built = new Set<Element>()): Promise<string> {
+export async function documentHtml(doc: Document): Promise<string> {
   doc.querySelectorAll('img').forEach((img) => {
-    if (built.has(img) || img.closest('.mo-image-frame')) return;
+    if (img.closest('[data-built], .mo-image-frame')) return;
     const outer = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
     const box = doc.createElement('span');
     box.className = frameOf({ sized: false })?.className ?? 'mo-image-frame';
@@ -131,7 +132,6 @@ export async function documentHtml(doc: Document, built = new Set<Element>()): P
 
 export async function pageDocument(draft: PageDraft): Promise<string> {
   const doc = await siteShell(draft.shell, '[data-editor="text"]');
-  const built = new Set<Element>(doc.querySelectorAll('img'));
 
   const heading = doc.querySelector('[data-editor="heading"]');
   if (heading && draft.headingHtml) heading.innerHTML = draft.headingHtml;
@@ -197,7 +197,7 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
     setH1Panel(doc, h1Settings, runs(intro));
     text.innerHTML = runs(below);
   }
-  return documentHtml(doc, built);
+  return documentHtml(doc);
 }
 
 export const PREVIEW_WIDTH: Record<Breakpoint, number> = { ...BREAKPOINTS, compact: 390 };

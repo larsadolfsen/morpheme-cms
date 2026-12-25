@@ -1,10 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { config, standardPaths } from '@site/editor';
+import { config, standardPages, standardPaths } from '@site/editor';
 import { bodyOf, frontOf } from '../../../lib/storage/markdownExport.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
 import { t } from '../../i18n';
 import { libraryAltOf } from '../../imageAlt.mjs';
-import { pageDocument, siteShell } from '../../pagePreview';
+import { documentHtml, pageDocument, siteShell } from '../../pagePreview';
 import { pageH1 } from '../../sections.mjs';
 import { SiteIconButton, SiteToolbar } from '../../themeUi';
 import { EmptyNote } from '../../ui';
@@ -29,9 +29,8 @@ const onResize = (changed: () => void) => {
 
 async function frontendHtml(page: Record<string, any>, { rows = [], status, shells = [] }: OpenedPage, env: Env) {
   const paths = standardPaths(env.files.find((f) => f.path === config.standardPages)?.text);
-  const shownAt = (url: string) => (url === paths.front ? '/' : url === paths.blog ? '/blog/' : url);
-  const addresses = shells.map(shownAt);
-  if (status === 'published') return `<!doctype html>\n${(await siteShell(addresses, 'body')).documentElement.outerHTML}`;
+  const addresses = shells.map((url) => standardPages.find((p) => paths[p.key] === url)?.at ?? url);
+  if (status === 'published') return documentHtml(await siteShell(addresses, 'body'));
   const byId = new Map(rows.map((row) => [row['@id'], row]));
   const { image, imageAlt, imageDecorative } = frontOf(page, byId, { slug: '' });
   const body = bodyOf(page, byId);
