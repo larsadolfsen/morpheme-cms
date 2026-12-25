@@ -15,6 +15,7 @@ import { FOOTER } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
+import { GitHubError } from './files.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
@@ -102,7 +103,6 @@ async function fillDatabase({ storage, gateway }) {
   }
 }
 
-/** The site's repository as the editor's GitHub session reads and writes it; nothing for a request without one (the demo). */
 function repositoryOf(request, env, ctx) {
   const token = sessionToken(request);
   return token ? pageRepository(env, ctx, token) : null;
@@ -154,12 +154,15 @@ export async function handleContent(
   await setUpContent(env);
   const options = writer ? { writer } : undefined;
   if (!gateway) {
-    if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
-    if (route === 'documents' && repository)
-      return await repositoryDocuments(await request.json().catch(() => ({})), repository, options).catch((e) => {
-        if (e instanceof PageFileError) return failure(e);
-        throw e;
-      });
+    try {
+      if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
+      if (route === 'documents' && repository)
+        return await repositoryDocuments(await request.json().catch(() => ({})), repository, options);
+    } catch (e) {
+      if (e instanceof PageFileError) return failure(e);
+      if (e instanceof GitHubError) return json({ error: e.message || undefined, status: e.status }, e.status === 401 ? 401 : 502);
+      throw e;
+    }
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
   const pages = pageFiles(gateway, options);
