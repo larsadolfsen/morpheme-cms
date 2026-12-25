@@ -4,7 +4,7 @@ import IconButton from '@theme/ui/IconButton';
 import List, { ListItem } from '@theme/ui/List';
 import { Menu as ActionMenu, MenuGroup, MenuItem as Action } from '@theme/ui/Menu';
 import Tooltip from '@theme/ui/Tooltip';
-import { moveInfo, placeOf as rowPlaceOf, stepMove, type SortMove } from '@theme/behaviors/sortable/moveTree.mjs';
+import { moveInfo, stepMove, type SortMove } from '@theme/behaviors/sortable/moveTree.mjs';
 import { useSortable, type SortInfo } from '@theme/behaviors/sortable/useSortable';
 import { announce } from '../../../../lib/announce';
 import { ask } from '../../../ask';
@@ -150,8 +150,7 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
     const to = chosen && stepMove(rows, chosen['@id'], how, Infinity);
     const run = () => {
       setActions(null);
-      const shown = move(to!);
-      announceMove({ ...moveInfo(shown, rowPlaceOf(shown, to!.id)!), cancelled: false });
+      announceMove({ ...moveInfo(move(to!), to!), cancelled: false });
     };
     return (
       <Action icon={icon} disabled={!to} onClick={run}>

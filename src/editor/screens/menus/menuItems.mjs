@@ -52,7 +52,7 @@ export function movedTo(items, { id, parent, before }) {
   const rest = removed(items, id);
   return parent === null
     ? put(rest)
-    : changed(rest, parent, (list, index) => list.with(index, without(list[index], put(list[index].hasPart ?? []))));
+    : changed(rest, parent, (list, index) => list.with(index, { ...list[index], hasPart: put(list[index].hasPart ?? []) }));
 }
 
 /** @param {MenuItem} item @returns {number} */
