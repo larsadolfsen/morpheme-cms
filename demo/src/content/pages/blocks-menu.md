@@ -27,7 +27,7 @@ The mobile menu. When the tabs don't fit, the row scrolls sideways.
 
 ## Sidebar
 
-The main menu in a sidebar. Its button opens it over the page.
+The main menu in a sidebar. Its button opens it over the page on a narrow window, and beside the page on a wide one, where it stays open. A page with sub-pages opens its own level.
 
 <div data-block="navigationsidebar" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;NavigationSidebar&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;}"></div>
 
