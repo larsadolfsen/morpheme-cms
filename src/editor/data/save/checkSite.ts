@@ -25,6 +25,7 @@ import { colorPairs as shownPairs, writtenApps, writtenBlockParts, writtenCollec
 import { splitBlocks } from '../../../../lib/blocks.mjs';
 import { ownListProblems } from '../../../../lib/ownList.mjs';
 import { isRecordPath, recordProblems } from '../../../fileRecords.mjs';
+import { HEADERS, SITE } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
 import { flatten, readAll, REDIRECT_FILES, type AllRedirects } from '../lists/redirectData';
 
@@ -61,6 +62,8 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     const problem = check(fields, value as Record<string, unknown>);
     if (problem) problems.push(`${path}: ${problem}`);
   };
+
+  for (const f of files) if (f.path === SITE || f.path.startsWith(HEADERS)) data(f.path, []);
 
   for (const c of writtenCollections) {
     if (c.kind === 'files') for (const f of c.files) data(f.file, f.root ? [...f.fields, f.root] : withPageBlocks(f.fields));

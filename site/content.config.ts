@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { PAGE_TEMPLATES } from '../lib/page-template.mjs';
 
 const status = {
+  header: z.preprocess((value) => (value ? String(value) : undefined), z.string().optional()),
   status: z.enum(['draft', 'unlisted', 'scheduled']).optional(),
   publishAt: z.string().optional(),
 };
