@@ -75,6 +75,7 @@ describe('/api/content', () => {
 
     await gateway.archive(writer, id);
     assert.equal((await act('publish', emptied)).status, 422, 'a deleted menu is restored before it is changed');
+    assert.equal((await act('rename', { id, name: 'Other' })).status, 422);
     await gateway.restore(writer, id);
 
     await gateway.save(writer, [
