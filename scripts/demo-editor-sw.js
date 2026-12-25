@@ -56,6 +56,12 @@ async function tree() {
   return files;
 }
 const commitNow = async () => (await readAll()).commit ?? 0;
+async function keep(changes) {
+  const n = (await commitNow()) + 1;
+  for (const [path, save] of changes) await put(path, { ...save, version: n });
+  await put('commit', n);
+  return n;
+}
 const head = async () => {
   const n = await commitNow();
   const { build = '0' } = await base();
@@ -156,24 +162,18 @@ async function github(route, request) {
     return new Response((await fetch(`${REPO}bin/${path}`)).body, { headers });
   }
   if (route === 'commit') {
-    const n = (await commitNow()) + 1;
+    const changes = (body.changes ?? []).map(({ path, content }) => {
+      if (content === null) return [path, { deleted: true }];
+      return [
+        path,
+        TEXT.test(path) ? { text: new TextDecoder().decode(Uint8Array.from(atob(content), (x) => x.charCodeAt(0))) } : { bytes: content },
+      ];
+    });
+    const n = await keep(changes);
     const { build = '0' } = await base();
-    const blobs = {};
-    for (const c of body.changes ?? []) {
-      const version = n;
-      if (c.content === null) await put(c.path, { deleted: true, version });
-      else {
-        blobs[c.path] = `blob:${c.path}:${build}.${version}`;
-        const bytes = c.content;
-        await put(
-          c.path,
-          TEXT.test(c.path)
-            ? { text: new TextDecoder().decode(Uint8Array.from(atob(bytes), (x) => x.charCodeAt(0))), version }
-            : { bytes, version },
-        );
-      }
-    }
-    await put('commit', n);
+    const blobs = Object.fromEntries(
+      (body.changes ?? []).filter((c) => c.content !== null).map((c) => [c.path, `blob:${c.path}:${build}.${n}`]),
+    );
     return json({ commit: `commit-${build}-${n}`, blobs });
   }
   return json({ error: 'not found' }, 404);
@@ -223,6 +223,20 @@ const storeFixture = {
   ],
 };
 
+async function documents(request) {
+  const input = await request.json().catch(() => ({}));
+  const saves = Object.fromEntries(
+    Object.entries(await readAll())
+      .filter(([path, s]) => path !== 'commit' && (s.deleted || s.text !== undefined))
+      .map(([path, s]) => [path, s.deleted ? null : s.text]),
+  );
+  const res = await fetch('/demo/documents', { method: 'POST', body: JSON.stringify({ input, saves }) }).catch(() => null);
+  if (!res || res.status === 404) return json({ token: '' });
+  const { changes = [], ...answer } = await res.json();
+  if (changes.length) await keep(changes.map(({ path, text }) => [path, text === null ? { deleted: true } : { text }]));
+  return json(answer, res.status);
+}
+
 async function content(path, request) {
   const real = await fetch(request.clone()).catch(() => null);
   if (real && ![401, 403, 404].includes(real.status)) return real;
@@ -233,7 +247,8 @@ async function content(path, request) {
       .catch(() => ({}));
     return json({ saved: {}, git: changes.map((c) => c.path) });
   }
-  return ['/api/content/head', '/api/content/documents'].includes(path) || !real ? json({ token: '' }) : real;
+  if (path === '/api/content/documents') return documents(request);
+  return path === '/api/content/head' || !real ? json({ token: '' }) : real;
 }
 
 const fakes = {
