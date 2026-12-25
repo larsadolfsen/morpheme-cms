@@ -51,7 +51,7 @@ export default function Team({ view }: { view: TeamView }) {
 
 - **A block** is what a writer places. It says what to show
 - **A component** is a part that blocks are built from, like a button or a card. It does the work
-- **An app** is a folder that adds to a site: blocks, components, pages, and server code. Its server code reaches outside only through the [gateway](gateway.md)
+- **An app** is a folder that adds to a site: blocks, components, pages, and server code. Its server code reaches outside only through the [gateway](../gateway/overview.md)
 
 | | Block | Component |
 | :--- | :--- | :--- |

@@ -141,7 +141,7 @@ These words always mean one thing, on every page and in every interface.
 | Navigation rail (block) | The block that shows the collapsed navigation rail, a narrow column of icons. The editor's main menu uses it. See [Collapsed navigation rail](../components/navigation-rail/collapsed.md#as-a-block) | None |
 | Navigation sidebar | The block that shows only the expanded navigation rail, a wider column of icons and labels, and what a site's main menu uses. See [Expanded navigation rail](../components/navigation-rail/expanded.md#as-a-block) | Navigation drawer, sidebar on its own |
 | Breakpoint | A width where a layout changes: compact, medium, expanded, large, and extra-large. The page frame and navigation measure the window, and a block counts the grid columns it covers | Window size |
-| Gateway | The one place where a site's CMS and its apps reach anything outside themselves. See [Gateway](gateway.md) | Interface, adapter |
+| Gateway | The one place where a site's CMS and its apps reach anything outside themselves. See [Gateway](../gateway/overview.md) | Interface, adapter |
 | Contract | The operations one kind of outside source answers, as `gateway.storage`, `gateway.media`, `gateway.auth`, `gateway.backup`, `gateway.deploy`, `gateway.email`, and `gateway.api` | Interface |
 | Provider app | An app that fills in a contract for one provider | Adapter |
 | Archive | What removing anything does: it keeps the document so it can be restored, and its address answers 410 Gone | Delete |
@@ -156,7 +156,7 @@ These words always mean one thing, on every page and in every interface.
 - [Data model](data-model.md), for the fields of every stored type and the deviations from schema.org
 - [Blocks](blocks.md), for what a block is and how a block becomes dynamic
 - [Templates](templates.md), for saving blocks to reuse
-- [Gateway](gateway.md), for the contracts and the apps that fill them in
+- [Gateway](../gateway/overview.md), for the contracts and the apps that fill them in
 - [Naming guidelines](https://getbem.com/naming/) in BEM, for how blocks, elements, and modifiers are written
 - [Design tokens](https://m3.material.io/foundations/design-tokens/overview) in Material 3, for how Material names its tokens
 

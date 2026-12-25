@@ -14,14 +14,14 @@ signIn: 'github',
 
 | To connect | Contract | You write | How |
 | :--- | :--- | :--- | :--- |
-| A SQLite database for content | Storage | `app.json` only | [A storage provider](apps.md#a-storage-provider) |
-| A place for files | Media | `app.json` only | [Media providers](data.md#media-providers) |
-| A mail service | Email | `app.json` only | [An email sender](apps.md#an-email-sender) |
-| A place for backups | Backup | `app.json` only | [A backup destination](apps.md#a-backup-destination) |
-| A host for the site | Deploy | A host app, with code | [The deploy contract](apps.md#the-deploy-contract) |
-| A way to sign in | Auth | A sign-in app, with code | [The auth contract](apps.md#the-auth-contract) |
+| A SQLite database for content | Storage | `app.json` only | [A storage provider](storage-providers.md#a-storage-provider) |
+| A place for files | Media | `app.json` only | [Media providers](media.md#media-providers) |
+| A mail service | Email | `app.json` only | [An email sender](email.md#an-email-sender) |
+| A place for backups | Backup | `app.json` only | [A backup destination](backup.md#a-backup-destination) |
+| A host for the site | Deploy | A host app, with code | [The deploy contract](deploy.md#the-deploy-contract) |
+| A way to sign in | Auth | A sign-in app, with code | [The auth contract](auth.md#the-auth-contract) |
 
-Any other outside service needs no provider: your app calls it with [`gateway.api.fetch`](gateway.md#the-api-contract).
+Any other outside service needs no provider: your app calls it with [`gateway.api.fetch`](api.md#the-api-contract).
 
 ## Write one without code
 
@@ -33,10 +33,10 @@ Any other outside service needs no provider: your app calls it with [`gateway.ap
 
 ## Write a host app
 
-A host app fills in the four operations of the [deploy contract](apps.md#the-deploy-contract). It decides what to build and how, and answers `update` with `live` or `building`. It also:
+A host app fills in the four operations of the [deploy contract](deploy.md#the-deploy-contract). It decides what to build and how, and answers `update` with `live` or `building`. It also:
 
-- brings what renders pages on that host, like Astro's adapter, and pins its version. See [Rendering pages on a host](apps.md#rendering-pages-on-a-host)
-- can fill in the [backup contract](backups.md#the-backup-contract) for the host's own restore points
+- brings what renders pages on that host, like Astro's adapter, and pins its version. See [Rendering pages on a host](deploy.md#rendering-pages-on-a-host)
+- can fill in the [backup contract](backup.md#the-backup-contract) for the host's own restore points
 
 ## What every provider keeps to
 
@@ -47,10 +47,10 @@ A host app fills in the four operations of the [deploy contract](apps.md#the-dep
 
 ## Read more
 
-- [Gateway](gateway.md), for the contracts and the rules they share
-- [Apps](apps.md), for the app folder, `app.json`, and each kind of provider
-- [Data](data.md), for the storage and media contracts
-- [Backups](backups.md), for the backup contract
+- [Gateway](overview.md), for the contracts and the rules they share
+- [Apps](../develop/apps.md), for the app folder, `app.json`, and each kind of provider
+- [Data](../develop/data.md), for the storage and media contracts
+- [Backups](../develop/backups.md), for the backup contract
 
 ## What's missing
 

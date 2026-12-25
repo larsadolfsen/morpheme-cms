@@ -27,7 +27,7 @@ Morpheme's own components, the editor, and blocks use Material Symbols names, so
 
 ## Icon sets
 
-An icon set is installed from the Appstore into the site's `src/icon-packs/<id>/` folder. Like an app, it's files in the site's code, so installing it goes through the [deploy contract](../develop/apps.md#the-deploy-contract). Each set has:
+An icon set is installed from the Appstore into the site's `src/icon-packs/<id>/` folder. Like an app, it's files in the site's code, so installing it goes through the [deploy contract](../gateway/deploy.md#the-deploy-contract). Each set has:
 
 - **A manifest, `pack.json`:** its name, author, license, its prefix, like `fa`, and its pairs
 - **Its pairs:** the set's icons that match a Material Symbols icon, like `"house": "home"`

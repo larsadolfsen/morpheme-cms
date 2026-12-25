@@ -9,7 +9,17 @@
 
 ## Develop
 
-- [Gateway](develop/gateway.md): Each site has one gateway, the one place where its CMS and its apps reach anything outside themselves, through typed contracts for storage, media, auth, backup, deploy, email, and every other outside call
+- [Gateway](gateway/overview.md): Each site has one gateway, the one place where its CMS and its apps reach anything outside themselves, through typed contracts for storage, media, auth, backup, deploy, email, and every other outside call
+- [API contract](gateway/api.md): Your app calls any service that has no contract of its own through the gateway, which adds your key and checks the host
+- [Calls, events, and tasks](gateway/incoming.md): Your app answers calls from outside, reacts to what happens on the site, and does work on a schedule
+- [Storage contract](gateway/storage.md): The site reads and saves all its content through one contract, whatever database it uses
+- [Storage providers](gateway/storage-providers.md): A storage provider is the database or service that keeps a site's content, and you can add your own
+- [Media contract](gateway/media.md): The site uploads, lists, and deletes files through one contract, wherever the files are kept
+- [Auth contract](gateway/auth.md): People sign in through a provider you choose, and Morpheme never keeps a password
+- [Backup contract](gateway/backup.md): The site makes and restores backups through one contract, whichever host or service keeps them
+- [Deploy contract](gateway/deploy.md): New code and new content reach visitors through one contract, on any host
+- [Email contract](gateway/email.md): The site and your app send email through the service the site has chosen
+- [Write a provider](gateway/providers.md): A provider connects one of the gateway's contracts to a service, so a site can use it with no change to the CMS
 - [Data](develop/data.md): The CMS gets and saves all content and media in one place, the gateway's storage and media contracts, whatever system the site runs on, and any app can connect it to a new database
 - [Blocks](develop/blocks.md): A block is one thing a writer places on a page, built from components, with its own data and settings, and you make a new one in an app
 - [Cards block](develop/blocks/cards/overview.md): The Cards block shows each entry of an ItemList as a card, with its media, text, and actions
@@ -69,7 +79,6 @@
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content
 - [Backups](develop/backups.md): The CMS makes and restores backups only through the gateway's backup contract, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 - [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS, and an app can declare an email sender, a media provider, a database or a backup destination, which the gateway connects to the outside
-- [Write a provider](develop/providers.md): A provider connects one of the gateway's contracts to a service, so a site can use it with no change to the CMS
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
 - [Naming conventions](develop/naming.md): Every name in Morpheme follows one source: Material 3 for components, classes and tokens, schema.org for data, and Morpheme's own terms for what neither has
 - [Data model](develop/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
