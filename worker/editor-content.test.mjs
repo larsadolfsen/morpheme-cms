@@ -255,15 +255,20 @@ describe('/api/content', () => {
     assert.equal(live(), null);
   });
 
-  test('the cookie list is filled once, and one that was emptied stays empty', async () => {
+  test('the cookie list is filled once, and one that was emptied stays empty', async (t) => {
+    globalThis.moCookieFiles = { '/src/data/cookie-list/a1b2.json': { position: 1, name: '_ga' } };
+    t.after(() => delete globalThis.moCookieFiles);
     const { env, db, otherIsolate } = filled();
     await setUpContent(env);
-    const list = () => db.prepare("SELECT published FROM rows WHERE id = 'cookieList'").get();
-    assert.ok(list(), 'the first setup saved and published the list');
+    const list = () => db.prepare("SELECT published FROM rows WHERE id = 'cookieList'").get().published;
+    assert.deepEqual(
+      JSON.parse(list()).itemListElement.map((c) => c.name),
+      ['_ga'],
+    );
     db.exec("UPDATE rows SET published = json_set(published, '$.itemListElement', json('[]')), data = published WHERE id = 'cookieList'");
-    const emptied = list().published;
+    const emptied = list();
     await otherIsolate();
-    assert.equal(list().published, emptied);
+    assert.equal(list(), emptied);
   });
 
   test('the footer is filled once, keeps its blocks on a save, and an archived one is not filled again', async () => {

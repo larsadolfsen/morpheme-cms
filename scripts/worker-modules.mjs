@@ -58,7 +58,7 @@ export async function workerModules(...names) {
         name: 'cookie-files',
         setup(b) {
           b.onLoad({ filter: /[\\/]worker[\\/]cookie-files\.js$/ }, () => ({
-            contents: 'export const cookieFiles = () => ({});',
+            contents: 'export const cookieFiles = () => globalThis.moCookieFiles ?? {};',
             loader: 'js',
           }));
         },
