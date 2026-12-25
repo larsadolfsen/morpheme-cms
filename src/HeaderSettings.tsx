@@ -46,7 +46,7 @@ const shapeOf = (values: Values) => ({
 
 const back = backFrom('header');
 
-export default function HeaderSettings({ env }: { env: Env }) {
+export default function HeaderSettings({ env, from = back }: { env: Env; from?: typeof back }) {
   const layout = useSettingsSections(places);
   const form = useDataFiles(env, parts, (file, path) => {
     const { id } = placeOf(file, path);
@@ -79,7 +79,7 @@ export default function HeaderSettings({ env }: { env: Env }) {
 
   return (
     <Fields.Provider value={context}>
-      <FormFrame title={t.common.parts.header} back={back} dirty={form.dirty} saving={form.saving} onSave={form.save}>
+      <FormFrame title={t.common.parts.header} back={from} dirty={form.dirty} saving={form.saving} onSave={form.save}>
         <SettingsSections
           title={t.common.parts.header}
           top={<PartPreview part="header" swap={swap} />}

@@ -7,13 +7,15 @@ import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
-import { openStorage } from '../lib/storage/storage.mjs';
+import { headerRows } from '../lib/storage/pageBody.mjs';
+import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
 
 const NEW = 'a'.repeat(40);
 const STALE = 'b'.repeat(40);
 const COMMIT = 'c'.repeat(40);
+const writer = { kind: 'account', id: 'u5n2' };
 
 describe('/api/content', () => {
   let handleContent;
@@ -40,6 +42,51 @@ describe('/api/content', () => {
       );
     return { gateway, ask };
   };
+
+  test('the header list creates, copies, picks and archives headers, goes back to the files, and never archives the default', async () => {
+    const { gateway, ask } = await site();
+    const act = async (action, input) => {
+      const answer = await ask('documents', { type: 'WPHeader', action, ...input });
+      return { status: answer.status, ...(await answer.json()) };
+    };
+    await gateway.save(writer, [
+      { document: { '@type': 'SiteNavigationElement', '@id': 'm1', name: 'Main menu', creativeWorkStatus: 'Published' }, openedAt: null },
+    ]);
+    await gateway.publish(writer, 'm1');
+    const first = (await act('create', { name: 'Main header', header: { readingProgress: true }, menu: { items: [] } })).headers[0];
+    const copy = (await act('copy', { id: first.id, name: 'Main header' })).headers.find((header) => header.id !== first.id);
+    assert.equal(copy.name, 'Main header 2');
+    await act('makeDefault', { id: copy.id });
+    await act('makeDefault', { id: null });
+    assert.equal(await headerRows(gateway), undefined, 'the header of the files is the default again');
+    await act('makeDefault', { id: copy.id });
+    await gateway.save(writer, [
+      { document: { '@type': 'WebPage', '@id': 'p1', name: 'Contact', header: { '@id': first.id } }, openedAt: null },
+    ]);
+    assert.deepEqual((await act('archive', { id: copy.id })).status, 422);
+    assert.deepEqual(
+      (await act('list')).headers.map((header) => [header.name, header.default, header.usedOn]),
+      [
+        ['Main header 2', true, []],
+        ['Main header', false, ['Contact']],
+      ],
+    );
+
+    const shown = await headerRows(gateway);
+    const [bar] = blockIdsOf(shown.header);
+    const before = blockIdsOf((await gateway.get(writer, { id: first.id })).value);
+    assert.ok(shown.rows.has(bar) && !before.includes(bar), 'the copy has an app bar of its own');
+    assert.equal(shown.header.readingProgress, true);
+    assert.deepEqual(shown.header.source, { '@id': 'm1' });
+    assert.equal(shown.rows.size, 4, 'the bar, the site title, the Menu block and its menu');
+
+    assert.equal((await act('archive', { id: first.id })).headers[1].archived, true);
+    assert.equal((await headerRows(gateway, first.id)).header['@id'], copy.id, 'an archived header gives way to the default');
+    assert.equal((await act('restore', { id: first.id })).headers[1].archived, false);
+    assert.equal((await act('delete', { id: first.id })).status, 400);
+    assert.equal((await act('create', {})).status, 422);
+    assert.equal((await ask('documents', { type: 'WebPage', action: 'list' })).status, 400);
+  });
 
   test('a save sets up an empty database before it writes, and keeps what is there', async () => {
     const env = { CONTENT: d1() };
