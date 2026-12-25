@@ -12,7 +12,6 @@ export type NavigationRailExpandedBehavior = 'collapse' | 'hide';
 export type NavigationRailSide = 'leading' | 'trailing';
 export type NavigationRailLevel = {
   id: string;
-  within?: string;
   headline: ReactNode;
   href?: string;
   backLabel: string;
@@ -88,6 +87,19 @@ export default function NavigationRail({
     focusFirstRailItem(nav.current);
     return () => opener?.focus();
   }, [modalOpen]);
+  const panels = [
+    { id: '', head: header, items: children },
+    ...(levels ?? []).map((each) => ({
+      id: each.id,
+      head: (
+        <>
+          <NavigationRailBack label={each.backLabel} data-navigation-rail-back={each.id} />
+          <NavigationRailHeadline href={each.href}>{each.headline}</NavigationRailHeadline>
+        </>
+      ),
+      items: each.items,
+    })),
+  ];
   const rail = (
     <nav
       ref={(el) => {
@@ -112,17 +124,19 @@ export default function NavigationRail({
       {...rest}
     >
       <div className="mo-nav-rail__header">
-        {header != null && (
-          <div className="mo-nav-rail__header-content" data-navigation-rail-level="" hidden={!!level}>
-            {header}
-          </div>
+        {panels.map(
+          (panel) =>
+            panel.head != null && (
+              <div
+                key={panel.id}
+                className="mo-nav-rail__header-content"
+                data-navigation-rail-level={panel.id}
+                hidden={panel.id !== (level ?? '')}
+              >
+                {panel.head}
+              </div>
+            ),
         )}
-        {levels?.map((each) => (
-          <div key={each.id} className="mo-nav-rail__header-content" data-navigation-rail-level={each.id} hidden={each.id !== level}>
-            <NavigationRailBack label={each.backLabel} data-navigation-rail-back={each.within ?? ''} />
-            <NavigationRailHeadline href={each.href}>{each.headline}</NavigationRailHeadline>
-          </div>
-        ))}
         {menuLabel !== undefined && (
           <button
             type="button"
@@ -140,12 +154,9 @@ export default function NavigationRail({
         {fabSlot && <div data-fab-slot="" ref={fabSlot} />}
       </div>
       {header != null && <Divider kind="middle-inset" />}
-      <div className="mo-nav-rail__items" data-navigation-rail-level="" hidden={!!level}>
-        {children}
-      </div>
-      {levels?.map((each) => (
-        <div key={each.id} className="mo-nav-rail__items" data-navigation-rail-level={each.id} hidden={each.id !== level}>
-          {each.items}
+      {panels.map((panel) => (
+        <div key={panel.id} className="mo-nav-rail__items" data-navigation-rail-level={panel.id} hidden={panel.id !== (level ?? '')}>
+          {panel.items}
         </div>
       ))}
     </nav>
@@ -216,7 +227,7 @@ export function NavigationRailItem({
       {end && <Svg name={end} size={24} />}
     </span>
   );
-  return href === undefined ? (
+  return href === undefined || opens !== undefined ? (
     <button
       type="button"
       className={navigationRailItemClass}

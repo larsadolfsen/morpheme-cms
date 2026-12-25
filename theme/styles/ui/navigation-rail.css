@@ -99,8 +99,6 @@
   .mo-nav-rail__hide.mo-nav-rail--modal[data-expanded] {
     margin-inline-end: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
   }
-  /* A rail that hides and opens over the page lies in the top layer (popover), so no parent can clip or cover it. An adaptive
-     one is modal below expanded windows; from expanded up it is standard, and the page makes room for it. */
   .mo-nav-rail[popover] {
     position: fixed;
     inset-block: 0;
@@ -110,8 +108,7 @@
     border: 0;
     color: var(--mo-sys-color-on-surface);
   }
-  .mo-nav-rail[popover]:not(:popover-open),
-  .mo-nav-rail__scrim[popover]:not(:popover-open) {
+  .mo-nav-rail[popover]:not(:popover-open) {
     display: none;
   }
   .mo-nav-rail--trailing[popover] {
@@ -125,10 +122,11 @@
     padding: 0;
   }
   @media (width >= 52.5rem) {
-    html[data-navigation-rail-room='leading'] body:has([data-navigation-rail-adaptive]:not(.mo-nav-rail--trailing)) {
+    html[data-navigation-rail-room-leading] body:has([data-navigation-rail-adaptive]:not(.mo-nav-rail--trailing)) {
       padding-inline-start: var(--mo-comp-nav-rail-expanded-width, 16rem);
     }
-    html[data-navigation-rail-room='trailing'] body:has([data-navigation-rail-adaptive].mo-nav-rail--trailing) {
+    html[data-navigation-rail-room-trailing] body:has([data-navigation-rail-adaptive].mo-nav-rail--trailing) {
+      --mo-comp-fab-end-offset: var(--mo-comp-nav-rail-expanded-width, 16rem);
       padding-inline-end: var(--mo-comp-nav-rail-expanded-width, 16rem);
     }
   }
@@ -259,7 +257,7 @@
   .mo-nav-rail[data-expanded] .mo-nav-rail__indicator > svg {
     display: block;
   }
-  .mo-nav-rail__label + svg {
+  .mo-nav-rail__item[target='_blank'] .mo-nav-rail__label + svg {
     margin-inline-start: 0;
   }
   .mo-nav-rail__indicator > svg:dir(rtl) {
