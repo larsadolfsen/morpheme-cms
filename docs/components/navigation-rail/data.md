@@ -102,11 +102,11 @@ The same menu can show differently in two places, so these settings are on the [
 | `source` | Header, block | Reference | No | The menu to show, like `{ "@id": "k7d2" }` |
 | `nesting` | Header, navigation sidebar block | Text | No | `DrillDown`, `FoldOut`, or `Panel`. Without it, `DrillDown`. See [Nesting and tabs](overview.md#nesting-and-tabs) |
 | `tabs` | Header, navigation sidebar block | Text | No | `Rail`: the top-level items show as tabs at the top of the rail, with each one's `hasPart` as the list below. Without it, there are no tabs. See [Nesting and tabs](overview.md#nesting-and-tabs) |
-| `openFrom` | Header | Text | No | `Left` or `Right`: the side the modal rail opens from on a compact window. Without it, `Left` |
+| `openFrom` | Header | Text | No | `Leading` or `Trailing`: the side the modal rail opens from on a compact window. Without it, `Leading` |
 | `side` | Navigation sidebar block | Text | No | `Leading` or `Trailing`: the edge the sidebar sits on, with its modal and its menu button. Without it, `Leading`. See [Expanded navigation rail](expanded.md#as-a-block) |
 | `breakpoints` | Header, navigation sidebar block | Object | No | The changes from a breakpoint upward. A change can set `nesting` and `tabs`, and on the header `openFrom`. Compact is the base |
 
-A header whose menu button opens a menu from the right:
+A header whose menu button opens a menu from the trailing side:
 
 ```json
 {
@@ -115,7 +115,7 @@ A header whose menu button opens a menu from the right:
   "name": "Main header",
   "text": "::block{#a2k9}",
   "source": { "@id": "k7d2" },
-  "openFrom": "Right"
+  "openFrom": "Trailing"
 }
 ```
 
@@ -130,5 +130,4 @@ None.
 
 ## Open questions
 
-- The header's `openFrom` takes `Left` or `Right`, and the sidebar's `side` takes `Leading` or `Trailing`. Should the two use the same values?
 - `tabs` takes only `Rail`. Can a change in `breakpoints` turn the tabs off again from a width up?

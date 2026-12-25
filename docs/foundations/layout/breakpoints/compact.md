@@ -25,14 +25,14 @@ Compact layouts must change to a larger one on the fly when a foldable unfolds, 
 
 ## Example
 
-A header whose menu opens from the right on a compact window:
+A header whose menu opens from the trailing side on a compact window:
 
 ```json
 {
   "@type": "WPHeader",
   "@id": "h4m7",
   "source": { "@id": "k7d2" },
-  "openFrom": "Right"
+  "openFrom": "Trailing"
 }
 ```
 

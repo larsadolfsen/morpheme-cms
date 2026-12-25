@@ -22,14 +22,14 @@ Rails fill the edges beside the panes, or float above them, and hold the navigat
 
 ## Example
 
-A header with a modal rail that opens from the right on compact. See [Navigation rail](../../../components/navigation-rail/overview.md#nesting-and-tabs) for its settings:
+A header with a modal rail that opens from the trailing side on compact. See [Navigation rail](../../../components/navigation-rail/overview.md#nesting-and-tabs) for its settings:
 
 ```json
 {
   "@type": "WPHeader",
   "@id": "h4m7",
   "source": { "@id": "k7d2" },
-  "openFrom": "Right"
+  "openFrom": "Trailing"
 }
 ```
 

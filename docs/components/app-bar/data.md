@@ -19,7 +19,7 @@ The header is a [global](../../develop/content-types.md#globals), and a site can
 | `source` | Reference | No | The [menu](../navigation-rail/data.md) the menu button opens, like `{ "@id": "k7d2" }`. Without it, there's no menu button |
 | `nesting` | Text | No | How that menu shows sub-pages: `DrillDown`, `FoldOut`, or `Panel`. Without it, `DrillDown`. See [Nesting and tabs](../navigation-rail/overview.md#nesting-and-tabs) |
 | `tabs` | Text | No | `Rail`: that menu's top-level items show as tabs at the top of the rail. Without it, there are no tabs |
-| `openFrom` | Text | No | `Left` or `Right`: the side the modal rail opens from on a compact window, and the menu button sits on. Without it, `Left` |
+| `openFrom` | Text | No | `Leading` or `Trailing`: the side the modal rail opens from on a compact window, and the menu button sits on. Without it, `Leading` |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `text`, `readingProgress`, `nesting`, `tabs`, and `openFrom`. See [Breakpoints](#breakpoints) |
 
 ## App bar
