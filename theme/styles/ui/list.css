@@ -298,7 +298,8 @@
   }
 
   /* An item a long press selects (List.tsx `selectable`): the press selects it, not its text, and opens no menu. */
-  .mo-list__item-selectable {
+  .mo-list__item-selectable,
+  .mo-list [data-sortable-row] {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
@@ -615,14 +616,12 @@
   .mo-list__item-multi-action:has(> .mo-list__item-dragged) {
     background: var(--mo-comp-list-item-dragged-surface, var(--mo-sys-state-dragged-state-layer-color));
   }
+  .mo-list:not(.mo-is-segmented, .mo-is-expand) > li > .mo-list__item-multi-action:has(> .mo-list__item-dragged) {
+    box-shadow: var(--mo-comp-list-item-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
+  }
   .mo-list__item-multi-action > .mo-list__item-dragged {
     background: transparent;
     box-shadow: none;
-  }
-  .mo-list [data-sortable-row] {
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
   }
   .mo-list [data-sortable-handle] {
     cursor: grab;

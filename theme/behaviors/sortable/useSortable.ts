@@ -6,7 +6,7 @@ import { blockOf, moveInfo, placeAt, placeOf, type SortMove, type SortRow } from
 
 const LEVEL = 48;
 const ROW = '[data-sortable-row]';
-const NOT_A_GRIP = 'input, textarea, select, .mo-list__item-expand-actions';
+const NOT_A_GRIP = 'input, textarea, select, .mo-list__item-expand-actions, .mo-list__item-selectable';
 const CLOSED = '.mo-list__item-expand:not([open]) > .mo-list__item-expand-body *';
 
 export type SortInfo = { id: string; position: number; count: number; level: number; cancelled: boolean };
@@ -40,6 +40,8 @@ type Drag = {
   box: HTMLElement | null;
   scroll: number;
   frame: number;
+  drawn: string;
+  containers: Set<number>;
   to: SortMove & { at: number; depth: number };
 };
 
@@ -63,15 +65,18 @@ function measure(root: HTMLElement, id: string) {
   const { start, end } = blockOf(rows, id)!;
   const items = heads.map((h) => h.closest('li')!);
   const rects = heads.map((h) => h.getBoundingClientRect());
-  const top = items[start]!.getBoundingClientRect().top;
-  const bottom = Math.max(...items.slice(start, end).map((el) => el.getBoundingClientRect().bottom));
+  const boxes = items.map((el) => el.getBoundingClientRect());
+  const top = boxes[start]!.top;
+  const bottom = Math.max(...boxes.slice(start, end).map((box) => box.bottom));
   const list = root.getBoundingClientRect();
+  const parents = items.map((el, i) => items.findLastIndex((other, j) => j < i && other !== el && other.contains(el)));
   const child = rows.findIndex((r, i) => i > 0 && r.depth === rows[i - 1]!.depth + 1);
   return {
     rows,
     items,
-    parents: items.map((el, i) => items.findLastIndex((other, j) => j < i && other !== el && other.contains(el))),
-    heights: items.map((el) => el.getBoundingClientRect().height),
+    parents,
+    containers: new Set(parents),
+    heights: boxes.map((box) => box.height),
     centres: rects.filter((_, i) => i <= start || i >= end).map((r) => r.top + r.height / 2),
     start,
     size: end - start,
@@ -89,6 +94,9 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
   const follow = () => {
     if (!run) return;
     const { start, size, extent } = run;
+    const drawn = `${run.x} ${run.y} ${scrolled(run.box)}`;
+    if (drawn === run.drawn) return;
+    run.drawn = drawn;
     const dy = run.y - run.startY + scrolled(run.box) - run.scroll;
     const at = start + dragSteps(run.centres, start, run.centres[start]! + dy);
     const depth = run.rows[start]!.depth + Math.trunc(((run.x - run.startX) * run.dir) / LEVEL);
@@ -96,7 +104,7 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     if (to) run.to = { ...to, at };
     const resized = new Map<number, number>();
     const resize = (from: number, by: number) => {
-      for (let p = from; p >= 0; p = run!.parents[p]!) if (run!.parents.includes(p)) resized.set(p, (resized.get(p) ?? 0) + by);
+      for (let p = from; p >= 0; p = run!.parents[p]!) if (run!.containers.has(p)) resized.set(p, (resized.get(p) ?? 0) + by);
     };
     resize(
       run.rows.findIndex((r) => r.id === run!.to.parent),
@@ -115,9 +123,10 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
       const k = i < start ? i : i - size;
       return (k >= run!.to.at && k < start ? extent : k >= start && k < run!.to.at ? -extent : 0) - pushed;
     };
+    const shifts = run.items.map((_, i) => shifted(i));
     run.items.forEach((el, i) => {
       const parent = run!.parents[i]!;
-      const y = shifted(i) - (parent < 0 ? 0 : shifted(parent));
+      const y = shifts[i]! - (parent < 0 ? 0 : shifts[parent]!);
       el.style.translate = y ? `0 ${y}px` : '';
     });
     run.items[start]!.style.marginInlineStart = `${(run.to.depth - run.rows[start]!.depth) * run.indent}px`;
@@ -151,6 +160,7 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
       scroll: scrolled(box),
       dir: getComputedStyle(root).direction === 'rtl' ? -1 : 1,
       frame: 0,
+      drawn: '',
       to: { ...now, at: found.start, depth: found.rows[found.start]!.depth },
     };
     root.setPointerCapture(pointer);
@@ -220,7 +230,7 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     unswallow();
     const target = e.target as Element;
     const handle = target.closest('[data-sortable-handle]');
-    const item = handle ? handle.closest('li') : target.closest(ROW)?.closest('li');
+    const item = (handle ?? target.closest(ROW))?.closest('li');
     if (!item || (!handle && (!canPress(e.pointerType, e.isPrimary) || target.closest(NOT_A_GRIP)))) return;
     press = { id: rowId(item), pointer: e.pointerId, x: e.clientX, y: e.clientY };
     if (handle) e.preventDefault();
