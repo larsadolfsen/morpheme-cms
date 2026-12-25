@@ -19,6 +19,7 @@ import { motionScheme } from '@morphemecms/cms/site/motion';
 import { site } from '@morphemecms/cms/site/site';
 import { mainMenu } from '@morphemecms/cms/site/content';
 import { HERO_ID, TRANSITION_TYPE_SCRIPT } from '@theme/ui/transitions';
+import { NAVIGATION_RAIL_RESTORE_SCRIPT } from '@theme/ui/navigationRailControl';
 import { business, businessRef, person, website, webPage, type Crumb, type Question } from '@morphemecms/cms/site/schema';
 import { seo } from '@morphemecms/cms/site/seo';
 import { cookieBanner } from '../../site/consent';
@@ -163,6 +164,7 @@ const jsonLd = {
       data-destinations={JSON.stringify((await mainMenu()).flatMap((item) => item.url ?? []))}
       set:html={TRANSITION_TYPE_SCRIPT}
     ></script>
+    <script is:inline set:html={NAVIGATION_RAIL_RESTORE_SCRIPT}></script>
     {/* The page's first image is the one a card's image moves into: the first drawing waits until it is read (Modern Web Guidance, consistent-cross-document-transitions). */}
     {hero && <link rel="expect" href={`#${HERO_ID}`} blocking="render" />}
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
