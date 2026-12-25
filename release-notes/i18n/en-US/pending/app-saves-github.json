@@ -1,0 +1,6 @@
+{
+  "id": "app-saves-github",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a site that keeps its content in GitHub, an app can now save its own content as drafts, but not pages, posts, or anything private"
+}

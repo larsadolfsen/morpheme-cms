@@ -35,17 +35,17 @@ export default function NavigationSidebar({ view: { menu, side, entries } }: { v
   const id = useId();
   const name = menu === 'mobile-menu' ? siteT.theme.mobileMenu : siteT.theme.mainMenu;
   const className = useInText();
+  const buttonClassName = useInText(side === 'trailing' && 'mo-row mo-row-end');
   const levels = levelsOf(entries);
   return (
     <>
-      <div className={className}>
+      <div className={buttonClassName}>
         <IconButton icon="menu" label={siteT.theme.openMenu} aria-expanded="false" aria-controls={id} data-navigation-rail-menu="" />
       </div>
       <NavigationRail
         id={id}
         label={name}
         menuLabel={siteT.theme.closeMenu}
-        closeIcon="close"
         modality="adaptive"
         expandedBehavior="hide"
         side={side}

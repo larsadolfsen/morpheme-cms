@@ -66,7 +66,7 @@ The expanded navigation rail is also a block, the navigation sidebar, which show
 - **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
 - **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. A sidebar you open there stays open, also on the next page, until you close it. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
 - **Side:** in an app bar's left or right area, the area sets the side, and the block has no side setting there. Anywhere else, `side` is `Leading` or `Trailing`, and without it `Leading`. The sidebar's modal opens from that edge, its menu button sits on it, and the layout puts the block there. The value is Morpheme's choice, in the layout's leading and trailing, so it mirrors in right-to-left languages
-- **Close button:** the button that closes the sidebar has the `close` icon, not the rail's arrow
+- **Icons:** the sidebar has the rail's [menu button icons](overview.md#anatomy): `menu` on the button that opens it, and `menu_open` on the button that closes it
 - **Look:** the same markup and tokens as above
 
 The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
