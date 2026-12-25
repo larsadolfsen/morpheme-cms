@@ -9,6 +9,6 @@ export const cookieList: CookieItem[] = Object.values(files).map((c) => ({
   name: text(c.name),
   provider: text(c.provider),
   purpose: text(c.purpose) || undefined,
-  lasts: text(c.lasts) || undefined,
+  duration: text(c.duration) || undefined,
   category: categoryOf(c),
 }));

@@ -47,7 +47,7 @@ export type StandardSiteData = {
   cookies: CookieItem[];
 };
 
-export type CookieItem = { name: string; provider: string; purpose?: string; lasts?: string; category: CookieCategory };
+export type CookieItem = { name: string; provider: string; purpose?: string; duration?: string; category: CookieCategory };
 
 export type TestimonialItem = {
   slug: string;

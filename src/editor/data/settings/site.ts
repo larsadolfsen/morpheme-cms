@@ -108,7 +108,7 @@ function build(say: (text: string) => string, link: boolean) {
       description: maybe(a.description),
       releaseNotes: a.releaseNotes && Object.fromEntries(Object.entries(a.releaseNotes).map(([v, x]) => [v, say(x)])),
       screenshots: a.screenshots?.map((x) => ({ ...x, label: say(x.label) })),
-      cookieList: a.cookieList?.map((c) => ({ ...c, purpose: say(c.purpose), lasts: maybe(c.lasts) })),
+      cookieList: a.cookieList?.map((c) => ({ ...c, purpose: say(c.purpose), duration: maybe(c.duration) })),
       settings: a.settings && { ...a.settings, fields: a.settings.fields.map(field) },
       kinds:
         a.kinds &&

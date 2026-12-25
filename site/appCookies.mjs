@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { COOKIE_CATEGORIES, isCookieCategory } from '../lib/cookieCategories.mjs';
 
-const TEXTS = ['name', 'provider', 'purpose', 'lasts'];
+const TEXTS = ['name', 'provider', 'purpose', 'duration'];
 
 /** What is wrong with a list of cookies written in a file (an app's cookies.json), each as a sentence.
  * @param {unknown} list @param {string} file */

@@ -66,7 +66,7 @@ export default function AppInfoTab({
         ...(needs.changes ?? []).map((hook) => row('palette', t.apps.changes[hook])),
       ].filter((x) => !!x)
     : [];
-  const lasts = (c: AppCookie) => c.lasts && t.apps.cookieLasts(c.lasts);
+  const lasts = (c: AppCookie) => c.duration && t.apps.cookieLasts(c.duration);
   const category = (c: AppCookie) => t.blocks.cookies.entries.categories[categoryOf(c)];
   return (
     <>
