@@ -118,10 +118,10 @@ const classesOn = (compound) =>
     return [];
   });
 
-function insideIn(root, files, components, places = (prop) => PLACEMENT.test(prop)) {
+function insideIn(sheets, components, places = (prop) => PLACEMENT.test(prop)) {
   const found = [];
-  for (const file of files) {
-    postcss.parse(read(root, file)).walkRules((rule) => {
+  for (const [file, tree] of sheets) {
+    tree.walkRules((rule) => {
       if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
       let onlyPlaces = true;
       rule.walkDecls((d) => {
@@ -149,7 +149,10 @@ function handsOff(root) {
   const files = [...walk(root, 'theme/styles'), ...walk(root, DEMO_APPS)].filter(
     (f) => f.endsWith('.css') && !f.startsWith('theme/styles/tokens/') && !f.startsWith('theme/styles/ui/'),
   );
-  return insideIn(root, files, componentClasses(root));
+  return insideIn(
+    files.map((f) => [f, postcss.parse(read(root, f))]),
+    componentClasses(root),
+  );
 }
 
 const blockOf = (root, path, blocks) => {
@@ -262,14 +265,6 @@ const RULES = {
   'docs-setting': 'A setting a data page names exists in code.',
 };
 
-const cssError = (root, file) => {
-  try {
-    postcss.parse(read(root, file));
-    return null;
-  } catch (e) {
-    return `${file}:${e.line}: ${e.reason}.`;
-  }
-};
 const BLOCK_GUIDE = 'docs/develop/blocks.md, "Build from components"';
 
 /**
@@ -282,16 +277,23 @@ export function siteProblems(root = process.cwd()) {
   const apps = scopedApps(root).map((id) => `src/apps/${id}`);
   const code = apps.flatMap((app) => walk(root, `${app}/blocks`)).filter((f) => CODE.test(f));
   const css = apps.flatMap((app) => walk(root, app)).filter((f) => f.endsWith('.css'));
-  const broken = new Map(css.map((f) => [f, cssError(root, f)]));
-  const sheets = css.filter((f) => !broken.get(f));
+  const sheets = [];
+  const broken = [];
+  for (const file of css) {
+    try {
+      sheets.push([file, postcss.parse(read(root, file))]);
+    } catch (e) {
+      broken.push(`${file}:${e.line}: ${e.reason}.`);
+    }
+  }
   const places = (prop) => PLACEMENT.test(prop) || APP_PLACEMENT.test(prop);
   const say = (found, rule) => found.map((line) => `${line}. ${rule} (${BLOCK_GUIDE}).`);
   return [
-    ...[...broken.values()].filter(Boolean),
+    ...broken,
     ...say(scriptsIn(root, code), 'A block has no script and listens for no click or key: a component does it'),
     ...say(controlsIn(root, code), 'A block makes no button, field, form or dialog of its own: use the component'),
     ...say(
-      insideIn(root, sheets, componentClasses(here), places),
+      insideIn(sheets, componentClasses(here), places),
       "An app's CSS never changes the inside of a component: set the component's token",
     ),
     ...say(importsIn(root, code, blockNames(here)), 'A block imports no other block: use the same component in both'),
