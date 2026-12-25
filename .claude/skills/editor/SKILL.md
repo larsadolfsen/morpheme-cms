@@ -21,7 +21,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 
 ## Sign in
 
-- **Sign-in:** a proven sign-in provider handles it, through the [auth contract](../../../docs/develop/apps.md#the-auth-contract), and Morpheme never keeps passwords of its own
+- **Sign-in:** a proven sign-in provider handles it, through the [auth contract](../../../docs/gateway/auth.md#the-auth-contract), and Morpheme never keeps passwords of its own
 - **Accounts and roles:** Morpheme has its own, and they decide who can write on the site. Your account is your [`Person`](../../../docs/develop/content-types.md#people), and your email and role are private. See [Public and private](../../../docs/develop/data-model.md#public-and-private)
 
 ## Write

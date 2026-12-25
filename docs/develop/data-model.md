@@ -246,7 +246,7 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
 - **References:** they point to the `@id`, so renaming or moving a page never breaks them
-- **An installed app:** its install record is a `SoftwareApplication` row, and the database assigns its `@id` when the app is installed or saved. The `@id` never changes, even when the app is updated or restored from a backup. `identifier` holds the Appstore's permanent id, and an app written for one site has none. See [Apps](../develop/apps.md)
+- **An installed app:** its install record is a `SoftwareApplication` row, and the database assigns its `@id` when the app is installed or saved. The `@id` never changes, even when the app is updated or restored from a backup. `identifier` holds the Appstore's permanent id, and an app written for one site has none. See [Apps](apps.md)
 - **Entries:** an entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
 - **Published:** the JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
 - **Old addresses:** when a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so you can remove it or hand it to another page on its own:
@@ -313,7 +313,7 @@ Lists and references read these rows with SQL. A list reads only the fields it s
 - **Indexes:** on `type`, `status`, `date_published`, and `url`, the columns that lists, scheduling, and redirects filter by
 - **Fields inside the JSON:** a field like a tag gets an index of its own only when a site's lists are measured as slow
 - **Drafts:** a page that was never published has `status` `Draft` and an empty `published`, so no visitor sees it. While you edit a live page, the draft changes in `data`, and the live version stays in `published`
-- **Scheduled:** a public read asks for `date_published` up to now. A task on the site runs every few minutes and hands the pages whose time has just come to [`gateway.deploy.update`](apps.md#the-deploy-contract)
+- **Scheduled:** a public read asks for `date_published` up to now. A task on the site runs every few minutes and hands the pages whose time has just come to [`gateway.deploy.update`](../gateway/deploy.md#the-deploy-contract)
 
 ### Public and private
 
@@ -342,11 +342,11 @@ The `@type` sets what's private:
 A row keeps two versions, so you can edit a live page without changing the site:
 
 - **Save:** writes `data` only. The site keeps showing `published`
-- **Publish:** copies `data` into `published`, with the page's blocks and the media records it uses that were never published in the same transaction, and [`gateway.deploy.update`](apps.md#the-deploy-contract) makes the change show
+- **Publish:** copies `data` into `published`, with the page's blocks and the media records it uses that were never published in the same transaction, and [`gateway.deploy.update`](../gateway/deploy.md#the-deploy-contract) makes the change show
 - **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, an app as `app:` and its id, the whole document in `data`, and, for a scheduled change, the time to publish it in `publish_at`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
 - **Scheduled change:** to change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time, and the live page and `data` stay as they are, so you can keep editing. At that time the site publishes the revision, as if you pressed **Publish** then. A page can have several scheduled changes, each with its own time, and a scheduled revision is kept until it's published or cancelled
-- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the people with the `settings` permission decide how much space history takes. The revisions apps saved and those people saved are counted apart, so an app's saves never push out a person's, and a document can hold up to twice the number. When the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](data.md#operations)
+- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the people with the `settings` permission decide how much space history takes. The revisions apps saved and those people saved are counted apart, so an app's saves never push out a person's, and a document can hold up to twice the number. When the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../gateway/storage.md#operations)
 - **Default:** `revisionsKept` is 50 revisions of each document, Morpheme's choice. A block is a row of its own, so a revision stores one block, not a page, and 50 of them stay small. A site that edits one document very often can lower it
 - **Everything with a row:** pages, posts, blocks, globals, layouts, and the site's settings in the `site` row each keep history, because each is a row. In the editor, every one of them has a **History** action
 - **Not files:** an image or video file isn't versioned. A file is never overwritten: replacing an image uploads a new file and a new media record, so the old file stays until its record is deleted for good
@@ -380,7 +380,7 @@ A change set is a document of its own, a schema.org `UpdateAction`, as JSON in t
 - **Not scheduled:** a change set publishes when a person publishes it. A scheduled change belongs to one document, as [Scheduled change](#drafts-and-history) says
 - **Reading:** `get` and `list` read a change set like any other document, with `@type` `UpdateAction`. The MCP server's `list_change_sets` and `publish_change_set` are these operations
 
-No new operation: `save`, `publish`, `get`, `list`, and `archive` of the [storage contract](data.md#operations) serve change sets too, so every storage provider already does.
+No new operation: `save`, `publish`, `get`, `list`, and `archive` of the [storage contract](../gateway/storage.md#operations) serve change sets too, so every storage provider already does.
 
 ## Published data
 

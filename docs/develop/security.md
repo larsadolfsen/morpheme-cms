@@ -45,7 +45,7 @@ Each page carries a policy of its own in a `meta` element that comes first in it
 
 - **Name:** a session cookie starts with `__Host-`, so only the exact site can set it
 - **Flags:** `HttpOnly`, `Secure`, and `SameSite=Strict` for the editor session, `Lax` only for the short sign-in step that has to come back from the provider
-- **Session:** only the Worker can read it, so the browser's scripts never hold the provider's token. See [The auth contract](apps.md#the-auth-contract)
+- **Session:** only the Worker can read it, so the browser's scripts never hold the provider's token. See [The auth contract](../gateway/auth.md#the-auth-contract)
 - **Visitors:** a site sets no cookie of its own. An app that does lists it in `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks first
 
 ## Content from people
@@ -61,11 +61,11 @@ Text a person types is data, never code:
 
 - **Subresource Integrity:** every script or style the page loads from another host has an `integrity` hash and `crossorigin="anonymous"`. A host that can't give a stable file can't be listed
 - **Load on request:** an embed, like a video, loads nothing from its host before the visitor presses play. See [Embeds](media.md#embeds)
-- **Connections:** `connect-src` lists the hosts an app's scripts may call in the browser. On the server, the [gateway](gateway.md) refuses every host an app didn't declare in `hosts`, keeps its secrets out of the app's code, and logs and limits its calls. A plugin app lists none and can't fetch
+- **Connections:** `connect-src` lists the hosts an app's scripts may call in the browser. On the server, the [gateway](../gateway/overview.md) refuses every host an app didn't declare in `hosts`, keeps its secrets out of the app's code, and logs and limits its calls. A plugin app lists none and can't fetch
 
 ## Read more
 
-- [Gateway](gateway.md), for the one place where permissions, secrets, logging, and rate limits are enforced
+- [Gateway](../gateway/overview.md), for the one place where permissions, secrets, logging, and rate limits are enforced
 - [Apps](apps.md), for `csp`, `hosts`, `cookies`, and roles
 - [Media](media.md), for embeds that load on request
 - [Accessibility](../foundations/accessibility.md), the other guarantee a base theme keeps
