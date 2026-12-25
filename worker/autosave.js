@@ -123,32 +123,9 @@ const contentPages = (env) => {
   return gateway ? pageFiles(gateway, { writer: { kind: 'account', id: 'autosave' } }) : null;
 };
 
-async function flushToDatabase(pages, path, id, text, to) {
-  if (!(await pages.has(path))) return null;
-  const [live] = await pages.get([path]);
-  if (!live) return { result: 'page', path };
-  if (id !== WAITING || (to && to !== path)) return { result: 'moved', path };
-  const save = async (file, body, oid) => {
-    try {
-      await pages.save({ path: file, text: body, oid });
-    } catch (e) {
-      if (e.name !== 'PageFileError') throw e;
-      console.error(`Autosave could not be saved to the database: ${e.message}`);
-      return { result: 'moved', path };
-    }
-    return { result: 'committed', path };
-  };
-  if (!live.published && isDraftPage(live.text))
-    return live.text === draftPage(text) ? { result: 'same', path } : save(path, draftPage(text), live.oid);
-  if (live.text === text) return { result: 'same', path };
-  if (!live.published) return { result: 'moved', path };
-  const [waiting] = await pages.get([draftPath(path)]);
-  return waiting?.text === text ? { result: 'same', path } : save(draftPath(path), text, waiting?.oid ?? null);
-}
-
-async function createDraft(pages, path, text) {
+async function saveToDatabase(pages, path, change) {
   try {
-    await pages.save({ path, text, oid: null });
+    await pages.save(change);
   } catch (e) {
     if (e.name !== 'PageFileError') throw e;
     console.error(`Autosave could not be saved to the database: ${e.message}`);
@@ -157,9 +134,23 @@ async function createDraft(pages, path, text) {
   return { result: 'committed', path };
 }
 
+async function flushToDatabase(pages, path, id, text) {
+  if (!(await pages.has(path))) return null;
+  const [live] = await pages.get([path]);
+  if (!live) return { result: 'page', path };
+  if (id !== WAITING) return { result: 'moved', path };
+  const save = (file, body, oid) => saveToDatabase(pages, path, { path: file, text: body, oid });
+  if (!live.published && isDraftPage(live.text))
+    return live.text === draftPage(text) ? { result: 'same', path } : save(path, draftPage(text), live.oid);
+  if (live.text === text) return { result: 'same', path };
+  if (!live.published) return { result: 'moved', path };
+  const [waiting] = await pages.get([draftPath(path)]);
+  return waiting?.text === text ? { result: 'same', path } : save(draftPath(path), text, waiting?.oid ?? null);
+}
+
 export async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}, pages = contentPages(env)) {
   if (pages && !create) {
-    const done = await flushToDatabase(pages, path, id, text, to);
+    const done = await flushToDatabase(pages, path, id, text);
     if (done) return done;
   }
   const wanted = create || (to && to !== path) ? to : '';
@@ -184,9 +175,12 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
     const texts = names.map((each, i) => held.get(each) ?? others[i]);
     const same = texts.indexOf(body);
     if (same >= 0) return { result: 'same', path: names[same] };
-    const free = names[texts.indexOf(undefined)];
-    if (!free) return { result: 'moved', path };
-    return (await pages?.has(free)) ? createDraft(pages, free, body) : commit([{ path: free, text: body }], free);
+    for (const free of names.filter((_, i) => texts[i] === undefined)) {
+      if (!(await pages?.has(free))) return commit([{ path: free, text: body }], free);
+      const made = await saveToDatabase(pages, free, { path: free, text: body, oid: null });
+      if (made.result === 'committed') return made;
+    }
+    return { result: 'moved', path };
   }
   if (typeof page !== 'string') return { result: 'page', path };
   if (published(page) || typeof draft === 'string' || !isDraftPage(page)) {
@@ -195,14 +189,14 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
     return commit(changes, path);
   }
   const body = draftPage(text);
-  const free = wanted ? names.findIndex((_, i) => others[i] === undefined) : -1;
-  if (free >= 0 && names[free] !== path)
+  const free = names.find((_, i) => others[i] === undefined);
+  if (free && free !== path && !(await pages?.has(free)))
     return commit(
       [
-        { path: names[free], text: body },
+        { path: free, text: body },
         { path, text: null },
       ],
-      names[free],
+      free,
     );
   if (body === page) return { result: 'same', path };
   return commit([{ path, text: body }], path);

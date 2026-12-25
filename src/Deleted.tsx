@@ -16,7 +16,7 @@ import { ask } from './ask';
 import { REDIRECT_FILES } from './editor/data/lists/redirectData';
 import { slugOf, type Collection } from './schema';
 import { asWritten, collections } from './editor/data/settings/site';
-import { ConflictError, type DeletedFile, type RepoFile } from './editor/data/save/github';
+import { type Change, ConflictError, type DeletedFile, type RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import { when } from './when';
 import { kindAndName, nameOf, savedText } from './editor/data/save/deploy';
@@ -36,9 +36,8 @@ const fileName = (path: string) => path.split('/').pop() ?? path;
 const lower = (s: string) => s.charAt(0).toLocaleLowerCase(locale) + s.slice(1);
 
 type Context = { redirects?: Awaited<ReturnType<Env['load']>>; records: DeletedFile[] };
-type Prepared =
-  | { changes: { path: string; content: string | Uint8Array; oid: string | null; restore?: string }[]; content: string | Uint8Array }
-  | { taken: string };
+type Restoring = Change & { content: string | Uint8Array };
+type Prepared = { changes: Restoring[]; content: string | Uint8Array } | { taken: string };
 
 export default function Deleted({ id, files, env }: { id: string; files: RepoFile[]; env: Env }) {
   const images = id === 'files';
@@ -105,9 +104,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
       const { order: _, ...rest } = JSON.parse(file.text) as Record<string, unknown>;
       content = `${JSON.stringify({ order: env.nextOrder(collection!) + extra, ...rest }, null, 2)}\n`;
     }
-    const changes: { path: string; content: string | Uint8Array; oid: string | null; restore?: string }[] = [
-      { path: file.path, content, oid: null, restore: file.id },
-    ];
+    const changes: Restoring[] = [{ path: file.path, content, oid: null, restore: file.id }];
     if (images) {
       const record = deletedRecordFor(publicPath(file.path), file.at, ctx.records, recordsIn(files, config.fileRecords));
       if (record) changes.push({ path: record.path, content: record.text, oid: null });
@@ -162,7 +159,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     env.notify({ text: t.history.restoring });
     try {
       const ctx = await context();
-      const changes: { path: string; content: string | Uint8Array; oid: string | null; restore?: string }[] = [];
+      const changes: Restoring[] = [];
       const first: DeletedFile[] = [];
       const left: string[] = [];
       for (const file of picked) {
