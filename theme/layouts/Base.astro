@@ -66,6 +66,8 @@ interface Props {
   questions?: Question[];
   /** More structured data for this page (a blog post, prices). */
   schema?: Record<string, unknown>[];
+  /** The `@id` of the header the page shows instead of the site's. */
+  header?: string;
 }
 const { title, image, hero, type = 'website', crumbs, questions, schema = [] } = Astro.props;
 const siteName = Astro.props.siteName || site.name;
@@ -201,7 +203,7 @@ const jsonLd = {
       {siteT.theme.skipToContent}
     </a>
 
-    <Header />
+    <Header header={Astro.props.header} />
 
     <main id="main-content" tabindex="-1" class="mo-main">
       <slot />

@@ -43,7 +43,7 @@
      between it and the text, from md. */
   --mo-comp-theme-side-width: 20rem;
   --mo-comp-theme-side-gap: 3rem;
-  /* The logo (Logo.astro, and at the top of the menu on a phone): the mark (the site's logo) in a tile, its colour and
+  /* The logo: the mark (the site's logo) in a tile, its colour and
      size (a share of the mark's own), and the role (hidden with none; on a phone, and from md). */
   --mo-comp-theme-logo-tile: transparent;
   --mo-comp-theme-logo-tile-padding: 0;

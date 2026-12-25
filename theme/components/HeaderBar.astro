@@ -1,36 +1,26 @@
 ---
-import Icon from '@theme/components/Icon.astro';
-import MobileMenu from '@theme/components/MobileMenu.tsx';
-import Logo from '@theme/components/Logo.astro';
-import AppBar, { type AppBarKind } from '@theme/ui/AppBar';
-import { menuClass, menuItemClass } from '@theme/ui/Menu';
+import HeaderArea from '@theme/components/HeaderArea.astro';
+import HeaderMenuButtons from '@theme/components/HeaderMenuButtons.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import RichText from '@theme/components/RichText.astro';
-import { site, nav, navShown, headerSizes } from '@morphemecms/cms/site/site';
+import AppBar, { type AppBarKind } from '@theme/ui/AppBar';
+import { site, nav, navShown, menus } from '@morphemecms/cms/site/site';
+import type { headerFor } from '@morphemecms/cms/site/content';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
-const { bar, many } = Astro.props as { bar: (typeof headerSizes)[number]; many: boolean };
-const { header, parts: headerParts } = bar;
-const ids = bar.from === 'compact' ? '' : `${bar.from}-`;
+const { bar, index } = Astro.props as { bar: Awaited<ReturnType<typeof headerFor>>[number]; index: number };
 const current = Astro.url.pathname;
-const isActive = (href: string) => current === href || (href !== '/' && current.startsWith(href));
-const markdown = await createMarkdownProcessor();
-const render = async (text: string) => (text.trim() ? (await markdown.render(text)).code : '');
-const [searchHtml, actions] = await Promise.all([render(headerParts.search), render(headerParts.actions)]);
 const kinds: Record<string, AppBarKind> = {
   SmallAppBar: 'small',
   MediumFlexibleAppBar: 'medium-flexible',
   LargeFlexibleAppBar: 'large-flexible',
 };
-const kind = kinds[header.componentType]!;
-const small = kind === 'small';
-const menuEnd = header.menuSide === 'end';
-const menuButtonClass = small ? 'mo-header__menu' : undefined;
+const kind = kinds[bar.componentType]!;
+const side = bar.menu?.side;
+const items = bar.menu?.source === 'mobile-menu' ? menus['mobile-menu'] : nav;
 const menuProps = {
-  items: nav,
+  items,
   current,
-  idPrefix: ids,
-  side: header.menuSide,
+  side: side === 'end' ? ('end' as const) : ('start' as const),
   name: site.name,
   role: site.role,
   texts: {
@@ -38,104 +28,40 @@ const menuProps = {
     close: siteT.theme.closeMenu,
     menu: siteT.theme.mainMenu,
     drawer: siteT.theme.mobileMenu,
-    subpages: nav.map((item) => siteT.theme.subpagesOf(item.label)),
+    subpages: items.map((item) => siteT.theme.subpagesOf(item.label)),
   },
 };
+const markdown = await createMarkdownProcessor();
+const menuButtons = await Promise.all(
+  (navShown ? bar.menuVariants : []).map(async ({ from, until, text }, i) => ({
+    actions: text ? (await markdown.render(text)).code : '',
+    idPrefix: index || i ? `${index}-${i}-` : '',
+    wrap: from || until ? { 'data-part': true, 'data-from': from, 'data-until': until } : undefined,
+  })),
+);
 ---
 
 <AppBar
   data-header
   data-editor="header"
-  data-from={many ? bar.from : undefined}
-  data-until={many ? bar.until : undefined}
+  data-from={bar.from ?? 'compact'}
+  data-until={bar.until}
   kind={kind}
-  centerAlignment={small ? 'Trailing' : 'Leading'}
-  scrollBehavior={header.scrollBehavior}
+  centerAlignment={bar.centerAlignment}
+  containerColor={bar.containerColor}
+  scrollBehavior={bar.scrollBehavior}
   className="mo-header"
-  progress={header.readingProgress ? { label: '', value: 0, reading: true } : undefined}
+  progress={bar.readingProgress ? { label: '', value: 0, reading: true } : undefined}
 >
-  {navShown && !menuEnd && (
-    <div slot="leading" data-editor="header-menu" class={menuButtonClass}>
-      <MobileMenu client:interact {...menuProps}>
-        {actions && <RichText html={actions} />}
-      </MobileMenu>
-    </div>
-  )}
-  {small && (
-    <a slot="leading" href="/" class="mo-header__title">
-      <Logo />
-    </a>
-  )}
-  {!small && (
-    <a slot="center" href="/" class="mo-app-bar__headline mo-header__title">
-      <Logo />
-    </a>
-  )}
-  {small && navShown && (
-    <nav slot="center" aria-label={siteT.theme.mainMenu} data-editor="header-nav" class="mo-header__nav">
-      <ul class="mo-row mo-header__list">
-        {nav.map((item, i) => (
-          <li class="mo-header__item" data-nav-item>
-            <a
-              href={item.href}
-              class:list={['mo-header__nav-item', item.children && 'mo-has-children']}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-            {item.children && (
-              <button
-                type="button"
-                class="mo-header__nav-toggle"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-controls={`${ids}menu-${i}`}
-                aria-label={siteT.theme.subpagesOf(item.label)}
-                data-nav-toggle
-              >
-                <Icon name="keyboard_arrow_down" size={20} />
-              </button>
-            )}
-            {item.children && (
-              // A menu (m3.material.io/components/menus) that opens on hover and with the button before it.
-              <div id={`${ids}menu-${i}`} class:list={['mo-header__submenu', i >= nav.length - 2 && 'mo-is-end']}>
-                <ul class={menuClass} role="menu" aria-label={item.label}>
-                  {item.children.map((child) => (
-                    <li role="none">
-                      <a
-                        href={child.href}
-                        class={menuItemClass}
-                        role="menuitem"
-                        tabindex="-1"
-                        aria-current={current === child.href ? 'page' : undefined}
-                      >
-                        {child.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )}
-  {searchHtml && (
-    <div slot="trailing" data-editor="header-search" class="mo-header__search">
-      <RichText html={searchHtml} />
-    </div>
-  )}
-  {actions && (
-    <div slot="trailing" data-editor="header-cta" class="mo-header__cta mo-placed-block">
-      <RichText html={actions} />
-    </div>
-  )}
-  {navShown && menuEnd && (
-    <div slot="trailing" data-editor="header-menu" class={menuButtonClass}>
-      <MobileMenu client:interact {...menuProps}>
-        {actions && <RichText html={actions} />}
-      </MobileMenu>
-    </div>
-  )}
+  <Fragment slot="leading">
+    {side === 'start' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
+    <HeaderArea variants={bar.leading} path={current} />
+  </Fragment>
+  <Fragment slot="center">
+    <HeaderArea variants={bar.center} path={current} />
+  </Fragment>
+  <Fragment slot="trailing">
+    <HeaderArea variants={bar.trailing} path={current} />
+    {side === 'end' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
+  </Fragment>
 </AppBar>

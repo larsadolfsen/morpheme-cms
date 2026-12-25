@@ -8,6 +8,12 @@ export const allow = [
   },
   {
     kind: 'fixed-colour',
+    file: /^(demo|starter)\/public\/logo\.svg$/,
+    line: /prefers-color-scheme/,
+    reason: "a site's logo is an image that keeps its own colours, one for light and one for dark",
+  },
+  {
+    kind: 'fixed-colour',
     file: /^theme\/styles\/tokens\/base\/comp\/prose\.css$/,
     line: /--mo-comp-prose-(kbd|kbd-shadows|pre-code|pre-bg):/,
     reason:

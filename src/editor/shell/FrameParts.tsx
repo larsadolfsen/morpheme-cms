@@ -4,7 +4,6 @@ import { t } from '../../i18n';
 const { frame } = t.parts.screens;
 
 const FRAME_PARTS = [
-  { id: 'HeaderMenu', use: frame.headerMenu },
   { id: 'DrawerHead', use: frame.drawerHead },
   { id: 'Footer', use: frame.footer },
   { id: 'ActionBar', use: frame.actionBar },

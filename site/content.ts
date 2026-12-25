@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import footer from '@data/footer.json';
+import menu from '@data/menu.json';
 import { categories, isBlogCategory } from './categories';
 import { displayTitle } from './text';
 import { isPreview } from './noindex.mjs';
@@ -8,7 +9,9 @@ import { isUnlisted, stateOf } from '@morphemecms/cms/lib/status.mjs';
 import { pageH1 } from '@morphemecms/cms/src/sections.mjs';
 import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/without-h1.mjs';
 import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
-import { blockRows, bodyOf, entriesWithRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
+import { blockRows, bodyOf, entriesWithRows, headerRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
+import { headerFromFiles } from '@morphemecms/cms/lib/storage/headerDocuments.mjs';
+import { headerLayout } from './header.mjs';
 import { lookupBy } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
@@ -20,8 +23,8 @@ export { displayTitle, openingText } from './text';
 export { h1Section, h1SectionColor, stateOf, withoutH1 };
 
 type FromRow = { rowIds?: string[]; load?: () => Promise<void> };
-export type Post = CollectionEntry<'blog'> & FromRow;
-export type Page = CollectionEntry<'pages'> & { data: { path: string } } & FromRow;
+export type Post = CollectionEntry<'blog'> & { data: { header?: string } } & FromRow;
+export type Page = CollectionEntry<'pages'> & { data: { path: string; header?: string } } & FromRow;
 
 export const postPath = (post: Post) => `/${post.id}/`;
 
@@ -55,6 +58,19 @@ export const footerText = (): Promise<string> =>
     const held = found?.value;
     if (held?.text === undefined) return footer.text ?? '';
     return bodyOf(held, await blockRows(lookupBy(database, VISITOR), [held]));
+  });
+
+const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
+let fileLayout: ReturnType<typeof layoutOf> | undefined;
+
+const layoutOf = ({ header, rows }: NonNullable<Awaited<ReturnType<typeof headerRows>>>) =>
+  headerLayout(header, rows, (text) => bodyOf({ text, url: '' }, rows));
+
+/** The header a page shows, as the app bars it draws: the database's, else `src/data/header.json`'s. */
+export const headerFor = (pageHeader?: string) =>
+  once(`header:${pageHeader ?? ''}`, async () => {
+    const found = database ? await headerRows(database, pageHeader) : undefined;
+    return found ? layoutOf(found) : (fileLayout ??= layoutOf(headerFromFiles(headerFile, menu)));
   });
 
 export async function movedTo(path: string): Promise<string | undefined> {

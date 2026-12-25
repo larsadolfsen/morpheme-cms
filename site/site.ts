@@ -6,7 +6,6 @@ import standardPages from '@data/standard-pages.json';
 import { config } from '@site/config';
 import { settings } from './settings';
 import { socialOf } from './social.mjs';
-import { headerBars, headerBlocks, sortedNav } from './header.mjs';
 import { sharedTexts, type SharedTexts } from '@morphemecms/cms/src/shared';
 import { standardShared } from '@morphemecms/cms/src/standard/sharedTexts';
 
@@ -14,9 +13,6 @@ const phoneIntl = `${contact.phone.trim().startsWith('+') ? '+' : '+45'}${contac
 const { cvr = '' } = contact as typeof contact & { cvr?: string };
 
 const socialFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/social.json', { eager: true, import: 'default' }))[0];
-
-const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
-export const headerSizes = headerBars(headerFile).map((bar) => ({ ...bar, parts: headerBlocks(bar.header.text) }));
 
 export const site = {
   name: contact.name,
@@ -46,7 +42,7 @@ export const site = {
 };
 
 export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
-export const nav: NavItem[] = sortedNav(menu.items);
+export const nav: NavItem[] = menu.items;
 export const navShown = menu.enabled !== false;
 const mobileMenu = Object.values(
   import.meta.glob<{ items?: NavItem[] }>('/src/data/mobile-menu.json', { eager: true, import: 'default' }),

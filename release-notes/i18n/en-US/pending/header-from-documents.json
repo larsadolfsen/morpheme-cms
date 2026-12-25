@@ -1,0 +1,6 @@
+{
+  "id": "header-from-documents",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The header is now built from blocks, so its menu shows as tabs on large screens and follows the order you set"
+}

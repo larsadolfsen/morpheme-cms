@@ -31,6 +31,7 @@
 @layer components {
   /* Menu (m3.material.io/components/menus): pages under an item, or actions, on a surface. */
   .mo-menu {
+    text-align: start;
     width: var(--mo-comp-menu-width, 18rem);
     min-width: var(--mo-comp-menu-min-width, 0);
     max-width: var(--mo-comp-menu-max-width, none);

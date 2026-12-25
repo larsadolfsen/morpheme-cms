@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { headerBars, headerBlocks, headerOf, sortedNav } from './header.mjs';
+import { headerBars, headerBlocks, headerLayout, headerOf } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
@@ -45,34 +45,6 @@ test('wrong shapes', () => {
   });
 });
 
-test('sortedNav sorts the sub-items in Danish order and keeps the items in order', () => {
-  const items = [
-    { label: 'About', href: '/about/' },
-    {
-      label: 'Behandlinger',
-      href: '/b/',
-      children: [
-        { label: '\u00d8re', href: '/b/oe/' },
-        { label: 'Arm', href: '/b/a/' },
-        { label: 'Zone', href: '/b/z/' },
-      ],
-    },
-  ];
-  const sorted = sortedNav(items);
-  assert.deepEqual(
-    sorted.map((i) => i.label),
-    ['About', 'Behandlinger'],
-  );
-  assert.deepEqual(
-    sorted[1].children.map((c) => c.label),
-    ['Arm', 'Zone', '\u00d8re'],
-  );
-  assert.deepEqual(
-    items[1].children.map((c) => c.label),
-    ['\u00d8re', 'Arm', 'Zone'],
-  );
-});
-
 test('headerBlocks: the Search block lines apart from the buttons', () => {
   const search = '<div data-block="search" data-props="{}"></div>';
   const buttons = '<div data-block="buttons" data-props="{}"></div>';
@@ -109,6 +81,43 @@ test('breakpoints: compact is the base, each change adds to the size before, not
       ['compact', 'medium', 'SmallAppBar', 'a', 'Static', 'start'],
       ['medium', 'expanded', 'SmallAppBar', 'b', 'Static', 'start'],
       ['expanded', undefined, 'MediumFlexibleAppBar', 'b', 'Static', 'start'],
+    ],
+  );
+});
+
+test('headerLayout: a bar is drawn again only where it changes, and the menu button is left out from large where tabs show', () => {
+  const header = { text: '::block{#bar}', source: { '@id': 'menu' } };
+  const bar = {
+    '@id': 'bar',
+    componentType: 'SmallAppBar',
+    leading: 'Title',
+    breakpoints: { large: { center: '<div data-block="menutabs"></div>' }, extraLarge: { scrollBehavior: 'Static' } },
+  };
+  const [first, last] = headerLayout(header, new Map([['bar', bar]]), (text) => text);
+  assert.deepEqual([first.from, first.until, last.from, last.until], [undefined, 'extraLarge', 'extraLarge', undefined]);
+  assert.deepEqual(first.menuVariants, [{ from: undefined, until: 'large', text: '' }]);
+  assert.deepEqual(last.menuVariants, []);
+  assert.deepEqual(
+    first.center.map(({ from, parts }) => [from, parts.map(({ kind }) => kind)]),
+    [['large', ['menutabs']]],
+  );
+  assert.deepEqual(first.leading, [{ from: undefined, until: undefined, parts: [{ kind: undefined, text: 'Title' }] }]);
+});
+
+test('headerLayout: a bar added above from a breakpoint comes first and takes the menu button there', () => {
+  const header = {
+    text: '::block{#main}',
+    source: { '@id': 'menu' },
+    breakpoints: { medium: { text: '::block{#notice}\n::block{#main}' } },
+  };
+  const rows = new Map(['main', 'notice'].map((id) => [id, { '@id': id, componentType: 'SmallAppBar' }]));
+  const bars = headerLayout(header, rows, (text) => text);
+  assert.deepEqual(
+    bars.map(({ from, until, menu }) => [from, until, !!menu]),
+    [
+      ['medium', undefined, true],
+      [undefined, 'medium', true],
+      ['medium', undefined, false],
     ],
   );
 });
