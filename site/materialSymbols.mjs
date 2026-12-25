@@ -16,10 +16,10 @@ export function materialFiles(dir) {
 
 const outlined = () => new URL(`node_modules/@material-symbols/svg-400/outlined/`, pathToFileURL(`${process.cwd()}/`));
 
-/** The text of Material Symbols' file for a name (`home`, `home-fill`), or null when it has none. @param {string} name */
+/** @param {string} name */
 export function materialSvg(name) {
   const file = new URL(`${name}.svg`, outlined());
-  return /^[a-z0-9_]+(-fill)?$/.test(name) && existsSync(file) ? readFileSync(file, 'utf8') : null;
+  return existsSync(file) ? readFileSync(file, 'utf8') : null;
 }
 
 export function materialModule() {

@@ -114,7 +114,7 @@ function replacementProblems(where, replacements) {
     return [`${where}: "iconReplacements" names the icon drawn in place of another, e.g. { "menu": "apps" }.`];
   return Object.entries(replacements)
     .flat()
-    .filter((name) => typeof name !== 'string' || name.endsWith('-fill') || !materialSvg(name))
+    .filter((name) => typeof name !== 'string' || !isIconName(name) || name.endsWith('-fill') || materialSvg(name) === null)
     .map((name) => `${where}: "iconReplacements" names ${JSON.stringify(name)}, which is not a Material Symbols icon (without -fill).`);
 }
 
@@ -246,7 +246,7 @@ const stem = (path) =>
 const ADAPTED = new Set(Object.keys(BUNDLE_ADAPTERS).map(stem));
 
 /** The module code of the theme's icons (`icons`, as themeIcons returns them): each one's `<svg>` text, in the text's colour (`fill="currentColor"`),
- * by its name. Only those that draw (svgParts). And the theme's `iconReplacements`.
+ * by its name. Only those that draw (svgParts).
  * @param {Record<string, string>} icons @param {Record<string, string>} [replacements] */
 export function themeIconsModule(icons, replacements = {}) {
   const all = {};

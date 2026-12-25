@@ -73,7 +73,10 @@ export function iconFile(name: string, weight?: 'fill'): string | undefined {
 
 const drawnName = (name: string) => replacedName(name, iconReplacements);
 
-export const drawsFilled = (name: string) => FILLED.has(name) || !!iconFile(drawnName(name), 'fill');
+export const drawsFilled = (name: string) => {
+  const drawn = drawnName(name);
+  return FILLED.has(drawn) || !!iconFile(drawn, 'fill');
+};
 
 export function Svg({
   name,

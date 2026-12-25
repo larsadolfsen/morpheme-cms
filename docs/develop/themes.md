@@ -77,7 +77,7 @@ A theme can draw another icon in place of any Material Symbols icon, by naming b
 ```
 
 - **Replacements:** the content and the components keep their names, so `menu` shows the `apps` icon everywhere. The filled version follows
-- **Applied once:** `{ "menu": "apps", "apps": "menu" }` swaps the two. The new name is then drawn like any other, from the theme's icons, the pack, or Material Symbols
+- **Applied once:** `{ "menu": "apps", "apps": "menu" }` swaps the two. The new name is then drawn like any other, from the theme's icons, the pack, or Material Symbols. A file named after the old name is no longer drawn
 - **Checked:** the build fails on a name Material Symbols doesn't have
 - **Icon sets and packs:** more sets come from the Appstore, and the site's pack decides how Material Symbols names look. See [Icons](../styles/icons.md)
 - **Your own icons:** an SVG file in `icons/` named after the Material Symbols icon it replaces, like `location_on.svg`, and `location_on-fill.svg` for its filled version
