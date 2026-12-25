@@ -210,9 +210,11 @@ export async function openEditor(page, site, texts = {}, store = 'button', dashb
     return r.fulfill({ status: 404 });
   });
   await page.route(`${site}/api/content/**`, (r) => {
+    const sent = JSON.parse(r.request().postData() || '{}');
     const saving = r.request().url().endsWith('/api/content/save');
-    const git = saving ? JSON.parse(r.request().postData() || '{}').changes.map((change) => change.path) : [];
-    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(saving ? { saved: {}, git } : { token: '' }) });
+    const git = saving ? sent.changes.map((change) => change.path) : [];
+    const answer = sent.action === 'links' ? { main: 'menu', menus: {} } : { token: '' };
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(saving ? { saved: {}, git } : answer) });
   });
   await page.route(`${site}/api/github/**`, (r) => {
     const route = new URL(r.request().url()).pathname.slice('/api/github/'.length);

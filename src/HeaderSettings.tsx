@@ -4,7 +4,6 @@ import { FieldList } from './editor/blocks/fields/FieldList';
 import { Fields, type FieldContext } from './editor/blocks/fields/context';
 import { ObjectFields } from './editor/blocks/fields/ObjectFields';
 import { WrongField } from './editor/blocks/fields/wrongField';
-import { DataFileFields } from './DataFileFields';
 import { useDataFiles, type DataFilePart } from './editor/data/files/useDataFiles';
 import { SettingsSections, useSettingsSections, type SettingsSection } from './SettingsSections';
 import { PartPreview } from './partPreview';
@@ -15,16 +14,12 @@ import type { FilesCollection } from './schema';
 import type { Env } from './editor/shell/App';
 import { t } from './i18n';
 
-const FILES = { menu: 'menu', mobileMenu: 'mobile-menu', header: 'header-button' } as const;
-const parts: DataFilePart[] = Object.values(FILES).flatMap((id) => {
-  const collection = collections.find((c): c is FilesCollection => c.id === id && c.kind === 'files');
-  return collection ? [{ collection, dataFile: collection.files[0] }] : [];
-});
-const at = (id: string) => parts.findIndex((p) => p.collection.id === id);
+const parts: DataFilePart[] = collections
+  .filter((c): c is FilesCollection => c.id === 'header-button' && c.kind === 'files')
+  .map((collection) => ({ collection, dataFile: collection.files[0] }));
 
 type Place = { id: string; label: string; file: number; field?: string };
 const places: Place[] = parts.flatMap(({ collection, dataFile }, file): Place[] => {
-  if (dataFile.root) return [{ id: collection.id, label: collection.label, file }];
   const groups = dataFile.fields
     .filter((f) => f.type === 'object' || f.type === 'markdown')
     .map((f) => ({ id: f.name, label: f.label, file, field: f.name }));
@@ -38,12 +33,6 @@ function placeOf(file: number, path: string) {
   return mine.find((p) => p.field === path.split('.')[0]) ?? mine.find((p) => !p.field)!;
 }
 
-type Values = Record<string, unknown>[];
-const shapeOf = (values: Values) => ({
-  menu: values[at(FILES.menu)] ?? {},
-  header: values[at(FILES.header)] ?? {},
-});
-
 const back = backFrom('header');
 
 export default function HeaderSettings({ env, from = back }: { env: Env; from?: typeof back }) {
@@ -56,7 +45,7 @@ export default function HeaderSettings({ env, from = back }: { env: Env; from?: 
   const context: FieldContext = { relations: env.relations, lists: env.lists, testimonials: env.testimonials, site: env.site };
 
   const swap = useMemo(() => {
-    const draft = headerDraft(shapeOf(form.initial), shapeOf(form.values));
+    const draft = headerDraft(form.initial[0] ?? {}, form.values[0] ?? {});
     return (doc: Document) => swapHeader(doc, draft, headerThemeOf());
   }, [form.initial, form.values]);
 
@@ -64,7 +53,6 @@ export default function HeaderSettings({ env, from = back }: { env: Env; from?: 
     const { dataFile } = parts[file];
     const value = form.values[file];
     const set = (v: unknown) => form.set(file, v as Record<string, unknown>);
-    if (dataFile.root) return <DataFileFields dataFile={dataFile} value={value} onChange={set} add />;
     const own = dataFile.fields.find((f) => f.name === field);
     if (own?.type === 'object')
       return <ObjectFields field={own} value={value[own.name]} onChange={(v) => set({ ...value, [own.name]: v })} />;

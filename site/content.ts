@@ -101,11 +101,18 @@ export const menuItems = (id: string) =>
     readTags(id);
     const menu = (database && (await lookupBy(database, VISITOR)([id])).get(id)) || (await lookupBy(dataFiles, VISITOR)([id])).get(id);
     if (!menu) return [];
-    readTags(...referencesIn(menu.hasPart));
-    const pages = (await allPages()).map(
-      (page) => [page.rowIds?.[0] ?? idOf(page.filePath!), { name: displayTitle(page.data.title), url: page.data.path }] as const,
+    const wanted = [...referencesIn(menu.hasPart)];
+    readTags(...wanted);
+    const targets = new Map(
+      (await allPages()).map((page) => [
+        page.rowIds?.[0] ?? idOf(page.filePath!),
+        { name: displayTitle(page.data.title), url: page.data.path },
+      ]),
     );
-    return navItems(menu.hasPart, new Map(pages));
+    if (wanted.some((ref) => !targets.has(ref)))
+      for (const post of await allPosts())
+        targets.set(post.rowIds?.[0] ?? idOf(post.filePath!), { name: post.data.title, url: postPath(post) });
+    return navItems(menu.hasPart, targets);
   });
 
 /** The items of the menu the site's default header shows. */

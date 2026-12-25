@@ -1,5 +1,6 @@
 import bundledColors from '@data/colors.json';
 import bundledFooter from '@data/footer.json';
+import bundledMenu from '@data/menus/menu.json';
 import { config } from '@site/config';
 import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
@@ -16,6 +17,7 @@ import { FOOTER } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
+import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { json } from './not-found.js';
@@ -103,6 +105,10 @@ async function fillDatabase({ storage, gateway }) {
     const value = parse(bundled);
     if (value) await file(gateway).fill(value);
   }
+  const [menu] = bundledMenu['@graph'];
+  const found = await gateway.get(WRITER, { id: menu['@id'] });
+  if (!found.ok) throw new Error(found.error.message);
+  if (!found.value) await saveAndPublish(gateway, bundledMenu['@graph']);
 }
 
 function repositoryOf(request, env, ctx) {
