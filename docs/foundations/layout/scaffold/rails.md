@@ -17,7 +17,7 @@ Rails fill the edges beside the panes, or float above them, and hold the navigat
 
 - **The menu:** the site's main menu is the navigation rail. A modal expanded rail opens over the page on compact, and a rail sits beside the content from medium up
 - **Menu tabs:** a navigation sidebar block can group its menu's pages in tabs. They sit at the top of the rail, above the pages of the selected tab, also when it opens as a modal
-- **Placement:** a navigation sidebar block's `side` chooses its edge, and every other rail sits on the leading edge. See [Bidirectionality and RTL](../bidirectionality-rtl.md)
+- **Placement:** a navigation sidebar block's edge is the app bar area it is in, or else its `side`, and every other rail sits on the leading edge. See [Bidirectionality and RTL](../bidirectionality-rtl.md)
 - **Trailing rail:** a trailing rail holds controls for one pane, like a vertical [toolbar](../../../components/toolbar/overview.md). The supporting pane isn't a rail: it's a supporting [pane](panes.md)
 
 ## Example

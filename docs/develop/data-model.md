@@ -418,7 +418,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `breakpoints` | On the `ItemList`, an app bar, and the header, footer, and supporting pane globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `nesting` | On the navigation sidebar block: how a page's sub-pages show, `DrillDown` or `FoldOut` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the navigation sidebar block: `Rail`, its top-level items show as tabs at the top of the rail | schema.org has no field for how a menu groups its items |
-| `side` | On the navigation sidebar block: `Leading` or `Trailing`, the edge the sidebar sits on | schema.org has no field for the edge a block sits on |
+| `side` | On a navigation sidebar block outside an app bar's left and right areas: `Leading` or `Trailing`, the edge the sidebar sits on | schema.org has no field for the edge a block sits on |
 | `sortable` | On the data table `ItemList`: `true` lets a visitor sort its rows by column | schema.org has no field for how a list behaves |
 | `scrollEffect` | On a block: how it moves as the page scrolls, `None`, `Reveal`, or `Parallax` | schema.org has no field for how an element moves on scroll |
 | `header` | On the `WebSite`: the default header, and on a page or layout: the header it shows instead, as a reference like `{ "@id": "h4m7" }` | schema.org's `WPHeader` is a part of a page, but it has no field that picks one |
