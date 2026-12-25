@@ -1,5 +1,4 @@
 import { config } from '@site/config';
-import { isDataFilePath } from '../lib/storage/pagePaths.mjs';
 import { filesOf, toBase64 } from './files.js';
 
 const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts', 'src/data'];
@@ -100,7 +99,7 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
       const lists = await files.filesIn(tree, FOLDERS, 6);
       return lists
         .flat()
-        .filter((file) => (isMarkdown(file.path) || isDataFilePath(file.path, config.colors)) && !file.binary)
+        .filter((file) => (isMarkdown(file.path) || file.path.endsWith('.json')) && !file.binary)
         .map((file) => file.path);
     },
 
