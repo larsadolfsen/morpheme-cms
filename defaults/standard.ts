@@ -4,6 +4,7 @@ import { itemOfEntry } from '../src/standard/rows/rows.mjs';
 import { asRowsOf, isEntryPath, parseDefinition } from '../lib/ownList.mjs';
 import {
   categoryName,
+  cookieItems,
   displayTitle,
   getCategories,
   getPosts,
@@ -21,7 +22,6 @@ import { allPostsCategory, allPostsLink } from '../site/home';
 import { altFor, libraryAlt, responsive } from '../site/images.mjs';
 import { readingMinutes } from '../site/format';
 import { testimonials, testimonialsPath } from '../site/testimonials';
-import { cookieList } from '../site/cookieList';
 import { PREVIEW } from '../site/noindex.mjs';
 import { once } from '../lib/requestOnce.mjs';
 import { blockTexts, site } from '../site/site';
@@ -113,7 +113,7 @@ export const standard: StandardSite = {
     if (opens.as) return this.buttons[opens.as];
     return { href: `#${value}`, text: promotion.heading, open: `promotion:${value}` };
   },
-  cookies: cookieList,
+  cookies: cookieItems,
   testimonials: {
     list: testimonials,
     page: testimonialsPath,

@@ -4,8 +4,8 @@ import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClas
 import type { TabChoice } from './editor/components/TabChoice';
 import Button from '@theme/ui/Button';
 import { pagesWith } from './BlockSettings';
-import { ConflictError, type Change, type RepoFile } from './editor/data/save/github';
-import { cookieChanges, inCookieList } from './editor/data/lists/cookieList';
+import { ConflictError, type Change, type RepoFile, inCookieList } from './editor/data/save/github';
+import { cookieChanges } from './editor/data/lists/cookieList';
 import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, settingsFile, type SiteApp } from './apps';
