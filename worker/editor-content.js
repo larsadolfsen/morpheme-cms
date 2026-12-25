@@ -8,7 +8,7 @@ import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-c
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
-import { cookieListDocument } from '../lib/storage/cookieList.mjs';
+import { COOKIE_LIST, cookieListDocument } from '../lib/storage/cookieList.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
@@ -107,10 +107,12 @@ async function fillDatabase({ storage, gateway }) {
     const value = parse(bundled);
     if (value) await file(gateway).fill(value);
   }
-  for (const documents of [bundledMenu['@graph'], [cookieListDocument(cookieFiles())]]) {
-    const found = await gateway.get(WRITER, { id: documents[0]['@id'] });
+  const [menu] = bundledMenu['@graph'];
+  const lists = { [menu['@id']]: () => bundledMenu['@graph'], [COOKIE_LIST]: () => [cookieListDocument(cookieFiles())] };
+  for (const [id, documents] of Object.entries(lists)) {
+    const found = await gateway.get(WRITER, { id });
     if (!found.ok) throw new Error(found.error.message);
-    if (!found.value) await saveAndPublish(gateway, documents);
+    if (!found.value) await saveAndPublish(gateway, documents());
   }
 }
 
