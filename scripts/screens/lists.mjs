@@ -1472,6 +1472,7 @@ async function checkOpenPlainExpand(width) {
     problems.push(`${label}: no plain Expandable list with three items on the Lists page`);
     return page.close();
   }
+  await animationsSettled(page);
   const segmentedSurface = await page.evaluate(() => {
     const li = document.querySelector('.mo-is-expand.mo-is-segmented > li');
     return li ? getComputedStyle(li).backgroundColor : null;
