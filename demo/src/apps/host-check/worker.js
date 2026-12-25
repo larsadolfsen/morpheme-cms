@@ -10,8 +10,7 @@ const DRAFT = {
 const SETTINGS = { '@type': 'WebSite', '@id': 'site' };
 
 const save = async (document) => {
-  const { value } = await gateway.storage.get({ id: document['@id'] });
-  const { ok, error } = await gateway.storage.save([{ document, openedAt: value?.dateModified ?? null }]);
+  const { ok, error } = await gateway.storage.save([{ document, openedAt: null }]);
   return { type: document['@type'], ok, error };
 };
 

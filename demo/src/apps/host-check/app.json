@@ -12,7 +12,7 @@
   "hosts": ["example.com"],
   "permissions": [
     { "contract": "storage", "type": "SiteNavigationElement", "operations": ["get", "list"] },
-    { "contract": "storage", "type": "BlogPosting", "operations": ["get", "save"] }
+    { "contract": "storage", "type": "BlogPosting", "operations": ["save"] }
   ],
   "settings": {
     "fields": [{ "name": "apiKey", "label": "API key", "type": "string", "secret": true }],
