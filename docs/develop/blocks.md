@@ -74,7 +74,7 @@ src/apps/events/
 | `load.ts` | Gets the data when the frontend renders the page |
 | `view.ts` | Prepares the data for drawing, the same way on the frontend and in the editor |
 | `View.tsx` | Draws the block |
-| `script.ts` | Runs in the browser. It exports one default function |
+| `script.ts` | Runs in the browser, only on a page that shows one of the app's blocks. It exports one default function |
 | `shared.ts` | Holds the types and values both sides read |
 | `logic.mjs`, `logic.test.mjs` | Hold the block's own logic and its tests |
 

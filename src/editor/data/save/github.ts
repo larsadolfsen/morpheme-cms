@@ -63,6 +63,15 @@ export type MenuEntry = { id: string; name: string; items: number; archived: boo
 export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
   content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
 
+export type OpenedPage = {
+  page: Record<string, any> | null;
+  rows?: Record<string, any>[];
+  status?: 'draft' | 'scheduled' | 'changed' | 'published';
+  shells?: string[];
+};
+
+export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });
+
 export const inCookieList = (path: string) => isJsonIn(path, config.cookieList);
 
 const isContent = (path: string) =>

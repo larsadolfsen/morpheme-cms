@@ -13,6 +13,7 @@ import { cookieListFiles } from '../lib/storage/cookieListFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
+import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn } from '../lib/storage/pagePaths.mjs';
@@ -89,7 +90,7 @@ const GLOBALS = {
   [FOOTER]: { file: footerFile, bundled: bundledFooter, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
 };
 
-const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList };
+const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList, WebPage: pageList };
 
 const isCookiePath = (path) => isJsonIn(path, config.cookieList);
 
@@ -161,8 +162,9 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * other page file goes to the GitHub provider through the storage router, as the Markdown the editor sent, in one commit. Until the
  * 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub session (the demo) or a fallback, `git`
  * lists the paths that no provider took, which the editor commits as before. The colors, the footer and the cookie list are saved in
- * the database on a site with one, and by the GitHub provider, as they were sent, on a site without. `documents` lists a type of `LISTS` and runs
- * one of its actions, as one commit on a site without a database; without a database or a GitHub session it answers nothing.
+ * the database on a site with one, and by the GitHub provider, as they were sent, on a site without. `documents` lists a type of `LISTS`
+ * and runs one of its actions, as one commit on a site without a database; without a database or a GitHub session it answers nothing.
+ * A page is read from the database and its GitHub fallback alike.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
@@ -232,7 +234,7 @@ export async function handleContent(
     }
     if (route === 'save') return await save(body, pages, router, globals, cookies);
     if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
-    if (route === 'documents') return await documents(body, gateway, options);
+    if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? gatewayStorage(router) : gateway, options);
     return json({ error: 'not found' }, 404);
   } catch (e) {
     return failure(e);
