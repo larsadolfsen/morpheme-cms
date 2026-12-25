@@ -9,6 +9,7 @@ import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
+import { menuList } from '../lib/storage/menuList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER } from '../lib/storage/pagePaths.mjs';
@@ -77,7 +78,7 @@ const GLOBALS = {
   [FOOTER]: { file: footerFile, bundled: bundledFooter, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
 };
 
-const LISTS = { WPHeader: headerList };
+const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList };
 
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {

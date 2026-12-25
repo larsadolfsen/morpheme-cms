@@ -56,6 +56,11 @@ const hasDatabase = () => database !== false;
 export const headerList = async (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
   hasDatabase() ? content('documents', { type: 'WPHeader', action, ...input }) : {};
 
+export type MenuEntry = { id: string; name: string; items: number; archived: boolean; usedOn: { type: string; name?: string }[] };
+
+export const menuList = async <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
+  hasDatabase() ? content<T>('documents', { type: 'SiteNavigationElement', action, ...input }) : ({} as T);
+
 const isGlobal = (path: string) => path === config.colors || path === FOOTER;
 
 const inDatabase = (path: string) => isPageFilePath(path) || isGlobal(path);

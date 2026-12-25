@@ -107,7 +107,7 @@ export const groups: { id: string; title: string; href?: string; flat?: boolean;
     title: 'Style',
     ids: ['style-color', 'style-elevation', 'style-icons', 'style-motion', 'style-shape', 'style-spacing', 'style-typography'],
   },
-  { id: 'global', title: 'Globals', ids: ['header', 'footer', 'side-column', 'blocks'] },
+  { id: 'global', title: 'Globals', ids: ['header', 'menu', 'footer', 'side-column', 'blocks'] },
   { id: 'apps', title: 'Apps', flat: true, ids: ['appstore', 'installed-connectors', 'installed-plugins', 'installed-themes'] },
 ];
 

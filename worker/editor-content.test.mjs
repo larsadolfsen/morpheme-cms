@@ -43,6 +43,33 @@ describe('/api/content', () => {
     return { gateway, ask };
   };
 
+  test('a menu is saved and published with only its own fields, refuses a script address, and stays while a block shows it', async () => {
+    const { gateway, ask } = await site();
+    const act = async (action, input) => {
+      const answer = await ask('documents', { type: 'SiteNavigationElement', action, ...input });
+      return { status: answer.status, ...(await answer.json()) };
+    };
+    const { id } = await act('create', { name: 'Main menu' });
+    const { menu, openedAt, pages } = await act('open', { id });
+    const about = { '@id': pages.find((page) => page.name === 'About').id };
+    const items = (hasPart) => ({ menu: { ...menu, hasPart }, openedAt });
+    assert.equal((await act('save', items([{ name: 'Run', url: 'javascript:alert(1)' }]))).status, 422);
+    assert.equal((await act('save', items([{ name: 'Away', url: '/\\evil.example' }]))).status, 422);
+    const saved = await act('save', items([{ '@id': 'new-1', about, extra: true, hasPart: [{ name: 'Call', url: 'tel:123' }] }]));
+    const [item] = saved.menu.hasPart;
+    assert.deepEqual(Object.keys(item), ['@type', '@id', 'about', 'hasPart']);
+    assert.ok(!item['@id'].startsWith('new-'));
+    assert.deepEqual((await gateway.get({ kind: 'visitor' }, { id })).value.hasPart, saved.menu.hasPart);
+    assert.equal((await act('save', items([]))).status, 409);
+
+    await gateway.save(writer, [
+      { document: { '@type': 'ItemList', '@id': 'tabs1', source: { '@id': id } }, openedAt: null },
+      { document: { '@type': 'WPHeader', '@id': 'h1', name: 'Top', text: '::block{#tabs1}' }, openedAt: null },
+    ]);
+    assert.deepEqual((await act('list')).menus[0].usedOn, [{ type: 'WPHeader', name: 'Top' }]);
+    assert.equal((await act('archive', { id })).status, 422);
+  });
+
   test('the header list creates, copies, picks and archives headers, goes back to the files, and never archives the default', async () => {
     const { gateway, ask } = await site();
     const act = async (action, input) => {
