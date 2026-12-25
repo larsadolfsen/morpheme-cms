@@ -162,14 +162,14 @@
     margin: 0;
     padding-inline: var(--mo-ref-space-150);
   }
-  .mo-app-bar__center > .mo-search {
+  .mo-app-bar__center .mo-search {
     flex: 1;
     margin-inline: var(--mo-comp-app-bar-search-leading-space) var(--mo-comp-app-bar-search-trailing-space);
   }
   .mo-app-bar__center .mo-search > .mo-search-bar {
     color: var(--mo-comp-block-page-on-surface);
   }
-  .mo-app-bar__center > .mo-search .mo-search-bar__placeholder {
+  .mo-app-bar__center .mo-search .mo-search-bar__placeholder {
     flex: 1;
     text-align: center;
   }
@@ -185,7 +185,7 @@
       .mo-app-bar--small,
       .mo-app-bar--medium-flexible[data-collapsed],
       .mo-app-bar--large-flexible[data-collapsed]
-    ):not(:has(> .mo-app-bar__center > .mo-search)) {
+    ):not(:has(> .mo-app-bar__center .mo-search)) {
     grid-template-columns: 1fr minmax(0, max-content) 1fr;
   }
   .mo-app-bar:is(.mo-app-bar--medium-flexible, .mo-app-bar--large-flexible):not([data-collapsed]) {

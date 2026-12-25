@@ -2,8 +2,13 @@
 import RichText from '@theme/components/RichText.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import type { headerFor } from '@morphemecms/cms/site/content';
+import type { LoadContext } from '@morphemecms/cms/src/standard/view';
 
-const { variants, path } = Astro.props as { variants: Awaited<ReturnType<typeof headerFor>>[number]['leading']; path: string };
+const { variants, path, area } = Astro.props as {
+  variants: Awaited<ReturnType<typeof headerFor>>[number]['leading'];
+  path: string;
+  area?: LoadContext['area'];
+};
 const markdown = await createMarkdownProcessor();
 const hooks: Record<string, { name: string; class: string }> = {
   search: { name: 'header-search', class: 'mo-header__search' },
@@ -25,10 +30,10 @@ const drawn = await Promise.all(
       {parts.map(({ hook, html }) =>
         hook ? (
           <div data-editor={hook.name} class={hook.class}>
-            <RichText html={html} path={path} />
+            <RichText html={html} path={path} area={area} />
           </div>
         ) : (
-          <RichText html={html} path={path} />
+          <RichText html={html} path={path} area={area} />
         ),
       )}
     </Variant>

@@ -87,6 +87,21 @@ describe('/api/content', () => {
     assert.equal((await act('restore', { id: first.id })).headers[1].archived, false);
     assert.equal((await act('delete', { id: first.id })).status, 400);
     assert.equal((await act('create', {})).status, 422);
+
+    const made = await act('create', { name: 'Search header', readyMade: 'search', searchName: 'Search' });
+    const search = await headerRows(gateway, made.headers.find((header) => header.name === 'Search header').id);
+    assert.deepEqual(
+      blockIdsOf(search.header).map((id) => {
+        const { leading, center } = search.rows.get(id);
+        return [leading, center].map((line) => line && search.rows.get(blockIdsOf({ text: line })[0]).componentType);
+      }),
+      [
+        ['SiteTitle', 'SearchBar'],
+        [undefined, 'MenuTabs'],
+      ],
+    );
+    assert.equal(search.header.source, undefined);
+    assert.equal((await act('create', { name: 'x', readyMade: 'none' })).status, 422);
     assert.equal((await ask('documents', { type: 'WebPage', action: 'list' })).status, 400);
   });
 

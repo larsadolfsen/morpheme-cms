@@ -113,6 +113,7 @@
   /* The view: over the whole screen on a phone; docked from the medium width, where the bar is (search.script.ts sets where), and
      as the editor draws it. */
   .mo-search-view {
+    text-align: start;
     inset: 0;
     width: 100%;
     max-width: none;
