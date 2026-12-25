@@ -211,10 +211,11 @@ describe('/api/content', () => {
     assert.deepEqual(await open('/none/'), { page: null });
     const stored = (await gateway.get(writer, { url: '/about/' })).value;
     await gateway.save(writer, [{ document: { ...stored, name: 'About us' }, openedAt: stored.dateModified }]);
-    assert.equal((await open('/about/')).status, 'changed');
+    const changed = await open('/about/');
+    assert.deepEqual([changed.status, changed.shells], ['changed', ['/about/']]);
     await gateway.save(writer, [{ document: { '@type': 'WebPage', '@id': 'p2', name: 'New', url: '/new/' }, openedAt: null }]);
     const draft = await open('/new/');
-    assert.deepEqual([draft.status, draft.others], ['draft', ['/about/']]);
+    assert.deepEqual([draft.status, draft.shells], ['draft', ['/about/']]);
 
     const files = repository({ 'src/content/pages/news.md': '---\ntitle: News\n---\n\n<div data-block="posts"></div>\n' });
     const fromFiles = async (route, body) =>

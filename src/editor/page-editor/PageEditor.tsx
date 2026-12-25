@@ -27,18 +27,18 @@ const onResize = (changed: () => void) => {
   return () => removeEventListener('resize', changed);
 };
 
-async function frontendHtml(page: Record<string, any>, { rows = [], status, others = [] }: OpenedPage, env: Env) {
+async function frontendHtml(page: Record<string, any>, { rows = [], status, shells = [] }: OpenedPage, env: Env) {
   const paths = standardPaths(env.files.find((f) => f.path === config.standardPages)?.text);
   const shownAt = (url: string) => (url === paths.front ? '/' : url === paths.blog ? '/blog/' : url);
-  const address = shownAt(page.url);
-  if (status === 'published') return `<!doctype html>\n${(await siteShell(address, 'body')).documentElement.outerHTML}`;
+  const addresses = shells.map(shownAt);
+  if (status === 'published') return `<!doctype html>\n${(await siteShell(addresses, 'body')).documentElement.outerHTML}`;
   const byId = new Map(rows.map((row) => [row['@id'], row]));
   const { image, imageAlt, imageDecorative } = frontOf(page, byId, { slug: '' });
   const body = bodyOf(page, byId);
   const h1 = pageH1(body);
   const records = recordsIn(env.files, config.fileRecords);
   return pageDocument({
-    shell: status === 'changed' ? address : others.map(shownAt),
+    shell: addresses,
     heading: h1.heading ?? page.name,
     headingHtml: h1.html,
     post: page['@type'] === 'BlogPosting',
