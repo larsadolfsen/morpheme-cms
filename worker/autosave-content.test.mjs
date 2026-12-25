@@ -55,6 +55,23 @@ describe('an autosave of a page in the database is flushed to the database, not 
     assert.match(after.text, /status: draft/);
   });
 
+  test('a new page at the address of an archived page is kept in the database, and its next edits are saved', async (t) => {
+    const empty = { ref: { target: { oid: 'c1', tree: { oid: 'empty' } } }, t0: { entries: [] } };
+    t.mock.method(globalThis, 'fetch', async () => Response.json({ data: { repository: empty } }));
+    const pages = await site();
+    const [live] = await pages.get([about]);
+    await pages.remove({ path: about, oid: live.oid });
+    const ctx = { waitUntil() {} };
+    const make = (text) => flushText({}, ctx, 'src/content/pages/new.md', 'waiting', text, 'token', { create: true, to: about }, pages);
+    const made = await make('---\ntitle: New\n---\n\nFirst\n');
+    assert.deepEqual(made, { result: 'committed', path: about });
+    const [file] = await pages.get([about]);
+    assert.match(file.text, /First/);
+    assert.equal((await flush(pages, about, file.text.replace('First', 'Second'))).result, 'committed');
+    assert.match((await pages.get([about]))[0].text, /Second/);
+    assert.equal((await pages.archived()).length, 1);
+  });
+
   test('an autosave of a scheduled page stays where it is, so the schedule is kept', async () => {
     const pages = await site();
     const later = 'src/content/pages/later.md';

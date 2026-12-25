@@ -167,7 +167,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
       const left: string[] = [];
       for (const file of picked) {
         const made = await prepare(file, ctx, undefined, first.length);
-        if ('taken' in made) left.push(nameOf(collection, file));
+        if ('taken' in made || first.some((f) => f.path === file.path)) left.push(nameOf(collection, file));
         else {
           first.push(file);
           changes.push(...made.changes);

@@ -146,6 +146,17 @@ async function flushToDatabase(pages, path, id, text, to) {
   return waiting?.text === text ? { result: 'same', path } : save(draftPath(path), text, waiting?.oid ?? null);
 }
 
+async function createDraft(pages, path, text) {
+  try {
+    await pages.save({ path, text, oid: null });
+  } catch (e) {
+    if (e.name !== 'PageFileError') throw e;
+    console.error(`Autosave could not be saved to the database: ${e.message}`);
+    return { result: 'moved', path };
+  }
+  return { result: 'committed', path };
+}
+
 export async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}, pages = contentPages(env)) {
   if (pages && !create) {
     const done = await flushToDatabase(pages, path, id, text, to);
@@ -169,10 +180,13 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   if (create) {
     if (page !== undefined) return { result: 'page', path };
     const body = draftPage(text);
-    const same = names.findIndex((_, i) => others[i] === body);
+    const held = new Map(((await pages?.get(names)) ?? []).map((file) => [file.path, file.text]));
+    const texts = names.map((each, i) => held.get(each) ?? others[i]);
+    const same = texts.indexOf(body);
     if (same >= 0) return { result: 'same', path: names[same] };
-    const free = names.findIndex((_, i) => others[i] === undefined);
-    return free < 0 ? { result: 'moved', path } : commit([{ path: names[free], text: body }], names[free]);
+    const free = names[texts.indexOf(undefined)];
+    if (!free) return { result: 'moved', path };
+    return (await pages?.has(free)) ? createDraft(pages, free, body) : commit([{ path: free, text: body }], free);
   }
   if (typeof page !== 'string') return { result: 'page', path };
   if (published(page) || typeof draft === 'string' || !isDraftPage(page)) {
