@@ -4,7 +4,7 @@ What a navigation rail stores and reads: its names, values, and fields
 
 ## Global
 
-Each menu is a global, stored under its own `@id`. A navigation rail or sidebar block can show any of them, and so can the header's menu button. A menu holds only its items: how it shows is set [where it's placed](#where-a-menu-is-placed). Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+Each menu is a global, stored under its own `@id`. A navigation rail or sidebar block can show any of them. A menu holds only its items: how it shows is set [where it's placed](#where-a-menu-is-placed). Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
@@ -91,31 +91,29 @@ A menu is a `SiteNavigationElement` global, and each of its items is a `SiteNavi
 - **Built in Globals:** a writer builds each menu under **Globals › Menu**, picking pages. An item shows its page's name, and the writer can change the label, which stores a `name` of its own
 - **Always current:** a renamed or moved page keeps its menu item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../develop/data-model.md#references)
 - **As many menus as you like:** you add, rename, and delete menus, and none is fixed. A new site starts with one, named `Main menu`
-- **Delete:** a menu is [archived](../../develop/data-model.md#archive-and-delete) like anything else, after you remove it from the headers and blocks that show it
+- **Delete:** a menu is [archived](../../develop/data-model.md#archive-and-delete) like anything else, after you remove it from the blocks that show it
 
 ## Where a menu is placed
 
-The same menu can show differently in two places, so these settings are on the [header](../app-bar/data.md#header), for the menu its menu button opens, or on the block:
+The same menu can show differently in two places, so these settings are on the block that shows it:
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
-| `source` | Header, block | Reference | No | The menu to show, like `{ "@id": "k7d2" }` |
-| `nesting` | Header, navigation sidebar block | Text | No | `DrillDown`, `FoldOut`, or `Panel`. Without it, `DrillDown`. See [Nesting and tabs](overview.md#nesting-and-tabs) |
-| `tabs` | Header, navigation sidebar block | Text | No | `Rail`: the top-level items show as tabs at the top of the rail, with each one's `hasPart` as the list below. Without it, there are no tabs. See [Nesting and tabs](overview.md#nesting-and-tabs) |
-| `openFrom` | Header | Text | No | `Leading` or `Trailing`: the side the modal rail opens from on a compact window. Without it, `Leading` |
+| `source` | Block | Reference | No | The menu to show, like `{ "@id": "k7d2" }` |
+| `nesting` | Navigation sidebar block | Text | No | `DrillDown` or `FoldOut`. Without it, `DrillDown`. See [Nesting and tabs](overview.md#nesting-and-tabs) |
+| `tabs` | Navigation sidebar block | Text | No | `Rail`: the top-level items show as tabs at the top of the rail, with each one's `hasPart` as the list below. Without it, there are no tabs. See [Nesting and tabs](overview.md#nesting-and-tabs) |
 | `side` | Navigation sidebar block | Text | No | `Leading` or `Trailing`: the edge the sidebar sits on, with its modal and its menu button. Without it, `Leading`. See [Expanded navigation rail](expanded.md#as-a-block) |
-| `breakpoints` | Header, navigation sidebar block | Object | No | The changes from a breakpoint upward. A change can set `nesting` and `tabs`, and on the header `openFrom`. Compact is the base |
+| `breakpoints` | Navigation sidebar block | Object | No | The changes from a breakpoint upward. A change can set `nesting` and `tabs`. Compact is the base |
 
-A header whose menu button opens a menu from the trailing side:
+A navigation sidebar block whose menu opens from the trailing side:
 
 ```json
 {
-  "@type": "WPHeader",
-  "@id": "h4m7",
-  "name": "Main header",
-  "text": "::block{#a2k9}",
+  "@type": "ItemList",
+  "@id": "m6c2",
+  "componentType": "NavigationSidebar",
   "source": { "@id": "k7d2" },
-  "openFrom": "Trailing"
+  "side": "Trailing"
 }
 ```
 

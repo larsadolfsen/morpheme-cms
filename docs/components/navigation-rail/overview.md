@@ -20,7 +20,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 
 1. Use a navigation rail for three to seven main destinations that people move between
 2. Use a [tabs block](../../develop/blocks/tabs/overview.md) to show a menu as tabs in the header
-3. Use an [app bar](../app-bar/overview.md) for the header that opens the menu
+3. Use an [app bar](../app-bar/overview.md) for the header above the page
 4. Use a [menu](../menu/overview.md) for the sub-pages of one destination on a wide screen
 
 ## Anatomy
@@ -36,18 +36,16 @@ A navigation rail holds the main destinations in a column at the side of the scr
 
 ## Nesting and tabs
 
-You choose how a menu shows sub-pages, and whether it groups its pages in tabs, where you place it: on a navigation sidebar block, or on the header for the menu its menu button opens. So a site with many pages, like documentation, can split its menu into sections, and one menu can drill down in one place and fold out in another. Both can differ per breakpoint, with `breakpoints` there. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane).
+You choose how a menu shows sub-pages, and whether it groups its pages in tabs, where you place it, on a navigation sidebar block. So a site with many pages, like documentation, can split its menu into sections, and one menu can drill down in one place and fold out in another. Both can differ per breakpoint, with `breakpoints` there. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints).
 
 | Setting | Values | What the rail shows |
 | :--- | :--- | :--- |
 | `nesting` | `DrillDown`, the default | One level at a time. An item with sub-pages opens its own level, with a back arrow and the item's label |
 | | `FoldOut` | The sub-pages under their page, in the same list, indented. The page's row folds them in and out, and the rail keeps what you opened |
-| | `Panel` | In the header, a page's sub-pages open in a wide [menu](../menu/overview.md) under it, with a column for each sub-page that has pages of its own |
 | `tabs` | `Rail` | [Tabs](../tabs/overview.md) at the top of the rail, one for each top-level item. The rail lists only the pages of the selected tab, like **Guides**, **Components**, or **API** |
 
 - **Fold-out in a collapsed rail:** a collapsed rail shows only icons, so a fold-out page opens its sub-pages in a menu beside its icon
-- **Panel on a narrow screen:** a panel needs room, so below the expanded breakpoint a page with `Panel` drills down
-- **Only at the top of the rail:** tabs that switch what a rail or sidebar lists sit only at its top, also when the header's menu button opens it. Tabs in the header are ordinary links that open pages, and never open or change a rail or sidebar
+- **Only at the top of the rail:** tabs that switch what a rail or sidebar lists sit only at its top, also when it opens as a modal. Tabs in the header are ordinary links that open pages, and never open or change a rail or sidebar
 - **Tabs:** the tab that holds the current page is selected when the page opens, and choosing another tab changes only what the rail lists, not the page. A tab has a label and, in a collapsed rail, only its icon. The tabs and the list below follow each setting of `nesting`
 - **One level of tabs:** a tab's own sub-pages are the first level of its list
 
@@ -118,7 +116,7 @@ A menu, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [App bar](../app-bar/overview.md), for the header that opens the menu
+- [App bar](../app-bar/overview.md), for the header above the page
 - [Tabs block](../../develop/blocks/tabs/overview.md), for a menu as tabs in the header
 - [Content types](../../develop/content-types.md#globals), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
@@ -130,4 +128,4 @@ None.
 
 ## Open questions
 
-- Which part of the header opens a `Panel`, now that a header shows its menu in a Tabs block?
+None.

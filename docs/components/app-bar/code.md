@@ -67,10 +67,9 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the page's [header](data.md#which-header-a-page-shows), the app bars its `text` places, and their blocks
 2. Render one `header` element, and in it an element with `mo-app-bar` and the variant class for each app bar
-3. When the header's `source` names a menu, put the menu button first in the first app bar, or last when `openFrom` is `Trailing`
-4. Render each area's blocks in `mo-app-bar__leading`, `mo-app-bar__center`, and `mo-app-bar__trailing`
-5. Render a navigation rail or sidebar block at the side of the page
-6. Apply the header's and each app bar's [`breakpoints`](data.md#breakpoints) by window width
+3. Render each area's blocks in `mo-app-bar__leading`, `mo-app-bar__center`, and `mo-app-bar__trailing`
+4. Render a navigation rail or sidebar block at the side of the page
+5. Apply the header's and each app bar's [`breakpoints`](data.md#breakpoints) by window width
 
 ## On scroll
 

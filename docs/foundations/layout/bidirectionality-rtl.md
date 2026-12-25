@@ -46,7 +46,7 @@ Mirror an icon that points a direction, like back, forward, and send. Some icons
 - **Badge:** sits at the top left of its icon
 - **Toolbar:** the order of its actions mirrors, and a floating one puts its FAB on the left
 - **App bar:** its layout mirrors, and arrows flip
-- **Navigation rail:** sits on the leading edge, on the right, and an expanded or modal rail opens from there. The header's `openFrom` sets the side its modal rail opens from on a compact window, as leading or trailing, so it mirrors too
+- **Navigation rail:** sits on the leading edge, on the right, and an expanded or modal rail opens from there. A navigation sidebar block's `side` sets the edge it opens from, as leading or trailing, so it mirrors too
 - **Text field:** the leading and trailing icons change sides
 - **Chip:** the trailing icon sits at the end of the container, on the left
 - **Swipe:** a gesture that reveals an action from the right in a left-to-right language reveals it from the left. Back and swipe-between-tabs mirror as well
@@ -86,7 +86,7 @@ A page in Arabic, which a theme mirrors without changing a block:
 ## Read more
 
 - [Layout overview](layout-overview/overview.md), [Scaffold](scaffold/overview.md), and [Canonical layout examples](canonical-examples/overview.md), for the layouts this mirrors
-- [Navigation rail](../../components/navigation-rail/overview.md), for `openFrom`
+- [Navigation rail](../../components/navigation-rail/overview.md), for `side`
 - [Content design](../content-design.md), for the text a translation changes
 - [Bidirectionality and RTL](https://m3.material.io/foundations/layout/bidirectionality-rtl) in Material 3, for usage advice and its Do and Don't pairs
 

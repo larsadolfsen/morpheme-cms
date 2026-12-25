@@ -34,11 +34,11 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Read the menu that the header's or the block's `source` names, and the settings [where it's placed](data.md#where-a-menu-is-placed)
+1. Read the menu that the block's `source` names, and the settings [where it's placed](data.md#where-a-menu-is-placed)
 2. Render a `nav` with `mo-nav-rail` and `mo-nav-rail--collapsed` or `mo-nav-rail--expanded`, named by the menu's `name`
 3. Render each item as an `a` with `mo-nav-rail__item`, its icon, and its label, and `aria-current` on the open page. With `opensInNewTab`, add `target="_blank"`, `rel="noopener"`, and the `open_in_new` icon after the label
 4. For an item with `hasPart`, open a level of its own, with a back arrow named like "Back to Main menu". An item with no link is a button that opens the level
-5. Add `mo-nav-rail--modal` when it opens over the page, and `mo-nav-rail--trailing` when the rail sits on the trailing side, which is where the header's `openFrom` or the block's `side` is `Trailing`. Put the menu button on the same side, and keep the focus in it until it closes
+5. Add `mo-nav-rail--modal` when it opens over the page, and `mo-nav-rail--trailing` when the rail sits on the trailing side, which is where the block's `side` is `Trailing`. Put the menu button on the same side, and keep the focus in it until it closes
 
 ## Use a navigation rail in a theme
 

@@ -13,7 +13,7 @@ A search app bar is a small app bar with a Search block in the center, and selec
 ## How it works
 
 - **The bar:** the Search block shows as a search bar in the center, with its hint text centered
-- **Icons:** the menu button and other icon buttons can sit inside the search bar or beside it
+- **Icons:** icon buttons can sit inside the search bar or beside it
 - **The same block:** in the left or right area, the Search block is a search icon button instead
 - **Search view:** selecting the bar opens the search view, where a visitor types and sees results
 - **Colors and sizes:** the app bar's search tokens and the Search component's tokens

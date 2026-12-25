@@ -16,20 +16,21 @@ Rails fill the edges beside the panes, or float above them, and hold the navigat
 | Expanded and up | A collapsed navigation rail, or a standard expanded one on a wide window | A toolbar or a FAB |
 
 - **The menu:** the site's main menu is the navigation rail. A modal expanded rail opens over the page on compact, and a rail sits beside the content from medium up
-- **Menu tabs:** a header can group its menu's pages in tabs. They sit at the top of the rail, above the pages of the selected tab, also when the menu button opens it
-- **Placement:** the header's `openFrom` chooses the side the modal rail opens from on compact, and every other rail sits on the leading edge. See [Bidirectionality and RTL](../bidirectionality-rtl.md)
+- **Menu tabs:** a navigation sidebar block can group its menu's pages in tabs. They sit at the top of the rail, above the pages of the selected tab, also when it opens as a modal
+- **Placement:** a navigation sidebar block's `side` chooses its edge, and every other rail sits on the leading edge. See [Bidirectionality and RTL](../bidirectionality-rtl.md)
 - **Trailing rail:** a trailing rail holds controls for one pane, like a vertical [toolbar](../../../components/toolbar/overview.md). The supporting pane isn't a rail: it's a supporting [pane](panes.md)
 
 ## Example
 
-A header with a modal rail that opens from the trailing side on compact. See [Navigation rail](../../../components/navigation-rail/overview.md#nesting-and-tabs) for its settings:
+A navigation sidebar block that opens from the trailing side. See [Navigation rail](../../../components/navigation-rail/overview.md#nesting-and-tabs) for its settings:
 
 ```json
 {
-  "@type": "WPHeader",
-  "@id": "h4m7",
+  "@type": "ItemList",
+  "@id": "m6c2",
+  "componentType": "NavigationSidebar",
   "source": { "@id": "k7d2" },
-  "openFrom": "Trailing"
+  "side": "Trailing"
 }
 ```
 

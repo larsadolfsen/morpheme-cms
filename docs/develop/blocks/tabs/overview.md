@@ -94,4 +94,4 @@ None.
 ## Open questions
 
 - Does a dynamic block with panel tabs show each entry's `description` as its panel?
-- Can a submenu be a wide menu with a column for each sub-page, like the header's `nesting: Panel`?
+- Can a submenu be a wide menu with a column for each sub-page?

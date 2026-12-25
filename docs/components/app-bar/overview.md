@@ -36,14 +36,13 @@ Each app bar in a header picks its own variant. You can start a header from a re
 1. Use an app bar for the header that every page starts with
 2. Add a second app bar for another row, like a notice above the menu or a row of page links below it
 3. Use a [toolbar](../toolbar/overview.md) for the actions of what is on screen, like an image
-4. Use a [navigation rail](../navigation-rail/overview.md) for the main menu, which sits beside the content and opens from the menu button on a narrow screen
+4. Use a [navigation rail](../navigation-rail/overview.md) for the main menu, which sits beside the content or opens over it from its own menu button
 
 ## Anatomy
 
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | `containerColor` | A surface as wide as the window |
-| Menu button | None | Opens the header's menu on a narrow screen |
 | Left area | `leading` | Blocks at the start of the bar |
 | Center area | `center` | Blocks in the space the sides leave |
 | Right area | `trailing` | Blocks at the end of the bar |
@@ -52,7 +51,13 @@ Each app bar in a header picks its own variant. You can start a header from a re
 - **In every theme:** a theme changes how the areas look, and keeps all three
 - **Center fills:** the center takes the space the sides don't use, so an app bar with only a center spans the whole bar
 - **Alignment:** `centerAlignment` puts the center's blocks to the left, in the center, or to the right. Centered means the middle of the page, not of the space between the sides. When a side is too wide for that, the center moves over instead of covering it
-- **Menu button:** made by the site, not a block. It sits in the first app bar, at its leading or trailing end, as the header's [`openFrom`](data.md#header) says. It opens the menu the header's `source` names
+
+## Menus
+
+The header has no menu button of its own. To show a menu, place one of these:
+
+- **Tabs:** a [Tabs block](../../develop/blocks/tabs/overview.md) in an app bar, on any window size
+- **Sidebar:** a [navigation sidebar](../navigation-rail/expanded.md#as-a-block) block in the header's `text`, which has a menu button of its own
 
 ## Blocks
 
@@ -100,7 +105,7 @@ Each app bar has its own `scrollBehavior`, so a notice can scroll away while the
 
 ## Where it's used
 
-- **Site:** app bars make up the header on every page. The default theme's [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up.
+- **Site:** app bars make up the header on every page. A [navigation sidebar](../navigation-rail/expanded.md#as-a-block) block in the header's `text` shows at the side of the page.
 - **Editor:** an app bar holds each screen's title and actions
 
 ## Example
@@ -144,4 +149,4 @@ None.
 
 ## Open questions
 
-- A navigation sidebar block has a menu button of its own. When a header's text places one and the header's `source` also names a menu, is it one button or two?
+None.

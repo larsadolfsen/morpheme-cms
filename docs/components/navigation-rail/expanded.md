@@ -23,7 +23,7 @@ The HTML of an expanded navigation rail:
 
 ## Modal
 
-On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens over the page from the side the header's `openFrom` or the block's `side` names, leading or trailing, since many sites open their menu from the trailing side. The menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
+On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens over the page from the side the block's `side` names, leading or trailing, since many sites open their menu from the trailing side. The menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
 
 - **Header:** a back arrow, the level's name, and a button at the end that closes the rail. The top level has no back arrow, and its name is the menu's
 - **Divider:** under the header
@@ -62,8 +62,8 @@ The expanded navigation rail is also a block, the navigation sidebar, which show
 
 - **Component:** an `ItemList` with `componentType: NavigationSidebar`, like every [block](../../develop/blocks.md#components). The value is Morpheme's choice
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or it shows any [menu](../../develop/content-types.md#globals) with all its levels, which its `source` names by `@id`, like `{ "@id": "k7d2" }`
-- **Levels:** when the block shows a menu, it takes its levels from that menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block
-- **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint, like on the header. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
+- **Levels:** when the block shows a menu, it takes its levels from that menu. `nesting` can be `DrillDown` or `FoldOut`. `tabs` can be `Rail`, the tabs at the top of the block
+- **Breakpoints:** `breakpoints` changes `nesting` and `tabs` per breakpoint. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
 - **Place:** it always has a menu button that shows it, and it always acts like a traditional sidebar. On compact and medium windows the button opens it as a modal over the page, with a scrim. From expanded windows up the button opens it as a standard sidebar beside the content. Material 3 puts modal drawers on compact and medium windows and standard drawers from expanded up
 - **Side:** `side` is `Leading` or `Trailing`, and without it `Leading`. The sidebar's modal opens from that edge, its menu button sits on it, and the layout puts the block there. The value is Morpheme's choice, in the layout's leading and trailing, so it mirrors in right-to-left languages
 - **Look:** the same markup and tokens as above
