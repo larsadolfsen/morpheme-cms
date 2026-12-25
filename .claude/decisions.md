@@ -142,6 +142,11 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The word is contract, and the code that fills one in is a provider app, never an adapter, because in Astro an adapter already means a site's hosting target, like `@astrojs/cloudflare`.
 - Icon sets come from the Appstore. Each has a prefix, like `fa`, and pairs its icons with Material Symbols names, so the picker shows no duplicates: a paired icon is shown once by its Material Symbols name, and an unpaired one with its prefix, like `fa:dragon`. The site's pack redraws Material Symbols names. A set can be SVG files or an icon font, and the site loads only the icons in use.
 - Images are resized on upload or by the host's image service, because Astro can't resize them when a page is requested.
+- The gateway is called Gateway, never API or API gateway.
+- An app a developer writes has a folder with a readable name, like `src/apps/events/`, and its permanent ID in `app.json`. Its settings follow the ID.
+- When an app is removed and installed again within 30 days, its saved keys and sign-ins come back. After that they're deleted.
+- Every file with content holds its own ID, so renaming the file never changes it: a page or post in `id` at the top of its Markdown file, and a block, header, menu, or an app's document in `@id`. A page written by hand without an ID gets one on its first save.
+- The editor's Style menu has seven pages: Color, Elevation, Icons, Motion, Shape, Spacing, and Typography. Later, they're where you edit the theme, like its corner radius.
 
 ## Names
 
