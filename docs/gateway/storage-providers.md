@@ -88,7 +88,7 @@ The `storageProvider` field has five parts:
 - **Atomic `batch`:** the database must run a batch as one transaction. An app that declares a `batch` the database can't run atomically fails Morpheme's check, and can't be installed
 - **No server code:** nothing of the app runs on the site. A provider that needs code of its own is a full-code app, and the store accepts that only from first-party publishers
 - **Permissions at install:** the editor lists the app's hosts and says it reads and writes all of the site's content, because the storage code sends every document, public and private, as it's stored. Morpheme shows the permissions and takes no responsibility for the platform
-- **Credentials:** no [permission](../develop/apps.md#permissions) returns a `secret` setting. Only the storage code reads it
+- **Credentials:** no [permission](../apps/permissions.md#permissions) returns a `secret` setting. Only the storage code reads it
 - **One at a time:** a site has one content provider. Activating another doesn't move the content. See [Moving](#storage-providers)
 
 ## Read more

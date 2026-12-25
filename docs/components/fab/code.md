@@ -44,7 +44,7 @@ Add `data-fab` to the screen's one main action, or to the element that holds it,
 
 ## Use a FAB in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `button` element, or an `a` element when the FAB opens a page
 2. Add `mo-fab`, a size class for medium or large, and a color class such as `mo-fab--primary-container`

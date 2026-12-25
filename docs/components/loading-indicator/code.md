@@ -46,7 +46,7 @@ To change the loading indicator in your theme, set these tokens in its `styles/g
 
 ## Use a loading indicator in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `progress` with `mo-loading-indicator`
 2. Name what loads in `aria-label`, like "Loading colors"

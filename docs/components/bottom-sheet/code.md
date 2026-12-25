@@ -24,7 +24,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a bottom sheet in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the promotion global and its `componentType`. See [Data](data.md)
 2. Render a `div` named with `aria-label` and `mo-sheet`, `mo-sheet--bottom`, `mo-sheet--standard`, or a `dialog` with `mo-sheet--modal` for a modal bottom sheet

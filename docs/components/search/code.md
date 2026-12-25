@@ -124,7 +124,7 @@ To change the search bar and search view in your theme, set these tokens in its 
 
 ## Use a search in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the `SearchAction` row. See [Data](data.md)
 2. Render a `div` with `mo-search-bar` and `role="search"`, with an `input` of type `search`, `role="combobox"`, and `aria-controls` that names the results

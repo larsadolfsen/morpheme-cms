@@ -35,7 +35,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a toolbar in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `div` with `mo-toolbar`, `mo-toolbar--docked` or `mo-toolbar--floating`, `role="toolbar"`, and a name with `aria-label`
 2. Put the controls inside, as [buttons](../button/overview.md) or [icon buttons](../icon-button/overview.md)

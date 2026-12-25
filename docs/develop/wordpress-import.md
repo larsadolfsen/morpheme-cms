@@ -83,7 +83,7 @@ Fix every flagged document in import-report.md, then run check_content and fix w
 - [CLI](cli.md), for the other ways to move content
 - [Data model](data-model.md#change-sets), for change sets
 - [Content checks](content-checks.md), for what `check_content` finds
-- [Redirects](../apps/redirects.md), for how old addresses redirect
+- [Redirects](../apps/preinstalled/redirects.md), for how old addresses redirect
 - [Build with AI](../get-started/build-with-ai.md), for the MCP server
 - [Tools > Export](https://wordpress.org/documentation/article/tools-export-screen/) in WordPress's docs, for the export file
 

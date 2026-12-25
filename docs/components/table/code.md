@@ -69,7 +69,7 @@ A data table has no tokens of its own. If you make a theme, fill the tokens of t
 
 ## Use a data table in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the block's entries. Every part that any entry has is a column. See [Data](data.md)
 2. Render a `div` with `role="region"`, a name, and `tabindex="0"` around a native `table`

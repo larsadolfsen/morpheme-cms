@@ -24,7 +24,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a side sheet in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the `supportingPane` global and the text and blocks in `text`, in order. See [Data](data.md)
 2. Render an `aside` with `mo-sheet`, `mo-sheet--side`, and `mo-sheet--standard`, named by its heading with `aria-labelledby`

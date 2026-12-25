@@ -1,0 +1,65 @@
+# Permissions and roles
+
+Your app lists what it uses of the site, and the gateway refuses everything else
+
+## Permissions
+
+An app uses only what its `permissions` list, and the gateway refuses the rest. Without `permissions`, an app saves nothing, hears of nothing, and reads no more than a visitor:
+
+```json
+"permissions": [
+  { "contract": "storage", "type": "Event", "operations": ["get", "list", "save", "publish"], "events": ["publish"] },
+  { "contract": "media", "operations": ["upload"] },
+  { "contract": "email", "operations": ["send"] }
+]
+```
+
+| Field | On | Value |
+| :--- | :--- | :--- |
+| `contract` | Every entry | What's used, by its name in the gateway: `storage`, `media`, `email`, or `rules` |
+| `type` | `storage` | The documents' `@type`. One type for each entry |
+| `operations` | `storage`, `media`, and `email` | The operations the app may call: the [storage contract's](../gateway/storage.md) `get`, `list`, `save`, `publish`, `archive`, `restore`, and `history`, the media contract's `upload`, or the email contract's `send`. `check` on `Message` lets it [check form messages](../gateway/incoming.md#check-before) |
+| `events` | `storage` | The changes it [hears of](../gateway/incoming.md#events). It needs `get` in `operations` |
+
+A `rules` entry is `{ "contract": "rules" }`, for [block and limit rules](../gateway/incoming.md#block-and-limit-rules).
+
+- **Shown at install:** the editor lists each entry in plain words, like "Reads and publishes events", "Reads form messages", or "Sends email as the site". An update that asks for more shows what's new, and waits for your yes
+- **Reading:** `get` and `list` also return drafts and private documents of the type, so a mailing-list app that reads `Message` reads what visitors sent. Of every other type, they return what a visitor sees. See [Reading from an app](../develop/data.md#reading-from-an-app)
+- **Saving:** `save` writes drafts of the listed types, with the blocks they place, and never publishes. See [Saving from an app](../develop/data.md#saving-from-an-app)
+- **Blocks:** an entry covers the blocks its documents place, blocks inside blocks included. The app gets each one with `get` and its `@id`. A page, a post, a person, or a private document is never covered this way, and a private document, like a visitor's `Message`, places no blocks
+- **Only server code:** a block's own code gets nothing from `gateway.storage`
+- **Its own content types:** an app lists them in `permissions` too, so the install shows everything it may do
+- **Never deletes:** no app can `delete`. It can `archive`, and [only a person deletes by hand](../develop/data-model.md#archive-and-delete)
+- **Never changes:** no app can save, publish, archive, or restore a `SoftwareApplication`, the install records, settings, and automations, a `Person`, a `Role`, the `WebSite`, or an `AgreeAction`, a visitor's consent, which the core saves. So no app can give itself more rights
+- **Never reads:** no app reads a `Person`'s private fields, an automation's `role`, `expires`, or `tokenHash`, or a `secret` setting. A filter, a sort, or a search can't match them either
+- **Sandboxed code:** hooks and `after-build.ts` run while the site builds, and get only the published documents `permissions` list
+- **History:** a revision an app saved names the app in `saved_by`, as `app:` and the app's id
+- **Same for every app:** Morpheme's own apps list their permissions like any other, and none has another way in
+
+## Places and access
+
+Each kind of code runs in one place, with one access level:
+
+- **Sandboxed:** hooks and `after-build.ts` run in a sandbox with time, memory and output limits. They import only from their own folder and the CMS's public modules
+- **Full:** blocks, components, pages, `editor.ts` and `worker.js` run without a sandbox. The store accepts full code only from first-party publishers
+
+A failing app never fails the build. Its result is dropped, and the app's page in the editor shows the problem. [Server code that reaches too far](../gateway/incoming.md#what-server-code-may-use) is left out the same way, and `npm run check` fails on it.
+
+## Roles
+
+- **Plugin:** has no outside access. It lists no host in `hosts` or `csp`, has no `receives`, and its code may not call the gateway's `api` contract
+- **Connector:** sends data to, or loads code from, an outside service. It lists every host its server code calls in `hosts`, every host the browser needs in `csp`, and every call it takes from outside in `receives`, and may call an MCP server and add an image source to the editor's image picker
+
+The gateway refuses any host an app didn't list in `hosts`, and the site's Content Security Policy is built from the active apps' `csp`, so the browser refuses any host an app didn't list there.
+
+## Read more
+
+- [Apps](overview.md), for what an app is and what it can add
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

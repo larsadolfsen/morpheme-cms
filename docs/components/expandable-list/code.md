@@ -74,7 +74,7 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 
 ## Use an expandable list in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the block's `componentType`, `singleOpen`, and each entry. See [Data](data.md)
 2. Render a `ul` with `mo-list`, `mo-list--expand`, and `mo-block-accordion`

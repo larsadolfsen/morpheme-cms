@@ -39,7 +39,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a text field in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `label` with `mo-text-field mo-text-field--filled` or `mo-text-field mo-text-field--outlined`
 2. Put the name in a `span` with the `mo-text-field__label` class, and the `input` with its `mo-text-field__input` class

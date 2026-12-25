@@ -46,7 +46,7 @@ The hidden `website` field catches spam. People don't see it, but many bots fill
 
 ## Use a form in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the block and each field's `componentType` and `item`. See [Data](data.md)
 2. Render a `form` with `mo-form` that sends with `post` to `/api/forms/<@id>`

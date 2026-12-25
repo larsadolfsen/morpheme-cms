@@ -29,7 +29,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use an icon button in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the entry's `icon`, `name`, `url`, and `componentType`. See [Data](data.md)
 2. Render an `a` element when there's a `url`, and a `button` element when there isn't
@@ -89,7 +89,7 @@ A new block can reuse the icon button's classes, so every theme styles it. A sha
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Apps](../../develop/apps.md), for what an app adds and how its code runs
+- [Apps](../../apps/overview.md), for what an app adds and how its code runs
 - [Themes](../../develop/themes.md), for how a theme sets tokens
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/icon-buttons/specs) of icon buttons in Material 3

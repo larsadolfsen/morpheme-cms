@@ -217,7 +217,7 @@ To change the menu in its standard colors in your theme, set these tokens in its
 
 ## Use a menu in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `button` with `aria-expanded` and `aria-controls` that names the list
 2. Render the list as a `ul` with `mo-menu`, and each item as a link or a button with `mo-menu__item`

@@ -20,7 +20,7 @@ A theme never styles a block. It sets the tokens of the data table, listed on it
 
 ## Example
 
-An app places the block in a [template](../../apps.md#templates-from-an-app), in `templates/cookie-policy.json`:
+An app places the block in a [template](../../../apps/templates.md), in `templates/cookie-policy.json`:
 
 ```json
 {

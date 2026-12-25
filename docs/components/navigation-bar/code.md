@@ -30,7 +30,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a navigation bar in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the `SiteNavigationElement` the bar shows. See [Data](data.md)
 2. Render a `nav` with `mo-nav-bar`, named by its `name`, at the bottom of the window across its full width
