@@ -103,3 +103,21 @@ test('headerLayout: a bar is drawn again only where it changes, and the menu but
   );
   assert.deepEqual(first.leading, [{ from: undefined, until: undefined, parts: [{ kind: undefined, text: 'Title' }] }]);
 });
+
+test('headerLayout: a bar added above from a breakpoint comes first and takes the menu button there', () => {
+  const header = {
+    text: '::block{#main}',
+    source: { '@id': 'menu' },
+    breakpoints: { medium: { text: '::block{#notice}\n::block{#main}' } },
+  };
+  const rows = new Map(['main', 'notice'].map((id) => [id, { '@id': id, componentType: 'SmallAppBar' }]));
+  const bars = headerLayout(header, rows, (text) => text);
+  assert.deepEqual(
+    bars.map(({ from, until, menu }) => [from, until, !!menu]),
+    [
+      ['medium', undefined, true],
+      [undefined, 'medium', true],
+      ['medium', undefined, false],
+    ],
+  );
+});

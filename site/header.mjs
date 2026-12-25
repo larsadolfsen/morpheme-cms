@@ -151,7 +151,15 @@ export function headerLayout(header, rows, drawn) {
       actions: [...new Set(lines.filter((line) => line.includes('data-block="buttons"')))].join('\n\n'),
     };
   });
-  const ids = [...new Set(sizes.flatMap(({ bars }) => bars.map((bar) => bar.id)))];
+  const ids = sizes.reduce((order, { bars }) => {
+    let next = 0;
+    for (const { id } of bars) {
+      const found = order.indexOf(id);
+      if (found < 0) order.splice(next, 0, id);
+      next = (found < 0 ? next : found) + 1;
+    }
+    return order;
+  }, /** @type {string[]} */ ([]));
   return ids.flatMap((id) => {
     const each = sizes.map(({ bars }) => bars.find((bar) => bar.id === id));
     const states = sizes.map(({ header: state, bars }, index) => {
