@@ -59,7 +59,7 @@ async function runApp(app, env, work) {
     timer = setTimeout(() => reject(new Error(`The app took more than ${APP_TIMEOUT_MS} ms.`)), APP_TIMEOUT_MS);
   });
   try {
-    return await Promise.race([api.runAs(app, grantOf(env, app), async () => work()), late]);
+    return await Promise.race([api.runAs(app, grantOf(env, app), work), late]);
   } finally {
     clearTimeout(timer);
   }
