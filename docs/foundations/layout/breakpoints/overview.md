@@ -92,7 +92,7 @@ The data stays the same, because every component reads the same entries.
 
 ## Header, footer, and supporting pane
 
-The header and its app bars, and the footer and supporting pane globals have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Unlike other blocks', theirs are the window's, with all five breakpoints, because they are part of the page frame and its navigation. The blocks inside them count their own columns, except a [Tabs block that shows a menu](../../../develop/blocks/tabs/data.md#breakpoints), which is navigation. On the header, a change can set `nesting`, `tabs`, and `openFrom`. A change to a text, like a global's `text` or an app bar's `center`, replaces the whole text from that breakpoint up, so a larger window can place other blocks. See what a change can set on the [header and app bar](../../../components/app-bar/data.md#breakpoints).
+The header and its app bars, and the footer and supporting pane globals have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Unlike other blocks', theirs are the window's, with all five breakpoints, because they are part of the page frame and its navigation. The blocks inside them count their own columns, except a [Tabs block that shows a menu](../../../develop/blocks/tabs/data.md#breakpoints), which is navigation. A change to a text, like a global's `text` or an app bar's `center`, replaces the whole text from that breakpoint up, so a larger window can place other blocks. See what a change can set on the [header and app bar](../../../components/app-bar/data.md#breakpoints).
 
 An app bar that is small at compact and medium flexible from medium, with an extra button from medium:
 

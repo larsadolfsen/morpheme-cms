@@ -415,9 +415,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
 | `moreText` | On the `ItemList`: the label of a card's text button to its `url` or detail view | schema.org has no field for a button's label on a list |
 | `breakpoints` | On the `ItemList`, an app bar, and the header, footer, and supporting pane globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
-| `nesting` | On the header and on an expanded navigation rail block: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
-| `tabs` | On the header and on an expanded navigation rail block: `Rail`, its top-level items show as tabs at the top of the rail | schema.org has no field for how a menu groups its items |
-| `openFrom` | On the header: `Leading` or `Trailing`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
+| `nesting` | On the navigation sidebar block: how a page's sub-pages show, `DrillDown` or `FoldOut` | schema.org has no field for how a menu shows its levels |
+| `tabs` | On the navigation sidebar block: `Rail`, its top-level items show as tabs at the top of the rail | schema.org has no field for how a menu groups its items |
 | `side` | On the navigation sidebar block: `Leading` or `Trailing`, the edge the sidebar sits on | schema.org has no field for the edge a block sits on |
 | `sortable` | On the data table `ItemList`: `true` lets a visitor sort its rows by column | schema.org has no field for how a list behaves |
 | `scrollEffect` | On a block: how it moves as the page scrolls, `None`, `Reveal`, or `Parallax` | schema.org has no field for how an element moves on scroll |
@@ -433,7 +432,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |
 | `supportingPane` | On a layout: `true` when its pages can show the supporting pane | schema.org has no field for where a page may show an aside |
 | `entryMode` | On the `ItemList`: which items it reads, `static` or `dynamic` | schema.org has no field for where a list gets its items from |
-| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/`, or one document's `@id`. On the header: the menu its menu button opens | schema.org has no field for filling a list from other content |
+| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/`, or one document's `@id` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
 | `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |

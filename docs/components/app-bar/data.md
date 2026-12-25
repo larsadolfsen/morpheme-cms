@@ -16,11 +16,7 @@ The header is a [global](../../develop/content-types.md#globals), and a site can
 | `name` | Text | Yes | The header's name in the list of headers, like `Main header` |
 | `text` | Text | No | The app bars, from top to bottom, each on a line of its own as `::block{#a2k9}`, like [a page's text](../../develop/data-model.md#page-text). A [navigation rail or sidebar](../navigation-rail/data.md) block can go here too, and shows at the side |
 | `readingProgress` | Boolean | No | `true` shows a thin bar at the header's lower edge that fills as the page scrolls. Without it, `false`. See [Scroll effects](../../styles/motion.md#scroll-effects) |
-| `source` | Reference | No | The [menu](../navigation-rail/data.md) the menu button opens, like `{ "@id": "k7d2" }`. Without it, there's no menu button |
-| `nesting` | Text | No | How that menu shows sub-pages: `DrillDown`, `FoldOut`, or `Panel`. Without it, `DrillDown`. See [Nesting and tabs](../navigation-rail/overview.md#nesting-and-tabs) |
-| `tabs` | Text | No | `Rail`: that menu's top-level items show as tabs at the top of the rail. Without it, there are no tabs |
-| `openFrom` | Text | No | `Leading` or `Trailing`: the side the modal rail opens from on a compact window, and the menu button sits on. Without it, `Leading` |
-| `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `text`, `readingProgress`, `nesting`, `tabs`, and `openFrom`. See [Breakpoints](#breakpoints) |
+| `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `text` and `readingProgress`. See [Breakpoints](#breakpoints) |
 
 ## App bar
 
@@ -92,8 +88,7 @@ A header with a notice that scrolls away, above an app bar that stays. The heade
   "@type": "WPHeader",
   "@id": "h4m7",
   "name": "Main header",
-  "text": "::block{#a5t3}\n\n::block{#a2k9}",
-  "source": { "@id": "k7d2" }
+  "text": "::block{#a5t3}\n\n::block{#a2k9}"
 }
 ```
 
@@ -135,7 +130,7 @@ The app bar under it:
 | `header` | `WebSite`, page, or layout | The header the page shows |
 
 - **Same format as a page:** a writer edits a header in the editor like a page's text, and a button is a block
-- **Made by the site:** the menu button. It isn't a block, and it opens the menu `source` names
+- **Menus:** the header has no menu button and names no menu. A [Tabs](../../develop/blocks/tabs/overview.md) or [navigation sidebar](../navigation-rail/expanded.md#as-a-block) block shows one, and picks it in its own `source`
 - **A phone button:** a Buttons block with one icon button whose `url` is a `tel:` address. See [Icon button](../icon-button/data.md)
 
 ## Read more
@@ -145,7 +140,7 @@ The app bar under it:
 
 ## What's missing
 
-- A setting that makes the menu button a back arrow, which returns to the previous screen, for web apps.
+- A back arrow that returns to the previous screen, for web apps.
 - `readingProgress` is set on the header. Blogs, news, and long articles use it most, so it may belong to the post and article layouts instead.
 
 ## Open questions

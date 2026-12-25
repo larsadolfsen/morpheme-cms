@@ -18,9 +18,6 @@ The site renders it as this HTML:
 <header>
   <div class="mo-app-bar mo-app-bar--small">
     <div class="mo-app-bar__leading">
-      <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-        <svg aria-hidden="true">…</svg>
-      </button>
       <a class="mo-app-bar__headline" href="/">Harbor Café</a>
     </div>
     <div class="mo-app-bar__trailing">
