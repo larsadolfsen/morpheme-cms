@@ -348,12 +348,8 @@ export async function readApp(app: {
 export async function readHosts(app: Pick<StoreApp, 'files'>): Promise<string[]> {
   const oid = app.files.find((f) => f.path === 'app.json')?.oid;
   if (!oid) return [];
-  try {
-    const { hosts } = JSON.parse(new TextDecoder().decode(await readFile(oid)));
-    return Array.isArray(hosts) ? hosts.filter(isText) : [];
-  } catch {
-    return [];
-  }
+  const { hosts } = JSON.parse(new TextDecoder().decode(await readFile(oid)));
+  return Array.isArray(hosts) ? hosts.filter(isText) : [];
 }
 
 export async function readScreenshots(app: StoreApp): Promise<{ src: string; label: string }[]> {

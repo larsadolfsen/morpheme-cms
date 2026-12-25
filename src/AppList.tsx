@@ -764,14 +764,17 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
 }
 
 function useStoreHosts(env: Env, app: ShownApp | undefined) {
-  const [hosts, setHosts] = useState<string[]>([]);
+  const [hosts, setHosts] = useState<string[]>();
   useEffect(() => {
-    if (!app) return;
     let on = true;
-    env.store.hosts(app).then((found) => on && setHosts(found));
+    setHosts(undefined);
+    if (app)
+      (roleOf(app) === 'connector' ? env.store.hosts(app) : Promise.resolve([])).then(
+        (found) => on && setHosts(found),
+        () => on && env.notify({ text: t.apps.storeFailed, error: true }),
+      );
     return () => {
       on = false;
-      setHosts([]);
     };
   }, [app?.id, app?.version]);
   return hosts;
@@ -803,7 +806,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           />
           {!pending && (
             <div className="mo-editor-app-list-actions">
-              <Button disabled={saving} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+              <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
                 {t.apps.install}
               </Button>
             </div>
