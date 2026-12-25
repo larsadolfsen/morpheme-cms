@@ -21,16 +21,6 @@ export default defineBlock({
       ],
     },
     {
-      name: 'nesting',
-      label: text.nesting,
-      type: 'select',
-      default: 'DrillDown',
-      options: [
-        { label: text.drillDown, value: 'DrillDown' },
-        { label: text.foldOut, value: 'FoldOut' },
-      ],
-    },
-    {
       name: 'side',
       label: text.side,
       type: 'select',

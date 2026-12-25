@@ -10,8 +10,6 @@ export const theme = {
   searchEmpty: 'Nothing fits the search',
   closeMenu: 'Close menu',
   subpagesOf: (label: string) => `Pages under ${label}`,
-  withSubpages: (label: string) => `${label}, with sub-pages`,
-  backTo: (to: string) => `Back to ${to}`,
   close: 'Close',
   sheetHandle: 'Expand or collapse the sheet',
   actions: 'Actions',

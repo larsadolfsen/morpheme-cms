@@ -27,10 +27,10 @@ The mobile menu. When the tabs don't fit, the row scrolls sideways.
 
 ## Sidebar
 
-The main menu in a sidebar. Its button opens it over the page on a narrow window, and beside the page on a wide one. A page with sub-pages opens its own level.
+The main menu in a sidebar. Its button opens it over the page. A page’s sub-pages fold out under it.
 
-<div data-block="navigationsidebar" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;NavigationSidebar&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;nesting&quot;:&quot;DrillDown&quot;}"></div>
+<div data-block="navigationsidebar" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;NavigationSidebar&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;}"></div>
 
-## Sidebar on the right, with sub-pages that fold out
+## Sidebar on the right
 
-<div data-block="navigationsidebar" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;NavigationSidebar&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;nesting&quot;:&quot;FoldOut&quot;,&quot;side&quot;:&quot;Trailing&quot;}"></div>
+<div data-block="navigationsidebar" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;NavigationSidebar&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;side&quot;:&quot;Trailing&quot;}"></div>

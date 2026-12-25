@@ -5,7 +5,7 @@ import type { headerFor } from '@morphemecms/cms/site/content';
 import type { LoadContext } from '@morphemecms/cms/src/standard/view';
 
 const { variants, path, area } = Astro.props as {
-  variants: Awaited<ReturnType<typeof headerFor>>['bars'][number]['leading'];
+  variants: Awaited<ReturnType<typeof headerFor>>[number]['leading'];
   path: string;
   area?: LoadContext['area'];
 };

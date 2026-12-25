@@ -11,7 +11,7 @@ import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/witho
 import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
 import { blockRows, bodyOf, entriesWithRows, headerRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
 import { headerFromFiles } from '@morphemecms/cms/lib/storage/headerDocuments.mjs';
-import { headerLayout, headerSidebar } from './header.mjs';
+import { headerLayout } from './header.mjs';
 import { lookupBy } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
@@ -66,10 +66,8 @@ const dataFiles = bundledGateway(
 const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
 const fileLayouts = new Map<string, ReturnType<typeof layoutOf>>();
 
-const layoutOf = ({ header, rows }: NonNullable<Awaited<ReturnType<typeof headerRows>>>) => {
-  const drawn = (text: string) => bodyOf({ text, url: '' }, rows);
-  return { bars: headerLayout(header, rows, drawn), sidebar: headerSidebar(header, rows, drawn) };
-};
+const layoutOf = ({ header, rows }: NonNullable<Awaited<ReturnType<typeof headerRows>>>) =>
+  headerLayout(header, rows, (text) => bodyOf({ text, url: '' }, rows));
 
 const fileLayout = async (pageHeader = '') => {
   let layout = fileLayouts.get(pageHeader);

@@ -9,9 +9,6 @@ export type NavigationEntry = Omit<MenuItem, 'hasPart'> & { id: string; selected
 export type NavigationSidebarView = {
   name: 'menu' | 'mobile-menu';
   side: 'leading' | 'trailing';
-  nesting: 'DrillDown' | 'FoldOut';
-  opener: boolean;
-  kept: boolean;
   entries: NavigationEntry[];
 };
 
@@ -48,9 +45,6 @@ export const navigationSidebarViewOf = (
   return {
     name,
     side: props.side === 'Trailing' ? 'trailing' : 'leading',
-    nesting: props.nesting === 'FoldOut' ? 'FoldOut' : 'DrillDown',
-    opener: props.opener !== false,
-    kept: props.kept === true,
     entries,
   };
 };

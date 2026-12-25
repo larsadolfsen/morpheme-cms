@@ -1,16 +1,13 @@
 ---
 import HeaderBar from '@theme/components/HeaderBar.astro';
 import { headerFor } from '@morphemecms/cms/site/content';
-import Block from '@morphemecms/cms/src/standard/Block.astro';
 
 const { header } = Astro.props as { header?: string };
-const { bars, sidebar } = await headerFor(header);
-const side = sidebar && (sidebar.side === 'Trailing' ? 'trailing' : 'leading');
+const bars = await headerFor(header);
 ---
 
-{sidebar && <Block type="navigationsidebar" props={{ ...sidebar, opener: bars.length === 0, kept: true }} path={Astro.url.pathname} />}
 {bars.map((bar, index) => (
-  <HeaderBar bar={bar} index={index} sidebar={side} />
+  <HeaderBar bar={bar} index={index} />
 ))}
 <script>
   import trackOnScroll from '@theme/behaviors/on-scroll/onScroll';

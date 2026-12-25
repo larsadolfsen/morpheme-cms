@@ -1,4 +1,4 @@
-import { BLOCK_LINE, parseBlock, splitBlocks } from '../lib/blocks.mjs';
+import { BLOCK_LINE, splitBlocks } from '../lib/blocks.mjs';
 import { BREAKPOINTS } from '../lib/breakpoints.mjs';
 
 /** @typedef {import('../lib/breakpoints.mjs').Breakpoint} Breakpoint */
@@ -125,22 +125,9 @@ function runs(values, start = 0, end = SIZES.length) {
 }
 
 /**
- * The settings of the navigation sidebar block that the header's text places and shows, or undefined.
- * @param {Record<string, any>} header the WPHeader
- * @param {Map<string, Record<string, any>>} rows the header's blocks by `@id`
- * @param {(text: string) => string} drawn
- */
-export function headerSidebar(header, rows, drawn) {
-  const id = blockIds(header.text).find((each) => rows.get(each)?.componentType === 'NavigationSidebar');
-  const props = id ? parseBlock(drawn(`::block{#${id}}`))?.props : undefined;
-  return props?.hidden ? undefined : props;
-}
-
-/**
  * The app bars a header draws. A bar is drawn once for all the sizes it stays the same at; inside it, each area and the menu
  * button have one variant for each content they have (`from` and `until` say at which sizes). The menu button's text is the
  * buttons it repeats in the drawer; it is left out from large upward where the Menu block shows the menu in the header.
- * A Sidebar block's button sits in `sidebarButtons`: the sizes at which the bar is the header's first.
  * @param {Record<string, any>} header the WPHeader
  * @param {Map<string, Record<string, any>>} rows its app bars by `@id`
  * @param {(text: string) => string} drawn an area's text with its `::block{#id}` lines as the blocks' divs
@@ -205,16 +192,10 @@ export function headerLayout(header, rows, drawn) {
           start,
           end,
         ).flatMap((run) => (run.value === null ? [] : [{ from: run.from, until: run.until, text: run.value }]));
-        const sidebarButtons = runs(
-          sizes.map(({ bars }) => bars[0]?.id === id),
-          start,
-          end,
-        ).flatMap((run) => (run.value ? [{ from: run.from, until: run.until }] : []));
         return {
           .../** @type {NonNullable<(typeof states)[number]>} */ (value),
           from,
           until,
-          sidebarButtons,
           menuVariants: value?.menu ? menus : [],
           leading: area('leading'),
           center: area('center'),

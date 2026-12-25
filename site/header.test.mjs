@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { headerBars, headerBlocks, headerLayout, headerOf, headerSidebar } from './header.mjs';
+import { headerBars, headerBlocks, headerLayout, headerOf } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
@@ -120,18 +120,4 @@ test('headerLayout: a bar added above from a breakpoint comes first and takes th
       ['medium', undefined, false],
     ],
   );
-  assert.deepEqual(
-    bars.map(({ sidebarButtons }) => sidebarButtons.length),
-    [1, 1, 0],
-  );
-});
-
-test('headerSidebar: the Sidebar block the header places is drawn, and a header without one has none', () => {
-  const rows = new Map([
-    ['bar', { componentType: 'SmallAppBar' }],
-    ['side', { componentType: 'NavigationSidebar' }],
-  ]);
-  const drawn = () => '<div data-block="navigationsidebar" data-props="{&quot;side&quot;:&quot;Trailing&quot;}"></div>';
-  assert.deepEqual(headerSidebar({ text: '::block{#side}\n::block{#bar}' }, rows, drawn), { side: 'Trailing' });
-  assert.equal(headerSidebar({ text: '::block{#bar}' }, rows, drawn), undefined);
 });

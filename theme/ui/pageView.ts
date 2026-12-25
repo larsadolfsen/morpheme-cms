@@ -24,24 +24,18 @@ if (typeof window !== 'undefined')
     if (current && !(history.state && STATE in history.state)) settle();
   });
 
-export function inertOutside(node: HTMLElement) {
-  const inerted: HTMLElement[] = [];
-  for (let each = node; each !== document.body && each.parentElement; each = each.parentElement)
-    for (const sibling of each.parentElement.children)
-      if (sibling instanceof HTMLElement && sibling !== each && !sibling.inert) {
-        sibling.inert = true;
-        inerted.push(sibling);
-      }
-  return inerted;
-}
-
 export function openPageView(root: HTMLElement, opener: HTMLElement | null, title?: HTMLElement | null) {
   if (current) return;
   const inerted: HTMLElement[] = [];
   current = { root, opener, inerted };
   history.pushState({ [STATE]: 'all' }, '');
   transitionDocument('forward', () => {
-    inerted.push(...inertOutside(root));
+    for (let node: HTMLElement = root; node !== document.body && node.parentElement; node = node.parentElement)
+      for (const sibling of node.parentElement.children)
+        if (sibling instanceof HTMLElement && sibling !== node && !sibling.inert) {
+          sibling.inert = true;
+          inerted.push(sibling);
+        }
     root.setAttribute('data-view', '');
     if (title) {
       title.tabIndex = -1;

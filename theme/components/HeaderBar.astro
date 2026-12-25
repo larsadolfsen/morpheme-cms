@@ -3,16 +3,11 @@ import HeaderArea from '@theme/components/HeaderArea.astro';
 import HeaderMenuButtons from '@theme/components/HeaderMenuButtons.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import AppBar, { type AppBarKind } from '@theme/ui/AppBar';
-import { NavigationSidebarButtons } from '@theme/blocks/navigationsidebar/View';
 import { site, nav, navShown, menus } from '@morphemecms/cms/site/site';
 import type { headerFor } from '@morphemecms/cms/site/content';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
-const { bar, index, sidebar } = Astro.props as {
-  bar: Awaited<ReturnType<typeof headerFor>>['bars'][number];
-  index: number;
-  sidebar?: 'leading' | 'trailing';
-};
+const { bar, index } = Astro.props as { bar: Awaited<ReturnType<typeof headerFor>>[number]; index: number };
 const current = Astro.url.pathname;
 const kinds: Record<string, AppBarKind> = {
   SmallAppBar: 'small',
@@ -59,7 +54,6 @@ const menuButtons = await Promise.all(
   progress={bar.readingProgress ? { label: '', value: 0, reading: true } : undefined}
 >
   <Fragment slot="leading">
-    {sidebar === 'leading' && <NavigationSidebarButtons side="leading" parts={bar.sidebarButtons} />}
     {side === 'start' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
     <HeaderArea variants={bar.leading} path={current} />
   </Fragment>
@@ -69,6 +63,5 @@ const menuButtons = await Promise.all(
   <Fragment slot="trailing">
     <HeaderArea variants={bar.trailing} path={current} />
     {side === 'end' && <HeaderMenuButtons buttons={menuButtons} menu={menuProps} />}
-    {sidebar === 'trailing' && <NavigationSidebarButtons side="trailing" parts={bar.sidebarButtons} />}
   </Fragment>
 </AppBar>
