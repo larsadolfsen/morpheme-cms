@@ -5,9 +5,9 @@ import type { NavigationSidebarView } from '@morphemecms/cms/src/standard/naviga
 import IconButton from '@theme/ui/IconButton';
 import NavigationRail, { NavigationRailHeadline, NavigationRailItem } from '@theme/ui/NavigationRail';
 
-export default function NavigationSidebar({ view: { name, side, entries } }: { view: NavigationSidebarView }) {
+export default function NavigationSidebar({ view: { menu, side, entries } }: { view: NavigationSidebarView }) {
   const id = useId();
-  const menu = name === 'mobile-menu' ? siteT.theme.mobileMenu : siteT.theme.mainMenu;
+  const name = menu === 'mobile-menu' ? siteT.theme.mobileMenu : siteT.theme.mainMenu;
   const className = useInText();
   return (
     <>
@@ -16,16 +16,16 @@ export default function NavigationSidebar({ view: { name, side, entries } }: { v
       </div>
       <NavigationRail
         id={id}
-        label={menu}
+        label={name}
         menuLabel={siteT.theme.closeMenu}
         modality="modal"
         expandedBehavior="hide"
         side={side}
-        header={<NavigationRailHeadline>{menu}</NavigationRailHeadline>}
+        header={<NavigationRailHeadline>{name}</NavigationRailHeadline>}
         className={className}
       >
-        {entries.map(({ name, url, icon, selected }) => (
-          <NavigationRailItem key={url} href={url} icon={icon} label={name} selected={selected} />
+        {entries.map((entry) => (
+          <NavigationRailItem key={entry.url} href={entry.url} icon={entry.icon} label={entry.name} selected={entry.selected} />
         ))}
       </NavigationRail>
     </>
