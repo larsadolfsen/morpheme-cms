@@ -345,7 +345,7 @@
 - [Tabs: Code](components/tabs/code.md): The markup, classes, and tokens of tabs, and how to use and extend them in an app or a theme
 - [Tabs: Accessibility](components/tabs/accessibility.md): What a tabs's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Primary tabs](components/tabs/primary.md): Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like the pages of a menu
-- [Secondary tabs](components/tabs/secondary.md): Secondary tabs, with `componentType: SecondaryTabs`, switch between related views inside one area of a screen
+- [Secondary tabs](components/tabs/secondary.md): Secondary tabs, with `componentType: SecondaryTabs`, switch between related views inside one area of a screen, or link pages in a second row
 - [Text field](components/text-field/overview.md): A text field is where you type a value, like a page's title
 - [Text field: Data](components/text-field/data.md): What a text field stores and reads: its names, values, and fields
 - [Text field: Code](components/text-field/code.md): The markup, classes, and tokens of a text field, and how to use and extend them in an app or a theme
