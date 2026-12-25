@@ -33,7 +33,7 @@ export default function cookiesList(say: Messages): OwnedList {
       { name: 'provider', label: own.provider, type: 'string', required: true },
       { name: 'name', label: own.name, type: 'string', required: true, hint: own.nameHint },
       { name: 'purpose', label: own.purpose, type: 'text' },
-      { name: 'lasts', label: own.lasts, type: 'string' },
+      { name: 'duration', label: own.lasts, type: 'string' },
       {
         name: 'category',
         label: own.category,

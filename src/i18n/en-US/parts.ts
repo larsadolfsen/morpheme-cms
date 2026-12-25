@@ -232,10 +232,10 @@ export const parts = {
         name: 'session',
         provider: 'First service',
         purpose: 'Remembers the choice on the page',
-        lasts: 'until the browser closes',
+        duration: 'until the browser closes',
         category: 'necessary',
       },
-      { name: 'visit_*', provider: 'Second service', purpose: 'Counts the visits', lasts: '1 year', category: 'statistics' },
+      { name: 'visit_*', provider: 'Second service', purpose: 'Counts the visits', duration: '1 year', category: 'statistics' },
     ],
     contact: {
       name: 'Jane Doe',

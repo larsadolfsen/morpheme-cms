@@ -58,7 +58,7 @@ export function needsOf(
   };
 }
 
-export type AppCookie = { name?: string; provider?: string; purpose: string; lasts?: string; category?: string; when?: string };
+export type AppCookie = { name?: string; provider?: string; purpose: string; duration?: string; category?: string; when?: string };
 
 export type AppShot = { shows: string; label: string; values?: Record<string, unknown> };
 
@@ -213,7 +213,7 @@ export function catalogApps(text: string): ShownApp[] {
         .map((c) => ({
           ...c,
           purpose: say(c.purpose),
-          ...(c.lasts ? { lasts: say(c.lasts) } : {}),
+          ...(c.duration ? { duration: say(c.duration) } : {}),
         })),
       screenshots: (Array.isArray(a.screenshots) ? a.screenshots : [])
         .filter((x) => isText(x?.file) && isText(x?.label) && a.files.some((f) => f.path === `${SCREENSHOTS}/${x.file}`))

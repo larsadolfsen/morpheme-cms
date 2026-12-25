@@ -30,7 +30,7 @@ export default function Cookies({ view }: { view: CookiesView }) {
                 <code>{c.name}</code>
               </th>
               <td>{c.purpose}</td>
-              <td>{c.lasts}</td>
+              <td>{c.duration}</td>
               <td>{texts[c.category]}</td>
             </tr>
           ))}
