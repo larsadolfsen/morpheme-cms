@@ -4,7 +4,7 @@ The site and your app send email through the service the site has chosen
 
 ## An email sender
 
-An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email contract sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. An app with the [`email` permission](../develop/apps.md#permissions) sends its own, like a booking's confirmation, with `gateway.email.send`, which takes `to`, `subject`, `text`, and optional `html` and `replyTo`. Bulk mail, like a newsletter, is an app's own job, through its own connector.
+An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email contract sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. An app with the [`email` permission](../apps/permissions.md#permissions) sends its own, like a booking's confirmation, with `gateway.email.send`, which takes `to`, `subject`, `text`, and optional `html` and `replyTo`. Bulk mail, like a newsletter, is an app's own job, through its own connector.
 
 The `emailSender` field has three parts:
 

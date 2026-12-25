@@ -62,21 +62,21 @@ The editor's main menu:
 | :--- | :--- |
 | Dashboard | The start screen |
 | Content | Pages (All pages, Layouts), Promotion, Tags, Files |
-| One menu per [content type from an app](../../../docs/develop/apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Layouts, Collections, and Categories when its type has them |
+| One menu per [content type from an app](../../../docs/apps/content-types.md), like Blog, Recipes, or Products | All its items, Layouts, Collections, and Categories when its type has them |
 | Business | The business's details |
 | Style | The theme, colors, and icons |
 | Globals | Header, Menu, Footer, Supporting pane, FAB, [Templates](#templates) |
 | Apps | Store, Connectors, Plugins, Themes |
 | Settings | The site's settings, and Backups |
 
-- **Content types:** each one, like Blog from the [Blog](../../../docs/apps/blog.md) app, has its own menu, which comes and goes with its app
+- **Content types:** each one, like Blog from the [Blog](../../../docs/apps/preinstalled/blog.md) app, has its own menu, which comes and goes with its app
 
 - **Layouts:** a type's [layouts](../../../docs/develop/content-types.md#layouts), and the pages an app adds once, like a checkout under Products
 - **Collections:** a type's [collections](../../../docs/develop/content-types.md#collections-categories-and-tags), each with its own page
 - **Categories:** only for a type that schema.org gives a category, in `category`, like `Product`, or `recipeCategory` on `Recipe`. A post has none
 - **Tags:** one list for the whole site, so a tag like "vegan" can be on posts and recipes alike
 
-A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/redirects.md) and [Link checker](../../../docs/apps/link-checker.md) apps, each with its own page under **Apps › Plugins**.
+A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/preinstalled/redirects.md) and [Link checker](../../../docs/apps/preinstalled/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
 An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same.
 
@@ -141,7 +141,7 @@ Each content type's **Layouts** lists its [layouts](../../../docs/develop/conten
 
 - **Start screen:** has widgets, and each person places, orders and sets up their own
 - **Theme:** the editor uses the site's theme, and each person can choose another theme for the editor, for themselves only
-- **Apps:** add pages, widgets and settings to the editor. See [Apps](../../../docs/develop/apps.md)
+- **Apps:** add pages, widgets and settings to the editor. See [Apps](../../../docs/apps/overview.md)
 
 ## Read more
 
@@ -149,7 +149,7 @@ Each content type's **Layouts** lists its [layouts](../../../docs/develop/conten
 - [Data model](../../../docs/develop/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
 - [Blocks](../../../docs/develop/blocks.md), for the components the insert menu offers
 - [Themes](../../../docs/develop/themes.md), for how the site's theme and the editor's theme are chosen
-- [Apps](../../../docs/develop/apps.md), for how an app adds pages, widgets and settings to the editor
+- [Apps](../../../docs/apps/overview.md), for how an app adds pages, widgets and settings to the editor
 - [Backups](../../../docs/develop/backups.md), for the backup contract behind **Settings › Backups**
 
 ## What's missing

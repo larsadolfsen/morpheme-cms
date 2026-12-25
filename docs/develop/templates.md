@@ -175,7 +175,7 @@ A template is translated like a page. See [Languages](languages.md). A copy on a
 
 ## From an app or a theme
 
-An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards, and removing the app archives them with it. The copies of an app's template, and the app's blocks inside any template, are marked archived and show nothing until the app is restored. The app's page lists them. A theme's templates are the site's own, and removing the theme leaves them. See [Templates from an app](apps.md#templates-from-an-app) and [Templates from a theme](themes.md#templates-from-a-theme).
+An app or a theme can ship templates, and the site gets them when it's installed. They're ordinary templates afterwards, and removing the app archives them with it. The copies of an app's template, and the app's blocks inside any template, are marked archived and show nothing until the app is restored. The app's page lists them. A theme's templates are the site's own, and removing the theme leaves them. See [Templates from an app](../apps/templates.md) and [Templates from a theme](themes.md#templates-from-a-theme).
 
 ## With an assistant
 
@@ -196,7 +196,7 @@ The assistant's role decides what it may do, as for a person.
 
 - [Blocks](blocks.md), for what a block is, the Dynamic setting, and where a block may go
 - [Data model](data-model.md#page-text), for page text and the `::block` and `::template` lines
-- [Apps](apps.md#templates-from-an-app) and [Themes](themes.md#templates-from-a-theme), for the templates they ship
+- [Apps](../apps/templates.md) and [Themes](themes.md#templates-from-a-theme), for the templates they ship
 - [Content types](content-types.md#layouts), for layouts, the pages a template can sit in
 - [Languages](languages.md), for how a template and its copies are translated
 - [Build with AI](../get-started/build-with-ai.md), for the tools an assistant uses

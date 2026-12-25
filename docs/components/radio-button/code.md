@@ -68,7 +68,7 @@ To change the radio button in your theme, set these tokens in its `styles/global
 
 ## Use a radio button in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `fieldset` with `mo-radio-group` and a `legend` that names the set
 2. Render each choice as an `input` of type `radio` inside its `label` with `mo-radio-button`

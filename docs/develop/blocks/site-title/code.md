@@ -35,7 +35,7 @@ With the name switched off, the logo's `alt` is the site's name. With the logo a
 
 ## Use it in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../../apps/overview.md#what-an-app-adds).
 
 1. Read the site's `name` and `alternativeHeadline`, and the business's `logo`
 2. Render a link to the home page with `mo-app-bar__headline`, and the subtitle inside it, under the name

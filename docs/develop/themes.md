@@ -60,7 +60,7 @@ A block setting a writer leaves empty takes the theme's default. A theme names i
 
 ## Templates from a theme
 
-A theme can ship [templates](templates.md) that suit its look, like a call to action with its colors or a hero. They're files in `src/themes/<id>/templates/`, in the same format as an [app's templates](apps.md#templates-from-an-app).
+A theme can ship [templates](templates.md) that suit its look, like a call to action with its colors or a hero. They're files in `src/themes/<id>/templates/`, in the same format as an [app's templates](../apps/templates.md).
 
 - **On install:** the site gets the theme's templates when the theme is installed, as ordinary templates it can change
 - **Not the look:** a template stores content and blocks, never colors or tokens. A theme's look stays in its tokens, so a template shows in any theme

@@ -121,7 +121,7 @@ To change the switch in your theme, set these tokens in its `styles/global.css`.
 
 ## Use a switch in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render an `input` of type `checkbox` with the `switch` attribute inside its `label`
 2. Add `mo-switch` to the `label`

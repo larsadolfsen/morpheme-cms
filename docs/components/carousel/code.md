@@ -40,7 +40,7 @@ Each layout page has the full markup and the tokens a theme fills.
 
 ## Use a carousel in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the block's `componentType` and each entry. See [Data](data.md)
 2. Render a `div` with `mo-carousel`, the variant's classes, `role="region"`, and `aria-roledescription="carousel"`, named by the heading right above the block with `aria-label`

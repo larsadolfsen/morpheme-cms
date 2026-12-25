@@ -46,7 +46,7 @@ Each page, post, block, global, and media record is one row in the database, wit
 
 ## Reading from an app
 
-An app's server code reads with `get` and `list`, and never says who's asking: the gateway treats every call as that app's, and returns what its [`permissions`](apps.md#permissions) allow:
+An app's server code reads with `get` and `list`, and never says who's asking: the gateway treats every call as that app's, and returns what its [`permissions`](../apps/permissions.md#permissions) allow:
 
 ```ts
 import { gateway } from '@morphemecms/cms/gateway'
@@ -64,7 +64,7 @@ const event = await gateway.storage.get({ id: 'e4k9' })
 
 ## Saving from an app
 
-An app's server code saves drafts with `save`, of the types its [`permissions`](apps.md#permissions) list with `save`:
+An app's server code saves drafts with `save`, of the types its [`permissions`](../apps/permissions.md#permissions) list with `save`:
 
 ```ts
 const { value: current } = await gateway.storage.get({ id: 'e4k9' })

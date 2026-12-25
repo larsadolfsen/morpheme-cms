@@ -97,7 +97,7 @@ To change the FAB menu in its primary colors in your theme, set these tokens in 
 
 ## Use a FAB menu in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the `fab` global's actions. See [Extended FAB data](../extended-fab/data.md)
 2. Render a [FAB](../fab/code.md) with `aria-expanded` and `aria-controls` that names the list

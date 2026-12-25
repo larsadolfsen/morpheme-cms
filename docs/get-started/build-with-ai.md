@@ -71,7 +71,7 @@ An app or a theme is code, so `save_app` and `save_theme` never change the live 
 2. It deploys the site with the new code to a preview through the [deploy contract](../gateway/deploy.md#the-deploy-contract), and the assistant gives you the preview's address
 3. A person with the `apps` permission, an Admin by default, publishes it in the editor or through the assistant, and the site is deployed again
 
-Only a role with the `apps` permission can use these two tools. The site's colors and token values aren't code: they're site settings, so `save_content` changes them, within your role. See [Apps](../develop/apps.md) and [Themes](../develop/themes.md).
+Only a role with the `apps` permission can use these two tools. The site's colors and token values aren't code: they're site settings, so `save_content` changes them, within your role. See [Apps](../apps/overview.md) and [Themes](../develop/themes.md).
 
 **Settings** › **Assistants** lists the connected assistants, and **Disconnect** removes one.
 

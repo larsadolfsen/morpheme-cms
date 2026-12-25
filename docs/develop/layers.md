@@ -67,7 +67,7 @@ The button a block shows is the button component, and the dialog it opens is the
 | Layer | What it is | Who changes it |
 | :--- | :--- | :--- |
 | Tokens | The `--mo-` values that give every component its color, shape, type, and motion. See [Design tokens](../foundations/design-tokens.md) | A theme, an app's block for its own elements, and a site's own `tokenValues` |
-| Components | The code for one part of a page, with its look and how it acts, like the card, the button, and the navigation rail. Morpheme's own follow Material 3 | Morpheme and apps build them. A theme, an app, and a site read Morpheme's and never edit them. See [Components from an app](apps.md#components-from-an-app) |
+| Components | The code for one part of a page, with its look and how it acts, like the card, the button, and the navigation rail. Morpheme's own follow Material 3 | Morpheme and apps build them. A theme, an app, and a site read Morpheme's and never edit them. See [Components from an app](../apps/components.md#components-from-an-app) |
 | Behaviors | Morpheme's own code for one way a component acts, like selecting, dragging to reorder, editing in place, the ripple, and the focus ring. A behavior has no look of its own. See [Behaviors](#behaviors) | Morpheme only. A theme, an app, and a site read them and never edit them |
 | Blocks | What a writer places: a block holds data, and it shows that data with components. See [Blocks](blocks.md) | Morpheme and apps build them |
 | Placement | Where a block goes: in a page, a layout, a template, the header, the footer, or the supporting pane | An editor, a theme through its layouts and templates, and an app through the layouts and templates it ships |
@@ -91,7 +91,7 @@ The button a block shows is the button component, and the dialog it opens is the
 | A block | Arrange components. Set tokens on its own class. Name the layouts it may go on | Have a script. Make its own button, field, dialog, or table. Copy or change the inside of a component. Import another block. Set a token on `:root`, `html`, or `body`. Hard-code a design value |
 | Placement | Put any block where its layouts allow, and save the result as a template | Place a component that no block wraps |
 
-The build and its checks enforce the block's side of this. They scope a block's CSS to the block, and refuse hard-coded design values, a rule on `:root`, `html`, or `body`, a script, a control of the block's own, a rule on the inside of a component, and an import of another block. See [Override a token for a block](apps.md#override-a-token-for-a-block).
+The build and its checks enforce the block's side of this. They scope a block's CSS to the block, and refuse hard-coded design values, a rule on `:root`, `html`, or `body`, a script, a control of the block's own, a rule on the inside of a component, and an import of another block. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block).
 
 ## Behaviors
 
@@ -132,8 +132,8 @@ An app adds to the editor through the same parts:
 
 | An app adds | How |
 | :--- | :--- |
-| A content type | Declared by the app. The editor shows its list, its item layout, and its form without any screen code. See [Content types from apps](apps.md#content-types-from-apps) |
-| A settings page | The app declares its `settings` as a schema of fields, and Morpheme renders the page. The app writes no screen. See [app.json](apps.md#appjson) |
+| A content type | Declared by the app. The editor shows its list, its item layout, and its form without any screen code. See [Content types from apps](../apps/content-types.md) |
+| A settings page | The app declares its `settings` as a schema of fields, and Morpheme renders the page. The app writes no screen. See [app.json](../apps/app-json.md) |
 | A widget | A block for the start screen, which the app fills with its data |
 | A screen | A layout of blocks that the app fills |
 
@@ -151,17 +151,17 @@ One system for sites and the editor means more small parts and one more layer be
 
 1. Read the component's Code tab for how to use it and its tokens, like the [card](../components/card/code.md)
 2. Build the block from the component, and store its data as an `ItemList`. See [Build from components](blocks.md#build-from-components)
-3. Change a token for your block only, on its own class. See [Override a token for a block](apps.md#override-a-token-for-a-block)
+3. Change a token for your block only, on its own class. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block)
 4. Name the layouts the block may go on. See [Where a block may go](blocks.md#where-a-block-may-go)
 5. Let people place it: in the editor, in a [template](templates.md) your app or theme ships, or in a [layout](content-types.md#layouts)
 
-If a block needs a value of its own, like the space between its parts, define a token of its own and point it at a system or reference token. If a component lacks something, don't work around it in the block: [add a component](apps.md#components-from-an-app) to your app.
+If a block needs a value of its own, like the space between its parts, define a token of its own and point it at a system or reference token. If a component lacks something, don't work around it in the block: [add a component](../apps/components.md#components-from-an-app) to your app.
 
 ## Read more
 
 - [Blocks](blocks.md), for how a block is stored and which components it can use
 - [Templates](templates.md), for placing blocks you reuse, and [Layouts](content-types.md#layouts), for placing blocks on every page of one kind
-- [Apps](apps.md), for what an app adds and how it changes tokens for its blocks
+- [Apps](../apps/overview.md), for what an app adds and how it changes tokens for its blocks
 - [Themes](themes.md), for what a theme changes
 - [Design tokens](../foundations/design-tokens.md), for how each token is named
 - [Scaffold](../foundations/layout/scaffold/overview.md), for the page frame

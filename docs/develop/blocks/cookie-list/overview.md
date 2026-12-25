@@ -38,7 +38,7 @@ The block on a page, as JSON in the `data` column of its row:
 
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
 - [Blocks](../../blocks.md), for the kinds of blocks and how to make one
-- [Cookie banner](../../../apps/cookie-banner.md), for the cookie list, the policy, and the banner
+- [Cookie banner](../../../apps/preinstalled/cookie-banner.md), for the cookie list, the policy, and the banner
 
 ## What's missing
 

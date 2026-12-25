@@ -32,7 +32,7 @@ Components read only these tokens, so any theme works with every component and e
 ## Read more
 
 - [Themes](../develop/themes.md), for how a theme fills the tokens
-- [Apps](../develop/apps.md), for how an app reads only the tokens
+- [Apps](../apps/overview.md), for how an app reads only the tokens
 - [Design tokens](https://m3.material.io/foundations/design-tokens/overview) in Material 3, for what a token is and how Material names its reference, system, and component tokens
 
 ## What's missing

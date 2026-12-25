@@ -23,7 +23,7 @@ A post's fields, as JSON in the `data` column of its row. Its Markdown is in `te
 
 ## Pages and posts
 
-Pages are built in, and posts come from the preinstalled [Blog](../apps/blog.md) app. Each has a schema.org type, and its fields use that type's names.
+Pages are built in, and posts come from the preinstalled [Blog](../apps/preinstalled/blog.md) app. Each has a schema.org type, and its fields use that type's names.
 
 | Content | Type | Fields it adds | From |
 | :--- | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
 ### More content types
 
-Everything else with fields of its own, like recipes, events, or products, is a content type from an app: all the items of one schema.org type, from Morpheme's catalog of definitions. Its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Content types from apps](apps.md#content-types-from-apps).
+Everything else with fields of its own, like recipes, events, or products, is a content type from an app: all the items of one schema.org type, from Morpheme's catalog of definitions. Its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Content types from apps](../apps/content-types.md).
 
 ### Collections, categories, and tags
 
@@ -219,7 +219,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Supporting pane | `WPSideBar` | `supportingPane` | [Side sheet](../components/side-sheet/overview.md) |
 | FAB | `WebPageElement` | `fab` | [Extended FAB](../components/extended-fab/overview.md) or [FAB menu](../components/fab-menu/overview.md) |
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
-| Cookie list | `ItemList` | `cookieList` | [Cookie list block](blocks/cookie-list/overview.md) and the [cookie banner](../apps/cookie-banner.md) |
+| Cookie list | `ItemList` | `cookieList` | [Cookie list block](blocks/cookie-list/overview.md) and the [cookie banner](../apps/preinstalled/cookie-banner.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
 - **Same format as a page:** the header, footer, and supporting pane store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
@@ -244,7 +244,7 @@ The cookies the site sets are one global. Each cookie is a `ListItem` with its `
 | `purpose` | What the cookie is for |
 | `duration` | How long it lasts, as text |
 | `category` | `necessary`, `preferences`, `statistics`, `marketing`, or `targeting` |
-| `app` | The id of the app that lists the cookie in its [`cookies`](apps.md#appjson), left out for one you or a scanner added |
+| `app` | The id of the app that lists the cookie in its [`cookies`](../apps/app-json.md), left out for one you or a scanner added |
 | `new` | `true` while a cookie a scanner added waits for your approval |
 
 The list, as JSON in the `data` column of its row:
@@ -443,7 +443,7 @@ A component without a place for the price keeps it but doesn't show it. A card s
 
 ## What's missing
 
-- Later: a content type's [extra fields and subtypes](apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
+- Later: a content type's [extra fields and subtypes](../apps/content-types.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
 
 ## Open questions
 

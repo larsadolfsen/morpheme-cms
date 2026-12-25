@@ -136,7 +136,7 @@ The extra large split button, from `md.comp.split-button.xlarge`:
 
 ## Use a split button in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Render a `div` with `mo-split-button`
 2. Render the main action as a [button](../button/code.md) with `mo-split-button__leading`, and the menu button with `mo-split-button__trailing`

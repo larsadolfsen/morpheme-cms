@@ -45,7 +45,7 @@ For the site's content, the code calls `gateway.storage`, to [read](../develop/d
 - **No sign-in headers:** the request arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`
 - **Time limit:** a function has 30 seconds. Morpheme's choice
 - **Failures:** a `fetch` that throws, returns no `Response`, or is too slow answers `500` without the error's text, and the error goes to the site's log
-- **Not a sandbox:** `worker.js` runs in the same Worker as the CMS, so the [build check](#what-server-code-may-use) is a rule, not a lock. The store accepts [full code](../develop/apps.md#places-and-access) only from first-party publishers
+- **Not a sandbox:** `worker.js` runs in the same Worker as the CMS, so the [build check](#what-server-code-may-use) is a rule, not a lock. The store accepts [full code](../apps/permissions.md#places-and-access) only from first-party publishers
 
 ### What server code may use
 
@@ -67,7 +67,7 @@ export default {
 - **Names:** the language and the web's data APIs, like `Response`, `URL`, `JSON`, `crypto`, `console`, and `setTimeout`. Not `fetch`, `WebSocket`, `process`, `globalThis`, `eval`, `require`, or `import.meta`
 - **Built-in objects:** code can't change one, like `JSON`, and can't use `.constructor`, `.prototype`, `__proto__`, `getPrototypeOf`, or `setPrototypeOf`. `this` works only in a class
 - **Check:** `npm run check` fails and names the file and the line
-- **Build:** the site still builds, with the app's server code left out of `worker/apps.js`, and the app's page in the editor says why. An app in the site's own `src/apps/` that's written to an older [app contract](../develop/apps.md) is treated the same way
+- **Build:** the site still builds, with the app's server code left out of `worker/apps.js`, and the app's page in the editor says why. An app in the site's own `src/apps/` that's written to an older [app contract](../apps/overview.md) is treated the same way
 - **What it can't see:** the check reads the code without running it, so a name built while the code runs, or a built-in kept in a variable, gets past it. It doesn't read a block's code, which also runs in the Worker when a page is drawn
 
 ## Calls in
@@ -102,7 +102,7 @@ A service outside the site can call an app, like a payment service that says an 
 
 ## Events
 
-An app can hear when a document changes, like a published post that a newsletter connector sends out. It names the changes in `events` on the type's entry in [`permissions`](../develop/apps.md#permissions), and each change then calls `event`:
+An app can hear when a document changes, like a published post that a newsletter connector sends out. It names the changes in `events` on the type's entry in [`permissions`](../apps/permissions.md#permissions), and each change then calls `event`:
 
 ```json
 { "operation": "publish", "@type": "BlogPosting", "@id": "p8x2k" }
@@ -143,7 +143,7 @@ await gateway.tasks.save({
 
 ## Check before
 
-A spam filter looks at a form message before it's saved. It asks for `check` on `Message` in [`permissions`](../develop/apps.md#permissions), and answers for each message:
+A spam filter looks at a form message before it's saved. It asks for `check` on `Message` in [`permissions`](../apps/permissions.md#permissions), and answers for each message:
 
 ```json
 { "contract": "storage", "type": "Message", "operations": ["check"] }
@@ -171,7 +171,7 @@ export default {
 
 ## Block and limit rules
 
-A firewall app tells the gateway what to block and how often a visitor may call. The gateway applies the rules itself, so the app's code never sees a request. It asks for `rules` in [`permissions`](../develop/apps.md#permissions):
+A firewall app tells the gateway what to block and how often a visitor may call. The gateway applies the rules itself, so the app's code never sees a request. It asks for `rules` in [`permissions`](../apps/permissions.md#permissions):
 
 ```ts
 await gateway.rules.save({
