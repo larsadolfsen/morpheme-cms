@@ -58,7 +58,7 @@ export const parts = {
     mainDrawer:
       'The editor’s navigation drawer: the website’s parts in sections, the open one marked. On a wide screen it stands beside the content, and the menu button at the start of the app bar shows and hides it; on a smaller screen it opens over the page and closes on a choice, a tap beside it, Escape or a swipe. Shown here opening over the page.',
     navigationSidebar:
-      'The block of the expanded navigation rail: destinations with their icons and labels, a section opening its own level with a back arrow, and a page’s sub-pages folding out under it. Its menu button shows it: over the page on a compact or medium window, beside the content from an expanded one. It sits on the leading or the trailing side; the second example is the trailing one.',
+      'The navigation sidebar block: a menu in the expanded navigation rail, shown by its own menu button. A page with sub-pages opens its own level with a back arrow. It opens over the page on a compact or medium window, and stands beside it from an expanded one, where it stays open. It sits on the leading or the trailing side; the second example is the trailing one.',
     editorFooter:
       'The line at the bottom of every screen, under the content, with a link to the licenses of what the website and the editor are made with.',
     sectionList:
