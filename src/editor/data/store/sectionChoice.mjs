@@ -50,13 +50,22 @@ export function saveSection(storage, section) {
 }
 
 /**
+ * The `service` a connector's entry names, or ''.
+ * @param {{ service?: unknown }} app
+ */
+export function namedService(app) {
+  return typeof app.service === 'string' ? app.service.trim() : '';
+}
+
+/**
  * The service a connector connects to: the `service` of its entry, else the hosts it loads from or sends to.
  * Empty when it has none to name.
  * @param {{ service?: unknown, needs?: { loads?: string[], sends?: string[] } }} app
  * @returns {string}
  */
 export function serviceOf(app) {
-  if (typeof app.service === 'string' && app.service.trim()) return app.service.trim();
+  const named = namedService(app);
+  if (named) return named;
   const hosts = [...new Set([...(app.needs?.loads ?? []), ...(app.needs?.sends ?? [])])];
   return hosts.slice(0, 2).join(', ');
 }

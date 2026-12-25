@@ -14,7 +14,7 @@ import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { formFields } from '../lib/appDefinition.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
-import { filterByRole, mcpOf, serviceOf } from './editor/data/store/sectionChoice.mjs';
+import { filterByRole, mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
 import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
@@ -294,7 +294,7 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
 function connectsOf(app: { role?: unknown; category?: unknown; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
   if (!('needs' in app) || !app.needs) return null;
   if (roleOf(app) !== 'connector') return { connector: false, service: '', name: '' };
-  return { connector: true, service: serviceOf(app), name: serviceOf({ service: app.service }), mcp: mcpOf(app.mcp) };
+  return { connector: true, service: serviceOf(app), name: namedService(app), mcp: mcpOf(app.mcp) };
 }
 
 const developerHref = (name: string) => `#${DEVELOPER_ROUTE}/${slugify(name)}`;
@@ -765,11 +765,12 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
 
 function useStoreHosts(env: Env, app: ShownApp | undefined) {
   const [hosts, setHosts] = useState<string[]>();
+  const connector = app && roleOf(app) === 'connector';
   useEffect(() => {
     let on = true;
     setHosts(undefined);
-    if (app)
-      (roleOf(app) === 'connector' ? env.store.hosts(app) : Promise.resolve([])).then(
+    if (connector)
+      env.store.hosts(app).then(
         (found) => on && setHosts(found),
         () => on && env.notify({ text: t.apps.storeFailed, error: true }),
       );
@@ -777,7 +778,7 @@ function useStoreHosts(env: Env, app: ShownApp | undefined) {
       on = false;
     };
   }, [app?.id, app?.version]);
-  return hosts;
+  return connector === false ? [] : hosts;
 }
 
 export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: RepoFile[] }) {
