@@ -19,7 +19,7 @@ for (const [file, text] of [
   ['src/themes/venus/blocks/Buttons.tsx', ''],
   ['src/themes/venus/blocks/cards/View.tsx', ''],
   ['src/themes/venus/blocks/cards/script.ts', ''],
-  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"apps","home":"nope"}}'],
+  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"apps","add_block":"apps","home":"nope"}}'],
   ['node_modules/@material-symbols/svg-400/outlined/menu.svg', ''],
   ['node_modules/@material-symbols/svg-400/outlined/apps.svg', ''],
   ['src/themes/venus/icons/menu.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
@@ -79,4 +79,8 @@ test('an icon imported by its name is the one drawn for it: replaced, from the t
   assert.equal(await load('apps'), "export { default } from '@material-symbols/svg-400/outlined/apps.svg?raw';");
   assert.equal(await load('home'), await load('apps'));
   assert.match(await load('menu'), /d=\\"theme-menu\\"/);
+});
+
+test("the CMS's own icon is imported by its name", async () => {
+  assert.match(await themePlugin().load('\0virtual:icon/add_block'), /<path /);
 });
