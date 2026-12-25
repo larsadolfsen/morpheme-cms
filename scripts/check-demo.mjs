@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
@@ -34,6 +34,19 @@ try {
   const files = database.replace("content: 'd1', fallback: 'github'", "content: 'github'");
   if (files === database) throw new Error("The demo's config no longer names content: 'd1', fallback: 'github'.");
   writeFileSync(config, files);
+  const header = (id, componentType) => {
+    const documents = [
+      { '@type': 'WPHeader', '@id': id, name: id, text: `::block{#${id}-bar}` },
+      { '@type': 'WebPageElement', '@id': `${id}-bar`, componentType },
+    ];
+    mkdirSync(join(dir, 'src/data/headers'), { recursive: true });
+    writeFileSync(join(dir, `src/data/headers/${id}.json`), JSON.stringify({ '@graph': documents }));
+  };
+  header('chosen', 'LargeFlexibleAppBar');
+  header('own', 'MediumFlexibleAppBar');
+  writeFileSync(join(dir, 'src/data/site.json'), JSON.stringify({ header: { '@id': 'chosen' } }));
+  const about = join(dir, 'src/content/pages/about.md');
+  writeFileSync(about, readFileSync(about, 'utf8').replace('---\n', '---\nheader: own\n'));
   const run = (args) => execFileSync(process.execPath, args, { cwd: dir, stdio: 'inherit' });
   run([fileURLToPath(new URL('check-content.mjs', import.meta.url))]);
   run([fileURLToPath(new URL('editor-roundtrip.mjs', import.meta.url))]);
@@ -42,6 +55,9 @@ try {
   const critical = /<style data-critical>([\s\S]*?)<\/style>/.exec(home)?.[1];
   if (!critical) throw new Error('The built home page has no critical CSS (<style data-critical>).');
   if (!critical.includes('@font-face')) throw new Error("The home page's critical CSS has no @font-face.");
+  if (!home.includes('mo-app-bar--large-flexible')) throw new Error("The home page doesn't show the site's chosen header.");
+  if (!readFileSync(join(dir, 'dist', 'about', 'index.html'), 'utf8').includes('mo-app-bar--medium-flexible'))
+    throw new Error("The About page doesn't show its own header.");
   const wrong = await criticalProblems(join(dir, 'dist'));
   if (wrong.length) throw new Error(wrong.join('\n'));
   console.log('\nThe demo works with the CMS.');

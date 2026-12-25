@@ -60,16 +60,19 @@ export const footerText = (): Promise<string> =>
     return bodyOf(held, await blockRows(lookupBy(database, VISITOR), [held]));
   });
 
+const dataFiles = bundledGateway(
+  import.meta.glob<string>(['/src/data/site.json', '/src/data/headers/*.json'], { query: '?raw', import: 'default' }),
+);
 const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
 let fileLayout: ReturnType<typeof layoutOf> | undefined;
 
 const layoutOf = ({ header, rows }: NonNullable<Awaited<ReturnType<typeof headerRows>>>) =>
   headerLayout(header, rows, (text) => bodyOf({ text, url: '' }, rows));
 
-/** The header a page shows, as the app bars it draws: the database's, else `src/data/header.json`'s. */
+/** The header a page shows, as the app bars it draws: the one the site keeps in its database or data files, else `src/data/header.json`'s. */
 export const headerFor = (pageHeader?: string) =>
   once(`header:${pageHeader ?? ''}`, async () => {
-    const found = database ? await headerRows(database, pageHeader) : undefined;
+    const found = await headerRows(database ?? dataFiles, pageHeader);
     return found ? layoutOf(found) : (fileLayout ??= layoutOf(headerFromFiles(headerFile, menu)));
   });
 
