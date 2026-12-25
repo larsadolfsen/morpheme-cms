@@ -118,6 +118,15 @@ describe('/api/content', () => {
     assert.equal(JSON.parse(files.store.get('src/data/site.json')).header['@id'], header.id);
     assert.equal((await act('archive', { id: header.id })).status, 422);
     assert.equal(files.commits.length, 2, 'a refused action commits nothing');
+    const copy = (await act('copy', { id: header.id, name: 'Other header' })).headers.find((each) => each.id !== header.id);
+    files.store.set('src/content/pages/contact.md', `---\ntitle: Contact\nheader: ${copy.id}\n---\n\nWrite to us\n`);
+    assert.deepEqual(
+      (await act('list')).headers.map((each) => [each.name, each.usedOn]),
+      [
+        ['Main header', []],
+        ['Other header', ['Contact']],
+      ],
+    );
 
     const save = async (path, content) => {
       const now = files.store.get(path);
