@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
@@ -7,7 +7,9 @@ import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
+import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
@@ -101,6 +103,62 @@ describe('/api/content', () => {
     assert.equal(search.header.source, undefined);
     assert.equal((await act('create', { name: 'x', readyMade: 'none' })).status, 422);
     assert.equal((await ask('documents', { type: 'WebPage', action: 'list' })).status, 400);
+  });
+
+  test('on a GitHub site the header list makes a header the default in one commit each, and footer and colors are saved as sent', async () => {
+    const menu = { '@type': 'SiteNavigationElement', '@id': 'm1', name: 'Main menu', creativeWorkStatus: 'Published' };
+    const colors = await readFile(new URL('../demo/src/data/colors.json', import.meta.url), 'utf8');
+    const files = repository({
+      'src/data/menus/m1.json': JSON.stringify({ '@graph': [menu] }),
+      'src/data/colors.json': colors,
+      'src/drafts/data/colors.json': colors,
+    });
+    const ask = async (route, body) => {
+      const request = new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) });
+      const may = { mayEdit: async () => ({ push: true }), gateway: null, repository: files };
+      const answer = await handleContent(request, {}, {}, may);
+      return { status: answer.status, ...(await answer.json()) };
+    };
+    const act = (action, input) => ask('documents', { type: 'WPHeader', action, ...input });
+    const [header] = (await act('create', { name: 'Main header', header: {}, menu: { items: [] } })).headers;
+    assert.equal(files.commits.length, 1);
+    assert.ok(files.store.has(`src/data/headers/${header.id}.json`));
+    assert.deepEqual(
+      [...files.store.keys()].filter((path) => path.startsWith('src/drafts/data/headers/')),
+      [],
+    );
+    const chosen = (await act('makeDefault', { id: header.id })).headers[0];
+    assert.equal(chosen.default, true);
+    assert.equal(files.commits.length, 2);
+    assert.equal(JSON.parse(files.store.get('src/data/site.json')).header['@id'], header.id);
+    assert.equal((await act('archive', { id: header.id })).status, 422);
+    assert.equal(files.commits.length, 2, 'a refused action commits nothing');
+    const copy = (await act('copy', { id: header.id, name: 'Other header' })).headers.find((each) => each.id !== header.id);
+    files.store.set('src/content/pages/contact.md', `---\ntitle: Contact\nheader: ${copy.id}\n---\n\nWrite to us\n`);
+    assert.deepEqual(
+      (await act('list')).headers.map((each) => [each.name, each.usedOn]),
+      [
+        ['Main header', []],
+        ['Other header', ['Contact']],
+      ],
+    );
+
+    const save = async (path, content) => {
+      const now = files.store.get(path);
+      const oid = now === undefined ? null : await oidOf(now);
+      return ask('save', { message: 'Style', changes: [{ path, content, oid }] });
+    };
+    const red = JSON.stringify({ ...JSON.parse(colors), light: { ...JSON.parse(colors).light, primary: '#7a0000' } });
+    const footer = JSON.stringify({ text: '## Explore' });
+    assert.deepEqual((await save('src/data/colors.json', red)).git, []);
+    assert.equal(files.store.get('src/data/colors.json'), red);
+    assert.ok(!files.store.has('src/drafts/data/colors.json'), 'the waiting colors are dropped');
+    assert.deepEqual((await save('src/data/footer.json', footer)).git, []);
+    assert.equal(files.store.get('src/data/footer.json'), footer);
+    assert.equal((await save('src/data/colors.json', '{"light":{}}')).status, 422);
+    const stale = await ask('save', { changes: [{ path: 'src/data/footer.json', content: footer, oid: STALE }] });
+    assert.equal(stale.status, 409);
+    assert.equal(files.store.get('src/data/colors.json'), red);
   });
 
   test('a save sets up an empty database before it writes, and keeps what is there', async () => {

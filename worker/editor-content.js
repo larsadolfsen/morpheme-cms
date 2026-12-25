@@ -10,11 +10,13 @@ import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
-import { githubProvider } from '../lib/storage/githubProvider.mjs';
+import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
+import { githubFailure } from './editor-github.js';
+import { GitHubError } from './files.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
@@ -102,15 +104,19 @@ async function fillDatabase({ storage, gateway }) {
   }
 }
 
+function repositoryOf(request, env, ctx) {
+  const token = sessionToken(request);
+  return token ? pageRepository(env, ctx, token) : null;
+}
+
 /**
  * The storage router of a request: the database with the GitHub provider as its fallback, or the GitHub provider alone when the
- * site names it (`storage.content`) or has no database. GitHub is the editor's own session, so a request without one (the demo) has
- * no GitHub provider, and nothing when the site names no fallback.
+ * site names it (`storage.content`) or has no database. Without a repository there is no GitHub provider, and nothing when the
+ * site names no fallback.
  */
-function routerOf(request, env, ctx) {
-  const token = sessionToken(request);
-  if (!token) return null;
-  const github = githubProvider(pageRepository(env, ctx, token), { colors: config.colors });
+function routerOf(env, repository) {
+  if (!repository) return null;
+  const github = githubProvider(repository, { colors: config.colors });
   if (!databaseOf(env)) return github;
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }
@@ -123,29 +129,41 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * was opened) and answers the new id of each. A file the database holds, or a new page it can hold, is saved in the database; every
  * other page file goes to the GitHub provider through the storage router, as the Markdown the editor sent, in one commit. Until the
  * 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub session (the demo) or a fallback, `git`
- * lists the paths that no provider took, which the editor commits as before. The colors and the footer are the database's on a
- * site with one, and in `git` on a GitHub site. `documents` lists a type of `LISTS` and runs one of its actions; it answers
- * nothing about a GitHub site, which keeps them in files.
+ * lists the paths that no provider took, which the editor commits as before. The colors and the footer are saved in the database
+ * on a site with one, and by the GitHub provider, as they were sent, on a site without. `documents` lists a type of `LISTS` and runs
+ * one of its actions, as one commit on a site without a database; without a database or a GitHub session it answers nothing.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
- * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
+ * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
  */
 export async function handleContent(
   request,
   env,
   ctx,
-  { mayEdit = (r) => access(r), gateway = contentGateway(env), router = routerOf(request, env, ctx), writer } = {},
+  {
+    mayEdit = (r) => access(r),
+    gateway = contentGateway(env),
+    repository = repositoryOf(request, env, ctx),
+    router = routerOf(env, repository),
+    writer,
+  } = {},
 ) {
   const route = new URL(request.url).pathname.slice('/api/content/'.length);
   const may = await mayEdit(request);
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
   await setUpContent(env);
+  const options = writer ? { writer } : undefined;
   if (!gateway) {
-    if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
+    try {
+      if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
+      if (route === 'documents' && repository)
+        return await repositoryDocuments(await request.json().catch(() => ({})), repository, options);
+    } catch (e) {
+      return failure(e);
+    }
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
-  const options = writer ? { writer } : undefined;
   const pages = pageFiles(gateway, options);
   const globals = Object.fromEntries(Object.entries(GLOBALS).map(([path, { file }]) => [path, file(gateway, options)]));
   const globalsHeld = async (paths = Object.keys(globals)) => {
@@ -175,18 +193,21 @@ export async function handleContent(
     }
     if (route === 'save') return await save(body, pages, router, globals);
     if (route === 'history') return await history(body, pages);
-    if (route === 'documents') return config.storage?.content === 'github' ? json({}) : await documents(body, gateway, options);
+    if (route === 'documents') return await documents(body, gateway, options);
     return json({ error: 'not found' }, 404);
   } catch (e) {
-    if (e instanceof PageFileError) return failure(e);
-    throw e;
+    return failure(e);
   }
 }
 
-const failure = (e) =>
-  e.code === 'conflict' || e.code === 'exists'
+/** The answer of a request that failed; any other error is thrown on. @param {unknown} e */
+function failure(e) {
+  if (e instanceof GitHubError) return githubFailure(e);
+  if (!(e instanceof PageFileError)) throw e;
+  return e.code === 'conflict' || e.code === 'exists'
     ? json({ conflict: e.code === 'exists' ? 'exists' : 'changed' }, 409)
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
+}
 
 async function save({ changes, message }, pages, router, globals) {
   const valid =
@@ -201,19 +222,19 @@ async function save({ changes, message }, pages, router, globals) {
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
   const files = [];
-  const inGit = [];
   let commit = '';
   const ordered = [...changes.filter((c) => c.content === null), ...changes.filter((c) => c.content !== null)];
   try {
     for (const change of ordered) {
       const global = GLOBALS[change.path];
       if (global) {
-        if (!Object.hasOwn(globals, change.path)) {
-          inGit.push(change.path);
+        const inDatabase = Object.hasOwn(globals, change.path);
+        const value = global.parse(change.content);
+        if (!value && (inDatabase || router)) throw new PageFileError('refused', global.incomplete);
+        if (!inDatabase) {
+          files.push(change);
           continue;
         }
-        const value = global.parse(change.content);
-        if (!value) throw new PageFileError('refused', global.incomplete);
         try {
           saved[change.path] = await globals[change.path].save(value, change.oid);
         } catch (e) {
@@ -236,26 +257,32 @@ async function save({ changes, message }, pages, router, globals) {
       }
     }
   } catch (e) {
-    if (e instanceof PageFileError) return failure(e);
-    throw e;
+    return failure(e);
   }
-  if (files.length && !router) return json({ saved, git: [...inGit, ...files.map((c) => c.path)] });
+  if (files.length && !router) return json({ saved, git: files.map((c) => c.path) });
   if (files.length) {
     const answer = await router.saveText(
-      message?.trim() || `Save ${files.length === 1 ? files[0].path : `${files.length} page files`}`,
+      message?.trim() || `Save ${files.length === 1 ? files[0].path : `${files.length} files`}`,
       files.map(({ path, content, oid }) => ({ path, text: content, oid })),
     );
     if (answer.conflicts) return json({ conflict: answer.conflicts[0].code }, 409);
     Object.assign(saved, answer.saved);
     commit = answer.commit;
   }
-  return json({ saved, git: inGit, commit });
+  return json({ saved, git: [], commit });
 }
 
 async function documents({ type, action, ...input }, gateway, options) {
   const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
   if (!list || !Object.hasOwn(list, action)) return json({ error: 'request' }, 400);
   return json(await list[action](input));
+}
+
+async function repositoryDocuments(input, repository, options) {
+  const files = batched(repository);
+  const answer = await documents(input, gatewayStorage(githubProvider(files, { colors: config.colors })), options);
+  await files.flush(`Save ${input.type} (${input.action})`);
+  return answer;
 }
 
 async function history({ path, revision }, pages) {
