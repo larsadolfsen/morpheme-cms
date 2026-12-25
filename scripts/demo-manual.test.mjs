@@ -45,10 +45,11 @@ test('a page is Published and hidden from search engines', () => {
 
 test('without docs/manual nothing is written; with it pages and the menu entry are', () => {
   const site = mkdtempSync(join(tmpdir(), 'manual-'));
-  mkdirSync(join(site, 'src/data'), { recursive: true });
-  writeFileSync(join(site, 'src/data/menu.json'), '{"items":[]}');
+  mkdirSync(join(site, 'src/data/menus'), { recursive: true });
+  const menuFile = join(site, 'src/data/menus/menu.json');
+  writeFileSync(menuFile, '{"@graph":[{"hasPart":[]}]}');
   assert.equal(addManual(site, join(site, 'none')), 0);
-  assert.equal(readFileSync(join(site, 'src/data/menu.json'), 'utf8'), '{"items":[]}');
+  assert.equal(readFileSync(menuFile, 'utf8'), '{"@graph":[{"hasPart":[]}]}');
   const manual = join(site, 'manual');
   mkdirSync(join(manual, 'get-started'), { recursive: true });
   const code = '```sh\n# not a title\n[x](../index.md)\nnpm run build\n```';
@@ -62,5 +63,5 @@ test('without docs/manual nothing is written; with it pages and the menu entry a
   assert.match(start, /^---\ntitle: "Start"\npath: "\/developer\/get-started\/"\nnoindex: true\n---/);
   assert.match(start, /\[home\]\(\/developer\/#top\)/);
   assert.ok(start.includes(code), 'the code block stays unchanged');
-  assert.deepEqual(JSON.parse(readFileSync(join(site, 'src/data/menu.json'), 'utf8')).items, [{ label: 'Developer', href: '/developer/' }]);
+  assert.equal(JSON.parse(readFileSync(menuFile, 'utf8'))['@graph'][0].hasPart[0].url, '/developer/');
 });

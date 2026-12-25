@@ -113,8 +113,6 @@ test('every old route prefix opens the screen where it is now', () => {
     'slettet/kategorier': 'deleted/tags',
     'slettet/udtalelser': 'deleted/testimonials',
     'liste/udtalelser': 'list/testimonials',
-    'liste/mobilmenu': 'list/mobile-menu',
-    'slettet/mobilmenu': 'deleted/mobile-menu',
     'slettet/filer': 'deleted/files',
     virksomheden: 'company',
     'virksomheden/kontakt': 'company/contact',

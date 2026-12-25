@@ -7,6 +7,8 @@ import {
   displayTitle,
   getCategories,
   getPosts,
+  mainMenu,
+  menuItems,
   openingText,
   pageAt,
   pageHeading,
@@ -22,7 +24,7 @@ import { testimonials, testimonialsPath } from '../site/testimonials';
 import { cookieList } from '../site/cookieList';
 import { PREVIEW } from '../site/noindex.mjs';
 import { once } from '../lib/requestOnce.mjs';
-import { blockTexts, menus, nav, site } from '../site/site';
+import { blockTexts, site } from '../site/site';
 import { popups } from '../site/popups';
 import { opensOf } from '@site/opens';
 
@@ -50,9 +52,11 @@ const rowLists = new Map<string, { folder: string; asRows: AsRows }>(
 const dataFiles = import.meta.glob<Record<string, unknown>>('@data/*/*.json', { import: 'default' });
 const ownDefinitions = import.meta.glob<string>('@data/*/_list.json', { query: '?raw', import: 'default' });
 
+const menuName = async (url: string) => (await mainMenu()).flatMap((n) => [n, ...(n.hasPart ?? [])]).find((n) => n.url === url)?.name;
+
 export const standard: StandardSite = {
   identity: { name: site.name ?? '', alternativeHeadline: site.role ?? '', logo: site.logo },
-  menus,
+  menu: menuItems,
   texts: blockTexts,
   async source(id): Promise<{ items: SourceItem[]; page?: string }> {
     if (id === 'posts') {
@@ -92,11 +96,11 @@ export const standard: StandardSite = {
   },
   async pageName(href) {
     const page = await pageAt(href);
-    return page ? pageHeading(page) : (nav.flatMap((n) => [n, ...(n.children ?? [])]).find((n) => n.href === href)?.label ?? href);
+    return page ? pageHeading(page) : ((await menuName(href)) ?? href);
   },
   async pageTitle(href) {
     const page = await pageAt(href);
-    return page ? displayTitle(page.data.title) : nav.flatMap((n) => [n, ...(n.children ?? [])]).find((n) => n.href === href)?.label;
+    return page ? displayTitle(page.data.title) : menuName(href);
   },
   buttons: {
     booking: { href: site.bookingPath, text: site.labels.book, open: 'booking' },

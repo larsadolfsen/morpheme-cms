@@ -55,9 +55,9 @@ export function addManual(site, manual = fileURLToPath(new URL('../docs/manual/'
     const slug = addressOf(file).slice(ROOT.length).replace(/\/$/, '').replace(/\//g, '-') || 'index';
     writeFileSync(join(pages, `developer-${slug}.md`), pageOf(readFileSync(join(manual, file), 'utf8'), file, files));
   }
-  const menuFile = join(site, 'src/data/menu.json');
+  const menuFile = join(site, 'src/data/menus/menu.json');
   const menu = JSON.parse(readFileSync(menuFile, 'utf8'));
-  menu.items.push({ label: 'Developer', href: ROOT });
+  menu['@graph'][0].hasPart.push({ '@type': 'SiteNavigationElement', '@id': 'developer', name: 'Developer', url: ROOT });
   writeFileSync(menuFile, `${JSON.stringify(menu, null, 2)}\n`);
   return files.size;
 }

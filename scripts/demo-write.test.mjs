@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { demoDocuments } from '../demo/src/demoDocuments.js';
 import { demoWrite } from '../demo/src/demoWrite.js';
+import { workerModules } from './worker-modules.mjs';
 
 const KEY = 'a-long-random-key-for-the-test-0123456789';
 
@@ -68,4 +70,22 @@ describe("the demo's save with a key", () => {
       403,
     );
   });
+});
+
+test('a visitor who is not signed in lists their own menus, and a new one comes back as a file to keep', async () => {
+  const [{ handleContent }] = await workerModules('editor-content.js');
+  const menu = (id, name) => JSON.stringify({ '@graph': [{ '@type': 'SiteNavigationElement', '@id': id, name, hasPart: [] }] });
+  const manifest = { files: [{ path: 'src/data/menus/menu.json', text: menu('menu', 'Main menu') }] };
+  const env = { ASSETS: { fetch: async () => Response.json(manifest) } };
+  const ask = async (input, saves) => {
+    const request = new Request('https://demo.test/demo/documents', { method: 'POST', body: JSON.stringify({ input, saves }) });
+    return (await demoDocuments({ handleContent })(request, env, {})).json();
+  };
+  const made = await ask({ type: 'SiteNavigationElement', action: 'create', name: 'Footer links' });
+  assert.deepEqual(
+    made.changes.map((change) => change.path),
+    [`src/data/menus/${made.id}.json`],
+  );
+  const { menus } = await ask({ type: 'SiteNavigationElement', action: 'list' }, { [made.changes[0].path]: made.changes[0].text });
+  assert.deepEqual(menus.map((found) => found.name).sort(), ['Footer links', 'Main menu']);
 });
