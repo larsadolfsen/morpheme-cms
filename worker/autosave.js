@@ -138,8 +138,10 @@ async function flushToDatabase(pages, path, id, text, to) {
     }
     return { result: 'committed', path };
   };
-  if (!live.published) return live.text === draftPage(text) ? { result: 'same', path } : save(path, draftPage(text), live.oid);
+  if (!live.published && isDraftPage(live.text))
+    return live.text === draftPage(text) ? { result: 'same', path } : save(path, draftPage(text), live.oid);
   if (live.text === text) return { result: 'same', path };
+  if (!live.published) return { result: 'moved', path };
   const [waiting] = await pages.get([draftPath(path)]);
   return waiting?.text === text ? { result: 'same', path } : save(draftPath(path), text, waiting?.oid ?? null);
 }

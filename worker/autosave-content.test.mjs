@@ -24,6 +24,10 @@ describe('an autosave of a page in the database is flushed to the database, not 
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
     await writeFile(join(folder, 'pages', 'soon.md'), '---\ntitle: Soon\nstatus: draft\npath: /soon/\n---\n\nLater\n');
+    await writeFile(
+      join(folder, 'pages', 'later.md'),
+      '---\ntitle: Later\nstatus: scheduled\npublishAt: "2099-01-01T10:00:00Z"\npath: /later/\n---\n\nSoon\n',
+    );
     await importDocuments(gateway, folder);
     return pageFiles(gateway, { writer: { kind: 'account', id: 'autosave' } });
   };
@@ -49,6 +53,14 @@ describe('an autosave of a page in the database is flushed to the database, not 
     const [after] = await pages.get([soon]);
     assert.match(after.text, /Much later/);
     assert.match(after.text, /status: draft/);
+  });
+
+  test('an autosave of a scheduled page stays where it is, so the schedule is kept', async () => {
+    const pages = await site();
+    const later = 'src/content/pages/later.md';
+    const [file] = await pages.get([later]);
+    assert.equal((await flush(pages, later, file.text.replace('Soon', 'Sooner'))).result, 'moved');
+    assert.equal((await pages.get([later]))[0].text, file.text);
   });
 
   test('an autosave the database cannot hold stays where it is, and a named version is not kept in the database', async () => {
