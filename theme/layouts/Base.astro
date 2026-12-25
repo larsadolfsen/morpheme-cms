@@ -226,13 +226,12 @@ const jsonLd = {
     }
 
     <script>
-      // What the blocks do in a browser (script.ts in the theme's blocks/<type>/).
-      import { blockScripts } from '../../site/blockScripts';
-      Object.values(blockScripts).forEach((run) => run());
+      import { runPageScripts } from '../../site/blockScripts';
+      void runPageScripts();
     </script>
 
     <script>
-      import '@theme/scripts/motion';
+      if (document.querySelector('[data-reveal]')) void import('@theme/scripts/motion');
 
       // Colour scheme setting in the footer (Modern Web Guidance, dark-mode-toggle): Light and Dark pin the scheme and are
       // stored; Auto removes the stored value, so the page follows the system. A stored value is never removed because the
