@@ -2,6 +2,9 @@ import { createServer } from 'node:http';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 import { APP_API, THEME_API } from '../lib/contracts.mjs';
+import { gatewayStorage } from '../lib/gateway/storage.mjs';
+import { githubProvider } from '../lib/storage/githubProvider.mjs';
+import { menuList } from '../lib/storage/menuList.mjs';
 
 const ROOT = `${process.cwd()}/`;
 
@@ -18,6 +21,15 @@ const types = {
 };
 
 const virtual = {};
+let links;
+const menuLinks = () => {
+  const list = async () =>
+    readdirSync(join(ROOT, 'src'), { recursive: true })
+      .map((path) => `src/${path}`)
+      .filter((path) => /\.(md|json)$/.test(path));
+  const read = async (paths) => new Map(paths.map((path) => [path, readFileSync(join(ROOT, path), 'utf8')]));
+  return (links ??= menuList(gatewayStorage(githubProvider({ list, read }))).links());
+};
 export const virtualFile = (path, text) => void (virtual[path] = text);
 export const removeVirtualFile = (path) => void delete virtual[path];
 
@@ -209,11 +221,11 @@ export async function openEditor(page, site, texts = {}, store = 'button', dashb
     }
     return r.fulfill({ status: 404 });
   });
-  await page.route(`${site}/api/content/**`, (r) => {
+  await page.route(`${site}/api/content/**`, async (r) => {
     const sent = JSON.parse(r.request().postData() || '{}');
     const saving = r.request().url().endsWith('/api/content/save');
     const git = saving ? sent.changes.map((change) => change.path) : [];
-    const answer = sent.action === 'links' ? { main: 'menu', menus: {} } : { token: '' };
+    const answer = sent.action === 'links' ? await menuLinks() : { token: '' };
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify(saving ? { saved: {}, git } : answer) });
   });
   await page.route(`${site}/api/github/**`, (r) => {
