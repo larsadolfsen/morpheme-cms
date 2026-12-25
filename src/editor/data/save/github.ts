@@ -47,9 +47,14 @@ const content = <T>(path: string, body?: unknown) => request<T>('/api/content/',
 
 type Page = RepoFile & { at: string };
 
+export type HeaderEntry = { id: string; name: string; default: boolean; archived: boolean; usedOn: string[] };
+
 let database: boolean | undefined;
 
 const hasDatabase = () => database !== false;
+
+export const headerList = async (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
+  hasDatabase() ? content('documents', { type: 'WPHeader', action, ...input }) : {};
 
 const isGlobal = (path: string) => path === config.colors || path === FOOTER;
 

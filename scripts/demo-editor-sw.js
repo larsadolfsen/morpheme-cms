@@ -233,7 +233,7 @@ async function content(path, request) {
       .catch(() => ({}));
     return json({ saved: {}, git: changes.map((c) => c.path) });
   }
-  return path === '/api/content/head' || !real ? json({ token: '' }) : real;
+  return ['/api/content/head', '/api/content/documents'].includes(path) || !real ? json({ token: '' }) : real;
 }
 
 const fakes = {

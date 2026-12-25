@@ -8,6 +8,7 @@ import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
+import { headerList } from '../lib/storage/headerList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER } from '../lib/storage/pagePaths.mjs';
@@ -76,6 +77,8 @@ const GLOBALS = {
   [FOOTER]: { file: footerFile, bundled: bundledFooter, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
 };
 
+const LISTS = { WPHeader: headerList };
+
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {
   if (!env.CONTENT || config.storage?.content === 'github') return;
@@ -117,7 +120,8 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * other page file goes to the GitHub provider through the storage router, as the Markdown the editor sent, in one commit. Until the
  * 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub session (the demo) or a fallback, `git`
  * lists the paths that no provider took, which the editor commits as before. The colors and the footer are the database's on a
- * site with one, and in `git` on a GitHub site.
+ * site with one, and in `git` on a GitHub site. `documents` lists a type of `LISTS` and runs one of its actions; it answers
+ * nothing about a GitHub site, which keeps them in files.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
@@ -170,6 +174,7 @@ export async function handleContent(
     }
     if (route === 'save') return await save(body, pages, router, globals);
     if (route === 'history') return await history(body, pages);
+    if (route === 'documents') return config.storage?.content === 'github' ? json({}) : await documents(body, gateway, options);
     return json({ error: 'not found' }, 404);
   } catch (e) {
     if (e instanceof PageFileError) return failure(e);
@@ -244,6 +249,12 @@ async function save({ changes, message }, pages, router, globals) {
     commit = answer.commit;
   }
   return json({ saved, git: inGit, commit });
+}
+
+async function documents({ type, action, ...input }, gateway, options) {
+  const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
+  if (!list || !Object.hasOwn(list, action)) return json({ error: 'request' }, 400);
+  return json(await list[action](input));
 }
 
 async function history({ path, revision }, pages) {
