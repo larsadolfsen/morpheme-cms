@@ -11,7 +11,6 @@ export default {
       cookie: request.headers.get('cookie'),
       authorization: request.headers.get('authorization'),
       context: Object.keys(context),
-      processEnv: Object.keys(process.env),
       mayEdit: await context.mayEdit(),
     };
     const calls = await Promise.all(['example.com', 'example.org'].map(call));

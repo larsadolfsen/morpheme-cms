@@ -481,7 +481,7 @@ Each kind of code runs in one place, with one access level:
 - **Sandboxed:** hooks and `after-build.ts` run in a sandbox with time, memory and output limits. They import only from their own folder and the CMS's public modules
 - **Full:** blocks, pages, `editor.ts` and `worker.js` run without a sandbox. The store accepts full code only from first-party publishers
 
-A failing app never fails the build. Its result is dropped, and the app's page in the editor shows the problem.
+A failing app never fails the build. Its result is dropped, and the app's page in the editor shows the problem. [Server code that reaches too far](gateway.md#what-server-code-may-use) is left out the same way, and `npm run check` fails on it.
 
 ## Permissions
 

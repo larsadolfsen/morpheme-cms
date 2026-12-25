@@ -104,12 +104,13 @@ async function main() {
   const { reason, paths, siteUrl } = lane;
   console.log(`ci-build: ${lane.lane} lane — ${reason}`);
   await installStep(cwd, lane);
+  const building = { ...process.env, MORPHEME_BUILD: '1' };
   if (lane.lane === 'full') {
-    step('npm', ['run', 'check']);
+    step('npm', ['run', 'check'], building);
   } else {
     const existing = paths.filter((path) => existsSync(join(cwd, path)));
     if (existing.length > 0) step('prettier', ['--check', '--ignore-unknown', ...existing]);
-    step('npm', ['run', 'check:content']);
+    step('npm', ['run', 'check:content'], building);
     step('npm', ['run', 'check:editor']);
   }
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();

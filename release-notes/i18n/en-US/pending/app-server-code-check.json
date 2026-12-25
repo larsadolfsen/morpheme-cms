@@ -1,0 +1,6 @@
+{
+  "id": "app-server-code-check",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app whose server code calls out by itself, reaches for your website's keys or reads files that aren't its own is now published without that code, and the app's page says why"
+}

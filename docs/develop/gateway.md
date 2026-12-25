@@ -144,7 +144,30 @@ Server code gets no keys, databases, cookies, or GitHub access. Its second argum
 - **No sign-in headers:** the request arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`
 - **Time limit:** a function has 30 seconds. Morpheme's choice
 - **Failures:** a `fetch` that throws, returns no `Response`, or is too slow answers `500` without the error's text, and the error goes to the site's log
-- **Not a sandbox:** `worker.js` runs in the same Worker as the CMS, so it can still import modules and read globals. The store accepts [full code](apps.md#places-and-access) only from first-party publishers
+- **Not a sandbox:** `worker.js` runs in the same Worker as the CMS, so the [build check](#what-server-code-may-use) is a rule, not a lock. The store accepts [full code](apps.md#places-and-access) only from first-party publishers
+
+### What server code may use
+
+The build reads each app's `worker.js`, `texts.ts`, and every file they import before they go into the Worker. Server code gets what it needs through `gateway` and [the context](#what-the-code-gets), so it has no reason to reach further:
+
+```js
+import { gateway } from '@morphemecms/cms/gateway';
+import { toEvent } from './events.js';
+
+export default {
+  async fetch(request) {
+    const { body } = await gateway.api.fetch({ host: 'api.example.com', path: '/events' });
+    return Response.json(body.map(toEvent));
+  },
+};
+```
+
+- **Imports:** the app's own `.js`, `.mjs`, `.ts`, `.mts`, and `.json` files, each named with its extension, `@app/self`, `@morphemecms/cms/gateway`, and `@morphemecms/cms/lib/colors`, `lib/dynamic-colors`, and `lib/hooks`. No package, no Node or Cloudflare module, no file outside the app's folder, and no `package.json` in it
+- **Names:** the language and the web's data APIs, like `Response`, `URL`, `JSON`, `crypto`, `console`, and `setTimeout`. Not `fetch`, `WebSocket`, `process`, `globalThis`, `eval`, `require`, or `import.meta`
+- **Built-in objects:** code can't change one, like `JSON`, and can't use `.constructor`, `.prototype`, `__proto__`, `getPrototypeOf`, or `setPrototypeOf`. `this` works only in a class
+- **Check:** `npm run check` fails and names the file and the line
+- **Build:** the site still builds, with the app's server code left out of `worker/apps.js`, and the app's page in the editor says why. An app in the site's own `src/apps/` that's written to an older [app contract](apps.md) is treated the same way
+- **What it can't see:** the check reads the code without running it, so a name built while the code runs, or a built-in kept in a variable, gets past it. It doesn't read a block's code, which also runs in the Worker when a page is drawn
 
 ## Calls in
 
