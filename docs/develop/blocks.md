@@ -93,7 +93,7 @@ A block stores what a writer types as [schema.org](https://schema.org) data, wit
 | Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](data-model.md#page-text) | No |
 | Special | A schema.org type for its one purpose | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
-| Tools | An app's settings. They have no schema.org type, because settings aren't content | No |
+| Tools | An app's settings. They have no schema.org type, because settings aren't content. The [Cookie list block](blocks/cookie-list/overview.md) has no settings, and is a bare `WebPageElement` | No |
 
 Make your block an Entries block when it shows a list. Only Entries blocks change into one another:
 

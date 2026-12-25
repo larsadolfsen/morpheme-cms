@@ -271,7 +271,6 @@ The list, as JSON in the `data` column of its row:
 ```
 
 - **Installing an app:** adds the cookies it lists, and removing the app takes them out again
-- **The banner:** asks about the categories the list holds, and removes the cookies of a category the visitor turns down
 
 ### The site and the business
 
