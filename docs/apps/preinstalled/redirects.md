@@ -18,15 +18,17 @@ The Redirects app shows a site's old addresses and where they lead, and every ne
 
 ## What it adds
 
-- **Its page in the editor:** every old address and the page it leads to, with a search
-- **Add and remove:** you add an old address to a page, or hand it to another page
+- **Its page in the editor:** shows every old address and the page it leads to, with a search
+- **Changes:** you add an old address to a page, or move it to another page
 - **Data:** it reads and saves the pages' `previousUrls`, so it stores nothing of its own. See [Data model](../../data/overview.md)
 
-The redirect itself is Morpheme's: a page keeps its old addresses in `previousUrls` whether this app is installed or not, and the site redirects them.
+The redirect itself is part of Morpheme, not of this app. With or without the app, a page keeps its old addresses in `previousUrls`, and the site redirects them.
 
 ## Replace it
 
-The job is `redirects`, and one app does it at a time. Another redirects app reads and saves the same `previousUrls`, so no redirect is lost when you switch. Without any redirects app, old addresses still redirect, because that's [core](../overview.md#core-and-apps).
+The app's job is `redirects`, and one app does it at a time. Another redirects app reads and saves the same `previousUrls`, so no redirect is lost when you switch.
+
+Without any redirects app, old addresses still redirect, because that's [core](../overview.md#core-and-apps).
 
 ## Read more
 

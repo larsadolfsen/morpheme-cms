@@ -27,7 +27,9 @@ The Testimonials app adds customer quotes as reviews, and any block can show the
 | Layouts | An item layout and a collection page. Installing the app adds them as pages you edit in the editor |
 | Menu | **Testimonials** in the editor, with All testimonials, Layouts, and Collections |
 
-The app has no block of its own. It manages the quotes, and every block that reads a list of entries shows them. A `Review` also works as any other `item`, so a block can hold a quote next to a `Thing` or a `Product`. See [Item types](../../data/entries-and-item-types.md#item-types).
+The app has no block of its own. It manages the quotes, and every block that reads a list of entries can show them.
+
+A quote also works like any other `item`, so one block can hold a `Review` next to a `Thing` or a `Product`. See [Item types](../../data/entries-and-item-types.md#item-types).
 
 ## A quote
 
@@ -60,7 +62,7 @@ A `Review` can also have a [rating](../../data/prices-ratings-and-event-times.md
 
 ## Show quotes in a block
 
-A block reads the quotes with `source`, and the `Review` type decides what each entry shows by default. Changing the block's `componentType` shows the same quotes as cards or a list. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
+Set the block's `source` to the quotes' address, `/testimonials/`. The type `Review` decides what each entry shows by default. Change the block's `componentType` to show the same quotes as cards or a list. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
 
 All quotes tagged `editing` as outlined cards, as JSON in the `data` column of the block's row:
 
@@ -80,18 +82,18 @@ All quotes tagged `editing` as outlined cards, as JSON in the `data` column of t
 
 - **All quotes:** leave out `filter`
 - **A few tags:** one rule for each tag, with `match` set to `any`
-- **Picked by hand:** the block stores entries, and each entry's `item` is a [reference](../../data/entries-and-item-types.md#references) to a quote, like `{ "@id": "t4k8" }`, so it always shows the quote as it is now
+- **Picked by hand:** the block stores entries instead. Each entry's `item` is a [reference](../../data/entries-and-item-types.md#references) to a quote, like `{ "@id": "t4k8" }`, so it always shows the quote as it is now
 - **How many:** `numberOfItems` limits the quotes the block reads
 
 ## Replace it
 
-The Testimonials app's job is `testimonials`, and one app does it at a time. Another reviews app can take over without losing a quote:
+The Testimonials app's job is `testimonials`. One app does it at a time, and another reviews app can take over without losing a quote:
 
 - **Same type:** it names `Review` in `contentTypes`, so it uses the quotes that are there
 - **Same address:** it keeps `/testimonials/`, or the old addresses redirect
 - **Its own parts:** it brings its own blocks and layouts. The quotes, their images, and their tags stay as they are
 
-Removing the Testimonials app without another one archives the quotes, and installing it again brings them back.
+If you remove the Testimonials app and no other app takes over, the quotes are archived. Installing it again brings them back.
 
 ## Read more
 
