@@ -86,7 +86,7 @@ export function appSettingsPart(app: SiteApp): Part | null {
     id: app.id,
     label: app.label,
     icon: app.icon,
-    file: settingsFile(app.id),
+    file: settingsFile(app.identifier),
     fields,
     defaults: app.settings.values,
     commit: siteT.apps.settingsOf(asWritten(app).label),

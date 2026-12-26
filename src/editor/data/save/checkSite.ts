@@ -87,7 +87,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     { name: 'installed', label: t.app.appsInstalled, type: 'list', field: { name: 'id', label: t.app.app, type: 'string' } },
   ]);
   for (const app of apps)
-    if (app.settings) data(settingsFile(app.id), formFields(app.settings.fields), undefined, undefined, app.settings.values);
+    if (app.settings) data(settingsFile(app.identifier), formFields(app.settings.fields), undefined, undefined, app.settings.values);
   for (const id of installedApps(files))
     if (!apps.some((a) => a.id === id)) problems.push(`${config.apps.installed}: ${t.apps.missing(id, appFolder(id))}`);
   for (const app of writtenApps)

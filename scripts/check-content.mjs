@@ -17,7 +17,7 @@ import {
   themeProblems,
 } from '@morphemecms/cms/site/theme.mjs';
 import { svgFileProblems } from '@morphemecms/cms/site/icons.mjs';
-import { appFoldersPlugin, appIds, appWorkersProblems, leftOutApps, writeAppWorkers } from '@morphemecms/cms/lib/apps.mjs';
+import { appFoldersPlugin, appIdProblems, appIds, appWorkersProblems, leftOutApps, writeAppWorkers } from '@morphemecms/cms/lib/apps.mjs';
 import { olderApi } from '@morphemecms/cms/lib/serverCode.mjs';
 import { RECORD } from '@morphemecms/cms/lib/storeEntries.mjs';
 import { readManifest } from '@morphemecms/cms/lib/appManifest.mjs';
@@ -184,7 +184,7 @@ result.problems.push(...appCookieProblems());
 const refused = leftOutApps(root);
 const leftOut = building ? Object.keys(refused) : [];
 if (leftOut.length) writeAppWorkers(root, leftOut);
-result.problems.push(...appWorkersProblems(root, leftOut));
+result.problems.push(...appWorkersProblems(root, leftOut), ...appIdProblems(root));
 for (const [id, problems] of Object.entries(refused))
   for (const { file, line, message } of problems) {
     const found = `src/apps/${id}/${file}${line ? `:${line}` : ''}: ${message}`;

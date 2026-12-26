@@ -15,8 +15,9 @@ The contract's version is `APP_API` in `lib/contracts.mjs`, and an app in the st
 
 ## Contract 4: app.json and the build sandbox
 
-Contract 4 lets an app describe itself as data, and runs its build code in a sandbox. The app's id is the name of its folder
-under `src/apps/`, so the id isn't in `app.json`.
+Contract 4 lets an app describe itself as data, and runs its build code in a sandbox. The app's folder name
+under `src/apps/` is its name in code, like in `/api/<id>/`. Its permanent ID, which its settings follow, is in
+[The app's ID](../docs/apps/overview.md#the-apps-id).
 
 ### app.json
 
@@ -24,6 +25,7 @@ Each app folder has one `app.json`.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
+| `identifier` | `app_` and 16 hex characters | in an app of the site's own | The app's permanent ID. An app from the store has its folder name instead. |
 | `api` | `6` | yes | The contract the app is written to. |
 | `label` | string | yes | The app's name, in English. |
 | `publisher` | string | yes | Who made the app. |

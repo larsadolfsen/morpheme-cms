@@ -160,6 +160,7 @@ export function appFromManifest(
 
 export type SiteApp = AppDefinition & {
   id: string;
+  identifier: string;
   blocks: string[];
   needs: AppNeeds;
   images: { src: string; label: string }[];
@@ -222,7 +223,7 @@ export const tabsOf = (list: string, apps: SiteApp[], installed: string[]) =>
 
 export { appIdOf } from '../lib/appId.mjs';
 
-export const settingsFile = (id: string) => `${config.apps.settings}/${id}.json`;
+export const settingsFile = (identifier: string) => `${config.apps.settings}/${identifier}.json`;
 
 export const appsState = (files: { path: string; text: string }[]) =>
   readAppsFile(files.find((f) => f.path === config.apps.installed)?.text);
@@ -233,13 +234,13 @@ export const activeApps = (files: { path: string; text: string }[]): string[] =>
 
 export function appSettings(
   files: { path: string; text: string }[],
-  apps: { id: string; settings?: AppSettings }[],
+  apps: { id: string; identifier: string; settings?: AppSettings }[],
 ): Record<string, Record<string, any>> {
   return Object.fromEntries(
     apps.map((a) => {
       let saved = {};
       try {
-        saved = JSON.parse(files.find((f) => f.path === settingsFile(a.id))?.text ?? '{}');
+        saved = JSON.parse(files.find((f) => f.path === settingsFile(a.identifier))?.text ?? '{}');
       } catch {}
       return [a.id, { ...a.settings?.values, ...saved }];
     }),
