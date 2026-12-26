@@ -18,8 +18,8 @@ const tree = {
   'theme/ui/Card.tsx':
     'export const Card = () => <div className="mo-card mo-block-cards" style={{ color: \'var(--mo-comp-card-color)\' }} />;',
   'src/Apps.tsx':
-    'export default () => <><p className="mo-list mo-editor-apps__note" style={{ margin: 0 }} /><p className="mo-editor-apps__note mo-apps-row" style={look} /></>;\n/* mo-editor-old */',
-  'src/editor-rest.css': '.mo-apps-row { margin: 0; }\n.mo-card { margin: 0; }',
+    'export default () => <><p className="mo-list mo-editor-apps__note" style={{ margin: 0 }} /><p className="mo-editor-apps__note mo-apps-row apps-row" style={look} /></>;\n/* mo-editor-old */',
+  'src/editor-rest.css': '.mo-apps-row, .apps-row { margin: 0; }\n.mo-card { margin: 0; }',
   'src/ui.tsx': 'export const Notice = () => <p className="mo-editor-notice" />;',
   'src/editor/screens/home/Start.tsx': 'export default () => <Screen><Card className="mo-card" /></Screen>;',
   'src/editor/components/Note.tsx': 'export const Note = () => <p className="mo-editor-note" />;',
@@ -50,6 +50,7 @@ test('each block test finds its case, and leaves alone what is allowed', () => {
     ],
     direction: ['theme/blocks/cards/View.tsx: imports ../video/View', 'theme/ui/Card.tsx: names mo-block-cards'],
     screen: [
+      'src/Apps.tsx: apps-row',
       'src/Apps.tsx: has a style of its own',
       'src/Apps.tsx: has a style of its own',
       'src/Apps.tsx: mo-apps-row',

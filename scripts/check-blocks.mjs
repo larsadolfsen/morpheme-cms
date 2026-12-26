@@ -242,7 +242,7 @@ const NOT_A_SCREEN = /^src\/(standard\/|editor\/(components|blocks|shell)\/|ui\.
 const classesIn = (root, dir) =>
   walk(root, dir)
     .filter((f) => f.endsWith('.css'))
-    .flatMap((f) => matches(source(root, f), /\.(mo-[\w-]+)/g).map((m) => m[1]));
+    .flatMap((f) => matches(source(root, f), /\.([a-zA-Z][\w-]*)(?=[^{}]*\{)/g).map((m) => m[1]));
 
 function screens(root) {
   const shared = new Set(classesIn(root, 'theme/styles'));
@@ -251,7 +251,7 @@ function screens(root) {
   return files
     .flatMap((file) => {
       const text = source(root, file);
-      const names = matches(text, /(?<![\w-])mo-[a-z0-9]+(?:(?:-|__|--)[a-z0-9]+)*/g).map((m) => m[0]);
+      const names = matches(text, /(?<![\w-])[a-zA-Z][\w-]*[\w]/g).map((m) => m[0]);
       const styles = matches(text, /\sstyle=[{"']/g).map(() => `${file}: has a style of its own`);
       return [...unique(names.filter((n) => n.startsWith('mo-editor-') || own.has(n))).map((n) => `${file}: ${n}`), ...styles];
     })
