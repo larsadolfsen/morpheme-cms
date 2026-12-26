@@ -8,7 +8,7 @@ import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
-import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { d1Connection, sqliteConnection } from '../lib/storage/connection.mjs';
 import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
@@ -28,10 +28,11 @@ const writer = { kind: 'account', id: 'u5n2' };
 describe('/api/content', () => {
   let handleContent;
   let contentGateway;
+  let mediaUses;
   let runPageTasks;
   let setUpContent;
   before(async () => {
-    [{ contentGateway, handleContent, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
+    [{ contentGateway, handleContent, mediaUses, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
   });
 
   const site = async (published = []) => {
@@ -735,6 +736,17 @@ describe('/api/content', () => {
     assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/offer/' })).value['@id'], redirect);
     const last = db.prepare('SELECT agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
     assert.equal(last.agent, 'anna', 'the one who set the time, not the page');
+  });
+
+  test('an uploaded file is looked for in the repository too, when the site keeps pages there', async (t) => {
+    const { env } = filled();
+    const storage = openStorage(d1Connection(env.CONTENT));
+    await storage.setup();
+    const uses = (bindings, fallback) => mediaUses({ ...env, ...bindings }, storage, fallback).versions(['/media/2026/12/a-ab1cd.jpg']);
+    assert.deepEqual(await uses({}, null), []);
+    await assert.rejects(uses({}, 'github'), /GITHUB_PUBLISH_TOKEN/);
+    t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 502 }));
+    await assert.rejects(uses({ GITHUB_PUBLISH_TOKEN: 'key' }, 'github'), (error) => error.status === 502);
   });
 
   test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {

@@ -37,6 +37,19 @@ const opened = new WeakMap();
 /** The `CONTENT` binding, unless the site keeps its content in GitHub. @param {Record<string, any>} env */
 const databaseOf = (env) => (config.storage?.content === 'github' ? undefined : env.CONTENT);
 
+/**
+ * Where a use of an uploaded file is looked for: the database, and the repository of a site that keeps pages there too.
+ * @param {Record<string, any>} env @param {ReturnType<typeof openStorage>} storage
+ */
+export const mediaUses = (env, storage, fallback = config.storage?.fallback) => ({
+  async versions(needles) {
+    if (fallback !== 'github') return storage.versions(needles);
+    if (!env.GITHUB_PUBLISH_TOKEN)
+      throw new Error('A file is deleted only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.');
+    return withFallback(storage, githubProvider(pageRepository(env, undefined), { colors: config.colors })).versions(needles);
+  },
+});
+
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
@@ -52,7 +65,10 @@ const openedOn = (env, onLiveChange) => {
       deploy,
       tasks: gatewayTasks(connection),
       gateway: {
-        ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update, onDelete: files ? removesFiles(files, storage) : undefined }),
+        ...gatewayStorage(storage, {
+          onLiveChange: onLiveChange ?? update,
+          onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
+        }),
         schedule: gatewaySchedule(storage),
       },
     });
