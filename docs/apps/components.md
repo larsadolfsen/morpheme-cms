@@ -44,7 +44,7 @@ A design token is a named value from the theme, like a color. Your block can cha
 ### Which names to use
 
 - **Theme tokens:** only Material 3's token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
-- **A missing token:** define your own custom property in the block's CSS. Give it a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so it never clashes with another app's `--mo-gap`
+- **A missing token:** define your own custom property in the block's CSS. Give it a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<app>-gap`, so it never clashes with another app's `--mo-gap`
 
 ## Read more
 

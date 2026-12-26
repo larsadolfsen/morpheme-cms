@@ -6,6 +6,7 @@ An app's `app.json`, in its folder `src/apps/events/`:
 
 ```json
 {
+  "identifier": "app_7c1e4a9b2d5f8036",
   "name": "Events",
   "publisher": "Morpheme",
   "license": "MIT",
@@ -17,14 +18,16 @@ An app's `app.json`, in its folder `src/apps/events/`:
 }
 ```
 
-## The app's id
+## The app's ID
 
-Every installed app has an id, like `a4k9`. You don't write it in `app.json`: the site's database makes it when the app is installed or saved, and keeps it on the app's install record, its row in the database.
+Every app has one permanent ID, like `app_7c1e4a9b2d5f8036`. What the app saves follows its ID, never its name.
 
-- **Where it's used:** the build puts the id in the `data-mo-app` attribute on each of the app's blocks, and in the names of the app's own custom properties, like `--mo-app-a4k9-gap`. You write `--mo-gap`, and the build adds the id
-- **Unique:** two apps on a site never have the same id, so a block from one app never styles a block from another
-- **Stable:** the id stays the same when you update the app, turn it off, or remove it and install it again from a backup, because it belongs to the install record
-- **The store's id:** an app from the Appstore also has a permanent id from the store, in `identifier` on its install record. An update uses it to find the right app. An app you write for one site has no store id
+- **From the Appstore:** the store gives the app its ID, and the app's folder is named after it, like `src/apps/app_7c1e4a9b2d5f8036/`
+- **An app you write:** its folder has a readable name, like `src/apps/events/`, and its ID is in `identifier` in `app.json`. The site check refuses an app without an ID, and prints a new one you can use
+- **What follows it:** the app's settings, its saved keys, and its sign-ins to outside services. So a new folder name loses nothing, and a different app in a folder with the same name never gets them
+- **Unique:** the check refuses two apps with the same ID, so neither takes the other's settings
+- **Stable:** the ID stays the same when you update the app, turn it off, or remove it and install it again. It's also the `@id` of the app's install record, its row in the database
+- **On your pages:** the folder name is what you see. It's in the name of each of the app's blocks, like `events/agenda`, in the `data-mo-app` attribute on them, and in the names of the app's own custom properties, like `--mo-app-events-gap`. You write `--mo-gap`, and the build adds the rest
 
 ## Small apps
 
@@ -86,7 +89,7 @@ How it works with apps:
 | `templates/<name>.json` | A [template](../develop/templates.md): blocks saved to reuse, like opening hours or a call to action. See [Templates from an app](templates.md) |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
 | `after-build.ts` | Code the build runs once in the sandbox. It writes JSON files for the Worker |
-| `worker.js` | Routes under `/api/<id>/` on the site's Worker, and the functions the [gateway calls](../gateway/incoming.md#what-comes-to-an-app): `fetch`, `receive`, `event`, `task`, and `check`. It gets [four helpers](../gateway/incoming.md#what-the-code-gets), never the site's keys |
+| `worker.js` | Routes under `/api/<app>/` on the site's Worker, and the functions the [gateway calls](../gateway/incoming.md#what-comes-to-an-app): `fetch`, `receive`, `event`, `task`, and `check`. It gets [four helpers](../gateway/incoming.md#what-the-code-gets), never the site's keys |
 | `editor.ts` | The app's page in the editor, its widgets on the start screen, and its slots |
 | `check-page.md` | A test page with each of the app's blocks, which the checks draw |
 

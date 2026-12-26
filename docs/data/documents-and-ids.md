@@ -16,7 +16,7 @@ Everything in the database has an `@id`. The editor assigns it on creation, and 
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
 - **References:** they point to the `@id`, so renaming or moving a page never breaks them
-- **An installed app:** its install record is a `SoftwareApplication` row. The database assigns its `@id` when the app is installed or saved, and the `@id` never changes, even when the app is updated or restored from a backup. `identifier` holds the Appstore's permanent id. An app written for one site has none. See [Apps](../apps/overview.md)
+- **An installed app:** its install record is a `SoftwareApplication` row. Its `@id` is the app's own permanent ID, like `app_7c1e4a9b2d5f8036`, so it's the same each time the app is installed. See [The app's ID](../apps/overview.md#the-apps-id)
 - **Entries:** an entry keeps its `@id` when it moves, when it changes type, and when its block changes component. So when two writers change the same block, each change finds the right entry, and [history](status-and-history.md#drafts-and-history) shows what changed in each one
 - **Published:** in the JSON-LD, each `@id` becomes the page's full address, so search engines never see the short ID
 
