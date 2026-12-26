@@ -31,7 +31,7 @@ Every installed app has an id, like `a4k9`. You don't write it in `app.json`: th
 Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small app is easy to keep up to date, to check, and to replace.
 
 - **Share content, not code:** apps work together through the content types they share. A cart and a checkout both read the products, so neither needs the other's code
-- **Needs:** an app that can't work without another app names it in `requires`. A checkout that needs a payment app is an example, and the Appstore installs both
+- **Needs:** an app that can't work without another app names it in `requires`, like a checkout that needs a payment app. The Appstore then installs both
 - **Bundles:** the Appstore offers bundles, like a shop. A bundle installs a set of apps in one step, but each app is installed on its own. You can turn one off or replace it, and the rest keep working
 - **Jobs:** an app names its job in `job`, like `checkout`. Morpheme has a list of jobs, which says how many apps may do each job at the same time:
 
@@ -63,7 +63,7 @@ The core is the part of Morpheme that other apps build on. Everything else is an
 
 The [gateway](../gateway/overview.md) is the one place where a site's CMS and its apps reach anything outside themselves. Each site has one.
 
-It's one API with a namespace for each contract. A contract is a fixed set of operations that always return the same shape:
+It's one API with a namespace for each contract. A contract is a fixed set of operations for one job, like storing content. What each operation returns has a fixed shape:
 
 - **Contracts:** `gateway.storage.*`, `gateway.media.*`, `gateway.auth.*`, `gateway.backup.*`, `gateway.deploy.*`, `gateway.email.*`, and `gateway.api.*`
 - **Tasks and rules:** `gateway.tasks.*` for [timed tasks](../gateway/incoming.md#tasks), and `gateway.rules.*` for [block and limit rules](../gateway/incoming.md#block-and-limit-rules)
@@ -73,7 +73,7 @@ How it works with apps:
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits. For every call, the gateway enforces permissions, secrets, logging, and rate limits
 - **The contracts:** [storage](../gateway/storage.md), [media](../gateway/media.md#media-providers), [email](../gateway/email.md#an-email-sender), [deploy](../gateway/deploy.md#the-deploy-contract), [auth](../gateway/auth.md#the-auth-contract), [backup](../gateway/backup.md#the-backup-contract), and [API](../gateway/api.md#the-api-contract)
-- **Providers are apps:** a provider is an app that fills in a contract, so the site can use one more service. Adding one never changes the rest of the CMS. Morpheme keeps no code for any provider, except the gateway's own database and GitHub storage providers. See [Write a provider](../gateway/providers.md)
+- **Providers:** a provider connects a contract to a service. An app adds one by filling in the contract. Adding one never changes the rest of the CMS. Morpheme keeps no code for any provider, except the gateway's own database and GitHub storage providers. See [Write a provider](../gateway/providers.md)
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## What an app adds

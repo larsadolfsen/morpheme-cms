@@ -27,7 +27,7 @@ The Testimonials app adds customer quotes as reviews, and any block can show the
 | Layouts | An item layout and a collection page. Installing the app adds them as pages you edit in the editor |
 | Menu | **Testimonials** in the editor, with All testimonials, Layouts, and Collections |
 
-The app has no block of its own. It manages the quotes, and every block that reads a list of entries can show them.
+The app has no block of its own. It manages the quotes, and every block that reads a list of entries shows them.
 
 A quote also works like any other `item`, so one block can hold a `Review` next to a `Thing` or a `Product`. See [Item types](../../data/entries-and-item-types.md#item-types).
 
@@ -62,7 +62,7 @@ A `Review` can also have a [rating](../../data/prices-ratings-and-event-times.md
 
 ## Show quotes in a block
 
-Set the block's `source` to the quotes' address, `/testimonials/`. The type `Review` decides what each entry shows by default. Change the block's `componentType` to show the same quotes as cards or a list. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
+Set the block's `source` to the quotes' address, like `/testimonials/`. The type `Review` decides what each entry shows by default. Change the block's `componentType` to show the same quotes as cards or a list. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
 
 All quotes tagged `editing` as outlined cards, as JSON in the `data` column of the block's row:
 

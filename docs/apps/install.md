@@ -42,7 +42,7 @@ Removing an app archives it, so you can bring it back:
 
 Two things can stop you from archiving an app:
 
-- **Links to its pages:** you handle them before the app is archived. The archive dialog lists every link and every use. Each one is a link that opens the editor on that page, with that item selected. The app's page in the editor shows the same list, and so does the MCP server
+- **Links to its pages:** you must handle them before the app is archived. The archive dialog lists every link and every use. Each one is a link that opens the editor on that page, with that item selected. The app's page in the editor shows the same list, and so does the MCP server
 - **Another app needs it:** an app that another installed app lists in `requires` can't be archived until that other app is archived or removed. This is Morpheme's choice, because the other app can't work without it
 
 ## Read more

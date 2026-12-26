@@ -11,7 +11,7 @@ The app's `editor.ts` lists each widget under `widgets`:
 | `settings` | The fields a person sets when they add the widget, like an app's settings |
 | `component` | Draws the widget's content |
 
-- **The card is the editor's:** it draws the widget's [outlined card](../components/card/outlined.md), so every widget has the same corners, spacing, and colors
+- **The card is the editor's:** the editor draws the widget's [outlined card](../components/card/outlined.md), so every widget has the same corners, spacing, and colors
 - **The content is yours:** the component draws only a title, one fact in a large type size, and the one action that comes next. The action is a [button](../components/button/overview.md), not a text link
 - **The site's own data:** that's what a widget shows
 - **No advertising:** it never shows ads, sponsored content, or promotion of the app, its publisher, or anyone else

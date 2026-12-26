@@ -14,7 +14,7 @@ This app reads, saves, and publishes events, hears when one is published, upload
 
 ## Permissions
 
-An app uses only what its `permissions` list, and the gateway refuses the rest. Without `permissions`, an app saves nothing, hears of nothing, and reads no more than a visitor.
+An app uses only what its `permissions` list, and the gateway refuses the rest. Each entry names one of the gateway's contracts, a fixed set of operations for one job, like storing content. Without `permissions`, an app saves nothing, hears of nothing, and reads no more than a visitor.
 
 | Field | On | Value |
 | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ An app is a plugin or a connector. The difference is whether it reaches anything
 | **`hosts`** | Lists none | Lists every host its server code calls |
 | **`csp`** | Lists none | Lists every host the browser needs |
 | **`receives`** | Has none | Lists every call it takes from outside |
-| **The gateway's `api` contract** | Its code may not call it | Its code may call it |
+| **The gateway's `api` contract** | Its code may not call it | Its server code may call it |
 | **Also** | | May call an MCP server, and add an image source to the editor's image picker |
 
 A host the app didn't list is refused in both places:

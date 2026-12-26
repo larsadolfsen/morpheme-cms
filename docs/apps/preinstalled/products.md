@@ -28,7 +28,7 @@ The Products app adds products and services, each with a page of its own, and an
 | Layouts | An item layout and a collection page for each type. Installing the app adds them as pages you edit in the editor |
 | Menu | **Products** in the editor, with All products, All services, Layouts, and Collections |
 
-The app has no block of its own. It manages the products, and every block that reads a list of entries can show them.
+The app has no block of its own. It manages the products and services, and every block that reads a list of entries shows them.
 
 A product also works like any other `item`, so one block can hold a `Product` next to an `Event` or a `Thing`. See [Item types](../../data/entries-and-item-types.md#item-types).
 

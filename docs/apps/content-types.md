@@ -44,7 +44,7 @@ A new version of a definition can add fields. It never drops or renames one, so 
 - **Once per type:** a content type is installed once. When a second app names the same type, it uses the one that's there, so two apps never hold two versions of products
 - **Never its own version:** an app adds what's special to a content type, like an ingredients block or a checkout. It never adds its own version of the type
 
-### When an app is removed
+### When a content type is removed
 
 1. The content type stays while an installed app or the Content types app still names it
 2. When none does, it's archived with its items, which are marked and skipped. Installing it again brings them back

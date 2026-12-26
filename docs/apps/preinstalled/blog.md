@@ -50,7 +50,7 @@ The post layout is a page like any other, so a writer can change every part of i
 
 ### Share row
 
-- **Addresses:** each button is an entry, and its `url` holds a placeholder: `{url}` for the post's full address, or `{title}` for its `name`. The site fills it in and encodes it
+- **Addresses:** each button is an entry, and its `url` holds placeholders: `{url}` for the post's full address, and `{title}` for its `name`. The site fills them in and encodes them
 - **On a new site:** Facebook, LinkedIn, and **Copy link**, which copies the address and shows "Link copied" in a [snackbar](../../components/snackbar/overview.md)
 - **Labels:** an icon button's `aria-label` names the network: "Share on LinkedIn"
 - **The browser's own share sheet:** where the browser has one, the first button is **Share**. It opens the sheet with the post's `name`, `description`, and address. The network buttons stay after it

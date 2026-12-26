@@ -27,7 +27,7 @@ It lives in `src/apps/<app>/components/<name>/`, and its name starts with the ap
 
 ## Override a token for a block
 
-A design token is a named value from the theme, like a color. Your block can change a token for its own elements: set the token on the class of the block's outer element. The build limits the rule to your app's blocks, so no other block changes.
+A design token is a named value from the theme, like a color. Your block can change a token for its own elements: set the token on the class of the block's outer element. The build limits the rule to your app's blocks, so no other block changes. The [card](../components/card/code.md#override-a-token-for-your-block) has the steps.
 
 ### Where to set it
 
@@ -45,8 +45,6 @@ A design token is a named value from the theme, like a color. Your block can cha
 
 - **Theme tokens:** only Material 3's token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
 - **A missing token:** define your own custom property in the block's CSS. Give it a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so it never clashes with another app's `--mo-gap`
-
-The [card](../components/card/code.md#override-a-token-for-your-block) has the steps.
 
 ## Read more
 
