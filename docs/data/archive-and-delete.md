@@ -6,7 +6,7 @@ Removing anything archives it, whatever it is: a page, a post, an item, media, a
 
 ## Archive and restore
 
-- **Archive:** the thing stays, with its blocks, its revisions, and its old addresses
+- **Archive:** the thing stays, with its blocks, its revisions, its publish history, and its old addresses
 - **Restore:** brings it all back as it was
 - **Its address:** a new page can take an archived page's address, as it can an old address
 - **Media:** works the same way. Archiving keeps the file, and a permanent delete removes it from file storage

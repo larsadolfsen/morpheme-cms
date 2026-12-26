@@ -54,7 +54,7 @@ The site setting `revisionsKept`, on the [`WebSite`](globals.md#the-site-and-the
 
 ### Publish history
 
-Every time you publish or unpublish a document, a row in the `publications` table says when it happened and who did it. For example, you can see that a page was first published on 3 March, taken down in June, and published again in August.
+Every time you publish or unpublish a page, a post, or an item with a page, a row in the `publications` table says when it happened and who did it. For example, you can see that a page was first published on 3 March, taken down in June, and published again in August.
 
 | Column | Holds |
 | :--- | :--- |
@@ -64,10 +64,11 @@ Every time you publish or unpublish a document, a row in the `publications` tabl
 | `start_time` | When it happened |
 | `agent` | Who did it. For a [schedule](#schedule), the person who set the time |
 
-- **Never cut short:** `revisionsKept` doesn't limit it. The entries stay until the document is deleted for good
+- **Never cut short:** `revisionsKept` doesn't limit it. The entries stay until the document is deleted for good. An export doesn't hold them
 - **Dates only:** an entry holds no copy of the document. The [revisions](#revisions) hold the versions
-- **Change sets:** publishing a change set adds an entry for each document in it
-- **Blocks:** a block has no entries of its own, because it goes live with its page
+- **Change sets:** publishing a change set adds an entry for each page in it
+- **Blocks and media:** have no entries of their own, because they go live with their page
+- **Archiving and restoring:** aren't in it
 - **First published:** a page you unpublish and publish again keeps the date it was first published, unless it has a `datePublished` of its own
 - **A page kept as a file on GitHub:** its commits are its history
 
