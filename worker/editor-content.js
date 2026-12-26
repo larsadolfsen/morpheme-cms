@@ -47,7 +47,10 @@ export const mediaUses = (env, storage, fallback = config.storage?.fallback) => 
   async versions(needles) {
     if (fallback !== 'github') return storage.versions(needles);
     if (!env.GITHUB_PUBLISH_TOKEN)
-      throw new Error('A file is deleted only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.');
+      throw new PageFileError(
+        'refused',
+        'A file is deleted only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.',
+      );
     return withFallback(storage, githubProvider(pageRepository(env, undefined), { colors: config.colors })).versions(needles);
   },
 });
@@ -223,7 +226,7 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * form with one `file`, and an image's smaller copies as `sizes`, and answers its media record.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
- * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, files?: import('../lib/storage/mediaFolder.mjs').MediaFiles | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
+ * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, files?: import('../lib/storage/mediaFolder.mjs').MediaFiles | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, uses?: Parameters<typeof mediaFiles>[2]['uses'], writer?: { kind: 'account', id: string } }} [options]
  */
 export async function handleContent(
   request,
@@ -235,6 +238,7 @@ export async function handleContent(
     files = mediaFilesOf(env),
     repository = repositoryOf(request, env, ctx),
     router = routerOf(env, repository),
+    uses = router ?? (databaseOf(env) ? mediaUses(env, openedOn(env).storage) : undefined),
     writer,
   } = {},
 ) {
@@ -269,7 +273,7 @@ export async function handleContent(
     return files.filter(Boolean);
   };
   const cookies = cookieListFiles(gateway, config.cookieList, options);
-  const media = mediaFiles(gateway, config.fileRecords, options);
+  const media = mediaFiles(gateway, config.fileRecords, { ...options, uses });
   const listed = async () => {
     const [{ files, token }, held, list, uploads] = await Promise.all([pages.list(), globalsHeld(), cookies.read(), media.read()]);
     const times = [...held.map((file) => file.at), list.at, uploads.at];

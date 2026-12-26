@@ -51,7 +51,7 @@ describe('/api/content', () => {
         new Request(`https://site.test/api/content/${route}`, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
         {},
         {},
-        { mayEdit: async () => may, gateway, router },
+        { mayEdit: async () => may, gateway, router, uses: storage },
       );
     return { gateway, ask };
   };
@@ -300,6 +300,47 @@ describe('/api/content', () => {
       ]);
       assert.equal(back.status, 200);
       assert.deepEqual([(await held(FILE)).oid, (await held(RECORD)).text], [back.saved[FILE], about.text]);
+    });
+
+    test('a file is deleted only when no page, waiting version or header uses it', async () => {
+      const { gateway, held, save, record } = await uploaded();
+      const remove = async () => save([{ path: FILE, content: null, oid: (await held(FILE)).oid }]);
+      const refuses = async (name) => {
+        const { status, error } = await remove();
+        assert.deepEqual([status, error], [422, `harbor-k3p9x.webp is used by ${name}.`]);
+        assert.equal((await record()).creativeWorkStatus === 'Archived', false);
+      };
+      const path = 'src/content/pages/pier.md';
+      const waiting = 'src/drafts/pages/pier.md';
+      const page = '---\ntitle: Pier\n---\n\nHello\n';
+      await save([{ path, content: page, oid: null }]);
+      await save([{ path: waiting, content: page.replace('Hello', `![](${PHOTO})`), oid: null }]);
+      await refuses('Pier');
+      await save([{ path: waiting, content: null, oid: (await held(waiting)).oid }]);
+      const header = { '@type': 'WPHeader', '@id': 'head1', name: 'Summer', image: { '@id': 'k3p9x' } };
+      await gateway.save(writer, [{ document: header, openedAt: null }]);
+      await refuses('Summer');
+      await gateway.archive(writer, 'head1');
+      assert.equal((await remove()).status, 200);
+      assert.equal((await record()).creativeWorkStatus, 'Archived');
+    });
+
+    test('a refused save deletes nothing, and a save that failed to go live can be sent again', async () => {
+      const { gateway, held, save, record } = await uploaded();
+      const pier = { '@type': 'ImageObject', '@id': 'b2c3d', creativeWorkStatus: 'Draft', contentUrl: '/media/2026/12/pier-b2c3d.webp' };
+      await gateway.save(writer, [{ document: pier, openedAt: null }]);
+      const stale = { path: 'src/data/files/b2c3d.json', content: JSON.stringify({ src: pier.contentUrl, alt: 'A pier' }), oid: STALE };
+      assert.equal((await save([{ path: FILE, content: null, oid: (await held(FILE)).oid }, stale])).status, 409);
+      assert.equal((await record()).creativeWorkStatus, 'Draft');
+
+      await gateway.publish(writer, 'k3p9x');
+      const { publish } = gateway;
+      gateway.publish = async () => ({ ok: false, error: { code: 'failed', message: 'down' } });
+      const change = { path: RECORD, content: told({ alt: 'A harbor' }), oid: (await held(RECORD)).oid };
+      assert.equal((await save([change])).status, 502);
+      gateway.publish = publish;
+      assert.equal((await save([change])).status, 200);
+      assert.equal((await gateway.get({ kind: 'visitor' }, { id: 'k3p9x' })).value.description, 'A harbor');
     });
 
     test('a file and a record the database doesn’t have are left to git', async () => {

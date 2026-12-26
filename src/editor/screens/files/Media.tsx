@@ -19,7 +19,7 @@ import { useScrollClearance } from '../../hooks/useScrollClearance';
 import { kindAndName, savedText } from '../../data/save/deploy';
 import { ask } from '../../../ask';
 import { kindOf, FileView } from '../../blocks/preview/FileView';
-import { mediaDeletion } from '../../data/files/mediaDelete.mjs';
+import { mediaDeletion, namedPages } from '../../data/files/mediaDelete.mjs';
 import { REDIRECTS, moveRedirects } from '../../data/lists/addresses';
 import { REDIRECT_FILES, readAll, flatten, changesOf } from '../../data/lists/redirectData';
 import TextField from '@theme/ui/TextField';
@@ -77,12 +77,11 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
   const images = [...mediaOf(files), ...filesOf(files)];
   const [code, setCode] = useState<string[] | null>(null);
   useEffect(() => void codeImages().then(setCode), []);
-  const used = useMemo(() => {
-    const texts = files
-      .filter((f) => f.text && !f.path.startsWith(`${MEDIA}/`) && !(FILES && f.path.startsWith(`${FILES}/`)) && nameOf(f) !== null)
-      .map((f) => f.text);
-    return new Set(images.map((p) => publicPath(p.path)).filter((src) => code?.includes(src) || texts.some((t) => t.includes(src))));
-  }, [files, code]);
+  const pages = useMemo(() => namedPages(files, nameOf), [files]);
+  const used = useMemo(
+    () => new Set(images.map((p) => publicPath(p.path)).filter((src) => code?.includes(src) || pages.some((p) => p.text.includes(src)))),
+    [files, code],
+  );
   const tags = useMemo(() => tagIndex(recordsIn(files, config.fileRecords)), [files]);
   const opened = open && images.some((p) => publicPath(p.path) === open) ? open : null;
   const [src, setSrc] = useState<string | null>(opened);
@@ -276,12 +275,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  const usedBy = src
-    ? files.flatMap((f) => {
-        const name = f.text.includes(src) && nameOf(f);
-        return name ? [{ path: f.path, name }] : [];
-      })
-    : [];
+  const usedBy = src ? pages.filter((page) => page.text.includes(src)) : [];
 
   const details = (src: string, fileFirst = false) => (
     <>
