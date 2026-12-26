@@ -1,6 +1,6 @@
 import type { RepoFile } from '../../data/save/github';
 import type { NavItem } from '../../../../site/header.mjs';
-import { isOver } from '../../../../lib/notice.mjs';
+import { isOver, timeOfMoment } from '../../../../lib/notice.mjs';
 import { isUnlisted, hiddenFromSearch } from '../../../../lib/status.mjs';
 import { timeZone, when } from '../../../when';
 import { t, locale } from '../../../i18n';
@@ -51,8 +51,8 @@ const stateOf = (d: Record<string, unknown>, w?: Waiting, post = false): State =
 
 function statusOf(d: Record<string, unknown>, w?: Waiting, post = false): string | undefined {
   const timed = (time: unknown, text: (when: string) => string, plain: string) => {
-    const at = Date.parse(String(time ?? ''));
-    return Number.isNaN(at) ? plain : text(when(new Date(at)));
+    const at = timeOfMoment(time);
+    return at === null ? plain : text(when(new Date(at)));
   };
   if (d.status === 'draft')
     return w?.publishAt ? timed(w.publishAt, t.library.status.scheduledAt, t.library.status.scheduled) : t.library.status.draft;
@@ -65,8 +65,8 @@ function statusOf(d: Record<string, unknown>, w?: Waiting, post = false): string
 function versionsOf(d: Record<string, unknown>, w?: Waiting): { text: string; title?: string } {
   const v = t.library.versions;
   const scheduled = (time: unknown) => {
-    const at = Date.parse(String(time ?? ''));
-    if (Number.isNaN(at)) return { text: v.scheduled };
+    const at = timeOfMoment(time);
+    if (at === null) return { text: v.scheduled };
     const date = new Date(at);
     return {
       text: v.scheduledOn(date.toLocaleDateString(locale, { timeZone, month: 'short', day: 'numeric' })),

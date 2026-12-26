@@ -28,7 +28,7 @@ import { autoTagChanges, newlyUsed } from './editor/page-editor/autoTags.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { inUse, problemAt, problemsAt } from './editor/data/save/check';
-import { isOver, localTime, momentOf } from '../lib/notice.mjs';
+import { isOver, localTime, momentOf, timeOfMoment } from '../lib/notice.mjs';
 import { splitPicture } from '../lib/crop.mjs';
 import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './editor/data/blocks/registry';
 import { useAnnounce } from './editor/hooks/useAnnounce';
@@ -124,7 +124,7 @@ export const newMarkdown = (collection: MarkdownCollection, off: string[] = []):
   oid: '',
   text:
     collection.id === 'blog'
-      ? `---\ndate: ${new Date().toLocaleDateString('sv')}\nstatus: "draft"\n---\n`
+      ? `---\ndate: ${new Date().toLocaleDateString('sv', { timeZone })}\nstatus: "draft"\n---\n`
       : `---\nstatus: "draft"\n---\n${(collection.template?.start ?? [])
           .filter((type) => !off.includes(type))
           .map((type) => `\n${blockHtml(type)}\n`)
@@ -779,7 +779,7 @@ function Form({
     const message = moved
       ? siteT.forms.commit.move(asWritten(collection).singular, url, address)
       : scheduling
-        ? siteT.forms.versions.commit.schedule(singular, what, at.replace('T', ' '))
+        ? siteT.forms.versions.commit.schedule(singular, what, localTime(at, timeZone).replace('T', ' '))
         : viaDraft
           ? siteT.forms.versions.commit.saveChanges(singular, what)
           : intent === 'publish'
@@ -989,7 +989,8 @@ function Form({
     setBody(splitFrontmatter(shownFile.text).body);
     setEra((n) => n + 1);
   }
-  const scheduledAt = waiting ? timeOf(waiting.text) : undefined;
+  const storedTime = waiting ? timeOf(waiting.text) : undefined;
+  const scheduledAt = timeOfMoment(storedTime) === null ? undefined : storedTime;
   async function scheduleNow() {
     const answer = await choose({
       title: t.forms.versions.scheduleTitle,
@@ -1098,11 +1099,6 @@ function Form({
       };
     });
 
-  const onChange = (f: Field, v: unknown) => {
-    set(f.name, v);
-    if (f.name === 'publishAt' && /^\d{4}-\d{2}-\d{2}T/.test(String(v)) && collection.fields.some((d) => d.name === 'date'))
-      set('date', String(v).slice(0, 10));
-  };
   const field = (f: Field) => {
     if (f.name === 'status' || f.name === 'publishAt') return false;
     if (!inUse(f, collection.fields, values)) return false;
@@ -1110,7 +1106,7 @@ function Form({
     const shown = f.offered ? templateFieldOf(f, env.files, values[f.name]) : f;
     if (!shown) return false;
     const value = f.offered ? shownTemplate(shown, values[f.name]) : values[f.name];
-    const change = f.name === 'title' ? (v: unknown) => onTitle(String(v ?? '')) : (v: unknown) => onChange(f, v);
+    const change = f.name === 'title' ? (v: unknown) => onTitle(String(v ?? '')) : (v: unknown) => set(f.name, v);
     return <FieldInput key={f.name} field={shown} value={value} onChange={change} />;
   };
 
