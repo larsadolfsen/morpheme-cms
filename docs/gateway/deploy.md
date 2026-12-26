@@ -72,7 +72,7 @@ With `pages: 'cached'`, a page is drawn when it's first asked for, so the host a
 - **Files and pages:** a request for a file in the build is served from the build. Any other address goes to Astro's handler, which draws the page from the database
 - **The database binding:** the site's database is a D1 binding, Cloudflare's link from a Worker to a service. The storage provider names it, and the Worker and the live loader, the code that fetches content for Astro, share it
 - **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and the adapter's image transforms are off
-- **Secrets:** the site's `wrangler.jsonc` has two `compatibility_flags`. The starter has both, and the check fails on a site whose apps have server code without them:
+- **Secrets:** `compatibility_flags` in the site's `wrangler.jsonc` holds these two. The starter has both, and the check fails on a site whose apps have server code without them:
   - `nodejs_compat_do_not_populate_process_env`, so no code reads a secret from `process.env`
   - `disallow_eval_during_startup`, so no code is built from text when the Worker starts
 - **Pinned version:** the host app pins the adapter's version, because a new major version can change how the site is configured and deployed

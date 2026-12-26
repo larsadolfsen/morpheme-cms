@@ -10,6 +10,8 @@ import { gateway } from '@morphemecms/cms/gateway'
 const { ok, value } = await gateway.storage.list({ type: 'Event', sort: { field: 'startDate', direction: 'asc' }, limit: 10 })
 ```
 
+An app never says who's asking, because the gateway knows which app calls. See [Reading from an app](../data/reading-and-saving.md#reading-from-an-app).
+
 ## Storage contract
 
 A contract is a fixed set of operations for one job. The [gateway](overview.md) has one for content and one for files, and together they handle every read and every save, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.

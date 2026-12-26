@@ -45,7 +45,7 @@ Each restore point is a [`DataDownload`](https://schema.org/DataDownload):
 
 - **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../data/people-and-roles.md#roles)
 - **The host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services
-- **Destination apps:** the site's code doesn't name them. An app is active once it's installed, and a site can have several
+- **Destination apps:** `src/site/config.ts` doesn't name them. An app is active once it's installed, and a site can have several
 
 ## A backup destination
 

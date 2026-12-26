@@ -49,11 +49,11 @@ For the site's content, the code calls `gateway.storage`, to [read](../data/read
 - **No sign-in headers:** the request arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`
 - **Time limit:** a function has 30 seconds. Morpheme's choice
 - **Failures:** a `fetch` that throws, returns no `Response`, or is too slow answers `500` without the error's text, and the error goes to the site's log
-- **Not a sandbox:** `worker.js` runs in the same Worker as the CMS, so the [build check](#what-server-code-may-use) is a rule, not a lock. The store accepts [full code](../apps/permissions.md#places-and-access) only from first-party publishers
+- **Not a sandbox:** `worker.js` runs in the same Worker, the site's server code, as the CMS, so the [build check](#what-server-code-may-use) is a rule, not a lock. The store accepts [full code](../apps/permissions.md#places-and-access) only from first-party publishers
 
 ### What server code may use
 
-The build reads each app's `worker.js`, `texts.ts`, and every file they import before they go into the Worker, the site's server code. An app's server code gets what it needs through `gateway` and [the context](#what-the-code-gets), so it has no reason to reach further:
+The build reads each app's `worker.js`, `texts.ts`, and every file they import before they go into the Worker. An app's server code gets what it needs through `gateway` and [the context](#what-the-code-gets), so it has no reason to reach further:
 
 ```js
 import { gateway } from '@morphemecms/cms/gateway';

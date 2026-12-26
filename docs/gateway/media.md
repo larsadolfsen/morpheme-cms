@@ -26,7 +26,7 @@ A key the file storage needs is one of the host's secrets or bindings, as for a 
 
 ### Sizes of an image
 
-- **With `transform`:** the provider makes each size when it's asked for, at an address with the size in it, like `https://cdn.example.com/photo.jpg?w=800&f=avif`. The site asks for the sizes a block needs, from its `columnSpan` and `breakpoints`, in `avif` or `webp`, and writes them as `srcset`. Nothing is stored for them
+- **With `transform`:** each size has an address with the size in it, like `https://cdn.example.com/photo.jpg?w=800&f=avif`. The site asks for the sizes a block needs, from its `columnSpan` and `breakpoints`, in `avif` or `webp`, and writes them as `srcset`. Nothing is stored for them
 - **Without it:** Morpheme makes the smaller sizes itself when a file is uploaded, as WebP at the widths the layouts use, and saves them next to the original with `put`. The browser never has to downsize a file for the provider
 
 ### Originals and copies
@@ -34,9 +34,9 @@ A key the file storage needs is one of the host's secrets or bindings, as for a 
 The original is the file a person uploaded. Visitors never get the original of an image or a video. They get a copy.
 
 - **The original stays:** it's never changed, so nothing in it is lost
-- **The original is private:** it can hold personal information, like the GPS position where it was made or the name of the person who made it. Only people with an account on the site can open it
+- **The original of an image or a video is private:** it can hold personal information, like the GPS position where it was made or the name of the person who made it. Only people with an account on the site can open it
 - **What visitors get:** a full-size copy, and for an image its smaller sizes. What the image or video shows is the same
-- **What a copy leaves out:** everything a camera or a program wrote into the file, like the GPS position, the date, names, a copyright notice, and the camera's serial number. It keeps only what's needed to show it right, like its colors
+- **What the copy and its smaller sizes leave out:** everything a camera or a program wrote into the file, like the GPS position, the date, names, a copyright notice, and the camera's serial number. They keep only what's needed to show it right, like the colors
 - **Addresses:** `contentUrl` is the address of the full-size copy. A `transform` reads that copy, never the original
 
 ### Private files

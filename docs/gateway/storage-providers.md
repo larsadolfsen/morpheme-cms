@@ -28,6 +28,8 @@ The site's `src/site/config.ts` names the providers in `storage`:
 | `content` | `'d1'` for Cloudflare's database, `'sqlite'` for a SQLite file, or `'github'` |
 | `fallback` | `'github'`, or left out |
 
+`storage` also names the file storage, in `media`. See [Media providers](media.md#media-providers).
+
 - **No default:** the way you install a site writes the line, and the site's configuration check fails without it
 - **In code:** because the site reads it before the database exists
 - **One database:** a site has one database provider, because two would split its content. The configuration check fails when the site names two
@@ -46,7 +48,7 @@ The GitHub provider may sit next to a database as a fallback, like `storage: { c
 - **The GitHub provider translates:** it writes each page as a Markdown file and reads it back as a document, as [`morpheme import`](../develop/cli.md) and `morpheme export` do. It does the same with the footer and colors files. The editor, the MCP server, and apps see documents only, never the files
 - **Private data:** a `Message`, a booking, and every other private document is never saved to the repository, so a site that keeps them needs a database
 
-What isn't a page or a post is in a data file:
+These are in data files:
 
 | Content | File |
 | :--- | :--- |
@@ -87,7 +89,7 @@ A database doesn't implement the eleven operations of the contract. It gives Mor
 
 - **Atomic transactions are required:** `batch` must be all or nothing, so a page and its blocks save together or not at all. A half-saved page would leave a published block with no page
 - **Keys:** a key or an address the database needs is one of the host's secrets or bindings, never in the code. Only the storage code reads it, and it never reaches a browser, an app, or the log. See [Choose the services](../data/overview.md#choose-the-services)
-- **Not encrypted:** live content is stored as it is, because the database has to filter and search it. The database's host encrypts what's stored, and Morpheme encrypts [backups](../develop/backups.md) before they leave the site
+- **Not encrypted:** live content is stored as it is, because the database has to filter and search it. Encrypting what's stored is up to the database's host. Morpheme encrypts [backups](../develop/backups.md) before they leave the site
 
 ## Read more
 
