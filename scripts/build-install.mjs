@@ -4,6 +4,7 @@ import { appWorkersFile, writeAppWorkers } from '../lib/apps.mjs';
 import { installsFile, planInstall } from '../lib/buildInstall.mjs';
 import { folderChanges } from '../lib/folderChanges.mjs';
 import { blobId } from '../lib/git.mjs';
+import { newAsks } from '../lib/newAsks.mjs';
 import { isItemId, RECORD } from '../lib/storeEntries.mjs';
 import { STORE_URL } from '../lib/storeUrl.mjs';
 
@@ -25,6 +26,10 @@ function filesUnder(dir, base = dir) {
   }
   return out;
 }
+
+const jsonOf = (bytes) => JSON.parse(bytes ? new TextDecoder().decode(bytes) : '{}');
+
+const wordsOf = (value) => (value && typeof value === 'object' ? Object.values(value).flatMap(wordsOf) : [String(value)]);
 
 async function itemsIn(cwd, folders) {
   const items = [];
@@ -116,6 +121,14 @@ export async function installForBuild({ cwd, folders, next, env = process.env, f
       }
       wanted.push({ install, files });
     }
+    /** @type {import('../lib/buildInstall.mjs').Problem[]} */
+    const asking = wanted.flatMap(({ install: { kind, id, label, version }, files }) => {
+      if (kind !== 'app') return [];
+      const now = join(cwd, folders.apps, id, 'app.json');
+      const asks = newAsks(jsonOf(existsSync(now) ? readFileSync(now) : null), jsonOf(files.find((f) => f.path === 'app.json')?.content));
+      return asks ? [{ kind, id, why: 'asks-more', label, version, asks }] : [];
+    });
+    if (asking.length) return { status: 'ok', installs: [], problems: asking };
     for (const { install, files } of wanted) {
       const item = items.find((i) => i.kind === install.kind && i.id === install.id);
       const record = { version: install.version, ref: install.version, files: install.files };
@@ -161,6 +174,10 @@ export function installMessages(problems, folders) {
       return `The update stopped: ${where} is the site's own copy of a store ${p.kind} (it has no ${RECORD}). Replace it with the store's ${p.kind} in the editor, or move your changes to a ${p.kind} of your own.`;
     if (p.why === 'changed')
       return `The update stopped: ${where} was changed in the site (${(p.files ?? []).join(', ')}), so the build does not write over it. Reset it to the store's version in the editor, then update.`;
+    if (p.why === 'asks-more') {
+      const asks = Object.values(p.asks ?? {}).flat();
+      return `The update stopped: it needs the app ${p.label} ${p.version} (${where}), which asks for more than the installed version: ${asks.map((ask) => wordsOf(ask).join(' ')).join(', ')}. To allow it, uninstall the app in the editor, update, and install it again.`;
+    }
     return `The update stopped: the store has no version of the ${p.kind} ${p.id} (installed: ${p.version}) that this CMS accepts. Its publisher must release one.`;
   });
 }

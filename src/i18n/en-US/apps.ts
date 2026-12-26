@@ -187,6 +187,10 @@ export const apps = {
   whatsNew: 'See what’s new',
   breakingFound: (app: string, version: string) =>
     `${app} ${version} is available. It can break something, so it isn’t updated on its own.`,
+  asksFound: (app: string, version: string) => `${app} ${version} asks for more permissions. It waits for your yes.`,
+  asksMore: 'This version asks for more than the one you use.',
+  newPermissions: 'New permissions',
+  allowAndUpdate: 'Allow and update',
   breaking: 'This version has changes that can break something.',
   noneHere: 'No installed apps have settings here',
   settingsOf: (app: string) => `settings for ${app}`,

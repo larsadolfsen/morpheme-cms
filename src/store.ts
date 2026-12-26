@@ -420,6 +420,14 @@ export function appChanges(
   return appChangesIn(appFolder(id), config.apps.installed, id, current, next, file);
 }
 
+export function appJsonIn(current: RepoFile[], root: string): Partial<AppManifest> {
+  try {
+    return JSON.parse(current.find((f) => f.path === `${root}/app.json`)?.text ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
+}
+
 export function recordIn(current: RepoFile[], root: string): StoreRecord | undefined {
   try {
     const record = JSON.parse(current.find((f) => f.path === `${root}/${RECORD}`)?.text ?? '');
