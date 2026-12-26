@@ -170,7 +170,6 @@
     "src/InlineTable.tsx: mo-editor-inline-table-cell",
     "src/InlineTable.tsx: mo-editor-inline-table-cell-active",
     "src/InlineTable.tsx: mo-editor-inline-table-host",
-    "src/InlineTable.tsx: mo-editor-inline-table-row-active",
     "src/InlineVideo.tsx: mo-editor-inline-list-row-active",
     "src/InlineVideo.tsx: mo-editor-inline-video",
     "src/InlineVideo.tsx: mo-editor-inline-video-frame",
