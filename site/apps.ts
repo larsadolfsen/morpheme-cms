@@ -25,5 +25,5 @@ const saved = Object.fromEntries(
 
 export const settingsOf = (id: string, values?: Record<string, unknown>): Record<string, any> => ({
   ...(values ?? manifests[id]?.settings?.values),
-  ...saved[identifierOf(id, manifests[id])],
+  ...saved[identifierOf(id, manifests[id]) ?? ''],
 });

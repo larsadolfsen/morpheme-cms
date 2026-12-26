@@ -1,0 +1,6 @@
+{
+  "id": "app-permanent-id",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app's settings follow the app itself, so a different app with the same folder name never gets them"
+}
