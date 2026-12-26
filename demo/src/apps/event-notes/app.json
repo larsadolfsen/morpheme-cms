@@ -1,15 +1,14 @@
 {
   "identifier": "app_a991d35f3a696afa",
-  "api": 9,
-  "label": "Event notes",
+  "name": "Event notes",
   "publisher": "Morpheme",
   "license": "MIT",
   "icon": "event",
-  "hint": "A made-up app that lists upcoming events, with a block, a promotion and settings.",
-  "description": "The demo's own app, made up so the editor's app screens can be tested: settings (a text, a choice and a switch), one block, Events, and one promotion kind. It holds no content from any customer.",
+  "description": "A made-up app that lists upcoming events, with a block, a promotion and settings.",
   "category": "content",
   "keywords": ["events", "dates"],
   "version": "1.0.0",
+  "morpheme": ">=0.20.0",
   "settings": {
     "fields": [
       { "name": "heading", "label": "Heading", "type": "string", "hint": "Shown above the events." },

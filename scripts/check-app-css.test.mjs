@@ -39,7 +39,7 @@ function appSite(apps) {
 }
 
 test('an app written to the scoped contract is refused for a rule on :root, html or body, with file and line', () => {
-  const root = appSite({ shop: { api: 9, css: '.mo-a { top: 0 }\n:root { --mo-gap: var(--mo-ref-space-100) }\nhtml { margin: 0 }' } });
+  const root = appSite({ shop: { css: '.mo-a { top: 0 }\n:root { --mo-gap: var(--mo-ref-space-100) }\nhtml { margin: 0 }' } });
   const problems = siteProblems(root, new Set());
   assert.equal(problems.length, 2);
   assert.match(problems[0], /^src\/apps\/shop\/style\.css:2: a rule on :root/);
@@ -49,7 +49,6 @@ test('an app written to the scoped contract is refused for a rule on :root, html
 test('a private custom property in code and an attribute selector on data-mo-app are refused', () => {
   const root = appSite({
     shop: {
-      api: 9,
       css: ':where(.mo-a) { --mo-gap: 1px }\n[data-mo-app="x"] .mo-b { top: 0 }',
       code: 'el.style.setProperty("--mo-gap", "2px");',
     },
@@ -103,7 +102,7 @@ test("an app's own color, type, shape, spacing, elevation or motion value is ref
     'white-space: nowrap',
   ];
   const css = [...own, ...free].map((d) => `.a { ${d} }`).join('\n');
-  const problems = siteProblems(appSite({ shop: { api: 9, css } }), new Set());
+  const problems = siteProblems(appSite({ shop: { css } }), new Set());
   assert.deepEqual(
     problems.map((p) => Number(p.match(/style\.css:(\d+)/)[1])),
     own.map((_, i) => i + 1),
@@ -118,7 +117,7 @@ test('an app written to an older contract is not refused: it keeps its global CS
 test('two apps with the same class, custom property and keyframes names do not touch each other', async (t) => {
   const css = (color, ms) =>
     `@keyframes pulse { to { opacity: .5 } }\n.mo-box { --mo-size: ${ms}px; width: var(--mo-size); height: 10px; background: ${color}; animation: pulse 1s paused }`;
-  const root = appSite({ one: { api: 9, css: css('rgb(255, 0, 0)', 100) }, two: { api: 9, css: css('rgb(0, 0, 255)', 200) } });
+  const root = appSite({ one: { css: css('rgb(255, 0, 0)', 100) }, two: { css: css('rgb(0, 0, 255)', 200) } });
   const plugin = appCss({ cms: [] });
   const scoped = (id) =>
     plugin.transform.call({}, readFileSync(join(root, 'src/apps', id, 'style.css'), 'utf8'), join(root, 'src/apps', id, 'style.css')).code;
