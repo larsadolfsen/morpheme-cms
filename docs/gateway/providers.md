@@ -10,12 +10,12 @@ deploy: { provider: 'cloudflare', pages: 'cached' },
 signIn: 'github',
 ```
 
+What's in `storage`, a database or GitHub for the content and a file storage for the files, is built into Morpheme, and you choose it when you install the site. See [Storage providers](storage-providers.md). You can write a provider for the contracts below.
+
 ## Which kind to write
 
 | To connect | Contract | You write | How |
 | :--- | :--- | :--- | :--- |
-| A SQLite database for content | Storage | `app.json` only | [A storage provider](storage-providers.md#a-storage-provider) |
-| A place for files | Media | `app.json` only | [Media providers](media.md#media-providers) |
 | A mail service | Email | `app.json` only | [An email sender](email.md#an-email-sender) |
 | A place for backups | Backup | `app.json` only | [A backup destination](backup.md#a-backup-destination) |
 | A host for the site | Deploy | A host app, with code | [The deploy contract](deploy.md#the-deploy-contract) |
@@ -25,11 +25,11 @@ Any other outside service needs no provider: your app calls it with [`gateway.ap
 
 ## Write one without code
 
-1. Make an app folder with an `app.json` whose `job` names the kind, like `storage-provider`
-2. Add the field for the kind, like `storageProvider`, with every host it calls, how the admin connects, and its request templates, unless Morpheme already speaks its protocol, like `s3`
+1. Make an app folder with an `app.json` whose `job` names the kind, like `email-sender`
+2. Add the field for the kind, like `emailSender`, with every host it calls, how the admin connects, and its request templates, unless Morpheme already speaks its protocol, like `s3`
 3. Keep every token or key in a setting marked `secret`
 4. Run `npm run check`
-5. Install it, and for content or files, name the app's id in `src/site/config.ts`
+5. Install it
 
 ## Write a host app
 
@@ -43,7 +43,6 @@ A host app fills in the four operations of the [deploy contract](deploy.md#the-d
 - **Fixed shape:** the CMS sees only what the contract returns, so it works the same with every provider
 - **The gateway's rules:** permissions, secrets, logging, and rate limits are enforced by the gateway, never by the provider
 - **Permissions at install:** the editor lists the provider's hosts and what it can do before it's installed
-- **Built in:** the database and GitHub storage providers are part of the gateway and need no install
 
 ## Read more
 
