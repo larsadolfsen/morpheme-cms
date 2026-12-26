@@ -20,7 +20,10 @@ function knownEntry(value: unknown, say: Words): Entry | null {
       ? ({ contract, type, operations, events } as Entry)
       : null;
   const whole =
-    typeof contract === 'string' && Object.hasOwn(ICONS, contract) && Object.hasOwn(say.whole, [contract, operations].flat().join(' '));
+    typeof contract === 'string' &&
+    Object.hasOwn(ICONS, contract) &&
+    Array.isArray(operations) &&
+    Object.hasOwn(say.whole, [contract, ...operations].join(' '));
   return whole && !('type' in value) && !('events' in value) ? ({ contract, type, operations, events } as Entry) : null;
 }
 

@@ -39,6 +39,7 @@ test('an entry the editor can’t put into words is still shown, with its own na
   unknown({ contract: 'storage', type: 'Event' }, 'storage · Event');
   unknown({ contract: 'storage', type: 'Event', operations: ['get'], scope: { of: 'all' } }, 'storage · Event · get · all');
   unknown({ contract: 'payments', operations: 'all' }, 'payments · all');
+  unknown({ contract: 'media', operations: 'upload' }, 'media · upload');
   unknown(null, 'null');
   unknown('storage', 'storage');
   assert.deepEqual(rows({ contract: 'rules' }), rows([{ contract: 'rules' }]));
