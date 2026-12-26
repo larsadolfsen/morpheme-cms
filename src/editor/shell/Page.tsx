@@ -23,7 +23,6 @@ import { Theme } from '../screens/style/Theme';
 import { Themes } from '../screens/style/Themes';
 import { IconPacks } from '../screens/style/IconPacks';
 import { MotionSchemes } from '../screens/style/MotionSchemes';
-import { StyleIcons } from '../screens/style/StyleIcons';
 import { StylePage, type StyleKind } from '../../Tokens';
 import SideColumn from '../../SideColumn';
 import HeaderList from '../../HeaderList';
@@ -119,9 +118,8 @@ export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) 
   if (opening?.p.opens === 'consents') return <Consents env={env} back={{ href: `#${opening.s.id}`, label: opening.s.label }} />;
   if (route === 'appearance') return <Theme files={files} />;
   if (route === 'appearance/themes') return <Themes env={env} files={files} />;
-  if (route === 'appearance/icon-packs') return <IconPacks env={env} files={files} />;
   if (route === 'style/motion') return <MotionSchemes env={env} files={files} />;
-  if (route === 'style/icons') return <StyleIcons />;
+  if (route === 'style/icons') return <IconPacks env={env} files={files} />;
   if (route === 'style/elevation' || route === 'style/shape' || route === 'style/typography' || route === 'style/spacing')
     return <StylePage page={route.slice('style/'.length) as StyleKind} />;
   if (route === 'global/side-column') return <SideColumn env={env} files={files} />;

@@ -80,7 +80,7 @@ test('every old route prefix opens the screen where it is now', () => {
     udseende: 'appearance',
     'udseende/temaer': 'appearance/themes',
     'udseende/temaer/material': 'appearance/themes/material',
-    'udseende/ikonpakker': 'appearance/icon-packs',
+    'udseende/ikonpakker': 'style/icons',
     'udseende/bevaegelse': 'style/motion',
     'udseende/sidekolonne': 'global/side-column',
     'udseende/farver': 'style/color',

@@ -35,7 +35,10 @@ export async function appsWithProviderKeys(env) {
   return results.map((row) => row.app);
 }
 
-export const forgetProviderKeys = (env, app) => env.CONSENT.prepare('DELETE FROM media_provider_keys WHERE app = ?').bind(app).run();
+export async function forgetProviderKeys(env, app) {
+  await tables(env.CONSENT);
+  await env.CONSENT.prepare('DELETE FROM media_provider_keys WHERE app = ?').bind(app).run();
+}
 
 async function bytesOf(res, max) {
   if (Number(res.headers.get('content-length')) > max) throw new Error('too big');

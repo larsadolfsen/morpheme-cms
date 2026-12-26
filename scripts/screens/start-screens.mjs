@@ -729,7 +729,7 @@ async function checkSettingsAndMenu(width, height) {
   )
     problems.push(`${label} #settings: forkerte links: ${names}`);
 
-  await go('appearance/icon-packs');
+  await go('style/icons');
   const packs = await page.evaluate(() =>
     [...document.querySelectorAll('main [role=img][aria-label] svg')]
       .map((svg) => svg.closest('[role=img]'))
@@ -739,12 +739,17 @@ async function checkSettingsAndMenu(width, height) {
   const packNames = ['Material Symbols'];
   const listed = await page.evaluate(() => document.querySelector('main')?.innerText ?? '');
   for (const gone of ['Phosphor', 'Lucide'])
-    if (listed.includes(gone)) problems.push(`${label} #appearance/icon-packs: the pack ${gone} is listed, but it is not in the package`);
+    if (listed.includes(gone)) problems.push(`${label} #style/icons: the pack ${gone} is listed, but it is not in the package`);
+  if ((await page.locator('main [aria-pressed="true"]').count()) !== 1)
+    problems.push(`${label} #style/icons: no icon pack is selected, so none can be chosen here`);
   for (const name of packNames) {
     const found = packs.find((p) => p.label === enLibrary.iconPackSamples(name));
-    if (!found) problems.push(`${label} #appearance/icon-packs: the system pack ${name} is not listed (${packs.length} packs listed)`);
-    else if (found.icons < 1) problems.push(`${label} #appearance/icon-packs: ${name} shows no sample icons`);
+    if (!found) problems.push(`${label} #style/icons: the system pack ${name} is not listed (${packs.length} packs listed)`);
+    else if (found.icons < 1) problems.push(`${label} #style/icons: ${name} shows no sample icons`);
   }
+
+  await go('appearance');
+  if (await page.locator('main a[href*="icon-packs"]').count()) problems.push(`${label} #appearance: the icon packs are listed here too`);
 
   await go('');
   const drawerLinks = await page.evaluate(() =>

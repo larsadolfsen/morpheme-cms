@@ -233,6 +233,7 @@ export function menusSettled(page) {
     Promise.all(
       document
         .getAnimations()
+        .filter((a) => a.effect?.target?.closest('[role=menu]'))
         .filter((a) => !(typeof ScrollTimeline === 'function' && a.timeline instanceof ScrollTimeline))
         .map((a) => a.finished.catch(() => {})),
     ),
