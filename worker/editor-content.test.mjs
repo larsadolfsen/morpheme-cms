@@ -163,6 +163,103 @@ describe('/api/content', () => {
     });
   });
 
+  describe('uploaded files', () => {
+    const PHOTO = '/media/2026/12/harbor-k3p9x.webp';
+    const FILE = `public${PHOTO}`;
+    const RECORD = 'src/data/files/k3p9x.json';
+    const uploaded = async () => {
+      const live = [];
+      const { gateway, ask } = await site(live);
+      await gateway.save(writer, [
+        { document: { '@type': 'ImageObject', '@id': 'k3p9x', contentUrl: PHOTO, width: 9, height: 6 }, openedAt: null },
+        { document: { '@type': 'ImageObject', '@id': 'old1', contentUrl: '/images/old.png' }, openedAt: null },
+      ]);
+      const held = async (path) => (await (await ask('list', {})).json()).files.find((file) => file.path === path);
+      const save = async (changes) => {
+        const answer = await ask('save', { changes });
+        return { status: answer.status, ...(await answer.json()) };
+      };
+      const record = async () => (await gateway.get(writer, { id: 'k3p9x' })).value;
+      return { gateway, ask, live, held, save, record };
+    };
+    const told = (fields) => JSON.stringify({ src: PHOTO, categories: [], removed: [], ...fields });
+
+    test('the editor gets an uploaded file and its record, and a file of the repository stays there', async () => {
+      const { ask, held } = await uploaded();
+      assert.equal((await held(FILE)).text, '');
+      assert.deepEqual(JSON.parse((await held(RECORD)).text), { src: PHOTO, categories: [], removed: [] });
+      assert.equal(await held('public/images/old.png'), undefined);
+      const { files } = await (await ask('get', { paths: [RECORD] })).json();
+      assert.deepEqual(
+        files.map((file) => file.path),
+        [RECORD],
+      );
+    });
+
+    test('alt text and tags are saved in the media record, and go live when the file is on the site', async () => {
+      const { gateway, live, held, save, record } = await uploaded();
+      const { oid } = await held(RECORD);
+      const content = told({ categories: ['sea'], removed: ['boats'], alt: 'A harbor' });
+      const first = await save([{ path: RECORD, content, oid }]);
+      const saved = await record();
+      assert.deepEqual([saved.keywords, saved.description, saved.width, live.includes('k3p9x')], [['sea'], 'A harbor', 9, false]);
+      assert.deepEqual(JSON.parse((await held(RECORD)).text), JSON.parse(content));
+      assert.equal((await save([{ path: RECORD, content: told({}), oid }])).status, 409);
+      assert.equal((await save([{ path: RECORD, content: '{}', oid: first.saved[RECORD] }])).status, 422);
+      await save([{ path: RECORD, content: told({ categories: ['sea'], alt: 'A harbor', caption: 'At dawn' }), oid: first.saved[RECORD] }]);
+      assert.equal((await record()).caption, undefined, 'a caption belongs to one use of the image');
+
+      await gateway.publish(writer, 'k3p9x');
+      await save([{ path: RECORD, content: told({ decorative: true }), oid: (await held(RECORD)).oid }]);
+      const shown = (await gateway.get({ kind: 'visitor' }, { id: 'k3p9x' })).value;
+      assert.deepEqual([shown.decorative, shown.description, shown.keywords], [true, undefined, undefined]);
+    });
+
+    test('a new alt text doesn’t make a page that shows the picture look changed', async () => {
+      const { gateway, held, save } = await uploaded();
+      const path = 'src/content/pages/pier.md';
+      const page = `---\ntitle: Pier\nimage: ${PHOTO}\n---\n\nHello\n`;
+      const { saved } = await save([{ path, content: page, oid: null }]);
+      await save([{ path: RECORD, content: told({ alt: 'A harbor' }), oid: (await held(RECORD)).oid }]);
+      assert.equal((await held(path)).oid, saved[path]);
+      assert.equal((await save([{ path, content: page.replace('Hello', 'Hi'), oid: saved[path] }])).status, 200);
+      const { image } = (await gateway.get(writer, { url: '/pier/' })).value;
+      assert.deepEqual(image, { '@id': 'k3p9x' });
+    });
+
+    test('a deleted file is archived with its record, and restored with it', async () => {
+      const { ask, held, save, record } = await uploaded();
+      const { oid } = await held(RECORD);
+      const content = told({ alt: 'A harbor' });
+      const { saved } = await save([{ path: RECORD, content, oid }]);
+      const gone = await save([
+        { path: FILE, content: null, oid: (await held(FILE)).oid },
+        { path: RECORD, content: null, oid: saved[RECORD] },
+      ]);
+      assert.deepEqual([gone.git, await held(FILE), await held(RECORD)], [[], undefined, undefined]);
+      assert.equal((await record()).creativeWorkStatus, 'Archived');
+      const { archived } = await (await ask('list', { deleted: 'public/images/uploads' })).json();
+      const [file, about] = [FILE, RECORD].map((path) => archived.find((each) => each.path === path));
+      assert.equal(file.at, about.at);
+      const back = await save([
+        { path: FILE, content: '', oid: null, restore: file.id },
+        { path: RECORD, content: about.text, oid: null },
+      ]);
+      assert.equal(back.status, 200);
+      assert.deepEqual([(await held(FILE)).oid, (await held(RECORD)).text], [back.saved[FILE], about.text]);
+    });
+
+    test('a file and a record the database doesn’t have are left to git', async () => {
+      const { save } = await uploaded();
+      const other = 'src/data/files/abcd1234.json';
+      const answer = await save([
+        { path: other, content: JSON.stringify({ src: '/images/old.png', categories: ['sea'], removed: [] }), oid: null },
+        { path: 'public/media/logo.png', content: null, oid: STALE },
+      ]);
+      assert.deepEqual(answer.git.sort(), ['public/media/logo.png', other]);
+    });
+  });
+
   test('a saved menu waits until it is published, keeps only its own fields, refuses a script address, and stays while a block shows it', async () => {
     const { gateway, ask } = await site();
     const act = async (action, input) => {

@@ -3,6 +3,7 @@ import { collections } from '../../data/settings/site';
 import { fixedName, slugify } from '../../../schema';
 import { fileName, mediaOf, filesOf, MEDIA, FILES, stemOf, endingOf, readdress, filerAddresses } from './files';
 import { config, siteName } from '@site/editor';
+import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
 import type { Env } from '../../shell/App';
 import { useState, useEffect, useMemo, useLayoutEffect, type ChangeEvent } from 'react';
@@ -312,7 +313,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
                   />
                 </Tooltip>
               </>
-            ) : code && !code.includes(src) ? (
+            ) : code && !code.includes(src) && !isUploadPath(`public${src}`) ? (
               <Tooltip text={t.media.kinds[kindOf(src)].rename}>
                 <IconButton icon="edit" label={t.media.kinds[kindOf(src)].rename} onClick={() => setEditing(true)} />
               </Tooltip>

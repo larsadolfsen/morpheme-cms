@@ -3,18 +3,21 @@ import { settings } from '../../../../site/settings';
 import type { RepoFile } from '../../data/save/github';
 import { locale } from '../../../i18n';
 import { fileKindOf, publicPath } from '../../../images';
+import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 
 export const MEDIA = config.folders.media;
 
 export const FILES: string = settings.filesFolder;
 
 export const mediaOf = (files: RepoFile[]) =>
-  files.filter((f) => f.path.startsWith(`${MEDIA}/`)).sort((a, b) => b.path.localeCompare(a.path, locale));
+  files
+    .filter((f) => f.path.startsWith(`${MEDIA}/`) || (isUploadPath(f.path) && !fileKindOf(f.path)))
+    .sort((a, b) => b.path.localeCompare(a.path, locale));
 
 export const filesOf = (files: RepoFile[]) =>
-  FILES
-    ? files.filter((f) => f.path.startsWith(`${FILES}/`) && fileKindOf(f.path)).sort((a, b) => a.path.localeCompare(b.path, locale))
-    : [];
+  files
+    .filter((f) => ((FILES && f.path.startsWith(`${FILES}/`)) || isUploadPath(f.path)) && fileKindOf(f.path))
+    .sort((a, b) => a.path.localeCompare(b.path, locale));
 
 export const filerAddresses = (files: RepoFile[]): string[] => [...mediaOf(files), ...filesOf(files)].map((f) => publicPath(f.path));
 

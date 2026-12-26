@@ -6,6 +6,7 @@ import { kindOf } from '../preview/FileView';
 import { recordFor, recordsIn, writeRecords, type StoredRecord } from '../../../fileRecords.mjs';
 import { withAltText } from '../../../fileTags.mjs';
 import type { RepoFile } from '../../data/save/github';
+import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { siteT, t } from '../../../i18n';
 import Switch from '@theme/ui/Switch';
 import TextField from '@theme/ui/TextField';
@@ -85,13 +86,15 @@ export default function MediaAlt({ src, files, env }: { src: string; files: Repo
           request(next);
         }}
       />
-      <TextField
-        label={t.media.caption}
-        value={values.caption}
-        autoComplete="off"
-        onChange={(e: ChangeEvent<HTMLInputElement>) => setValues({ ...values, caption: e.target.value })}
-        onBlur={() => request(values)}
-      />
+      {!isUploadPath(`public${src}`) && (
+        <TextField
+          label={t.media.caption}
+          value={values.caption}
+          autoComplete="off"
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setValues({ ...values, caption: e.target.value })}
+          onBlur={() => request(values)}
+        />
+      )}
     </div>
   );
 }

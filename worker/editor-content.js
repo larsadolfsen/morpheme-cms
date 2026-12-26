@@ -16,11 +16,12 @@ import { COOKIE_LIST, cookieListDocument } from '../lib/storage/cookieList.mjs';
 import { cookieListFiles } from '../lib/storage/cookieListFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
+import { mediaFiles } from '../lib/storage/mediaFiles.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
-import { FOOTER, isJsonIn, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
+import { FOOTER, isJsonIn, isUploadPath, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { WRITER as EDITOR, isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage, PAGE_TASKS } from '../lib/storage/storage.mjs';
@@ -104,6 +105,7 @@ const GLOBALS = {
 const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList, WebPage: pageList };
 
 const isCookiePath = (path) => isJsonIn(path, config.cookieList);
+const isMediaPath = (path) => isUploadPath(path) || isJsonIn(path, config.fileRecords);
 
 /** @param {Record<string, any>} env */
 export async function setUpContent(env) {
@@ -247,9 +249,11 @@ export async function handleContent(
     return files.filter(Boolean);
   };
   const cookies = cookieListFiles(gateway, config.cookieList, options);
+  const media = mediaFiles(gateway, config.fileRecords, options);
   const listed = async () => {
-    const [{ files, token }, held, list] = await Promise.all([pages.list(), globalsHeld(), cookies.read()]);
-    return { files: [...files, ...held, ...list.files], token: [token, ...held.map((file) => file.at), list.at].join('-') };
+    const [{ files, token }, held, list, uploads] = await Promise.all([pages.list(), globalsHeld(), cookies.read(), media.read()]);
+    const times = [...held.map((file) => file.at), list.at, uploads.at];
+    return { files: [...files, ...held, ...list.files, ...uploads.files], token: [token, ...times].join('-') };
   };
   try {
     if (route === 'head' && request.method === 'GET') return json({ token: (await listed()).token });
@@ -257,19 +261,22 @@ export async function handleContent(
     const body = await request.json().catch(() => ({}));
     if (route === 'list') {
       if (body.deleted === config.cookieList) return json({ archived: await cookies.archived() });
-      return json({ ...(await listed()), archived: await pages.archived() });
+      const archived = await Promise.all([pages.archived(), body.deleted ? media.archived() : []]);
+      return json({ ...(await listed()), archived: archived.flat() });
     }
     if (route === 'get') {
       const paths = Array.isArray(body.paths) ? body.paths : [];
       const pagePaths = paths.filter(isPageFilePath);
-      const [files, held, list] = await Promise.all([
+      const [files, held, ...lists] = await Promise.all([
         pagePaths.length ? pages.get(pagePaths) : [],
         globalsHeld(paths),
         paths.some(isCookiePath) ? cookies.read() : { files: [] },
+        paths.some(isMediaPath) ? media.read() : { files: [] },
       ]);
-      return json({ files: [...files, ...held, ...list.files.filter((file) => paths.includes(file.path))] });
+      const listedFiles = lists.flatMap((list) => list.files).filter((file) => paths.includes(file.path));
+      return json({ files: [...files, ...held, ...listedFiles] });
     }
-    if (route === 'save') return await save(body, pages, router, globals, cookies);
+    if (route === 'save') return await save(body, pages, router, globals, { cookies, media });
     if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
     if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? gatewayStorage(router) : gateway, options);
     return json({ error: 'not found' }, 404);
@@ -308,13 +315,13 @@ const movesFile = ({ path, content, from }, changes) =>
   [PAGES, POSTS].some((folder) => path.startsWith(folder) && String(from).startsWith(folder)) &&
   changes.some((each) => each.path === from && each.content === null && isOid(each.oid));
 
-async function save({ changes, message }, pages, router, globals, cookies) {
+async function save({ changes, message }, pages, router, globals, { cookies, media } = {}) {
   const valid =
     Array.isArray(changes) &&
     changes.length > 0 &&
     changes.every(
       (c) =>
-        (Object.hasOwn(GLOBALS, c?.path) || isPageFilePath(c?.path) || isCookiePath(c?.path)) &&
+        (Object.hasOwn(GLOBALS, c?.path) || isPageFilePath(c?.path) || isCookiePath(c?.path) || isMediaPath(c?.path)) &&
         (c.content === null || typeof c.content === 'string') &&
         (c.oid === null || isOid(c.oid)) &&
         (c.restore === undefined || typeof c.restore === 'string') &&
@@ -325,7 +332,9 @@ async function save({ changes, message }, pages, router, globals, cookies) {
   const files = [];
   let commit = '';
   const listed = cookies ? changes.filter((c) => isCookiePath(c.path)) : [];
-  const single = changes.filter((c) => !listed.includes(c));
+  const uploads = changes.filter((c) => isMediaPath(c.path));
+  const single = changes.filter((c) => !listed.includes(c) && !uploads.includes(c));
+  let left = uploads;
   const moved = [];
   for (const { from } of single) if (from && pages && (await pages.has(from))) moved.push(from);
   const isGlobal = (c) => Object.hasOwn(GLOBALS, c.path);
@@ -341,6 +350,11 @@ async function save({ changes, message }, pages, router, globals, cookies) {
   try {
     if (pages && changes.length > 1) await pages.check(ordered.filter((c) => !isGlobal(c)).map(pageChange));
     if (listed.length) Object.assign(saved, await cookies.save(listed));
+    if (media && uploads.length) {
+      const answer = await media.save(uploads);
+      Object.assign(saved, answer.saved);
+      left = answer.left;
+    }
     for (const change of ordered) {
       const global = GLOBALS[change.path];
       if (global) {
@@ -378,7 +392,7 @@ async function save({ changes, message }, pages, router, globals, cookies) {
   } catch (e) {
     return failure(e);
   }
-  if (files.length && !router) return json({ saved, git: files.map((c) => c.path) });
+  if (files.length && !router) return json({ saved, git: [...files, ...left].map((c) => c.path) });
   if (files.length) {
     const answer = await router.saveText(
       message?.trim() || `Save ${files.length === 1 ? files[0].path : `${files.length} files`}`,
@@ -388,7 +402,7 @@ async function save({ changes, message }, pages, router, globals, cookies) {
     Object.assign(saved, answer.saved);
     commit = answer.commit;
   }
-  return json({ saved, git: [], commit });
+  return json({ saved, git: left.map((c) => c.path), commit });
 }
 
 async function documents({ type, action, ...input }, gateway, options) {

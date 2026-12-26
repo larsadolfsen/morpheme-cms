@@ -1,3 +1,4 @@
+import { isUploadPath } from '../lib/storage/pagePaths.mjs';
 import { emptyRecord, isEmpty, withCredit } from './fileTags.mjs';
 
 /**
@@ -173,7 +174,7 @@ const idOf = (path) => path.slice(path.lastIndexOf('/') + 1).replace(/\.json$/, 
 
 /**
  * The changes that bring the records to the updated ones: delete when empty, update when the text differs,
- * create under a new id when there was no record.
+ * create under a new id when there was no record. An uploaded file always has a record, so an empty one stays.
  * @param {StoredRecord[]} records
  * @param {string} folder
  * @param {{ src: string; next: FileRecord }[]} updates
@@ -187,7 +188,7 @@ export function writeRecords(records, folder, updates, random = Math.random) {
   for (const { src, next } of updates) {
     const existing = recordFor(records, src);
     if (existing) {
-      if (isEmpty(next)) {
+      if (isEmpty(next) && !isUploadPath(`public${src}`)) {
         changes.push({ path: existing.path, content: null, oid: existing.oid });
         continue;
       }
