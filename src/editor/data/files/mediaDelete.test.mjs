@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
-import { mediaDeletion } from './mediaDelete.mjs';
+import { mediaDeletion, namedPages } from './mediaDelete.mjs';
 
 const files = {
   '/a.jpg': { path: 'public/a.jpg', oid: '1' },
@@ -38,4 +38,15 @@ test('only files in use delete nothing', () => {
 
 test('an address that has no file is kept, not deleted', () => {
   assert.deepEqual(mediaDeletion(['/gone.jpg'], how()).kept, ['/gone.jpg']);
+});
+
+test('a page uses the files of its waiting version too, and is listed once', () => {
+  const page = 'src/content/pages/pier.md';
+  const files = [
+    { path: page, text: 'Pier' },
+    { path: 'src/drafts/pages/pier.md', text: 'Pier ![](/a.jpg)' },
+    { path: 'src/data/files/x.json', text: '{"src":"/a.jpg"}' },
+  ];
+  const nameOf = ({ path, text }) => (path === page ? text.slice(0, 4) : null);
+  assert.deepEqual(namedPages(files, nameOf), [{ path: page, name: 'Pier', text: 'Pier\nPier ![](/a.jpg)' }]);
 });

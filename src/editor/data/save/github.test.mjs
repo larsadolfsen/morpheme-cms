@@ -40,7 +40,7 @@ describe('the editor saves pages of the database through /api/content and everyt
             b.onLoad({ filter: /.*/, namespace: 'stub' }, (args) => ({
               contents:
                 args.path === '@site/config'
-                  ? "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, colors: 'src/data/colors.json', cookieList: 'src/data/cookie-list' };"
+                  ? "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, colors: 'src/data/colors.json', cookieList: 'src/data/cookie-list', fileRecords: 'src/data/files', folders: { media: 'public/images/uploads' } };"
                   : "const any = new Proxy(function () { return 'text'; }, { get: () => any, apply: () => 'text' }); export const t = any;",
               loader: 'js',
             }));
@@ -61,7 +61,7 @@ describe('the editor saves pages of the database through /api/content and everyt
     globalThis.fetch = async (url, init = {}) => {
       const asked = new URL(url, 'https://site.test');
       if (asked.pathname.startsWith('/api/content/'))
-        return handleContent(new Request(asked, init), {}, {}, { mayEdit: async () => ({ push: true }), gateway });
+        return handleContent(new Request(asked, init), {}, {}, { mayEdit: async () => ({ push: true }), gateway, uses: storage });
       const route = asked.pathname.slice('/api/github/'.length);
       const body = init.body ? JSON.parse(init.body) : {};
       const json = (value) => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
@@ -155,6 +155,37 @@ describe('the editor saves pages of the database through /api/content and everyt
     const [deleted] = await github.deletedFiles('src/data/cookie-list');
     assert.deepEqual([deleted.path, deleted.text], [path, file.text.replace('_ga', '_gid')]);
     assert.equal(gitCommits.length, before);
+  });
+
+  test('an uploaded file is one of the site’s files, and its alt text, its removal and its return stay out of git', async () => {
+    const before = gitCommits.length;
+    const document = { '@type': 'ImageObject', '@id': 'k3p9x', contentUrl: '/media/2026/12/harbor-k3p9x.webp' };
+    await gateway.save({ kind: 'account', id: 'editor' }, [{ document, openedAt: null }]);
+    const folders = { media: 'public/images/uploads', data: 'src/data' };
+    const load = async () => {
+      const { media, data } = (await github.loadFolders(folders)).folders;
+      return [media, data.filter((file) => file.path.startsWith('src/data/files/'))];
+    };
+    const [[file], [record]] = await load();
+    assert.deepEqual([file.path, record.path], [`public${document.contentUrl}`, 'src/data/files/k3p9x.json']);
+
+    const content = JSON.stringify({ src: document.contentUrl, categories: [], removed: [], alt: 'A harbor' });
+    const { blobs } = await github.commit('Alt text', [{ path: record.path, content, oid: record.oid }]);
+    assert.equal((await github.loadFiles([record.path]))[0].oid, blobs[record.path]);
+
+    await github.commit('Delete', [
+      { path: file.path, content: null, oid: file.oid },
+      { path: record.path, content: null, oid: blobs[record.path] },
+    ]);
+    assert.deepEqual(await load(), [[], []]);
+    const [deleted] = await github.deletedFiles(folders.media, { text: false });
+    assert.equal(deleted.path, file.path);
+    await github.commit('Restore', [{ path: file.path, content: '', oid: null, restore: deleted.id }]);
+    assert.equal((await load())[0].length, 1);
+
+    const own = { path: 'src/data/files/abcd1234.json', content: '{"src":"/images/a.png"}', oid: null };
+    await github.commit('Tags', [own]);
+    assert.deepEqual([gitCommits.length, gitCommits.at(-1).changes[0].path], [before + 1, own.path]);
   });
 
   test('a page that is a file, and a new page the database cannot hold, are committed to git', async () => {

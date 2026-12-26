@@ -119,6 +119,13 @@ test('writeRecords deletes a record whose lists are now empty', () => {
   assert.deepEqual(writeRecords(records, F, [{ src: S, next }]), [{ path: `${F}/aaaaaaaa.json`, content: null, oid: 'o1' }]);
 });
 
+test('writeRecords keeps the record of an uploaded file whose lists are now empty', () => {
+  const src = '/media/2026/12/harbor-k3p9x.webp';
+  const records = [stored(`${F}/k3p9x.json`, { src, categories: ['seo'], removed: [] })];
+  const next = { src, categories: [], removed: [] };
+  assert.deepEqual(writeRecords(records, F, [{ src, next }]), [{ path: `${F}/k3p9x.json`, content: recordText(next), oid: 'o1' }]);
+});
+
 test('writeRecords changes nothing when there is no record and the lists are empty', () => {
   const next = { src: S, categories: [], removed: [] };
   assert.deepEqual(writeRecords([], F, [{ src: S, next }]), []);

@@ -3,6 +3,7 @@ import { collections } from '../../data/settings/site';
 import { fixedName, slugify } from '../../../schema';
 import { fileName, mediaOf, filesOf, MEDIA, FILES, stemOf, endingOf, readdress, filerAddresses } from './files';
 import { config, siteName } from '@site/editor';
+import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
 import type { Env } from '../../shell/App';
 import { useState, useEffect, useMemo, useLayoutEffect, type ChangeEvent } from 'react';
@@ -18,7 +19,7 @@ import { useScrollClearance } from '../../hooks/useScrollClearance';
 import { kindAndName, savedText } from '../../data/save/deploy';
 import { ask } from '../../../ask';
 import { kindOf, FileView } from '../../blocks/preview/FileView';
-import { mediaDeletion } from '../../data/files/mediaDelete.mjs';
+import { mediaDeletion, namedPages } from '../../data/files/mediaDelete.mjs';
 import { REDIRECTS, moveRedirects } from '../../data/lists/addresses';
 import { REDIRECT_FILES, readAll, flatten, changesOf } from '../../data/lists/redirectData';
 import TextField from '@theme/ui/TextField';
@@ -28,6 +29,7 @@ import { SupportingText, Group } from '../../../ui';
 import { ListItem } from '@theme/ui/List';
 import MediaAlt from '../../blocks/fields/MediaAlt';
 import MediaTags from '../../../MediaTags';
+import { useFileRecord } from './useFileRecord';
 import Button from '@theme/ui/Button';
 import Screen from '../../shell/Screen';
 import SelectionBar from '../../../SelectionBar';
@@ -61,16 +63,25 @@ const codeImages = () =>
     .then((r) => (r.ok ? (r.json() as Promise<string[]>) : null))
     .catch(() => null));
 
+function RecordFields({ src, files, env }: { src: string; files: RepoFile[]; env: Env }) {
+  const held = useFileRecord(src, files, env);
+  return (
+    <>
+      {kindOf(src) === 'image' && <MediaAlt src={src} held={held} />}
+      <MediaTags src={src} held={held} env={env} />
+    </>
+  );
+}
+
 export default function Media({ files, env, open }: { files: RepoFile[]; env: Env; open?: string }) {
   const images = [...mediaOf(files), ...filesOf(files)];
   const [code, setCode] = useState<string[] | null>(null);
   useEffect(() => void codeImages().then(setCode), []);
-  const used = useMemo(() => {
-    const texts = files
-      .filter((f) => f.text && !f.path.startsWith(`${MEDIA}/`) && !(FILES && f.path.startsWith(`${FILES}/`)) && nameOf(f) !== null)
-      .map((f) => f.text);
-    return new Set(images.map((p) => publicPath(p.path)).filter((src) => code?.includes(src) || texts.some((t) => t.includes(src))));
-  }, [files, code]);
+  const pages = useMemo(() => namedPages(files, nameOf), [files]);
+  const used = useMemo(
+    () => new Set(images.map((p) => publicPath(p.path)).filter((src) => code?.includes(src) || pages.some((p) => p.text.includes(src)))),
+    [files, code],
+  );
   const tags = useMemo(() => tagIndex(recordsIn(files, config.fileRecords)), [files]);
   const opened = open && images.some((p) => publicPath(p.path) === open) ? open : null;
   const [src, setSrc] = useState<string | null>(opened);
@@ -264,12 +275,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  const usedBy = src
-    ? files.flatMap((f) => {
-        const name = f.text.includes(src) && nameOf(f);
-        return name ? [{ path: f.path, name }] : [];
-      })
-    : [];
+  const usedBy = src ? pages.filter((page) => page.text.includes(src)) : [];
 
   const details = (src: string, fileFirst = false) => (
     <>
@@ -312,7 +318,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
                   />
                 </Tooltip>
               </>
-            ) : code && !code.includes(src) ? (
+            ) : code && !code.includes(src) && !isUploadPath(`public${src}`) ? (
               <Tooltip text={t.media.kinds[kindOf(src)].rename}>
                 <IconButton icon="edit" label={t.media.kinds[kindOf(src)].rename} onClick={() => setEditing(true)} />
               </Tooltip>
@@ -337,8 +343,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           <p className="mo-typescale-body-medium mo-editor-media-muted">{t.media.noPages}</p>
         </div>
       )}
-      {kindOf(src) === 'image' && <MediaAlt key={src} src={src} files={files} env={env} />}
-      <MediaTags key={src} src={src} files={files} env={env} />
+      <RecordFields key={src} src={src} files={files} env={env} />
       {code && !used.has(src) && (
         <Button kind="outlined" icon="delete" busy={deleting} disabled={deleting} onClick={() => remove(src)}>
           {t.media.kinds[kindOf(src)].delete}
