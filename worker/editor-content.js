@@ -26,7 +26,7 @@ import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
-import { access, loginOf, sessionToken } from './session.js';
+import { access, sessionToken } from './session.js';
 
 const opened = new WeakMap();
 
@@ -208,8 +208,7 @@ export async function handleContent(
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
   await setUpContent(env);
-  const login = !writer && may.token && ['save', 'documents'].includes(route) ? await loginOf(may.token) : null;
-  const by = writer ?? (login ? { kind: 'account', id: login } : undefined);
+  const by = writer ?? (may.login ? { kind: 'account', id: may.login } : undefined);
   const options = by && { writer: by };
   if (!gateway) {
     try {
