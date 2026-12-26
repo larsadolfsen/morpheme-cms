@@ -40,7 +40,6 @@ export function FailingTasks({ env }: { env: Env }) {
   };
   return (
     <Notice title={t.dashboard.failingTitle} onClose={hide}>
-      <p>{t.dashboard.failingText}</p>
       <ul className={segmentedListClass}>
         {failing.apps.flatMap(({ app: id, tasks, name, startTime }) => {
           const app = apps.find((one) => one.id === id);
@@ -56,6 +55,7 @@ export function FailingTasks({ env }: { env: Env }) {
           );
         })}
       </ul>
+      <p>{t.dashboard.failingText}</p>
     </Notice>
   );
 }

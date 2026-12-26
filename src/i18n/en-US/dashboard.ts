@@ -14,7 +14,7 @@ export const dashboard = {
   remove: 'Remove',
   settingsOf: (widget: string) => `Settings for ${widget}`,
   moved: (position: number, total: number) => `Moved to position ${position} of ${total}`,
-  failingTitle: 'Tasks keep failing',
+  failingTitle: 'Tasks have failed for 24 hours',
   failingText: 'If you close this, it’s hidden for everyone until something new fails.',
   failingTask: (name: string, more: number, when: string) => `“${name}”${more ? ` and ${more} more` : ''}, since ${when}`,
   notSaved: 'Couldn’t save the dashboard.',
