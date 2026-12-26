@@ -1072,7 +1072,3 @@ Docs and code compared on `feature/0.20` at 3b9e1da6, updated for the merges aft
 - Speed rules, search engine data, MCP, the app store, layouts and editor screens at each window size.
 - Blocks' own components (they're in the block fix plan).
 - Accessibility.
-
-## Tests that fail now and then (2026-12-25)
-
-- `worker/editor-content.test.mjs`, "the colors are filled once, and a saved color is the live one": sometimes finds no kept purge of `PAGES_TAG` when all storage, gateway and worker tests run together. It never failed in 24 runs on its own. The cause isn't known.
