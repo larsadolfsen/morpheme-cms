@@ -50,8 +50,33 @@ An app with any of these reaches outside the site, so it's a [connector](permiss
 | Field | Value |
 | :--- | :--- |
 | `hosts` | Every host its server code may call through [`gateway.api.fetch`](../gateway/api.md#the-api-contract). A call to any other host returns `denied` |
-| `csp` | The hosts a visitor's browser needs, listed per Content Security Policy directive |
+| `csp` | The hosts a visitor's browser needs, listed by what each is for. See [Hosts for the browser](#hosts-for-the-browser) |
 | `receives` | The calls it takes from outside, and how each sender proves who it is. See [Calls in](../gateway/incoming.md#calls-in) |
+
+#### Hosts for the browser
+
+A page's Content Security Policy is the list of hosts the browser may use on that page, and it stops everything from any other host. Your app adds to that list with `csp`, which has six names:
+
+| Name | What the browser may do with the host |
+| :--- | :--- |
+| `script` | Run its scripts |
+| `style` | Use its style sheets |
+| `img` | Show its images |
+| `connect` | Send data to it and get data from it |
+| `frame` | Show its pages in a frame on your page |
+| `form` | Send a form to it |
+
+List only the names your app needs. For example, an app that shows a Calendly booking calendar needs three:
+
+```json
+{
+  "csp": {
+    "script": ["https://assets.calendly.com"],
+    "style": ["https://assets.calendly.com"],
+    "frame": ["https://calendly.com"]
+  }
+}
+```
 
 ### Fields for providers
 
