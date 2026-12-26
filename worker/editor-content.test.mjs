@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
+import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
@@ -30,7 +31,10 @@ describe('/api/content', () => {
   const site = async (published = []) => {
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
-    const gateway = gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) });
+    const gateway = {
+      ...gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) }),
+      schedule: gatewaySchedule(storage),
+    };
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-content-'));
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');

@@ -6,6 +6,7 @@ import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
+import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { gatewayTasks } from '../lib/gateway/tasks.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
@@ -47,7 +48,7 @@ const openedOn = (env, onLiveChange) => {
       storage,
       deploy,
       tasks: gatewayTasks(connection),
-      gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }),
+      gateway: { ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }), schedule: gatewaySchedule(storage) },
     });
   }
   return opened.get(env.CONTENT);
@@ -388,9 +389,14 @@ const SCHEDULER = { kind: 'account', id: 'scheduled' };
 
 /** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
 export async function runPageTasks(env) {
-  await runTasks(env, PAGE_TASKS, async ({ scheduledTime, data: { operation, id } }) => {
-    const answer = await openedOn(env).gateway[operation](SCHEDULER, id, { scheduledTime });
-    if (!answer.ok) throw new Error(answer.error.message);
+  let last = Promise.resolve();
+  await runTasks(env, PAGE_TASKS, ({ scheduledTime, data: { operation, id } }) => {
+    const run = last.then(async () => {
+      const answer = await openedOn(env).gateway[operation](SCHEDULER, id, { scheduledTime });
+      if (!answer.ok) throw new Error(answer.error.message);
+    });
+    last = run.catch(() => {});
+    return run;
   });
 }
 
