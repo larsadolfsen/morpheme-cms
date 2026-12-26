@@ -1,3 +1,3 @@
 {
-  "text": "A short text about the site goes here.\n\n## Links\n\n<div data-block=\"list\" data-props=\"{&quot;items&quot;:[{&quot;title&quot;:&quot;Contact&quot;,&quot;href&quot;:&quot;/contact/&quot;}],&quot;columns&quot;:false}\"></div>\n\n---\n\n<div data-block=\"buttons\" data-props=\"{&quot;items&quot;:[{&quot;label&quot;:&quot;Privacy policy&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;/privacy-policy/&quot;,&quot;kind&quot;:&quot;text&quot;}]}\"></div>"
+  "text": "A short text about the site goes here.\n\n## Links\n\n<div data-block=\"list\" data-props=\"{&quot;items&quot;:[{&quot;title&quot;:&quot;Contact&quot;,&quot;href&quot;:&quot;/contact/&quot;}]}\"></div>\n\n---\n\n<div data-block=\"buttons\" data-props=\"{&quot;items&quot;:[{&quot;label&quot;:&quot;Privacy policy&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;/privacy-policy/&quot;,&quot;kind&quot;:&quot;text&quot;}]}\"></div>"
 }

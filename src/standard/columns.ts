@@ -15,5 +15,3 @@ export const columnsField = (only?: Field['only']): Field => ({
 export type ColumnsView = { oneColumn?: boolean };
 
 export const columnsOf = (props: Record<string, any>): ColumnsView => (props.columns === false ? { oneColumn: true } : {});
-
-export const columnsAttr = (props: Record<string, any> | undefined): 'one' | undefined => (props?.columns === false ? 'one' : undefined);

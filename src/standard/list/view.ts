@@ -10,7 +10,7 @@ import { maxRowsOf } from '../rows/maxRows.mjs';
 import listShared from './shared';
 
 export { cutAt, maxRowsOf } from '../rows/maxRows.mjs';
-import { columnsOf, type ColumnsView } from '../columns';
+import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 
 export type ListRow = {
   icon?: string;
@@ -23,7 +23,7 @@ export type ListRow = {
   href?: string;
   buttons?: { label: string; href: string }[];
 };
-export type ListView = ColumnsView & {
+export type ListView = ColumnSpanView & {
   items: ListRow[];
   design?: 'segmented';
   max?: number;
@@ -86,7 +86,7 @@ export const listOf = (
   showMore: string = listShared.values.showMore as string,
   imageOf: (src: string) => { src: string; alt?: string } = (src) => ({ src }),
 ): ListView => ({
-  ...columnsOf(props),
+  ...columnSpanOf(props),
   ...listSettings(props),
   showMore,
   items: ((props.items ?? []) as ListRowProps[]).flatMap((row) => {

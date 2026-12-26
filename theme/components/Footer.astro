@@ -40,7 +40,7 @@ const { lead, columns, bottom } = footerParts(await markdownHtml(await footerTex
             <RichText html={lead} />
           </div>
         )}
-        <Block type="list" props={{ items: contact, columns: false }} />
+        <Block type="list" props={{ items: contact }} />
       </div>
       <div class="mo-footer__columns">
         {columns.map((c, i) => (

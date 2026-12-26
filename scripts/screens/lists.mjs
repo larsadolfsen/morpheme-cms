@@ -171,44 +171,40 @@ async function checkListColumns(width) {
     { title: 'Two', text: 'Second' },
     { title: 'Three', text: 'Third' },
   ];
+  const spans = [undefined, 4, 2];
+  const lists = [
+    ['list', {}],
+    ['list', { design: 'segmented' }],
+    ['expand', {}],
+    ['expand', { design: 'segmented', faq: true }],
+  ];
   const src = [
     '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n',
-    block('list', { items: rows }),
-    block('list', { columns: false, items: rows }),
-    block('expand', { items: rows }),
-    block('expand', { columns: false, items: rows }),
-    block('expand', { design: 'segmented', faq: true, items: rows }),
-    block('expand', { design: 'segmented', faq: true, columns: false, items: rows }),
+    ...lists.flatMap(([type, props]) => spans.map((columnSpan) => block(type, { ...props, columnSpan, items: rows }))),
   ].join('\n\n');
   const measure = () =>
     [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')]
       .filter((ul) => !ul.closest('footer'))
       .map((ul) => {
-        const w = Math.round(ul.getBoundingClientRect().width);
+        const tops = [...ul.children].map((li) => Math.round(li.getBoundingClientRect().top));
         return {
-          name: ul.className.split(' ').find((c) => c.startsWith('block-')),
-          one: ul.dataset.columns === 'one',
-          width: w,
-          columns: getComputedStyle(ul).gridTemplateColumns.split(' ').length,
+          name: ul.className,
+          grid: Number(getComputedStyle(ul).getPropertyValue('--mo-comp-grid-columns') || 4),
+          perRow: tops.filter((top) => top === tops[0]).length,
+          full: Math.round(ul.getBoundingClientRect().width - ul.children[0].getBoundingClientRect().width) <= 1,
         };
       });
   const verify = (where, found) => {
-    if (found.filter((b) => b.one).length !== 3 || found.filter((b) => !b.one).length !== 3)
-      return problems.push(
-        `${label} ${where}: expected 3 lists with Columns off and 3 with it on, found ${JSON.stringify(found.map((b) => b.one))}`,
-      );
-    for (const b of found) {
-      if (b.one) {
-        if (b.columns !== 1 || b.width > 721)
-          problems.push(
-            `${label} ${where}: ${b.name} with Columns off has ${b.columns} columns and is ${b.width}px wide (one column, at most 720px)`,
-          );
-      } else {
-        const wanted = b.width >= 1080 ? 3 : b.width >= 720 ? 2 : 1;
-        if (b.columns !== wanted)
-          problems.push(`${label} ${where}: ${b.name} with Columns on has ${b.columns} columns at ${b.width}px, not ${wanted}`);
-      }
-    }
+    if (found.length !== lists.length * spans.length)
+      return problems.push(`${label} ${where}: expected ${lists.length * spans.length} lists, found ${found.length}`);
+    found.forEach((b, i) => {
+      const span = spans[i % spans.length];
+      const wanted = span ? Math.min(rows.length, Math.floor(b.grid / Math.min(span, b.grid))) : 1;
+      if (b.perRow !== wanted || (!span && !b.full))
+        problems.push(
+          `${label} ${where}: ${b.name} with columnSpan ${span ?? 'unset'} has ${b.perRow} items per row of ${b.grid} columns${span ? '' : b.full ? '' : ', not at full width'}, not ${wanted}`,
+        );
+    });
   };
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
@@ -1515,38 +1511,28 @@ async function checkListColumnsLook(width) {
     problems.push(`${label}: the demo's Lists page (/blocks/lists/) did not open`);
     return page.close();
   }
+  await animationsSettled(page);
   const columns = await page.evaluate(() => {
-    const list = document.querySelector('.mo-is-segmented.mo-block-list:not([data-columns="one"]):has(> li:nth-child(3))');
+    const list = document.querySelector('.mo-is-segmented.mo-block-list--columns:has(> li:nth-child(3))');
     if (!list) return null;
-    const tops = [...list.children].map((li) => Math.round(li.getBoundingClientRect().top));
-    return {
-      count: tops.filter((t) => t === tops[0]).length,
-      radii: [...list.children].map((li) => {
-        const css = getComputedStyle(li);
-        return [css.borderTopLeftRadius, css.borderBottomLeftRadius];
-      }),
+    const css = getComputedStyle(list);
+    const radii = (li) => {
+      const {
+        borderTopLeftRadius: a,
+        borderTopRightRadius: b,
+        borderBottomRightRadius: c,
+        borderBottomLeftRadius: d,
+      } = getComputedStyle(li);
+      return [a, b, c, d];
     };
+    return { list: [css.borderRadius, css.overflow], first: radii(list.firstElementChild), last: radii(list.lastElementChild) };
   });
-  if (!columns) problems.push(`${label}: no segmented List with three rows and Columns on`);
+  if (!columns) problems.push(`${label}: no segmented List with three rows and a columnSpan`);
   else {
-    const big = '16px';
-    const small = '4px';
-    const want =
-      columns.count >= 3
-        ? [
-            [big, big],
-            [big, big],
-            [big, big],
-          ]
-        : [
-            [big, small],
-            [big, big],
-            [small, big],
-          ];
-    columns.radii.forEach((r, i) => {
-      if (r[0] !== want[i][0] || r[1] !== want[i][1])
-        problems.push(`${label}: with ${columns.count} columns, row ${i + 1}'s top and bottom left corners are ${r}, not ${want[i]}`);
-    });
+    if (`${columns.list}` !== '16px,clip')
+      problems.push(`${label}: the segmented List's own corners are ${columns.list}, not 16px and clipped`);
+    if (`${columns.first}` !== '16px,4px,4px,4px') problems.push(`${label}: the first item's corners are ${columns.first}`);
+    if (`${columns.last}` !== '4px,4px,16px,4px') problems.push(`${label}: the last item's corners are ${columns.last}`);
   }
   const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) problems.push(`${label}: no plain Expandable list with three items`);

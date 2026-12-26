@@ -1,0 +1,6 @@
+{
+  "id": "component-default-width",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Items in a list and an expandable list are now as wide as the page, and Items per row puts them side by side"
+}

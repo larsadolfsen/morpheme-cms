@@ -2,7 +2,8 @@ import ListButton from '@theme/blocks/ListButton';
 import MoreRows from '@theme/blocks/MoreRows';
 import { cutAt, type ListView, type ListRow } from '@morphemecms/cms/src/standard/list/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
-import List, { ListItem } from '@theme/ui/List';
+import { columnSpanStyle } from '@theme/blocks/columnSpan';
+import List, { ListItem, listItemColumnSpan } from '@theme/ui/List';
 import { leadingProps } from '@morphemecms/cms/src/standard/list/leading';
 import { iconColorOf } from '@morphemecms/cms/src/iconColor';
 
@@ -17,7 +18,7 @@ export default function ListBlock({ view, headingId }: { view: ListView; heading
           segmented={view.design === 'segmented'}
           className={inText}
           cut={cut}
-          oneColumn={view.oneColumn}
+          columnSpan={view.columnSpan ?? listItemColumnSpan}
           headingId={headingId}
         />
       </MoreRows>
@@ -30,27 +31,27 @@ function Rows({
   segmented,
   className,
   cut,
-  oneColumn,
+  columnSpan,
   headingId,
 }: {
   items: ListRow[];
   segmented?: boolean;
   className?: string;
   cut?: number;
-  oneColumn?: boolean;
+  columnSpan: number | 'full';
   headingId?: string;
 }) {
   const withText = items.some((r) => r.text);
   return (
     <List
       kind={segmented ? 'segmented' : 'standard'}
-      className={className ? `mo-block-list ${className}` : 'mo-block-list'}
+      className={['mo-block-list', columnSpan !== 'full' && 'mo-block-list--columns', className].filter(Boolean).join(' ')}
       aria-labelledby={headingId}
-      data-columns={oneColumn ? 'one' : undefined}
     >
       {items.map((r, i) => (
         <ListItem
           key={i}
+          li={{ style: columnSpanStyle(columnSpan) }}
           href={r.href || undefined}
           leadingIcon={r.icon || undefined}
           {...leadingProps(r)}

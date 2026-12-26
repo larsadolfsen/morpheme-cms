@@ -107,6 +107,7 @@ export const blocks = {
   },
   columnSpan: {
     label: 'Items per row',
+    full: 'Full width',
     about: 'On a narrow screen. A wider screen fits more.',
   },
   list: {
