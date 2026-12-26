@@ -14,12 +14,17 @@ test('the banner asks about every cookie an installed app lists, also one that i
     writeFileSync(join(root, file), JSON.stringify(value));
   };
   const app = (id, category, more = {}) => write(`src/apps/${id}/app.json`, { cookies: [{ name: id, category, ...more }] });
-  write('src/data/apps.json', { installed: ['no-setting', 'off'], off: ['off'] });
+  write('src/data/apps.json', { installed: ['no-setting', 'off', 'older'], off: ['off'] });
   write('src/data/cookies.json', { enabled: true });
   write('src/data/cookie-list/by-hand.json', { name: 'by-hand', category: 'targeting' });
   app('no-setting', 'statistics', { when: { setting: 'trackingId' } });
   app('off', 'marketing');
-  app('not-installed', 'preferences');
+  app('not-installed', 'targeting');
+  mkdirSync(join(root, 'src/apps/older'));
+  writeFileSync(
+    join(root, 'src/apps/older/index.ts'),
+    "export default { cookieList: [{ name: 'older', category: 'preferences' }], cookies: (values) => (values.trackingId ? ['preferences'] : []) };",
+  );
 
   const server = await createServer({
     root,
@@ -31,5 +36,5 @@ test('the banner asks about every cookie an installed app lists, also one that i
   });
   t.after(() => server.close());
   const { consentCategories } = await server.ssrLoadModule(fileURLToPath(new URL('./consent.ts', import.meta.url)));
-  assert.deepEqual(consentCategories, ['statistics', 'marketing']);
+  assert.deepEqual(consentCategories, ['preferences', 'statistics', 'marketing']);
 });

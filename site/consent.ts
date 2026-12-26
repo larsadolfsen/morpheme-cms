@@ -13,11 +13,13 @@ const manifests = import.meta.glob<AppManifest>('/src/apps/*/app.json', { eager:
 const asked = new Set([
   ...Object.entries(appFiles).flatMap(([path, { default: app }]) => {
     const id = appIdOf(path);
-    return installed.includes(id) ? (app.cookies?.(settingsOf(id, app.settings?.values)) ?? []) : [];
+    return installed.includes(id)
+      ? [...consentCategoriesOf(app.cookieList), ...(app.cookies?.(settingsOf(id, app.settings?.values)) ?? [])]
+      : [];
   }),
   ...Object.entries(manifests).flatMap(([path, manifest]) => {
     const id = appIdOf(path);
-    return installed.includes(id) ? consentCategoriesOf(manifest) : [];
+    return installed.includes(id) ? consentCategoriesOf(manifest.cookies) : [];
   }),
 ]);
 
