@@ -19,6 +19,11 @@ The editor is the live site. At every size, it looks and behaves exactly as the 
 
 The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own-built UI only where no component exists, and then built from `Site*` parts.
 
+## Every screen
+
+- **App bar:** it hides when you scroll down and comes back when you scroll up. In the page editor it stays in place, because the text toolbar sits right under it
+- **Group headings:** the heading above a group of fields is a plain heading element with the class `mo-type-label-large` and the color role `on-surface-variant`. A form's heading is a plain heading element with `mo-type-title-large`. Neither is a component
+
 ## Sign in
 
 - **Sign-in:** a proven sign-in provider handles it, through the [auth contract](../../../docs/gateway/auth.md#the-auth-contract), and Morpheme never keeps passwords of its own
@@ -29,6 +34,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 - **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. On a card, the headline, subhead, supporting text, and button labels are edited right on the card, and its long `text` is edited in its detail view, which opens like it does for a visitor. The header, footer, and supporting pane are edited the same way, on the page
 - **Focus:** while a page is open for editing, the main navigation rail is hidden at every window size, so the page has the whole window. A back button in the top app bar returns to the content list, where the menu is
 - **Insert menu:** adds a block. Each [component](../../../docs/develop/blocks.md#components) is its own choice, such as Filled card or Data table
+- **No blocks in cards:** a card can't hold other blocks for now
 - **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType`, `numberOfItemsShown`, or **Dynamic**. Dynamic is a switch on every block, not a block in the insert menu. Turning it on asks where the entries come from, and the block keeps its component. Anything you can see on the page is edited there. See [Page editor screen](#page-editor-screen)
 - **Hidden menu items:** when a Tabs block with **Show submenus** off hides a menu item, a [dialog](../../../docs/components/dialog/basic.md) says why. It opens when you switch **Show submenus** off, or add such an item while it's off. For example, the headline is "Services will be hidden", the text is "It has no link, and submenus are off. Add a link or turn submenus on to show it.", and **Cancel** undoes what you just did, while **OK** keeps it
 - **Missing icons:** when a Tabs block has **Show icons** on and some of the tabs or submenu items it shows have no icon, a [dialog](../../../docs/components/dialog/basic.md) says which. The headline is "Missing icons" and the text is like "Services and Contact have no icon.". It doesn't require you to add one, and the icons there are show. It opens when you switch **Show icons** on, or add such an item while it's on. **Cancel** undoes what you just did, and **OK** keeps it
