@@ -100,10 +100,6 @@
     border-radius: var(--mo-sys-shape-corner-extra-small);
     color: var(--mo-comp-block-text);
   }
-  .mo-data-table:focus-visible {
-    outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
-    outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
-  }
   .mo-data-table table {
     width: 100%;
     border-collapse: collapse;
@@ -117,7 +113,6 @@
     min-width: 6rem;
     padding: 0.5rem 1rem;
     text-align: start;
-    vertical-align: middle;
   }
   .mo-data-table__header-cell {
     height: calc(3.5rem + var(--mo-sys-density) * var(--mo-sys-density-step));

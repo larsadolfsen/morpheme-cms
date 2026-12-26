@@ -82,14 +82,7 @@ export default function InlineTable({ items, props, active, col, focus, onChange
     );
   };
   const line = (r: number) => (
-    <tr
-      key={r}
-      data-row={r}
-      className={
-        [!(header && r === 0) && 'mo-data-table__row', r === active && 'mo-editor-inline-table-row-active'].filter(Boolean).join(' ') ||
-        undefined
-      }
-    >
+    <tr key={r} data-row={r} className={header && r === 0 ? undefined : 'mo-data-table__row'}>
       {Array.from({ length: width }, (_, c) => cell(r, c))}
     </tr>
   );

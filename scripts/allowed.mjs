@@ -138,7 +138,7 @@ export const customComponents = [
   {
     class: 'mo-data-table',
     reason:
-      "The Table and Cookie list blocks (docs/components/table); Material 3 has no data table, so its parts are named as in Google's web code (mdc-data-table).",
+      "The Table and Cookie list blocks (docs/components/table); Material 3 has no data table, so its parts are named as in Google's web code (mdc-data-table), which has no class for a centered cell: --center is Morpheme's.",
   },
   { class: 'mo-drawer', reason: 'The site header drawer; its M3 name is navigation-drawer, kept until the layout batch.' },
   { class: 'mo-dropdown-menu', reason: 'The script-driven dropdown of the site; M3 name menu, kept until the menu batch.' },

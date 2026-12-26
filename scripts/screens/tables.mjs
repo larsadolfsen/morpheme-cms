@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { sectionClass } from '../../lib/text-sections.mjs';
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, shots, site } from './support/context.mjs';
 import { barTools, onTestPage, ratioOf, pressInsert, pressMore, pressTool, saveOrClose, leaveBlock, toItem } from './support/shared.mjs';
@@ -284,13 +285,14 @@ async function checkTableSectionColors(width, height) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
+  const sections = ['primary', 'tertiary-container', 'inverse-surface'].map((color) => ({ color, className: sectionClass(color) }));
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     const got = await page.evaluate(`(() => { ${ratioOf}
       const row = '<tr class="mo-data-table__row"><td class="mo-data-table__cell">1</td></tr>';
-      return ['primary', 'tertiary-container', 'inverse-surface'].flatMap((color) => {
+      return ${JSON.stringify(sections)}.flatMap(({ color, className }) => {
         const section = document.createElement('div');
-        section.className = 'mo-text-section mo-is-colored mo-is-' + color;
+        section.className = className;
         section.innerHTML = '<div class="mo-data-table" data-striped="true"><table><thead><tr><th class="mo-data-table__header-cell">A</th></tr></thead><tbody>' + row + row + '</tbody></table></div>';
         document.querySelector('main').append(section);
         const [header, cell, stripe] = section.querySelectorAll('th, td');

@@ -8,21 +8,11 @@ export default function Cookies({ view, headingId }: { view: CookiesView; headin
       <table>
         <thead>
           <tr>
-            <th scope="col" className="mo-data-table__header-cell">
-              {texts.provider}
-            </th>
-            <th scope="col" className="mo-data-table__header-cell">
-              {texts.name}
-            </th>
-            <th scope="col" className="mo-data-table__header-cell">
-              {texts.purpose}
-            </th>
-            <th scope="col" className="mo-data-table__header-cell">
-              {texts.lasts}
-            </th>
-            <th scope="col" className="mo-data-table__header-cell">
-              {texts.category}
-            </th>
+            {(['provider', 'name', 'purpose', 'lasts', 'category'] as const).map((column) => (
+              <th key={column} scope="col" className="mo-data-table__header-cell">
+                {texts[column]}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
