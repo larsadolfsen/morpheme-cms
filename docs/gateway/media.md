@@ -36,7 +36,7 @@ An image or a video can hold more than it shows, like the GPS position where it 
 - **What's removed:** everything a camera or a program wrote into the file, like the GPS position, the date, names, a copyright notice, and the camera's serial number
 - **What stays:** what the image or video shows, and what's needed to show it right, like the colors
 - **Smaller sizes:** they hold none of it either
-- **One file:** the file as you uploaded it isn't kept, so what's removed can't be brought back. Keep your own copy when you need it
+- **One file:** the image or video as you uploaded it isn't kept, so what's removed can't be brought back. Keep your own copy when you need it
 
 ### Private files
 
@@ -50,6 +50,7 @@ An image or a video can hold more than it shows, like the GPS position where it 
 
 ## What's missing
 
+- How a person who may see a private file opens it.
 - How a backup reads a file back from the file storage.
 - How a site names S3 in `storage`.
 
