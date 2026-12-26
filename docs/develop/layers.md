@@ -92,7 +92,7 @@ The button a block shows is the button component, and the dialog it opens is the
 | An editor screen | Place blocks in a layout, and fill them with data | Have CSS or a class of its own. Set the space between its parts |
 | Placement | Put any block where its layouts allow, and save the result as a template | Place a component that no block wraps |
 
-The build and its checks enforce the block's side of this. They scope a block's CSS to the block, and refuse hard-coded design values, a rule on `:root`, `html`, or `body`, a script, a control of the block's own, a rule on the inside of a component, and an import of another block. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block).
+The build and its checks enforce the block's side of this. They scope a block's CSS to the block, and refuse hard-coded design values, a rule on `:root`, `html`, or `body`, a script, a control of the block's own, a rule on the inside of a component, an import of another block, and an SVG of the block's own. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block).
 
 ## Behaviors
 

@@ -100,27 +100,14 @@ import { groupMove, hideChoice, removeChoice } from './editor/page-editor/blockA
 import { ask } from './ask';
 import { canPress, edgeScroll, movedAway } from '@theme/behaviors/long-press/longPressRules.mjs';
 import { canLabel, toggleLabel } from './eyebrowState.mjs';
-import {
-  AaIcon,
-  AddBlockIcon,
-  BodyA1Icon,
-  BodyA2Icon,
-  BodyA3Icon,
-  CloseIcon,
-  MoreVertIcon,
-  PreviewIcon,
-  SvgFile,
-  ViewOnSiteIcon,
-  materialIcon,
-  type IconComponent,
-} from './icon';
+import { AaIcon, CloseIcon, MoreVertIcon, PreviewIcon, SvgFile, ViewOnSiteIcon, materialIcon, type IconComponent } from './icon';
 import { editElsewhereIcon, settingsHereIcon } from './editor/data/settings/meaningIcons';
 import eyeIcon from 'virtual:icon/visibility';
 import eyeSlashIcon from 'virtual:icon/visibility_off';
 import arrowUpIcon from 'virtual:icon/arrow_upward';
 import arrowDownIcon from 'virtual:icon/arrow_downward';
 import trashIcon from 'virtual:icon/delete';
-import { TextLargeIcon, TextMediumIcon, TextSmallIcon } from './editor/components/TextSizeIcons';
+import { AddBlockIcon, BodyA1Icon, BodyA2Icon, BodyA3Icon, TextLargeIcon, TextMediumIcon, TextSmallIcon } from './editor/icons';
 import '@milkdown/kit/prose/view/style/prosemirror.css';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { svgHtml } from '../lib/svg.mjs';

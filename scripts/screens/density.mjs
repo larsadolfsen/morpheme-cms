@@ -213,7 +213,7 @@ async function checkDensityTable(width, height) {
   page.on('pageerror', (e) => problems.push(`${width}px density table: ${e.message}`));
   await openEditor(page, site);
   const table =
-    '<div class="mo-block-table mo-block-table__grid"><table><thead><tr><th>Head</th></tr></thead><tbody><tr><td data-part="row">Cell</td></tr></tbody></table></div>';
+    '<div class="mo-data-table"><table><thead><tr><th class="mo-data-table__header-cell">Head</th></tr></thead><tbody><tr class="mo-data-table__row"><td class="mo-data-table__cell" data-part="row">Cell</td></tr></tbody></table></div>';
   const measure = (attr, base = null) =>
     page.evaluate(
       ([attr, base, table]) => {
