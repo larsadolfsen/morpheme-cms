@@ -52,6 +52,26 @@ The site setting `revisionsKept`, on the [`WebSite`](globals.md#the-site-and-the
 - **Apps and people:** the revisions apps saved and those people saved are counted apart. So an app's saves never push out a person's, and a document can hold up to twice the number
 - **When space runs low:** when the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../gateway/storage.md#space)
 
+### Publish history
+
+Every time you publish or unpublish a page, a post, or an item with a page, a row in the `publications` table says when it happened and who did it. For example, you can see that a page was first published on 3 March, taken down in June, and published again in August.
+
+| Column | Holds |
+| :--- | :--- |
+| `id` | The entry's own ID |
+| `row_id` | The document's `@id` |
+| `operation` | `publish` or `unpublish` |
+| `start_time` | When it happened |
+| `agent` | Who did it. For a [schedule](#schedule), the person who set the time |
+
+- **Never cut short:** `revisionsKept` doesn't limit it. The entries stay until the document is deleted for good. An export doesn't hold them
+- **Dates only:** an entry holds no copy of the document. The [revisions](#revisions) hold the versions
+- **Change sets:** publishing a change set adds an entry for each page in it
+- **Blocks and media:** have no entries of their own, because they go live with their page
+- **Archiving and restoring:** aren't in it
+- **First published:** a page you unpublish and publish again keeps the date it was first published, unless it has a `datePublished` of its own
+- **A page kept as a file on GitHub:** its commits are its history
+
 ### Schedule
 
 A schedule is a [task](../gateway/incoming.md#tasks) of the page, so the gateway keeps the time and starts it. For new prices from 1 January, save them as the page's draft and set its publish time.
