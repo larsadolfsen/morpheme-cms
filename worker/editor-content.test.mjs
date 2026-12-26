@@ -70,7 +70,7 @@ describe('/api/content', () => {
         { mayEdit: async () => may, gateway, files, writer },
       );
 
-    test('a file is kept in the file storage as it is, and the answer is its media record', async () => {
+    test('a file is kept in the file storage as it is, with the copy visitors get, and the answer is its media record', async () => {
       const { gateway } = await site();
       const held = bucket();
       const answer = await upload({ gateway, files: mediaBucket(held) });
@@ -78,7 +78,9 @@ describe('/api/content', () => {
       const { file } = await answer.json();
       assert.match(file.contentUrl, /^\/media\/\d{4}\/\d\d\/harbor-at-dawn-.+\.png$/);
       assert.deepEqual([file['@type'], file.width, file.height], ['ImageObject', 1, 1]);
-      assert.deepEqual([...held.kept], [[file.contentUrl.slice('/media/'.length), png]]);
+      const path = file.contentUrl.slice('/media/'.length);
+      assert.deepEqual([...held.kept.keys()], [`originals/${path}`, path]);
+      assert.deepEqual(held.kept.get(`originals/${path}`), png);
       assert.equal((await gateway.get(writer, { id: file['@id'] })).value.contentUrl, file.contentUrl);
       assert.equal((await gateway.get({ kind: 'visitor' }, { id: file['@id'] })).value, null);
     });
