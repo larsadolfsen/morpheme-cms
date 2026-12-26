@@ -1286,12 +1286,15 @@ async function checkChecklistMarks() {
             `${width}px ${scheme} check list in the editor: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
           );
       await page.goto(`${site}/`);
+      await page.evaluate((html) => {
+        window.checkList = html;
+      }, list);
       const onSite = await page.evaluate(`(() => { ${ratioOf}
         const out = {};
         for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
           section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
-          section.innerHTML = '<div class="mo-prose">' + ${JSON.stringify(list)} + '</div>';
+          section.innerHTML = '<div class="mo-prose">' + window.checkList + '</div>';
           document.querySelector('main').append(section);
           out[color] = ratio(getComputedStyle(section.querySelector('.mo-checkbox__input')).backgroundColor, section);
           if (color === 'primary') section.scrollIntoView();
@@ -1303,12 +1306,12 @@ async function checkChecklistMarks() {
           problems.push(
             `${width}px ${scheme} check list on the site: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
           );
-      const places = await page.evaluate((html) => {
+      const places = await page.evaluate(() => {
         const middle = (box) => box.top + box.height / 2;
         return ['mo-prose', 'mo-footer__text', 'mo-block-accordion__answer'].map((place) => {
           const text = document.createElement('div');
           text.className = place;
-          text.innerHTML = html;
+          text.innerHTML = window.checkList;
           document.querySelector('main').append(text);
           const input = text.querySelector('.mo-checkbox__input');
           const box = input.getBoundingClientRect();
@@ -1323,7 +1326,7 @@ async function checkChecklistMarks() {
             opacity: getComputedStyle(input.parentElement).opacity,
           };
         });
-      }, list);
+      });
       for (const { place, text, check, beside, opacity } of places)
         if (text > 1 || check > 1 || !beside || opacity !== '1')
           problems.push(
