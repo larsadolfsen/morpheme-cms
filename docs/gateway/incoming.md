@@ -137,7 +137,7 @@ await gateway.tasks.save({
 | `save` | A `name`, a `scheduledTime`, and optional `data` | Saves the task, in place of one with the same name |
 | `delete` | A `name` | Removes the task |
 
-- **When it runs:** the site's scheduled task starts it within a few minutes after its time, and `task` gets its `name` and `data`
+- **When it runs:** the site's scheduled task runs each minute and starts it within a minute after its time, and `task` gets its `name` and `data`
 - **Shortest schedule:** `PT5M`, every five minutes. Morpheme's choice
 - **Long jobs:** a task that can't finish in one call saves the next one
 
