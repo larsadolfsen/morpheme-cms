@@ -31,9 +31,9 @@ test('unfinishedOf puts scheduled by date first, then undated scheduled, then dr
   const rows = unfinishedOf([
     entry('d2', 'draft'),
     entry('bad', 'scheduled', 'x'),
-    entry('late', 'scheduled', '2026-12-24T08:00'),
+    entry('late', 'scheduled', '2026-12-24T08:00:00.000Z'),
     entry('d1', 'draft'),
-    entry('early', 'scheduled', '2026-11-20T08:00'),
+    entry('early', 'scheduled', '2026-11-20T08:00:00.000Z'),
     entry('p', 'published'),
   ]);
   assert.deepEqual(
@@ -47,7 +47,7 @@ test('unfinishedOf puts scheduled by date first, then undated scheduled, then dr
 
 test('unfinishedOf lists a published page with changes waiting after the drafts, the dated ones first', () => {
   const waiting = (title, publishAt) => ({ ...entry(title, 'published'), waiting: { publishAt } });
-  const rows = unfinishedOf([waiting('w2'), waiting('w1', '2026-12-01T08:00'), entry('d', 'draft'), entry('p', 'published')]);
+  const rows = unfinishedOf([waiting('w2'), waiting('w1', '2026-12-01T08:00:00.000Z'), entry('d', 'draft'), entry('p', 'published')]);
   assert.deepEqual(
     rows.map((r) => [r.title, r.status]),
     [

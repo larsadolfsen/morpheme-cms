@@ -10,7 +10,7 @@ const files = [
   file('src/content/pages/company.md'),
   file('src/content/pages/company/team.md'),
   file('src/drafts/pages/about.md', '---\ntitle: "New"\n---\n'),
-  file('src/drafts/pages/about/campaign.md', '---\ntitle: "C"\npublishAt: "2026-12-01T08:00"\n---\n'),
+  file('src/drafts/pages/about/campaign.md', '---\ntitle: "C"\npublishAt: "2026-12-01T08:00:00.000Z"\n---\n'),
   file('src/drafts/pages/company/team.md', '---\ntitle: "Team v2"\n---\n'),
 ];
 
@@ -26,7 +26,7 @@ test('versionsFor lists the page file and its waiting versions', () => {
   assert.deepEqual(versionsFor(files, PAGE), [
     { id: 'live', state: 'live' },
     { id: 'waiting', state: 'waiting' },
-    { id: 'campaign', state: 'waiting', publishAt: '2026-12-01T08:00' },
+    { id: 'campaign', state: 'waiting', publishAt: '2026-12-01T08:00:00.000Z' },
   ]);
 });
 
@@ -36,7 +36,7 @@ test('commitChanges gives the page file with its blob id, a new file with none, 
     { path: PAGE.path, content: '---\ntitle: "New"\n---\n', oid: PAGE.oid },
     { path: 'src/drafts/pages/about.md', content: null, oid: 'oid-src/drafts/pages/about.md' },
   ]);
-  const created = commitChanges(schedule({ path: files[1].path, text: files[1].text }, '2026-12-01T08:00'), files);
+  const created = commitChanges(schedule({ path: files[1].path, text: files[1].text }, '2026-12-01T08:00:00.000Z'), files);
   assert.equal(created.length, 1);
   assert.equal(created[0].oid, null);
   assert.deepEqual(commitChanges([{ path: 'src/drafts/pages/none.md', text: null }], files), []);
@@ -48,12 +48,12 @@ test('waitingOf: the pages with a waiting version, with the earliest time', () =
     PAGE,
     file('src/content/pages/b.md'),
     file('src/content/pages/c.md'),
-    file('src/drafts/pages/about.md', timed('2026-12-05T08:00')),
-    file('src/drafts/pages/about/campaign.md', timed('2026-12-01T08:00')),
+    file('src/drafts/pages/about.md', timed('2026-12-05T08:00:00.000Z')),
+    file('src/drafts/pages/about/campaign.md', timed('2026-12-01T08:00:00.000Z')),
     file('src/drafts/pages/b.md'),
   ];
   const found = waitingOf(some);
-  assert.deepEqual(found.get(PAGE.path), { publishAt: '2026-12-01T08:00' });
+  assert.deepEqual(found.get(PAGE.path), { publishAt: '2026-12-01T08:00:00.000Z' });
   assert.deepEqual(found.get('src/content/pages/b.md'), {});
   assert.equal(found.has('src/content/pages/c.md'), false);
 });

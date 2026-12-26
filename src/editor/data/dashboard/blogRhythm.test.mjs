@@ -39,7 +39,7 @@ test('nextDue falls back to a month for an unknown rhythm', () => {
 test('lastPostOf is null with only drafts, future scheduled posts and pages', () => {
   const entries = [
     post('2026-11-01', 'draft'),
-    post('2026-11-02', 'scheduled', '2026-12-01T08:00'),
+    post('2026-11-02', 'scheduled', '2026-12-01T08:00:00.000Z'),
     post('2026-11-03', 'scheduled', 'bad'),
     post('2026-11-05', 'published', undefined, 'pages'),
   ];
@@ -50,7 +50,7 @@ test('lastPostOf is null with only drafts, future scheduled posts and pages', ()
 test('lastPostOf is the newest published post, a scheduled one counting once its time is over', () => {
   const entries = [
     post('2026-10-01', 'published'),
-    post('2026-11-02', 'scheduled', '2026-11-03T08:00'),
+    post('2026-11-02', 'scheduled', '2026-11-03T08:00:00.000Z'),
     post('2026-10-20', 'published'),
     post('2026-11-09', 'draft'),
   ];

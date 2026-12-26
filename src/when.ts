@@ -1,8 +1,12 @@
+import { config } from '@site/config';
+import { siteZone } from '../lib/cms-version.mjs';
 import { locale, t } from './i18n';
 import { whenParts } from './whenView.mjs';
 
+export const timeZone = siteZone(config);
+
 export function when(date: Date, { short = false } = {}) {
-  const parts = whenParts(date, locale, t.common);
+  const parts = whenParts(date, locale, t.common, timeZone);
   return short ? parts.short : t.common.at(parts.shown, parts.time);
 }
 
