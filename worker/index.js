@@ -132,7 +132,7 @@ function decoded(path) {
 }
 
 async function withSlash(url, request, env) {
-  if (/^\/@|\/$|\.[a-z0-9]+$/i.test(url.pathname)) return undefined;
+  if (/^\/@(?:(?:vite|id|fs)\/|react-refresh$)|\/$|\.[a-z0-9]+$/i.test(url.pathname)) return undefined;
   const slashed = new URL(url);
   slashed.pathname += '/';
   const mapped = redirectFor(slashed);

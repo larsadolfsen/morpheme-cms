@@ -108,7 +108,7 @@ describe('onward and redirectFor with the table', () => {
     assert.equal(to('/blog/tags/x/'), undefined);
     assert.equal(to('/about/ny/'), undefined);
   });
-  test('only an address a page can have is asked for with a slash, so the dev server never opens its own files as pages', async () => {
+  test('an address is asked for with a slash too, but not a file of the dev server itself, which would open as a page', async () => {
     const asked = async (path) => {
       const paths = [];
       const ASSETS = { fetch: async (request) => (paths.push(new URL(request.url).pathname), new Response(null, { status: 404 })) };
@@ -116,7 +116,9 @@ describe('onward and redirectFor with the table', () => {
       return paths;
     };
     assert.deepEqual(await asked('/contact'), ['/contact/', '/contact']);
-    assert.deepEqual(await asked('/@vite/client'), ['/@vite/client']);
+    assert.deepEqual(await asked('/@team'), ['/@team/', '/@team']);
+    for (const file of ['/@vite/client', '/@id/astro/client', '/@fs/site/client', '/@react-refresh'])
+      assert.deepEqual(await asked(file), [file]);
   });
   test('onward moves the end of a chain, keeps # and leaves other addresses', () => {
     assert.equal(onward('/blog/kategori/x/', {}, undefined, PREFIXES), '/blog/tags/x/');
