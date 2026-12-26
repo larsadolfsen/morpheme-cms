@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { menuTabsViewOf } from './view.ts';
+import { menuTabsViewOf } from './menutabs/view.ts';
 
 const items = [
   { name: 'Services', url: '/services/', hasPart: [{ name: 'Design', url: '/design/', hasPart: [{ name: 'Logos', url: '/logos/' }] }] },
