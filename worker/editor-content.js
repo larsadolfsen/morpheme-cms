@@ -195,8 +195,8 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * session (the demo) or a fallback, `git` lists the paths that no provider took, which the editor commits as before. The colors, the
  * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
  * without. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
- * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes the
- * bytes of one file, with its name in `?name=`, and answers its media record.
+ * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes a
+ * form with one `file`, and an image's smaller copies as `sizes`, and answers its media record.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, files?: import('../lib/storage/mediaFolder.mjs').MediaFiles | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
@@ -276,13 +276,19 @@ export async function handleContent(
   }
 }
 
+const UPLOAD_MAX_BYTES = 2 * FILE_MAX_BYTES;
+
 async function upload(request, gateway, files, writer = EDITOR) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   if (!files) return json({ error: 'The site has no file storage to upload to.' }, 422);
   if (!gateway) return json({ error: 'The site needs a database to upload files.' }, 422);
-  if (Number(request.headers.get('content-length')) > FILE_MAX_BYTES) return json({ error: TOO_LARGE }, 422);
-  const name = new URL(request.url).searchParams.get('name') ?? '';
-  const saved = await gatewayMedia(gateway, files).upload(writer, { name, bytes: new Uint8Array(await request.arrayBuffer()) });
+  if (Number(request.headers.get('content-length')) > UPLOAD_MAX_BYTES) return json({ error: TOO_LARGE }, 422);
+  const form = await request.formData().catch(() => null);
+  const file = form?.get('file');
+  const parts = [file, ...(form?.getAll('sizes') ?? [])];
+  if (!parts.every((part) => part instanceof Blob)) return json({ error: 'There is no file to upload' }, 422);
+  const [bytes, ...sizes] = await Promise.all(parts.map(async (part) => new Uint8Array(await part.arrayBuffer())));
+  const saved = await gatewayMedia(gateway, files).upload(writer, { name: file.name, bytes, sizes });
   return saved.ok ? json({ file: saved.value }) : json({ error: saved.error.message }, saved.error.code === 'denied' ? 422 : 502);
 }
 
