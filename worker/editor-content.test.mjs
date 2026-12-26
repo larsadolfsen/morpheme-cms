@@ -517,7 +517,7 @@ describe('/api/content', () => {
     assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value.url, '/about-us/');
   });
 
-  test('two pages can change places in one save', async () => {
+  test('a page can take the address another page leaves in the same save', async () => {
     const { ask } = await site();
     const files = async () => (await (await ask('list', {})).json()).files;
     const [about] = await files();
