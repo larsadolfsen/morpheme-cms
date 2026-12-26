@@ -266,7 +266,7 @@ async function gitSavedAt(paths: string[]): Promise<Record<string, Date>> {
   );
 }
 
-export type Change = { path: string; content: string | Uint8Array | null; oid: string | null; restore?: string };
+export type Change = { path: string; content: string | Uint8Array | null; oid: string | null; restore?: string; from?: string };
 
 export type Saved = { commit: string; blobs: Record<string, string> };
 
@@ -277,7 +277,7 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
     list.length
       ? content<Answer>('save', {
           message,
-          changes: list.map(({ path, content: text, oid, restore }) => ({ path, content: text, oid, restore })),
+          changes: list.map(({ path, content: text, oid, restore, from }) => ({ path, content: text, oid, restore, from })),
         })
       : { saved: {}, git: [], commit: '' };
   const removedCookie = (c: Change) => c.content === null && inCookieList(c.path);

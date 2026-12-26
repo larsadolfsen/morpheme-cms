@@ -16,7 +16,7 @@ import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
-import { FOOTER, isJsonIn } from '../lib/storage/pagePaths.mjs';
+import { FOOTER, isJsonIn, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
@@ -271,6 +271,11 @@ function failure(e) {
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
 }
 
+const movesFile = ({ path, content, from }, changes) =>
+  typeof content === 'string' &&
+  [PAGES, POSTS].some((folder) => path.startsWith(folder) && String(from).startsWith(folder)) &&
+  changes.some((each) => each.path === from && each.content === null && isOid(each.oid));
+
 async function save({ changes, message }, pages, router, globals, cookies) {
   const valid =
     Array.isArray(changes) &&
@@ -280,7 +285,8 @@ async function save({ changes, message }, pages, router, globals, cookies) {
         (Object.hasOwn(GLOBALS, c?.path) || isPageFilePath(c?.path) || isCookiePath(c?.path)) &&
         (c.content === null || typeof c.content === 'string') &&
         (c.oid === null || isOid(c.oid)) &&
-        (c.restore === undefined || typeof c.restore === 'string'),
+        (c.restore === undefined || typeof c.restore === 'string') &&
+        (c.from === undefined || movesFile(c, changes)),
     );
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
@@ -288,7 +294,9 @@ async function save({ changes, message }, pages, router, globals, cookies) {
   let commit = '';
   const listed = cookies ? changes.filter((c) => isCookiePath(c.path)) : [];
   const single = changes.filter((c) => !listed.includes(c));
-  const ordered = [...single.filter((c) => c.content === null), ...single.filter((c) => c.content !== null)];
+  const moved = [];
+  for (const { from } of single) if (from && pages && (await pages.has(from))) moved.push(from);
+  const ordered = [...single.filter((c) => c.content === null && !moved.includes(c.path)), ...single.filter((c) => c.content !== null)];
   try {
     if (listed.length) Object.assign(saved, await cookies.save(listed));
     for (const change of ordered) {
@@ -309,7 +317,8 @@ async function save({ changes, message }, pages, router, globals, cookies) {
         }
         continue;
       }
-      const known = pages ? await pages.has(change.path) : false;
+      const from = moved.includes(change.from) ? single.find((c) => c.path === change.from) : undefined;
+      const known = !!from || (pages ? await pages.has(change.path) : false);
       if (!known && (!pages || change.oid !== null || change.content === null)) {
         files.push(change);
         continue;
@@ -318,7 +327,13 @@ async function save({ changes, message }, pages, router, globals, cookies) {
         if (change.content === null) await pages.remove({ path: change.path, oid: change.oid });
         else
           saved[change.path] = (
-            await pages.save({ path: change.path, text: change.content, oid: change.oid, restore: change.restore })
+            await pages.save({
+              path: change.path,
+              text: change.content,
+              oid: from ? from.oid : change.oid,
+              restore: change.restore,
+              from: from?.path,
+            })
           ).oid;
       } catch (e) {
         if (e instanceof PageFileError && e.code === 'git') files.push(change);
