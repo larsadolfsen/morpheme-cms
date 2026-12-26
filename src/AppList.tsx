@@ -776,15 +776,25 @@ function useStoreNeeds(env: Env, app: ShownApp | undefined) {
   return { ...read, ready: read?.failed === false, retry: () => setAttempt((n) => n + 1) };
 }
 
-function PageActions({ children }: { children: ReactNode }) {
+function PageActions({ main, children }: { main?: ReactNode; children: ReactNode }) {
   const headlineId = useId();
   const beside = useAtLeast('large');
-  const actions = <div className="mo-row mo-row-wrap">{children}</div>;
-  const pane = usePane(beside ? { headline: t.apps.actions, headlineId, permanent: true, children: actions } : null);
+  const stacked = (
+    <div className="mo-stack mo-row-start">
+      {main}
+      {children}
+    </div>
+  );
+  const pane = usePane(beside ? { headline: t.apps.actions, headlineId, permanent: true, children: stacked } : null);
   return (
     <>
       {pane.portal}
-      {!beside && actions}
+      {!beside && (
+        <div className="mo-row mo-row-wrap">
+          {children}
+          {main}
+        </div>
+      )}
     </>
   );
 }
@@ -829,7 +839,7 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
   const start = install?.(off);
   if (!keys.saved && !data && !start) return null;
   return (
-    <PageActions>
+    <PageActions main={start}>
       {keys.saved && (
         <Button kind="text" disabled={off} busy={keys.busy} onClick={keys.remove}>
           {t.apps.deleteKeys}
@@ -840,7 +850,6 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
           {t.apps.deleteData}
         </Button>
       )}
-      {start}
     </PageActions>
   );
 }
