@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
+import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
@@ -23,7 +24,7 @@ describe('an autosave of a page in the database is flushed to the database, not 
   const site = async () => {
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
-    const gateway = gatewayStorage(storage);
+    const gateway = { ...gatewayStorage(storage), schedule: gatewaySchedule(storage) };
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-autosave-'));
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
@@ -57,6 +58,16 @@ describe('an autosave of a page in the database is flushed to the database, not 
     const [before] = await pages.get([path]);
     assert.equal((await flush(pages, about, live.text.replace('Hello', 'Half typ'))).result, 'moved');
     assert.deepEqual(await pages.get([path]), [before]);
+  });
+
+  test('an autosave of a text with a time saves the draft without it', async () => {
+    const pages = await site();
+    const [live] = await pages.get([about]);
+    const typed = live.text.replace('Hello', 'Half typed').replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00"');
+    assert.equal((await flush(pages, about, typed)).result, 'committed');
+    const [waiting] = await pages.get(['src/drafts/pages/about.md']);
+    assert.match(waiting.text, /Half typed/);
+    assert.doesNotMatch(waiting.text, /publishAt/);
   });
 
   test('a page that was never published is changed in place, as a draft', async () => {

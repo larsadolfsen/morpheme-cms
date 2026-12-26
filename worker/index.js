@@ -17,7 +17,16 @@ import { handleAppProblems } from './app-problems.js';
 import { handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { APP_KEYS_ROUTE, forgetRemovedApps, handleAppKeys } from './removed-apps.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent, appStorage, appTasks, retryPurges, runTasks, setUpContent } from './editor-content.js';
+import {
+  handleContent,
+  publishDueContent,
+  appStorage,
+  appTasks,
+  retryPurges,
+  runPageTasks,
+  runTasks,
+  setUpContent,
+} from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -208,7 +217,10 @@ export default {
 
   async scheduled(controller, env, ctx) {
     if (controller.cron === EACH_MINUTE) {
-      const ready = setUpContent(env).catch((e) => console.error(`The database could not be set up: ${e.message}`));
+      const ready = setUpContent(env)
+        .catch((e) => console.error(`The database could not be set up: ${e.message}`))
+        .then(() => runPageTasks(env))
+        .catch((e) => console.error(`The pages whose time has come could not be read: ${e.message}`));
       return ctx.waitUntil(
         Promise.allSettled([
           waitForBuilds(env),

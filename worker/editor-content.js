@@ -7,6 +7,7 @@ import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/co
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { FILE_MAX_BYTES, gatewayMedia, TOO_LARGE } from '../lib/gateway/media.mjs';
+import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { gatewayTasks } from '../lib/gateway/tasks.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
@@ -21,7 +22,7 @@ import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { WRITER as EDITOR, isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
-import { openStorage } from '../lib/storage/storage.mjs';
+import { openStorage, PAGE_TASKS } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
@@ -49,7 +50,7 @@ const openedOn = (env, onLiveChange) => {
       storage,
       deploy,
       tasks: gatewayTasks(connection),
-      gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }),
+      gateway: { ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }), schedule: gatewaySchedule(storage) },
     });
   }
   return opened.get(env.CONTENT);
@@ -401,12 +402,25 @@ async function history({ path, revision }, held) {
   return json({ revisions: await held.history(path) });
 }
 
-/** Publishes the changes of the database's pages whose time has come, and clears the cache of each. The Worker's scheduled run calls it. @param {Record<string, any>} env */
+const SCHEDULER = { kind: 'account', id: 'scheduled' };
+
+/** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
+export async function runPageTasks(env) {
+  let last = Promise.resolve();
+  await runTasks(env, PAGE_TASKS, ({ scheduledTime, data: { operation, id } }) => {
+    const run = last.then(async () => {
+      const answer = await openedOn(env).gateway[operation](SCHEDULER, id, { scheduledTime });
+      if (!answer.ok) throw new Error(answer.error.message);
+    });
+    last = run.catch(() => {});
+    return run;
+  });
+}
+
+/** Gives the pages whose own date has come the addresses other pages held. The Worker's hourly run calls it. @param {Record<string, any>} env */
 export async function publishDueContent(env, gateway = contentGateway(env)) {
-  if (!gateway) return [];
-  const published = await gateway.publishDue({ kind: 'account', id: 'scheduled' });
-  if (!published.ok) throw new Error(published.error.message);
-  return published.value;
+  const answer = await gateway?.publishDue(SCHEDULER);
+  if (answer && !answer.ok) throw new Error(answer.error.message);
 }
 
 /**
