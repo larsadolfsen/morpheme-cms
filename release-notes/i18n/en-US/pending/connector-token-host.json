@@ -1,0 +1,6 @@
+{
+  "id": "connector-token-host",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The token you save for a connector is sent only to the connector's own server"
+}

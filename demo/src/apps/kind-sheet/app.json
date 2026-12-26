@@ -1,14 +1,13 @@
 {
   "identifier": "app_8d75ecfa171330c7",
-  "api": 9,
-  "label": "Kind example: sheet",
+  "name": "Kind example: sheet",
   "publisher": "Morpheme",
   "license": "MIT",
   "icon": "campaign",
-  "hint": "A promotion kind that opens as the theme's bottom sheet, to check that an app's part is drawn in the app's scope.",
-  "description": "The demo's own app: one promotion kind with its own scoped CSS, opened by a button. check:app-kinds opens it on a phone and a computer.",
+  "description": "A promotion kind that opens as the theme's bottom sheet, to check that an app's part is drawn in the app's scope.",
   "category": "content",
   "version": "1.0.0",
+  "morpheme": ">=0.20.0",
   "kinds": {
     "popups": {
       "label": "Kind example: sheet",

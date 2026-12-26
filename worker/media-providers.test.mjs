@@ -39,7 +39,13 @@ function database() {
 
 const env = () => ({ CONSENT: database(), MCP_VAULT_KEY: 'k'.repeat(43) });
 const call = (e, path, init, deps = {}) =>
-  handleMediaProviders(new Request(`https://site.test${path}`, init), e, { media, access: async () => may, site: 'Site', ...deps });
+  handleMediaProviders(new Request(`https://site.test${path}`, init), e, {
+    media,
+    access: async () => may,
+    idOf: (folder) => folder,
+    site: 'Site',
+    ...deps,
+  });
 
 test('signed out and read-only people are refused', async () => {
   assert.equal((await call(env(), '/api/media-providers', {}, { access: async () => null })).status, 401);
