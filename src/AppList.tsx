@@ -482,7 +482,7 @@ function newAskRows(id: string, current: RepoFile[], next: AppFile[]) {
   const asks = newAsks(appJsonIn(current, appFolder(id)), wanted);
   if (!asks) return null;
   const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
-  return needRows(needsOf([], asks.csp, false, asks as AppManifest), connects, wanted.permissions);
+  return needRows(needsOf([], false, asks as AppManifest), connects, wanted.permissions);
 }
 
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
