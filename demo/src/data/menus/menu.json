@@ -25,7 +25,30 @@
               "@id": "tisun",
               "about": {
                 "@id": "rzou2"
-              }
+              },
+              "hasPart": [
+                {
+                  "@type": "SiteNavigationElement",
+                  "@id": "k3w8e",
+                  "about": {
+                    "@id": "hvv15"
+                  }
+                },
+                {
+                  "@type": "SiteNavigationElement",
+                  "@id": "p7d2n",
+                  "name": "More",
+                  "hasPart": [
+                    {
+                      "@type": "SiteNavigationElement",
+                      "@id": "v5c9r",
+                      "about": {
+                        "@id": "orhfy"
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "@type": "SiteNavigationElement",
@@ -62,6 +85,26 @@
           "about": {
             "@id": "esigm"
           }
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "z8h4t",
+          "name": "Resources",
+          "hasPart": [
+            {
+              "@type": "SiteNavigationElement",
+              "@id": "b2x6q",
+              "name": "Blog",
+              "url": "/blog/"
+            },
+            {
+              "@type": "SiteNavigationElement",
+              "@id": "j9m1s",
+              "about": {
+                "@id": "esigm"
+              }
+            }
+          ]
         }
       ],
       "creativeWorkStatus": "Published"

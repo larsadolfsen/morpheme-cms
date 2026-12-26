@@ -7,7 +7,24 @@ import IconButton from '@theme/ui/IconButton';
 import { anchorOf, Menu, MenuItem } from '@theme/ui/Menu';
 import { Tab, Tabs } from '@theme/ui/Tabs';
 
+type Page = MenuTabsView['tabs'][number];
+
 const newTabProps = (newTab: boolean) => (newTab ? { target: '_blank', rel: 'noopener' } : {});
+
+const items = (pages: Page[]) =>
+  pages.map(({ href, text, selected, newTab, pages: below }, i) => (
+    <MenuItem
+      key={i}
+      href={href}
+      selected={selected}
+      trailingIcon={newTab ? 'open_in_new' : undefined}
+      submenu={below.length ? items(below) : undefined}
+      submenuLabel={siteT.theme.subpagesOf(text)}
+      {...newTabProps(newTab)}
+    >
+      {text}
+    </MenuItem>
+  ));
 
 export default function MenuTabs({ view: { name, dropDownsFrom, tabs } }: { view: MenuTabsView }) {
   const id = useId();
@@ -21,45 +38,32 @@ export default function MenuTabs({ view: { name, dropDownsFrom, tabs } }: { view
       <Tabs kind="primary">
         {tabs.map(({ href, text, selected, newTab, pages }, i) => {
           const list = `${id}-${i}`;
+          const opener = { popoverTarget: list, style: { anchorName: anchorOf(list) } as CSSProperties };
           return (
             <Tab
               key={i}
               href={href}
               selected={selected}
-              {...newTabProps(newTab)}
+              {...(href === undefined ? opener : newTabProps(newTab))}
               after={
                 pages.length > 0 && (
                   <>
-                    <IconButton
-                      icon="keyboard_arrow_down"
-                      label={siteT.theme.subpagesOf(text)}
-                      popoverTarget={list}
-                      style={{ anchorName: anchorOf(list) } as CSSProperties}
-                    />
+                    {href !== undefined && <IconButton icon="keyboard_arrow_down" label={siteT.theme.subpagesOf(text)} {...opener} />}
                     <Menu
                       id={list}
                       popover="auto"
                       className="mo-dropdown-menu__menu"
                       style={{ positionAnchor: anchorOf(list) } as CSSProperties}
                     >
-                      {pages.map((page, at) => (
-                        <MenuItem
-                          key={at}
-                          href={page.href}
-                          selected={page.selected}
-                          trailingIcon={page.newTab ? 'open_in_new' : undefined}
-                          {...newTabProps(page.newTab)}
-                        >
-                          {page.text}
-                        </MenuItem>
-                      ))}
+                      {items(pages)}
                     </Menu>
                   </>
                 )
               }
             >
               {text}
-              {newTab && <Svg name="open_in_new" size={20} />}
+              {href === undefined && <Svg name="keyboard_arrow_down" size={20} />}
+              {href !== undefined && newTab && <Svg name="open_in_new" size={20} />}
             </Tab>
           );
         })}
