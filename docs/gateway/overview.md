@@ -29,7 +29,7 @@ The gateway checks that the app declared `api.example-crm.com`, adds the app's `
 - Permissions, secrets, logging, and rate limits are enforced in one place
 - It also brings calls from outside, events, timed tasks, and form messages to an app, and applies an app's block and limit rules. An app calls `gateway.tasks.*` for tasks and `gateway.rules.*` for rules
 - Each contract always returns a fixed shape, so the CMS always gets what it needs
-- The gateway has two storage providers of its own, the database and GitHub, because the CMS needs one to work. Every other provider is an app that fills in a contract. See [Write a provider](providers.md)
+- You choose the site's database and file storage when you install the site, and both are built into Morpheme. Every other provider, like an email service, is an app that fills in a contract. See [Providers](#providers)
 - Runs in each site's own deployment, on any host. Morpheme runs only the Appstore
 
 ## One gateway, many contracts
@@ -38,8 +38,8 @@ A contract is the set of operations one kind of outside source must answer, and 
 
 | Contract | Calls | Filled in by | Details |
 | :--- | :--- | :--- | :--- |
-| Storage | `get`, `list`, `urls`, `save`, `publish`, `unpublish`, `archive`, `restore`, `delete`, `history`, `usage` | The gateway's own database and GitHub providers, or a storage provider app, for another database | [Storage contract](storage.md) |
-| Media | `upload`, and `put`, `delete`, `list`, `address`, `transform` for the provider | A media provider app, for files | [Media providers](media.md#media-providers) |
+| Storage | `get`, `list`, `urls`, `save`, `publish`, `unpublish`, `archive`, `restore`, `delete`, `history`, `usage` | The [storage provider](storage-providers.md#storage-providers) you choose when you install the site: a database, or GitHub | [Storage contract](storage.md) |
+| Media | `upload`, and `put`, `delete`, `list`, `address`, `transform` for the provider | The file storage you choose when you install the site | [Media providers](media.md#media-providers) |
 | Auth | `start`, `finish`, `signOut` | A sign-in app, for a provider that checks who a person is | [The auth contract](auth.md#the-auth-contract) |
 | Backup | `list`, `create`, `restore` | The host's app for its own restore points, and a destination app for each place exports go | [The backup contract](backup.md#the-backup-contract) |
 | Deploy | `preview`, `publish`, `discard`, `update` | A host app, for where the site's code runs | [The deploy contract](deploy.md#the-deploy-contract) |
@@ -70,19 +70,24 @@ Every operation returns what its table says, and nothing else. When something go
 
 The CMS, the editor, and every app handle these four and nothing provider-specific, so replacing a provider changes no code that calls the gateway.
 
-## Providers are apps
+## Providers
 
-Apart from the gateway's own database and GitHub storage providers, Morpheme keeps no code for any provider. Where a contract needs one, a developer writes an app that fills it in, and a person installs it from the Appstore, like any app. Most providers need no code: they declare the service's hosts, how the admin connects, and one request for each operation, and the gateway makes the requests. See [A backup destination](backup.md#a-backup-destination), [A storage provider](storage-providers.md#a-storage-provider), [An email sender](email.md#an-email-sender), and [Media providers](media.md#media-providers).
+A provider is the place or service behind a contract. There are two kinds:
 
-- **Adding one never changes the rest:** a new database, sign-in option, host, or backup destination is a new app that fills in the same contract
-- **Choosing:** the site's `src/site/config.ts` names the app that fills each contract, like `storage: { content: 'my-database-app' }`. The choice is in code, because the site reads it before the database exists
-- **Any host:** the contracts say nothing about a host. A site runs on Cloudflare, a server, Firebase, Azure, or AWS by installing the apps that fill in its contracts there
+- **The database and the file storage:** where the site's content and files are kept. They're built into Morpheme and aren't apps, because the site needs them before it can have an app. You choose them when you install the site. See [Storage providers](storage-providers.md) and [Media contract](media.md)
+- **Everything else:** sign-in, email, the host, and backup destinations. Each is an app that a developer writes and a person installs from the Appstore, and Morpheme keeps no code for any of them. Email and backup apps need no code: they declare the service's hosts, how the admin connects, and one request for each operation, and the gateway makes the requests. See [Write a provider](providers.md)
+
+What both kinds share:
+
+- **Adding one never changes the rest:** a new sign-in option, host, or backup destination is a new app that fills in the same contract
+- **Choosing:** the site's `src/site/config.ts` names the database and the file storage, like `storage: { content: 'd1', media: 'r2' }`. The choice is in code, because the site reads it before the database exists
+- **Any host:** the contracts say nothing about a host. A site runs on Cloudflare, a server, Firebase, Azure, or AWS by choosing a database and a file storage that work there, and installing the apps that fill in the other contracts
 
 ## Why one gateway
 
 - **One place to check:** with seven doors, seven places could forget a permission, leak a secret, or skip the log. With one, an audit reads one piece of code
 - **No direct calls:** the pattern is an egress gateway, a single point that all outgoing traffic passes through, which makes the rules above possible
-- **The CMS depends on a contract, never on a provider:** each contract is a port in the hexagonal sense. The CMS asks for what it needs, and whichever app fills the contract answers in the contract's shape
+- **The CMS depends on a contract, never on a provider:** each contract is a port in the hexagonal sense. The CMS asks for what it needs, and whichever provider fills the contract answers in the contract's shape
 - **One API to learn:** a developer and an AI read one list of names, `gateway.<contract>.<operation>`, and every provider works the same way
 
 ## Read more
