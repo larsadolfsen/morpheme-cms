@@ -84,7 +84,7 @@ The editor's main menu:
 
 A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/preinstalled/redirects.md) and [Link checker](../../../docs/apps/preinstalled/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
-An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same.
+An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same. The page of an app that isn't installed ends with **Install**, at the trailing edge. An archived app with saved keys or sign-ins has the text button **Delete keys** before it, which asks to confirm.
 
 ## Window sizes
 

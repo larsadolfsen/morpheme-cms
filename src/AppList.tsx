@@ -56,6 +56,7 @@ import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
 import AppEnabledSwitch from './AppEnabledSwitch';
 import { INFO_KEY } from '../lib/appRoute.mjs';
+import { useAppKeys } from './editor/hooks/useAppKeys';
 import { busyFor } from './editor/data/save/busyAction.mjs';
 import { ListItem } from '@theme/ui/List';
 
@@ -162,7 +163,8 @@ export function kindsOf(app: SiteApp) {
   });
 }
 
-const statusOf = (installed: boolean) => (installed ? t.apps.installed : t.apps.notInstalled);
+const awayStatus = (keys: boolean, identifier: string | undefined, files: RepoFile[]) =>
+  keys || (identifier && files.some((f) => f.path === settingsFile(identifier))) ? t.apps.archived : t.apps.notInstalled;
 
 const liveStatus = (off: boolean, update: boolean) => (off ? t.apps.deactivated : update ? t.apps.updateFound : undefined);
 
@@ -778,6 +780,19 @@ function useStoreHosts(env: Env, app: ShownApp | undefined) {
   return connector === false ? [] : hosts;
 }
 
+function AwayActions({ keys, disabled, children }: { keys: ReturnType<typeof useAppKeys>; disabled: boolean; children: ReactNode }) {
+  return (
+    <div className="mo-editor-form-actions">
+      {keys.saved && (
+        <Button kind="text" disabled={disabled} busy={keys.busy} onClick={keys.remove}>
+          {t.apps.deleteKeys}
+        </Button>
+      )}
+      {children}
+    </div>
+  );
+}
+
 export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: RepoFile[] }) {
   const catalog = useCatalog(env);
   const { saving, busy, install, uninstall } = useStoreActions(env, files);
@@ -785,6 +800,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
   const hosts = useStoreHosts(env, app);
+  const keys = useAppKeys(pending ? undefined : id, app?.label ?? id);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
   const kinds = app?.adds.kinds ?? [];
@@ -798,17 +814,10 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             icon={storeIcon(app.icon)}
             label={app.label}
             publisher={app.publisher}
-            status={pending ? t.apps.pending : t.apps.notInstalled}
+            status={pending ? t.apps.pending : awayStatus(keys.saved, id, files)}
             version={app.version}
             hint={app.hint}
           />
-          {!pending && (
-            <div className="mo-editor-app-list-actions">
-              <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
-                {t.apps.install}
-              </Button>
-            </div>
-          )}
           <AppInfoTab
             images={images}
             description={app.description}
@@ -829,6 +838,13 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
               </Group>
             ))}
           </AppInfoTab>
+          {!pending && (
+            <AwayActions keys={keys} disabled={saving}>
+              <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+                {t.apps.install}
+              </Button>
+            </AwayActions>
+          )}
         </>
       )}
       {!app &&
@@ -918,6 +934,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   const off = on && appsState(files).off.includes(app.id);
   const uses = on ? usesOf(app, files) : [];
   const stuck = uses.length > 0;
+  const keys = useAppKeys(on ? undefined : app.identifier, app.label);
 
   async function install(yes: boolean) {
     if (!yes && stuck) return notify({ text: t.apps.stuck, error: true });
@@ -977,21 +994,15 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         iconSelected={on}
         label={app.label}
         publisher={app.publisher}
-        status={(on && liveStatus(off, !!update)) || statusOf(on)}
+        status={on ? (liveStatus(off, !!update) ?? t.apps.installed) : awayStatus(keys.saved, app.identifier, files)}
         version={versionOf(app) || app.version}
         hint={app.hint}
       />
-      {(!on || (update && app.store)) && (
+      {on && update && app.store && (
         <div className="mo-editor-app-list-actions">
-          {on ? (
-            <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update!, app.store!)}>
-              {t.apps.update(update!.version)}
-            </Button>
-          ) : (
-            <Button disabled={saving} busy={toggling === 'install' || store.busy(app.id, 'install')} onClick={() => install(true)}>
-              {t.apps.install}
-            </Button>
-          )}
+          <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
+            {t.apps.update(update.version)}
+          </Button>
         </div>
       )}
       {on && tab === 'settings' ? (
@@ -1034,6 +1045,13 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         >
           {!on && <AppAdds app={app} env={env} files={files} on={false} />}
         </AppInfoTab>
+      )}
+      {!on && (
+        <AwayActions keys={keys} disabled={saving}>
+          <Button disabled={saving} busy={toggling === 'install' || store.busy(app.id, 'install')} onClick={() => install(true)}>
+            {t.apps.install}
+          </Button>
+        </AwayActions>
       )}
     </div>
   );

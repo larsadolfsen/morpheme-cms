@@ -4,7 +4,7 @@ import { handleAppSecrets, secretsOf } from './app-secrets.js';
 import { d1 } from './fixtures/d1.mjs';
 import { handleMcpClient } from './mcp-client.js';
 import { handleMediaProviders } from './media-providers.js';
-import { forgetRemovedApps } from './removed-apps.js';
+import { forgetRemovedApps, handleAppKeys } from './removed-apps.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const START = Date.parse('2027-01-01T00:00:00Z');
@@ -86,4 +86,20 @@ test('an installed app that is off keeps its sign-in and media key, and one that
   assert.deepEqual(kept(e), [1, 1, 1]);
   await forgetRemovedApps(e, [CRM], { mcp: [], media: [] }, START);
   assert.deepEqual(kept(e), [1, 0, 0]);
+});
+
+test('a person who may save the site deletes all the saved keys and sign-ins of one app at once', async () => {
+  const e = await withCredentials();
+  const call = async (method, app, may = true) => {
+    const res = await handleAppKeys(new Request(`https://site.test/api/apps/${app}/keys`, { method }), e, async () => may);
+    return [res.status, (await res.json()).saved];
+  };
+  assert.deepEqual(await call('GET', CRM), [200, true]);
+  assert.deepEqual(await call('GET', MAIL), [200, false]);
+  assert.deepEqual(await call('GET', CRM, false), [403, undefined]);
+  assert.deepEqual(await call('DELETE', CRM, false), [403, undefined]);
+  await call('DELETE', MAIL);
+  assert.deepEqual(kept(e), [1, 1, 1]);
+  assert.deepEqual(await call('DELETE', CRM), [200, false]);
+  assert.deepEqual(kept(e), [0, 0, 0]);
 });

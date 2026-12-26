@@ -1,0 +1,6 @@
+{
+  "id": "delete-app-keys",
+  "kind": "line",
+  "mark": "feature",
+  "text": "Delete the saved keys and sign-ins of an archived app on the app's page"
+}
