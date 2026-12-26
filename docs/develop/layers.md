@@ -89,6 +89,7 @@ The button a block shows is the button component, and the dialog it opens is the
 | A component | Read tokens. Take its data from a block, and from its own app. Attach behaviors | Know a block, a theme, or another app. Place itself on a page |
 | A behavior | Act on the component that attaches it. Take its look from Material 3's states | Draw anything of its own. Know a block |
 | A block | Arrange components. Set tokens on its own class. Name the layouts it may go on | Have a script. Make its own button, field, dialog, or table. Copy or change the inside of a component. Import another block. Set a token on `:root`, `html`, or `body`. Hard-code a design value |
+| An editor screen | Place blocks in a layout, and fill them with data | Have CSS or a class of its own. Set the space between its parts |
 | Placement | Put any block where its layouts allow, and save the result as a template | Place a component that no block wraps |
 
 The build and its checks enforce the block's side of this. They scope a block's CSS to the block, and refuse hard-coded design values, a rule on `:root`, `html`, or `body`, a script, a control of the block's own, a rule on the inside of a component, and an import of another block. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block).
@@ -119,6 +120,10 @@ The frame isn't a block. A theme can arrange its areas differently at each break
 ## Screens in the editor
 
 An editor screen is built the same way as a site's page: a layout, and blocks in it. No screen picks and chooses components by hand, and no screen is left out.
+
+- **No CSS on a screen:** a screen has no CSS and no class of its own. The look comes from its components, and the space between the parts comes from the layout
+- **When something is missing:** use a component or a token that exists, then add what's missing to a component, and make a new component last
+- **The build checks it:** it fails when a screen names a class or a style of its own
 
 | Part | What it is |
 | :--- | :--- |
