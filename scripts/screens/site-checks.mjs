@@ -211,6 +211,14 @@ async function checkFooterTargets(width, touch) {
   await page.close();
 }
 
+async function checkTabsLandmark() {
+  const page = await browser.newPage();
+  await page.goto(new URL('/blocks/tabs/', site).href, { waitUntil: 'domcontentloaded' });
+  const open = page.locator('main').getByRole('navigation').locator('a.mo-tabs__tab[aria-current="page"]');
+  if (!(await open.count())) problems.push('tabs block: the open page is not marked inside a navigation landmark');
+  await page.close();
+}
+
 async function checkMenuDrawerWidth(width) {
   const label = `${width}px menu drawer`;
   const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -389,6 +397,7 @@ export function register(unit) {
     [1700, 'extraLarge'],
   ])
     unit(`checkHeaderBreakpoints ${width}`, () => checkHeaderBreakpoints(width, 800, from));
+  unit('checkTabsLandmark', () => checkTabsLandmark());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));
