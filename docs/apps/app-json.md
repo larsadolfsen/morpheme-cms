@@ -51,6 +51,7 @@ An app with any of these reaches outside the site, so it's a [connector](permiss
 | :--- | :--- |
 | `hosts` | Every host its server code may call through [`gateway.api.fetch`](../gateway/api.md#the-api-contract). A call to any other host returns `denied` |
 | `csp` | The hosts a visitor's browser needs, listed by what each is for. See [Hosts for the browser](#hosts-for-the-browser) |
+| `mcp` | The service's MCP server, how the site owner connects to it, and the tools the app may call. See [An MCP server](#an-mcp-server) |
 | `receives` | The calls it takes from outside, and how each sender proves who it is. See [Calls in](../gateway/incoming.md#calls-in) |
 
 #### Hosts for the browser
@@ -74,6 +75,28 @@ List only the names your app needs. For example, an app that shows a Calendly bo
     "script": ["https://assets.calendly.com"],
     "style": ["https://assets.calendly.com"],
     "frame": ["https://calendly.com"]
+  }
+}
+```
+
+#### An MCP server
+
+An MCP server is how a service lets other software use it, through a list of named tools. When a service has one, your app can call its tools with [`mcp.call`](../gateway/incoming.md#what-the-code-gets). `mcp` has three parts, and all are required:
+
+| Part | Value |
+| :--- | :--- |
+| `server` | The server's address, which starts with `https://` |
+| `auth` | How the site owner connects, on the app's page in the editor. `oauth`: they sign in at the service. `token`: they paste a token from the service, and `settings` needs a field named `token` with `secret: true`. `none`: the server needs no sign-in |
+| `tools` | The names of the tools the app may call, at least one. A call to any other tool is refused |
+
+For example, a Calendly app that gets a list of the site owner's event types:
+
+```json
+{
+  "mcp": {
+    "server": "https://mcp.calendly.com",
+    "auth": "oauth",
+    "tools": ["event_types-list_event_types"]
   }
 }
 ```

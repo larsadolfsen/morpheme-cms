@@ -28,20 +28,21 @@ A contract is a fixed set of operations for one job. The [gateway](overview.md) 
 
 ### Operations
 
-The storage and media contracts have twelve operations between them: eleven of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media contracts have thirteen operations between them: twelve of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
-| `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
+| `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing. For a visitor, the address of an unpublished page returns the page its [visitors are sent to](../data/status-and-history.md#redirect) |
 | `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
 | `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at, and for a [change set](../data/status-and-history.md#change-sets), its `changeSet` | The saved documents, or a conflict that names the documents someone else saved in between |
 | `publish` | An `@id`, or a change set's, which publishes every document in it | The published document and its blocks, with each media record they use that was never published, after [`gateway.deploy.update`](deploy.md#the-deploy-contract) answers. Publishing a layout or a template changes every page that uses it |
-| `unpublish` | The `@id` of a published page, post, or item with a page | The document, a draft again: `published` is emptied, and `data` keeps the latest draft. The site stops showing it, after `gateway.deploy.update` answers. Its blocks and revisions stay, the version that was live included |
+| `unpublish` | The `@id` of a published page, post, or item with a page, and `redirect`, the `@id` of the live page its [visitors are sent to](../data/status-and-history.md#redirect), if any | The document, a draft again: `published` is emptied, and `data` keeps the latest draft. The site stops showing it, after `gateway.deploy.update` answers. Its blocks and revisions stay, the version that was live included |
 | `archive` | An `@id` | Done. Its blocks are archived with it, and the uses of it are marked. The CMS checks the links first, as [Archive and delete](../data/archive-and-delete.md) says. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
-| `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
-| `urls` | Nothing, from a visitor or an account | The address of every page and post, drafts and archived ones included, with its old addresses, and no content. A page or post from a file at one of these addresses isn't shown |
+| `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, its publish history, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
+| `urls` | Nothing, from a visitor or an account | The address of every page and post, drafts and archived ones included, with its old addresses and the ones that [redirect](../data/status-and-history.md#redirect), and no content. A page or post from a file at one of these addresses isn't shown |
 | `history` | An `@id` | Its revisions, newest first |
+| `publications` | An `@id` | Its [publish history](../data/status-and-history.md#publish-history), newest first: `id`, `operation`, `startTime`, and `agent` for each |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 
