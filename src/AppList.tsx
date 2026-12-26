@@ -73,20 +73,20 @@ export function settingsHome(app: SiteApp): { route: string; label: string } | u
 }
 
 export function settingsRoute(app: SiteApp): string | null {
-  if (!app.settings) return null;
+  if (!app.settings || !app.identifier) return null;
   const home = settingsHome(app);
   return home && formFields(app.settings.fields).length ? `${home.route}/${app.id}` : `apps/${app.id}`;
 }
 
 export function appSettingsPart(app: SiteApp): Part | null {
   const fields = formFields(app.settings?.fields);
-  if (!app.settings || !fields.length) return null;
+  if (!app.settings || !app.identifier || !fields.length) return null;
   const home = settingsHome(app);
   return {
     id: app.id,
     label: app.label,
     icon: app.icon,
-    file: settingsFile(app.id),
+    file: settingsFile(app.identifier),
     fields,
     defaults: app.settings.values,
     commit: siteT.apps.settingsOf(asWritten(app).label),

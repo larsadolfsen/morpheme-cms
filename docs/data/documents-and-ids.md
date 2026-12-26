@@ -62,7 +62,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 - **Indexes:** on `type`, `status`, `date_published`, and `url`, the columns that lists, scheduling, and redirects filter by
 - **Fields inside the JSON:** a field like a tag gets its own index only when a site's lists are measured as slow
 - **Drafts:** a page that was never published has the `status` `Draft` and an empty `published`, so no visitor sees it. When you edit a live page, the draft changes in `data`, and the live version stays in `published`
-- **Scheduled:** a public read, one that gets only what a visitor may see, asks for a `date_published` up to now. A task on the site runs every few minutes, and hands the pages whose time has just come to [`gateway.deploy.update`](../gateway/deploy.md#the-deploy-contract)
+- **Scheduled:** a public read, one that gets only what a visitor may see, asks for a `date_published` up to now. A task on the site runs each minute, and hands the pages whose time has just come to [`gateway.deploy.update`](../gateway/deploy.md#the-deploy-contract)
 
 ## Read more
 

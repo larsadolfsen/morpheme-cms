@@ -31,7 +31,7 @@ import { setRowLists } from '../../../standard/rows/lists';
 import { inSiteLanguage, siteT, siteText, t, translatingSite } from '../../../i18n';
 import { byText, type Block, type Collection, type DataFile, type Edit, type Field, type OwnedList, type Part } from '../../../schema';
 import type { SharedTexts } from '../../../shared';
-import { blockNameOf } from '../../../../lib/appId.mjs';
+import { blockNameOf, identifierOf } from '../../../../lib/appId.mjs';
 import { appFolder, needsOf, SCREENSHOTS, shotFiles } from '../../../store';
 
 const written = new WeakMap<object, object>();
@@ -234,6 +234,7 @@ export const writtenApps: SiteApp[] = [...fromManifests, ...fromIndexes]
       ...definition,
       ...(definition.kinds ? { kinds: scopedKinds(id, definition.kinds) } : {}),
       id,
+      identifier: identifierOf(id, manifest),
       blocks: appBlockPaths.filter((p) => appIdOf(p) === id).map(blockNameOf),
       needs: needsOf(
         appFolders[id]?.files ?? [],

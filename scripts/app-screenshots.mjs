@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { aliases, ssr, themePlugin } from '@morphemecms/cms/site/theme.mjs';
+import { identifierOf } from '@morphemecms/cms/lib/appId.mjs';
+import { readManifest } from '@morphemecms/cms/lib/appManifest.mjs';
 import { appFoldersPlugin } from '@morphemecms/cms/lib/apps.mjs';
 import { appSelf } from '@morphemecms/cms/site/appSelf.mjs';
 import { appCss } from '@morphemecms/cms/site/appCss.mjs';
@@ -29,6 +31,7 @@ const vite = await createServer({
   ssr,
   server: { middlewareMode: true, hmr: false, ws: false },
 });
+const identifier = (id) => identifierOf(id, readManifest(join(APPS, id)).manifest);
 const shots = {};
 const settings = {};
 let blue;
@@ -105,7 +108,7 @@ try {
   const installed = readdirSync(APPS).sort();
   await openEditor(editor, site, {
     'src/data/apps.json': `${JSON.stringify({ installed }, null, 2)}\n`,
-    ...Object.fromEntries(Object.entries(settings).map(([id, values]) => [`src/data/apps/${id}.json`, JSON.stringify(values)])),
+    ...Object.fromEntries(Object.entries(settings).map(([id, values]) => [`src/data/apps/${identifier(id)}.json`, JSON.stringify(values)])),
   });
   await editor.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
   const go = async (hash) => {
