@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass } from './ui';
 import type { TabChoice } from './editor/components/TabChoice';
@@ -6,21 +6,26 @@ import Button from '@theme/ui/Button';
 import { pagesWith } from './BlockSettings';
 import { ConflictError, type Change, type RepoFile, inCookieList } from './editor/data/save/github';
 import { cookieChanges } from './editor/data/lists/cookieList';
+import { cookiesInFiles } from '../lib/appCookies.mjs';
 import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, savedSettings, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
+import type { AppManifest } from '../lib/appManifest.mjs';
+import { newAsks } from '../lib/newAsks.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
-import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
+import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers, withSaved } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
-import { filterByRole, mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
-import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
+import { mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
+import { AnyIcon, Glyph, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
   appFolder,
+  appJsonIn,
   breaking,
   changedFiles,
+  needsOf,
   notesSince,
   recordIn,
   themeChanges,
@@ -29,7 +34,6 @@ import {
   newer,
   STORE_ROUTE,
   type AppCategory,
-  type AppCookie,
   type AppNeeds,
   type ShownApp,
   type StoreAdd,
@@ -50,7 +54,9 @@ import { StoreSearchRow, useStateFilter } from './StoreSearchRow';
 import { sortChoice, useSort } from './editor/data/store/storeSort';
 import { told } from './editor/data/notifications/notificationData';
 import { kindAndName } from './editor/data/save/deploy';
-import AppInfoTab from './AppInfoTab';
+import AppInfoTab, { needRows } from './AppInfoTab';
+import { usePane } from './PaneHost';
+import { useAtLeast } from './editor/hooks/useAtLeast';
 import AppAdds from './AppAdds';
 import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
@@ -58,6 +64,7 @@ import AppEnabledSwitch from './AppEnabledSwitch';
 import { INFO_KEY } from '../lib/appRoute.mjs';
 import { useAppKeys } from './editor/hooks/useAppKeys';
 import { busyFor } from './editor/data/save/busyAction.mjs';
+import Card from '@theme/ui/Card';
 import { ListItem } from '@theme/ui/List';
 
 export const appHref = (app: SiteApp) => `#apps/${app.id}`;
@@ -213,7 +220,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
         label: a.label,
         publisher: a.publisher,
         hint: a.hint,
-        role: roleOf(store.find((x) => x.id === a.id) ?? {}) ?? 'plugin',
+        role: a.role,
         icon: <a.icon />,
         status: liveStatus(off.includes(a.id), !!updateOf(a, catalog)) ?? '',
       })),
@@ -226,15 +233,15 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
           label: found?.label ?? id,
           publisher: found?.publisher ?? '',
           hint: found?.hint ?? '',
-          role: roleOf(found ?? {}) ?? 'plugin',
+          role: found?.role,
           icon: storeIcon(found?.icon),
           status: t.apps.pending,
         };
       }),
   ];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = rows
-    .filter((a) => !role || a.role === role)
+  const listed = rows.filter((a) => !role || (a.role ?? 'plugin') === role);
+  const shown = listed
     .filter((a) => words.every((w) => `${a.label} ${a.publisher} ${a.hint}`.toLowerCase().includes(w)))
     .sort((a, b) => (sort === 'za' ? -1 : 1) * byText(a.label, b.label));
   const groups = headed(shown, (a) => letterOf(a.label));
@@ -258,14 +265,14 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
                 href={`#apps/${a.id}`}
                 leadingIcon={a.icon}
                 headline={a.label}
-                supporting={[a.publisher, t.apps.roles[a.role]].filter(Boolean).join(' · ')}
+                supporting={[a.publisher, a.role && t.apps.roles[a.role]].filter(Boolean).join(' · ')}
                 trailingSupporting={a.status}
                 trailingIcon="keyboard_arrow_right"
               />
             ))}
           </Group>
         ))
-      ) : !role || rows.some((a) => a.role === role) ? (
+      ) : !role || listed.length ? (
         <EmptyNote>{t.common.noMatch}</EmptyNote>
       ) : (
         <EmptyNote>{t.apps.noneInstalled(title)}</EmptyNote>
@@ -288,24 +295,24 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
         hint: a.hint,
         publisher: a.publisher,
         category: categoryOf(a.category).category,
-        role: undefined,
-        needs: undefined,
+        role: a.role ?? 'plugin',
+        needs: a.needs,
         words: [a.label, a.hint, a.publisher, ...(a.keywords ?? [])].join(' ').toLowerCase(),
         glyph: <a.icon />,
       })),
   ];
 }
 
-function connectsOf(app: { role?: unknown; category?: unknown; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
-  if (!('needs' in app) || !app.needs) return null;
-  if (roleOf(app) !== 'connector') return { connector: false, service: '', name: '' };
+function connectsOf(app: { role?: Role; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
+  if (!app.needs || !app.role) return null;
+  if (app.role !== 'connector') return { connector: false, service: '', name: '' };
   return { connector: true, service: serviceOf(app), name: namedService(app), mcp: mcpOf(app.mcp) };
 }
 
 const developerHref = (name: string) => `#${DEVELOPER_ROUTE}/${slugify(name)}`;
 
 function AppRow({ app, installed, off }: { app: ReturnType<typeof allApps>[number]; installed: boolean; off: boolean }) {
-  const service = roleOf(app) === 'connector' ? serviceOf(app) : '';
+  const service = app.role === 'connector' ? serviceOf(app) : '';
   const connects = service ? t.apps.connectsTo(service) : '';
   return (
     <ListItem
@@ -412,7 +419,8 @@ function StoreScreen({
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const order = (a: string, b: string) => (sort === 'za' ? -1 : 1) * byText(a, b);
   const appGroups = headed(
-    filterByRole(allApps(catalog), role)
+    allApps(catalog)
+      .filter((a) => a.role === role)
       .filter((a) => words.every((w) => a.words.includes(w)))
       .filter((a) => !category || a.category === category)
       .filter((a) => !stateFilter.state || installed.includes(a.id) === (stateFilter.state === 'installed'))
@@ -457,14 +465,17 @@ function StoreScreen({
 
 const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: app.version, files: app.files });
 
-function cookiesIn(files: { path: string; content: string | Uint8Array }[]): AppCookie[] {
-  const file = files.find((f) => f.path === 'cookies.json');
-  try {
-    const list = file && JSON.parse(typeof file.content === 'string' ? file.content : new TextDecoder().decode(file.content));
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
+type AppFile = { path: string; content: string | Uint8Array };
+
+function newAskRows(id: string, current: RepoFile[], next: AppFile[], all: { path: string }[] = next) {
+  const content = next.find((f) => f.path === 'app.json')?.content ?? 'null';
+  const wanted = JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content)) ?? {};
+  const root = appFolder(id);
+  const had = current.map(({ path }) => path.slice(root.length + 1));
+  const asks = newAsks({ ...appJsonIn(current, root), files: had }, { ...wanted, files: all.map(({ path }) => path) });
+  if (!asks) return null;
+  const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
+  return needRows(needsOf(asks.files ?? [], false, asks as AppManifest), connects, wanted.permissions);
 }
 
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
@@ -474,6 +485,7 @@ async function saveApp(env: Env, message: string, change: string, changes: Chang
   const removed = site.filter((c) => c.content === null).map((c) => c.path);
   const [first, ...more] = saved.length ? saved : apps ? [apps] : [];
   if (first) env.onSaved(first, { files: more, removed });
+  return { saved, removed };
 }
 
 let autoUpdated = false;
@@ -484,6 +496,10 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
   const installed = installedApps(files);
   const file = files.find((f) => f.path === config.apps.installed);
   const catalog = await env.store.catalog().catch(() => [] as ShownApp[]);
+  let state = files;
+  const waits = ({ id, version }: ShownApp, text: string) => {
+    if (!told('updates', `${id}@${version}`)) env.notify({ text, edit: { text: t.apps.whatsNew, to: `apps/${id}` }, kind: 'updates' });
+  };
   for (const app of apps.filter((a) => a.store && installed.includes(a.id))) {
     const next = catalog.find((a) => a.id === app.id);
     if (!next || !newer(next.version, versionOf(app))) continue;
@@ -492,19 +508,20 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
       const record = recordIn(current, appFolder(app.id)) ?? app.store!;
       if (!newer(next.version, record.version)) continue;
       if (breaking(next.version, record.version)) {
-        if (!told('updates', `${app.id}@${next.version}`))
-          env.notify({
-            text: t.apps.breakingFound(next.label, next.version),
-            edit: { text: t.apps.whatsNew, to: `apps/${app.id}` },
-            kind: 'updates',
-          });
+        waits(next, t.apps.breakingFound(next.label, next.version));
         continue;
       }
       if (changedFiles(app.id, record, current).length) continue;
+      const appJson = await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') });
+      if (newAskRows(app.id, current, appJson, next.files)) {
+        waits(next, t.apps.asksFound(next.label, next.version));
+        continue;
+      }
       const wanted = { files: await env.store.files(next), record: recordOf(next) };
-      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesIn(wanted.files), files)];
+      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), state)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
-      await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      const { saved, removed } = await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      state = withSaved(state, saved, removed);
       updated.set(app.id, next.version);
       env.notify({
         text: t.apps.autoUpdated(next.label, next.version),
@@ -550,7 +567,7 @@ export async function commitBuildInstalls(env: Env, files: RepoFile[]) {
                 wanted,
                 state.find((f) => f.path === config.apps.installed),
               ),
-              ...cookieChanges(install.id, cookiesIn(wanted.files), state),
+              ...cookieChanges(install.id, cookiesInFiles(wanted.files), state),
             ];
       all.push(...changes);
       state = applyChanges(state, changes);
@@ -605,21 +622,21 @@ function useStoreActions(env: Env, files: RepoFile[]) {
     action: StoreAction,
     text: { busy: string; done: string; commit: string; change: string; kind?: 'saved' | 'updates' },
     next: () => Promise<Parameters<typeof appChanges>[2]>,
-    go: (current: RepoFile[]) => Promise<boolean> = async () => true,
+    go: (current: RepoFile[], wanted: AppFile[]) => Promise<boolean> = async () => true,
     rivals: string[] = [],
   ): Promise<boolean> {
     setRunning({ id, action, asking: false });
     env.notify({ text: text.busy });
     try {
       const [current, wanted] = await Promise.all([env.folder(appFolder(id)), next()]);
-      if (!(await go(current))) {
+      if (!(await go(current, wanted?.files ?? []))) {
         env.notify(null);
         return false;
       }
       setRunning({ id, action, asking: false });
       env.notify({ text: text.busy });
       const withRivals = file && rivals.length ? { ...file, text: appsFileText(withRivalsOff(readAppsFile(file.text), rivals)) } : file;
-      const cookies = cookieChanges(id, wanted ? cookiesIn(wanted.files) : null, files);
+      const cookies = cookieChanges(id, wanted ? cookiesInFiles(wanted.files) : null, files);
       await saveApp(env, text.commit, text.change, [...appChanges(id, current, wanted, withRivals), ...cookies], file);
       env.notify({ text: text.done, kind: text.kind ?? 'saved' });
       return true;
@@ -663,7 +680,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
           kind: 'updates',
         },
         async () => ({ files: await env.store.files(app), record: recordOf(app) }),
-        async (current) => {
+        async (current, wanted) => {
           env.notify(null);
           setRunning({ id: app.id, action: 'update', asking: true });
           return askUpdate(
@@ -672,6 +689,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
             app.version,
             notesSince(app.releaseNotes, record.version, app.version),
             changedFiles(app.id, record, current),
+            newAskRows(app.id, current, wanted),
           );
         },
       );
@@ -699,14 +717,18 @@ export async function askUpdate(
   version: string,
   notes: { version: string; text: string }[],
   changed: string[],
+  asks: ReactNode[] | null = null,
 ) {
   const big = breaking(version, from);
-  if (!notes.length && !changed.length && !big) return true;
+  if (!notes.length && !changed.length && !big && !asks) return true;
   const answer = await choose({
     title: t.apps.askUpdate(name, version),
-    notes: notes.map((n) => ({ title: t.apps.version(n.version), text: n.text })),
-    text: [big && t.apps.breaking, changed.length && t.apps.overwrites].filter(Boolean).join(' '),
-    choices: [{ value: 'yes', label: t.apps.updateNow }],
+    notes: [
+      ...(asks ? [{ title: t.apps.newPermissions, rows: asks }] : []),
+      ...notes.map((n) => ({ title: t.apps.version(n.version), text: n.text })),
+    ],
+    text: [asks && t.apps.asksMore, big && t.apps.breaking, changed.length && t.apps.overwrites].filter(Boolean).join(' '),
+    choices: [{ value: 'yes', label: asks ? t.apps.allowAndUpdate : t.apps.updateNow }],
   });
   return !!answer;
 }
@@ -715,7 +737,6 @@ const newsOf = (notes: Record<string, string> | undefined, version: string) => n
 
 function AppHead({
   icon,
-  iconSelected,
   label,
   publisher,
   status,
@@ -723,7 +744,6 @@ function AppHead({
   hint,
 }: {
   icon?: IconRef;
-  iconSelected?: boolean;
   label: string;
   publisher: string;
   status: string;
@@ -731,17 +751,14 @@ function AppHead({
   hint: string;
 }) {
   return (
-    <div className="mo-editor-app-list-heading">
-      <ul className={segmentedListClass}>
-        <ListItem
-          leadingIcon={icon}
-          leadingIconSelected={iconSelected}
-          headline={label}
-          supporting={[t.apps.publisher(publisher), status, version && t.apps.version(version)].filter(Boolean).join(' · ')}
-          lines={3}
-        />
-      </ul>
-      <SupportingText medium>{hint}</SupportingText>
+    <div className="mo-grid mo-grid-2">
+      <Card
+        kind="outlined"
+        icon={icon && <Glyph icon={icon} size={24} />}
+        headline={label}
+        subhead={[t.apps.publisher(publisher), status, version && t.apps.version(version)].filter(Boolean).join(' · ')}
+        supporting={hint}
+      />
     </div>
   );
 }
@@ -787,6 +804,29 @@ function useStoreNeeds(env: Env, app: ShownApp | undefined) {
   return { ...read, ready: read?.failed === false, retry: () => setAttempt((n) => n + 1) };
 }
 
+function PageActions({ main, children }: { main?: ReactNode; children: ReactNode }) {
+  const headlineId = useId();
+  const beside = useAtLeast('large');
+  const stacked = (
+    <div className="mo-stack mo-row-start">
+      {main}
+      {children}
+    </div>
+  );
+  const pane = usePane(beside ? { headline: t.apps.actions, headlineId, permanent: true, children: stacked } : null);
+  return (
+    <>
+      {pane.portal}
+      {!beside && (
+        <div className="mo-row mo-row-wrap">
+          {children}
+          {main}
+        </div>
+      )}
+    </>
+  );
+}
+
 type AwayProps = {
   id: string;
   env: Env;
@@ -824,8 +864,10 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
     }
   }
 
+  const start = install?.(off);
+  if (!keys.saved && !data && !start) return null;
   return (
-    <div className="mo-editor-form-actions">
+    <PageActions main={start}>
       {keys.saved && (
         <Button kind="text" disabled={off} busy={keys.busy} onClick={keys.remove}>
           {t.apps.deleteKeys}
@@ -836,8 +878,7 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
           {t.apps.deleteData}
         </Button>
       )}
-      {install?.(off)}
-    </div>
+    </PageActions>
   );
 }
 
@@ -859,7 +900,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   return (
     <Screen title={app?.label ?? (pending ? id : t.apps.find)} wide back={pending ? backToApps : backToStore}>
       {app && (
-        <>
+        <div className="mo-stack">
           <AppHead
             icon={storeIcon(app.icon)}
             label={app.label}
@@ -873,7 +914,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
             needs={needs}
-            connects={connectsOf({ ...app, needs })}
+            connects={connectsOf({ ...app, role: roleOf({ needs }), needs })}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}
             consent={!!app.consent}
@@ -888,7 +929,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
               </Group>
             ))}
           </AppInfoTab>
-        </>
+        </div>
       )}
       {!app &&
         (catalog === null ? (
@@ -897,7 +938,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           <EmptyNote>{catalog === 'failed' ? t.apps.storeFailed : t.apps.notInStore}</EmptyNote>
         ))}
       {pending ? (
-        <div>
+        <PageActions>
           <Button
             kind="outlined"
             disabled={saving}
@@ -909,8 +950,8 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           >
             {t.apps.uninstall}
           </Button>
-          <SupportingText className="mo-editor-app-list-pending">{t.apps.pendingHint}</SupportingText>
-        </div>
+          <SupportingText>{t.apps.pendingHint}</SupportingText>
+        </PageActions>
       ) : (
         <AwayActions
           id={id}
@@ -1054,38 +1095,21 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   }
 
   return (
-    <div>
+    <div className="mo-stack">
       <AppHead
         icon={<app.icon />}
-        iconSelected={on}
         label={app.label}
         publisher={app.publisher}
         status={on ? (liveStatus(off, !!update) ?? t.apps.installed) : awayStatus(keys.saved, data)}
         version={versionOf(app) || app.version}
         hint={app.hint}
       />
-      {on && update && app.store && (
-        <div className="mo-editor-app-list-actions">
-          <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
-            {t.apps.update(update.version)}
-          </Button>
-        </div>
-      )}
       {on && tab === 'settings' ? (
-        <>
+        <div>
           <AppEnabledSwitch enabled={!off} busy={saving} onEnabled={turn} />
           {fields}
-          <AppSettingsTab
-            app={app}
-            env={env}
-            files={files}
-            busy={saving}
-            enabled={!off}
-            uninstalling={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
-            stuck={stuck}
-            onUninstall={() => install(false)}
-          />
-        </>
+          <AppSettingsTab app={app} env={env} files={files} enabled={!off} />
+        </div>
       ) : (
         <AppInfoTab
           id={app.id}
@@ -1093,7 +1117,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           description={app.description}
           news={app.store ? newsOf(inStore?.releaseNotes ?? app.releaseNotes, update?.version ?? versionOf(app)) : []}
           needs={app.needs}
-          connects={connectsOf(inStore ?? {})}
+          connects={connectsOf({ ...app, service: inStore?.service })}
           notifies={Object.values(app.notifications?.types ?? {}).map((label) => ({ label: siteText(label) }))}
           cookies={app.cookieList ?? []}
           consent={consentCategoriesOf(app.cookieList).length > 0}
@@ -1112,7 +1136,24 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           {!on && <AppAdds app={app} env={env} files={files} on={false} />}
         </AppInfoTab>
       )}
-      {!on && (
+      {on ? (
+        <PageActions>
+          {update && app.store && (
+            <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
+              {t.apps.update(update.version)}
+            </Button>
+          )}
+          <Button
+            kind="outlined"
+            disabled={saving || stuck}
+            busy={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
+            onClick={() => install(false)}
+          >
+            {t.apps.uninstall}
+          </Button>
+          <SupportingText>{stuck ? t.apps.stuck : t.apps.uninstallHint}</SupportingText>
+        </PageActions>
+      ) : (
         <AwayActions
           id={app.id}
           env={env}

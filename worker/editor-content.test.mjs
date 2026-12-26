@@ -4,16 +4,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import { workerModules } from '../scripts/worker-modules.mjs';
+import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { repository } from '../lib/storage/fixtures/repository.mjs';
+import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
 
+const png = new Uint8Array(
+  Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'),
+);
 const NEW = 'a'.repeat(40);
 const STALE = 'b'.repeat(40);
 const COMMIT = 'c'.repeat(40);
@@ -21,16 +26,19 @@ const writer = { kind: 'account', id: 'u5n2' };
 
 describe('/api/content', () => {
   let handleContent;
-  let publishDueContent;
+  let runPageTasks;
   let setUpContent;
   before(async () => {
-    [{ handleContent, publishDueContent, setUpContent }] = await workerModules('editor-content.js');
+    [{ handleContent, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
   });
 
   const site = async (published = []) => {
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
-    const gateway = gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) });
+    const gateway = {
+      ...gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) }),
+      schedule: gatewaySchedule(storage),
+    };
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-content-'));
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
@@ -44,6 +52,84 @@ describe('/api/content', () => {
       );
     return { gateway, ask };
   };
+
+  describe('upload', () => {
+    const bucket = () => {
+      const kept = new Map();
+      return {
+        kept,
+        async put(key, bytes, { onlyIf }) {
+          if (onlyIf.get('if-none-match') === '*' && kept.has(key)) return null;
+          kept.set(key, bytes);
+          return { key };
+        },
+        delete: async (key) => void kept.delete(key),
+      };
+    };
+    const upload = async ({ body = png, may = { push: true }, files, gateway, by = writer }) =>
+      handleContent(
+        new Request('https://site.test/api/content/upload?name=Harbor%20at%20Dawn.png', { method: 'POST', body }),
+        {},
+        {},
+        { mayEdit: async () => may, gateway, files, writer: by },
+      );
+
+    test('an uploaded file holds who was signed in', async () => {
+      const { gateway } = await site();
+      const answer = await upload({ gateway, files: mediaBucket(bucket()), may: { push: true, login: 'anna' }, by: null });
+      const { file } = await answer.json();
+      const { value } = await gateway.history(writer, file['@id']);
+      assert.deepEqual([...new Set(value.map((revision) => revision.savedBy))], ['anna']);
+    });
+
+    test('a file is kept in the file storage as it is, with the copy visitors get, and the answer is its media record', async () => {
+      const { gateway } = await site();
+      const held = bucket();
+      const answer = await upload({ gateway, files: mediaBucket(held) });
+      assert.equal(answer.status, 200);
+      const { file } = await answer.json();
+      assert.match(file.contentUrl, /^\/media\/\d{4}\/\d\d\/harbor-at-dawn-.+\.png$/);
+      assert.deepEqual([file['@type'], file.width, file.height], ['ImageObject', 1, 1]);
+      const path = file.contentUrl.slice('/media/'.length);
+      assert.deepEqual([...held.kept.keys()], [`originals/${path}`, path]);
+      assert.deepEqual(held.kept.get(`originals/${path}`), png);
+      assert.equal((await gateway.get(writer, { id: file['@id'] })).value.contentUrl, file.contentUrl);
+      assert.equal((await gateway.get({ kind: 'visitor' }, { id: file['@id'] })).value, null);
+    });
+
+    test('a person who may not edit, a wrong type, a file over 10 MB and a site without file storage keep nothing', async () => {
+      const { gateway } = await site();
+      const held = bucket();
+      const files = mediaBucket(held);
+      assert.equal((await upload({ gateway, files, may: null })).status, 401);
+      assert.equal((await upload({ gateway, files, may: { push: false } })).status, 403);
+      for (const [body, says] of [
+        ['<script>alert(1)</script>', /this type/],
+        [new Uint8Array(10 * 1024 * 1024 + 1), /10 MB/],
+      ]) {
+        const answer = await upload({ gateway, files, body });
+        assert.equal(answer.status, 422);
+        assert.match((await answer.json()).error, says);
+      }
+      const without = await upload({ gateway, files: null });
+      assert.equal(without.status, 422);
+      assert.match((await without.json()).error, /no file storage/);
+      const noDatabase = await upload({ gateway: null, files });
+      assert.equal(noDatabase.status, 422);
+      assert.match((await noDatabase.json()).error, /needs a database/);
+      assert.equal(held.kept.size, 0);
+    });
+
+    test('a new file never takes the place of one that is there', async () => {
+      const held = bucket();
+      const files = mediaBucket(held);
+      await files.put('2026/12/a.png', png);
+      await assert.rejects(files.put('2026/12/a.png', new Uint8Array(1)), /already/);
+      assert.equal(held.kept.get('2026/12/a.png'), png);
+      await files.delete('2026/12/a.png');
+      assert.equal(held.kept.size, 0);
+    });
+  });
 
   test('a saved menu waits until it is published, keeps only its own fields, refuses a script address, and stays while a block shows it', async () => {
     const { gateway, ask } = await site();
@@ -549,26 +635,53 @@ describe('/api/content', () => {
     assert.deepEqual(Object.keys(saved), ['src/content/pages/services/prices.md']);
   });
 
-  test('the history lists the revisions, and the scheduled run publishes what is due', async () => {
-    const { ask, gateway } = await site();
+  test('a save from the editor holds who was signed in, and still saves when GitHub does not say who', async (t) => {
+    const { gateway, ask } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const saveAs = async (token, text) => {
+      const [{ oid }] = (await (await ask('list', {})).json()).files;
+      const body = JSON.stringify({ changes: [{ path: file.path, content: file.text.replace('Hello', text), oid }] });
+      const request = new Request('https://site.test/api/content/save', {
+        method: 'POST',
+        body,
+        headers: { cookie: `editor_session=${token}` },
+      });
+      return (await handleContent(request, {}, {}, { gateway, router: null })).status;
+    };
+    t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+      if (!String(url).endsWith('/user')) return Response.json({ permissions: { pull: true, push: true } });
+      return headers.authorization === 'Bearer anna' ? Response.json({ id: 1, login: 'anna' }) : new Response('', { status: 500 });
+    });
+    assert.deepEqual([await saveAs('anna', 'Hi'), await saveAs('nobody', 'Hey')], [200, 200]);
+    const { revisions } = await (await ask('history', { path: file.path })).json();
+    assert.deepEqual(
+      revisions.slice(0, 2).map((revision) => revision.by),
+      ['editor', 'anna'],
+    );
+  });
+
+  test('the history lists the revisions', async () => {
+    const { ask } = await site();
     const [file] = (await (await ask('list', {})).json()).files;
     await ask('save', { changes: [{ path: file.path, content: file.text.replace('Hello', 'Hi'), oid: file.oid }] });
     const { revisions } = await (await ask('history', { path: file.path })).json();
     assert.ok(revisions.length >= 2);
     assert.match((await (await ask('history', { path: file.path, revision: revisions[0].id })).json()).text, /Hi/);
-    assert.deepEqual(await publishDueContent({}, gateway), []);
   });
 
-  test('a change the editor schedules on a live page goes live in the scheduled run', async () => {
-    const { ask, gateway } = await site();
-    const [file] = (await (await ask('list', {})).json()).files;
+  test('a change the editor schedules on a live page goes live in the run each minute', async () => {
+    const { env, db, ask } = filled();
+    const text = '---\ntitle: About\npath: /about/\n---\n\nHello\n';
+    await ask('save', { changes: [{ path: 'src/content/pages/about.md', content: text, oid: null }] });
+    const [file] = (await ask('get', { paths: ['src/content/pages/about.md'] })).files;
     const path = 'src/drafts/pages/about.md';
-    const content = file.text.replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00"').replace('Hello', 'New prices');
-    assert.equal((await ask('save', { changes: [{ path, content, oid: null }] })).status, 200);
-    const live = async () => (await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value.text;
-    assert.match(await live(), /Hello/);
-    assert.equal((await publishDueContent({}, gateway)).length, 1);
-    assert.match(await live(), /New prices/);
+    const content = file.text.replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00:00.000Z"').replace('Hello', 'New prices');
+    await ask('save', { changes: [{ path, content, oid: null }] });
+    const live = () => db.prepare("SELECT json_extract(published, '$.text') AS text FROM rows WHERE url = '/about/'").get().text;
+    assert.match(live(), /Hello/);
+    await runPageTasks(env);
+    assert.match(live(), /New prices/);
+    assert.equal(db.prepare('SELECT count(*) AS left FROM tasks').get().left, 0);
   });
 
   test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {

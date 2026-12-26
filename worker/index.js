@@ -24,6 +24,7 @@ import {
   appTasks,
   deleteOldFailures,
   retryPurges,
+  runPageTasks,
   runTasks,
   saveFailure,
   setUpContent,
@@ -32,6 +33,7 @@ import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
 import { callTool, forgetPending, handleMcpClient } from './mcp-client.js';
+import { handleMedia } from './media.js';
 import { handleMediaProviders } from './media-providers.js';
 import { handlePlan } from './plan-status.js';
 import { handleStatus } from './service-status.js';
@@ -214,7 +216,7 @@ export default {
     const target = oauth ? undefined : (redirectFor(url) ?? (await withSlash(url, request, env)));
     let response = target
       ? new Response(null, { status: 301, headers: { location: new URL(target, url.origin).href } })
-      : (oauth ?? (await env.ASSETS.fetch(request)));
+      : (oauth ?? (await handleMedia(request, env)) ?? (await env.ASSETS.fetch(request)));
     const location = !target && !oauth && response.status >= 300 && response.status < 400 && response.headers.get('location');
     const end = location && onwardOf(location, url);
     if (end && end !== location)
@@ -231,7 +233,10 @@ export default {
 
   async scheduled(controller, env, ctx) {
     if (controller.cron === EACH_MINUTE) {
-      const ready = setUpContent(env).catch((e) => console.error(`The database could not be set up: ${e.message}`));
+      const ready = setUpContent(env)
+        .catch((e) => console.error(`The database could not be set up: ${e.message}`))
+        .then(() => runPageTasks(env))
+        .catch((e) => console.error(`The pages whose time has come could not be read: ${e.message}`));
       return ctx.waitUntil(
         Promise.allSettled([
           waitForBuilds(env),
@@ -242,7 +247,7 @@ export default {
             .filter(([id, app]) => app.task && idOf(id))
             .map(([id, app]) =>
               ready
-                .then(() => runTasks(env, idOf(id), (task) => runTask(id, env, ctx, task)))
+                .then(() => runTasks(env, idOf(id), (task) => runTask(id, env, ctx, task), siteWorker.appSchedules?.[id]))
                 .catch((error) => logFailed(id, 'task', error)),
             ),
         ]),

@@ -203,7 +203,7 @@ test('writeInstalls leaves the file for the editor, and removes a stale one when
 });
 
 test('an installed app with a Worker part is written into worker/apps.js', async () => {
-  const dir = await site([{ root: FOLDERS.apps, id: A, version: '1.0.0', files: { 'index.ts': 'x' } }]);
+  const dir = await site([{ root: FOLDERS.apps, id: A, version: '1.0.0', files: { 'index.ts': 'x', 'worker.js': 'export default {};' } }]);
   try {
     mkdirSync(join(dir, 'worker'), { recursive: true });
     writeFileSync(join(dir, 'worker/apps.js'), '// old\n');
@@ -267,4 +267,42 @@ test('an app whose newest accepted release is at an older contract the target st
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('an app version that asks for more stops the update and leaves the old one, and one that asks for nothing new is installed', async () => {
+  const appJson = (operations) => JSON.stringify({ permissions: [{ contract: 'storage', type: 'Event', operations }] });
+  const run = async (next, code = {}) => {
+    const dir = await site([{ root: FOLDERS.apps, id: A, version: '1.0.0', files: { 'app.json': appJson(['get']) } }]);
+    try {
+      const entry = {
+        id: A,
+        handle: 'p/mail',
+        version: '2.0.0',
+        api: 8,
+        label: 'Mail',
+        publisher: 'P',
+        icon: 'mail',
+        hint: 'h',
+        adds: { blocks: [], lists: [], kinds: [] },
+        files: await Promise.all(
+          Object.entries({ 'app.json': next, ...code }).map(async ([path, text]) => ({ path, oid: await blobId(enc(text)) })),
+        ),
+      };
+      const s = await store({ releases: { [`${A}/1.0.0`]: { api: 7 } }, apps: [entry], files: { a: next, ...code } });
+      const r = await installForBuild({ cwd: dir, folders: FOLDERS, next: NEXT, env: KEY, fetch: s.fetch });
+      return { ...r, kept: readFileSync(join(dir, FOLDERS.apps, A, 'app.json'), 'utf8') };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const more = await run(appJson(['get', 'publish']));
+  assert.deepEqual(more.installs, []);
+  assert.equal(more.kept, appJson(['get']));
+  assert.match(installMessages(more.problems, FOLDERS)[0], /Mail 2\.0\.0 .*storage Event publish/);
+  const server = await run(appJson(['get']), { 'worker.js': 'export default {};' });
+  assert.deepEqual(server.installs, []);
+  assert.match(installMessages(server.problems, FOLDERS)[0], /Mail 2\.0\.0 .*worker\.js/);
+  const same = await run(`${appJson(['get'])}\n`);
+  assert.deepEqual(same.problems, []);
+  assert.equal(same.installs.length, 1);
 });

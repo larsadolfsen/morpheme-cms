@@ -7,6 +7,8 @@ import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/co
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayFailures } from '../lib/gateway/failures.mjs';
+import { FILE_MAX_BYTES, gatewayMedia, TOO_LARGE } from '../lib/gateway/media.mjs';
+import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { gatewayTasks } from '../lib/gateway/tasks.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
@@ -19,13 +21,14 @@ import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
-import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
+import { WRITER as EDITOR, isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
-import { openStorage } from '../lib/storage/storage.mjs';
+import { openStorage, PAGE_TASKS } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
+import { mediaFilesOf } from './media.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
@@ -49,7 +52,7 @@ const openedOn = (env, onLiveChange) => {
       deploy,
       tasks: gatewayTasks(connection),
       failures: gatewayFailures(connection),
-      gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }),
+      gateway: { ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }), schedule: gatewaySchedule(storage) },
     });
   }
   return opened.get(env.CONTENT);
@@ -194,10 +197,11 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * session (the demo) or a fallback, `git` lists the paths that no provider took, which the editor commits as before. The colors, the
  * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
  * without. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
- * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike.
+ * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes the
+ * bytes of one file, with its name in `?name=`, and answers its media record.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
- * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
+ * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, files?: import('../lib/storage/mediaFolder.mjs').MediaFiles | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
  */
 export async function handleContent(
   request,
@@ -206,6 +210,7 @@ export async function handleContent(
   {
     mayEdit = (r) => access(r),
     gateway = contentGateway(env),
+    files = mediaFilesOf(env),
     repository = repositoryOf(request, env, ctx),
     router = routerOf(env, repository),
     writer,
@@ -216,7 +221,9 @@ export async function handleContent(
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
   await setUpContent(env);
-  const options = writer ? { writer } : undefined;
+  const by = writer ?? (may.login ? { kind: 'account', id: may.login } : undefined);
+  if (route === 'upload') return upload(request, gateway, files, by);
+  const options = by && { writer: by };
   if (!gateway) {
     try {
       if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
@@ -269,6 +276,16 @@ export async function handleContent(
   } catch (e) {
     return failure(e);
   }
+}
+
+async function upload(request, gateway, files, writer = EDITOR) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!files) return json({ error: 'The site has no file storage to upload to.' }, 422);
+  if (!gateway) return json({ error: 'The site needs a database to upload files.' }, 422);
+  if (Number(request.headers.get('content-length')) > FILE_MAX_BYTES) return json({ error: TOO_LARGE }, 422);
+  const name = new URL(request.url).searchParams.get('name') ?? '';
+  const saved = await gatewayMedia(gateway, files).upload(writer, { name, bytes: new Uint8Array(await request.arrayBuffer()) });
+  return saved.ok ? json({ file: saved.value }) : json({ error: saved.error.message }, saved.error.code === 'denied' ? 422 : 502);
 }
 
 /** The answer of a request that failed; any other error is thrown on. @param {unknown} e */
@@ -387,12 +404,25 @@ async function history({ path, revision }, held) {
   return json({ revisions: await held.history(path) });
 }
 
-/** Publishes the changes of the database's pages whose time has come, and clears the cache of each. The Worker's scheduled run calls it. @param {Record<string, any>} env */
+const SCHEDULER = { kind: 'account', id: 'scheduled' };
+
+/** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
+export async function runPageTasks(env) {
+  let last = Promise.resolve();
+  await runTasks(env, PAGE_TASKS, ({ scheduledTime, data: { operation, id } }) => {
+    const run = last.then(async () => {
+      const answer = await openedOn(env).gateway[operation](SCHEDULER, id, { scheduledTime });
+      if (!answer.ok) throw new Error(answer.error.message);
+    });
+    last = run.catch(() => {});
+    return run;
+  });
+}
+
+/** Gives the pages whose own date has come the addresses other pages held. The Worker's hourly run calls it. @param {Record<string, any>} env */
 export async function publishDueContent(env, gateway = contentGateway(env)) {
-  if (!gateway) return [];
-  const published = await gateway.publishDue({ kind: 'account', id: 'scheduled' });
-  if (!published.ok) throw new Error(published.error.message);
-  return published.value;
+  const answer = await gateway?.publishDue(SCHEDULER);
+  if (answer && !answer.ok) throw new Error(answer.error.message);
 }
 
 /**
@@ -406,9 +436,9 @@ export const appTasks =
       ? openedOn(env).tasks[operation](app, ...args)
       : { ok: false, error: { code: 'failed', message: 'Tasks need the site to have a database.' } };
 
-/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start */
-export async function runTasks(env, owner, start) {
-  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start);
+/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] */
+export async function runTasks(env, owner, start, schedules) {
+  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules);
 }
 
 /** Keeps what failed for `app`. An error here stops nothing. @param {Record<string, any>} env @param {string | undefined} app @param {import('../lib/gateway/failures.mjs').Failure} failure */
