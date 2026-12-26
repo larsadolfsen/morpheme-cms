@@ -6,6 +6,7 @@ import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
+import { gatewayFailures } from '../lib/gateway/failures.mjs';
 import { FILE_MAX_BYTES, gatewayMedia, TOO_LARGE } from '../lib/gateway/media.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
@@ -50,6 +51,7 @@ const openedOn = (env, onLiveChange) => {
       storage,
       deploy,
       tasks: gatewayTasks(connection),
+      failures: gatewayFailures(connection),
       gateway: { ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }), schedule: gatewaySchedule(storage) },
     });
   }
@@ -437,6 +439,19 @@ export const appTasks =
 /** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] */
 export async function runTasks(env, owner, start, schedules) {
   if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules);
+}
+
+/** Keeps what failed for `app`. An error here stops nothing. @param {Record<string, any>} env @param {string | undefined} app @param {import('../lib/gateway/failures.mjs').Failure} failure */
+export async function saveFailure(env, app, failure) {
+  if (!app || !databaseOf(env)) return;
+  await openedOn(env)
+    .failures.save(app, failure)
+    .catch((error) => console.error(`A failure could not be saved: ${error.message}`));
+}
+
+/** @param {Record<string, any>} env */
+export async function deleteOldFailures(env) {
+  if (databaseOf(env)) await openedOn(env).failures.deleteOld();
 }
 
 /** @param {Record<string, any>} env */
