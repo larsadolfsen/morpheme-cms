@@ -129,6 +129,9 @@ type Listed = { path: string; oid: string; binary: boolean };
 
 const known = new Map<string, string>();
 
+/** The texts of deleted files as git holds them, by path: a page that is put back is saved as it was, with the IDs of its blocks. */
+const removedTexts = new Map<string, string>();
+
 export function rememberTexts(files: RepoFile[]) {
   for (const f of files) known.set(f.oid, f.text);
 }
@@ -288,14 +291,21 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
   const removedCookie = (c: Change) => c.content === null && inCookieList(c.path);
   const answer = await save(held.filter((c) => !removedCookie(c)));
   const toGit = changes.filter((c) => !held.includes(c) || answer.git.includes(c.path));
+  const asDeleted = ({ path, oid, content }: Change) => {
+    const text = oid === null ? removedTexts.get(path) : undefined;
+    return text !== undefined && editorTextOf(text) === content ? text : content;
+  };
   const saved = toGit.length
     ? await api<Saved>('commit', {
         message,
-        changes: toGit.map((c) => ({
-          path: c.path,
-          oid: c.oid,
-          content: c.content === null ? null : base64(typeof c.content === 'string' ? new TextEncoder().encode(c.content) : c.content),
-        })),
+        changes: toGit.map((c) => {
+          const content = asDeleted(c);
+          return {
+            path: c.path,
+            oid: c.oid,
+            content: content === null ? null : base64(typeof content === 'string' ? new TextEncoder().encode(content) : content),
+          };
+        }),
       })
     : { commit: '', blobs: {} };
   await save(held.filter(removedCookie));
@@ -445,6 +455,7 @@ async function gitDeletedFiles(folder: string, { last = 40, text = true } = {}):
   const files = text
     ? await withTexts(deleted.map((r) => ({ path: r.path, oid: r.oid, binary: r.binary })))
     : deleted.map((r) => ({ text: '' }));
+  if (text) for (const { path, oid } of deleted) if (isPageFilePath(path)) removedTexts.set(path, known.get(oid) ?? '');
   return deleted.map((r, i) => {
     const { at, by } = versionOf(commits[r.commit]);
     return { path: r.path, oid: r.oid, text: files[i].text, at, by };

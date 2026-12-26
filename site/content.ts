@@ -108,10 +108,11 @@ export const headerFor = async (pageHeader?: string) => {
   return layout;
 };
 
-/** The ID of each page or post kept in a file, by the file's path. */
-const fileIds = (collection: 'pages' | 'blog') =>
-  once(`fileIds:${collection}`, async () => {
-    const files = (await getCollection(collection)).map(({ filePath, data }) => ({ path: filePath!, ids: data.id ? [data.id] : [] }));
+/** The ID of each page and post kept in a file, by the file's path. */
+const fileIds = () =>
+  once('fileIds', async () => {
+    const entries = await Promise.all([getCollection('pages'), getCollection('blog')]);
+    const files = entries.flat().map(({ filePath, data }) => ({ path: filePath!, ids: data.id ? [data.id] : [] }));
     const owners = idOwners(files);
     return new Map(files.map(({ path, ids }) => [path, pageIdOf(path, ids, owners)]));
   });
@@ -124,18 +125,16 @@ export const siteMenu = (id: string) =>
     if (!menu) return { items: [] };
     const wanted = [...referencesIn(menu.hasPart)];
     readTags(...wanted);
-    const pageIds = await fileIds('pages');
+    const ids = await fileIds();
     const targets = new Map(
       (await allPages()).map((page) => [
-        page.rowIds?.[0] ?? pageIds.get(page.filePath!)!,
+        page.rowIds?.[0] ?? ids.get(page.filePath!)!,
         { name: displayTitle(page.data.title), url: page.data.path },
       ]),
     );
-    if (wanted.some((ref) => !targets.has(ref))) {
-      const postIds = await fileIds('blog');
+    if (wanted.some((ref) => !targets.has(ref)))
       for (const post of await allPosts())
-        targets.set(post.rowIds?.[0] ?? postIds.get(post.filePath!)!, { name: post.data.title, url: postPath(post) });
-    }
+        targets.set(post.rowIds?.[0] ?? ids.get(post.filePath!)!, { name: post.data.title, url: postPath(post) });
     return { name: menu.name, items: navItems(menu.hasPart, targets) };
   });
 

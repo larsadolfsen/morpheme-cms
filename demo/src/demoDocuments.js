@@ -24,7 +24,7 @@ export function demoDocuments({ handleContent }) {
       history: async () => [],
       versionText: async () => null,
       removed: async () => [],
-      removedText: async () => null,
+      removedTexts: async () => new Map(),
     };
     const asked = new Request(new URL('/api/content/documents', request.url), { method: 'POST', body: JSON.stringify(sent.input) });
     const answer = await handleContent(asked, { ...env, CONTENT: undefined }, ctx, {

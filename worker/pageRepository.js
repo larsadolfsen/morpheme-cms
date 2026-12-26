@@ -139,10 +139,13 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
 
     removed,
 
-    async removedText(path) {
+    async removedTexts(paths) {
       if (!removedOids.size) await removed();
-      const oid = removedOids.get(path);
-      return oid ? ((await files.texts([oid])).get(oid) ?? null) : null;
+      const gone = paths.filter((path) => removedOids.has(path));
+      const texts = await files.texts(gone.map((path) => removedOids.get(path)));
+      return new Map(
+        gone.flatMap((path) => (typeof texts.get(removedOids.get(path)) === 'string' ? [[path, texts.get(removedOids.get(path))]] : [])),
+      );
     },
 
     finish: () => files.finish('Worker page files'),

@@ -411,6 +411,11 @@ async function run(label, bucket) {
     !(await b.deletedFiles(config.folders.pages)).some((d) => d.path === page.path),
     `${label}: a restored page is among the deleted files`,
   );
+  const idsAt = (commit) => writtenIds(out('show', `${commit}:${page.path}`));
+  expect(
+    same(idsAt('HEAD'), idsAt(out('rev-list', '-1', '--skip=1', 'HEAD', '--', page.path) + '~1')),
+    `${label}: a restored page got new IDs`,
+  );
   const blocks = files.pages.find((f) => f !== post && f !== page && f.text.includes('<div data-block='));
   if (blocks) {
     const ids = () => writtenIds(out('show', `HEAD:${blocks.path}`));
@@ -926,7 +931,7 @@ try {
     expect(!(await repository().list()).includes(page), 'the page repository lists a page that was deleted');
     const gone = repository();
     expect((await gone.removed()).includes(page), 'the page repository does not list a deleted page');
-    expect((await gone.removedText(page)) === edits[1], 'the page repository did not give the text a deleted page had');
+    expect((await gone.removedTexts([page])).get(page) === edits[1], 'the page repository did not give the text a deleted page had');
     await settle();
   }
 } finally {

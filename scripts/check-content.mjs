@@ -40,7 +40,7 @@ import { alreadyChecked } from './already-checked.mjs';
 import { usesCiBuild, BUILD_COMMAND } from '../lib/build-command.mjs';
 import { oldPreviewWarnings } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
-import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
+import { editorTextOf, SECTION_LINE } from '../lib/storage/pageFileBlocks.mjs';
 
 if (process.env.MORPHEME_CONTENT_CHECKED) {
   let head = '';
@@ -86,6 +86,10 @@ const releases = [];
 try {
   const { problemsOf } = await server.ssrLoadModule('@morphemecms/cms/src/editor/data/save/checkSite.ts');
   result = problemsOf(files);
+  for (const { path, text } of files)
+    if (path.endsWith('.md'))
+      for (const [, id] of text.matchAll(SECTION_LINE))
+        result.problems.push(`${path}: the block ${id} can't be read, so visitors would see its JSON.`);
   const mine = await server.ssrLoadModule('@morphemecms/cms/src/editor/data/settings/site.ts');
   if (!files.some((f) => f.path.endsWith('/_list.json'))) {
     if (mine.collectionsFor(files) !== mine.collections)
