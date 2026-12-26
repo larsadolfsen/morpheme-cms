@@ -34,11 +34,11 @@ The site writes schema.org JSON-LD, the data search engines read, for each page 
 
 schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme does three things:
 
-- adds seventy-seven fields of its own, named in schema.org's style
+- adds fields of its own, named in schema.org's style
 - uses `additionalProperty` on every type
 - uses `video` and `isBasedOn` on more types than schema.org does
 
-None of them is published. The tables below group the fields by where they're stored. A field stored in more than one place is in one table only.
+None of them is published, except `additionalProperty` on a type where schema.org lists it. The tables below group the fields by where they're stored. A field stored in more than one place is in one table only.
 
 ### Fields on a block
 

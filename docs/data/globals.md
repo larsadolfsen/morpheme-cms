@@ -101,7 +101,7 @@ The site writes `/manifest.webmanifest`, so a browser offers to install it. It h
 
 | Field | From |
 | :--- | :--- |
-| `name`, `short_name` | The `WebSite` and the business |
+| `name`, `short_name` | The `WebSite`'s `name` |
 | `start_url` | `/` |
 | `display` | `standalone` |
 | `icons` | The business's `logo` |
