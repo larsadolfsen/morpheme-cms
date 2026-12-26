@@ -92,7 +92,7 @@ export async function checkStarterPages(site, directory) {
  * @param {string} site the installed starter
  */
 export async function checkDevServer(site) {
-  const args = (port) => [binOf('astro', 'astro', site), 'dev', '--ignore-lock', '--host', '127.0.0.1', '--port', port];
+  const args = [binOf('astro', 'astro', site), 'dev', '--ignore-lock', '--host', '127.0.0.1'];
   const server = await startServer(site, args, 'The dev server');
   try {
     const problems = [];

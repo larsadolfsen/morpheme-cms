@@ -26,13 +26,18 @@ const freePort = () =>
 
 /**
  * Starts a server of a site on a free port and waits until it answers.
- * @param {string} site the site's folder @param {(port: string) => string[]} args what Node runs @param {string} name what an error calls it
+ * @param {string} site the site's folder @param {string[]} args what Node runs, without the port @param {string} name what an error calls it
  * @param {NodeJS.ProcessEnv} [env]
  * @returns {Promise<{ base: string, log: () => string, stop: () => Promise<void> }>}
  */
 export async function startServer(site, args, name, env = process.env) {
   const port = await freePort();
-  const child = spawn(process.execPath, args(String(port)), { cwd: site, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, [...args, '--port', String(port)], {
+    cwd: site,
+    env,
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
   let output = '';
   const signal = (type) => {
     try {
@@ -88,7 +93,7 @@ export async function startWorker(site, config, sql) {
   try {
     d1('--file', sql ?? (await seedSql([], state)));
     const rows = JSON.parse(d1('--json', '--command', ROWS))[0].results.map((row) => row.url);
-    const args = (port) => [wrangler, 'dev', ...local, '--port', port, '--ip', '127.0.0.1', '--inspector-port', '0'];
+    const args = [wrangler, 'dev', ...local, '--ip', '127.0.0.1', '--inspector-port', '0'];
     const worker = await startServer(site, args, 'The built Worker', env);
     return { ...worker, rows, stop: () => worker.stop().finally(clean) };
   } catch (error) {

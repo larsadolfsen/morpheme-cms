@@ -38,7 +38,7 @@ test('a bundle gets the same names from each adapter as Node does from the modul
 });
 
 const environmentOf = (name, conditions = []) => ({ name, config: { resolve: { conditions } } });
-const DEV_WORKER = { command: 'serve', conditions: ['workerd', 'worker', 'module', 'browser'] };
+const DEV_WORKER = { command: 'serve', environment: 'ssr', conditions: ['workerd'] };
 
 const resolution = async (node, source, { command = 'build', environment = 'ssr', conditions } = {}) => {
   const plugin = themePlugin();
@@ -67,10 +67,7 @@ test('an installed package gets the adapter in the dev server, where Vite adds a
 test('the dev server that runs the Worker takes what the built Worker takes', async () => {
   for (const [node, { file }] of Object.entries(BUNDLE_ADAPTERS)) {
     assert.equal(await resolution(node, node, DEV_WORKER), file);
-    assert.equal(
-      await resolution(node, node, { ...DEV_WORKER, environment: 'prerender' }),
-      adapterOf('siteConfig.mjs')[0] === node ? file : null,
-    );
+    assert.equal(await resolution(node, node, { ...DEV_WORKER, environment: 'prerender' }), node.endsWith('siteConfig.mjs') ? file : null);
   }
 });
 
@@ -94,7 +91,7 @@ test('the Worker has none of Material Symbols in its bundle; the pages made at b
     /^export default \{"\/node_modules\/@material-symbols\/svg-400\/outlined\/10k-fill\.svg"/,
   );
   assert.match(await symbols({ command: 'serve', environment: 'ssr' }), /outlined\/10k-fill\.svg/);
-  assert.match(await symbols({ ...DEV_WORKER, environment: 'ssr' }), /outlined\/10k-fill\.svg/);
+  assert.match(await symbols(DEV_WORKER), /outlined\/10k-fill\.svg/);
 });
 
 test('the Worker reads the picture data from the build; the pages made at build time and a dev server in Node read the folder', async () => {

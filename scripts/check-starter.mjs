@@ -55,8 +55,7 @@ execFileSync(join(site, 'node_modules', '.bin', 'wrangler'), ['deploy', '--dry-r
   cwd: site,
   stdio: 'inherit',
 });
-await checkStarterPages(site, dir);
-await checkDevServer(site);
+await Promise.all([checkStarterPages(site, dir), checkDevServer(site)]);
 const browser = process.argv.includes('--screens') || process.argv.includes('--smoke');
 const playwright = createRequire(join(pkgDir, 'package.json'))('playwright/package.json').version;
 npmRun(site, 'install', '--no-save', `playwright@${playwright}`, ...(browser ? [] : ['--ignore-scripts']));
