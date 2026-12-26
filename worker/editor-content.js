@@ -6,7 +6,7 @@ import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
-import { FILE_MAX_BYTES, gatewayMedia, TOO_LARGE } from '../lib/gateway/media.mjs';
+import { FILE_MAX_BYTES, gatewayMedia, removesFiles, TOO_LARGE } from '../lib/gateway/media.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { gatewayTasks } from '../lib/gateway/tasks.mjs';
@@ -41,6 +41,7 @@ const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
     const storage = openStorage(connection);
+    const files = mediaFilesOf(env);
     const deploy = gatewayDeploy(config.deploy, { connection, storage });
     const update = async (ids) => {
       const answer = await deploy.update(ids);
@@ -50,7 +51,10 @@ const openedOn = (env, onLiveChange) => {
       storage,
       deploy,
       tasks: gatewayTasks(connection),
-      gateway: { ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }), schedule: gatewaySchedule(storage) },
+      gateway: {
+        ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update, onDelete: files ? removesFiles(files) : undefined }),
+        schedule: gatewaySchedule(storage),
+      },
     });
   }
   return opened.get(env.CONTENT);
