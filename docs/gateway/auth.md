@@ -10,7 +10,7 @@ signIn: 'github',
 
 ## The auth contract
 
-People sign in to the editor and the MCP server only through the auth contract, a fixed set of operations for signing in. A proven provider, a service like GitHub or Google, checks who they are. Morpheme never keeps passwords.
+People sign in to the editor and the MCP server only through the auth contract, a fixed set of operations for signing in. A proven provider, like GitHub or Google, checks who they are. Morpheme never keeps passwords.
 
 Morpheme defines the operations, and a sign-in app fills them in for each provider:
 
@@ -20,11 +20,12 @@ Morpheme defines the operations, and a sign-in app fills them in for each provid
 | `finish` | Takes the provider's answer, and returns the provider's user ID and the person's email |
 | `signOut` | Ends the session |
 
+An automation, a script or a scheduled job, doesn't use this contract. It uses an access token and never signs in. See [Automations](../data/automations.md).
+
 ### After a sign-in
 
 - **What the person may do:** Morpheme finds the `Person` whose `identifier` is the provider's user ID. That person's `role` decides what they may do. See [Roles](../data/people-and-roles.md#roles)
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
-- **Not for automations:** a script or a scheduled job uses an access token, and never signs in. See [Automations](../data/automations.md)
 
 ### Providers
 

@@ -16,7 +16,7 @@ await gateway.email.send({
 
 ## What gets sent
 
-- **By the core:** one kind of email, a note for each new form message. It goes to the addresses the admin sets in the email sender's settings
+- **By the core, Morpheme itself:** one kind of email, a note for each new form message. It goes to the addresses the admin sets in the email sender's settings
 - **By an app:** its own email, like a booking's confirmation, with `gateway.email.send`. It takes `to`, `subject`, `text`, and optional `html` and `replyTo`. The app needs the [`email` permission](../apps/permissions.md#permissions)
 - **Not bulk mail:** a newsletter, for example, is an app's own job, through its own connector
 
@@ -37,10 +37,11 @@ The request template may use only these values:
 | Value | Holds |
 | :--- | :--- |
 | `{from}` | The site's own address |
-| `{to}` | For the core's note, the app's `notify` setting. For an app's email, its `to` |
-| `{replyTo}` | Where an answer goes, like the visitor's address |
-| `{subject}`, `{text}`, `{html}` | The email's subject and text |
-| `{token}` | The access token |
+| `{to}` | For the core's note, the email sender's `notify` setting. For an app's email, its `to` |
+| `{replyTo}` | The visitor's address |
+| `{subject}` | The email's subject |
+| `{text}`, `{html}` | The email's text, plain and as HTML |
+| `{token}` | The token that connects the service |
 
 The `app.json` of an email sender:
 

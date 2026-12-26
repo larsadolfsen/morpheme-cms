@@ -37,15 +37,15 @@ Each restore point is a [`DataDownload`](https://schema.org/DataDownload):
 
 - **The editor asks first:** it names the point and what it replaces
 - **All or nothing:** a restore puts back every document and every file, or none
-- **While it runs:** the site shows its last published pages from the edge cache, and saving is refused with a message
+- **While it runs:** the site shows its last published pages from the edge cache, the copies kept close to visitors, and saving is refused with a message
 - **Undo is a restore:** `restore` first makes a restore point of the site as it is now, and returns it. To undo a restore, restore that point. A source that can't return one can't restore
 - **In the history:** every restore is written to the site's history, with who made it
 
-### Who and where
+### Permission and choice
 
 - **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../data/people-and-roles.md#roles)
 - **The host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services
-- **Destination apps:** aren't named there. An app is active once it's installed, and a site can have several
+- **Destination apps:** the site's code doesn't name them. An app is active once it's installed, and a site can have several
 
 ## A backup destination
 
@@ -140,13 +140,13 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
   - the editor shows only that it's set, and it's never sent back to a browser
   - no [permission](../apps/permissions.md#permissions) returns it, and only the backup contract reads it
 - **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox, that's an app folder, `Apps/<app name>/`, never the whole account
-- **Protection against deletion:** depends on the service:
+- **Protection against deletion:** what protects the archives depends on the service:
   - where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it, and the bucket's lock keeps what's written
   - where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history protects against deletion
 
 ### Who may make one, and how many
 
-- **Any publisher:** the app runs no code and sees only encrypted data, so the store's rule that full code comes only from first-party publishers doesn't apply to it
+- **Third parties allowed:** any publisher may make one, because the app runs no code and sees only encrypted data. The store's rule that full code comes only from first-party publishers doesn't apply to it
 - **Several at once:** a site can have any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
 - **When one fails:** the exports to the others still run. **Settings › Backups** shows which one failed and when it last worked. See [Checks](../develop/backups.md#checks)
 

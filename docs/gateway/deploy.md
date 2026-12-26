@@ -41,7 +41,7 @@ What visitors get changes only through the deploy contract, a fixed set of opera
 
 - **When:** a publish, an unpublish, an archive, a restore, a delete, or a restored backup changes what's live. The gateway then calls `update` with every `@id` it changed, also of a document that's no longer public
 - **The host's app decides:** it chooses what to build and how. Nothing else in the CMS builds or clears pages
-- **`live`:** the change is live. How soon visitors see it depends on the provider
+- **`live`:** the change is live. How soon visitors see it depends on the provider, the app or service behind the contract
 - **`building`:** the change shows when the host's build is done, like after a commit by the GitHub provider
 
 ### Hosts
@@ -70,7 +70,7 @@ With `pages: 'cached'`, a page is drawn when it's first asked for, so the host a
 
 - **It answers first:** the CMS's Worker, the site's server code, is the site's entry. Its permissions, secrets, logging, and rate limits apply to every request before Astro sees it
 - **Files and pages:** a request for a file in the build is served from the build. Any other address goes to Astro's handler, which draws the page from the database
-- **The database binding:** the site's database is a D1 binding, Cloudflare's link from a Worker to a service. The storage provider names it, and the Worker and the live loader share it
+- **The database binding:** the site's database is a D1 binding, Cloudflare's link from a Worker to a service. The storage provider names it, and the Worker and the live loader, the code that fetches content for Astro, share it
 - **No bindings of its own:** the adapter adds no storage, session, or image binding, because every binding belongs to a contract. Sessions and the adapter's image transforms are off
 - **Secrets:** the site's `wrangler.jsonc` has two `compatibility_flags`. The starter has both, and the check fails on a site whose apps have server code without them:
   - `nodejs_compat_do_not_populate_process_env`, so no code reads a secret from `process.env`
@@ -81,7 +81,7 @@ With `pages: 'cached'`, a page is drawn when it's first asked for, so the host a
 
 - **What the build writes:** the site's static files go to `dist/`. The server code goes beside it to `dist-server/`, which holds the Worker's generated configuration. Anything that reads `dist/` today reads the same files
 - **Building:** the host's build setting runs `npx morpheme ci-build`, because the Worker's configuration is generated and its `build` line is not read. On Cloudflare, you set the Build command once in the site's build settings, and leave the Deploy command as `npx wrangler deploy`
-- **By hand:** the site's `predeploy` script runs the same build
+- **By hand:** when you deploy by hand, the site's `predeploy` script runs the same build
 - **Deploying:** the site's `wrangler.jsonc` names the Worker in `src/worker.js`. The build writes a redirect to the generated configuration in `dist-server/wrangler.json`, so `wrangler deploy` and the host's build deploy it with no flag. The contract's preview and publish operations do the same for the host
 
 #### Pages from the database
@@ -89,7 +89,7 @@ With `pages: 'cached'`, a page is drawn when it's first asked for, so the host a
 On a site with a database, these are drawn when they're asked for: the front page, the blog and its tag pages, every page and post, the 404 page, the RSS feed, the search index, and the content sitemap.
 
 - **Published only:** each reads the published rows. A draft, an unpublished edit, and a private document never show
-- **A content file:** fills any address that no page or post row holds. A row that isn't published shows nothing at its address, but the front page, the blog page, and the 404 page keep their file
+- **A content file:** it fills any address that no page or post row holds. A row that isn't published shows nothing at its address, but the front page, the blog page, and the 404 page keep their file
 - **No page at an address:** it answers 404, or redirects when a page has moved from it
 - **The text:** a page's `text` is drawn as sanitised Markdown with its blocks
 - **Title and language:** a `WebPage` row drawn at its own address takes the site's name for its title and `inLanguage` for its `lang`. Both come from the `site` row, read through its own live collection
@@ -98,10 +98,10 @@ On a site with a database, these are drawn when they're asked for: the front pag
 
 - **How long:** a page from the database is kept in the host's cache for an hour (`PAGE_MAX_AGE`)
 - **What is kept:** only a found, published page carries cache headers. Every other response is `no-store`
-- **Its tags:** say what to clear when something changes. A page is tagged with the rows it reads, the addresses it looks up, its own address, and one tag for all pages. A page that lists or queries pages or posts also carries a tag that every publish, unpublish, archive, and restore clears
+- **Tags:** they say what to clear when something changes. A page is tagged with the rows it reads, the addresses it looks up, its own address, and one tag for all pages. A page that lists or queries pages or posts also carries a tag that every publish, unpublish, archive, and restore clears
 - **What `update` clears:** the tags of the `@id`s it gets, and of the current, published, and previous addresses of the pages and posts among them
-- **What clears every page:** a global with a fixed `@id`: the site, the business, or the footer
-- **Very large pages:** a page that reads more than 900 rows and addresses is cleared by every change
+- **What clears every page:** a change to a global with a fixed `@id` (the site, the business, the footer)
+- **Pages that read a lot:** a page that reads more than 900 rows and addresses is cleared by every change
 - **When clearing fails:** the publish still stands. The gateway [tries again each minute](../data/reading-and-saving.md#clearing-the-cache), so a page is out of date for about a minute, and for an hour at most
 
 #### A site's own live collections

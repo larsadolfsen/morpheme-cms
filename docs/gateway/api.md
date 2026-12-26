@@ -29,7 +29,7 @@ Storage, media, sign-in, backup, deploy, and email each have a contract, a fixed
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`. `GET` by default |
 | `headers` | Optional. The gateway refuses `Authorization`, `Cookie`, and `Host`, because it sets them |
 | `body` | Optional. JSON, or text |
-| `secret` | Optional. The name of one of your app's `secret` settings. The gateway sends its value as a bearer token, or in the header that `secretHeader` names |
+| `secret` | Optional. The name of one of your app's `secret` settings. The gateway sends its value as a bearer token, in the `Authorization` header, or in the header that `secretHeader` names |
 | `secretHeader` | Optional. The header that holds the secret, without `Bearer`. The gateway refuses `Cookie`, `Host`, and `Set-Cookie` |
 
 ### What you get back
