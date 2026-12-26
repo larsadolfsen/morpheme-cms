@@ -14,7 +14,7 @@ registerHooks({
 const site = mkdtempSync(join(tmpdir(), 'theme-'));
 for (const [file, text] of [
   ['src/data/theme.json', '{"theme":"venus"}'],
-  ['src/themes/venus/theme.json', '{"name":"Venus","version":"1.0.0","author":"a","icon":"a"}'],
+  ['src/themes/venus/theme.json', '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps"}}'],
   ['src/themes/venus/styles/global.css', "@import '@morphemecms/cms/theme/styles/global.css';"],
   ['src/themes/venus/blocks/Buttons.tsx', ''],
   ['src/themes/venus/blocks/cards/View.tsx', ''],
@@ -74,8 +74,9 @@ test('a theme cannot replace an icon with a name Material Symbols does not have'
   assert.match(found[0], /"nope"/);
 });
 
-test('an icon imported by its name is the one drawn for it, from the theme or else Material', async () => {
+test('an icon imported by its name is the one drawn for it: replaced, from the theme, or else Material', async () => {
   const load = (name) => themePlugin().load(`\0virtual:icon/${name}`);
   assert.equal(await load('apps'), "export { default } from '@material-symbols/svg-400/outlined/apps.svg?raw';");
+  assert.equal(await load('home'), await load('apps'));
   assert.match(await load('menu'), /d=\\"theme-menu\\"/);
 });

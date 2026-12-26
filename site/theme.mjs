@@ -267,7 +267,7 @@ export function themeIconsModule(icons, replacements = {}) {
 function iconModule(name) {
   const drawn = drawnName(name, activeTheme());
   const file = iconFile(drawn, activeTheme());
-  return file
+  return svgParts(file ?? undefined)
     ? `export default ${JSON.stringify(svgHtml(file, 48))};`
     : `export { default } from '@material-symbols/svg-400/outlined/${drawn}.svg?raw';`;
 }
