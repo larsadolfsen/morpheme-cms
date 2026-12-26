@@ -72,15 +72,13 @@ export function declaredHosts(manifest) {
 
 /**
  * The outside places an app's information names: `service`, the name in a connector's own row ('' for no row), and `hosts`,
- * a row for each host it may call that no other row names. `unnamed` stands in only when no row names a host.
+ * a row for each host it may call that no other row names.
  * @param {string[] | undefined} declared
  * @param {{ service: string, name: string, mcp?: { host: string } } | null | undefined} connects
- * @param {string} unnamed
  */
-export function connectionsOf(declared, connects, unnamed) {
+export function connectionsOf(declared, connects) {
   const hosts = [...new Set(declared)].filter((h) => h !== connects?.mcp?.host && h !== connects?.name);
-  if (hosts.length || connects?.mcp) return { hosts, service: connects?.name };
-  return { hosts, service: connects?.service || unnamed };
+  return { hosts, service: hosts.length || connects?.mcp ? connects?.name : connects?.service };
 }
 
 /**

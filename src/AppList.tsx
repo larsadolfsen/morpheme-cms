@@ -233,8 +233,8 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
       }),
   ];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = rows
-    .filter((a) => !role || (a.role ?? 'plugin') === role)
+  const listed = rows.filter((a) => !role || (a.role ?? 'plugin') === role);
+  const shown = listed
     .filter((a) => words.every((w) => `${a.label} ${a.publisher} ${a.hint}`.toLowerCase().includes(w)))
     .sort((a, b) => (sort === 'za' ? -1 : 1) * byText(a.label, b.label));
   const groups = headed(shown, (a) => letterOf(a.label));
@@ -265,7 +265,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
             ))}
           </Group>
         ))
-      ) : !role || rows.some((a) => (a.role ?? 'plugin') === role) ? (
+      ) : !role || listed.length ? (
         <EmptyNote>{t.common.noMatch}</EmptyNote>
       ) : (
         <EmptyNote>{t.apps.noneInstalled(title)}</EmptyNote>
@@ -290,7 +290,6 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
         category: categoryOf(a.category).category,
         role: a.role ?? 'plugin',
         needs: a.needs,
-        service: undefined,
         words: [a.label, a.hint, a.publisher, ...(a.keywords ?? [])].join(' ').toLowerCase(),
         glyph: <a.icon />,
       })),
@@ -1095,7 +1094,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           description={app.description}
           news={app.store ? newsOf(inStore?.releaseNotes ?? app.releaseNotes, update?.version ?? versionOf(app)) : []}
           needs={app.needs}
-          connects={connectsOf({ role: app.role, service: inStore?.service, needs: app.needs, mcp: app.mcp })}
+          connects={connectsOf({ ...app, service: inStore?.service })}
           notifies={Object.values(app.notifications?.types ?? {}).map((label) => ({ label: siteText(label) }))}
           cookies={app.cookieList ?? []}
           consent={consentCategoriesOf(app.cookieList).length > 0}

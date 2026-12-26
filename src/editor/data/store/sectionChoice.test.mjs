@@ -48,16 +48,14 @@ test('mcpOf: the host and tools of a connector entry, nothing for a missing or b
   assert.equal(mcpOf({ tools: ['a'] }), undefined);
 });
 
-test('connectionsOf: a row per host, none twice, and no unnamed service beside them', () => {
-  const unnamed = { service: '', name: '' };
-  const server = { ...unnamed, mcp: { host: 'mcp.example.com' } };
+test('connectionsOf: a row per host, none twice, and a service named by its hosts only when no other row names one', () => {
+  const server = { service: 'mcp.example.com', name: '', mcp: { host: 'mcp.example.com' } };
   const hosts = ['api.example.com', 'files.example.com', 'api.example.com', 'mcp.example.com'];
-  assert.deepEqual(connectionsOf(hosts, server, 'unnamed'), { hosts: ['api.example.com', 'files.example.com'], service: '' });
-  assert.equal(connectionsOf(['api.example.com'], { service: 'cdn.example.com', name: '' }, 'unnamed').service, '');
-  assert.equal(connectionsOf(['api.example.com'], { service: 'Calendly', name: 'Calendly' }, 'unnamed').service, 'Calendly');
-  assert.equal(connectionsOf(undefined, unnamed, 'unnamed').service, 'unnamed');
-  assert.equal(connectionsOf(['mcp.example.com'], server, 'unnamed').service, '');
-  assert.equal(connectionsOf(['mcp.example.com'], { ...server, service: 'mcp.example.com' }, 'unnamed').service, '');
+  assert.deepEqual(connectionsOf(hosts, server), { hosts: ['api.example.com', 'files.example.com'], service: '' });
+  assert.equal(connectionsOf(['api.example.com'], { service: 'cdn.example.com', name: '' }).service, '');
+  assert.equal(connectionsOf(['api.example.com'], { service: 'Calendly', name: 'Calendly' }).service, 'Calendly');
+  assert.equal(connectionsOf(undefined, { service: 'cdn.example.com', name: '' }).service, 'cdn.example.com');
+  assert.equal(connectionsOf(['mcp.example.com'], server).service, '');
 });
 
 test('declaredHosts: the hosts and the MCP server of an app.json', () => {
