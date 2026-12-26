@@ -19,21 +19,46 @@ The editor is the live site. At every size, it looks and behaves exactly as the 
 
 The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own-built UI only where no component exists, and then built from `Site*` parts.
 
+## Every screen
+
+- **App bar:** it hides when you scroll down and comes back when you scroll up. In the page editor it stays in place, because the text toolbar sits right under it
+- **Group headings:** the heading above a group of fields is a plain heading element with the class `mo-type-label-large` and the color role `on-surface-variant`. A form's heading is a plain heading element with `mo-type-title-large`. Neither is a component
+
 ## Sign in
 
-- **Sign-in:** a proven sign-in provider handles it, through the [auth contract](../../../docs/develop/apps.md#the-auth-contract), and Morpheme never keeps passwords of its own
-- **Accounts and roles:** Morpheme has its own, and they decide who can write on the site. Your account is your [`Person`](../../../docs/develop/content-types.md#people), and your email and role are private. See [Public and private](../../../docs/develop/data-model.md#public-and-private)
+- **Sign-in:** a proven sign-in provider handles it, through the [auth contract](../../../docs/gateway/auth.md#the-auth-contract), and Morpheme never keeps passwords of its own
+- **Accounts and roles:** Morpheme has its own, and they decide who can write on the site. Your account is your [`Person`](../../../docs/data/people-and-roles.md#people), and your email and role are private. See [Public and private](../../../docs/data/public-and-private.md)
 
 ## Write
 
 - **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. On a card, the headline, subhead, supporting text, and button labels are edited right on the card, and its long `text` is edited in its detail view, which opens like it does for a visitor. The header, footer, and supporting pane are edited the same way, on the page
 - **Focus:** while a page is open for editing, the main navigation rail is hidden at every window size, so the page has the whole window. A back button in the top app bar returns to the content list, where the menu is
 - **Insert menu:** adds a block. Each [component](../../../docs/develop/blocks.md#components) is its own choice, such as Filled card or Data table
-- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType`, `numberOfItemsShown`, or **Dynamic**. Dynamic is a switch on every block, not a block in the insert menu. Turning it on asks where the entries come from, and the block keeps its component. Anything you can see on the page is edited there. Settings open in a [standard side sheet](../../../docs/components/side-sheet/standard.md) beside the page from medium up, so the page stays visible and shows the result as you change it. On compact they open in a [full-screen dialog](../../../docs/components/dialog/full-screen.md)
+- **No blocks in cards:** a card can't hold other blocks for now
+- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType`, `numberOfItemsShown`, or **Dynamic**. Dynamic is a switch on every block, not a block in the insert menu. Turning it on asks where the entries come from, and the block keeps its component. Anything you can see on the page is edited there. See [Page editor screen](#page-editor-screen)
+- **Hidden menu items:** when a Tabs block with **Show submenus** off hides a menu item, a [dialog](../../../docs/components/dialog/basic.md) says why. It opens when you switch **Show submenus** off, or add such an item while it's off. For example, the headline is "Services will be hidden", the text is "It has no link, and submenus are off. Add a link or turn submenus on to show it.", and **Cancel** undoes what you just did, while **OK** keeps it
+- **Missing icons:** when a Tabs block has **Show icons** on and some of the tabs or submenu items it shows have no icon, a [dialog](../../../docs/components/dialog/basic.md) says which. The headline is "Missing icons" and the text is like "Services and Contact have no icon.". It doesn't require you to add one, and the icons there are show. It opens when you switch **Show icons** on, or add such an item while it's on. **Cancel** undoes what you just did, and **OK** keeps it
+- **Select:** the first tap on a block selects it, and the second selects the item in it. A long press never selects on a page: it's kept for picking up and moving, because a block has no other tap action in the editor
+- **Reorder scope:** a block moves among the blocks and paragraphs of the page, and an item moves among the items of its own block, such as the entries of a list, and never leaves it. One shared reorder behaviour serves both
+- **Copy, cut and paste:** blocks and items share one clipboard: keyboard shortcuts on a desktop, and Copy, Cut and Paste in the More menu on touch. It's how an item moves to another block or page. An item pastes only into a block that holds items, and shows in that block's style. A block pastes into the page, header, footer, or supporting pane. Copy style and Paste style are separate and move settings only
 - **Move:** a block has a handle. Drag it to move the block, or press Move up or Move down, which also work from the keyboard and tell a screen reader the block's new place, such as "Card moved to place 2 of 5"
 - **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the layout allows another), Hide or Show on the site, Remove, Copy style and Paste style, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks. Copy style takes a block's settings, such as its `componentType`, `columnSpan`, and the changes in `breakpoints`, and Paste style puts them on the selected blocks of the same kind. Neither touches the blocks' content
 - **First run:** while the site has no page or post, the start screen shows a card with the first things to do, such as writing a page or a post. It goes away when one exists, and you can close it
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../../../docs/develop/media.md#every-image-is-an-imageobject)
+
+## Page editor screen
+
+An open page has five parts: the app bar, a **Blocks** side sheet on the left, the page in the centre, a **Settings** side sheet on the right, and a docked toolbar at the bottom. The design spec is the Claude Doc "Open page editor: design spec".
+
+- **App bar:** a small app bar with Back, the page name and its status under it, Save, and Publish. It stays in place while the page scrolls, and it has no search and no notifications. The status line opens a menu that changes the status. Publish is a split button whose menu has Schedule change. On compact, Save is an icon button that opens a menu with Save and Save and close
+- **Blocks:** a list of Page, the header, each block with its items, the supporting pane, and the footer. A row selects its part and scrolls to it, and has a drag handle and a menu with Move up, Move down, and Remove. **Page** opens the page's settings
+- **Page:** the page at the chosen window size, in the site's theme, scaled down when it's wider than the centre. There's no zoom and no separate preview
+- **View toolbar:** a small floating toolbar in the standard colors at the top right of the page. It holds the View menu (window size, **Full length** or **Fixed screen**, and the page's **Light**, **Dark**, or **System** colors) and the **Show helpers** toggle. With helpers hidden, the page shows no selection, no markers, and no hidden blocks, and can't be edited. It hides while something is selected
+- **Selection:** a state layer and a checkbox, never an outline. When a block is selected, its items and controls grow to 48 dp on touch and 44 dp with a pointer (`--mo-sys-target-size`). Unselected blocks look exactly like the page
+- **Selection toolbar:** a floating toolbar with the selection's actions and a More menu. On compact it sits above the docked toolbar. From medium up it sits above the selection, or below it when there's no room, and never covers it
+- **Settings:** tabs for **Page**, **Block**, and **Item**, of which only the ones that apply show. The tab of the most specific selection is open. Page settings have the tabs **Page**, **Search**, **Social**, and **History**. With several elements selected, only the fields with the same value show
+- **Docked toolbar:** Blocks, Undo, Insert (the filled button, in the middle), Redo, and Settings, at every window size. It stays on screen while the page scrolls. The screen has no FAB
+- **Panels:** on compact, Blocks and Settings are full-screen dialogs with a close icon and a headline, and changes apply at once. On medium they're modal side sheets, and from expanded standard ones. One is open at a time, and from extra-large both are open by default. The Settings side sheet is 360 dp wide. From medium up, a closed panel leaves an expand icon where it was
 
 ## Content
 
@@ -43,29 +68,31 @@ The editor's main menu:
 | :--- | :--- |
 | Dashboard | The start screen |
 | Content | Pages (All pages, Layouts), Promotion, Tags, Files |
-| One menu per [content type from an app](../../../docs/develop/apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Layouts, Collections, and Categories when its type has them |
+| One menu per [content type from an app](../../../docs/apps/content-types.md), like Blog, Recipes, or Products | All its items, Layouts, Collections, and Categories when its type has them |
 | Business | The business's details |
-| Style | The theme, colors, and icons |
-| Globals | Header, Menu, Mobile menu, Footer, Supporting pane, FAB, [Templates](#templates) |
+| Style | Color, Elevation, Icons, Motion, Shape, Spacing, and Typography, one page each |
+| Globals | Header, Menu, Footer, Supporting pane, FAB, [Templates](#templates) |
 | Apps | Store, Connectors, Plugins, Themes |
 | Settings | The site's settings, and Backups |
 
-- **Content types:** each one, like Blog from the [Blog](../../../docs/apps/blog.md) app, has its own menu, which comes and goes with its app
+- **Content types:** each one, like Blog from the [Blog](../../../docs/apps/preinstalled/blog.md) app, has its own menu, which comes and goes with its app
 
-- **Layouts:** a type's [layouts](../../../docs/develop/content-types.md#layouts), and the pages an app adds once, like a checkout under Products
-- **Collections:** a type's [collections](../../../docs/develop/content-types.md#collections-categories-and-tags), each with its own page
+- **Layouts:** a type's [layouts](../../../docs/data/pages-and-posts.md#layouts), and the pages an app adds once, like a checkout under Products
+- **Collections:** a type's [collections](../../../docs/data/pages-and-posts.md#collections-categories-and-tags), each with its own page
 - **Categories:** only for a type that schema.org gives a category, in `category`, like `Product`, or `recipeCategory` on `Recipe`. A post has none
 - **Tags:** one list for the whole site, so a tag like "vegan" can be on posts and recipes alike
 
-A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/redirects.md) and [Link checker](../../../docs/apps/link-checker.md) apps, each with its own page under **Apps › Plugins**.
+A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/preinstalled/redirects.md) and [Link checker](../../../docs/apps/preinstalled/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
-An app's page has a **Usage** list: every page, layout, template and app that uses it, each a link. Remove and Turn off are disabled while the list isn't empty, and say what to change. See [In use](../../../docs/develop/apps.md#install).
+An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same. The page of an app that isn't installed has the main action **Install**. An archived app has the text buttons **Delete keys** and **Delete data** beside it, each only while there is something to delete, and each asks to confirm.
+
+The app's name, developer, status, version, and short text are in an outlined card, 4 columns wide. The page's actions, like Install, Update, Uninstall, **Delete keys**, and **Delete data**, are in a standard side sheet called **Actions** from the large breakpoint, which stays open and stacks them with the main one on top, and in a row at the bottom of the page below it.
 
 ## Window sizes
 
-You edit every window size, mobile first. A window-size switcher above the page starts at compact, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.
+You edit every window size, mobile first. The View menu starts at **Compact - Phone**, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. A change made at Compact - Phone is stored as compact. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.
 
-- **Marked:** a field changed at the selected size is marked, and the switcher shows which sizes hold changes
+- **Marked:** a field changed at the selected size is marked, and the View menu shows how many changes each size holds
 - **Reset:** a marked field has a Reset to inherited action, which removes the change and shows the value from the size below
 
 This works for every block and for the header, footer, and supporting pane, which you edit like a page: text and blocks, including their buttons and links. See [Breakpoints](../../../docs/foundations/layout/breakpoints/overview.md#block-breakpoints).
@@ -74,7 +101,7 @@ This works for every block and for the header, footer, and supporting pane, whic
 
 ## Layouts
 
-Each content type's **Layouts** lists its [layouts](../../../docs/develop/content-types.md#layouts), like **Recipes › Layouts**.
+Each content type's **Layouts** lists its [layouts](../../../docs/data/pages-and-posts.md#layouts), like **Recipes › Layouts**.
 
 - **Edit:** a layout opens like a page, with one of its items filled in
 - **Default:** you choose one layout per type as the default
@@ -89,21 +116,20 @@ Each content type's **Layouts** lists its [layouts](../../../docs/develop/conten
 - **Save:** select one or more blocks and choose **Save as template**, which asks for a name and replaces the blocks on the page with a copy of the new template. Only a person with `globals` can
 - **Insert:** the insert menu offers templates beside the blocks, and only where every block in the template may go. Inserting places a linked copy
 - **Marker:** a copy shows a small link badge with the template's name, and a block or the text that is changed only on this copy shows a changed marker
-- **Editing a copy:** the first edit of a part asks **Only here** or **Everywhere**, and remembers the choice for the rest of the editing session. The block menu has **Edit template**, **Reset to template** on a marked part, and **Unlink**
-- **Everywhere:** needs `globals`. A writer without it sees only **Only here** and **Unlink**
-- **In use:** each template shows how many pages have a copy, with their names, and can't be archived until none do
+- **Editing a copy:** an edit changes only this copy, and a snackbar offers **Edit template**. The header, footer, and supporting pane work the same way: an edit changes this page only, and the snackbar offers **Edit for all pages**. The block menu has **Edit template**, **Reset to template** on a marked part, and **Unlink**
+- **For every page:** needs `globals`. A writer without it sees only **Unlink**
+- **In use:** each template shows how many pages have a copy, with their names. Archiving marks the copies, so the archive dialog lists them
 - **Stored:** see the [Templates](../../../docs/develop/templates.md) page
 
 ## Save and publish
 
-- **Save:** keeps your changes, and a revision of them, without changing the live page. See [Saving](../../../docs/develop/data.md#saving)
+- **Save:** keeps your changes, and a revision of them, without changing the live page. See [Saving](../../../docs/data/reading-and-saving.md#saving)
 - **Someone else saved too:** when another writer saved the same page while you worked on it, the editor shows both versions and merges what it can, entry by entry. You choose only when you both changed the same entry
-- **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good
-- **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/develop/data-model.md#status)
+- **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good, by hand after a confirm that lists every place it's marked, or by the archive after 30 days
+- **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/data/status-and-history.md#status)
 - **Publish:** puts your latest version on the site, and the change shows within seconds
 - **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a layout, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
-- **Scheduled:** a published page with a future `datePublished` appears at that time
-- **Scheduled change:** on a live page, **Schedule** saves your changes to publish at a date and time you pick, like new prices from 1 January. The page lists its scheduled changes, and you can move or cancel each one. See [Drafts and history](../../../docs/develop/data-model.md#drafts-and-history)
+- **Schedule:** sets when the page's draft goes live, when the page leaves the site, or both, like new prices from 1 January. You can move or cancel each time. See [Schedule](../../../docs/data/status-and-history.md#schedule)
 
 ## Backups
 
@@ -122,25 +148,21 @@ Each content type's **Layouts** lists its [layouts](../../../docs/develop/conten
 
 - **Start screen:** has widgets, and each person places, orders and sets up their own
 - **Theme:** the editor uses the site's theme, and each person can choose another theme for the editor, for themselves only
-- **Apps:** add pages, widgets and settings to the editor. See [Apps](../../../docs/develop/apps.md)
+- **Apps:** add pages, widgets and settings to the editor. See [Apps](../../../docs/apps/overview.md)
 
 ## Read more
 
-- [Data](../../../docs/develop/data.md), for how pages, posts, and other content types are stored and saved
-- [Data model](../../../docs/develop/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
+- [Data](../../../docs/data/overview.md), for how pages, posts, and other content types are stored and saved
+- [Data model](../../../docs/data/overview.md), for every field, and what `Draft`, `Published`, and `Archived` mean
 - [Blocks](../../../docs/develop/blocks.md), for the components the insert menu offers
 - [Themes](../../../docs/develop/themes.md), for how the site's theme and the editor's theme are chosen
-- [Apps](../../../docs/develop/apps.md), for how an app adds pages, widgets and settings to the editor
+- [Apps](../../../docs/apps/overview.md), for how an app adds pages, widgets and settings to the editor
 - [Backups](../../../docs/develop/backups.md), for the backup contract behind **Settings › Backups**
 
 ## What's missing
 
-- A guided first-run tour, planned for much later: steps that point at the insert menu, a block's handle, and the window-size switcher.
+- A guided first-run tour, planned for much later: steps that point at the insert menu, a block's handle, and the View menu.
 - Live teamwork, planned after 1.0: you see who's editing the page, and the block or paragraph someone is editing is locked with their name until they leave it.
-
-## Proposals
-
-- **Contextual toolbar:** a docked toolbar along the bottom on compact holds the active block's tools (add, move, duplicate, settings, `⋮`, undo) and the window-size switcher. A floating toolbar anchored to the selected block does the same from medium up, with settings in the standard side sheet. Save and publish stay in the top app bar at every size. The navigation bar is for destinations, so it isn't used for these actions.
 
 ## Open questions
 

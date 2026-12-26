@@ -14,15 +14,17 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | Folder | Contents |
 | :--- | :--- |
 | `get-started/` | a first site in minutes, for vibe coders and their AI |
-| `develop/` | data (schema.org), themes, apps, the CLI and the site's Worker |
+| `data/` | how content is stored: an overview and one page per thing, like IDs, blocks, status, globals, and roles, with schema.org's names |
+| `develop/` | blocks, themes, media, the CLI and the site's Worker |
+| `gateway/` | the gateway: an overview, one page per contract, calls and events that come to an app, and how to write a provider |
 | `foundations/` | design tokens, accessibility, content design, layout and interaction |
 | `styles/` | color, elevation, icons, motion, shape, spacing and typography, with every token |
 | `components/` | one folder per component |
-| `apps/` | one page per preinstalled app: what it adds, and what another app needs to replace it |
+| `apps/` | how to make an app: an overview and one page per thing an app adds or declares, and one page per app of Morpheme's, in `preinstalled/` when every new site has it: what it adds, and what another app needs to replace it |
 | `blog/` | release notes: one post per released version, `blog/<version>.md` |
 
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.
-- One topic per file, for example `docs/data.md` and `docs/themes.md`.
+- One topic per file, for example `docs/data/automations.md` and `docs/develop/themes.md`.
 - morpheme.dev is a developer guide, not a design guide. Material 3 already says how a component looks and when to use it: link to it, never copy it. Material 3 links go last in Read more.
 - A component has a folder, `docs/components/<name>/`, with four tabs, like a component on m3.material.io, and one page per variant. Each tab is a file, so an AI reads only the tab it needs:
 
@@ -56,6 +58,8 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Title a component page in the singular when you add one of it, like "Card" or "Button", and in the plural when you always get more than one, like "Tabs" or "Steps".
 - Write the summary under the H1 as one plain line without a period, like "Cards show each entry of a list as a card, with its media, text, and actions".
 - Open an overview with three to five short takeaways, without periods, like "Three variants: elevated, filled, outlined".
+- Start with what the reader can do, not with how it works inside
+- Explain a technical word, like "contract" or "provider", in one short sentence the first time a page uses it
 - Speak to the reader as "you", in the present tense, and say why in a few words: "Each reads the same data, so the variant you choose depends on style alone."
 - Prefer labelled lists to long paragraphs: "- **Link:** a card with a `url` is an `a` element".
 - Leave the period off steps, takeaways and short list items. Full sentences in paragraphs keep their periods.
@@ -71,6 +75,6 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Describe how the CMS works or should work, never one site's content.
 - A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
-- Check every page against the live m3.material.io tabs. Record each departure, with its reason, in `.claude/skills/material-3/deviations.md`, never on morpheme.dev: Morpheme builds on Material 3, but its design is its own. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
+- Check every page against the live m3.material.io tabs. Where Morpheme works differently, which needs the owner's yes, describe how it works in the page's own sections, with the reason in a few words, and never call it a deviation. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
 - Morpheme follows Material 3 only. Never compare a component with Material 2.
 - End every page with `## What's missing`, what the page doesn't specify yet, and `## Open questions`, what isn't decided yet, each written as a plain question. Write `None.` under a heading with nothing in it.
