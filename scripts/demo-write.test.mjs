@@ -62,6 +62,22 @@ describe("the demo's save with a key", () => {
     clock.at -= 9 * 60 * 60 * 1000;
   });
 
+  test('only an upload may send a form, and only from the same origin', async () => {
+    const cookie = await cookieOf();
+    const send = (path, headers = {}) => {
+      const body = new FormData();
+      body.set('file', new File(['a'], 'a.png'));
+      return write(
+        new Request(`https://demo.test/api/content/${path}`, { method: 'POST', headers: { cookie, ...headers }, body }),
+        env,
+        {},
+      );
+    };
+    assert.equal((await send('upload', { 'sec-fetch-site': 'same-origin' })).status, 200);
+    assert.equal((await send('upload', { 'sec-fetch-site': 'cross-site' })).status, 403);
+    assert.equal((await send('save', { 'sec-fetch-site': 'same-origin' })).status, 415);
+  });
+
   test('a write needs a JSON body and the same origin', async () => {
     const cookie = await cookieOf();
     assert.equal((await content(cookie, { headers: { cookie, 'content-type': 'text/plain' } })).status, 415);
