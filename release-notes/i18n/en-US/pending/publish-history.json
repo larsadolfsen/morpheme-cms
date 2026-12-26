@@ -1,0 +1,6 @@
+{
+  "id": "publish-history",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A page you unpublish and publish again keeps the date it was first published"
+}
