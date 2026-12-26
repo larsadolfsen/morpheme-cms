@@ -17,7 +17,7 @@ import { handleAppProblems } from './app-problems.js';
 import { handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { APP_KEYS_ROUTE, forgetRemovedApps, handleAppKeys } from './removed-apps.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent, appStorage, retryPurges, setUpContent } from './editor-content.js';
+import { handleContent, publishDueContent, appStorage, appTasks, retryPurges, runTasks, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -51,6 +51,7 @@ const grantOf = (env, ctx, app) => ({
   hosts: appHosts[app],
   ...secretsOf(env, idOf(app), appSecrets[app], appMcp[app]),
   storage: appStorage(env, ctx, { kind: 'app', id: idOf(app), permissions: appPermissions[app] }, app),
+  tasks: appTasks(env, idOf(app)),
 });
 const appFailed = (app, operation, error) =>
   console.error(JSON.stringify({ app, operation, result: 'failed', error: String(error?.stack ?? error) }));
@@ -205,18 +206,24 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    if (controller.cron === EACH_MINUTE)
+    if (controller.cron === EACH_MINUTE) {
+      const ready = setUpContent(env).catch((e) => console.error(`The database could not be set up: ${e.message}`));
       return ctx.waitUntil(
         Promise.allSettled([
           waitForBuilds(env),
           watchUpdate(env),
           postRelease(env),
-          setUpContent(env)
-            .catch((e) => console.error(`The database could not be set up: ${e.message}`))
-            .then(() => retryPurges(env))
-            .catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
+          ready.then(() => retryPurges(env)).catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
+          ...Object.entries(installed)
+            .filter(([id, app]) => app.task && idOf(id))
+            .map(([id, app]) =>
+              ready
+                .then(() => runTasks(env, idOf(id), (task) => runApp(id, env, ctx, () => app.task(task, contextOf(id, env, ctx)))))
+                .catch((error) => appFailed(id, 'task', error)),
+            ),
         ]),
       );
+    }
     ctx.waitUntil(
       Promise.all([
         publishScheduled(env),
