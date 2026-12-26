@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { before, test } from 'node:test';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { workerModules } from '../scripts/worker-modules.mjs';
@@ -64,6 +65,17 @@ test('a video is sent in parts, so a browser can play from any place in it', asy
   assert.deepEqual(new Uint8Array(await part.arrayBuffer()), bytes.slice(10, 20));
   const outside = await ask(`/media/${CLIP}`, { range: 'bytes=200-' });
   assert.deepEqual([outside.status, outside.headers.get('content-range')], [416, 'bytes */100']);
+});
+
+test('an uploaded file has the same security headers as every other file of the site', async () => {
+  const [, rules] = /^\/\*\n((?: .*\n)+)/m.exec(readFileSync(new URL('../pages/_headers.txt', import.meta.url), 'utf8'));
+  const expected = rules
+    .trim()
+    .split('\n')
+    .map((line) => line.trim().split(': '));
+  assert.ok(expected.length >= 5);
+  for (const answer of [await ask(`/media/${PHOTO}`), await ask(`/media/${CLIP}`, { range: 'bytes=200-' })])
+    for (const [name, value] of expected) assert.equal(answer.headers.get(name), value, name);
 });
 
 test('what isn’t an uploaded file is left to the rest of the site', async () => {

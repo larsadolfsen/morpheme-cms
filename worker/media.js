@@ -1,6 +1,7 @@
 import { config } from '@site/config';
 import { servedFile } from '../lib/gateway/media.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
+import { SECURITY_HEADERS } from '../pages/securityHeaders.mjs';
 
 /** Where the site keeps its files: the `MEDIA` binding of a site that names R2. @param {Record<string, any>} env */
 export const mediaFilesOf = (env) => (config.storage?.media === 'r2' && env.MEDIA ? mediaBucket(env.MEDIA) : null);
@@ -10,5 +11,8 @@ export const mediaFilesOf = (env) => (config.storage?.media === 'r2' && env.MEDI
  *
  * @param {Request} request @param {Record<string, any>} env
  */
-export const handleMedia = async (request, env, files = mediaFilesOf(env)) =>
-  files && ['GET', 'HEAD'].includes(request.method) ? servedFile(files, request) : null;
+export async function handleMedia(request, env, files = mediaFilesOf(env)) {
+  const answer = files && ['GET', 'HEAD'].includes(request.method) ? await servedFile(files, request) : null;
+  for (const [name, value] of answer ? SECURITY_HEADERS : []) answer.headers.set(name, value);
+  return answer;
+}
