@@ -49,10 +49,12 @@ export class McpError extends Error {
   }
 }
 
-async function secretOf(env, app) {
+async function secretOf(env, app, server) {
   await tables(env.CONSENT);
   const row = (await env.CONSENT.prepare('SELECT secret, state FROM mcp_app_connections WHERE app = ?').bind(app).all()).results[0];
-  return row ? { state: row.state, secret: row.state === 'ok' ? await open(env, row.secret) : null } : null;
+  if (!row) return null;
+  const secret = row.state === 'ok' ? await open(env, row.secret) : null;
+  return { secret: secret?.origin === new URL(server).origin ? secret : null };
 }
 async function keep(env, app, secret, state = 'ok') {
   await tables(env.CONSENT);
@@ -60,9 +62,9 @@ async function keep(env, app, secret, state = 'ok') {
     .bind(app, await seal(env, secret), state, new Date().toISOString())
     .run();
 }
-export async function tokenOf(env, app) {
+export async function tokenOf(env, app, server) {
   if (!env.CONSENT) return null;
-  const secret = (await secretOf(env, app))?.secret;
+  const secret = (await secretOf(env, app, server))?.secret;
   return secret?.kind === 'token' ? secret.token : null;
 }
 export async function forgetApp(env, app) {
@@ -73,11 +75,14 @@ export async function forgetApp(env, app) {
     env.CONSENT.prepare('DELETE FROM mcp_app_pending WHERE app = ?').bind(app),
   ]);
 }
-export async function forgetUninstalled(env, declared) {
-  if (!env.CONSENT) return;
+export async function connectedApps(env) {
   await tables(env.CONSENT);
   const { results } = await env.CONSENT.prepare('SELECT app FROM mcp_app_connections').all();
-  for (const { app } of results) if (!declared[app]) await forgetApp(env, app);
+  return results.map((row) => row.app);
+}
+export async function forgetPending(env) {
+  if (!env.CONSENT) return;
+  await tables(env.CONSENT);
   await env.CONSENT.prepare('DELETE FROM mcp_app_pending WHERE at < ?')
     .bind(Date.now() - PENDING_MS)
     .run();
@@ -213,9 +218,9 @@ export async function callTool(env, app, decl, tool, args = {}, ask = fetch) {
   const deadline = Date.now() + TIMEOUT_MS;
   let headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': PROTOCOL };
   if (decl.auth !== 'none') {
-    const found = await secretOf(env, app);
+    const found = await secretOf(env, app, decl.server);
     if (!found) throw new McpError('not connected', 409);
-    if (found.state !== 'ok' || !found.secret) throw new McpError('needs sign-in', 409);
+    if (!found.secret) throw new McpError('needs sign-in', 409);
     const secret = await fresh(env, app, found.secret, ask, deadline);
     headers = { ...headers, authorization: `Bearer ${secret.kind === 'token' ? secret.token : secret.access}` };
   }
@@ -265,21 +270,19 @@ export function optionsOf(result, label, value) {
     .map((item) => ({ label: String(item[label]), value: String(item[value]) }));
 }
 
-/** @param {Request} request @param {Record<string, any>} env @param {{ mcp: Record<string, any>, access: (r: Request) => Promise<{ read: boolean, push: boolean } | null>, ask?: typeof fetch }} deps */
+/** @param {Request} request @param {Record<string, any>} env @param {{ mcp: Record<string, any>, access: (r: Request) => Promise<{ read: boolean, push: boolean } | null>, idOf: (folder: string) => string, ask?: typeof fetch }} deps */
 export async function handleMcpClient(request, env, deps) {
   const ask = deps.ask ?? fetch;
   const url = new URL(request.url);
   const parts = url.pathname.slice(ROOT.length).split('/').filter(Boolean);
-  const [app, sub] = parts;
-  if (!app || parts.length > 2) return json({ error: 'not found' }, 404);
+  const [folder, sub] = parts;
+  if (!folder || parts.length > 2) return json({ error: 'not found' }, 404);
   if (!env.CONSENT) return json({ error: 'no database' }, 503);
   try {
-    if (app === 'callback') return await callback(request, url, env, deps, ask);
-    const decl = deps.mcp[app];
-    if (!decl) {
-      await forgetApp(env, app);
-      return json({ error: 'not found' }, 404);
-    }
+    if (folder === 'callback') return await callback(request, url, env, deps, ask);
+    const decl = deps.mcp[folder];
+    if (!decl) return json({ error: 'not found' }, 404);
+    const app = deps.idOf(folder);
     const may = await deps.access(request);
     if (!may) return json({ error: 'signed out' }, 401);
     if (!may.read) return json({ error: 'forbidden' }, 403);
@@ -307,13 +310,13 @@ export async function handleMcpClient(request, env, deps) {
 }
 
 async function stateOf(env, app, decl) {
-  const found = decl.auth === 'none' ? { state: 'ok' } : await secretOf(env, app);
+  const found = decl.auth === 'none' ? null : await secretOf(env, app, decl.server);
   return {
     host: new URL(decl.server).host,
     tools: decl.tools,
     auth: decl.auth,
-    connected: decl.auth === 'none' || found?.state === 'ok',
-    needsSignIn: found?.state === 'needs-sign-in',
+    connected: decl.auth === 'none' || Boolean(found?.secret),
+    needsSignIn: Boolean(found && !found.secret),
   };
 }
 
@@ -322,7 +325,7 @@ async function connect(request, env, app, decl, ask) {
   if (decl.auth === 'token') {
     const body = await request.json().catch(() => null);
     if (typeof body?.token !== 'string' || !body.token.trim()) return json({ error: 'token' }, 400);
-    await keep(env, app, { kind: 'token', token: body.token.trim() });
+    await keep(env, app, { kind: 'token', token: body.token.trim(), origin: new URL(decl.server).origin });
     return json(await stateOf(env, app, decl));
   }
   const deadline = Date.now() + TIMEOUT_MS;
@@ -359,6 +362,7 @@ async function connect(request, env, app, decl, ask) {
       await seal(env, {
         verifier,
         redirect,
+        origin: new URL(decl.server).origin,
         clientId: client.client_id,
         clientSecret: client.client_secret,
         tokenEndpoint: meta.token_endpoint,
@@ -388,10 +392,12 @@ async function callback(request, url, env, deps, ask) {
     : null;
   if (!row) return json({ error: 'unknown state' }, 400);
   await env.CONSENT.prepare('DELETE FROM mcp_app_pending WHERE state = ?').bind(state).run();
-  const decl = deps.mcp[row.app];
+  const folder = Object.keys(deps.mcp).find((name) => deps.idOf(name) === row.app);
+  if (!folder) return json({ error: 'not found' }, 404);
+  const decl = deps.mcp[folder];
   const pending = await open(env, row.secret);
   const code = url.searchParams.get('code');
-  if (!decl || !pending || !code || row.at < Date.now() - PENDING_MS) return back(row.app);
+  if (!pending || !code || row.at < Date.now() - PENDING_MS) return back(folder);
   const deadline = Date.now() + TIMEOUT_MS;
   try {
     const res = await send(
@@ -411,6 +417,7 @@ async function callback(request, url, env, deps, ask) {
     if (!res.ok) throw new McpError('token failed');
     const secret = tokensOf(JSON.parse(await bodyOf(res)), {
       kind: 'oauth',
+      origin: pending.origin,
       clientId: pending.clientId,
       clientSecret: pending.clientSecret,
       tokenEndpoint: pending.tokenEndpoint,
@@ -419,5 +426,5 @@ async function callback(request, url, env, deps, ask) {
   } catch {
     await keep(env, row.app, {}, 'needs-sign-in');
   }
-  return back(row.app);
+  return back(folder);
 }
