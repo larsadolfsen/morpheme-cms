@@ -27,10 +27,11 @@ const writer = { kind: 'account', id: 'u5n2' };
 
 describe('/api/content', () => {
   let handleContent;
+  let contentGateway;
   let runPageTasks;
   let setUpContent;
   before(async () => {
-    [{ handleContent, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
+    [{ contentGateway, handleContent, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
   });
 
   const site = async (published = []) => {
@@ -87,7 +88,7 @@ describe('/api/content', () => {
       assert.deepEqual([...new Set(value.map((revision) => revision.savedBy))], ['anna']);
     });
 
-    test('a file is kept in the file storage as it is, with the copy visitors get, and the answer is its media record', async () => {
+    test('a file is kept in the file storage, and the answer is its media record', async () => {
       const { gateway } = await site();
       const held = bucket();
       const answer = await upload({ gateway, files: mediaBucket(held) });
@@ -96,8 +97,7 @@ describe('/api/content', () => {
       assert.match(file.contentUrl, /^\/media\/\d{4}\/\d\d\/harbor-at-dawn-.+\.png$/);
       assert.deepEqual([file['@type'], file.width, file.height], ['ImageObject', 1, 1]);
       const path = file.contentUrl.slice('/media/'.length);
-      assert.deepEqual([...held.kept.keys()], [`originals/${path}`, path]);
-      assert.deepEqual(held.kept.get(`originals/${path}`), png);
+      assert.deepEqual([...held.kept.keys()], [path]);
       assert.equal((await gateway.get(writer, { id: file['@id'] })).value.contentUrl, file.contentUrl);
       assert.equal((await gateway.get({ kind: 'visitor' }, { id: file['@id'] })).value, null);
     });
@@ -713,7 +713,28 @@ describe('/api/content', () => {
     assert.match(live(), /Hello/);
     await runPageTasks(env);
     assert.match(live(), /New prices/);
+    const last = db.prepare('SELECT operation, agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
+    assert.deepEqual({ ...last }, { operation: 'publish', agent: 'editor' }, 'the one who set the time');
     assert.equal(db.prepare('SELECT count(*) AS left FROM tasks').get().left, 0);
+  });
+
+  test('a page that is unpublished at a set time sends its visitors to the page chosen with it', async () => {
+    const { env, db, ask } = filled();
+    for (const name of ['offer', 'plans'])
+      await ask('save', {
+        changes: [{ path: `src/content/pages/${name}.md`, content: `---\ntitle: ${name}\npath: /${name}/\n---\n\nHi\n`, oid: null }],
+      });
+    const idAt = (url) => db.prepare('SELECT id FROM rows WHERE url = ?').get(url).id;
+    const gateway = contentGateway(env);
+    const redirect = idAt('/plans/');
+    const offer = idAt('/offer/');
+    const setter = { kind: 'account', id: 'anna' };
+    assert.equal((await gateway.schedule.save(setter, offer, { unpublishTime: '2020-01-01T08:00:00Z' })).ok, true);
+    assert.equal((await gateway.schedule.save(writer, offer, { redirect })).ok, true);
+    await runPageTasks(env);
+    assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/offer/' })).value['@id'], redirect);
+    const last = db.prepare('SELECT agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
+    assert.equal(last.agent, 'anna', 'the one who set the time, not the page');
   });
 
   test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {
