@@ -290,7 +290,7 @@ Rules:
 ### Media providers
 
 A connector may add a source of images to the editor's image picker with the optional key `mediaProviders` (contract 5). It's
-data only: a request template and a mapping. The Worker makes the requests, only to the hosts the app lists in `csp`, and keeps the
+data only: a request template and a mapping. The Worker makes the requests, only to the hosts the app lists in `hosts`, and keeps the
 site owner's key sealed in D1. The app has no code for it. The shape, the host rules, the credit saved with an image and the
 checks are in `docs/superpowers/specs/2026-11-11-media-providers.md`.
 
