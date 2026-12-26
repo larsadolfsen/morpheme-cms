@@ -3,21 +3,19 @@ import assert from 'node:assert/strict';
 import { filterByRole, readSection, saveSection, mcpOf, serviceOf, connectionsOf, declaredHosts, SECTIONS } from './sectionChoice.mjs';
 
 const catalog = [
-  { id: 'a', role: 'connector' },
-  { id: 'b', role: 'plugin' },
+  { id: 'a', needs: { loads: ['assets.example.com'], sends: [] } },
+  { id: 'b', needs: { loads: [], sends: [] } },
   { id: 'c' },
-  { id: 'd', role: 'nonsense' },
-  { id: 'e', category: 'connectors' },
 ];
 
-test('each section lists only its role; apps with no role are plugins', () => {
+test('each section lists only its role', () => {
   assert.deepEqual(
     filterByRole(catalog, 'connector').map((a) => a.id),
-    ['a', 'e'],
+    ['a'],
   );
   assert.deepEqual(
     filterByRole(catalog, 'plugin').map((a) => a.id),
-    ['b', 'c', 'd'],
+    ['b', 'c'],
   );
 });
 

@@ -7,7 +7,7 @@ import { declaredHosts } from './editor/data/store/sectionChoice.mjs';
 import type { StoreLicenses } from './editor/data/store/licenseData';
 import { APP_API, APP_APIS, ICON_PACK_APIS, THEME_API } from '../lib/contracts.mjs';
 import { RECORD, STANDARD, isText, validApp, validIconPack, validTheme } from '../lib/storeEntries.mjs';
-import { categoryOf, type Category, type Role } from '../lib/storeCategories.mjs';
+import { categoryOf, type Category } from '../lib/storeCategories.mjs';
 import { timedFetch } from './editor/data/store/storeFetch';
 import { appChanges as appChangesIn } from '../lib/appChanges.mjs';
 import { placesOf, type AppPlaces } from '../lib/appPlaces.mjs';
@@ -42,12 +42,13 @@ export function needsOf(
   widgets = false,
   manifest: AppManifest | null = null,
 ): AppNeeds {
-  const hosts = (kinds: string[]) => [...new Set(kinds.flatMap((k) => csp[k] ?? []).map((a) => a.replace(/^https:\/\//, '')))].sort();
+  const hosts = (kinds: string[]) =>
+    [...new Set(kinds.flatMap((k) => [...(csp[k] ?? []), ...(csp[`${k}-src`] ?? [])]).map((a) => a.replace(/^https:\/\//, '')))].sort();
   const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
     loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
-    sends: hosts(['form']),
+    sends: hosts(['form', 'form-action']),
     server: files.includes('worker.js'),
     build: files.includes('build.mjs'),
     changes: hooksOf(files).hooks,
@@ -81,7 +82,6 @@ export type StoreApp = {
   releaseNotes?: Record<string, string>;
   category?: AppCategory;
   subcategory?: string;
-  role?: Role;
   service?: string;
   mcp?: { server: string; auth?: string; tools?: string[] };
   keywords?: string[];

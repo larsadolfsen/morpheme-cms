@@ -27,7 +27,7 @@ It returns the same shape every time:
 | `error` | When `ok` is `false`: `{ "code": "failed", "message": "…" }`, with a code from the table above |
 
 - **Hosts are declared:** an app lists the hosts its server code may call in `hosts` in `app.json`. A call to any other host returns `denied`, and the app's information in the editor lists each host, before and after you install it
-- **Connectors only:** only an app with the role `connector` has `hosts`. A plugin has no outside access. See [Roles](../apps/permissions.md#roles)
+- **Connectors only:** an app with `hosts` is a connector, and a plugin has no outside access. See [Roles](../apps/permissions.md#roles)
 - **Own secrets only:** a `secret` the app doesn't declare returns `denied`, and one that isn't set returns `failed`. An answer that holds the secret returns `failed` too, so a service can't send it back to the app
 - **The browser is separate:** the hosts a visitor's browser may load from are the app's `csp`, and a browser never calls the gateway
 - **Time and size:** a call has 10 seconds, and its body and its answer each hold at most 1 MiB, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call. Morpheme's choice

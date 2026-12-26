@@ -11,7 +11,6 @@ The Cookie banner app asks visitors about cookies and shows the site's list of c
   "morpheme": "^1.0.0",
   "icon": "cookie",
   "description": "Asks visitors about cookies and lists the site's cookies.",
-  "role": "plugin",
   "job": "cookie-banner"
 }
 ```

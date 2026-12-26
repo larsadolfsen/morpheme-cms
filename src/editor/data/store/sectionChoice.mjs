@@ -16,8 +16,8 @@ export const FIRST_SECTION = 'plugins';
 const KEY = 'morpheme-store-section';
 
 /**
- * The apps of one role: an app with no (or an unknown) role is a plugin (roleOf).
- * @template {{ kind?: unknown, role?: unknown, category?: unknown }} T
+ * The apps of one role (roleOf).
+ * @template {{ kind?: unknown, needs?: unknown, mcp?: unknown }} T
  * @param {T[]} list
  * @param {'connector' | 'plugin'} role
  * @returns {T[]}
