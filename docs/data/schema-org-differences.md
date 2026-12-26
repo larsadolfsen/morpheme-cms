@@ -38,7 +38,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - uses `additionalProperty` on every type
 - uses `video` and `isBasedOn` on more types than schema.org does
 
-None of them is published. The tables below group the fields by where they're stored. A field stored in more than one place is in one table only, and its Value names every place.
+None of them is published. The tables below group the fields by where they're stored. A field stored in more than one place is in one table only.
 
 ### Fields on a block
 
