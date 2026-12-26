@@ -221,6 +221,7 @@ async function checkTabsLandmark() {
 
 const NAMED_BLOCKS = [
   ['blog-posts', 'list', 'Blog posts: List'],
+  ['blog-posts', 'list', 'Blog posts: Newest large'],
   ['buttons', 'group', 'Buttons with an icon'],
   ['cards', 'list', 'Cards with icons'],
   ['carousel', 'region', 'Uncontained'],

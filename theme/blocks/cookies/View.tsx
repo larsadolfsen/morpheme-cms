@@ -10,7 +10,7 @@ export default function Cookies({ view, headingId }: { view: CookiesView; headin
       className={useInText('mo-block-table', 'mo-block-table__grid')}
       role="region"
       aria-labelledby={headingId}
-      aria-label={headingId ? undefined : view.label}
+      aria-label={view.label}
       tabIndex={0}
     >
       <table>

@@ -85,7 +85,7 @@ export default function Carousel({
       role="region"
       aria-roledescription={roleDescription}
       aria-labelledby={labelledBy}
-      aria-label={labelledBy ? undefined : label || undefined}
+      aria-label={label || undefined}
       data-carousel=""
       data-carousel-layout={layout === 'uncontained' ? undefined : layout}
       data-carousel-alignment={layout === 'hero' && alignment === 'center' ? alignment : undefined}
@@ -96,7 +96,7 @@ export default function Carousel({
         data-carousel-items=""
         tabIndex={stop ? 0 : undefined}
         aria-labelledby={labelledBy}
-        aria-label={labelledBy ? undefined : label || undefined}
+        aria-label={label || undefined}
         style={
           multiAspect
             ? ({

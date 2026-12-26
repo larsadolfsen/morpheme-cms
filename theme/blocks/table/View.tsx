@@ -11,7 +11,7 @@ export default function Table({ view, headingId }: { view: TableView; headingId?
       className={useInText('mo-block-table', 'mo-block-table__grid')}
       role="region"
       aria-labelledby={headingId}
-      aria-label={headingId ? undefined : view.label}
+      aria-label={view.label}
       tabIndex={0}
       data-striped={view.striped ? 'true' : undefined}
     >

@@ -17,7 +17,7 @@ export default function Posts({ view, headingId }: { view: PostsView; headingId?
       >
         {view.note && <p className="mo-block-posts__note">{view.note}</p>}
         {view.design === 'featured' ? (
-          <BlogPosts posts={posts} />
+          <BlogPosts posts={posts} headingId={headingId} />
         ) : (
           <PostList posts={posts} count={view.count} random={view.random} columns={1} headingId={headingId} />
         )}

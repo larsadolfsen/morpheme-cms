@@ -6,7 +6,7 @@ import { Link } from '@morphemecms/cms/src/standard/view';
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
-export default function BlogPosts({ posts }: { posts: PostView[] }) {
+export default function BlogPosts({ posts, headingId }: { posts: PostView[]; headingId?: string }) {
   const [featured, ...rest] = posts;
   if (!featured)
     return (
@@ -38,7 +38,7 @@ export default function BlogPosts({ posts }: { posts: PostView[] }) {
           <p className="mo-blog-featured__description">{featured.description}</p>
         </div>
       </Link>
-      {rest.length > 0 && <PostList posts={rest} className="mo-blog-featured__rest" />}
+      {rest.length > 0 && <PostList posts={rest} className="mo-blog-featured__rest" headingId={headingId} />}
     </>
   );
 }
