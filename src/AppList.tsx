@@ -11,7 +11,7 @@ import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
-import { formFields } from '../lib/appDefinition.mjs';
+import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { filterByRole, mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
@@ -1022,7 +1022,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           connects={connectsOf(inStore ?? {})}
           notifies={Object.values(app.notifications?.types ?? {}).map((label) => ({ label: siteText(label) }))}
           cookies={app.cookieList ?? []}
-          consent={!!app.cookies}
+          consent={consentCategoriesOf(app.cookieList).length > 0}
           publisher={app.publisher}
           licenses={
             <OwnerLicenses

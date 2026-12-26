@@ -23,7 +23,7 @@ test('the banner asks about every cookie an installed app lists, also one that i
   mkdirSync(join(root, 'src/apps/older'));
   writeFileSync(
     join(root, 'src/apps/older/index.ts'),
-    "export default { cookieList: [{ name: 'older', category: 'preferences' }], cookies: (values) => (values.trackingId ? ['preferences'] : []) };",
+    "export default { cookieList: [{ name: 'older', category: 'preferences' }], cookies: () => ['targeting'] };",
   );
 
   const server = await createServer({
