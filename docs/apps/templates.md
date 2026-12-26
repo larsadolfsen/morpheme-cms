@@ -27,7 +27,7 @@ An app adds a [template](../develop/templates.md) with a file in `templates/`:
 | `text` | The template's text, with a `::block` line for each block it places |
 | `blocks` | The blocks those lines place, each with a local `@id` |
 
-- **Its blocks:** they can be the app's own blocks or any other block. When blocks it needs come from another app, the app names them in `requires`
+- **Its blocks:** they can be the app's own blocks or any other block. When it needs blocks from another app, the app names that app in `requires`
 - **Same for every app:** Morpheme's own apps use `templates/` like any other, with no extra permission and no other path
 - **Themes too:** a theme can ship templates the same way. See [Themes](../develop/themes.md#templates-from-a-theme)
 

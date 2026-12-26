@@ -159,7 +159,7 @@
 - [Blog](apps/preinstalled/blog.md): The Blog app adds posts, the blog page, the post layout, and the feed, and every new site has it installed, though you can remove it
 - [Redirects](apps/preinstalled/redirects.md): The Redirects app shows a site's old addresses and where they lead, and every new site has it installed, though you can remove it
 - [Link checker](apps/preinstalled/link-checker.md): The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed, though you can remove it
-- [Cookie banner](apps/preinstalled/cookie-banner.md): The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed, though you can remove it
+- [Cookie banner](apps/preinstalled/cookie-banner.md): The Cookie banner app asks visitors about cookies and shows the site's list of cookies, and every new site has it installed, though you can remove it
 - [Products](apps/preinstalled/products.md): The Products app adds products and services, each with a page of its own, and any block can show them as cards, a list, or a table
 - [Testimonials](apps/preinstalled/testimonials.md): The Testimonials app adds customer quotes as reviews, and any block can show them as cards or a list
 

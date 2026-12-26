@@ -53,7 +53,7 @@ When a change needs a build:
 
 With the GitHub provider, a save is a commit, and the host's build makes the change visible.
 
-With the database provider and `'cached'`, Astro draws a page on its first visit, and the cache keeps it until the next publish. After a publish, the host's app requests the page once, so the cache holds the finished page before the first visitor.
+With the database provider and `'cached'`, Astro draws a page on its first visit, and the cache keeps it until a publish changes it, and for an hour at most. After a publish, the host's app requests the page once, so the cache holds the finished page before the first visitor.
 
 ### Clearing the cache
 
@@ -61,7 +61,7 @@ With `pages: 'cached'`, a publish clears the cache with one request, called a pu
 
 - **Limits:** a site's Worker has the limits of Cloudflare's free plan for this, whatever plan the account is on: five purge requests a minute, and 100 tags in each
 - **More than 100 documents:** a publish that changes more than 100 clears every page with one tag, instead of only the changed ones. The pages are drawn again on their next visit
-- **When the host refuses a purge:** the gateway keeps its tags in the database. The Worker runs each minute, and sends all kept tags again in one request, or the one tag every page carries when there are more than 100. So a page that a refused purge left in the cache is stale for about a minute
+- **When the host refuses a purge:** the gateway keeps its tags in the database. The Worker runs each minute, and sends all kept tags again in one request, or the one tag every page carries when there are more than 100. So a page that a refused purge left in the cache is out of date for about a minute, and for an hour at most
 - **Where the tags are kept:** in the `purges` table that [setup](overview.md#setup) creates, also on a database made before
 
 ## Reading from an app
@@ -102,7 +102,7 @@ const { ok, error } = await gateway.storage.save([
 
 Any other field, like `publishAt`, and any option, like `changeSet`, is refused.
 
-The code never says who's asking. The gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. When one change breaks a rule below, the whole save is refused with `denied`.
+The code never says who's asking. The gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. When one change breaks a rule below, the whole save is refused. The error is `denied`, unless the rule names another one, like `rate-limited` or `failed`.
 
 ### What an app can save
 
