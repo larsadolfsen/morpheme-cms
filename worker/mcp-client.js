@@ -1,6 +1,7 @@
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
+import { holds } from '../lib/gateway/api.mjs';
 import { open as openText, seal as sealText } from '../lib/vault.mjs';
 
 export const TIMEOUT_MS = 10_000;
@@ -210,6 +211,16 @@ async function fresh(env, app, secret, ask, deadline) {
   return next;
 }
 
+const answerOf = (result) => {
+  if (result?.structuredContent !== undefined) return result.structuredContent;
+  const text = result?.content?.find((c) => c.type === 'text')?.text;
+  try {
+    return text === undefined ? result : JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
+
 export async function callTool(env, app, decl, tool, args = {}, ask = fetch) {
   if (!decl) throw new McpError('no mcp', 404);
   if (!decl.tools.includes(tool)) throw new McpError('tool not listed', 403);
@@ -217,12 +228,14 @@ export async function callTool(env, app, decl, tool, args = {}, ask = fetch) {
   const server = https(decl.server);
   const deadline = Date.now() + TIMEOUT_MS;
   let headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': PROTOCOL };
+  let token;
   if (decl.auth !== 'none') {
     const found = await secretOf(env, app, decl.server);
     if (!found) throw new McpError('not connected', 409);
     if (!found.secret) throw new McpError('needs sign-in', 409);
     const secret = await fresh(env, app, found.secret, ask, deadline);
-    headers = { ...headers, authorization: `Bearer ${secret.kind === 'token' ? secret.token : secret.access}` };
+    token = secret.kind === 'token' ? secret.token : secret.access;
+    headers = { ...headers, authorization: `Bearer ${token}` };
   }
   let session;
   const rpc = async (body, wait = true) => {
@@ -253,13 +266,9 @@ export async function callTool(env, app, decl, tool, args = {}, ask = fetch) {
   await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, false);
   const result = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: tool, arguments: args } });
   if (result?.isError) throw new McpError('tool failed');
-  if (result?.structuredContent !== undefined) return result.structuredContent;
-  const text = result?.content?.find((c) => c.type === 'text')?.text;
-  try {
-    return text === undefined ? result : JSON.parse(text);
-  } catch {
-    return text;
-  }
+  const answer = answerOf(result);
+  if (token !== undefined && holds(answer, token)) throw new McpError('the answer holds the token');
+  return answer;
 }
 
 export function optionsOf(result, label, value) {

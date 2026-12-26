@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { d1 } from './fixtures/d1.mjs';
+import { openApi } from '../lib/gateway/api.mjs';
 import { secretsOf } from './app-secrets.js';
 import { store } from './mcp-store.js';
 import { callTool, handleMcpClient, MAX_BYTES, optionsOf, seal } from './mcp-client.js';
@@ -60,6 +61,29 @@ test('a field lists the items of a tool, and the browser sees no credential', as
   assert.equal(await secretsOf(e, 'news', ['token'], decl).secretOf('token'), 'secret-token-123');
   const state = await (await handleMcpClient(req('news'), e, deps(ask))).text();
   assert.ok(!state.includes('secret-token-123'));
+});
+
+test('a token goes only to the connector\u2019s own server, and never back to the app', async () => {
+  const e = env();
+  await connect(e, fixture());
+  const sent = [];
+  const api = openApi({ send: async (url) => (sent.push(String(url)), new Response('ok')), log: () => {} });
+  const own = 'mcp.example.com';
+  const send = (request) =>
+    api.runAs('news', { hosts: [own, 'other.example.com'], ...secretsOf(e, 'news', ['token'], decl) }, () => api.fetch(request));
+  assert.equal((await send({ host: 'other.example.com', path: '/', secret: 'token' })).error?.code, 'denied');
+  const request = { host: own, path: '/', secret: 'token' };
+  const answer = send(request);
+  request.host = 'other.example.com';
+  assert.equal((await answer).ok, true);
+  assert.deepEqual(sent, [`https://${own}/`]);
+
+  const lists = fixture();
+  const echo = async (url, init) =>
+    JSON.parse(init.body).method === 'tools/call'
+      ? rpcReply(2, { content: [{ type: 'text', text: JSON.stringify({ got: init.headers.authorization }) }] })
+      : lists(url, init);
+  await assert.rejects(callTool(e, 'news', decl, 'lists', {}, echo), /holds the token/);
 });
 
 test('an unlisted tool is refused before any request', async () => {
