@@ -673,8 +673,8 @@ function useStoreActions(env: Env, files: RepoFile[]) {
       if (done) updated.set(app.id, app.version);
       return done;
     },
-    uninstall: async (id: string, label: string, written: string) => {
-      const done = await change(
+    uninstall: (id: string, label: string, written: string) =>
+      change(
         id,
         'uninstall',
         {
@@ -684,10 +684,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
           change: t.app.changes.uninstalled(kindAndName(t.app.changes.app, label)),
         },
         async () => null,
-      );
-      if (done) void fetch(`/api/mcp-client/${id}`, { method: 'DELETE' }).catch(() => undefined);
-      return done;
-    },
+      ),
   };
 }
 
