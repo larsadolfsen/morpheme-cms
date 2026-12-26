@@ -61,7 +61,7 @@ test('a page text comes out the same from the Worker and from the build', async 
 });
 
 test('an uploaded image gets the smaller sizes of its media record wherever a page has it, cropped or not', async () => {
-  const at = (file) => `/media/2026/12/${file}`;
+  const at = (file) => `/media/2026/12/a-${file}`;
   const encoding = [480, 800].map((width) => ({ '@type': 'ImageObject', contentUrl: at(`m1-${width}.webp`), width, height: width / 2 }));
   const sized = { '@type': 'ImageObject', '@id': 'm1', contentUrl: at('m1.jpg'), width: 1000, height: 500, encoding };
   const unsized = { '@type': 'ImageObject', '@id': 'm2', contentUrl: at('m2.jpg') };
@@ -77,7 +77,9 @@ test('an uploaded image gets the smaller sizes of its media record wherever a pa
   const pages = Object.entries(bodies).map(([slug, body]) =>
     documentsFromMarkdown(`---\ntitle: ${slug}\npath: /${slug}/\n---\n\n${body}\n`, { kind: 'page', slug, newId, media }),
   );
-  const documents = [...media.values(), ...pages.flatMap((page) => page.documents)];
+  const copy = { ...sized, '@id': 'copy', encoding: [{ ...encoding[0], contentUrl: 'https://example.org/x.webp' }] };
+  const other = { '@type': 'WebPage', '@id': 'p8', url: '/other/', name: 'Other', image: { '@id': 'copy' } };
+  const documents = [...media.values(), ...pages.flatMap((page) => page.documents), copy, other];
   const storage = openStorage(sqliteConnection(':memory:'));
   await storage.setup();
   const gateway = gatewayStorage(storage);
@@ -90,6 +92,7 @@ test('an uploaded image gets the smaller sizes of its media record wherever a pa
     documents: [page],
   } of pages)
     await gateway.publish(writer, page['@id']);
+  await gateway.publish(writer, 'p8');
 
   const lookups = [];
   const counted = {
