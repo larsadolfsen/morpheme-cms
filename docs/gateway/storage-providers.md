@@ -18,7 +18,7 @@ A storage provider is what the gateway's storage contract stores documents with.
 - **Private data:** a `Message`, a booking, and every other private document is never saved to the repository, so a site that keeps them needs a database
 - **Choosing:** the site's `src/site/config.ts` names the providers in `storage`, like `storage: { content: 'd1', fallback: 'github' }`. Morpheme has no default: the way you install a site writes the line, and the site's configuration check fails without it. `content` is `'d1'` for Cloudflare's database, `'sqlite'` for a SQLite file, `'github'`, or the name of a storage provider app, and `fallback` is `'github'` or left out. The choice is in code because the site reads it before the database exists
 - **A fallback:** the GitHub provider may sit next to a database as a fallback, and no other pair is allowed. The gateway saves a document where it already lives, a new document goes to the primary, and when the primary refuses a document, like a page with a block it can't hold yet, the fallback takes it. This is Morpheme's choice, so every page stays editable on a site that has both, and the editor, the MCP server, and apps never see which provider holds a document
-- **The editor sends Markdown until the 0.21 page editor works on documents:** the editor sends a page's Markdown, and the footer, the colors and the cookie list as their files, and the gateway gives each to the provider that holds it. The GitHub provider writes a page as a [page file](#page-files) and each of the others as it was sent, in one commit, so a page that a database can't hold yet still saves, as a file. Apps and the MCP server send documents. A save that changes something the database holds and also a file in git, like a picture or the list of installed apps, is a save to the database and a commit until the gateways keep those files too
+- **The editor sends Markdown until the 0.21 page editor works on documents:** the editor sends a page's Markdown, and the footer, the colors and the cookie list as their files, and the gateway gives each to the provider that holds it. The GitHub provider writes a page as a [page file](#page-files) and each of the others as it was sent, in one commit. In a page file, a block that has no data model form yet stays as it was sent, so a page that a database can't hold yet still saves, as a file. Apps and the MCP server send documents. A save that changes something the database holds and also a file in git, like a picture or the list of installed apps, is a save to the database and a commit until the gateways keep those files too
 - **One database:** a site has one database provider, because two would split its content. The site's configuration check fails when `src/site/config.ts` names two
 
 A storage provider app, for another database, doesn't implement the eleven operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
@@ -69,7 +69,9 @@ Pick the plan that fits.
 All prices include VAT.
 ```
 
-- **Page:** `id` in the front matter is the page's `@id`, so the page keeps it when its file is renamed
+- **Page:** `id` in the front matter is the page's `@id`, so the page keeps it when its file is renamed. `title` is the page's `name`
+- **Without an ID:** a page file written by hand without an `id` gets one on its first save
+- **Unpublished changes:** they wait in a second page file under `src/drafts/`, which has the same `id`, because it's the same page
 - **Block:** a block sits where it shows, from `:::block{#b4m9}` to `:::`, with its fields as JSON between them. `b4m9` is the block's `@id`, so the JSON doesn't repeat it
 - **Entries:** each entry in a block has its own `@id`, as in every [document](../data/documents-and-ids.md#ids)
 - **As a document:** the page's `text` has the line [`::block{#b4m9}`](../data/page-text-and-blocks.md#page-text) in the same place, and the block is a document of its own
@@ -134,9 +136,9 @@ The `storageProvider` field has five parts:
 
 ## What's missing
 
-None.
+- The front matter name of each of a page's other fields
+- How a page file holds a copy of a [template](../develop/templates.md#place-a-copy)
 
 ## Open questions
 
-- Which page keeps the ID when two page files hold the same one?
-- Which ID does a page get when its file holds none?
+- Which page keeps the ID when the files of two pages hold the same one?

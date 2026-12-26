@@ -145,7 +145,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The gateway is called Gateway, never API or API gateway.
 - An app a developer writes has a folder with a readable name, like `src/apps/events/`, and its permanent ID in `app.json`. Its settings follow the ID.
 - When an app is removed and installed again within 30 days, its saved keys and sign-ins come back. After that they're deleted.
-- Every file with content holds its own ID, so renaming the file never changes it: a page or post in `id` at the top of its Markdown file, and a block, header, menu, or an app's document in `@id`. A page written by hand without an ID gets one on its first save.
+- Every file with content holds its own ID, so renaming the file never changes it: a page or post in `id` at the top of its Markdown file, a block in a page file in the `#` of its `:::block{#b4m9}` line, and a header, menu, or an app's document in `@id`. A page written by hand without an ID gets one on its first save.
 - The editor's Style menu has seven pages: Color, Elevation, Icons, Motion, Shape, Spacing, and Typography. Later, they're where you edit the theme, like its corner radius.
 
 ## Names
