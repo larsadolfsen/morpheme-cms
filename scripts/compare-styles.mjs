@@ -124,12 +124,10 @@ export function capture({ properties, skip }) {
   return out;
 }
 
-export const FREEZE_CSS = `*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; caret-color: transparent !important; }
-[data-reveal] { opacity: 1 !important; transform: none !important; translate: none !important; visibility: visible !important; }`;
+export const FREEZE_CSS = `*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; caret-color: transparent !important; }`;
 export async function settle(page) {
   await page.addStyleTag({ content: FREEZE_CSS });
   await page.evaluate(async () => {
-    for (const e of document.querySelectorAll('[data-reveal]')) e.removeAttribute('data-reveal');
     for (const img of document.querySelectorAll('img[loading="lazy"]')) img.loading = 'eager';
     await Promise.all([...document.images].map((i) => (i.complete ? null : i.decode().catch(() => {}))));
     await document.fonts.ready;

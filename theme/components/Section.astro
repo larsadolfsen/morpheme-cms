@@ -1,5 +1,5 @@
 ---
-// A front-page section: container, spacing above, reveal on scroll and an optional heading + intro; with a `color`
+// A front-page section: container, spacing above and an optional heading + intro; with a `color`
 // the content sits in a panel (.mo-is-<color>, blocks.css) inside the container, none without one.
 import Container from '@theme/components/Container.astro';
 import SectionHeading from '@theme/components/SectionHeading';
@@ -23,7 +23,7 @@ const Panel = color ? 'div' : Fragment;
 const panel = color ? { class: `mo-text-section mo-is-${color}${color === 'surface' ? '' : ' mo-is-colored'} mo-section__panel` } : {};
 ---
 
-<Container class:list={['mo-section', className]} aria-labelledby={title && id ? id : undefined} data-reveal>
+<Container class:list={['mo-section', className]} aria-labelledby={title && id ? id : undefined}>
   <Panel {...panel}>
     {label && <Markdown body={eyebrowHtml(label)} />}
     {title && <SectionHeading id={id} text={title} />}

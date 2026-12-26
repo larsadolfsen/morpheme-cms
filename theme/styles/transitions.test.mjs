@@ -26,6 +26,11 @@ test('the cross-document view transition is on for every visitor, not only with 
   assert.ok(!/@view-transition/.test(read('./site-page.css').replace(/\/\*[\s\S]*?\*\//g, '')));
 });
 
+test('a section shows at once: no part of a page waits hidden for a scroll effect nobody chose', () => {
+  for (const file of ['../components/Section.astro', '../components/PageSection.astro', '../components/EndBlock.astro', './base.css'])
+    assert.doesNotMatch(read(file), /data-reveal/, file);
+});
+
 test('with reduced motion the old page fades out and then the new one fades in, on the fast effects spring', () => {
   assert.match(
     reduced,
