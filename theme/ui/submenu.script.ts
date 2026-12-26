@@ -2,13 +2,18 @@ import { placeMenu, supportsAnchors } from './menuControl';
 
 const openAfter = 150;
 const closeAfter = 300;
+const previewed = new Set<Element>();
 
-/** Opens the menu of a button when a pointer rests on its item, and keeps it open on a click. */
+function keepOpen(menu: Element) {
+  for (let above: Element | null | undefined = menu; above; above = above.parentElement?.closest('[popover]')) previewed.delete(above);
+}
+
 function submenu(button: HTMLButtonElement) {
   const item = button.closest('li')!;
   const menu = document.getElementById(button.getAttribute('popovertarget')!)!;
+  const nested = menu.classList.contains('mo-menu__submenu');
   const isOpen = () => menu.matches(':popover-open');
-  let previewed = false;
+  const place = () => isOpen() && placeMenu(menu, nested ? item : button, nested);
   let timer: number | undefined;
 
   item.addEventListener('pointerenter', (e) => {
@@ -16,34 +21,39 @@ function submenu(button: HTMLButtonElement) {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       if (isOpen()) return;
-      previewed = true;
+      previewed.add(menu);
       menu.showPopover({ source: button });
     }, openAfter);
   });
   item.addEventListener('pointerleave', () => {
     clearTimeout(timer);
-    timer = window.setTimeout(() => previewed && menu.hidePopover(), closeAfter);
+    timer = window.setTimeout(() => {
+      if (previewed.has(menu) && !menu.contains(document.activeElement)) menu.hidePopover();
+    }, closeAfter);
   });
   button.addEventListener('click', (e) => {
-    if (previewed) e.preventDefault();
-    previewed = false;
+    clearTimeout(timer);
+    if (previewed.has(menu)) e.preventDefault();
+    keepOpen(menu);
   });
   item.addEventListener('focusout', ({ relatedTarget }) => {
     if (relatedTarget && !item.contains(relatedTarget as Node)) menu.hidePopover();
   });
-
-  const nested = menu.classList.contains('mo-menu__submenu');
-  const place = () => isOpen() && placeMenu(menu, nested ? item : button, nested);
+  menu.addEventListener('beforetoggle', (e) => {
+    if (e.newState === 'closed' && menu.contains(document.activeElement)) button.focus();
+  });
   menu.addEventListener('toggle', () => {
     button.setAttribute('aria-expanded', String(isOpen()));
-    if (!isOpen()) previewed = false;
+    if (!isOpen()) previewed.delete(menu);
     else if (!supportsAnchors) place();
   });
-  if (supportsAnchors) return;
-  addEventListener('scroll', place, { capture: true, passive: true });
-  addEventListener('resize', place, { passive: true });
+  return place;
 }
 
 export default function submenus() {
-  document.querySelectorAll<HTMLButtonElement>('.mo-tabs button[popovertarget]').forEach(submenu);
+  const places = [...document.querySelectorAll<HTMLButtonElement>('.mo-tabs button[popovertarget]')].map(submenu);
+  if (supportsAnchors) return;
+  const place = () => places.forEach((one) => one());
+  addEventListener('scroll', place, { capture: true, passive: true });
+  addEventListener('resize', place, { passive: true });
 }
