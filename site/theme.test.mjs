@@ -21,7 +21,7 @@ for (const [file, text] of [
   ['src/themes/venus/blocks/cards/script.ts', ''],
   ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"apps","home":"nope"}}'],
   ['node_modules/@material-symbols/svg-400/outlined/menu.svg', ''],
-  ['node_modules/@material-symbols/svg-400/outlined/apps.svg', '<svg viewBox="0 0 1 1"><path d="material-apps"/></svg>'],
+  ['node_modules/@material-symbols/svg-400/outlined/apps.svg', ''],
   ['src/themes/venus/icons/menu.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
   ['node_modules/@material-symbols/svg-400/outlined/home.svg', ''],
 ]) {
@@ -76,6 +76,6 @@ test('a theme cannot replace an icon with a name Material Symbols does not have'
 
 test('an icon imported by its name is the one drawn for it, from the theme or else Material', async () => {
   const load = (name) => themePlugin().load(`\0virtual:icon/${name}`);
-  assert.match(await load('apps'), /d=\\"material-apps\\"/);
+  assert.equal(await load('apps'), "export { default } from '@material-symbols/svg-400/outlined/apps.svg?raw';");
   assert.match(await load('menu'), /d=\\"theme-menu\\"/);
 });

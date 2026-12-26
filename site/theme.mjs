@@ -175,10 +175,16 @@ function themeIcons() {
   return icons;
 }
 
+const drawnName = (name, theme) => replacedName(name, manifestOf(theme).iconReplacements);
+
+function iconFile(name, theme) {
+  const dir = iconFolders(theme).find((d) => has(`${d}${name}.svg`));
+  return dir ? readFileSync(new URL(`${dir}${name}.svg`, root), 'utf8') : null;
+}
+
 export function themeIcon(name, theme = activeTheme()) {
-  const drawn = replacedName(name, manifestOf(theme).iconReplacements);
-  for (const dir of iconFolders(theme)) if (has(`${dir}${drawn}.svg`)) return readFileSync(new URL(`${dir}${drawn}.svg`, root), 'utf8');
-  return drawn === name ? null : materialSvg(drawn);
+  const drawn = drawnName(name, theme);
+  return iconFile(drawn, theme) ?? (drawn === name ? null : materialSvg(drawn));
 }
 
 const MOTION_FILE = 'src/data/motion.json';
@@ -258,7 +264,13 @@ export function themeIconsModule(icons, replacements = {}) {
   return `export const themeIcons = ${JSON.stringify(all)};\nexport const iconReplacements = ${JSON.stringify(replacements)};`;
 }
 
-const iconModule = (name) => `export default ${JSON.stringify(svgHtml(themeIcon(name) ?? materialSvg(name), 48))};`;
+function iconModule(name) {
+  const drawn = drawnName(name, activeTheme());
+  const file = iconFile(drawn, activeTheme());
+  return file
+    ? `export default ${JSON.stringify(svgHtml(file, 48))};`
+    : `export { default } from '@material-symbols/svg-400/outlined/${drawn}.svg?raw';`;
+}
 
 function drawnBlockProblems(theme, standard) {
   const dir = `${themeFolder(theme)}/blocks`;
