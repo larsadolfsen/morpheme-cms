@@ -108,7 +108,7 @@ An app can hear when a document changes, like a published post that a newsletter
 { "operation": "publish", "@type": "BlogPosting", "@id": "p8x2k" }
 ```
 
-- **The changes:** `save`, `publish`, `archive`, `restore`, and `delete`, the storage contract's own names. A scheduled page sends `publish` when it goes live, and a new form message sends `save` for its `Message`
+- **The changes:** `save`, `publish`, `unpublish`, `archive`, `restore`, and `delete`, the storage contract's own names. A scheduled page sends `publish` when it goes live, and a new form message sends `save` for its `Message`
 - **No content:** an event holds the `@type` and the `@id` only. The app reads the document with `gateway.storage.get`, so an event never shows more than `permissions` allows
 - **After the change:** the change is done before the event is sent, so an app can't delay or stop it
 - **At least once:** a failed event is sent again, and one can arrive twice
@@ -136,9 +136,13 @@ await gateway.tasks.save({
 | :--- | :--- | :--- |
 | `save` | A `name`, a `scheduledTime`, and optional `data` | Saves the task, in place of one with the same name |
 | `delete` | A `name` | Removes the task |
+| `list` | Nothing | The tasks of whoever asks, the next one first |
 
 - **When it runs:** the site's scheduled task runs each minute and starts it within a minute after its time, and `task` gets its `name` and `data`
 - **Shortest schedule:** `PT5M`, every five minutes. Morpheme's choice
+- **When one fails:** it's tried again on the next run, and the others still run
+- **Morpheme's own:** the CMS uses tasks too, like to publish a [scheduled page](../data/status-and-history.md#schedule). An app reaches only its own tasks, so it can't save one that publishes a page
+- **Needs a database:** the site's database holds the tasks
 - **Long jobs:** a task that can't finish in one call saves the next one
 
 ## Check before

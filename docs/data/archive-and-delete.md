@@ -34,7 +34,7 @@ Only an archived thing can be deleted. Its blocks and revisions go with it. The 
 
 - **After a time:** an archived thing is deleted for good after 30 days. The site setting `archiveKeptDays`, on the [`WebSite`](globals.md#the-site-and-the-business), changes the number for one site, and `0` turns the deletion off
 - **With a warning:** each archived thing shows the day it will be deleted, and the editor warns the people with the `delete` permission before things are deleted
-- **The task:** the one that publishes scheduled pages also runs this
+- **The task:** a [task](../gateway/incoming.md#tasks) of Morpheme's own runs this each day
 - **By hand:** a person with the `delete` permission can delete an archived thing at once. This is how personal data, like an account or a booking, is erased. The editor first lists every place the thing is marked as a use, and asks to confirm
 - **Assistants:** an assistant can archive, and only a person deletes by hand
 

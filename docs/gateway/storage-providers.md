@@ -21,7 +21,7 @@ A storage provider is what the gateway's storage contract stores documents with.
 - **The editor sends Markdown until the 0.21 page editor works on documents:** the editor sends a page's Markdown, and the footer, the colors and the cookie list as their files, and the gateway gives each to the provider that holds it. The GitHub provider writes each as it was sent, in one commit, so a page that a database can't hold yet still saves, as a file. Apps and the MCP server send documents. A save that changes something the database holds and also a file in git, like a picture or the list of installed apps, is a save to the database and a commit until the gateways keep those files too
 - **One database:** a site has one database provider, because two would split its content. The site's configuration check fails when `src/site/config.ts` names two
 
-A storage provider app, for another database, doesn't implement the twelve operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
+A storage provider app, for another database, doesn't implement the eleven operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
 
 | Part | Holds |
 | :--- | :--- |
