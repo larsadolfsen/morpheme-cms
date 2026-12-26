@@ -205,9 +205,7 @@ export function iconPackProblems() {
       chosen !== undefined &&
       (typeof chosen !== 'string' || !(installed.includes(chosen) || RETIRED_PACKS.includes(chosen) || isStorePack(chosen)))
     )
-      problems.push(
-        `${ICONS_FILE}: the icon pack ${JSON.stringify(chosen)} isn't installed. Choose another under Appearance › Icon packs.`,
-      );
+      problems.push(`${ICONS_FILE}: the icon pack ${JSON.stringify(chosen)} isn't installed. Choose another under Style › Icons.`);
   } catch (e) {
     problems.push(`${ICONS_FILE}: ${e.message}`);
   }

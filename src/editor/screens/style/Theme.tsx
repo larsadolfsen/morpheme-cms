@@ -1,9 +1,10 @@
 import type { RepoFile } from '../../data/save/github';
 import { themes, theme } from '../../data/store/themes';
-import { chosenTheme } from '../../../ThemeStore';
+import { chosenTheme, chosenPack } from '../../../ThemeStore';
 import type { Part } from '../../../schema';
 import { t } from '../../../i18n';
 import { icons, appearance, groups, backFrom } from '../../data/settings/site';
+import { iconPacks } from '../../data/store/iconPacks';
 import { sideChoicesOf, sideSettingOf } from '../../../SideColumn';
 import { motionOf } from './motionOf';
 import { Parts } from '../settings/parts';
@@ -36,6 +37,14 @@ export function Theme({ files }: { files: RepoFile[] }) {
       icon: icons.colors,
       href: '#style/color',
       trailing: <ThemeColors files={files} />,
+    });
+  if (!placed('style-icons'))
+    parts.push({
+      id: 'icons',
+      label: t.common.parts.styleIcons,
+      icon: icons['style-icons'],
+      href: '#style/icons',
+      detail: iconPacks.find((x) => x.id === chosenPack(files))?.name,
     });
   if (!placed('style-motion'))
     parts.push({
