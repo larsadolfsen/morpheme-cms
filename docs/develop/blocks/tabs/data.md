@@ -19,9 +19,9 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `dropDowns` | Boolean | No | **Show submenus**, when `source` is a menu: `true` gives items with sub-pages a submenu. Without it, `false`, and an item with no page or address of its own is hidden in the block |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. When `source` is a menu, a change can set `dropDowns`. See [Breakpoints](#breakpoints) |
 
-`showIcons` and `dropDowns` are Morpheme's choice. See [Deviations from schema.org](../../data-model.md#deviations-from-schemaorg).
+`showIcons` and `dropDowns` are Morpheme's choice. See [Deviations from schema.org](../../../data/schema-org-differences.md#deviations-from-schemaorg).
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `ItemList`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Breakpoints
 

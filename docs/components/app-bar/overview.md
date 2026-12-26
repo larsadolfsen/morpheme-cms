@@ -92,7 +92,7 @@ Each block names the areas it may go in:
 
 An app bar takes the page's surface color, and takes the on-scroll container color once the page scrolls under it. `containerColor` gives a bar a background of its own, like a bar in the primary container color above the menu:
 
-- **Color pairs:** the value is a container color from [Color pairs](../../develop/data-model.md#color-pairs), the same as a filled card's, and the text and icons take the matching content color
+- **Color pairs:** the value is a container color from [Color pairs](../../data/entries-and-item-types.md#color-pairs), the same as a filled card's, and the text and icons take the matching content color
 - **Keeps its color:** a bar with a `containerColor` doesn't change color on scroll
 - **Brand colors:** there's no free color value. A brand color reaches the header through the site's color scheme
 
@@ -144,7 +144,7 @@ Then the app bar's, with a site title on the left, search in the center, and a b
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Navigation rail](../navigation-rail/overview.md), for the main menu's data
-- [Content types](../../develop/content-types.md#globals), for the globals
+- [Content types](../../data/globals.md), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/app-bars/overview), [Specs](https://m3.material.io/components/app-bars/specs), [Guidelines](https://m3.material.io/components/app-bars/guidelines), and [Accessibility](https://m3.material.io/components/app-bars/accessibility) of app bars in Material 3
 

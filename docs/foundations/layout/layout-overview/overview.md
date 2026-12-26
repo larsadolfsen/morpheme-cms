@@ -32,14 +32,14 @@ A page's blocks, the header, the menu, the supporting pane, and the footer are s
 | Top bar | The header | [App bar](../../../components/app-bar/overview.md) |
 | Leading rail | A menu | [Navigation rail](../../../components/navigation-rail/overview.md) |
 | Primary pane | The page's `text` and its blocks | Each block's component |
-| Supporting pane | The `supportingPane` global, on a [layout](../../../develop/content-types.md#layouts) with `supportingPane: true` | [Side sheet](../../../components/side-sheet/overview.md) |
+| Supporting pane | The `supportingPane` global, on a [layout](../../../data/pages-and-posts.md#layouts) with `supportingPane: true` | [Side sheet](../../../components/side-sheet/overview.md) |
 | End of the page | The `footer` global | [Footer](../../../components/footer/overview.md) |
 
 Each global and each block has `breakpoints`, which change what it shows from a breakpoint upward. See [Breakpoints](../breakpoints/overview.md#block-breakpoints).
 
 ## Example
 
-A page whose [layout](../../../develop/content-types.md#layouts) can show the supporting pane. The page's blocks fill the primary pane, and the `supportingPane` global fills the supporting pane:
+A page whose [layout](../../../data/pages-and-posts.md#layouts) can show the supporting pane. The page's blocks fill the primary pane, and the `supportingPane` global fills the supporting pane:
 
 ```json
 {
@@ -56,7 +56,7 @@ A page whose [layout](../../../develop/content-types.md#layouts) can show the su
 - [Parts of layout](parts-of-layout.md) and [Adaptive design](adaptive-design.md), the other pages of this section
 - [Scaffold](../scaffold/overview.md), [Grids and spacing](../grids-spacing/overview.md), and [Breakpoints](../breakpoints/overview.md), the parts a layout is made of
 - [Canonical layout examples](../canonical-examples/overview.md), the layouts to start from
-- [Layouts](../../../develop/content-types.md#layouts) and [Globals](../../../develop/content-types.md#globals), for what a page and the globals store
+- [Layouts](../../../data/pages-and-posts.md#layouts) and [Globals](../../../data/globals.md), for what a page and the globals store
 - [Layout overview](https://m3.material.io/foundations/layout/layout-overview) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

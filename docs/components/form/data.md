@@ -8,7 +8,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
-| `type` column | Block | Text | Yes | `ItemList`. See [Rows](../../develop/data-model.md#rows) |
+| `type` column | Block | Text | Yes | `ItemList`. See [Rows](../../data/documents-and-ids.md#rows) |
 | `@type` | Block | Text | Yes | `ItemList` |
 | `@id` | Block | ID | Yes | A short ID from the editor, like `f6k2`. Never changes. It's also the `id` column |
 | `componentType` | Block | Text | Yes | `Form` |
@@ -23,7 +23,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `minValue`, `maxValue`, `stepValue` | `item` | Number | No | On a slider: its range and step |
 | `valueOptions` | `item` | List of options | Yes, for a radio button | The choices, each with its own `@id` and its label in `name`, like `{ "@id": "o1m4", "name": "Morning" }`. The form shows one radio button for each |
 
-See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) on schema.org.
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) on schema.org.
 
 ## Example
 
@@ -124,7 +124,7 @@ Each sent form is a row of its own, a `Message`. It's private: the gateway's sto
 | `about` | Message | Reference | Yes | The form, like `{ "@id": "f6k2" }` |
 | `additionalProperty` | Message | List of `PropertyValue` | Yes | The answers. Each has the field's `valueName` as its `name`, and the answer as its `value` |
 
-See [Message](https://schema.org/Message) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+See [Message](https://schema.org/Message) and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 A message, as JSON in the `data` column of its row:
 
@@ -143,7 +143,7 @@ A message, as JSON in the `data` column of its row:
 }
 ```
 
-The site setting `messagesKeptDays`, on the [`WebSite`](../../develop/content-types.md#the-site-and-the-business), says how many days a message is kept, 365 by default. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
+The site setting `messagesKeptDays`, on the [`WebSite`](../../data/globals.md#the-site-and-the-business), says how many days a message is kept, 365 by default. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
 
 ## Newsletter sign-up
 
@@ -182,7 +182,7 @@ A newsletter sign-up is a form with one email field and one required checkbox fo
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and private fields
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and private fields
 
 ## What's missing
 

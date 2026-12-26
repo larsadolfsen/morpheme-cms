@@ -40,7 +40,7 @@ Server code gets no keys, databases, cookies, or GitHub access. Its second argum
 | `mcp.call(tool, args)` | Calls a tool listed in the connector's `mcp.tools` on its own MCP server, with the connection the site owner made |
 | `notify(message)` | Sends a notification to the phones that turned on the editor's notifications. `message` holds a `type`, an `id`, a `text`, and optionally `error` and `to`, the editor page it opens |
 
-For the site's content, the code calls `gateway.storage`, to [read](../develop/data.md#reading-from-an-app) and to [save drafts](../develop/data.md#saving-from-an-app).
+For the site's content, the code calls `gateway.storage`, to [read](../data/reading-and-saving.md#reading-from-an-app) and to [save drafts](../data/reading-and-saving.md#saving-from-an-app).
 
 - **No sign-in headers:** the request arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`
 - **Time limit:** a function has 30 seconds. Morpheme's choice
@@ -165,7 +165,7 @@ export default {
 ```
 
 - **Form messages only:** nothing else waits for an app, so no page and no save gets slower
-- **Spam is archived:** a message an app calls spam is saved as `Archived`, so it sends no email and no event. It can be restored, and it's [deleted](../develop/data-model.md#archive-and-delete) like anything archived
+- **Spam is archived:** a message an app calls spam is saved as `Archived`, so it sends no email and no event. It can be restored, and it's [deleted](../data/archive-and-delete.md) like anything archived
 - **No answer:** when the filter fails or is too slow, the message is saved as usual, so a real message is never lost
 - **It can only mark:** the app can't change the message or refuse it
 

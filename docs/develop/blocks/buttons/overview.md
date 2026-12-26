@@ -64,7 +64,7 @@ A buttons block, as JSON in the `data` column of its row:
 - [Overview](overview.md), [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the tabs of this block
 - [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Button group](../../../components/button-group/overview.md), for how the component looks and when to use it
-- [Data model](../../data-model.md), for every field of a block and an entry
+- [Data model](../../../data/overview.md), for every field of a block and an entry
 - [Layers](../../layers.md), for how a block differs from a component
 
 ## What's missing

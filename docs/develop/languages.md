@@ -63,7 +63,7 @@ The header, menus, footer, notice, promotions, and supporting pane are rows too,
 
 - **The page's language:** the site sets `lang` and `dir` on the `html` element from the page's `inLanguage`. See [Bidirectionality and RTL](../foundations/layout/bidirectionality-rtl.md)
 - **Alternates:** every page with translations lists them all, itself included, as `link rel="alternate"` with `hreflang`, and the default language also as `x-default`. The sitemap lists them the same way
-- **JSON-LD:** the original publishes its translations as `workTranslation`, and each translation publishes `translationOfWork`. See [Published data](data-model.md#published-data)
+- **JSON-LD:** the original publishes its translations as `workTranslation`, and each translation publishes `translationOfWork`. See [Published data](../data/schema-org-differences.md#published-data)
 - **A language switcher:** shows only the languages the page has a published translation in, so a visitor never lands on a missing page
 - **No fallback page:** an address in a language that has no page for it is a 404, never the default language's page under another address
 - **Search:** searches the visitor's language only
@@ -77,7 +77,7 @@ A theme's own texts, like "Read more" on a card, come from `i18n/<code>/` of the
 The editor, the CLI, and the MCP server all translate through the gateway's storage contract, like any save:
 
 - **Editor:** a page lists every language of the site with its state in each, translated, outdated, or missing, and a writer opens a translation or starts one
-- **MCP server:** `save_content` with `translationOfWork` and `inLanguage` creates or changes a translation, and `list_content` takes `inLanguage` to list one language. An assistant translating a site saves all its translations into one [change set](data-model.md#change-sets), so a person reviews and publishes them together
+- **MCP server:** `save_content` with `translationOfWork` and `inLanguage` creates or changes a translation, and `list_content` takes `inLanguage` to list one language. An assistant translating a site saves all its translations into one [change set](../data/status-and-history.md#change-sets), so a person reviews and publishes them together
 - **By a translator:** an app can fill in the translating of a text for a machine translation service, through the gateway's `api.fetch` like any outside call. The result is always a draft, and a person publishes it. Morpheme keeps no code for any translation service
 
 ## Roles
@@ -86,9 +86,9 @@ A person's role covers all languages. Morpheme doesn't limit a writer to one lan
 
 ## Read more
 
-- [Content types](content-types.md), for the types a translation can have
+- [Content types](../data/pages-and-posts.md), for the types a translation can have
 - [Content checks](content-checks.md), for the missing and outdated translations
-- [Data model](data-model.md), for the fields and the rows
+- [Data model](../data/overview.md), for the fields and the rows
 - [Content design](../foundations/content-design.md), for the language of the interface and a theme's texts
 - [translationOfWork](https://schema.org/translationOfWork) and [inLanguage](https://schema.org/inLanguage) on schema.org
 

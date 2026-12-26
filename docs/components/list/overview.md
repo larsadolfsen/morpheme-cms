@@ -67,7 +67,7 @@ A checklist is a list whose entries each have `icon` set to `check_circle`, with
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and `componentType`
 - [Expandable list](../expandable-list/overview.md), for rows that open to show more
 - [Overview](https://m3.material.io/components/lists/overview), [Specs](https://m3.material.io/components/lists/specs), [Guidelines](https://m3.material.io/components/lists/guidelines), and [Accessibility](https://m3.material.io/components/lists/accessibility) of lists in Material 3
 

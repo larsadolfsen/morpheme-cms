@@ -18,7 +18,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `picked` | List of posts | When `show` is `picked` | Up to 6 posts, in order |
 | `link` | Text | No | A tag or the whole blog that the **All posts** link opens |
 
-The `type` column of the block's row is `Blog`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `Blog`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Entries
 

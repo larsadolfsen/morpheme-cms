@@ -153,14 +153,14 @@ One system for sites and the editor means more small parts and one more layer be
 2. Build the block from the component, and store its data as an `ItemList`. See [Build from components](blocks.md#build-from-components)
 3. Change a token for your block only, on its own class. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block)
 4. Name the layouts the block may go on. See [Where a block may go](blocks.md#where-a-block-may-go)
-5. Let people place it: in the editor, in a [template](templates.md) your app or theme ships, or in a [layout](content-types.md#layouts)
+5. Let people place it: in the editor, in a [template](templates.md) your app or theme ships, or in a [layout](../data/pages-and-posts.md#layouts)
 
 If a block needs a value of its own, like the space between its parts, define a token of its own and point it at a system or reference token. If a component lacks something, don't work around it in the block: [add a component](../apps/components.md#components-from-an-app) to your app.
 
 ## Read more
 
 - [Blocks](blocks.md), for how a block is stored and which components it can use
-- [Templates](templates.md), for placing blocks you reuse, and [Layouts](content-types.md#layouts), for placing blocks on every page of one kind
+- [Templates](templates.md), for placing blocks you reuse, and [Layouts](../data/pages-and-posts.md#layouts), for placing blocks on every page of one kind
 - [Apps](../apps/overview.md), for what an app adds and how it changes tokens for its blocks
 - [Themes](themes.md), for what a theme changes
 - [Design tokens](../foundations/design-tokens.md), for how each token is named

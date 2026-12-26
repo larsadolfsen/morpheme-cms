@@ -19,7 +19,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `url` | Path | No | A path to a page with all the entries |
 | `breakpoints` | Object | No | The changes from a breakpoint upward, like another `componentType` on wider screens |
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `ItemList`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Entries
 

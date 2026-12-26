@@ -78,7 +78,7 @@ A `StandardButtonGroup` block with 2 entries, as JSON in the `data` column of it
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and `componentType`
 - [Overview](https://m3.material.io/components/button-groups/overview), [Specs](https://m3.material.io/components/button-groups/specs), [Guidelines](https://m3.material.io/components/button-groups/guidelines), and [Accessibility](https://m3.material.io/components/button-groups/accessibility) of button groups in Material 3
 
 ## What's missing

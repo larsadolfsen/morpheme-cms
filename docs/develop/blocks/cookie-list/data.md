@@ -12,9 +12,9 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `@id` | ID | Yes | A short ID from the editor, like `b4m9`. It never changes, and it's also the `id` column |
 | `componentType` | Text | Yes | `CookieList` |
 
-`CookieList` is Morpheme's choice. See [Deviations from schema.org](../../data-model.md#deviations-from-schemaorg).
+`CookieList` is Morpheme's choice. See [Deviations from schema.org](../../../data/schema-org-differences.md#deviations-from-schemaorg).
 
-The `type` column of the block's row is `WebPageElement`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `WebPageElement`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Example
 
@@ -28,7 +28,7 @@ The `type` column of the block's row is `WebPageElement`. See [Rows](../../data-
 
 ## What it reads
 
-- The site's [cookie list](../../content-types.md#cookie-list), the `ItemList` with the `@id` `cookieList`: every cookie an installed app lists in its `cookies`, plus the ones you or a scanner added
+- The site's [cookie list](../../../data/cookie-list.md), the `ItemList` with the `@id` `cookieList`: every cookie an installed app lists in its `cookies`, plus the ones you or a scanner added
 
 ## Read more
 

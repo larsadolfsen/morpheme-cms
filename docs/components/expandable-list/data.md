@@ -22,7 +22,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
 | `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `bolt` |
 | `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
-| `containerColor` | `ListItem` | Text | No | A container color from [Color pairs](../../develop/data-model.md#color-pairs), like `tertiary-container` |
+| `containerColor` | `ListItem` | Text | No | A container color from [Color pairs](../../data/entries-and-item-types.md#color-pairs), like `tertiary-container` |
 | `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Question` for a question with its answer in `description` |
 | `name` | `item` | Text | Yes | The label text, as plain text |
 | `disambiguatingDescription` | `item` | Text | No | The overline, one short line |
@@ -32,7 +32,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `url` | `item` | Path | No | A path, like `/pricing/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
-See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 
@@ -68,7 +68,7 @@ A `StandardExpandableList` block with 2 entries, as JSON in the `data` column of
 
 ## Fields
 
-An expandable list reads the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes:
+An expandable list reads the entry's `ListItem` and its `item`, as [Data model](../../data/overview.md) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -89,7 +89,7 @@ Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `Question`
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and `Question`
 
 ## What's missing
 

@@ -13,7 +13,7 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  *   https://<domain>/ (Astro's `site`, the structured data), and measures only there and at www.<domain> (site/tracking.ts).
  * @property {string} siteDescription What search engines show of the site when a page has no description of its own.
  * @property {{ owner: string; name: string; branch: string }} repo Where a save goes: one commit on this branch (src/editor/data/save/github.ts).
- * @property {{ content: string; fallback?: string }} storage Which storage providers keep the content (docs/develop/data.md,
+ * @property {{ content: string; fallback?: string }} storage Which storage providers keep the content (docs/gateway/storage-providers.md,
  *   "Storage providers"): `content` is `'d1'`, `'sqlite'` or `'github'` (or a storage app's id), and `fallback` is `'github'` or
  *   nothing. A site with two database providers, or none named, fails its check.
  * @property {{ provider: string; pages?: 'cached' }} [deploy] Which host makes a change to the site's content show
