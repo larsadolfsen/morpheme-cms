@@ -43,7 +43,7 @@ export function needsOf(files: string[], widgets = false, manifest: AppManifest 
   const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
-    loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
+    loads: hosts(Object.keys(csp).filter((kind) => kind !== 'form')),
     sends: hosts(['form']),
     server: files.includes('worker.js'),
     build: files.includes('build.mjs'),
@@ -413,6 +413,14 @@ export function appChanges(
   file: RepoFile | undefined,
 ): Change[] {
   return appChangesIn(appFolder(id), config.apps.installed, id, current, next, file);
+}
+
+export function appJsonIn(current: RepoFile[], root: string): Partial<AppManifest> {
+  try {
+    return JSON.parse(current.find((f) => f.path === `${root}/app.json`)?.text ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
 }
 
 export function recordIn(current: RepoFile[], root: string): StoreRecord | undefined {

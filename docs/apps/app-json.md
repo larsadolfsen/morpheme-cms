@@ -59,8 +59,6 @@ Each of these fields connects the site to a service, for an app with the job in 
 
 | Field | For the job | Value |
 | :--- | :--- | :--- |
-| `storageProvider` | `storage-provider` | The database it connects: its dialect, hosts, authentication, and requests. See [A storage provider](../gateway/storage-providers.md#a-storage-provider) |
-| `mediaProvider` | `media-provider` | Where the site's files live: its hosts, authentication, and requests. See [Media providers](../gateway/media.md#media-providers) |
 | `emailSender` | `email-sender` | How the site sends email: its hosts, authentication, and one request. See [An email sender](../gateway/email.md#an-email-sender) |
 | `backupDestination` | `backup-destination` | Where backups go: its protocol, hosts, authentication, and requests. See [A backup destination](../gateway/backup.md#a-backup-destination) |
 
