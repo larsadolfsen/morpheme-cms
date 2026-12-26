@@ -242,11 +242,11 @@ const NOT_A_SCREEN = /^src\/(standard\/|editor\/(components|blocks|shell)\/|ui\.
 const classesIn = (root, dir) =>
   walk(root, dir)
     .filter((f) => f.endsWith('.css'))
-    .flatMap((f) => matches(source(root, f), /\.([a-zA-Z][\w-]*)/g).map((m) => m[1]));
+    .flatMap((f) => matches(source(root, f), /\.(mo-[\w-]+)/g).map((m) => m[1]));
 
 function screens(root) {
   const shared = new Set(classesIn(root, 'theme/styles'));
-  const own = new Set(classesIn(root, 'src').filter((c) => c.startsWith('mo-') && !shared.has(c)));
+  const own = new Set(classesIn(root, 'src').filter((c) => !shared.has(c)));
   const files = walk(root, 'src').filter((f) => CODE.test(f) && !NOT_A_SCREEN.test(f));
   return files
     .flatMap((file) => {
