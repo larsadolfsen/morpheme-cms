@@ -9,7 +9,7 @@ function setup({ may = true, database = true } = {}) {
   const hidden = [];
   const tasks = {
     failing: async () => ({ until, apps: [row('id-news'), row('id-removed')] }),
-    hideFailing: async (time) => void hidden.push(time),
+    hideFailing: async (...seen) => void hidden.push(seen),
   };
   const ask = (method, body) =>
     handleFailingTasks(
@@ -26,7 +26,7 @@ test('lists the failing tasks of the apps on the site, by the folder of each app
   const seen = await (await ask('GET')).json();
   assert.deepEqual(seen, { until, apps: [{ ...row('id-news'), app: 'news' }] });
   assert.equal((await ask('POST', { until })).status, 204);
-  assert.deepEqual(hidden, [until]);
+  assert.deepEqual(hidden, [[until, ['id-news']]]);
 });
 
 test('a person who may not edit the site sees and hides nothing', async () => {
