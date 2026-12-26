@@ -17,12 +17,12 @@ A navigation bar stores nothing of its own. It reads the items of a `SiteNavigat
 | `url` | Item | Text | One of this or `about` | The full address outside the site |
 | `hasPart` | List | List of items | Yes | Three to five items, in order |
 
-See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 - **Layout:** it isn't stored. A compact window shows [vertical](vertical.md) items and a medium window [horizontal](horizontal.md) items
 - **Open destination:** it follows the current page, so it isn't stored
 - **Badges:** an app sets a dot or a count on an item's icon when it draws the bar. A [badge](../badge/data.md) isn't stored with the items
-- **Always current:** a renamed or moved page keeps its item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../develop/data-model.md#references)
+- **Always current:** a renamed or moved page keeps its item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../data/entries-and-item-types.md#references)
 
 ## Example
 
@@ -46,7 +46,7 @@ Four destinations, as JSON in the `data` column of the row:
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Navigation rail data](../navigation-rail/data.md), for the same fields on the main menu
-- [Content types](../../develop/content-types.md#globals), for the globals
+- [Content types](../../data/globals.md), for the globals
 
 ## What's missing
 

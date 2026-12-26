@@ -78,10 +78,10 @@ The first restore returns a restore point of the site as it was just before, her
 ## Read more
 
 - [Gateway](../gateway/overview.md), for what every contract enforces
-- [Data](data.md), for the storage contract, and for history and revisions
+- [Data](../data/overview.md), for the storage contract, and for history and revisions
 - [CLI](cli.md), for `morpheme backup`, `morpheme export`, and `morpheme import`
-- [Data model](data-model.md#drafts-and-history), for revisions and `revisionsKept`
-- [Roles](content-types.md#roles), for the `backups` permission
+- [Data model](../data/status-and-history.md#drafts-and-history), for revisions and `revisionsKept`
+- [Roles](../data/people-and-roles.md#roles), for the `backups` permission
 - [Apps](../gateway/backup.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
 - [Apps](../gateway/auth.md#the-auth-contract), for the auth contract, which plugs in the same way
 

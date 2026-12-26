@@ -53,7 +53,7 @@ An image use with its own crop, as JSON in the `item` that shows it:
 
 - **Each use:** you can crop and describe the same image differently in each place you use it, because alt text describes what an image is for where it appears
 - **Media library:** changing the file or the default alt text changes every use that doesn't have its own
-- **Reading:** the live loader and the [published JSON-LD](data-model.md#published-data) give the full `ImageObject`, filled in from the record and the use
+- **Reading:** the live loader and the [published JSON-LD](../data/schema-org-differences.md#published-data) give the full `ImageObject`, filled in from the record and the use
 
 The `description` is the alt text. Whether an image is decorative is a separate setting, `decorative`:
 
@@ -117,7 +117,7 @@ A YouTube video, as an entry's `item`:
 
 ### Featured image
 
-A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is up to the [layout](content-types.md#layouts) for posts or pages, which shows it or leaves it out. Other images are in Media blocks.
+A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is up to the [layout](../data/pages-and-posts.md#layouts) for posts or pages, which shows it or leaves it out. Other images are in Media blocks.
 
 The writer decides whether to use the same image again on the page, in a Media block. The site never hides an image because it's already shown.
 
@@ -143,11 +143,11 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 
 ## Read more
 
-- [Data model](data-model.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `decorative`, `focalPoint`, and `shareImage`
+- [Data model](../data/overview.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](../data/schema-org-differences.md#deviations-from-schemaorg), like `decorative`, `focalPoint`, and `shareImage`
 - [Grids](../foundations/layout/grids-spacing/grids.md#column-span) and [Breakpoints](../foundations/layout/breakpoints/overview.md#block-breakpoints), for `columnSpan` and `breakpoints`
-- [Data model](data-model.md#where-each-part-shows), for where each component shows an entry's image or video
+- [Data model](../data/page-text-and-blocks.md#where-each-part-shows), for where each component shows an entry's image or video
 - [Accessibility](../foundations/accessibility.md), for alt text and what the site check reports
-- [Data](data.md#images), for where media files are stored and how images are resized
+- [Data](../data/overview.md#images), for where media files are stored and how images are resized
 - [ImageObject](https://schema.org/ImageObject) and [VideoObject](https://schema.org/VideoObject) on schema.org
 
 ## What's missing

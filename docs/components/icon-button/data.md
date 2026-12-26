@@ -15,7 +15,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `name` | `item` | Text | Yes | Its accessible name, like `Call us`, which the tooltip shows too |
 | `url` | `item` | Path or URL | No | Where it goes, like `tel:+4512345678` |
 
-See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg) for `componentType` and `icon`.
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg) for `componentType` and `icon`.
 
 ## Example
 

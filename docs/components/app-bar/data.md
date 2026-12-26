@@ -6,15 +6,15 @@ A header and its app bars are stored separately. Store these names and values ex
 
 ## Header
 
-The header is a [global](../../develop/content-types.md#globals), and a site can have several.
+The header is a [global](../../data/globals.md), and a site can have several.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `WPHeader`. See [Rows](../../develop/data-model.md#rows) |
+| `type` column | Text | Yes | `WPHeader`. See [Rows](../../data/documents-and-ids.md#rows) |
 | `@type` | Text | Yes | `WPHeader` |
 | `@id` | ID | Yes | A short ID from the editor, like `h4m7`. It's also the `id` column |
 | `name` | Text | Yes | The header's name in the list of headers, like `Main header` |
-| `text` | Text | No | The app bars, from top to bottom, each on a line of its own as `::block{#a2k9}`, like [a page's text](../../develop/data-model.md#page-text). A [navigation rail or sidebar](../navigation-rail/data.md) block can go here too, and shows at the side. A sidebar block can also go in an app bar's `leading` or `trailing`, which sets its side |
+| `text` | Text | No | The app bars, from top to bottom, each on a line of its own as `::block{#a2k9}`, like [a page's text](../../data/page-text-and-blocks.md#page-text). A [navigation rail or sidebar](../navigation-rail/data.md) block can go here too, and shows at the side. A sidebar block can also go in an app bar's `leading` or `trailing`, which sets its side |
 | `readingProgress` | Boolean | No | `true` shows a thin bar at the header's lower edge that fills as the page scrolls. Without it, `false`. See [Scroll effects](../../styles/motion.md#scroll-effects) |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `text` and `readingProgress`. See [Breakpoints](#breakpoints) |
 
@@ -24,7 +24,7 @@ An app bar is a block, placed by a header's `text`.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../develop/data-model.md#rows) |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../data/documents-and-ids.md#rows) |
 | `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | A short ID from the editor, like `a2k9`. It's also the `id` column |
 | `componentType` | Text | Yes | `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` |
@@ -33,14 +33,14 @@ An app bar is a block, placed by a header's `text`.
 | `trailing` | Text | No | The blocks of the right area |
 | `centerAlignment` | Text | No | `Leading`, `Center`, or `Trailing`: where the center's blocks sit. Without it, `Leading` |
 | `scrollBehavior` | Text | No | `Sticky`, `Static`, or `HideOnScroll`. Without it, `Sticky`. See [Scroll behavior](overview.md#scroll-behavior) |
-| `containerColor` | Text | No | A container color from [Color pairs](../../develop/data-model.md#color-pairs), like `primary-container`. Without it, the app bar's surface color. See [Color](overview.md#color) |
+| `containerColor` | Text | No | A container color from [Color pairs](../../data/entries-and-item-types.md#color-pairs), like `primary-container`. Without it, the app bar's surface color. See [Color](overview.md#color) |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `componentType`, `leading`, `center`, `trailing`, `centerAlignment`, `scrollBehavior`, and `containerColor`. See [Breakpoints](#breakpoints) |
 
 - **Which blocks:** each area takes only some blocks. See [Blocks](overview.md#blocks)
 - **One level:** an app bar places blocks, and those blocks place none
 - **Owner:** a block belongs to the app bar that places it, and an app bar to its header. They are saved, published, and archived with the header
 
-See [WPHeader](https://schema.org/WPHeader), [WebPageElement](https://schema.org/WebPageElement), and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+See [WPHeader](https://schema.org/WPHeader), [WebPageElement](https://schema.org/WebPageElement), and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 ## Which header a page shows
 
@@ -48,9 +48,9 @@ A page points to a header by `@id` and never copies it:
 
 | Field | On | Value |
 | :--- | :--- | :--- |
-| `header` | The [site](../../develop/content-types.md#the-site-and-the-business), a `WebSite` | The default header, like `{ "@id": "h4m7" }` |
+| `header` | The [site](../../data/globals.md#the-site-and-the-business), a `WebSite` | The default header, like `{ "@id": "h4m7" }` |
 | `header` | A page, post, or item with a page | The header this page shows instead |
-| `header` | A [layout](../../develop/content-types.md#layouts) | The header its pages show instead |
+| `header` | A [layout](../../data/pages-and-posts.md#layouts) | The header its pages show instead |
 
 The site takes the first of these: the page's `header`, its layout's `header`, or the default. Morpheme's choice: schema.org has no field for it.
 
@@ -136,7 +136,7 @@ The app bar under it:
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../develop/content-types.md#globals), for the globals
+- [Content types](../../data/globals.md), for the globals
 
 ## What's missing
 

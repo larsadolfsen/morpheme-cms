@@ -121,7 +121,7 @@ Data names come from [schema.org](https://schema.org), so a name is one an AI an
 | A `componentType` value | Material 3's variant name, as a type name | `FilledCard`, `HeroCarousel`, `SegmentedList` |
 | An ID | `@id`, short and permanent | `b4m9` |
 
-- **Where schema.org has no name:** use its style, lowerCamelCase and plain words, like `componentType` and `columnSpan`. [Deviations from schema.org](data-model.md#deviations-from-schemaorg) lists each one
+- **Where schema.org has no name:** use its style, lowerCamelCase and plain words, like `componentType` and `columnSpan`. [Deviations from schema.org](../data/schema-org-differences.md#deviations-from-schemaorg) lists each one
 - **Never a component's name:** a type follows what the content is, never the component that shows it
 - **App ids:** the site's database gives each installed app a short id, like `a4k9`, and the build scopes an app's CSS with `[data-mo-app="a4k9"]` and its own tokens as `--mo-app-a4k9-gap`. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block)
 
@@ -134,7 +134,7 @@ These words always mean one thing, on every page and in every interface.
 | Block | One piece of content on a page, placed by a `::block{#id}` line | None |
 | Template | One or more blocks saved to reuse, with copies that stay linked. See [Templates](templates.md) | Saved block |
 | Dynamic | A setting of a block that fills it from a data source. It isn't a type of block. See [Make a block dynamic](blocks.md#make-a-block-dynamic) | Dynamic block as a kind |
-| Layout | A page built once for every page of one kind. See [Layouts](content-types.md#layouts) | Page template |
+| Layout | A page built once for every page of one kind. See [Layouts](../data/pages-and-posts.md#layouts) | Page template |
 | Supporting pane | The pane beside a page's main content that holds related content, such as a table of contents. See [Panes](../foundations/layout/scaffold/panes.md). It is stored as the `supportingPane` global, which is schema.org's `WPSideBar` | Sidebar, aside |
 | Side sheet | A panel at the side of the screen that holds extra content or controls, such as the editor's panels. See [Side sheet](../components/side-sheet/overview.md) | Sidebar |
 | Expanded navigation rail | The navigation rail with labels, which replaces a navigation drawer | Navigation drawer |
@@ -153,7 +153,7 @@ These words always mean one thing, on every page and in every interface.
 
 - [Design tokens](../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Material 3](../foundations/material-3.md), for how Morpheme builds on Material 3
-- [Data model](data-model.md), for the fields of every stored type and the deviations from schema.org
+- [Data model](../data/overview.md), for the fields of every stored type and the deviations from schema.org
 - [Blocks](blocks.md), for what a block is and how a block becomes dynamic
 - [Templates](templates.md), for saving blocks to reuse
 - [Gateway](../gateway/overview.md), for the contracts and the apps that fill them in

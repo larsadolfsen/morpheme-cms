@@ -118,7 +118,7 @@ A menu, as JSON in the `data` column of its row:
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [App bar](../app-bar/overview.md), for the header above the page
 - [Tabs block](../../develop/blocks/tabs/overview.md), for a menu as tabs in the header
-- [Content types](../../develop/content-types.md#globals), for the globals
+- [Content types](../../data/globals.md), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/navigation-rail/overview), [Specs](https://m3.material.io/components/navigation-rail/specs), [Guidelines](https://m3.material.io/components/navigation-rail/guidelines), and [Accessibility](https://m3.material.io/components/navigation-rail/accessibility) of navigation rails in Material 3
 

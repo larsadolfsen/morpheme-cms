@@ -21,7 +21,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `name` | `item` | Text | Yes | The step's heading, as plain text |
 | `description` | `item` | Text | No | The step's text, as plain text |
 
-See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 
@@ -66,7 +66,7 @@ A `Steps` block with 3 entries, as JSON in the `data` column of its row:
 
 ## Fields
 
-Steps read the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes:
+Steps read the entry's `ListItem` and its `item`, as [Data model](../../data/overview.md) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -81,7 +81,7 @@ Steps run in one ordered list and don't use `columnSpan`. They keep the value. S
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `HowToStep`
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and `HowToStep`
 
 ## What's missing
 

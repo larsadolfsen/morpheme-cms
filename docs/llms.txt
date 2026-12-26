@@ -20,7 +20,21 @@
 - [Deploy contract](gateway/deploy.md): New code and new content reach visitors through one contract, on any host
 - [Email contract](gateway/email.md): The site and your app send email through the service the site has chosen
 - [Write a provider](gateway/providers.md): A provider connects one of the gateway's contracts to a service, so a site can use it with no change to the CMS
-- [Data](develop/data.md): The CMS gets and saves all content and media in one place, the gateway's storage and media contracts, whatever system the site runs on, and any app can connect it to a new database
+- [Data](data/overview.md): The CMS gets and saves all content and media in one place, the gateway's storage and media contracts, whatever system the site runs on, and any app can connect it to a new database
+- [Documents and IDs](data/documents-and-ids.md): Each page, post, block, and setting is one document with an ID that never changes
+- [Page text and blocks](data/page-text-and-blocks.md): A page is Markdown text, and each block has its own line in it
+- [Entries and item types](data/entries-and-item-types.md): Most blocks are a list of entries, and each entry's `item` has a schema.org type
+- [Reading and saving](data/reading-and-saving.md): Your site and your app read and save content through the gateway's storage contract
+- [Status and history](data/status-and-history.md): Every document is a draft, published, or archived, and keeps its earlier versions
+- [Archive and delete](data/archive-and-delete.md): What you delete is archived first, so you can bring it back for 30 days
+- [Public and private](data/public-and-private.md): A visitor sees only published documents, and some types and fields are always private
+- [Pages and posts](data/pages-and-posts.md): A page is a `WebPage` and a post is a `BlogPosting`, and their fields use schema.org's names
+- [Globals](data/globals.md): What every page shares, like the header, the footer, and the site's settings
+- [People and roles](data/people-and-roles.md): Each person who works on the site is a `Person`, and a role says what they may do
+- [Cookie list](data/cookie-list.md): The site keeps one list of the cookies it uses, for the cookie banner and the cookie page
+- [Automations](data/automations.md): An automation, like an AI that writes posts, has an account and a token of its own
+- [Prices, ratings, and event times](data/prices-ratings-and-event-times.md): How a price, a rating, and the time of an event are stored and shown
+- [Differences from schema.org](data/schema-org-differences.md): The fields Morpheme adds to schema.org, and what the site leaves out when it publishes
 - [Blocks](develop/blocks.md): A block is one thing a writer places on a page, built from components, with its own data and settings, and you make a new one in an app
 - [Cards block](develop/blocks/cards/overview.md): The Cards block shows each entry of an ItemList as a card, with its media, text, and actions
 - [Cards block: Data](develop/blocks/cards/data.md): What the cards block stores and reads
@@ -80,8 +94,6 @@
 - [Backups](develop/backups.md): The CMS makes and restores backups only through the gateway's backup contract, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
 - [Naming conventions](develop/naming.md): Every name in Morpheme follows one source: Material 3 for components, classes and tokens, schema.org for data, and Morpheme's own terms for what neither has
-- [Data model](develop/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
-- [Content types](develop/content-types.md): Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
 - [Languages](develop/languages.md): A site can have each page in several languages, every translation is a page of its own, and a visitor, a writer, and an assistant all find the translations through schema.org's `translationOfWork`
 - [Content checks](develop/content-checks.md): Content checks find what a page is missing before a visitor or a search engine does, like a description, an image's alt text, a translation, or a link that leads nowhere, and an assistant can run them through the MCP server
 - [Import from WordPress](develop/wordpress-import.md): `morpheme import wordpress` turns a WordPress export into drafts in one change set, and an assistant then fixes what the import flagged, so a site moves over without a rebuild

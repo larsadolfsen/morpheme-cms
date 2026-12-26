@@ -17,7 +17,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
 | `itemListOrder` | Text | No | `https://schema.org/ItemListOrderAscending` |
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `ItemList`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Entries
 

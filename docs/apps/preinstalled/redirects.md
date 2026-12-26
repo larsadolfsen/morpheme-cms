@@ -20,7 +20,7 @@ The Redirects app shows a site's old addresses and where they lead, and every ne
 
 - **Its page in the editor:** every old address and the page it leads to, with a search
 - **Add and remove:** you add an old address to a page, or hand it to another page
-- **Data:** it reads and saves the pages' `previousUrls`, so it stores nothing of its own. See [Data model](../../develop/data-model.md)
+- **Data:** it reads and saves the pages' `previousUrls`, so it stores nothing of its own. See [Data model](../../data/overview.md)
 
 The redirect itself is Morpheme's: a page keeps its old addresses in `previousUrls` whether this app is installed or not, and the site redirects them.
 
@@ -31,7 +31,7 @@ The job is `redirects`, and one app does it at a time. Another redirects app rea
 ## Read more
 
 - [Apps](../overview.md), for how an app is built, installed, and replaced
-- [Data model](../../develop/data-model.md), for `previousUrls`
+- [Data model](../../data/overview.md), for `previousUrls`
 
 ## What's missing
 

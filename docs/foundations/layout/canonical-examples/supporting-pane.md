@@ -43,7 +43,7 @@ A supporting pane with a heading and two blocks, as JSON in the `data` column of
 
 - [Overview](overview.md), [Feed](feed.md), and [List-detail](list-detail.md), the other pages of this section
 - [Side sheet](../../../components/side-sheet/overview.md), for the component in the supporting pane
-- [Layouts](../../../develop/content-types.md#layouts), for `supportingPane: true`
+- [Layouts](../../../data/pages-and-posts.md#layouts), for `supportingPane: true`
 - [Supporting pane](https://m3.material.io/foundations/layout/canonical-examples/supporting-pane) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

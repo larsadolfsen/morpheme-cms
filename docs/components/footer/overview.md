@@ -46,7 +46,7 @@ The footer, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../develop/content-types.md#globals), for the globals
+- [Content types](../../data/globals.md), for the globals
 - [List](../list/overview.md), [Buttons](../button/overview.md), and [Button group](../button-group/overview.md), for the parts the footer is built from
 - [Floating action button](../fab/overview.md), for the button the last row leaves room for
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

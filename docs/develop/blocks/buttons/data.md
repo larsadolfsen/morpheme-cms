@@ -16,7 +16,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `source` | Path | When `entryMode` is `dynamic` | Where the frontend reads the entries from, like `/blog/`. See [Make a block dynamic](../../blocks.md#make-a-block-dynamic) |
 | `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `ItemList`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Entries
 

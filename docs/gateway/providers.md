@@ -49,7 +49,7 @@ A host app fills in the four operations of the [deploy contract](deploy.md#the-d
 
 - [Gateway](overview.md), for the contracts and the rules they share
 - [Apps](../apps/overview.md), for the app folder, `app.json`, and each kind of provider
-- [Data](../develop/data.md), for the storage and media contracts
+- [Data](../data/overview.md), for the storage and media contracts
 - [Backups](../develop/backups.md), for the backup contract
 
 ## What's missing

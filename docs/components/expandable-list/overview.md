@@ -49,7 +49,7 @@ A `StandardExpandableList` block with one question, as JSON in the `data` column
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `Question`
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and `Question`
 - [List](../list/overview.md), for rows whose text is always visible
 - [Overview](https://m3.material.io/components/lists/overview), [Specs](https://m3.material.io/components/lists/specs), [Guidelines](https://m3.material.io/components/lists/guidelines), and [Accessibility](https://m3.material.io/components/lists/accessibility) of expandable lists in Material 3
 
