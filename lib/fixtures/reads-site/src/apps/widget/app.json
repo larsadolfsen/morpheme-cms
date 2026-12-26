@@ -1,12 +1,12 @@
 {
-  "api": 9,
   "identifier": "app_3f9d1c7e5a2b8046",
-  "label": "Widget",
+  "name": "Widget",
   "publisher": "Example",
   "license": "MIT",
   "icon": "widgets",
-  "hint": "A widget for tests.",
+  "description": "A widget for tests.",
   "version": "1.2.3",
+  "morpheme": ">=0.20.0",
   "settings": {
     "fields": [
       { "name": "mode", "type": "text" },
