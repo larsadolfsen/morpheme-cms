@@ -1,7 +1,6 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { BlockData } from './blocks';
 import type { Field, FolderCollection, KindPart, Opens, OwnedList, PreviewVariant } from './schema';
-import type { ConsentCategory } from '../lib/cookieCategories.mjs';
 import type { LegacyCategory } from '../lib/storeCategories.mjs';
 import type { AppCategory, AppCookie, AppNeeds, AppShot, StoreRecord } from './store';
 import type { ThirdParty } from './editor/data/store/licenseData';
@@ -90,7 +89,6 @@ export type AppDefinition = {
   category?: AppCategory | LegacyCategory;
   subcategory?: string;
   keywords?: string[];
-  cookies?: (values: Record<string, unknown>) => ConsentCategory[];
   page?: ComponentType<AppPageProps>;
   screens?: Record<string, AppScreen>;
   tabs?: Record<string, AppTab>;

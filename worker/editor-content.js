@@ -155,9 +155,10 @@ function unsavableOn(env, repository) {
 /**
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {import('../lib/gateway/storage.mjs').Reader} reader
+ * @param {string} app the app's folder name, for the commit and the log
  * @returns {import('../lib/gateway/api.mjs').AppStorage}
  */
-export function appStorage(env, ctx, reader) {
+export function appStorage(env, ctx, reader, app) {
   const open = () => (env.GITHUB_PUBLISH_TOKEN ? batched(pageRepository(env, ctx)) : null);
   let reading;
   return async (operation, ...args) => {
@@ -172,10 +173,10 @@ export function appStorage(env, ctx, reader) {
     if (!saving || !repository || !answer.ok) return answer;
     reading = undefined;
     try {
-      await repository.flush(`Save from the app ${reader.id}`);
+      await repository.flush(`Save from the app ${app}`);
       return answer;
     } catch (error) {
-      console.error(JSON.stringify({ app: reader.id, operation: 'save', result: 'failed', error: String(error?.message ?? error) }));
+      console.error(JSON.stringify({ app, operation: 'save', result: 'failed', error: String(error?.message ?? error) }));
       return { ok: false, error: { code: 'failed', message: 'The repository did not take the save. Read the documents and try again.' } };
     }
   };

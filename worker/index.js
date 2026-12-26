@@ -14,7 +14,8 @@ import { forgetOldConsents, handleConsent } from './consent.js';
 import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
-import { forgetAppSecrets, handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
+import { handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
+import { forgetRemovedApps } from './removed-apps.js';
 import { access, mayEdit } from './session.js';
 import {
   handleContent,
@@ -29,8 +30,8 @@ import {
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
-import { callTool, forgetUninstalled, handleMcpClient } from './mcp-client.js';
-import { forgetProviderKeys, handleMediaProviders } from './media-providers.js';
+import { callTool, forgetPending, handleMcpClient } from './mcp-client.js';
+import { handleMediaProviders } from './media-providers.js';
 import { handlePlan } from './plan-status.js';
 import { handleStatus } from './service-status.js';
 import { handleR2 } from './r2-status.js';
@@ -46,17 +47,20 @@ const APP_TIMEOUT_MS = 30_000;
 
 const appsState = readAppsFile(JSON.stringify(apps));
 const active = activeOf(appsState);
+const idOf = (folder) => siteWorker.appIdentifiers?.[folder];
 const installed = Object.fromEntries(Object.entries(appWorkers).filter(([id]) => active.includes(id)));
-const appMcp = Object.fromEntries(Object.entries(siteWorker.appMcp ?? {}).filter(([id]) => active.includes(id)));
-const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).filter(([id]) => active.includes(id)));
+const appMcp = Object.fromEntries(Object.entries(siteWorker.appMcp ?? {}).filter(([id]) => active.includes(id) && idOf(id)));
+const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).filter(([id]) => active.includes(id) && idOf(id)));
 const appHosts = siteWorker.appHosts ?? {};
-const appSecrets = Object.fromEntries(Object.entries(siteWorker.appSecrets ?? {}).filter(([id]) => appsState.installed.includes(id)));
+const appSecrets = Object.fromEntries(
+  Object.entries(siteWorker.appSecrets ?? {}).filter(([id]) => appsState.installed.includes(id) && idOf(id)),
+);
 const appPermissions = siteWorker.appPermissions ?? {};
 const grantOf = (env, ctx, app) => ({
   hosts: appHosts[app],
-  ...secretsOf(env, app, appSecrets[app], appMcp[app]),
-  storage: appStorage(env, ctx, { kind: 'app', id: app, permissions: appPermissions[app] }),
-  tasks: appTasks(env, app),
+  ...secretsOf(env, idOf(app), appSecrets[app], appMcp[app]),
+  storage: appStorage(env, ctx, { kind: 'app', id: idOf(app), permissions: appPermissions[app] }, app),
+  tasks: appTasks(env, idOf(app)),
 });
 const appFailed = (app, operation, error) =>
   console.error(JSON.stringify({ app, operation, result: 'failed', error: String(error?.stack ?? error) }));
@@ -64,7 +68,7 @@ const appFailed = (app, operation, error) =>
 const contextOf = (app, env, ctx, request) => ({
   mayEdit: async () => (request ? mayEdit(request).catch(() => false) : false),
   waitUntil: (work) => ctx.waitUntil(Promise.resolve(work).catch((error) => appFailed(app, 'waitUntil', error))),
-  mcp: { call: (tool, args) => api.mcp(app, appMcp[app]?.server, args, () => callTool(env, app, appMcp[app], tool, args)) },
+  mcp: { call: (tool, args) => api.mcp(app, appMcp[app]?.server, args, () => callTool(env, idOf(app), appMcp[app], tool, args)) },
   notify: (message) => notifyAll(env, { ...message, type: `${app}/${message.type}` }, appTexts[app]),
 });
 
@@ -174,7 +178,7 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
-    if (SECRET_ROUTE.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit);
+    if (SECRET_ROUTE.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit, idOf);
     if (url.pathname === '/api/autosave' || url.pathname === '/api/autosave/flush') return handleAutosave(request, env, ctx);
     if (url.pathname === '/api/r2') return handleR2(request, env);
     if (url.pathname === '/api/plan') return handlePlan(request, env);
@@ -183,9 +187,9 @@ export default {
     if (url.pathname.startsWith('/api/content/')) return handleContent(request, env, ctx);
     if (url.pathname === '/api/store/connection') return handleConnection(request, env, ctx);
     if (url.pathname.startsWith('/api/store/')) return handleStore(request, env, ctx);
-    if (url.pathname.startsWith('/api/mcp-client/')) return handleMcpClient(request, env, { mcp: appMcp, access });
+    if (url.pathname.startsWith('/api/mcp-client/')) return handleMcpClient(request, env, { mcp: appMcp, access, idOf });
     if (url.pathname === '/api/media-providers' || url.pathname.startsWith('/api/media-providers/'))
-      return handleMediaProviders(request, env, { media: appMedia, access, site: config.name });
+      return handleMediaProviders(request, env, { media: appMedia, access, idOf, site: config.name });
     if (/^\/api\/push(\/wait)?\/?$/.test(url.pathname)) return handlePush(request, env);
     if (/^\/api\/cms(\/update|\/note-image\/.*)?\/?$/.test(url.pathname)) return handleCms(request, env, ctx);
     const answer = appAnswer(request, url, env, ctx);
@@ -222,10 +226,10 @@ export default {
           postRelease(env),
           ready.then(() => retryPurges(env)).catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
           ...Object.entries(installed)
-            .filter(([, app]) => app.task)
+            .filter(([id, app]) => app.task && idOf(id))
             .map(([id, app]) =>
               ready
-                .then(() => runTasks(env, id, (task) => runApp(id, env, ctx, () => app.task(task, contextOf(id, env, ctx)))))
+                .then(() => runTasks(env, idOf(id), (task) => runApp(id, env, ctx, () => app.task(task, contextOf(id, env, ctx)))))
                 .catch((error) => appFailed(id, 'task', error)),
             ),
         ]),
@@ -238,9 +242,11 @@ export default {
         sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
         dailyCheck(env),
         forgetOldConsents(env),
-        forgetUninstalled(env, appMcp),
-        forgetProviderKeys(env, appMedia),
-        forgetAppSecrets(env, appsState.installed),
+        forgetPending(env),
+        forgetRemovedApps(env, appsState.installed.map(idOf), {
+          mcp: Object.keys(siteWorker.appMcp ?? {}).map(idOf),
+          media: Object.keys(siteWorker.appMedia ?? {}).map(idOf),
+        }),
         ...Object.entries(installed).map(
           ([id, app]) =>
             app.scheduled &&

@@ -16,6 +16,8 @@ import { gateway } from ${JSON.stringify(fileURLToPath(new URL('../gateway.js', 
 export const apps = { installed: ['probe', 'other', 'broken'] }, appTexts = {}, contact = {}, standard = {}, moved = {};
 export const oldAddresses = { ids: {}, paths: {} };
 export const appHosts = { probe: ['api.example.com'] };
+export const appIdentifiers = { probe: 'app_7c1e4a9b2d5f8036' };
+export const appSecrets = { probe: ['key'], other: ['key'] };
 export const appPermissions = {
   probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }, { contract: 'storage', type: 'Event', operations: ['save'] }],
 };
@@ -139,6 +141,11 @@ test('an app gets the request without the sign-in headers, and only the four hel
   assert.match(errors.mock.calls[0].arguments[0], /late crash/);
 });
 
+test('an app without a permanent ID has no keys', async () => {
+  const keyOf = async (app) => (await worker.fetch(new Request(`https://site.test/api/apps/${app}/secrets/key`), {}, context())).status;
+  assert.deepEqual([await keyOf('probe'), await keyOf('other')], [403, 404]);
+});
+
 test('an app reads as itself, by its own permissions, and nothing outside its own request', async (t) => {
   t.mock.method(console, 'log', () => {});
   const env = { CONTENT: d1() };
@@ -163,7 +170,7 @@ test('an app saves as itself, and nothing on an installation whose repository it
   assert.deepEqual(await save('other', worker), ['denied', 'denied']);
   assert.deepEqual(await save('probe', worker), ['ok', 'denied']);
   const revisions = await storage.history({ kind: 'account' }, 'Eventsaved');
-  assert.deepEqual([revisions.length, revisions[0].savedBy], [1, 'app:probe']);
+  assert.deepEqual([revisions.length, revisions[0].savedBy], [1, 'app:app_7c1e4a9b2d5f8036']);
 });
 
 test('on a site without a database, an app’s save is one commit to the repository, and needs its token', async (t) => {
@@ -228,6 +235,8 @@ test('the run each minute starts the tasks an app saved, as that app, and a task
   await worker.scheduled({ cron: '* * * * *' }, env, ctx);
   await Promise.all(ctx.waiting);
   assert.deepEqual(globalThis.tasksGot, [[{ name: 'remind', scheduledTime, data: { booking: 'b4m9' } }, HELPERS, true]]);
-  assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT name FROM tasks'), [{ name: 'crash' }]);
+  assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT owner, name FROM tasks'), [
+    { owner: 'app_7c1e4a9b2d5f8036', name: 'crash' },
+  ]);
   assert.equal((await (await later(github)).json()).error.code, 'failed');
 });
