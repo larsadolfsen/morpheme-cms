@@ -75,7 +75,7 @@ How it works with apps:
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits. For every call, the gateway enforces permissions, secrets, logging, and rate limits
 - **The contracts:** [storage](../gateway/storage.md), [media](../gateway/media.md#media-providers), [email](../gateway/email.md#an-email-sender), [deploy](../gateway/deploy.md#the-deploy-contract), [auth](../gateway/auth.md#the-auth-contract), [backup](../gateway/backup.md#the-backup-contract), and [API](../gateway/api.md#the-api-contract)
-- **Providers:** a provider connects a contract to a service. The database and the file storage are built into Morpheme, and you choose them when you install the site. Every other provider is an app that fills in a contract, and adding one never changes the rest of the CMS. See [Write a provider](../gateway/providers.md)
+- **Providers:** a provider connects a contract to a service. The database, GitHub, and the file storage are built into Morpheme, and you choose where the content and the files are kept when you install the site. Every other provider is an app that fills in a contract, and adding one never changes the rest of the CMS. See [Write a provider](../gateway/providers.md)
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## What an app adds

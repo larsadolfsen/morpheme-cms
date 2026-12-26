@@ -10,7 +10,7 @@ deploy: { provider: 'cloudflare', pages: 'cached' },
 signIn: 'github',
 ```
 
-The database and the file storage, in `storage`, are built into Morpheme, and you choose them when you install the site. See [Storage providers](storage-providers.md). You can write a provider for the contracts below.
+What's in `storage`, a database or GitHub for the content and a file storage for the files, is built into Morpheme, and you choose it when you install the site. See [Storage providers](storage-providers.md). You can write a provider for the contracts below.
 
 ## Which kind to write
 

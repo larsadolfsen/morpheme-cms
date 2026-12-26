@@ -62,7 +62,7 @@ The gateway gives each public media file as an address that the browser fetches 
 
 ## What's missing
 
-None.
+- How a site names Turso and S3 in `storage`. The names today are on [Storage providers](storage-providers.md#storage-providers) and [Media providers](media.md#media-providers).
 
 ## Open questions
 

@@ -28,6 +28,7 @@ The gateway asks a media provider for five things:
 - **Images and videos on the site:** visitors get a full-size copy, and for an image its smaller sizes. None of them holds the personal information in the file: a copy leaves out everything a camera or a program wrote into the file, like the GPS position, the date, names, a copyright notice, and the camera's serial number, and keeps only what's needed to show it right, like its colors. What the image or video shows is the same. `contentUrl` is the address of the full-size copy, and a transform reads that copy, never the original
 - **Private files:** an image or a video that is private itself, like one sent through a form, gets no public copy. Only people who may open it see it, in any size
 - **Export:** `morpheme export` copies the files visitors get. The originals stay out unless you add `--private`, and the command says so. See [CLI](../develop/cli.md)
+- **Keys:** a key the file storage needs is one of the host's secrets or bindings, as for a [database](storage-providers.md#how-a-database-connects)
 - **Providers without private files:** a provider with no way to keep a file private isn't offered for a site's private media, and the site serves those itself
 
 ## Read more
@@ -38,7 +39,7 @@ The gateway asks a media provider for five things:
 
 - How a signed-in person opens an original.
 - How a backup reads a file back from the file storage.
-- The name of S3 in `storage`, and where its key is kept.
+- How a site names S3 in `storage`.
 
 ## Open questions
 

@@ -29,7 +29,7 @@ The gateway checks that the app declared `api.example-crm.com`, adds the app's `
 - Permissions, secrets, logging, and rate limits are enforced in one place
 - It also brings calls from outside, events, timed tasks, and form messages to an app, and applies an app's block and limit rules. An app calls `gateway.tasks.*` for tasks and `gateway.rules.*` for rules
 - Each contract always returns a fixed shape, so the CMS always gets what it needs
-- You choose the site's database and file storage when you install the site, and both are built into Morpheme. Every other provider, like an email service, is an app that fills in a contract. See [Providers](#providers)
+- You choose where the site's content and files are kept when you install the site: a database or GitHub, and a file storage. They're built into Morpheme. Every other provider, like an email service, is an app that fills in a contract. See [Providers](#providers)
 - Runs in each site's own deployment, on any host. Morpheme runs only the Appstore
 
 ## One gateway, many contracts
@@ -74,13 +74,13 @@ The CMS, the editor, and every app handle these four and nothing provider-specif
 
 A provider is the place or service behind a contract. There are two kinds:
 
-- **The database and the file storage:** where the site's content and files are kept. They're built into Morpheme and aren't apps, because the site needs them before it can have an app. You choose them when you install the site. See [Storage providers](storage-providers.md) and [Media contract](media.md)
+- **Where the content and the files are kept:** a database or GitHub for the content, and a file storage for the files. They're built into Morpheme and aren't apps, because the CMS needs them to work. You choose them when you install the site. See [Storage providers](storage-providers.md) and [Media contract](media.md)
 - **Everything else:** sign-in, email, the host, and backup destinations. Each is an app that a developer writes and a person installs from the Appstore, and Morpheme keeps no code for any of them. Email and backup apps need no code: they declare the service's hosts, how the admin connects, and one request for each operation, and the gateway makes the requests. See [Write a provider](providers.md)
 
 What both kinds share:
 
-- **Adding one never changes the rest:** a new sign-in option, host, or backup destination is a new app that fills in the same contract
-- **Choosing:** the site's `src/site/config.ts` names the database and the file storage, like `storage: { content: 'd1', media: 'r2' }`. The choice is in code, because the site reads it before the database exists
+- **Adding one never changes the rest:** a new provider fills in the same contract, so nothing that calls the gateway changes. A new sign-in option, host, or backup destination is a new app
+- **Choosing:** the site's `src/site/config.ts` names the providers the site runs on, like `storage: { content: 'd1', media: 'r2' }` and `deploy: { provider: 'cloudflare', pages: 'cached' }`. The choice is in code, because the site reads it before the database exists. See [Choose the services](../data/overview.md#choose-the-services)
 - **Any host:** the contracts say nothing about a host. A site runs on Cloudflare, a server, Firebase, Azure, or AWS by choosing a database and a file storage that work there, and installing the apps that fill in the other contracts
 
 ## Why one gateway

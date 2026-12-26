@@ -147,7 +147,7 @@ These words always mean one thing, on every page and in every interface.
 | Archive | What removing anything does: it keeps the document so it can be restored, and its address answers 410 Gone | Delete |
 
 - **Delete:** permanent deletion exists only for what is already archived, and it is how personal data is erased
-- **Contract and provider app:** Morpheme keeps provider code only for the database and the file storage, which you choose when you install the site. All other provider code lives in provider apps
+- **Contract and provider app:** Morpheme keeps provider code only for where the site's content and files are kept: a database or GitHub, and a file storage. You choose them when you install the site. All other provider code lives in provider apps
 
 ## Read more
 

@@ -147,7 +147,7 @@
 
 ## Apps
 
-- [Apps](apps/overview.md): An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS, and an app can declare an email sender or a backup destination, which the gateway connects to the outside
+- [Apps](apps/overview.md): An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS
 - [Install an app](apps/install.md): You install an app from the Appstore or write it in your site's code, and you can remove it and bring it back
 - [app.json](apps/app-json.md): Every app has an `app.json` that says what it is, what it needs, and what it may do
 - [Permissions and roles](apps/permissions.md): Your app lists what it uses of the site, and the gateway refuses everything else

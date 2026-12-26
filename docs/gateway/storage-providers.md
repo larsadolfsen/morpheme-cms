@@ -31,6 +31,7 @@ A database doesn't implement the eleven operations of the contract. It gives Mor
 | `batch` | Several statements that succeed or fail together |
 
 - **Atomic transactions are required:** `batch` must be all or nothing, so a page and its blocks save together or not at all. A half-saved page would leave a published block with no page
+- **Keys:** a key or an address the database needs is one of the host's secrets or bindings, never in the code. It never reaches a browser, an app, or the log, and only the storage code reads it. See [Choose the services](../data/overview.md#choose-the-services)
 - **Not encrypted:** live content is stored as it is, because the database has to filter and search it. Encryption of what's stored is the database host's, and [backups](../develop/backups.md) are encrypted by Morpheme before they leave the site
 
 ## Read more
@@ -40,7 +41,7 @@ A database doesn't implement the eleven operations of the contract. It gives Mor
 ## What's missing
 
 - How a site moves to another database or file storage later.
-- Where the key of a database that needs one, like Turso, is kept.
+- How a site names Turso in `storage`.
 - SQL dialects other than `sqlite`.
 
 ## Open questions
