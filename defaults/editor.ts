@@ -69,7 +69,6 @@ export const icons: Record<string, Icon> = {
   themes: materialIcon('palette'),
   colors: materialIcon('palette'),
   logo: materialIcon('sticker'),
-  'icon-packs': materialIcon('sentiment_satisfied'),
   motion: materialIcon('airwave'),
   'side-column': materialIcon('left_panel_open'),
   parts: materialIcon('shapes'),
