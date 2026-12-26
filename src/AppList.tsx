@@ -763,22 +763,23 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
   return images;
 }
 
-function useStoreHosts(env: Env, app: ShownApp | undefined) {
-  const [hosts, setHosts] = useState<string[]>();
-  const connector = app && roleOf(app) === 'connector';
+const NO_NEEDS: AppNeeds = { pages: false, loads: [], sends: [], server: false, build: false };
+
+function useDeclaredNeeds(env: Env, app: ShownApp | undefined) {
+  const [declared, setDeclared] = useState<Pick<AppNeeds, 'hosts' | 'permissions'>>();
   useEffect(() => {
     let on = true;
-    setHosts(undefined);
-    if (connector)
-      env.store.hosts(app).then(
-        (found) => on && setHosts(found),
+    setDeclared(undefined);
+    if (app)
+      env.store.declaredNeeds(app).then(
+        (found) => on && setDeclared(found),
         () => on && env.notify({ text: t.apps.storeFailed, error: true }),
       );
     return () => {
       on = false;
     };
   }, [app?.id, app?.version]);
-  return connector === false ? [] : hosts;
+  return declared;
 }
 
 export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: RepoFile[] }) {
@@ -787,7 +788,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const pending = installedApps(files).includes(id);
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
-  const hosts = useStoreHosts(env, app);
+  const declared = useDeclaredNeeds(env, app);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
   const kinds = app?.adds.kinds ?? [];
@@ -807,7 +808,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           />
           {!pending && (
             <div className="mo-editor-app-list-actions">
-              <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+              <Button disabled={saving || !declared} busy={busy(app.id, 'install')} onClick={() => install(app)}>
                 {t.apps.install}
               </Button>
             </div>
@@ -816,7 +817,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             images={images}
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
-            needs={app.needs && { ...app.needs, hosts }}
+            needs={declared && (app.needs || declared.permissions) && { ...NO_NEEDS, ...app.needs, ...declared }}
             connects={connectsOf(app)}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}

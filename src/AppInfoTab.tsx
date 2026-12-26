@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Group } from './ui';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
-import { t } from './i18n';
+import { locale, t } from './i18n';
 import { categoryOf } from '../lib/cookieCategories.mjs';
 import { connectionsOf } from './editor/data/store/sectionChoice.mjs';
+import { permissionRow } from './editor/data/store/permissionRow';
 import type { AppCookie, AppNeeds } from './store';
 import { DeveloperRow } from './AppList';
 import AppPlaces from './AppPlaces';
@@ -41,11 +42,15 @@ export default function AppInfoTab({
   children?: ReactNode;
 }) {
   const row = (glyph: IconRef, text: string, more?: string) => (
-    <ListItem key={text} leadingIcon={glyph} headline={text} supporting={more} />
+    <ListItem key={`${text} ${more}`} leadingIcon={glyph} headline={text} supporting={more} />
   );
   const { service, hosts } = connectionsOf(needs?.hosts, connects, t.apps.otherService);
   const needed = needs
     ? [
+        ...(needs.permissions ?? []).map((entry) => {
+          const { icon, text, more } = permissionRow(entry, t.apps.permissions, locale);
+          return row(icon, text, more || undefined);
+        }),
         connects?.connector && service && row('globe', t.apps.connectsTo(service)),
         connects?.mcp &&
           row(

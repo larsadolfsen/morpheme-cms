@@ -34,6 +34,7 @@ export type AppNeeds = {
   places?: AppPlaces;
   reads?: string[];
   hosts?: string[];
+  permissions?: object[];
 };
 
 export function needsOf(
@@ -43,7 +44,6 @@ export function needsOf(
   manifest: AppManifest | null = null,
 ): AppNeeds {
   const hosts = (kinds: string[]) => [...new Set(kinds.flatMap((k) => csp[k] ?? []).map((a) => a.replace(/^https:\/\//, '')))].sort();
-  const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
     loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
@@ -54,8 +54,13 @@ export function needsOf(
     widgets,
     places: placesOf(files, manifest),
     ...(manifest?.reads?.length ? { reads: [...manifest.reads] } : {}),
-    ...(declared.length ? { hosts: declared } : {}),
+    ...declaredNeeds(manifest),
   };
+}
+
+function declaredNeeds(manifest: AppManifest | null): Pick<AppNeeds, 'hosts' | 'permissions'> {
+  const hosts = declaredHosts(manifest);
+  return { ...(hosts.length ? { hosts } : {}), ...(manifest?.permissions ? { permissions: manifest.permissions } : {}) };
 }
 
 export type AppCookie = { name?: string; provider?: string; purpose: string; duration?: string; category?: string; when?: string };
@@ -347,10 +352,10 @@ export async function readApp(app: {
   );
 }
 
-export async function readHosts(app: Pick<StoreApp, 'files'>): Promise<string[]> {
+export async function readDeclaredNeeds(app: Pick<StoreApp, 'files'>): Promise<Pick<AppNeeds, 'hosts' | 'permissions'>> {
   const oid = app.files.find((f) => f.path === 'app.json')?.oid;
-  if (!oid) return [];
-  return declaredHosts(JSON.parse(new TextDecoder().decode(await readFile(oid))));
+  if (!oid) return {};
+  return declaredNeeds(JSON.parse(new TextDecoder().decode(await readFile(oid))));
 }
 
 export async function readScreenshots(app: StoreApp): Promise<{ src: string; label: string }[]> {
