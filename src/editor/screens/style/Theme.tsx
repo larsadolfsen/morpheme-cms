@@ -17,12 +17,6 @@ export function Theme({ files }: { files: RepoFile[] }) {
   const parts: Part[] = [
     { id: 'theme-store', label: t.common.parts.themeStore, icon: icons['theme-store'] },
     { id: 'themes', label: t.common.parts.themes, icon: icons.themes, detail: chosen.name },
-    {
-      id: 'icon-packs',
-      label: t.common.parts.iconPacks,
-      icon: icons['icon-packs'],
-      detail: iconPacks.find((x) => x.id === chosenPack(files))?.name,
-    },
     ...appearance,
   ];
   const placed = (id: string) => groups.some((g) => g.ids.includes(id));
@@ -43,6 +37,14 @@ export function Theme({ files }: { files: RepoFile[] }) {
       icon: icons.colors,
       href: '#style/color',
       trailing: <ThemeColors files={files} />,
+    });
+  if (!placed('style-icons'))
+    parts.push({
+      id: 'icons',
+      label: t.common.parts.styleIcons,
+      icon: icons['style-icons'],
+      href: '#style/icons',
+      detail: iconPacks.find((x) => x.id === chosenPack(files))?.name,
     });
   if (!placed('style-motion'))
     parts.push({
