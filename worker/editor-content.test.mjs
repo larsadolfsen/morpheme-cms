@@ -66,13 +66,21 @@ describe('/api/content', () => {
         delete: async (key) => void kept.delete(key),
       };
     };
-    const upload = async ({ body = png, may = { push: true }, files, gateway }) =>
+    const upload = async ({ body = png, may = { push: true }, files, gateway, by = writer }) =>
       handleContent(
         new Request('https://site.test/api/content/upload?name=Harbor%20at%20Dawn.png', { method: 'POST', body }),
         {},
         {},
-        { mayEdit: async () => may, gateway, files, writer },
+        { mayEdit: async () => may, gateway, files, writer: by },
       );
+
+    test('an uploaded file holds who was signed in', async () => {
+      const { gateway } = await site();
+      const answer = await upload({ gateway, files: mediaBucket(bucket()), may: { push: true, login: 'anna' }, by: null });
+      const { file } = await answer.json();
+      const { value } = await gateway.history(writer, file['@id']);
+      assert.deepEqual([...new Set(value.map((revision) => revision.savedBy))], ['anna']);
+    });
 
     test('a file is kept in the file storage as it is, with the copy visitors get, and the answer is its media record', async () => {
       const { gateway } = await site();
@@ -625,6 +633,31 @@ describe('/api/content', () => {
     const created = { path: 'src/content/pages/prices.md', content: moved.replace('/services/web/', '/services/prices/'), oid: null };
     const { saved } = await (await ask('save', { changes: [created] })).json();
     assert.deepEqual(Object.keys(saved), ['src/content/pages/services/prices.md']);
+  });
+
+  test('a save from the editor holds who was signed in, and still saves when GitHub does not say who', async (t) => {
+    const { gateway, ask } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const saveAs = async (token, text) => {
+      const [{ oid }] = (await (await ask('list', {})).json()).files;
+      const body = JSON.stringify({ changes: [{ path: file.path, content: file.text.replace('Hello', text), oid }] });
+      const request = new Request('https://site.test/api/content/save', {
+        method: 'POST',
+        body,
+        headers: { cookie: `editor_session=${token}` },
+      });
+      return (await handleContent(request, {}, {}, { gateway, router: null })).status;
+    };
+    t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+      if (!String(url).endsWith('/user')) return Response.json({ permissions: { pull: true, push: true } });
+      return headers.authorization === 'Bearer anna' ? Response.json({ id: 1, login: 'anna' }) : new Response('', { status: 500 });
+    });
+    assert.deepEqual([await saveAs('anna', 'Hi'), await saveAs('nobody', 'Hey')], [200, 200]);
+    const { revisions } = await (await ask('history', { path: file.path })).json();
+    assert.deepEqual(
+      revisions.slice(0, 2).map((revision) => revision.by),
+      ['editor', 'anna'],
+    );
   });
 
   test('the history lists the revisions', async () => {
