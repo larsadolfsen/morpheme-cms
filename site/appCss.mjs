@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import postcss from 'postcss';
-import { APP_CSS_MODE, SCOPED_CSS_FROM_API, collectNames, scopeAppCss } from '../lib/appCss.mjs';
+import { APP_CSS_MODE, collectNames, hasScopedCss, scopeAppCss } from '../lib/appCss.mjs';
 
 const APP_FILE = /^(.*\/src\/apps\/([^/]+))\/.+\.css$/;
 
@@ -44,12 +44,7 @@ export function appCss({
       const m = APP_FILE.exec(path);
       if (!m || /(^|&)(url|raw|worker)(&|$)/.test(query)) return null;
       const [, folder, appId] = m;
-      try {
-        const manifest = JSON.parse(readFileSync(`${folder}/app.json`, 'utf8'));
-        if (!(manifest.api >= SCOPED_CSS_FROM_API)) return null;
-      } catch {
-        return null;
-      }
+      if (!hasScopedCss(folder)) return null;
       cmsNames ??= cmsDeclared(cms);
       const names = collectNames(
         cssFiles(folder).map((f) => (f === file ? code : readFileSync(f, 'utf8'))),

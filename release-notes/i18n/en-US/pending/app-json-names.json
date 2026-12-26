@@ -1,0 +1,6 @@
+{
+  "id": "app-json-names",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app describes itself with the names in the docs: name, description and the Morpheme versions it works with"
+}

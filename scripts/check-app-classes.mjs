@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCOPED_CSS_FROM_API } from '../lib/appCss.mjs';
+import { hasScopedCss } from '../lib/appCss.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const TOKEN = /(?<![\w-])mo-[a-z0-9][\w-]*/g;
@@ -49,13 +49,8 @@ export function siteProblems(root = process.cwd(), cms = cmsClasses()) {
   const dir = join(root, 'src/apps');
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
+    .filter((e) => e.isDirectory() && hasScopedCss(join(dir, e.name)))
     .flatMap((e) => {
-      try {
-        if (!(JSON.parse(readFileSync(join(dir, e.name, 'app.json'), 'utf8')).api >= SCOPED_CSS_FROM_API)) return [];
-      } catch {
-        return [];
-      }
       const seen = new Set();
       return unknownClasses(join(dir, e.name), cms).flatMap(({ name, file, line }) => {
         const key = `${name} ${file}`;
