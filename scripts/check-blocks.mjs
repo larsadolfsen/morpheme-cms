@@ -149,7 +149,13 @@ function insideIn(sheets, components, places = (prop) => PLACEMENT.test(prop)) {
           const isComponent = (c) => components.has(c.split(/__|--/)[0]);
           const subject = classesOn(compounds.at(-1));
           if (subject.some((c) => c.includes('__') && isComponent(c))) inside = true;
-          const nearest = compounds.map(classesOn).findLast((c) => c.length) ?? [];
+          const besideRoot = (compound, classes) =>
+            compound.at(-1).type === 'combinator' &&
+            /[+~]/.test(compound.at(-1).value) &&
+            classes.some(isComponent) &&
+            !classes.some((c) => c.includes('__'));
+          const nearest =
+            compounds.map((c) => [c, classesOn(c)]).findLast(([c, classes]) => classes.length && !besideRoot(c, classes))?.[1] ?? [];
           if (!onlyPlaces && nearest.some(isComponent)) inside = true;
         }).processSync(selector);
         if (inside) found.push(`${file}: ${selector.replace(/\s+/g, ' ')}`);
