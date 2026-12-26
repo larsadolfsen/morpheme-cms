@@ -358,6 +358,17 @@ describe('/api/content', () => {
       assert.equal((await gateway.get({ kind: 'visitor' }, { id: 'k3p9x' })).value.description, 'A harbor');
     });
 
+    test('an uploaded file goes live with the page that uses it when the page is kept as a file, and not with a draft', async () => {
+      const { gateway, save } = await uploaded();
+      const path = 'src/content/pages/pier.md';
+      const liveAfter = async (status) => {
+        const content = `---\ntitle: Pier\nstatus: ${status}\n---\n\n![](${PHOTO})\n`;
+        assert.deepEqual((await save([{ path, content, oid: STALE }])).git, [path]);
+        return Boolean((await gateway.get({ kind: 'visitor' }, { id: 'k3p9x' })).value);
+      };
+      assert.deepEqual([await liveAfter('draft'), await liveAfter('published')], [false, true]);
+    });
+
     test('a file and a record the database doesn’t have are left to git', async () => {
       const { save } = await uploaded();
       const other = 'src/data/files/abcd1234.json';

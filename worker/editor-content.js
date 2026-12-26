@@ -5,6 +5,7 @@ import { config } from '@site/config';
 import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
+import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayFailures } from '../lib/gateway/failures.mjs';
 import { FILE_MAX_BYTES, gatewayMedia, removesFiles, TOO_LARGE } from '../lib/gateway/media.mjs';
@@ -351,6 +352,8 @@ const movesFile = ({ path, content, from }, changes) =>
   [PAGES, POSTS].some((folder) => path.startsWith(folder) && String(from).startsWith(folder)) &&
   changes.some((each) => each.path === from && each.content === null && isOid(each.oid));
 
+const isDraftFile = (text) => readFields(splitFrontmatter(text).yaml).status === 'draft';
+
 async function save({ changes, message }, pages, router, globals, { cookies, media } = {}) {
   const valid =
     Array.isArray(changes) &&
@@ -425,6 +428,7 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
         else throw e;
       }
     }
+    await media?.publishUsed(files.flatMap(({ content }) => (content === null || isDraftFile(content) ? [] : [content])));
   } catch (e) {
     return failure(e);
   }

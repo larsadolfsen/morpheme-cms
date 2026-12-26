@@ -17,10 +17,9 @@ if (!entry) {
   return moved ? Astro.redirect(moved, 301) : new Response(null, { status: 404 });
 }
 
-const fromRow = Boolean(entry.load);
-const [{ entry: website, error }] = await Promise.all([fromRow ? getLiveEntry('websites', { id: 'site' }) : {}, entry.load?.()]);
-const Content = fromRow ? undefined : (await render(entry)).Content;
-const html = fromRow ? await pageHtml(entry.body!, { frontmatter: { path } }) : undefined;
+const [{ entry: website, error }] = await Promise.all([entry.rowIds ? getLiveEntry('websites', { id: 'site' }) : {}, entry.load?.()]);
+const Content = entry.load ? undefined : (await render(entry)).Content;
+const html = entry.load ? await pageHtml(entry.body!, { frontmatter: { ...entry.data, path } }) : undefined;
 if (error && error.name !== 'LiveEntryNotFoundError') throw error;
 if (website) Astro.cache.set(website);
 ---

@@ -126,3 +126,38 @@ test('an uploaded image gets the smaller sizes of its media record wherever a pa
     assert.ok(tagsRead().includes('m1'), 'an image another page shows too');
   });
 });
+
+test('a page kept as a file shows an uploaded image with the sizes and the alt text of its media record', async () => {
+  const src = '/media/2026/12/pier-k3p9x.jpg';
+  const encoding = [{ '@type': 'ImageObject', contentUrl: '/media/2026/12/pier-k3p9x-480.webp', width: 480, height: 240 }];
+  const image = { '@type': 'ImageObject', '@id': 'k3p9x', contentUrl: src, width: 1000, height: 500, encoding, description: 'A pier' };
+  const storage = openStorage(sqliteConnection(':memory:'));
+  await storage.setup();
+  const gateway = gatewayStorage(storage);
+  const writer = { kind: 'account', id: 'u5n2' };
+  await gateway.save(writer, [{ document: image, openedAt: null }]);
+  await gateway.publish(writer, 'k3p9x');
+
+  const files = [
+    { data: { path: '/pier/' }, body: `![](${src})` },
+    { data: { path: '/about/' }, body: 'Hello' },
+  ];
+  const drawn = () =>
+    inRequest(async () => {
+      const [page, plain] = await entriesWithRows(gateway, files, { type: 'WebPage', addressOf: ({ data }) => data.path });
+      assert.equal(plain, files[1]);
+      await page.load();
+      return { html: await pageHtml(page.body), tags: tagsRead() };
+    });
+  const { html, tags } = await drawn();
+  assert.match(html, /srcset="\/media\/2026\/12\/pier-k3p9x-480\.webp 480w, \/media\/2026\/12\/pier-k3p9x\.jpg 1000w"/);
+  assert.match(html, /width="1000" height="500"/);
+  assert.match(html, /alt="A pier"/);
+  assert.ok(tags.includes('k3p9x'));
+
+  await inRequest(async () => {
+    const posts = [{ data: { image: src }, body: 'Hello' }];
+    await entriesWithRows(gateway, posts, { type: 'BlogPosting', addressOf: () => '/first/' });
+    assert.equal(responsive(src).width, 1000, 'a list of posts shows it before a post is opened');
+  });
+});

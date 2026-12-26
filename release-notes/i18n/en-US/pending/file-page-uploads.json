@@ -1,0 +1,6 @@
+{
+  "id": "file-page-uploads",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Uploaded images load in the right size for each screen on every page and post, with their alt text from Files"
+}
