@@ -1,7 +1,8 @@
-import { untilTime } from '../../../../lib/notice.mjs';
-
 /** @typedef {import('./entries.mjs').Entry} Entry */
 /** @typedef {{ path: string; collection: string; title: string; status: Entry['status'] | 'waiting'; at: number | null }} UnfinishedRow */
+
+/** @param {string | undefined} moment */
+const timeOf = (moment) => Date.parse(moment ?? '') || null;
 
 /** Scheduled entries first by date (one with a missing or bad publishAt after the dated ones, without a date), then
  * drafts, then published pages with changes waiting (`waiting`, with the time they go live when they have one); by title within a group.
@@ -18,7 +19,7 @@ export function unfinishedOf(entries) {
               collection: e.collection,
               title: e.title,
               status: /** @type {const} */ ('waiting'),
-              at: untilTime(e.waiting.publishAt ?? ''),
+              at: timeOf(e.waiting.publishAt),
             },
           ]
         : []
@@ -28,7 +29,7 @@ export function unfinishedOf(entries) {
             collection: e.collection,
             title: e.title,
             status: e.status,
-            at: e.status === 'scheduled' ? untilTime(e.publishAt ?? '') : null,
+            at: e.status === 'scheduled' ? timeOf(e.publishAt) : null,
           },
         ],
   );

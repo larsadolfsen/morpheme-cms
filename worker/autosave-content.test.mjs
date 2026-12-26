@@ -50,7 +50,7 @@ describe('an autosave of a page in the database is flushed to the database, not 
     const pages = await site();
     const [live] = await pages.get([about]);
     const path = 'src/drafts/pages/about.md';
-    await pages.save({ path, text: live.text.replace('title: About', 'title: About\npublishAt: "2999-01-01T08:00"'), oid: null });
+    await pages.save({ path, text: live.text.replace('title: About', 'title: About\npublishAt: "2999-01-01T08:00:00.000Z"'), oid: null });
     const [before] = await pages.get([path]);
     assert.equal((await flush(pages, about, live.text.replace('Hello', 'Half typ'))).result, 'moved');
     assert.deepEqual(await pages.get([path]), [before]);
@@ -59,7 +59,7 @@ describe('an autosave of a page in the database is flushed to the database, not 
   test('an autosave of a text with a time saves the draft without it', async () => {
     const pages = await site();
     const [live] = await pages.get([about]);
-    const typed = live.text.replace('Hello', 'Half typed').replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00"');
+    const typed = live.text.replace('Hello', 'Half typed').replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00:00.000Z"');
     assert.equal((await flush(pages, about, typed)).result, 'committed');
     const [waiting] = await pages.get(['src/drafts/pages/about.md']);
     assert.match(waiting.text, /Half typed/);

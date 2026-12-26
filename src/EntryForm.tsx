@@ -28,7 +28,7 @@ import { autoTagChanges, newlyUsed } from './editor/page-editor/autoTags.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { inUse, problemAt, problemsAt } from './editor/data/save/check';
-import { isOver, untilTime } from '../lib/notice.mjs';
+import { isOver, localTime, momentOf } from '../lib/notice.mjs';
 import { splitPicture } from '../lib/crop.mjs';
 import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './editor/data/blocks/registry';
 import { useAnnounce } from './editor/hooks/useAnnounce';
@@ -76,7 +76,7 @@ import { activeApps, versionSwitchOf } from './apps';
 import { usePagePreview } from './pagePreview';
 import { ScreenHidden } from './editor/shell/screenHidden';
 import { migrateStatus } from '../lib/status.mjs';
-import { when } from './when';
+import { timeZone, when } from './when';
 import { savedOn, VersionList, VersionNotice, WithVersions, type ShownVersion } from './editor/blocks/versions/Versions';
 import type { Env } from './editor/shell/App';
 import { kindAndName, savedText } from './editor/data/save/deploy';
@@ -818,7 +818,7 @@ function Form({
         setBodyChanged(false);
         setSavedAt(new Date());
         env.onSaved(kept, { files: [draft], removed: [] });
-        notify({ text: scheduling ? t.forms.versions.savedScheduled(timeText(at)) : t.forms.versions.savedWaiting });
+        notify({ text: scheduling ? t.forms.versions.savedScheduled(when(new Date(at))) : t.forms.versions.savedWaiting });
         return true;
       }
       const file = path in oids ? path : livePathOf({ '@type': post ? 'BlogPosting' : 'WebPage', url: address });
@@ -994,13 +994,13 @@ function Form({
     const answer = await choose({
       title: t.forms.versions.scheduleTitle,
       text: t.forms.versions.scheduleText(post),
-      input: { label: t.forms.versions.scheduleTime, value: scheduledAt ?? '', type: 'datetime' },
+      input: { label: t.forms.versions.scheduleTime, value: scheduledAt ? localTime(scheduledAt, timeZone) : '', type: 'datetime' },
       choices: [{ value: 'schedule', label: t.forms.versions.schedule }],
     });
     if (!answer) return;
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(answer.text) || isOver(answer.text))
-      return notify({ text: t.forms.versions.scheduleNeedsFuture, error: true });
-    return save(undefined, named(), 'schedule', answer.text);
+    const at = momentOf(answer.text, timeZone);
+    if (!at || isOver(at)) return notify({ text: t.forms.versions.scheduleNeedsFuture, error: true });
+    return save(undefined, named(), 'schedule', at);
   }
   async function cancelSchedule() {
     if (!waiting) return;
@@ -1185,7 +1185,7 @@ function Form({
                     discard={() => discardNow()}
                   />
                 )}
-                <WaitingNotice editsLive={editsLive} when={scheduledAt ? timeText(scheduledAt) : undefined} />
+                <WaitingNotice editsLive={editsLive} when={scheduledAt ? when(new Date(scheduledAt)) : undefined} />
               </>
             )}
             <FormColumns
@@ -1308,8 +1308,6 @@ function Form({
   );
 }
 
-const timeText = (local: string) => when(new Date(untilTime(local) ?? 0));
-
 function versionStatus({
   state,
   editsLive,
@@ -1334,7 +1332,7 @@ function versionStatus({
   if (autosave) return t.forms.versions.autosave[autosave];
   if (isNew) return savedStatus({ savedAt, saving, deleting, isNew });
   if (editsLive) return t.forms.versions.editingLive;
-  if (scheduledAt && untilTime(scheduledAt) !== null) return t.forms.versions.scheduledLine(timeText(scheduledAt));
+  if (scheduledAt) return t.forms.versions.scheduledLine(when(new Date(scheduledAt)));
   if (state === 'draft') return t.forms.versions.draftLine;
   if (state === 'waiting') return t.forms.versions.waitingLine;
   return savedAt ? t.forms.versions.publishedLine(when(savedAt)) : undefined;
