@@ -100,6 +100,9 @@ describe('/api/content', () => {
       const without = await upload({ gateway, files: null });
       assert.equal(without.status, 422);
       assert.match((await without.json()).error, /no file storage/);
+      const noDatabase = await upload({ gateway: null, files });
+      assert.equal(noDatabase.status, 422);
+      assert.match((await noDatabase.json()).error, /needs a database/);
       assert.equal(held.kept.size, 0);
     });
 

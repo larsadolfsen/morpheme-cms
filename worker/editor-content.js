@@ -279,7 +279,8 @@ export async function handleContent(
 
 async function upload(request, gateway, files, writer = EDITOR) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
-  if (!gateway || !files) return json({ error: 'The site has no file storage to upload to.' }, 422);
+  if (!files) return json({ error: 'The site has no file storage to upload to.' }, 422);
+  if (!gateway) return json({ error: 'The site needs a database to upload files.' }, 422);
   if (Number(request.headers.get('content-length')) > FILE_MAX_BYTES) return json({ error: TOO_LARGE }, 422);
   const name = new URL(request.url).searchParams.get('name') ?? '';
   const saved = await gatewayMedia(gateway, files).upload(writer, { name, bytes: new Uint8Array(await request.arrayBuffer()) });
