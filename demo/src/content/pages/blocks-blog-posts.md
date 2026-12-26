@@ -1,4 +1,5 @@
 ---
+id: k63fq
 title: "Blog posts"
 description: "Posts from the blog, shown live."
 path: "/blocks/blog-posts/"

@@ -7,6 +7,10 @@ import { build } from 'esbuild';
 import { workerModules } from './worker-modules.mjs';
 import { config } from '../site/siteConfig.mjs';
 import { blobId, treeId } from '../lib/git.mjs';
+import { writtenId } from '../lib/storage/markdownImport.mjs';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
+import { withPageId, writtenIds } from '../lib/storage/pageFileIds.mjs';
+import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const ROOT = `${process.cwd()}/`;
@@ -327,13 +331,15 @@ function filesAt(commit, folder, depth = 3) {
     .map((line) => {
       const [meta, path] = line.split('\t');
       const oid = meta.split(' ')[2];
-      return { path, oid, text: blobOf(oid).text ?? '' };
+      const text = blobOf(oid).text ?? '';
+      return { path, oid, text: isPageFilePath(path) ? editorTextOf(text) : text };
     })
     .filter((f) => f.path.slice(folder.length + 1).split('/').length <= depth)
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 const sorted = (files) => [...files].sort((a, b) => a.path.localeCompare(b.path));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const holds = (file, text) => writtenId(file ?? '') !== undefined && file === withPageId(text, writtenId(file));
 
 async function opened(b, what) {
   const before = requests.length;
@@ -405,6 +411,32 @@ async function run(label, bucket) {
     !(await b.deletedFiles(config.folders.pages)).some((d) => d.path === page.path),
     `${label}: a restored page is among the deleted files`,
   );
+  const idsAt = (commit) => writtenIds(out('show', `${commit}:${page.path}`));
+  expect(
+    same(idsAt('HEAD'), idsAt(out('rev-list', '-1', '--skip=1', 'HEAD', '--', page.path) + '~1')),
+    `${label}: a restored page got new IDs`,
+  );
+  const blocks = files.pages.find((f) => f !== post && f !== page && f.text.includes('<div data-block='));
+  if (blocks) {
+    const ids = () => writtenIds(out('show', `HEAD:${blocks.path}`));
+    const before = ids();
+    const renamed = blocks.path.replace(/\.md$/, '-renamed.md');
+    const [now] = await b.loadFiles([blocks.path]);
+    const { blobs } = await b.commit(`Editor: rename (${label})`, [
+      { path: renamed, content: `${now.text}\nRenamed.\n`, oid: null },
+      { path: blocks.path, content: null, oid: now.oid },
+    ]);
+    expect(
+      before.length > 1 && same(writtenIds(out('show', `HEAD:${renamed}`)), before),
+      `${label}: a renamed page did not keep its ID and its blocks'`,
+    );
+    await b.commit(`Editor: name it back (${label})`, [
+      { path: blocks.path, content: now.text, oid: null },
+      { path: renamed, content: null, oid: blobs[renamed] },
+    ]);
+    expect(same(ids(), before), `${label}: a page named back did not keep its ID and its blocks'`);
+    await settle();
+  }
   const images = await b.deletedFiles(config.folders.media, { text: false });
   expect(!images.length, `${label}: there are deleted images that were not deleted`);
 
@@ -426,7 +458,10 @@ async function run(label, bucket) {
   } catch {}
 
   const read = await readFiles(env, [post.path, 'missing/none.md'], ctx);
-  expect(read.head === head() && read.texts[0] === changes[0].content && read.texts[1] === undefined, `${label}: the Worker read wrongly`);
+  expect(
+    read.head === head() && holds(editorTextOf(read.texts[0]), changes[0].content) && read.texts[1] === undefined,
+    `${label}: the Worker read wrongly`,
+  );
   await commitFiles(
     env,
     read.head,
@@ -540,7 +575,7 @@ async function run(label, bucket) {
       const flushed = await call('POST', '/api/autosave/flush', { path: post.path });
       await settle();
       expect(flushed.committed === true, `${label}: the flush did not commit`);
-      expect((await readFiles(env, [waiting], ctx)).texts[0] === text, `${label}: the waiting version is not the autosaved text`);
+      expect(holds((await readFiles(env, [waiting], ctx)).texts[0], text), `${label}: the waiting version is not the autosaved text`);
       expect((await call('GET', `/api/autosave?${query}`)).status === 404, `${label}: the autosave is still there after the flush`);
       expect(
         (await call('POST', '/api/autosave/flush', { path: post.path })).status === 404,
@@ -556,7 +591,7 @@ async function run(label, bucket) {
         `${label}: a flush with a text did not commit`,
       );
       await settle();
-      expect((await readFiles(env, [waiting], ctx)).texts[0] === last, `${label}: the flushed text is not the waiting version`);
+      expect(holds((await readFiles(env, [waiting], ctx)).texts[0], last), `${label}: the flushed text is not the waiting version`);
       await call('PUT', '/api/autosave', { path: 'src/content/gone.md', text });
       expect(
         (await call('POST', '/api/autosave/flush', { path: 'src/content/gone.md' })).status === 404,
@@ -568,7 +603,7 @@ async function run(label, bucket) {
       const swept = await sweepAutosaves(env, Date.now() + day, ctx);
       await settle();
       expect(
-        swept.flushed === 1 && (await readFiles(env, [waiting], ctx)).texts[0] === text,
+        swept.flushed === 1 && holds((await readFiles(env, [waiting], ctx)).texts[0], text),
         `${label}: the sweep did not move an idle autosave`,
       );
       await call('PUT', '/api/autosave', { path: 'src/content/gone.md', text });
@@ -895,8 +930,8 @@ try {
     await repository().commit('Archive example', [{ path: page, text: null }]);
     expect(!(await repository().list()).includes(page), 'the page repository lists a page that was deleted');
     const gone = repository();
-    expect((await gone.removed()).includes(page), 'the page repository does not list a deleted page');
-    expect((await gone.removedText(page)) === edits[1], 'the page repository did not give the text a deleted page had');
+    expect((await gone.removed()).has(page), 'the page repository does not list a deleted page');
+    expect((await gone.removed()).get(page) === edits[1], 'the page repository did not give the text a deleted page had');
     await settle();
   }
 } finally {

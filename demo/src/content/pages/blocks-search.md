@@ -1,4 +1,5 @@
 ---
+id: pfttl
 title: "Search"
 description: "A search button, shown live."
 path: "/blocks/search/"
@@ -17,4 +18,12 @@ A special block: it opens the site's search, and the header holds it too.
 
 A search icon button. It opens a search view where a visitor types and sees the matching pages.
 
-<div data-block="search" data-props="{&quot;@type&quot;:&quot;SearchAction&quot;,&quot;componentType&quot;:&quot;SearchBar&quot;,&quot;name&quot;:&quot;Search the site&quot;,&quot;target&quot;:&quot;/search/?q={q}&quot;,&quot;query-input&quot;:&quot;required name=q&quot;}"></div>
+:::block{#gsh3s}
+{
+  "@type": "SearchAction",
+  "componentType": "SearchBar",
+  "name": "Search the site",
+  "target": "/search/?q={q}",
+  "query-input": "required name=q"
+}
+:::

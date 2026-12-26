@@ -1,4 +1,5 @@
 ---
+id: ekb1i
 title: "SEO without the guesswork"
 date: 2026-09-25
 description: "An SEO score on every page, automatic internal links and redirects that never pile up."

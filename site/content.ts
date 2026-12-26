@@ -15,7 +15,7 @@ import { headerLayout, mainMenuId, navItems } from './header.mjs';
 import { cookieItem, cookieList } from './cookieList';
 import { COOKIE_LIST, cookieFields } from '@morphemecms/cms/lib/storage/cookieList.mjs';
 import type { CookieItem, SiteMenu } from '@morphemecms/cms/src/standard/site';
-import { idOf } from '@morphemecms/cms/lib/storage/githubProvider.mjs';
+import { idOwners, pageIdOf } from '@morphemecms/cms/lib/storage/pageFileIds.mjs';
 import { lookupBy, referencesIn } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
@@ -108,6 +108,15 @@ export const headerFor = async (pageHeader?: string) => {
   return layout;
 };
 
+/** The ID of each page and post kept in a file, by the file's path. */
+const fileIds = () =>
+  once('fileIds', async () => {
+    const entries = await Promise.all([getCollection('pages'), getCollection('blog')]);
+    const files = entries.flat().map(({ filePath, data }) => ({ path: filePath!, ids: data.id ? [data.id] : [] }));
+    const owners = idOwners(files);
+    return new Map(files.map(({ path, ids }) => [path, pageIdOf(path, ids, owners)]));
+  });
+
 /** A published menu's name and its items as they are drawn, from the database, else the data files; no items when neither has it. */
 export const siteMenu = (id: string) =>
   once(`menu:${id}`, async (): Promise<SiteMenu> => {
@@ -116,15 +125,13 @@ export const siteMenu = (id: string) =>
     if (!menu) return { items: [] };
     const wanted = [...referencesIn(menu.hasPart)];
     readTags(...wanted);
-    const targets = new Map(
-      (await allPages()).map((page) => [
-        page.rowIds?.[0] ?? idOf(page.filePath!),
-        { name: displayTitle(page.data.title), url: page.data.path },
-      ]),
-    );
+    let ids: ReturnType<typeof fileIds> | undefined;
+    const idOf = async (entry: { rowIds?: string[]; filePath?: string }) =>
+      entry.rowIds?.[0] ?? (await (ids ??= fileIds())).get(entry.filePath!)!;
+    const targets = new Map<string, { name: string; url: string }>();
+    for (const page of await allPages()) targets.set(await idOf(page), { name: displayTitle(page.data.title), url: page.data.path });
     if (wanted.some((ref) => !targets.has(ref)))
-      for (const post of await allPosts())
-        targets.set(post.rowIds?.[0] ?? idOf(post.filePath!), { name: post.data.title, url: postPath(post) });
+      for (const post of await allPosts()) targets.set(await idOf(post), { name: post.data.title, url: postPath(post) });
     return { name: menu.name, items: navItems(menu.hasPart, targets) };
   });
 

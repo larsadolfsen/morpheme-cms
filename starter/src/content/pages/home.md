@@ -1,4 +1,5 @@
 ---
+id: wpkum
 title: "Home"
 ---
 
@@ -8,4 +9,9 @@ title: "Home"
 
 A short text about the site goes here.
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;}"></div>
+:::block{#tuuu0}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup"
+}
+:::

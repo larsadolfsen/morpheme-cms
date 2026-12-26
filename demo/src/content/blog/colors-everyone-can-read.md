@@ -1,4 +1,5 @@
 ---
+id: mkqo4
 title: "Colors everyone can read"
 date: 2026-10-09
 description: "Pick one color and the editor builds a full palette for light and dark mode, then checks that every word stays readable."

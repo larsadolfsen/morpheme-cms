@@ -1,5 +1,6 @@
 import { config } from '@site/config';
 import { blobId } from '../../../../lib/git.mjs';
+import { editorTextOf } from '../../../../lib/storage/pageFileBlocks.mjs';
 import { FOOTER, isJsonIn, isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
 import type { SiteMenus } from '../../../standard/site';
@@ -128,6 +129,9 @@ type Listed = { path: string; oid: string; binary: boolean };
 
 const known = new Map<string, string>();
 
+/** The texts of deleted files as git holds them, by path: a page that is put back is saved as it was, with the IDs of its blocks. */
+const removedTexts = new Map<string, string>();
+
 export function rememberTexts(files: RepoFile[]) {
   for (const f of files) known.set(f.oid, f.text);
 }
@@ -142,7 +146,11 @@ async function withTexts(listed: Listed[]): Promise<RepoFile[]> {
       for (const [oid, text] of Object.entries(texts)) known.set(oid, text ?? '');
     }),
   );
-  return listed.map((f) => ({ path: f.path, oid: f.oid, text: f.binary ? '' : (known.get(f.oid) ?? '') }));
+  const textOf = ({ path, oid }: Listed) => {
+    const text = known.get(oid) ?? '';
+    return isPageFilePath(path) ? editorTextOf(text) : text;
+  };
+  return listed.map((f) => ({ path: f.path, oid: f.oid, text: f.binary ? '' : textOf(f) }));
 }
 
 type Files = Head & { folders: Listed[][]; paths: (Listed | null)[] };
@@ -270,7 +278,13 @@ export type Change = { path: string; content: string | Uint8Array | null; oid: s
 
 export type Saved = { commit: string; blobs: Record<string, string> };
 
-export async function commit(message: string, changes: Change[]): Promise<Saved> {
+function asDeleted({ path, oid, content }: Change) {
+  const text = oid === null ? removedTexts.get(path) : undefined;
+  return text !== undefined && editorTextOf(text) === content ? text : content;
+}
+
+export async function commit(message: string, sent: Change[]): Promise<Saved> {
+  const changes = sent.map((c) => ({ ...c, content: asDeleted(c) }));
   const held = changes.filter((c) => isContent(c.path) && (c.content === null || typeof c.content === 'string'));
   type Answer = { saved: Record<string, string>; git: string[]; commit?: string };
   const save = async (list: Change[]): Promise<Answer> =>
@@ -286,10 +300,10 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
   const saved = toGit.length
     ? await api<Saved>('commit', {
         message,
-        changes: toGit.map((c) => ({
-          path: c.path,
-          oid: c.oid,
-          content: c.content === null ? null : base64(typeof c.content === 'string' ? new TextEncoder().encode(c.content) : c.content),
+        changes: toGit.map(({ path, oid, content }) => ({
+          path,
+          oid,
+          content: content === null ? null : base64(typeof content === 'string' ? new TextEncoder().encode(content) : content),
         })),
       })
     : { commit: '', blobs: {} };
@@ -437,9 +451,12 @@ async function gitDeletedFiles(folder: string, { last = 40, text = true } = {}):
   const now = (await listFiles({ paths: gone.map((r) => r.path) })).paths;
   const deleted = gone.filter((_, i) => !now[i]);
   if (!deleted.length) return [];
+  const removedPages = text ? deleted.filter(({ path }) => isPageFilePath(path)) : [];
+  for (const { oid } of removedPages) known.delete(oid);
   const files = text
     ? await withTexts(deleted.map((r) => ({ path: r.path, oid: r.oid, binary: r.binary })))
     : deleted.map((r) => ({ text: '' }));
+  for (const { path, oid } of removedPages) removedTexts.set(path, known.get(oid) ?? '');
   return deleted.map((r, i) => {
     const { at, by } = versionOf(commits[r.commit]);
     return { path: r.path, oid: r.oid, text: files[i].text, at, by };

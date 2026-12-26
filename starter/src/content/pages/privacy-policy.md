@@ -1,4 +1,5 @@
 ---
+id: x8by6
 title: "Privacy policy"
 ---
 
@@ -6,4 +7,9 @@ title: "Privacy policy"
 
 The site's privacy policy goes here.
 
-<div data-block="cookies"></div>
+:::block{#tkq0j}
+{
+  "@type": "WebPageElement",
+  "componentType": "CookieList"
+}
+:::

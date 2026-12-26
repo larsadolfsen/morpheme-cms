@@ -12,9 +12,12 @@ import {
 } from '../lib/autosave.mjs';
 import { candidatePaths } from '../lib/entryNames.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
+import { batched } from '../lib/storage/githubProvider.mjs';
 import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, timeOf, WAITING } from '../lib/versions.mjs';
 import { contentGateway } from './editor-content.js';
+import { pageFilesOf } from '../lib/storage/pageFileIds.mjs';
 import { commitFiles, readFiles } from './github.js';
+import { pageRepository } from './pageRepository.js';
 import { json } from './not-found.js';
 import { say } from './say.js';
 import { access } from './session.js';
@@ -157,10 +160,16 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   const wanted = create || (to && to !== path) ? to : '';
   if (create && !wanted) return { result: 'page', path };
   const names = wanted ? candidatePaths(wanted) : [];
-  const read = await readFiles(env, [path, draftPath(path, id), ...names], ctx, token);
-  const [page, draft, ...others] = read.texts;
+  const paths = [path, draftPath(path, id), ...names];
+  const read = await readFiles(env, paths, ctx, token);
+  const texts = new Map(paths.map((each, i) => [each, read.texts[i]]));
+  const repository = batched(pageRepository(env, ctx, token));
+  const written = (changes) => pageFilesOf(changes, repository);
+  const [page, draft] = read.texts;
   const name = (p) => p.replace(/^src\/content\//, '');
-  const commit = async (changes, file) => {
+  const commit = async (edits, file) => {
+    const changes = await written(edits);
+    if (changes.every((change) => change.text === texts.get(change.path))) return { result: 'same', path: file };
     try {
       await commitFiles(env, read.head, say(config.locale, 'Draft: {name}', { name: name(file) }), changes, ctx, token);
     } catch (e) {
@@ -173,10 +182,14 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
     if (page !== undefined) return { result: 'page', path };
     const body = draftPage(text);
     const held = new Map(((await pages?.get(names)) ?? []).map((file) => [file.path, file.text]));
-    const texts = names.map((each, i) => held.get(each) ?? others[i]);
-    const same = texts.indexOf(body);
-    if (same >= 0) return { result: 'same', path: names[same] };
-    for (const free of names.filter((_, i) => texts[i] === undefined)) {
+    for (const each of names) {
+      const there = held.get(each) ?? texts.get(each);
+      const same = held.has(each)
+        ? there === body
+        : typeof there === 'string' && (await written([{ path: each, text: body }]))[0].text === there;
+      if (same) return { result: 'same', path: each };
+    }
+    for (const free of names.filter((each) => (held.get(each) ?? texts.get(each)) === undefined)) {
       if (!(await pages?.has(free))) return commit([{ path: free, text: body }], free);
       const made = await saveToDatabase(pages, free, { path: free, text: body, oid: null });
       if (made.result === 'committed') return made;
@@ -185,12 +198,10 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   }
   if (typeof page !== 'string') return { result: 'page', path };
   if (published(page) || typeof draft === 'string' || !isDraftPage(page)) {
-    const changes = saveDraft({ path, text: page, drafts: typeof draft === 'string' ? { [id]: draft } : {} }, text, id);
-    if (changes.every((c) => c.text === draft)) return { result: 'same', path };
-    return commit(changes, path);
+    return commit(saveDraft({ path, text: page, drafts: typeof draft === 'string' ? { [id]: draft } : {} }, text, id), path);
   }
   const body = draftPage(text);
-  const free = names.find((_, i) => others[i] === undefined);
+  const free = names.find((each) => texts.get(each) === undefined);
   if (free && free !== path && !(await pages?.has(free)))
     return commit(
       [
@@ -199,7 +210,6 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
       ],
       free,
     );
-  if (body === page) return { result: 'same', path };
   return commit([{ path, text: body }], path);
 }
 

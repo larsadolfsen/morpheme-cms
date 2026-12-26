@@ -1,4 +1,5 @@
 ---
+id: moz87
 title: "Every save is a version"
 date: 2026-09-18
 description: "Your content lives as files on GitHub. Every save is a version you can go back to."
