@@ -16,7 +16,7 @@ const inSandbox = sandboxed({
   load: async () => {
     const [{ newQuickJSWASMModule, newVariant, RELEASE_SYNC }, { default: init }] = await Promise.all([
       import('quickjs-emscripten'),
-      import('@jitl/quickjs-wasmfile-release-sync/wasm?init'),
+      import('../../node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm?init'),
     ]);
     return new Promise((resolve, reject) => {
       const instantiateWasm = (imports, done) => void init(imports).then(done).catch(reject);

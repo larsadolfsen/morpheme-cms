@@ -1,5 +1,5 @@
 import { connect } from '@morphemecms/cms/gateway';
-import app from 'app';
+import app from '#app';
 
 class Headers {
   #values;

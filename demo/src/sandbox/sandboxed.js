@@ -16,7 +16,7 @@ function call(contract, operation, args) {
  */
 export function sandboxed({ load, code, entry, gatewayCode }) {
   let loading;
-  const sources = { app: code, '@morphemecms/cms/gateway': gatewayCode };
+  const sources = { '#app': code, '@morphemecms/cms/gateway': gatewayCode };
   return {
     async fetch(request, context) {
       const quickjs = (loading ??= load());
