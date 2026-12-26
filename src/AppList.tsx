@@ -765,22 +765,26 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
   return images;
 }
 
-function useStoreHosts(env: Env, app: ShownApp | undefined) {
-  const [hosts, setHosts] = useState<string[]>();
-  const connector = app && roleOf(app) === 'connector';
+function useStoreNeeds(env: Env, app: ShownApp | undefined) {
+  const [read, setRead] = useState<{ needs?: AppNeeds; failed: boolean }>();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let on = true;
-    setHosts(undefined);
-    if (connector)
-      env.store.hosts(app).then(
-        (found) => on && setHosts(found),
-        () => on && env.notify({ text: t.apps.storeFailed, error: true }),
+    setRead(undefined);
+    if (app)
+      env.store.needs(app).then(
+        (needs) => on && setRead({ needs, failed: false }),
+        () => {
+          if (!on) return;
+          setRead({ failed: true });
+          env.notify({ text: t.apps.storeFailed, error: true });
+        },
       );
     return () => {
       on = false;
     };
-  }, [app?.id, app?.version]);
-  return connector === false ? [] : hosts;
+  }, [app?.id, app?.version, attempt]);
+  return { ...read, ready: read?.failed === false, retry: () => setAttempt((n) => n + 1) };
 }
 
 type AwayProps = {
@@ -843,7 +847,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const pending = installedApps(files).includes(id);
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
-  const hosts = useStoreHosts(env, app);
+  const { needs, failed, ready, retry } = useStoreNeeds(env, app);
   const here = isInstalled(files, id);
   const keys = useAppKeys(here ? undefined : id, app?.label ?? id, () => installedNow(env, id));
   const data = here ? undefined : savedSettings(id, files);
@@ -868,8 +872,8 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             images={images}
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
-            needs={app.needs && { ...app.needs, hosts }}
-            connects={connectsOf(app)}
+            needs={needs}
+            connects={connectsOf({ ...app, needs })}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}
             consent={!!app.consent}
@@ -917,11 +921,16 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           data={data}
           disabled={saving}
           install={(off) =>
-            app && (
-              <Button disabled={off || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+            app &&
+            (failed ? (
+              <Button disabled={off} onClick={retry}>
+                {t.apps.tryAgain}
+              </Button>
+            ) : (
+              <Button disabled={off || !ready} busy={busy(app.id, 'install')} onClick={() => install(app)}>
                 {t.apps.install}
               </Button>
-            )
+            ))
           }
         />
       )}
