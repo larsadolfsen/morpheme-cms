@@ -86,10 +86,10 @@ const has = (path) => existsSync(new URL(path, root));
 
 const standardTypes = () => folders(new URL('src/standard/', pkg)).filter((t) => existsSync(new URL(`src/standard/${t}/index.tsx`, pkg)));
 
-function iconProblems(theme, replacements = {}) {
+function iconProblems(theme) {
   const dir = `${themeFolder(theme)}/icons`;
   if (!has(dir)) return [];
-  const listed = new Set(Object.values(replacements));
+  const listed = new Set(Object.values(replacementsOf(theme)));
   const problems = [];
   for (const entry of readdirSync(new URL(dir, root), { withFileTypes: true })) {
     const file = `${dir}/${entry.name}`;
@@ -191,7 +191,13 @@ const ownIconFile = (icon, theme) => {
   return isIconName(name) ? `${themeFolder(theme)}/icons/${name}.svg` : undefined;
 };
 
-const drawnName = (name, theme) => replacedName(name, manifestOf(theme).iconReplacements);
+/** The theme's `iconReplacements` that replacementProblems finds nothing wrong with. @param {string} theme @returns {Record<string, string>} */
+const replacementsOf = (theme) =>
+  Object.fromEntries(
+    Object.entries(manifestOf(theme).iconReplacements ?? {}).filter(([from, to]) => !replacementProblems(theme, { [from]: to }).length),
+  );
+
+const drawnName = (name, theme) => replacedName(name, replacementsOf(theme));
 
 function iconFile(name, theme) {
   const own = ownIconFile(name, theme);
@@ -205,7 +211,7 @@ function themeIcons(theme) {
   const dir = packDir(theme);
   for (const f of dir ? readdirSync(new URL(dir, root)) : [])
     if (f.endsWith('.svg')) icons[f.slice(0, -'.svg'.length)] = readFileSync(new URL(dir + f, root), 'utf8');
-  for (const to of Object.values(manifestOf(theme).iconReplacements ?? {}))
+  for (const to of Object.values(replacementsOf(theme)))
     for (const name of [to, `${to}-fill`]) {
       const file = ownIconFile(name, theme);
       if (file && has(file)) icons[name] = readFileSync(new URL(file, root), 'utf8');
@@ -389,7 +395,7 @@ export function themeProblems(theme) {
       problems.push(
         `${themeFolder(theme)}/theme.json: "motion" is the motion scheme the theme uses when none is chosen: ${MOTION_SCHEMES.map((s) => `"${s}"`).join(', ')}.`,
       );
-    problems.push(...replacementProblems(theme, manifest.iconReplacements), ...iconProblems(theme, manifest.iconReplacements));
+    problems.push(...replacementProblems(theme, manifest.iconReplacements), ...iconProblems(theme));
     for (const p of templateProblems(manifest.templates)) problems.push(`${themeFolder(theme)}/theme.json: ${p}`);
     problems.push(
       ...declarationProblems({
@@ -452,7 +458,7 @@ export const aliases = () => ({
 export function themePlugin() {
   const themes = [activeTheme(), STANDARD_THEME].map((t) => fileURLToPath(new URL(`${themeFolder(t)}/`, root)).replaceAll('\\', '/'));
   const icons = themeIcons(activeTheme());
-  const { iconReplacements } = manifestOf(activeTheme());
+  const iconReplacements = replacementsOf(activeTheme());
   let building = false;
   const isWorker = (environment) => environment.name === 'ssr' && (building || environment.config.resolve.conditions.includes('workerd'));
   return {
