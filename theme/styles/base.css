@@ -262,16 +262,6 @@
     margin-block: 2em;
   }
 
-  /* Motion.
-   [data-reveal]: sections fade up once when scrolled into view (packages/editor/theme/scripts/motion.ts).
-   The top of a page stands still from the first paint; from another page of the site it fades in (site-page.css).
-   Off for visitors who prefer reduced motion, and with the calm motion scheme ("Motion", data-motion-scheme). */
-  @media (prefers-reduced-motion: no-preference) {
-    .mo-js:not([data-motion-scheme='calm']) [data-reveal] {
-      opacity: 0;
-    }
-  }
-
   /* The site's logo (public/logo.svg), colored by background-color via a mask. */
   .mo-logo-mark {
     display: inline-block;
