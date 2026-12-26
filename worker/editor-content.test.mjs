@@ -589,10 +589,14 @@ describe('/api/content', () => {
     const idAt = (url) => db.prepare('SELECT id FROM rows WHERE url = ?').get(url).id;
     const gateway = contentGateway(env);
     const redirect = idAt('/plans/');
-    const set = await gateway.schedule.save(writer, idAt('/offer/'), { unpublishTime: '2020-01-01T08:00:00Z', redirect });
-    assert.equal(set.ok, true);
+    const offer = idAt('/offer/');
+    const setter = { kind: 'account', id: 'anna' };
+    assert.equal((await gateway.schedule.save(setter, offer, { unpublishTime: '2020-01-01T08:00:00Z' })).ok, true);
+    assert.equal((await gateway.schedule.save(writer, offer, { redirect })).ok, true);
     await runPageTasks(env);
     assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/offer/' })).value['@id'], redirect);
+    const last = db.prepare('SELECT agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
+    assert.equal(last.agent, 'anna', 'the one who set the time, not the page');
   });
 
   test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {

@@ -65,7 +65,7 @@ The choice is in the site's code, because the site reads it before the database 
 
 ### Create the tables
 
-The site's Worker creates the database's tables, `rows`, `revisions`, and `publications`, and the rows with fixed `@id`s, like `site` and `footer`. The first deploy creates the database, so nothing can set it up before.
+The site's Worker creates the database's tables, `rows`, `revisions`, `publications`, and `redirects`, and the rows with fixed `@id`s, like `site` and `footer`. The first deploy creates the database, so nothing can set it up before.
 
 - **When:** the Worker's scheduled task does it, and so does a save, but never a visitor's request. Until then, a page from the database isn't found
 - **Only what's missing:** it never overwrites a row

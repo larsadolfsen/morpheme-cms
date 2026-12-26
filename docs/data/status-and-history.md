@@ -76,11 +76,20 @@ Every time you publish or unpublish a page, a post, or an item with a page, a ro
 
 When you unpublish a page, you can choose a live page to send its visitors to. For example, a summer offer that is over sends them to your prices.
 
-- **What it does:** the page's address, and its old addresses, redirect to the page you choose, which keeps them in its [`previousUrls`](documents-and-ids.md#old-addresses)
+- **What it does:** the page's address, and its [old addresses](documents-and-ids.md#old-addresses), redirect to the page you choose. That page has to be live when you choose it
 - **No page chosen:** the address answers 404 Not Found
-- **Published again:** the page takes its addresses back, and the redirect stops
-- **At a set time:** you choose the page when you set the [unpublish time](#schedule). If that page isn't live any more by then, the address answers 404 Not Found
-- **A page kept as a file on GitHub:** can't have one
+- **Published again:** the redirect stops, and the page has all its addresses back. If you gave it a new address, the old ones lead there
+- **The page you chose leaves the site:** the address answers 404 Not Found until that page is live again. If you chose a page for that one too, visitors go straight there
+- **At a set time:** you choose the page when you set the [unpublish time](#schedule)
+- **A page kept as a file on GitHub:** can't have one, and you can't choose it for another page
+
+Each address is a row in the `redirects` table:
+
+| Column | Holds |
+| :--- | :--- |
+| `url` | The address, like `/summer-offer/` |
+| `row_id` | The `@id` of the page you unpublished |
+| `target_id` | The `@id` of the page you chose. Empty once the first page is published again |
 
 ### Schedule
 
