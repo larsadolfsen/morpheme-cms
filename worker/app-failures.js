@@ -1,7 +1,6 @@
-export const FAILURES_ROUTE = /^\/api\/apps\/([\w-]+)\/failures$/;
+import { json } from './not-found.js';
 
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+export const FAILURES_ROUTE = /^\/api\/apps\/([\w-]+)\/failures$/;
 
 /**
  * What failed for one app in the last 30 days, for the app's page.

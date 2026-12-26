@@ -62,6 +62,7 @@ export const apps = {
   failuresTitle: 'Failed in the last 30 days',
   failedCall: (host: string) => `Calling ${host}`,
   failedWork: {
+    'api fetch': 'Calling a host it didn’t ask for',
     'storage get': 'Reading content',
     'storage list': 'Reading content',
     'storage save': 'Saving content',
