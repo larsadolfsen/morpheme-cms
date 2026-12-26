@@ -45,15 +45,14 @@ describe('an autosave of a page in the database is flushed to the database, not 
     assert.equal((await flush(pages, about, live.text)).result, 'same');
   });
 
-  test('an autosave of a scheduled change keeps its time', async () => {
+  test('an autosave never changes what goes live at a scheduled time', async () => {
     const pages = await site();
     const [live] = await pages.get([about]);
     const path = 'src/drafts/pages/about.md';
     await pages.save({ path, text: live.text.replace('title: About', 'title: About\npublishAt: "2999-01-01T08:00"'), oid: null });
-    assert.equal((await flush(pages, about, live.text.replace('Hello', 'New prices'))).result, 'committed');
-    const [waiting] = await pages.get([path]);
-    assert.match(waiting.text, /publishAt: "2999-01-01T08:00"/);
-    assert.match(waiting.text, /New prices/);
+    const [before] = await pages.get([path]);
+    assert.equal((await flush(pages, about, live.text.replace('Hello', 'Half typ'))).result, 'moved');
+    assert.deepEqual(await pages.get([path]), [before]);
   });
 
   test('a page that was never published is changed in place, as a draft', async () => {

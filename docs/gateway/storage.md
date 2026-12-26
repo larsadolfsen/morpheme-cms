@@ -20,7 +20,7 @@ Every read says who's asking: a visitor, a signed-in account, or an app. The gat
 
 ### Operations
 
-The storage and media contracts have fourteen operations between them: thirteen of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media contracts have thirteen operations between them: twelve of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -33,14 +33,14 @@ The storage and media contracts have fourteen operations between them: thirteen 
 | `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
 | `urls` | Nothing, from a visitor or an account | The address of every page and post, drafts and archived ones included, with its old addresses, and no content. A page or post from a file at one of these addresses isn't shown |
 | `history` | An `@id` | Its revisions, newest first |
-| `scheduled` | Nothing, from an account | Every scheduled change of the site, the next one first, each a revision with its `publishAt` |
-| `cancel` | An `@id`, and the `revision` of a scheduled change | Done. The revision stays in the history and is never published. To move a scheduled change, save it with the new `publishAt` and cancel the old one |
+| `scheduled` | Nothing, from an account | Every scheduled change of the site, the next one first, each a revision with its `id` and `publishAt` |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 | `publishDue` | Nothing, from an account | The `@id` of every row it published: each scheduled change whose time has come, with its blocks and new media. The site's scheduled task calls it |
 
 - **Errors:** a conflict on `save`, and the gateway's `denied` and `failed`, which any operation can return. See [A fixed shape](overview.md#a-fixed-shape)
 - **Scheduled change:** `save` with a `publishAt` stores the document as a revision only, so the live page and the draft stay as they are. The site's scheduled task calls `publishDue`, which publishes each revision whose time has come, with the page's blocks as they are then, and leaves a draft saved after the revision as it is. A page that was never published uses `datePublished` instead
+- **Move or cancel:** `save` with the `revision` of a scheduled change takes its time away, in the same save. With a new `publishAt` that moves the change, and without one the document is saved as the draft and nothing is published. The revision stays in the history. When the change went live in the meantime, the save returns a conflict
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](../develop/content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic block, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect

@@ -766,7 +766,7 @@ Docs: `docs/develop/behaviors/ripple.md`. Checked on feature/editor e81b086, rea
 The docs already say the editor saves through the gateway's storage contract (data.md "Saving"); the code does it for pages and posts only, through a translator to the editor's Markdown files. What is not there:
 - Globals (header, menu, footer, site, supporting pane, fab, notice) are still files in the editor: there is no way from documents back to the data files, and `documentsFromGlobals` leaves fields out (PR 2006 list). Own slice.
 - Pages with a block that has no model form (posts, cookies), a `template`, merged `categories` and `keywords`, or an image caption/focal point inside a block stay files (`placed: "git"`); an existing database page that gets one is refused with the reason. Goes away with the blocks' models and the page editor working on documents (0.21; delete `lib/storage/markdownExport.mjs`, the `isPageFilePath` branches in `src/github.ts` and the database branch in `worker/autosave.js`).
-- One draft per page in the database: a live save is refused while the page has unpublished changes; no named versions (`src/drafts/<page>/<id>.md`) and no taking a published page back to a draft for database pages; a scheduled change from a waiting file is saved as a plain waiting version (the gateway has `publishAt`, the editor's file form has no way to say it).
+- One draft per page in the database: a live save is refused while the page has unpublished changes; no named versions (`src/drafts/<page>/<id>.md`) and no taking a published page back to a draft for database pages.
 - A save of git files and database pages in one call is two calls, not atomic; the git commit message is dropped on page saves.
 - Blocks are matched to a page's existing block rows by position (the editor's Markdown has no block ids); a row another page also uses refuses the save.
 - A page that is both a file and a row lists twice in the editor until the file is deleted; the CLI import does not delete the files it imported.
@@ -1017,7 +1017,6 @@ Docs and code compared on `feature/0.20` at 3b9e1da6, updated for the merges aft
 ### Fix first
 
 1. Saving a page in the editor drops the author. `docs/develop/data-model.md:252`, `lib/storage/pageFiles.mjs:207`. Tested.
-2. A change scheduled on a live page never publishes, while the editor says it's scheduled. `data.md:84`, `pageFiles.mjs:217`, `src/EntryForm.tsx:820`. Listed.
 3. Changing a published post's address makes a new document, and its history stays behind. `data-model.md:248`, `src/EntryForm.tsx:604`, `pageFiles.mjs:189`. New.
 4. Export and import don't work with D1, and export copies no files. `cli.md:10` and `:40`, `scripts/export.mjs:11`. New.
 5. History has no default limit of 50. `data-model.md:350`, `lib/storage/storage.mjs:446`. New.
