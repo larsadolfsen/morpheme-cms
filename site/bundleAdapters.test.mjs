@@ -67,7 +67,10 @@ test('an installed package gets the adapter in the dev server, where Vite adds a
 test('the dev server that runs the Worker takes what the built Worker takes', async () => {
   for (const [node, { file }] of Object.entries(BUNDLE_ADAPTERS)) {
     assert.equal(await resolution(node, node, DEV_WORKER), file);
-    assert.equal(await resolution(node, node, { ...DEV_WORKER, environment: 'prerender' }), node.endsWith('siteConfig.mjs') ? file : null);
+    assert.equal(
+      await resolution(node, node, { ...DEV_WORKER, environment: 'prerender' }),
+      /(siteConfig|checkIcon)\.mjs$/.test(node) ? file : null,
+    );
   }
 });
 

@@ -3,10 +3,8 @@ const REST =
 export const allow = [
   { file: 'src/editor/styles/root.css', rule: 'mix', max: 3, why: REST },
   { file: 'src/editor/styles/text-blocks.css', rule: 'mix', max: 1, why: REST },
-  { file: 'src/editor/styles/text.css', rule: 'mix', max: 1, why: REST },
   { file: 'src/pagePreview.tsx', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/blocks/panel.css', rule: 'mix', max: 1, why: REST },
-  { file: 'theme/styles/blocks/prose.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/reset.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/material/comp/bottom-sheet.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/material/comp/card.css', rule: 'mix', max: 1, why: REST },

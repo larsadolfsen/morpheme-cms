@@ -45,6 +45,7 @@ import { h1Of, h1TextOf, h1Written } from './editor/page-editor/titleH1.mjs';
 import { headingChoices } from '../lib/heading-levels.mjs';
 import { TEXT_COLORS, colorClass } from '../lib/text-colors.mjs';
 import { sectionAttrs, sectionHeading, sectionSettingsOf, setSection } from './sectionState.mjs';
+import { checkBoxes } from './checkBoxes.mjs';
 import { sectionFrame } from './sectionFrame';
 import { IMAGE, reachField, type BlockAsk, type EditFocus, type LiveBlock, type RowSpec, type SheetTarget } from './BlockDialog';
 import { cropView } from './editor/blocks/fields/CropView';
@@ -107,6 +108,7 @@ import eyeSlashIcon from 'virtual:icon/visibility_off';
 import arrowUpIcon from 'virtual:icon/arrow_upward';
 import arrowDownIcon from 'virtual:icon/arrow_downward';
 import trashIcon from 'virtual:icon/delete';
+import checkIcon from 'virtual:icon/check';
 import { AddBlockIcon, BodyA1Icon, BodyA2Icon, BodyA3Icon, TextLargeIcon, TextMediumIcon, TextSmallIcon } from './editor/icons';
 import '@milkdown/kit/prose/view/style/prosemirror.css';
 import { safeImageSrc } from '../lib/safe-url.mjs';
@@ -259,27 +261,6 @@ const tapBelow = $prose(
             }
             view.dispatch(tr.setSelection(Selection.near(tr.doc.resolve(free), -1)).scrollIntoView());
             view.focus();
-            event.preventDefault();
-            return true;
-          },
-        },
-      },
-    }),
-);
-
-const checkToggle = $prose(
-  () =>
-    new Plugin({
-      props: {
-        handleDOMEvents: {
-          mousedown: (view, event) => {
-            const item = (event.target as HTMLElement | null)?.closest?.('li[data-item-type="task"]');
-            if (!item || event.target !== item || !(event instanceof MouseEvent)) return false;
-            const at = view.posAtDOM(item, 0);
-            const $at = view.state.doc.resolve(at);
-            const node = $at.parent;
-            if (node.type.name !== 'list_item' || node.attrs.checked == null) return false;
-            view.dispatch(view.state.tr.setNodeMarkup($at.before(), undefined, { ...node.attrs, checked: !node.attrs.checked }));
             event.preventDefault();
             return true;
           },
@@ -2681,7 +2662,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       .use(gapHere)
       .use(keepCaret)
       .use(tapBelow)
-      .use(checkToggle)
+      .use(checkBoxes(checkIcon))
       .use(history)
       .use(liveTracking)
       .use(clipboard);
