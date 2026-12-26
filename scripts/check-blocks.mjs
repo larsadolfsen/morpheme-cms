@@ -10,6 +10,8 @@ import { added } from './check-known-shrink.mjs';
 const here = fileURLToPath(new URL('..', import.meta.url));
 const KNOWN = 'scripts/blocks.known.json';
 const DOCS = 'scripts/blocks.docs.json';
+const SCREENS = 'scripts/screens.known.json';
+const listOf = (key) => (key.startsWith('docs-') ? DOCS : key === 'screen' ? SCREENS : KNOWN);
 const CODE = /\.(tsx?|jsx?|mjs|astro)$/;
 const TEST = /\.test\.[a-z]+$/;
 const CONTROL = /(?:<|createElement\(\s*['"])(button|input|select|textarea|form|dialog)(?=['"\s/>])/g;
@@ -236,6 +238,19 @@ function direction(root) {
 }
 
 const unique = (list) => [...new Set(list)].sort();
+const NOT_A_SCREEN = /^src\/(standard|editor\/(components|blocks|shell))\//;
+
+function screens(root) {
+  const files = walk(root, 'src').filter((f) => CODE.test(f) && !NOT_A_SCREEN.test(f));
+  return unique(
+    files.flatMap((file) => {
+      const text = source(root, file);
+      const names = matches(text, /(?<![\w-])mo-editor-[a-z0-9]+(?:(?:-|__|--)[a-z0-9]+)*/g).map((m) => `${file}: ${m[0]}`);
+      return /\sstyle=[{"']/.test(text) ? [...names, `${file}: has a style of its own`] : names;
+    }),
+  );
+}
+
 const productFiles = (root) =>
   ['theme', 'src', 'site', 'lib', 'pages', 'defaults', 'worker']
     .flatMap((d) => walk(root, d))
@@ -281,6 +296,7 @@ export function casesOf(root) {
     control: controls(root).sort(),
     'hands-off': handsOff(root).sort(),
     direction: direction(root).sort(),
+    screen: screens(root),
     ...docs(root),
   };
 }
@@ -290,6 +306,8 @@ const RULES = {
   control: 'A block, a site part or an app writes no button, field, form or dialog of its own: it uses the component.',
   'hands-off': "A block's styles place components and set their tokens: they never change a component's inside.",
   direction: 'A component names no block, and a block imports no block.',
+  screen:
+    'An editor screen has no CSS or class of its own: the look comes from a component, and the space between parts from the layout (docs/develop/layers.md).',
   'docs-class': 'A class the docs name exists in code.',
   'docs-token': 'A theme value the docs name is read by code.',
   'docs-setting': 'A setting a data page names exists in code.',
@@ -333,17 +351,14 @@ export function siteProblems(root = process.cwd()) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = casesOf(here);
   if (process.argv.includes('--write')) {
-    for (const [file, docsLists] of [
-      [KNOWN, false],
-      [DOCS, true],
-    ]) {
-      const lists = Object.fromEntries(Object.entries(found).filter(([key]) => key.startsWith('docs-') === docsLists));
+    for (const file of [KNOWN, SCREENS, DOCS]) {
+      const lists = Object.fromEntries(Object.entries(found).filter(([key]) => listOf(key) === file));
       writeFileSync(join(here, file), `${JSON.stringify(lists, null, 2)}\n`);
     }
-    console.log(`check:blocks: wrote ${KNOWN} and ${DOCS}.`);
+    console.log(`check:blocks: wrote ${KNOWN}, ${SCREENS} and ${DOCS}.`);
     process.exit(0);
   }
-  const known = { ...JSON.parse(read(here, KNOWN)), ...JSON.parse(read(here, DOCS)) };
+  const known = Object.assign({}, ...[KNOWN, SCREENS, DOCS].map((file) => JSON.parse(read(here, file))));
   const fresh = added(known, found);
   const gone = added(found, known);
   for (const key of Object.keys(RULES)) {
@@ -351,7 +366,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (cases.length) console.error(`\n${RULES[key]}\n${cases.map((e) => `  ${e}`).join('\n')}`);
     if (cases.length && key.startsWith('docs-')) console.error(`  Docs written before the code: add the line to ${DOCS}.`);
   }
-  if (gone.length) console.error(`\nFixed: remove these lines from ${KNOWN} or ${DOCS}.\n${gone.map((e) => `  ${e}`).join('\n')}`);
+  if (gone.length)
+    console.error(`\nFixed: remove these lines from ${KNOWN}, ${SCREENS} or ${DOCS}.\n${gone.map((e) => `  ${e}`).join('\n')}`);
   if (fresh.length || gone.length) {
     console.error(`\ncheck:blocks failed: ${fresh.length} new, ${gone.length} fixed.`);
     process.exit(1);

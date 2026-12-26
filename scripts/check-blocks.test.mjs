@@ -17,6 +17,12 @@ const tree = {
     '.mo-block-cards .mo-card__body { margin: 0; }\n.mo-block-cards .mo-card { border: 0; }\n.mo-block-cards .mo-card { margin: 0; --mo-comp-card-color: red; }\n.mo-block-cards :is(.mo-card) a { color: red; }',
   'theme/ui/Card.tsx':
     'export const Card = () => <div className="mo-card mo-block-cards" style={{ color: \'var(--mo-comp-card-color)\' }} />;',
+  'src/Apps.tsx':
+    'export default () => <><p className="mo-list mo-editor-apps__note" style={{ margin: 0 }} /><p className="mo-editor-apps__note" /></>;\n/* mo-editor-old */',
+  'src/editor/screens/home/Start.tsx': 'export default () => <Screen><Card kind="filled" /></Screen>;',
+  'src/editor/components/Note.tsx': 'export const Note = () => <p className="mo-editor-note" />;',
+  'src/editor/blocks/preview/Preview.tsx': 'export const Preview = () => <p className="mo-editor-preview" />;',
+  'src/editor/shell/Screen.tsx': 'export const Screen = () => <main className="mo-editor-screen" />;',
   'docs/components/card/code.md':
     '`mo-card` `mo-card--filled` `mo-block-team` `--mo-comp-card-color` `--mo-comp-card-shape` `--mo-comp-card-*`',
   'docs/components/card/data.md': '| `color` | Text |\n| `moreText` | Text |',
@@ -41,6 +47,7 @@ test('each block test finds its case, and leaves alone what is allowed', () => {
       'theme/styles/blocks/cards.css: .mo-block-cards :is(.mo-card) a',
     ],
     direction: ['theme/blocks/cards/View.tsx: imports ../video/View', 'theme/ui/Card.tsx: names mo-block-cards'],
+    screen: ['src/Apps.tsx: has a style of its own', 'src/Apps.tsx: mo-editor-apps__note'],
     'docs-class': ['mo-card--filled'],
     'docs-token': ['--mo-comp-card-shape'],
     'docs-setting': ['docs/components/card/data.md: moreText'],
