@@ -276,11 +276,11 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
   );
 }
 
-export function Group({ title, children }: { title?: string; children: ReactNode }) {
+export function Group({ title, text, children }: { title?: string; text?: boolean; children: ReactNode }) {
   return (
     <section className="mo-editor-section">
       {title && <h2 className="mo-typescale-label-large mo-editor-group-title">{title}</h2>}
-      <ul className={segmentedListClass}>{children}</ul>
+      {text ? <div className="mo-stack mo-editor-inset">{children}</div> : <ul className={segmentedListClass}>{children}</ul>}
     </section>
   );
 }

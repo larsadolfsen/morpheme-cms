@@ -26,7 +26,6 @@
     > :not(
       :last-child,
       :has(+ [data-fold-section]),
-      .mo-editor-app-text,
       .mo-editor-block-label,
       .mo-editor-empty-note,
       .mo-editor-field-hint,

@@ -33,7 +33,7 @@ An app uses only what its `permissions` list, and the gateway refuses the rest. 
 ### What a person sees
 
 - **At install:** the editor lists each entry in plain words, like "Reads and publishes events", "Reads form messages", or "Sends email as the site"
-- **At an update:** an update that asks for more shows what's new, and waits for your yes
+- **At an update:** an update that asks for more, or adds its first `worker.js` or `after-build.ts`, or a new hook, shows what's new, and waits for your yes
 - **Its own content types:** an app lists them in `permissions` too, so the install shows everything it may do
 - **In the history:** a revision an app saved names the app in `saved_by`, as `app:` and the app's id
 
@@ -72,7 +72,10 @@ An app that fails never fails the build. Its result is dropped, and the app's pa
 
 ## Roles
 
-An app is a plugin or a connector. The difference is whether it reaches anything outside the site:
+An app is a plugin or a connector. The difference is whether it reaches anything outside the site. Morpheme works it out from the app's `app.json`, so you never state it:
+
+- **Connector:** an app with `hosts`, a host in `csp`, `receives`, an MCP server, or a [field for providers](app-json.md#fields-for-providers)
+- **Plugin:** every other app
 
 | | Plugin | Connector |
 | :--- | :--- | :--- |

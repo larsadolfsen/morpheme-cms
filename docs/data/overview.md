@@ -49,7 +49,7 @@ Each page, post, block, global, and media record is one row in the database. The
 
 ### Choose the services
 
-The site's `src/site/config.ts` names the apps that fill in the gateway's contracts:
+The site's `src/site/config.ts` names the services behind the gateway's contracts:
 
 ```ts
 storage: { content: 'd1', media: 'r2' },

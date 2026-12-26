@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Notice } from './ui';
+import { Group, Notice } from './ui';
 import { t } from './i18n';
 import type { AppProblem } from '../lib/appProblems.mjs';
 import { groupProblems, type ProblemLine } from '../lib/appProblemLines.mjs';
@@ -36,14 +36,14 @@ export default function AppProblems({ id }: { id: string }) {
   }, [id]);
   if (!found.length) return null;
   return (
-    <section className="mo-editor-group">
+    <Group text>
       <Notice title={t.apps.problemsTitle}>
-        <ul className="mo-editor-stack-50">
+        <ul className="mo-stack">
           {groupProblems(found).map((l, i) => (
             <li key={i}>{t.apps.problemLine(where(l), l.message)}</li>
           ))}
         </ul>
       </Notice>
-    </section>
+    </Group>
   );
 }

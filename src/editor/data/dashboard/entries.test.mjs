@@ -12,7 +12,7 @@ test('entriesOf reads title, status, publishAt and date of each markdown file in
   const entries = entriesOf(
     [
       file('src/content/pages/about.md', 'title: "About"'),
-      file('src/content/blog/hello.md', 'title: "Hello"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"\ndate: 2026-11-01'),
+      file('src/content/blog/hello.md', 'title: "Hello"\nstatus: scheduled\npublishAt: "2099-01-01T08:00:00.000Z"\ndate: 2026-11-01'),
     ],
     collections,
   );
@@ -23,7 +23,7 @@ test('entriesOf reads title, status, publishAt and date of each markdown file in
       collection: 'blog',
       title: 'Hello',
       status: 'scheduled',
-      publishAt: '2099-01-01T08:00',
+      publishAt: '2099-01-01T08:00:00.000Z',
       date: '2026-11-01',
     },
   ]);
@@ -74,15 +74,15 @@ test('entriesOf: a draft page with a waiting version that has a time is Schedule
     [
       file('src/content/pages/a.md', 'status: draft'),
       file('src/content/pages/b.md', 'title: B'),
-      file('src/drafts/pages/a.md', 'publishAt: "2026-12-01T08:00"'),
-      file('src/drafts/pages/b.md', 'publishAt: "2026-12-02T08:00"'),
+      file('src/drafts/pages/a.md', 'publishAt: "2026-12-01T08:00:00.000Z"'),
+      file('src/drafts/pages/b.md', 'publishAt: "2026-12-02T08:00:00.000Z"'),
     ],
     collections,
   );
   assert.deepEqual(
     entries.map((e) => [e.path, e.status, e.publishAt]),
     [
-      ['src/content/pages/a.md', 'scheduled', '2026-12-01T08:00'],
+      ['src/content/pages/a.md', 'scheduled', '2026-12-01T08:00:00.000Z'],
       ['src/content/pages/b.md', 'published', undefined],
     ],
   );
@@ -95,7 +95,7 @@ test('entriesOf: a published page with a waiting version carries it, with its ti
       file('src/content/pages/b.md', 'title: B'),
       file('src/content/pages/c.md', 'title: C'),
       file('src/drafts/pages/a.md', 'title: A2'),
-      file('src/drafts/pages/b.md', 'publishAt: "2026-12-02T08:00"'),
+      file('src/drafts/pages/b.md', 'publishAt: "2026-12-02T08:00:00.000Z"'),
     ],
     collections,
   );
@@ -103,7 +103,7 @@ test('entriesOf: a published page with a waiting version carries it, with its ti
     entries.map((e) => [e.path, e.status, e.waiting]),
     [
       ['src/content/pages/a.md', 'published', {}],
-      ['src/content/pages/b.md', 'published', { publishAt: '2026-12-02T08:00' }],
+      ['src/content/pages/b.md', 'published', { publishAt: '2026-12-02T08:00:00.000Z' }],
       ['src/content/pages/c.md', 'published', undefined],
     ],
   );
@@ -112,8 +112,8 @@ test('entriesOf: a published page with a waiting version carries it, with its ti
 test('entriesOf reads a stored Scheduled page whose time has passed as published', () => {
   const [past, future] = entriesOf(
     [
-      file('src/content/pages/past.md', 'title: "Past"\nstatus: scheduled\npublishAt: "2020-01-01T08:00"'),
-      file('src/content/pages/future.md', 'title: "Future"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"'),
+      file('src/content/pages/past.md', 'title: "Past"\nstatus: scheduled\npublishAt: "2020-01-01T08:00:00.000Z"'),
+      file('src/content/pages/future.md', 'title: "Future"\nstatus: scheduled\npublishAt: "2099-01-01T08:00:00.000Z"'),
     ],
     collections,
   );

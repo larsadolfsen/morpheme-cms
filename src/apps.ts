@@ -1,7 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { BlockData } from './blocks';
 import type { Field, FolderCollection, KindPart, Opens, OwnedList, PreviewVariant } from './schema';
-import type { LegacyCategory } from '../lib/storeCategories.mjs';
+import type { LegacyCategory, Role } from '../lib/storeCategories.mjs';
 import type { AppCategory, AppCookie, AppNeeds, AppShot, StoreRecord } from './store';
 import type { ThirdParty } from './editor/data/store/licenseData';
 import type { WidgetDefinition } from './editor/data/dashboard/widgets';
@@ -161,6 +161,7 @@ export type SiteApp = AppDefinition & {
   identifier?: string;
   blocks: string[];
   needs: AppNeeds;
+  role?: Role;
   images: { src: string; label: string }[];
   store?: StoreRecord;
 };
