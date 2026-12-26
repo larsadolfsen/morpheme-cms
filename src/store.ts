@@ -7,7 +7,7 @@ import { declaredHosts } from './editor/data/store/sectionChoice.mjs';
 import type { StoreLicenses } from './editor/data/store/licenseData';
 import { APP_API, APP_APIS, ICON_PACK_APIS, THEME_API } from '../lib/contracts.mjs';
 import { RECORD, STANDARD, isText, validApp, validIconPack, validTheme } from '../lib/storeEntries.mjs';
-import { categoryOf, type Category, type Role } from '../lib/storeCategories.mjs';
+import { categoryOf, roleOf, type Category, type Role } from '../lib/storeCategories.mjs';
 import { timedFetch } from './editor/data/store/storeFetch';
 import { appChanges as appChangesIn } from '../lib/appChanges.mjs';
 import { placesOf, type AppPlaces } from '../lib/appPlaces.mjs';
@@ -43,10 +43,10 @@ export function needsOf(files: string[], widgets = false, manifest: AppManifest 
   const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
-    loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
+    loads: hosts(Object.keys(csp).filter((kind) => kind !== 'form')),
     sends: hosts(['form']),
     server: files.includes('worker.js'),
-    build: files.includes('build.mjs'),
+    build: files.includes('build.mjs') || files.includes('after-build.ts'),
     changes: hooksOf(files).hooks,
     widgets,
     places: placesOf(files, manifest),
@@ -79,7 +79,6 @@ export type StoreApp = {
   releaseNotes?: Record<string, string>;
   category?: AppCategory;
   subcategory?: string;
-  role?: Role;
   service?: string;
   mcp?: { server: string; auth?: string; tools?: string[] };
   keywords?: string[];
@@ -144,7 +143,7 @@ export type ShownTheme = Omit<StoreTheme, 'description' | 'highlights' | 'releas
   words: string;
 };
 
-export type ShownApp = StoreApp & { written: string; words: string };
+export type ShownApp = StoreApp & { role: Role; written: string; words: string };
 
 export type StoreRecord = { version: string; ref: string; files: StoreFile[] };
 
@@ -200,6 +199,7 @@ export function catalogApps(text: string): ShownApp[] {
     return {
       ...rest,
       ...categoryOf(category, subcategory),
+      role: roleOf(a),
       label: say(a.label),
       hint: say(a.hint),
       ...(a.description ? { description: say(a.description) } : {}),
@@ -413,6 +413,14 @@ export function appChanges(
   file: RepoFile | undefined,
 ): Change[] {
   return appChangesIn(appFolder(id), config.apps.installed, id, current, next, file);
+}
+
+export function appJsonIn(current: RepoFile[], root: string): Partial<AppManifest> {
+  try {
+    return JSON.parse(current.find((f) => f.path === `${root}/app.json`)?.text ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
 }
 
 export function recordIn(current: RepoFile[], root: string): StoreRecord | undefined {

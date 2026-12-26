@@ -13,9 +13,10 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  *   https://<domain>/ (Astro's `site`, the structured data), and measures only there and at www.<domain> (site/tracking.ts).
  * @property {string} siteDescription What search engines show of the site when a page has no description of its own.
  * @property {{ owner: string; name: string; branch: string }} repo Where a save goes: one commit on this branch (src/editor/data/save/github.ts).
- * @property {{ content: string; fallback?: string }} storage Which storage providers keep the content (docs/gateway/storage-providers.md,
- *   "Storage providers"): `content` is `'d1'`, `'sqlite'` or `'github'` (or a storage app's id), and `fallback` is `'github'` or
- *   nothing. A site with two database providers, or none named, fails its check.
+ * @property {{ content: string; fallback?: string; media?: string }} storage Which storage providers keep the content and the files
+ *   (docs/gateway/storage-providers.md, "Storage providers", and docs/gateway/media.md, "Media providers"): `content` is `'d1'`,
+ *   `'sqlite'` or `'github'`, `fallback` is `'github'` or nothing, and `media` is `'r2'` or `'folder'`. A site with two database
+ *   providers, or none named, fails its check.
  * @property {{ provider: string; pages?: 'cached' }} [deploy] Which host makes a change to the site's content show
  *   (docs/gateway/deploy.md, "The deploy contract"), like `{ provider: 'cloudflare', pages: 'cached' }`. A site whose content is in
  *   a database names it, or fails its check.
@@ -101,7 +102,7 @@ const STANDARD = {
   themes: 'src/themes',
   csp: 'src/data/csp.json',
   colors: 'src/data/colors.json',
-  reserved: ['/editor/', '/admin/', '/oauth/', '/images/', '/new/', '/404/'],
+  reserved: ['/editor/', '/admin/', '/oauth/', '/images/', '/media/', '/new/', '/404/'],
   lists: { testimonials: 'testimonials', tags: 'tags', cookies: 'cookies' },
   cookieList: 'src/data/cookie-list',
   /** Where a button of the standard block "Buttons" can go besides a page: the booking sheet, the phone (their

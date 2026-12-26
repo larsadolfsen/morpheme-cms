@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { DateTimeField } from './editor/components/DateTimeField';
 import Button from '@theme/ui/Button';
+import { segmentedListClass } from '@theme/ui/List';
 import TextField from '@theme/ui/TextField';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { t } from './i18n';
@@ -8,7 +9,7 @@ import { t } from './i18n';
 type Choice = { value: string; label: string };
 type Question = {
   title?: string;
-  notes?: { title: string; text: string }[];
+  notes?: { title: string; text?: string; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
   input?: { label: string; value: string; type?: 'datetime' };
@@ -113,7 +114,8 @@ export function Ask() {
                   {question.notes.map((n) => (
                     <section key={n.title}>
                       <h3 className="mo-editor-settings-strong">{n.title}</h3>
-                      {n.text.split(/\n\s*\n/).map((p, i) => (
+                      {n.rows && <ul className={segmentedListClass}>{n.rows}</ul>}
+                      {n.text?.split(/\n\s*\n/).map((p, i) => (
                         <p key={i} className="mo-editor-ask-note">
                           {p}
                         </p>

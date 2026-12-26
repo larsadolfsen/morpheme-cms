@@ -262,7 +262,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 
 Apps written to contract 2 or 3 build and run as before, and the editor shows each of their places as full access.
 
-## Contract 5: `role` and `mcp`
+## Contract 5: `mcp`
 
 Contract 5 is contract 4 with three more optional keys in `app.json`. Everything else is as in contract 4: the same files,
 places, hooks and sandbox. Contracts 6 and 7 have the same keys: 6 changes only the names of the design tokens, 7 ends Tailwind (see below). The editor
@@ -270,9 +270,8 @@ reads contract 8 only (`APP_APIS` in `lib/contracts.mjs`; 8 has the same keys ag
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `mediaProviders` | `MediaProviderDecl[]` | no | Sources of images for the image picker; connectors only, see "Media providers". |
-| `hosts` | `string[]` | no | The hosts the app's Worker may call with `gateway.api.fetch`; connectors only, see `docs/gateway/api.md`. |
-| `role` | `"connector"` or `"plugin"` | no | What the app is. A connector sends data to, or loads code from, an outside service. A plugin has no outside access. With no role, the editor reads an app with an `mcp` server or any host in its `csp` as a connector, and any other as a plugin. |
+| `mediaProviders` | `MediaProviderDecl[]` | no | Sources of images for the image picker; see "Media providers". |
+| `hosts` | `string[]` | no | The hosts the app's Worker may call with `gateway.api.fetch`; see `docs/gateway/api.md`. |
 | `mcp` | `{ server, auth, tools }` | no | The MCP server a connector calls. `server` is an https address, `auth` is `"oauth"`, `"token"` or `"none"`, `tools` lists the tools the app may call. |
 
 Rules:
@@ -280,8 +279,7 @@ Rules:
 - `mcp.server` is https, with a host that is a name: no port, no user info, no IP address.
 - `mcp.tools` is required and not empty. Each name matches `^[a-z0-9_-]+$` and is listed once.
 - `mcp.auth: "token"` needs a settings field named `token` with `"secret": true`.
-- Only `role: "connector"` may declare `mcp`.
-- An app with `role: "plugin"` lists no host in `csp`. The build refuses it otherwise.
+- An app is a connector when it has `mcp` or lists a host outside the site in `hosts` or `csp`, and a plugin otherwise (`roleOf` in `lib/storeCategories.mjs`). `app.json` never states it.
 - A plugin's code outside the sandbox (`build.mjs`, `slots/`, `blocks/`, `script.ts`) may not use `fetch`, `WebSocket`, `XMLHttpRequest`, `connect` or `import()` of a URL. `npm run check:content` refuses it (`fullCodeProblems` in `lib/sandbox/bundle.mjs`). This scan stops mistakes, not a determined author, which is why `full` places are for first-party publishers only. Its `worker.js` has the stricter [server code check](../docs/gateway/incoming.md#what-server-code-may-use), as every app's has.
 - The site's Content Security Policy is built from the active apps' `csp`. A plugin lists no host, so it adds none, and the browser refuses any load a plugin tries from another host.
 
@@ -374,7 +372,7 @@ An app written to an older contract keeps its global CSS. `npm run check:app-css
 - an attribute selector on `data-mo-app`;
 - a color, type, shape, spacing, elevation or motion value of the app's own, in any `.css` file or `.astro` `<style>` block: take it from a `--mo-` token. A `var()` fallback counts, and so does a value in a custom property that one of these properties reads. Layout stays the app's own: `0`, `auto`, percentages, `fr`, aspect ratios, widths, heights and positions, as do border and outline widths, `transparent`, `currentColor`, system colors, `inherit` and `linear`. A token override follows the same rule by what the token sets, so a column count or a width token takes the app's own number;
 - a `mo-` class the CMS does not have, in the app's code or CSS (`scripts/check-app-classes.mjs`, `npm run check:app-classes`; one line with the class, the file and the line). An app's own elements take plain class names, which the build scopes to the app (`.signup`, not `.mo-signup`); only the CMS's classes keep `mo-`. The CMS's classes are the `mo-` names written in its own CSS and code (`theme/`, `src/`, `defaults/`, `lib/`);
-- a block (`blocks/<type>/`) with a script or a listener for a click or key, a button, field, form or dialog of its own, or an import of another block, also one of the CMS's; and a rule in the app's CSS on the inside of a component (`scripts/check-blocks.mjs`; `docs/develop/blocks.md`, "Build from components"). Placing a component, its size and position, and setting its tokens stay allowed. This rule holds for every app, also one written to an older contract
+- a block (`blocks/<type>/`) with a script or a listener for a click or key, a button, field, form or dialog of its own, an import of another block, also one of the CMS's, or an SVG in its code or folder (it names its icon, and the icon component draws it); and a rule in the app's CSS on the inside of a component (`scripts/check-blocks.mjs`; `docs/develop/blocks.md`, "Build from components"). Placing a component, its size and position, and setting its tokens stay allowed. This rule holds for every app, also one written to an older contract
 
 **What the developer sees.** The source keeps the plain names; the browser's tools show the renamed ones (`--mo-app-shop-gap`, `mo-app-shop-fade`) and the selectors with `:where([data-mo-app="shop"])` before them. Two apps may use the same class, custom property and keyframes names without touching each other. A `@import` in an app's CSS is not scoped: put the rules in the app's own files. A `<style>` or `<style is:global>` block in an app's `.astro` file is not scoped either (the build rewrites `.css` files only); `check:content` still refuses a rule on `:root`, `html` or `body` in it, and the report lists the block. The developer guide (0.22.1) takes this section over.
 

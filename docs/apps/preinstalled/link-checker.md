@@ -11,7 +11,6 @@ The Link checker app shows the links between a site's pages and the ones that ar
   "morpheme": "^1.0.0",
   "icon": "link",
   "description": "Shows the links between pages and the broken ones.",
-  "role": "plugin",
   "job": "link-checker"
 }
 ```

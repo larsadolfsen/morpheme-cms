@@ -31,13 +31,13 @@ test('an SVG in public, a theme or an app that holds a script or an event handle
   writeFileSync(join(dir, 'public/logo.svg'), GOOD);
   writeFileSync(join(dir, 'public/evil.svg'), BAD);
   writeFileSync(join(dir, 'src/themes/venus/art/hero.svg'), BAD);
-  writeFileSync(join(dir, 'src/apps/shop/blocks/badge.svg'), BAD);
+  writeFileSync(join(dir, 'src/apps/shop/blocks/badge.SVG'), BAD);
   writeFileSync(join(dir, 'src/themes/venus/icons/own.svg'), BAD);
   writeFileSync(join(dir, 'src/themes/venus/icon-packs/own/a.svg'), BAD);
   const problems = svgFileProblems(pathToFileURL(`${dir}/`));
   assert.deepEqual(problems.map((p) => p.split(':')[0]).sort(), [
     'public/evil.svg',
-    'src/apps/shop/blocks/badge.svg',
+    'src/apps/shop/blocks/badge.SVG',
     'src/themes/venus/art/hero.svg',
   ]);
   assert.ok(problems[0].includes('<script>'));
