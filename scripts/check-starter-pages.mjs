@@ -2,8 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
+import { binOf } from './bin.mjs';
 import { seedSql } from './database-seed.mjs';
-import { startWorker } from './draw-pages.mjs';
+import { startServer, startWorker } from './draw-pages.mjs';
 
 const documents = [
   { '@type': 'WebSite', '@id': 'site', name: 'Harbor Cafe', inLanguage: 'nb', creativeWorkStatus: 'Published' },
@@ -83,5 +84,45 @@ export async function checkStarterPages(site, directory) {
     if (problems.length) throw new Error(`The built site's Worker answered wrongly:\n${problems.join('\n')}`);
   } finally {
     await worker.stop();
+  }
+}
+
+/** What keeps the editor from starting in the dev server. @param {string} base the server's address */
+async function editorProblems(base) {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.goto(`${base}/editor/`);
+    const started = page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached', timeout: 60_000 });
+    const problems = await started.then(
+      () => [],
+      () => ['the editor did not start'],
+    );
+    if (await page.locator('vite-error-overlay').count()) problems.push('the dev server shows an error over the editor');
+    return problems;
+  } finally {
+    await browser.close();
+  }
+}
+
+/**
+ * Runs `astro dev` on the installed starter and checks that its pages open with their icons.
+ * @param {string} site the installed starter @param {boolean} editor whether it opens the editor too, which needs a browser
+ */
+export async function checkDevServer(site, editor) {
+  const args = [binOf('astro', 'astro', site), 'dev', '--ignore-lock', '--host', '127.0.0.1'];
+  const server = await startServer(site, args, 'The dev server');
+  try {
+    const problems = [];
+    for (const path of ['/', '/blog/']) {
+      const page = await fetch(`${server.base}${path}`);
+      if (page.status !== 200) problems.push(`${path} answered ${page.status}, not 200`);
+      if ((await page.text()).includes('data-icon-missing=')) problems.push(`${path} lacks an icon`);
+    }
+    if (editor) problems.push(...(await editorProblems(server.base)));
+    if (problems.length) throw new Error(`The dev server answered wrongly:\n${problems.join('\n')}\n${server.log()}`);
+  } finally {
+    await server.stop();
   }
 }
