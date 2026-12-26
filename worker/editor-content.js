@@ -184,6 +184,18 @@ export function appStorage(env, ctx, reader, app) {
   };
 }
 
+/** @param {Record<string, any>} env @param {import('../lib/gateway/storage.mjs').Reader} reader @returns {import('../lib/gateway/api.mjs').AppMedia} */
+export const appUploads = (env, reader, app) => async (operation, file) => {
+  const files = mediaFilesOf(env);
+  const gateway = contentGateway(env);
+  if (!files || !gateway)
+    return { ok: false, error: { code: 'failed', message: 'Uploads need the site to have a database and a file storage.' } };
+  const uploaded = await gatewayMedia(gateway, files)[operation](reader, file);
+  if (uploaded.error?.code !== 'failed') return uploaded;
+  console.error(JSON.stringify({ app, operation, result: 'failed', error: uploaded.error.message }));
+  return { ok: false, error: { code: 'failed', message: 'The file was not saved. Try again.' } };
+};
+
 const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(value);
 
 /**
