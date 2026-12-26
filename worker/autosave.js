@@ -17,7 +17,7 @@ import { contentGateway } from './editor-content.js';
 import { commitFiles, readFiles } from './github.js';
 import { json } from './not-found.js';
 import { say } from './say.js';
-import { access } from './session.js';
+import { access, loginOf } from './session.js';
 
 const SITE = `${config.repo.owner}/${config.repo.name}`;
 const decoder = new TextDecoder();
@@ -111,16 +111,17 @@ async function flushAnswer(request, env, ctx, token) {
   const stored = await readValue(env, key);
   const text = body.text ?? stored?.text;
   if (text === undefined) return json({ error: 'not found' }, 404);
-  const result = await flushText(env, ctx, body.path, id, text, token, makeOf({ ...stored, ...body }));
+  const pages = contentPages(env, (await loginOf(token)) ?? undefined);
+  const result = await flushText(env, ctx, body.path, id, text, token, makeOf({ ...stored, ...body }), pages);
   if (result.result === 'moved') return json({ error: 'moved' }, 409);
   await env.FILES.delete(key);
   if (result.result === 'page') return json({ error: 'page' }, 404);
   return json({ committed: result.result === 'committed', path: result.path });
 }
 
-const contentPages = (env) => {
+const contentPages = (env, writer = 'autosave') => {
   const gateway = contentGateway(env);
-  return gateway ? pageFiles(gateway, { writer: { kind: 'account', id: 'autosave' } }) : null;
+  return gateway ? pageFiles(gateway, { writer: { kind: 'account', id: writer } }) : null;
 };
 
 async function saveToDatabase(pages, path, change) {

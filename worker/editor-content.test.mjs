@@ -549,6 +549,31 @@ describe('/api/content', () => {
     assert.deepEqual(Object.keys(saved), ['src/content/pages/services/prices.md']);
   });
 
+  test('a save from the editor holds who was signed in, and still saves when GitHub does not say who', async (t) => {
+    const { gateway, ask } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const saveAs = async (token, text) => {
+      const [{ oid }] = (await (await ask('list', {})).json()).files;
+      const body = JSON.stringify({ changes: [{ path: file.path, content: file.text.replace('Hello', text), oid }] });
+      const request = new Request('https://site.test/api/content/save', {
+        method: 'POST',
+        body,
+        headers: { cookie: `editor_session=${token}` },
+      });
+      return (await handleContent(request, {}, {}, { gateway, router: null })).status;
+    };
+    t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+      if (!String(url).endsWith('/user')) return Response.json({ permissions: { pull: true, push: true } });
+      return headers.authorization === 'Bearer anna' ? Response.json({ id: 1, login: 'anna' }) : new Response('', { status: 500 });
+    });
+    assert.deepEqual([await saveAs('anna', 'Hi'), await saveAs('nobody', 'Hey')], [200, 200]);
+    const { revisions } = await (await ask('history', { path: file.path })).json();
+    assert.deepEqual(
+      revisions.slice(0, 2).map((revision) => revision.by),
+      ['editor', 'anna'],
+    );
+  });
+
   test('the history lists the revisions, and the scheduled run publishes what is due', async () => {
     const { ask, gateway } = await site();
     const [file] = (await (await ask('list', {})).json()).files;

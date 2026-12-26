@@ -40,6 +40,23 @@ export async function access(request, ask = fetch) {
 
 export const mayEdit = async (request) => (await access(request))?.push === true;
 
+const logins = new Map();
+
+/** The GitHub name of the person signed in, or `null` when GitHub doesn't say. @param {string} token */
+export async function loginOf(token) {
+  const id = await keyOf(token);
+  if (logins.has(id)) return logins.get(id);
+  const res = await fetch('https://api.github.com/user', {
+    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': `${config.repo.name}-worker` },
+  }).catch(() => null);
+  const { login } = res?.ok ? await res.json().catch(() => ({})) : {};
+  if (typeof login !== 'string' || !login) return null;
+  logins.set(id, login);
+  return login;
+}
+
 export async function forget(token) {
-  known.delete(await keyOf(token));
+  const id = await keyOf(token);
+  known.delete(id);
+  logins.delete(id);
 }
