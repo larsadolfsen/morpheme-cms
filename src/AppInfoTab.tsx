@@ -44,7 +44,7 @@ export default function AppInfoTab({
   const row = (glyph: IconRef, text: string, more?: string) => (
     <ListItem key={`${text} ${more}`} leadingIcon={glyph} headline={text} supporting={more} />
   );
-  const { service, hosts } = connectionsOf(needs?.hosts, connects, t.apps.otherService);
+  const { service, hosts } = connectionsOf(needs?.hosts, connects);
   const needed = needs
     ? [
         ...permissionRows(needs.permissions ?? [], t.apps.permissions, locale).map(({ icon, text, more }) =>
@@ -58,7 +58,7 @@ export default function AppInfoTab({
             connects.mcp.tools.length ? t.apps.mcpUses(connects.mcp.tools.join(', ')) : undefined,
           ),
         ...hosts.map((host) => row('globe', t.apps.connectsTo(host))),
-        connects && !connects.connector && !needs.loads.length && !needs.sends.length && row('verified_user', t.apps.noOutsideAccess),
+        connects && !connects.connector && row('verified_user', t.apps.noOutsideAccess),
         needs.pages && row('code', t.apps.needsPages),
         needs.loads.length > 0 && row('globe', t.apps.needsLoads, needs.loads.join(', ')),
         needs.sends.length > 0 && row('send', t.apps.needsSends, needs.sends.join(', ')),

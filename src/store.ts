@@ -7,7 +7,7 @@ import { declaredHosts } from './editor/data/store/sectionChoice.mjs';
 import type { StoreLicenses } from './editor/data/store/licenseData';
 import { APP_API, APP_APIS, ICON_PACK_APIS, THEME_API } from '../lib/contracts.mjs';
 import { RECORD, STANDARD, isText, validApp, validIconPack, validTheme } from '../lib/storeEntries.mjs';
-import { categoryOf, type Category, type Role } from '../lib/storeCategories.mjs';
+import { categoryOf, roleOf, type Category, type Role } from '../lib/storeCategories.mjs';
 import { timedFetch } from './editor/data/store/storeFetch';
 import { appChanges as appChangesIn } from '../lib/appChanges.mjs';
 import { placesOf, type AppPlaces } from '../lib/appPlaces.mjs';
@@ -79,7 +79,6 @@ export type StoreApp = {
   releaseNotes?: Record<string, string>;
   category?: AppCategory;
   subcategory?: string;
-  role?: Role;
   service?: string;
   mcp?: { server: string; auth?: string; tools?: string[] };
   keywords?: string[];
@@ -144,7 +143,7 @@ export type ShownTheme = Omit<StoreTheme, 'description' | 'highlights' | 'releas
   words: string;
 };
 
-export type ShownApp = StoreApp & { written: string; words: string };
+export type ShownApp = StoreApp & { role: Role; written: string; words: string };
 
 export type StoreRecord = { version: string; ref: string; files: StoreFile[] };
 
@@ -200,6 +199,7 @@ export function catalogApps(text: string): ShownApp[] {
     return {
       ...rest,
       ...categoryOf(category, subcategory),
+      role: roleOf(a),
       label: say(a.label),
       hint: say(a.hint),
       ...(a.description ? { description: say(a.description) } : {}),

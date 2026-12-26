@@ -72,7 +72,10 @@ An app that fails never fails the build. Its result is dropped, and the app's pa
 
 ## Roles
 
-An app is a plugin or a connector. The difference is whether it reaches anything outside the site:
+An app is a plugin or a connector. The difference is whether it reaches anything outside the site. Morpheme works it out from the app's `app.json`, so you never state it:
+
+- **Connector:** an app with `hosts`, a host in `csp`, `receives`, an MCP server, or a [field for providers](app-json.md#fields-for-providers)
+- **Plugin:** every other app
 
 | | Plugin | Connector |
 | :--- | :--- | :--- |

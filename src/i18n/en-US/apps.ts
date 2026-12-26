@@ -156,7 +156,6 @@ export const apps = {
   sections: { themes: 'Themes', connectors: 'Connectors', plugins: 'Plugins' },
   roles: { connector: 'Connector', plugin: 'Plugin' },
   connectsTo: (service: string) => `Connects to ${service}`,
-  otherService: 'an outside service',
   noOutsideAccess: 'No outside access',
   needsReads: 'Reads from the website',
   readScopes: {
