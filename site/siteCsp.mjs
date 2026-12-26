@@ -1,16 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { activeOf, readAppsFile } from '../lib/appsFile.mjs';
+import { readManifest } from '../lib/appManifest.mjs';
 import { allows, sourcesProblems } from '../lib/csp.mjs';
 
 const SRC = pathToFileURL(`${process.cwd()}/src/`);
 
 const json = (file) => JSON.parse(readFileSync(new URL(file, SRC), 'utf8'));
 
-const appSources = (app) => {
-  const file = new URL(`apps/${app}/csp.json`, SRC);
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-};
+const appSources = (app) => readManifest(fileURLToPath(new URL(`apps/${app}`, SRC))).manifest?.csp ?? {};
 
 const ALLOWED = new URL('data/csp.json', SRC);
 const allowedSources = () => (existsSync(ALLOWED) ? JSON.parse(readFileSync(ALLOWED, 'utf8')) : {});
@@ -40,21 +38,15 @@ export function appCspProblems() {
     .filter((d) => d.isDirectory())
     .flatMap(({ name: app }) => {
       const dir = `src/apps/${app}`;
-      let sources;
-      try {
-        sources = appSources(app);
-      } catch {
-        return [`${dir}/csp.json: is not JSON.`];
-      }
-      const problems = sourcesProblems(sources, `${dir}/csp.json`);
-      if (problems.length) return problems;
+      const sources = appSources(app);
       const missing = new Set();
       for (const file of readdirSync(new URL(`${app}/`, apps), { recursive: true, encoding: 'utf8' }))
         if (/\.(tsx?|mjs|js|astro)$/.test(file) && !OFF_SITE.has(file))
           for (const line of readFileSync(new URL(`${app}/${file}`, apps), 'utf8').split('\n'))
             if (LOADS.test(line)) for (const [url] of line.matchAll(ADDRESS)) if (!allows(sources, url)) missing.add(new URL(url).origin);
       return [...missing].map(
-        (origin) => `${dir}: loads from ${origin}, but csp.json does not list it, so the pages\' Content-Security-Policy blocks it.`,
+        (origin) =>
+          `${dir}: loads from ${origin}, but "csp" in app.json does not list it, so the pages\' Content-Security-Policy blocks it.`,
       );
     });
 }

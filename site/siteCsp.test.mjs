@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const root = mkdtempSync(join(tmpdir(), 'site-csp-'));
+const app = (id, files) => {
+  mkdirSync(join(root, 'src/apps', id), { recursive: true });
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(root, 'src/apps', id, name), text);
+};
+const manifest = (extra) =>
+  JSON.stringify({
+    api: 9,
+    label: 'Map',
+    publisher: 'Example',
+    license: 'MIT',
+    icon: 'Palette',
+    hint: 'A map.',
+    version: '1.0.0',
+    ...extra,
+  });
+
+mkdirSync(join(root, 'src/data'), { recursive: true });
+writeFileSync(join(root, 'src/data/apps.json'), JSON.stringify({ installed: ['map', 'wrong'] }));
+app('map', {
+  'app.json': manifest({ role: 'connector', csp: { script: ['https://map.example.com'] } }),
+  'csp.json': '{ "script": ["https://unseen.example.com"] }',
+  'load.mjs': "fetch('https://unseen.example.com/a.json');",
+});
+app('wrong', { 'app.json': manifest({ role: 'connector', csp: { script: ['https://a.example.com; script-src *'] } }) });
+
+const cwd = process.cwd();
+process.chdir(root);
+const { appCspProblems, siteSources } = await import('./siteCsp.mjs');
+process.chdir(cwd);
+test.after(() => rmSync(root, { recursive: true }));
+
+test('the policy has the hosts in csp in an app’s app.json, and none from a csp.json or an invalid app.json', () => {
+  assert.deepEqual(siteSources(), [{ script: ['https://map.example.com'] }, {}, {}]);
+});
+
+test('an app that loads from a host its app.json doesn’t list is a problem', () => {
+  assert.match(appCspProblems().join('\n'), /src\/apps\/map: loads from https:\/\/unseen\.example\.com, but "csp" in app\.json/);
+});
