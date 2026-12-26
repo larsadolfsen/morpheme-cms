@@ -69,7 +69,6 @@
   button.mo-tabs__tab {
     border: 0;
     background: transparent;
-    font-family: inherit;
     cursor: pointer;
   }
   .mo-tabs__tab-content {

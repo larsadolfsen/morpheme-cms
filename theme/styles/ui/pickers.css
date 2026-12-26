@@ -462,6 +462,7 @@
     min-height: 0;
     padding: 0;
     color: inherit;
+    font-family: inherit;
     font-size: inherit;
     font-weight: inherit;
     letter-spacing: inherit;

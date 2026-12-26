@@ -139,7 +139,7 @@
   .mo-editor-swatch-edge {
     border: 1px solid rgb(128 128 128 / 0.45);
   }
-  .mo-editor-hex-input {
+  .mo-editor-hex-input .mo-text-field__input {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   }
   .mo-editor-drag-field {

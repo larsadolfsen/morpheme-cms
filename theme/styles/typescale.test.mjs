@@ -112,13 +112,18 @@ test('type.css has one class for each of the 15 roles, each reading its own five
 });
 
 test("every rule that takes a size from the type scale takes its font too, so a theme's typeface reaches all text", () => {
-  const missing = [];
+  const keepsItsFont = /\(pre\)|\.mo-editor-search-(icon|site-name|crumbs|description)/;
+  const role = (value) => value?.match(/typescale-([a-z-]+)-(?:size|font)/)?.[1];
+  const wrong = [];
   for (const folder of ['../', '../../src/'])
     for (const file of readdirSync(new URL(folder, import.meta.url), { recursive: true }).filter((f) => f.endsWith('.css')))
-      for (const [, rule] of read(folder + file).matchAll(/\{([^{}]*)\}/g))
-        for (const [, size] of rule.matchAll(/font-size: ([^;]*typescale-[a-z-]+-size[^;]*);/g))
-          if (!/font-family: (?!inherit)/.test(rule)) missing.push(`${file}: ${size}`);
-  assert.deepEqual(missing, []);
+      for (const [, selector, rule] of read(folder + file).matchAll(/([^{};]*)\{([^{}]*)\}/g))
+        for (const [, size] of rule.matchAll(/font-size: ([^;]*typescale-[a-z-]+-size[^;]*);/g)) {
+          const font = rule.match(/font-family: (?!inherit)([^;]*);/)?.[1];
+          if (keepsItsFont.test(selector) ? font : !font || (role(font) ?? role(size)) !== role(size))
+            wrong.push(`${file}: ${selector.trim()}`);
+        }
+  assert.deepEqual(wrong, []);
 });
 
 test('the classes sit in @layer utilities, as the Tailwind utilities did', () => {
