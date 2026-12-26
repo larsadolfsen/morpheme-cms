@@ -11,7 +11,6 @@ The Redirects app shows a site's old addresses and where they lead, and every ne
   "morpheme": "^1.0.0",
   "icon": "signpost",
   "description": "Shows old addresses and where they lead.",
-  "role": "plugin",
   "job": "redirects"
 }
 ```
