@@ -20,7 +20,7 @@ A tabs block in a page is an `ItemList`, like the other blocks. Each tab is a `L
 | `item` | `ListItem` | Reference or object | Yes | A link tab: the page, like `{ "@id": "p8x2k" }`. A panel tab: a `WebPageElement` with the panel's content in `text` |
 | `text` | `item` of a panel tab | Text | For a panel tab | The panel's content, as the Markdown of a page with `::block{#id}` lines for blocks |
 
-See [ItemList](https://schema.org/ItemList) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+See [ItemList](https://schema.org/ItemList) and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 A tabs block with two tabs, as JSON in the `data` column of its row:
 

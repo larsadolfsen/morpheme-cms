@@ -84,7 +84,7 @@ A tabs block, as JSON in the `data` column of its row:
 - [Blocks](../../blocks.md), for the kinds of blocks and how to make one
 - [Tabs](../../../components/tabs/overview.md), for how the component looks and when to use it
 - [App bar](../../../components/app-bar/overview.md#blocks), for where the block goes in a header
-- [Data model](../../data-model.md), for every field of a block and an entry
+- [Data model](../../../data/overview.md), for every field of a block and an entry
 - [Layers](../../layers.md), for how a block differs from a component
 
 ## What's missing

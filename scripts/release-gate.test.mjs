@@ -228,7 +228,7 @@ test('an equal gitHead still passes with no git inputs and gives no note', async
 
 test('isUnshipped: the list', () => {
   assert.equal(isUnshipped('scripts/m3-tokens/y.json'), true);
-  assert.equal(isUnshipped('docs/data.md'), false);
+  assert.equal(isUnshipped('docs/data/overview.md'), false);
   assert.equal(isUnshipped('docsx/y.md'), false);
   assert.equal(isUnshipped('.changeset/README.md', '# Changesets'), false);
   assert.equal(isUnshipped('.changeset/a.md', '---\n\n---\n\n\n'), true, 'the form Prettier writes');

@@ -23,7 +23,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `imageOpensIn` | Text | No | How a card's image opens when a visitor chooses it: `none`, `lightbox`, `gallery`, or `link`. `none` opens nothing, `lightbox` opens it in the [lightbox](../carousel/full-screen.md#lightbox), `gallery` opens a full-screen gallery page, and `link` follows the entry's `url`. Without it, the theme's default applies, and a theme that doesn't provide the chosen way opens the gallery page. See [Themes](../../develop/themes.md#defaults-a-theme-sets). A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
 | `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "large": { "cardMedia": "Image" } }` |
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../develop/data-model.md#rows) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+The `type` column of the block's row is `ItemList`. See [Rows](../../data/documents-and-ids.md#rows) and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 ## Entry
 
@@ -37,7 +37,7 @@ Every entry is a `ListItem` with an `item` that holds its content.
 | `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
 | `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `shield` |
 | `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
-| `containerColor` | `ListItem` | Text | No | A container color from [Color pairs](../../develop/data-model.md#color-pairs), like `tertiary-container`. Only the filled card uses it |
+| `containerColor` | `ListItem` | Text | No | A container color from [Color pairs](../../data/entries-and-item-types.md#color-pairs), like `tertiary-container`. Only the filled card uses it |
 | `divider` | `ListItem` | Boolean | No | A line above the entry's buttons |
 | `name` | `item` | Text | See below | The headline, as plain text |
 | `disambiguatingDescription` | `item` | Text | No | The subhead, one short line |
@@ -93,7 +93,7 @@ An outlined card block with two entries, as JSON in the `data` column of its row
 
 ## Fields
 
-A card reads the entry's `ListItem` and its `item`. See [Data model](../../develop/data-model.md).
+A card reads the entry's `ListItem` and its `item`. See [Data model](../../data/overview.md).
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -178,8 +178,8 @@ A Media block of two images, as JSON in the `data` column of its row:
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
-- [Saving](../../develop/data.md#saving), for how a block is saved
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and `componentType`
+- [Saving](../../data/reading-and-saving.md#saving), for how a block is saved
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org, for the types behind a block and its entries
 
 ## What's missing

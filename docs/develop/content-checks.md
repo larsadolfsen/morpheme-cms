@@ -31,7 +31,7 @@ A check's answer for a site, as the MCP server's `check_content` returns it:
 | :--- | :--- | :--- |
 | `missingDescription` | A published page or post without a `description`, the text search results show | The page's row |
 | `missingAlt` | An image that isn't `decorative` and has no `description`, in its media record or in its use. See [Alt text](media.md#every-image-is-an-imageobject) | The media record |
-| `missingFocusKeyword` | A page or post whose `focusKeyword` isn't in its title and first paragraph. See [Tags and SEO words](content-types.md#tags-and-seo-words) | The page's row |
+| `missingFocusKeyword` | A page or post whose `focusKeyword` isn't in its title and first paragraph. See [Tags and SEO words](../data/pages-and-posts.md#tags-and-seo-words) | The page's row |
 | `missingTranslation` | A page that has no translation in one of the site's languages. See [Languages](languages.md) | The site's `inLanguage` |
 | `outdatedTranslation` | A translation older than its original | `dateModified` of both |
 | `brokenLink` | A link in a page's text or blocks that leads nowhere | The [Link checker](../apps/preinstalled/link-checker.md) app |
@@ -53,7 +53,7 @@ A check's answer for a site, as the MCP server's `check_content` returns it:
 
 - **Your role decides:** the tool reports only documents the person's role may read
 - **Cheap:** a check reads rows through the gateway's storage contract and changes nothing, so an assistant can run it as often as it likes
-- **A fix is a save:** an assistant fixes a finding with `save_content`, ideally into a [change set](data-model.md#change-sets), and checks again
+- **A fix is a save:** an assistant fixes a finding with `save_content`, ideally into a [change set](../data/status-and-history.md#change-sets), and checks again
 
 ## Add a check
 
@@ -65,7 +65,7 @@ An app with the job `link-checker` fills in `brokenLink`. See [Link checker](../
 - [Link checker](../apps/preinstalled/link-checker.md), for broken links
 - [Languages](languages.md), for translations
 - [Media](media.md), for alt text
-- [Content types](content-types.md), for descriptions and SEO words
+- [Content types](../data/pages-and-posts.md), for descriptions and SEO words
 - [CLI](cli.md), for `morpheme check:content`, which checks that every document is valid, where these checks find what's missing
 
 ## What's missing

@@ -72,7 +72,7 @@ A site has one [gateway](../gateway/overview.md), the one place where its CMS an
 | :--- | :--- |
 | `components/<name>/` | A [component](components.md#components-from-an-app) the app's blocks are built from, with its look and how it acts |
 | `blocks/<type>/` | A block, built from components, with its editor form and the layouts it may go on or is required on. See [Where a block may go](../develop/blocks.md#where-a-block-may-go). Its data follows the [kinds of blocks](../develop/blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
-| `pages/` | The [layouts](../develop/content-types.md#layouts) it adds: an item layout and a collection page for each content type with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
+| `pages/` | The [layouts](../data/pages-and-posts.md#layouts) it adds: an item layout and a collection page for each content type with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
 | `templates/<name>.json` | A [template](../develop/templates.md): blocks saved to reuse, like opening hours or a call to action. See [Templates from an app](templates.md) |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
 | `after-build.ts` | Code the build runs once in the sandbox, which writes JSON files for the Worker |
@@ -94,7 +94,7 @@ Blocks that aren't Material 3 components and that most sites don't need are apps
 - [Templates from an app](templates.md), for blocks saved to reuse
 - [Side sheets from an app](side-sheets.md), for a side sheet of your own
 - [Widgets from an app](widgets.md), for what your app shows on the start screen
-- [Data](../develop/data.md), for how the content a block shows is stored and saved
+- [Data](../data/overview.md), for how the content a block shows is stored and saved
 - [Blocks](../develop/blocks.md), for the kinds of blocks and how to make one
 - [Layers](../develop/layers.md), for how blocks, components, and apps fit together
 - [Design tokens](../foundations/design-tokens.md), for the names an app's CSS reads
