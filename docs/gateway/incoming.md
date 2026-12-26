@@ -97,7 +97,7 @@ A service outside the site can call an app, like a payment service that says an 
 - **What the code gets:** `receive` gets the call's `name`, `headers`, and `body`, without the header that holds the token
 - **Answer:** the sender gets `200` when `receive` returns, and `500` when it fails, so the service tries again
 - **Repeats:** a service can send one call twice, so handling it a second time must change nothing
-- **Connectors only:** a call from outside is outside access, so only a connector has `receives`
+- **Connectors only:** a call from outside is outside access, so an app with `receives` is a connector
 - **Address:** the app's page in the editor shows each call's address, for you to copy into the service
 
 ## Events

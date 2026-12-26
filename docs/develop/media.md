@@ -40,7 +40,7 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 
 | In the media record | In each use |
 | :--- | :--- |
-| `contentUrl`, the file | `@id`, which record it uses |
+| `contentUrl`, the file visitors get. The [original](../gateway/media.md#media-providers) is private | `@id`, which record it uses |
 | `width` and `height` in pixels, read from the file on upload | `focalPoint`, only in Media blocks and on the featured image |
 | `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
 | | `caption`, the text shown under the image, when this use has one |
@@ -82,7 +82,7 @@ A video is always a `VideoObject`:
 
 | Field | Holds |
 | :--- | :--- |
-| `contentUrl` | The video file |
+| `contentUrl` | The video file visitors get. The [original](../gateway/media.md#media-providers) is private |
 | `name` | What the video is. Screen readers read it |
 | `description` | A short summary |
 | `embedUrl` | A video on YouTube or Vimeo, instead of `contentUrl`: the address of its player. See [Embeds](#embeds) |

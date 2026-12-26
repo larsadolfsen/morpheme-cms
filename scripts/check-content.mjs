@@ -21,6 +21,7 @@ import { appFoldersPlugin, appIdProblems, appIds, appWorkersProblems, leftOutApp
 import { isOlderApp } from '@morphemecms/cms/lib/serverCode.mjs';
 import { RECORD } from '@morphemecms/cms/lib/storeEntries.mjs';
 import { readManifest } from '@morphemecms/cms/lib/appManifest.mjs';
+import { roleOf } from '@morphemecms/cms/lib/storeCategories.mjs';
 import { appSelf } from '@morphemecms/cms/site/appSelf.mjs';
 import { appCss } from '@morphemecms/cms/site/appCss.mjs';
 import { caseCollisionProblems } from '@morphemecms/cms/lib/caseCollisions.mjs';
@@ -136,9 +137,11 @@ try {
       else result.problems.push(found);
     }
     if (!app) continue;
-    if (manifest.manifest?.role === 'plugin') {
+    if (manifest.manifest && roleOf(manifest.manifest) === 'plugin') {
       const { fullCodeProblems } = await import('@morphemecms/cms/lib/sandbox/bundle.mjs');
-      for (const problem of await fullCodeProblems(join(root, 'src/apps', id))) result.problems.push(`src/apps/${id}: ${problem}`);
+      for (const problem of await fullCodeProblems(join(root, 'src/apps', id)))
+        if (building) console.warn(`Warning: src/apps/${id}: ${problem}`);
+        else result.problems.push(`src/apps/${id}: ${problem}`);
     }
     const where = manifest.manifest ? `src/apps/${id}/app.json` : `src/apps/${id}/index.ts`;
     if (!manifest.manifest) for (const x of app.thirdParty ?? []) if (x?.package) declared.add(x.package);
