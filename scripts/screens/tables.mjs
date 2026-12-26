@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, shots, site } from './support/context.mjs';
-import { barTools, onTestPage, pressInsert, pressMore, pressTool, saveOrClose, leaveBlock, toItem } from './support/shared.mjs';
+import { barTools, onTestPage, ratioOf, pressInsert, pressMore, pressTool, saveOrClose, leaveBlock, toItem } from './support/shared.mjs';
 
 async function checkInlineTable(width, height) {
   const label = `${width}px inline table`;
@@ -140,11 +140,11 @@ async function checkTableAlign(width, height) {
     (await page.evaluate(() => {
       const at = (sel) => getComputedStyle(document.querySelector(sel)).textAlign;
       return {
-        textHead: at('.mo-block-table__grid thead th:nth-child(1)'),
-        textCell: at('.mo-block-table__grid tbody tr:first-child td:nth-child(1)'),
-        numberHead: at('.mo-block-table__grid thead th:nth-child(3)'),
-        numberCell: at('.mo-block-table__grid tbody tr:first-child td:nth-child(3)'),
-        mixedCell: at('.mo-block-table__grid tbody tr:first-child td:nth-child(2)'),
+        textHead: at('.mo-data-table thead th:nth-child(1)'),
+        textCell: at('.mo-data-table tbody tr:first-child td:nth-child(1)'),
+        numberHead: at('.mo-data-table thead th:nth-child(3)'),
+        numberCell: at('.mo-data-table tbody tr:first-child td:nth-child(3)'),
+        mixedCell: at('.mo-data-table tbody tr:first-child td:nth-child(2)'),
       };
     }));
   const start = (v) => v === 'start' || v === 'left';
@@ -257,26 +257,49 @@ async function checkTableRadius(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const got = await page.evaluate(() => {
-    const card = document.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card).mo-block-cards__card');
-    const host = card?.parentElement;
-    if (!host) return null;
+    const probe = document.createElement('div');
+    probe.style.borderRadius = 'var(--mo-sys-shape-corner-extra-small)';
     const box = document.createElement('div');
-    box.className = 'mo-block-table mo-block-table__grid';
-    box.innerHTML = '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>';
-    host.append(box);
+    box.className = 'mo-data-table';
+    box.innerHTML =
+      '<table><thead><tr><th class="mo-data-table__header-cell">A</th></tr></thead><tbody><tr class="mo-data-table__row"><td class="mo-data-table__cell">1</td></tr></tbody></table>';
+    document.querySelector('main').append(probe, box);
     const c = getComputedStyle(box);
     return {
-      card: getComputedStyle(card).borderTopLeftRadius,
+      token: getComputedStyle(probe).borderTopLeftRadius,
       table: c.borderTopLeftRadius,
       overflowX: c.overflowX,
       overflowY: c.overflowY,
     };
   });
-  if (!got) problems.push(`${label}: no card on /blocks/ to compare with`);
-  else {
-    if (got.card !== got.table) problems.push(`${label}: the table's radius is ${got.table}, the card's ${got.card}`);
-    if (got.overflowX === 'visible' || got.overflowY === 'visible')
-      problems.push(`${label}: the table's box does not clip its header to the radius`);
+  if (got.table !== got.token || got.table === '0px')
+    problems.push(`${label}: the table's radius is ${got.table}, the extra small corner is ${got.token}`);
+  if (got.overflowX === 'visible' || got.overflowY === 'visible')
+    problems.push(`${label}: the table's box does not clip its header to the radius`);
+  await page.close();
+}
+
+async function checkTableSectionColors(width, height) {
+  const label = `${width}px table on a section colour`;
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const got = await page.evaluate(`(() => { ${ratioOf}
+      const row = '<tr class="mo-data-table__row"><td class="mo-data-table__cell">1</td></tr>';
+      return ['primary', 'tertiary-container', 'inverse-surface'].flatMap((color) => {
+        const section = document.createElement('div');
+        section.className = 'mo-text-section mo-is-colored mo-is-' + color;
+        section.innerHTML = '<div class="mo-data-table" data-striped="true"><table><thead><tr><th class="mo-data-table__header-cell">A</th></tr></thead><tbody>' + row + row + '</tbody></table></div>';
+        document.querySelector('main').append(section);
+        const [header, cell, stripe] = section.querySelectorAll('th, td');
+        const out = Object.entries({ header, cell, stripe }).map(([part, el]) => ({ color, part, ratio: ratio(getComputedStyle(el).color, section, 1, el) }));
+        section.remove();
+        return out;
+      }); })()`);
+    for (const { color, part, ratio } of got)
+      if (ratio < 4.5) problems.push(`${label} (${scheme}): the ${part} on ${color} has contrast ${ratio.toFixed(2)}:1, below 4.5`);
   }
   await page.close();
 }
@@ -289,4 +312,6 @@ export function register(unit) {
 
   unit('checkTableRadius 375', () => checkTableRadius(375, 740));
   unit('checkTableRadius 1280', () => checkTableRadius(1280, 800));
+
+  unit('checkTableSectionColors 1280', () => checkTableSectionColors(1280, 800));
 }

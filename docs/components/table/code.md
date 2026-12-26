@@ -8,49 +8,48 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-table`, in an outlined card, `mo-card mo-card--outlined` |
+| Class | `mo-data-table` |
+| Element classes | `mo-data-table__header-cell`, `mo-data-table__row`, `mo-data-table__cell` |
 | Variant classes | None |
-| Tokens | None of its own: `--mo-comp-divider-*`, `--mo-comp-list-list-item-*`, and `--mo-comp-list-focus-indicator-color` |
+| Tokens | None of its own: `--mo-comp-divider-*`, `--mo-comp-list-list-item-*`, `--mo-comp-list-focus-indicator-color`, and `--mo-sys-shape-corner-extra-small` for its corners |
 
 ## Markup
 
-The table is a native `table` in an outlined card that scrolls sideways on a narrow screen:
+The table is a native `table` in a `div` with an outline that scrolls sideways on a narrow screen:
 
 ```html
-<div
-  class="mo-card mo-card--outlined mo-block-table mo-block-table__grid"
-  role="region"
-  aria-label="Plans"
-  tabindex="0"
->
+<div class="mo-data-table" role="region" aria-label="Plans" tabindex="0">
   <table>
     <thead>
       <tr>
-        <th scope="col" class="mo-block-table__left">Plan</th>
-        <th scope="col" class="mo-block-table__left">Description</th>
-        <th scope="col" class="mo-block-table__right">Price</th>
-        <th scope="col" class="mo-block-table__left">Unit</th>
+        <th scope="col" class="mo-data-table__header-cell">Plan</th>
+        <th scope="col" class="mo-data-table__header-cell">Description</th>
+        <th scope="col" class="mo-data-table__header-cell mo-data-table__header-cell--numeric">Price</th>
+        <th scope="col" class="mo-data-table__header-cell">Unit</th>
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <th scope="row" class="mo-block-table__left"><a href="/products/basic/">Basic</a></th>
-        <td class="mo-block-table__left">One site and a free domain.</td>
-        <td class="mo-block-table__right">€9</td>
-        <td class="mo-block-table__left">per month</td>
+      <tr class="mo-data-table__row">
+        <th scope="row" class="mo-data-table__cell"><a href="/products/basic/">Basic</a></th>
+        <td class="mo-data-table__cell">One site and a free domain.</td>
+        <td class="mo-data-table__cell mo-data-table__cell--numeric">€9</td>
+        <td class="mo-data-table__cell">per month</td>
       </tr>
-      <tr>
-        <th scope="row" class="mo-block-table__left"><a href="/products/pro/">Pro</a></th>
-        <td class="mo-block-table__left">Everything in Basic, plus a custom domain.</td>
-        <td class="mo-block-table__right">€19</td>
-        <td class="mo-block-table__left">per month</td>
+      <tr class="mo-data-table__row">
+        <th scope="row" class="mo-data-table__cell"><a href="/products/pro/">Pro</a></th>
+        <td class="mo-data-table__cell">Everything in Basic, plus a custom domain.</td>
+        <td class="mo-data-table__cell mo-data-table__cell--numeric">€19</td>
+        <td class="mo-data-table__cell">per month</td>
       </tr>
     </tbody>
   </table>
 </div>
 ```
 
-A cell's class is its column's alignment: `left`, `center`, or `right`.
+A cell starts at the leading edge of its column. A modifier on each header cell and cell of a column changes that:
+
+- **Numbers:** `mo-data-table__header-cell--numeric` and `mo-data-table__cell--numeric` align the column to the trailing edge
+- **Centered:** `mo-data-table__header-cell--center` and `mo-data-table__cell--center` center the column
 
 ## Tokens
 
@@ -111,18 +110,18 @@ A new block can reuse the data table's classes, so every theme styles it. A pric
 3. Render the entries with the data table's classes, and a class of the block's own for anything extra:
 
 ```html
-<div class="mo-card mo-card--outlined mo-block-table mo-block-table__grid mo-block-price-list" role="region" aria-label="Prices" tabindex="0">
+<div class="mo-data-table mo-block-price-list" role="region" aria-label="Prices" tabindex="0">
   <table>
     <thead>
       <tr>
-        <th scope="col" class="mo-block-table__left">Name</th>
-        <th scope="col" class="mo-block-table__right">Price</th>
+        <th scope="col" class="mo-data-table__header-cell">Name</th>
+        <th scope="col" class="mo-data-table__header-cell mo-data-table__header-cell--numeric">Price</th>
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <th scope="row" class="mo-block-table__left">Basic</th>
-        <td class="mo-block-table__right">€9 per month</td>
+      <tr class="mo-data-table__row">
+        <th scope="row" class="mo-data-table__cell">Basic</th>
+        <td class="mo-data-table__cell mo-data-table__cell--numeric">€9 per month</td>
       </tr>
     </tbody>
   </table>

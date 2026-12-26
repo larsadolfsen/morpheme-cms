@@ -1,26 +1,24 @@
-import type { TableView } from '@morphemecms/cms/src/standard/table/view';
+import { cellClass, type TableView } from '@morphemecms/cms/src/standard/table/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
-import Card from '@theme/ui/Card';
 
 export default function Table({ view, headingId }: { view: TableView; headingId?: string }) {
   const [first, ...rest] = view.rows;
   const body = view.header ? rest : view.rows;
   return (
-    <Card
-      kind="outlined"
-      className={useInText('mo-block-table', 'mo-block-table__grid')}
+    <div
+      className={useInText('mo-data-table')}
       role="region"
       aria-labelledby={headingId}
       aria-label={view.label}
       tabIndex={0}
-      data-striped={view.striped ? 'true' : undefined}
+      data-striped={view.striped || undefined}
     >
       <table>
         {view.header && (
           <thead>
             <tr>
               {first.map((c, i) => (
-                <th key={i} scope="col" className={`mo-block-table__${view.align[i]}`}>
+                <th key={i} scope="col" className={cellClass('header-cell', view.align[i])}>
                   {c}
                 </th>
               ))}
@@ -29,9 +27,9 @@ export default function Table({ view, headingId }: { view: TableView; headingId?
         )}
         <tbody>
           {body.map((r, i) => (
-            <tr key={i}>
+            <tr key={i} className="mo-data-table__row">
               {r.map((c, j) => (
-                <td key={j} className={`mo-block-table__${view.align[j]}`}>
+                <td key={j} className={cellClass('cell', view.align[j])}>
                   {c}
                 </td>
               ))}
@@ -39,6 +37,6 @@ export default function Table({ view, headingId }: { view: TableView; headingId?
           ))}
         </tbody>
       </table>
-    </Card>
+    </div>
   );
 }

@@ -135,6 +135,11 @@ export const customComponents = [
     reason:
       'The root of the Search component, round its bar and its view (Search `kind` sets the contained or divided style); M3 has the two parts, search-bar and search-view, not their wrapper.',
   },
+  {
+    class: 'mo-data-table',
+    reason:
+      "The Table and Cookie list blocks (docs/components/table); Material 3 has no data table, so its parts are named as in Google's web code (mdc-data-table).",
+  },
   { class: 'mo-drawer', reason: 'The site header drawer; its M3 name is navigation-drawer, kept until the layout batch.' },
   { class: 'mo-dropdown-menu', reason: 'The script-driven dropdown of the site; M3 name menu, kept until the menu batch.' },
   { class: 'mo-elevated-*', reason: 'Elevation utility classes.' },

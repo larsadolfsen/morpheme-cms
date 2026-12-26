@@ -20,33 +20,28 @@ A block or part built on the data table keeps these guarantees when it follows t
 4. Give the scroll box a visible focus indicator, and a way to reach every column on a narrow screen
 
 ```html
-<div
-  class="mo-card mo-card--outlined mo-block-table mo-block-table__grid"
-  role="region"
-  aria-label="Plans"
-  tabindex="0"
->
+<div class="mo-data-table" role="region" aria-label="Plans" tabindex="0">
   <table>
     <thead>
       <tr>
-        <th scope="col" class="mo-block-table__left">Plan</th>
-        <th scope="col" class="mo-block-table__left">Description</th>
-        <th scope="col" class="mo-block-table__right">Price</th>
-        <th scope="col" class="mo-block-table__left">Unit</th>
+        <th scope="col" class="mo-data-table__header-cell">Plan</th>
+        <th scope="col" class="mo-data-table__header-cell">Description</th>
+        <th scope="col" class="mo-data-table__header-cell mo-data-table__header-cell--numeric">Price</th>
+        <th scope="col" class="mo-data-table__header-cell">Unit</th>
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <th scope="row" class="mo-block-table__left"><a href="/products/basic/">Basic</a></th>
-        <td class="mo-block-table__left">One site and a free domain.</td>
-        <td class="mo-block-table__right">€9</td>
-        <td class="mo-block-table__left">per month</td>
+      <tr class="mo-data-table__row">
+        <th scope="row" class="mo-data-table__cell"><a href="/products/basic/">Basic</a></th>
+        <td class="mo-data-table__cell">One site and a free domain.</td>
+        <td class="mo-data-table__cell mo-data-table__cell--numeric">€9</td>
+        <td class="mo-data-table__cell">per month</td>
       </tr>
-      <tr>
-        <th scope="row" class="mo-block-table__left"><a href="/products/pro/">Pro</a></th>
-        <td class="mo-block-table__left">Everything in Basic, plus a custom domain.</td>
-        <td class="mo-block-table__right">€19</td>
-        <td class="mo-block-table__left">per month</td>
+      <tr class="mo-data-table__row">
+        <th scope="row" class="mo-data-table__cell"><a href="/products/pro/">Pro</a></th>
+        <td class="mo-data-table__cell">Everything in Basic, plus a custom domain.</td>
+        <td class="mo-data-table__cell mo-data-table__cell--numeric">€19</td>
+        <td class="mo-data-table__cell">per month</td>
       </tr>
     </tbody>
   </table>
