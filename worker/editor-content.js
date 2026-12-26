@@ -494,6 +494,9 @@ export async function saveFailure(env, app, failure) {
 }
 
 /** @param {Record<string, any>} env */
+export const siteFailures = (env) => (databaseOf(env) ? openedOn(env).failures : null);
+
+/** @param {Record<string, any>} env */
 export async function deleteOldFailures(env) {
   if (databaseOf(env)) await openedOn(env).failures.deleteOld();
 }

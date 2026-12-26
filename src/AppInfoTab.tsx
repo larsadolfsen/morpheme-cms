@@ -7,6 +7,7 @@ import { connectionsOf } from './editor/data/store/sectionChoice.mjs';
 import { permissionRows } from './editor/data/store/permissionRows';
 import type { AppCookie, AppNeeds } from './store';
 import { DeveloperRow } from './AppList';
+import AppFailures from './AppFailures';
 import AppPlaces from './AppPlaces';
 import AppProblems from './AppProblems';
 import type { IconComponent as Icon, IconRef } from './icon';
@@ -103,6 +104,7 @@ export default function AppInfoTab({
       )}
       {children}
       {id && <AppProblems id={id} />}
+      {id && <AppFailures id={id} />}
       {needs && (
         <Group title={t.apps.needs}>
           {needed.length || needs.places ? needed : row('check_circle', t.apps.needsNothing)}
