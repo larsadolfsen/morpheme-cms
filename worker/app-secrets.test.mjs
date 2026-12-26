@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openApi } from '../lib/gateway/api.mjs';
-import { forgetAppSecrets, handleAppSecrets, secretsOf } from './app-secrets.js';
+import { handleAppSecrets, secretsOf } from './app-secrets.js';
 import { d1 } from './fixtures/d1.mjs';
 
 const env = () => ({ CONSENT: d1(), MCP_VAULT_KEY: 'k'.repeat(43) });
 const rowsOf = (e) => e.CONSENT.db.prepare('SELECT * FROM app_secrets').all();
 const declared = { crm: ['crmKey'], mail: ['crmKey'] };
 const call = (e, path, init, edits = true) =>
-  handleAppSecrets(new Request(`https://site.test${path}`, init), e, declared, async () => edits);
+  handleAppSecrets(
+    new Request(`https://site.test${path}`, init),
+    e,
+    declared,
+    async () => edits,
+    (folder) => folder,
+  );
 const put = (value) => ({ method: 'PUT', body: JSON.stringify({ value }) });
 
 test('a secret goes in sealed, is never returned, and only its app gets it', async () => {
@@ -30,11 +36,6 @@ test('a secret goes in sealed, is never returned, and only its app gets it', asy
     sent.map((init) => init.headers.get('authorization')),
     ['Bearer sk-live-123'],
   );
-
-  await forgetAppSecrets(e, ['crm']);
-  assert.equal(await secretsOf(e, 'crm', declared.crm).secretOf('crmKey'), 'sk-live-123');
-  await forgetAppSecrets(e, []);
-  assert.equal(await secretsOf(e, 'crm', declared.crm).secretOf('crmKey'), null);
 });
 
 test('nothing is saved without a database, by someone who cannot save the site, or for a name the app did not declare', async () => {

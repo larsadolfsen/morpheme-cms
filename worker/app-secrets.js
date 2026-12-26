@@ -26,26 +26,28 @@ async function secretOf(env, app, name) {
   return found ? open(env.MCP_VAULT_KEY, found.secret) : null;
 }
 
-/** @param {Record<string, any>} env @param {string} app @param {string[] | undefined} names @param {{ auth: string } | undefined} mcp */
+/** @param {Record<string, any>} env @param {string} app @param {string[] | undefined} names @param {{ auth: string, server: string } | undefined} mcp */
 export const secretsOf = (env, app, names = [], mcp) => ({
   secrets: names,
-  secretOf: (name) => (isMcpToken(name, mcp) ? tokenOf(env, app) : secretOf(env, app, name)),
+  secretOf: (name) => (isMcpToken(name, mcp) ? tokenOf(env, app, mcp?.server) : secretOf(env, app, name)),
 });
 
-/** @param {Record<string, any>} env @param {string[]} installed */
-export async function forgetAppSecrets(env, installed) {
-  if (!env.CONSENT) return;
+/** @param {Record<string, any>} env @returns {Promise<string[]>} */
+export async function appsWithSecrets(env) {
   await tables(env.CONSENT);
   const { results } = await env.CONSENT.prepare('SELECT DISTINCT app FROM app_secrets').all();
-  for (const { app } of results)
-    if (!installed.includes(app)) await env.CONSENT.prepare('DELETE FROM app_secrets WHERE app = ?').bind(app).run();
+  return results.map((row) => row.app);
 }
 
+/** @param {Record<string, any>} env @param {string} app */
+export const forgetAppSecrets = (env, app) => env.CONSENT.prepare('DELETE FROM app_secrets WHERE app = ?').bind(app).run();
+
 /** @param {Request} request @param {Record<string, any>} env @param {Record<string, string[]>} secrets
- * @param {(request: Request) => Promise<boolean>} mayEdit */
-export async function handleAppSecrets(request, env, secrets, mayEdit) {
-  const [, app, name] = SECRET_ROUTE.exec(new URL(request.url).pathname) ?? [];
-  if (!secrets[app]?.includes(name)) return json({ error: 'not found' }, 404);
+ * @param {(request: Request) => Promise<boolean>} mayEdit @param {(folder: string) => string} idOf */
+export async function handleAppSecrets(request, env, secrets, mayEdit, idOf) {
+  const [, folder, name] = SECRET_ROUTE.exec(new URL(request.url).pathname) ?? [];
+  if (!secrets[folder]?.includes(name)) return json({ error: 'not found' }, 404);
+  const app = idOf(folder);
   if (!(await mayEdit(request))) return json({ error: 'forbidden' }, 403);
   if (!env.CONSENT) return json({ error: 'no database' }, 503);
   await tables(env.CONSENT);

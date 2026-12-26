@@ -29,13 +29,13 @@ async function keyOf(env, app, provider) {
   return typeof value === 'string' && value ? value : null;
 }
 
-export async function forgetProviderKeys(env, declared) {
-  if (!env.CONSENT) return;
+export async function appsWithProviderKeys(env) {
   await tables(env.CONSENT);
   const { results } = await env.CONSENT.prepare('SELECT DISTINCT app FROM media_provider_keys').all();
-  for (const { app } of results)
-    if (!declared[app]) await env.CONSENT.prepare('DELETE FROM media_provider_keys WHERE app = ?').bind(app).run();
+  return results.map((row) => row.app);
 }
+
+export const forgetProviderKeys = (env, app) => env.CONSENT.prepare('DELETE FROM media_provider_keys WHERE app = ?').bind(app).run();
 
 async function bytesOf(res, max) {
   if (Number(res.headers.get('content-length')) > max) throw new Error('too big');
@@ -58,7 +58,7 @@ async function bytesOf(res, max) {
 
 const fetched = (ask, url, headers) => ask(url, { headers, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
 
-/** @param {Request} request @param {any} env @param {{ media: Record<string, { providers: any[], hosts: string[] }>, access: (r: Request) => Promise<any>, site?: string, ask?: typeof fetch }} deps */
+/** @param {Request} request @param {any} env @param {{ media: Record<string, { providers: any[], hosts: string[] }>, access: (r: Request) => Promise<any>, idOf: (folder: string) => string, site?: string, ask?: typeof fetch }} deps */
 export async function handleMediaProviders(request, env, deps) {
   const ask = deps.ask ?? fetch;
   const url = new URL(request.url);
@@ -78,15 +78,16 @@ export async function handleMediaProviders(request, env, deps) {
             label: p.label,
             icon: p.icon,
             needsKey: p.key === true,
-            connected: p.key === true ? (await keyOf(env, app, p.id)) !== null : true,
+            connected: p.key === true ? (await keyOf(env, deps.idOf(app), p.id)) !== null : true,
           });
       return json(list);
     }
-    const [app, id, action] = rest;
-    const declared = deps.media[app];
+    const [folder, id, action] = rest;
+    const declared = deps.media[folder];
     const decl = declared?.providers.find((p) => p.id === id);
     if (!decl || rest.length !== 3) return json({ error: 'not found' }, 404);
     const hosts = declared.hosts;
+    const app = deps.idOf(folder);
 
     if (action === 'key') {
       if (!may.push) return json({ error: 'forbidden' }, 403);

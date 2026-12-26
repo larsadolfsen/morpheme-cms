@@ -1,0 +1,6 @@
+{
+  "id": "app-permissions-shown",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app's information now says in plain words what it may read and save, before and after you install it"
+}
