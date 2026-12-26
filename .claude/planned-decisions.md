@@ -87,7 +87,7 @@ Venus theme decisions are left out except one: the theme isn't maintained for no
 - 2026-12-23: "User may hide a block on any screen size. It's not up to you to decide when to hide it."
   Never design automatic showing or hiding by breakpoint. The app bar docs say it for the header only.
 - 2026-12-19: "Yes let's do it, but then we also need to add the col span"
-  Block docs with live examples at several column widths. No demo page uses `columnSpan`, and only Cards implements it.
+  Block docs with live examples at several column widths. The demo's Lists page uses `columnSpan`; Cards, List, and Expandable list implement it.
 - 2026-12-22 (from the notes, Lars's words not found): Static | Dynamic is a connected button group at the top of the settings of every block that shows shared data.
   Built on Cards only; the editor skill still says "a switch".
 - 2026-12-18 (from the notes, words not found): dividers are the editor's choice, never automatic or built into a component. (not checked)

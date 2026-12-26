@@ -41,7 +41,7 @@ test("the state layers and the focus ring are the List's own tokens, the corner 
 });
 
 test('the FAQ is drawn on the part, with no accordion rules of its own left', () => {
-  assert.match(accordion, /<List\s+expand\s+className=\{segmented \? 'mo-block-accordion mo-is-segmented' : 'mo-block-accordion'\}[^>]*>/);
+  assert.match(accordion, /<List\s+expand\s+className=\{\['mo-block-accordion',[^\]]*segmented && 'mo-is-segmented'\]/);
   assert.match(accordion, /<ListItem[\s\S]*?\bexpand\b/);
   assert.doesNotMatch(accordion.replace(/^\/\/.*$/gm, ''), /<details|<summary/);
   for (const old of [

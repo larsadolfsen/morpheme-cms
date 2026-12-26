@@ -84,8 +84,6 @@
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) a:hover",
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) svg",
     "theme/styles/blocks/prose.css: .mo-prose :is( .mo-block-cards__card-video, .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot), .mo-block-carousel__item-media ) iframe",
-    "theme/styles/blocks/text-section.css: .mo-list.mo-block-accordion:not([data-columns='one'])",
-    "theme/styles/blocks/text-section.css: .mo-list.mo-block-list:not([data-columns='one'])",
     "theme/styles/cards.css: .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img",
     "theme/styles/cards.css: .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img",
     "theme/styles/cards.css: .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)",

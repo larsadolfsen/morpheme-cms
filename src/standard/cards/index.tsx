@@ -6,6 +6,7 @@ import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
+import { cardColumnSpan } from '@theme/ui/Card';
 import { columnSpanField } from '../columnSpan';
 import { dynamicFields, whenStatic } from '../dynamicFields';
 import { example } from './shared';
@@ -55,7 +56,7 @@ export default defineBlock({
       ],
     },
     containerColorField,
-    columnSpanField(),
+    columnSpanField(cardColumnSpan),
     {
       name: 'media',
       label: t.blocks.cards.media,

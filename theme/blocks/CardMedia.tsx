@@ -11,8 +11,6 @@ export const cutStyle = ([x, y, w]: number[]) => ({
   transform: `translate(${-Math.round(x * 10) / 10}%, ${-Math.round(y * 10) / 10}%)`,
 });
 
-export const columnSpanStyle = (span?: number) => (span ? { gridColumn: `span min(${span}, var(--mo-comp-grid-columns, 4))` } : undefined);
-
 export const sizes = `(min-width: ${BREAKPOINTS.medium}px) 352px, 100vw`;
 
 export function CardMedia({ card }: { card: LinkCard }) {

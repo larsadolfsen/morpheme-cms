@@ -32,6 +32,7 @@ A block that covers fewer columns than its pane counts the fewer, like a block o
 | 2 | 2 per row | 4 per row | 6 per row |
 
 - **Default:** without `columnSpan`, the component's default applies. A card is 4 columns wide, and a list row is the full width. Each component page gives its default
+- **Set by the component:** a component sets its default width, if it has one, and a block that shows it can change it. A button has none, because its width follows its content
 - **Never wider than the grid:** in a pane of 4 columns, an entry 6 columns wide fills the 4 columns
 - **Vertical list:** one entry per row, at full width
 - **Not used:** a carousel, a data table, steps, and a button group ignore `columnSpan`. A carousel scrolls its entries in one row, a button group sizes its buttons to their labels, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back. Steps will use it after a redesign

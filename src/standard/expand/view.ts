@@ -8,7 +8,7 @@ export { cutAt, maxRowsOf } from '../rows/maxRows.mjs';
 import type { ViewOf } from '../view';
 import { editorRows } from '../rows/view';
 import { withRows } from '../rows/rows.mjs';
-import { columnsOf, type ColumnsView } from '../columns';
+import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import { leadingOf, listSettings, type ListRow, type ListRowProps, type ListView } from '../list/view';
 import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
@@ -31,7 +31,7 @@ export type PageRowView = { label: string; text: string; href: string; link: str
 
 export type AccordionRow = FoldRow | { label: string; page: PageRowView };
 
-export type ExpandView = ColumnsView &
+export type ExpandView = ColumnSpanView &
   Pick<ListView, 'design' | 'max' | 'button' | 'showMore'> & {
     group?: string;
     several: boolean;
@@ -66,7 +66,7 @@ export const expandOf = (
 ): ExpandView => {
   const items = ((props.items ?? []) as ListRowProps[]).map((r) => ({ ...r, leading: props.leading })) as ListRow[];
   return {
-    ...columnsOf(props),
+    ...columnSpanOf(props),
     ...listSettings(props),
     several: props.only === false,
     items,

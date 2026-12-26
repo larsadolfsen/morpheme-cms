@@ -11,6 +11,9 @@ export type ListKind = 'standard' | 'segmented';
 export type ListDividers = 'full-width' | 'inset' | 'middle-inset' | 'none';
 export type ListItemLines = 1 | 2 | 3;
 
+export const listItemColumnSpan = 'full';
+export const expandableListItemColumnSpan = 'full';
+
 export const listClass = 'mo-list';
 
 export const standardListClass = 'mo-list mo-is-not-prose';
@@ -331,7 +334,7 @@ export function ListItem({
     const { className: detailsClass, ...detailsRest } = expandProps ?? {};
     const open = !!expandOpen;
     return (
-      <li role={presentation ? 'presentation' : undefined}>
+      <li role={presentation ? 'presentation' : undefined} {...li}>
         <div
           {...(open ? { open: true } : {})}
           className={['mo-list__item-expand', detailsClass].filter(Boolean).join(' ')}
@@ -364,7 +367,7 @@ export function ListItem({
   if (expand) {
     const { className: detailsClass, ...detailsRest } = expandProps ?? {};
     return (
-      <li role={presentation ? 'presentation' : undefined}>
+      <li role={presentation ? 'presentation' : undefined} {...li}>
         <details
           name={expandName}
           open={expandOpen}
