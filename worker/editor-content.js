@@ -441,6 +441,9 @@ export const appTasks =
       ? openedOn(env).tasks[operation](app, ...args)
       : { ok: false, error: { code: 'failed', message: 'Tasks need the site to have a database.' } };
 
+/** The tasks of the site; nothing when it has no database. @param {Record<string, any>} env */
+export const siteTasks = (env) => (databaseOf(env) ? openedOn(env).tasks : null);
+
 /** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] @param {{ stops?: boolean }} [options] */
 export async function runTasks(env, owner, start, schedules, options) {
   if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules, options);

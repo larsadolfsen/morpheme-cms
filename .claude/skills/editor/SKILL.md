@@ -146,7 +146,7 @@ Each content type's **Layouts** lists its [layouts](../../../docs/data/pages-and
 
 ## Make it yours
 
-- **Start screen:** has widgets, and each person places, orders and sets up their own
+- **Start screen:** has widgets, and each person places, orders and sets up their own. When a task has failed for 24 hours, a card above everyone's widgets names it. It goes away when the task works again, or when someone closes it, which hides it for everyone who can see it
 - **Theme:** the editor uses the site's theme, and each person can choose another theme for the editor, for themselves only
 - **Apps:** add pages, widgets and settings to the editor. See [Apps](../../../docs/apps/overview.md)
 
