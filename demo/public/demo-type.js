@@ -25,8 +25,8 @@
       if (!item || !out) continue;
       const style = getComputedStyle(item);
       const tracking = style.letterSpacing === 'normal' ? '0 px' : px(style.letterSpacing);
-      const check = item.querySelector('input[type="checkbox"]');
-      const marker = check ? getComputedStyle(check).backgroundColor : getComputedStyle(item, '::marker').color;
+      const check = item.querySelector('svg');
+      const marker = check ? getComputedStyle(check).color : getComputedStyle(item, '::marker').color;
       out.textContent = `Size ${px(style.fontSize)} · line height ${px(style.lineHeight)} · tracking ${tracking} · weight ${style.fontWeight} · indent ${px(getComputedStyle(list).paddingInlineStart)} · item space ${px(style.marginTop)} · ${check ? 'check' : 'marker'} color ${marker}`;
     }
   };
@@ -34,6 +34,10 @@
   writeLists();
   // A change of width can change a style (a theme may set a size for a wide screen), and the fonts change a sample's box, not its numbers.
   addEventListener('resize', () => {
+    write();
+    writeLists();
+  });
+  addEventListener('load', () => {
     write();
     writeLists();
   });

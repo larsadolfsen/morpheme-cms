@@ -79,10 +79,10 @@ async function checkTypePage(width, height) {
       const item = list?.querySelector('li');
       if (!item) return { name: spec.dataset.typeListSpec, missing: true };
       const own = getComputedStyle(item);
-      const check = item.querySelector('input[type="checkbox"]');
+      const check = item.querySelector('svg');
       const tracking = own.letterSpacing === 'normal' ? '0 px' : px(own.letterSpacing);
-      const marker = check ? getComputedStyle(check).backgroundColor : getComputedStyle(item, '::marker').color;
-      const checks = [...list.querySelectorAll('input[type="checkbox"]')].map((c) => getComputedStyle(c).backgroundColor);
+      const marker = check ? getComputedStyle(check).color : getComputedStyle(item, '::marker').color;
+      const checks = [...list.querySelectorAll('li svg')].map((c) => getComputedStyle(c).color);
       return {
         name: spec.dataset.typeListSpec,
         tag: list.tagName,
