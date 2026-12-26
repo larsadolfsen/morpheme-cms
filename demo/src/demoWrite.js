@@ -59,8 +59,8 @@ export function demoWrite({ handleContent, now = Date.now }) {
     if (!pathname.startsWith('/api/content/') || !(await signedIn(request, secret, now()))) return null;
     if (request.headers.get('sec-fetch-site') && request.headers.get('sec-fetch-site') !== 'same-origin')
       return new Response(null, { status: 403 });
-    if (request.method === 'POST' && !request.headers.get('content-type')?.startsWith('application/json'))
-      return new Response(null, { status: 415 });
+    const takes = pathname === '/api/content/upload' ? 'multipart/form-data' : 'application/json';
+    if (request.method === 'POST' && !request.headers.get('content-type')?.startsWith(takes)) return new Response(null, { status: 415 });
     return handleContent(request, env, ctx, { mayEdit: async () => ({ push: true }), writer: WRITER });
   };
 }

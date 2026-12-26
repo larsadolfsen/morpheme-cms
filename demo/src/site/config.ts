@@ -13,7 +13,7 @@ export const config = defineSite({
   domain: 'morpheme.example',
   siteDescription:
     'Morpheme is the website editor for people who would rather run their business than their website. Edit any page from your phone, and every change is saved and checked.',
-  storage: { content: 'd1', fallback: 'github' },
+  storage: { content: 'd1', fallback: 'github', media: 'r2' },
   deploy: { provider: 'cloudflare', pages: 'cached' },
   repo: { owner: 'morpheme', name: 'demo', branch: 'main' },
   booking: { path: '/get-started/', thanks: [] },
