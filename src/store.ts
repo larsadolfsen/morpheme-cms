@@ -43,8 +43,8 @@ export function needsOf(
   widgets = false,
   manifest: AppManifest | null = null,
 ): AppNeeds {
-  const declared = declaredHosts(manifest);
   const hosts = (kinds: string[]) => [...new Set(kinds.flatMap((k) => csp[k] ?? []).map((a) => a.replace(/^https:\/\//, '')))].sort();
+  const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
     loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
