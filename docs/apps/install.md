@@ -10,7 +10,7 @@ A new site's `src/data/apps.json`, which lists its four preinstalled apps:
 
 ## Where apps come from
 
-- **The Appstore or your own code:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
+- **The Appstore or your own code:** you install an app from the store, or write it in the site's own `src/apps/<app>/` folder
 - **Preinstalled:** every new site has the [Blog](preinstalled/blog.md), [Redirects](preinstalled/redirects.md), [Link checker](preinstalled/link-checker.md), and [Cookie banner](preinstalled/cookie-banner.md) apps. You can replace or remove each of them, like every app. What they build on is [core](overview.md#core-and-apps)
 - **Any site:** an app works on a new, empty site made from the starter. It never depends on one site's content
 
@@ -18,7 +18,7 @@ A new site's `src/data/apps.json`, which lists its four preinstalled apps:
 
 `src/data/apps.json` lists the installed apps by folder, and the ones that are turned off. A site that also has Events, turned off, adds `"events"` to `installed`, and `"off": ["events"]`.
 
-Each app also has an install record in the database, with its id.
+Each app also has an install record in the database. Its `@id` is the [app's ID](overview.md#the-apps-id).
 
 ## Install
 
