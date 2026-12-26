@@ -41,13 +41,13 @@ What visitors get changes only through the deploy contract, a fixed set of opera
 
 - **When:** a publish, an unpublish, an archive, a restore, a delete, or a restored backup changes what's live. The gateway then calls `update` with every `@id` it changed, also of a document that's no longer public
 - **The host's app decides:** it chooses what to build and how. Nothing else in the CMS builds or clears pages
-- **`live`:** the change is live. How soon visitors see it depends on the provider, the app or service behind the contract
+- **`live`:** the change is live. How soon visitors see it depends on the provider, the service behind the contract
 - **`building`:** the change shows when the host's build is done, like after a commit by the GitHub provider
 
 ### Hosts
 
 - **Choose one:** `deploy` in the site's `src/site/config.ts` names the host and its settings, next to the storage services
-- **Use another:** install the apps that fill in the storage and deploy contracts for it, and nothing else
+- **Use another:** choose a [database and a file storage](storage.md) that work there, and install the app that fills in the deploy contract for it, and nothing else
 - **Only the host's app knows the host:** the CMS's own server side calls the gateway, and the app knows how that host builds and publishes
 
 ### Cached or HTML
