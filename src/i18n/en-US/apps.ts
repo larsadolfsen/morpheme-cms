@@ -100,6 +100,7 @@ export const apps = {
   deleteKeys: 'Delete keys',
   deleteKeysTitle: (app: string) => `Delete the keys for ${app}?`,
   deleteKeysText: 'The saved keys and sign-ins are deleted for good. If you install the app again, you enter them again.',
+  keysUnknown: 'Couldn’t check whether the app has saved keys. Reload the page to try again.',
   keysDeleted: (app: string) => `The keys for ${app} are deleted`,
   deleteKeysFailed: 'The keys weren’t deleted. Try again.',
   deleteKeysInstalled:

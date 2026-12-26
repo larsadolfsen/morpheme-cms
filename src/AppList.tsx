@@ -163,7 +163,9 @@ export function kindsOf(app: SiteApp) {
   });
 }
 
-const installedNow = async (env: Env, id: string) => installedApps(await env.load([config.apps.installed])).includes(id);
+const isInstalled = (files: { path: string; text: string }[], id: string) =>
+  installedApps(files).some((folder) => folder === id || apps.find((a) => a.id === folder)?.identifier === id);
+const installedNow = async (env: Env, id: string) => isInstalled(await env.load([config.apps.installed]), id);
 
 const awayStatus = (keys: boolean, data: RepoFile | undefined) => (keys || data ? t.apps.archived : t.apps.notInstalled);
 
@@ -789,11 +791,12 @@ type AwayProps = {
   keys: ReturnType<typeof useAppKeys>;
   data: RepoFile | undefined;
   disabled: boolean;
-  children: ReactNode;
+  install?: (disabled: boolean) => ReactNode;
 };
 
-function AwayActions({ id, env, label, written, keys, data, disabled, children }: AwayProps) {
+function AwayActions({ id, env, label, written, keys, data, disabled, install }: AwayProps) {
   const [deleting, setDeleting] = useState(false);
+  const off = disabled || deleting || keys.busy;
 
   async function deleteData({ path, oid }: RepoFile) {
     const sure = await choose({
@@ -820,16 +823,16 @@ function AwayActions({ id, env, label, written, keys, data, disabled, children }
   return (
     <div className="mo-editor-form-actions">
       {keys.saved && (
-        <Button kind="text" disabled={disabled} busy={keys.busy} onClick={keys.remove}>
+        <Button kind="text" disabled={off} busy={keys.busy} onClick={keys.remove}>
           {t.apps.deleteKeys}
         </Button>
       )}
       {data && (
-        <Button kind="text" disabled={disabled} busy={deleting} onClick={() => deleteData(data)}>
+        <Button kind="text" disabled={off} busy={deleting} onClick={() => deleteData(data)}>
           {t.apps.deleteData}
         </Button>
       )}
-      {children}
+      {install?.(off)}
     </div>
   );
 }
@@ -841,8 +844,9 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
   const hosts = useStoreHosts(env, app);
-  const keys = useAppKeys(pending ? undefined : id, app?.label ?? id, () => installedNow(env, id));
-  const data = savedSettings(id, files);
+  const here = isInstalled(files, id);
+  const keys = useAppKeys(here ? undefined : id, app?.label ?? id, () => installedNow(env, id));
+  const data = here ? undefined : savedSettings(id, files);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
   const kinds = app?.adds.kinds ?? [];
@@ -904,13 +908,22 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           <SupportingText className="mo-editor-app-list-pending">{t.apps.pendingHint}</SupportingText>
         </div>
       ) : (
-        <AwayActions id={id} env={env} label={app?.label ?? id} written={app?.written ?? id} keys={keys} data={data} disabled={saving}>
-          {app && (
-            <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
-              {t.apps.install}
-            </Button>
-          )}
-        </AwayActions>
+        <AwayActions
+          id={id}
+          env={env}
+          label={app?.label ?? id}
+          written={app?.written ?? id}
+          keys={keys}
+          data={data}
+          disabled={saving}
+          install={(off) =>
+            app && (
+              <Button disabled={off || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+                {t.apps.install}
+              </Button>
+            )
+          }
+        />
       )}
     </Screen>
   );
@@ -1091,11 +1104,20 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         </AppInfoTab>
       )}
       {!on && (
-        <AwayActions id={app.id} env={env} label={app.label} written={asWritten(app).label} keys={keys} data={data} disabled={saving}>
-          <Button disabled={saving} busy={toggling === 'install' || store.busy(app.id, 'install')} onClick={() => install(true)}>
-            {t.apps.install}
-          </Button>
-        </AwayActions>
+        <AwayActions
+          id={app.id}
+          env={env}
+          label={app.label}
+          written={asWritten(app).label}
+          keys={keys}
+          data={data}
+          disabled={saving}
+          install={(off) => (
+            <Button disabled={off} busy={toggling === 'install' || store.busy(app.id, 'install')} onClick={() => install(true)}>
+              {t.apps.install}
+            </Button>
+          )}
+        />
       )}
     </div>
   );
