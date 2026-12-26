@@ -1,5 +1,6 @@
 import { cropStyle, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
 import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
+import { imagesRead } from '@morphemecms/cms/lib/requestOnce.mjs';
 import { recordsIn } from '@morphemecms/cms/src/fileRecords.mjs';
 import { libraryAltOf, resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
 import { readImageData } from './imageData.mjs';
@@ -20,8 +21,13 @@ export function altFor(src, use = {}) {
   return { alt, decorative };
 }
 
+const uploaded = (src) => {
+  const record = imagesRead().get(src);
+  return record && { ...record, variants: (record.encoding ?? []).map(({ contentUrl, width }) => ({ src: contentUrl, w: width })) };
+};
+
 export function responsive(src) {
-  const info = load()[src];
+  const info = load()[src] ?? uploaded(src);
   if (!info) return {};
   const srcset = [...info.variants.map((v) => `${v.src} ${v.w}w`), `${src} ${info.width}w`].join(', ');
   return { srcset, width: info.width, height: info.height };
