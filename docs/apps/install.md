@@ -2,15 +2,48 @@
 
 You install an app from the Appstore or write it in your site's code, and you can remove it and bring it back
 
-- **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
-- **The list:** `src/data/apps.json` lists the installed apps by folder and the ones that are turned off, and each has an install record in the database with its id. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
-- **Preinstalled:** every new site has the [Blog](preinstalled/blog.md), [Redirects](preinstalled/redirects.md), [Link checker](preinstalled/link-checker.md), and [Cookie banner](preinstalled/cookie-banner.md) apps. Like every app, each can be replaced or removed. What they build on is [core](overview.md#core-and-apps)
-- **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
-- **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](../data/reading-and-saving.md#saving)
-- **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy contract](../gateway/deploy.md#the-deploy-contract). Then [setup](../data/overview.md#setup) adds the app's settings row and any rows with fixed `@id`s that the app needs
-- **Removing:** archives the app. Its code is left out of the next build and the site deploys again, and its settings, content, and install record stay as archived. Its blocks on pages, copies of its templates, and layouts with items are marked archived and skipped, so no page breaks. Installing the app again, or **Restore**, removes the marks and everything returns in place. After 30 days the archive deletes it for good, as [Archive and delete](../data/archive-and-delete.md) says
-- **Links first:** links to the app's pages must be handled before it's archived. The archive dialog lists every link and every use, and each is a link into the editor on that page with that item selected. The app's page in the editor lists the same, and so does the MCP server
-- **Needed by another app:** an app that another installed app lists in `requires` can't be archived until that app is archived or removed. This is Morpheme's choice, because the other app can't work without it
+A new site's `src/data/apps.json`, which lists its four preinstalled apps:
+
+```json
+{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }
+```
+
+## Where apps come from
+
+- **The Appstore or your own code:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
+- **Preinstalled:** every new site has the [Blog](preinstalled/blog.md), [Redirects](preinstalled/redirects.md), [Link checker](preinstalled/link-checker.md), and [Cookie banner](preinstalled/cookie-banner.md) apps. You can replace or remove each of them, like every app. What they build on is [core](overview.md#core-and-apps)
+- **Any site:** an app works on a new, empty site made from the starter. It never depends on one site's content
+
+## The list of apps
+
+`src/data/apps.json` lists the installed apps by folder, and the ones that are turned off. A site that also has Events, turned off, adds `"events"` to `installed`, and `"off": ["events"]`.
+
+Each app also has an install record in the database, with its id.
+
+## Install
+
+A person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so this happens:
+
+1. The app's folder is added to the site's code
+2. The site is deployed again, through the [deploy contract](../gateway/deploy.md#the-deploy-contract)
+3. [Setup](../data/overview.md#setup) adds the app's settings row, and any rows with fixed `@id`s that the app needs
+
+An installed app saves its content through the gateway's storage contract, like the editor does. See [Saving](../data/reading-and-saving.md#saving).
+
+## Remove
+
+Removing an app archives it, so you can bring it back:
+
+- **Its code:** left out of the next build, and the site deploys again
+- **Its data:** its settings, content, and install record stay, as archived
+- **On your pages:** its blocks, the copies of its templates, and its layouts with items are marked archived and skipped, so no page breaks
+- **Bring it back:** install the app again, or choose **Restore**. The marks are removed, and everything returns in place
+- **After 30 days:** the archive deletes it for good. See [Archive and delete](../data/archive-and-delete.md)
+
+Two things can stop you from archiving an app:
+
+- **Links to its pages:** you must handle them before the app is archived. The archive dialog lists every link and every use. Each one is a link that opens the editor on that page, with that item selected. The app's page in the editor shows the same list, and so does the MCP server
+- **Another app needs it:** an app that another installed app lists in `requires` can't be archived until that other app is archived or removed. This is Morpheme's choice, because the other app can't work without it
 
 ## Read more
 

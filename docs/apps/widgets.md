@@ -2,16 +2,20 @@
 
 Your app adds widgets to the editor's start screen
 
-An app can add widgets to the editor's start screen. Its `editor.ts` lists each one under `widgets`:
+The app's `editor.ts` lists each widget under `widgets`:
 
 | Field | Holds |
 | :--- | :--- |
 | `label`, `hint`, `icon` | What the person sees when they add the widget |
-| `size` | `small` for one cell of the grid, square on a phone and twice as wide from a medium window, or `full` (default) for the whole width |
+| `size` | `small` or `full` (default). A `small` widget takes one cell of the grid, which is square on a phone and twice as wide from a medium window. A `full` widget takes the whole width |
 | `settings` | The fields a person sets when they add the widget, like an app's settings |
 | `component` | Draws the widget's content |
 
-The editor draws the widget's [outlined card](../components/card/outlined.md), so every widget has the same corners, spacing and colors. The component draws only the content: a title, one fact in a large type size, and the one action that comes next as a [button](../components/button/overview.md), not a text link. A widget shows the site's own data. It never shows advertising: no ads, no sponsored content, and no promotion of the app, its publisher, or anyone else. Each person decides which widgets their start screen has, and in which order.
+- **The card is the editor's:** the editor draws the widget's [outlined card](../components/card/outlined.md), so every widget has the same corners, spacing, and colors
+- **The content is yours:** the component draws only a title, one fact in a large type size, and the one action that comes next. The action is a [button](../components/button/overview.md), not a text link
+- **The site's own data:** that's what a widget shows
+- **No advertising:** it never shows ads, sponsored content, or promotion of the app, its publisher, or anyone else
+- **Each person chooses:** they decide which widgets their start screen has, and in which order
 
 ## Read more
 
