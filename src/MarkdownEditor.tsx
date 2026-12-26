@@ -115,11 +115,11 @@ import {
   type IconComponent,
 } from './icon';
 import { editElsewhereIcon, settingsHereIcon } from './editor/data/settings/meaningIcons';
-import eyeIcon from '@material-symbols/svg-400/outlined/visibility.svg?raw';
-import eyeSlashIcon from '@material-symbols/svg-400/outlined/visibility_off.svg?raw';
-import arrowUpIcon from '@material-symbols/svg-400/outlined/arrow_upward.svg?raw';
-import arrowDownIcon from '@material-symbols/svg-400/outlined/arrow_downward.svg?raw';
-import trashIcon from '@material-symbols/svg-400/outlined/delete.svg?raw';
+import eyeIcon from 'virtual:icon/visibility';
+import eyeSlashIcon from 'virtual:icon/visibility_off';
+import arrowUpIcon from 'virtual:icon/arrow_upward';
+import arrowDownIcon from 'virtual:icon/arrow_downward';
+import trashIcon from 'virtual:icon/delete';
 import { TextLargeIcon, TextMediumIcon, TextSmallIcon } from './editor/components/TextSizeIcons';
 import '@milkdown/kit/prose/view/style/prosemirror.css';
 import { safeImageSrc } from '../lib/safe-url.mjs';

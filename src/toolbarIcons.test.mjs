@@ -30,14 +30,10 @@ test('a tool with a menu rests in the same colour as the other tools, not the te
 });
 
 test('every icon of the text toolbar is a Material Symbols file, or one of the text sizes drawn on its grid', () => {
-  const imports = [...editor.matchAll(/^import \w+ from '([^']+\.svg\?raw)';/gm)].map((m) => m[1]);
+  const imports = [...editor.matchAll(/^import \w+ from '([^']+\.svg\?raw|virtual:icon\/[^']+)';/gm)].map((m) => m[1]);
   assert.ok(imports.length >= 5);
   for (const file of imports) {
-    assert.match(
-      file,
-      /^@material-symbols\/svg-400\/outlined\/[a-z0-9_]+\.svg\?raw$|^\.\/icons\/text-(t-(small|medium|large)|h-plain)\.svg\?raw$/,
-      file,
-    );
+    assert.match(file, /^virtual:icon\/[a-z0-9_]+$|^\.\/icons\/text-(t-(small|medium|large)|h-plain)\.svg\?raw$/, file);
   }
   for (const name of ['t-small', 't-medium', 't-large', 'h-plain']) {
     const svg = read(`./editor/components/icons/text-${name}.svg`);
