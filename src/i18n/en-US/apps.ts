@@ -77,6 +77,7 @@ export const apps = {
   widgetNoComponent: (key: string) => `The widget "${key}" has no component.`,
   install: 'Install',
   uninstall: 'Uninstall',
+  actions: 'Actions',
   installing: 'Installing…',
   uninstalling: 'Uninstalling…',
   updating: 'Updating…',

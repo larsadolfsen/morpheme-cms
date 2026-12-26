@@ -12,6 +12,7 @@ export type PaneEntry = {
   beforeClose?: () => boolean | Promise<boolean>;
   opener?: HTMLElement | null;
   keepFocus?: boolean;
+  permanent?: boolean;
   onBlur?: () => void;
   onBack?: () => void;
   backLabel?: string;
@@ -112,7 +113,7 @@ function Pane({
   const controls = useRef<ReturnType<typeof siteStandardSideSheet> | null>(null);
   useEffect(() => {
     const sheet = box.current?.querySelector<HTMLElement>('[data-side-sheet-container]');
-    if (!sheet) return;
+    if (!sheet || latest.current.permanent) return;
     const made = siteStandardSideSheet(sheet, { beforeClose: () => latest.current.beforeClose?.() ?? true });
     controls.current = made;
     closers.set(id, made.close);
@@ -162,7 +163,7 @@ function Pane({
       <SiteSideSheet
         headline={entry.headline}
         headlineId={entry.headlineId}
-        closeLabel={t.common.close}
+        closeLabel={entry.permanent ? undefined : t.common.close}
         hidden={going}
         className="mo-editor-side-sheet"
         onBack={nested ? entry.onBack : undefined}

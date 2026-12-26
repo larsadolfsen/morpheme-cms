@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass } from './ui';
 import type { TabChoice } from './editor/components/TabChoice';
@@ -16,7 +16,7 @@ import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { filterByRole, mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
-import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
+import { AnyIcon, Glyph, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
   appFolder,
@@ -51,6 +51,8 @@ import { sortChoice, useSort } from './editor/data/store/storeSort';
 import { told } from './editor/data/notifications/notificationData';
 import { kindAndName } from './editor/data/save/deploy';
 import AppInfoTab from './AppInfoTab';
+import { usePane } from './PaneHost';
+import { useAtLeast } from './editor/hooks/useAtLeast';
 import AppAdds from './AppAdds';
 import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
@@ -58,6 +60,7 @@ import AppEnabledSwitch from './AppEnabledSwitch';
 import { INFO_KEY } from '../lib/appRoute.mjs';
 import { useAppKeys } from './editor/hooks/useAppKeys';
 import { busyFor } from './editor/data/save/busyAction.mjs';
+import Card from '@theme/ui/Card';
 import { ListItem } from '@theme/ui/List';
 
 export const appHref = (app: SiteApp) => `#apps/${app.id}`;
@@ -705,7 +708,6 @@ const newsOf = (notes: Record<string, string> | undefined, version: string) => n
 
 function AppHead({
   icon,
-  iconSelected,
   label,
   publisher,
   status,
@@ -713,7 +715,6 @@ function AppHead({
   hint,
 }: {
   icon?: IconRef;
-  iconSelected?: boolean;
   label: string;
   publisher: string;
   status: string;
@@ -721,17 +722,14 @@ function AppHead({
   hint: string;
 }) {
   return (
-    <div className="mo-editor-app-list-heading">
-      <ul className={segmentedListClass}>
-        <ListItem
-          leadingIcon={icon}
-          leadingIconSelected={iconSelected}
-          headline={label}
-          supporting={[t.apps.publisher(publisher), status, version && t.apps.version(version)].filter(Boolean).join(' · ')}
-          lines={3}
-        />
-      </ul>
-      <SupportingText medium>{hint}</SupportingText>
+    <div className="mo-grid mo-grid-2">
+      <Card
+        kind="outlined"
+        icon={icon && <Glyph icon={icon} size={24} />}
+        headline={label}
+        subhead={[t.apps.publisher(publisher), status, version && t.apps.version(version)].filter(Boolean).join(' · ')}
+        supporting={hint}
+      />
     </div>
   );
 }
@@ -777,6 +775,14 @@ function useStoreNeeds(env: Env, app: ShownApp | undefined) {
   return { ...read, ready: read?.failed === false, retry: () => setAttempt((n) => n + 1) };
 }
 
+function PageActions({ children }: { children: ReactNode }) {
+  const headlineId = useId();
+  const beside = useAtLeast('large');
+  const actions = <div className="mo-row mo-row-wrap">{children}</div>;
+  const pane = usePane(beside ? { headline: t.apps.actions, headlineId, permanent: true, children: actions } : null);
+  return beside ? pane.portal : actions;
+}
+
 type AwayProps = {
   id: string;
   env: Env;
@@ -814,8 +820,10 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
     }
   }
 
+  const start = install?.(off);
+  if (!keys.saved && !data && !start) return null;
   return (
-    <div className="mo-editor-form-actions">
+    <PageActions>
       {keys.saved && (
         <Button kind="text" disabled={off} busy={keys.busy} onClick={keys.remove}>
           {t.apps.deleteKeys}
@@ -826,8 +834,8 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
           {t.apps.deleteData}
         </Button>
       )}
-      {install?.(off)}
-    </div>
+      {start}
+    </PageActions>
   );
 }
 
@@ -849,7 +857,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   return (
     <Screen title={app?.label ?? (pending ? id : t.apps.find)} wide back={pending ? backToApps : backToStore}>
       {app && (
-        <>
+        <div className="mo-stack">
           <AppHead
             icon={storeIcon(app.icon)}
             label={app.label}
@@ -878,7 +886,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
               </Group>
             ))}
           </AppInfoTab>
-        </>
+        </div>
       )}
       {!app &&
         (catalog === null ? (
@@ -887,7 +895,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           <EmptyNote>{catalog === 'failed' ? t.apps.storeFailed : t.apps.notInStore}</EmptyNote>
         ))}
       {pending ? (
-        <div>
+        <PageActions>
           <Button
             kind="outlined"
             disabled={saving}
@@ -899,8 +907,8 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           >
             {t.apps.uninstall}
           </Button>
-          <SupportingText className="mo-editor-app-list-pending">{t.apps.pendingHint}</SupportingText>
-        </div>
+          <SupportingText>{t.apps.pendingHint}</SupportingText>
+        </PageActions>
       ) : (
         <AwayActions
           id={id}
@@ -1044,38 +1052,21 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   }
 
   return (
-    <div>
+    <div className="mo-stack">
       <AppHead
         icon={<app.icon />}
-        iconSelected={on}
         label={app.label}
         publisher={app.publisher}
         status={on ? (liveStatus(off, !!update) ?? t.apps.installed) : awayStatus(keys.saved, data)}
         version={versionOf(app) || app.version}
         hint={app.hint}
       />
-      {on && update && app.store && (
-        <div className="mo-editor-app-list-actions">
-          <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
-            {t.apps.update(update.version)}
-          </Button>
-        </div>
-      )}
       {on && tab === 'settings' ? (
-        <>
+        <div>
           <AppEnabledSwitch enabled={!off} busy={saving} onEnabled={turn} />
           {fields}
-          <AppSettingsTab
-            app={app}
-            env={env}
-            files={files}
-            busy={saving}
-            enabled={!off}
-            uninstalling={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
-            stuck={stuck}
-            onUninstall={() => install(false)}
-          />
-        </>
+          <AppSettingsTab app={app} env={env} files={files} enabled={!off} />
+        </div>
       ) : (
         <AppInfoTab
           id={app.id}
@@ -1102,7 +1093,24 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           {!on && <AppAdds app={app} env={env} files={files} on={false} />}
         </AppInfoTab>
       )}
-      {!on && (
+      {on ? (
+        <PageActions>
+          {update && app.store && (
+            <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
+              {t.apps.update(update.version)}
+            </Button>
+          )}
+          <Button
+            kind="outlined"
+            disabled={saving || stuck}
+            busy={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
+            onClick={() => install(false)}
+          >
+            {t.apps.uninstall}
+          </Button>
+          <SupportingText>{stuck ? t.apps.stuck : t.apps.uninstallHint}</SupportingText>
+        </PageActions>
+      ) : (
         <AwayActions
           id={app.id}
           env={env}

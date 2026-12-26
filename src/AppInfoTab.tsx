@@ -73,65 +73,57 @@ export default function AppInfoTab({
   return (
     <>
       {images.length > 0 && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.screenshots}</h2>
+        <section className="mo-stack">
+          <h2 className="mo-typescale-label-large">{t.apps.screenshots}</h2>
           <ScreenshotCarousel label={t.apps.screenshots} images={images} />
         </section>
       )}
       {description && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.about}</h2>
+        <section className="mo-stack">
+          <h2 className="mo-typescale-label-large">{t.apps.about}</h2>
           {description.split(/\n\s*\n/).map((p) => (
-            <p key={p} className="mo-editor-app-text">
-              {p}
-            </p>
+            <p key={p}>{p}</p>
           ))}
         </section>
       )}
-      {news.length > 0 && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.news}</h2>
-          {news.map((n) => (
-            <div key={n.version} className="mo-editor-app-text">
-              <h3 className="mo-typescale-title-small">{t.apps.version(n.version)}</h3>
-              {n.text.split(/\n\s*\n/).map((p) => (
-                <p key={p} className="mo-editor-muted">
-                  {p}
-                </p>
-              ))}
-            </div>
-          ))}
-        </section>
-      )}
-      {children}
-      {id && <AppProblems id={id} />}
-      {needs && (
-        <Group title={t.apps.needs}>
-          {needed.length || needs.places ? needed : row('check_circle', t.apps.needsNothing)}
-          {needs.places && <AppPlaces places={needs.places} />}
-        </Group>
-      )}
-      <Group title={t.apps.notifications}>
-        {notifies.length ? notifies.map((n) => row('notifications', n.label)) : row('notifications', t.apps.notifiesNone)}
-      </Group>
-      <Group title={t.apps.cookies}>
-        {consent && row('verified_user', t.apps.cookiesAsk)}
-        {cookies.map((c) =>
-          c.name
-            ? row('cookie', c.name, [category(c), c.purpose, lasts(c)].filter(Boolean).join(' · '))
-            : row('cookie', c.purpose, lasts(c) || undefined),
+      <div>
+        {news.length > 0 && (
+          <Group title={t.apps.news}>
+            {news.map((n) => (
+              <ListItem key={n.version} headline={t.apps.version(n.version)} supporting={n.text} lines={3} />
+            ))}
+          </Group>
         )}
-        {!consent && !cookies.length && row('cookie', t.apps.noCookies)}
-      </Group>
-      {licenses}
-      <DeveloperRow name={publisher} />
-      {uses && uses.length > 0 && (
-        <Group title={t.apps.used}>
-          {uses.map((u) => (
-            <ListItem key={u.href} href={u.href} leadingIcon={<u.icon />} headline={u.title} trailingIcon="keyboard_arrow_right" />
-          ))}
+        {children}
+        {id && <AppProblems id={id} />}
+        {needs && (
+          <Group title={t.apps.needs}>
+            {needed.length || needs.places ? needed : row('check_circle', t.apps.needsNothing)}
+            {needs.places && <AppPlaces places={needs.places} />}
+          </Group>
+        )}
+        <Group title={t.apps.notifications}>
+          {notifies.length ? notifies.map((n) => row('notifications', n.label)) : row('notifications', t.apps.notifiesNone)}
         </Group>
-      )}
+        <Group title={t.apps.cookies}>
+          {consent && row('verified_user', t.apps.cookiesAsk)}
+          {cookies.map((c) =>
+            c.name
+              ? row('cookie', c.name, [category(c), c.purpose, lasts(c)].filter(Boolean).join(' · '))
+              : row('cookie', c.purpose, lasts(c) || undefined),
+          )}
+          {!consent && !cookies.length && row('cookie', t.apps.noCookies)}
+        </Group>
+        {licenses}
+        <DeveloperRow name={publisher} />
+        {uses && uses.length > 0 && (
+          <Group title={t.apps.used}>
+            {uses.map((u) => (
+              <ListItem key={u.href} href={u.href} leadingIcon={<u.icon />} headline={u.title} trailingIcon="keyboard_arrow_right" />
+            ))}
+          </Group>
+        )}
+      </div>
     </>
   );
 }

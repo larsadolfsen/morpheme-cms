@@ -86,6 +86,8 @@ A list of entries belongs to its block, so the menu has no item for lists. Redir
 
 An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same. The page of an app that isn't installed ends with **Install**, at the trailing edge. An archived app has the text buttons **Delete keys** and **Delete data** before it, each only while there is something to delete, and each asks to confirm.
 
+The app's name, developer, status, version, and short text are in an outlined card, 4 columns wide. The page's actions, like Install, Update, Uninstall, **Delete keys**, and **Delete data**, are in a standard side sheet called **Actions** from the large breakpoint, which stays open, and in a row at the bottom of the page below it.
+
 ## Window sizes
 
 You edit every window size, mobile first. The View menu starts at **Compact - Phone**, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. A change made at Compact - Phone is stored as compact. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.

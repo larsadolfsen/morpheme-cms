@@ -36,14 +36,12 @@ export default function AppProblems({ id }: { id: string }) {
   }, [id]);
   if (!found.length) return null;
   return (
-    <section className="mo-editor-group">
-      <Notice title={t.apps.problemsTitle}>
-        <ul className="mo-editor-stack-50">
-          {groupProblems(found).map((l, i) => (
-            <li key={i}>{t.apps.problemLine(where(l), l.message)}</li>
-          ))}
-        </ul>
-      </Notice>
-    </section>
+    <Notice title={t.apps.problemsTitle}>
+      <ul className="mo-stack">
+        {groupProblems(found).map((l, i) => (
+          <li key={i}>{t.apps.problemLine(where(l), l.message)}</li>
+        ))}
+      </ul>
+    </Notice>
   );
 }
