@@ -35,7 +35,7 @@ A storage provider app, for another database, doesn't implement the eleven opera
 - **Permissions at install:** before it's installed, the editor lists the provider's hosts and what it can do, like "Reads and writes every document and file of your site at api.example-db.com". Morpheme shows the permissions and takes no responsibility for the platform behind them
 - **Not encrypted:** live content is stored as it is, because the database has to filter and search it. Encryption of what's stored is the database host's, and [backups](../develop/backups.md) are encrypted by Morpheme before they leave the site
 - **Naming it:** `storage: { content: 'my-provider-id' }` in `src/site/config.ts` names the app's id
-- **Moving:** switching provider copies the content over with `morpheme export` and `morpheme import`, and the old database is left as it was
+- **Moving:** switching provider copies the content over with `morpheme export --private` and `morpheme import`, and the old database is left as it was
 
 ## Page files
 
@@ -99,7 +99,6 @@ The `storageProvider` field has five parts:
   "morpheme": "^1.0.0",
   "icon": "database",
   "description": "Stores the site's content in Example database.",
-  "role": "connector",
   "job": "storage-provider",
   "settings": [{ "name": "token", "label": "API token", "secret": true }],
   "storageProvider": {
