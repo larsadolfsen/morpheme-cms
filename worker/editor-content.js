@@ -407,9 +407,9 @@ const SCHEDULER = { kind: 'account', id: 'scheduled' };
 /** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
 export async function runPageTasks(env) {
   let last = Promise.resolve();
-  await runTasks(env, PAGE_TASKS, ({ scheduledTime, data: { operation, id } }) => {
+  await runTasks(env, PAGE_TASKS, ({ scheduledTime, data: { operation, id, agent } }) => {
     const run = last.then(async () => {
-      const answer = await openedOn(env).gateway[operation](SCHEDULER, id, { scheduledTime });
+      const answer = await openedOn(env).gateway[operation]({ kind: 'account', id: agent }, id, { scheduledTime });
       if (!answer.ok) throw new Error(answer.error.message);
     });
     last = run.catch(() => {});

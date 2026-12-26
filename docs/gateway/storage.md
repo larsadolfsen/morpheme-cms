@@ -28,7 +28,7 @@ A contract is a fixed set of operations for one job. The [gateway](overview.md) 
 
 ### Operations
 
-The storage and media contracts have twelve operations between them: eleven of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media contracts have thirteen operations between them: twelve of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -39,9 +39,10 @@ The storage and media contracts have twelve operations between them: eleven of `
 | `unpublish` | The `@id` of a published page, post, or item with a page | The document, a draft again: `published` is emptied, and `data` keeps the latest draft. The site stops showing it, after `gateway.deploy.update` answers. Its blocks and revisions stay, the version that was live included |
 | `archive` | An `@id` | Done. Its blocks are archived with it, and the uses of it are marked. The CMS checks the links first, as [Archive and delete](../data/archive-and-delete.md) says. Archiving an open change set discards it |
 | `restore` | An archived document's `@id` | The document as it was |
-| `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
+| `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, its publish history, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
 | `urls` | Nothing, from a visitor or an account | The address of every page and post, drafts and archived ones included, with its old addresses, and no content. A page or post from a file at one of these addresses isn't shown |
 | `history` | An `@id` | Its revisions, newest first |
+| `publications` | An `@id` | Its [publish history](../data/status-and-history.md#publish-history), newest first: `id`, `operation`, `startTime`, and `agent` for each |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 

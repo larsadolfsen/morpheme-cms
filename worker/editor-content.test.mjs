@@ -681,6 +681,8 @@ describe('/api/content', () => {
     assert.match(live(), /Hello/);
     await runPageTasks(env);
     assert.match(live(), /New prices/);
+    const last = db.prepare('SELECT operation, agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
+    assert.deepEqual({ ...last }, { operation: 'publish', agent: 'editor' }, 'the one who set the time');
     assert.equal(db.prepare('SELECT count(*) AS left FROM tasks').get().left, 0);
   });
 

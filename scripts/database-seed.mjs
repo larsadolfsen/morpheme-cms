@@ -34,7 +34,9 @@ export async function seedSql(documents, directory) {
   let sql = '';
   for (const { sql: ddl } of db.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'").all())
     sql += `${ddl.replace(/^CREATE (TABLE|INDEX) /, 'CREATE $1 IF NOT EXISTS ')};\n`;
-  for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all())
+  for (const { name } of db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'publications'")
+    .all())
     for (const row of db.prepare(`SELECT * FROM ${name}`).all())
       sql += `INSERT OR REPLACE INTO ${name} (${Object.keys(row).join(',')}) VALUES (${Object.values(row).map(quoted).join(',')});\n`;
   db.close();
