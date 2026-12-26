@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Group } from './ui';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import { locale, t } from './i18n';
@@ -76,37 +76,30 @@ export default function AppInfoTab({
   const lasts = (c: AppCookie) => c.duration && t.apps.cookieLasts(c.duration);
   const category = (c: AppCookie) => t.blocks.cookies.entries.categories[categoryOf(c)];
   return (
-    <>
+    <div>
       {images.length > 0 && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.screenshots}</h2>
+        <Group title={t.apps.screenshots} text>
           <ScreenshotCarousel label={t.apps.screenshots} images={images} />
-        </section>
+        </Group>
       )}
       {description && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.about}</h2>
+        <Group title={t.apps.about} text>
           {description.split(/\n\s*\n/).map((p) => (
-            <p key={p} className="mo-editor-app-text">
-              {p}
-            </p>
+            <p key={p}>{p}</p>
           ))}
-        </section>
+        </Group>
       )}
       {news.length > 0 && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.news}</h2>
+        <Group title={t.apps.news} text>
           {news.map((n) => (
-            <div key={n.version} className="mo-editor-app-text">
+            <Fragment key={n.version}>
               <h3 className="mo-typescale-title-small">{t.apps.version(n.version)}</h3>
               {n.text.split(/\n\s*\n/).map((p) => (
-                <p key={p} className="mo-editor-muted">
-                  {p}
-                </p>
+                <p key={p}>{p}</p>
               ))}
-            </div>
+            </Fragment>
           ))}
-        </section>
+        </Group>
       )}
       {children}
       {id && <AppProblems id={id} />}
@@ -137,6 +130,6 @@ export default function AppInfoTab({
           ))}
         </Group>
       )}
-    </>
+    </div>
   );
 }
