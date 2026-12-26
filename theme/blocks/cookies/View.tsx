@@ -2,14 +2,15 @@ import type { CookiesView } from '@morphemecms/cms/src/standard/cookies/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import Card from '@theme/ui/Card';
 
-export default function Cookies({ view }: { view: CookiesView }) {
+export default function Cookies({ view, headingId }: { view: CookiesView; headingId?: string }) {
   const { texts } = view;
   return (
     <Card
       kind="outlined"
       className={useInText('mo-block-table', 'mo-block-table__grid')}
       role="region"
-      aria-label={view.label}
+      aria-labelledby={headingId}
+      aria-label={headingId ? undefined : view.label}
       tabIndex={0}
     >
       <table>
