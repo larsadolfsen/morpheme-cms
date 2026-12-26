@@ -52,7 +52,7 @@ const openedOn = (env, onLiveChange) => {
       deploy,
       tasks: gatewayTasks(connection),
       gateway: {
-        ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update, onDelete: files ? removesFiles(files) : undefined }),
+        ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update, onDelete: files ? removesFiles(files, storage) : undefined }),
         schedule: gatewaySchedule(storage),
       },
     });
