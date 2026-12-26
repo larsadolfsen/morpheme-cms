@@ -82,7 +82,7 @@ A video is always a `VideoObject`:
 
 | Field | Holds |
 | :--- | :--- |
-| `contentUrl` | The video file |
+| `contentUrl` | The video file visitors get. The [original](../gateway/media.md#media-providers) is private |
 | `name` | What the video is. Screen readers read it |
 | `description` | A short summary |
 | `embedUrl` | A video on YouTube or Vimeo, instead of `contentUrl`: the address of its player. See [Embeds](#embeds) |
