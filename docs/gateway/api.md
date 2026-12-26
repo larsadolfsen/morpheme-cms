@@ -29,11 +29,12 @@ It returns the same shape every time:
 - **Hosts are declared:** an app lists the hosts its server code may call in `hosts` in `app.json`. A call to any other host returns `denied`, and the app's information in the editor lists each host, before and after you install it
 - **Connectors only:** an app with `hosts` is a connector, and a plugin has no outside access. See [Roles](../apps/permissions.md#roles)
 - **Own secrets only:** a `secret` the app doesn't declare returns `denied`, and one that isn't set returns `failed`. An answer that holds the secret returns `failed` too, so a service can't send it back to the app
+- **A connector's token:** the `token` for a connector's own MCP server is sent to that server only. A call with it to any other host returns `denied`
 - **The browser is separate:** the hosts a visitor's browser may load from are the app's `csp`, and a browser never calls the gateway
 - **Time and size:** a call has 10 seconds, and its body and its answer each hold at most 1 MiB, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call. Morpheme's choice
 - **Rate limit:** an app makes at most 60 calls a minute to each host, and a call over it returns `rate-limited`. A host with many servers can count each one by itself. Morpheme's choice
 - **Redirects:** the gateway follows at most three redirects, and only to the same host. A redirect to any other host returns `denied`, also to another host the app declared. Morpheme's choice
-- **MCP servers:** a call a connector's server code makes to its own MCP server has the same time limit and rate limit, and writes the same line to the log
+- **MCP servers:** a call a connector's server code makes to its own MCP server has the same time limit and rate limit, and writes the same line to the log. An answer that holds the connector's token fails there too
 
 ## Read more
 

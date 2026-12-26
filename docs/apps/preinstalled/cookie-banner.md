@@ -17,7 +17,7 @@ The Cookie banner app asks visitors about cookies and shows the site's list of c
 
 ## What it adds
 
-- **The banner:** asks the visitor about the cookies that installed apps list in their `cookies`, and no others. It's the surface of a [dialog](../../components/dialog/overview.md), but it doesn't block the page. It has two equal answers, and the cookie categories under **Advanced**
+- **The banner:** asks the visitor about every cookie that installed apps list in their `cookies`, also one the site doesn't set right now, because its setting is empty or its app is turned off. It asks about no other cookie. It's the surface of a [dialog](../../components/dialog/overview.md), but it doesn't block the page. It has two equal answers, and the cookie categories under **Advanced**
 - **The cookie list:** shows every installed app's `cookies`, with the setting that turns each one on. The app only shows it: the list itself and each visitor's consent are [core](../overview.md#core-and-apps)
 - **The cookie policy:** two blocks show the same list on any page, so the policy page is never out of date: the [Cookie list block](../../develop/blocks/cookie-list/overview.md), and a [data table](../../components/table/overview.md) block with `source` set to `site:cookies`. See [Sources that read the page or the site](../../develop/blocks.md#sources-that-read-the-page-or-the-site)
 - **Cookie settings:** a button in the footer that opens the banner again. It shows only when there's something to ask
@@ -27,7 +27,7 @@ The Cookie banner app asks visitors about cookies and shows the site's list of c
 
 It doesn't look for cookies. The list holds the cookies apps list in their `cookies`, and the ones you add.
 
-Some cookies aren't listed by any app, like those a script from another site sets. A cookie scanner finds them. It's a separate app, with the job `cookie-scanner`. The core keeps room for what a scanner finds: those cookies are added to the same list, but the banner doesn't ask about them.
+Some cookies aren't listed by any app, like those a script from another site sets. A cookie scanner finds them. It's a separate app, with the job `cookie-scanner`, and it shows only the cookies the site sets right now. The core keeps room for what a scanner finds: those cookies are added to the same list, but the banner doesn't ask about them, or about the ones you add.
 
 ## Replace it
 

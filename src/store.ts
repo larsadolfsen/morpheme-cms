@@ -35,6 +35,7 @@ export type AppNeeds = {
   places?: AppPlaces;
   reads?: string[];
   hosts?: string[];
+  permissions?: unknown;
 };
 
 export function needsOf(
@@ -54,6 +55,7 @@ export function needsOf(
     places: placesOf(files, manifest),
     ...(manifest?.reads?.length ? { reads: [...manifest.reads] } : {}),
     ...(declared.length ? { hosts: declared } : {}),
+    ...(manifest?.permissions ? { permissions: manifest.permissions } : {}),
   };
 }
 
@@ -345,10 +347,16 @@ export async function readApp(app: {
   );
 }
 
-export async function readHosts(app: Pick<StoreApp, 'files'>): Promise<string[]> {
+export async function readNeeds(app: Pick<StoreApp, 'files' | 'needs'>): Promise<AppNeeds | undefined> {
   const oid = app.files.find((f) => f.path === 'app.json')?.oid;
-  if (!oid) return [];
-  return declaredHosts(JSON.parse(new TextDecoder().decode(await readFile(oid))));
+  if (!oid) return app.needs;
+  const manifest: AppManifest = JSON.parse(new TextDecoder().decode(await readFile(oid)));
+  return needsOf(
+    app.files.map((f) => f.path),
+    manifest.csp,
+    false,
+    manifest,
+  );
 }
 
 export async function readScreenshots(app: StoreApp): Promise<{ src: string; label: string }[]> {
