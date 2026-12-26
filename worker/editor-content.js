@@ -404,9 +404,9 @@ export const appTasks =
       ? openedOn(env).tasks[operation](app, ...args)
       : { ok: false, error: { code: 'failed', message: 'Tasks need the site to have a database.' } };
 
-/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start */
-export async function runTasks(env, owner, start) {
-  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start);
+/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] */
+export async function runTasks(env, owner, start, schedules) {
+  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules);
 }
 
 /** @param {Record<string, any>} env */
