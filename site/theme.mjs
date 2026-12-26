@@ -118,14 +118,17 @@ function replacementProblems(where, replacements) {
   if (!replacements || typeof replacements !== 'object' || Array.isArray(replacements))
     return [`${where}: "iconReplacements" names the icon drawn in place of another, e.g. { "menu": "apps" }.`];
   const named = (name) => typeof name === 'string' && isIconName(name) && !name.endsWith('-fill');
-  return Object.entries(replacements).flatMap(([from, to]) =>
-    [
-      [from, named(from) && (materialSvg(from) !== null || ownSvg(from) !== undefined)],
-      [to, named(to) && materialSvg(to) !== null],
-    ]
-      .filter(([, known]) => !known)
-      .map(([name]) => `${where}: "iconReplacements" names ${JSON.stringify(name)}, which is not an icon (without -fill).`),
-  );
+  return Object.entries(replacements).flatMap(([from, to]) => {
+    const [name, other] = [from, to].map((icon) => JSON.stringify(icon));
+    const problems = [];
+    if (!named(from) || (materialSvg(from) === null && ownSvg(from) === undefined))
+      problems.push(`${where}: "iconReplacements" names ${name}, which is not an icon (without -fill).`);
+    if (!named(to) || materialSvg(to) === null)
+      problems.push(
+        `${where}: "iconReplacements" draws ${other} in place of ${name}: it takes an icon of Material Symbols (without -fill).`,
+      );
+    return problems;
+  });
 }
 
 const ownPacks = (theme) =>
