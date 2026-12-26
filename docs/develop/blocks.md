@@ -38,7 +38,7 @@ An `events/agenda` block with 2 entries, as JSON in the `data` column of its [ro
 
 ## Overview
 
-- A new block comes in an [app](apps.md). A [theme](themes.md) adds no blocks and changes only the design
+- A new block comes in an [app](../apps/overview.md). A [theme](themes.md) adds no blocks and changes only the design
 - A block is one pattern that people recognise as one thing, never a technical split of code. See [Layers](layers.md)
 - It's built from [components](layers.md#block-component-and-app), and never makes its own button or field
 - It has no script: what acts in the browser is a component
@@ -62,7 +62,7 @@ export default function SignUp({ view }: { view: { url: string } }) {
 - **Arrange, don't redraw:** your CSS places components and styles your own elements. It never changes the inside of a component. To change how one looks in your block, set its [token](#style-the-block)
 - **No script:** opening, sliding, selecting, and sending happen in the component, so they work the same in every block
 - **No other blocks:** a block never imports another block's code. Two blocks that need the same part use the same component
-- **Something missing:** when no component does what you need, add one to your app. See [Components from an app](apps.md#components-from-an-app)
+- **Something missing:** when no component does what you need, add one to your app. See [Components from an app](../apps/components.md#components-from-an-app)
 
 ## Name your block
 
@@ -100,7 +100,7 @@ src/apps/events/
 - **Only the jobs it does:** a block with no types or values to share has no `shared.ts`
 - **Variants:** `View.tsx` draws every variant and layout, so a variant has no file of its own
 - **No other names:** the build fails on any other file name in a block's folder
-- **The app:** `app.json` names the app. See [app.json](apps.md#appjson)
+- **The app:** `app.json` names the app. See [app.json](../apps/app-json.md)
 
 ## Kinds of blocks
 
@@ -280,7 +280,7 @@ In `src/apps/events/styles.css`, which `View.tsx` imports:
 }
 ```
 
-[Override a token for a block](apps.md#override-a-token-for-a-block) has the full rules.
+[Override a token for a block](../apps/components.md#override-a-token-for-a-block) has the full rules.
 
 ## Save the block
 
@@ -375,11 +375,11 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 1. Add the block to the app's `check-page.md`, a test page that the checks draw
 2. Run `npm run check`. It refuses a block with a script, a control of its own, a rule on the inside of a component, or an import of another block. The same checks run when the site deploys and when you publish a version to the Appstore
 
-A block's code runs without a sandbox, so the Appstore takes blocks only from first-party publishers. See [Places and access](apps.md#places-and-access).
+A block's code runs without a sandbox, so the Appstore takes blocks only from first-party publishers. See [Places and access](../apps/permissions.md#places-and-access).
 
 ## Read more
 
-- [Apps](apps.md), for the app your block comes in and what else it can add
+- [Apps](../apps/overview.md), for the app your block comes in and what else it can add
 - [Layers](layers.md), for how tokens, components, blocks, and placement fit together
 - [Data model](data-model.md), for every field of a block and an entry, and the item types
 - [Data](data.md), for how each block is stored as a row and how a frontend reads it

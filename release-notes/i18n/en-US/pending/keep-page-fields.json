@@ -1,0 +1,6 @@
+{
+  "id": "keep-page-fields",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Saving a page in the editor keeps its old addresses, so links to them still lead to the page"
+}

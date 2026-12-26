@@ -246,7 +246,7 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
 - **References:** they point to the `@id`, so renaming or moving a page never breaks them
-- **An installed app:** its install record is a `SoftwareApplication` row, and the database assigns its `@id` when the app is installed or saved. The `@id` never changes, even when the app is updated or restored from a backup. `identifier` holds the Appstore's permanent id, and an app written for one site has none. See [Apps](apps.md)
+- **An installed app:** its install record is a `SoftwareApplication` row, and the database assigns its `@id` when the app is installed or saved. The `@id` never changes, even when the app is updated or restored from a backup. `identifier` holds the Appstore's permanent id, and an app written for one site has none. See [Apps](../apps/overview.md)
 - **Entries:** an entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
 - **Published:** the JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
 - **Old addresses:** when a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so you can remove it or hand it to another page on its own:
@@ -323,7 +323,7 @@ Everything is a document with an `@id`, saved and read through the gateway's sto
 | :--- | :--- |
 | A visitor, through the site | Published, public documents, without their private fields |
 | A signed-in account | What its `role` allows, private documents and fields included |
-| An app | What its [`permissions`](apps.md#permissions) in `app.json` allow |
+| An app | What its [`permissions`](../apps/permissions.md#permissions) in `app.json` allow |
 
 The `@type` sets what's private:
 

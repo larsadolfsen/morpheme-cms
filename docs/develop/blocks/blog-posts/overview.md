@@ -2,7 +2,7 @@
 
 The Blog posts block shows the posts of the Blog app as a list or with the newest post large
 
-- Inserted as **Blog posts**, in the Content group, and added by the [Blog](../../../apps/blog.md) app
+- Inserted as **Blog posts**, in the Content group, and added by the [Blog](../../../apps/preinstalled/blog.md) app
 - A special block with a schema.org type of its own, `Blog`
 - Two layouts: a list, or the newest post large above the rest
 - Shows all posts, the posts with some tags, or posts a writer picked

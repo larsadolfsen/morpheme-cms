@@ -176,7 +176,7 @@ A newsletter sign-up is a form with one email field and one required checkbox fo
 ```
 
 - **Core:** a sign-up is stored as a `Message`, like any form, and the visitor sees the confirmation text of the form
-- **The list:** the core keeps no mailing list and sends no email. A mailing-list app, a [connector](../../develop/apps.md#roles), sends each new message from a `SubscribeAction` form to its service
+- **The list:** the core keeps no mailing list and sends no email. A mailing-list app, a [connector](../../apps/permissions.md#roles), sends each new message from a `SubscribeAction` form to its service
 - **Consent:** the checkbox isn't ticked in advance, and the form can't be sent without it
 
 ## Read more

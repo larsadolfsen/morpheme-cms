@@ -84,7 +84,7 @@ test('a visitor who is not signed in lists their own menus, and a new one comes 
   const made = await ask({ type: 'SiteNavigationElement', action: 'create', name: 'Footer links' });
   assert.deepEqual(
     made.changes.map((change) => change.path),
-    [`src/data/menus/${made.id}.json`],
+    [`src/drafts/data/menus/${made.id}.json`],
   );
   const { menus } = await ask({ type: 'SiteNavigationElement', action: 'list' }, { [made.changes[0].path]: made.changes[0].text });
   assert.deepEqual(menus.map((found) => found.name).sort(), ['Footer links', 'Main menu']);

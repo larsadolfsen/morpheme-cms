@@ -14,7 +14,7 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 - **Editor:** the editor runs at `/editor/` on the site. A proven sign-in provider handles sign-in, through the [auth contract](../gateway/auth.md#the-auth-contract), and Morpheme has its own accounts and roles but never its own passwords
 - **Names:** content uses schema.org names, and the site publishes it as schema.org JSON-LD. See [Data model](../develop/data-model.md)
 - **Look:** every component reads the same design tokens, and a theme changes the look by filling them. See [Themes](../develop/themes.md)
-- **Apps:** an app adds blocks, settings, pages and editor parts to a site. See [Apps](../develop/apps.md)
+- **Apps:** an app adds blocks, settings, pages and editor parts to a site. See [Apps](../apps/overview.md)
 
 ## Read more
 

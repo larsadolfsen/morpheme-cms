@@ -30,7 +30,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a dialog in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the promotion global and its `componentType`. See [Data](data.md)
 2. Render a `dialog` element with `mo-dialog`, `role="alertdialog"`, and `aria-labelledby` and `aria-describedby` for its headline and text. See [Basic dialog](basic.md) for the full markup

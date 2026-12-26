@@ -40,7 +40,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a tooltip in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Wrap the element in `mo-tooltip__anchor` with `data-tooltip`
 2. Render the tooltip inside the anchor, after the element, with `mo-tooltip mo-tooltip--plain` or `mo-tooltip mo-tooltip--rich`, `role="tooltip"` and `popover="manual"`

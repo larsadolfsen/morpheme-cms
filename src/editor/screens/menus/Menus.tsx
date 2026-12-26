@@ -11,6 +11,7 @@ import { menuList, type MenuEntry } from '../../data/save/github';
 import { backFrom } from '../../data/settings/site';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
+import { stateLine } from './Menu';
 
 const back = backFrom('menu');
 const partNames: Record<string, string> = {
@@ -66,6 +67,7 @@ export default function Menus({ env }: { env: Env }) {
       key={menu.id}
       headline={menu.name}
       supporting={[
+        ...(menu.archived ? [] : [stateLine[menu.state]]),
         say.items(menu.items),
         menu.usedOn.length ? say.usedOn(menu.usedOn.map((owner) => owner.name ?? partNames[owner.type]).join(', ')) : say.unused,
       ].join(' · ')}

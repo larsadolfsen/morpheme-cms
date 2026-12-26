@@ -56,7 +56,7 @@ The footer is built from Material 3 parts: a surface container with extra-large 
 
 ## Use the footer in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the `footer` global and the `organization` row. See [Data](data.md)
 2. Render the Markdown of `text` as HTML, and split it at its headings and its last `<hr>`: the HTML before the first heading is the lead, each heading with what follows it is a column, and the HTML after the last `<hr>` is the bottom row

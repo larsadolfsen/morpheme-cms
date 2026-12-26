@@ -8,11 +8,11 @@ The markup, classes, and tokens of the HTML block, and how to use and extend it 
 | :--- | :--- |
 | Block row | A `WebPageElement` with its `text` |
 | Markup, classes, and tokens | The stored HTML, as it is |
-| Blocks folder | `blocks/<type>/` of an app. See [What an app adds](../../apps.md#what-an-app-adds) |
+| Blocks folder | `blocks/<type>/` of an app. See [What an app adds](../../../apps/overview.md#what-an-app-adds) |
 
 ## Use it in an app
 
-An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps.md#what-an-app-adds).
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../../apps/overview.md#what-an-app-adds).
 
 1. Read the block's `text`
 2. Write the HTML into the page where the block sits
@@ -28,7 +28,7 @@ A theme never styles a block. It sets the tokens of the components the block use
 
 ## Example
 
-An app places this block in a [template](../../apps.md#templates-from-an-app), in `templates/html.json`, so a writer can insert it with its text already in place:
+An app places this block in a [template](../../../apps/templates.md), in `templates/html.json`, so a writer can insert it with its text already in place:
 
 ```json
 {

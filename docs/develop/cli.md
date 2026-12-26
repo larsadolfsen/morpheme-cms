@@ -67,7 +67,7 @@ See [Backups](backups.md).
 | `morpheme check:editor` | Checks that the editor can open and save every page and post without changing it |
 | `morpheme check:screens` | Opens every screen of the editor in a browser, on a phone and a computer, and fails on errors and layout problems |
 | `morpheme check:preview` | Checks that the editor's preview of a page gives the same markup and style as the page on the site |
-| `morpheme check:apps` | Checks every installed app against the [app contract](apps.md): its imports, its blocks' data, its CSS tokens, and that it builds. The deploy contract's `preview` runs it on every code change |
+| `morpheme check:apps` | Checks every installed app against the [app contract](../apps/overview.md): its imports, its blocks' data, its CSS tokens, and that it builds. The deploy contract's `preview` runs it on every code change |
 | `morpheme check:themes` | Runs the content check and the editor's screens with each installed theme |
 | `morpheme check:contrast` | Measures the contrast of every block's text, icons, and control borders on the site and in the editor, in light and dark |
 | `morpheme accessibility` | Measures the theme in use against the WCAG 2.2 AA checks and writes its score to the theme's `accessibility.json`. It never fails on a theme's values |

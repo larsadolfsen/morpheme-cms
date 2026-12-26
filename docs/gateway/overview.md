@@ -52,7 +52,7 @@ Operations with the same name never clash, because a call always names its contr
 
 The same four rules apply to every contract, so no provider, app, or part of the CMS has to enforce them itself:
 
-- **Permissions:** an app lists what it needs in its `app.json`: the site's data and functions in [`permissions`](../develop/apps.md#permissions), outside hosts in `hosts`, and calls from outside in `receives`. The editor shows all of it when a person installs the app. The gateway refuses every call outside it: a host the app didn't declare, a document type it didn't ask for, a document its reader may not see. Morpheme shows the permissions and takes no responsibility for the platform behind them
+- **Permissions:** an app lists what it needs in its `app.json`: the site's data and functions in [`permissions`](../apps/permissions.md#permissions), outside hosts in `hosts`, and calls from outside in `receives`. The editor shows all of it when a person installs the app. The gateway refuses every call outside it: a host the app didn't declare, a document type it didn't ask for, a document its reader may not see. Morpheme shows the permissions and takes no responsibility for the platform behind them
 - **Secrets:** a token or key is a settings field with `secret: true`. You type it on the app's page in the editor, and it can't be read back: the page shows only that it's set. It's stored encrypted in the installation's database, never in the repository. Without a database, or without the Worker's secret `MCP_VAULT_KEY` that encrypts it, it can't be saved, and the app's page says so. Only the gateway reads it, and it adds the secret to the outgoing request itself. The app's code, the browser, the log, and the documents an app reads never hold it
 - **Logging:** each call writes one line to the site's log: the app, the contract and operation, the host, the result, and how long it took. Never a body, a header, or a secret. The app's page in the editor shows its recent failures
 - **Rate limits:** each app has a limit per contract and per host. A call over the limit returns `rate-limited` without reaching the outside source, so one app can't use up a service's quota or a site's budget
@@ -87,7 +87,7 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 
 ## Read more
 
-- [Apps](../develop/apps.md), for how an app declares its hosts, its secrets, and the contract it fills in
+- [Apps](../apps/overview.md), for how an app declares its hosts, its secrets, and the contract it fills in
 - [Data](../develop/data.md), for the storage and media contracts
 - [Backups](../develop/backups.md), for the backup contract
 - [Security](../develop/security.md), for the headers, the Content Security Policy, and sessions
