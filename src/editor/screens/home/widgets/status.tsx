@@ -1,6 +1,7 @@
 import { shortVersion } from '../../../data/save/cmsVersionView.mjs';
 import { version } from '../../../../../package.json';
 import { locale, t } from '../../../../i18n';
+import { timeZone } from '../../../../when';
 import { useStartData } from '../../../data/dashboard/startData';
 import type { WidgetProps } from '../../../data/dashboard/widgets';
 
@@ -12,9 +13,9 @@ export function StatusWidget(_props: WidgetProps) {
       <div>
         {builtAt ? (
           <>
-            <p className="mo-typescale-display-small">{builtAt.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
+            <p className="mo-typescale-display-small">{builtAt.toLocaleDateString(locale, { timeZone, day: 'numeric', month: 'short' })}</p>
             <p className="mo-typescale-body-medium">
-              {t.library.lastPublishedAt(builtAt.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }))}
+              {t.library.lastPublishedAt(builtAt.toLocaleTimeString(locale, { timeZone, hour: 'numeric', minute: '2-digit' }))}
             </p>
           </>
         ) : (

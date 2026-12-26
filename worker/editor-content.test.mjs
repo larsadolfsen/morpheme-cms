@@ -675,7 +675,7 @@ describe('/api/content', () => {
     await ask('save', { changes: [{ path: 'src/content/pages/about.md', content: text, oid: null }] });
     const [file] = (await ask('get', { paths: ['src/content/pages/about.md'] })).files;
     const path = 'src/drafts/pages/about.md';
-    const content = file.text.replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00"').replace('Hello', 'New prices');
+    const content = file.text.replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00:00.000Z"').replace('Hello', 'New prices');
     await ask('save', { changes: [{ path, content, oid: null }] });
     const live = () => db.prepare("SELECT json_extract(published, '$.text') AS text FROM rows WHERE url = '/about/'").get().text;
     assert.match(live(), /Hello/);

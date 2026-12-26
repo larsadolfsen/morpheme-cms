@@ -7,12 +7,13 @@ import { backFrom } from './editor/data/settings/site';
 import { EmptyNote, Group, segmentedListClass, ProblemNote, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import { locale, t } from './i18n';
+import { timeZone } from './when';
 import { snackbar } from '../lib/snackbar';
 import { ListItem } from '@theme/ui/List';
 
 export const ASSISTANTS_ROUTE = 'assistants';
 
-const when = (at: Date) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(at);
+const when = (at: Date) => new Intl.DateTimeFormat(locale, { timeZone, dateStyle: 'medium', timeStyle: 'short' }).format(at);
 
 export default function Assistants() {
   const [state, setState] = useState<State | null>(null);
