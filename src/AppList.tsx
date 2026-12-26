@@ -8,7 +8,7 @@ import { ConflictError, type Change, type RepoFile, inCookieList } from './edito
 import { cookieChanges } from './editor/data/lists/cookieList';
 import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
-import { appsState, activeApps, installedApps, settingsFile, type SiteApp } from './apps';
+import { appsState, activeApps, installedApps, savedSettings, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { formFields } from '../lib/appDefinition.mjs';
@@ -162,9 +162,6 @@ export function kindsOf(app: SiteApp) {
       : [];
   });
 }
-
-const savedSettings = (identifier: string | undefined, files: RepoFile[]) =>
-  identifier ? files.find((f) => f.path === settingsFile(identifier)) : undefined;
 
 const awayStatus = (keys: boolean, data: RepoFile | undefined) => (keys || data ? t.apps.archived : t.apps.notInstalled);
 
@@ -887,15 +884,6 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
         ) : (
           <EmptyNote>{catalog === 'failed' ? t.apps.storeFailed : t.apps.notInStore}</EmptyNote>
         ))}
-      {!pending && (
-        <AwayActions env={env} label={app?.label ?? id} written={app?.written ?? id} keys={keys} data={data} disabled={saving}>
-          {app && (
-            <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
-              {t.apps.install}
-            </Button>
-          )}
-        </AwayActions>
-      )}
       {pending ? (
         <div>
           <Button
@@ -911,7 +899,15 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           </Button>
           <SupportingText className="mo-editor-app-list-pending">{t.apps.pendingHint}</SupportingText>
         </div>
-      ) : null}
+      ) : (
+        <AwayActions env={env} label={app?.label ?? id} written={app?.written ?? id} keys={keys} data={data} disabled={saving}>
+          {app && (
+            <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+              {t.apps.install}
+            </Button>
+          )}
+        </AwayActions>
+      )}
     </Screen>
   );
 }
