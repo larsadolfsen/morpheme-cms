@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
-import { casesOf } from './check-blocks.mjs';
+import { casesOf, siteProblems } from './check-blocks.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'blocks-'));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -45,4 +45,58 @@ test('each block test finds its case, and leaves alone what is allowed', () => {
     'docs-token': ['--mo-comp-card-shape'],
     'docs-setting': ['docs/components/card/data.md: moreText'],
   });
+});
+
+test("a site's own check refuses a block with a script, a control, a rule inside a component or an import of another block", () => {
+  const site = mkdtempSync(join(tmpdir(), 'blocks-site-'));
+  after(() => rmSync(site, { recursive: true, force: true }));
+  const app = (id, api, files) => {
+    for (const [file, text] of Object.entries({ 'app.json': JSON.stringify({ api }), ...files })) {
+      const path = join(site, 'src/apps', id, file);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    }
+  };
+  const good = {
+    'styles.css':
+      '.agenda { --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-tertiary); }\n.agenda .mo-list { --mo-gap: 0; width: 100%; }\n.agenda:has(.mo-list__item) { color: var(--mo-sys-color-primary); }\n.mo-list__item-content .agenda__date strong { color: var(--mo-sys-color-primary); }\n.agenda .mo-list { width: 100%; & .agenda__date { color: var(--mo-sys-color-primary); } & + p { color: var(--mo-sys-color-primary); } }',
+    'components/swatch/Swatch.tsx': 'export default () => <i onPointerDown={pick} />;',
+    'blocks/agenda/View.tsx':
+      "import List from '@theme/ui/List';\nimport { day } from '../format';\nimport Swatch from '../../components/swatch/Swatch';\nimport '../../styles.css';\nexport default () => <List><Swatch />{day}</List>;",
+    'blocks/agenda/view.ts':
+      "export const viewOf = (block) => block;\nexport const parts = import.meta.glob(['./parts/*.tsx', '../*.ts']);",
+    'blocks/format.ts': 'export const day = 1;',
+  };
+  app('events', 9, good);
+  assert.deepEqual(siteProblems(site), []);
+
+  app('old', 7, { 'blocks/agenda/View.tsx': 'export default () => <button />;' });
+  app('paths', 9, {
+    'styles.css': '.stock .mo-list { width: 100%; > li + li { color: var(--mo-sys-color-primary); } }',
+    'blocks/agenda/View.tsx':
+      "import Agenda from '/src/apps/events/blocks/agenda/View';\nimport Cards from '@saturn/blocks/cards/View';\nexport const all = import.meta.glob(['!./View.tsx', '../*/View.tsx']);\nexport default () => <Agenda><Cards /></Agenda>;",
+  });
+  app('shop', 9, {
+    'styles.css': '.stock .mo-list__item-content { color: var(--mo-sys-color-primary); }',
+    'broken.css': '.stock {',
+    'blocks/stock/View.tsx': 'export default () => <button />;',
+    'blocks/stock/script.ts': 'export {};',
+    'blocks/agenda/View.tsx':
+      "import Other from '../../../events/blocks/agenda/View';\nimport { viewOf } from '@morphemecms/cms/src/standard/cards/view';\nimport Stock from '../stock/View';\nimport './view';\nexport default () => <Stock><Other />{viewOf}</Stock>;",
+  });
+  const found = siteProblems(site).map((line) => line.split('. ')[0]);
+  assert.deepEqual(found.sort(), [
+    'src/apps/old/blocks/agenda/View.tsx: <button>',
+    'src/apps/paths/blocks/agenda/View.tsx: imports ../*/View.tsx',
+    'src/apps/paths/blocks/agenda/View.tsx: imports /src/apps/events/blocks/agenda/View',
+    'src/apps/paths/blocks/agenda/View.tsx: imports @saturn/blocks/cards/View',
+    'src/apps/paths/styles.css: .stock .mo-list > li + li',
+    'src/apps/shop/blocks/agenda/View.tsx: imports ../../../events/blocks/agenda/View',
+    'src/apps/shop/blocks/agenda/View.tsx: imports ../stock/View',
+    'src/apps/shop/blocks/agenda/View.tsx: imports @morphemecms/cms/src/standard/cards/view',
+    'src/apps/shop/blocks/stock/View.tsx: <button>',
+    'src/apps/shop/blocks/stock/script.ts: has a script',
+    'src/apps/shop/broken.css:1: Unclosed block.',
+    'src/apps/shop/styles.css: .stock .mo-list__item-content',
+  ]);
 });
