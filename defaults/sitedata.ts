@@ -9,13 +9,9 @@ import { blockTexts } from '../site/site';
 import { dynamicProblems, type Dynamic } from '../lib/dynamic-colors';
 import { lowIconColors } from '../src/iconColor';
 import { config } from '@site/config';
-import { appIdOf, byFolder } from '../lib/appId.mjs';
+import { appIdOf, identifierOf } from '../lib/appId.mjs';
 
-const manifests = Object.fromEntries(
-  Object.entries(import.meta.glob<{ identifier?: string }>('/src/apps/*/app.json', { eager: true, import: 'default' })).map(
-    ([file, manifest]) => [appIdOf(file), manifest],
-  ),
-);
+const manifests = import.meta.glob<{ identifier?: string }>('/src/apps/*/app.json', { eager: true, import: 'default' });
 
 export type SitePage = { path: string; title: string; body: string };
 export type SitePost = {
@@ -110,13 +106,11 @@ export function siteOf(
     tagsOffBlog: files
       .filter((f) => f.path.startsWith('src/data/categories/') && f.path.endsWith('.json') && JSON.parse(f.text).blogCategory === false)
       .map((f) => f.path.slice('src/data/categories/'.length, -'.json'.length)),
-    apps: byFolder(
-      Object.fromEntries(
-        files
-          .filter((f) => f.path.startsWith(`${config.apps.settings}/`) && f.path.endsWith('.json'))
-          .map((f) => [f.path.slice(config.apps.settings.length + 1, -'.json'.length), json(f.path)]),
-      ),
-      manifests,
+    apps: Object.fromEntries(
+      Object.entries(manifests).map(([file, manifest]) => {
+        const id = appIdOf(file);
+        return [id, json(`${config.apps.settings}/${identifierOf(id, manifest)}.json`)];
+      }),
     ),
     installed: ((json(config.apps.installed).installed ?? []) as unknown[]).map(String),
     cookies: files

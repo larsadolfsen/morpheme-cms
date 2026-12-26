@@ -1,6 +1,6 @@
 import data from '@data/apps.json';
 import { activeOf, readAppsFile } from '../lib/appsFile.mjs';
-import { appIdOf, byFolder } from '../lib/appId.mjs';
+import { appIdOf, identifierOf } from '../lib/appId.mjs';
 
 const state = readAppsFile(JSON.stringify(data));
 
@@ -17,16 +17,13 @@ const manifests = Object.fromEntries(
   ).map(([file, manifest]) => [appIdOf(file), manifest]),
 );
 
-const saved = byFolder(
-  Object.fromEntries(
-    Object.entries(import.meta.glob<Record<string, unknown>>('@data/apps/*.json', { eager: true, import: 'default' })).map(
-      ([file, values]) => [file.replace(/^.*\/|\.json$/g, ''), values],
-    ),
+const saved = Object.fromEntries(
+  Object.entries(import.meta.glob<Record<string, unknown>>('@data/apps/*.json', { eager: true, import: 'default' })).map(
+    ([file, values]) => [file.replace(/^.*\/|\.json$/g, ''), values],
   ),
-  manifests,
 );
 
 export const settingsOf = (id: string, values?: Record<string, unknown>): Record<string, any> => ({
   ...(values ?? manifests[id]?.settings?.values),
-  ...saved[id],
+  ...saved[identifierOf(id, manifests[id])],
 });

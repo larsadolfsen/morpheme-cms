@@ -188,7 +188,8 @@ result.problems.push(...appWorkersProblems(root, leftOut));
 const ids = appIdProblems(root);
 result.problems.push(...ids.shared);
 for (const [id, problem] of Object.entries(ids.missing))
-  if (building && olderApi(join(root, 'src/apps', id)) !== undefined) console.warn(`Warning: ${problem}`);
+  if (building && (!existsSync(join(root, 'src/apps', id, 'app.json')) || olderApi(join(root, 'src/apps', id)) !== undefined))
+    console.warn(`Warning: ${problem}`);
   else result.problems.push(problem);
 for (const [id, problems] of Object.entries(refused))
   for (const { file, line, message } of problems) {
