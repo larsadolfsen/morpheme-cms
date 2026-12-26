@@ -11,7 +11,7 @@ export const gateway = Object.freeze({
     save: (changes, ...options) => api.storage('save', changes, ...options),
   }),
   media: Object.freeze({
-    /** @param {{ name: string, bytes: Uint8Array, sizes?: Uint8Array[] }} file `sizes` are smaller WebP copies of an image */
+    /** @param {{ name: string, bytes: Uint8Array }} file */
     upload: (file) => api.media('upload', file),
   }),
   tasks: Object.freeze({
