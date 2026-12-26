@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
 import { m3Components } from './allowed.mjs';
-import { scopedApps } from './check-app-css.mjs';
 import { specifiers } from './check-imports.mjs';
 import { added } from './check-known-shrink.mjs';
 
@@ -118,16 +117,31 @@ const classesOn = (compound) =>
     return [];
   });
 
+const ruleAbove = (node) => {
+  let at = node.parent;
+  while (at && at.type !== 'rule') at = at.parent;
+  return at;
+};
+const fullSelectors = (rule) => {
+  const above = ruleAbove(rule);
+  if (!above) return rule.selectors;
+  return fullSelectors(above).flatMap((outer) =>
+    rule.selectors.map((s) => (s.includes('&') ? s.replaceAll('&', () => outer) : `${outer} ${s}`)),
+  );
+};
+
 function insideIn(sheets, components, places = (prop) => PLACEMENT.test(prop)) {
   const found = [];
   for (const [file, tree] of sheets) {
     tree.walkRules((rule) => {
       if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
-      let onlyPlaces = true;
+      const own = [];
       rule.walkDecls((d) => {
-        if (!places(d.prop)) onlyPlaces = false;
+        if (ruleAbove(d) === rule) own.push(d.prop);
       });
-      for (const selector of rule.selectors) {
+      if (!own.length) return;
+      const onlyPlaces = own.every(places);
+      for (const selector of fullSelectors(rule)) {
         if (file.startsWith('theme/') && !file.startsWith('theme/styles/blocks/') && !selector.includes('.mo-block-')) continue;
         let inside = false;
         selectorParser((ast) => {
@@ -135,8 +149,8 @@ function insideIn(sheets, components, places = (prop) => PLACEMENT.test(prop)) {
           const isComponent = (c) => components.has(c.split(/__|--/)[0]);
           const subject = classesOn(compounds.at(-1));
           if (subject.some((c) => c.includes('__') && isComponent(c))) inside = true;
-          const within = !subject.length && compounds.slice(0, -1).some((c) => classesOn(c).some(isComponent));
-          if (!onlyPlaces && (subject.some(isComponent) || within)) inside = true;
+          const nearest = compounds.map(classesOn).findLast((c) => c.length) ?? [];
+          if (!onlyPlaces && nearest.some(isComponent)) inside = true;
         }).processSync(selector);
         if (inside) found.push(`${file}: ${selector.replace(/\s+/g, ' ')}`);
       }
@@ -164,17 +178,27 @@ const blockOf = (root, path, blocks) => {
 const resolve = (spec, from) =>
   spec.startsWith('.')
     ? posix.join(dirname(from), spec)
-    : spec.replace(/^@theme\//, 'theme/').replace(/^@morphemecms\/cms\/(?=(theme|src)\/)/, '');
+    : spec
+        .replace(/^@(theme|saturn)\//, 'theme/')
+        .replace(/^\/(?=src\/)/, '')
+        .replace(/^@morphemecms\/cms\/(?=(theme|src)\/)/, '');
 
 function importsIn(root, files, blocks) {
   const found = [];
   for (const file of files) {
     const own = blockOf(root, file, blocks) ?? (/^theme\/blocks\/[^/]+$/.test(file) ? 'part' : null);
     if (!own) continue;
-    for (const { spec } of specifiers(read(root, file), file)) {
+    const text = read(root, file);
+    for (const { spec } of specifiers(text, file)) {
       const other = blockOf(root, `${resolve(spec, file)}/`, blocks);
       if (other && other !== own) found.push(`${file}: imports ${spec}`);
     }
+    for (const [, list] of matches(text, /import\.meta\.glob(?:<[^(]*>)?\(\s*(\[[^\]]*\]|['"`][^'"`]*['"`])/g))
+      for (const [, spec] of matches(list, /['"`]([^'"`!][^'"`]*)['"`]/g)) {
+        const [, app, block] =
+          /^(?:demo\/)?(?:src\/apps\/([^/]+)\/blocks|theme\/blocks|src\/standard)\/([^/]+)\//.exec(resolve(spec, file)) ?? [];
+        if (block && (app ? `${app}/${block}` : block) !== own) found.push(`${file}: imports ${spec}`);
+      }
   }
   return found;
 }
@@ -269,12 +293,12 @@ const BLOCK_GUIDE = 'docs/develop/blocks.md, "Build from components"';
 
 /**
  * What `check:content` refuses in the blocks of a site's apps: a script, a control of the block's own, a rule on the inside of a component,
- * and an import of another block. One line each, for each app written to contract 8 or later.
+ * and an import of another block. One line each, for every app.
  * @param {string} [root] the site
  * @returns {string[]}
  */
 export function siteProblems(root = process.cwd()) {
-  const apps = scopedApps(root).map((id) => `src/apps/${id}`);
+  const apps = folders(root, 'src/apps').map((id) => `src/apps/${id}`);
   const code = apps.flatMap((app) => walk(root, `${app}/blocks`)).filter((f) => CODE.test(f));
   const css = apps.flatMap((app) => walk(root, app)).filter((f) => f.endsWith('.css'));
   const sheets = [];
