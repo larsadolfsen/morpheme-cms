@@ -16,7 +16,7 @@ import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
 import { forgetAppSecrets, handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent, appStorage, retryPurges, setUpContent } from './editor-content.js';
+import { handleContent, publishDueContent, appStorage, appTasks, retryPurges, runTasks, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
@@ -47,6 +47,7 @@ const grantOf = (env, ctx, app) => ({
   hosts: appHosts[app],
   ...secretsOf(env, app, appSecrets[app], appMcp[app]),
   storage: appStorage(env, ctx, { kind: 'app', id: app, permissions: appPermissions[app] }),
+  tasks: appTasks(env, app),
 });
 const appFailed = (app, operation, error) =>
   console.error(JSON.stringify({ app, operation, result: 'failed', error: String(error?.stack ?? error) }));
@@ -208,6 +209,14 @@ export default {
           postRelease(env),
           setUpContent(env)
             .catch((e) => console.error(`The database could not be set up: ${e.message}`))
+            .then(() =>
+              runTasks(
+                env,
+                Object.keys(installed).filter((id) => installed[id].task),
+                (id, task) => runApp(id, env, ctx, () => installed[id].task(task, contextOf(id, env, ctx))),
+              ),
+            )
+            .catch((e) => console.error(`Tasks could not be run: ${e.message}`))
             .then(() => retryPurges(env))
             .catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
         ]),
