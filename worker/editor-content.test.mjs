@@ -317,13 +317,23 @@ describe('/api/content', () => {
       await save([{ path: waiting, content: page.replace('Hello', `![](${PHOTO})`), oid: null }]);
       await refuses('Pier');
       await save([{ path: waiting, content: null, oid: (await held(waiting)).oid }]);
-      const card = JSON.stringify({ items: [{ title: 'Pier', image: PHOTO }] }).replaceAll('"', '&quot;');
-      const cards = page.replace('Hello', `<div data-block="cards" data-props="${card}"></div>`);
-      await save([{ path: waiting, content: cards, oid: null }]);
-      await refuses('Pier');
-      await save([{ path: waiting, content: null, oid: (await held(waiting)).oid }]);
-      const header = { '@type': 'WPHeader', '@id': 'head1', name: 'Summer', image: { '@id': 'k3p9x' } };
-      await gateway.save(writer, [{ document: header, openedAt: null }]);
+      for (const [block, props] of [
+        ['cards', { items: [{ title: 'Pier', image: PHOTO }] }],
+        ['quotes/quote', { name: 'Quote', image: PHOTO }],
+        ['quotes/quote', { '@type': 'Quotation', name: 'Quote', image: PHOTO }],
+      ]) {
+        const html = `<div data-block="${block}" data-props="${JSON.stringify(props).replaceAll('"', '&quot;')}"></div>`;
+        await save([{ path: waiting, content: page.replace('Hello', html), oid: null }]);
+        await refuses('Pier');
+        await save([{ path: waiting, content: null, oid: (await held(waiting)).oid }]);
+      }
+      const header = { '@type': 'WPHeader', '@id': 'head1', name: 'Summer', text: '::block{#bar}' };
+      const bar = { '@type': 'WebPageElement', '@id': 'bar', leading: '::block{#logo}', trailing: '::block{#badge}' };
+      const parts = ['logo', 'badge'].map((id) => ({ '@type': 'WebPageElement', '@id': id, image: { '@id': 'k3p9x' } }));
+      await gateway.save(
+        writer,
+        [header, bar, ...parts].map((document) => ({ document, openedAt: null })),
+      );
       await refuses('Summer');
       await gateway.archive(writer, 'head1');
       assert.equal((await remove()).status, 200);
