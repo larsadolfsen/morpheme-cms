@@ -2,9 +2,20 @@
 
 The site makes and restores backups through one contract, whichever host or service keeps them
 
+This site uses the restore points of its database on Cloudflare, named in `src/site/config.ts`:
+
+```ts
+backup: 'd1-time-travel',
+```
+
 ## The backup contract
 
-Morpheme defines the operations, and apps fill them in: a host app for the host's own restore points, and a destination app for each place exports go. A destination app runs no code: the gateway makes its requests for it. Like the [storage contract](storage.md), the backup contract is one of the [gateway](overview.md)'s contracts, and nothing else in the CMS knows which app fills it.
+A restore point is the site as it was at one moment. The backup contract, one of the [gateway](overview.md)'s contracts, is the fixed set of operations that makes and restores these points. Morpheme defines the operations, and two kinds of apps fill them in:
+
+- **A host app:** for the host's own restore points
+- **A destination app:** for each place exports go. It runs no code: the gateway makes its requests for it
+
+Nothing else in the CMS knows which app fills in the contract, as with the [storage contract](storage.md).
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -12,25 +23,33 @@ Morpheme defines the operations, and apps fill them in: a host app for the host'
 | `create` | An optional `name` | The new restore point |
 | `restore` | A restore point's `@id` | The restore point that undoes this restore |
 
-A restore point is a [`DataDownload`](https://schema.org/DataDownload):
+Each restore point is a [`DataDownload`](https://schema.org/DataDownload):
 
 | Field | Holds |
 | :--- | :--- |
 | `@id` | The source's own ID for the point, like a D1 bookmark or an object key |
-| `name` | A name the admin gave it, or the time it was made, like `Before the redesign` |
+| `name` | A name the admin gave it, like `Before the redesign`, or the time it was made |
 | `dateCreated` | When the point was made, as an ISO 8601 time |
 | `contentSize` | Its size in bytes, when the source knows it |
 | `provider` | What holds it: the host's id, like `d1-time-travel`, or a destination app's id, like `dropbox-backup` |
 
+### Restoring
+
+- **The editor asks first:** it names the point and what it replaces
+- **All or nothing:** a restore puts back every document and every file, or none
+- **While it runs:** the site shows its last published pages from the edge cache, and saving is refused with a message
 - **Undo is a restore:** `restore` first makes a restore point of the site as it is now, and returns it. To undo a restore, restore that point. A source that can't return one can't restore
-- **All or nothing:** a restore puts back every document and every file, or none. While it runs, the site shows its last published pages from the edge cache, and saving is refused with a message
-- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../data/people-and-roles.md#roles). Every restore is written to the site's history, with who made it
-- **Never silent:** the editor asks first, and names the point and what it replaces
-- **Choosing the host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services. Destination apps aren't named there: an app is active once installed, and a site can have several
+- **In the history:** every restore is written to the site's history, with who made it
+
+### Who and where
+
+- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../data/people-and-roles.md#roles)
+- **The host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services
+- **Destination apps:** aren't named there. An app is active once it's installed, and a site can have several
 
 ## A backup destination
 
-An app with the job `backup-destination` says where the site's [encrypted exports](../develop/backups.md#encrypted-exports) go, like Dropbox, S3, or a WebDAV server. It runs no code on the site's server. It only declares a destination in `app.json`, and Morpheme's backup contract does the work: it pushes each encrypted archive to the destination, and lists, gets, and deletes archives through the protocol the app declares.
+An app with the job `backup-destination` says where the site's [encrypted exports](../develop/backups.md#encrypted-exports) go, like Dropbox, S3, or a WebDAV server. It runs no code on the site's server. It only declares a destination in `app.json`, and Morpheme's backup contract does the work through the protocol the app declares: it pushes each encrypted archive to the destination, and lists, gets, and deletes archives.
 
 The `backupDestination` field has four parts:
 
@@ -41,7 +60,18 @@ The `backupDestination` field has four parts:
 | `auth` | How the admin connects the service: `oauth2`, with its URLs and `scopes`, or `credentials`, with the setting fields it needs |
 | `requests` | With `protocol: "http"` only: a request template for each of `put`, `list`, `get`, and `delete` |
 
-With `s3` and `webdav` the app needs no `requests`: Morpheme already speaks the protocol, and the app declares the service's address and the settings the admin fills in. With `http`, a request template has a `method`, a `url`, `headers`, and an optional `body`, and may use only `{name}`, the archive's name, and `{token}`, the access token. A `list` request template also says where the names, sizes, and times are in the answer. A request template is data, never code, so it can't do anything but one declared request.
+### Requests
+
+With `s3` and `webdav`, your app needs no `requests`, because Morpheme already speaks the protocol. The app declares the service's address and the settings the admin fills in.
+
+With `http`, your app gives a request template for each operation, a description of the request to make:
+
+- **Its parts:** a `method`, a `url`, `headers`, and an optional `body`
+- **Its values:** only `{name}`, the archive's name, and `{token}`, the access token
+- **For `list`:** it also says where the names, sizes, and times are in the answer
+- **Data, never code:** it can't do anything but one declared request
+
+### Example
 
 A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 
@@ -100,14 +130,25 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 }
 ```
 
-- **No server code:** the app has no `worker.js`, so nothing of it runs on the site. Morpheme's own code makes the request the request template describes, and the app is data a person can read in a minute
+### What keeps it safe
+
+- **No server code:** the app has no `worker.js`, so nothing of it runs on the site. Morpheme's own code makes the request the template describes, and a person can read the whole app in a minute
 - **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the service never sees a document, a file, or the key. A destination can lose or refuse an archive, but never read one
-- **Third parties allowed:** because the app runs no code and sees only encrypted data, any publisher may make one. The store's rule that full code comes only from first-party publishers doesn't apply to it
 - **The admin sees what it does:** before it's installed, the editor lists the app's hosts and scopes, like "Sends encrypted backups to api.dropboxapi.com and content.dropboxapi.com, and can read and write files in your Dropbox"
-- **Private credentials:** a token or key is a settings field with `secret: true`. It's [stored encrypted](overview.md#what-the-gateway-enforces) in the installation's database, shows in the editor only as set, is never sent back to a browser, and no [permission](../apps/permissions.md#permissions) returns it. Only the backup contract reads it
-- **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox that's an app folder, `Apps/<app name>/`, never the whole account. Where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
-- **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
-- **Failing:** a destination that fails never fails an export to the others. **Settings › Backups** shows which one failed and when it last worked. See [Checks](../develop/backups.md#checks)
+- **Private credentials:** a token or key is a settings field with `secret: true`:
+  - it's [stored encrypted](overview.md#what-the-gateway-enforces) in the installation's database
+  - the editor shows only that it's set, and it's never sent back to a browser
+  - no [permission](../apps/permissions.md#permissions) returns it, and only the backup contract reads it
+- **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox, that's an app folder, `Apps/<app name>/`, never the whole account
+- **Protection against deletion:** depends on the service:
+  - where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it, and the bucket's lock keeps what's written
+  - where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history protects against deletion
+
+### Who may make one, and how many
+
+- **Any publisher:** the app runs no code and sees only encrypted data, so the store's rule that full code comes only from first-party publishers doesn't apply to it
+- **Several at once:** a site can have any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
+- **When one fails:** the exports to the others still run. **Settings › Backups** shows which one failed and when it last worked. See [Checks](../develop/backups.md#checks)
 
 ## Read more
 

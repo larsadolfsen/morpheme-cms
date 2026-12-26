@@ -2,9 +2,27 @@
 
 The site and your app send email through the service the site has chosen
 
+This app confirms a booking by email:
+
+```ts
+import { gateway } from '@morphemecms/cms/gateway'
+
+await gateway.email.send({
+  to: booking.email,
+  subject: 'Your booking is confirmed',
+  text: 'See you on Friday at 10:00.',
+})
+```
+
+## What gets sent
+
+- **By the core:** one kind of email, a note for each new form message. It goes to the addresses the admin sets in the email sender's settings
+- **By an app:** its own email, like a booking's confirmation, with `gateway.email.send`. It takes `to`, `subject`, `text`, and optional `html` and `replyTo`. The app needs the [`email` permission](../apps/permissions.md#permissions)
+- **Not bulk mail:** a newsletter, for example, is an app's own job, through its own connector
+
 ## An email sender
 
-An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email contract sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. An app with the [`email` permission](../apps/permissions.md#permissions) sends its own, like a booking's confirmation, with `gateway.email.send`, which takes `to`, `subject`, `text`, and optional `html` and `replyTo`. Bulk mail, like a newsletter, is an app's own job, through its own connector.
+An app with the job `email-sender` connects the site to a service that sends email, like a transactional email API. It runs no code on the site: the email contract, the gateway's fixed way to send email, sends each email for it.
 
 The `emailSender` field has three parts:
 
@@ -12,7 +30,19 @@ The `emailSender` field has three parts:
 | :--- | :--- |
 | `hosts` | Every host the core may call for this app |
 | `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](backup.md#a-backup-destination) |
-| `send` | One request template. It may use only `{from}`, `{to}`, which is the app's `notify` setting for the core's note and the `to` of an app's email, `{replyTo}`, `{subject}`, `{text}`, `{html}`, and `{token}` |
+| `send` | One request template, a description of the request that sends an email |
+
+The request template may use only these values:
+
+| Value | Holds |
+| :--- | :--- |
+| `{from}` | The site's own address |
+| `{to}` | For the core's note, the app's `notify` setting. For an app's email, its `to` |
+| `{replyTo}` | Where an answer goes, like the visitor's address |
+| `{subject}`, `{text}`, `{html}` | The email's subject and text |
+| `{token}` | The access token |
+
+The `app.json` of an email sender:
 
 ```json
 {
@@ -41,11 +71,11 @@ The `emailSender` field has three parts:
 }
 ```
 
-- **One at a time:** a site has one email sender. Without one, the site sends no email, and new messages are only kept as private messages, which people with the `messages` permission read in the editor
+- **One at a time:** a site has one email sender. Without one, the site sends no email. New messages are then only kept as private messages, which people with the `messages` permission read in the editor
 - **Values are escaped:** Morpheme puts each value into the request template as data, so a visitor's message can't change the request
 - **No visitor address as sender:** `{from}` is always the site's own address and `{replyTo}` the visitor's, so a form can't send mail as someone else
-- **Permissions at install:** the editor lists the app's hosts and says it sends the text of every form message and every app's email to them. Morpheme shows the permissions and takes no responsibility for the platform
-- **Failing:** a failed send is tried again, and the message is kept as a private message whether the email was sent or not
+- **At install:** the editor lists the app's hosts, and says it sends the text of every form message and every app's email to them. Morpheme shows the permissions and takes no responsibility for the platform
+- **When a send fails:** it's tried again. The message is kept as a private message whether the email was sent or not
 
 ## Read more
 
