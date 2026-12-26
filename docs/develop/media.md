@@ -42,6 +42,7 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 | :--- | :--- |
 | `contentUrl`, the file visitors get. The [original](../gateway/media.md#media-providers) is private | `@id`, which record it uses |
 | `width` and `height` in pixels, read from the file on upload | `focalPoint`, only in Media blocks and on the featured image |
+| `encoding`, the smaller sizes of the image, each with its `contentUrl`, `width` and `height` | |
 | `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
 | | `caption`, the text shown under the image, when this use has one |
 
@@ -65,7 +66,7 @@ The `description` is the alt text. Whether an image is decorative is a separate 
 
 Like the alt text, `decorative` has a default in the media record, which a use can change.
 
-`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](../foundations/layout/grids-spacing/grids.md#column-span) and [`breakpoints`](../foundations/layout/breakpoints/overview.md#block-breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes. `sizes` can only read the window, not a pane, so in a pane narrower than the window the browser may pick a larger image than the block needs.
+`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](../foundations/layout/grids-spacing/grids.md#column-span) and [`breakpoints`](../foundations/layout/breakpoints/overview.md#block-breakpoints), and writes them as the image's `srcset` and `sizes`. Which of them a block uses isn't stored, so they follow when the block changes. `sizes` can only read the window, not a pane, so in a pane narrower than the window the browser may pick a larger image than the block needs.
 
 While an image loads, its box shows Material 3's skeleton loader: a flat `--mo-sys-color-surface-container` fill with a subtle pulse, in the image's own shape, so the page doesn't jump. It shows only when the image hasn't arrived 200 ms after coming into view, which is the shortest wait Material 3 prints for a loading state, so an image that loads faster shows nothing. When the image arrives, it fades in on top. Morpheme stores and makes no blurred preview of an image, and a media provider's [`transform`](../gateway/media.md#media-providers) never has to produce one.
 

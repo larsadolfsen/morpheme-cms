@@ -27,7 +27,7 @@ A key the file storage needs is one of the host's secrets or bindings, as for a 
 ### Sizes of an image
 
 - **With `transform`:** each size has an address with the size in it, like `https://cdn.example.com/photo.jpg?w=800&f=avif`. The site asks for the sizes a block needs, from its `columnSpan` and `breakpoints`, in `avif` or `webp`, and writes them as `srcset`. Nothing is stored for them
-- **Without it:** Morpheme makes the smaller sizes itself when a file is uploaded, as WebP at the widths the layouts use, and saves them next to the original with `put`. The browser never has to downsize a file for the provider
+- **Without it:** Morpheme makes the smaller sizes itself when a file is uploaded, as WebP at the widths the layouts use, and saves them next to the copy visitors get with `put`. The browser never has to downsize a file for the provider
 
 ### Originals and copies
 
