@@ -4,7 +4,7 @@ const openAfter = 150;
 const closeAfter = 300;
 
 /** Opens the menu of a button when a pointer rests on its item, and keeps it open on a click. */
-export function submenu(button: HTMLButtonElement) {
+function submenu(button: HTMLButtonElement) {
   const item = button.closest('li')!;
   const menu = document.getElementById(button.getAttribute('popovertarget')!)!;
   const isOpen = () => menu.matches(':popover-open');
@@ -42,4 +42,8 @@ export function submenu(button: HTMLButtonElement) {
   if (supportsAnchors) return;
   addEventListener('scroll', place, { capture: true, passive: true });
   addEventListener('resize', place, { passive: true });
+}
+
+export default function submenus() {
+  document.querySelectorAll<HTMLButtonElement>('.mo-tabs button[popovertarget]').forEach(submenu);
 }
