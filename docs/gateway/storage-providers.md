@@ -79,7 +79,7 @@ The editor sends Markdown until the 0.21 page editor works on documents:
 
 ## How a database connects
 
-A database doesn't implement the eleven operations of the contract. It gives Morpheme a connection, and the same storage code runs every operation on it, so no database can change who sees what:
+A database doesn't implement the twelve operations of the contract. It gives Morpheme a connection, and the same storage code runs every operation on it, so no database can change who sees what:
 
 | Part | Holds |
 | :--- | :--- |

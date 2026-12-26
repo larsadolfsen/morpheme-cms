@@ -6,7 +6,7 @@ Removing anything archives it, whatever it is: a page, a post, an item, media, a
 
 ## Archive and restore
 
-- **Archive:** the thing stays, with its blocks, its revisions, and its old addresses
+- **Archive:** the thing stays, with its blocks, its revisions, its publish history, and its old addresses
 - **Restore:** brings it all back as it was
 - **Its address:** a new page can take an archived page's address, as it can an old address
 - **Media:** works the same way. Archiving keeps the file, and a permanent delete removes it, and every copy and size of it, from file storage
@@ -30,7 +30,7 @@ A use is where the thing is placed, not linked to, like an app's block on a page
 
 ## Delete for good
 
-Only an archived thing can be deleted. Its blocks and revisions go with it. The blocks and copies marked as its uses are removed from their pages too, whether a person deletes it or the time runs out.
+Only an archived thing can be deleted. Its blocks, revisions, and publish history go with it. The blocks and copies marked as its uses are removed from their pages too, whether a person deletes it or the time runs out.
 
 - **After a time:** an archived thing is deleted for good after 30 days. The site setting `archiveKeptDays`, on the [`WebSite`](globals.md#the-site-and-the-business), changes the number for one site, and `0` turns the deletion off
 - **With a warning:** each archived thing shows the day it will be deleted, and the editor warns the people with the `delete` permission before things are deleted

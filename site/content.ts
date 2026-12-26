@@ -142,7 +142,7 @@ export async function movedTo(path: string): Promise<string | undefined> {
   const found = (await database?.get(VISITOR, { url: path })) as GatewayResult | undefined;
   if (found && !found.ok) throw new Error(found.error.message);
   const page = found?.ok ? found.value : undefined;
-  return page?.previousUrls?.some((old: { url: string }) => old.url === path) ? page.url : undefined;
+  return page && page.url !== path ? page.url : undefined;
 }
 
 const allPosts = () =>
