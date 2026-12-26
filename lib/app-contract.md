@@ -2,7 +2,7 @@
 
 The app contract is the set of rules between the editor and an app, numbered by version
 
-The contract's version is `APP_API` in `lib/contracts.mjs`, and an app in the store says which version it's written to in its `api` field. `APP_API` is 9.
+The contract's version is `APP_API` in `lib/contracts.mjs`, and the store's catalog says which version each app is written to in its `api` field. `APP_API` is 9.
 
 ## App types with one active app
 
@@ -26,14 +26,13 @@ Each app folder has one `app.json`.
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `identifier` | `app_` and 16 hex characters | in an app of the site's own | The app's permanent ID. An app from the store has its folder name instead. |
-| `api` | `6` | yes | The contract the app is written to. |
-| `label` | string | yes | The app's name, in English. |
+| `name` | string | yes | The app's name, in English. |
+| `description` | string | yes | One sentence about what the app does. |
+| `morpheme` | semver range | yes | The Morpheme versions the app works with, such as `"^1.0.0"`. The check reads its form only, and nothing compares it with the site's version yet. |
 | `publisher` | string | yes | Who made the app. |
 | `license` | SPDX string | yes | The app's license. |
 | `thirdParty` | `{ name, license, url }[]` | no | Code or assets the app uses from others. |
 | `icon` | Phosphor icon name | yes | The icon, such as `"Palette"`. |
-| `hint` | string | yes | A short text the editor shows for the app. |
-| `description` | string | no | A longer text about the app. |
 | `category` | string | no | The app's category. |
 | `keywords` | string[] | no | Words that help find the app. |
 | `version` | semver string | yes | The app's version, such as `"1.0.0"`. |
@@ -278,7 +277,6 @@ reads contract 8 only (`APP_APIS` in `lib/contracts.mjs`; 8 has the same keys ag
 
 Rules:
 
-- A manifest below contract 5 fails on `role` and `mcp` as unknown keys. They belong to contract 5 and up.
 - `mcp.server` is https, with a host that is a name: no port, no user info, no IP address.
 - `mcp.tools` is required and not empty. Each name matches `^[a-z0-9_-]+$` and is listed once.
 - `mcp.auth: "token"` needs a settings field named `token` with `"secret": true`.
@@ -313,7 +311,9 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 ## Contract 9: the editor's own folder
 
-**The raise.** `APP_API` is 9 and `APP_APIS` in `lib/contracts.mjs` is `[9]`, replacing 8. `THEME_API` stays 8: no theme imports a specifier that changes. The editor reads contract 9 only, the store offers a CMS at 9 only apps written to 9, and an installed app written to 8 is refused with `The key "api" must be 9.` until its author publishes a new version; a published version is not rewritten. Contract 9 has contract 8's keys. What it changes is below.
+**The raise.** `APP_API` is 9 and `APP_APIS` in `lib/contracts.mjs` is `[9]`, replacing 8. `THEME_API` stays 8: no theme imports a specifier that changes. The editor reads contract 9 only, the store offers a CMS at 9 only apps written to 9, and an installed app written to 8 is refused until its author publishes a new version; a published version is not rewritten.
+
+**The names in `app.json`.** `name`, `description` and `morpheme` replace `label`, `hint` and `api`, and the longer optional `description` is gone. An `app.json` that still has `api` is written to an older contract, and the check says which names to use. The store's catalog keeps its own `api`, `label` and `hint`. What else contract 9 changes is below.
 
 ### The app's server code
 
@@ -337,7 +337,7 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 - **The helpers.** See [What the code gets](../docs/gateway/incoming.md#what-the-code-gets). `fetch`, `scheduled`, and `task` each have 30 seconds. In `scheduled` and `task`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
 - **Removed.** The `env`, `ctx` and `tools` arguments, and with them `tools.json`, `tools.github` and every binding. An app reads and saves content through `gateway.storage`, within the `permissions` in its `app.json`. See [Permissions](../docs/apps/permissions.md).
 - **The request.** It arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`.
-- **The build check.** `lib/serverCode.mjs` reads `worker.js`, `texts.ts` and every file they import. What server code may use is in [What server code may use](../docs/gateway/incoming.md#what-server-code-may-use). `npm run check:content` fails and names the file and line. In a build (`npm run build`, `npx morpheme ci-build`) it warns instead, writes `worker/apps.js` without that app, and the app's page lists why. An app in the site's own code (no `store.json`) with an older `api` doesn't stop the build either; its server code is left out.
+- **The build check.** `lib/serverCode.mjs` reads `worker.js`, `texts.ts` and every file they import. What server code may use is in [What server code may use](../docs/gateway/incoming.md#what-server-code-may-use). `npm run check:content` fails and names the file and line. In a build (`npm run build`, `npx morpheme ci-build`) it warns instead, writes `worker/apps.js` without that app, and the app's page lists why. An app in the site's own code (no `store.json`) written to an older contract doesn't stop the build either; its server code is left out.
 - **Not a sandbox.** The code runs in the same Worker as the CMS. The check is a rule, not a lock.
 
 ### The app's editor folder

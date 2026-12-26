@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import { cmsDeclared } from '../site/appCss.mjs';
-import { SCOPED_CSS_FROM_API, collectNames } from '../lib/appCss.mjs';
+import { collectNames, hasScopedCss } from '../lib/appCss.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const PAGE_RULE = /(^|[\s,>+~(])(:root|html|body)(?![\w-])/i;
@@ -167,14 +167,7 @@ export function reportSite(site, cmsNames) {
 const scopedApps = (site) =>
   existsSync(join(site, 'src/apps'))
     ? readdirSync(join(site, 'src/apps'), { withFileTypes: true })
-        .filter((e) => e.isDirectory())
-        .filter((e) => {
-          try {
-            return JSON.parse(readFileSync(join(site, 'src/apps', e.name, 'app.json'), 'utf8')).api >= SCOPED_CSS_FROM_API;
-          } catch {
-            return false;
-          }
-        })
+        .filter((e) => e.isDirectory() && hasScopedCss(join(site, 'src/apps', e.name)))
         .map((e) => e.name)
     : [];
 
