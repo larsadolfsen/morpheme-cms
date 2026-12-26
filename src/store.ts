@@ -34,7 +34,7 @@ export type AppNeeds = {
   places?: AppPlaces;
   reads?: string[];
   hosts?: string[];
-  permissions?: object[];
+  permissions?: unknown;
 };
 
 export function needsOf(
@@ -43,6 +43,7 @@ export function needsOf(
   widgets = false,
   manifest: AppManifest | null = null,
 ): AppNeeds {
+  const declared = declaredHosts(manifest);
   const hosts = (kinds: string[]) => [...new Set(kinds.flatMap((k) => csp[k] ?? []).map((a) => a.replace(/^https:\/\//, '')))].sort();
   return {
     pages: files.some((f) => f.startsWith('slots/')),
@@ -54,13 +55,9 @@ export function needsOf(
     widgets,
     places: placesOf(files, manifest),
     ...(manifest?.reads?.length ? { reads: [...manifest.reads] } : {}),
-    ...declaredNeeds(manifest),
+    ...(declared.length ? { hosts: declared } : {}),
+    ...(manifest?.permissions ? { permissions: manifest.permissions } : {}),
   };
-}
-
-function declaredNeeds(manifest: AppManifest | null): Pick<AppNeeds, 'hosts' | 'permissions'> {
-  const hosts = declaredHosts(manifest);
-  return { ...(hosts.length ? { hosts } : {}), ...(manifest?.permissions ? { permissions: manifest.permissions } : {}) };
 }
 
 export type AppCookie = { name?: string; provider?: string; purpose: string; duration?: string; category?: string; when?: string };
@@ -352,10 +349,16 @@ export async function readApp(app: {
   );
 }
 
-export async function readDeclaredNeeds(app: Pick<StoreApp, 'files'>): Promise<Pick<AppNeeds, 'hosts' | 'permissions'>> {
+export async function readNeeds(app: Pick<StoreApp, 'files' | 'needs'>): Promise<AppNeeds | undefined> {
   const oid = app.files.find((f) => f.path === 'app.json')?.oid;
-  if (!oid) return {};
-  return declaredNeeds(JSON.parse(new TextDecoder().decode(await readFile(oid))));
+  if (!oid) return app.needs;
+  const manifest: AppManifest = JSON.parse(new TextDecoder().decode(await readFile(oid)));
+  return needsOf(
+    app.files.map((f) => f.path),
+    manifest.csp,
+    false,
+    manifest,
+  );
 }
 
 export async function readScreenshots(app: StoreApp): Promise<{ src: string; label: string }[]> {

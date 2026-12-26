@@ -763,23 +763,26 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
   return images;
 }
 
-const NO_NEEDS: AppNeeds = { pages: false, loads: [], sends: [], server: false, build: false };
-
-function useDeclaredNeeds(env: Env, app: ShownApp | undefined) {
-  const [declared, setDeclared] = useState<Pick<AppNeeds, 'hosts' | 'permissions'>>();
+function useStoreNeeds(env: Env, app: ShownApp | undefined) {
+  const [read, setRead] = useState<{ needs?: AppNeeds; failed: boolean }>();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let on = true;
-    setDeclared(undefined);
+    setRead(undefined);
     if (app)
-      env.store.declaredNeeds(app).then(
-        (found) => on && setDeclared(found),
-        () => on && env.notify({ text: t.apps.storeFailed, error: true }),
+      env.store.needs(app).then(
+        (needs) => on && setRead({ needs, failed: false }),
+        () => {
+          if (!on) return;
+          setRead({ failed: true });
+          env.notify({ text: t.apps.storeFailed, error: true });
+        },
       );
     return () => {
       on = false;
     };
-  }, [app?.id, app?.version]);
-  return declared;
+  }, [app?.id, app?.version, attempt]);
+  return { ...read, ready: read?.failed === false, retry: () => setAttempt((n) => n + 1) };
 }
 
 export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: RepoFile[] }) {
@@ -788,7 +791,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const pending = installedApps(files).includes(id);
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
-  const declared = useDeclaredNeeds(env, app);
+  const { needs, failed, ready, retry } = useStoreNeeds(env, app);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
   const kinds = app?.adds.kinds ?? [];
@@ -808,17 +811,21 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           />
           {!pending && (
             <div className="mo-editor-app-list-actions">
-              <Button disabled={saving || !declared} busy={busy(app.id, 'install')} onClick={() => install(app)}>
-                {t.apps.install}
-              </Button>
+              {failed ? (
+                <Button onClick={retry}>{t.apps.tryAgain}</Button>
+              ) : (
+                <Button disabled={saving || !ready} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+                  {t.apps.install}
+                </Button>
+              )}
             </div>
           )}
           <AppInfoTab
             images={images}
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
-            needs={declared && (app.needs || declared.permissions) && { ...NO_NEEDS, ...app.needs, ...declared }}
-            connects={connectsOf(app)}
+            needs={needs}
+            connects={connectsOf({ ...app, needs })}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}
             consent={!!app.consent}

@@ -36,7 +36,7 @@ export type Env = {
     themes: () => Promise<ShownTheme[]>;
     iconPacks: () => Promise<ShownIconPack[]>;
     files: (of: { files: StoreFile[]; label?: string; name?: string }) => Promise<{ path: string; content: string | Uint8Array }[]>;
-    declaredNeeds: (app: StoreApp) => Promise<Pick<AppNeeds, 'hosts' | 'permissions'>>;
+    needs: (app: StoreApp) => Promise<AppNeeds | undefined>;
     screenshots: (app: StoreApp) => Promise<{ src: string; label: string }[]>;
     themeScreenshots: (theme: Pick<StoreTheme, 'screenshots' | 'files'>) => Promise<{ key: string; src: string }[]>;
   };

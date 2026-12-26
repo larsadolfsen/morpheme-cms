@@ -80,7 +80,7 @@ import {
   readThemes,
   readIconPacks,
   readApp,
-  readDeclaredNeeds,
+  readNeeds,
   readScreenshots,
   readThemeScreenshots,
 } from '../../store';
@@ -386,7 +386,7 @@ export function Editor() {
       themes: readThemes,
       iconPacks: readIconPacks,
       files: readApp,
-      declaredNeeds: readDeclaredNeeds,
+      needs: readNeeds,
       screenshots: readScreenshots,
       themeScreenshots: readThemeScreenshots,
     },

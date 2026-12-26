@@ -4,7 +4,7 @@ import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import { locale, t } from './i18n';
 import { categoryOf } from '../lib/cookieCategories.mjs';
 import { connectionsOf } from './editor/data/store/sectionChoice.mjs';
-import { permissionRow } from './editor/data/store/permissionRow';
+import { permissionRows } from './editor/data/store/permissionRows';
 import type { AppCookie, AppNeeds } from './store';
 import { DeveloperRow } from './AppList';
 import AppPlaces from './AppPlaces';
@@ -47,10 +47,9 @@ export default function AppInfoTab({
   const { service, hosts } = connectionsOf(needs?.hosts, connects, t.apps.otherService);
   const needed = needs
     ? [
-        ...(needs.permissions ?? []).map((entry) => {
-          const { icon, text, more } = permissionRow(entry, t.apps.permissions, locale);
-          return row(icon, text, more || undefined);
-        }),
+        ...permissionRows(needs.permissions ?? [], t.apps.permissions, locale).map(({ icon, text, more }) =>
+          row(icon, text, more || undefined),
+        ),
         connects?.connector && service && row('globe', t.apps.connectsTo(service)),
         connects?.mcp &&
           row(
@@ -63,9 +62,7 @@ export default function AppInfoTab({
         needs.pages && row('code', t.apps.needsPages),
         needs.loads.length > 0 && row('globe', t.apps.needsLoads, needs.loads.join(', ')),
         needs.sends.length > 0 && row('send', t.apps.needsSends, needs.sends.join(', ')),
-        connects?.connector &&
-          !!needs.reads?.length &&
-          row('visibility', t.apps.needsReads, needs.reads.map((r) => t.apps.readScopes[r] ?? r).join(', ')),
+        !!needs.reads?.length && row('visibility', t.apps.needsReads, needs.reads.map((r) => t.apps.readScopes[r] ?? r).join(', ')),
         needs.server && row('storage', t.apps.needsServer),
         needs.build && row('hardware', t.apps.needsBuild),
         ...(needs.changes ?? []).map((hook) => row('palette', t.apps.changes[hook])),
