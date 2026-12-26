@@ -1,0 +1,6 @@
+{
+  "id": "site-block-checks",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The website's own check and its deploy now stop an app's block that has its own script or buttons, changes the inside of a component, or uses another block's code"
+}
