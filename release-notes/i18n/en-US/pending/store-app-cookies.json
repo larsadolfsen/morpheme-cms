@@ -1,0 +1,6 @@
+{
+  "id": "store-app-cookies",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app you install from the Appstore adds its cookies to your cookie list, and updating the app keeps them there"
+}
