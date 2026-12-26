@@ -62,13 +62,21 @@ describe('/api/content', () => {
         delete: async (key) => void kept.delete(key),
       };
     };
-    const upload = async ({ body = png, may = { push: true }, files, gateway }) =>
+    const upload = async ({ body = png, may = { push: true }, files, gateway, by = writer }) =>
       handleContent(
         new Request('https://site.test/api/content/upload?name=Harbor%20at%20Dawn.png', { method: 'POST', body }),
         {},
         {},
-        { mayEdit: async () => may, gateway, files, writer },
+        { mayEdit: async () => may, gateway, files, writer: by },
       );
+
+    test('an uploaded file holds who was signed in', async () => {
+      const { gateway } = await site();
+      const answer = await upload({ gateway, files: mediaBucket(bucket()), may: { push: true, login: 'anna' }, by: null });
+      const { file } = await answer.json();
+      const { value } = await gateway.history(writer, file['@id']);
+      assert.deepEqual([...new Set(value.map((revision) => revision.savedBy))], ['anna']);
+    });
 
     test('a file is kept in the file storage as it is, with the copy visitors get, and the answer is its media record', async () => {
       const { gateway } = await site();
