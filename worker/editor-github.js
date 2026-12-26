@@ -2,7 +2,7 @@ import { config } from '@site/config';
 import { pageFilesOf } from '../lib/storage/pageFileIds.mjs';
 import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { access, forget, noSession, sessionToken } from './session.js';
-import { filesOf, GitHubError, toBase64 } from './files.js';
+import { filesOf, fromBase64, GitHubError, toBase64 } from './files.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 
@@ -32,7 +32,7 @@ export async function handleGitHub(request, env, ctx) {
     if (route === 'files') return await listed(body, files);
     if (route === 'trees') return await folders(body, files);
     if (route === 'texts') return await texts(body, files);
-    if (route === 'commit') return await commit(body, files, pageRepository(env, ctx, token));
+    if (route === 'commit') return await commit(body, files, (at) => pageRepository(env, ctx, token, files, at));
     return json({ error: 'not found' }, 404);
   } catch (e) {
     if (e instanceof GitHubError) return githubFailure(e);
@@ -105,7 +105,7 @@ async function blob(request, oid, files) {
   });
 }
 
-async function commit({ message, changes }, files, repository) {
+async function commit({ message, changes }, files, repositoryAt) {
   if (
     typeof message !== 'string' ||
     !message ||
@@ -122,20 +122,18 @@ async function commit({ message, changes }, files, repository) {
   const conflict = changes.findIndex((c, i) => (now[i]?.oid ?? null) !== c.oid);
   if (conflict >= 0) return json({ conflict: changes[conflict].oid ? 'changed' : 'exists' }, 409);
   const pages = changes.filter((c) => isPageFilePath(c.path)).map((c) => ({ path: c.path, text: c.content && textOf(c.content) }));
-  const texts = new Map((await pageFilesOf(pages, repository)).map(({ path, text }) => [path, text]));
+  const written = await pageFilesOf(pages, repositoryAt(at));
+  const contents = new Map(written.map(({ path, text }) => [path, text && toBase64(new TextEncoder().encode(text))]));
   return json(
     await files.save(
       at,
       message,
-      changes.map(({ path, content }) => ({
-        path,
-        contents: typeof texts.get(path) === 'string' ? toBase64(new TextEncoder().encode(texts.get(path))) : content,
-      })),
+      changes.map(({ path, content }) => ({ path, contents: contents.get(path) ?? content })),
     ),
   );
 }
 
-const textOf = (content) => new TextDecoder().decode(Uint8Array.from(atob(content), (char) => char.charCodeAt(0)));
+const textOf = (content) => new TextDecoder().decode(fromBase64(content));
 
 async function logout(request, env, ctx) {
   const token = sessionToken(request);

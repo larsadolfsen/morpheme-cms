@@ -278,7 +278,13 @@ export type Change = { path: string; content: string | Uint8Array | null; oid: s
 
 export type Saved = { commit: string; blobs: Record<string, string> };
 
-export async function commit(message: string, changes: Change[]): Promise<Saved> {
+function asDeleted({ path, oid, content }: Change) {
+  const text = oid === null ? removedTexts.get(path) : undefined;
+  return text !== undefined && editorTextOf(text) === content ? text : content;
+}
+
+export async function commit(message: string, sent: Change[]): Promise<Saved> {
+  const changes = sent.map((c) => ({ ...c, content: asDeleted(c) }));
   const held = changes.filter((c) => isContent(c.path) && (c.content === null || typeof c.content === 'string'));
   type Answer = { saved: Record<string, string>; git: string[]; commit?: string };
   const save = async (list: Change[]): Promise<Answer> =>
@@ -291,21 +297,14 @@ export async function commit(message: string, changes: Change[]): Promise<Saved>
   const removedCookie = (c: Change) => c.content === null && inCookieList(c.path);
   const answer = await save(held.filter((c) => !removedCookie(c)));
   const toGit = changes.filter((c) => !held.includes(c) || answer.git.includes(c.path));
-  const asDeleted = ({ path, oid, content }: Change) => {
-    const text = oid === null ? removedTexts.get(path) : undefined;
-    return text !== undefined && editorTextOf(text) === content ? text : content;
-  };
   const saved = toGit.length
     ? await api<Saved>('commit', {
         message,
-        changes: toGit.map((c) => {
-          const content = asDeleted(c);
-          return {
-            path: c.path,
-            oid: c.oid,
-            content: content === null ? null : base64(typeof content === 'string' ? new TextEncoder().encode(content) : content),
-          };
-        }),
+        changes: toGit.map(({ path, oid, content }) => ({
+          path,
+          oid,
+          content: content === null ? null : base64(typeof content === 'string' ? new TextEncoder().encode(content) : content),
+        })),
       })
     : { commit: '', blobs: {} };
   await save(held.filter(removedCookie));
@@ -452,10 +451,12 @@ async function gitDeletedFiles(folder: string, { last = 40, text = true } = {}):
   const now = (await listFiles({ paths: gone.map((r) => r.path) })).paths;
   const deleted = gone.filter((_, i) => !now[i]);
   if (!deleted.length) return [];
+  const removedPages = text ? deleted.filter(({ path }) => isPageFilePath(path)) : [];
+  for (const { oid } of removedPages) known.delete(oid);
   const files = text
     ? await withTexts(deleted.map((r) => ({ path: r.path, oid: r.oid, binary: r.binary })))
     : deleted.map((r) => ({ text: '' }));
-  if (text) for (const { path, oid } of deleted) if (isPageFilePath(path)) removedTexts.set(path, known.get(oid) ?? '');
+  for (const { path, oid } of removedPages) removedTexts.set(path, known.get(oid) ?? '');
   return deleted.map((r, i) => {
     const { at, by } = versionOf(commits[r.commit]);
     return { path: r.path, oid: r.oid, text: files[i].text, at, by };

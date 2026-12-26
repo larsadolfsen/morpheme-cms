@@ -12,6 +12,7 @@ import {
 } from '../lib/autosave.mjs';
 import { candidatePaths } from '../lib/entryNames.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
+import { batched } from '../lib/storage/githubProvider.mjs';
 import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, timeOf, WAITING } from '../lib/versions.mjs';
 import { contentGateway } from './editor-content.js';
 import { pageFilesOf } from '../lib/storage/pageFileIds.mjs';
@@ -162,9 +163,9 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   const paths = [path, draftPath(path, id), ...names];
   const read = await readFiles(env, paths, ctx, token);
   const texts = new Map(paths.map((each, i) => [each, read.texts[i]]));
-  const repository = pageRepository(env, ctx, token);
+  const repository = batched(pageRepository(env, ctx, token));
   const written = (changes) => pageFilesOf(changes, repository);
-  const [page, draft, ...others] = read.texts;
+  const [page, draft] = read.texts;
   const name = (p) => p.replace(/^src\/content\//, '');
   const commit = async (edits, file) => {
     const changes = await written(edits);
@@ -200,7 +201,7 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
     return commit(saveDraft({ path, text: page, drafts: typeof draft === 'string' ? { [id]: draft } : {} }, text, id), path);
   }
   const body = draftPage(text);
-  const free = names.find((_, i) => others[i] === undefined);
+  const free = names.find((each) => texts.get(each) === undefined);
   if (free && free !== path && !(await pages?.has(free)))
     return commit(
       [

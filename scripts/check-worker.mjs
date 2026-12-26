@@ -930,8 +930,8 @@ try {
     await repository().commit('Archive example', [{ path: page, text: null }]);
     expect(!(await repository().list()).includes(page), 'the page repository lists a page that was deleted');
     const gone = repository();
-    expect((await gone.removed()).includes(page), 'the page repository does not list a deleted page');
-    expect((await gone.removedTexts([page])).get(page) === edits[1], 'the page repository did not give the text a deleted page had');
+    expect((await gone.removed()).has(page), 'the page repository does not list a deleted page');
+    expect((await gone.removed()).get(page) === edits[1], 'the page repository did not give the text a deleted page had');
     await settle();
   }
 } finally {

@@ -23,8 +23,7 @@ export function demoDocuments({ handleContent }) {
       commit: async (_message, made) => void changes.push(...made),
       history: async () => [],
       versionText: async () => null,
-      removed: async () => [],
-      removedTexts: async () => new Map(),
+      removed: async () => new Map(),
     };
     const asked = new Request(new URL('/api/content/documents', request.url), { method: 'POST', body: JSON.stringify(sent.input) });
     const answer = await handleContent(asked, { ...env, CONTENT: undefined }, ctx, {

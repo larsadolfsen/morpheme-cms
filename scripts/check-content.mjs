@@ -67,7 +67,7 @@ const files = ['src/content', 'src/data']
       .map((e) => join(e.parentPath, e.name).replaceAll('\\', '/')),
   )
   .concat([config.siteRedirects.rules, config.siteRedirects.map])
-  .map((path) => ({ path, text: path.endsWith('.md') ? editorTextOf(readFileSync(path, 'utf8')) : readFileSync(path, 'utf8') }));
+  .map((path) => ({ path, text: editorTextOf(readFileSync(path, 'utf8')) }));
 
 const server = await createServer({
   configFile: false,

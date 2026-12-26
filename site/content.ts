@@ -125,16 +125,13 @@ export const siteMenu = (id: string) =>
     if (!menu) return { items: [] };
     const wanted = [...referencesIn(menu.hasPart)];
     readTags(...wanted);
-    const ids = await fileIds();
-    const targets = new Map(
-      (await allPages()).map((page) => [
-        page.rowIds?.[0] ?? ids.get(page.filePath!)!,
-        { name: displayTitle(page.data.title), url: page.data.path },
-      ]),
-    );
+    let ids: ReturnType<typeof fileIds> | undefined;
+    const idOf = async (entry: { rowIds?: string[]; filePath?: string }) =>
+      entry.rowIds?.[0] ?? (await (ids ??= fileIds())).get(entry.filePath!)!;
+    const targets = new Map<string, { name: string; url: string }>();
+    for (const page of await allPages()) targets.set(await idOf(page), { name: displayTitle(page.data.title), url: page.data.path });
     if (wanted.some((ref) => !targets.has(ref)))
-      for (const post of await allPosts())
-        targets.set(post.rowIds?.[0] ?? ids.get(post.filePath!)!, { name: post.data.title, url: postPath(post) });
+      for (const post of await allPosts()) targets.set(await idOf(post), { name: post.data.title, url: postPath(post) });
     return { name: menu.name, items: navItems(menu.hasPart, targets) };
   });
 
