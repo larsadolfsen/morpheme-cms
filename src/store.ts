@@ -46,7 +46,7 @@ export function needsOf(files: string[], widgets = false, manifest: AppManifest 
     loads: hosts(Object.keys(csp).filter((kind) => kind !== 'form')),
     sends: hosts(['form']),
     server: files.includes('worker.js'),
-    build: files.includes('build.mjs'),
+    build: files.includes('build.mjs') || files.includes('after-build.ts'),
     changes: hooksOf(files).hooks,
     widgets,
     places: placesOf(files, manifest),
