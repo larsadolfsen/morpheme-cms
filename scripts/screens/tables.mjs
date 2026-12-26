@@ -286,19 +286,22 @@ async function checkTableSectionColors(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const sections = ['primary', 'tertiary-container', 'inverse-surface'].map((color) => ({ color, className: sectionClass(color) }));
+  await page.evaluate((all) => {
+    const row = '<tr class="mo-data-table__row"><td class="mo-data-table__cell">1</td></tr>';
+    for (const { color, className } of all) {
+      const section = document.createElement('div');
+      section.className = className;
+      section.dataset.checkColor = color;
+      section.innerHTML = `<div class="mo-data-table" data-striped="true"><table><thead><tr><th class="mo-data-table__header-cell">A</th></tr></thead><tbody>${row}${row}</tbody></table></div>`;
+      document.querySelector('main').append(section);
+    }
+  }, sections);
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     const got = await page.evaluate(`(() => { ${ratioOf}
-      const row = '<tr class="mo-data-table__row"><td class="mo-data-table__cell">1</td></tr>';
-      return ${JSON.stringify(sections)}.flatMap(({ color, className }) => {
-        const section = document.createElement('div');
-        section.className = className;
-        section.innerHTML = '<div class="mo-data-table" data-striped="true"><table><thead><tr><th class="mo-data-table__header-cell">A</th></tr></thead><tbody>' + row + row + '</tbody></table></div>';
-        document.querySelector('main').append(section);
+      return [...document.querySelectorAll('[data-check-color]')].flatMap((section) => {
         const [header, cell, stripe] = section.querySelectorAll('th, td');
-        const out = Object.entries({ header, cell, stripe }).map(([part, el]) => ({ color, part, ratio: ratio(getComputedStyle(el).color, section, 1, el) }));
-        section.remove();
-        return out;
+        return Object.entries({ header, cell, stripe }).map(([part, el]) => ({ color: section.dataset.checkColor, part, ratio: ratio(getComputedStyle(el).color, section, 1, el) }));
       }); })()`);
     for (const { color, part, ratio } of got)
       if (ratio < 4.5) problems.push(`${label} (${scheme}): the ${part} on ${color} has contrast ${ratio.toFixed(2)}:1, below 4.5`);
