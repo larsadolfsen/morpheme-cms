@@ -268,3 +268,36 @@ test('an app whose newest accepted release is at an older contract the target st
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('an app version that asks for more stops the update and leaves the old one, and one that asks for nothing new is installed', async () => {
+  const appJson = (operations) => JSON.stringify({ permissions: [{ contract: 'storage', type: 'Event', operations }] });
+  const run = async (next) => {
+    const dir = await site([{ root: FOLDERS.apps, id: A, version: '1.0.0', files: { 'app.json': appJson(['get']) } }]);
+    try {
+      const entry = {
+        id: A,
+        handle: 'p/mail',
+        version: '2.0.0',
+        api: 8,
+        label: 'Mail',
+        publisher: 'P',
+        icon: 'mail',
+        hint: 'h',
+        adds: { blocks: [], lists: [], kinds: [] },
+        files: [{ path: 'app.json', oid: await blobId(enc(next)) }],
+      };
+      const s = await store({ releases: { [`${A}/1.0.0`]: { api: 7 } }, apps: [entry], files: { a: next } });
+      const r = await installForBuild({ cwd: dir, folders: FOLDERS, next: NEXT, env: KEY, fetch: s.fetch });
+      return { ...r, kept: readFileSync(join(dir, FOLDERS.apps, A, 'app.json'), 'utf8') };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const more = await run(appJson(['get', 'publish']));
+  assert.deepEqual(more.installs, []);
+  assert.equal(more.kept, appJson(['get']));
+  assert.match(installMessages(more.problems, FOLDERS)[0], /Mail 2\.0\.0 .*storage Event publish/);
+  const same = await run(`${appJson(['get'])}\n`);
+  assert.deepEqual(same.problems, []);
+  assert.equal(same.installs.length, 1);
+});
