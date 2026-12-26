@@ -7,7 +7,7 @@ import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/co
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayFailures } from '../lib/gateway/failures.mjs';
-import { FILE_MAX_BYTES, gatewayMedia, TOO_LARGE } from '../lib/gateway/media.mjs';
+import { FILE_MAX_BYTES, gatewayMedia, removesFiles, TOO_LARGE } from '../lib/gateway/media.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { gatewayTasks } from '../lib/gateway/tasks.mjs';
@@ -38,10 +38,24 @@ const opened = new WeakMap();
 /** The `CONTENT` binding, unless the site keeps its content in GitHub. @param {Record<string, any>} env */
 const databaseOf = (env) => (config.storage?.content === 'github' ? undefined : env.CONTENT);
 
+/**
+ * Where a use of an uploaded file is looked for: the database, and the repository of a site that keeps pages there too.
+ * @param {Record<string, any>} env @param {ReturnType<typeof openStorage>} storage
+ */
+export const mediaUses = (env, storage, fallback = config.storage?.fallback) => ({
+  async versions(needles) {
+    if (fallback !== 'github') return storage.versions(needles);
+    if (!env.GITHUB_PUBLISH_TOKEN)
+      throw new Error('A file is deleted only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.');
+    return withFallback(storage, githubProvider(pageRepository(env, undefined), { colors: config.colors })).versions(needles);
+  },
+});
+
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
     const storage = openStorage(connection);
+    const files = mediaFilesOf(env);
     const deploy = gatewayDeploy(config.deploy, { connection, storage });
     const update = async (ids) => {
       const answer = await deploy.update(ids);
@@ -52,7 +66,13 @@ const openedOn = (env, onLiveChange) => {
       deploy,
       tasks: gatewayTasks(connection),
       failures: gatewayFailures(connection),
-      gateway: { ...gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }), schedule: gatewaySchedule(storage) },
+      gateway: {
+        ...gatewayStorage(storage, {
+          onLiveChange: onLiveChange ?? update,
+          onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
+        }),
+        schedule: gatewaySchedule(storage),
+      },
     });
   }
   return opened.get(env.CONTENT);
