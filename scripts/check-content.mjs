@@ -176,6 +176,7 @@ result.problems.push(...breakpointProblems(root));
 result.problems.push(...tailwindProblems(root));
 result.problems.push(...appCssProblems(root));
 result.problems.push(...appClassProblems(root));
+if (appIds(root).length) result.problems.push(...(await import('./check-blocks.mjs')).siteProblems(root));
 result.problems.push(...themeTokenProblems(root));
 result.problems.push(...appCspProblems());
 result.problems.push(...allowedCspProblems());
