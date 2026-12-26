@@ -50,7 +50,7 @@ Material 3 gives every component, variant, and token a name, and Morpheme uses i
 
 ## Classes
 
-A class follows [BEM](https://getbem.com/naming/), with the `mo-` prefix. BEM has three parts, and each has one job:
+A class follows [BEM](https://en.bem.info/methodology/naming-convention/#two-dashes-style), with the `mo-` prefix. BEM has three parts, and each has one job:
 
 | Part | Form | What it is | Example |
 | :--- | :--- | :--- | :--- |
@@ -157,7 +157,7 @@ These words always mean one thing, on every page and in every interface.
 - [Blocks](blocks.md), for what a block is and how a block becomes dynamic
 - [Templates](templates.md), for saving blocks to reuse
 - [Gateway](../gateway/overview.md), for the contracts and the apps that fill them in
-- [Naming guidelines](https://getbem.com/naming/) in BEM, for how blocks, elements, and modifiers are written
+- [Two Dashes style](https://en.bem.info/methodology/naming-convention/#two-dashes-style) in BEM, for how blocks, elements, and modifiers are written
 - [Design tokens](https://m3.material.io/foundations/design-tokens/overview) in Material 3, for how Material names its tokens
 
 ## What's missing
