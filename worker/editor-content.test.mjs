@@ -317,6 +317,11 @@ describe('/api/content', () => {
       await save([{ path: waiting, content: page.replace('Hello', `![](${PHOTO})`), oid: null }]);
       await refuses('Pier');
       await save([{ path: waiting, content: null, oid: (await held(waiting)).oid }]);
+      const card = JSON.stringify({ items: [{ title: 'Pier', image: PHOTO }] }).replaceAll('"', '&quot;');
+      const cards = page.replace('Hello', `<div data-block="cards" data-props="${card}"></div>`);
+      await save([{ path: waiting, content: cards, oid: null }]);
+      await refuses('Pier');
+      await save([{ path: waiting, content: null, oid: (await held(waiting)).oid }]);
       const header = { '@type': 'WPHeader', '@id': 'head1', name: 'Summer', image: { '@id': 'k3p9x' } };
       await gateway.save(writer, [{ document: header, openedAt: null }]);
       await refuses('Summer');
