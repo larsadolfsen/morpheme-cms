@@ -14,7 +14,7 @@ This app reads, saves, and publishes events, hears when one is published, upload
 
 ## Permissions
 
-An app uses only what its `permissions` list, and the gateway refuses the rest. Each entry names one of the gateway's contracts, a fixed set of operations for one job, like storing content. Without `permissions`, an app saves nothing, hears of nothing, and reads no more than a visitor.
+An app uses only what its `permissions` list, and the gateway refuses the rest. Most entries name one of the gateway's contracts, a fixed set of operations for one job, like storing content. Without `permissions`, an app saves nothing, hears of nothing, and reads no more than a visitor.
 
 | Field | On | Value |
 | :--- | :--- | :--- |
