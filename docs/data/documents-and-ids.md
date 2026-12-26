@@ -33,6 +33,7 @@ When a `url` changes, the page keeps the old address in `previousUrls`, and the 
 
 - **Always the final address:** a redirect goes straight to the page's current `url`, with one 301, never through another redirect. When a page moves twice, both old addresses point to where it is now
 - **A new page wins:** when a new page takes an old address, that address shows the new page. The old page drops it from `previousUrls`
+- **An unpublished page:** can give its addresses to a live page you choose. See [Redirect](status-and-history.md#redirect)
 - **Deleting a page:** removes its redirects too, because they're part of its document
 
 ## Values

@@ -22,10 +22,11 @@ const writer = { kind: 'account', id: 'u5n2' };
 
 describe('/api/content', () => {
   let handleContent;
+  let contentGateway;
   let runPageTasks;
   let setUpContent;
   before(async () => {
-    [{ handleContent, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
+    [{ contentGateway, handleContent, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
   });
 
   const site = async (published = []) => {
@@ -577,6 +578,21 @@ describe('/api/content', () => {
     const last = db.prepare('SELECT operation, agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
     assert.deepEqual({ ...last }, { operation: 'publish', agent: 'editor' }, 'the one who set the time');
     assert.equal(db.prepare('SELECT count(*) AS left FROM tasks').get().left, 0);
+  });
+
+  test('a page that is unpublished at a set time sends its visitors to the page chosen with it', async () => {
+    const { env, db, ask } = filled();
+    for (const name of ['offer', 'plans'])
+      await ask('save', {
+        changes: [{ path: `src/content/pages/${name}.md`, content: `---\ntitle: ${name}\npath: /${name}/\n---\n\nHi\n`, oid: null }],
+      });
+    const idAt = (url) => db.prepare('SELECT id FROM rows WHERE url = ?').get(url).id;
+    const gateway = contentGateway(env);
+    const redirect = idAt('/plans/');
+    const set = await gateway.schedule.save(writer, idAt('/offer/'), { unpublishTime: '2020-01-01T08:00:00Z', redirect });
+    assert.equal(set.ok, true);
+    await runPageTasks(env);
+    assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/offer/' })).value['@id'], redirect);
   });
 
   test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {

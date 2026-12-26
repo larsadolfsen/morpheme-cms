@@ -72,13 +72,23 @@ Every time you publish or unpublish a page, a post, or an item with a page, a ro
 - **First published:** a page you unpublish and publish again keeps the date it was first published, unless it has a `datePublished` of its own
 - **A page kept as a file on GitHub:** its commits are its history
 
+### Redirect
+
+When you unpublish a page, you can choose a live page to send its visitors to. For example, a summer offer that is over sends them to your prices.
+
+- **What it does:** the page's address, and its old addresses, redirect to the page you choose, which keeps them in its [`previousUrls`](documents-and-ids.md#old-addresses)
+- **No page chosen:** the address answers 404 Not Found
+- **Published again:** the page takes its addresses back, and the redirect stops
+- **At a set time:** you choose the page when you set the [unpublish time](#schedule). If that page isn't live any more by then, the address answers 404 Not Found
+- **A page kept as a file on GitHub:** can't have one
+
 ### Schedule
 
 A schedule is a [task](../gateway/incoming.md#tasks) of the page, so the gateway keeps the time and starts it. For new prices from 1 January, save them as the page's draft and set its publish time.
 
 - **Until then:** the live page stays as it is, and a page that was never published stays a draft
 - **At the publish time:** the page goes live as if you pressed **Publish** then, with its blocks and new media
-- **At the unpublish time:** the page leaves the site and its lists, and is a draft again. Its address answers 404 Not Found
+- **At the unpublish time:** the page leaves the site and its lists, and is a draft again. Its address redirects to the page you chose, or answers 404 Not Found. See [Redirect](#redirect)
 - **Both times:** the unpublish time comes after the publish time. A page that isn't live needs a publish time before it can have an unpublish time, and loses both when you cancel the publish time
 - **Changed or cancelled:** the old time never runs. The page goes live and its time is removed in one transaction, so a retry never publishes what you wrote afterwards
 - **Publishing or unpublishing by hand:** removes the time that did the same. Archiving the page removes both
