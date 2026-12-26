@@ -50,7 +50,7 @@ Two contracts can have an operation with the same name, because a call always na
 
 ## What the gateway enforces
 
-The same four rules apply to every contract, so no provider, app, or part of the CMS has to enforce them itself:
+The same rules apply to every contract, so no provider, app, or part of the CMS has to enforce them itself:
 
 - **Permissions:** an app lists what it needs in its `app.json`, and the gateway refuses every call outside it: a host the app didn't declare, a document type it didn't ask for, or a document its reader may not see
   - **Where it lists them:** the site's data and functions in [`permissions`](../apps/permissions.md#permissions), outside hosts in `hosts`, and calls from outside in `receives`
@@ -59,7 +59,11 @@ The same four rules apply to every contract, so no provider, app, or part of the
   - **Where you type it:** on the app's page in the editor. It can't be read back: the page shows only that it's set
   - **Where it's stored:** encrypted in the installation's database, never in the repository. Without a database, or without the Worker's secret `MCP_VAULT_KEY` that encrypts it, it can't be saved, and the app's page says so
   - **What never holds it:** the app's code, the browser, the log, and the documents an app reads
-- **Logging:** each call writes one line to the site's log: the app, the contract and operation, the host, the result, and how long it took. Never a body, a header, or a secret. The app's page in the editor shows its recent failures
+- **Logging:** each call writes one line to the site's log: the app, the contract and operation, the host, the result, and how long it took. Never a body, a header, or a secret.
+- **Failures:** a call that fails is also kept in the site's database for 30 days, and the app's page in the editor shows it. So is an app's own code that crashes or takes too long to answer
+  - **An entry holds:** the time, the app, what it tried to do, a host the app declared, and the result. Never the error's text, or anything the call sent
+  - **The same failure again:** moves its entry to the new time, at most once a minute, so an app that fails all the time doesn't fill the database. Morpheme's choice
+  - **Not kept:** a `conflict`, because it's part of normal saving. Morpheme's choice
 - **Rate limits:** each app has a limit per contract and per host. A call over the limit returns `rate-limited` without reaching the outside source, so one app can't use up a service's quota or a site's budget
 
 ## A fixed shape
