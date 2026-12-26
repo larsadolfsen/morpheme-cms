@@ -25,7 +25,7 @@ const bucket = (held) => ({
   },
   head: async (key) => (held[key] ? { size: held[key].length, httpEtag: '"tag"' } : null),
 });
-const files = mediaBucket(bucket({ [PHOTO]: bytes, [`originals/${PHOTO}`]: bytes, [CLIP]: bytes, '2026/12/page-x.html': bytes }));
+const files = mediaBucket(bucket({ [PHOTO]: bytes, [`private/${PHOTO}`]: bytes, [CLIP]: bytes, '2026/12/page-x.html': bytes }));
 const ask = (path, { method = 'GET', ...headers } = {}, from = files) =>
   handleMedia(new Request(`https://site.test${path}`, { method, headers }), {}, from);
 
@@ -43,15 +43,15 @@ test('a visitor opens an uploaded file at its address, and the browser keeps it 
   assert.equal((await ask(`/media/${PHOTO}`, { 'if-none-match': 'junk' })).status, 200);
 });
 
-test('an original is never served, however its address is written', async () => {
+test('only an uploaded file’s own address opens a file', async () => {
   for (const path of [
-    `/media/originals/${PHOTO}`,
-    `/media/originals%2F${PHOTO}`,
-    `/media//originals/${PHOTO}`,
-    `/media/%6Friginals/${PHOTO}`,
-    `/media/2026/12/../../originals/${PHOTO}`,
-    `/media/2026/12/..%2F..%2Foriginals/${PHOTO}`,
-    `/media/Originals/${PHOTO}`,
+    `/media/private/${PHOTO}`,
+    `/media/private%2F${PHOTO}`,
+    `/media//private/${PHOTO}`,
+    `/media/%70rivate/${PHOTO}`,
+    `/media/2026/12/../../private/${PHOTO}`,
+    `/media/2026/12/..%2F..%2Fprivate/${PHOTO}`,
+    `/media/Private/${PHOTO}`,
   ])
     assert.equal(await ask(path), null, path);
 });
