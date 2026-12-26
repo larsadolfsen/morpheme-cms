@@ -13,6 +13,7 @@ import { handleNotFound, isVisit, json, recordNotFound } from './not-found.js';
 import { forgetOldConsents, handleConsent } from './consent.js';
 import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
+import { FAILURES_ROUTE, handleAppFailures } from './app-failures.js';
 import { handleFailingTasks } from './failing-tasks.js';
 import { handleAppProblems } from './app-problems.js';
 import { handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
@@ -28,6 +29,7 @@ import {
   runPageTasks,
   runTasks,
   saveFailure,
+  siteFailures,
   siteTasks,
   setUpContent,
 } from './editor-content.js';
@@ -197,6 +199,8 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
+    if (FAILURES_ROUTE.test(url.pathname))
+      return handleAppFailures(request, siteFailures(env), mayEdit, new Map(appsState.installed.map((folder) => [folder, idOf(folder)])));
     if (url.pathname === '/api/apps/failing-tasks')
       return handleFailingTasks(request, siteTasks(env), mayEdit, new Map(active.map((folder) => [idOf(folder), folder])));
     if (APP_KEYS_ROUTE.test(url.pathname)) return handleAppKeys(request, env, mayEdit, appsState.installed.map(idOf));
