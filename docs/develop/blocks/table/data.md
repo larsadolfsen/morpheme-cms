@@ -18,7 +18,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `sortable` | Boolean | No | `true` lets a visitor sort the rows by any column. Without it, `false` |
 | `firstColumnHeader` | Text | No | The header of the first column, like `Plan` |
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `ItemList`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Entries
 

@@ -10,7 +10,7 @@ Store this name and value exactly. The site, themes, and apps read it by this na
 | :--- | :--- | :--- | :--- | :--- |
 | `divider` | `ListItem` | Boolean | No | `true` draws a line above the entry's buttons |
 
-See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -39,7 +39,7 @@ A divider above an entry's buttons, as JSON in its `ListItem`:
 
 ## Fields
 
-An entry asks for a divider with its `ListItem`'s `divider`, as [Data model](../../develop/data-model.md#entries) describes:
+An entry asks for a divider with its `ListItem`'s `divider`, as [Data model](../../data/entries-and-item-types.md#entries) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |

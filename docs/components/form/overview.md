@@ -72,7 +72,7 @@ A contact form with two fields, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and private fields
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and private fields
 - [Text field](../text-field/overview.md), [Checkbox](../checkbox/overview.md), [Radio button](../radio-button/overview.md), [Switch](../switch/overview.md), [Slider](../slider/overview.md), [Date picker](../date-picker/overview.md), and [Time picker](../time-picker/overview.md), the components a form is built from
 
 ## What's missing

@@ -2,7 +2,7 @@
 
 A block is one thing a writer places on a page, built from components, with its own data and settings, and you make a new one in an app
 
-An `events/agenda` block with 2 entries, as JSON in the `data` column of its [row](data.md#rows):
+An `events/agenda` block with 2 entries, as JSON in the `data` column of its [row](../data/overview.md#rows):
 
 ```json
 {
@@ -109,7 +109,7 @@ A block stores what a writer types as [schema.org](https://schema.org) data, wit
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
 | Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
-| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](data-model.md#page-text) | No |
+| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](../data/page-text-and-blocks.md#page-text) | No |
 | Special | A schema.org type for its one purpose | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings. They have no schema.org type, because settings aren't content. The [Cookie list block](blocks/cookie-list/overview.md) has no settings, and is a bare `WebPageElement` | No |
@@ -150,11 +150,11 @@ Every entry is a `ListItem` with two parts: the `ListItem` says how the entry lo
 - **Page or post:** an entry about one holds only the page's `@id` in its `item`, so it always shows the page as it is now
 - **Type:** `item` has the most specific schema.org type the content is, like `Product`, `Event`, `Question`, or `HowToStep`, and `Thing` when there's none. The type says what the content is, never how it looks
 
-Every block reads these same fields, and keeps the ones it doesn't show. The [data model](data-model.md#entries) describes each one.
+Every block reads these same fields, and keeps the ones it doesn't show. The [data model](../data/entries-and-item-types.md#entries) describes each one.
 
 ## Components
 
-`componentType` is a component's name for the variant, written like a schema.org type name, like `StandardList` or `FilledCard`. Every entries block sets one, yours too, so it can change into another block without losing data. [Data model](data-model.md#components) lists each value.
+`componentType` is a component's name for the variant, written like a schema.org type name, like `StandardList` or `FilledCard`. Every entries block sets one, yours too, so it can change into another block without losing data. [Data model](../data/page-text-and-blocks.md#components) lists each value.
 
 ## Write the code
 
@@ -230,7 +230,7 @@ export const agendaOf = (block: Record<string, any>): AgendaView => ({
 export const viewOf: ViewOf<AgendaView> = agendaOf;
 ```
 
-3. In `load.ts`, give the frontend the same view. The block arrives as it's stored, with every [reference filled in](data.md#reading):
+3. In `load.ts`, give the frontend the same view. The block arrives as it's stored, with every [reference filled in](../data/reading-and-saving.md#reading):
 
 ```ts
 import type { Load } from '@morphemecms/cms/src/standard/view';
@@ -284,11 +284,11 @@ In `src/apps/events/styles.css`, which `View.tsx` imports:
 
 ## Save the block
 
-Your block has no code that saves. The editor and the MCP server save it with the page through the [gateway's storage contract](data.md#saving), and the frontend reads it through the live loader. A block never writes to the database or queries it itself.
+Your block has no code that saves. The editor and the MCP server save it with the page through the [gateway's storage contract](../data/reading-and-saving.md#saving), and the frontend reads it through the live loader. A block never writes to the database or queries it itself.
 
 ## Make a block dynamic
 
-Dynamic isn't a block of its own. It's a setting that every block that shows shared data has, and the writer chooses it in the block's settings. A dynamic block is filled from data, not from typed entries. The frontend reads the data when it renders the page, so the block is always current: the three next events, the products of a collection, a table of contents. Turning it on sets the block's `entryMode` to `dynamic`, so it reads its `source`, which gives its entries from a content type, like an app's events or recipes, or from one of its [collections](content-types.md#collections-categories-and-tags). A block that shows 3 events, as JSON in the `data` column of its row:
+Dynamic isn't a block of its own. It's a setting that every block that shows shared data has, and the writer chooses it in the block's settings. A dynamic block is filled from data, not from typed entries. The frontend reads the data when it renders the page, so the block is always current: the three next events, the products of a collection, a table of contents. Turning it on sets the block's `entryMode` to `dynamic`, so it reads its `source`, which gives its entries from a content type, like an app's events or recipes, or from one of its [collections](../data/pages-and-posts.md#collections-categories-and-tags). A block that shows 3 events, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -323,7 +323,7 @@ Your loader needs no extra code: it gets the entries the `source` gives, in the 
 - **One active:** a block stores its `itemListElement` and its `source`, `filter` and `numberOfItems` together, and `entryMode` says which it reads. Exactly one is active, so switching between Static and Dynamic loses nothing
 - **Same blocks:** it switches to any other Entries block, just like a block with stored entries
 - **Only what it shows:** the frontend reads only the fields a list shows from the entries' rows, with SQL
-- **A setting, not a kind:** the block keeps its `componentType` and its place, and switching to Static brings back the entries it stored. See [Never silent](data-model.md#make-a-block-dynamic)
+- **A setting, not a kind:** the block keeps its `componentType` and its place, and switching to Static brings back the entries it stored. See [Never silent](../data/page-text-and-blocks.md#make-a-block-dynamic)
 - **Other shared data:** a block that isn't an entries block but shows shared data has the same setting. When `entryMode` is `dynamic`, its `source` names the document it reads its fields from, and every field the document doesn't have stays as the block stores it. See [What a block reads](#what-a-block-reads)
 - **In a template:** a dynamic block in a [template](templates.md) reads from the page that shows it, so one template works on every page
 
@@ -333,11 +333,11 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 
 | `source` | Entries |
 | :--- | :--- |
-| `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](content-types.md#table-of-contents) |
+| `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](../data/pages-and-posts.md#table-of-contents) |
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
 | `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url` |
 | `site:media` | The images and videos of the site's media records, each a `ListItem` that refers to its file. A `filter` on `keywords` shows the files with a tag, so a block of every photo tagged `team` stays current. See [Media providers](../gateway/media.md#media-providers) |
-| `site:cookies` | Every cookie in the site's [cookie list](content-types.md#cookie-list): the ones installed apps list in their `cookies`, plus the ones you or a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category |
+| `site:cookies` | Every cookie in the site's [cookie list](../data/cookie-list.md): the ones installed apps list in their `cookies`, plus the ones you or a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category |
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
 
 A block whose `page:` or `site:` source gives no entries shows nothing, not even its heading.
@@ -350,7 +350,7 @@ A `source` is a content type's address, a `page:` or `site:` name, or one docume
 | :--- | :--- |
 | A content type, a collection, or one item's `@id` | Each entry's own fields, as in [Entries](#entries) |
 | A media record | `contentUrl`, or `embedUrl` for a video on YouTube or Vimeo, `name` as the caption, `description` as the alt text, and `creditText`. See [Media](media.md) |
-| A [menu](content-types.md#globals), like `{ "@id": "k7d2" }` | One entry for each item, with its `name`, address when it has one, `icon`, and `opensInNewTab`. A block takes the top level or every level. The [Tabs](blocks/tabs/overview.md) block shows a menu as tabs |
+| A [menu](../data/globals.md), like `{ "@id": "k7d2" }` | One entry for each item, with its `name`, address when it has one, `icon`, and `opensInNewTab`. A block takes the top level or every level. The [Tabs](blocks/tabs/overview.md) block shows a menu as tabs |
 | A form, a `CommunicateAction` | Its fields with their `valueOptions` and labels, and the text shown after sending |
 
 A text block has no fields, so it has no Dynamic setting. A block that keeps only an app's settings, which aren't shared data, has no Dynamic setting and never changes into another block.
@@ -381,8 +381,8 @@ A block's code runs without a sandbox, so the Appstore takes blocks only from fi
 
 - [Apps](../apps/overview.md), for the app your block comes in and what else it can add
 - [Layers](layers.md), for how tokens, components, blocks, and placement fit together
-- [Data model](data-model.md), for every field of a block and an entry, and the item types
-- [Data](data.md), for how each block is stored as a row and how a frontend reads it
+- [Data model](../data/overview.md), for every field of a block and an entry, and the item types
+- [Data](../data/overview.md), for how each block is stored as a row and how a frontend reads it
 - [Design tokens](../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Templates](templates.md), for blocks a writer saves once and reuses on many pages
 - [ItemList](https://schema.org/ItemList), [ListItem](https://schema.org/ListItem), and [Event](https://schema.org/Event) on schema.org, for the types behind the example

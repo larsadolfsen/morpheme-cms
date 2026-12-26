@@ -24,7 +24,7 @@ A restore point is a [`DataDownload`](https://schema.org/DataDownload):
 
 - **Undo is a restore:** `restore` first makes a restore point of the site as it is now, and returns it. To undo a restore, restore that point. A source that can't return one can't restore
 - **All or nothing:** a restore puts back every document and every file, or none. While it runs, the site shows its last published pages from the edge cache, and saving is refused with a message
-- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../develop/content-types.md#roles). Every restore is written to the site's history, with who made it
+- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../data/people-and-roles.md#roles). Every restore is written to the site's history, with who made it
 - **Never silent:** the editor asks first, and names the point and what it replaces
 - **Choosing the host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services. Destination apps aren't named there: an app is active once installed, and a site can have several
 

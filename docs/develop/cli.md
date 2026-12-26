@@ -49,7 +49,7 @@ See [Backups](backups.md).
 | File | Becomes |
 | :--- | :--- |
 | `menus/<id>.json` | One menu from each file, saved as the file holds it, so it keeps its `@id` |
-| `cookie-list/<name>.json` | The [cookie list](content-types.md#cookie-list): one entry for each file, whose `@id` is the file's name |
+| `cookie-list/<name>.json` | The [cookie list](../data/cookie-list.md): one entry for each file, whose `@id` is the file's name |
 | `footer.json` | The `footer` global: `text` is its text, and each block in it is a row of its own, placed by `::block{#id}` like on a page |
 | `header.json`, or the default header without it | A header with its own `@id` that the site row's `header` points to, with `readingProgress` and one app bar. The app bar takes `componentType` and `scrollBehavior`, and places the [Site title](blocks/site-title/overview.md) block, the menu with the `@id` `menu` as a [Tabs](blocks/tabs/overview.md) block from the large breakpoint up, and the Search and Buttons blocks of `text`. The header's `source` is that menu, and `menuSide` `end` is the header's `openFrom` `Trailing` |
 | `contact.json`, `social.json` | The `organization` row: `name`, `telephone`, `email`, `address` (a leading number in the city is the `postalCode`), and `sameAs` from the profiles |
@@ -82,7 +82,7 @@ The starter's `package.json` runs these commands:
 
 - **`npm run dev`:** `morpheme dev`
 - **`npm run build`:** builds the site's code with `astro build`. Content isn't part of the build
-- **`npm run deploy`:** builds the site and deploys the code. The site's Worker then [sets up its database](data.md#setup)
+- **`npm run deploy`:** builds the site and deploys the code. The site's Worker then [sets up its database](../data/overview.md#setup)
 - **`npm run check`:** runs Prettier, the types, and `morpheme check:content`
 
 ## Output
@@ -92,7 +92,7 @@ The starter's `package.json` runs these commands:
 
 ## Read more
 
-- [Data](data.md), for the gateway's storage contract, the services, and how setup creates the tables
+- [Data](../data/overview.md), for the gateway's storage contract, the services, and how setup creates the tables
 - [Import from WordPress](wordpress-import.md), for moving a site from WordPress
 - [Accessibility](../foundations/accessibility.md), for what the base theme guarantees
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), for the standard, at level AA, that `morpheme accessibility` measures a theme against

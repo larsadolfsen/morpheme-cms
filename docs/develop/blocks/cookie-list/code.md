@@ -10,7 +10,7 @@ The markup, classes, and tokens of the cookie list block, and how to use and ext
 
 ## Use it in an app
 
-1. Read the site's [cookie list](../../content-types.md#cookie-list) through the gateway's storage contract, or place the block and let it read the list itself
+1. Read the site's [cookie list](../../../data/cookie-list.md) through the gateway's storage contract, or place the block and let it read the list itself
 2. Draw each cookie as a row of the [data table](../../../components/table/code.md), in the order of the categories, then by who sets it and its name
 3. Name the block for screen readers with the heading right above it, with `aria-labelledby`
 

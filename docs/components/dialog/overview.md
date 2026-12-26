@@ -56,7 +56,7 @@ A promotion shown in a dialog, as JSON in the `data` column of its row:
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Bottom sheet](../bottom-sheet/overview.md), the other way a promotion opens
-- [Content types](../../develop/content-types.md#globals), for promotions
+- [Content types](../../data/globals.md), for promotions
 - [Overview](https://m3.material.io/components/dialogs/overview), [Specs](https://m3.material.io/components/dialogs/specs), [Guidelines](https://m3.material.io/components/dialogs/guidelines), and [Accessibility](https://m3.material.io/components/dialogs/accessibility) of dialogs in Material 3
 
 ## What's missing

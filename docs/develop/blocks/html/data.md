@@ -14,7 +14,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 
 `WebPageElement` and `text` are Morpheme's choice, because schema.org has no name for embedded code.
 
-The `type` column of the block's row is `WebPageElement`. See [Rows](../../data-model.md#rows).
+The `type` column of the block's row is `WebPageElement`. See [Rows](../../../data/documents-and-ids.md#rows).
 
 ## Entries
 
