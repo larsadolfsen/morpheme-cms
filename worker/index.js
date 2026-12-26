@@ -231,7 +231,14 @@ export default {
             .filter(([id, app]) => app.task && idOf(id))
             .map(([id, app]) =>
               ready
-                .then(() => runTasks(env, idOf(id), (task) => runApp(id, env, ctx, () => app.task(task, contextOf(id, env, ctx)))))
+                .then(() =>
+                  runTasks(
+                    env,
+                    idOf(id),
+                    (task) => runApp(id, env, ctx, () => app.task(task, contextOf(id, env, ctx))),
+                    siteWorker.appSchedules?.[id],
+                  ),
+                )
                 .catch((error) => appFailed(id, 'task', error)),
             ),
         ]),
