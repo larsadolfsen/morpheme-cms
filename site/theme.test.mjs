@@ -16,16 +16,17 @@ for (const [file, text] of [
   ['src/data/theme.json', '{"theme":"venus"}'],
   [
     'src/themes/venus/theme.json',
-    '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps","body_a1":"apps"}}',
+    '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps","body_a1":"apps","menu":"venus:bars"}}',
   ],
   ['src/themes/venus/styles/global.css', "@import '@morphemecms/cms/theme/styles/global.css';"],
   ['src/themes/venus/blocks/Buttons.tsx', ''],
   ['src/themes/venus/blocks/cards/View.tsx', ''],
   ['src/themes/venus/blocks/cards/script.ts', ''],
-  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"add_block","add_block":"apps","nope":"home"}}'],
+  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"add_block","add_block":"apps","nope":"home","home":"mars:hut"}}'],
   ['node_modules/@material-symbols/svg-400/outlined/menu.svg', ''],
   ['node_modules/@material-symbols/svg-400/outlined/apps.svg', ''],
-  ['src/themes/venus/icons/menu.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
+  ['src/themes/venus/icons/bars.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
+  ['src/themes/venus/icons/apps.svg', '<svg viewBox="0 0 1 1"><path d="unlisted"/></svg>'],
   ['node_modules/@material-symbols/svg-400/outlined/home.svg', ''],
 ]) {
   mkdirSync(dirname(join(site, file)), { recursive: true });
@@ -73,9 +74,10 @@ test('the code is a module that exports themeIcons', () => {
 
 test('a theme names an icon that exists, and draws a Material Symbols icon in its place', () => {
   const found = themeProblems('mars').filter((p) => p.includes('iconReplacements'));
-  assert.equal(found.length, 2);
+  assert.equal(found.length, 3);
   assert.match(found[0], /draws "add_block" in place of "menu".*Material Symbols/);
   assert.match(found[1], /"nope", which is not an icon/);
+  assert.match(found[2], /"mars:hut" in place of "home".*icons\/hut\.svg/);
 });
 
 test('an icon imported by its name is the one drawn for it: replaced, from the theme, or else Material', async () => {
@@ -83,6 +85,15 @@ test('an icon imported by its name is the one drawn for it: replaced, from the t
   assert.equal(await load('apps'), "export { default } from '@material-symbols/svg-400/outlined/apps.svg?raw';");
   assert.equal(await load('home'), await load('apps'));
   assert.match(await load('menu'), /d=\\"theme-menu\\"/);
+  assert.equal(await load('menu-fill'), await load('menu'));
+});
+
+test("a theme's own drawing replaces only the icon its list names", async () => {
+  const icons = parse(await themePlugin().load('\0virtual:theme-icons'));
+  assert.deepEqual(Object.keys(icons), ['venus:bars']);
+  const unlisted = themeProblems('venus').filter((p) => p.includes('/icons/'));
+  assert.equal(unlisted.length, 1);
+  assert.match(unlisted[0], /icons\/apps\.svg: .*"iconReplacements".*"venus:apps"/);
 });
 
 test("the CMS's own icon is imported by its name, and a theme can replace it", async () => {

@@ -86,9 +86,10 @@ const has = (path) => existsSync(new URL(path, root));
 
 const standardTypes = () => folders(new URL('src/standard/', pkg)).filter((t) => existsSync(new URL(`src/standard/${t}/index.tsx`, pkg)));
 
-function iconProblems(theme) {
+function iconProblems(theme, replacements = {}) {
   const dir = `${themeFolder(theme)}/icons`;
   if (!has(dir)) return [];
+  const listed = new Set(Object.values(replacements));
   const problems = [];
   for (const entry of readdirSync(new URL(dir, root), { withFileTypes: true })) {
     const file = `${dir}/${entry.name}`;
@@ -97,9 +98,11 @@ function iconProblems(theme) {
       problems.push(`${file}: a theme's icon is an SVG file, ${dir}/<name>.svg.`);
       continue;
     }
-    if (!isIconName(name))
+    const icon = `${theme}:${name.replace(/-fill$/, '')}`;
+    if (!isIconName(name)) problems.push(`${file}: a theme's icon is named in lower case, digits and _ (e.g. pin, pin-fill).`);
+    else if (!listed.has(icon))
       problems.push(
-        `${file}: the site draws no icon named "${name}". An icon is named as in Material Symbols (e.g. location_on, play_arrow-fill).`,
+        `${file}: it replaces no icon. Name the icon it replaces in "iconReplacements" in theme.json, e.g. { "menu": "${icon}" }.`,
       );
     problems.push(...svgProblems(file, readFileSync(new URL(file, root), 'utf8')));
   }
@@ -113,8 +116,9 @@ const ownSvg = (name) => {
   return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 };
 
-function replacementProblems(where, replacements) {
+function replacementProblems(theme, replacements) {
   if (replacements === undefined) return [];
+  const where = `${themeFolder(theme)}/theme.json`;
   if (!replacements || typeof replacements !== 'object' || Array.isArray(replacements))
     return [`${where}: "iconReplacements" names the icon drawn in place of another, e.g. { "menu": "apps" }.`];
   const named = (name) => typeof name === 'string' && isIconName(name) && !name.endsWith('-fill');
@@ -123,9 +127,13 @@ function replacementProblems(where, replacements) {
     const problems = [];
     if (!named(from) || (materialSvg(from) === null && ownSvg(from) === undefined))
       problems.push(`${where}: "iconReplacements" names ${name}, which is not an icon (without -fill).`);
-    if (!named(to) || materialSvg(to) === null)
+    const own = typeof to === 'string' && !to.endsWith('-fill') ? ownIconFile(to, theme) : undefined;
+    if (own ? !has(own) : !named(to) || materialSvg(to) === null)
       problems.push(
-        `${where}: "iconReplacements" draws ${other} in place of ${name}: it takes an icon of Material Symbols (without -fill).`,
+        `${where}: "iconReplacements" draws ${other} in place of ${name}: ` +
+          (own
+            ? `there is no ${own}.`
+            : `it takes an icon of Material Symbols, or one of the theme's own, like "${theme}:pin" (without -fill).`),
       );
     return problems;
   });
@@ -172,27 +180,37 @@ export function iconPackLicenses() {
   });
 }
 
-const iconFolders = (theme) => {
+const packDir = (theme) => {
   const pack = iconPack(theme);
-  return [...new Set([theme, STANDARD_THEME])]
-    .map((t) => `${themeFolder(t)}/icons/`)
-    .concat(SYSTEM_PACKS.includes(pack) ? [] : `${packFolder(pack)}/`);
+  return SYSTEM_PACKS.includes(pack) ? undefined : `${packFolder(pack)}/`;
 };
 
-function themeIcons() {
-  const icons = {};
-  for (const dir of iconFolders(activeTheme()).reverse())
-    if (has(dir))
-      for (const f of readdirSync(new URL(dir, root)))
-        if (f.endsWith('.svg')) icons[f.slice(0, -'.svg'.length)] = readFileSync(new URL(dir + f, root), 'utf8');
-  return icons;
-}
+/** The file of one of the theme's own icons, `<theme>:<name>`; undefined for any other name. @param {string} icon @param {string} theme */
+const ownIconFile = (icon, theme) => {
+  const name = icon.startsWith(`${theme}:`) ? icon.slice(theme.length + 1) : '';
+  return isIconName(name) ? `${themeFolder(theme)}/icons/${name}.svg` : undefined;
+};
 
 const drawnName = (name, theme) => replacedName(name, manifestOf(theme).iconReplacements);
 
 function iconFile(name, theme) {
-  const dir = iconFolders(theme).find((d) => has(`${d}${name}.svg`));
-  return dir && readFileSync(new URL(`${dir}${name}.svg`, root), 'utf8');
+  const own = ownIconFile(name, theme);
+  const dir = own ? undefined : packDir(theme);
+  const file = [own, own?.replace(/-fill\.svg$/, '.svg'), dir && `${dir}${name}.svg`].find((path) => path && has(path));
+  return file && readFileSync(new URL(file, root), 'utf8');
+}
+
+function themeIcons(theme) {
+  const icons = {};
+  const dir = packDir(theme);
+  for (const f of dir ? readdirSync(new URL(dir, root)) : [])
+    if (f.endsWith('.svg')) icons[f.slice(0, -'.svg'.length)] = readFileSync(new URL(dir + f, root), 'utf8');
+  for (const to of Object.values(manifestOf(theme).iconReplacements ?? {}))
+    for (const name of [to, `${to}-fill`]) {
+      const file = ownIconFile(name, theme);
+      if (file && has(file)) icons[name] = readFileSync(new URL(file, root), 'utf8');
+    }
+  return icons;
 }
 
 export function themeIcon(name, theme = activeTheme()) {
@@ -371,7 +389,7 @@ export function themeProblems(theme) {
       problems.push(
         `${themeFolder(theme)}/theme.json: "motion" is the motion scheme the theme uses when none is chosen: ${MOTION_SCHEMES.map((s) => `"${s}"`).join(', ')}.`,
       );
-    problems.push(...replacementProblems(`${themeFolder(theme)}/theme.json`, manifest.iconReplacements));
+    problems.push(...replacementProblems(theme, manifest.iconReplacements), ...iconProblems(theme, manifest.iconReplacements));
     for (const p of templateProblems(manifest.templates)) problems.push(`${themeFolder(theme)}/theme.json: ${p}`);
     problems.push(
       ...declarationProblems({
@@ -400,7 +418,7 @@ export function themeProblems(theme) {
     : [])
     if (!packs.includes(entry))
       problems.push(`${themeFolder(theme)}/${THEME_PACKS_FOLDER}/${entry}: an icon pack is a folder with its ${ICON_PACK_FILE}.`);
-  return [...problems, ...iconProblems(theme), ...packs.flatMap((p) => packProblems(themePackId(theme, p)))];
+  return [...problems, ...packs.flatMap((p) => packProblems(themePackId(theme, p)))];
 }
 
 const SITE_DIRS = [fileURLToPath(new URL('src/site/', root)), fileURLToPath(new URL('defaults/', pkg))].map((d) => d.replaceAll('\\', '/'));
@@ -433,7 +451,7 @@ export const aliases = () => ({
 
 export function themePlugin() {
   const themes = [activeTheme(), STANDARD_THEME].map((t) => fileURLToPath(new URL(`${themeFolder(t)}/`, root)).replaceAll('\\', '/'));
-  const icons = themeIcons();
+  const icons = themeIcons(activeTheme());
   const { iconReplacements } = manifestOf(activeTheme());
   let building = false;
   const isWorker = (environment) => environment.name === 'ssr' && (building || environment.config.resolve.conditions.includes('workerd'));
