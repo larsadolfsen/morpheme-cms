@@ -29,6 +29,7 @@ async function secretOf(env, app, name) {
 /** @param {Record<string, any>} env @param {string} app @param {string[] | undefined} names @param {{ auth: string, server: string } | undefined} mcp */
 export const secretsOf = (env, app, names = [], mcp) => ({
   secrets: names,
+  secretHosts: mcp?.auth === 'token' ? { token: new URL(mcp.server).host } : {},
   secretOf: (name) => (isMcpToken(name, mcp) ? tokenOf(env, app, mcp?.server) : secretOf(env, app, name)),
 });
 
