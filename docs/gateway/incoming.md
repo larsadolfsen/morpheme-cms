@@ -153,8 +153,8 @@ await gateway.tasks.save({
 - **Many at once:** each app starts up to 50 tasks a minute, so a long queue in one app doesn't hold up another app or the CMS. The rest start in the next runs. Morpheme's choice
 - **The time:** `scheduledTime` ends in `Z` or an offset like `+01:00`. A time without one is refused
 - **When one fails:** it's tried again after 1 minute, then after 2, 4, 8, and so on, at most an hour apart, and the others still run. Morpheme's choice
-- **After 24 hours:** a task that has failed for 24 hours isn't tried again. It stays in `list` until you save it again, which starts it over, or delete it. Morpheme's choice
-- **On a schedule:** a failing task also starts at each of its set times, and goes on doing so after the 24 hours, so it never stops for good
+- **After 24 hours:** a task saved for one time isn't tried again once it has failed for 24 hours. It stays in `list` until you save it again, which starts it over, or delete it. Morpheme's choice
+- **On a schedule:** a failing task is tried again until it works or its next set time comes, for at most 24 hours. It always starts at its next set time, with new tries, so it never stops for good
 - **Morpheme's own:** the CMS uses tasks too, like to publish a [scheduled page](../data/status-and-history.md#schedule). An app reaches only its own tasks, so it can't save one that publishes a page
 - **Needs a database:** the site's database holds the tasks
 - **Long jobs:** a task that can't finish in one call saves the next one
