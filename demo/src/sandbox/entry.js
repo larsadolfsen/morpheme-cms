@@ -38,6 +38,8 @@ export default async (request, helpers) => {
   };
   const answer = await app.fetch({ ...request, headers: new Headers(request.headers) }, context);
   if (!(answer instanceof Response)) throw new TypeError('fetch returned no Response.');
-  await Promise.allSettled(later);
-  return answer;
+  const failed = (await Promise.allSettled(later))
+    .filter(({ status }) => status === 'rejected')
+    .map(({ reason }) => String(reason?.message ?? reason));
+  return { ...answer, failed };
 };

@@ -94,6 +94,18 @@ describe("an app's server code in the sandbox", () => {
     assert.equal((await answerOf(app)).body, 'hello');
   });
 
+  test('work that fails after the answer is reported, as it is outside the sandbox', async () => {
+    const code =
+      "export default { fetch(request, context) { context.waitUntil(Promise.reject(new Error('late'))); return Response.json('hello'); } };";
+    const waiting = [];
+    const response = await inSandbox(code).fetch(new Request('https://site.example/'), {
+      ...context,
+      waitUntil: (work) => waiting.push(work),
+    });
+    assert.equal(await response.json(), 'hello');
+    await assert.rejects(Promise.all(waiting), /^Error: late$/);
+  });
+
   test('the code reaches no fetch, no environment and nothing an earlier call left behind', async () => {
     const app = inSandbox(`export default { async fetch() {
       const names = ['fetch', 'process', 'require', 'caches', 'WebSocket', 'navigator', 'left'].filter((name) => name in globalThis);
@@ -108,7 +120,7 @@ describe("an app's server code in the sandbox", () => {
     const entry = `export default async (request, helpers) => {
       const names = [['constructor', 'constructor'], ['api', 'toString'], ['media', 'upload']];
       const answers = await Promise.all(names.map((name) => helpers.gateway(...name, []).then(() => 'passed', () => 'refused')));
-      return { body: JSON.stringify(answers) };
+      return { body: JSON.stringify(answers), failed: [] };
     };`;
     assert.deepEqual((await answerOf(inSandbox('', { entry }))).body, ['refused', 'refused', 'refused']);
   });

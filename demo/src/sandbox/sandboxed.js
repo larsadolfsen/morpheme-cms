@@ -37,6 +37,7 @@ export function sandboxed({ load, code, entry, gatewayCode }) {
       };
       const result = await runOnce(module, entry, input, helpers, LIMITS, retire, sources);
       if (!result.ok) throw new Error(`${result.error}: ${result.message}`);
+      for (const message of result.value.failed) context.waitUntil(Promise.reject(new Error(message)));
       return new Response(result.value.body, result.value);
     },
   };
