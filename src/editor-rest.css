@@ -407,7 +407,6 @@
     gap: var(--mo-ref-space-100);
     padding-inline-end: var(--mo-ref-space-200);
   }
-  /* A paragraph of an app's description or news: the space after it, but not after the last. */
   .mo-editor-version-nav {
     display: flex;
     flex-wrap: wrap;

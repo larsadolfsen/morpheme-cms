@@ -34,10 +34,10 @@ const subscribe = (changed: () => void) => {
 };
 const snapshot = () => version;
 
-function add(id: string) {
+function add(id: string, under?: boolean) {
   leaving.delete(id);
   if (open.includes(id)) return;
-  open = [...open, id];
+  open = under ? [id, ...open] : [...open, id];
   publish();
 }
 function drop(id: string) {
@@ -63,7 +63,7 @@ export function usePane(entry: PaneEntry | null) {
   if (entry) last.current = entry;
   const going = !has && !!last.current && (open.includes(id) || leaving.has(id));
   useLayoutEffect(() => {
-    if (has) add(id);
+    if (has) add(id, entry?.permanent);
     else if (open.includes(id) && slot) leave(id);
     else drop(id);
   }, [has, id]);

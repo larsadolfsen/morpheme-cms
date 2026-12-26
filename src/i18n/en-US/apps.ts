@@ -89,7 +89,7 @@ export const apps = {
   uninstallHint: 'Can be uninstalled, as nothing on the website uses the app.',
   used: 'Used on',
   notUsed: 'Not used anywhere',
-  stuck: 'The app is in use and can’t be uninstalled. Remove it from the places above first.',
+  stuck: 'The app is in use and can’t be uninstalled. Remove it from the places that use it first.',
   blocks: 'Blocks',
   lists: 'Lists',
   tabSettings: 'Settings',

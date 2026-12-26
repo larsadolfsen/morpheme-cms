@@ -781,7 +781,12 @@ function PageActions({ children }: { children: ReactNode }) {
   const beside = useAtLeast('large');
   const actions = <div className="mo-row mo-row-wrap">{children}</div>;
   const pane = usePane(beside ? { headline: t.apps.actions, headlineId, permanent: true, children: actions } : null);
-  return beside ? pane.portal : actions;
+  return (
+    <>
+      {pane.portal}
+      {!beside && actions}
+    </>
+  );
 }
 
 type AwayProps = {
