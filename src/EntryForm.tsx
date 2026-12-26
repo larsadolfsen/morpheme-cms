@@ -824,7 +824,7 @@ function Form({
       const file = path in oids ? path : livePathOf({ '@type': post ? 'BlogPosting' : 'WebPage', url: address });
       const saved = { path: file, oid: oids[file], text: next };
       setLive(saved);
-      if (intent === 'publish') setFollowsH1(false);
+      if (intent === 'publish' || (moved && !renaming)) setFollowsH1(false);
       if (foldWaiting) setWaiting(null);
       images.markSaved(used);
       setBase(saved);
