@@ -14,7 +14,6 @@ import { COOKIE_LIST, cookieListDocument } from '../lib/storage/cookieList.mjs';
 import { cookieListFiles } from '../lib/storage/cookieListFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
-import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
@@ -27,6 +26,7 @@ import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
+import { mediaFilesOf } from './media.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
@@ -183,9 +183,6 @@ export function appStorage(env, ctx, reader, app) {
   };
 }
 
-/** Where the site keeps its files: the `MEDIA` binding of a site that names R2. @param {Record<string, any>} env */
-const filesOf = (env) => (config.storage?.media === 'r2' && env.MEDIA ? mediaBucket(env.MEDIA) : null);
-
 const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(value);
 
 /**
@@ -210,7 +207,7 @@ export async function handleContent(
   {
     mayEdit = (r) => access(r),
     gateway = contentGateway(env),
-    files = filesOf(env),
+    files = mediaFilesOf(env),
     repository = repositoryOf(request, env, ctx),
     router = routerOf(env, repository),
     writer,
