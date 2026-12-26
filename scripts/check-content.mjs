@@ -18,7 +18,7 @@ import {
 } from '@morphemecms/cms/site/theme.mjs';
 import { svgFileProblems } from '@morphemecms/cms/site/icons.mjs';
 import { appFoldersPlugin, appIdProblems, appIds, appWorkersProblems, leftOutApps, writeAppWorkers } from '@morphemecms/cms/lib/apps.mjs';
-import { olderApi } from '@morphemecms/cms/lib/serverCode.mjs';
+import { isOlderApp } from '@morphemecms/cms/lib/serverCode.mjs';
 import { RECORD } from '@morphemecms/cms/lib/storeEntries.mjs';
 import { readManifest } from '@morphemecms/cms/lib/appManifest.mjs';
 import { appSelf } from '@morphemecms/cms/site/appSelf.mjs';
@@ -129,10 +129,10 @@ try {
       manifest.manifest ??
       (existsSync(join(root, 'src/apps', id, 'index.ts')) ? (await server.ssrLoadModule(`/src/apps/${id}/index.ts`)).default : null);
     const dir = join(root, 'src/apps', id);
-    const older = building && !existsSync(join(dir, RECORD)) && olderApi(dir) !== undefined;
+    const older = building && !existsSync(join(dir, RECORD)) && isOlderApp(dir);
     for (const problem of manifest.problems) {
       const found = `src/apps/${id}/app.json: ${problem}`;
-      if (older && problem.startsWith('The key "api"')) console.warn(`Warning: ${found}`);
+      if (older) console.warn(`Warning: ${found}`);
       else result.problems.push(found);
     }
     if (!app) continue;
@@ -158,7 +158,7 @@ try {
       thirdParty: manifest.manifest ? [] : app.thirdParty,
       folder: join(root, 'src/apps', id),
       where,
-      what: `appen ${app.label}`,
+      what: `the app ${app.name ?? app.label}`,
       owner: ownerId('app', id),
       root,
     });
@@ -188,7 +188,7 @@ result.problems.push(...appWorkersProblems(root, leftOut));
 const ids = appIdProblems(root);
 result.problems.push(...ids.shared);
 for (const [id, problem] of Object.entries(ids.missing))
-  if (building && olderApi(join(root, 'src/apps', id)) !== undefined) console.warn(`Warning: ${problem}`);
+  if (building && isOlderApp(join(root, 'src/apps', id))) console.warn(`Warning: ${problem}`);
   else result.problems.push(problem);
 for (const [id, problems] of Object.entries(refused))
   for (const { file, line, message } of problems) {

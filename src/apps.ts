@@ -1,7 +1,6 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { BlockData } from './blocks';
 import type { Field, FolderCollection, KindPart, Opens, OwnedList, PreviewVariant } from './schema';
-import type { ConsentCategory } from '../lib/cookieCategories.mjs';
 import type { LegacyCategory } from '../lib/storeCategories.mjs';
 import type { AppCategory, AppCookie, AppNeeds, AppShot, StoreRecord } from './store';
 import type { ThirdParty } from './editor/data/store/licenseData';
@@ -90,7 +89,6 @@ export type AppDefinition = {
   category?: AppCategory | LegacyCategory;
   subcategory?: string;
   keywords?: string[];
-  cookies?: (values: Record<string, unknown>) => ConsentCategory[];
   page?: ComponentType<AppPageProps>;
   screens?: Record<string, AppScreen>;
   tabs?: Record<string, AppTab>;
@@ -225,6 +223,9 @@ export { appIdOf } from '../lib/appId.mjs';
 
 export const settingsFile = (identifier: string) => `${config.apps.settings}/${identifier}.json`;
 
+export const savedSettings = <F extends { path: string }>(identifier: string | undefined, files: F[]) =>
+  identifier ? files.find((f) => f.path === settingsFile(identifier)) : undefined;
+
 export const appsState = (files: { path: string; text: string }[]) =>
   readAppsFile(files.find((f) => f.path === config.apps.installed)?.text);
 
@@ -240,7 +241,7 @@ export function appSettings(
     apps.map((a) => {
       let saved = {};
       try {
-        saved = JSON.parse(files.find((f) => a.identifier && f.path === settingsFile(a.identifier))?.text ?? '{}');
+        saved = JSON.parse(savedSettings(a.identifier, files)?.text ?? '{}');
       } catch {}
       return [a.id, { ...a.settings?.values, ...saved }];
     }),

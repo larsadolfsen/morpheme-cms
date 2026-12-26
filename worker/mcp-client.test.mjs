@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { d1 } from './fixtures/d1.mjs';
+import { openApi } from '../lib/gateway/api.mjs';
 import { secretsOf } from './app-secrets.js';
 import { store } from './mcp-store.js';
-import { callTool, forgetUninstalled, handleMcpClient, MAX_BYTES, optionsOf, seal } from './mcp-client.js';
+import { callTool, handleMcpClient, MAX_BYTES, optionsOf, seal } from './mcp-client.js';
 
 const fakeDb = d1;
 
@@ -38,7 +39,7 @@ function fixture({ big = false, slow = false, redirect = false, status = 200, se
 
 const env = (extra = {}) => ({ CONSENT: fakeDb(), MCP_VAULT_KEY: 'test-vault-key', ...extra });
 const may = { read: true, push: true };
-const deps = (ask, mcp = { news: decl }, access = async () => may) => ({ mcp, access, ask });
+const deps = (ask, mcp = { news: decl }, access = async () => may) => ({ mcp, access, ask, idOf: (folder) => folder });
 const req = (path, init) => new Request(`https://site.test/api/mcp-client/${path}`, init);
 const connect = (e, ask, token = 'secret-token-123') =>
   handleMcpClient(req('news', { method: 'POST', body: JSON.stringify({ token }) }), e, deps(ask));
@@ -60,6 +61,29 @@ test('a field lists the items of a tool, and the browser sees no credential', as
   assert.equal(await secretsOf(e, 'news', ['token'], decl).secretOf('token'), 'secret-token-123');
   const state = await (await handleMcpClient(req('news'), e, deps(ask))).text();
   assert.ok(!state.includes('secret-token-123'));
+});
+
+test('a token goes only to the connector\u2019s own server, and never back to the app', async () => {
+  const e = env();
+  await connect(e, fixture());
+  const sent = [];
+  const api = openApi({ send: async (url) => (sent.push(String(url)), new Response('ok')), log: () => {} });
+  const own = 'mcp.example.com';
+  const send = (request) =>
+    api.runAs('news', { hosts: [own, 'other.example.com'], ...secretsOf(e, 'news', ['token'], decl) }, () => api.fetch(request));
+  assert.equal((await send({ host: 'other.example.com', path: '/', secret: 'token' })).error?.code, 'denied');
+  const request = { host: own, path: '/', secret: 'token' };
+  const answer = send(request);
+  request.host = 'other.example.com';
+  assert.equal((await answer).ok, true);
+  assert.deepEqual(sent, [`https://${own}/`]);
+
+  const lists = fixture();
+  const echo = async (url, init) =>
+    JSON.parse(init.body).method === 'tools/call'
+      ? rpcReply(2, { content: [{ type: 'text', text: JSON.stringify({ got: init.headers.authorization }) }] })
+      : lists(url, init);
+  await assert.rejects(callTool(e, 'news', decl, 'lists', {}, echo), /holds the token/);
 });
 
 test('an unlisted tool is refused before any request', async () => {
@@ -90,6 +114,18 @@ test('a server on another host than the declared one cannot be reached; http is 
   assert.ok(seen.every((s) => new URL(s.url).host === 'mcp.example.com'));
 });
 
+test('a connector whose server changed asks for its sign-in again', async () => {
+  const e = env();
+  const moved = { ...decl, server: 'https://mcp.example.net/mcp' };
+  const seen = [];
+  await connect(e, fixture());
+  await assert.rejects(callTool(e, 'news', moved, 'lists', {}, fixture({ seen })), /needs sign-in/);
+  assert.deepEqual(seen, []);
+  assert.equal(await secretsOf(e, 'news', ['token'], moved).secretOf('token'), null);
+  const state = await (await handleMcpClient(req('news'), e, deps(fixture(), { news: moved }))).json();
+  assert.deepEqual([state.connected, state.needsSignIn], [false, true]);
+});
+
 test('a result over 256 KB is an error, not a cut result', async () => {
   const e = env();
   await connect(e, fixture());
@@ -111,6 +147,7 @@ test('a refresh that fails marks Needs sign-in', async () => {
       'news',
       await seal(e, {
         kind: 'oauth',
+        origin: 'https://mcp.example.com',
         access: 'old',
         refresh: 'r',
         expires: Date.now() - 1000,
@@ -136,6 +173,7 @@ test('a refresh that works keeps the new token', async () => {
       'news',
       await seal(e, {
         kind: 'oauth',
+        origin: 'https://mcp.example.com',
         access: 'old',
         refresh: 'r',
         expires: Date.now() - 1000,
@@ -154,16 +192,13 @@ test('a refresh that works keeps the new token', async () => {
   assert.equal(seen[0].auth, 'Bearer new');
 });
 
-test('disconnect and uninstall delete the credentials', async () => {
+test('disconnect deletes the credentials', async () => {
   const e = env();
   const ask = fixture();
   await connect(e, ask);
   assert.equal(rows(e).length, 1);
   const res = await handleMcpClient(req('news', { method: 'DELETE' }), e, deps(ask));
   assert.equal((await res.json()).connected, false);
-  assert.equal(rows(e).length, 0);
-  await connect(e, ask);
-  await forgetUninstalled(e, { other: decl });
   assert.equal(rows(e).length, 0);
 });
 
@@ -212,16 +247,17 @@ test('oauth: sign-in starts at the service, the callback keeps tokens encrypted 
     }
     return fixture()(url, init);
   };
-  const started = await (await handleMcpClient(req('news', { method: 'POST' }), e, deps(ask, { news: oauth }))).json();
+  const own = { ...deps(ask, { news: oauth }), idOf: () => 'app_7c1e4a9b2d5f8036' };
+  const started = await (await handleMcpClient(req('news', { method: 'POST' }), e, own)).json();
   const to = new URL(started.url);
   assert.equal(to.searchParams.get('code_challenge_method'), 'S256');
-  const done = await handleMcpClient(req(`callback?code=abc&state=${to.searchParams.get('state')}`), e, deps(ask, { news: oauth }));
+  const done = await handleMcpClient(req(`callback?code=abc&state=${to.searchParams.get('state')}`), e, own);
   assert.equal(done.status, 302);
   assert.equal(done.headers.get('location'), 'https://site.test/editor/#apps/news');
   const kept = JSON.stringify(rows(e));
   assert.ok(!kept.includes('access-xyz') && !kept.includes('refresh-xyz'));
-  assert.equal((await (await handleMcpClient(req('news'), e, deps(ask, { news: oauth }))).json()).connected, true);
-  assert.equal((await handleMcpClient(req('callback?code=abc&state=nope'), e, deps(ask, { news: oauth }))).status, 400);
+  assert.equal((await (await handleMcpClient(req('news'), e, own)).json()).connected, true);
+  assert.equal((await handleMcpClient(req('callback?code=abc&state=nope'), e, own)).status, 400);
 });
 
 test('optionsOf takes a list or the first list in an object', () => {

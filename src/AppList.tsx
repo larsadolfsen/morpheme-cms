@@ -8,10 +8,10 @@ import { ConflictError, type Change, type RepoFile, inCookieList } from './edito
 import { cookieChanges } from './editor/data/lists/cookieList';
 import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
-import { appsState, activeApps, installedApps, settingsFile, type SiteApp } from './apps';
+import { appsState, activeApps, installedApps, savedSettings, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
-import { formFields } from '../lib/appDefinition.mjs';
+import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { filterByRole, mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
@@ -56,6 +56,7 @@ import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
 import AppEnabledSwitch from './AppEnabledSwitch';
 import { INFO_KEY } from '../lib/appRoute.mjs';
+import { useAppKeys } from './editor/hooks/useAppKeys';
 import { busyFor } from './editor/data/save/busyAction.mjs';
 import { ListItem } from '@theme/ui/List';
 
@@ -162,7 +163,11 @@ export function kindsOf(app: SiteApp) {
   });
 }
 
-const statusOf = (installed: boolean) => (installed ? t.apps.installed : t.apps.notInstalled);
+const isInstalled = (files: { path: string; text: string }[], id: string) =>
+  installedApps(files).some((folder) => folder === id || apps.find((a) => a.id === folder)?.identifier === id);
+const installedNow = async (env: Env, id: string) => isInstalled(await env.load([config.apps.installed]), id);
+
+const awayStatus = (keys: boolean, data: RepoFile | undefined) => (keys || data ? t.apps.archived : t.apps.notInstalled);
 
 const liveStatus = (off: boolean, update: boolean) => (off ? t.apps.deactivated : update ? t.apps.updateFound : undefined);
 
@@ -673,8 +678,8 @@ function useStoreActions(env: Env, files: RepoFile[]) {
       if (done) updated.set(app.id, app.version);
       return done;
     },
-    uninstall: async (id: string, label: string, written: string) => {
-      const done = await change(
+    uninstall: (id: string, label: string, written: string) =>
+      change(
         id,
         'uninstall',
         {
@@ -684,10 +689,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
           change: t.app.changes.uninstalled(kindAndName(t.app.changes.app, label)),
         },
         async () => null,
-      );
-      if (done) void fetch(`/api/mcp-client/${id}`, { method: 'DELETE' }).catch(() => undefined);
-      return done;
-    },
+      ),
   };
 }
 
@@ -763,22 +765,80 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
   return images;
 }
 
-function useStoreHosts(env: Env, app: ShownApp | undefined) {
-  const [hosts, setHosts] = useState<string[]>();
-  const connector = app && roleOf(app) === 'connector';
+function useStoreNeeds(env: Env, app: ShownApp | undefined) {
+  const [read, setRead] = useState<{ needs?: AppNeeds; failed: boolean }>();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let on = true;
-    setHosts(undefined);
-    if (connector)
-      env.store.hosts(app).then(
-        (found) => on && setHosts(found),
-        () => on && env.notify({ text: t.apps.storeFailed, error: true }),
+    setRead(undefined);
+    if (app)
+      env.store.needs(app).then(
+        (needs) => on && setRead({ needs, failed: false }),
+        () => {
+          if (!on) return;
+          setRead({ failed: true });
+          env.notify({ text: t.apps.storeFailed, error: true });
+        },
       );
     return () => {
       on = false;
     };
-  }, [app?.id, app?.version]);
-  return connector === false ? [] : hosts;
+  }, [app?.id, app?.version, attempt]);
+  return { ...read, ready: read?.failed === false, retry: () => setAttempt((n) => n + 1) };
+}
+
+type AwayProps = {
+  id: string;
+  env: Env;
+  label: string;
+  written: string;
+  keys: ReturnType<typeof useAppKeys>;
+  data: RepoFile | undefined;
+  disabled: boolean;
+  install?: (disabled: boolean) => ReactNode;
+};
+
+function AwayActions({ id, env, label, written, keys, data, disabled, install }: AwayProps) {
+  const [deleting, setDeleting] = useState(false);
+  const off = disabled || deleting || keys.busy;
+
+  async function deleteData({ path, oid }: RepoFile) {
+    const sure = await choose({
+      title: t.apps.deleteDataTitle(label),
+      text: t.apps.deleteDataText,
+      choices: [{ value: 'delete', label: t.apps.deleteData }],
+    });
+    if (!sure) return;
+    setDeleting(true);
+    env.notify({ text: t.common.deleting });
+    try {
+      if (await installedNow(env, id)) throw new Error(t.apps.installedAgain);
+      const change = t.app.changes.deleted(t.apps.dataOf(label));
+      await env.commit(siteT.apps.commit.deleteData(written), [{ path, content: null, oid }], change);
+      env.forget([path]);
+      env.notify({ text: t.apps.dataDeleted(label), kind: 'saved' });
+    } catch (e) {
+      env.notify({ text: t.apps.dataNotDeleted((e as Error).message), error: true, kind: 'failed' });
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <div className="mo-editor-form-actions">
+      {keys.saved && (
+        <Button kind="text" disabled={off} busy={keys.busy} onClick={keys.remove}>
+          {t.apps.deleteKeys}
+        </Button>
+      )}
+      {data && (
+        <Button kind="text" disabled={off} busy={deleting} onClick={() => deleteData(data)}>
+          {t.apps.deleteData}
+        </Button>
+      )}
+      {install?.(off)}
+    </div>
+  );
 }
 
 export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: RepoFile[] }) {
@@ -787,7 +847,10 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const pending = installedApps(files).includes(id);
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
-  const hosts = useStoreHosts(env, app);
+  const { needs, failed, ready, retry } = useStoreNeeds(env, app);
+  const here = isInstalled(files, id);
+  const keys = useAppKeys(here ? undefined : id, app?.label ?? id, () => installedNow(env, id));
+  const data = here ? undefined : savedSettings(id, files);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
   const kinds = app?.adds.kinds ?? [];
@@ -801,23 +864,16 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             icon={storeIcon(app.icon)}
             label={app.label}
             publisher={app.publisher}
-            status={pending ? t.apps.pending : t.apps.notInstalled}
+            status={pending ? t.apps.pending : awayStatus(keys.saved, data)}
             version={app.version}
             hint={app.hint}
           />
-          {!pending && (
-            <div className="mo-editor-app-list-actions">
-              <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
-                {t.apps.install}
-              </Button>
-            </div>
-          )}
           <AppInfoTab
             images={images}
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
-            needs={app.needs && { ...app.needs, hosts }}
-            connects={connectsOf(app)}
+            needs={needs}
+            connects={connectsOf({ ...app, needs })}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}
             consent={!!app.consent}
@@ -855,7 +911,29 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           </Button>
           <SupportingText className="mo-editor-app-list-pending">{t.apps.pendingHint}</SupportingText>
         </div>
-      ) : null}
+      ) : (
+        <AwayActions
+          id={id}
+          env={env}
+          label={app?.label ?? id}
+          written={app?.written ?? id}
+          keys={keys}
+          data={data}
+          disabled={saving}
+          install={(off) =>
+            app &&
+            (failed ? (
+              <Button disabled={off} onClick={retry}>
+                {t.apps.tryAgain}
+              </Button>
+            ) : (
+              <Button disabled={off || !ready} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+                {t.apps.install}
+              </Button>
+            ))
+          }
+        />
+      )}
     </Screen>
   );
 }
@@ -921,6 +999,8 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   const off = on && appsState(files).off.includes(app.id);
   const uses = on ? usesOf(app, files) : [];
   const stuck = uses.length > 0;
+  const keys = useAppKeys(on ? undefined : app.identifier, app.label, () => installedNow(env, app.id));
+  const data = savedSettings(app.identifier, files);
 
   async function install(yes: boolean) {
     if (!yes && stuck) return notify({ text: t.apps.stuck, error: true });
@@ -980,21 +1060,15 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         iconSelected={on}
         label={app.label}
         publisher={app.publisher}
-        status={(on && liveStatus(off, !!update)) || statusOf(on)}
+        status={on ? (liveStatus(off, !!update) ?? t.apps.installed) : awayStatus(keys.saved, data)}
         version={versionOf(app) || app.version}
         hint={app.hint}
       />
-      {(!on || (update && app.store)) && (
+      {on && update && app.store && (
         <div className="mo-editor-app-list-actions">
-          {on ? (
-            <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update!, app.store!)}>
-              {t.apps.update(update!.version)}
-            </Button>
-          ) : (
-            <Button disabled={saving} busy={toggling === 'install' || store.busy(app.id, 'install')} onClick={() => install(true)}>
-              {t.apps.install}
-            </Button>
-          )}
+          <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
+            {t.apps.update(update.version)}
+          </Button>
         </div>
       )}
       {on && tab === 'settings' ? (
@@ -1022,7 +1096,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           connects={connectsOf(inStore ?? {})}
           notifies={Object.values(app.notifications?.types ?? {}).map((label) => ({ label: siteText(label) }))}
           cookies={app.cookieList ?? []}
-          consent={!!app.cookies}
+          consent={consentCategoriesOf(app.cookieList).length > 0}
           publisher={app.publisher}
           licenses={
             <OwnerLicenses
@@ -1037,6 +1111,22 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         >
           {!on && <AppAdds app={app} env={env} files={files} on={false} />}
         </AppInfoTab>
+      )}
+      {!on && (
+        <AwayActions
+          id={app.id}
+          env={env}
+          label={app.label}
+          written={asWritten(app).label}
+          keys={keys}
+          data={data}
+          disabled={saving}
+          install={(off) => (
+            <Button disabled={off} busy={toggling === 'install' || store.busy(app.id, 'install')} onClick={() => install(true)}>
+              {t.apps.install}
+            </Button>
+          )}
+        />
       )}
     </div>
   );

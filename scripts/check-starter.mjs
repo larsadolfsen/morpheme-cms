@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkStarterPages } from './check-starter-pages.mjs';
+import { checkDevServer, checkStarterPages } from './check-starter-pages.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const pkgDir = fileURLToPath(new URL('../', import.meta.url));
@@ -40,7 +40,7 @@ const app = join(site, 'src', 'apps', 'app_a030dfba69793996');
 mkdirSync(app, { recursive: true });
 writeFileSync(
   join(app, 'app.json'),
-  '{"api": 9,"label":"Fixture","publisher":"Example","license":"MIT","icon":"event","hint":"An app for this check.","version":"1.0.0"}',
+  '{"name":"Fixture","publisher":"Example","license":"MIT","icon":"event","description":"An app for this check.","version":"1.0.0","morpheme":">=0.20.0"}',
 );
 writeFileSync(join(app, 'LICENSE'), 'MIT License\n\nCopyright (c) Example\n');
 writeFileSync(join(app, 'worker.js'), "export default { async fetch() { return new Response('ok') } }\n");
@@ -55,8 +55,8 @@ execFileSync(join(site, 'node_modules', '.bin', 'wrangler'), ['deploy', '--dry-r
   cwd: site,
   stdio: 'inherit',
 });
-await checkStarterPages(site, dir);
 const browser = process.argv.includes('--screens') || process.argv.includes('--smoke');
+await Promise.all([checkStarterPages(site, dir), checkDevServer(site, browser)]);
 const playwright = createRequire(join(pkgDir, 'package.json'))('playwright/package.json').version;
 npmRun(site, 'install', '--no-save', `playwright@${playwright}`, ...(browser ? [] : ['--ignore-scripts']));
 const probe = spawnSync(process.execPath, ['node_modules/@morphemecms/cms/bin/morpheme.mjs', 'check:screens', join(dir, 'no-such-dist')], {

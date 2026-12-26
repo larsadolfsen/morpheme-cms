@@ -4,7 +4,7 @@ import type { Option, ListRows, TestimonialRow } from '../blocks/fields/context'
 import { type SiteData, config, whatIsAt } from '@site/editor';
 import type { RepoFile, Change, Version, DeletedFile } from '../data/save/github';
 import type { Status } from '../../FormFrame';
-import type { ShownApp, ShownTheme, ShownIconPack, StoreFile, StoreApp, StoreTheme } from '../../store';
+import type { AppNeeds, ShownApp, ShownTheme, ShownIconPack, StoreFile, StoreApp, StoreTheme } from '../../store';
 import type { Missing } from './notFound';
 import { t } from '../../i18n';
 import { readAll, lookup, endOf, entriesOf } from '../data/lists/redirectData';
@@ -36,7 +36,7 @@ export type Env = {
     themes: () => Promise<ShownTheme[]>;
     iconPacks: () => Promise<ShownIconPack[]>;
     files: (of: { files: StoreFile[]; label?: string; name?: string }) => Promise<{ path: string; content: string | Uint8Array }[]>;
-    hosts: (app: StoreApp) => Promise<string[]>;
+    needs: (app: StoreApp) => Promise<AppNeeds | undefined>;
     screenshots: (app: StoreApp) => Promise<{ src: string; label: string }[]>;
     themeScreenshots: (theme: Pick<StoreTheme, 'screenshots' | 'files'>) => Promise<{ key: string; src: string }[]>;
   };

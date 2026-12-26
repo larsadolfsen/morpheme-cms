@@ -37,10 +37,18 @@ test('a bundle gets the same names from each adapter as Node does from the modul
   for (const [node, { file }] of Object.entries(BUNDLE_ADAPTERS)) assert.deepEqual(exported(file), exported(node), file);
 });
 
-const resolution = async (node, source, { command = 'build', environment = 'ssr' } = {}) => {
+const environmentOf = (name, conditions = []) => ({ name, config: { resolve: { conditions } } });
+const DEV_WORKER = { command: 'serve', environment: 'ssr', conditions: ['workerd'] };
+
+const resolution = async (node, source, { command = 'build', environment = 'ssr', conditions } = {}) => {
   const plugin = themePlugin();
   plugin.config({}, { command });
-  return plugin.resolveId.call({ environment: { name: environment }, resolve: async () => ({ id: node }) }, source, '/site/src/x.ts', {});
+  return plugin.resolveId.call(
+    { environment: environmentOf(environment, conditions), resolve: async () => ({ id: node }) },
+    source,
+    '/site/src/x.ts',
+    {},
+  );
 };
 const adapterOf = (name) => Object.entries(BUNDLE_ADAPTERS).find(([node]) => node.endsWith(name));
 
@@ -51,17 +59,29 @@ test('a bundle takes the adapter wherever the Node module is imported, and nothi
   assert.equal(await resolution('/elsewhere/siteConfig.mjs', './siteConfig.mjs'), null);
 });
 
-test('the Worker takes the text renderer without shiki; the pages made at build time and the dev server keep shiki', async () => {
+test('an installed package gets the adapter in the dev server, where Vite adds a version to its files', async () => {
+  const [node, { file }] = adapterOf('siteConfig.mjs');
+  assert.equal(await resolution(`${node}?v=1a2b3c4d`, './siteConfig.mjs', { command: 'serve' }), file);
+});
+
+test('the dev server that runs the Worker takes what the built Worker takes', async () => {
+  for (const [node, { file }] of Object.entries(BUNDLE_ADAPTERS)) {
+    assert.equal(await resolution(node, node, DEV_WORKER), file);
+    assert.equal(await resolution(node, node, { ...DEV_WORKER, environment: 'prerender' }), node.endsWith('siteConfig.mjs') ? file : null);
+  }
+});
+
+test('the Worker takes the text renderer without shiki; the pages made at build time and a dev server in Node keep shiki', async () => {
   const [node, { file }] = adapterOf('inline.ts');
   assert.equal(await resolution(node, '@morphemecms/cms/lib/inline'), file);
   assert.equal(await resolution(node, '../lib/inline', { environment: 'prerender' }), null);
   assert.equal(await resolution(node, '../lib/inline', { command: 'serve' }), null);
 });
 
-const symbols = async ({ command, environment }) => {
+const symbols = async ({ command, environment, conditions }) => {
   const plugin = themePlugin();
   plugin.config({}, { command });
-  return plugin.load.call({ environment: { name: environment } }, '\0virtual:material-symbols-ssr', { ssr: true });
+  return plugin.load.call({ environment: environmentOf(environment, conditions) }, '\0virtual:material-symbols-ssr', { ssr: true });
 };
 
 test('the Worker has none of Material Symbols in its bundle; the pages made at build time and the dev server draw any icon', async () => {
@@ -71,9 +91,10 @@ test('the Worker has none of Material Symbols in its bundle; the pages made at b
     /^export default \{"\/node_modules\/@material-symbols\/svg-400\/outlined\/10k-fill\.svg"/,
   );
   assert.match(await symbols({ command: 'serve', environment: 'ssr' }), /outlined\/10k-fill\.svg/);
+  assert.match(await symbols(DEV_WORKER), /outlined\/10k-fill\.svg/);
 });
 
-test('the Worker reads the picture data from the build; the pages made at build time and the dev server read the folder', async () => {
+test('the Worker reads the picture data from the build; the pages made at build time and a dev server in Node read the folder', async () => {
   const [node, { file }] = adapterOf('imageData.mjs');
   assert.equal(await resolution(node, './imageData.mjs'), file);
   assert.equal(await resolution(node, './imageData.mjs', { environment: 'prerender' }), null);

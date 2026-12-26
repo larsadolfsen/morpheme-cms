@@ -153,6 +153,7 @@ export async function siteConfig() {
       plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss(), workersModule()],
       resolve: { alias: aliases(), noExternal: ssr.noExternal },
       ssr,
+      optimizeDeps: { include: ['unified > extend', 'remark-parse > mdast-util-from-markdown > micromark > debug'] },
     },
   });
 }
