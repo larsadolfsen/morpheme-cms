@@ -7,6 +7,7 @@ import { declaredHosts } from './editor/data/store/sectionChoice.mjs';
 import type { StoreLicenses } from './editor/data/store/licenseData';
 import { APP_API, APP_APIS, ICON_PACK_APIS, THEME_API } from '../lib/contracts.mjs';
 import { RECORD, STANDARD, isText, validApp, validIconPack, validTheme } from '../lib/storeEntries.mjs';
+import { outsideHosts } from '../lib/cspSources.mjs';
 import { categoryOf, type Category } from '../lib/storeCategories.mjs';
 import { timedFetch } from './editor/data/store/storeFetch';
 import { appChanges as appChangesIn } from '../lib/appChanges.mjs';
@@ -42,13 +43,10 @@ export function needsOf(
   widgets = false,
   manifest: AppManifest | null = null,
 ): AppNeeds {
-  const hosts = (kinds: string[]) =>
-    [...new Set(kinds.flatMap((k) => [...(csp[k] ?? []), ...(csp[`${k}-src`] ?? [])]).map((a) => a.replace(/^https:\/\//, '')))].sort();
   const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
-    loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
-    sends: hosts(['form', 'form-action']),
+    ...outsideHosts(csp),
     server: files.includes('worker.js'),
     build: files.includes('build.mjs'),
     changes: hooksOf(files).hooks,

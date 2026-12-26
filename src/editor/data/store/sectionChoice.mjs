@@ -59,15 +59,15 @@ export function namedService(app) {
 }
 
 /**
- * The service a connector connects to: the `service` of its entry, else the hosts it loads from or sends to.
+ * The service a connector connects to: the `service` of its entry, else the hosts it loads from, sends to or calls.
  * Empty when it has none to name.
- * @param {{ service?: unknown, needs?: { loads?: string[], sends?: string[] } }} app
+ * @param {{ service?: unknown, needs?: { loads?: string[], sends?: string[], hosts?: string[] } }} app
  * @returns {string}
  */
 export function serviceOf(app) {
   const named = namedService(app);
   if (named) return named;
-  const hosts = [...new Set([...(app.needs?.loads ?? []), ...(app.needs?.sends ?? [])])];
+  const hosts = [...new Set([...(app.needs?.loads ?? []), ...(app.needs?.sends ?? []), ...(app.needs?.hosts ?? [])])];
   return hosts.slice(0, 2).join(', ');
 }
 
@@ -91,7 +91,8 @@ export function declaredHosts(manifest) {
  */
 export function connectionsOf(declared, connects, unnamed) {
   const hosts = [...new Set(declared)].filter((h) => h !== connects?.mcp?.host && h !== connects?.name);
-  return { hosts, service: hosts.length ? connects?.name : connects?.service || (connects?.mcp ? '' : unnamed) };
+  if (hosts.length || connects?.mcp) return { hosts, service: connects?.name };
+  return { hosts, service: connects?.service || unnamed };
 }
 
 /**

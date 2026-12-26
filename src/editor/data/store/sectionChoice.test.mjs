@@ -50,6 +50,7 @@ test('saved section is read back', () => {
 test("serviceOf: the entry's service, else its hosts", () => {
   assert.equal(serviceOf({ service: ' Calendly ' }), 'Calendly');
   assert.equal(serviceOf({ needs: { loads: ['assets.calendly.com'], sends: [] } }), 'assets.calendly.com');
+  assert.equal(serviceOf({ needs: { loads: [], sends: [], hosts: ['api.example.com'] } }), 'api.example.com');
   assert.equal(serviceOf({}), '');
 });
 
@@ -73,6 +74,7 @@ test('connectionsOf: a row per host, none twice, and no unnamed service beside t
   assert.equal(connectionsOf(['api.example.com'], { service: 'Calendly', name: 'Calendly' }, 'unnamed').service, 'Calendly');
   assert.equal(connectionsOf(undefined, unnamed, 'unnamed').service, 'unnamed');
   assert.equal(connectionsOf(['mcp.example.com'], server, 'unnamed').service, '');
+  assert.equal(connectionsOf(['mcp.example.com'], { ...server, service: 'mcp.example.com' }, 'unnamed').service, '');
 });
 
 test('declaredHosts: the hosts and the MCP server of an app.json', () => {
