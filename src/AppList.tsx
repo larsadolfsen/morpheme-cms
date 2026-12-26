@@ -875,7 +875,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
             needs={needs}
-            connects={connectsOf({ ...app, role: app.role === 'connector' ? app.role : roleOf({ needs }), needs })}
+            connects={connectsOf({ ...app, role: roleOf({ needs }), needs })}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}
             consent={!!app.consent}

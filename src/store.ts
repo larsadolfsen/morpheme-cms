@@ -79,7 +79,6 @@ export type StoreApp = {
   releaseNotes?: Record<string, string>;
   category?: AppCategory;
   subcategory?: string;
-  role?: Role;
   service?: string;
   mcp?: { server: string; auth?: string; tools?: string[] };
   keywords?: string[];
@@ -200,7 +199,7 @@ export function catalogApps(text: string): ShownApp[] {
     return {
       ...rest,
       ...categoryOf(category, subcategory),
-      role: a.role === 'connector' ? a.role : roleOf(a),
+      role: roleOf(a),
       label: say(a.label),
       hint: say(a.hint),
       ...(a.description ? { description: say(a.description) } : {}),
