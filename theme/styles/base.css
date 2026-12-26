@@ -86,7 +86,7 @@
   body {
     background: var(--mo-sys-color-surface);
     color: var(--mo-sys-color-on-surface);
-    font-family: var(--mo-ref-typeface-plain);
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -110,6 +110,7 @@
   h2,
   h3 {
     text-wrap: balance;
+    font-family: var(--mo-sys-typescale-headline-large-font);
     font-weight: var(--mo-sys-typescale-headline-large-weight);
     letter-spacing: var(--mo-sys-typescale-headline-large-tracking);
   }
@@ -133,6 +134,7 @@
 
 @layer fallback {
   .mo-prose {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -163,24 +165,28 @@
   /* The text's headings, one role of the type scale for each level (tokens/ui/ref.css): H1 display small, H2 headline medium, H3 title
      large, H4 title medium, H5 title small, H6 label medium. */
   .mo-prose :where(h1) {
+    font-family: var(--mo-sys-typescale-display-small-font);
     font-size: var(--mo-sys-typescale-display-small-size);
     line-height: var(--mo-sys-typescale-display-small-line-height);
     font-weight: var(--mo-sys-typescale-display-small-weight);
     letter-spacing: var(--mo-sys-typescale-display-small-tracking);
   }
   .mo-prose :where(h2) {
+    font-family: var(--mo-sys-typescale-headline-medium-font);
     font-size: var(--mo-sys-typescale-headline-medium-size);
     line-height: var(--mo-sys-typescale-headline-medium-line-height);
     font-weight: var(--mo-sys-typescale-headline-medium-weight);
     letter-spacing: var(--mo-sys-typescale-headline-medium-tracking);
   }
   .mo-prose :where(h3):not(:where(.mo-list__item-headline h3)) {
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     font-weight: var(--mo-sys-typescale-title-large-weight);
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);
   }
   .mo-prose :where(h4) {
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
@@ -188,6 +194,7 @@
     text-wrap: balance;
   }
   .mo-prose :where(h5) {
+    font-family: var(--mo-sys-typescale-title-small-font);
     font-size: var(--mo-sys-typescale-title-small-size);
     line-height: var(--mo-sys-typescale-title-small-line-height);
     font-weight: var(--mo-sys-typescale-title-small-weight);
@@ -195,6 +202,7 @@
     text-wrap: balance;
   }
   .mo-prose :where(h6) {
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -203,6 +211,7 @@
   /* A quote in the text: body large, in the regular weight and upright (the plugin sets 500 and italic); its line beside it and its
      quote marks are the plugin's, in the theme's primary colour (--mo-comp-prose-quote-borders). */
   .mo-prose :where(blockquote) {
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -284,6 +293,7 @@
   }
   .mo-placed-block > h2,
   .mo-placed-block > .mo-block-head > h2 {
+    font-family: var(--mo-sys-typescale-headline-large-font);
     font-size: var(--mo-sys-typescale-headline-large-size);
     line-height: var(--mo-sys-typescale-headline-large-line-height);
     font-weight: var(--mo-sys-typescale-headline-large-weight);
@@ -292,6 +302,7 @@
   @media (width >= 37.5rem) {
     .mo-placed-block > h2,
     .mo-placed-block > .mo-block-head > h2 {
+      font-family: var(--mo-sys-typescale-display-medium-font);
       font-size: var(--mo-sys-typescale-display-medium-size);
       line-height: var(--mo-sys-typescale-display-medium-line-height);
       font-weight: var(--mo-sys-typescale-display-medium-weight);
@@ -302,6 +313,7 @@
    more room on a computer and the heading of a section in it. */
   .mo-block-panels
     :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) {
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);

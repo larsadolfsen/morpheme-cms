@@ -45,6 +45,7 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
   .mo-editor-strong {
+    font-family: var(--mo-sys-typescale-title-small-font);
     font-size: var(--mo-sys-typescale-title-small-size);
     font-weight: var(--mo-sys-typescale-title-small-weight);
     line-height: var(--mo-sys-typescale-title-small-line-height);
@@ -66,6 +67,7 @@
   /* A short text under or beside something: 14/20, in the muted colour. */
   .mo-editor-caption {
     color: var(--mo-sys-color-on-surface-variant);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
@@ -79,6 +81,7 @@
   /* The small title of a part (Fields, Tags, Preview): medium weight, the space before what it names. */
   .mo-editor-subtitle {
     margin-block-end: var(--mo-ref-space-100);
+    font-family: var(--mo-sys-typescale-title-small-font);
     font-size: var(--mo-sys-typescale-title-small-size);
     font-weight: var(--mo-sys-typescale-title-small-weight);
     line-height: var(--mo-sys-typescale-title-small-line-height);
@@ -86,6 +89,7 @@
   }
   .mo-editor-subtitle-tight {
     margin-block-end: var(--mo-ref-space-50);
+    font-family: var(--mo-sys-typescale-title-small-font);
     font-size: var(--mo-sys-typescale-title-small-size);
     font-weight: var(--mo-sys-typescale-title-small-weight);
     line-height: var(--mo-sys-typescale-title-small-line-height);
@@ -95,6 +99,7 @@
   .mo-editor-preview-label {
     margin-block-end: var(--mo-ref-space-100);
     color: var(--mo-sys-color-on-surface-variant);
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     font-weight: var(--mo-sys-typescale-label-large-weight);
     line-height: var(--mo-sys-typescale-label-large-line-height);

@@ -44,6 +44,7 @@
     height: var(--mo-sys-typescale-display-large-line-height, 4rem);
     scroll-snap-align: center;
     scroll-snap-stop: always;
+    font-family: var(--mo-sys-typescale-display-medium-font);
     font-size: var(--mo-sys-typescale-display-medium-size);
     line-height: var(--mo-sys-typescale-display-medium-line-height);
     font-weight: var(--mo-sys-typescale-display-medium-weight);
@@ -54,6 +55,7 @@
   }
   .mo-scroll-field__item[data-selected] {
     color: var(--mo-comp-scroll-field-item-selected-color, var(--mo-sys-color-on-surface));
+    font-family: var(--mo-sys-typescale-emphasized-display-large-font);
     font-size: var(--mo-sys-typescale-emphasized-display-large-size);
     line-height: var(--mo-sys-typescale-emphasized-display-large-line-height);
     font-weight: var(--mo-sys-typescale-emphasized-display-large-weight);
@@ -108,6 +110,7 @@
   .mo-scroll-field__error {
     margin: 0.25rem 1rem 0;
     color: var(--mo-sys-color-error);
+    font-family: var(--mo-sys-typescale-body-small-font);
     font-size: var(--mo-sys-typescale-body-small-size);
     line-height: var(--mo-sys-typescale-body-small-line-height);
   }

@@ -21,6 +21,7 @@
   --mo-comp-full-screen-dialog-header-on-scroll-container-elevation: var(--mo-sys-elevation-level2-shadow);
   --mo-comp-full-screen-dialog-header-icon-color: var(--mo-sys-color-on-surface);
   --mo-comp-full-screen-dialog-header-headline-color: var(--mo-sys-color-on-surface);
+  --mo-comp-full-screen-dialog-header-headline-font: var(--mo-sys-typescale-title-large-font);
   --mo-comp-full-screen-dialog-header-headline-size: var(--mo-sys-typescale-title-large-size);
   --mo-comp-full-screen-dialog-header-headline-line-height: var(--mo-sys-typescale-title-large-line-height);
   --mo-comp-full-screen-dialog-header-headline-weight: var(--mo-sys-typescale-title-large-weight);

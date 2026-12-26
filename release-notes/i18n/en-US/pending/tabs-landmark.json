@@ -1,0 +1,6 @@
+{
+  "id": "tabs-landmark",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Screen readers now announce a Tabs block as navigation."
+}

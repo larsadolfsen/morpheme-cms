@@ -229,6 +229,7 @@
     gap: var(--mo-ref-space-100);
   }
   .mo-editor-comm-example-name {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-sys-color-on-surface-variant);
@@ -628,6 +629,7 @@
   }
   /* BlockDialog.tsx */
   .mo-editor-block-dialog-note {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -672,6 +674,7 @@
   .mo-editor-block-dialog-title {
     min-inline-size: 0;
     flex: 1;
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);

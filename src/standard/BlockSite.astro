@@ -8,13 +8,13 @@ import type { LoadContext } from './view';
 import { blockLoads, blockViews } from './views';
 import { reading } from '../../site/content';
 
-type Props = SiteProps & { type: string } & Pick<LoadContext, 'area'>;
-const { type, props, index, path, preview, texts, html, area } = Astro.props;
+type Props = SiteProps & { type: string } & Pick<LoadContext, 'area'> & { headingId?: string };
+const { type, props, index, path, preview, texts, html, area, headingId } = Astro.props;
 const contract = blockLoads[type];
 const View = blockViews[type];
 const view = contract && View ? await contract.load(props ?? {}, { texts: texts ?? {}, index, path, preview, html, reading, area }) : null;
 const after = view === null ? undefined : contract.after?.(view);
 ---
 
-{view !== null && <View view={view} />}
+{view !== null && <View view={view} headingId={headingId} />}
 {after && <Fragment set:html={after} />}

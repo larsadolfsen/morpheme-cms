@@ -24,6 +24,7 @@
   }
   .mo-block-cta__title {
     margin: 0;
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);
@@ -48,6 +49,7 @@
     border-radius: var(--mo-comp-block-control-radius);
     background: var(--mo-comp-block-tint);
     padding: 0.25rem 0.75rem;
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
@@ -62,6 +64,7 @@
     gap: 0.625rem;
     margin-top: 1rem;
     max-width: 70ch;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -90,6 +93,7 @@
       grid-column: span 4;
     }
     .mo-block-cta__title {
+      font-family: var(--mo-sys-typescale-headline-medium-font);
       font-size: var(--mo-sys-typescale-headline-medium-size);
       line-height: var(--mo-sys-typescale-headline-medium-line-height);
       font-weight: var(--mo-sys-typescale-headline-medium-weight);

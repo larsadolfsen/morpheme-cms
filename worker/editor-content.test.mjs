@@ -489,6 +489,20 @@ describe('/api/content', () => {
     assert.deepEqual((await (await ask('list', {})).json()).archived, []);
   });
 
+  test('a page saved with another address answers with its new file, so the next save goes through', async () => {
+    const { ask } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const moved = file.text.replace('title:', 'path: /services/web/\ntitle:');
+    const first = await (await ask('save', { changes: [{ path: file.path, content: moved, oid: file.oid }] })).json();
+    const path = 'src/content/pages/services/web.md';
+    assert.deepEqual(Object.keys(first.saved), [path]);
+    const next = await ask('save', { changes: [{ path, content: moved.replace('Hello', 'Again'), oid: first.saved[path] }] });
+    assert.equal(next.status, 200);
+    const created = { path: 'src/content/pages/prices.md', content: moved.replace('/services/web/', '/services/prices/'), oid: null };
+    const { saved } = await (await ask('save', { changes: [created] })).json();
+    assert.deepEqual(Object.keys(saved), ['src/content/pages/services/prices.md']);
+  });
+
   test('the history lists the revisions, and the scheduled run publishes what is due', async () => {
     const { ask, gateway } = await site();
     const [file] = (await (await ask('list', {})).json()).files;

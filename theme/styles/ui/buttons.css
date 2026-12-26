@@ -61,7 +61,7 @@
     border-radius: var(--mo-comp-button-corners);
     min-height: calc(var(--mo-comp-button-box) + var(--mo-sys-density) * var(--mo-sys-density-step));
     padding: 0 var(--mo-comp-button-inline);
-    font-family: inherit;
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
@@ -122,18 +122,21 @@
   /* The sizes: Material 3's five (xsmall 32, small 40, medium 56, large 96, xlarge 136 dp), the small one the default. Each has its label type:
      label large (14) up to small, title medium (16), headline small (24) and headline large (32). */
   :where(.mo-button).mo-is-medium {
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
     letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
   :where(.mo-button).mo-is-large {
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);
     letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
   }
   :where(.mo-button).mo-is-xlarge {
+    font-family: var(--mo-sys-typescale-headline-large-font);
     font-size: var(--mo-sys-typescale-headline-large-size);
     line-height: var(--mo-sys-typescale-headline-large-line-height);
     font-weight: var(--mo-sys-typescale-headline-large-weight);

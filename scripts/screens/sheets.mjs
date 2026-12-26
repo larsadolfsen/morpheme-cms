@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { BUILT_PAGE, browser, has, problems, shots, site } from './support/context.mjs';
-import { barTools, cancelOf, pressInsert, pressTool, leaveBlock } from './support/shared.mjs';
+import { animationsSettled, barTools, cancelOf, pressInsert, pressTool, leaveBlock } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 
 async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, custom = false) {
@@ -23,6 +23,7 @@ async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, cus
     screen.dispatchEvent(new Event('resize'));
   }, height - keyboard);
   await page.waitForTimeout(400);
+  await animationsSettled(page);
   const got = await page.evaluate((name) => {
     const dialog = document.querySelector(`dialog[open][aria-label="${name}"]`);
     const box = (el) => el.getBoundingClientRect();

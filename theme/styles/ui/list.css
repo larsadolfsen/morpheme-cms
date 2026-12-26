@@ -121,6 +121,7 @@
     display: block;
   }
   .mo-list__item-headline {
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     font-weight: var(--mo-sys-typescale-body-large-weight);
     line-height: var(--mo-sys-typescale-body-large-line-height);
@@ -129,6 +130,7 @@
   }
   .mo-list__item-supporting {
     color: var(--mo-comp-list-item-supporting-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
@@ -195,6 +197,7 @@
   .mo-list__item-overline {
     display: block;
     color: var(--mo-comp-list-item-overline-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-small-font);
     font-size: var(--mo-sys-typescale-label-small-size);
     line-height: var(--mo-sys-typescale-label-small-line-height);
     font-weight: var(--mo-sys-typescale-label-small-weight);
@@ -204,6 +207,7 @@
     display: flex;
     flex-shrink: 0;
     color: var(--mo-comp-list-item-trailing-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-small-font);
     font-size: var(--mo-sys-typescale-label-small-size);
     font-weight: var(--mo-sys-typescale-label-small-weight);
     line-height: var(--mo-sys-typescale-label-small-line-height);

@@ -13,6 +13,7 @@
     border-radius: var(--mo-comp-avatar-container-shape, var(--mo-sys-shape-corner-full));
     background: var(--mo-comp-avatar-container-color, var(--mo-sys-color-primary-container));
     color: var(--mo-comp-avatar-label-text-color, var(--mo-sys-color-on-primary-container));
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);

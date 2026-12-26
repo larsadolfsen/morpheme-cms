@@ -38,6 +38,7 @@
     padding: var(--mo-comp-tabs-padding, 0 1rem);
     white-space: nowrap;
     color: var(--mo-comp-tabs-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-comp-primary-navigation-tab-with-label-text-label-text-font, var(--mo-sys-typescale-title-small-font));
     font-size: var(--mo-comp-primary-navigation-tab-with-label-text-label-text-size, var(--mo-sys-typescale-title-small-size));
     letter-spacing: var(--mo-comp-primary-navigation-tab-with-label-text-label-text-tracking, var(--mo-sys-typescale-title-small-tracking));
     font-weight: var(--mo-comp-primary-navigation-tab-with-label-text-label-text-weight, var(--mo-sys-typescale-title-small-weight));
@@ -46,6 +47,7 @@
       color var(--mo-sys-motion-spring-default-effects);
   }
   .mo-tabs.mo-is-secondary .mo-tabs__tab {
+    font-family: var(--mo-comp-secondary-navigation-tab-label-text-font, var(--mo-sys-typescale-title-small-font));
     font-size: var(--mo-comp-secondary-navigation-tab-label-text-size, var(--mo-sys-typescale-title-small-size));
     letter-spacing: var(--mo-comp-secondary-navigation-tab-label-text-tracking, var(--mo-sys-typescale-title-small-tracking));
     font-weight: var(--mo-comp-secondary-navigation-tab-label-text-weight, var(--mo-sys-typescale-title-small-weight));
@@ -67,7 +69,6 @@
   button.mo-tabs__tab {
     border: 0;
     background: transparent;
-    font-family: inherit;
     cursor: pointer;
   }
   .mo-tabs__tab-content {

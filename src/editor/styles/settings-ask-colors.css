@@ -1,6 +1,7 @@
 @layer utilities {
   /* Material 3, dialogs: the supporting text is body medium in on-surface-variant. */
   .mo-editor-ask-note {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -97,6 +98,7 @@
 
   .mo-editor-block-label {
     margin-block-end: var(--mo-ref-space-100);
+    font-family: var(--mo-sys-typescale-title-small-font);
     font-size: var(--mo-sys-typescale-title-small-size);
     line-height: var(--mo-sys-typescale-title-small-line-height);
     font-weight: var(--mo-sys-typescale-title-small-weight);

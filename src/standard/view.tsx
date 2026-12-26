@@ -89,4 +89,4 @@ export type BlockButtonKind = (typeof blockButtonKinds)[number];
 export const iconButtonKinds = ['standard', 'filled', 'tonal', 'outlined'] as const;
 export type IconButtonKind = (typeof iconButtonKinds)[number];
 
-export type View<V> = ComponentType<{ view: V }>;
+export type View<V> = ComponentType<{ view: V; headingId?: string }>;
