@@ -61,7 +61,7 @@
     letter-spacing: var(--mo-sys-typescale-body-large-tracking);
     color: var(--mo-comp-block-muted);
   }
-  .mo-block-accordion__answer * + * {
+  .mo-block-accordion__answer :not(:where(.mo-checkbox, .mo-checkbox *)) + * {
     margin-top: 0.75em;
   }
   .mo-block-accordion__answer ul {

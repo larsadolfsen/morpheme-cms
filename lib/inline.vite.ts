@@ -5,7 +5,7 @@ import { rehypeChecklist } from './rehype-checklist.mjs';
 import { rehypeEmphasize } from './rehype-emphasize.mjs';
 import { rehypeSanitize } from './rehype-sanitize.mjs';
 
-export { rehypeSanitize };
+export { rehypeChecklist, rehypeSanitize };
 
 export const markdownHtml = markdownPipeline({ rehype: [rehypeSanitize, rehypeEmphasize, rehypeChecklist, rehypeAlign] });
 

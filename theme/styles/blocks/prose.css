@@ -224,26 +224,29 @@
     letter-spacing: var(--mo-sys-typescale-body-small-tracking);
   }
 
-  .mo-prose ul:has(> li > .mo-checkbox) {
+  ul:has(> :is(.task-list-item, [data-item-type='task']) > .mo-checkbox) {
     padding-inline-start: 0;
   }
-  .mo-prose li:has(> .mo-checkbox) {
+  ul:has(> :is(.task-list-item, [data-item-type='task']) > .mo-checkbox) > li:not(:is(.task-list-item, [data-item-type='task'])) {
+    margin-inline-start: calc(var(--mo-comp-checkbox-container-size) + var(--mo-comp-checkbox-gap));
+  }
+  :is(.task-list-item, [data-item-type='task']):has(> .mo-checkbox) {
     display: grid;
     grid-template: 1lh auto / auto minmax(0, 1fr);
     column-gap: var(--mo-comp-checkbox-gap);
   }
-  .mo-prose li > .mo-checkbox {
+  :is(.task-list-item, [data-item-type='task']) > .mo-checkbox {
     --mo-comp-checkbox-selected-disabled-container-opacity: 1;
     --mo-comp-checkbox-unselected-disabled-container-opacity: 1;
     align-self: center;
   }
-  .mo-prose li > .mo-checkbox ~ * {
+  :is(.task-list-item, [data-item-type='task']) > .mo-checkbox ~ * {
     grid-column: 2;
   }
-  .mo-prose li > .mo-checkbox + * {
+  :is(.task-list-item, [data-item-type='task']) > .mo-checkbox + * {
     grid-row: 1 / span 2;
   }
-  .mo-prose li > .mo-checkbox ~ p {
+  :is(.task-list-item, [data-item-type='task']) > .mo-checkbox ~ p {
     margin-block-start: 0;
   }
 

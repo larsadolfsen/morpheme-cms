@@ -1,5 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { rehypeChecklist } from '../../lib/rehype-checklist.mjs';
 import { clickPreview, openEditor, virtualFile } from '../built-site.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { BUILT_PAGE, LIST_PAGE, ROOT, block, browser, problems, shots, site } from './support/context.mjs';
@@ -1251,6 +1253,8 @@ async function checkListRowColors() {
 }
 
 async function checkChecklistMarks() {
+  const processor = await createMarkdownProcessor({ rehypePlugins: [rehypeChecklist] });
+  const list = (await processor.render('- [x] Photos are resized\n- [ ] Pages load fast')).code;
   for (const scheme of ['light', 'dark']) {
     for (const width of [375, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 740 }, colorScheme: scheme, locale: 'en-US' });
@@ -1269,8 +1273,7 @@ async function checkChecklistMarks() {
         const out = {};
         for (const list of document.querySelectorAll('.ProseMirror > ul')) {
           const color = list.getAttribute('data-section-color') ?? 'surface';
-          const li = list.querySelector('li');
-          out[color] = ratio(getComputedStyle(li, '::before').backgroundColor, list);
+          out[color] = ratio(getComputedStyle(list.querySelector('.mo-checkbox__input')).backgroundColor, list);
         }
         return out; })()`);
       await page.locator('.ProseMirror > ul').nth(1).scrollIntoViewIfNeeded();
@@ -1288,10 +1291,9 @@ async function checkChecklistMarks() {
         for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
           section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
-          section.innerHTML = '<div class="mo-prose"><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> Photos are resized</li></ul></div>';
+          section.innerHTML = '<div class="mo-prose">' + ${JSON.stringify(list)} + '</div>';
           document.querySelector('main').append(section);
-          const mark = section.querySelector('input');
-          out[color] = ratio(getComputedStyle(mark).backgroundColor, section);
+          out[color] = ratio(getComputedStyle(section.querySelector('.mo-checkbox__input')).backgroundColor, section);
           if (color === 'primary') section.scrollIntoView();
         }
         return out; })()`);
@@ -1300,6 +1302,32 @@ async function checkChecklistMarks() {
         if (ratio < 3)
           problems.push(
             `${width}px ${scheme} check list on the site: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
+          );
+      const places = await page.evaluate((html) => {
+        const middle = (box) => box.top + box.height / 2;
+        return ['mo-prose', 'mo-footer__text', 'mo-block-accordion__answer'].map((place) => {
+          const text = document.createElement('div');
+          text.className = place;
+          text.innerHTML = html;
+          document.querySelector('main').append(text);
+          const input = text.querySelector('.mo-checkbox__input');
+          const box = input.getBoundingClientRect();
+          const words = document.createRange();
+          words.selectNodeContents(text.querySelector('.mo-checkbox + *'));
+          const line = words.getClientRects()[0];
+          return {
+            place,
+            text: Math.abs(middle(box) - middle(line)),
+            check: Math.abs(middle(box) - middle(text.querySelector('.mo-checkbox__icon').getBoundingClientRect())),
+            beside: line.left >= box.right,
+            opacity: getComputedStyle(input.parentElement).opacity,
+          };
+        });
+      }, list);
+      for (const { place, text, check, beside, opacity } of places)
+        if (text > 1 || check > 1 || !beside || opacity !== '1')
+          problems.push(
+            `${width}px ${scheme} check list in .${place}: the text is ${text.toFixed(1)}px and the check ${check.toFixed(1)}px off the box's middle, beside it: ${beside}, opacity ${opacity}`,
           );
       await page.close();
     }

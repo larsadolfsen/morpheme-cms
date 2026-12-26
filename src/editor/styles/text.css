@@ -185,7 +185,7 @@
   padding-block: var(--mo-ref-space-50);
 }
 
-.mo-editor-text .ProseMirror > :is(ul, ol):not(:has(> li > .mo-checkbox))[data-section-box] {
+.mo-editor-text .ProseMirror > :is(ol, ul:not(:has(> li > .mo-checkbox)))[data-section-box] {
   padding-inline-start: calc(var(--mo-comp-editor-section-pad) + 1.5rem);
 }
 
@@ -213,7 +213,7 @@
   padding-inline: calc(var(--mo-comp-editor-pad-x) + var(--mo-comp-editor-section-pad));
   border-radius: 0;
 }
-.mo-editor-text .ProseMirror > :is(ul, ol):not(:has(> li > .mo-checkbox))[data-section-box][data-section-width='full'] {
+.mo-editor-text .ProseMirror > :is(ol, ul:not(:has(> li > .mo-checkbox)))[data-section-box][data-section-width='full'] {
   padding-inline-start: calc(var(--mo-comp-editor-pad-x) + var(--mo-comp-editor-section-pad) + 1.5rem);
 }
 /* flow-root: the first section's negative margin stays on the section, it does not collapse into the text's own. */

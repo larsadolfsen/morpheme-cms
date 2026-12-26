@@ -5,7 +5,7 @@ import { rehypeEmphasize } from './rehype-emphasize.mjs';
 import { rehypeAlign } from './text-align.mjs';
 import { rehypeChecklist } from './rehype-checklist.mjs';
 
-export { rehypeSanitize };
+export { rehypeChecklist, rehypeSanitize };
 
 let processor: ReturnType<typeof createMarkdownProcessor> | undefined;
 
