@@ -7,7 +7,7 @@ import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { mayLeave } from '../../../FormFrame';
-import { when } from '../../../when';
+import { timeZone, when } from '../../../when';
 import type { Env } from '../../shell/App';
 import type { Version } from '../../data/save/github';
 import { locale, siteLocale, t } from '../../../i18n';
@@ -17,7 +17,7 @@ export type ShownVersion = { text: string; at: Date };
 
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 
-export const savedOn = (v: ShownVersion) => v.at.toLocaleString(siteLocale, { dateStyle: 'medium', timeStyle: 'short' });
+export const savedOn = (v: ShownVersion) => v.at.toLocaleString(siteLocale, { timeZone, dateStyle: 'medium', timeStyle: 'short' });
 
 export function WithVersions({
   notify,

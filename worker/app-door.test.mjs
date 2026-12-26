@@ -17,6 +17,7 @@ export const apps = { installed: ['probe', 'other', 'broken'] }, appTexts = {}, 
 export const oldAddresses = { ids: {}, paths: {} };
 export const appHosts = { probe: ['api.example.com'] };
 export const appIdentifiers = { probe: 'app_7c1e4a9b2d5f8036' };
+export const appSchedules = { probe: [{ name: 'sync', repeatFrequency: 'PT1H' }] };
 export const appSecrets = { probe: ['key'], other: ['key'] };
 export const appPermissions = {
   probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }, { contract: 'storage', type: 'Event', operations: ['save'] }],
@@ -220,7 +221,7 @@ test('the scheduled run gives an app only the helpers, and one that crashes stop
   assert.ok(errors.mock.calls.some((call) => /"app":"broken","operation":"scheduled"/.test(call.arguments[0])));
 });
 
-test('the run each minute starts the tasks an app saved, as that app, and a task that crashes is kept', async (t) => {
+test('the run each minute starts the tasks an app saved or has on a schedule, as that app, and a task that crashes is kept', async (t) => {
   t.mock.method(console, 'log', () => {});
   t.mock.method(console, 'error', () => {});
   t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 500 }));
@@ -234,9 +235,12 @@ test('the run each minute starts the tasks an app saved, as that app, and a task
   const ctx = context();
   await worker.scheduled({ cron: '* * * * *' }, env, ctx);
   await Promise.all(ctx.waiting);
-  assert.deepEqual(globalThis.tasksGot, [[{ name: 'remind', scheduledTime, data: { booking: 'b4m9' } }, HELPERS, true]]);
-  assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT owner, name FROM tasks'), [
+  const [remind, sync] = globalThis.tasksGot.sort(([a], [b]) => a.name.localeCompare(b.name));
+  assert.deepEqual(remind, [{ name: 'remind', scheduledTime, data: { booking: 'b4m9' } }, HELPERS, true]);
+  assert.deepEqual([sync[0].name, sync[0].data], ['sync', null]);
+  assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT owner, name FROM tasks ORDER BY owner'), [
     { owner: 'app_7c1e4a9b2d5f8036', name: 'crash' },
+    { owner: 'app_7c1e4a9b2d5f8036/schedule', name: 'sync' },
   ]);
   assert.equal((await (await later(github)).json()).error.code, 'failed');
 });
