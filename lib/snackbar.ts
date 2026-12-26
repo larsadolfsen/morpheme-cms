@@ -1,4 +1,4 @@
-import arrow from '@material-symbols/svg-400/outlined/arrow_forward.svg?raw';
+import arrow from 'virtual:icon/arrow_forward';
 import { announce } from './announce';
 
 export type SnackbarLink = { text: string; href: string; onClick?: (e: MouseEvent) => void };

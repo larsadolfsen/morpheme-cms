@@ -15,7 +15,7 @@ import type { AppManifest } from '../lib/appManifest.mjs';
 import { newAsks } from '../lib/newAsks.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
-import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
+import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers, withSaved } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
 import { AnyIcon, Glyph, type IconComponent as Icon, type IconRef } from './icon';
@@ -467,13 +467,15 @@ const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: a
 
 type AppFile = { path: string; content: string | Uint8Array };
 
-function newAskRows(id: string, current: RepoFile[], next: AppFile[]) {
+function newAskRows(id: string, current: RepoFile[], next: AppFile[], all: { path: string }[] = next) {
   const content = next.find((f) => f.path === 'app.json')?.content ?? 'null';
   const wanted = JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content)) ?? {};
-  const asks = newAsks(appJsonIn(current, appFolder(id)), wanted);
+  const root = appFolder(id);
+  const had = current.map(({ path }) => path.slice(root.length + 1));
+  const asks = newAsks({ ...appJsonIn(current, root), files: had }, { ...wanted, files: all.map(({ path }) => path) });
   if (!asks) return null;
   const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
-  return needRows(needsOf([], false, asks as AppManifest), connects, wanted.permissions);
+  return needRows(needsOf(asks.files ?? [], false, asks as AppManifest), connects, wanted.permissions);
 }
 
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
@@ -483,6 +485,7 @@ async function saveApp(env: Env, message: string, change: string, changes: Chang
   const removed = site.filter((c) => c.content === null).map((c) => c.path);
   const [first, ...more] = saved.length ? saved : apps ? [apps] : [];
   if (first) env.onSaved(first, { files: more, removed });
+  return { saved, removed };
 }
 
 let autoUpdated = false;
@@ -493,6 +496,7 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
   const installed = installedApps(files);
   const file = files.find((f) => f.path === config.apps.installed);
   const catalog = await env.store.catalog().catch(() => [] as ShownApp[]);
+  let state = files;
   const waits = ({ id, version }: ShownApp, text: string) => {
     if (!told('updates', `${id}@${version}`)) env.notify({ text, edit: { text: t.apps.whatsNew, to: `apps/${id}` }, kind: 'updates' });
   };
@@ -508,14 +512,16 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
         continue;
       }
       if (changedFiles(app.id, record, current).length) continue;
-      if (newAskRows(app.id, current, await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') }))) {
+      const appJson = await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') });
+      if (newAskRows(app.id, current, appJson, next.files)) {
         waits(next, t.apps.asksFound(next.label, next.version));
         continue;
       }
       const wanted = { files: await env.store.files(next), record: recordOf(next) };
-      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), files)];
+      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), state)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
-      await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      const { saved, removed } = await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      state = withSaved(state, saved, removed);
       updated.set(app.id, next.version);
       env.notify({
         text: t.apps.autoUpdated(next.label, next.version),

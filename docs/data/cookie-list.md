@@ -43,6 +43,7 @@ The list, as JSON in the `data` column of its row:
 ```
 
 - **Installing an app:** adds the cookies it lists. Removing the app takes them out again
+- **Updating an app:** changes its cookies in the list to match what the app lists now: the purpose, the duration, and the category too. What you changed in one of them yourself is replaced. Cookies you or a scanner added stay as they are
 - **On GitHub:** each cookie is a file in `src/data/cookie-list/`. The file's name is the cookie's `@id`, and its keys are `name` and the names in the table
 
 ## Read more
