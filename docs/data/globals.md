@@ -95,7 +95,7 @@ A color scheme, with only two of its roles shown. A saved scheme has every role,
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
 - **Morpheme's own fields:** `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `archiveKeptDays`, `messagesKeptDays`, and `header`. The JSON-LD leaves them out
 
-### Install the site as an app
+### Install the site on a device
 
 The site writes `/manifest.webmanifest`, so a browser offers to install it. It has no service worker, so it works only online. The file's fields come from the `WebSite` and the business:
 

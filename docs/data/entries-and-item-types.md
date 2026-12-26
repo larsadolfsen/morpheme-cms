@@ -97,7 +97,7 @@ More about these fields:
 
 ### Color pairs
 
-A container color always comes with its content color. Material 3 guarantees that the pair is readable. Only the container color's role name is stored, so `tertiary-container` is stored and `on-tertiary-container` follows from it.
+A container color always comes with its content color. Material 3 guarantees that the pair is readable. Of the pair, only the container color's role name is stored, so `tertiary-container` is stored and `on-tertiary-container` follows from it.
 
 A section's color takes the same values. No other value is allowed, and the site check refuses one.
 

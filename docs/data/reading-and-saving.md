@@ -50,13 +50,14 @@ When a change needs a build:
 | :--- | :--- | :--- |
 | Database provider, `pages: 'cached'` | No build | No build |
 | Database provider, `pages: 'html'` | No build | Builds the pages it changes |
-| GitHub provider | Is a commit | The host's build makes the change visible |
 
-With `'cached'`, Astro draws a page on its first visit, and the cache keeps it until the next publish. After a publish, the host's app requests the page once, so the cache holds the finished page before the first visitor.
+With the GitHub provider, a save is a commit, and the host's build makes the change visible.
+
+With the database provider and `'cached'`, Astro draws a page on its first visit, and the cache keeps it until the next publish. After a publish, the host's app requests the page once, so the cache holds the finished page before the first visitor.
 
 ### Clearing the cache
 
-With `pages: 'cached'`, a publish clears the cache with one request, called a purge. It names the changed pages by their tags.
+With `pages: 'cached'`, a publish clears the cache with one request, called a purge. Each cached page has tags for what it reads, and the purge names the tags of what changed.
 
 - **Limits:** a site's Worker has the limits of Cloudflare's free plan for this, whatever plan the account is on: five purge requests a minute, and 100 tags in each
 - **More than 100 documents:** a publish that changes more than 100 clears every page with one tag, instead of only the changed ones. The pages are drawn again on their next visit
@@ -121,7 +122,7 @@ The code never says who's asking. The gateway treats every call as that app's, t
 
 - **Only for new documents:** an app gives an address only to a new document. One that exists keeps its `url` and `previousUrls`, and a published or scheduled one keeps its `datePublished` too
 - **A new address:** starts and ends with `/`, and isn't in use, old addresses included
-- **Who has one:** a page or post has an address. A block or a media record gets none
+- **Who has one:** a page or post must have an address. A block or a media record gets none
 - **Drafts:** until a person saves or publishes it, an app's draft takes no page's place on the site
 
 ### Blocks and media
@@ -132,7 +133,7 @@ The code never says who's asking. The gateway treats every call as that app's, t
   - no [scheduled change](status-and-history.md#drafts-and-history) uses it, because that change would publish the edit
 - **A block whose type it doesn't list:** also needs one of those documents to place it
 - **A media record that exists:** an app changes it only when it lists the type
-- **Placing:** a `::block{#id}` line names a new block, or a block that only documents the app may save place
+- **Placing:** a `::block{#id}` line names a new block, or a block placed only by documents the app may save
 
 ### Limits
 
@@ -145,7 +146,7 @@ These limits are Morpheme's choice.
 
 - **Without a database:** a save is one commit of drafts, in the repository's [files](../gateway/storage-providers.md#storage-providers)
 - **With a database and the GitHub [fallback](../gateway/storage-providers.md#storage-providers):** new documents go to the database. The gateway checks the repository's files first, so a save never shadows one. An app saves no page or post that is kept in a file, and no block on one
-- **Token:** both need the Worker's `GITHUB_PUBLISH_TOKEN` secret. Without it, `save` returns `failed`
+- **Token:** both kinds of site need the Worker's `GITHUB_PUBLISH_TOKEN` secret. Without it, `save` returns `failed`
 - **A file that can't be read:** when the gateway can't read a file it has to check, `save` returns `failed` until the file is fixed
 
 On a site without a database, `save` also returns `denied` for what the repository can't take:

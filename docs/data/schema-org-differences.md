@@ -22,11 +22,11 @@ The site writes schema.org JSON-LD, the data search engines read, for each page 
 | `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, `divider` | They say how a block looks, not what the content is |
 | `source` | The entries read from it are published instead |
 | `isBasedOn`, on a template copy | The copy is published as what it shows |
-| `unlisted`, `decorative` | They're Morpheme's own. The page and the image are still published |
+| `unlisted`, `decorative` | The page and the image are still published, the image without a description |
 | `shareImage` | It's only for the `og:image` tag |
 | `focalPoint` | It says how an image is cropped, not what it shows |
 | `seoTitle`, `seoDescription`, `shareTitle`, `shareDescription`, `canonicalUrl`, `noindex`, `nofollow` | They only fill the page's `title`, `meta`, and `link` tags |
-| `focusKeyword`, `relatedKeywords` | Search engines never mistake them for the tags in `keywords` |
+| `focusKeyword`, `relatedKeywords` | So search engines never mistake them for the tags in `keywords` |
 | A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing` | The type doesn't have it. The field stays stored |
 | An Entries block whose items are all plain `Thing`s without a `url`, like a size chart | It says nothing a search engine can use |
 
@@ -38,7 +38,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - uses `additionalProperty` on every type
 - uses `video` and `isBasedOn` on more types than schema.org does
 
-None of them is published. The tables below list the fields by where they're stored.
+None of them is published. The tables below group the fields by where they're stored. A field stored in more than one place is in one table only, and its Value names every place.
 
 ### Fields on a block
 
@@ -91,7 +91,7 @@ None of them is published. The tables below list the fields by where they're sto
 | `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
 | `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
 
-### Fields on a page, a post, or a layout
+### Fields on a page, a post, an item, or a layout
 
 | Field | Value | Why |
 | :--- | :--- | :--- |

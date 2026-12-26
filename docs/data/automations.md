@@ -17,7 +17,7 @@ An automation is a script, a scheduled job, or an assistant that works without a
 ## The account
 
 - **Who makes it:** a person with the `accounts` permission. They choose the name, the role, and the expiry date
-- **The token:** the secret the automation signs its calls with. Morpheme shows it once, and keeps only its hash, a code that can check the token but not show it
+- **The token:** the secret the automation sends with each call, to show who it is. Morpheme shows it once, and keeps only its hash, a code that can check the token but not show it
 - **Private:** `role`, `expires`, and `tokenHash`, the hash of the token, are private, like a person's `email`. See [Public and private](public-and-private.md)
 - **Expiry:** required, and at most one year ahead. This is Morpheme's choice. An expired token stops working. An Admin replaces it under the same account, so the history keeps one name
 - **In history:** a revision's `saved_by` holds the automation's `@id`, so the editor shows who changed what

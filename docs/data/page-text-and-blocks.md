@@ -111,7 +111,7 @@ Each component shows the parts of an entry in its own places. A `-` means the co
 A dynamic block reads its content from the site instead of storing it. Any block that shows shared data can be dynamic. An entries block reads entries, like the three newest posts.
 
 1. In the block's settings, choose Dynamic. This sets `entryMode` to `dynamic`
-2. Its `source` points to where the content comes from
+2. Choose where the content comes from. This sets `source`
 
 The block keeps its `itemListElement`, but doesn't read it while it's dynamic. See [Make a block dynamic](../develop/blocks.md#make-a-block-dynamic).
 

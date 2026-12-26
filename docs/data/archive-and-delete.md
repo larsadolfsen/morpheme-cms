@@ -30,7 +30,7 @@ A use is where the thing is placed, not linked to, like an app's block on a page
 
 ## Delete for good
 
-Only an archived thing can be deleted. Its blocks and revisions go with it, and so do its marked uses, whether a person deletes it or the time runs out.
+Only an archived thing can be deleted. Its blocks and revisions go with it. The blocks and copies marked as its uses are removed from their pages too, whether a person deletes it or the time runs out.
 
 - **After a time:** an archived thing is deleted for good after 30 days. The site setting `archiveKeptDays`, on the [`WebSite`](globals.md#the-site-and-the-business), changes the number for one site, and `0` turns the deletion off
 - **With a warning:** each archived thing shows the day it will be deleted, and the editor warns the people with the `delete` permission before things are deleted

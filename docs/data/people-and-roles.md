@@ -52,7 +52,7 @@ A role is a set of permissions. Morpheme checks the permissions, not the role's 
 | `accounts` | Add accounts, and give them roles |
 | `backups` | Make backups, and restore the site from one. See [Backups](../develop/backups.md) |
 
-- **More roles:** an app can add roles of its own, like a store app's shop manager who edits only products. It can limit a role to some content types, like `Product`
+- **More roles:** come from an app, like a store app's shop manager who edits only products. The app can also limit a role to some content types, like `Product`
 - **Apps' own permissions:** an app can add permissions for what it adds, like a booking app's `bookings`
 - **Admin:** always has every permission, and a site always has at least one admin
 
