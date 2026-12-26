@@ -25,6 +25,53 @@ const freePort = () =>
   });
 
 /**
+ * Starts a server of a site on a free port and waits until it answers.
+ * @param {string} site the site's folder @param {string[]} args what Node runs, without the port @param {string} name what an error calls it
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {Promise<{ base: string, log: () => string, stop: () => Promise<void> }>}
+ */
+export async function startServer(site, args, name, env = process.env) {
+  const port = await freePort();
+  const child = spawn(process.execPath, [...args, '--port', String(port)], {
+    cwd: site,
+    env,
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  const signal = (type) => {
+    try {
+      process.kill(-child.pid, type);
+    } catch {
+      child.kill(type);
+    }
+  };
+  const abort = () => process.exit(1);
+  const kill = () => signal('SIGKILL');
+  const stop = async () => {
+    if (child.exitCode === null && child.signalCode === null) {
+      const ended = new Promise((done) => child.once('exit', done));
+      signal('SIGTERM');
+      await Promise.race([ended, wait(5000)]);
+    }
+    kill();
+    process.off('exit', kill).off('SIGINT', abort).off('SIGTERM', abort);
+  };
+  process.on('exit', kill).on('SIGINT', abort).on('SIGTERM', abort);
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => (output += chunk));
+  const base = `http://127.0.0.1:${port}`;
+  const until = Date.now() + 90_000;
+  while (!(await fetch(base, { redirect: 'manual' }).catch(() => null))) {
+    if (child.exitCode !== null || Date.now() > until) {
+      await stop();
+      throw new Error(`${name} did not start:\n${output}`);
+    }
+    await wait(250);
+  }
+  return { base, log: () => output, stop };
+}
+
+/**
  * Runs a built site's Worker on a free port, with a local database of its own in a temporary folder.
  * @param {string} site the site's folder @param {string} config the Worker's generated wrangler.json
  * @param {string} [sql] what fills the database (default: the empty tables)
@@ -42,49 +89,15 @@ export async function startWorker(site, config, sql) {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-  let child;
-  let output = '';
-  const signal = (name) => {
-    try {
-      process.kill(-child.pid, name);
-    } catch {
-      child?.kill(name);
-    }
-  };
-  const abort = () => process.exit(1);
-  const kill = () => signal('SIGKILL');
-  const stop = async () => {
-    if (child && child.exitCode === null && child.signalCode === null) {
-      const ended = new Promise((done) => child.once('exit', done));
-      signal('SIGTERM');
-      await Promise.race([ended, wait(5000)]);
-    }
-    if (child) kill();
-    process.off('exit', kill).off('SIGINT', abort).off('SIGTERM', abort);
-    rmSync(state, { recursive: true, force: true, maxRetries: 5 });
-  };
+  const clean = () => rmSync(state, { recursive: true, force: true, maxRetries: 5 });
   try {
     d1('--file', sql ?? (await seedSql([], state)));
     const rows = JSON.parse(d1('--json', '--command', ROWS))[0].results.map((row) => row.url);
-    const port = await freePort();
-    const address = ['--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0'];
-    child = spawn(process.execPath, [wrangler, 'dev', ...local, ...address], {
-      cwd: site,
-      env,
-      detached: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    process.on('exit', kill).on('SIGINT', abort).on('SIGTERM', abort);
-    for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => (output += chunk));
-    const base = `http://127.0.0.1:${port}`;
-    const until = Date.now() + 90_000;
-    while (!(await fetch(base, { redirect: 'manual' }).catch(() => null))) {
-      if (child.exitCode !== null || Date.now() > until) throw new Error(`The built Worker did not start:\n${output}`);
-      await wait(250);
-    }
-    return { base, rows, log: () => output, stop };
+    const args = [wrangler, 'dev', ...local, '--ip', '127.0.0.1', '--inspector-port', '0'];
+    const worker = await startServer(site, args, 'The built Worker', env);
+    return { ...worker, rows, stop: () => worker.stop().finally(clean) };
   } catch (error) {
-    await stop();
+    clean();
     throw error;
   }
 }
