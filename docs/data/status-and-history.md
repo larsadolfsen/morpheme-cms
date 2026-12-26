@@ -4,11 +4,17 @@ Every document is a draft, published, or archived, and keeps its earlier version
 
 ## Status
 
+A page is **Draft**, **Published**, **Changed** or **Archived**. **Changed** means the page is live and has a draft with changes that aren't live yet.
+
+- **One draft:** a page has at most one draft
+- **Schedule:** set a time to publish the page, a time to unpublish it, or both. You can move or cancel each one
+- **At the publish time:** the site publishes the latest saved draft, including edits you made after you scheduled it
+
 | State | Stored as |
 | :--- | :--- |
 | Draft | `creativeWorkStatus: Draft`, and the row's `published` column is empty. Not on the site |
-| Published | `creativeWorkStatus: Published`, with `datePublished` now or in the past, and the live version in `published` |
-| Scheduled | `creativeWorkStatus: Published`, with `datePublished` in the future. The site shows it from that moment |
+| Published | `creativeWorkStatus: Published`, with the live version in `published` |
+| Changed | `creativeWorkStatus: Published`, with a `data` that differs from `published` |
 | Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
 | Archived | `creativeWorkStatus: Archived`. Off the site and out of every list. Its address answers 410 Gone |
 
@@ -30,7 +36,6 @@ Every save also adds a row to the `revisions` table. Each one is a revision, a c
 | `saved_at` | When it was saved |
 | `saved_by` | Who saved it. An app is `app:` and its id |
 | `data` | The whole document |
-| `publish_at` | For a scheduled change, the time to publish it |
 
 - **Newest first:** an index on `row_id` and `saved_at` lists a document's history, newest first
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
@@ -47,14 +52,17 @@ The site setting `revisionsKept`, on the [`WebSite`](globals.md#the-site-and-the
 - **Apps and people:** the revisions apps saved and those people saved are counted apart. So an app's saves never push out a person's, and a document can hold up to twice the number
 - **When space runs low:** when the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../gateway/storage.md#operations)
 
-### Scheduled change
+### Schedule
 
-To change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time.
+A schedule is a [task](../gateway/incoming.md#tasks) of the page, so the gateway keeps the time and starts it. For new prices from 1 January, save them as the page's draft and set its publish time.
 
-- **Until then:** the live page and `data` stay as they are, so you can keep editing
-- **At that time:** the site publishes the revision, as if you pressed **Publish** then
-- **Several:** a page can have several scheduled changes, each with its own time
-- **Kept:** a scheduled revision is kept until it's published or cancelled
+- **Until then:** the live page stays as it is, and a page that was never published stays a draft
+- **At the publish time:** the page goes live as if you pressed **Publish** then, with its blocks and new media
+- **At the unpublish time:** the page leaves the site and its lists, and is a draft again. Its address answers 404 Not Found
+- **Both times:** the unpublish time comes after the publish time
+- **Publishing or unpublishing by hand:** removes the time that did the same. Archiving the page removes both
+- **Who can change a scheduled draft:** only a person with the `publish` permission, because what they save goes live without anyone pressing **Publish**. An app can't save it at all
+- **Without a database:** a page kept as a file on GitHub holds its own publish time, which the site checks each hour. It has no unpublish time
 
 ## Change sets
 
@@ -87,7 +95,7 @@ A change set is a document of its own, a schema.org `UpdateAction`, as JSON in t
 - **One at a time:** a document is in one open change set at a time. A save into another one is refused, with the name of the set that holds it
 - **Publishing:** `publish` with a change set's `@id` publishes every document in it in one transaction, with their blocks and new media. The site shows all of them or none. It needs the `publish` permission, and the same rights over each document as publishing it alone
 - **Discarding:** a person with the rights to publish it, or its `agent`, can discard a set. The gateway's storage code saves each document's revision from before the set as a new revision, archives the documents the set created, and archives the set. Nothing is deleted
-- **Not scheduled:** a change set publishes when a person publishes it. A [scheduled change](#scheduled-change) belongs to one document
+- **Not scheduled:** a change set publishes when a person publishes it. A [schedule](#schedule) belongs to one document
 - **Reading:** `get` and `list` read a change set like any other document, with the `@type` `UpdateAction`. The MCP server's `list_change_sets` and `publish_change_set` are these operations
 - **No new operation:** change sets use `save`, `publish`, `get`, `list`, and `archive` of the [storage contract](../gateway/storage.md#operations), so every storage provider already handles them
 

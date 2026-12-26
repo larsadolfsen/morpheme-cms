@@ -38,7 +38,7 @@ A contract is the set of operations one kind of outside source must answer, and 
 
 | Contract | Calls | Filled in by | Details |
 | :--- | :--- | :--- | :--- |
-| Storage | `get`, `list`, `urls`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, `scheduled`, `usage`, `publishDue` | The gateway's own database and GitHub providers, or a storage provider app, for another database | [Storage contract](storage.md) |
+| Storage | `get`, `list`, `urls`, `save`, `publish`, `unpublish`, `archive`, `restore`, `delete`, `history`, `usage` | The gateway's own database and GitHub providers, or a storage provider app, for another database | [Storage contract](storage.md) |
 | Media | `upload`, and `put`, `delete`, `list`, `address`, `transform` for the provider | A media provider app, for files | [Media providers](media.md#media-providers) |
 | Auth | `start`, `finish`, `signOut` | A sign-in app, for a provider that checks who a person is | [The auth contract](auth.md#the-auth-contract) |
 | Backup | `list`, `create`, `restore` | The host's app for its own restore points, and a destination app for each place exports go | [The backup contract](backup.md#the-backup-contract) |
