@@ -108,14 +108,27 @@ function iconProblems(theme) {
 
 const manifestOf = (theme) => JSON.parse(readFileSync(new URL(`${themeFolder(theme)}/theme.json`, root), 'utf8'));
 
+const ownSvg = (name) => {
+  const file = new URL(`src/editor/icons/${name}.svg`, pkg);
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+};
+
 function replacementProblems(where, replacements) {
   if (replacements === undefined) return [];
   if (!replacements || typeof replacements !== 'object' || Array.isArray(replacements))
     return [`${where}: "iconReplacements" names the icon drawn in place of another, e.g. { "menu": "apps" }.`];
-  return Object.entries(replacements)
-    .flat()
-    .filter((name) => typeof name !== 'string' || !isIconName(name) || name.endsWith('-fill') || materialSvg(name) === null)
-    .map((name) => `${where}: "iconReplacements" names ${JSON.stringify(name)}, which is not a Material Symbols icon (without -fill).`);
+  const named = (name) => typeof name === 'string' && isIconName(name) && !name.endsWith('-fill');
+  return Object.entries(replacements).flatMap(([from, to]) => {
+    const [name, other] = [from, to].map((icon) => JSON.stringify(icon));
+    const problems = [];
+    if (!named(from) || (materialSvg(from) === null && ownSvg(from) === undefined))
+      problems.push(`${where}: "iconReplacements" names ${name}, which is not an icon (without -fill).`);
+    if (!named(to) || materialSvg(to) === null)
+      problems.push(
+        `${where}: "iconReplacements" draws ${other} in place of ${name}: it takes an icon of Material Symbols (without -fill).`,
+      );
+    return problems;
+  });
 }
 
 const ownPacks = (theme) =>
@@ -266,8 +279,8 @@ export function themeIconsModule(icons, replacements = {}) {
 
 function iconModule(name) {
   const drawn = drawnName(name, activeTheme());
-  const file = iconFile(drawn, activeTheme());
-  return svgParts(file)
+  const file = [iconFile(drawn, activeTheme()), ownSvg(drawn)].find(svgParts);
+  return file
     ? `export default ${JSON.stringify(svgHtml(file, 48))};`
     : `export { default } from '@material-symbols/svg-400/outlined/${drawn}.svg?raw';`;
 }

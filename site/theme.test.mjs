@@ -14,12 +14,15 @@ registerHooks({
 const site = mkdtempSync(join(tmpdir(), 'theme-'));
 for (const [file, text] of [
   ['src/data/theme.json', '{"theme":"venus"}'],
-  ['src/themes/venus/theme.json', '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps"}}'],
+  [
+    'src/themes/venus/theme.json',
+    '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps","body_a1":"apps"}}',
+  ],
   ['src/themes/venus/styles/global.css', "@import '@morphemecms/cms/theme/styles/global.css';"],
   ['src/themes/venus/blocks/Buttons.tsx', ''],
   ['src/themes/venus/blocks/cards/View.tsx', ''],
   ['src/themes/venus/blocks/cards/script.ts', ''],
-  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"apps","home":"nope"}}'],
+  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"add_block","add_block":"apps","nope":"home"}}'],
   ['node_modules/@material-symbols/svg-400/outlined/menu.svg', ''],
   ['node_modules/@material-symbols/svg-400/outlined/apps.svg', ''],
   ['src/themes/venus/icons/menu.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
@@ -68,10 +71,11 @@ test('the code is a module that exports themeIcons', () => {
   assert.ok(themeIconsModule({}).startsWith('export const themeIcons = '));
 });
 
-test('a theme cannot replace an icon with a name Material Symbols does not have', () => {
+test('a theme names an icon that exists, and draws a Material Symbols icon in its place', () => {
   const found = themeProblems('mars').filter((p) => p.includes('iconReplacements'));
-  assert.equal(found.length, 1);
-  assert.match(found[0], /"nope"/);
+  assert.equal(found.length, 2);
+  assert.match(found[0], /draws "add_block" in place of "menu".*Material Symbols/);
+  assert.match(found[1], /"nope", which is not an icon/);
 });
 
 test('an icon imported by its name is the one drawn for it: replaced, from the theme, or else Material', async () => {
@@ -79,4 +83,10 @@ test('an icon imported by its name is the one drawn for it: replaced, from the t
   assert.equal(await load('apps'), "export { default } from '@material-symbols/svg-400/outlined/apps.svg?raw';");
   assert.equal(await load('home'), await load('apps'));
   assert.match(await load('menu'), /d=\\"theme-menu\\"/);
+});
+
+test("the CMS's own icon is imported by its name, and a theme can replace it", async () => {
+  const load = (name) => themePlugin().load(`\0virtual:icon/${name}`);
+  assert.match(await load('add_block'), /<path /);
+  assert.equal(await load('body_a1'), await load('apps'));
 });
