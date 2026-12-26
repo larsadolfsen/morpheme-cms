@@ -9,7 +9,7 @@ import {
   getCategories,
   getPosts,
   mainMenu,
-  menuItems,
+  siteMenu,
   openingText,
   pageAt,
   pageHeading,
@@ -56,7 +56,7 @@ const menuName = async (url: string) => (await mainMenu()).flatMap((n) => [n, ..
 
 export const standard: StandardSite = {
   identity: { name: site.name ?? '', alternativeHeadline: site.role ?? '', logo: site.logo },
-  menu: menuItems,
+  menu: siteMenu,
   texts: blockTexts,
   async source(id): Promise<{ items: SourceItem[]; page?: string }> {
     if (id === 'posts') {

@@ -31,9 +31,8 @@ type Level = { entry: NavigationEntry; parent?: NavigationEntry };
 const levelsOf = (entries: NavigationEntry[], parent?: NavigationEntry): Level[] =>
   entries.filter((entry) => entry.hasPart.length).flatMap((entry) => [{ entry, parent }, ...levelsOf(entry.hasPart, entry)]);
 
-export default function NavigationSidebar({ view: { menu, side, entries } }: { view: NavigationSidebarView }) {
+export default function NavigationSidebar({ view: { name = siteT.theme.mainMenu, side, entries } }: { view: NavigationSidebarView }) {
   const id = useId();
-  const name = menu === 'mobile-menu' ? siteT.theme.mobileMenu : siteT.theme.mainMenu;
   const className = useInText();
   const buttonClassName = useInText(side === 'trailing' && 'mo-row mo-row-end');
   const levels = levelsOf(entries);

@@ -70,7 +70,9 @@ describe('/api/content', () => {
     const emptied = await act('save', { ...published, menu: { ...published.menu, hasPart: [] } });
     assert.deepEqual([emptied.state, await live()], ['waiting', saved.menu.hasPart]);
     assert.equal((await act('list')).menus[0].state, 'waiting');
-    const [drawn] = (await act('links')).menus[id];
+    const { name, items: shown } = (await act('links')).menus[id];
+    const [drawn] = shown;
+    assert.equal(name, 'Main menu');
     assert.deepEqual([drawn.name, drawn.hasPart], ['About', [{ name: 'Call', url: 'tel:123' }]]);
 
     await gateway.archive(writer, id);
