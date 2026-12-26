@@ -2,7 +2,7 @@
 
 The site keeps one list of the cookies it uses, for the cookie banner and the cookie page
 
-The cookies the site sets are one global. Each cookie is a `ListItem` with its `name`, and its `additionalProperty` holds the rest:
+The cookies the site sets are one [global](globals.md), a list. Each cookie is a `ListItem` with its `name`. The rest is in its `additionalProperty`, as one `PropertyValue` for each fact:
 
 | `name` of the `PropertyValue` | `value` |
 | :--- | :--- |
@@ -10,7 +10,7 @@ The cookies the site sets are one global. Each cookie is a `ListItem` with its `
 | `purpose` | What the cookie is for |
 | `duration` | How long it lasts, as text |
 | `category` | `necessary`, `preferences`, `statistics`, `marketing`, or `targeting` |
-| `app` | The id of the app that lists the cookie in its [`cookies`](../apps/app-json.md), left out for one you or a scanner added |
+| `app` | The id of the app that lists the cookie in its [`cookies`](../apps/app-json.md). Left out for a cookie you or a scanner added |
 | `new` | `true` while a cookie a scanner added waits for your approval |
 
 The list, as JSON in the `data` column of its row:
@@ -36,8 +36,8 @@ The list, as JSON in the `data` column of its row:
 }
 ```
 
-- **Installing an app:** adds the cookies it lists, and removing the app takes them out again
-- **On GitHub:** each cookie is a file in `src/data/cookie-list/` with `name` and these names as its keys, and the file's name is the cookie's `@id`
+- **Installing an app:** adds the cookies it lists. Removing the app takes them out again
+- **On GitHub:** each cookie is a file in `src/data/cookie-list/`. The file's name is the cookie's `@id`, and its keys are `name` and the names in the table
 
 ## Read more
 

@@ -56,7 +56,7 @@ An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ## Entries
 
-Every entry in a list is a `ListItem`, whatever component shows it. That holds for every block, including the blocks an app adds, so any block can change into another without losing data. An entry has two parts:
+Every entry in a list is a `ListItem`, whatever component shows it. That's true for every block, including the blocks an app adds, so any block can change into another without losing data. An entry has two parts:
 
 - **`ListItem`:** how the entry looks in the list
 - **`item`:** what the content is
@@ -81,17 +81,25 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 
 Every component reads these same fields. A field a component doesn't know is kept and published, but not shown.
 
-[Item types](#item-types) lists the types an `item` can have, [Price](prices-ratings-and-event-times.md#price) describes `offers`, [Media](../develop/media.md) describes `image` and `video`, and [Color](#color) describes `containerColor` and `iconColor`.
+More about these fields:
+
+- [Item types](#item-types) lists the types an `item` can have
+- [Price](prices-ratings-and-event-times.md#price) describes `offers`
+- [Media](../develop/media.md) describes `image` and `video`
+- [Color](#color) describes `containerColor` and `iconColor`
 
 ### Color
 
-- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is one of the container colors in [Color pairs](#color-pairs). Only a filled card uses it. Elevated and outlined cards keep their Material 3 surface colors, and components without a container ignore it
-- **Content color:** the CSS `color` of the text and icons isn't stored. It follows from the container color, the way the color roles pair them, so `tertiary-container` gets `on-tertiary-container`. Text stays readable, and the base theme keeps WCAG 2.2 AA contrast
-- **Icon color:** `iconColor` is the one exception. An icon that should stand out takes its own color role
+- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is one of the container colors in [Color pairs](#color-pairs)
+- **Where it shows:** only a filled card uses it. Elevated and outlined cards keep their Material 3 surface colors, and components without a container ignore it
+- **Content color:** the color of the text and icons, the CSS `color`, isn't stored. It follows from the container color, the way the color roles pair them, so `tertiary-container` gets `on-tertiary-container`. That keeps text readable, and the base theme keeps WCAG 2.2 AA contrast
+- **Icon color:** `iconColor` is the one exception. It gives an icon that should stand out its own color role
 
 ### Color pairs
 
-A container color always comes with its content color, the pair Material 3 guarantees to be readable. The value is the container color's role name, so `tertiary-container` is stored and `on-tertiary-container` follows from it. A section's color takes the same values. No other value is allowed, and the site check refuses one.
+A container color always comes with its content color. Material 3 guarantees that the pair is readable. Only the container color's role name is stored, so `tertiary-container` is stored and `on-tertiary-container` follows from it.
+
+A section's color takes the same values. No other value is allowed, and the site check refuses one.
 
 | Container color | Content color | Quieter content color |
 | :--- | :--- | :--- |
@@ -105,7 +113,9 @@ A container color always comes with its content color, the pair Material 3 guara
 
 - **Readable:** each pair is at least 4.5:1 in light and dark, at every contrast level
 - **Roles only:** a color is never mixed or tinted from two roles. A card on a colored section is its own pair, or a surface pair
-- **Cards in a section:** a section on a color other than a surface keeps the page's surface pair for the cards inside it, so their text stays readable. A filled card with a color of its own keeps that pair in any section, and its buttons, icons and links read on it. A card whose color equals its section's has no visible edge, so give it another
+- **Cards in a colored section:** when a section has a color other than a surface, the cards inside it keep the page's surface pair, so their text stays readable
+- **A filled card with its own color:** keeps that pair in any section, and its buttons, icons, and links read on it
+- **Same color as the section:** such a card has no visible edge, so give it another color
 
 ### References
 
@@ -118,7 +128,7 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 - **Always current:** the site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
 - **Own look:** the `ListItem` keeps its own look, like `containerColor` and `icon`
 - **Not about a page:** an entry like "Free delivery" keeps its own `name` and `description`
-- **A page that is gone:** a page can't be archived while an entry links to it, so this happens only when something was left behind. The site leaves the entry out, and the site check reports it
+- **A page that's gone:** a page can't be archived while an entry links to it, so this happens only when something was left behind. The site leaves the entry out, and the site check reports it
 
 ## Item types
 
@@ -139,11 +149,11 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 
 A type that comes later, like `Course`, needs no change to the list or the components.
 
-The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
+The type says what the content is, not how it looks. A list of questions stays a list of `Question` items when you show it as cards.
 
 ### What a display shows
 
-The type also decides what a display shows by default, so every component, a card, a list row, or a table, shows an entry of that type the same way, and a block that changes its `componentType` keeps showing the same fields:
+The type also decides what a display shows by default. A display is any component that shows entries, like a card, a list row, or a table. Each shows an entry of a type the same way, so a block that changes its `componentType` keeps showing the same fields:
 
 | Type | Shown by default |
 | :--- | :--- |
@@ -158,16 +168,16 @@ The type also decides what a display shows by default, so every component, a car
 | `LocalBusiness` | The base, and the `address` and the `telephone` |
 | `Article`, `NewsArticle` | The same as `BlogPosting`: `datePublished` and the `author`'s name |
 
-- **Secondary line:** a card or a list row shows the fields a type adds in its secondary line, after the subhead. A table shows each as a column
+- **Secondary line:** a card or a list row shows the fields a type adds in its secondary line, after the subhead. A table shows each one as a column
 - **Not all of it:** a display needn't show every field of an entry. It shows the base and what its type adds, and the rest stays stored
 - **Mixed list:** each entry shows what its own type adds, so a list can hold a `Product` and an `Event`
 
 ### Change the type
 
-An item's `@type` can be changed in its settings in the editor, and through the MCP, which has the same power: `save_content` saves the block with the new `@type`, as a draft. See [Build with AI](../get-started/build-with-ai.md):
+You can change an item's `@type` in its settings in the editor. The MCP can do the same: `save_content` saves the block with the new `@type`, as a draft. See [Build with AI](../get-started/build-with-ai.md).
 
 - **Fields stay:** every stored field stays, so changing a `Thing` to a `Product` and back loses nothing
-- **New fields appear:** the fields the new type adds, like the price of a `Product`, show up in the entry's settings to fill in, and the display shows them
+- **New fields appear:** the fields the new type adds, like the price of a `Product`, show up in the entry's settings for you to fill in, and the display shows them
 - **Fields the type lacks:** a field the new type doesn't take, like `offers` on an `Event` without a price, stays stored and isn't shown or published. See [Published data](schema-org-differences.md#published-data)
 
 ## Read more

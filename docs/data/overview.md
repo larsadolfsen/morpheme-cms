@@ -14,21 +14,22 @@ const { entries } = await getLiveCollection('blog', { keywords: 'recipes', limit
 </ul>
 ```
 
-This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the gateway's storage contract, so your code is the same on every host and never needs to know where the content is stored.
+This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the gateway's storage contract, the fixed set of operations that every kind of storage answers to. So your code is the same on every host, and never needs to know where the content is stored.
 
 ## Where content lives
 
 | What | Where | Example |
 | :--- | :--- | :--- |
-| Pages, posts, blocks, globals, and media records, with the database provider | One SQLite database per site, one row per document | A post, with its fields as in the [data model](overview.md) |
+| Pages, posts, blocks, globals, and media records, with the database provider | One SQLite database per site, one row per document | A post, with the fields on [Pages and posts](pages-and-posts.md) |
 | The same documents, with the GitHub provider | Files in the site's repository | `about.md` |
 | Images and videos | The host's file storage | `lasagne.jpg` |
 | What visitors create, like the cookie banner's consent log | A database | A visitor's consent |
 
-- **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Turso is reached with `fetch` alone, so it works from any host, and its databases run in AWS regions
-- **Images and videos:** never in the database. Their media record holds the address, size, and alt text
-- **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy contract](../gateway/deploy.md#the-deploy-contract). With the database provider content never goes into git: it holds private data and changes all day. With the GitHub provider the content files are in the repository, because that is where the site chose to save them. See [Storage providers](../gateway/storage-providers.md#storage-providers)
-- **Backups:** the site's [backup contract](../develop/backups.md) makes and restores restore points, from its service's own backups and from encrypted exports of [`morpheme export`](../develop/cli.md), whose files `morpheme import` reads back. Per-document [history](status-and-history.md#drafts-and-history) is separate
+- **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Turso needs only `fetch`, so it works from any host. Its databases run in AWS regions
+- **Images and videos:** never in the database. Each has a media record there, with its address, size, and alt text
+- **The site's code:** its apps, theme, and `src/site/config.ts`, for example, live in the site's git repository. Every change to the code reaches the site through the [deploy contract](../gateway/deploy.md#the-deploy-contract)
+- **Content and git:** with the database provider, content never goes into git, because it holds private data and changes all day. With the GitHub provider, the content files are in the repository, because that's where the site chose to save them. See [Storage providers](../gateway/storage-providers.md#storage-providers)
+- **Backups:** the site's [backup contract](../develop/backups.md) makes restore points and brings the site back to one. They come from the service's own backups, and from encrypted exports of [`morpheme export`](../develop/cli.md), which `morpheme import` reads back. The [history](status-and-history.md#drafts-and-history) of each document is separate
 
 D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/platform/limits/) and [pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages:
 
@@ -42,22 +43,56 @@ D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/pla
 
 ## Rows
 
-Each page, post, block, global, and media record is one row in the database, with the document as JSON in its `data` column. See [Rows](documents-and-ids.md#rows) for the columns.
+Each page, post, block, global, and media record is one row in the database. The row's `data` column holds the whole document as JSON. See [Rows](documents-and-ids.md#rows) for the columns.
 
 ## Setup
 
-- **Choosing services:** the site's `src/site/config.ts` names the apps that fill in the gateway's contracts: its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: { provider: 'cloudflare', pages: 'cached' }`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy contract](../gateway/deploy.md#the-deploy-contract). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
-- **Tables:** the site's Worker creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `footer`, because the first deploy creates the database and nothing can set it up before. Its scheduled task does it, and so does a save, never a visitor's request. Until then a page from the database isn't found. It only creates what's missing and never overwrites a row. For a SQLite file, `morpheme setup` does the same. It records the data model's version in `schemaVersion` on the `site` row, like `"1"`, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
-- **Changes to the data model:** setup adds the tables a newer Morpheme needs, and `morpheme migrate` rewrites the documents that use an older form of a block
-- **On your computer:** `morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`, so you need no account at a host
+### Choose the services
+
+The site's `src/site/config.ts` names the apps that fill in the gateway's contracts:
+
+```ts
+storage: { content: 'd1', media: 'r2' },
+deploy: { provider: 'cloudflare', pages: 'cached' },
+backup: 'd1-time-travel',
+```
+
+- **`storage`:** the service for its content, and the one for its media
+- **`deploy`:** its host for code changes. See [The deploy contract](../gateway/deploy.md#the-deploy-contract)
+- **`backup`:** the host's backup source
+
+The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code.
+
+### Create the tables
+
+The site's Worker creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `footer`. The first deploy creates the database, so nothing can set it up before.
+
+- **When:** the Worker's scheduled task does it, and so does a save, but never a visitor's request. Until then, a page from the database isn't found
+- **Only what's missing:** it never overwrites a row
+- **A SQLite file:** `morpheme setup` does the same
+- **A newer Morpheme:** setup saves the data model's version in `schemaVersion` on the `site` row, like `"1"`. When it runs again on a newer Morpheme, it updates the tables and leaves what's already up to date
+
+### Update the data model
+
+Setup adds the tables a newer Morpheme needs. `morpheme migrate` rewrites the documents that use an older form of a block.
+
+### Work on your computer
+
+`morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`. You need no account at a host.
 
 ## Images
 
-Images are resized by the media provider's `transform`, or, without one, when you upload them, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../develop/media.md#every-image-is-an-imageobject).
+The media provider's `transform` resizes images. Without a `transform`, images are resized when you upload them, because Astro can't resize them while it renders a page.
+
+The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../develop/media.md#every-image-is-an-imageobject).
 
 ## JSON-LD
 
-The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page with its own type, and its `BreadcrumbList`. Each `@id` becomes a full address, and each reference becomes the full object. Morpheme's own fields are left out. See [Published data](schema-org-differences.md#published-data). A page with `noindex` gets no JSON-LD.
+JSON-LD is the data search engines read. The site writes one schema.org JSON-LD graph for each page, from the stored data: the `WebSite`, the organization, the page with its own type, and its `BreadcrumbList`.
+
+- **IDs and references:** each `@id` becomes a full address, and each reference becomes the full object
+- **Morpheme's own fields:** left out. See [Published data](schema-org-differences.md#published-data)
+- **A page with `noindex`:** gets no JSON-LD
 
 ## Read more
 
@@ -94,7 +129,6 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 - Apps saving a page or a post that is kept in a file: a page file keeps no `@id`.
 - Whether a request made after a publish fills the edge cache on every host.
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.
-- A check of the default of 50 for `revisionsKept`, by the test of a busy site in [Data](#whats-missing).
 - Later: a content type's [extra fields and subtypes](../apps/content-types.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
 
 ## Open questions

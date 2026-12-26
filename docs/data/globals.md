@@ -2,7 +2,7 @@
 
 What every page shares, like the header, the footer, and the site's settings
 
-Globals show across the site, not in one page's blocks. Each global's data has a schema.org type in `@type`:
+A global shows across the site, not in one page's blocks. Each global's data has a schema.org type in `@type`:
 
 | Editor name | `@type` | `@id` | Shown by |
 | :--- | :--- | :--- | :--- |
@@ -15,21 +15,27 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Cookie list | `ItemList` | `cookieList` | [Cookie list block](../develop/blocks/cookie-list/overview.md) and the [cookie banner](../apps/preinstalled/cookie-banner.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
-- **Same format as a page:** the header, footer, and supporting pane store their content in `text`, with blocks on lines of their own. See [Page text](page-text-and-blocks.md#page-text). The editor edits them like a page, and a button or a list of links is a block
+### How globals are stored
+
+- **Same format as a page:** the header, footer, and supporting pane store their content in `text`, with blocks on lines of their own. The editor edits them like a page, and a button or a list of links is a block. See [Page text](page-text-and-blocks.md#page-text)
 - **Every breakpoint:** the header, footer, and supporting pane each have `breakpoints`, so the editor can change them at each breakpoint. See [Breakpoints](../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
-- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Headers, menus, and promotions are the exception: a site can have several, so each one you add has a short ID
-- **Several headers:** one is the default, and a page or layout can pick another. See [Which header a page shows](../components/app-bar/data.md#which-header-a-page-shows)
-- **As many menus as you like:** you add, name, rename, and delete menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name` and its items. A [Tabs](../develop/blocks/tabs/overview.md), [navigation rail](../components/navigation-rail/collapsed.md#as-a-block), or [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) block picks the one it shows. A new site starts with one, named `Main menu`, a menu like any other
-- **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
+- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Headers, menus, and promotions are the exception. A site can have several of them, so each one you add has a short ID
+- **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. The names are schema.org's own
 - **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
+- **Component pages:** each one has the global's fields, its stored JSON, and the markup the site writes
+
+### Headers, menus, notices, and promotions
+
+- **Several headers:** one is the default, and a page or layout can pick another. See [Which header a page shows](../components/app-bar/data.md#which-header-a-page-shows)
+- **As many menus as you like:** you add, name, rename, and delete menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name` and its items. A new site starts with one, named `Main menu`, a menu like any other
+- **Where a menu shows:** a [Tabs](../develop/blocks/tabs/overview.md), [navigation rail](../components/navigation-rail/collapsed.md#as-a-block), or [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) block picks the menu it shows
 - **Notice:** its text is in `description`, and the time it stops showing is in `expires`
 - **Promotion:** its `componentType` says how it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. It needs only its buttons in `potentialAction`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
-- **Component pages:** each one has the global's fields, its stored JSON, and the markup the site writes
 
 ## The site and the business
 
-The site's own settings, the business behind it, each color scheme, and each installed app are a row each, too:
+The site's own settings, the business behind it, each color scheme, and each installed app are each a row too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
@@ -71,13 +77,36 @@ A color scheme, with only two of its roles shown. A saved scheme has every role,
 }
 ```
 
+### Theme and colors
+
 - **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
 - **Colors and tokens:** `activeColorScheme` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes the active scheme's `colors` and the `tokenValues` into each page's `<head>` as CSS custom properties
-- **Color schemes:** each scheme is a row of its own, so a site keeps several and switches between them. `ColorScheme` is Morpheme's choice, because schema.org has no type for a set of colors. `colorSource`, `variant`, and, with `harmony` `custom`, `secondary` and `tertiary` are what the color generator makes the roles from. `colors` holds every role for the light and the dark scheme, made when the scheme is saved. Changing one role by hand removes the generator's settings from the row, and the colors stay. Contrast is the visitor's setting, so a scheme holds its roles at standard contrast only. A scheme from the store has an `identifier` and never changes `activeColorScheme` when it's installed. You can't delete the active scheme: choose another one first, then delete it
-- **Installable:** the site writes `/manifest.webmanifest` from the `WebSite` and the business: `name`, `short_name`, `start_url` as `/`, `display` as `standalone`, `icons` from the business's `logo`, and `theme_color` and `background_color` from the light scheme's `primary` and `surface`. A browser then offers to install the site. It has no service worker, so it works only online
-- **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
+- **Color schemes:** each scheme is a row of its own, so a site keeps several and switches between them. `ColorScheme` is Morpheme's choice, because schema.org has no type for a set of colors
+- **What a scheme is made from:** `colorSource`, `variant`, and, with `harmony` `custom`, `secondary` and `tertiary`. The color generator makes the roles from them
+- **What it holds:** `colors` has every role for the light and the dark scheme, made when the scheme is saved. Contrast is the visitor's setting, so a scheme holds its roles at standard contrast only
+- **Changing one role by hand:** removes the generator's settings from the row, and the colors stay
+- **From the store:** such a scheme has an `identifier`. Installing it never changes `activeColorScheme`
+- **Deleting:** you can't delete the active scheme. Choose another one first, then delete it
+
+### Time zone and details
+
+- **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country
+- **Where the time zone is used:** scheduled publishing, `Event` times without an offset, and every date the site shows. So a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
-- **Morpheme's own fields:** `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `archiveKeptDays`, `messagesKeptDays`, and `header`, which the JSON-LD leaves out
+- **Morpheme's own fields:** `theme`, `activeColorScheme`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `archiveKeptDays`, `messagesKeptDays`, and `header`. The JSON-LD leaves them out
+
+### Install the site as an app
+
+The site writes `/manifest.webmanifest`, so a browser offers to install it. It has no service worker, so it works only online. The file's fields come from the `WebSite` and the business:
+
+| Field | From |
+| :--- | :--- |
+| `name`, `short_name` | The `WebSite` and the business |
+| `start_url` | `/` |
+| `display` | `standalone` |
+| `icons` | The business's `logo` |
+| `theme_color` | The light scheme's `primary` |
+| `background_color` | The light scheme's `surface` |
 
 ## Read more
 
