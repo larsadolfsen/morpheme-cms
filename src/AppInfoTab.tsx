@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Group } from './ui';
 import { ScreenshotCarousel } from './editor/components/ScreenshotCarousel';
 import { locale, t } from './i18n';
@@ -11,6 +11,37 @@ import AppPlaces from './AppPlaces';
 import AppProblems from './AppProblems';
 import type { IconComponent as Icon, IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';
+
+const row = (glyph: IconRef, text: string, more?: string) => (
+  <ListItem key={`${text} ${more}`} leadingIcon={glyph} headline={text} supporting={more} />
+);
+
+type Connects = { service: string; name: string; connector: boolean; mcp?: { host: string; tools: string[] } };
+
+export function needRows(needs: AppNeeds, connects?: Connects | null, all = needs.permissions) {
+  const { service, hosts } = connectionsOf(needs.hosts, connects);
+  return [
+    ...permissionRows(needs.permissions ?? [], t.apps.permissions, locale, all).map(({ icon, text, more }) =>
+      row(icon, text, more || undefined),
+    ),
+    connects?.connector && service && row('globe', t.apps.connectsTo(service)),
+    connects?.mcp &&
+      row(
+        'globe',
+        t.apps.mcpConnectsTo(connects.mcp.host),
+        connects.mcp.tools.length ? t.apps.mcpUses(connects.mcp.tools.join(', ')) : undefined,
+      ),
+    ...hosts.map((host) => row('globe', t.apps.connectsTo(host))),
+    connects && !connects.connector && row('verified_user', t.apps.noOutsideAccess),
+    needs.pages && row('code', t.apps.needsPages),
+    needs.loads.length > 0 && row('globe', t.apps.needsLoads, needs.loads.join(', ')),
+    needs.sends.length > 0 && row('send', t.apps.needsSends, needs.sends.join(', ')),
+    !!needs.reads?.length && row('visibility', t.apps.needsReads, needs.reads.map((r) => t.apps.readScopes[r] ?? r).join(', ')),
+    needs.server && row('storage', t.apps.needsServer),
+    needs.build && row('hardware', t.apps.needsBuild),
+    ...(needs.changes ?? []).map((hook) => row('palette', t.apps.changes[hook])),
+  ].filter((x) => !!x);
+}
 
 export default function AppInfoTab({
   id,
@@ -32,7 +63,7 @@ export default function AppInfoTab({
   description?: string;
   news?: { version: string; text: string }[];
   needs?: AppNeeds;
-  connects?: { service: string; name: string; connector: boolean; mcp?: { host: string; tools: string[] } } | null;
+  connects?: Connects | null;
   notifies?: { label: string }[];
   cookies: AppCookie[];
   consent: boolean;
@@ -41,67 +72,34 @@ export default function AppInfoTab({
   uses?: { href: string; title: string; icon: Icon }[];
   children?: ReactNode;
 }) {
-  const row = (glyph: IconRef, text: string, more?: string) => (
-    <ListItem key={`${text} ${more}`} leadingIcon={glyph} headline={text} supporting={more} />
-  );
-  const { service, hosts } = connectionsOf(needs?.hosts, connects);
-  const needed = needs
-    ? [
-        ...permissionRows(needs.permissions ?? [], t.apps.permissions, locale).map(({ icon, text, more }) =>
-          row(icon, text, more || undefined),
-        ),
-        connects?.connector && service && row('globe', t.apps.connectsTo(service)),
-        connects?.mcp &&
-          row(
-            'globe',
-            t.apps.mcpConnectsTo(connects.mcp.host),
-            connects.mcp.tools.length ? t.apps.mcpUses(connects.mcp.tools.join(', ')) : undefined,
-          ),
-        ...hosts.map((host) => row('globe', t.apps.connectsTo(host))),
-        connects && !connects.connector && row('verified_user', t.apps.noOutsideAccess),
-        needs.pages && row('code', t.apps.needsPages),
-        needs.loads.length > 0 && row('globe', t.apps.needsLoads, needs.loads.join(', ')),
-        needs.sends.length > 0 && row('send', t.apps.needsSends, needs.sends.join(', ')),
-        !!needs.reads?.length && row('visibility', t.apps.needsReads, needs.reads.map((r) => t.apps.readScopes[r] ?? r).join(', ')),
-        needs.server && row('storage', t.apps.needsServer),
-        needs.build && row('hardware', t.apps.needsBuild),
-        ...(needs.changes ?? []).map((hook) => row('palette', t.apps.changes[hook])),
-      ].filter((x) => !!x)
-    : [];
+  const needed = needs ? needRows(needs, connects) : [];
   const lasts = (c: AppCookie) => c.duration && t.apps.cookieLasts(c.duration);
   const category = (c: AppCookie) => t.blocks.cookies.entries.categories[categoryOf(c)];
   return (
-    <>
+    <div>
       {images.length > 0 && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.screenshots}</h2>
+        <Group title={t.apps.screenshots} text>
           <ScreenshotCarousel label={t.apps.screenshots} images={images} />
-        </section>
+        </Group>
       )}
       {description && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.about}</h2>
+        <Group title={t.apps.about} text>
           {description.split(/\n\s*\n/).map((p) => (
-            <p key={p} className="mo-editor-app-text">
-              {p}
-            </p>
+            <p key={p}>{p}</p>
           ))}
-        </section>
+        </Group>
       )}
       {news.length > 0 && (
-        <section className="mo-editor-group">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.news}</h2>
+        <Group title={t.apps.news} text>
           {news.map((n) => (
-            <div key={n.version} className="mo-editor-app-text">
+            <Fragment key={n.version}>
               <h3 className="mo-typescale-title-small">{t.apps.version(n.version)}</h3>
               {n.text.split(/\n\s*\n/).map((p) => (
-                <p key={p} className="mo-editor-muted">
-                  {p}
-                </p>
+                <p key={p}>{p}</p>
               ))}
-            </div>
+            </Fragment>
           ))}
-        </section>
+        </Group>
       )}
       {children}
       {id && <AppProblems id={id} />}
@@ -132,6 +130,6 @@ export default function AppInfoTab({
           ))}
         </Group>
       )}
-    </>
+    </div>
   );
 }
