@@ -37,7 +37,7 @@ See [Backups](backups.md).
 
 | Command | What it does |
 | :--- | :--- |
-| `morpheme export <folder>` | Writes every document as a JSON file, by its `@id`, and copies the media. Private documents, like messages, stay out unless you add `--private` |
+| `morpheme export <folder>` | Writes every document as a JSON file, by its `@id`, and copies the media. Private documents, like messages, and the originals of images and videos stay out unless you add `--private`, and the command says so |
 | `morpheme import <folder>` | Saves the documents in a folder through the gateway's storage contract, like an export from another site. Markdown pages with front matter become pages, with their text in `text`. With `--per-page`, a Markdown file with a block that has no data model form yet, or with something the database would change when the page is written back (a template, `categories` on a page, `keywords` on a post, both on one file, an image's caption inside a block), stays a file and is listed, and the rest are saved |
 | `morpheme import globals [folder]` | Saves the globals and the site's settings from the JSON files in the folder (`src/data` without one): the menus, the cookie list, the footer, the header, the business, and the site. Save the pages first, because a menu item points to its page by `@id`. See [Import globals](#import-globals) |
 | `morpheme import wordpress <file>` | Saves a WordPress export as drafts in one change set, with a report of what moved and what needs a look. `--check` writes the report and saves nothing. See [Import from WordPress](wordpress-import.md) |
