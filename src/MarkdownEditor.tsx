@@ -1445,7 +1445,11 @@ const rawIcons = new Map<string, IconComponent>();
 function rawIcon(svg: string): IconComponent {
   let icon = rawIcons.get(svg);
   if (!icon) {
-    icon = (() => <SvgFile file={svg} />) as unknown as IconComponent;
+    icon = (() => (
+      <span className="mo-editor-inline-icon">
+        <SvgFile file={svg} />
+      </span>
+    )) as unknown as IconComponent;
     rawIcons.set(svg, icon);
   }
   return icon;

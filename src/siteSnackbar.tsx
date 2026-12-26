@@ -6,10 +6,8 @@ import { SiteSnackbar } from './themeUi';
 
 export function siteSnackbar(props: ComponentProps<typeof SiteSnackbar>, ms?: number): HTMLElement {
   const host = document.createElement('div');
-  const root = createRoot(host);
-  flushSync(() => root.render(<SiteSnackbar {...props} />));
-  const element = host.firstElementChild!.cloneNode(true) as HTMLElement;
-  root.unmount();
+  flushSync(() => createRoot(host).render(<SiteSnackbar {...props} />));
+  const element = host.firstElementChild as HTMLElement;
   snackbar({ text: props.text, error: props.error, ms, element });
   return element;
 }
