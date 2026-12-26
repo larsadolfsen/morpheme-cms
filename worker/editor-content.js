@@ -6,6 +6,7 @@ import { colorRoles } from '../defaults/colors';
 import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/colors';
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
+import { FILE_MAX_BYTES, gatewayMedia, TOO_LARGE } from '../lib/gateway/media.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { gatewayTasks } from '../lib/gateway/tasks.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
@@ -18,13 +19,14 @@ import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
-import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
+import { WRITER as EDITOR, isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
+import { mediaFilesOf } from './media.js';
 import { json } from './not-found.js';
 import { pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
@@ -192,10 +194,11 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * session (the demo) or a fallback, `git` lists the paths that no provider took, which the editor commits as before. The colors, the
  * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
  * without. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
- * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike.
+ * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes the
+ * bytes of one file, with its name in `?name=`, and answers its media record.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
- * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
+ * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, files?: import('../lib/storage/mediaFolder.mjs').MediaFiles | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
  */
 export async function handleContent(
   request,
@@ -204,6 +207,7 @@ export async function handleContent(
   {
     mayEdit = (r) => access(r),
     gateway = contentGateway(env),
+    files = mediaFilesOf(env),
     repository = repositoryOf(request, env, ctx),
     router = routerOf(env, repository),
     writer,
@@ -214,6 +218,7 @@ export async function handleContent(
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
   await setUpContent(env);
+  if (route === 'upload') return upload(request, gateway, files, writer);
   const options = writer ? { writer } : undefined;
   if (!gateway) {
     try {
@@ -267,6 +272,16 @@ export async function handleContent(
   } catch (e) {
     return failure(e);
   }
+}
+
+async function upload(request, gateway, files, writer = EDITOR) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!files) return json({ error: 'The site has no file storage to upload to.' }, 422);
+  if (!gateway) return json({ error: 'The site needs a database to upload files.' }, 422);
+  if (Number(request.headers.get('content-length')) > FILE_MAX_BYTES) return json({ error: TOO_LARGE }, 422);
+  const name = new URL(request.url).searchParams.get('name') ?? '';
+  const saved = await gatewayMedia(gateway, files).upload(writer, { name, bytes: new Uint8Array(await request.arrayBuffer()) });
+  return saved.ok ? json({ file: saved.value }) : json({ error: saved.error.message }, saved.error.code === 'denied' ? 422 : 502);
 }
 
 /** The answer of a request that failed; any other error is thrown on. @param {unknown} e */

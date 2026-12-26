@@ -124,8 +124,13 @@ export async function installForBuild({ cwd, folders, next, env = process.env, f
     /** @type {import('../lib/buildInstall.mjs').Problem[]} */
     const asking = wanted.flatMap(({ install: { kind, id, label, version }, files }) => {
       if (kind !== 'app') return [];
-      const now = join(cwd, folders.apps, id, 'app.json');
-      const asks = newAsks(jsonOf(existsSync(now) ? readFileSync(now) : null), jsonOf(files.find((f) => f.path === 'app.json')?.content));
+      const root = `${folders.apps}/${id}`;
+      const now = join(cwd, root, 'app.json');
+      const had = items.find((i) => i.kind === kind && i.id === id).files.map((f) => f.path.slice(root.length + 1));
+      const asks = newAsks(
+        { ...jsonOf(existsSync(now) ? readFileSync(now) : null), files: had },
+        { ...jsonOf(files.find((f) => f.path === 'app.json')?.content), files: files.map((f) => f.path) },
+      );
       return asks ? [{ kind, id, why: 'asks-more', label, version, asks }] : [];
     });
     if (asking.length) return { status: 'ok', installs: [], problems: asking };

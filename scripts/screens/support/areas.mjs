@@ -89,7 +89,7 @@ export const RULES = [
   ],
   [s('Library|Media\\w*|File\\w*|Redirects|Deleted|file\\w*|tagUses|mediaDelete|redirectData|bulkDelete'), ['files', 'sheets']],
   [s('CommandPalette|ShortcutsSheet|palette\\w*|shortcuts\\w*'), ['search-and-palette']],
-  [s('textBar|textActions|styleMenu|styleKind|ToolSelect|TextSizeIcons'), ['text-bar']],
+  [s('textBar|textActions|styleMenu|styleKind|ToolSelect'), ['text-bar']],
   [s('blockBar|blockActions\\w*|blockDrag|blockRow|SelectionBar|SelectionParts|MoveButtons|moveItem'), ['block-bar', 'page-rows']],
   [/^theme\/behaviors\/selectable\/(?!.*\.test\.)[^/]+\.(?:tsx?|mjs)$/, ['block-bar', 'page-rows']],
   [/^theme\/behaviors\/sortable\/(?!.*\.test\.)[^/]+\.mjs$/, ['block-bar', 'page-rows']],

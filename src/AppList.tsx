@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass } from './ui';
 import type { TabChoice } from './editor/components/TabChoice';
@@ -15,10 +15,10 @@ import type { AppManifest } from '../lib/appManifest.mjs';
 import { newAsks } from '../lib/newAsks.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
-import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
+import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers, withSaved } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
-import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
+import { AnyIcon, Glyph, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
   appFolder,
@@ -55,6 +55,8 @@ import { sortChoice, useSort } from './editor/data/store/storeSort';
 import { told } from './editor/data/notifications/notificationData';
 import { kindAndName } from './editor/data/save/deploy';
 import AppInfoTab, { needRows } from './AppInfoTab';
+import { usePane } from './PaneHost';
+import { useAtLeast } from './editor/hooks/useAtLeast';
 import AppAdds from './AppAdds';
 import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
@@ -62,6 +64,7 @@ import AppEnabledSwitch from './AppEnabledSwitch';
 import { INFO_KEY } from '../lib/appRoute.mjs';
 import { useAppKeys } from './editor/hooks/useAppKeys';
 import { busyFor } from './editor/data/save/busyAction.mjs';
+import Card from '@theme/ui/Card';
 import { ListItem } from '@theme/ui/List';
 
 export const appHref = (app: SiteApp) => `#apps/${app.id}`;
@@ -464,13 +467,15 @@ const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: a
 
 type AppFile = { path: string; content: string | Uint8Array };
 
-function newAskRows(id: string, current: RepoFile[], next: AppFile[]) {
+function newAskRows(id: string, current: RepoFile[], next: AppFile[], all: { path: string }[] = next) {
   const content = next.find((f) => f.path === 'app.json')?.content ?? 'null';
   const wanted = JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content)) ?? {};
-  const asks = newAsks(appJsonIn(current, appFolder(id)), wanted);
+  const root = appFolder(id);
+  const had = current.map(({ path }) => path.slice(root.length + 1));
+  const asks = newAsks({ ...appJsonIn(current, root), files: had }, { ...wanted, files: all.map(({ path }) => path) });
   if (!asks) return null;
   const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
-  return needRows(needsOf([], false, asks as AppManifest), connects, wanted.permissions);
+  return needRows(needsOf(asks.files ?? [], false, asks as AppManifest), connects, wanted.permissions);
 }
 
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
@@ -480,6 +485,7 @@ async function saveApp(env: Env, message: string, change: string, changes: Chang
   const removed = site.filter((c) => c.content === null).map((c) => c.path);
   const [first, ...more] = saved.length ? saved : apps ? [apps] : [];
   if (first) env.onSaved(first, { files: more, removed });
+  return { saved, removed };
 }
 
 let autoUpdated = false;
@@ -490,6 +496,7 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
   const installed = installedApps(files);
   const file = files.find((f) => f.path === config.apps.installed);
   const catalog = await env.store.catalog().catch(() => [] as ShownApp[]);
+  let state = files;
   const waits = ({ id, version }: ShownApp, text: string) => {
     if (!told('updates', `${id}@${version}`)) env.notify({ text, edit: { text: t.apps.whatsNew, to: `apps/${id}` }, kind: 'updates' });
   };
@@ -505,14 +512,16 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
         continue;
       }
       if (changedFiles(app.id, record, current).length) continue;
-      if (newAskRows(app.id, current, await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') }))) {
+      const appJson = await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') });
+      if (newAskRows(app.id, current, appJson, next.files)) {
         waits(next, t.apps.asksFound(next.label, next.version));
         continue;
       }
       const wanted = { files: await env.store.files(next), record: recordOf(next) };
-      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), files)];
+      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), state)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
-      await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      const { saved, removed } = await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      state = withSaved(state, saved, removed);
       updated.set(app.id, next.version);
       env.notify({
         text: t.apps.autoUpdated(next.label, next.version),
@@ -728,7 +737,6 @@ const newsOf = (notes: Record<string, string> | undefined, version: string) => n
 
 function AppHead({
   icon,
-  iconSelected,
   label,
   publisher,
   status,
@@ -736,7 +744,6 @@ function AppHead({
   hint,
 }: {
   icon?: IconRef;
-  iconSelected?: boolean;
   label: string;
   publisher: string;
   status: string;
@@ -744,17 +751,14 @@ function AppHead({
   hint: string;
 }) {
   return (
-    <div className="mo-editor-app-list-heading">
-      <ul className={segmentedListClass}>
-        <ListItem
-          leadingIcon={icon}
-          leadingIconSelected={iconSelected}
-          headline={label}
-          supporting={[t.apps.publisher(publisher), status, version && t.apps.version(version)].filter(Boolean).join(' · ')}
-          lines={3}
-        />
-      </ul>
-      <SupportingText medium>{hint}</SupportingText>
+    <div className="mo-grid mo-grid-2">
+      <Card
+        kind="outlined"
+        icon={icon && <Glyph icon={icon} size={24} />}
+        headline={label}
+        subhead={[t.apps.publisher(publisher), status, version && t.apps.version(version)].filter(Boolean).join(' · ')}
+        supporting={hint}
+      />
     </div>
   );
 }
@@ -800,6 +804,29 @@ function useStoreNeeds(env: Env, app: ShownApp | undefined) {
   return { ...read, ready: read?.failed === false, retry: () => setAttempt((n) => n + 1) };
 }
 
+function PageActions({ main, children }: { main?: ReactNode; children: ReactNode }) {
+  const headlineId = useId();
+  const beside = useAtLeast('large');
+  const stacked = (
+    <div className="mo-stack mo-row-start">
+      {main}
+      {children}
+    </div>
+  );
+  const pane = usePane(beside ? { headline: t.apps.actions, headlineId, permanent: true, children: stacked } : null);
+  return (
+    <>
+      {pane.portal}
+      {!beside && (
+        <div className="mo-row mo-row-wrap">
+          {children}
+          {main}
+        </div>
+      )}
+    </>
+  );
+}
+
 type AwayProps = {
   id: string;
   env: Env;
@@ -837,8 +864,10 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
     }
   }
 
+  const start = install?.(off);
+  if (!keys.saved && !data && !start) return null;
   return (
-    <div className="mo-editor-form-actions">
+    <PageActions main={start}>
       {keys.saved && (
         <Button kind="text" disabled={off} busy={keys.busy} onClick={keys.remove}>
           {t.apps.deleteKeys}
@@ -849,8 +878,7 @@ function AwayActions({ id, env, label, written, keys, data, disabled, install }:
           {t.apps.deleteData}
         </Button>
       )}
-      {install?.(off)}
-    </div>
+    </PageActions>
   );
 }
 
@@ -872,7 +900,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   return (
     <Screen title={app?.label ?? (pending ? id : t.apps.find)} wide back={pending ? backToApps : backToStore}>
       {app && (
-        <>
+        <div className="mo-stack">
           <AppHead
             icon={storeIcon(app.icon)}
             label={app.label}
@@ -901,7 +929,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
               </Group>
             ))}
           </AppInfoTab>
-        </>
+        </div>
       )}
       {!app &&
         (catalog === null ? (
@@ -910,7 +938,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           <EmptyNote>{catalog === 'failed' ? t.apps.storeFailed : t.apps.notInStore}</EmptyNote>
         ))}
       {pending ? (
-        <div>
+        <PageActions>
           <Button
             kind="outlined"
             disabled={saving}
@@ -922,8 +950,8 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           >
             {t.apps.uninstall}
           </Button>
-          <SupportingText className="mo-editor-app-list-pending">{t.apps.pendingHint}</SupportingText>
-        </div>
+          <SupportingText>{t.apps.pendingHint}</SupportingText>
+        </PageActions>
       ) : (
         <AwayActions
           id={id}
@@ -1067,38 +1095,21 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   }
 
   return (
-    <div>
+    <div className="mo-stack">
       <AppHead
         icon={<app.icon />}
-        iconSelected={on}
         label={app.label}
         publisher={app.publisher}
         status={on ? (liveStatus(off, !!update) ?? t.apps.installed) : awayStatus(keys.saved, data)}
         version={versionOf(app) || app.version}
         hint={app.hint}
       />
-      {on && update && app.store && (
-        <div className="mo-editor-app-list-actions">
-          <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
-            {t.apps.update(update.version)}
-          </Button>
-        </div>
-      )}
       {on && tab === 'settings' ? (
-        <>
+        <div>
           <AppEnabledSwitch enabled={!off} busy={saving} onEnabled={turn} />
           {fields}
-          <AppSettingsTab
-            app={app}
-            env={env}
-            files={files}
-            busy={saving}
-            enabled={!off}
-            uninstalling={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
-            stuck={stuck}
-            onUninstall={() => install(false)}
-          />
-        </>
+          <AppSettingsTab app={app} env={env} files={files} enabled={!off} />
+        </div>
       ) : (
         <AppInfoTab
           id={app.id}
@@ -1125,7 +1136,24 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           {!on && <AppAdds app={app} env={env} files={files} on={false} />}
         </AppInfoTab>
       )}
-      {!on && (
+      {on ? (
+        <PageActions>
+          {update && app.store && (
+            <Button disabled={saving} busy={store.busy(app.id, 'update')} onClick={() => store.update(update, app.store!)}>
+              {t.apps.update(update.version)}
+            </Button>
+          )}
+          <Button
+            kind="outlined"
+            disabled={saving || stuck}
+            busy={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
+            onClick={() => install(false)}
+          >
+            {t.apps.uninstall}
+          </Button>
+          <SupportingText>{stuck ? t.apps.stuck : t.apps.uninstallHint}</SupportingText>
+        </PageActions>
+      ) : (
         <AwayActions
           id={app.id}
           env={env}

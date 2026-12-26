@@ -1,0 +1,6 @@
+{
+  "id": "app-code-thread",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The site's build now finishes even when an app's code never does"
+}
