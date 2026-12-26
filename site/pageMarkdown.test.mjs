@@ -86,19 +86,40 @@ test('an uploaded image gets the smaller sizes of its media record wherever a pa
     writer,
     documents.map((document) => ({ document, openedAt: null })),
   );
-  for (const document of documents) await gateway.publish(writer, document['@id']);
+  for (const {
+    documents: [page],
+  } of pages)
+    await gateway.publish(writer, page['@id']);
 
+  const lookups = [];
+  const counted = {
+    ...gateway,
+    list: (reader, query) => {
+      if (query.type === 'ImageObject') lookups.push(query);
+      return gateway.list(reader, query);
+    },
+  };
   const srcset = `${at('m1-480.webp')} 480w, ${at('m1-800.webp')} 800w, ${at('m1.jpg')} 1000w`;
   for (const slug of Object.keys(bodies))
     await inRequest(async () => {
-      const entries = await entriesWithRows(gateway, [], { type: 'WebPage', addressOf: () => '' });
+      const entries = await entriesWithRows(counted, [], { type: 'WebPage', addressOf: () => '' });
       const page = entries.find((entry) => entry.data.path === `/${slug}/`);
       assert.deepEqual(responsive(at('m1.jpg')), {}, slug);
       await page.load();
       assert.deepEqual(responsive(at('m1.jpg')), { srcset, width: 1000, height: 500 }, slug);
       assert.deepEqual(responsive(at('m2.jpg')), {}, slug);
       assert.ok(tagsRead().includes('m1'), slug);
+      assert.equal(lookups.splice(0).length, ['card', 'media'].includes(slug) ? 0 : 1, slug);
       const html = await pageHtml(page.body);
       if (slug === 'text') assert.ok(html.includes(`srcset="${srcset}"`), html);
     });
+
+  const featured = { '@type': 'WebPage', '@id': 'p9', url: '/featured/', name: 'Featured', image: { '@id': 'm1' } };
+  await gateway.save(writer, [{ document: featured, openedAt: null }]);
+  await gateway.publish(writer, 'p9');
+  await inRequest(async () => {
+    const entries = await entriesWithRows(gateway, [], { type: 'WebPage', addressOf: () => '' });
+    await entries.find((entry) => entry.data.path === '/text/').load();
+    assert.ok(tagsRead().includes('m1'), 'an image another page shows too');
+  });
 });
