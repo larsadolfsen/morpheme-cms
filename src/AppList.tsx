@@ -6,6 +6,7 @@ import Button from '@theme/ui/Button';
 import { pagesWith } from './BlockSettings';
 import { ConflictError, type Change, type RepoFile, inCookieList } from './editor/data/save/github';
 import { cookieChanges } from './editor/data/lists/cookieList';
+import { cookiesInFiles } from '../lib/appCookies.mjs';
 import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, savedSettings, settingsFile, type SiteApp } from './apps';
@@ -33,7 +34,6 @@ import {
   newer,
   STORE_ROUTE,
   type AppCategory,
-  type AppCookie,
   type AppNeeds,
   type ShownApp,
   type StoreAdd,
@@ -463,22 +463,9 @@ const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: a
 
 type AppFile = { path: string; content: string | Uint8Array };
 
-const jsonIn = (files: AppFile[], path: string) => {
-  const content = files.find((f) => f.path === path)?.content ?? 'null';
-  return JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content));
-};
-
-function cookiesIn(files: AppFile[]): AppCookie[] {
-  try {
-    const list = jsonIn(files, 'cookies.json');
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-}
-
 function newAskRows(id: string, current: RepoFile[], next: AppFile[]) {
-  const wanted = jsonIn(next, 'app.json') ?? {};
+  const content = next.find((f) => f.path === 'app.json')?.content ?? 'null';
+  const wanted = JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content)) ?? {};
   const asks = newAsks(appJsonIn(current, appFolder(id)), wanted);
   if (!asks) return null;
   const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
@@ -522,7 +509,7 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
         continue;
       }
       const wanted = { files: await env.store.files(next), record: recordOf(next) };
-      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesIn(wanted.files), files)];
+      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), files)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
       await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
       updated.set(app.id, next.version);
@@ -570,7 +557,7 @@ export async function commitBuildInstalls(env: Env, files: RepoFile[]) {
                 wanted,
                 state.find((f) => f.path === config.apps.installed),
               ),
-              ...cookieChanges(install.id, cookiesIn(wanted.files), state),
+              ...cookieChanges(install.id, cookiesInFiles(wanted.files), state),
             ];
       all.push(...changes);
       state = applyChanges(state, changes);
@@ -639,7 +626,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
       setRunning({ id, action, asking: false });
       env.notify({ text: text.busy });
       const withRivals = file && rivals.length ? { ...file, text: appsFileText(withRivalsOff(readAppsFile(file.text), rivals)) } : file;
-      const cookies = cookieChanges(id, wanted ? cookiesIn(wanted.files) : null, files);
+      const cookies = cookieChanges(id, wanted ? cookiesInFiles(wanted.files) : null, files);
       await saveApp(env, text.commit, text.change, [...appChanges(id, current, wanted, withRivals), ...cookies], file);
       env.notify({ text: text.done, kind: text.kind ?? 'saved' });
       return true;

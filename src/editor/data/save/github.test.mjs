@@ -86,7 +86,7 @@ describe('the editor saves pages of the database through /api/content and everyt
 
   test('the head says what is in the database too, and the folders show its pages as files', async () => {
     const at = await github.head();
-    assert.match(at.commit, /^c1\+1-/);
+    assert.match(at.commit, /^c1\+[0-9a-f]{40}/);
     const { folders } = await github.loadFolders({ pages: 'src/content/pages', blog: 'src/content/blog' }, 3, at);
     assert.deepEqual(
       folders.pages.map((f) => f.path),
