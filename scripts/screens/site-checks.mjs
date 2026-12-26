@@ -216,6 +216,8 @@ async function checkTabsLandmark() {
   await page.goto(new URL('/blocks/tabs/', site).href, { waitUntil: 'domcontentloaded' });
   const open = page.locator('main').getByRole('navigation').locator('a.mo-tabs__tab[aria-current="page"]');
   if (!(await open.count())) problems.push('tabs block: the open page is not marked inside a navigation landmark');
+  if (!(await page.locator('main').getByRole('navigation', { name: 'Tabs with icons', exact: true }).count()))
+    problems.push('tabs block: the navigation is not named by the heading right above the block');
   await page.close();
 }
 
