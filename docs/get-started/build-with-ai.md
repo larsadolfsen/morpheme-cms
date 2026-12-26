@@ -47,6 +47,8 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 | `place_template` | Places a copy of a [template](../develop/templates.md) on a page, before or after a block or a line of text |
 | `unlink_template` | Turns a template's copy on a page into plain text and blocks, so it no longer follows the template |
 | `publish_content` | Publishes a draft, so the site shows it |
+| `unpublish_content` | Takes a page off the site and makes it a draft again |
+| `schedule_content` | Sets, moves, or cancels the time a page is [published or unpublished](../data/status-and-history.md#schedule) |
 | `list_change_sets` | The open change sets, with their name, who started them, and the documents in each |
 | `publish_change_set` | Publishes every document of a change set at once |
 | `discard_change_set` | Puts every document of a change set back as it was, and closes the set |

@@ -52,17 +52,17 @@ Each page, post, block, global, and media record is one row in the site's databa
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
 | `url` | The address of a page, post, item with a page, or collection page. Unique, and empty for every other row |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
-| `date_published` | `datePublished`, for sorting and scheduling |
+| `date_published` | `datePublished`, for sorting. A later date never delays a page |
 | `date_modified` | `dateModified` |
 | `data` | The latest saved version of the whole document, as JSON, like every example on morpheme.dev. The editor shows this version |
-| `published` | The version that's live on the site, as JSON. Empty until the first publish |
+| `published` | The version that's live on the site, as JSON. Empty until the first publish, and after an unpublish |
 
 - **Rows without a `url`:** blocks, globals, settings, people, and messages. You reach a block through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data`
 - **Lists and references:** the site reads them from these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters by the columns, so there's no separate index to keep in step
-- **Indexes:** on `type`, `status`, `date_published`, and `url`, the columns that lists, scheduling, and redirects filter by
+- **Indexes:** on `type`, `status`, `date_published`, and `url`, the columns that lists and redirects filter by
 - **Fields inside the JSON:** a field like a tag gets its own index only when a site's lists are measured as slow
 - **Drafts:** a page that was never published has the `status` `Draft` and an empty `published`, so no visitor sees it. When you edit a live page, the draft changes in `data`, and the live version stays in `published`
-- **Scheduled:** a public read, one that gets only what a visitor may see, asks for a `date_published` up to now. A task on the site runs each minute, and hands the pages whose time has just come to [`gateway.deploy.update`](../gateway/deploy.md#the-deploy-contract)
+- **Scheduled:** a page that waits for its time is still a draft, so no visitor sees it. A [task](../gateway/incoming.md#tasks) publishes it. See [Schedule](status-and-history.md#schedule)
 
 ## Read more
 
