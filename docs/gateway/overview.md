@@ -88,7 +88,7 @@ Apart from the gateway's own database and GitHub storage providers, Morpheme kee
 ## Read more
 
 - [Apps](../apps/overview.md), for how an app declares its hosts, its secrets, and the contract it fills in
-- [Data](../develop/data.md), for the storage and media contracts
+- [Data](../data/overview.md), for the storage and media contracts
 - [Backups](../develop/backups.md), for the backup contract
 - [Security](../develop/security.md), for the headers, the Content Security Policy, and sessions
 - [Standard Webhooks](https://www.standardwebhooks.com), the signature scheme for calls in

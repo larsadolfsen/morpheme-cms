@@ -8,14 +8,14 @@ The supporting pane is a `WPSideBar` global. Store these names and values exactl
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `WPSideBar`. See [Rows](../../develop/data-model.md#rows) |
+| `type` column | Text | Yes | `WPSideBar`. See [Rows](../../data/documents-and-ids.md#rows) |
 | `@type` | Text | Yes | `WPSideBar` |
 | `@id` | ID | Yes | Always `supportingPane`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `StandardSideSheet` or `ModalSideSheet` |
-| `text` | Text | Yes | The content, as Markdown, with each block on a line of its own as `::block{#b4m9}`, like [a page's text](../../develop/data-model.md#page-text) |
+| `text` | Text | Yes | The content, as Markdown, with each block on a line of its own as `::block{#b4m9}`, like [a page's text](../../data/page-text-and-blocks.md#page-text) |
 | `breakpoints` | Object | No | The changes from a breakpoint upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane) |
 
-See [WPSideBar](https://schema.org/WPSideBar) on schema.org and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
+See [WPSideBar](https://schema.org/WPSideBar) on schema.org and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -32,7 +32,7 @@ The supporting pane, as JSON in the `data` column of its row:
 
 ## Fields
 
-The supporting pane is a `WPSideBar` global. [Content types](../../develop/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
+The supporting pane is a `WPSideBar` global. [Content types](../../data/globals.md) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -40,12 +40,12 @@ The supporting pane is a `WPSideBar` global. [Content types](../../develop/conte
 | `text` | `WPSideBar` | The content: text and blocks, like a page |
 | `breakpoints` | `WPSideBar` | The changes from a breakpoint upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane) |
 
-The supporting pane shows only on a layout with `supportingPane: true`. See [Layouts](../../develop/content-types.md#layouts).
+The supporting pane shows only on a layout with `supportingPane: true`. See [Layouts](../../data/pages-and-posts.md#layouts).
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../develop/content-types.md#globals), for the globals
+- [Content types](../../data/globals.md), for the globals
 
 ## What's missing
 

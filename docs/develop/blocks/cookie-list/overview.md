@@ -3,7 +3,7 @@
 The Cookie list block shows the cookies the site sets, in a table on the page
 
 - Inserted as **Cookie list**, in the Content group
-- One row for each cookie in the site's [cookie list](../../content-types.md#cookie-list): who sets it, its name, what it's for, how long it lasts, and its category
+- One row for each cookie in the site's [cookie list](../../../data/cookie-list.md): who sets it, its name, what it's for, how long it lasts, and its category
 - It has no fields of its own: in the backend it opens the cookie list, so you edit each cookie in one place
 - A [Table](../table/overview.md) block with `source` set to `site:cookies` reads the same list, and changes into any other component. The Cookie list block never does
 - Not to be mixed up with the cookie banner, which asks visitors for consent

@@ -8,7 +8,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `ItemList`. See [Rows](../../develop/data-model.md#rows) |
+| `type` column | Text | Yes | `ItemList`. See [Rows](../../data/documents-and-ids.md#rows) |
 | `@type` | Text | Yes | `ItemList` |
 | `@id` | ID | Yes | A short ID from the editor, like `b2g6`. It never changes, and it's also the `id` column |
 | `componentType` | Text | Yes | With two or more entries, `StandardButtonGroup` or `ConnectedButtonGroup`. With one entry, that entry's own `componentType`, like `FilledButton` |
@@ -31,7 +31,7 @@ Every entry is a `ListItem` with an `item`.
 | `name` | `item` | Text | Yes | The button's label, as plain text |
 | `url` | `item` | Path or URL | No | A path, like `/pricing/`, or a `tel:` or `mailto:` address |
 
-See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg) for `componentType`, `icon`, and `source`.
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg) for `componentType`, `icon`, and `source`.
 
 ## Example
 
@@ -75,7 +75,7 @@ A `StandardButtonGroup` block with 2 entries, as JSON in the `data` column of it
 
 ## Fields
 
-A button group reads the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes:
+A button group reads the entry's `ListItem` and its `item`, as [Data model](../../data/overview.md) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -91,7 +91,7 @@ A button group sizes its buttons to their labels and doesn't use `columnSpan`. I
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and `componentType`
 
 ## What's missing
 

@@ -31,7 +31,7 @@ The [scaffold](../scaffold/overview.md) divides the window into three kinds of r
 Panes group their content in one of two ways:
 
 - **Implicit:** the pane has no container, so space alone shows what belongs together. The page's text is an implicit group
-- **Explicit:** a container color or an outline sets the pane apart, like an outlined card or a filled side sheet. The `containerColor` of an entry sets it. See [Color](../../../develop/data-model.md#color)
+- **Explicit:** a container color or an outline sets the pane apart, like an outlined card or a filled side sheet. The `containerColor` of an entry sets it. See [Color](../../../data/entries-and-item-types.md#color)
 
 [Spacing](../grids-spacing/spacing.md) says when to use which.
 

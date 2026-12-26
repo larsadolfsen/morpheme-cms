@@ -31,7 +31,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `url` | `item` | Path | No | A path, like `/products/basic/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
-See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 
@@ -83,7 +83,7 @@ A `DataTable` block with 2 entries, as JSON in the `data` column of its row:
 
 ## Fields
 
-A data table reads the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes. A column shows only when an entry has its part, in this order:
+A data table reads the entry's `ListItem` and its `item`, as [Data model](../../data/overview.md) describes. A column shows only when an entry has its part, in this order:
 
 | Column | Field | On |
 | :--- | :--- | :--- |
@@ -121,7 +121,7 @@ Use `additionalProperty` only for values the CMS has no field for. A value that 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and where each part shows
+- [Data model](../../data/overview.md), for `ItemList`, `ListItem`, and where each part shows
 
 ## What's missing
 

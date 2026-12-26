@@ -52,7 +52,7 @@ A post's tags, which the blog page shows as filter chips, as JSON in the `data` 
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../develop/content-types.md#tags-and-seo-words), for `keywords`
+- [Content types](../../data/pages-and-posts.md#tags-and-seo-words), for `keywords`
 - [Overview](https://m3.material.io/components/chips/overview), [Specs](https://m3.material.io/components/chips/specs), [Guidelines](https://m3.material.io/components/chips/guidelines), and [Accessibility](https://m3.material.io/components/chips/accessibility) of chips in Material 3
 
 ## What's missing

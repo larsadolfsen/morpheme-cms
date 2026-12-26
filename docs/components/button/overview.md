@@ -55,7 +55,7 @@ An action on a product, as a filled button that links to a page:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../develop/data-model.md), for `potentialAction` and `componentType`
+- [Data model](../../data/overview.md), for `potentialAction` and `componentType`
 - [Overview](https://m3.material.io/components/buttons/overview), [Specs](https://m3.material.io/components/buttons/specs), [Guidelines](https://m3.material.io/components/buttons/guidelines), and [Accessibility](https://m3.material.io/components/buttons/accessibility) of buttons in Material 3
 
 ## What's missing

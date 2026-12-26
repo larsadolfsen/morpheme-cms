@@ -9,17 +9,17 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 ## How it works
 
 - **Starter:** every site is made from the starter, an Astro project that uses the `@morphemecms/cms` package for the editor, the base theme and the site's Worker
-- **Content:** a site's content is one SQLite database, D1 on Cloudflare, with one row for each page, post, block, global and media record. Images and videos live in the host's file storage, like R2. See [Data](../develop/data.md)
+- **Content:** a site's content is one SQLite database, D1 on Cloudflare, with one row for each page, post, block, global and media record. Images and videos live in the host's file storage, like R2. See [Data](../data/overview.md)
 - **Pages:** a page is rendered on its first visit and cached at the edge. Publishing clears the cached pages that show the change, so it shows within seconds. Your host can also [build pages as HTML](../gateway/deploy.md#cached-or-html)
 - **Editor:** the editor runs at `/editor/` on the site. A proven sign-in provider handles sign-in, through the [auth contract](../gateway/auth.md#the-auth-contract), and Morpheme has its own accounts and roles but never its own passwords
-- **Names:** content uses schema.org names, and the site publishes it as schema.org JSON-LD. See [Data model](../develop/data-model.md)
+- **Names:** content uses schema.org names, and the site publishes it as schema.org JSON-LD. See [Data model](../data/overview.md)
 - **Look:** every component reads the same design tokens, and a theme changes the look by filling them. See [Themes](../develop/themes.md)
 - **Apps:** an app adds blocks, settings, pages and editor parts to a site. See [Apps](../apps/overview.md)
 
 ## Read more
 
-- [Data](../develop/data.md), for where content is stored and how a site reads and saves it
-- [Data model](../develop/data-model.md), for every field, type and block that's stored
+- [Data](../data/overview.md), for where content is stored and how a site reads and saves it
+- [Data model](../data/overview.md), for every field, type and block that's stored
 - [Blocks](../develop/blocks.md), for the kinds of blocks and how to make one
 - [Themes](../develop/themes.md), for how a theme sets the look
 - [Design tokens](../foundations/design-tokens.md), for the names every theme fills

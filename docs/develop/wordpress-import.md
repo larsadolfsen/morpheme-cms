@@ -8,7 +8,7 @@ npx morpheme import wordpress export.xml
 ```
 
 - Reads WordPress's own export file, so it needs no password and no access to the old site
-- Saves every page and post as a draft in one [change set](data-model.md#change-sets), so nothing is live until a person publishes
+- Saves every page and post as a draft in one [change set](../data/status-and-history.md#change-sets), so nothing is live until a person publishes
 - Keeps the old addresses as `previousUrls`, so the site redirects them and links and search results to the old site still work
 - Writes a report of what moved, what was changed on the way, and what it left out
 
@@ -81,7 +81,7 @@ Fix every flagged document in import-report.md, then run check_content and fix w
 ## Read more
 
 - [CLI](cli.md), for the other ways to move content
-- [Data model](data-model.md#change-sets), for change sets
+- [Data model](../data/status-and-history.md#change-sets), for change sets
 - [Content checks](content-checks.md), for what `check_content` finds
 - [Redirects](../apps/preinstalled/redirects.md), for how old addresses redirect
 - [Build with AI](../get-started/build-with-ai.md), for the MCP server

@@ -100,12 +100,12 @@ The Blog app's job is `blog`, and one app does it at a time. Another blog app ca
 - **Same address:** it keeps `/blog/`, or the old addresses redirect
 - **Its own parts:** it brings its own blocks and layouts. The posts' text, tags, and collections stay as they are
 
-Removing the Blog app without another one archives the posts, and installing it again brings them back. Links to a post or to the blog must be handled first, as [Archive and delete](../../develop/data-model.md#archive-and-delete) says.
+Removing the Blog app without another one archives the posts, and installing it again brings them back. Links to a post or to the blog must be handled first, as [Archive and delete](../../data/archive-and-delete.md) says.
 
 ## Read more
 
 - [Apps](../overview.md), for how an app is built, installed, and replaced
-- [Content types](../../develop/content-types.md), for layouts, collections, categories, and tags
+- [Content types](../../data/pages-and-posts.md), for layouts, collections, categories, and tags
 - [BlogPosting](https://schema.org/BlogPosting) and [Blog](https://schema.org/Blog) on schema.org
 
 ## What's missing
