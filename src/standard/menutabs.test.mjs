@@ -27,3 +27,12 @@ test('menuTabsViewOf: with submenus off, an item with no link is hidden', () => 
     [['Services', []]],
   );
 });
+
+test('menuTabsViewOf: an item with no link and no sub-pages opens nothing, so it is hidden', () => {
+  const empty = [{ name: 'Services', url: '/services/', hasPart: [{ name: 'Soon' }] }, { name: 'Later' }];
+  const { tabs } = menuTabsViewOf({ dropDownsFrom: 'compact' }, { name: 'Main menu', items: empty }, '/');
+  assert.deepEqual(
+    tabs.map(({ text, pages }) => [text, pages]),
+    [['Services', []]],
+  );
+});

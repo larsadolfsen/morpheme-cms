@@ -7,6 +7,8 @@ import type { ViewOf } from '../view';
 type MenuPage = { href?: string; text: string; selected: boolean; newTab: boolean; pages: MenuPage[] };
 export type MenuTabsView = { name?: string; dropDownsFrom?: Breakpoint; tabs: MenuPage[] };
 
+const leads = ({ href, pages }: MenuPage) => href !== undefined || pages.length > 0;
+
 export const menuOf = (props: Record<string, any>): string => props.menu || 'menu';
 
 export const menuTabsViewOf = (props: Record<string, any>, { name, items }: SiteMenu, path: string | undefined): MenuTabsView | null => {
@@ -18,11 +20,11 @@ export const menuTabsViewOf = (props: Record<string, any>, { name, items }: Site
     text: item.name,
     selected: isOpen(item),
     newTab: !!item.opensInNewTab,
-    pages: dropDownsFrom ? (item.hasPart ?? []).map(page) : [],
+    pages: dropDownsFrom ? (item.hasPart ?? []).map(page).filter(leads) : [],
   });
   const tabs = items
-    .filter((item) => item.url || dropDownsFrom)
-    .map((item) => ({ ...page(item), selected: (!!item.url && inSection(path, item.url)) || holdsOpen(item) }));
+    .map((item) => ({ ...page(item), selected: (!!item.url && inSection(path, item.url)) || holdsOpen(item) }))
+    .filter(leads);
   return tabs.length ? { name, dropDownsFrom, tabs } : null;
 };
 
