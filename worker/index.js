@@ -15,7 +15,7 @@ import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
 import { handleAppProblems } from './app-problems.js';
 import { handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
-import { forgetRemovedApps } from './removed-apps.js';
+import { APP_KEYS_ROUTE, forgetRemovedApps, handleAppKeys } from './removed-apps.js';
 import { access, mayEdit } from './session.js';
 import { handleContent, publishDueContent, appStorage, retryPurges, setUpContent } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
@@ -136,7 +136,7 @@ function decoded(path) {
 }
 
 async function withSlash(url, request, env) {
-  if (url.pathname.endsWith('/') || /\.[a-z0-9]+$/i.test(url.pathname)) return undefined;
+  if (/^\/@(?:(?:vite|id|fs)\/|react-refresh$)|\/$|\.[a-z0-9]+$/i.test(url.pathname)) return undefined;
   const slashed = new URL(url);
   slashed.pathname += '/';
   const mapped = redirectFor(slashed);
@@ -168,6 +168,7 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
+    if (APP_KEYS_ROUTE.test(url.pathname)) return handleAppKeys(request, env, mayEdit, appsState.installed.map(idOf));
     if (SECRET_ROUTE.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit, idOf);
     if (url.pathname === '/api/autosave' || url.pathname === '/api/autosave/flush') return handleAutosave(request, env, ctx);
     if (url.pathname === '/api/r2') return handleR2(request, env);

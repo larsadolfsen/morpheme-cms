@@ -34,7 +34,7 @@ export const RENAMED = /** @type {Record<string, string>} */ ({
   'apps/butik/temaer': 'appearance/theme-store',
   udseende: 'appearance',
   'udseende/temaer': 'appearance/themes',
-  'udseende/ikonpakker': 'appearance/icon-packs',
+  'udseende/ikonpakker': 'style/icons',
   'udseende/bevaegelse': 'style/motion',
   'udseende/sidekolonne': 'global/side-column',
   'udseende/farver': 'style/color',

@@ -410,6 +410,52 @@ async function checkImageSkeletonCorners() {
   }
 }
 
+async function checkHeaderSubmenus() {
+  const label = '1280px header submenus';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.goto(`${site}/contact/`, { waitUntil: 'networkidle' });
+  const top = page.locator('[data-header] .mo-tabs > li:has(.mo-menu__submenu)').first();
+  const below = top.locator('.mo-menu__item-submenu').first();
+  const [arrow, deeper] = [top, below].map((item) => item.locator('button[popovertarget]').first());
+  const expect = async (when, count) => {
+    await page.waitForTimeout(500);
+    const open = await page.locator('[data-header] .mo-tabs [popover]:popover-open').count();
+    if (open !== count) problems.push(`${label}: ${when}: ${open} menus are open, should be ${count}`);
+  };
+  const away = () => page.mouse.move(640, 780);
+  const pointAtBoth = async () => {
+    await top.hover();
+    await expect('after pointing at a tab', 1);
+    await below.hover();
+    await expect('after pointing at an item with sub-pages', 2);
+  };
+  await pointAtBoth();
+  await away();
+  await expect('after pointing elsewhere', 0);
+  await pointAtBoth();
+  await deeper.click();
+  await away();
+  await expect('after pressing the button of a submenu and pointing elsewhere', 2);
+  await deeper.focus();
+  await page.keyboard.press('Tab');
+  for (const [button, left] of [
+    [deeper, 1],
+    [arrow, 0],
+  ]) {
+    await page.keyboard.press('Escape');
+    await expect('after Escape', left);
+    if (!(await button.evaluate((el) => el === document.activeElement)))
+      problems.push(`${label}: Escape does not put the focus back on the button of the submenu`);
+  }
+  await arrow.click();
+  await away();
+  await expect('after pressing the button of a tab', 1);
+  await arrow.click();
+  await expect('after pressing the button of an open menu', 0);
+  await page.close();
+}
+
 export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
@@ -422,6 +468,7 @@ export function register(unit) {
     [1700, 'extraLarge'],
   ])
     unit(`checkHeaderBreakpoints ${width}`, () => checkHeaderBreakpoints(width, 800, from));
+  unit('checkHeaderSubmenus', () => checkHeaderSubmenus());
   unit('checkTabsLandmark', () => checkTabsLandmark());
   unit('checkBlockNames', () => checkBlockNames());
   unit('checkHints', () => checkHints());

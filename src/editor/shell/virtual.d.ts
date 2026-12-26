@@ -9,7 +9,7 @@ declare module 'virtual:material-symbols-ssr' {
 }
 
 declare module 'virtual:app-folders' {
-  const folders: Record<string, { files: string[]; csp?: Partial<Record<string, string[]>> }>;
+  const folders: Record<string, { files: string[] }>;
   export default folders;
 }
 
