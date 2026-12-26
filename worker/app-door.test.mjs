@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, test } from 'node:test';
@@ -20,7 +20,7 @@ export const appIdentifiers = { probe: 'app_7c1e4a9b2d5f8036', broken: 'app_2b6d
 export const appSchedules = { probe: [{ name: 'sync', repeatFrequency: 'PT1H' }] };
 export const appSecrets = { probe: ['key'], other: ['key'] };
 export const appPermissions = {
-  probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }, { contract: 'storage', type: 'Event', operations: ['save'] }],
+  probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }, { contract: 'storage', type: 'Event', operations: ['save'] }, { contract: 'media', operations: ['upload'] }],
 };
 
 const write = async () => {
@@ -45,6 +45,7 @@ const probe = {
     const path = new URL(request.url).pathname;
     if (path.endsWith('/reads')) return Response.json(await read());
     if (path.endsWith('/save')) return Response.json(await write());
+    if (path.endsWith('/upload')) return Response.json(await gateway.media.upload({ name: 'Harbor.png', bytes: new Uint8Array(await request.arrayBuffer()) }));
     if (path.endsWith('/later')) {
       const save = (name) => gateway.tasks.save({ name, scheduledTime: new URL(request.url).searchParams.get('at'), data: { booking: 'b4m9' } });
       await Promise.all([save('remind'), save('crash')]);
@@ -73,7 +74,7 @@ const probe = {
   },
 };
 
-export const appWorkers = { probe, other: { fetch: async (request) => Response.json(request.url.endsWith('/save') ? await write() : await read()) }, broken: { scheduled: () => { throw new Error('crash'); } } };
+export const appWorkers = { probe, other: { fetch: async (request) => Response.json(request.url.endsWith('/upload') ? await gateway.media.upload({ name: 'a.png', bytes: new Uint8Array(1) }) : request.url.endsWith('/save') ? await write() : await read()) }, broken: { scheduled: () => { throw new Error('crash'); } } };
 `;
 
 const HELPERS = ['mayEdit', 'waitUntil', 'mcp', 'notify'];
@@ -113,7 +114,7 @@ async function built(storage) {
 }
 
 before(async () => {
-  worker = await built("{ content: 'd1' }");
+  worker = await built("{ content: 'd1', media: 'r2' }");
   fallingBack = await built("{ content: 'd1', fallback: 'github' }");
   github = await built("{ content: 'github' }");
 });
@@ -172,6 +173,30 @@ test('an app saves as itself, and nothing on an installation whose repository it
   assert.deepEqual(await save('probe', worker), ['ok', 'denied']);
   const revisions = await storage.history({ kind: 'account' }, 'Eventsaved');
   assert.deepEqual([revisions.length, revisions[0].savedBy], [1, 'app:app_7c1e4a9b2d5f8036']);
+});
+
+test('an app with the media permission uploads as itself, and only to a site with a database and a file storage', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const kept = [];
+  const env = { CONTENT: d1(), MEDIA: { put: async (path) => kept.push(path), delete: async () => {} } };
+  const storage = openStorage(d1Connection(env.CONTENT));
+  await storage.setup();
+  const body = readFileSync(new URL('../demo/public/apple-touch-icon.png', import.meta.url));
+  const upload = async (app, site, bindings) =>
+    (await site.fetch(new Request(`https://site.test/api/${app}/upload`, { method: 'POST', body }), bindings, context())).json();
+  assert.equal((await upload('other', worker, env)).error.code, 'denied');
+  assert.equal((await upload('probe', worker, { CONTENT: env.CONTENT })).error.code, 'failed');
+  assert.equal((await upload('probe', github, env)).error.code, 'failed');
+  assert.deepEqual(kept, []);
+  const errors = t.mock.method(console, 'error', () => {});
+  const down = { ...env, MEDIA: { put: async () => Promise.reject(new Error('bucket morpheme-media')), delete: async () => {} } };
+  const failed = await upload('probe', worker, down);
+  assert.deepEqual([failed.error.code, /bucket/.test(failed.error.message)], ['failed', false]);
+  assert.match(errors.mock.calls[0].arguments[0], /"app":"probe".*bucket/);
+  const { value } = await upload('probe', worker, env);
+  assert.deepEqual([`/media/${kept}`, value.creativeWorkStatus], [value.contentUrl, 'Draft']);
+  const [revision] = await storage.history({ kind: 'account' }, value['@id']);
+  assert.equal(revision.savedBy, 'app:app_7c1e4a9b2d5f8036');
 });
 
 test('on a site without a database, an app’s save is one commit to the repository, and needs its token', async (t) => {

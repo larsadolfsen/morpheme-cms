@@ -23,6 +23,7 @@ import {
   publishDueContent,
   appStorage,
   appTasks,
+  appUploads,
   deleteOldFailures,
   retryPurges,
   runPageTasks,
@@ -61,10 +62,12 @@ const appSecrets = Object.fromEntries(
   Object.entries(siteWorker.appSecrets ?? {}).filter(([id]) => appsState.installed.includes(id) && idOf(id)),
 );
 const appPermissions = siteWorker.appPermissions ?? {};
+const readerOf = (app) => ({ kind: 'app', id: idOf(app), permissions: appPermissions[app] });
 const grantOf = (env, ctx, app) => ({
   hosts: appHosts[app],
   ...secretsOf(env, idOf(app), appSecrets[app], appMcp[app]),
-  storage: appStorage(env, ctx, { kind: 'app', id: idOf(app), permissions: appPermissions[app] }, app),
+  storage: appStorage(env, ctx, readerOf(app), app),
+  media: appUploads(env, readerOf(app), app),
   tasks: appTasks(env, idOf(app)),
   onFailure: (failure) => ctx.waitUntil(saveFailure(env, idOf(app), failure)),
 });
