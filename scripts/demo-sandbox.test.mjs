@@ -26,8 +26,14 @@ export { api } from './lib/gateway/api.mjs';`,
 });
 const { plain, sandboxed, api } = await import(pathToFileURL(outfile).href);
 
-const inSandbox = (code) =>
-  sandboxed({ load: () => newQuickJSWASMModule(), code, entry: read('sandbox/entry.js'), gatewayCode: read('sandbox/gateway.js') });
+const inSandbox = (code, parts) =>
+  sandboxed({
+    load: () => newQuickJSWASMModule(),
+    code,
+    entry: read('sandbox/entry.js'),
+    gatewayCode: read('sandbox/gateway.js'),
+    ...parts,
+  });
 
 const context = { mayEdit: async () => true, waitUntil: () => {}, mcp: { call: async () => ({}) }, notify: async () => {} };
 
@@ -80,6 +86,14 @@ describe("an app's server code in the sandbox", () => {
     assert.equal((await answerOf(app)).body, 'hello');
   });
 
+  test('a failed load is tried again at the next call', async () => {
+    let loads = 0;
+    const load = async () => (loads++ ? newQuickJSWASMModule() : Promise.reject(new Error('no memory')));
+    const app = inSandbox("export default { fetch: () => Response.json('hello') };", { load });
+    await assert.rejects(answerOf(app), /^Error: no memory$/);
+    assert.equal((await answerOf(app)).body, 'hello');
+  });
+
   test('the code reaches no fetch, no environment and nothing an earlier call left behind', async () => {
     const app = inSandbox(`export default { async fetch() {
       const names = ['fetch', 'process', 'require', 'caches', 'WebSocket', 'navigator', 'left'].filter((name) => name in globalThis);
@@ -88,5 +102,14 @@ describe("an app's server code in the sandbox", () => {
       return Response.json({ names, env });
     } };`);
     for (let call = 0; call < 2; call++) assert.deepEqual((await answerOf(app)).body, { names: [], env: 'refused' });
+  });
+
+  test('the sandbox passes on only the calls the gateway has', async () => {
+    const entry = `export default async (request, helpers) => {
+      const names = [['constructor', 'constructor'], ['api', 'toString'], ['media', 'upload']];
+      const answers = await Promise.all(names.map((name) => helpers.gateway(...name, []).then(() => 'passed', () => 'refused')));
+      return { body: JSON.stringify(answers) };
+    };`;
+    assert.deepEqual((await answerOf(inSandbox('', { entry }))).body, ['refused', 'refused', 'refused']);
   });
 });

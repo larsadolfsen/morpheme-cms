@@ -18,8 +18,10 @@ const inSandbox = sandboxed({
       import('quickjs-emscripten'),
       import('@jitl/quickjs-wasmfile-release-sync/wasm?init'),
     ]);
-    const instantiateWasm = (imports, done) => init(imports).then(done);
-    return newQuickJSWASMModule(newVariant(RELEASE_SYNC, { emscriptenModule: { instantiateWasm } }));
+    return new Promise((resolve, reject) => {
+      const instantiateWasm = (imports, done) => void init(imports).then(done).catch(reject);
+      newQuickJSWASMModule(newVariant(RELEASE_SYNC, { emscriptenModule: { instantiateWasm } })).then(resolve, reject);
+    });
   },
   code,
   entry,
@@ -29,7 +31,8 @@ const inSandbox = sandboxed({
 export const appWorkers = {
   ...workers,
   'host-check': {
-    fetch: (request, context) => (new URL(request.url).pathname === '/api/host-check/sandbox/' ? inSandbox : plain).fetch(request, context),
+    fetch: (request, context) =>
+      (/^\/api\/host-check\/sandbox\/?$/.test(new URL(request.url).pathname) ? inSandbox : plain).fetch(request, context),
   },
 };
 export { apps, contact, moved, oldAddresses, standard };
