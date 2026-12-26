@@ -70,6 +70,7 @@ import { colorsOf } from '../../Colors';
 import { motionOf } from '../screens/style/motionOf';
 import { mediaOf } from '../screens/files/files';
 import { snackbar } from '../../../lib/snackbar';
+import { siteSnackbar } from '../../siteSnackbar';
 import { setBuildState } from '../data/save/buildState';
 import { buildFailedSnackbar } from '../../buildFailed';
 import { forgetRecent } from './paletteRecent';
@@ -302,26 +303,14 @@ export function Editor() {
     if (next?.kind)
       remember({ text: next.text, type: next.kind, error: next.error, link: edit && { text: edit.text, href: `#${edit.to}` } }, device);
     if (!toast) return;
-    snackbar(
-      next && {
-        text: next.text,
-        error: next.error,
-        links: [
-          ...(edit
-            ? [
-                {
-                  text: edit.text,
-                  href: `#${edit.to}`,
-                  onClick: (e: MouseEvent) => {
-                    e.preventDefault();
-                    leaveTo(`#${edit.to}`);
-                  },
-                },
-              ]
-            : []),
-        ],
-      },
-    );
+    if (!edit) return snackbar(next && { text: next.text, error: next.error });
+    const href = `#${edit.to}`;
+    siteSnackbar({ text: next.text, error: next.error, links: [{ text: edit.text, href }] })
+      .querySelector('.mo-snackbar__link')
+      ?.addEventListener('click', (e) => {
+        e.preventDefault();
+        leaveTo(href);
+      });
   }
 
   async function save(message: string, changes: Change[], change: string, onSite = true) {

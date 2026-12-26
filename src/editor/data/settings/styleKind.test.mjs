@@ -134,8 +134,8 @@ test('the T icons have the same weight and size as Bold and Italic', () => {
     assert.equal(barY, stemY, `${size}: the bar is the top of the stem`);
     assert.ok(stemHeight >= 112 && barWidth >= 80, `${size}: not a scaled-down glyph`);
   }
-  const source = readFileSync(new URL('../../../MarkdownEditor.tsx', import.meta.url), 'utf8');
-  assert.equal(source.match(/replace\('<svg', '<svg width="(\d+)" height="(\d+)"/g)?.[0], `replace('<svg', '<svg width="20" height="20"`);
+  assert.match(readFileSync(new URL('../../../MarkdownEditor.tsx', import.meta.url), 'utf8'), /<SvgFile file=\{svg\} \/>/);
+  assert.match(readFileSync(new URL('../../../icon.tsx', import.meta.url), 'utf8'), /function SvgFile\(\{ file, size = 20 \}/);
   assert.match(readFileSync(new URL('../../components/TextSizeIcons.tsx', import.meta.url), 'utf8'), /size = 20/);
 });
 
