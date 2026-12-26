@@ -275,6 +275,7 @@
     padding: 0.25rem 0.5rem;
     background: var(--mo-comp-slider-value-indicator-container-color);
     color: var(--mo-comp-slider-value-indicator-label-label-text-color);
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);

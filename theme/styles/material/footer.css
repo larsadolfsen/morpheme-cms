@@ -16,6 +16,7 @@
     margin-block: 0;
   }
   .mo-footer__name {
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);
@@ -25,6 +26,7 @@
     margin-top: 0.5rem;
     max-width: 38ch;
     color: var(--mo-sys-color-on-surface-variant);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -32,6 +34,7 @@
   }
   .mo-footer__heading {
     color: var(--mo-sys-color-on-surface-variant);
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
@@ -39,6 +42,7 @@
   }
   .mo-footer__bottom {
     color: var(--mo-sys-color-on-surface-variant);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);

@@ -413,6 +413,7 @@
     }
   }
   .mo-editor-screen-status-line {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-sys-color-on-surface-variant);

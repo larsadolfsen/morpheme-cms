@@ -184,6 +184,7 @@
       gap: 3rem;
     }
     .mo-blog-featured__title {
+      font-family: var(--mo-sys-typescale-headline-large-font);
       font-size: var(--mo-sys-typescale-headline-large-size);
       line-height: var(--mo-sys-typescale-headline-large-line-height);
       font-weight: var(--mo-sys-typescale-headline-large-weight);

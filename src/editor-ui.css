@@ -72,6 +72,7 @@
   .mo-editor-field-count {
     margin-block-start: var(--mo-ref-space-50);
     text-align: right;
+    font-family: var(--mo-sys-typescale-body-small-font);
     font-size: var(--mo-sys-typescale-body-small-size);
     line-height: var(--mo-sys-typescale-body-small-line-height);
   }
@@ -138,7 +139,7 @@
   .mo-editor-swatch-edge {
     border: 1px solid rgb(128 128 128 / 0.45);
   }
-  .mo-editor-hex-input {
+  .mo-editor-hex-input .mo-text-field__input {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   }
   .mo-editor-drag-field {
@@ -187,6 +188,7 @@
   }
   .mo-editor-swatches-title {
     margin-block-end: var(--mo-ref-space-100);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
@@ -262,6 +264,7 @@
   .mo-editor-color-tile-name {
     display: block;
     overflow-wrap: break-word;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
@@ -291,6 +294,7 @@
     font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
   }
   .mo-editor-colors-preview-text {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
   }
@@ -309,6 +313,7 @@
   }
   .mo-editor-colors-preview-box {
     background-color: var(--mo-sys-color-surface-container-high);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
@@ -317,6 +322,7 @@
   .mo-editor-colors-preview-pair {
     --mo-comp-grid-columns: 2;
     --mo-comp-grid-gap: var(--mo-ref-space-100);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
@@ -461,6 +467,7 @@
     padding-inline: var(--mo-ref-space-150);
     padding-block-start: var(--mo-ref-space-200);
     padding-block-end: var(--mo-ref-space-50);
+    font-family: var(--mo-sys-typescale-title-small-font);
     font-size: var(--mo-sys-typescale-title-small-size);
     line-height: var(--mo-sys-typescale-title-small-line-height);
     font-weight: var(--mo-sys-typescale-title-small-weight);
@@ -769,6 +776,7 @@
      glyph stays over the items' icons (the target reaches out past the item's padding). */
   .mo-editor-main-drawer-back-row .mo-navigation-drawer__back {
     color: var(--mo-comp-app-bar-title-color, var(--mo-comp-block-text));
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     font-weight: var(--mo-sys-typescale-title-large-weight);
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);
@@ -837,6 +845,7 @@
     background-color: var(--mo-sys-color-surface-container-lowest);
   }
   .mo-editor-token-font {
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
   }

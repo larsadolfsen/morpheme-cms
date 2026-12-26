@@ -159,12 +159,14 @@
     background: linear-gradient(to top, var(--mo-comp-theme-scrim-colour), transparent);
   }
   .mo-block-carousel__item-title {
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
   }
   .mo-block-carousel__item-subhead,
   .mo-block-carousel__item-text {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
   }
@@ -328,6 +330,7 @@
     gap: 0.5rem;
   }
   .mo-block-carousel__heading {
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     font-weight: var(--mo-sys-typescale-title-large-weight);

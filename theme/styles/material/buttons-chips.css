@@ -53,6 +53,7 @@
     margin-inline: -0.75rem;
     border-radius: var(--mo-sys-shape-corner-full);
     padding: 0 0.75rem;
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);

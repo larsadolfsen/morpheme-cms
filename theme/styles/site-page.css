@@ -40,6 +40,7 @@
   /* A page's and a post's title (PageHeader.astro, PageLayout.astro, PostLayout.astro, Home.astro): display small on a phone,
      display medium from md. */
   .mo-page-title {
+    font-family: var(--mo-sys-typescale-display-small-font);
     font-size: var(--mo-sys-typescale-display-small-size);
     line-height: var(--mo-sys-typescale-display-small-line-height);
     font-weight: var(--mo-sys-typescale-display-small-weight);
@@ -47,6 +48,7 @@
   }
   @media (width >= 37.5rem) {
     .mo-page-title {
+      font-family: var(--mo-sys-typescale-display-medium-font);
       font-size: var(--mo-sys-typescale-display-medium-size);
       line-height: var(--mo-sys-typescale-display-medium-line-height);
       font-weight: var(--mo-sys-typescale-display-medium-weight);
@@ -144,18 +146,21 @@
       padding-block-start: 3.5rem;
     }
     .mo-page-header__intro {
+      font-family: var(--mo-sys-typescale-title-large-font);
       font-size: var(--mo-sys-typescale-title-large-size);
       line-height: var(--mo-sys-typescale-title-large-line-height);
       font-weight: var(--mo-sys-typescale-title-large-weight);
       letter-spacing: var(--mo-sys-typescale-title-large-tracking);
     }
     .mo-page-section__title {
+      font-family: var(--mo-sys-typescale-display-small-font);
       font-size: var(--mo-sys-typescale-display-small-size);
       line-height: var(--mo-sys-typescale-display-small-line-height);
       font-weight: var(--mo-sys-typescale-display-small-weight);
       letter-spacing: var(--mo-sys-typescale-display-small-tracking);
     }
     .mo-section-heading {
+      font-family: var(--mo-sys-typescale-display-medium-font);
       font-size: var(--mo-sys-typescale-display-medium-size);
       line-height: var(--mo-sys-typescale-display-medium-line-height);
       font-weight: var(--mo-sys-typescale-display-medium-weight);

@@ -375,6 +375,7 @@
   }
   .mo-block-cards__card-title {
     margin-top: var(--mo-comp-card-media-gap, 1rem);
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     font-weight: var(--mo-sys-typescale-title-large-weight);
@@ -403,6 +404,7 @@
 
   .mo-block-cards__card-subhead {
     margin-top: var(--mo-comp-card-subhead-gap, 0.25rem);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-comp-block-muted);

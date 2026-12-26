@@ -21,6 +21,7 @@
   }
   .mo-block-panel__title {
     margin: 0;
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     font-weight: var(--mo-sys-typescale-title-large-weight);
@@ -118,6 +119,7 @@
   }
   .mo-block-media__title {
     margin: 0;
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);
@@ -126,6 +128,7 @@
   .mo-block-media__text {
     margin: 1rem 0 0;
     font-style: normal;
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -165,6 +168,7 @@
   }
   .mo-block-copy-value {
     white-space: nowrap;
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);
@@ -219,6 +223,7 @@
     color: var(--mo-comp-block-on-accent);
   }
   .mo-block-timeline__when {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -230,6 +235,7 @@
     opacity: 0.9;
   }
   .mo-block-timeline__value {
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     font-weight: var(--mo-sys-typescale-title-large-weight);
@@ -257,6 +263,7 @@
     }
     .mo-block-timeline__value {
       margin-top: 1.5rem;
+      font-family: var(--mo-sys-typescale-headline-small-font);
       font-size: var(--mo-sys-typescale-headline-small-size);
       line-height: var(--mo-sys-typescale-headline-small-line-height);
       font-weight: var(--mo-sys-typescale-headline-small-weight);

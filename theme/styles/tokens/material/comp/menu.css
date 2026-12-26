@@ -28,6 +28,7 @@
   --mo-comp-menus-menu-item-first-child-shape: var(--mo-sys-shape-corner-medium);
   --mo-comp-menus-menu-item-last-child-shape: var(--mo-sys-shape-corner-medium);
   --mo-comp-menus-menu-item-selected-shape: var(--mo-sys-shape-corner-medium);
+  --mo-comp-menus-menu-item-label-text-font: var(--mo-sys-typescale-label-large-font);
   --mo-comp-menus-menu-item-label-text-size: var(--mo-sys-typescale-label-large-size);
   --mo-comp-menus-menu-item-label-text-tracking: var(--mo-sys-typescale-label-large-tracking);
   --mo-comp-menus-menu-item-label-text-weight: var(--mo-sys-typescale-label-large-weight);

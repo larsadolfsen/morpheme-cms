@@ -41,6 +41,7 @@
     min-width: var(--mo-comp-badge-large-size, 1rem);
     height: var(--mo-comp-badge-large-size, 1rem);
     padding: 0 var(--mo-comp-badge-padding, 0.25rem);
+    font-family: var(--mo-comp-badge-large-label-text-font, var(--mo-sys-typescale-label-small-font));
     font-size: var(--mo-comp-badge-large-label-text-size, var(--mo-sys-typescale-label-small-size));
     letter-spacing: var(--mo-comp-badge-large-label-text-tracking, var(--mo-sys-typescale-label-small-tracking));
     font-weight: var(--mo-comp-badge-large-label-text-weight, var(--mo-sys-typescale-label-small-weight));

@@ -52,6 +52,7 @@
     border-radius: var(--mo-comp-menus-menu-item-shape, calc(var(--mo-comp-block-radius-small) - 0.25rem));
     padding: var(--mo-comp-menu-item-padding, 0.5rem 0.75rem);
     color: var(--mo-comp-menu-list-item-label-text-color, color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent));
+    font-family: var(--mo-comp-menus-menu-item-label-text-font, var(--mo-sys-typescale-body-medium-font));
     font-size: var(--mo-comp-menus-menu-item-label-text-size, var(--mo-sys-typescale-body-medium-size));
     /* M3 Menus, Specs: the item's label is label large, 14/20; its line height goes with its size (the page's 24 would be inherited otherwise). */
     line-height: var(--mo-comp-menus-menu-item-label-text-line-height, var(--mo-sys-typescale-label-large-line-height));
@@ -109,6 +110,7 @@
     border: 0;
     background: transparent;
     font: inherit;
+    font-family: var(--mo-comp-menus-menu-item-label-text-font, var(--mo-sys-typescale-body-medium-font));
     font-size: var(--mo-comp-menus-menu-item-label-text-size, var(--mo-sys-typescale-body-medium-size));
     /* M3 Menus, Specs: the item's label is label large, 14/20; its line height goes with its size (the page's 24 would be inherited otherwise). */
     line-height: var(--mo-comp-menus-menu-item-label-text-line-height, var(--mo-sys-typescale-label-large-line-height));
@@ -156,6 +158,7 @@
   }
   .mo-menu__item-supporting {
     color: var(--mo-comp-menu-item-supporting-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-body-small-font);
     font-size: var(--mo-sys-typescale-body-small-size);
     line-height: var(--mo-sys-typescale-body-small-line-height);
     font-weight: var(--mo-sys-typescale-body-small-weight);
@@ -164,6 +167,7 @@
   .mo-menu__item-trailing-supporting {
     flex-shrink: 0;
     color: var(--mo-comp-menu-item-supporting-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-body-small-font);
     font-size: var(--mo-sys-typescale-body-small-size);
     line-height: var(--mo-sys-typescale-body-small-line-height);
     font-weight: var(--mo-sys-typescale-body-small-weight);
@@ -183,6 +187,7 @@
     display: block;
     padding: 0.5rem 0.75rem 0.25rem;
     color: var(--mo-comp-menu-group-label-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -430,6 +435,7 @@
       border-radius: var(--mo-comp-menus-menu-item-shape, calc(var(--mo-comp-block-radius-small) - 0.25rem));
       padding: var(--mo-comp-menu-item-padding, 0.5rem 0.75rem);
       color: var(--mo-comp-menu-list-item-label-text-color, color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent));
+      font-family: var(--mo-comp-menus-menu-item-label-text-font, var(--mo-sys-typescale-body-medium-font));
       font-size: var(--mo-comp-menus-menu-item-label-text-size, var(--mo-sys-typescale-body-medium-size));
       font-weight: var(--mo-comp-menus-menu-item-label-text-weight, inherit);
       letter-spacing: var(--mo-comp-menus-menu-item-label-text-tracking, var(--mo-sys-typescale-body-medium-tracking));

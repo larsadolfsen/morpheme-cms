@@ -119,6 +119,7 @@
   }
   :where(.mo-is-bottom) .mo-sheet__headline {
     margin: 0;
+    font-family: var(--mo-sys-typescale-headline-small-font);
     font-size: var(--mo-sys-typescale-headline-small-size);
     line-height: var(--mo-sys-typescale-headline-small-line-height);
     font-weight: var(--mo-sys-typescale-headline-small-weight);
@@ -126,6 +127,7 @@
   }
   .mo-sheet__supporting-text,
   .mo-sheet__peek {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -189,6 +191,7 @@
     margin: 0;
     padding: 0.75rem var(--mo-sys-grid-margin, 1rem);
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -388,6 +391,7 @@
         calc(var(--mo-comp-side-sheet-padding, 1.5rem) - var(--mo-comp-sheet-side-icon-inset));
     }
     :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] .mo-sheet__headline {
+      font-family: var(--mo-comp-sheet-side-docked-headline-font, var(--mo-sys-typescale-title-large-font));
       font-size: var(--mo-comp-sheet-side-docked-headline-size, var(--mo-sys-typescale-title-large-size));
       font-weight: var(--mo-comp-sheet-side-docked-headline-weight, var(--mo-sys-typescale-title-large-weight));
       line-height: var(--mo-comp-sheet-side-docked-headline-line-height, var(--mo-sys-typescale-title-large-line-height));

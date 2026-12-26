@@ -55,6 +55,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    font-family: var(--mo-comp-search-bar-input-text-font, var(--mo-sys-typescale-body-large-font));
     font-size: var(--mo-comp-search-bar-input-text-size, var(--mo-sys-typescale-body-large-size));
     line-height: var(--mo-comp-search-bar-input-text-line-height, var(--mo-sys-typescale-body-large-line-height));
     font-weight: var(--mo-comp-search-bar-input-text-weight, var(--mo-sys-typescale-body-large-weight));
@@ -253,6 +254,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    font-family: var(--mo-comp-search-view-header-input-text-font, var(--mo-sys-typescale-body-large-font));
     font-size: var(--mo-comp-search-view-header-input-text-size, var(--mo-sys-typescale-body-large-size));
     line-height: var(--mo-comp-search-view-header-input-text-line-height, var(--mo-sys-typescale-body-large-line-height));
     font-weight: var(--mo-comp-search-view-header-input-text-weight, var(--mo-sys-typescale-body-large-weight));
@@ -330,6 +332,7 @@
     /* In line with the list items' text and icons (M3 lists, specs: "Leading element left padding 16dp"). */
     padding: 0.5rem 1rem 0.25rem;
     color: var(--mo-comp-search-view-group-label-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
