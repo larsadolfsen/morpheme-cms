@@ -28,6 +28,12 @@ function entryOf(file: RepoFile): Partial<CookieEntry> {
 
 const factsOf = (c: AppCookie) => ({ purpose: c.purpose, duration: c.duration || undefined, category: categoryOf(c) });
 
+const rewritten = ({ file, entry }: { file: RepoFile; entry: Partial<CookieEntry> }, change: Partial<CookieEntry>): Change => ({
+  path: file.path,
+  content: `${JSON.stringify({ ...entry, ...change }, null, 2)}\n`,
+  oid: file.oid,
+});
+
 export function cookieChanges(app: string, cookies: AppCookie[] | null, files: RepoFile[]): Change[] {
   const list = files.filter((f) => inCookieList(f.path)).map((file) => ({ file, entry: entryOf(file) }));
   const wanted = (cookies ?? []).filter((c) => c.name?.trim());
@@ -38,16 +44,8 @@ export function cookieChanges(app: string, cookies: AppCookie[] | null, files: R
   const { removed, moved, updated, added } = cookieListPlan(app, wanted, list, others);
   const changes: Change[] = [
     ...removed.map(({ file }) => ({ path: file.path, content: null, oid: file.oid })),
-    ...moved.map(({ item: { file, entry }, app: next }) => ({
-      path: file.path,
-      content: `${JSON.stringify({ ...entry, app: next }, null, 2)}\n`,
-      oid: file.oid,
-    })),
-    ...updated.map(({ item: { file, entry }, cookie }) => ({
-      path: file.path,
-      content: `${JSON.stringify({ ...entry, ...factsOf(cookie) }, null, 2)}\n`,
-      oid: file.oid,
-    })),
+    ...moved.map(({ item, app: next }) => rewritten(item, { app: next })),
+    ...updated.map(({ item, cookie }) => rewritten(item, factsOf(cookie))),
   ];
   const taken = new Set(list.map(({ file }) => file.path));
   for (const c of added) {
