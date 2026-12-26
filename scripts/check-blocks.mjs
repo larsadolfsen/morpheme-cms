@@ -194,7 +194,7 @@ function importsIn(root, files, blocks) {
       if (other && other !== own) found.push(`${file}: imports ${spec}`);
     }
     for (const [, list] of matches(text, /import\.meta\.glob(?:<[^(]*>)?\(\s*(\[[^\]]*\]|['"`][^'"`]*['"`])/g))
-      for (const [, spec] of matches(list, /['"`]([^'"`!][^'"`]*)['"`]/g)) {
+      for (const [, spec] of matches(list, /['"`]([^'"`]*)['"`]/g)) {
         const [, app, block] =
           /^(?:demo\/)?(?:src\/apps\/([^/]+)\/blocks|theme\/blocks|src\/standard)\/([^/]+)\//.exec(resolve(spec, file)) ?? [];
         if (block && (app ? `${app}/${block}` : block) !== own) found.push(`${file}: imports ${spec}`);

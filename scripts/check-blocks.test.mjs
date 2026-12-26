@@ -74,7 +74,7 @@ test("a site's own check refuses a block with a script, a control, a rule inside
   app('paths', 9, {
     'styles.css': '.stock .mo-list { width: 100%; > li { color: var(--mo-sys-color-primary); } }',
     'blocks/agenda/View.tsx':
-      "import Agenda from '/src/apps/events/blocks/agenda/View';\nimport Cards from '@saturn/blocks/cards/View';\nexport const all = import.meta.glob('../*/View.tsx');\nexport default () => <Agenda><Cards /></Agenda>;",
+      "import Agenda from '/src/apps/events/blocks/agenda/View';\nimport Cards from '@saturn/blocks/cards/View';\nexport const all = import.meta.glob(['!./View.tsx', '../*/View.tsx']);\nexport default () => <Agenda><Cards /></Agenda>;",
   });
   app('shop', 9, {
     'styles.css': '.stock .mo-list__item-content { color: var(--mo-sys-color-primary); }',
