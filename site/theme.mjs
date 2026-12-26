@@ -179,7 +179,7 @@ const drawnName = (name, theme) => replacedName(name, manifestOf(theme).iconRepl
 
 function iconFile(name, theme) {
   const dir = iconFolders(theme).find((d) => has(`${d}${name}.svg`));
-  return dir ? readFileSync(new URL(`${dir}${name}.svg`, root), 'utf8') : null;
+  return dir && readFileSync(new URL(`${dir}${name}.svg`, root), 'utf8');
 }
 
 export function themeIcon(name, theme = activeTheme()) {
@@ -267,7 +267,7 @@ export function themeIconsModule(icons, replacements = {}) {
 function iconModule(name) {
   const drawn = drawnName(name, activeTheme());
   const file = iconFile(drawn, activeTheme());
-  return svgParts(file ?? undefined)
+  return svgParts(file)
     ? `export default ${JSON.stringify(svgHtml(file, 48))};`
     : `export { default } from '@material-symbols/svg-400/outlined/${drawn}.svg?raw';`;
 }
