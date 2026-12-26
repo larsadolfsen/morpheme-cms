@@ -47,7 +47,7 @@ export function needsOf(
   const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
-    loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
+    loads: hosts(Object.keys(csp).filter((kind) => kind !== 'form')),
     sends: hosts(['form']),
     server: files.includes('worker.js'),
     build: files.includes('build.mjs'),

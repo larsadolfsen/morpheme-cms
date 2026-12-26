@@ -512,11 +512,11 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
         continue;
       }
       if (changedFiles(app.id, record, current).length) continue;
-      const wanted = { files: await env.store.files(next), record: recordOf(next) };
-      if (newAskRows(app.id, current, wanted.files)) {
+      if (newAskRows(app.id, current, await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') }))) {
         waits(next, t.apps.asksFound(next.label, next.version));
         continue;
       }
+      const wanted = { files: await env.store.files(next), record: recordOf(next) };
       const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesIn(wanted.files), files)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
       await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
