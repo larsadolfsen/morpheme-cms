@@ -16,7 +16,7 @@ import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
-import { FOOTER, isJsonIn } from '../lib/storage/pagePaths.mjs';
+import { FOOTER, isJsonIn, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
@@ -271,6 +271,11 @@ function failure(e) {
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
 }
 
+const movesFile = ({ path, content, from }, changes) =>
+  typeof content === 'string' &&
+  [PAGES, POSTS].some((folder) => path.startsWith(folder) && String(from).startsWith(folder)) &&
+  changes.some((each) => each.path === from && each.content === null && isOid(each.oid));
+
 async function save({ changes, message }, pages, router, globals, cookies) {
   const valid =
     Array.isArray(changes) &&
@@ -281,7 +286,7 @@ async function save({ changes, message }, pages, router, globals, cookies) {
         (c.content === null || typeof c.content === 'string') &&
         (c.oid === null || isOid(c.oid)) &&
         (c.restore === undefined || typeof c.restore === 'string') &&
-        (c.from === undefined || changes.some((each) => each !== c && each.path === c.from && each.content === null && isOid(each.oid))),
+        (c.from === undefined || movesFile(c, changes)),
     );
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};

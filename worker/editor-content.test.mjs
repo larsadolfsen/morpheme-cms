@@ -478,8 +478,11 @@ describe('/api/content', () => {
     const id = (await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value['@id'];
     const path = 'src/content/pages/about-us.md';
     const create = { path, content: file.text, oid: null, from: file.path };
+    const removal = { path: file.path, content: null, oid: file.oid };
     assert.equal((await ask('save', { changes: [create] })).status, 400);
-    const answer = await ask('save', { changes: [create, { path: file.path, content: null, oid: file.oid }] });
+    for (const wrong of [{ path: 'src/content/blog/about-us.md' }, { path: 'src/drafts/pages/about-us.md' }, { content: null }])
+      assert.equal((await ask('save', { changes: [{ ...create, ...wrong }, removal] })).status, 400);
+    const answer = await ask('save', { changes: [create, removal] });
     assert.equal(answer.status, 200);
     assert.deepEqual((await answer.json()).git, []);
     assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/about-us/' })).value['@id'], id);
