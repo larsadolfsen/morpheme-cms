@@ -472,6 +472,23 @@ describe('/api/content', () => {
     assert.match(files[0].text, /Live/);
   });
 
+  test('a new address moves the document in the database instead of making a new one', async () => {
+    const { ask, gateway } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const id = (await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value['@id'];
+    const path = 'src/content/pages/about-us.md';
+    const create = { path, content: file.text, oid: null, from: file.path };
+    const removal = { path: file.path, content: null, oid: file.oid };
+    assert.equal((await ask('save', { changes: [create] })).status, 400);
+    for (const wrong of [{ path: 'src/content/blog/about-us.md' }, { path: 'src/drafts/pages/about-us.md' }, { content: null }])
+      assert.equal((await ask('save', { changes: [{ ...create, ...wrong }, removal] })).status, 400);
+    const answer = await ask('save', { changes: [create, removal] });
+    assert.equal(answer.status, 200);
+    assert.deepEqual((await answer.json()).git, []);
+    assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/about-us/' })).value['@id'], id);
+    assert.deepEqual((await (await ask('list', {})).json()).archived, []);
+  });
+
   test('the history lists the revisions, and the scheduled run publishes what is due', async () => {
     const { ask, gateway } = await site();
     const [file] = (await (await ask('list', {})).json()).files;

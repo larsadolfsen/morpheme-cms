@@ -765,7 +765,7 @@ function Form({
           ...used.map((u) => ({ path: u.path, content: u.bytes, oid: null })),
         ]
       : [
-          { path, content: next, oid: path === base.path ? live.oid || null : null },
+          { path, content: next, oid: path === base.path ? live.oid || null : null, from: removed[0] },
           ...removed.map((p) => ({ path: p, content: null, oid: live.oid })),
           ...(foldWaiting && waiting ? [{ path: waiting.path, content: null, oid: waiting.oid }] : []),
           ...others.map((f) => ({ path: f.path, content: f.text, oid: f.oid })),
