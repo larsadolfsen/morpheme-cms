@@ -219,8 +219,9 @@ export async function handleContent(
   if (!may) return json({ error: 'signed out' }, 401);
   if (!may.push) return json({ error: 'forbidden' }, 403);
   await setUpContent(env);
-  if (route === 'upload') return upload(request, gateway, files, writer);
-  const options = writer ? { writer } : undefined;
+  const by = writer ?? (may.login ? { kind: 'account', id: may.login } : undefined);
+  if (route === 'upload') return upload(request, gateway, files, by);
+  const options = by && { writer: by };
   if (!gateway) {
     try {
       if (route === 'save') return await save(await request.json().catch(() => ({})), null, router, {});
@@ -433,9 +434,9 @@ export const appTasks =
       ? openedOn(env).tasks[operation](app, ...args)
       : { ok: false, error: { code: 'failed', message: 'Tasks need the site to have a database.' } };
 
-/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start */
-export async function runTasks(env, owner, start) {
-  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start);
+/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] */
+export async function runTasks(env, owner, start, schedules) {
+  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules);
 }
 
 /** @param {Record<string, any>} env */

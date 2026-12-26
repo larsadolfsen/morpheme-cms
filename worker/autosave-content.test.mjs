@@ -10,11 +10,15 @@ import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
+import { d1 } from './fixtures/d1.mjs';
 
 describe('an autosave of a page in the database is flushed to the database, not to git', () => {
   let flushText;
+  let handleAutosave;
+  let sweepAutosaves;
+  let handleContent;
   before(async () => {
-    [{ flushText }] = await workerModules('autosave.js');
+    [{ flushText, handleAutosave, sweepAutosaves }, { handleContent }] = await workerModules('autosave.js', 'editor-content.js');
   });
 
   const site = async () => {
@@ -144,6 +148,42 @@ describe('an autosave of a page in the database is flushed to the database, not 
     );
     assert.deepEqual(flushed, { result: 'committed', path: draft });
     assert.deepEqual([commits[0].additions.map((file) => file.path), commits[0].deletions], [[draft], []]);
+  });
+
+  test('an autosave is saved in the name of the one who wrote it, whoever sends it on', async (t) => {
+    t.mock.method(globalThis, 'fetch', async (url, { headers }) =>
+      Response.json(
+        String(url).endsWith('/user') ? { login: headers.authorization.slice(7) } : { permissions: { pull: true, push: true } },
+      ),
+    );
+    const held = new Map();
+    const FILES = {
+      get: async (key) => (held.has(key) ? { arrayBuffer: async () => new TextEncoder().encode(held.get(key)).buffer } : null),
+      put: async (key, value) => void held.set(key, value),
+      delete: async (key) => void held.delete(key),
+      list: async () => ({ objects: [...held.keys()].map((key) => ({ key })), truncated: false }),
+    };
+    const env = { CONTENT: d1(), FILES, GITHUB_PUBLISH_TOKEN: 'site' };
+    const send = (handler, person, path, body, method = 'POST') =>
+      handler(
+        new Request(`https://site.test/api/${path}`, {
+          method,
+          body: JSON.stringify(body),
+          headers: { cookie: `editor_session=${person}` },
+        }),
+        env,
+        {},
+      );
+    const text = (words) => `---\ntitle: About\npath: /about/\n---\n\n${words}\n`;
+    await send(handleContent, 'cleo', 'content/save', { changes: [{ path: about, content: text('Hello'), oid: null }] });
+    const last = () => env.CONTENT.db.prepare('SELECT saved_by FROM revisions ORDER BY rowid DESC LIMIT 1').get().saved_by;
+    assert.equal(last(), 'cleo');
+    await send(handleAutosave, 'anna', 'autosave', { path: about, text: text('By Anna') }, 'PUT');
+    assert.equal((await send(handleAutosave, 'bob', 'autosave/flush', { path: about })).status, 200);
+    assert.equal(last(), 'anna');
+    await send(handleAutosave, 'bob', 'autosave', { path: about, text: text('By Bob') }, 'PUT');
+    assert.equal((await sweepAutosaves(env, Date.now() + 24 * 3_600_000, { waitUntil() {} })).flushed, 1);
+    assert.equal(last(), 'bob');
   });
 
   test('an autosave of a scheduled page stays where it is, so the schedule is kept', async () => {
