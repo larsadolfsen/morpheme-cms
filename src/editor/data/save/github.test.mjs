@@ -61,7 +61,7 @@ describe('the editor saves pages of the database through /api/content and everyt
     globalThis.fetch = async (url, init = {}) => {
       const asked = new URL(url, 'https://site.test');
       if (asked.pathname.startsWith('/api/content/'))
-        return handleContent(new Request(asked, init), {}, {}, { mayEdit: async () => ({ push: true }), gateway });
+        return handleContent(new Request(asked, init), {}, {}, { mayEdit: async () => ({ push: true }), gateway, uses: storage });
       const route = asked.pathname.slice('/api/github/'.length);
       const body = init.body ? JSON.parse(init.body) : {};
       const json = (value) => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
