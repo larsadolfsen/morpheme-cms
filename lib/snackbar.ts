@@ -1,11 +1,8 @@
-import arrow from 'virtual:icon/arrow_forward';
 import { announce } from './announce';
 
-export type SnackbarLink = { text: string; href: string; onClick?: (e: MouseEvent) => void };
 export type SnackbarMessage = {
   text: string;
   error?: boolean;
-  links?: SnackbarLink[];
   ms?: number;
   element?: HTMLElement;
 };
@@ -44,7 +41,7 @@ function leave(stack: HTMLDivElement, el: HTMLElement) {
   });
 }
 
-function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: SnackbarMessage) {
+function show(stack: HTMLDivElement, { text, error, ms, element }: SnackbarMessage) {
   const el = element ?? document.createElement('p');
   el.dataset.text = text;
   if (!element) {
@@ -56,15 +53,6 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
     live.removeAttribute('aria-live');
   }
   announce(text, { urgent: error });
-  for (const link of element ? [] : links) {
-    const a = document.createElement('a');
-    a.className = 'mo-snackbar__link';
-    a.href = link.href;
-    a.innerHTML = arrow.replace('<svg', '<svg width="14" height="14" fill="currentColor" aria-hidden="true"');
-    a.prepend(link.text);
-    if (link.onClick) a.addEventListener('click', link.onClick);
-    el.append(' ', a);
-  }
   stack.append(el);
 
   const remove = () => {

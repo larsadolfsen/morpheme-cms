@@ -8,12 +8,16 @@ import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { repository } from '../lib/storage/fixtures/repository.mjs';
+import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
 
+const png = new Uint8Array(
+  Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'),
+);
 const NEW = 'a'.repeat(40);
 const STALE = 'b'.repeat(40);
 const COMMIT = 'c'.repeat(40);
@@ -44,6 +48,74 @@ describe('/api/content', () => {
       );
     return { gateway, ask };
   };
+
+  describe('upload', () => {
+    const bucket = () => {
+      const kept = new Map();
+      return {
+        kept,
+        async put(key, bytes, { onlyIf }) {
+          if (onlyIf.get('if-none-match') === '*' && kept.has(key)) return null;
+          kept.set(key, bytes);
+          return { key };
+        },
+        delete: async (key) => void kept.delete(key),
+      };
+    };
+    const upload = async ({ body = png, may = { push: true }, files, gateway }) =>
+      handleContent(
+        new Request('https://site.test/api/content/upload?name=Harbor%20at%20Dawn.png', { method: 'POST', body }),
+        {},
+        {},
+        { mayEdit: async () => may, gateway, files, writer },
+      );
+
+    test('a file is kept in the file storage as it is, and the answer is its media record', async () => {
+      const { gateway } = await site();
+      const held = bucket();
+      const answer = await upload({ gateway, files: mediaBucket(held) });
+      assert.equal(answer.status, 200);
+      const { file } = await answer.json();
+      assert.match(file.contentUrl, /^\/media\/\d{4}\/\d\d\/harbor-at-dawn-.+\.png$/);
+      assert.deepEqual([file['@type'], file.width, file.height], ['ImageObject', 1, 1]);
+      assert.deepEqual([...held.kept], [[file.contentUrl.slice('/media/'.length), png]]);
+      assert.equal((await gateway.get(writer, { id: file['@id'] })).value.contentUrl, file.contentUrl);
+      assert.equal((await gateway.get({ kind: 'visitor' }, { id: file['@id'] })).value, null);
+    });
+
+    test('a person who may not edit, a wrong type, a file over 10 MB and a site without file storage keep nothing', async () => {
+      const { gateway } = await site();
+      const held = bucket();
+      const files = mediaBucket(held);
+      assert.equal((await upload({ gateway, files, may: null })).status, 401);
+      assert.equal((await upload({ gateway, files, may: { push: false } })).status, 403);
+      for (const [body, says] of [
+        ['<script>alert(1)</script>', /this type/],
+        [new Uint8Array(10 * 1024 * 1024 + 1), /10 MB/],
+      ]) {
+        const answer = await upload({ gateway, files, body });
+        assert.equal(answer.status, 422);
+        assert.match((await answer.json()).error, says);
+      }
+      const without = await upload({ gateway, files: null });
+      assert.equal(without.status, 422);
+      assert.match((await without.json()).error, /no file storage/);
+      const noDatabase = await upload({ gateway: null, files });
+      assert.equal(noDatabase.status, 422);
+      assert.match((await noDatabase.json()).error, /needs a database/);
+      assert.equal(held.kept.size, 0);
+    });
+
+    test('a new file never takes the place of one that is there', async () => {
+      const held = bucket();
+      const files = mediaBucket(held);
+      await files.put('2026/12/a.png', png);
+      await assert.rejects(files.put('2026/12/a.png', new Uint8Array(1)), /already/);
+      assert.equal(held.kept.get('2026/12/a.png'), png);
+      await files.delete('2026/12/a.png');
+      assert.equal(held.kept.size, 0);
+    });
+  });
 
   test('a saved menu waits until it is published, keeps only its own fields, refuses a script address, and stays while a block shows it', async () => {
     const { gateway, ask } = await site();

@@ -42,3 +42,8 @@ test('every icon of the text toolbar is drawn by its name', () => {
   }
   assert.doesNotMatch(editor, new RegExp(['from .luc', 'ide-react.|from .@mui/|@phosphor-icons'].join('')));
 });
+
+test('every icon is drawn by the icon component, which cleans it, never by editing the text of an SVG file', () => {
+  for (const file of ['./MarkdownEditor.tsx', './blockHandleIcon.ts', './blockRow.ts', '../lib/snackbar.ts'])
+    assert.doesNotMatch(read(file), /replace\('<svg'|__html/, file);
+});
