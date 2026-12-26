@@ -109,7 +109,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const repo = fakeRepo();
   repo.written.set(
     'src/content/pages/old-scheduled.md',
-    '---\ntitle: "Old scheduled"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"\n---\n\nText\n',
+    '---\ntitle: "Old scheduled"\nstatus: scheduled\npublishAt: "2099-01-01T08:00:00.000Z"\n---\n\nText\n',
   );
   for (const [name, front] of [
     ['hidden-now', 'unlisted: true'],

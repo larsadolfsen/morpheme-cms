@@ -6,6 +6,7 @@ import { after, before, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { workerModules } from '../../../../scripts/worker-modules.mjs';
+import { gatewaySchedule } from '../../../../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../../../../lib/gateway/storage.mjs';
 import { sqliteConnection } from '../../../../lib/storage/connection.mjs';
 import { openStorage } from '../../../../lib/storage/storage.mjs';
@@ -51,7 +52,7 @@ describe('the editor saves pages of the database through /api/content and everyt
 
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
-    gateway = gatewayStorage(storage);
+    gateway = { ...gatewayStorage(storage), schedule: gatewaySchedule(storage) };
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-client-'));
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
