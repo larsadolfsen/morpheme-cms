@@ -145,7 +145,8 @@ async function flushToDatabase(pages, path, id, text) {
   if (live.text === text) return { result: 'same', path };
   if (!live.published) return { result: 'moved', path };
   const [waiting] = await pages.get([draftPath(path)]);
-  return waiting?.text === text ? { result: 'same', path } : save(draftPath(path), text, waiting?.oid ?? null);
+  const [draft] = saveDraft({ path, text: live.text, drafts: waiting ? { [WAITING]: waiting.text } : {} }, text);
+  return waiting?.text === draft.text ? { result: 'same', path } : save(draft.path, draft.text, waiting?.oid ?? null);
 }
 
 export async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}, pages = contentPages(env)) {

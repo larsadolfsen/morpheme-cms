@@ -20,7 +20,7 @@ Every read says who's asking: a visitor, a signed-in account, or an app. The gat
 
 ### Operations
 
-The storage and media contracts have twelve operations between them: eleven of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media contracts have fourteen operations between them: thirteen of `gateway.storage` and `upload` of `gateway.media`. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -33,6 +33,8 @@ The storage and media contracts have twelve operations between them: eleven of `
 | `delete` | An archived document's `@id` | Done. The document, its blocks, its revisions, and its marked uses are gone for good, and for media, the file too. A person calls it, or the CMS after `archiveKeptDays` |
 | `urls` | Nothing, from a visitor or an account | The address of every page and post, drafts and archived ones included, with its old addresses, and no content. A page or post from a file at one of these addresses isn't shown |
 | `history` | An `@id` | Its revisions, newest first |
+| `scheduled` | Nothing, from an account | Every scheduled change of the site, the next one first, each a revision with its `publishAt` |
+| `cancel` | An `@id`, and the `revision` of a scheduled change | Done. The revision stays in the history and is never published. To move a scheduled change, save it with the new `publishAt` and cancel the old one |
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 | `publishDue` | Nothing, from an account | The `@id` of every row it published: each scheduled change whose time has come, with its blocks and new media. The site's scheduled task calls it |
