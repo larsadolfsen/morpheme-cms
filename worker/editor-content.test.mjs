@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
+import sharp from 'sharp';
 import { workerModules } from '../scripts/worker-modules.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
@@ -62,13 +63,17 @@ describe('/api/content', () => {
         delete: async (key) => void kept.delete(key),
       };
     };
-    const upload = async ({ body = png, may = { push: true }, files, gateway }) =>
-      handleContent(
-        new Request('https://site.test/api/content/upload?name=Harbor%20at%20Dawn.png', { method: 'POST', body }),
+    const upload = async ({ body = png, sizes = [], may = { push: true }, files, gateway }) => {
+      const form = new FormData();
+      form.append('file', new Blob([body]), 'Harbor at Dawn.png');
+      for (const size of sizes) form.append('sizes', new Blob([size]));
+      return handleContent(
+        new Request('https://site.test/api/content/upload', { method: 'POST', body: form }),
         {},
         {},
         { mayEdit: async () => may, gateway, files, writer },
       );
+    };
 
     test('a file is kept in the file storage as it is, with the copy visitors get, and the answer is its media record', async () => {
       const { gateway } = await site();
@@ -83,6 +88,33 @@ describe('/api/content', () => {
       assert.deepEqual(held.kept.get(`originals/${path}`), png);
       assert.equal((await gateway.get(writer, { id: file['@id'] })).value.contentUrl, file.contentUrl);
       assert.equal((await gateway.get({ kind: 'visitor' }, { id: file['@id'] })).value, null);
+    });
+
+    test('the smaller sizes of a picture come in the same request', async () => {
+      const { gateway } = await site();
+      const held = bucket();
+      const webp = (width, height) =>
+        sharp({ create: { width, height, channels: 3, background: '#246' } })
+          .webp()
+          .toBuffer();
+      const answer = await upload({ gateway, files: mediaBucket(held), body: await webp(600, 400), sizes: [await webp(480, 320)] });
+      const { file } = await answer.json();
+      assert.equal(file.encoding[0].width, 480);
+      assert.ok(held.kept.has(file.encoding[0].contentUrl.slice('/media/'.length)));
+    });
+
+    test('a request without a file is refused', async () => {
+      const { gateway } = await site();
+      for (const body of [new FormData(), 'not a form']) {
+        const request = new Request('https://site.test/api/content/upload', { method: 'POST', body });
+        const answer = await handleContent(
+          request,
+          {},
+          {},
+          { mayEdit: async () => ({ push: true }), gateway, files: mediaBucket(bucket()), writer },
+        );
+        assert.equal(answer.status, 422);
+      }
     });
 
     test('a person who may not edit, a wrong type, a file over 10 MB and a site without file storage keep nothing', async () => {
