@@ -1,0 +1,6 @@
+{
+  "id": "delete-archived-app-data",
+  "kind": "line",
+  "mark": "feature",
+  "text": "Delete the saved keys, sign-ins and settings of an archived app on the app's page"
+}
