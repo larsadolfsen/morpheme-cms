@@ -317,13 +317,13 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 ### The app's server code
 
-- **Signature.** `worker.js` exports up to three functions. Neither gets `env`, `ctx`, or tools:
+- **Signature.** `worker.js` exports up to three functions. None gets `env`, `ctx`, or tools:
 
   ```ts
   export default {
     async fetch(request: Request, context: AppContext): Promise<Response> {},
     async scheduled(context: AppContext): Promise<void> {},
-    async task(task: Task, context: AppContext): Promise<void> {},
+    async task(task: { name: string; scheduledTime: string; data: unknown }, context: AppContext): Promise<void> {},
   }
 
   type AppContext = {
