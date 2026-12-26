@@ -227,6 +227,7 @@ const NAMED_BLOCKS = [
   ['carousel', 'region', 'Uncontained'],
   ['lists', 'list', 'List with links'],
   ['lists', 'list', 'Expandable list as a FAQ'],
+  ['menu', 'navigation', 'Long menu'],
   ['steps', 'list', 'Three steps to a page'],
   ['tables', 'region', 'Table with a header row'],
   ['tables', 'region', 'Cookie list'],
@@ -238,7 +239,7 @@ async function checkBlockNames() {
   for (const [slug, role, name] of NAMED_BLOCKS) {
     await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
     if (!(await page.locator('main').getByRole(role, { name, exact: true }).count()))
-      problems.push(`/blocks/${slug}/: no ${role} is named by the heading "${name}" right above it`);
+      problems.push(`/blocks/${slug}/: no ${role} is named "${name}"`);
   }
   await page.close();
 }

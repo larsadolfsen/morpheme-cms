@@ -7,7 +7,7 @@ import { Example } from '../../../PartsShown';
 
 const { parts } = t.common;
 
-const menu = [
+const items = [
   { name: parts.company, url: '#', icon: 'home' },
   {
     name: parts.appearance,
@@ -27,7 +27,7 @@ export function NavigationSidebarSample() {
     <div className="mo-editor-nav-demo-row" ref={root}>
       {['Leading', 'Trailing'].map((side, i) => (
         <Example key={side} label={t.parts.screens.example(i + 1)} flat>
-          <NavigationSidebar view={navigationSidebarViewOf({ side }, menu, undefined)!} />
+          <NavigationSidebar view={navigationSidebarViewOf({ side }, { items }, undefined)!} />
         </Example>
       ))}
     </div>

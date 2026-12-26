@@ -1645,7 +1645,10 @@ async function checkPageRowsList(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   const child = { name: 'Check child', url: '/privacy-policy/' };
-  const links = { main: 'menu', menus: { menu: [{ name: 'Check parent', url: '/contact/', hasPart: [child] }] } };
+  const links = {
+    main: 'menu',
+    menus: { menu: { name: 'Main menu', items: [{ name: 'Check parent', url: '/contact/', hasPart: [child] }] } },
+  };
   await page.route(`${site}/api/content/documents`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(links) }));
   await page.reload();
   for (const hash of ['#list/pages', '#list/blog']) {

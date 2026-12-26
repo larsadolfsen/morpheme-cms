@@ -260,7 +260,7 @@ export function Editor() {
   useEffect(() => {
     if (!user) return;
     menuList<MenuLinks>('links').then(
-      ({ main, menus }) => menus && setMenus({ menus, mainMenu: menus[main] ?? [] }),
+      ({ main, menus }) => menus && setMenus({ menus, mainMenu: menus[main]?.items ?? [] }),
       (e) => notify({ text: (e as Error).message, error: true }),
     );
   }, [user?.login, onGlobals]);

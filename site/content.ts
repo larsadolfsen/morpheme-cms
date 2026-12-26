@@ -14,7 +14,7 @@ import { headerFromFiles } from '@morphemecms/cms/lib/storage/headerDocuments.mj
 import { headerLayout, mainMenuId, navItems } from './header.mjs';
 import { cookieItem, cookieList } from './cookieList';
 import { COOKIE_LIST, cookieFields } from '@morphemecms/cms/lib/storage/cookieList.mjs';
-import type { CookieItem } from '@morphemecms/cms/src/standard/site';
+import type { CookieItem, SiteMenu } from '@morphemecms/cms/src/standard/site';
 import { idOf } from '@morphemecms/cms/lib/storage/githubProvider.mjs';
 import { lookupBy, referencesIn } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
@@ -108,12 +108,12 @@ export const headerFor = async (pageHeader?: string) => {
   return layout;
 };
 
-/** A published menu's items as they are drawn, from the database, else the data files; none when neither has it. */
-export const menuItems = (id: string) =>
-  once(`menu:${id}`, async () => {
+/** A published menu's name and its items as they are drawn, from the database, else the data files; no items when neither has it. */
+export const siteMenu = (id: string) =>
+  once(`menu:${id}`, async (): Promise<SiteMenu> => {
     readTags(id);
     const menu = (database && (await lookupBy(database, VISITOR)([id])).get(id)) || (await lookupBy(dataFiles, VISITOR)([id])).get(id);
-    if (!menu) return [];
+    if (!menu) return { items: [] };
     const wanted = [...referencesIn(menu.hasPart)];
     readTags(...wanted);
     const targets = new Map(
@@ -125,14 +125,14 @@ export const menuItems = (id: string) =>
     if (wanted.some((ref) => !targets.has(ref)))
       for (const post of await allPosts())
         targets.set(post.rowIds?.[0] ?? idOf(post.filePath!), { name: post.data.title, url: postPath(post) });
-    return navItems(menu.hasPart, targets);
+    return { name: menu.name, items: navItems(menu.hasPart, targets) };
   });
 
 /** The items of the menu the site's default header shows. */
 export const mainMenu = async () => {
   const { header, rows } = await heldHeader();
   const id = mainMenuId(header, rows);
-  return id ? menuItems(id) : [];
+  return id ? (await siteMenu(id)).items : [];
 };
 
 export async function movedTo(path: string): Promise<string | undefined> {

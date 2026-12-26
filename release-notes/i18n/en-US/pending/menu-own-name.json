@@ -1,0 +1,6 @@
+{
+  "id": "menu-own-name",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A menu you rename has its new name at the top of the sidebar and for screen readers, which said \"Main menu\" or \"Mobile menu\" before"
+}

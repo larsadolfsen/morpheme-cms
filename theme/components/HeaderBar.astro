@@ -4,7 +4,7 @@ import HeaderMenuButtons from '@theme/components/HeaderMenuButtons.astro';
 import { markdownHtml } from '@morphemecms/cms/lib/inline';
 import AppBar, { type AppBarKind } from '@theme/ui/AppBar';
 import { site } from '@morphemecms/cms/site/site';
-import { menuItems, type headerFor } from '@morphemecms/cms/site/content';
+import { siteMenu, type headerFor } from '@morphemecms/cms/site/content';
 import { siteT } from '@morphemecms/cms/src/i18n';
 
 const { bar, index } = Astro.props as { bar: Awaited<ReturnType<typeof headerFor>>[number]; index: number };
@@ -16,7 +16,7 @@ const kinds: Record<string, AppBarKind> = {
 };
 const kind = kinds[bar.componentType]!;
 const side = bar.menu?.side;
-const items = bar.menu ? await menuItems(bar.menu.source) : [];
+const { name: menuName = siteT.theme.mainMenu, items } = bar.menu ? await siteMenu(bar.menu.source) : { items: [] };
 const menuProps = {
   items,
   current,
@@ -26,7 +26,7 @@ const menuProps = {
   texts: {
     open: siteT.theme.openMenu,
     close: siteT.theme.closeMenu,
-    menu: siteT.theme.mainMenu,
+    menu: menuName,
     drawer: siteT.theme.mobileMenu,
     subpages: items.map((item) => siteT.theme.subpagesOf(item.name)),
   },

@@ -26,7 +26,9 @@ export type ListedPost = {
 
 export type SiteIdentity = { name: string; alternativeHeadline: string; logo: string };
 
-export type SiteMenus = Record<string, NavItem[]>;
+export type SiteMenu = { name?: string; items: NavItem[] };
+
+export type SiteMenus = Record<string, SiteMenu>;
 
 export type StandardSiteData = {
   identity: SiteIdentity;
@@ -71,7 +73,7 @@ export type SourceItem = {
 
 export type StandardSite = {
   identity: SiteIdentity;
-  menu(id: string): Promise<NavItem[]>;
+  menu(id: string): Promise<SiteMenu>;
   source(id: string): Promise<{ items: SourceItem[]; page?: string }>;
   texts: Record<string, Record<string, any>>;
   pageOpening(href: string, preview?: boolean): Promise<string | undefined>;

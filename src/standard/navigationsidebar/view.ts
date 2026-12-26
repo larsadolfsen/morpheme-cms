@@ -1,5 +1,6 @@
 import { inSection, navItems } from '../../../site/header.mjs';
 import type { NavItem } from '../../../site/header.mjs';
+import type { SiteMenu } from '../site';
 import type { ViewOf } from '../view';
 
 export type NavigationEntry = {
@@ -14,7 +15,7 @@ export type NavigationEntry = {
 };
 
 export type NavigationSidebarView = {
-  menu: string;
+  name?: string;
   side: 'leading' | 'trailing';
   entries: NavigationEntry[];
 };
@@ -39,19 +40,20 @@ const entriesOf = (items: NavItem[], path: string | undefined, parent = ''): Nav
 
 export const navigationSidebarViewOf = (
   props: Record<string, any>,
-  menu: NavItem[],
+  menu: SiteMenu,
   path: string | undefined,
 ): NavigationSidebarView | null => {
-  const items = props.items?.length
+  const own = !!props.items?.length;
+  const items = own
     ? navItems(
         (props.items as Record<string, any>[]).map(({ title, href, icon }) => ({ name: title, url: href, icon })),
         new Map(),
       )
-    : menu;
+    : menu.items;
   const entries = entriesOf(items, path);
   if (!entries.length) return null;
-  return { menu: menuOf(props), side: props.side === 'Trailing' ? 'trailing' : 'leading', entries };
+  return { name: own ? undefined : menu.name, side: props.side === 'Trailing' ? 'trailing' : 'leading', entries };
 };
 
 export const viewOf: ViewOf<NavigationSidebarView> = (props, data) =>
-  navigationSidebarViewOf(props, data.site.menus[menuOf(props)] ?? [], data.path);
+  navigationSidebarViewOf(props, data.site.menus[menuOf(props)] ?? { items: [] }, data.path);
