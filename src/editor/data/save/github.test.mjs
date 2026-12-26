@@ -12,6 +12,16 @@ import { openStorage } from '../../../../lib/storage/storage.mjs';
 import { importDocuments } from '../../../../lib/storage/transfer.mjs';
 
 const OID = (n) => String(n).repeat(40).slice(0, 40);
+const IN_GIT = 'src/content/pages/prices.md';
+const PAGE_FILE = `---
+id: pr1
+title: Prices
+---
+
+:::block{#b1}
+{ "@type": "ItemList", "componentType": "FilledCard", "itemListElement": [] }
+:::
+`;
 
 describe('the editor saves pages of the database through /api/content and everything else to git', () => {
   let github;
@@ -66,7 +76,13 @@ describe('the editor saves pages of the database through /api/content and everyt
       const json = (value) => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
       if (route === 'head') return json({ commit: 'c1', tree: OID(1) });
       if (route === 'files')
-        return json({ commit: 'c1', tree: OID(1), folders: (body.folders ?? []).map(() => []), paths: (body.paths ?? []).map(() => null) });
+        return json({
+          commit: 'c1',
+          tree: OID(1),
+          folders: (body.folders ?? []).map(() => []),
+          paths: (body.paths ?? []).map((path) => (path === IN_GIT ? { path, oid: OID(6) } : null)),
+        });
+      if (route === 'texts') return json({ texts: { [OID(6)]: PAGE_FILE } });
       if (route === 'commit') {
         if (gitFails) return new Response('{}', { status: 409 });
         gitCommits.push(body);
@@ -154,6 +170,12 @@ describe('the editor saves pages of the database through /api/content and everyt
     const [deleted] = await github.deletedFiles('src/data/cookie-list');
     assert.deepEqual([deleted.path, deleted.text], [path, file.text.replace('_ga', '_gid')]);
     assert.equal(gitCommits.length, before);
+  });
+
+  test('a page that is a file opens with its blocks as the editor draws them, and its ID', async () => {
+    const [file] = await github.loadFiles([IN_GIT]);
+    assert.equal(file.oid, OID(6));
+    assert.match(file.text, /^---\nid: pr1\ntitle: Prices\n---\n\n<div data-block="cards" data-props="[^"]+"><\/div>\n$/);
   });
 
   test('a page that is a file, and a new page the database cannot hold, are committed to git', async () => {
