@@ -90,10 +90,11 @@ export default function InlineTable({ items, props, active, col, focus, onChange
   return (
     <div ref={root} className="mo-editor-inline-list-host mo-editor-inline-table-host">
       <div
-        className="mo-data-table mo-editor-inline-table-box"
+        className={['mo-data-table', props.striped === true && 'mo-data-table--striped', 'mo-editor-inline-table-box']
+          .filter(Boolean)
+          .join(' ')}
         role="region"
         aria-label={t.blocks.table.label}
-        data-striped={props.striped === true || undefined}
       >
         <table>
           {header && <thead>{line(0)}</thead>}

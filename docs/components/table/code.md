@@ -10,7 +10,7 @@ Its names in the markup and the theme:
 | :--- | :--- |
 | Class | `mo-data-table` |
 | Element classes | `mo-data-table__header-cell`, `mo-data-table__row`, `mo-data-table__cell` |
-| Variant classes | None |
+| Variant classes | `mo-data-table--striped` |
 | Tokens | None of its own: `--mo-comp-divider-*`, `--mo-comp-list-list-item-*`, `--mo-comp-list-focus-indicator-color`, and `--mo-sys-shape-corner-extra-small` for its corners |
 
 ## Markup
@@ -45,6 +45,8 @@ The table is a native `table` in a `div` with an outline that scrolls sideways o
   </table>
 </div>
 ```
+
+For striped rows, add `mo-data-table--striped` beside `mo-data-table`. It gives every second row a background.
 
 A cell starts at the leading edge of its column. A modifier on each header cell and cell of a column changes that:
 

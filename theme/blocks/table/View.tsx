@@ -6,12 +6,11 @@ export default function Table({ view, headingId }: { view: TableView; headingId?
   const body = view.header ? rest : view.rows;
   return (
     <div
-      className={useInText('mo-data-table')}
+      className={useInText('mo-data-table', view.striped && 'mo-data-table--striped')}
       role="region"
       aria-labelledby={headingId}
       aria-label={view.label}
       tabIndex={0}
-      data-striped={view.striped || undefined}
     >
       <table>
         {view.header && (

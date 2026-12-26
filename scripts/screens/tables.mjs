@@ -110,7 +110,7 @@ async function checkInlineTable(width, height) {
   await saveOrClose(page, 'last').catch(() => {});
   await page.waitForTimeout(400);
   const striped = await rowBg();
-  if (!(await page.locator('.mo-editor-inline-table-box[data-striped]').count()))
+  if (!(await page.locator('.mo-editor-inline-table-box.mo-data-table--striped').count()))
     problems.push(`${label}: "Striped rows" on does not mark the table`);
   if (new Set(plain).size !== 1) problems.push(`${label}: rows have different backgrounds before "Striped rows" is on (${plain})`);
   if (striped.length < 2 || striped[0] === striped[1])
@@ -292,7 +292,7 @@ async function checkTableSectionColors(width, height) {
       const section = document.createElement('div');
       section.className = className;
       section.dataset.checkColor = color;
-      section.innerHTML = `<div class="mo-data-table" data-striped="true"><table><thead><tr><th class="mo-data-table__header-cell">A</th></tr></thead><tbody>${row}${row}</tbody></table></div>`;
+      section.innerHTML = `<div class="mo-data-table mo-data-table--striped"><table><thead><tr><th class="mo-data-table__header-cell">A</th></tr></thead><tbody>${row}${row}</tbody></table></div>`;
       document.querySelector('main').append(section);
     }
   }, sections);
