@@ -17,8 +17,8 @@ function site(api) {
 const plugin = () => appCss({ cms: [] });
 const run = (p, code, id) => p.transform.call({}, code, id);
 
-test('a CSS file of an app written to the scoped contract is scoped, with the names of the whole app', () => {
-  const dir = site(8);
+test('a CSS file of an app is scoped, with the names of the whole app', () => {
+  const dir = site();
   const out = run(plugin(), '.mo-b { padding: var(--mo-gap) }', `${dir}/blocks/x/b.css`);
   assert.match(out.code, /@layer mo-app/);
   assert.match(out.code, /\[data-mo-app="shop"\]/);
@@ -31,7 +31,7 @@ test('an app written to an older contract keeps its global CSS', () => {
 });
 
 test('files outside src/apps, and ?raw or ?url imports, are left alone', () => {
-  const dir = site(8);
+  const dir = site();
   assert.equal(run(plugin(), '.a {}', '/site/src/site/style.css'), null);
   assert.equal(run(plugin(), '.a {}', `${dir}/a.css?raw`), null);
   assert.equal(run(plugin(), '.a {}', `${dir}/a.js`), null);

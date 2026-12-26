@@ -11,12 +11,12 @@ const app = (id, files) => {
 };
 const manifest = (extra) =>
   JSON.stringify({
-    api: 9,
-    label: 'Map',
+    morpheme: '*',
+    name: 'Map',
     publisher: 'Example',
     license: 'MIT',
     icon: 'Palette',
-    hint: 'A map.',
+    description: 'A map.',
     version: '1.0.0',
     ...extra,
   });
@@ -29,7 +29,7 @@ app('map', {
   'load.mjs': "fetch('https://unseen.example.com/a.json');",
 });
 app('older', {
-  'app.json': manifest({ api: 8, csp: { img: ['https://older.example.com'] } }),
+  'app.json': manifest({ morpheme: '^0.1.0', csp: { img: ['https://older.example.com'] } }),
   'load.mjs': "fetch('https://older.example.com/a.png');",
 });
 app('broken', { 'app.json': '{' });
