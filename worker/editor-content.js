@@ -325,16 +325,16 @@ async function save({ changes, message }, pages, router, globals, cookies) {
       }
       try {
         if (change.content === null) await pages.remove({ path: change.path, oid: change.oid });
-        else
-          saved[change.path] = (
-            await pages.save({
-              path: change.path,
-              text: change.content,
-              oid: from ? from.oid : change.oid,
-              restore: change.restore,
-              from: from?.path,
-            })
-          ).oid;
+        else {
+          const file = await pages.save({
+            path: change.path,
+            text: change.content,
+            oid: from ? from.oid : change.oid,
+            restore: change.restore,
+            from: from?.path,
+          });
+          saved[file.path] = file.oid;
+        }
       } catch (e) {
         if (e instanceof PageFileError && e.code === 'git') files.push(change);
         else throw e;

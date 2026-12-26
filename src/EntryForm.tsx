@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { slugify, slugOf, type Field, type MarkdownCollection } from './schema';
+import { livePathOf } from '../lib/storage/pagePaths.mjs';
 import { config, frontLeads, headingLooks, sectionLooks, sharing, standardPages, standardPaths } from '@site/editor';
 import { apps, asWritten, placeOf, standardPageAt } from './editor/data/settings/site';
 import { ConflictError, type Change, type RepoFile } from './editor/data/save/github';
@@ -820,7 +821,8 @@ function Form({
         notify({ text: scheduling ? t.forms.versions.savedScheduled(timeText(at)) : t.forms.versions.savedWaiting });
         return true;
       }
-      const saved = { path, oid: oids[path], text: next };
+      const file = path in oids ? path : livePathOf({ '@type': post ? 'BlogPosting' : 'WebPage', url: address });
+      const saved = { path: file, oid: oids[file], text: next };
       setLive(saved);
       if (intent === 'publish') setFollowsH1(false);
       if (foldWaiting) setWaiting(null);
@@ -839,7 +841,7 @@ function Form({
             .filter((c) => typeof c.content === 'string')
             .map((c) => ({ path: c.path, oid: oids[c.path], text: String(c.content) })),
         ],
-        removed: [...removed, ...(foldWaiting && waiting ? [waiting.path] : [])],
+        removed: [...(base.path && file !== base.path ? [base.path] : []), ...(foldWaiting && waiting ? [waiting.path] : [])],
       });
       notify({ text: savedText(change), kind: 'saved' });
       if (version) onVersion(null);
