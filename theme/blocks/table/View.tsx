@@ -2,7 +2,7 @@ import type { TableView } from '@morphemecms/cms/src/standard/table/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import Card from '@theme/ui/Card';
 
-export default function Table({ view }: { view: TableView }) {
+export default function Table({ view, headingId }: { view: TableView; headingId?: string }) {
   const [first, ...rest] = view.rows;
   const body = view.header ? rest : view.rows;
   return (
@@ -10,6 +10,7 @@ export default function Table({ view }: { view: TableView }) {
       kind="outlined"
       className={useInText('mo-block-table', 'mo-block-table__grid')}
       role="region"
+      aria-labelledby={headingId}
       aria-label={view.label}
       tabIndex={0}
       data-striped={view.striped ? 'true' : undefined}

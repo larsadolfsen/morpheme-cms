@@ -5,7 +5,7 @@ import type { PostsView } from '@morphemecms/cms/src/standard/posts/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import { formatDate } from '@morphemecms/cms/site/format';
 
-export default function Posts({ view }: { view: PostsView }) {
+export default function Posts({ view, headingId }: { view: PostsView; headingId?: string }) {
   const posts = view.posts.map((p) => ({ ...p, dateText: formatDate(new Date(p.date)) }));
   return (
     <>
@@ -17,9 +17,9 @@ export default function Posts({ view }: { view: PostsView }) {
       >
         {view.note && <p className="mo-block-posts__note">{view.note}</p>}
         {view.design === 'featured' ? (
-          <BlogPosts posts={posts} />
+          <BlogPosts posts={posts} headingId={headingId} />
         ) : (
-          <PostList posts={posts} count={view.count} random={view.random} columns={1} />
+          <PostList posts={posts} count={view.count} random={view.random} columns={1} headingId={headingId} />
         )}
         {view.more && <p className="mo-block-posts__note mo-block-posts__more">{view.more}</p>}
         {view.all && <ArrowLink href={view.all.href} label={view.all.text} className="mo-block-posts__all" />}

@@ -9,7 +9,7 @@ import Button from '@theme/ui/Button';
 import List, { ListItem } from '@theme/ui/List';
 import Chip from '@theme/ui/Chip';
 
-export default function Expand({ view }: { view: ExpandView }) {
+export default function Expand({ view, headingId }: { view: ExpandView; headingId?: string }) {
   const inText = useInText() || undefined;
   const cut = cutAt(view.max, view.rows.length);
   return (
@@ -23,6 +23,7 @@ export default function Expand({ view }: { view: ExpandView }) {
             cut={cut}
             oneColumn={view.oneColumn}
             segmented={view.design === 'segmented'}
+            headingId={headingId}
           />
         </div>
       </MoreRows>
@@ -37,6 +38,7 @@ function Accordion({
   cut,
   oneColumn,
   segmented,
+  headingId,
 }: {
   rows: AccordionRow[];
   group?: string;
@@ -44,12 +46,14 @@ function Accordion({
   cut?: number;
   oneColumn?: boolean;
   segmented?: boolean;
+  headingId?: string;
 }) {
   const own = useId();
   return (
     <List
       expand
       className={segmented ? 'mo-block-accordion mo-is-segmented' : 'mo-block-accordion'}
+      aria-labelledby={headingId}
       data-columns={oneColumn ? 'one' : undefined}
     >
       {rows.map((row, i) => (

@@ -123,7 +123,7 @@ Data names come from [schema.org](https://schema.org), so a name is one an AI an
 
 - **Where schema.org has no name:** use its style, lowerCamelCase and plain words, like `componentType` and `columnSpan`. [Deviations from schema.org](../data/schema-org-differences.md#deviations-from-schemaorg) lists each one
 - **Never a component's name:** a type follows what the content is, never the component that shows it
-- **App ids:** the site's database gives each installed app a short id, like `a4k9`, and the build scopes an app's CSS with `[data-mo-app="a4k9"]` and its own tokens as `--mo-app-a4k9-gap`. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block)
+- **App names:** the build scopes an app's CSS with its folder name, like `[data-mo-app="events"]`, and names its own tokens the same way, like `--mo-app-events-gap`. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block)
 
 ## Terms
 

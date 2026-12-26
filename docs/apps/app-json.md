@@ -6,6 +6,7 @@ The smallest `app.json` has only the required fields:
 
 ```json
 {
+  "identifier": "app_7c1e4a9b2d5f8036",
   "name": "Events",
   "publisher": "Morpheme",
   "license": "MIT",
@@ -21,6 +22,7 @@ The smallest `app.json` has only the required fields:
 
 | Field | Value |
 | :--- | :--- |
+| `identifier` | The app's permanent ID: `app_` and 16 characters from `0` to `9` and `a` to `f`. Only an app you write has it, because an app from the Appstore has its ID as its folder name. See [The app's ID](overview.md#the-apps-id) |
 | `name` | The app's name |
 | `publisher` | Who made it |
 | `license` | An SPDX license, such as `MIT` |

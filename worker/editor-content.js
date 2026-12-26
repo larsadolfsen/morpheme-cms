@@ -296,8 +296,18 @@ async function save({ changes, message }, pages, router, globals, cookies) {
   const single = changes.filter((c) => !listed.includes(c));
   const moved = [];
   for (const { from } of single) if (from && pages && (await pages.has(from))) moved.push(from);
-  const ordered = [...single.filter((c) => c.content === null && !moved.includes(c.path)), ...single.filter((c) => c.content !== null)];
+  const isGlobal = (c) => Object.hasOwn(GLOBALS, c.path);
+  const ordered = [
+    ...single.filter(isGlobal),
+    ...single.filter((c) => !isGlobal(c) && c.content === null && !moved.includes(c.path)),
+    ...single.filter((c) => !isGlobal(c) && c.content !== null),
+  ];
+  const pageChange = ({ path, content, oid, restore, from }) => {
+    const opened = moved.includes(from) ? single.find((c) => c.path === from) : undefined;
+    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path };
+  };
   try {
+    if (pages && changes.length > 1) await pages.check(ordered.filter((c) => !isGlobal(c)).map(pageChange));
     if (listed.length) Object.assign(saved, await cookies.save(listed));
     for (const change of ordered) {
       const global = GLOBALS[change.path];
@@ -317,8 +327,7 @@ async function save({ changes, message }, pages, router, globals, cookies) {
         }
         continue;
       }
-      const from = moved.includes(change.from) ? single.find((c) => c.path === change.from) : undefined;
-      const known = !!from || (pages ? await pages.has(change.path) : false);
+      const known = moved.includes(change.from) || (pages ? await pages.has(change.path) : false);
       if (!known && (!pages || change.oid !== null || change.content === null)) {
         files.push(change);
         continue;
@@ -326,13 +335,7 @@ async function save({ changes, message }, pages, router, globals, cookies) {
       try {
         if (change.content === null) await pages.remove({ path: change.path, oid: change.oid });
         else {
-          const file = await pages.save({
-            path: change.path,
-            text: change.content,
-            oid: from ? from.oid : change.oid,
-            restore: change.restore,
-            from: from?.path,
-          });
+          const file = await pages.save(pageChange(change));
           saved[file.path] = file.oid;
         }
       } catch (e) {
