@@ -1,0 +1,6 @@
+{
+  "id": "starter-build-block",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A new website comes with a short checklist that an AI follows when it builds a block, so it uses Morpheme's own components"
+}
