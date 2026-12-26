@@ -332,6 +332,10 @@
   .mo-dropdown-menu {
     position: relative;
   }
+  .mo-menu__item-submenu > a.mo-menu__item {
+    flex: 1;
+    min-width: 0;
+  }
   .mo-dropdown-menu {
     display: inline-block;
   }

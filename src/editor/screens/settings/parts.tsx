@@ -63,7 +63,6 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   const appearanceLabel = {
     'theme-store': parts.themeStore,
     themes: parts.themes,
-    'icon-packs': parts.iconPacks,
     motion: parts.motion,
   }[id];
   const appearancePart = appearanceLabel ?? appearance.find((p) => p.id === id)?.label;

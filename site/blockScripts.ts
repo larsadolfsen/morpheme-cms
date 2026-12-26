@@ -24,6 +24,7 @@ const USED_BY: Record<string, string> = {
   'ui/slider': '[data-slider]',
   'ui/snackbar': 'template[data-snackbar]',
   'ui/splitButton': '[data-split-button]',
+  'ui/submenu': '.mo-tabs [popovertarget]',
   'ui/tabs': '.mo-tabs[role="tablist"]',
   'ui/textField': '[data-text-field], .mo-text-field:has([data-error])',
   'ui/timePicker': '[data-time-picker]',

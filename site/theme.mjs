@@ -205,9 +205,7 @@ export function iconPackProblems() {
       chosen !== undefined &&
       (typeof chosen !== 'string' || !(installed.includes(chosen) || RETIRED_PACKS.includes(chosen) || isStorePack(chosen)))
     )
-      problems.push(
-        `${ICONS_FILE}: the icon pack ${JSON.stringify(chosen)} isn't installed. Choose another under Appearance › Icon packs.`,
-      );
+      problems.push(`${ICONS_FILE}: the icon pack ${JSON.stringify(chosen)} isn't installed. Choose another under Style › Icons.`);
   } catch (e) {
     problems.push(`${ICONS_FILE}: ${e.message}`);
   }
@@ -225,8 +223,8 @@ export const VIDEO_DATA = 'virtual:video-data';
 export const AUTOLINK_DATA = 'virtual:autolink-data';
 
 /** The modules that read the site with Node or carry shiki and the module that answers the same way inside a bundle, by the file each is
- * in. A bundle takes the second wherever the first is imported; a `server` one only in the Worker's build, so the pages made at build
- * time and the dev server keep the first. */
+ * in. A bundle takes the second wherever the first is imported; a `server` one only in the Worker, built or in the dev server, so the
+ * pages made at build time keep the first. */
 const ADAPTERS = [
   ['site/siteConfig.mjs', 'site/siteConfig.vite.mjs', false],
   ['lib/inline.ts', 'lib/inline.vite.ts', true],
@@ -410,6 +408,7 @@ export function themePlugin() {
   const icons = themeIcons();
   const { iconReplacements } = manifestOf(activeTheme());
   let building = false;
+  const isWorker = (environment) => environment.name === 'ssr' && (building || environment.config.resolve.conditions.includes('workerd'));
   return {
     name: 'site-theme',
     enforce: 'pre',
@@ -417,8 +416,8 @@ export function themePlugin() {
     async resolveId(source, importer, options) {
       if (ADAPTED.has(stem(source))) {
         const found = await this.resolve(source, importer, { ...options, skipSelf: true });
-        const adapter = found && BUNDLE_ADAPTERS[found.id];
-        if (adapter && (!adapter.server || (building && this.environment.name === 'ssr'))) return adapter.file;
+        const adapter = found && BUNDLE_ADAPTERS[found.id.split('?')[0]];
+        if (adapter && (!adapter.server || isWorker(this.environment))) return adapter.file;
       }
       if (source === THEME_ICONS) return '\0' + THEME_ICONS;
       if (source === THEME_COVERAGE) return '\0' + THEME_COVERAGE;

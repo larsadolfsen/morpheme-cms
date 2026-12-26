@@ -76,7 +76,7 @@ export function Tab({
       </span>
     </span>
   );
-  return href === undefined ? (
+  return href === undefined && !after ? (
     <li role="presentation">
       <button
         type="button"
@@ -91,10 +91,16 @@ export function Tab({
       </button>
     </li>
   ) : (
-    <li className={after ? 'mo-row' : undefined}>
-      <Link href={href} className={tabClass} aria-current={selected ? 'page' : undefined} {...rest}>
-        {content}
-      </Link>
+    <li className={after && href !== undefined ? 'mo-row' : undefined}>
+      {href === undefined ? (
+        <button type="button" className={tabClass} aria-current={selected || undefined} {...rest}>
+          {content}
+        </button>
+      ) : (
+        <Link href={href} className={tabClass} aria-current={selected ? 'page' : undefined} {...rest}>
+          {content}
+        </Link>
+      )}
       {after}
     </li>
   );
