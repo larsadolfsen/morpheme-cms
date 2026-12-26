@@ -89,6 +89,7 @@ import { rememberEdit } from '../data/dashboard/startStorage';
 import { ask, Ask } from '../../ask';
 import { bulkDeletion } from '../data/files/bulkDelete.mjs';
 import { isEntryPath } from '../../../lib/ownList.mjs';
+import { withSaved } from '../../../lib/buildInstall.mjs';
 import { activeApps } from '../../apps';
 import { cmsNotice } from '../data/save/cmsNotice.mjs';
 import { CMS_ROUTE } from '../../CmsPage';
@@ -361,7 +362,7 @@ export function Editor() {
 
   const replace = (saved: RepoFile[], removed: string[] = []) => {
     saves.current++;
-    setFiles((all) => [...(all ?? []).filter((f) => !saved.some((s) => s.path === f.path) && !removed.includes(f.path)), ...saved]);
+    setFiles((all) => withSaved(all ?? [], saved, removed));
   };
 
   const env: Env = {

@@ -15,7 +15,7 @@ import type { AppManifest } from '../lib/appManifest.mjs';
 import { newAsks } from '../lib/newAsks.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
-import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
+import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers, withSaved } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
 import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
@@ -480,6 +480,7 @@ async function saveApp(env: Env, message: string, change: string, changes: Chang
   const removed = site.filter((c) => c.content === null).map((c) => c.path);
   const [first, ...more] = saved.length ? saved : apps ? [apps] : [];
   if (first) env.onSaved(first, { files: more, removed });
+  return { saved, removed };
 }
 
 let autoUpdated = false;
@@ -490,6 +491,7 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
   const installed = installedApps(files);
   const file = files.find((f) => f.path === config.apps.installed);
   const catalog = await env.store.catalog().catch(() => [] as ShownApp[]);
+  let state = files;
   const waits = ({ id, version }: ShownApp, text: string) => {
     if (!told('updates', `${id}@${version}`)) env.notify({ text, edit: { text: t.apps.whatsNew, to: `apps/${id}` }, kind: 'updates' });
   };
@@ -510,9 +512,10 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
         continue;
       }
       const wanted = { files: await env.store.files(next), record: recordOf(next) };
-      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), files)];
+      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), state)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
-      await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      const { saved, removed } = await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      state = withSaved(state, saved, removed);
       updated.set(app.id, next.version);
       env.notify({
         text: t.apps.autoUpdated(next.label, next.version),
