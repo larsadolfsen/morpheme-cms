@@ -17,7 +17,6 @@ await build({
   bundle: true,
   format: 'esm',
   platform: 'neutral',
-  external: ['node:*'],
   outfile: join(WORK, 'r2Caching.mjs'),
   logLevel: 'silent',
 });
