@@ -40,11 +40,11 @@ The retention of D1 and Turso comes from Cloudflare's [Time Travel](https://deve
 
 ## Encrypted exports
 
-An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then the gateway's backup contract pushes the encrypted bytes to each active [backup destination](../gateway/backup.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
+An export is the same files as [`morpheme export --private`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then the gateway's backup contract pushes the encrypted bytes to each active [backup destination](../gateway/backup.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
 
 - **Who holds the key:** the owner. The site holds only a public key, so it can write backups and can never read one. `morpheme backup key` makes the key pair on the owner's computer, stores the public key as the site's `backupPublicKey` setting, and prints the private key once, to keep in a password manager. Restoring from an export asks for it, and Morpheme never stores it
 - **How it's encrypted:** each archive gets its own random AES-256-GCM key, and the public key (RSA-OAEP) wraps that key, using the Web Crypto API on every host. A stolen token, bucket, or archive reveals nothing without the private key
-- **Private documents:** an export includes them, like messages and accounts, because a restore needs them. That is why it's encrypted
+- **Private documents and originals:** an export includes private documents, like messages and accounts, and the private [originals](../gateway/media.md#media-providers) of images and videos, because a restore needs them. That is why it's encrypted
 - **Files:** an export copies each media file once, by its checksum, so the next export copies only new files and stays fast
 - **Schedule:** a task on the site makes an export every day at 03:00 in the site's time zone, outside the hours most people write. It reads every row in pieces, and never runs while a restore runs
 - **Restoring:** `restore` asks for the private key, makes a restore point of the site as it is now, and then replaces every document and file from the archive. It returns that point, so it can be undone

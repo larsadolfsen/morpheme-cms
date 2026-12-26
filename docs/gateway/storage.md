@@ -54,7 +54,7 @@ You choose a service for the site's content and one for its media when you insta
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
 
-The gateway gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside the gateway's media contract.
+The gateway gives each public media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside the gateway's media contract.
 
 ## Read more
 
