@@ -42,6 +42,11 @@ const probe = {
     const path = new URL(request.url).pathname;
     if (path.endsWith('/reads')) return Response.json(await read());
     if (path.endsWith('/save')) return Response.json(await write());
+    if (path.endsWith('/later')) {
+      const save = (name) => gateway.tasks.save({ name, scheduledTime: new URL(request.url).searchParams.get('at'), data: { booking: 'b4m9' } });
+      await Promise.all([save('remind'), save('crash')]);
+      return Response.json(await gateway.tasks.list());
+    }
     if (path.endsWith('/crash')) throw new Error('private detail');
     if (path.endsWith('/nothing')) return;
     if (path.endsWith('/slow')) return new Promise(() => {});
@@ -58,6 +63,10 @@ const probe = {
   },
   async scheduled(context) {
     globalThis.scheduledGot = [Object.keys(context), await context.mayEdit()];
+  },
+  async task(task, context) {
+    if (task.name === 'crash') throw new Error('private detail');
+    globalThis.tasksGot.push([task, Object.keys(context), (await gateway.tasks.list()).ok]);
   },
 };
 
@@ -202,4 +211,23 @@ test('the scheduled run gives an app only the helpers, and one that crashes stop
   await Promise.all(ctx.waiting);
   assert.deepEqual(globalThis.scheduledGot, [HELPERS, false]);
   assert.ok(errors.mock.calls.some((call) => /"app":"broken","operation":"scheduled"/.test(call.arguments[0])));
+});
+
+test('the run each minute starts the tasks an app saved, as that app, and a task that crashes is kept', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 500 }));
+  const env = { CONTENT: d1() };
+  await openStorage(d1Connection(env.CONTENT)).setup();
+  globalThis.tasksGot = [];
+  const scheduledTime = new Date(Date.now() - 1000).toISOString();
+  const later = (site) => site.fetch(new Request(`https://site.test/api/probe/later?at=${scheduledTime}`), env, context());
+  const saved = await (await later(worker)).json();
+  assert.deepEqual(saved.value.map(({ name }) => name).sort(), ['crash', 'remind']);
+  const ctx = context();
+  await worker.scheduled({ cron: '* * * * *' }, env, ctx);
+  await Promise.all(ctx.waiting);
+  assert.deepEqual(globalThis.tasksGot, [[{ name: 'remind', scheduledTime, data: { booking: 'b4m9' } }, HELPERS, true]]);
+  assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT name FROM tasks'), [{ name: 'crash' }]);
+  assert.equal((await (await later(github)).json()).error.code, 'failed');
 });

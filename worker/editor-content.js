@@ -7,6 +7,7 @@ import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/co
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
+import { gatewayTasks } from '../lib/gateway/tasks.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { COOKIE_LIST, cookieListDocument } from '../lib/storage/cookieList.mjs';
 import { cookieListFiles } from '../lib/storage/cookieListFiles.mjs';
@@ -42,7 +43,12 @@ const openedOn = (env, onLiveChange) => {
       const answer = await deploy.update(ids);
       if (!answer.ok) throw new Error(answer.error.message);
     };
-    opened.set(env.CONTENT, { storage, deploy, gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }) });
+    opened.set(env.CONTENT, {
+      storage,
+      deploy,
+      tasks: gatewayTasks(connection),
+      gateway: gatewayStorage(storage, { onLiveChange: onLiveChange ?? update }),
+    });
   }
   return opened.get(env.CONTENT);
 };
@@ -384,6 +390,22 @@ export async function publishDueContent(env, gateway = contentGateway(env)) {
   const published = await gateway.publishDue({ kind: 'account', id: 'scheduled' });
   if (!published.ok) throw new Error(published.error.message);
   return published.value;
+}
+
+/**
+ * @param {Record<string, any>} env @param {string} app
+ * @returns {import('../lib/gateway/api.mjs').AppTasks}
+ */
+export const appTasks =
+  (env, app) =>
+  async (operation, ...args) =>
+    databaseOf(env)
+      ? openedOn(env).tasks[operation](app, ...args)
+      : { ok: false, error: { code: 'failed', message: 'Tasks need the site to have a database.' } };
+
+/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start */
+export async function runTasks(env, owner, start) {
+  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start);
 }
 
 /** @param {Record<string, any>} env */
