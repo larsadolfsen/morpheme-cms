@@ -10,7 +10,7 @@ This session only discusses. Another session builds, and it can't see this conve
 
 ## While you discuss
 
-- **Change nothing:** no edits, commits, pull requests, comments or other sessions, also when an idea is agreed
+- **Change nothing except issues:** no edits, commits, pull requests, comments or other sessions, also when an idea is agreed
 - **Start from the latest version:** fetch the `feature/<version>` branch with the highest number, and read the docs and code there with `git show` or `git grep`
 - **Look it up first:** read the page in `docs/` and the code before you answer, and link to what you used
 - **Say what differs:** when the docs, the code and the idea don't agree, say so before you recommend anything
@@ -19,16 +19,7 @@ This session only discusses. Another session builds, and it can't see this conve
 
 ## When the owner decides
 
-Write a message to paste into the building session, in a code block:
+Write the decision in a GitHub issue as soon as it's made: in the plan's issue if there is one, otherwise in a new one. Write what was decided in the owner's own words, with the date, where it applies, why, and which docs pages change.
 
-```text
-Decision: what was decided, in the owner's own words
-Where: the screen, component, page or part it applies to, and only that
-Why: the reason in one sentence
-Docs: the pages in docs/ that change, or "none"
-Not decided: what is still open, or "nothing"
-```
-
-- One message per decision, written as soon as it's made
 - Only what the owner decided. A recommendation without a yes goes under **Not decided**
-- A weakness in security that isn't fixed goes in the message only, never in a public file
+- A security weakness that isn't fixed goes to the owner in the chat only, never in an issue

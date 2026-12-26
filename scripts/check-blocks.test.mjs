@@ -9,6 +9,8 @@ const root = mkdtempSync(join(tmpdir(), 'blocks-'));
 after(() => rmSync(root, { recursive: true, force: true }));
 const tree = {
   'theme/blocks/video/View.tsx': 'export default () => <a data-video="x">Play</a>;',
+  'theme/blocks/video/view.ts': '/* <svg> */\nexport const mark = \'<svg viewBox="0 0 1 1"></svg>\';',
+  'src/editor/blocks/fields/Mark.tsx': 'export default () => <svg><path d="M0 0" /></svg>;',
   'theme/blocks/cards/View.tsx': "import Video from '../video/View';\nexport default () => <button onClick={open}><Video /></button>;",
   'theme/blocks/cards/script.ts': "const glob = './*/x';\ndocument.addEventListener('keydown', run);\n/* <form> */",
   'theme/layouts/Base.astro': "<script>document.querySelectorAll('a[data-video]');</script>",
@@ -17,6 +19,14 @@ const tree = {
     '.mo-block-cards .mo-card__body { margin: 0; }\n.mo-block-cards .mo-card { border: 0; }\n.mo-block-cards .mo-card { margin: 0; --mo-comp-card-color: red; }\n.mo-block-cards :is(.mo-card) a { color: red; }',
   'theme/ui/Card.tsx':
     'export const Card = () => <div className="mo-card mo-block-cards" style={{ color: \'var(--mo-comp-card-color)\' }} />;',
+  'src/Apps.tsx':
+    'export default () => <><p className="mo-list mo-editor-apps__note" style={{ margin: 0 }} /><p className="mo-editor-apps__note mo-apps-row apps-row" style={look} /></>;\n/* mo-editor-old */',
+  'src/editor-rest.css': '.mo-apps-row, .apps-row { margin: 0; }\n.mo-card { margin: 0; }',
+  'src/ui.tsx': 'export const Notice = () => <p className="mo-editor-notice" />;',
+  'src/editor/screens/home/Start.tsx': 'export default () => <Screen><Card className="mo-card" /></Screen>;',
+  'src/editor/components/Note.tsx': 'export const Note = () => <p className="mo-editor-note" />;',
+  'src/editor/blocks/preview/Preview.tsx': 'export const Preview = () => <p className="mo-editor-preview" />;',
+  'src/editor/shell/Screen.tsx': 'export const Screen = () => <main className="mo-editor-screen" />;',
   'docs/components/card/code.md':
     '`mo-card` `mo-card--filled` `mo-block-team` `--mo-comp-card-color` `--mo-comp-card-shape` `--mo-comp-card-*`',
   'docs/components/card/data.md': '| `color` | Text |\n| `moreText` | Text |',
@@ -41,6 +51,14 @@ test('each block test finds its case, and leaves alone what is allowed', () => {
       'theme/styles/blocks/cards.css: .mo-block-cards :is(.mo-card) a',
     ],
     direction: ['theme/blocks/cards/View.tsx: imports ../video/View', 'theme/ui/Card.tsx: names mo-block-cards'],
+    svg: ['src/editor/blocks/fields/Mark.tsx: <svg>', 'theme/blocks/video/view.ts: <svg>'],
+    screen: [
+      'src/Apps.tsx: apps-row',
+      'src/Apps.tsx: has a style of its own',
+      'src/Apps.tsx: has a style of its own',
+      'src/Apps.tsx: mo-apps-row',
+      'src/Apps.tsx: mo-editor-apps__note',
+    ],
     'docs-class': ['mo-card--filled'],
     'docs-token': ['--mo-comp-card-shape'],
     'docs-setting': ['docs/components/card/data.md: moreText'],
@@ -99,4 +117,36 @@ test("a site's own check refuses a block with a script, a control, a rule inside
     'src/apps/shop/broken.css:1: Unclosed block.',
     'src/apps/shop/styles.css: .stock .mo-list__item-content',
   ]);
+});
+
+test("a site's own check refuses an SVG in the code of an app's or a theme's block, and names the block", () => {
+  const site = mkdtempSync(join(tmpdir(), 'blocks-svg-'));
+  after(() => rmSync(site, { recursive: true, force: true }));
+  const files = {
+    'src/apps/events/app.json': '{"api":9}',
+    'src/apps/events/blocks/agenda/View.tsx':
+      "import { Svg } from '@morphemecms/cms/src/icon';\nimport List from '@theme/ui/List';\nexport default () => <List><Svg name=\"event\" /></List>;",
+    'src/apps/shop/app.json': '{"api":9}',
+    'src/apps/shop/blocks/stock/View.tsx': 'export default () => <svg viewBox="0 0 1 1" />;',
+    'src/apps/shop/blocks/price/View.tsx': "import mark from '../../mark.svg?raw';\nexport default () => <i>{mark}</i>;",
+    'src/apps/shop/blocks/sale/View.tsx': "export default () => <img src='data:image/svg+xml,%3Csvg/%3E' alt='' />;",
+    'src/apps/shop/blocks/offer/View.tsx':
+      "import { createElement } from 'react';\nexport default () => createElement('svg', { viewBox: '0 0 1 1' });",
+    'src/apps/shop/blocks/ticket/mark.SVG': '<svg viewBox="0 0 1 1" />',
+    'src/themes/coast/blocks/cards/script.ts': "document.createElementNS('http://www.w3.org/2000/svg', 'svg');",
+  };
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(site, file)), { recursive: true });
+    writeFileSync(join(site, file), text);
+  }
+  const found = siteProblems(site);
+  assert.deepEqual(found.map((line) => line.split('. ')[0]).sort(), [
+    'src/apps/shop/blocks/offer/View.tsx: <svg>',
+    'src/apps/shop/blocks/price/View.tsx: ../../mark.svg?raw',
+    'src/apps/shop/blocks/sale/View.tsx: data:image/svg+xml',
+    'src/apps/shop/blocks/stock/View.tsx: <svg>',
+    'src/apps/shop/blocks/ticket/mark.SVG: an SVG file',
+    'src/themes/coast/blocks/cards/script.ts: <svg>',
+  ]);
+  for (const line of found) assert.match(line, /use the icon component/);
 });

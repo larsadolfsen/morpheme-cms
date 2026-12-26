@@ -54,7 +54,7 @@ test('the bar menus take each text style icon from the same table', () => {
 test('the body icons are one T at three sizes on one baseline', () => {
   const tall = {};
   for (const size of ['small', 'medium', 'large']) {
-    const file = readFileSync(new URL(`../../components/icons/text-t-${size}.svg`, import.meta.url), 'utf8');
+    const file = readFileSync(new URL(`../../icons/text_t_${size}.svg`, import.meta.url), 'utf8');
     const rects = [...file.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" rx="8"\/>/g)].map((m) =>
       m.slice(1).map(Number),
     );
@@ -120,7 +120,7 @@ test('the alignment has a button on the bar and a row in the ⋮ menu', () => {
 
 test('the T icons have the same weight and size as Bold and Italic', () => {
   for (const size of ['small', 'medium', 'large']) {
-    const svg = readFileSync(new URL(`../../components/icons/text-t-${size}.svg`, import.meta.url), 'utf8');
+    const svg = readFileSync(new URL(`../../icons/text_t_${size}.svg`, import.meta.url), 'utf8');
     assert.match(svg, /viewBox="0 0 256 256"/, size);
     assert.match(svg, /fill="currentColor"/, size);
     assert.doesNotMatch(svg, /transform|stroke/, `${size}: no scaled glyph`);
@@ -134,9 +134,8 @@ test('the T icons have the same weight and size as Bold and Italic', () => {
     assert.equal(barY, stemY, `${size}: the bar is the top of the stem`);
     assert.ok(stemHeight >= 112 && barWidth >= 80, `${size}: not a scaled-down glyph`);
   }
-  const source = readFileSync(new URL('../../../MarkdownEditor.tsx', import.meta.url), 'utf8');
-  assert.equal(source.match(/replace\('<svg', '<svg width="(\d+)" height="(\d+)"/g)?.[0], `replace('<svg', '<svg width="20" height="20"`);
-  assert.match(readFileSync(new URL('../../components/TextSizeIcons.tsx', import.meta.url), 'utf8'), /size = 20/);
+  assert.match(readFileSync(new URL('../../../MarkdownEditor.tsx', import.meta.url), 'utf8'), /<SvgFile file=\{svg\} \/>/);
+  assert.match(readFileSync(new URL('../../../icon.tsx', import.meta.url), 'utf8'), /function SvgFile\(\{ file, size = 20 \}/);
 });
 
 test('the one Text style button never shows a text style in a heading, nor a heading outside one', () => {

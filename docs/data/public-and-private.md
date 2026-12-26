@@ -23,6 +23,7 @@ The `@type` sets what's private:
 
 - **One rule for every reader:** the site, the editor, the MCP server, apps, and exports all read through the storage contract, so a private field never reaches the JSON-LD or a page
 - **Apps:** an app's `app.json` lists the private types and fields it adds
+- **Images and videos:** the original of an image or a video is private, and visitors get a copy of a public one, without the personal information in the file, like the GPS position or a name. See [Media providers](../gateway/media.md#media-providers)
 
 ## Read more
 

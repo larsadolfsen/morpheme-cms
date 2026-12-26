@@ -1,6 +1,6 @@
 # Cookie list block
 
-The Cookie list block shows the cookies the site sets, in a table on the page
+The Cookie list block shows the cookies on the site, in a table on the page
 
 - Inserted as **Cookie list**, in the Content group
 - One row for each cookie in the site's [cookie list](../../../data/cookie-list.md): who sets it, its name, what it's for, how long it lasts, and its category

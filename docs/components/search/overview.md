@@ -5,7 +5,7 @@ Search finds pages, posts, other items, and list entries on a site from a Search
 - Use a Search block in the header to let visitors find what the site holds
 - Search reads what is already stored, and stores no results
 - In the editor, the search bar opens the command palette, as Ctrl+K does
-- A media provider, like a stock photo library, searches with a search bar too
+- An image source, like a stock photo library, searches with a search bar too
 
 ## When to use a search
 
