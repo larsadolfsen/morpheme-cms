@@ -1,9 +1,9 @@
 {
-  "api": 9,
-  "label": "Sleeper",
+  "name": "Sleeper",
   "publisher": "Example",
   "license": "MIT",
   "icon": "bedtime",
-  "hint": "Turned off in the fixture.",
-  "version": "0.0.1"
+  "description": "Turned off in the fixture.",
+  "version": "0.0.1",
+  "morpheme": ">=0.20.0"
 }

@@ -1,11 +1,11 @@
 {
-  "api": 9,
-  "label": "Fixture",
+  "name": "Fixture",
   "publisher": "Morpheme",
   "license": "MIT",
   "icon": "Palette",
-  "hint": "A test fixture.",
+  "description": "A test fixture.",
   "version": "1.0.0",
+  "morpheme": ">=0.20.0",
   "settings": { "fields": [{ "name": "tint", "label": "Tint", "type": "string" }], "values": { "tint": "#a3345a" } },
   "hooks": []
 }
