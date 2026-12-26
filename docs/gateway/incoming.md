@@ -18,7 +18,7 @@ export default {
 
 | The app | Declares | Its code |
 | :--- | :--- | :--- |
-| Answers the site's own pages and the editor, at `/api/<id>/` | Nothing | Answers in `fetch` |
+| Answers the site's own pages and the editor, at `/api/<app>/`, where `<app>` is the name of the app's folder | Nothing | Answers in `fetch` |
 | Takes [calls from outside](#calls-in) | `receives` | Gets each in `receive` |
 | Hears about [changes](#events) | `events` in `permissions` | Gets each in `event` |
 | Runs something [later or on a schedule](#tasks) | `tasks`, or calls `gateway.tasks.save` | Gets each in `task` |
@@ -27,7 +27,7 @@ export default {
 
 An app that fails or is too slow never stops a save, a publish, or a page.
 
-Anyone on the internet can call the routes under `/api/<id>/`. The gateway limits how often each visitor may, [block and limit rules](#block-and-limit-rules) apply, and the app asks `context.mayEdit()` before it shows or changes anything private. A call from a service belongs in [`receives`](#calls-in), where the gateway checks the sender.
+Anyone on the internet can call the routes under `/api/<app>/`. The gateway limits how often each visitor may, [block and limit rules](#block-and-limit-rules) apply, and the app asks `context.mayEdit()` before it shows or changes anything private. A call from a service belongs in [`receives`](#calls-in), where the gateway checks the sender.
 
 ### What the code gets
 
@@ -82,7 +82,7 @@ A service outside the site can call an app, like a payment service that says an 
 
 | Field | Required | Value |
 | :--- | :--- | :--- |
-| `name` | yes | The call's name. Its address is `/api/<id>/in/<name>` |
+| `name` | yes | The call's name. Its address is `/api/<app>/in/<name>` |
 | `verify` | yes | `standard-webhooks`, `hmac-sha256`, or `token` |
 | `secret` | yes | The name of the app's `secret` setting that holds the key |
 | `header` | with `hmac-sha256` and `token` | The header that holds the signature or the token |
@@ -137,7 +137,7 @@ await gateway.tasks.save({
 | `save` | A `name`, a `scheduledTime`, and optional `data` | Saves the task, in place of one with the same name |
 | `delete` | A `name` | Removes the task |
 
-- **When it runs:** the site's scheduled task starts it within a few minutes after its time, and `task` gets its `name` and `data`
+- **When it runs:** the site's scheduled task runs each minute and starts it within a minute after its time, and `task` gets its `name` and `data`
 - **Shortest schedule:** `PT5M`, every five minutes. Morpheme's choice
 - **Long jobs:** a task that can't finish in one call saves the next one
 

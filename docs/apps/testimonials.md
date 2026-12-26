@@ -29,7 +29,7 @@ The Testimonials app adds customer quotes as reviews, and any block can show the
 
 The app has no block of its own. It manages the quotes, and every block that reads a list of entries shows them.
 
-A quote also works like any other `item`, so one block can hold a `Review` next to a `Thing` or a `Product`. See [Item types](../../data/entries-and-item-types.md#item-types).
+A quote also works like any other `item`, so one block can hold a `Review` next to a `Thing` or a `Product`. See [Item types](../data/entries-and-item-types.md#item-types).
 
 ## A quote
 
@@ -58,11 +58,11 @@ A quote is a `Review`, as JSON in the `data` column of its row:
 | `keywords` | The tags, which a block can filter by |
 | `position` | The quote's place among all of them |
 
-A `Review` can also have a [rating](../../data/prices-ratings-and-event-times.md#rating).
+A `Review` can also have a [rating](../data/prices-ratings-and-event-times.md#rating).
 
 ## Show quotes in a block
 
-Set the block's `source` to the quotes' address, like `/testimonials/`. The type `Review` decides what each entry shows by default. Change the block's `componentType` to show the same quotes as cards or a list. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
+Set the block's `source` to the quotes' address, like `/testimonials/`. The type `Review` decides what each entry shows by default. Change the block's `componentType` to show the same quotes as cards or a list. See [What a display shows](../data/entries-and-item-types.md#what-a-display-shows).
 
 All quotes tagged `editing` as outlined cards, as JSON in the `data` column of the block's row:
 
@@ -82,7 +82,7 @@ All quotes tagged `editing` as outlined cards, as JSON in the `data` column of t
 
 - **All quotes:** leave out `filter`
 - **A few tags:** one rule for each tag, with `match` set to `any`
-- **Picked by hand:** the block stores entries instead. Each entry's `item` is a [reference](../../data/entries-and-item-types.md#references) to a quote, like `{ "@id": "t4k8" }`, so it always shows the quote as it is now
+- **Picked by hand:** the block stores entries instead. Each entry's `item` is a [reference](../data/entries-and-item-types.md#references) to a quote, like `{ "@id": "t4k8" }`, so it always shows the quote as it is now
 - **How many:** `numberOfItems` limits the quotes the block reads
 
 ## Replace it
@@ -97,17 +97,17 @@ If you remove the Testimonials app and no other app takes over, the quotes are a
 
 ## Read more
 
-- [Apps](../overview.md), for how an app is built, installed, and replaced
-- [Content types](../../data/pages-and-posts.md), for item types, what a display shows, and ratings
-- [Blocks](../../develop/blocks.md#make-a-block-dynamic), for how a block reads its entries from a `source`
-- [Card](../../components/card/overview.md) and [List](../../components/list/overview.md), the components that show quotes
+- [Apps](overview.md), for how an app is built, installed, and replaced
+- [Content types](../data/pages-and-posts.md), for item types, what a display shows, and ratings
+- [Blocks](../develop/blocks.md#make-a-block-dynamic), for how a block reads its entries from a `source`
+- [Card](../components/card/overview.md) and [List](../components/list/overview.md), the components that show quotes
 - [Review](https://schema.org/Review) and [Person](https://schema.org/Person) on schema.org
 
 ## What's missing
 
 - A cut for a long quote, with a way to read the rest, and a button to filter a list by tag. A card and a list show the whole quote and every entry
 - Whether each quote has a page of its own, or only the collection page at `/testimonials/`
-- Which field a card or a list shows as the quote's supporting text: `reviewBody`, which a `Review` stores, or the base's `description`. [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows) names neither for a `Review` yet
+- Which field a card or a list shows as the quote's supporting text: `reviewBody`, which a `Review` stores, or the base's `description`. [What a display shows](../data/entries-and-item-types.md#what-a-display-shows) names neither for a `Review` yet
 
 ## Open questions
 

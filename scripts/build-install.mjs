@@ -4,7 +4,7 @@ import { appWorkersFile, writeAppWorkers } from '../lib/apps.mjs';
 import { installsFile, planInstall } from '../lib/buildInstall.mjs';
 import { folderChanges } from '../lib/folderChanges.mjs';
 import { blobId } from '../lib/git.mjs';
-import { ITEM_ID, RECORD } from '../lib/storeEntries.mjs';
+import { isItemId, RECORD } from '../lib/storeEntries.mjs';
 import { STORE_URL } from '../lib/storeUrl.mjs';
 
 export const INSTALLS_PATH = `.morpheme/${installsFile}`;
@@ -34,9 +34,7 @@ async function itemsIn(cwd, folders) {
   ])) {
     let names = [];
     try {
-      names = readdirSync(join(cwd, root)).filter(
-        (n) => ITEM_ID.test(n) && n.startsWith(`${kind}_`) && statSync(join(cwd, root, n)).isDirectory(),
-      );
+      names = readdirSync(join(cwd, root)).filter((n) => isItemId(n, kind) && statSync(join(cwd, root, n)).isDirectory());
     } catch {}
     for (const id of names) {
       const dir = join(cwd, root, id);

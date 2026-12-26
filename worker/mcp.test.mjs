@@ -100,11 +100,12 @@ const FILES = {
   'src/content/blog/first.md': '---\ntitle: "First"\ndate: 2026-10-01\n---\n\nPost.\n',
   'src/data/apps.json': '{"installed":["calendly"]}',
   'src/apps/calendly/app.json': JSON.stringify({
+    identifier: 'app_7c1e4a9b2d5f8036',
     label: 'Calendly',
     version: '1.0.0',
     settings: { fields: [{ name: 'key', secret: true }], values: {} },
   }),
-  'src/data/apps/calendly.json': '{"url":"https://calendly.com/me","key":"SECRET-KEY"}',
+  'src/data/apps/app_7c1e4a9b2d5f8036.json': '{"url":"https://calendly.com/me","key":"SECRET-KEY"}',
 };
 const readers = [];
 const site = (token) => {
