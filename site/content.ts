@@ -15,7 +15,7 @@ import { headerLayout, mainMenuId, navItems } from './header.mjs';
 import { cookieItem, cookieList } from './cookieList';
 import { COOKIE_LIST, cookieFields } from '@morphemecms/cms/lib/storage/cookieList.mjs';
 import type { CookieItem, SiteMenu } from '@morphemecms/cms/src/standard/site';
-import { idOf } from '@morphemecms/cms/lib/storage/githubProvider.mjs';
+import { idOwners, pageIdOf } from '@morphemecms/cms/lib/storage/pageFileIds.mjs';
 import { lookupBy, referencesIn } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
@@ -108,6 +108,14 @@ export const headerFor = async (pageHeader?: string) => {
   return layout;
 };
 
+/** The ID of each page or post kept in a file, by the file's path. */
+const fileIds = (collection: 'pages' | 'blog') =>
+  once(`fileIds:${collection}`, async () => {
+    const files = (await getCollection(collection)).map(({ filePath, data }) => ({ path: filePath!, ids: data.id ? [data.id] : [] }));
+    const owners = idOwners(files);
+    return new Map(files.map(({ path, ids }) => [path, pageIdOf(path, ids, owners)]));
+  });
+
 /** A published menu's name and its items as they are drawn, from the database, else the data files; no items when neither has it. */
 export const siteMenu = (id: string) =>
   once(`menu:${id}`, async (): Promise<SiteMenu> => {
@@ -116,15 +124,18 @@ export const siteMenu = (id: string) =>
     if (!menu) return { items: [] };
     const wanted = [...referencesIn(menu.hasPart)];
     readTags(...wanted);
+    const pageIds = await fileIds('pages');
     const targets = new Map(
       (await allPages()).map((page) => [
-        page.rowIds?.[0] ?? idOf(page.filePath!),
+        page.rowIds?.[0] ?? pageIds.get(page.filePath!)!,
         { name: displayTitle(page.data.title), url: page.data.path },
       ]),
     );
-    if (wanted.some((ref) => !targets.has(ref)))
+    if (wanted.some((ref) => !targets.has(ref))) {
+      const postIds = await fileIds('blog');
       for (const post of await allPosts())
-        targets.set(post.rowIds?.[0] ?? idOf(post.filePath!), { name: post.data.title, url: postPath(post) });
+        targets.set(post.rowIds?.[0] ?? postIds.get(post.filePath!)!, { name: post.data.title, url: postPath(post) });
+    }
     return { name: menu.name, items: navItems(menu.hasPart, targets) };
   });
 

@@ -1,4 +1,5 @@
 ---
+id: lx7oc
 title: "Get started"
 description: "How to set up a website with Morpheme."
 seoTitle: "Get started | Morpheme"
@@ -9,7 +10,44 @@ seoDescription: "Set up your website with Morpheme: your own GitHub repository, 
 
 You can have a site you edit yourself up and running in an afternoon.
 
-<div data-block="steps" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;Steps&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Your repository&quot;,&quot;description&quot;:&quot;Your site gets its own repository on GitHub, with Morpheme installed from npm (@morphemecms/cms).&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Your hosting&quot;,&quot;description&quot;:&quot;Cloudflare builds your site every time you save and serves it worldwide.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Your editor&quot;,&quot;description&quot;:&quot;Open /editor/ on your site, sign in with GitHub, and make your first change.&quot;}}]}"></div>
+:::block{#bda6e}
+{
+  "@type": "ItemList",
+  "componentType": "Steps",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "k4ew7",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Your repository",
+        "description": "Your site gets its own repository on GitHub, with Morpheme installed from npm (@morphemecms/cms)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "b2c0d",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Your hosting",
+        "description": "Cloudflare builds your site every time you save and serves it worldwide."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ktbgc",
+      "position": 3,
+      "item": {
+        "@type": "Thing",
+        "name": "Your editor",
+        "description": "Open /editor/ on your site, sign in with GitHub, and make your first change."
+      }
+    }
+  ]
+}
+:::
 
 **What you’ll need**
 
@@ -21,4 +59,36 @@ You can have a site you edit yourself up and running in an afternoon.
 
 We’re happy to help.
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;icon&quot;:&quot;call&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;&quot;},&quot;to&quot;:&quot;phone&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;icon&quot;:&quot;mail&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Contact us&quot;,&quot;url&quot;:&quot;/contact/&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#ks62l}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "n8jak",
+      "position": 1,
+      "componentType": "FilledButton",
+      "icon": "call",
+      "item": {
+        "@type": "Thing",
+        "name": ""
+      },
+      "to": "phone"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "w0viu",
+      "position": 2,
+      "componentType": "OutlinedButton",
+      "icon": "mail",
+      "item": {
+        "@type": "Thing",
+        "name": "Contact us",
+        "url": "/contact/"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::

@@ -40,6 +40,7 @@ import { alreadyChecked } from './already-checked.mjs';
 import { usesCiBuild, BUILD_COMMAND } from '../lib/build-command.mjs';
 import { oldPreviewWarnings } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 
 if (process.env.MORPHEME_CONTENT_CHECKED) {
   let head = '';
@@ -66,7 +67,7 @@ const files = ['src/content', 'src/data']
       .map((e) => join(e.parentPath, e.name).replaceAll('\\', '/')),
   )
   .concat([config.siteRedirects.rules, config.siteRedirects.map])
-  .map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+  .map((path) => ({ path, text: path.endsWith('.md') ? editorTextOf(readFileSync(path, 'utf8')) : readFileSync(path, 'utf8') }));
 
 const server = await createServer({
   configFile: false,

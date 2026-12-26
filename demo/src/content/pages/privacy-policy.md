@@ -1,4 +1,5 @@
 ---
+id: x8by6
 title: "Privacy policy"
 description: "What this site stores and which cookies it sets."
 seoTitle: "Privacy policy | Morpheme"
@@ -18,7 +19,12 @@ We keep your email and message while we’re in touch, then delete them. We neve
 
 If an app that measures visits or shows ads is installed, the cookie banner asks first, and the app’s cookies are listed below.
 
-<div data-block="cookies"></div>
+:::block{#tkq0j}
+{
+  "@type": "WebPageElement",
+  "componentType": "CookieList"
+}
+:::
 
 ## Your rights
 

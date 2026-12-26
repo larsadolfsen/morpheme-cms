@@ -1,5 +1,6 @@
 import { config } from '@site/config';
 import { blobId } from '../../../../lib/git.mjs';
+import { editorTextOf } from '../../../../lib/storage/pageFileBlocks.mjs';
 import { FOOTER, isJsonIn, isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
 import type { SiteMenus } from '../../../standard/site';
@@ -142,7 +143,11 @@ async function withTexts(listed: Listed[]): Promise<RepoFile[]> {
       for (const [oid, text] of Object.entries(texts)) known.set(oid, text ?? '');
     }),
   );
-  return listed.map((f) => ({ path: f.path, oid: f.oid, text: f.binary ? '' : (known.get(f.oid) ?? '') }));
+  const textOf = ({ path, oid }: Listed) => {
+    const text = known.get(oid) ?? '';
+    return isPageFilePath(path) ? editorTextOf(text) : text;
+  };
+  return listed.map((f) => ({ path: f.path, oid: f.oid, text: f.binary ? '' : textOf(f) }));
 }
 
 type Files = Head & { folders: Listed[][]; paths: (Listed | null)[] };

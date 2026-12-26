@@ -1,4 +1,5 @@
 ---
+id: uo745
 title: "Sidebar in the header"
 description: "A header with a sidebar in its left area and one in its right area, shown live."
 path: "/sidebar-header/"

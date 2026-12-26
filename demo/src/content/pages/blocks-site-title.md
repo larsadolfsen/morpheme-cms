@@ -1,4 +1,5 @@
 ---
+id: s5ogo
 title: "Site title"
 description: "The logo, name, and subtitle of the site, shown live."
 path: "/blocks/site-title/"
@@ -15,12 +16,30 @@ A special block for the header: the logo, name, and subtitle, linked to the home
 
 ## Logo, name, and subtitle
 
-<div data-block="sitetitle" data-props="{&quot;@type&quot;:&quot;WebPageElement&quot;,&quot;componentType&quot;:&quot;SiteTitle&quot;}"></div>
+:::block{#fqmcr}
+{
+  "@type": "WebPageElement",
+  "componentType": "SiteTitle"
+}
+:::
 
 ## Without the subtitle
 
-<div data-block="sitetitle" data-props="{&quot;@type&quot;:&quot;WebPageElement&quot;,&quot;componentType&quot;:&quot;SiteTitle&quot;,&quot;showSubtitle&quot;:false}"></div>
+:::block{#ia91g}
+{
+  "@type": "WebPageElement",
+  "componentType": "SiteTitle",
+  "showSubtitle": false
+}
+:::
 
 ## Logo only
 
-<div data-block="sitetitle" data-props="{&quot;@type&quot;:&quot;WebPageElement&quot;,&quot;componentType&quot;:&quot;SiteTitle&quot;,&quot;showName&quot;:false,&quot;showSubtitle&quot;:false}"></div>
+:::block{#hqkze}
+{
+  "@type": "WebPageElement",
+  "componentType": "SiteTitle",
+  "showName": false,
+  "showSubtitle": false
+}
+:::

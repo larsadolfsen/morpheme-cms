@@ -1,4 +1,5 @@
 ---
+id: vfeoh
 title: "Item types"
 description: "One list, shown as cards, as a list, and as a table, each entry showing what its type adds."
 path: "/blocks/item-types/"
@@ -14,12 +15,204 @@ A Product shows its price, an Event its time and place, a BlogPosting its date a
 
 ## Cards
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Product&quot;,&quot;offers&quot;:{&quot;price&quot;:9,&quot;priceCurrency&quot;:&quot;EUR&quot;,&quot;priceSpecification&quot;:{&quot;unitText&quot;:&quot;per month&quot;}},&quot;name&quot;:&quot;Basic&quot;,&quot;description&quot;:&quot;One site and a free domain.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Event&quot;,&quot;startDate&quot;:&quot;2026-12-18T18:00&quot;,&quot;location&quot;:{&quot;@type&quot;:&quot;Place&quot;,&quot;name&quot;:&quot;Town hall&quot;},&quot;name&quot;:&quot;Open day&quot;,&quot;description&quot;:&quot;Meet the team.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;BlogPosting&quot;,&quot;datePublished&quot;:&quot;2026-12-01&quot;,&quot;author&quot;:{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Sam&quot;},&quot;name&quot;:&quot;What is new&quot;,&quot;description&quot;:&quot;The latest release.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plain entry&quot;,&quot;description&quot;:&quot;A Thing shows only the base.&quot;}}]}"></div>
+:::block{#hyvv6}
+{
+  "@type": "ItemList",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "q1auz",
+      "position": 1,
+      "item": {
+        "@type": "Product",
+        "offers": {
+          "price": 9,
+          "priceCurrency": "EUR",
+          "priceSpecification": {
+            "unitText": "per month"
+          }
+        },
+        "name": "Basic",
+        "description": "One site and a free domain."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e411o",
+      "position": 2,
+      "item": {
+        "@type": "Event",
+        "startDate": "2026-12-18T18:00",
+        "location": {
+          "@type": "Place",
+          "name": "Town hall"
+        },
+        "name": "Open day",
+        "description": "Meet the team."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "agnsg",
+      "position": 3,
+      "item": {
+        "@type": "BlogPosting",
+        "datePublished": "2026-12-01",
+        "author": {
+          "@type": "Person",
+          "name": "Sam"
+        },
+        "name": "What is new",
+        "description": "The latest release."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "j7alj",
+      "position": 4,
+      "item": {
+        "@type": "Thing",
+        "name": "Plain entry",
+        "description": "A Thing shows only the base."
+      }
+    }
+  ]
+}
+:::
 
 ## List
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Product&quot;,&quot;offers&quot;:{&quot;price&quot;:9,&quot;priceCurrency&quot;:&quot;EUR&quot;,&quot;priceSpecification&quot;:{&quot;unitText&quot;:&quot;per month&quot;}},&quot;name&quot;:&quot;Basic&quot;,&quot;description&quot;:&quot;One site and a free domain.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Event&quot;,&quot;startDate&quot;:&quot;2026-12-18T18:00&quot;,&quot;location&quot;:{&quot;@type&quot;:&quot;Place&quot;,&quot;name&quot;:&quot;Town hall&quot;},&quot;name&quot;:&quot;Open day&quot;,&quot;description&quot;:&quot;Meet the team.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;BlogPosting&quot;,&quot;datePublished&quot;:&quot;2026-12-01&quot;,&quot;author&quot;:{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Sam&quot;},&quot;name&quot;:&quot;What is new&quot;,&quot;description&quot;:&quot;The latest release.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plain entry&quot;,&quot;description&quot;:&quot;A Thing shows only the base.&quot;}}]}"></div>
+:::block{#p8eue}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ro8jq",
+      "position": 1,
+      "item": {
+        "@type": "Product",
+        "offers": {
+          "price": 9,
+          "priceCurrency": "EUR",
+          "priceSpecification": {
+            "unitText": "per month"
+          }
+        },
+        "name": "Basic",
+        "description": "One site and a free domain."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "lytya",
+      "position": 2,
+      "item": {
+        "@type": "Event",
+        "startDate": "2026-12-18T18:00",
+        "location": {
+          "@type": "Place",
+          "name": "Town hall"
+        },
+        "name": "Open day",
+        "description": "Meet the team."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "v3mzu",
+      "position": 3,
+      "item": {
+        "@type": "BlogPosting",
+        "datePublished": "2026-12-01",
+        "author": {
+          "@type": "Person",
+          "name": "Sam"
+        },
+        "name": "What is new",
+        "description": "The latest release."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "nn0jg",
+      "position": 4,
+      "item": {
+        "@type": "Thing",
+        "name": "Plain entry",
+        "description": "A Thing shows only the base."
+      }
+    }
+  ]
+}
+:::
 
 ## Table
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Product&quot;,&quot;offers&quot;:{&quot;price&quot;:9,&quot;priceCurrency&quot;:&quot;EUR&quot;,&quot;priceSpecification&quot;:{&quot;unitText&quot;:&quot;per month&quot;}},&quot;name&quot;:&quot;Basic&quot;,&quot;additionalProperty&quot;:[]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Event&quot;,&quot;startDate&quot;:&quot;2026-12-18T18:00&quot;,&quot;location&quot;:{&quot;@type&quot;:&quot;Place&quot;,&quot;name&quot;:&quot;Town hall&quot;},&quot;name&quot;:&quot;Open day&quot;,&quot;additionalProperty&quot;:[]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;BlogPosting&quot;,&quot;datePublished&quot;:&quot;2026-12-01&quot;,&quot;author&quot;:{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Sam&quot;},&quot;name&quot;:&quot;What is new&quot;,&quot;additionalProperty&quot;:[]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plain entry&quot;,&quot;additionalProperty&quot;:[]}}]}"></div>
+:::block{#b8ag0}
+{
+  "@type": "ItemList",
+  "componentType": "DataTable",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "v3s2t",
+      "position": 1,
+      "item": {
+        "@type": "Product",
+        "offers": {
+          "price": 9,
+          "priceCurrency": "EUR",
+          "priceSpecification": {
+            "unitText": "per month"
+          }
+        },
+        "name": "Basic",
+        "additionalProperty": []
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "pz1sn",
+      "position": 2,
+      "item": {
+        "@type": "Event",
+        "startDate": "2026-12-18T18:00",
+        "location": {
+          "@type": "Place",
+          "name": "Town hall"
+        },
+        "name": "Open day",
+        "additionalProperty": []
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "cuaal",
+      "position": 3,
+      "item": {
+        "@type": "BlogPosting",
+        "datePublished": "2026-12-01",
+        "author": {
+          "@type": "Person",
+          "name": "Sam"
+        },
+        "name": "What is new",
+        "additionalProperty": []
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "enry7",
+      "position": 4,
+      "item": {
+        "@type": "Thing",
+        "name": "Plain entry",
+        "additionalProperty": []
+      }
+    }
+  ]
+}
+:::

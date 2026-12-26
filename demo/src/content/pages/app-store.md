@@ -1,4 +1,5 @@
 ---
+id: orhfy
 title: "App store"
 description: "Add new features to your site with one tap: apps and themes from the app store."
 seoTitle: "App store | Morpheme"
@@ -18,19 +19,116 @@ Find it in the editor under Apps. An app adds something new to your site, like a
 
 ## Install, update, remove
 
-<div data-block="steps" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;Steps&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Browse&quot;,&quot;description&quot;:&quot;Each app has its own page with screenshots, a description, the cookies it sets and the addresses it loads from.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Install&quot;,&quot;description&quot;:&quot;The app is added to your site in a single change. Its blocks and settings appear in the editor right away.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Update or remove&quot;,&quot;description&quot;:&quot;See what’s new before every update; bigger changes wait for you. Removing an app is one change too.&quot;}}]}"></div>
+:::block{#q0omr}
+{
+  "@type": "ItemList",
+  "componentType": "Steps",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "m5uyh",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Browse",
+        "description": "Each app has its own page with screenshots, a description, the cookies it sets and the addresses it loads from."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "u64n1",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Install",
+        "description": "The app is added to your site in a single change. Its blocks and settings appear in the editor right away."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ige0t",
+      "position": 3,
+      "item": {
+        "@type": "Thing",
+        "name": "Update or remove",
+        "description": "See what’s new before every update; bigger changes wait for you. Removing an app is one change too."
+      }
+    }
+  ]
+}
+:::
 
 <p class="mo-typescale-label-medium">Available now</p>
 
 ## Apps in the store
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;schedule&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Calendly&quot;,&quot;description&quot;:&quot;Your Calendly calendar in a sheet that every booking button opens.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;mail&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Mailchimp&quot;,&quot;description&quot;:&quot;A pop-up that signs visitors up for your Mailchimp newsletter.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;icon&quot;:&quot;spa&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Content-based colors&quot;,&quot;description&quot;:&quot;Each page takes its colors from its own photos.&quot;}}]}"></div>
+:::block{#e8vul}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "cchye",
+      "position": 1,
+      "icon": "schedule",
+      "item": {
+        "@type": "Thing",
+        "name": "Calendly",
+        "description": "Your Calendly calendar in a sheet that every booking button opens."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "msqcx",
+      "position": 2,
+      "icon": "mail",
+      "item": {
+        "@type": "Thing",
+        "name": "Mailchimp",
+        "description": "A pop-up that signs visitors up for your Mailchimp newsletter."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "d1bzl",
+      "position": 3,
+      "icon": "spa",
+      "item": {
+        "@type": "Thing",
+        "name": "Content-based colors",
+        "description": "Each page takes its colors from its own photos."
+      }
+    }
+  ]
+}
+:::
 
 ## Themes, too
 
 The store has themes on its own tab. A theme only changes the look: fonts, shapes, how colors are used and how blocks are drawn. Your content and apps stay exactly as they are, and you can switch back anytime.
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;icon&quot;:&quot;arrow_forward&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Read about themes&quot;,&quot;url&quot;:&quot;/switch-themes-without-losing-anything/&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#uzz5f}
+{
+  "@type": "ItemList",
+  "componentType": "FilledTonalButton",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "l5496",
+      "position": 1,
+      "componentType": "FilledTonalButton",
+      "icon": "arrow_forward",
+      "item": {
+        "@type": "Thing",
+        "name": "Read about themes",
+        "url": "/switch-themes-without-losing-anything/"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 Built in
 
@@ -46,4 +144,42 @@ Built in
 
 ## Questions, answered
 
-<div data-block="expand" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;SegmentedExpandableList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;What happens to my pages if I remove an app?&quot;,&quot;description&quot;:&quot;If a page uses one of the app’s blocks, the editor shows you where, so you can take it out first. Everything else stays as it is.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Do apps update on their own?&quot;,&quot;description&quot;:&quot;Fixes and new features do. A bigger change that could affect your site waits until you tap Update.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Can I have an app made just for my site?&quot;,&quot;description&quot;:&quot;Yes. An app is a folder of blocks, settings and lists. [Get in touch](/contact/).&quot;}}],&quot;faq&quot;:true}"></div>
+:::block{#gbyw9}
+{
+  "@type": "ItemList",
+  "componentType": "SegmentedExpandableList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ut1pg",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "What happens to my pages if I remove an app?",
+        "description": "If a page uses one of the app’s blocks, the editor shows you where, so you can take it out first. Everything else stays as it is."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "d301e",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Do apps update on their own?",
+        "description": "Fixes and new features do. A bigger change that could affect your site waits until you tap Update."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "m74gt",
+      "position": 3,
+      "item": {
+        "@type": "Thing",
+        "name": "Can I have an app made just for my site?",
+        "description": "Yes. An app is a folder of blocks, settings and lists. [Get in touch](/contact/)."
+      }
+    }
+  ],
+  "faq": true
+}
+:::
