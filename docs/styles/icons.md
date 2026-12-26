@@ -68,6 +68,7 @@ The site's icon pack decides how Material Symbols names look. You choose it in t
 - **A prefixed icon:** always drawn by its own set, whichever pack is chosen
 - **A theme's replacements:** a theme can draw one icon in place of another, like `apps` for `menu`. The new name is then drawn like any other. See [Themes](../develop/themes.md#icons)
 - **A theme's own icons:** an SVG file in the theme's `icons/` folder, named after the Material Symbols icon it replaces, like `location_on.svg`. It wins over the pack. See [Themes](../develop/themes.md#icons)
+- **Morpheme's own icons:** the editor has a few icons Material Symbols lacks, like `add_block`. A theme can replace them like any other, and they ship only with the editor
 - **Brands:** logos, like a social network's, come from the brand pack and look the same with every pack
 
 ## Loading
