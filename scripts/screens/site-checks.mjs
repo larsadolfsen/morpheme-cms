@@ -216,8 +216,30 @@ async function checkTabsLandmark() {
   await page.goto(new URL('/blocks/tabs/', site).href, { waitUntil: 'domcontentloaded' });
   const open = page.locator('main').getByRole('navigation').locator('a.mo-tabs__tab[aria-current="page"]');
   if (!(await open.count())) problems.push('tabs block: the open page is not marked inside a navigation landmark');
-  if (!(await page.locator('main').getByRole('navigation', { name: 'Tabs with icons', exact: true }).count()))
-    problems.push('tabs block: the navigation is not named by the heading right above the block');
+  await page.close();
+}
+
+const NAMED_BLOCKS = [
+  ['blog-posts', 'list', 'Blog posts: List'],
+  ['blog-posts', 'list', 'Blog posts: Newest large'],
+  ['buttons', 'group', 'Buttons with an icon'],
+  ['cards', 'list', 'Cards with icons'],
+  ['carousel', 'region', 'Uncontained'],
+  ['lists', 'list', 'List with links'],
+  ['lists', 'list', 'Expandable list as a FAQ'],
+  ['steps', 'list', 'Three steps to a page'],
+  ['tables', 'region', 'Table with a header row'],
+  ['tables', 'region', 'Cookie list'],
+  ['tabs', 'navigation', 'Tabs with icons'],
+];
+
+async function checkBlockNames() {
+  const page = await browser.newPage();
+  for (const [slug, role, name] of NAMED_BLOCKS) {
+    await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
+    if (!(await page.locator('main').getByRole(role, { name, exact: true }).count()))
+      problems.push(`/blocks/${slug}/: no ${role} is named by the heading "${name}" right above it`);
+  }
   await page.close();
 }
 
@@ -400,6 +422,7 @@ export function register(unit) {
   ])
     unit(`checkHeaderBreakpoints ${width}`, () => checkHeaderBreakpoints(width, 800, from));
   unit('checkTabsLandmark', () => checkTabsLandmark());
+  unit('checkBlockNames', () => checkBlockNames());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));

@@ -28,11 +28,13 @@ The Products app adds products and services, each with a page of its own, and an
 | Layouts | An item layout and a collection page for each type. Installing the app adds them as pages you edit in the editor |
 | Menu | **Products** in the editor, with All products, All services, Layouts, and Collections |
 
-The app has no block of its own. It manages the data, and every block that reads a list of entries shows it. A product also works as any other `item`, so a block can hold a `Product` next to an `Event` or a `Thing`. See [Item types](../../data/entries-and-item-types.md#item-types).
+The app has no block of its own. It manages the products and services, and every block that reads a list of entries shows them.
+
+A product also works like any other `item`, so one block can hold a `Product` next to an `Event` or a `Thing`. See [Item types](../../data/entries-and-item-types.md#item-types).
 
 ## Show products in a block
 
-A block reads the products with `source`, and the `Product`'s type decides what each entry shows by default, like its price. Changing the block's `componentType` shows the same products as cards, a list, or a table. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
+Set the block's `source` to the products' address, like `/products/`. The type `Product` decides what each entry shows by default, like its price. Change the block's `componentType` to show the same products as cards, a list, or a table. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
 
 The three newest products as outlined cards, as JSON in the `data` column of the block's row:
 
@@ -67,17 +69,19 @@ A product, as JSON in the `data` column of its row:
 
 ## Other kinds of items
 
-A writer can change an item's type in its settings, and the MCP can too, so the same entry can be a `Product`, a `Service`, or any other [item type](../../data/entries-and-item-types.md#item-types). A type the app doesn't manage, like `Event`, shows in a block the same way, and another app manages its pages.
+The same entry can be a `Product`, a `Service`, or any other [item type](../../data/entries-and-item-types.md#item-types). A writer changes the type in the item's settings, and an assistant changes it through the MCP.
+
+A type this app doesn't manage, like `Event`, shows in a block the same way. Another app manages its pages.
 
 ## Replace it
 
-The Products app's job is `products`, and one app does it at a time. Another products app, like a shop, can take over without losing a product:
+The Products app's job is `products`. One app does it at a time, and another products app, like a shop, can take over without losing a product:
 
 - **Same types:** it names `Product` and `Service` in `contentTypes`, so it uses the products that are there
 - **Same address:** it keeps `/products/` and `/services/`, or the old addresses redirect
 - **Its own parts:** it brings its own blocks and layouts. The products' text, images, prices, and collections stay as they are
 
-Removing the Products app without another one archives the products, and installing it again brings them back. Links to a product must be handled first, as [Archive and delete](../../data/archive-and-delete.md) says.
+If you remove the Products app and no other app takes over, the products are archived. Installing it again brings them back. Handle the links to a product first, as [Archive and delete](../../data/archive-and-delete.md) says.
 
 ## Read more
 

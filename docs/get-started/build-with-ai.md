@@ -22,7 +22,7 @@ A new site has an `AGENTS.md` in its folder, and a `CLAUDE.md` that points to it
 
 - **The docs:** the installed docs' index, `node_modules/@morphemecms/cms/docs/llms.txt`
 - **Content:** saved through the editor or the MCP server, never written into files
-- **A new block or feature:** an app in `src/apps/<id>/`. For a block, `.claude/skills/build-block/SKILL.md` has the steps in order
+- **A new block or feature:** an app in `src/apps/<app>/`. For a block, `.claude/skills/build-block/SKILL.md` has the steps in order
 - **The site's look:** colors and tokens are settings, and anything more is the site's own theme in `src/themes/<id>/`
 - **Morpheme itself:** never edited in `node_modules`
 

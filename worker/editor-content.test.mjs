@@ -489,6 +489,50 @@ describe('/api/content', () => {
     assert.deepEqual((await (await ask('list', {})).json()).archived, []);
   });
 
+  test('a move and the links that follow it are saved together, or nothing is', async () => {
+    const { ask, gateway } = await site();
+    const files = async () => (await (await ask('list', {})).json()).files;
+    const [about] = await files();
+    const linking = { path: 'src/content/pages/team.md', content: '---\ntitle: Team\n---\n[About](/about/)\n', oid: null };
+    await ask('save', { changes: [linking] });
+    const team = (await files()).find((file) => file.path === linking.path);
+    const draft = { path: 'src/drafts/pages/team.md', content: team.text.replace('[About]', '[Us]'), oid: null };
+    const waiting = await (await ask('save', { changes: [draft] })).json();
+    const before = await files();
+
+    const move = [
+      { path: 'src/content/pages/about-us.md', content: about.text, oid: null, from: about.path },
+      { path: about.path, content: null, oid: about.oid },
+      { path: team.path, content: team.text.replace('/about/', '/about-us/'), oid: team.oid },
+    ];
+    const refused = await ask('save', { changes: move });
+    assert.equal(refused.status, 422);
+    assert.match((await refused.json()).error, /^Team: This page has changes that are not published yet/);
+    assert.deepEqual(await files(), before);
+
+    const discarded = { path: draft.path, content: null, oid: waiting.saved[draft.path] };
+    assert.equal((await ask('save', { changes: [...move, discarded] })).status, 200);
+    assert.deepEqual((await files()).map((file) => file.path).sort(), ['src/content/pages/about-us.md', team.path]);
+    assert.match((await files()).find((file) => file.path === team.path).text, /\/about-us\//);
+    assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value.url, '/about-us/');
+  });
+
+  test('a page can take the address another page leaves in the same save', async () => {
+    const { ask } = await site();
+    const files = async () => (await (await ask('list', {})).json()).files;
+    const [about] = await files();
+    await ask('save', { changes: [{ path: 'src/content/pages/team.md', content: '---\ntitle: Team\n---\nTeam\n', oid: null }] });
+    const team = (await files()).find((file) => file.path !== about.path);
+    const answer = await ask('save', {
+      changes: [
+        { path: 'src/content/pages/about-us.md', content: about.text, oid: null, from: about.path },
+        { path: about.path, content: null, oid: about.oid },
+        { path: team.path, content: team.text.replace('title:', 'path: /about/\ntitle:'), oid: team.oid },
+      ],
+    });
+    assert.equal(answer.status, 200);
+  });
+
   test('a page saved with another address answers with its new file, so the next save goes through', async () => {
     const { ask } = await site();
     const [file] = (await (await ask('list', {})).json()).files;

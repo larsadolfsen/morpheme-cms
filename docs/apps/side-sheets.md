@@ -2,7 +2,16 @@
 
 Your app opens a side sheet of its own, like a shop's cart
 
-An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The app's `editor.ts` registers the sheet with a name and the app's block that fills it. The app also adds a Button block that a writer places in the right area of an app bar, and the button opens the sheet. The sheet is the theme's side sheet, so the app adds no component. On a compact window only one modal is open at a time: opening the cart closes the menu, and the other way round. The menu stays the navigation rail, which opens from the side its block's `side` names.
+An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The sheet is the theme's side sheet, so the app adds no component.
+
+1. In `editor.ts`, register the sheet with a name and the app's block that fills it
+2. Add a Button block to the app. The button opens the sheet
+3. A writer places the button in the right area of an app bar
+
+## Next to the menu
+
+- **One at a time:** on a compact window only one modal is open at a time. Opening the cart closes the menu, and opening the menu closes the cart
+- **The menu's side:** the menu stays the navigation rail, which opens from the side its block's `side` names
 
 ## Read more
 

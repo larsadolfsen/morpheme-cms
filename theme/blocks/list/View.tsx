@@ -6,13 +6,20 @@ import List, { ListItem } from '@theme/ui/List';
 import { leadingProps } from '@morphemecms/cms/src/standard/list/leading';
 import { iconColorOf } from '@morphemecms/cms/src/iconColor';
 
-export default function ListBlock({ view }: { view: ListView }) {
+export default function ListBlock({ view, headingId }: { view: ListView; headingId?: string }) {
   const inText = useInText() || undefined;
   const cut = cutAt(view.max, view.items.length);
   return (
     <>
       <MoreRows cut={cut} label={view.showMore} className={inText} after={<ListButton button={view.button} className={inText} />}>
-        <Rows items={view.items} segmented={view.design === 'segmented'} className={inText} cut={cut} oneColumn={view.oneColumn} />
+        <Rows
+          items={view.items}
+          segmented={view.design === 'segmented'}
+          className={inText}
+          cut={cut}
+          oneColumn={view.oneColumn}
+          headingId={headingId}
+        />
       </MoreRows>
     </>
   );
@@ -24,18 +31,21 @@ function Rows({
   className,
   cut,
   oneColumn,
+  headingId,
 }: {
   items: ListRow[];
   segmented?: boolean;
   className?: string;
   cut?: number;
   oneColumn?: boolean;
+  headingId?: string;
 }) {
   const withText = items.some((r) => r.text);
   return (
     <List
       kind={segmented ? 'segmented' : 'standard'}
       className={className ? `mo-block-list ${className}` : 'mo-block-list'}
+      aria-labelledby={headingId}
       data-columns={oneColumn ? 'one' : undefined}
     >
       {items.map((r, i) => (
