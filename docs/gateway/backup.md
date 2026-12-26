@@ -54,7 +54,6 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
   "morpheme": "^1.0.0",
   "icon": "cloud_upload",
   "description": "Saves the site's encrypted backups to Dropbox.",
-  "role": "connector",
   "job": "backup-destination",
   "backupDestination": {
     "protocol": "http",

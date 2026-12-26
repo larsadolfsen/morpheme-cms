@@ -80,7 +80,7 @@
 - [Blog posts block: Data](develop/blocks/blog-posts/data.md): What the blog posts block stores and reads
 - [Blog posts block: Code](develop/blocks/blog-posts/code.md): The markup, classes, and tokens of the blog posts block, and how to use it in an app or a theme
 - [Blog posts block: Accessibility](develop/blocks/blog-posts/accessibility.md): What the blog posts block guarantees for people who use a screen reader or a keyboard
-- [Cookie list block](develop/blocks/cookie-list/overview.md): The Cookie list block shows the cookies the site sets, in a table on the page
+- [Cookie list block](develop/blocks/cookie-list/overview.md): The Cookie list block shows the cookies on the site, in a table on the page
 - [Cookie list block: Data](develop/blocks/cookie-list/data.md): What the cookie list block stores and reads
 - [Cookie list block: Code](develop/blocks/cookie-list/code.md): The markup, classes, and tokens of the cookie list block, and how to use it in an app or a theme
 - [Cookie list block: Accessibility](develop/blocks/cookie-list/accessibility.md): What the cookie list block guarantees for people who use a screen reader or a keyboard

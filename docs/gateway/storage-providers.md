@@ -60,7 +60,6 @@ The `storageProvider` field has five parts:
   "morpheme": "^1.0.0",
   "icon": "database",
   "description": "Stores the site's content in Example database.",
-  "role": "connector",
   "job": "storage-provider",
   "settings": [{ "name": "token", "label": "API token", "secret": true }],
   "storageProvider": {

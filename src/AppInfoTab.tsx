@@ -19,7 +19,7 @@ const row = (glyph: IconRef, text: string, more?: string) => (
 type Connects = { service: string; name: string; connector: boolean; mcp?: { host: string; tools: string[] } };
 
 export function needRows(needs: AppNeeds, connects?: Connects | null, all = needs.permissions) {
-  const { service, hosts } = connectionsOf(needs.hosts, connects, t.apps.otherService);
+  const { service, hosts } = connectionsOf(needs.hosts, connects);
   return [
     ...permissionRows(needs.permissions ?? [], t.apps.permissions, locale, all).map(({ icon, text, more }) =>
       row(icon, text, more || undefined),
@@ -32,7 +32,7 @@ export function needRows(needs: AppNeeds, connects?: Connects | null, all = need
         connects.mcp.tools.length ? t.apps.mcpUses(connects.mcp.tools.join(', ')) : undefined,
       ),
     ...hosts.map((host) => row('globe', t.apps.connectsTo(host))),
-    connects && !connects.connector && !needs.loads.length && !needs.sends.length && row('verified_user', t.apps.noOutsideAccess),
+    connects && !connects.connector && row('verified_user', t.apps.noOutsideAccess),
     needs.pages && row('code', t.apps.needsPages),
     needs.loads.length > 0 && row('globe', t.apps.needsLoads, needs.loads.join(', ')),
     needs.sends.length > 0 && row('send', t.apps.needsSends, needs.sends.join(', ')),
