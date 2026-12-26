@@ -11,7 +11,6 @@ The Blog app adds posts, the blog page, the post layout, and the feed, and every
   "morpheme": "^1.0.0",
   "icon": "newspaper",
   "description": "Adds posts, the blog page, and the blog block.",
-  "role": "plugin",
   "job": "blog",
   "contentTypes": [{ "type": "BlogPosting", "path": "/blog/" }]
 }

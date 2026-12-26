@@ -1,0 +1,6 @@
+{
+  "id": "app-role-derived",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Morpheme works out by itself whether an app is a plugin or a connector, from what the app reaches outside your site"
+}

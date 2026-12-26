@@ -24,7 +24,7 @@ const manifest = (extra) =>
 mkdirSync(join(root, 'src/data'), { recursive: true });
 writeFileSync(join(root, 'src/data/apps.json'), JSON.stringify({ installed: ['map', 'older', 'wrong', 'broken'] }));
 app('map', {
-  'app.json': manifest({ role: 'connector', csp: { script: ['https://map.example.com'] } }),
+  'app.json': manifest({ csp: { script: ['https://map.example.com'] } }),
   'csp.json': '{ "script": ["https://unseen.example.com"] }',
   'load.mjs': "fetch('https://unseen.example.com/a.json');",
 });
@@ -33,7 +33,7 @@ app('older', {
   'load.mjs': "fetch('https://older.example.com/a.png');",
 });
 app('broken', { 'app.json': '{' });
-app('wrong', { 'app.json': manifest({ role: 'connector', csp: { script: ['https://a.example.com; script-src *'] } }) });
+app('wrong', { 'app.json': manifest({ csp: { script: ['https://a.example.com; script-src *'] } }) });
 
 const cwd = process.cwd();
 process.chdir(root);

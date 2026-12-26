@@ -11,7 +11,6 @@ The Products app adds products and services, each with a page of its own, and an
   "morpheme": "^1.0.0",
   "icon": "sell",
   "description": "Adds products and services with their prices, and the pages that show them.",
-  "role": "plugin",
   "job": "products",
   "contentTypes": [
     { "type": "Product", "path": "/products/" },

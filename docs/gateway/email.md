@@ -23,7 +23,6 @@ The `emailSender` field has three parts:
   "morpheme": "^1.0.0",
   "icon": "mail",
   "description": "Sends the site's email through Example mail.",
-  "role": "connector",
   "job": "email-sender",
   "settings": [
     { "name": "token", "label": "API token", "secret": true },
