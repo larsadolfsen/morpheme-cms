@@ -78,18 +78,21 @@ When you unpublish a page, you can choose a live page to send its visitors to. F
 
 - **What it does:** the page's address, and its [old addresses](documents-and-ids.md#old-addresses), redirect to the page you choose. That page has to be live when you choose it
 - **No page chosen:** the address answers 404 Not Found
-- **Published again:** the redirect stops, and the page has all its addresses back. If you gave it a new address, the old ones lead there
+- **Published again:** the redirect stops when the page is live, and the page has its addresses back. If you gave it a new address, the one it had joins its [old addresses](documents-and-ids.md#old-addresses)
+- **A new page takes the address:** the redirect stops for good, and the address belongs to the new page
 - **The page you chose leaves the site:** the address answers 404 Not Found until that page is live again. If you chose a page for that one too, visitors go straight there
 - **At a set time:** you choose the page when you set the [unpublish time](#schedule)
+- **Deleted for good:** when you delete the page, its redirects go too. When you delete the page you chose, the address answers 404 Not Found
 - **A page kept as a file on GitHub:** can't have one, and you can't choose it for another page
 
-Each address is a row in the `redirects` table:
+While the page is off the site, each of its addresses is a row in the `redirects` table. An export doesn't hold them:
 
 | Column | Holds |
 | :--- | :--- |
 | `url` | The address, like `/summer-offer/` |
 | `row_id` | The `@id` of the page you unpublished |
-| `target_id` | The `@id` of the page you chose. Empty once the first page is published again |
+| `target_id` | The `@id` of the page you chose, or empty when you chose none |
+| `is_old` | `1` for an old address, `0` for the address the page had when you unpublished it |
 
 ### Schedule
 

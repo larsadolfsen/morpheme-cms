@@ -22,6 +22,8 @@ The Redirects app shows a site's old addresses and where they lead, and every ne
 - **Changes:** you add an old address to a page, or move it to another page
 - **Data:** it reads and saves the pages' `previousUrls`, so it stores nothing of its own. See [Data model](../../data/overview.md)
 
+The [redirect of an unpublished page](../../data/status-and-history.md#redirect) isn't in `previousUrls`, so it isn't in this list.
+
 The redirect itself is part of Morpheme, not of this app. With or without the app, a page keeps its old addresses in `previousUrls`, and the site redirects them.
 
 ## Replace it
