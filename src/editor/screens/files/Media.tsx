@@ -29,6 +29,7 @@ import { SupportingText, Group } from '../../../ui';
 import { ListItem } from '@theme/ui/List';
 import MediaAlt from '../../blocks/fields/MediaAlt';
 import MediaTags from '../../../MediaTags';
+import { useFileRecord } from './useFileRecord';
 import Button from '@theme/ui/Button';
 import Screen from '../../shell/Screen';
 import SelectionBar from '../../../SelectionBar';
@@ -61,6 +62,16 @@ const codeImages = () =>
   (inCode ??= fetch('/editor/code-images.json')
     .then((r) => (r.ok ? (r.json() as Promise<string[]>) : null))
     .catch(() => null));
+
+function RecordFields({ src, files, env }: { src: string; files: RepoFile[]; env: Env }) {
+  const held = useFileRecord(src, files, env);
+  return (
+    <>
+      {kindOf(src) === 'image' && <MediaAlt src={src} held={held} />}
+      <MediaTags src={src} held={held} env={env} />
+    </>
+  );
+}
 
 export default function Media({ files, env, open }: { files: RepoFile[]; env: Env; open?: string }) {
   const images = [...mediaOf(files), ...filesOf(files)];
@@ -338,8 +349,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           <p className="mo-typescale-body-medium mo-editor-media-muted">{t.media.noPages}</p>
         </div>
       )}
-      {kindOf(src) === 'image' && <MediaAlt key={src} src={src} files={files} env={env} />}
-      <MediaTags key={src} src={src} files={files} env={env} />
+      <RecordFields key={src} src={src} files={files} env={env} />
       {code && !used.has(src) && (
         <Button kind="outlined" icon="delete" busy={deleting} disabled={deleting} onClick={() => remove(src)}>
           {t.media.kinds[kindOf(src)].delete}
