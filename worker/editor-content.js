@@ -413,14 +413,15 @@ const SCHEDULER = { kind: 'account', id: 'scheduled' };
 /** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
 export async function runPageTasks(env) {
   let last = Promise.resolve();
-  await runTasks(env, PAGE_TASKS, ({ scheduledTime, data: { operation, id, agent, redirect } }) => {
+  const start = ({ scheduledTime, data: { operation, id, agent, redirect } }) => {
     const run = last.then(async () => {
       const answer = await openedOn(env).gateway[operation]({ kind: 'account', id: agent }, id, { scheduledTime, redirect });
       if (!answer.ok) throw new Error(answer.error.message);
     });
     last = run.catch(() => {});
     return run;
-  });
+  };
+  await runTasks(env, PAGE_TASKS, start, [], { stops: false });
 }
 
 /** Gives the pages whose own date has come the addresses other pages held. The Worker's hourly run calls it. @param {Record<string, any>} env */
@@ -440,9 +441,9 @@ export const appTasks =
       ? openedOn(env).tasks[operation](app, ...args)
       : { ok: false, error: { code: 'failed', message: 'Tasks need the site to have a database.' } };
 
-/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] */
-export async function runTasks(env, owner, start, schedules) {
-  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules);
+/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] @param {{ stops?: boolean }} [options] */
+export async function runTasks(env, owner, start, schedules, options) {
+  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules, options);
 }
 
 /** @param {Record<string, any>} env */
