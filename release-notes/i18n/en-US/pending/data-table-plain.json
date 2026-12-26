@@ -1,0 +1,6 @@
+{
+  "id": "data-table-plain",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Tables have slightly rounded corners, and their rows can be read on a section in any color"
+}
