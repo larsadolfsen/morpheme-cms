@@ -29,17 +29,19 @@ A feature is built as small slices, each one pull request. The docs lead and the
 | **Goal** | What works when it's done, in one or two sentences |
 | **Docs** | The pages in `docs/` it follows or changes, or "None" |
 | **Decisions** | What the owner decided, in the owner's own words, with the date |
-| **Pieces** | A checklist with one line for each slice, and its tests under it |
+| **Pieces** | A checklist with one line for each slice, with its "Try it" line and its tests under it |
 | **Not decided** | What the owner still has to answer |
 
-Each piece names its tests:
+Each piece says what the owner can check, and names its tests:
 
+- **Try it:** one sentence in plain words, with what to do on the Preview and what to see. A piece with nothing to see says "nothing to see"
 - **Works:** one test for each docs rule the piece builds or fixes
 - **Fails:** one test for each error that could lose content, let the wrong person in, or cost money
 - **None:** a piece with nothing to test says "none" and why
 
 ```markdown
 - [ ] **Updates wait.** An app update that asks for more permissions waits for a yes.
+      Try it: update an app that asks for more, and see that it waits for your yes.
       Works: an update that asks for nothing new is applied.
       Fails: without a yes, the old version and its old permissions stay in use.
 ```
