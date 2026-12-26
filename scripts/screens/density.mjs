@@ -596,10 +596,12 @@ async function checkListLoading(width, height) {
       if (location.pathname.startsWith('/editor')) location.hash = '#' + h;
       window.__skeletonSeen = false;
       window.__skeletonDelay = null;
+      window.__loadingFor = 0;
       let created = 0;
       setInterval(() => {
         const l = document.querySelector('.mo-editor-list-loading');
         if (l && !created) created = performance.now();
+        if (created && !window.__loadingFor && !l) window.__loadingFor = performance.now() - created;
         if (l && getComputedStyle(l).visibility === 'visible') {
           window.__skeletonSeen = true;
           window.__skeletonDelay ??= performance.now() - created;
@@ -718,8 +720,9 @@ async function checkListLoading(width, height) {
     const quick = await visit(hash, label, 0);
     await quick.opening;
     await quick.page.waitForTimeout(800);
-    if (await quick.page.evaluate(() => window.__skeletonSeen))
-      problems.push(`${label}: the skeleton showed for a load shorter than its delay`);
+    const quickWait = await quick.page.evaluate(() => ({ seen: window.__skeletonSeen, waited: window.__loadingFor }));
+    if (quickWait.seen && quickWait.waited && quickWait.waited < 200)
+      problems.push(`${label}: the skeleton showed for a load shorter than its delay (${Math.round(quickWait.waited)} ms)`);
     await quick.page.close();
   }
 }

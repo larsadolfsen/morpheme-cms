@@ -37,12 +37,8 @@ export type AppNeeds = {
   permissions?: unknown;
 };
 
-export function needsOf(
-  files: string[],
-  csp: Partial<Record<string, string[]>> = {},
-  widgets = false,
-  manifest: AppManifest | null = null,
-): AppNeeds {
+export function needsOf(files: string[], widgets = false, manifest: AppManifest | null = null): AppNeeds {
+  const csp: Partial<Record<string, string[]>> = manifest?.csp ?? {};
   const hosts = (kinds: string[]) => [...new Set(kinds.flatMap((k) => csp[k] ?? []).map((a) => a.replace(/^https:\/\//, '')))].sort();
   const declared = declaredHosts(manifest);
   return {
@@ -355,7 +351,6 @@ export async function readNeeds(app: Pick<StoreApp, 'files' | 'needs'>): Promise
   const manifest: AppManifest = JSON.parse(new TextDecoder().decode(await readFile(oid)));
   return needsOf(
     app.files.map((f) => f.path),
-    manifest.csp,
     false,
     manifest,
   );

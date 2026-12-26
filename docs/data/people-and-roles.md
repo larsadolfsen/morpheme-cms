@@ -42,7 +42,7 @@ A role is a set of permissions. Morpheme checks the permissions, not the role's 
 | :--- | :--- |
 | `writeOwn` | Write and save their own pages and posts |
 | `writeAll` | Write and save any content |
-| `publish` | Publish and schedule content |
+| `publish` | Publish, unpublish, and schedule content, and change a draft that has a publish time |
 | `archive` | Archive and restore content |
 | `delete` | Delete archived content for good |
 | `globals` | Edit the header, menus, footer, notice, promotions, layouts, and [templates](../develop/templates.md) |

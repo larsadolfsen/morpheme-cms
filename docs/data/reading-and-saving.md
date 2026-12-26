@@ -100,7 +100,7 @@ const { ok, error } = await gateway.storage.save([
 - **`document`:** the document to save
 - **`openedAt`:** the `dateModified` it was opened at, or `null` for a new one
 
-Any other field, like `publishAt`, and any option, like `changeSet`, is refused.
+Any other field, like `scheduledTime`, and any option, like `changeSet`, is refused.
 
 The code never says who's asking. The gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. When one change breaks a rule below, the whole save is refused. The error is `denied`, unless the rule names another one, like `rate-limited` or `failed`.
 
@@ -114,13 +114,13 @@ The code never says who's asking. The gateway treats every call as that app's, t
   - an `AgreeAction`
   - a change set, an `UpdateAction`
   - the cookie list
-- **Status:** a save never changes `creativeWorkStatus`, and a new document is `Draft`. An app can't publish, schedule, archive, or bring back a page, or save an archived document
+- **Status:** a save never changes `creativeWorkStatus`, and a new document is `Draft`. With `save`, an app can't publish, unpublish, schedule, archive, or bring back a page, or change an archived document or one with a [publish time](status-and-history.md#schedule)
 - **Fields:** the fields the CMS reads keep their kinds, like `text` as text and `keywords` as a list. A placed block is one the editor knows
 - **History:** an app's saves never remove a revision a person saved. See [Drafts and history](status-and-history.md#drafts-and-history)
 
 ### Addresses
 
-- **Only for new documents:** an app gives an address only to a new document. One that exists keeps its `url` and `previousUrls`, and a published or scheduled one keeps its `datePublished` too
+- **Only for new documents:** an app gives an address only to a new document. One that exists keeps its `url` and `previousUrls`, and a published one keeps its `datePublished` too
 - **A new address:** starts and ends with `/`, and isn't in use, old addresses included
 - **Who has one:** a page or post must have an address. A block or a media record gets none
 - **Drafts:** until a person saves or publishes it, an app's draft takes no page's place on the site
@@ -130,7 +130,7 @@ The code never says who's asking. The gateway treats every call as that app's, t
 - **Saved together:** the blocks a document places are saved with it when they're an `ItemList`, a `WebPageElement`, or a `SearchAction`. So are its new media records. A block of any other type needs its own entry in `permissions`
 - **Only its own:** an app changes a block or a media record only when both of these are true:
   - every document that uses it is one the app may save
-  - no [scheduled change](status-and-history.md#drafts-and-history) uses it, because that change would publish the edit
+  - no page with a [publish time](status-and-history.md#schedule) uses it, because the edit would go live at that time
 - **A block whose type it doesn't list:** also needs one of those documents to place it
 - **A media record that exists:** an app changes it only when it lists the type
 - **Placing:** a `::block{#id}` line names a new block, or a block placed only by documents the app may save
