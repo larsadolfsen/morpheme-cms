@@ -163,6 +163,8 @@ export function kindsOf(app: SiteApp) {
   });
 }
 
+const installedNow = async (env: Env, id: string) => installedApps(await env.load([config.apps.installed])).includes(id);
+
 const awayStatus = (keys: boolean, data: RepoFile | undefined) => (keys || data ? t.apps.archived : t.apps.notInstalled);
 
 const liveStatus = (off: boolean, update: boolean) => (off ? t.apps.deactivated : update ? t.apps.updateFound : undefined);
@@ -780,6 +782,7 @@ function useStoreHosts(env: Env, app: ShownApp | undefined) {
 }
 
 type AwayProps = {
+  id: string;
   env: Env;
   label: string;
   written: string;
@@ -789,7 +792,7 @@ type AwayProps = {
   children: ReactNode;
 };
 
-function AwayActions({ env, label, written, keys, data, disabled, children }: AwayProps) {
+function AwayActions({ id, env, label, written, keys, data, disabled, children }: AwayProps) {
   const [deleting, setDeleting] = useState(false);
 
   async function deleteData({ path, oid }: RepoFile) {
@@ -802,6 +805,7 @@ function AwayActions({ env, label, written, keys, data, disabled, children }: Aw
     setDeleting(true);
     env.notify({ text: t.common.deleting });
     try {
+      if (await installedNow(env, id)) throw new Error(t.apps.installedAgain);
       const change = t.app.changes.deleted(t.apps.dataOf(label));
       await env.commit(siteT.apps.commit.deleteData(written), [{ path, content: null, oid }], change);
       env.forget([path]);
@@ -837,7 +841,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const app = Array.isArray(catalog) ? catalog.find((a) => a.id === id) : undefined;
   const images = useStoreImages(env, app);
   const hosts = useStoreHosts(env, app);
-  const keys = useAppKeys(pending ? undefined : id, app?.label ?? id);
+  const keys = useAppKeys(pending ? undefined : id, app?.label ?? id, () => installedNow(env, id));
   const data = savedSettings(id, files);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
@@ -900,7 +904,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           <SupportingText className="mo-editor-app-list-pending">{t.apps.pendingHint}</SupportingText>
         </div>
       ) : (
-        <AwayActions env={env} label={app?.label ?? id} written={app?.written ?? id} keys={keys} data={data} disabled={saving}>
+        <AwayActions id={id} env={env} label={app?.label ?? id} written={app?.written ?? id} keys={keys} data={data} disabled={saving}>
           {app && (
             <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
               {t.apps.install}
@@ -973,7 +977,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   const off = on && appsState(files).off.includes(app.id);
   const uses = on ? usesOf(app, files) : [];
   const stuck = uses.length > 0;
-  const keys = useAppKeys(on ? undefined : app.identifier, app.label);
+  const keys = useAppKeys(on ? undefined : app.identifier, app.label, () => installedNow(env, app.id));
   const data = savedSettings(app.identifier, files);
 
   async function install(yes: boolean) {
@@ -1087,7 +1091,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         </AppInfoTab>
       )}
       {!on && (
-        <AwayActions env={env} label={app.label} written={asWritten(app).label} keys={keys} data={data} disabled={saving}>
+        <AwayActions id={app.id} env={env} label={app.label} written={asWritten(app).label} keys={keys} data={data} disabled={saving}>
           <Button disabled={saving} busy={toggling === 'install' || store.busy(app.id, 'install')} onClick={() => install(true)}>
             {t.apps.install}
           </Button>

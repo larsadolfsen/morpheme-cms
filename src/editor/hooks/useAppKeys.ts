@@ -10,7 +10,7 @@ async function call(id: string, method: 'GET' | 'DELETE') {
   return ((await res.json()) as { saved: boolean }).saved;
 }
 
-export function useAppKeys(id: string | undefined, label: string) {
+export function useAppKeys(id: string | undefined, label: string, isInstalled: () => Promise<boolean>) {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -35,6 +35,7 @@ export function useAppKeys(id: string | undefined, label: string) {
     if (!sure || !id) return;
     setBusy(true);
     try {
+      if (await isInstalled()) throw new Error(t.apps.deleteKeysInstalled);
       setSaved(await call(id, 'DELETE'));
       snackbar({ text: t.apps.keysDeleted(label) });
     } catch (e) {
