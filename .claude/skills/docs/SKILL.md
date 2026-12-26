@@ -20,7 +20,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | `foundations/` | design tokens, accessibility, content design, layout and interaction |
 | `styles/` | color, elevation, icons, motion, shape, spacing and typography, with every token |
 | `components/` | one folder per component |
-| `apps/` | how to make an app: an overview and one page per thing an app adds or declares, and in `preinstalled/` one page per app of Morpheme's: what it adds, and what another app needs to replace it |
+| `apps/` | how to make an app: an overview and one page per thing an app adds or declares, and one page per app of Morpheme's, in `preinstalled/` when every new site has it: what it adds, and what another app needs to replace it |
 | `blog/` | release notes: one post per released version, `blog/<version>.md` |
 
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.

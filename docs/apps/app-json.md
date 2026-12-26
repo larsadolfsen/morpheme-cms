@@ -38,7 +38,7 @@ The smallest `app.json` has only the required fields:
 | :--- | :--- |
 | `settings` | The settings form: its fields and their values. A field with `secret: true` holds a credential, like a key. It's stored encrypted in the database, never in the repository. See [Secrets](../gateway/overview.md#what-the-gateway-enforces) |
 | `job` | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](overview.md#small-apps) |
-| `requires` | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](overview.md#small-apps) |
+| `requires` | The ids of the apps it can't work without, like `["app_7c1e4a9b2d5f8036"]`. See [Small apps](overview.md#small-apps) |
 | `contentTypes` | The content types it needs. Each has a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Content types from apps](content-types.md) |
 | `private` | The private types and fields it adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The gateway's storage contract keeps them from readers who may not see them. See [Public and private](../data/public-and-private.md) |
 | `permissions` | What it may use of the site: documents, files, email, events, form message checks, and rules. See [Permissions](permissions.md#permissions) |

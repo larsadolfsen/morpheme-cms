@@ -30,11 +30,11 @@ The Products app adds products and services, each with a page of its own, and an
 
 The app has no block of its own. It manages the products and services, and every block that reads a list of entries shows them.
 
-A product also works like any other `item`, so one block can hold a `Product` next to an `Event` or a `Thing`. See [Item types](../../data/entries-and-item-types.md#item-types).
+A product also works like any other `item`, so one block can hold a `Product` next to an `Event` or a `Thing`. See [Item types](../data/entries-and-item-types.md#item-types).
 
 ## Show products in a block
 
-Set the block's `source` to the products' address, like `/products/`. The type `Product` decides what each entry shows by default, like its price. Change the block's `componentType` to show the same products as cards, a list, or a table. See [What a display shows](../../data/entries-and-item-types.md#what-a-display-shows).
+Set the block's `source` to the products' address, like `/products/`. The type `Product` decides what each entry shows by default, like its price. Change the block's `componentType` to show the same products as cards, a list, or a table. See [What a display shows](../data/entries-and-item-types.md#what-a-display-shows).
 
 The three newest products as outlined cards, as JSON in the `data` column of the block's row:
 
@@ -69,7 +69,7 @@ A product, as JSON in the `data` column of its row:
 
 ## Other kinds of items
 
-The same entry can be a `Product`, a `Service`, or any other [item type](../../data/entries-and-item-types.md#item-types). A writer changes the type in the item's settings, and an assistant changes it through the MCP.
+The same entry can be a `Product`, a `Service`, or any other [item type](../data/entries-and-item-types.md#item-types). A writer changes the type in the item's settings, and an assistant changes it through the MCP.
 
 A type this app doesn't manage, like `Event`, shows in a block the same way. Another app manages its pages.
 
@@ -81,13 +81,13 @@ The Products app's job is `products`. One app does it at a time, and another pro
 - **Same address:** it keeps `/products/` and `/services/`, or the old addresses redirect
 - **Its own parts:** it brings its own blocks and layouts. The products' text, images, prices, and collections stay as they are
 
-If you remove the Products app and no other app takes over, the products are archived. Installing it again brings them back. Handle the links to a product first, as [Archive and delete](../../data/archive-and-delete.md) says.
+If you remove the Products app and no other app takes over, the products are archived. Installing it again brings them back. Handle the links to a product first, as [Archive and delete](../data/archive-and-delete.md) says.
 
 ## Read more
 
-- [Apps](../overview.md), for how an app is built, installed, and replaced
-- [Content types](../../data/pages-and-posts.md), for item types, what a display shows, and prices
-- [Card](../../components/card/overview.md), [List](../../components/list/overview.md), and [Data table](../../components/table/overview.md), the components that show products
+- [Apps](overview.md), for how an app is built, installed, and replaced
+- [Content types](../data/pages-and-posts.md), for item types, what a display shows, and prices
+- [Card](../components/card/overview.md), [List](../components/list/overview.md), and [Data table](../components/table/overview.md), the components that show products
 - [Product](https://schema.org/Product), [Service](https://schema.org/Service), and [Offer](https://schema.org/Offer) on schema.org
 
 ## What's missing
