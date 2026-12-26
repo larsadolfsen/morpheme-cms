@@ -211,6 +211,40 @@ test('an app that crashes, answers nothing or is too slow gives an error that sa
   assert.equal((await slow).status, 500);
 });
 
+test('what fails for an app is kept without its error, and a call that works or a conflict writes nothing', async (t) => {
+  for (const method of ['log', 'error']) t.mock.method(console, method, () => {});
+  let status = 200;
+  t.mock.method(globalThis, 'fetch', async () => new Response('private detail', { status }));
+  const env = { CONTENT: d1() };
+  await openStorage(d1Connection(env.CONTENT)).setup();
+  const failures = async () => {
+    const rows = await d1Connection(env.CONTENT).run('SELECT * FROM failures');
+    assert.doesNotMatch(JSON.stringify(rows), /private detail|crashed/);
+    return rows.map(({ app, contract, operation, host, result }) => [app, contract, operation, host, result].join(' ')).sort();
+  };
+  const run = async (site, path) => {
+    const ctx = context();
+    await (await site.fetch(new Request(`https://site.test/api/probe${path}`), env, ctx)).text();
+    for (const work of ctx.waiting) await work;
+  };
+  const APP = 'app_7c1e4a9b2d5f8036';
+  await run(worker, '/reads');
+  assert.deepEqual(await failures(), []);
+  await run(worker, '/save');
+  await run(worker, '/save');
+  assert.deepEqual(await failures(), [`${APP} storage save  denied`]);
+  status = 500;
+  await run(worker, '/');
+  await run(worker, '/crash');
+  await run(github, '/crash');
+  assert.deepEqual(await failures(), [
+    `${APP} api fetch api.example.com failed`,
+    `${APP} app fetch  failed`,
+    `${APP} app waitUntil  failed`,
+    `${APP} storage save  denied`,
+  ]);
+});
+
 test('the scheduled run gives an app only the helpers, and one that crashes stops nothing', async (t) => {
   const errors = t.mock.method(console, 'error', () => {});
   const ctx = context();
@@ -238,5 +272,7 @@ test('the run each minute starts the tasks an app saved, as that app, and a task
   assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT owner, name FROM tasks'), [
     { owner: 'app_7c1e4a9b2d5f8036', name: 'crash' },
   ]);
+  const kept = await d1Connection(env.CONTENT).run("SELECT contract, operation, result FROM failures WHERE contract = 'app'");
+  assert.deepEqual(kept, [{ contract: 'app', operation: 'task', result: 'failed' }]);
   assert.equal((await (await later(github)).json()).error.code, 'failed');
 });
