@@ -223,7 +223,7 @@ export const tabsOf = (list: string, apps: SiteApp[], installed: string[]) =>
 
 export { appIdOf } from '../lib/appId.mjs';
 
-export const settingsFile = (identifier?: string) => `${config.apps.settings}/${identifier}.json`;
+export const settingsFile = (identifier: string) => `${config.apps.settings}/${identifier}.json`;
 
 export const appsState = (files: { path: string; text: string }[]) =>
   readAppsFile(files.find((f) => f.path === config.apps.installed)?.text);
@@ -240,7 +240,7 @@ export function appSettings(
     apps.map((a) => {
       let saved = {};
       try {
-        saved = JSON.parse(files.find((f) => f.path === settingsFile(a.identifier))?.text ?? '{}');
+        saved = JSON.parse(files.find((f) => a.identifier && f.path === settingsFile(a.identifier))?.text ?? '{}');
       } catch {}
       return [a.id, { ...a.settings?.values, ...saved }];
     }),

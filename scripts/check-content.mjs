@@ -185,7 +185,11 @@ const refused = leftOutApps(root);
 const leftOut = building ? Object.keys(refused) : [];
 if (leftOut.length) writeAppWorkers(root, leftOut);
 result.problems.push(...appWorkersProblems(root, leftOut));
-result.problems.push(...appIdProblems(root));
+const ids = appIdProblems(root);
+result.problems.push(...ids.shared);
+for (const [id, problem] of Object.entries(ids.missing))
+  if (building && olderApi(join(root, 'src/apps', id)) !== undefined) console.warn(`Warning: ${problem}`);
+  else result.problems.push(problem);
 for (const [id, problems] of Object.entries(refused))
   for (const { file, line, message } of problems) {
     const found = `src/apps/${id}/${file}${line ? `:${line}` : ''}: ${message}`;

@@ -109,7 +109,8 @@ export function siteOf(
     apps: Object.fromEntries(
       Object.entries(manifests).map(([file, manifest]) => {
         const id = appIdOf(file);
-        return [id, json(`${config.apps.settings}/${identifierOf(id, manifest)}.json`)];
+        const identifier = identifierOf(id, manifest);
+        return [id, identifier ? json(`${config.apps.settings}/${identifier}.json`) : {}];
       }),
     ),
     installed: ((json(config.apps.installed).installed ?? []) as unknown[]).map(String),
