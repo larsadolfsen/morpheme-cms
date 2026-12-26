@@ -33,7 +33,7 @@ An app uses only what its `permissions` list, and the gateway refuses the rest. 
 ### What a person sees
 
 - **At install:** the editor lists each entry in plain words, like "Reads and publishes events", "Reads form messages", or "Sends email as the site"
-- **At an update:** an update that asks for more shows what's new, and waits for your yes
+- **At an update:** an update that asks for more, or adds its first server or build code, like a `worker.js`, shows what's new, and waits for your yes
 - **Its own content types:** an app lists them in `permissions` too, so the install shows everything it may do
 - **In the history:** a revision an app saved names the app in `saved_by`, as `app:` and the app's id
 

@@ -464,13 +464,15 @@ const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: a
 
 type AppFile = { path: string; content: string | Uint8Array };
 
-function newAskRows(id: string, current: RepoFile[], next: AppFile[]) {
+function newAskRows(id: string, current: RepoFile[], next: AppFile[], all: { path: string }[] = next) {
   const content = next.find((f) => f.path === 'app.json')?.content ?? 'null';
   const wanted = JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content)) ?? {};
-  const asks = newAsks(appJsonIn(current, appFolder(id)), wanted);
+  const root = appFolder(id);
+  const had = current.map(({ path }) => path.slice(root.length + 1));
+  const asks = newAsks({ ...appJsonIn(current, root), files: had }, { ...wanted, files: all.map(({ path }) => path) });
   if (!asks) return null;
   const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
-  return needRows(needsOf([], false, asks as AppManifest), connects, wanted.permissions);
+  return needRows(needsOf(asks.files ?? [], false, asks as AppManifest), connects, wanted.permissions);
 }
 
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
@@ -505,7 +507,8 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
         continue;
       }
       if (changedFiles(app.id, record, current).length) continue;
-      if (newAskRows(app.id, current, await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') }))) {
+      const appJson = await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') });
+      if (newAskRows(app.id, current, appJson, next.files)) {
         waits(next, t.apps.asksFound(next.label, next.version));
         continue;
       }
