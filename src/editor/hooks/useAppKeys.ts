@@ -4,8 +4,9 @@ import { choose } from '../../ask';
 import { t } from '../../i18n';
 
 async function call(id: string, method: 'GET' | 'DELETE') {
-  const res = await fetch(`/api/apps/${id}/keys`, { method, cache: 'no-store' });
-  if (!res.ok) throw new Error(`${res.status}`);
+  const res = await fetch(`/api/apps/${id}/keys`, { method, cache: 'no-store' }).catch(() => null);
+  if (res?.status === 409) throw new Error(t.apps.deleteKeysInstalled);
+  if (!res?.ok) throw new Error(t.apps.deleteKeysFailed);
   return ((await res.json()) as { saved: boolean }).saved;
 }
 
@@ -36,8 +37,8 @@ export function useAppKeys(id: string | undefined, label: string) {
     try {
       setSaved(await call(id, 'DELETE'));
       snackbar({ text: t.apps.keysDeleted(label) });
-    } catch {
-      snackbar({ text: t.apps.deleteKeysFailed, error: true });
+    } catch (e) {
+      snackbar({ text: (e as Error).message, error: true });
     } finally {
       setBusy(false);
     }

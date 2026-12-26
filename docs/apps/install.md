@@ -37,7 +37,7 @@ If a new version of an app uses another server, you sign in again.
 Removing an app archives it, so you can bring it back:
 
 - **Its code:** left out of the next build, and the site deploys again
-- **Its data:** its settings, content, and install record stay, as archived. **Delete data** on the app's page in the editor deletes them at once
+- **Its data:** its settings, content, and install record stay, as archived. **Delete data** on the app's page in the editor deletes the settings at once
 - **Its keys and sign-ins:** what it saved to reach outside services stays too, encrypted, and no other app gets it. **Delete keys** on the app's page in the editor deletes them at once
 - **On your pages:** its blocks, the copies of its templates, and its layouts with items are marked archived and skipped, so no page breaks
 - **Bring it back:** install the app again, or choose **Restore**. The marks are removed, and everything returns in place

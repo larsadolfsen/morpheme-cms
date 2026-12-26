@@ -879,13 +879,6 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
               </Group>
             ))}
           </AppInfoTab>
-          {!pending && (
-            <AwayActions env={env} label={app.label} written={app.written} keys={keys} data={data} disabled={saving}>
-              <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
-                {t.apps.install}
-              </Button>
-            </AwayActions>
-          )}
         </>
       )}
       {!app &&
@@ -894,6 +887,15 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
         ) : (
           <EmptyNote>{catalog === 'failed' ? t.apps.storeFailed : t.apps.notInStore}</EmptyNote>
         ))}
+      {!pending && (
+        <AwayActions env={env} label={app?.label ?? id} written={app?.written ?? id} keys={keys} data={data} disabled={saving}>
+          {app && (
+            <Button disabled={saving || !hosts} busy={busy(app.id, 'install')} onClick={() => install(app)}>
+              {t.apps.install}
+            </Button>
+          )}
+        </AwayActions>
+      )}
       {pending ? (
         <div>
           <Button

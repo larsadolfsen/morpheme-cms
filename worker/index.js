@@ -168,7 +168,7 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
-    if (APP_KEYS_ROUTE.test(url.pathname)) return handleAppKeys(request, env, mayEdit);
+    if (APP_KEYS_ROUTE.test(url.pathname)) return handleAppKeys(request, env, mayEdit, appsState.installed.map(idOf));
     if (SECRET_ROUTE.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit, idOf);
     if (url.pathname === '/api/autosave' || url.pathname === '/api/autosave/flush') return handleAutosave(request, env, ctx);
     if (url.pathname === '/api/r2') return handleR2(request, env);

@@ -16,8 +16,7 @@ const access = async () => ({ read: true, push: true });
 const mcp = { server: 'https://mcp.example.com/mcp', auth: 'token', tools: ['lists'] };
 const media = { providers: [{ id: 'photos', label: 'Photos', key: true }], hosts: ['api.example.com'] };
 
-async function withCredentials() {
-  const e = { CONSENT: d1(), MCP_VAULT_KEY: 'k'.repeat(43) };
+async function withCredentials(e = { CONSENT: d1(), MCP_VAULT_KEY: 'k'.repeat(43) }) {
   const site = 'https://site.test/api';
   await handleAppSecrets(
     new Request(`${site}/apps/crm/secrets/crmKey`, { method: 'PUT', body: '{"value":"sk-live-123"}' }),
@@ -90,16 +89,26 @@ test('an installed app that is off keeps its sign-in and media key, and one that
 
 test('a person who may save the site deletes all the saved keys and sign-ins of one app at once', async () => {
   const e = await withCredentials();
-  const call = async (method, app, may = true) => {
-    const res = await handleAppKeys(new Request(`https://site.test/api/apps/${app}/keys`, { method }), e, async () => may);
+  const call = async (method, app, may = true, installed = []) => {
+    const res = await handleAppKeys(new Request(`https://site.test/api/apps/${app}/keys`, { method }), e, async () => may, installed);
     return [res.status, (await res.json()).saved];
   };
   assert.deepEqual(await call('GET', CRM), [200, true]);
   assert.deepEqual(await call('GET', MAIL), [200, false]);
   assert.deepEqual(await call('GET', CRM, false), [403, undefined]);
   assert.deepEqual(await call('DELETE', CRM, false), [403, undefined]);
+  assert.deepEqual(await call('DELETE', CRM, true, [CRM]), [409, undefined]);
   await call('DELETE', MAIL);
   assert.deepEqual(kept(e), [1, 1, 1]);
   assert.deepEqual(await call('DELETE', CRM), [200, false]);
   assert.deepEqual(kept(e), [0, 0, 0]);
+});
+
+test('keys saved after a person deleted the old ones stay 30 days of their own', async () => {
+  const e = await withCredentials();
+  await forgetRemovedApps(e, [MAIL], declared, START);
+  await handleAppKeys(new Request(`https://site.test/api/apps/${CRM}/keys`, { method: 'DELETE' }), e, async () => true, []);
+  await withCredentials(e);
+  await forgetRemovedApps(e, [MAIL], declared, START + 100 * DAY);
+  assert.deepEqual(kept(e), [1, 1, 1]);
 });
