@@ -1,8 +1,8 @@
 import type { RepoFile } from '../../data/save/github';
 import type { NavItem } from '../../../../site/header.mjs';
-import { isOver, untilTime } from '../../../../lib/notice.mjs';
+import { isOver, timeOfMoment } from '../../../../lib/notice.mjs';
 import { isUnlisted, hiddenFromSearch } from '../../../../lib/status.mjs';
-import { when } from '../../../when';
+import { timeZone, when } from '../../../when';
 import { t, locale } from '../../../i18n';
 import { type Collection, byText, entryData } from '../../../schema';
 import { isEntryPath } from '../../../../lib/ownList.mjs';
@@ -51,7 +51,7 @@ const stateOf = (d: Record<string, unknown>, w?: Waiting, post = false): State =
 
 function statusOf(d: Record<string, unknown>, w?: Waiting, post = false): string | undefined {
   const timed = (time: unknown, text: (when: string) => string, plain: string) => {
-    const at = untilTime(String(time ?? ''));
+    const at = timeOfMoment(time);
     return at === null ? plain : text(when(new Date(at)));
   };
   if (d.status === 'draft')
@@ -65,11 +65,11 @@ function statusOf(d: Record<string, unknown>, w?: Waiting, post = false): string
 function versionsOf(d: Record<string, unknown>, w?: Waiting): { text: string; title?: string } {
   const v = t.library.versions;
   const scheduled = (time: unknown) => {
-    const at = untilTime(String(time ?? ''));
+    const at = timeOfMoment(time);
     if (at === null) return { text: v.scheduled };
     const date = new Date(at);
     return {
-      text: v.scheduledOn(date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })),
+      text: v.scheduledOn(date.toLocaleDateString(locale, { timeZone, month: 'short', day: 'numeric' })),
       title: t.library.status.scheduledAt(when(date)),
     };
   };

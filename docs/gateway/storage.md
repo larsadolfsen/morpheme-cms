@@ -2,21 +2,29 @@
 
 The site reads and saves all its content through one contract, whatever database it uses
 
+An app reads its next ten events:
+
+```ts
+import { gateway } from '@morphemecms/cms/gateway'
+
+const { ok, value } = await gateway.storage.list({ type: 'Event', sort: { field: 'startDate', direction: 'asc' }, limit: 10 })
+```
+
+An app never says who's asking, because the gateway knows which app calls. See [Reading from an app](../data/reading-and-saving.md#reading-from-an-app).
+
 ## Storage contract
 
-The [gateway](overview.md) has one storage contract for content and one media contract for files, and together they handle every read and every save, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS. In code they're `gateway.storage.*` and `gateway.media.*`.
+A contract is a fixed set of operations for one job. The [gateway](overview.md) has one for content and one for files, and together they handle every read and every save, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
+
+| Contract | In code | Does |
+| :--- | :--- | :--- |
+| Storage | `gateway.storage.*` | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
+| Media | `gateway.media.*` | Uploads, deletes, and lists files, and gives each file's address |
 
 - **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
 - **One set of checks:** the gateway's own storage code runs every operation, so the checks on who may see what, conflicts, history, and publishing work the same on every database
 - **Where it's stored:** the site's storage provider decides, and the contract returns the same documents from every one. Whoever saves never knows where. See [Storage providers](storage-providers.md#storage-providers)
-- **A new database:** install a storage provider app for it, and nothing else changes
-
-| Contract | Does |
-| :--- | :--- |
-| Storage | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
-| Media | Uploads, deletes, and lists files, and gives each file's address |
-
-Every read says who's asking: a visitor, a signed-in account, or an app. The gateway leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](../data/public-and-private.md).
+- **Who's asking:** every read says it: a visitor, a signed-in account, or an app. The gateway leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](../data/public-and-private.md)
 
 ### Operations
 
@@ -38,26 +46,38 @@ The storage and media contracts have thirteen operations between them: twelve of
 | `upload` | A media file | Its media record, with the file's address |
 | `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 
-- **Errors:** a conflict on `save`, and the gateway's `denied` and `failed`, which any operation can return. See [A fixed shape](overview.md#a-fixed-shape)
-- **Schedule:** the storage contract keeps no times. A [schedule](../data/status-and-history.md#schedule) is a [task](incoming.md#tasks), and at its time the gateway calls `publish` or `unpublish`, the same operations a person's click calls
-- **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
-- **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
-- **Filter:** `list` takes the same `filter` a [collection](../data/pages-and-posts.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic block, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
-- **Every content type:** the same operations serve pages, posts, every app's content type, layouts, templates, collections, and change sets. A new content type needs no new operation
-- **Limit:** the limit is part of the connection, never a row, because the host's plan is not content. On D1 it is 500 MB, the free plan's, until the site's `storage` config gives the paid plan's, so the warning comes early rather than late. A storage provider app declares its own in [`limit`](storage-providers.md#a-storage-provider)
-- **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
-- **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which [setup](../data/overview.md#setup) creates and every save updates
+### Reading
 
-A site chooses a service for its content and one for its media, each on its own:
+- **Nothing else reaches a service:** the live loader, the code that fetches content for Astro, uses `get` and `list`, and fills in references. No block, component, theme, or app queries the database itself
+- **Filter:** `list` takes the same `filter` a [collection](../data/pages-and-posts.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic block, and the MCP server all filter this way. The storage code turns the filter into a query in the SQL the provider speaks
+- **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite. [Setup](../data/overview.md#setup) creates it, and every save updates it
+- **Every content type:** the same operations serve pages, posts, every app's content type, layouts, templates, collections, and change sets. A new content type needs no new operation
+
+### Saving
+
+- **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
+- **Schedule:** the storage contract keeps no times. A [schedule](../data/status-and-history.md#schedule) is a [task](incoming.md#tasks). At its time, the gateway calls `publish` or `unpublish`, the same operations a person's click calls
+- **Errors:** a conflict on `save`, and the gateway's `denied` and `failed`, which any operation can return. See [A fixed shape](overview.md#a-fixed-shape)
+
+### Space
+
+- **The limit:** is part of the connection, never a row, because the host's plan is not content
+  - on D1 it's 500 MB, the free plan's, until the site's `storage` config gives the paid plan's, so the warning comes early rather than late
+  - a SQLite file has no limit, so it gives no warning
+- **The warning:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission. It offers a lower `revisionsKept` that brings the database to 50%
+- **Nothing is deleted before a yes:** the lower number is saved only when one of them accepts
+
+### Services
+
+You choose a service for the site's content and one for its media when you install the site, each on its own:
 
 | Content | Media |
 | :--- | :--- |
 | D1 | R2 |
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
-| Any storage provider app | Any media provider app |
 
-The gateway gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside the gateway's media contract.
+The gateway gives each public media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside the gateway's media contract.
 
 ## Read more
 
@@ -65,7 +85,7 @@ The gateway gives each media file as an address that the browser fetches directl
 
 ## What's missing
 
-None.
+- How a site names Turso and S3 in `storage`. The names today are on [Storage providers](storage-providers.md#storage-providers) and [Media providers](media.md#media-providers).
 
 ## Open questions
 

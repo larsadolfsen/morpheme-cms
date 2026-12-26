@@ -1,4 +1,3 @@
-import { roleOf } from '../../../../lib/storeCategories.mjs';
 import { isText } from '../../../../lib/storeEntries.mjs';
 
 export const SECTIONS = /** @type {const} */ (['themes', 'connectors', 'plugins']);
@@ -14,17 +13,6 @@ export const isSection = (id) => SECTIONS.includes(/** @type {Section} */ (id));
 export const FIRST_SECTION = 'plugins';
 
 const KEY = 'morpheme-store-section';
-
-/**
- * The apps of one role: an app with no (or an unknown) role is a plugin (roleOf).
- * @template {{ kind?: unknown, role?: unknown, category?: unknown }} T
- * @param {T[]} list
- * @param {'connector' | 'plugin'} role
- * @returns {T[]}
- */
-export function filterByRole(list, role) {
-  return list.filter((a) => roleOf(a) === role);
-}
 
 /**
  * The section the owner used last in this browser, else Plugins. Never throws (storage may be missing or blocked).
@@ -59,15 +47,15 @@ export function namedService(app) {
 }
 
 /**
- * The service a connector connects to: the `service` of its entry, else the hosts it loads from or sends to.
+ * The service a connector connects to: the `service` of its entry, else the hosts it loads from, sends to or calls.
  * Empty when it has none to name.
- * @param {{ service?: unknown, needs?: { loads?: string[], sends?: string[] } }} app
+ * @param {{ service?: unknown, needs?: { loads?: string[], sends?: string[], hosts?: string[] } }} app
  * @returns {string}
  */
 export function serviceOf(app) {
   const named = namedService(app);
   if (named) return named;
-  const hosts = [...new Set([...(app.needs?.loads ?? []), ...(app.needs?.sends ?? [])])];
+  const hosts = [...new Set([...(app.needs?.loads ?? []), ...(app.needs?.sends ?? []), ...(app.needs?.hosts ?? [])])];
   return hosts.slice(0, 2).join(', ');
 }
 
@@ -84,14 +72,13 @@ export function declaredHosts(manifest) {
 
 /**
  * The outside places an app's information names: `service`, the name in a connector's own row ('' for no row), and `hosts`,
- * a row for each host it may call that no other row names. `unnamed` stands in only when no row names a host.
+ * a row for each host it may call that no other row names.
  * @param {string[] | undefined} declared
  * @param {{ service: string, name: string, mcp?: { host: string } } | null | undefined} connects
- * @param {string} unnamed
  */
-export function connectionsOf(declared, connects, unnamed) {
+export function connectionsOf(declared, connects) {
   const hosts = [...new Set(declared)].filter((h) => h !== connects?.mcp?.host && h !== connects?.name);
-  return { hosts, service: hosts.length ? connects?.name : connects?.service || (connects?.mcp ? '' : unnamed) };
+  return { hosts, service: hosts.length || connects?.mcp ? connects?.name : connects?.service };
 }
 
 /**

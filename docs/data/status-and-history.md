@@ -50,7 +50,7 @@ The site setting `revisionsKept`, on the [`WebSite`](globals.md#the-site-and-the
 
 - **Default:** 50 revisions of each document, which is Morpheme's choice. A block is a row of its own, so a revision stores one block, not a page, and 50 of them stay small. A site that edits one document very often can lower it
 - **Apps and people:** the revisions apps saved and those people saved are counted apart. So an app's saves never push out a person's, and a document can hold up to twice the number
-- **When space runs low:** when the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../gateway/storage.md#operations)
+- **When space runs low:** when the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../gateway/storage.md#space)
 
 ### Publish history
 

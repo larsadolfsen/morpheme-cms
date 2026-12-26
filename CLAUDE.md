@@ -78,7 +78,8 @@ Every decision follows the source for its area below. A deviation from a source 
 
 ## Working style
 
-- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. A plan is one GitHub issue, and nobody builds it before I approve it. No other planning documents, and no other sessions unless I ask.
+- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. A plan is one GitHub issue, and nobody builds it before I approve it. No other planning documents.
+- When your task is done, start the session for the next approved issue, then archive yourself. Start no other sessions unless I ask. A session's name is its issue number and 2-4 describing words.
 - Do the simplest thing that works, run the relevant tests, open the PR.
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once I've confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and take the next task. End your turn only when nothing is left that you can do.
@@ -139,3 +140,4 @@ Before the first edit of every task, load every skill this table lists for the t
 | [`decompose`](.claude/skills/decompose/SKILL.md) | you start a feature, or a task touches more than one area |
 | [`conventions`](.claude/skills/conventions/SKILL.md) | you open a pull request or review one |
 | [`patterns`](.claude/skills/patterns/SKILL.md) | you write or split code: how to structure components, logic, state and calls to the outside |
+| [`build-block`](.claude/skills/build-block/SKILL.md) | you build a new block of Morpheme's own, or rebuild one |
