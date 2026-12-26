@@ -54,7 +54,7 @@ Text a person types is data, never code:
 
 - **Markdown and comments:** the site turns them into HTML with an allowlist of elements and attributes. There are no `script` elements, no `on…` attributes, and no `javascript:` links. A link that leaves the site gets `rel="noopener"`
 - **No raw strings:** the editor and the site never set `innerHTML` from stored content. Where HTML must be inserted, the browser's `setHTML()` sanitizes it, and older browsers use the build's own sanitizer
-- **SVG:** a person can't upload an SVG as an image or a file. Only the logo and the favicon stay SVG, and they're cleaned to an allowlist when they're saved. The build checks every other SVG in the public folder, a theme, or an app, and fails on a script, an event handler, or a link to another site. One opened on its own is served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox`, so no script runs and nothing loads from outside
+- **SVG:** a person can't upload an SVG as an image or a file. Only the logo and the favicon stay SVG, and they're cleaned to an allowlist when they're saved. The build checks every other SVG in the public folder, a theme, or an app, and fails on a script, an event handler, or a link to another site. It also fails on an SVG in a [block's code](blocks.md#build-from-components): a block names its icon, and the icon component cleans it and draws it. One opened on its own is served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox`, so no script runs and nothing loads from outside
 - **Messages between frames:** the editor and its preview check the sender's `origin` before they act on a message
 
 ## Outside code

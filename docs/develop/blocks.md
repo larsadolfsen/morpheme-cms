@@ -61,6 +61,7 @@ export default function SignUp({ view }: { view: { url: string } }) {
 - **No controls of your own:** never write your own button, field, form, dialog, or table. Use the component, like [button](../components/button/overview.md), [text field](../components/text-field/overview.md), [form](../components/form/overview.md), [dialog](../components/dialog/overview.md), or [table](../components/table/overview.md)
 - **Arrange, don't redraw:** your CSS places components and styles your own elements. It never changes the inside of a component. To change how one looks in your block, set its [token](#style-the-block)
 - **No script:** opening, sliding, selecting, and sending happen in the component, so they work the same in every block
+- **No SVG of your own:** name the icon, like `<Svg name="event" />`, and the [icon](../styles/icons.md) component cleans it and draws it. The build fails on an SVG in a block's code, and names the block
 - **No other blocks:** a block never imports another block's code. Two blocks that need the same part use the same component
 - **Something missing:** when no component does what you need, add one to your app. See [Components from an app](../apps/components.md#components-from-an-app)
 
