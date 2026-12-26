@@ -11,7 +11,6 @@ The Testimonials app adds customer quotes as reviews, and any block can show the
   "morpheme": "^1.0.0",
   "icon": "format_quote",
   "description": "Adds customer quotes, and the page that lists them.",
-  "role": "plugin",
   "job": "testimonials",
   "contentTypes": [
     { "type": "Review", "path": "/testimonials/" }

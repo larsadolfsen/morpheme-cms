@@ -13,8 +13,7 @@ The smallest `app.json` has only the required fields:
   "version": "1.0.0",
   "morpheme": "^1.0.0",
   "icon": "event",
-  "description": "Lists your upcoming events on any page.",
-  "role": "plugin"
+  "description": "Lists your upcoming events on any page."
 }
 ```
 
@@ -30,7 +29,6 @@ The smallest `app.json` has only the required fields:
 | `morpheme` | The Morpheme versions it works with, as a semver range |
 | `icon` | The name of a Material Symbols icon |
 | `description` | One sentence about what it does |
-| `role` | `plugin` or `connector`. See [Roles](permissions.md#roles) |
 
 ## Optional fields
 
@@ -47,7 +45,7 @@ The smallest `app.json` has only the required fields:
 
 ### Fields for connectors
 
-Only a connector has these:
+An app with any of these reaches outside the site, so it's a [connector](permissions.md#roles):
 
 | Field | Value |
 | :--- | :--- |
@@ -57,7 +55,7 @@ Only a connector has these:
 
 ### Fields for providers
 
-Each of these fields connects the site to a service, for an app with the job in the table. It needs no code:
+Each of these fields connects the site to a service, for an app with the job in the table. It needs no code, and it makes the app a connector:
 
 | Field | For the job | Value |
 | :--- | :--- | :--- |

@@ -13,8 +13,7 @@ An app's `app.json`, in its folder `src/apps/events/`:
   "version": "1.0.0",
   "morpheme": "^1.0.0",
   "icon": "event",
-  "description": "Lists your upcoming events on any page.",
-  "role": "plugin"
+  "description": "Lists your upcoming events on any page."
 }
 ```
 

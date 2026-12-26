@@ -8,7 +8,6 @@
   "category": "content",
   "version": "1.0.0",
   "morpheme": ">=0.20.0",
-  "role": "connector",
   "hosts": ["example.com"],
   "permissions": [
     { "contract": "storage", "type": "SiteNavigationElement", "operations": ["get", "list"] },
