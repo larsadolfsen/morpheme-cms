@@ -62,7 +62,9 @@ A row has a label and, when the entry has a `description`, supporting text below
 
 ## A checklist
 
-A checklist is a list whose entries each have `icon` set to `check_circle`, with only a `name`, like the points a service includes. Two columns appear where there is room, from `columnSpan`. A writer can also type a list in the page's text with `- [x]` for each point, and the site shows the same checks.
+A checklist is a list whose entries each have `icon` set to `check_circle`, with only a `name`, like the points a service includes. Two columns appear where there is room, from `columnSpan`.
+
+A writer can also type a check list in a page's text, with `- [x]` for a done item and `- [ ]` for an open one. The site shows a [checkbox](../checkbox/overview.md) before each item: filled with a check when it's done, and empty when it's open. A visitor can't change it.
 
 ## Read more
 

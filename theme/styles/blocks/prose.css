@@ -224,32 +224,27 @@
     letter-spacing: var(--mo-sys-typescale-body-small-tracking);
   }
 
-  /* A check list in a text (`- [ ]`, "Check list" in the editor): Material Symbols' check icon (`check`, the owner's icon rule) in place of the bullet, in the theme's primary
-     colour when the item is checked, dimmed when not (the editor draws the same, src/editor.css). The box is the <input>, drawn as the icon. */
-  .mo-prose ul.contains-task-list {
-    list-style: none;
+  .mo-prose ul:has(> li > .mo-checkbox) {
     padding-inline-start: 0;
   }
-  .mo-prose li.task-list-item {
-    display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
+  .mo-prose li:has(> .mo-checkbox) {
+    display: grid;
+    grid-template: 1lh auto / auto minmax(0, 1fr);
+    column-gap: var(--mo-comp-checkbox-gap);
   }
-  .mo-prose li.task-list-item > input[type='checkbox'] {
-    appearance: none;
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    margin: 0;
+  .mo-prose li > .mo-checkbox {
+    --mo-comp-checkbox-selected-disabled-container-opacity: 1;
+    --mo-comp-checkbox-unselected-disabled-container-opacity: 1;
     align-self: center;
-    background-color: var(--mo-comp-block-accent);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z'/%3E%3C/svg%3E")
-      center / contain no-repeat;
   }
-  .mo-prose li.task-list-item > input[type='checkbox']:not(:checked) {
-    background-color: color-mix(in srgb, var(--mo-comp-block-accent) 35%, transparent);
+  .mo-prose li > .mo-checkbox ~ * {
+    grid-column: 2;
+  }
+  .mo-prose li > .mo-checkbox + * {
+    grid-row: 1 / span 2;
+  }
+  .mo-prose li > .mo-checkbox ~ p {
+    margin-block-start: 0;
   }
 
   /* A word or more in one of the site's colours, in a text (packages/editor/lib/text-colors.mjs, the colour button in the

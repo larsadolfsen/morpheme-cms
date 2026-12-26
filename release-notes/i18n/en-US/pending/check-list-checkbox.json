@@ -1,0 +1,6 @@
+{
+  "id": "check-list-checkbox",
+  "kind": "line",
+  "mark": "feature",
+  "text": "Check lists in a text show a checkbox for each item: filled when it's done and empty when it isn't."
+}

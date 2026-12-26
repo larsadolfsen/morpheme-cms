@@ -13,6 +13,12 @@ export const allow = [
       "a check list in a text: the text style's list spaces in em (the typography the theme had), a list in a text and not a block's own spaces",
   },
   {
+    selector: '.mo-checkbox__box',
+    props: ['margin'],
+    reason:
+      'a checkbox: the 40 dp state layer around its 18 dp box (Material 3, Checkbox, Specs), pulled in by (40 - 18) / 2 = 11 px so it takes no room; it is not a layout space',
+  },
+  {
     selector: '.mo-chip',
     props: ['padding'],
     reason:

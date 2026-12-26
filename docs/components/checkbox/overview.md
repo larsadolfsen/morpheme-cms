@@ -6,6 +6,7 @@ A checkbox turns one choice on or off, like a cookie category
 - Each checkbox is independent, so ticking one never clears another
 - A checkbox is part of a form or a setting, and the site does not store it
 - The cookie banner uses checkboxes for the cookie categories
+- A [check list](../list/overview.md#a-checklist) in a page's text shows a checkbox before each item, which a visitor can't change
 
 ## When to use a checkbox
 
