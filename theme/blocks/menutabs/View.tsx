@@ -9,13 +9,13 @@ import { Tab, Tabs } from '@theme/ui/Tabs';
 
 const newTabProps = (newTab: boolean) => (newTab ? { target: '_blank', rel: 'noopener' } : {});
 
-export default function MenuTabs({ view: { menu, dropDownsFrom, tabs } }: { view: MenuTabsView }) {
+export default function MenuTabs({ view: { name, dropDownsFrom, tabs } }: { view: MenuTabsView }) {
   const id = useId();
   const onSite = useOnSite();
   return (
     <nav
       className={useInText('mo-block-menutabs')}
-      aria-label={menu === 'mobile-menu' ? siteT.theme.mobileMenu : siteT.theme.mainMenu}
+      aria-label={name ?? siteT.theme.mainMenu}
       data-drop-downs-from={onSite ? dropDownsFrom : undefined}
     >
       <Tabs kind="primary">

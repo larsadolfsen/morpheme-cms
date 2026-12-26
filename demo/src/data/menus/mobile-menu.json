@@ -3,7 +3,7 @@
     {
       "@type": "SiteNavigationElement",
       "@id": "mobile-menu",
-      "name": "Mobile menu",
+      "name": "Long menu",
       "hasPart": [
         {
           "@type": "SiteNavigationElement",

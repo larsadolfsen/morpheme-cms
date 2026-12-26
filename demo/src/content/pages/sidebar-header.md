@@ -9,7 +9,7 @@ header: sidebar-header
 
 # Sidebar in the header
 
-This page has its own header. The menu button on the left opens the main menu from the left. The button on the right opens the mobile menu from the right.
+This page has its own header. The menu button on the left opens the main menu from the left. The button on the right opens the menu named Long menu from the right.
 
 [All blocks](/blocks/)
 
