@@ -2,5 +2,5 @@
   "id": "listed-hosts-only",
   "kind": "line",
   "mark": "improvement",
-  "text": "A page loads scripts, frames and images from another address only when an installed app lists it"
+  "text": "A page loads scripts, frames and images from another address only when an installed app or the site itself lists it"
 }
