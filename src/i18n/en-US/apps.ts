@@ -66,6 +66,7 @@ export const apps = {
     'storage get': 'Reading content',
     'storage list': 'Reading content',
     'storage save': 'Saving content',
+    'media upload': 'Uploading a file',
     'tasks save': 'Saving a task',
     'tasks delete': 'Deleting a task',
     'tasks list': 'Reading its tasks',
