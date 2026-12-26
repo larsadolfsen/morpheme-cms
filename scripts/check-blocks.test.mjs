@@ -117,6 +117,7 @@ test("a site's own check refuses an SVG in the code of an app's or a theme's blo
     'src/apps/shop/blocks/sale/View.tsx': "export default () => <img src='data:image/svg+xml,%3Csvg/%3E' alt='' />;",
     'src/apps/shop/blocks/offer/View.tsx':
       "import { createElement } from 'react';\nexport default () => createElement('svg', { viewBox: '0 0 1 1' });",
+    'src/apps/shop/blocks/ticket/mark.SVG': '<svg viewBox="0 0 1 1" />',
     'src/themes/coast/blocks/cards/script.ts': "document.createElementNS('http://www.w3.org/2000/svg', 'svg');",
   };
   for (const [file, text] of Object.entries(files)) {
@@ -129,6 +130,7 @@ test("a site's own check refuses an SVG in the code of an app's or a theme's blo
     'src/apps/shop/blocks/price/View.tsx: ../../mark.svg?raw',
     'src/apps/shop/blocks/sale/View.tsx: data:image/svg+xml',
     'src/apps/shop/blocks/stock/View.tsx: <svg>',
+    'src/apps/shop/blocks/ticket/mark.SVG: an SVG file',
     'src/themes/coast/blocks/cards/script.ts: <svg>',
   ]);
   for (const line of found) assert.match(line, /use the icon component/);

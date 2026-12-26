@@ -16,6 +16,7 @@ const CONTROL = /(?:<|createElement\(\s*['"])(button|input|select|textarea|form|
 const CONTROL_CLASS =
   /\b((?:button|iconButton|buttonGroup|splitButton|fab|extendedFab|toolbar|checkbox|switch|radioButton|radioGroup|textField\w*|slider|dialog\w*|bottomSheet\w*|sideSheet\w*)Class)\(/g;
 const SVG = /<svg(?=[\s/>])|createElement(?:NS\([^,)]*,|\()\s*['"`]svg['"`]|data:image\/svg\+xml/g;
+const SVG_FILE = /\.svg(\?|$)/i;
 const PLACEMENT = /^(--mo-comp-.+|margin(-.+)?|grid(-.+)?|order|align-self|justify-self|place-self|flex(-.+)?)$/;
 const APP_PLACEMENT = /^(--mo-.+|((min|max)-)?(width|height|inline-size|block-size)|position|inset(-.+)?|top|right|bottom|left|z-index)$/;
 const INPUT_EVENTS = /^(click|dblclick|contextmenu|key\w+|pointer\w+|mouse\w+|touch\w+)$/;
@@ -104,17 +105,15 @@ function controls(root) {
 function svgsIn(root, files) {
   const found = [];
   for (const file of files) {
+    if (SVG_FILE.test(file)) found.push(`${file}: an SVG file`);
+    if (!CODE.test(file)) continue;
     for (const [drawn] of matches(source(root, file), SVG)) found.push(`${file}: ${drawn.startsWith('data:') ? drawn : '<svg>'}`);
-    for (const { spec } of specifiers(read(root, file), file)) if (/\.svg(\?|$)/.test(spec)) found.push(`${file}: ${spec}`);
+    for (const { spec } of specifiers(read(root, file), file)) if (SVG_FILE.test(spec)) found.push(`${file}: ${spec}`);
   }
   return found;
 }
 
-const svgs = (root) =>
-  svgsIn(
-    root,
-    [...siteBlockFiles(root), ...appBlockFiles(root), ...walk(root, 'src/editor/blocks')].filter((f) => CODE.test(f)),
-  );
+const svgs = (root) => svgsIn(root, [...siteBlockFiles(root), ...appBlockFiles(root), ...walk(root, 'src/editor/blocks')]);
 
 /** The class names of Morpheme's components: each block name of a component stylesheet, and Material 3's components. @param {string} root */
 function componentClasses(root) {
@@ -307,7 +306,7 @@ const RULES = {
   control: 'A block, a site part or an app writes no button, field, form or dialog of its own: it uses the component.',
   'hands-off': "A block's styles place components and set their tokens: they never change a component's inside.",
   direction: 'A component names no block, and a block imports no block.',
-  svg: 'A block has no SVG in its code: it names its icon, and the icon component cleans and draws it.',
+  svg: 'A block has no SVG of its own: it names its icon, and the icon component cleans and draws it.',
   'docs-class': 'A class the docs name exists in code.',
   'docs-token': 'A theme value the docs name is read by code.',
   'docs-setting': 'A setting a data page names exists in code.',
@@ -317,16 +316,15 @@ const BLOCK_GUIDE = 'docs/develop/blocks.md, "Build from components"';
 
 /**
  * What `check:content` refuses in the blocks of a site's apps: a script, a control of the block's own, a rule on the inside of a component,
- * an import of another block, and an SVG in the code, also in a theme's blocks. One line each, for every app and theme.
+ * an import of another block, and an SVG in the code or the folder, also in a theme's blocks. One line each, for every app and theme.
  * @param {string} [root] the site
  * @returns {string[]}
  */
 export function siteProblems(root = process.cwd()) {
   const apps = folders(root, 'src/apps').map((id) => `src/apps/${id}`);
-  const code = apps.flatMap((app) => walk(root, `${app}/blocks`)).filter((f) => CODE.test(f));
-  const themeCode = folders(root, 'src/themes')
-    .flatMap((id) => walk(root, `src/themes/${id}/blocks`))
-    .filter((f) => CODE.test(f));
+  const blockFiles = apps.flatMap((app) => walk(root, `${app}/blocks`));
+  const code = blockFiles.filter((f) => CODE.test(f));
+  const themeFiles = folders(root, 'src/themes').flatMap((id) => walk(root, `src/themes/${id}/blocks`));
   const css = apps.flatMap((app) => walk(root, app)).filter((f) => f.endsWith('.css'));
   const sheets = [];
   const broken = [];
@@ -348,7 +346,7 @@ export function siteProblems(root = process.cwd()) {
       "An app's CSS never changes the inside of a component: set the component's token",
     ),
     ...say(importsIn(root, code, blockNames(here)), 'A block imports no other block: use the same component in both'),
-    ...say(svgsIn(root, [...code, ...themeCode]), 'A block has no SVG in its code: name the icon and use the icon component'),
+    ...say(svgsIn(root, [...blockFiles, ...themeFiles]), 'A block has no SVG of its own: name the icon and use the icon component'),
   ];
 }
 

@@ -91,7 +91,7 @@ The button a block shows is the button component, and the dialog it opens is the
 | A block | Arrange components. Set tokens on its own class. Name the layouts it may go on | Have a script. Make its own button, field, dialog, or table. Copy or change the inside of a component. Import another block. Set a token on `:root`, `html`, or `body`. Hard-code a design value |
 | Placement | Put any block where its layouts allow, and save the result as a template | Place a component that no block wraps |
 
-The build and its checks enforce the block's side of this. They scope a block's CSS to the block, and refuse hard-coded design values, a rule on `:root`, `html`, or `body`, a script, a control of the block's own, a rule on the inside of a component, and an import of another block. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block).
+The build and its checks enforce the block's side of this. They scope a block's CSS to the block, and refuse hard-coded design values, a rule on `:root`, `html`, or `body`, a script, a control of the block's own, a rule on the inside of a component, an import of another block, and an SVG of the block's own. See [Override a token for a block](../apps/components.md#override-a-token-for-a-block).
 
 ## Behaviors
 
