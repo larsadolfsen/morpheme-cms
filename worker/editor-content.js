@@ -179,13 +179,13 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
 /**
  * `/api/content/*`: the editor's way to the pages, posts and globals, as the files it reads. Behind the editor's GitHub session like
  * `/api/github/*`. `head` and `list` say what is there; `save` takes the editor's changes (path, text or null, the id of the file as it
- * was opened) and answers the new id of each. A file the database holds, or a new page it can hold, is saved in the database; every
- * other page file goes to the GitHub provider through the storage router, as the Markdown the editor sent, in one commit. Until the
- * 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub session (the demo) or a fallback, `git`
- * lists the paths that no provider took, which the editor commits as before. The colors, the footer and the cookie list are saved in
- * the database on a site with one, and by the GitHub provider, as they were sent, on a site without. `documents` lists a type of `LISTS`
- * and runs one of its actions, as one commit on a site without a database; without a database or a GitHub session it answers nothing.
- * A page is read from the database and its GitHub fallback alike.
+ * was opened) and answers the new id of each, under its new name when its address changed. A file the database holds, or a new page it
+ * can hold, is saved in the database; every other page file goes to the GitHub provider through the storage router, as the Markdown
+ * the editor sent, in one commit. Until the 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub
+ * session (the demo) or a fallback, `git` lists the paths that no provider took, which the editor commits as before. The colors, the
+ * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
+ * without. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
+ * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, writer?: { kind: 'account', id: string } }} [options]
@@ -325,16 +325,16 @@ async function save({ changes, message }, pages, router, globals, cookies) {
       }
       try {
         if (change.content === null) await pages.remove({ path: change.path, oid: change.oid });
-        else
-          saved[change.path] = (
-            await pages.save({
-              path: change.path,
-              text: change.content,
-              oid: from ? from.oid : change.oid,
-              restore: change.restore,
-              from: from?.path,
-            })
-          ).oid;
+        else {
+          const file = await pages.save({
+            path: change.path,
+            text: change.content,
+            oid: from ? from.oid : change.oid,
+            restore: change.restore,
+            from: from?.path,
+          });
+          saved[file.path] = file.oid;
+        }
       } catch (e) {
         if (e instanceof PageFileError && e.code === 'git') files.push(change);
         else throw e;
