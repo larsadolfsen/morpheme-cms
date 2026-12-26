@@ -11,17 +11,21 @@ import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, savedSettings, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
+import type { AppManifest } from '../lib/appManifest.mjs';
+import { newAsks } from '../lib/newAsks.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
-import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
+import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers, withSaved } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
 import { mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
 import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
   appFolder,
+  appJsonIn,
   breaking,
   changedFiles,
+  needsOf,
   notesSince,
   recordIn,
   themeChanges,
@@ -50,7 +54,7 @@ import { StoreSearchRow, useStateFilter } from './StoreSearchRow';
 import { sortChoice, useSort } from './editor/data/store/storeSort';
 import { told } from './editor/data/notifications/notificationData';
 import { kindAndName } from './editor/data/save/deploy';
-import AppInfoTab from './AppInfoTab';
+import AppInfoTab, { needRows } from './AppInfoTab';
 import AppAdds from './AppAdds';
 import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
@@ -458,6 +462,19 @@ function StoreScreen({
 
 const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: app.version, files: app.files });
 
+type AppFile = { path: string; content: string | Uint8Array };
+
+function newAskRows(id: string, current: RepoFile[], next: AppFile[], all: { path: string }[] = next) {
+  const content = next.find((f) => f.path === 'app.json')?.content ?? 'null';
+  const wanted = JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content)) ?? {};
+  const root = appFolder(id);
+  const had = current.map(({ path }) => path.slice(root.length + 1));
+  const asks = newAsks({ ...appJsonIn(current, root), files: had }, { ...wanted, files: all.map(({ path }) => path) });
+  if (!asks) return null;
+  const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
+  return needRows(needsOf(asks.files ?? [], false, asks as AppManifest), connects, wanted.permissions);
+}
+
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
   const oids = await env.commit(message, changes, change);
   const site = changes.filter((c) => c.path === config.apps.installed || inCookieList(c.path));
@@ -465,6 +482,7 @@ async function saveApp(env: Env, message: string, change: string, changes: Chang
   const removed = site.filter((c) => c.content === null).map((c) => c.path);
   const [first, ...more] = saved.length ? saved : apps ? [apps] : [];
   if (first) env.onSaved(first, { files: more, removed });
+  return { saved, removed };
 }
 
 let autoUpdated = false;
@@ -475,6 +493,10 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
   const installed = installedApps(files);
   const file = files.find((f) => f.path === config.apps.installed);
   const catalog = await env.store.catalog().catch(() => [] as ShownApp[]);
+  let state = files;
+  const waits = ({ id, version }: ShownApp, text: string) => {
+    if (!told('updates', `${id}@${version}`)) env.notify({ text, edit: { text: t.apps.whatsNew, to: `apps/${id}` }, kind: 'updates' });
+  };
   for (const app of apps.filter((a) => a.store && installed.includes(a.id))) {
     const next = catalog.find((a) => a.id === app.id);
     if (!next || !newer(next.version, versionOf(app))) continue;
@@ -483,19 +505,20 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
       const record = recordIn(current, appFolder(app.id)) ?? app.store!;
       if (!newer(next.version, record.version)) continue;
       if (breaking(next.version, record.version)) {
-        if (!told('updates', `${app.id}@${next.version}`))
-          env.notify({
-            text: t.apps.breakingFound(next.label, next.version),
-            edit: { text: t.apps.whatsNew, to: `apps/${app.id}` },
-            kind: 'updates',
-          });
+        waits(next, t.apps.breakingFound(next.label, next.version));
         continue;
       }
       if (changedFiles(app.id, record, current).length) continue;
+      const appJson = await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') });
+      if (newAskRows(app.id, current, appJson, next.files)) {
+        waits(next, t.apps.asksFound(next.label, next.version));
+        continue;
+      }
       const wanted = { files: await env.store.files(next), record: recordOf(next) };
-      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), files)];
+      const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), state)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
-      await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      const { saved, removed } = await saveApp(env, siteT.apps.commit.update(next.written, next.version), change, changes, file);
+      state = withSaved(state, saved, removed);
       updated.set(app.id, next.version);
       env.notify({
         text: t.apps.autoUpdated(next.label, next.version),
@@ -596,14 +619,14 @@ function useStoreActions(env: Env, files: RepoFile[]) {
     action: StoreAction,
     text: { busy: string; done: string; commit: string; change: string; kind?: 'saved' | 'updates' },
     next: () => Promise<Parameters<typeof appChanges>[2]>,
-    go: (current: RepoFile[]) => Promise<boolean> = async () => true,
+    go: (current: RepoFile[], wanted: AppFile[]) => Promise<boolean> = async () => true,
     rivals: string[] = [],
   ): Promise<boolean> {
     setRunning({ id, action, asking: false });
     env.notify({ text: text.busy });
     try {
       const [current, wanted] = await Promise.all([env.folder(appFolder(id)), next()]);
-      if (!(await go(current))) {
+      if (!(await go(current, wanted?.files ?? []))) {
         env.notify(null);
         return false;
       }
@@ -654,7 +677,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
           kind: 'updates',
         },
         async () => ({ files: await env.store.files(app), record: recordOf(app) }),
-        async (current) => {
+        async (current, wanted) => {
           env.notify(null);
           setRunning({ id: app.id, action: 'update', asking: true });
           return askUpdate(
@@ -663,6 +686,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
             app.version,
             notesSince(app.releaseNotes, record.version, app.version),
             changedFiles(app.id, record, current),
+            newAskRows(app.id, current, wanted),
           );
         },
       );
@@ -690,14 +714,18 @@ export async function askUpdate(
   version: string,
   notes: { version: string; text: string }[],
   changed: string[],
+  asks: ReactNode[] | null = null,
 ) {
   const big = breaking(version, from);
-  if (!notes.length && !changed.length && !big) return true;
+  if (!notes.length && !changed.length && !big && !asks) return true;
   const answer = await choose({
     title: t.apps.askUpdate(name, version),
-    notes: notes.map((n) => ({ title: t.apps.version(n.version), text: n.text })),
-    text: [big && t.apps.breaking, changed.length && t.apps.overwrites].filter(Boolean).join(' '),
-    choices: [{ value: 'yes', label: t.apps.updateNow }],
+    notes: [
+      ...(asks ? [{ title: t.apps.newPermissions, rows: asks }] : []),
+      ...notes.map((n) => ({ title: t.apps.version(n.version), text: n.text })),
+    ],
+    text: [asks && t.apps.asksMore, big && t.apps.breaking, changed.length && t.apps.overwrites].filter(Boolean).join(' '),
+    choices: [{ value: 'yes', label: asks ? t.apps.allowAndUpdate : t.apps.updateNow }],
   });
   return !!answer;
 }

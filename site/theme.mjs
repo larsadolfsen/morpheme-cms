@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { svgParts } from '@morphemecms/cms/lib/svg.mjs';
+import { svgHtml, svgParts } from '@morphemecms/cms/lib/svg.mjs';
 import { replacedName } from '@morphemecms/cms/lib/materialIcon.mjs';
 import { declarationProblems, ownerId } from '@morphemecms/cms/lib/licenses.mjs';
 import { installedPacks, isIconName, packFolder, packProblems, svgProblems } from './icons.mjs';
@@ -175,10 +175,16 @@ function themeIcons() {
   return icons;
 }
 
+const drawnName = (name, theme) => replacedName(name, manifestOf(theme).iconReplacements);
+
+function iconFile(name, theme) {
+  const dir = iconFolders(theme).find((d) => has(`${d}${name}.svg`));
+  return dir && readFileSync(new URL(`${dir}${name}.svg`, root), 'utf8');
+}
+
 export function themeIcon(name, theme = activeTheme()) {
-  const drawn = replacedName(name, manifestOf(theme).iconReplacements);
-  for (const dir of iconFolders(theme)) if (has(`${dir}${drawn}.svg`)) return readFileSync(new URL(`${dir}${drawn}.svg`, root), 'utf8');
-  return drawn === name ? null : materialSvg(drawn);
+  const drawn = drawnName(name, theme);
+  return iconFile(drawn, theme) ?? (drawn === name ? null : materialSvg(drawn));
 }
 
 const MOTION_FILE = 'src/data/motion.json';
@@ -216,6 +222,7 @@ const MATERIAL_ALL_ID = `\0${MATERIAL_ALL}`;
 const MATERIAL_SSR_ID = `\0${MATERIAL_SSR}`;
 
 export const THEME_ICONS = 'virtual:theme-icons';
+const ONE_ICON = 'virtual:icon/';
 export const THEME_COVERAGE = 'virtual:theme-coverage';
 export const SITE_FACTS = 'virtual:site-facts';
 export const IMAGE_DATA = 'virtual:image-data';
@@ -255,6 +262,14 @@ export function themeIconsModule(icons, replacements = {}) {
     all[name] = `<svg xmlns="http://www.w3.org/2000/svg"${box} fill="currentColor">${parts.inner}</svg>`;
   }
   return `export const themeIcons = ${JSON.stringify(all)};\nexport const iconReplacements = ${JSON.stringify(replacements)};`;
+}
+
+function iconModule(name) {
+  const drawn = drawnName(name, activeTheme());
+  const file = iconFile(drawn, activeTheme());
+  return svgParts(file)
+    ? `export default ${JSON.stringify(svgHtml(file, 48))};`
+    : `export { default } from '@material-symbols/svg-400/outlined/${drawn}.svg?raw';`;
 }
 
 function drawnBlockProblems(theme, standard) {
@@ -420,6 +435,7 @@ export function themePlugin() {
         if (adapter && (!adapter.server || isWorker(this.environment))) return adapter.file;
       }
       if (source === THEME_ICONS) return '\0' + THEME_ICONS;
+      if (source.startsWith(ONE_ICON)) return '\0' + source;
       if (source === THEME_COVERAGE) return '\0' + THEME_COVERAGE;
       if (source === SITE_FACTS) return '\0' + SITE_FACTS;
       if (source === IMAGE_DATA) return '\0' + IMAGE_DATA;
@@ -440,6 +456,7 @@ export function themePlugin() {
       if (id === MATERIAL_ALL_ID) return materialModule();
       if (id === MATERIAL_SSR_ID) return materialSsrModule(options?.ssr && !(building && this.environment.name === 'ssr'));
       if (id === '\0' + THEME_ICONS) return themeIconsModule(icons, iconReplacements);
+      if (id.startsWith('\0' + ONE_ICON)) return iconModule(id.slice(ONE_ICON.length + 1));
       if (id === '\0' + THEME_COVERAGE) return coverageModule(activeTheme());
       if (id === '\0' + SITE_FACTS) return `export default ${JSON.stringify(reduceFacts(detectFacts(process.cwd())))};`;
       if (id === '\0' + IMAGE_DATA) {
