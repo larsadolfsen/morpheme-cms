@@ -236,7 +236,7 @@ export const writtenApps: SiteApp[] = [...fromManifests, ...fromIndexes]
       id,
       identifier: identifierOf(id, manifest),
       blocks: appBlockPaths.filter((p) => appIdOf(p) === id).map(blockNameOf),
-      needs: needsOf(appFolders[id]?.files ?? [], manifest?.csp, Object.keys(definition.widgets ?? {}).length > 0, manifest),
+      needs: needsOf(appFolders[id]?.files ?? [], Object.keys(definition.widgets ?? {}).length > 0, manifest),
       images: [],
       ...(store ? { store } : {}),
     };
