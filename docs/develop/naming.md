@@ -143,11 +143,11 @@ These words always mean one thing, on every page and in every interface.
 | Breakpoint | A width where a layout changes: compact, medium, expanded, large, and extra-large. The page frame and navigation measure the window, and a block counts the grid columns it covers | Window size |
 | Gateway | The one place where a site's CMS and its apps reach anything outside themselves. See [Gateway](../gateway/overview.md) | Interface, adapter |
 | Contract | The operations one kind of outside source answers, as `gateway.storage`, `gateway.media`, `gateway.auth`, `gateway.backup`, `gateway.deploy`, `gateway.email`, and `gateway.api` | Interface |
-| Provider app | An app that fills in a contract for one provider | Adapter |
+| Provider app | An app that fills in a contract for one provider, like an email service | Adapter |
 | Archive | What removing anything does: it keeps the document so it can be restored, and its address answers 410 Gone | Delete |
 
 - **Delete:** permanent deletion exists only for what is already archived, and it is how personal data is erased
-- **Contract and provider app:** Morpheme keeps no code for any provider except the gateway's own database and GitHub storage providers. All other provider code lives in provider apps
+- **Contract and provider app:** Morpheme keeps provider code only for where the site's content and files are kept: a database or GitHub, and a file storage. You choose them when you install the site. All other provider code lives in provider apps
 
 ## Read more
 
