@@ -97,7 +97,7 @@ A service outside the site can call an app, like a payment service that says an 
 - **What the code gets:** `receive` gets the call's `name`, `headers`, and `body`, without the header that holds the token
 - **Answer:** the sender gets `200` when `receive` returns, and `500` when it fails, so the service tries again
 - **Repeats:** a service can send one call twice, so handling it a second time must change nothing
-- **Connectors only:** a call from outside is outside access, so only a connector has `receives`
+- **Connectors only:** a call from outside is outside access, so an app with `receives` is a connector
 - **Address:** the app's page in the editor shows each call's address, for you to copy into the service
 
 ## Events
@@ -140,6 +140,8 @@ await gateway.tasks.save({
 
 - **When it runs:** the site's scheduled task runs each minute and starts it within a minute after its time, and `task` gets its `name` and `data`
 - **Shortest schedule:** `PT5M`, every five minutes. Morpheme's choice
+- **Many at once:** each app starts up to 50 tasks a minute, so a long queue in one app doesn't hold up another app or the CMS. The rest start in the next runs. Morpheme's choice
+- **The time:** `scheduledTime` ends in `Z` or an offset like `+01:00`. A time without one is refused
 - **When one fails:** it's tried again on the next run, and the others still run
 - **Morpheme's own:** the CMS uses tasks too, like to publish a [scheduled page](../data/status-and-history.md#schedule). An app reaches only its own tasks, so it can't save one that publishes a page
 - **Needs a database:** the site's database holds the tasks

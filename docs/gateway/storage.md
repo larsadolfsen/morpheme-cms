@@ -9,7 +9,6 @@ The [gateway](overview.md) has one storage contract for content and one media co
 - **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
 - **One set of checks:** the gateway's own storage code runs every operation, so the checks on who may see what, conflicts, history, and publishing work the same on every database
 - **Where it's stored:** the site's storage provider decides, and the contract returns the same documents from every one. Whoever saves never knows where. See [Storage providers](storage-providers.md#storage-providers)
-- **A new database:** install a storage provider app for it, and nothing else changes
 
 | Contract | Does |
 | :--- | :--- |
@@ -43,20 +42,19 @@ The storage and media contracts have twelve operations between them: eleven of `
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](../data/pages-and-posts.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic block, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
 - **Every content type:** the same operations serve pages, posts, every app's content type, layouts, templates, collections, and change sets. A new content type needs no new operation
-- **Limit:** the limit is part of the connection, never a row, because the host's plan is not content. On D1 it is 500 MB, the free plan's, until the site's `storage` config gives the paid plan's, so the warning comes early rather than late. A storage provider app declares its own in [`limit`](storage-providers.md#a-storage-provider)
+- **Limit:** the limit is part of the connection, never a row, because the host's plan is not content. On D1 it is 500 MB, the free plan's, until the site's `storage` config gives the paid plan's, so the warning comes early rather than late. A SQLite file has no limit, so it gives no warning
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which [setup](../data/overview.md#setup) creates and every save updates
 
-A site chooses a service for its content and one for its media, each on its own:
+You choose a service for the site's content and one for its media when you install the site, each on its own:
 
 | Content | Media |
 | :--- | :--- |
 | D1 | R2 |
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
-| Any storage provider app | Any media provider app |
 
-The gateway gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside the gateway's media contract.
+The gateway gives each public media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside the gateway's media contract.
 
 ## Read more
 
@@ -64,7 +62,7 @@ The gateway gives each media file as an address that the browser fetches directl
 
 ## What's missing
 
-None.
+- How a site names Turso and S3 in `storage`. The names today are on [Storage providers](storage-providers.md#storage-providers) and [Media providers](media.md#media-providers).
 
 ## Open questions
 

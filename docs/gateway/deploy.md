@@ -15,13 +15,13 @@ What visitors get changes only through the deploy contract: new code, like an ap
 
 - **Only for code:** `preview`, `publish`, and `discard` are for a change to the site's code. Content, settings, colors, and token values are saved through the gateway's storage contract and never deployed. A draft of a page is previewed on the site itself, for a signed-in writer
 - **Live changes:** when a publish, an unpublish, an archive, a restore, a delete, or a restored backup changes what's live, the gateway calls `update` with every `@id` it changed, also of a document that's no longer public. The host's app decides what to build and how, and nothing else in the CMS builds or clears pages
-- **Live or building:** `live` means the change shows now. `building` means it shows when the host's build is done, like after a commit by the GitHub provider
+- **Live or building:** `live` means the change is live, and how soon visitors see it depends on the provider. `building` means it shows when the host's build is done, like after a commit by the GitHub provider
 - **Who deploys code:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
 - **Who sees a failure:** whoever made the change. An Admin sees the reason in the editor, an assistant gets it in `save_app`'s result, a developer sees it in the deploy's output, and the Appstore refuses an author's version with the reason. When a Morpheme update no longer fits an installed app, the site keeps running the old version
 - **Who may publish:** a person with the `apps` permission. A preview never changes the live site
-- **Hosts:** a host app fills in the deploy contract. Running Morpheme on another host means installing the apps that fill in the storage and deploy contracts for it, and nothing else
+- **Hosts:** a host app fills in the deploy contract. Running Morpheme on another host means choosing a [database and a file storage](storage.md) that work there, and installing the app that fills in the deploy contract for it, and nothing else
 - **Choosing the host:** the site's `src/site/config.ts` names it and its settings, like `deploy: { provider: 'cloudflare', pages: 'cached' }`, next to its storage services. The CMS's own server side calls the gateway, and only the host's app knows how that host builds and publishes
 
 ### Cached or HTML

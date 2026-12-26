@@ -11,17 +11,21 @@ import type { Env } from './editor/shell/App';
 import { ask, choose } from './ask';
 import { appsState, activeApps, installedApps, savedSettings, settingsFile, type SiteApp } from './apps';
 import { appsFileText, readAppsFile, withInstalled, withOff } from '../lib/appsFile.mjs';
+import type { AppManifest } from '../lib/appManifest.mjs';
+import { newAsks } from '../lib/newAsks.mjs';
 import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers, withSaved } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
-import { filterByRole, mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
+import { mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
 import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
   appFolder,
+  appJsonIn,
   breaking,
   changedFiles,
+  needsOf,
   notesSince,
   recordIn,
   themeChanges,
@@ -50,7 +54,7 @@ import { StoreSearchRow, useStateFilter } from './StoreSearchRow';
 import { sortChoice, useSort } from './editor/data/store/storeSort';
 import { told } from './editor/data/notifications/notificationData';
 import { kindAndName } from './editor/data/save/deploy';
-import AppInfoTab from './AppInfoTab';
+import AppInfoTab, { needRows } from './AppInfoTab';
 import AppAdds from './AppAdds';
 import AppFormPage from './AppFormPage';
 import AppSettingsTab from './AppSettingsTab';
@@ -213,7 +217,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
         label: a.label,
         publisher: a.publisher,
         hint: a.hint,
-        role: roleOf(store.find((x) => x.id === a.id) ?? {}) ?? 'plugin',
+        role: a.role,
         icon: <a.icon />,
         status: liveStatus(off.includes(a.id), !!updateOf(a, catalog)) ?? '',
       })),
@@ -226,15 +230,15 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
           label: found?.label ?? id,
           publisher: found?.publisher ?? '',
           hint: found?.hint ?? '',
-          role: roleOf(found ?? {}) ?? 'plugin',
+          role: found?.role,
           icon: storeIcon(found?.icon),
           status: t.apps.pending,
         };
       }),
   ];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = rows
-    .filter((a) => !role || a.role === role)
+  const listed = rows.filter((a) => !role || (a.role ?? 'plugin') === role);
+  const shown = listed
     .filter((a) => words.every((w) => `${a.label} ${a.publisher} ${a.hint}`.toLowerCase().includes(w)))
     .sort((a, b) => (sort === 'za' ? -1 : 1) * byText(a.label, b.label));
   const groups = headed(shown, (a) => letterOf(a.label));
@@ -258,14 +262,14 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
                 href={`#apps/${a.id}`}
                 leadingIcon={a.icon}
                 headline={a.label}
-                supporting={[a.publisher, t.apps.roles[a.role]].filter(Boolean).join(' · ')}
+                supporting={[a.publisher, a.role && t.apps.roles[a.role]].filter(Boolean).join(' · ')}
                 trailingSupporting={a.status}
                 trailingIcon="keyboard_arrow_right"
               />
             ))}
           </Group>
         ))
-      ) : !role || rows.some((a) => a.role === role) ? (
+      ) : !role || listed.length ? (
         <EmptyNote>{t.common.noMatch}</EmptyNote>
       ) : (
         <EmptyNote>{t.apps.noneInstalled(title)}</EmptyNote>
@@ -288,24 +292,24 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
         hint: a.hint,
         publisher: a.publisher,
         category: categoryOf(a.category).category,
-        role: undefined,
-        needs: undefined,
+        role: a.role ?? 'plugin',
+        needs: a.needs,
         words: [a.label, a.hint, a.publisher, ...(a.keywords ?? [])].join(' ').toLowerCase(),
         glyph: <a.icon />,
       })),
   ];
 }
 
-function connectsOf(app: { role?: unknown; category?: unknown; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
-  if (!('needs' in app) || !app.needs) return null;
-  if (roleOf(app) !== 'connector') return { connector: false, service: '', name: '' };
+function connectsOf(app: { role?: Role; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
+  if (!app.needs || !app.role) return null;
+  if (app.role !== 'connector') return { connector: false, service: '', name: '' };
   return { connector: true, service: serviceOf(app), name: namedService(app), mcp: mcpOf(app.mcp) };
 }
 
 const developerHref = (name: string) => `#${DEVELOPER_ROUTE}/${slugify(name)}`;
 
 function AppRow({ app, installed, off }: { app: ReturnType<typeof allApps>[number]; installed: boolean; off: boolean }) {
-  const service = roleOf(app) === 'connector' ? serviceOf(app) : '';
+  const service = app.role === 'connector' ? serviceOf(app) : '';
   const connects = service ? t.apps.connectsTo(service) : '';
   return (
     <ListItem
@@ -412,7 +416,8 @@ function StoreScreen({
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const order = (a: string, b: string) => (sort === 'za' ? -1 : 1) * byText(a, b);
   const appGroups = headed(
-    filterByRole(allApps(catalog), role)
+    allApps(catalog)
+      .filter((a) => a.role === role)
       .filter((a) => words.every((w) => a.words.includes(w)))
       .filter((a) => !category || a.category === category)
       .filter((a) => !stateFilter.state || installed.includes(a.id) === (stateFilter.state === 'installed'))
@@ -457,6 +462,17 @@ function StoreScreen({
 
 const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: app.version, files: app.files });
 
+type AppFile = { path: string; content: string | Uint8Array };
+
+function newAskRows(id: string, current: RepoFile[], next: AppFile[]) {
+  const content = next.find((f) => f.path === 'app.json')?.content ?? 'null';
+  const wanted = JSON.parse(typeof content === 'string' ? content : new TextDecoder().decode(content)) ?? {};
+  const asks = newAsks(appJsonIn(current, appFolder(id)), wanted);
+  if (!asks) return null;
+  const connects = asks.mcp && { connector: true, service: '', name: '', mcp: mcpOf(asks.mcp) };
+  return needRows(needsOf([], false, asks as AppManifest), connects, wanted.permissions);
+}
+
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
   const oids = await env.commit(message, changes, change);
   const site = changes.filter((c) => c.path === config.apps.installed || inCookieList(c.path));
@@ -476,6 +492,9 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
   const file = files.find((f) => f.path === config.apps.installed);
   const catalog = await env.store.catalog().catch(() => [] as ShownApp[]);
   let state = files;
+  const waits = ({ id, version }: ShownApp, text: string) => {
+    if (!told('updates', `${id}@${version}`)) env.notify({ text, edit: { text: t.apps.whatsNew, to: `apps/${id}` }, kind: 'updates' });
+  };
   for (const app of apps.filter((a) => a.store && installed.includes(a.id))) {
     const next = catalog.find((a) => a.id === app.id);
     if (!next || !newer(next.version, versionOf(app))) continue;
@@ -484,15 +503,14 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
       const record = recordIn(current, appFolder(app.id)) ?? app.store!;
       if (!newer(next.version, record.version)) continue;
       if (breaking(next.version, record.version)) {
-        if (!told('updates', `${app.id}@${next.version}`))
-          env.notify({
-            text: t.apps.breakingFound(next.label, next.version),
-            edit: { text: t.apps.whatsNew, to: `apps/${app.id}` },
-            kind: 'updates',
-          });
+        waits(next, t.apps.breakingFound(next.label, next.version));
         continue;
       }
       if (changedFiles(app.id, record, current).length) continue;
+      if (newAskRows(app.id, current, await env.store.files({ ...next, files: next.files.filter(({ path }) => path === 'app.json') }))) {
+        waits(next, t.apps.asksFound(next.label, next.version));
+        continue;
+      }
       const wanted = { files: await env.store.files(next), record: recordOf(next) };
       const changes = [...appChanges(app.id, current, wanted, file), ...cookieChanges(app.id, cookiesInFiles(wanted.files), state)];
       const change = t.app.changes.updated(kindAndName(t.app.changes.app, next.label), next.version);
@@ -598,14 +616,14 @@ function useStoreActions(env: Env, files: RepoFile[]) {
     action: StoreAction,
     text: { busy: string; done: string; commit: string; change: string; kind?: 'saved' | 'updates' },
     next: () => Promise<Parameters<typeof appChanges>[2]>,
-    go: (current: RepoFile[]) => Promise<boolean> = async () => true,
+    go: (current: RepoFile[], wanted: AppFile[]) => Promise<boolean> = async () => true,
     rivals: string[] = [],
   ): Promise<boolean> {
     setRunning({ id, action, asking: false });
     env.notify({ text: text.busy });
     try {
       const [current, wanted] = await Promise.all([env.folder(appFolder(id)), next()]);
-      if (!(await go(current))) {
+      if (!(await go(current, wanted?.files ?? []))) {
         env.notify(null);
         return false;
       }
@@ -656,7 +674,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
           kind: 'updates',
         },
         async () => ({ files: await env.store.files(app), record: recordOf(app) }),
-        async (current) => {
+        async (current, wanted) => {
           env.notify(null);
           setRunning({ id: app.id, action: 'update', asking: true });
           return askUpdate(
@@ -665,6 +683,7 @@ function useStoreActions(env: Env, files: RepoFile[]) {
             app.version,
             notesSince(app.releaseNotes, record.version, app.version),
             changedFiles(app.id, record, current),
+            newAskRows(app.id, current, wanted),
           );
         },
       );
@@ -692,14 +711,18 @@ export async function askUpdate(
   version: string,
   notes: { version: string; text: string }[],
   changed: string[],
+  asks: ReactNode[] | null = null,
 ) {
   const big = breaking(version, from);
-  if (!notes.length && !changed.length && !big) return true;
+  if (!notes.length && !changed.length && !big && !asks) return true;
   const answer = await choose({
     title: t.apps.askUpdate(name, version),
-    notes: notes.map((n) => ({ title: t.apps.version(n.version), text: n.text })),
-    text: [big && t.apps.breaking, changed.length && t.apps.overwrites].filter(Boolean).join(' '),
-    choices: [{ value: 'yes', label: t.apps.updateNow }],
+    notes: [
+      ...(asks ? [{ title: t.apps.newPermissions, rows: asks }] : []),
+      ...notes.map((n) => ({ title: t.apps.version(n.version), text: n.text })),
+    ],
+    text: [asks && t.apps.asksMore, big && t.apps.breaking, changed.length && t.apps.overwrites].filter(Boolean).join(' '),
+    choices: [{ value: 'yes', label: asks ? t.apps.allowAndUpdate : t.apps.updateNow }],
   });
   return !!answer;
 }
@@ -866,7 +889,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
             needs={needs}
-            connects={connectsOf({ ...app, needs })}
+            connects={connectsOf({ ...app, role: roleOf({ needs }), needs })}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}
             consent={!!app.consent}
@@ -1086,7 +1109,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           description={app.description}
           news={app.store ? newsOf(inStore?.releaseNotes ?? app.releaseNotes, update?.version ?? versionOf(app)) : []}
           needs={app.needs}
-          connects={connectsOf(inStore ?? {})}
+          connects={connectsOf({ ...app, service: inStore?.service })}
           notifies={Object.values(app.notifications?.types ?? {}).map((label) => ({ label: siteText(label) }))}
           cookies={app.cookieList ?? []}
           consent={consentCategoriesOf(app.cookieList).length > 0}
