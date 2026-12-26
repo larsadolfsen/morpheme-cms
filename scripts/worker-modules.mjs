@@ -55,6 +55,14 @@ export async function workerModules(...names) {
         },
       },
       {
+        name: 'vite-suffixes',
+        setup(b) {
+          b.onResolve({ filter: /\?init$/ }, ({ path }) => ({ path, external: true }));
+          b.onResolve({ filter: /\?raw$/ }, ({ path, resolveDir }) => ({ path: join(resolveDir, path.slice(0, -4)), namespace: 'raw' }));
+          b.onLoad({ filter: /.*/, namespace: 'raw' }, ({ path }) => ({ contents: readFileSync(path, 'utf8'), loader: 'text' }));
+        },
+      },
+      {
         name: 'cookie-files',
         setup(b) {
           b.onLoad({ filter: /[\\/]worker[\\/]cookie-files\.js$/ }, () => ({

@@ -41,7 +41,10 @@ export async function appsWithSecrets(env) {
 }
 
 /** @param {Record<string, any>} env @param {string} app */
-export const forgetAppSecrets = (env, app) => env.CONSENT.prepare('DELETE FROM app_secrets WHERE app = ?').bind(app).run();
+export async function forgetAppSecrets(env, app) {
+  await tables(env.CONSENT);
+  await env.CONSENT.prepare('DELETE FROM app_secrets WHERE app = ?').bind(app).run();
+}
 
 /** @param {Request} request @param {Record<string, any>} env @param {Record<string, string[]>} secrets
  * @param {(request: Request) => Promise<boolean>} mayEdit @param {(folder: string) => string} idOf */

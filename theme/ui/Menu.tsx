@@ -160,6 +160,7 @@ export function MenuItem({
   supporting,
   trailingSupporting,
   submenu,
+  submenuLabel,
   open,
   children,
   ...rest
@@ -173,12 +174,13 @@ export function MenuItem({
   supporting?: ReactNode;
   trailingSupporting?: ReactNode;
   submenu?: ReactNode;
+  submenuLabel?: string;
   open?: boolean;
   children: ReactNode;
 } & Record<string, unknown>) {
   const inMenu = useContext(InMenu);
   const id = useId();
-  const action = href === undefined || submenu !== undefined;
+  const action = href === undefined;
   const role = !inMenu
     ? undefined
     : submenu === undefined && checked !== undefined
@@ -212,7 +214,7 @@ export function MenuItem({
         <span className="mo-menu__item-trailing-supporting">{trailingSupporting}</span>
       )}
       {trailingIcon && <Glyph icon={trailingIcon} size={20} className="mo-menu__item-trailing-icon" />}
-      {submenu !== undefined && (
+      {submenu !== undefined && action && (
         <Svg name="keyboard_arrow_right" size={20} className="mo-menu__item-trailing-icon mo-menu__item-submenu-icon" />
       )}
     </>
@@ -221,23 +223,32 @@ export function MenuItem({
   if (submenu !== undefined) {
     const menu = `${id}-menu`;
     const anchor = anchorOf(id);
+    const opener = {
+      id,
+      'aria-haspopup': inMenu ? ('menu' as const) : undefined,
+      'aria-expanded': open ? true : false,
+      'aria-controls': menu,
+      popoverTarget: open ? undefined : menu,
+      disabled,
+    };
     return (
-      <li className="mo-menu__item-submenu" role={inMenu ? 'none' : undefined}>
-        <button
-          type="button"
-          id={id}
-          className={menuItemClass}
-          role={role}
-          aria-haspopup={inMenu ? 'menu' : undefined}
-          aria-expanded={open ? true : false}
-          aria-controls={menu}
-          popoverTarget={open ? undefined : menu}
-          disabled={disabled}
-          style={{ anchorName: anchor } as CSSProperties}
-          {...rest}
-        >
-          {content}
-        </button>
+      <li
+        className={['mo-menu__item-submenu', !action && 'mo-row'].filter(Boolean).join(' ')}
+        role={inMenu ? 'none' : undefined}
+        style={{ anchorName: anchor } as CSSProperties}
+      >
+        {action ? (
+          <button type="button" className={menuItemClass} role={role} {...opener} {...rest}>
+            {content}
+          </button>
+        ) : (
+          <>
+            <Link href={href} className={menuItemClass} role={role} {...state} {...rest}>
+              {content}
+            </Link>
+            <IconButton icon="keyboard_arrow_right" label={submenuLabel!} {...opener} />
+          </>
+        )}
         <ul
           id={menu}
           className={`${menuClass} mo-menu__submenu`}

@@ -1,0 +1,6 @@
+{
+  "id": "app-csp-from-app-json",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The outside addresses an app's pages load from now come from its app.json only"
+}

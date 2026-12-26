@@ -9,7 +9,6 @@ import { config } from '@site/editor';
 import { kindAndName } from '../../data/save/deploy';
 import { capital } from './capital';
 import Screen from '../../shell/Screen';
-import { backToAppearance } from './themeStatus';
 import { Group, ChoiceRow } from '../../../ui';
 import { themes } from '../../data/store/themes';
 import { IconSwatches } from '../../components/IconSwatches';
@@ -40,7 +39,7 @@ export function IconPacks({ env, files }: { env: Env; files: RepoFile[] }) {
   }
 
   return (
-    <Screen title={t.common.parts.iconPacks} wide back={backToAppearance}>
+    <Screen title={t.common.parts.styleIcons} wide>
       <Group>
         {shown.map((x) => {
           const status = x.id === iconPack ? t.library.iconPackInUse : x.id === chosen ? t.library.iconPackNext : undefined;
