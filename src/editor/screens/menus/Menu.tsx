@@ -8,18 +8,24 @@ import { moveInfo, stepMove, type SortMove } from '@theme/behaviors/sortable/mov
 import { useSortable, type SortInfo } from '@theme/behaviors/sortable/useSortable';
 import { announce } from '../../../../lib/announce';
 import { ask } from '../../../ask';
-import FormFrame from '../../../FormFrame';
+import FormFrame, { savedStatus } from '../../../FormFrame';
 import { t } from '../../../i18n';
 import { LoadingIndicator, ProblemNote } from '../../../ui';
-import { menuList } from '../../data/save/github';
+import { menuList, type MenuState } from '../../data/save/github';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
 import ItemEditor, { type MenuPage } from './ItemEditor';
 import { addedAfter, addedUnder, movedTo, placeOf, removed, replaced, rowsOf, type MenuItem } from './menuItems.mjs';
 
-type Opened = { menu?: { '@id': string; name: string; hasPart?: MenuItem[] }; openedAt?: string; pages?: MenuPage[] };
+type Opened = { menu?: { '@id': string; name: string; hasPart?: MenuItem[] }; openedAt?: string; state?: MenuState; pages?: MenuPage[] };
 
 type Editing = { item: MenuItem; place: (items: MenuItem[], item: MenuItem) => MenuItem[]; opener: HTMLElement | null };
+
+export const stateLine: Record<MenuState, string> = {
+  draft: t.forms.versions.draftLine,
+  waiting: t.forms.versions.waitingLine,
+  published: t.forms.versions.live,
+};
 
 export default function Menu({ id, env }: { id: string; env: Env }) {
   const say = t.common.menus;
@@ -60,10 +66,10 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
   const sort = useSortable({ levels: Infinity, onMove: move, say: announceMove });
 
   const dirty = !!opened && JSON.stringify(items) !== JSON.stringify(opened.menu.hasPart ?? []);
-  const save = async () => {
+  const send = async (action: 'save' | 'publish') => {
     setSaving(true);
     try {
-      show(await menuList<Opened>('save', { menu: { ...opened!.menu, hasPart: items }, openedAt: opened!.openedAt }));
+      show(await menuList<Opened>(action, { menu: { ...opened!.menu, hasPart: items }, openedAt: opened!.openedAt }));
       return true;
     } catch (e) {
       env.notify({ text: (e as Error).message, error: true, kind: 'failed' });
@@ -72,6 +78,8 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
       setSaving(false);
     }
   };
+
+  const save = () => send('save');
 
   if (!opened)
     return (
@@ -159,7 +167,18 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
     );
   };
   return (
-    <FormFrame title={opened.menu.name} back={back} dirty={dirty} saving={saving} onSave={save}>
+    <FormFrame
+      title={opened.menu.name}
+      back={back}
+      status={saving ? savedStatus({ saving }) : stateLine[opened.state]}
+      dirty={dirty}
+      saving={saving}
+      onSave={save}
+      publish={{
+        label: dirty || opened.state !== 'published' ? t.forms.versions.publish : undefined,
+        onPublish: () => send('publish'),
+      }}
+    >
       {items.length ? (
         <List kind="segmented" expand ref={sort.list}>
           {items.map((item) => row(item, 0))}
