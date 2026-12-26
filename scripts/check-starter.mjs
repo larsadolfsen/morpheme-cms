@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkStarterPages } from './check-starter-pages.mjs';
+import { checkDevServer, checkStarterPages } from './check-starter-pages.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const pkgDir = fileURLToPath(new URL('../', import.meta.url));
@@ -56,6 +56,7 @@ execFileSync(join(site, 'node_modules', '.bin', 'wrangler'), ['deploy', '--dry-r
   stdio: 'inherit',
 });
 await checkStarterPages(site, dir);
+await checkDevServer(site);
 const browser = process.argv.includes('--screens') || process.argv.includes('--smoke');
 const playwright = createRequire(join(pkgDir, 'package.json'))('playwright/package.json').version;
 npmRun(site, 'install', '--no-save', `playwright@${playwright}`, ...(browser ? [] : ['--ignore-scripts']));

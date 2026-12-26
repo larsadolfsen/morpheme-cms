@@ -1,0 +1,6 @@
+{
+  "id": "dev-server-new-site",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The pages of a new site open again when you run npm run dev"
+}

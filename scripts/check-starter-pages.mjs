@@ -2,8 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
+import { binOf } from './bin.mjs';
 import { seedSql } from './database-seed.mjs';
-import { startWorker } from './draw-pages.mjs';
+import { startServer, startWorker } from './draw-pages.mjs';
 
 const documents = [
   { '@type': 'WebSite', '@id': 'site', name: 'Harbor Cafe', inLanguage: 'nb', creativeWorkStatus: 'Published' },
@@ -83,5 +84,25 @@ export async function checkStarterPages(site, directory) {
     if (problems.length) throw new Error(`The built site's Worker answered wrongly:\n${problems.join('\n')}`);
   } finally {
     await worker.stop();
+  }
+}
+
+/**
+ * Runs `astro dev` on the installed starter and checks that its pages open with their icons.
+ * @param {string} site the installed starter
+ */
+export async function checkDevServer(site) {
+  const args = (port) => [binOf('astro', 'astro', site), 'dev', '--ignore-lock', '--host', '127.0.0.1', '--port', port];
+  const server = await startServer(site, args, 'The dev server');
+  try {
+    const problems = [];
+    for (const path of ['/', '/blog/']) {
+      const page = await fetch(`${server.base}${path}`);
+      if (page.status !== 200) problems.push(`${path} answered ${page.status}, not 200`);
+      if ((await page.text()).includes('data-icon-missing=')) problems.push(`${path} lacks an icon`);
+    }
+    if (problems.length) throw new Error(`The dev server answered wrongly:\n${problems.join('\n')}\n${server.log()}`);
+  } finally {
+    await server.stop();
   }
 }

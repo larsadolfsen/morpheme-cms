@@ -47,6 +47,7 @@ describe('movedAddress', () => {
 describe('onward and redirectFor with the table', () => {
   let onward;
   let redirectFor;
+  let worker;
   before(async () => {
     const dir = mkdtempSync(join(tmpdir(), 'moved-addresses-'));
     writeFileSync(join(dir, 'config.js'), "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' } };");
@@ -81,7 +82,7 @@ describe('onward and redirectFor with the table', () => {
       ],
       logLevel: 'silent',
     });
-    ({ onward, redirectFor } = await import(pathToFileURL(outfile).href));
+    ({ onward, redirectFor, default: worker } = await import(pathToFileURL(outfile).href));
   });
   const to = (path) => redirectFor(new URL(`https://site.test${path}`), PREFIXES);
 
@@ -106,6 +107,16 @@ describe('onward and redirectFor with the table', () => {
     assert.equal(to('/contact/'), undefined);
     assert.equal(to('/blog/tags/x/'), undefined);
     assert.equal(to('/about/ny/'), undefined);
+  });
+  test('only an address a page can have is asked for with a slash, so the dev server never opens its own files as pages', async () => {
+    const asked = async (path) => {
+      const paths = [];
+      const ASSETS = { fetch: async (request) => (paths.push(new URL(request.url).pathname), new Response(null, { status: 404 })) };
+      await worker.fetch(new Request(`https://site.test${path}`), { ASSETS }, { waitUntil: () => {} });
+      return paths;
+    };
+    assert.deepEqual(await asked('/contact'), ['/contact/', '/contact']);
+    assert.deepEqual(await asked('/@vite/client'), ['/@vite/client']);
   });
   test('onward moves the end of a chain, keeps # and leaves other addresses', () => {
     assert.equal(onward('/blog/kategori/x/', {}, undefined, PREFIXES), '/blog/tags/x/');
