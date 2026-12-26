@@ -89,7 +89,7 @@ const standardTypes = () => folders(new URL('src/standard/', pkg)).filter((t) =>
 function iconProblems(theme) {
   const dir = `${themeFolder(theme)}/icons`;
   if (!has(dir)) return [];
-  const listed = new Set(Object.values(replacementsOf(theme)));
+  const listed = new Set(Object.values(manifestOf(theme).iconReplacements ?? {}));
   const problems = [];
   for (const entry of readdirSync(new URL(dir, root), { withFileTypes: true })) {
     const file = `${dir}/${entry.name}`;
@@ -191,19 +191,28 @@ const ownIconFile = (icon, theme) => {
   return isIconName(name) ? `${themeFolder(theme)}/icons/${name}.svg` : undefined;
 };
 
-/** The theme's `iconReplacements` that replacementProblems finds nothing wrong with. @param {string} theme @returns {Record<string, string>} */
+/** The drawing of one of the theme's own icons; undefined without a file that draws. @param {string} icon @param {string} theme */
+const ownDrawing = (icon, theme) => {
+  const file = ownIconFile(icon, theme);
+  const svg = file && has(file) ? readFileSync(new URL(file, root), 'utf8') : undefined;
+  return svgParts(svg) ? svg : undefined;
+};
+
+/** The theme's `iconReplacements` that can be drawn. @param {string} theme @returns {Record<string, string>} */
 const replacementsOf = (theme) =>
   Object.fromEntries(
-    Object.entries(manifestOf(theme).iconReplacements ?? {}).filter(([from, to]) => !replacementProblems(theme, { [from]: to }).length),
+    Object.entries(manifestOf(theme).iconReplacements ?? {}).filter(
+      ([from, to]) => !replacementProblems(theme, { [from]: to }).length && (!ownIconFile(to, theme) || ownDrawing(to, theme)),
+    ),
   );
 
 const drawnName = (name, theme) => replacedName(name, replacementsOf(theme));
 
 function iconFile(name, theme) {
-  const own = ownIconFile(name, theme);
-  const dir = own ? undefined : packDir(theme);
-  const file = [own, own?.replace(/-fill\.svg$/, '.svg'), dir && `${dir}${name}.svg`].find((path) => path && has(path));
-  return file && readFileSync(new URL(file, root), 'utf8');
+  const own = ownDrawing(name, theme) ?? ownDrawing(name.replace(/-fill$/, ''), theme);
+  if (own) return own;
+  const dir = packDir(theme);
+  return dir && has(`${dir}${name}.svg`) ? readFileSync(new URL(`${dir}${name}.svg`, root), 'utf8') : undefined;
 }
 
 function themeIcons(theme) {
@@ -213,8 +222,8 @@ function themeIcons(theme) {
     if (f.endsWith('.svg')) icons[f.slice(0, -'.svg'.length)] = readFileSync(new URL(dir + f, root), 'utf8');
   for (const to of Object.values(replacementsOf(theme)))
     for (const name of [to, `${to}-fill`]) {
-      const file = ownIconFile(name, theme);
-      if (file && has(file)) icons[name] = readFileSync(new URL(file, root), 'utf8');
+      const svg = ownDrawing(name, theme);
+      if (svg) icons[name] = svg;
     }
   return icons;
 }

@@ -16,7 +16,7 @@ for (const [file, text] of [
   ['src/data/theme.json', '{"theme":"venus"}'],
   [
     'src/themes/venus/theme.json',
-    '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps","body_a1":"apps","menu":"venus:bars","star":"venus:sun","close":"../../out","search":5}}',
+    '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps","body_a1":"apps","menu":"venus:bars","star":"venus:sun","delete":"venus:broken","link":"venus:bin","close":"../../out","search":5}}',
   ],
   ['src/themes/venus/styles/global.css', "@import '@morphemecms/cms/theme/styles/global.css';"],
   ['src/themes/venus/blocks/Buttons.tsx', ''],
@@ -28,10 +28,15 @@ for (const [file, text] of [
   ['src/themes/venus/icons/bars.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
   ['src/themes/venus/icons/sun.svg', '<svg viewBox="0 0 1 1"><path d="regular"/></svg>'],
   ['src/themes/venus/icons/sun-fill.svg', '<svg viewBox="0 0 1 1"><path d="filled"/></svg>'],
+  ['src/themes/venus/icons/broken.svg', '<svg viewBox="0 0 1 1"><path d="broken"></svg>'],
+  ['src/themes/venus/icons/bin.svg', '<svg viewBox="0 0 1 1"><path d="bin"/></svg>'],
+  ['src/themes/venus/icons/bin-fill.svg', '<svg viewBox="0 0 1 1"><path d="broken"></svg>'],
   ['src/themes/venus/icons/apps.svg', '<svg viewBox="0 0 1 1"><path d="unlisted"/></svg>'],
   ['node_modules/@material-symbols/svg-400/outlined/home.svg', ''],
   ['node_modules/@material-symbols/svg-400/outlined/star.svg', ''],
   ['node_modules/@material-symbols/svg-400/outlined/close.svg', ''],
+  ['node_modules/@material-symbols/svg-400/outlined/delete.svg', ''],
+  ['node_modules/@material-symbols/svg-400/outlined/link.svg', ''],
 ]) {
   mkdirSync(dirname(join(site, file)), { recursive: true });
   writeFileSync(join(site, file), text);
@@ -95,12 +100,20 @@ test('an icon imported by its name is the one drawn for it: replaced, from the t
 test("a theme's own drawing replaces only the icon its list names", async () => {
   const load = (name) => themePlugin().load(`\0virtual:icon/${name}`);
   const icons = parse(await themePlugin().load('\0virtual:theme-icons'));
-  assert.deepEqual(Object.keys(icons), ['venus:bars', 'venus:sun', 'venus:sun-fill']);
+  assert.deepEqual(Object.keys(icons), ['venus:bars', 'venus:bin', 'venus:sun', 'venus:sun-fill']);
   assert.match(await load('star-fill'), /d=\\"filled\\"/);
   assert.match(await load('close'), /outlined\/close\.svg/);
-  const unlisted = themeProblems('venus').filter((p) => p.includes('/icons/'));
+  const unlisted = themeProblems('venus').filter((p) => p.includes('replaces no icon'));
   assert.equal(unlisted.length, 1);
   assert.match(unlisted[0], /icons\/apps\.svg: .*"iconReplacements".*"venus:apps"/);
+});
+
+test('a drawing that is no valid SVG replaces nothing, and the build names its file', async () => {
+  const load = (name) => themePlugin().load(`\0virtual:icon/${name}`);
+  assert.match(await load('delete'), /outlined\/delete\.svg/);
+  assert.equal(await load('link-fill'), await load('link'));
+  const files = themeProblems('venus').filter((p) => /an icon is one <svg>/.test(p));
+  assert.deepEqual(files.map((p) => p.split(':')[0]).sort(), ['src/themes/venus/icons/bin-fill.svg', 'src/themes/venus/icons/broken.svg']);
 });
 
 test("the CMS's own icon is imported by its name, and a theme can replace it", async () => {
