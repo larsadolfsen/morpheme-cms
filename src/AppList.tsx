@@ -14,7 +14,7 @@ import { rivalsOf, withRivalsOff } from '../lib/appTypes.mjs';
 import { consentCategoriesOf, formFields } from '../lib/appDefinition.mjs';
 import { applyChanges, firstStart, mergeChanges, parseInstalls, parseWorkers } from '../lib/buildInstall.mjs';
 import { CATEGORIES, categoryOf, roleOf, type Role } from '../lib/storeCategories.mjs';
-import { filterByRole, mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
+import { mcpOf, serviceOf, namedService } from './editor/data/store/sectionChoice.mjs';
 import { AnyIcon, type IconComponent as Icon, type IconRef } from './icon';
 import {
   appChanges,
@@ -213,7 +213,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
         label: a.label,
         publisher: a.publisher,
         hint: a.hint,
-        role: roleOf(a) ?? 'plugin',
+        role: a.role,
         icon: <a.icon />,
         status: liveStatus(off.includes(a.id), !!updateOf(a, catalog)) ?? '',
       })),
@@ -226,7 +226,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
           label: found?.label ?? id,
           publisher: found?.publisher ?? '',
           hint: found?.hint ?? '',
-          role: roleOf(found ?? {}) ?? 'plugin',
+          role: found?.role,
           icon: storeIcon(found?.icon),
           status: t.apps.pending,
         };
@@ -234,7 +234,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
   ];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = rows
-    .filter((a) => !role || a.role === role)
+    .filter((a) => !role || (a.role ?? 'plugin') === role)
     .filter((a) => words.every((w) => `${a.label} ${a.publisher} ${a.hint}`.toLowerCase().includes(w)))
     .sort((a, b) => (sort === 'za' ? -1 : 1) * byText(a.label, b.label));
   const groups = headed(shown, (a) => letterOf(a.label));
@@ -258,14 +258,14 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
                 href={`#apps/${a.id}`}
                 leadingIcon={a.icon}
                 headline={a.label}
-                supporting={[a.publisher, t.apps.roles[a.role]].filter(Boolean).join(' · ')}
+                supporting={[a.publisher, a.role && t.apps.roles[a.role]].filter(Boolean).join(' · ')}
                 trailingSupporting={a.status}
                 trailingIcon="keyboard_arrow_right"
               />
             ))}
           </Group>
         ))
-      ) : !role || rows.some((a) => a.role === role) ? (
+      ) : !role || rows.some((a) => (a.role ?? 'plugin') === role) ? (
         <EmptyNote>{t.common.noMatch}</EmptyNote>
       ) : (
         <EmptyNote>{t.apps.noneInstalled(title)}</EmptyNote>
@@ -288,24 +288,25 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
         hint: a.hint,
         publisher: a.publisher,
         category: categoryOf(a.category).category,
+        role: a.role ?? 'plugin',
         needs: a.needs,
-        mcp: a.mcp,
+        service: undefined,
         words: [a.label, a.hint, a.publisher, ...(a.keywords ?? [])].join(' ').toLowerCase(),
         glyph: <a.icon />,
       })),
   ];
 }
 
-function connectsOf(app: { service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
-  if (!('needs' in app) || !app.needs) return null;
-  if (roleOf(app) !== 'connector') return { connector: false, service: '', name: '' };
+function connectsOf(app: { role?: Role; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
+  if (!app.needs || !app.role) return null;
+  if (app.role !== 'connector') return { connector: false, service: '', name: '' };
   return { connector: true, service: serviceOf(app), name: namedService(app), mcp: mcpOf(app.mcp) };
 }
 
 const developerHref = (name: string) => `#${DEVELOPER_ROUTE}/${slugify(name)}`;
 
 function AppRow({ app, installed, off }: { app: ReturnType<typeof allApps>[number]; installed: boolean; off: boolean }) {
-  const service = roleOf(app) === 'connector' ? serviceOf(app) : '';
+  const service = app.role === 'connector' ? serviceOf(app) : '';
   const connects = service ? t.apps.connectsTo(service) : '';
   return (
     <ListItem
@@ -412,7 +413,8 @@ function StoreScreen({
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const order = (a: string, b: string) => (sort === 'za' ? -1 : 1) * byText(a, b);
   const appGroups = headed(
-    filterByRole(allApps(catalog), role)
+    allApps(catalog)
+      .filter((a) => a.role === role)
       .filter((a) => words.every((w) => a.words.includes(w)))
       .filter((a) => !category || a.category === category)
       .filter((a) => !stateFilter.state || installed.includes(a.id) === (stateFilter.state === 'installed'))
@@ -873,7 +875,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
             description={app.description}
             news={newsOf(app.releaseNotes, app.version)}
             needs={needs}
-            connects={connectsOf({ ...app, needs })}
+            connects={connectsOf({ ...app, role: app.role === 'connector' ? app.role : roleOf({ needs }), needs })}
             notifies={app.notifies?.map((label) => ({ label }))}
             cookies={app.cookies ?? []}
             consent={!!app.consent}
@@ -1093,7 +1095,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           description={app.description}
           news={app.store ? newsOf(inStore?.releaseNotes ?? app.releaseNotes, update?.version ?? versionOf(app)) : []}
           needs={app.needs}
-          connects={connectsOf({ service: inStore?.service, needs: app.needs, mcp: app.mcp })}
+          connects={connectsOf({ role: app.role, service: inStore?.service, needs: app.needs, mcp: app.mcp })}
           notifies={Object.values(app.notifications?.types ?? {}).map((label) => ({ label: siteText(label) }))}
           cookies={app.cookieList ?? []}
           consent={consentCategoriesOf(app.cookieList).length > 0}

@@ -42,7 +42,7 @@ Each app folder has one `app.json`.
 | `lists` | `OwnedList[]` | no | The lists the app owns. |
 | `kinds` | `Record<list, AppKind>` | no | The kinds of the lists, without `draw`. |
 | `cookies` | `AppCookieDecl[]` | no | The cookies the app sets. |
-| `csp` | `Record<directive, host[]>` | no | The hosts the app needs, per directive. |
+| `csp` | `Record<directive, address[]>` | no | The addresses the app needs, per directive (`script`, `style`, `img`, `connect`, `frame`, `form`), each like `https://example.com` or `https://*.example.com`. The build refuses any other value. |
 | `reads` | `ReadScope[]` | no | The site data the app may read. |
 | `hooks` | string[] | no | The hooks the app has, by file name. |
 | `afterBuild` | boolean | no | True when the app has `after-build.ts`. |
@@ -286,7 +286,7 @@ Rules:
 ### Media providers
 
 A connector may add a source of images to the editor's image picker with the optional key `mediaProviders` (contract 5). It's
-data only: a request template and a mapping. The Worker makes the requests, only to the hosts the app lists in `csp`, and keeps the
+data only: a request template and a mapping. The Worker makes the requests, only to the hosts the app lists in `hosts`, and keeps the
 site owner's key sealed in D1. The app has no code for it. The shape, the host rules, the credit saved with an image and the
 checks are in `docs/superpowers/specs/2026-11-11-media-providers.md`.
 

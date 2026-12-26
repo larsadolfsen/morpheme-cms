@@ -7,8 +7,7 @@ import { declaredHosts } from './editor/data/store/sectionChoice.mjs';
 import type { StoreLicenses } from './editor/data/store/licenseData';
 import { APP_API, APP_APIS, ICON_PACK_APIS, THEME_API } from '../lib/contracts.mjs';
 import { RECORD, STANDARD, isText, validApp, validIconPack, validTheme } from '../lib/storeEntries.mjs';
-import { outsideHosts } from '../lib/cspSources.mjs';
-import { categoryOf, type Category } from '../lib/storeCategories.mjs';
+import { categoryOf, roleOf, type Category, type Role } from '../lib/storeCategories.mjs';
 import { timedFetch } from './editor/data/store/storeFetch';
 import { appChanges as appChangesIn } from '../lib/appChanges.mjs';
 import { placesOf, type AppPlaces } from '../lib/appPlaces.mjs';
@@ -38,16 +37,14 @@ export type AppNeeds = {
   permissions?: unknown;
 };
 
-export function needsOf(
-  files: string[],
-  csp: Partial<Record<string, string[]>> = {},
-  widgets = false,
-  manifest: AppManifest | null = null,
-): AppNeeds {
+export function needsOf(files: string[], widgets = false, manifest: AppManifest | null = null): AppNeeds {
+  const csp: Partial<Record<string, string[]>> = manifest?.csp ?? {};
+  const hosts = (kinds: string[]) => [...new Set(kinds.flatMap((k) => csp[k] ?? []).map((a) => a.replace(/^https:\/\//, '')))].sort();
   const declared = declaredHosts(manifest);
   return {
     pages: files.some((f) => f.startsWith('slots/')),
-    ...outsideHosts(csp),
+    loads: hosts(['script', 'style', 'img', 'connect', 'frame']),
+    sends: hosts(['form']),
     server: files.includes('worker.js'),
     build: files.includes('build.mjs'),
     changes: hooksOf(files).hooks,
@@ -82,6 +79,7 @@ export type StoreApp = {
   releaseNotes?: Record<string, string>;
   category?: AppCategory;
   subcategory?: string;
+  role?: Role;
   service?: string;
   mcp?: { server: string; auth?: string; tools?: string[] };
   keywords?: string[];
@@ -146,7 +144,7 @@ export type ShownTheme = Omit<StoreTheme, 'description' | 'highlights' | 'releas
   words: string;
 };
 
-export type ShownApp = StoreApp & { written: string; words: string };
+export type ShownApp = StoreApp & { role: Role; written: string; words: string };
 
 export type StoreRecord = { version: string; ref: string; files: StoreFile[] };
 
@@ -202,6 +200,7 @@ export function catalogApps(text: string): ShownApp[] {
     return {
       ...rest,
       ...categoryOf(category, subcategory),
+      role: a.role === 'connector' ? a.role : roleOf(a),
       label: say(a.label),
       hint: say(a.hint),
       ...(a.description ? { description: say(a.description) } : {}),
@@ -353,7 +352,6 @@ export async function readNeeds(app: Pick<StoreApp, 'files' | 'needs'>): Promise
   const manifest: AppManifest = JSON.parse(new TextDecoder().decode(await readFile(oid)));
   return needsOf(
     app.files.map((f) => f.path),
-    manifest.csp,
     false,
     manifest,
   );

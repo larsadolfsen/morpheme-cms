@@ -1,23 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterByRole, readSection, saveSection, mcpOf, serviceOf, connectionsOf, declaredHosts, SECTIONS } from './sectionChoice.mjs';
-
-const catalog = [
-  { id: 'a', needs: { loads: ['assets.example.com'], sends: [] } },
-  { id: 'b', needs: { loads: [], sends: [] } },
-  { id: 'c' },
-];
-
-test('each section lists only its role', () => {
-  assert.deepEqual(
-    filterByRole(catalog, 'connector').map((a) => a.id),
-    ['a'],
-  );
-  assert.deepEqual(
-    filterByRole(catalog, 'plugin').map((a) => a.id),
-    ['b', 'c'],
-  );
-});
+import { readSection, saveSection, mcpOf, serviceOf, connectionsOf, declaredHosts, SECTIONS } from './sectionChoice.mjs';
 
 test('the default section is the stored one, else Plugins', () => {
   assert.equal(readSection({ getItem: () => null }), 'plugins');

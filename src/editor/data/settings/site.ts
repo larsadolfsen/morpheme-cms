@@ -32,6 +32,7 @@ import { inSiteLanguage, siteT, siteText, t, translatingSite } from '../../../i1
 import { byText, type Block, type Collection, type DataFile, type Edit, type Field, type OwnedList, type Part } from '../../../schema';
 import type { SharedTexts } from '../../../shared';
 import { blockNameOf, identifierOf } from '../../../../lib/appId.mjs';
+import { roleOf } from '../../../../lib/storeCategories.mjs';
 import { appFolder, needsOf, SCREENSHOTS, shotFiles } from '../../../store';
 
 const written = new WeakMap<object, object>();
@@ -237,12 +238,8 @@ export const writtenApps: SiteApp[] = [...fromManifests, ...fromIndexes]
       id,
       identifier: identifierOf(id, manifest),
       blocks: appBlockPaths.filter((p) => appIdOf(p) === id).map(blockNameOf),
-      needs: needsOf(
-        appFolders[id]?.files ?? [],
-        manifest ? manifest.csp : appFolders[id]?.csp,
-        Object.keys(definition.widgets ?? {}).length > 0,
-        manifest,
-      ),
+      needs: needsOf(appFolders[id]?.files ?? [], Object.keys(definition.widgets ?? {}).length > 0, manifest),
+      ...(manifest ? { role: roleOf(manifest) } : {}),
       images: [],
       ...(store ? { store } : {}),
     };

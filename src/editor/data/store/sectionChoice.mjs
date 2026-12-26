@@ -1,4 +1,3 @@
-import { roleOf } from '../../../../lib/storeCategories.mjs';
 import { isText } from '../../../../lib/storeEntries.mjs';
 
 export const SECTIONS = /** @type {const} */ (['themes', 'connectors', 'plugins']);
@@ -14,17 +13,6 @@ export const isSection = (id) => SECTIONS.includes(/** @type {Section} */ (id));
 export const FIRST_SECTION = 'plugins';
 
 const KEY = 'morpheme-store-section';
-
-/**
- * The apps of one role (roleOf).
- * @template {{ kind?: unknown, needs?: unknown, mcp?: unknown }} T
- * @param {T[]} list
- * @param {'connector' | 'plugin'} role
- * @returns {T[]}
- */
-export function filterByRole(list, role) {
-  return list.filter((a) => roleOf(a) === role);
-}
 
 /**
  * The section the owner used last in this browser, else Plugins. Never throws (storage may be missing or blocked).
