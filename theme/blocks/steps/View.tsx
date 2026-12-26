@@ -1,17 +1,17 @@
 import type { StepsView, Step } from '@morphemecms/cms/src/standard/steps/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 
-export default function Steps({ view }: { view: StepsView }) {
+export default function Steps({ view, headingId }: { view: StepsView; headingId?: string }) {
   return (
     <>
-      <StepList items={view.items} className={useInText() || 'mo-is-in-text'} />
+      <StepList items={view.items} className={useInText() || 'mo-is-in-text'} headingId={headingId} />
     </>
   );
 }
 
-function StepList({ items, className }: { items: Step[]; className?: string }) {
+function StepList({ items, className, headingId }: { items: Step[]; className?: string; headingId?: string }) {
   return (
-    <ol className={className ? `mo-block-steps ${className}` : 'mo-block-steps'}>
+    <ol className={className ? `mo-block-steps ${className}` : 'mo-block-steps'} aria-labelledby={headingId}>
       {items.map((s, i) => (
         <li key={i} className="mo-block-steps__step">
           <span aria-hidden="true" className="mo-block-steps__step-number">

@@ -32,6 +32,7 @@ export default function Carousel({
   layout = 'uncontained',
   alignment = 'start',
   label,
+  labelledBy,
   roleDescription,
   itemRoleDescription,
   indicatorLabels,
@@ -44,6 +45,7 @@ export default function Carousel({
   layout?: CarouselLayout;
   alignment?: CarouselAlignment;
   label?: string;
+  labelledBy?: string;
   roleDescription: string;
   itemRoleDescription: string;
   indicatorLabels?: string[];
@@ -82,6 +84,7 @@ export default function Carousel({
       className={[carouselClass(layout, alignment), className].filter(Boolean).join(' ')}
       role="region"
       aria-roledescription={roleDescription}
+      aria-labelledby={labelledBy}
       aria-label={label || undefined}
       data-carousel=""
       data-carousel-layout={layout === 'uncontained' ? undefined : layout}
@@ -92,6 +95,7 @@ export default function Carousel({
         className="mo-carousel__items"
         data-carousel-items=""
         tabIndex={stop ? 0 : undefined}
+        aria-labelledby={labelledBy}
         aria-label={label || undefined}
         style={
           multiAspect

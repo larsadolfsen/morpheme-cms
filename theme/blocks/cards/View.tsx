@@ -12,7 +12,7 @@ import Video from '@theme/blocks/video/View';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Buttons from '@theme/blocks/Buttons';
 
-export default function Cards({ view }: { view: CardsView }) {
+export default function Cards({ view, headingId }: { view: CardsView; headingId?: string }) {
   const say = siteT.blocks.cards;
   const inText = useInText() || undefined;
   const lightbox = view.opens === 'lightbox' && view.items.some((card) => card.imageOnly && card.image && !card.href);
@@ -26,6 +26,7 @@ export default function Cards({ view }: { view: CardsView }) {
       more={view.more}
       columnSpan={view.columnSpan}
       className={wrapped ? undefined : inText}
+      headingId={headingId}
     />
   );
   if (!wrapped) return cards;
@@ -106,6 +107,7 @@ function LinkCards({
   color,
   columnSpan,
   className,
+  headingId,
 }: {
   items: LinkCard[];
   more: string;
@@ -114,6 +116,7 @@ function LinkCards({
   color?: string;
   columnSpan?: number;
   className?: string;
+  headingId?: string;
 }) {
   const say = siteT.blocks.cards;
   const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
@@ -150,7 +153,7 @@ function LinkCards({
   };
   const span = columnSpanStyle(columnSpan);
   return (
-    <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}>
+    <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')} aria-labelledby={headingId}>
       {items.map((card, i) => (
         <li key={i} style={span} data-caption={card.caption} data-keywords={card.keywords && JSON.stringify(card.keywords)}>
           {cardOf(card)}

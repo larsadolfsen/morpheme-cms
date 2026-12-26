@@ -12,18 +12,21 @@ export default function PostList({
   random = false,
   columns = 2,
   className,
+  headingId,
 }: {
   posts: PostView[];
   count?: number;
   random?: boolean;
   columns?: 1 | 2;
   className?: string;
+  headingId?: string;
 }) {
   const onSite = useOnSite();
   return (
     <>
       <List
         dividers="none"
+        aria-labelledby={headingId}
         className={['mo-post-list', columns === 2 && 'mo-has-columns', className].filter(Boolean).join(' ')}
         data-random-posts={random ? count : undefined}
       >

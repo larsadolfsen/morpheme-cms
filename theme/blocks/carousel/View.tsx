@@ -75,7 +75,7 @@ function Picture({
   );
 }
 
-export default function CarouselBlock({ view, label }: { view: CarouselView; label?: string }) {
+export default function CarouselBlock({ view, headingId }: { view: CarouselView; headingId?: string }) {
   const say = siteT.blocks.carousel;
   const { layout, header, items, more, top } = view;
   const rankOf = (i: number) => (top ? items.slice(0, i).filter((item) => item.media === 'image' && item.image).length : -1);
@@ -204,7 +204,8 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
       <Carousel
         layout={layout === 'hero-center' ? 'hero' : layout}
         alignment={layout === 'hero-center' ? 'center' : 'start'}
-        label={label || header || say.carousel}
+        label={header || say.carousel}
+        labelledBy={headingId}
         roleDescription={say.carousel}
         previousLabel={say.previousItems}
         nextLabel={say.nextItems}
