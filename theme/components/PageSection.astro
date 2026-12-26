@@ -1,6 +1,6 @@
 ---
 // A section on a fixed page below its page header (prices, contact, ...): container, the space above
-// (packages/editor/site/sections.ts), reveal on scroll and an optional heading + intro.
+// (packages/editor/site/sections.ts) and an optional heading + intro.
 import Container from '@theme/components/Container.astro';
 import Inline from '@theme/components/Inline.astro';
 
@@ -13,7 +13,7 @@ interface Props {
 const { title, intro, class: className, id } = Astro.props;
 ---
 
-<Container class={className} id={id} data-reveal>
+<Container class={className} id={id}>
   {title && <h2 class="mo-typescale-headline-large mo-page-section__title">{title}</h2>}
   {intro && (
     <p class="mo-page-section__intro">

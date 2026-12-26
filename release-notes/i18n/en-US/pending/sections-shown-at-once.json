@@ -1,0 +1,6 @@
+{
+  "id": "sections-shown-at-once",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The sections of a page show at once instead of fading in as you scroll, and pages load one script less"
+}

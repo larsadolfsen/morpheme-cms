@@ -187,16 +187,6 @@ const jsonLd = {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') setColorScheme(t);
       } catch {}
-      // Safety net: never leave content hidden if the motion script fails to load. When it has loaded
-      // (the theme's scripts/motion.ts sets data-motion), the sections not yet scrolled to wait for it.
-      setTimeout(
-        () =>
-          !document.documentElement.dataset.motion &&
-          document.querySelectorAll('[data-reveal]').forEach((el) => {
-            if (getComputedStyle(el).opacity === '0' && !el.getAnimations().length) el.style.opacity = '1';
-          }),
-        4000,
-      );
     </script>
     <slot name="head" />
     <AppSlot name="head" />
@@ -233,8 +223,6 @@ const jsonLd = {
     </script>
 
     <script>
-      if (document.querySelector('[data-reveal]')) void import('@theme/scripts/motion');
-
       // Colour scheme setting in the footer (Modern Web Guidance, dark-mode-toggle): Light and Dark pin the scheme and are
       // stored; Auto removes the stored value, so the page follows the system. A stored value is never removed because the
       // system later changes to match it.
