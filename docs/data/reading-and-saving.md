@@ -114,7 +114,7 @@ The code never says who's asking. The gateway treats every call as that app's, t
   - an `AgreeAction`
   - a change set, an `UpdateAction`
   - the cookie list
-- **Status:** a save never changes `creativeWorkStatus`, and a new document is `Draft`. An app can't publish, unpublish, schedule, archive, or bring back a page, or save an archived document or one with a [publish time](status-and-history.md#schedule)
+- **Status:** a save never changes `creativeWorkStatus`, and a new document is `Draft`. With `save`, an app can't publish, unpublish, schedule, archive, or bring back a page, or change an archived document or one with a [publish time](status-and-history.md#schedule)
 - **Fields:** the fields the CMS reads keep their kinds, like `text` as text and `keywords` as a list. A placed block is one the editor knows
 - **History:** an app's saves never remove a revision a person saved. See [Drafts and history](status-and-history.md#drafts-and-history)
 

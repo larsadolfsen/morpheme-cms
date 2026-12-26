@@ -59,10 +59,11 @@ A schedule is a [task](../gateway/incoming.md#tasks) of the page, so the gateway
 - **Until then:** the live page stays as it is, and a page that was never published stays a draft
 - **At the publish time:** the page goes live as if you pressed **Publish** then, with its blocks and new media
 - **At the unpublish time:** the page leaves the site and its lists, and is a draft again. Its address answers 404 Not Found
-- **Both times:** the unpublish time comes after the publish time
+- **Both times:** the unpublish time comes after the publish time. A page that isn't live needs a publish time before it can have an unpublish time, and loses both when you cancel the publish time
+- **Changed or cancelled:** the old time never runs. The page goes live and its time is removed in one transaction, so a retry never publishes what you wrote afterwards
 - **Publishing or unpublishing by hand:** removes the time that did the same. Archiving the page removes both
-- **Who can change a scheduled draft:** only a person with the `publish` permission, because what they save goes live without anyone pressing **Publish**. An app can't save it at all
-- **Without a database:** a page kept as a file on GitHub holds its own publish time, which the site checks each hour. It has no unpublish time
+- **Who can change a scheduled draft:** only a person with the `publish` permission, because what they save goes live without anyone pressing **Publish**. An app can't save it at all. The same goes for each block and media record the page uses
+- **A page kept as a file on GitHub:** it holds its own publish time, which the site checks each hour. It has no unpublish time
 
 ## Change sets
 
@@ -95,7 +96,7 @@ A change set is a document of its own, a schema.org `UpdateAction`, as JSON in t
 - **One at a time:** a document is in one open change set at a time. A save into another one is refused, with the name of the set that holds it
 - **Publishing:** `publish` with a change set's `@id` publishes every document in it in one transaction, with their blocks and new media. The site shows all of them or none. It needs the `publish` permission, and the same rights over each document as publishing it alone
 - **Discarding:** a person with the rights to publish it, or its `agent`, can discard a set. The gateway's storage code saves each document's revision from before the set as a new revision, archives the documents the set created, and archives the set. Nothing is deleted
-- **Not scheduled:** a change set publishes when a person publishes it. A [schedule](#schedule) belongs to one document
+- **Not scheduled:** a change set publishes when a person publishes it. A [schedule](#schedule) belongs to one document, so a document with a publish time can't join a change set, and one in an open set can't get a time
 - **Reading:** `get` and `list` read a change set like any other document, with the `@type` `UpdateAction`. The MCP server's `list_change_sets` and `publish_change_set` are these operations
 - **No new operation:** change sets use `save`, `publish`, `get`, `list`, and `archive` of the [storage contract](../gateway/storage.md#operations), so every storage provider already handles them
 
@@ -109,4 +110,6 @@ None.
 
 ## Open questions
 
-None.
+- When you restore a backup, do publish times that have passed run at once, or wait for a person?
+- Does the editor warn you when you unpublish a page that other pages link to?
+- How does the editor show a publish time that keeps failing?

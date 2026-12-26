@@ -52,10 +52,10 @@ Each page, post, block, global, and media record is one row in the site's databa
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
 | `url` | The address of a page, post, item with a page, or collection page. Unique, and empty for every other row |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
-| `date_published` | `datePublished`, for sorting |
+| `date_published` | `datePublished`, for sorting. A later date never delays a page |
 | `date_modified` | `dateModified` |
 | `data` | The latest saved version of the whole document, as JSON, like every example on morpheme.dev. The editor shows this version |
-| `published` | The version that's live on the site, as JSON. Empty until the first publish |
+| `published` | The version that's live on the site, as JSON. Empty until the first publish, and after an unpublish |
 
 - **Rows without a `url`:** blocks, globals, settings, people, and messages. You reach a block through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data`
 - **Lists and references:** the site reads them from these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters by the columns, so there's no separate index to keep in step
