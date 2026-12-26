@@ -126,7 +126,7 @@ JSON-LD is the data search engines read. The site writes one schema.org JSON-LD 
 
 ## What's missing
 
-- Apps saving a page or a post that is kept in a file: a page file keeps no `@id`.
+- Apps saving a page or a post that is kept in a file.
 - Whether a request made after a publish fills the edge cache on every host.
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.
 - Later: a content type's [extra fields and subtypes](../apps/content-types.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
