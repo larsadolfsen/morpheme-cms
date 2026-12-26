@@ -315,12 +315,13 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 ### The app's server code
 
-- **Signature.** `worker.js` exports up to two functions. Neither gets `env`, `ctx`, or tools:
+- **Signature.** `worker.js` exports up to three functions. None gets `env`, `ctx`, or tools:
 
   ```ts
   export default {
     async fetch(request: Request, context: AppContext): Promise<Response> {},
     async scheduled(context: AppContext): Promise<void> {},
+    async task(task: { name: string; scheduledTime: string; data: unknown }, context: AppContext): Promise<void> {},
   }
 
   type AppContext = {
@@ -331,7 +332,7 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
   }
   ```
 
-- **The helpers.** See [What the code gets](../docs/gateway/incoming.md#what-the-code-gets). `fetch` and `scheduled` each have 30 seconds. In `scheduled`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
+- **The helpers.** See [What the code gets](../docs/gateway/incoming.md#what-the-code-gets). `fetch`, `scheduled`, and `task` each have 30 seconds. In `scheduled` and `task`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
 - **Removed.** The `env`, `ctx` and `tools` arguments, and with them `tools.json`, `tools.github` and every binding. An app reads and saves content through `gateway.storage`, within the `permissions` in its `app.json`. See [Permissions](../docs/apps/permissions.md).
 - **The request.** It arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`.
 - **The build check.** `lib/serverCode.mjs` reads `worker.js`, `texts.ts` and every file they import. What server code may use is in [What server code may use](../docs/gateway/incoming.md#what-server-code-may-use). `npm run check:content` fails and names the file and line. In a build (`npm run build`, `npx morpheme ci-build`) it warns instead, writes `worker/apps.js` without that app, and the app's page lists why. An app in the site's own code (no `store.json`) written to an older contract doesn't stop the build either; its server code is left out.
