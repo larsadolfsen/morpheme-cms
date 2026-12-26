@@ -12,7 +12,7 @@ import {
 } from '../lib/autosave.mjs';
 import { candidatePaths } from '../lib/entryNames.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
-import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, timeOf, WAITING } from '../lib/versions.mjs';
+import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, setLine, timeOf, WAITING } from '../lib/versions.mjs';
 import { contentGateway } from './editor-content.js';
 import { commitFiles, readFiles } from './github.js';
 import { json } from './not-found.js';
@@ -135,7 +135,8 @@ async function saveToDatabase(pages, path, change) {
   return { result: 'committed', path };
 }
 
-async function flushToDatabase(pages, path, id, text) {
+async function flushToDatabase(pages, path, id, typed) {
+  const text = setLine(typed, 'publishAt', null);
   if (!(await pages.has(path))) return null;
   const [live] = await pages.get([path]);
   if (!live) return { result: 'page', path };
