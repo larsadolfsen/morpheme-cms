@@ -127,8 +127,7 @@ Each content type's **Layouts** lists its [layouts](../../../docs/data/pages-and
 - **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/data/status-and-history.md#status)
 - **Publish:** puts your latest version on the site, and the change shows within seconds
 - **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a layout, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
-- **Scheduled:** a published page with a future `datePublished` appears at that time
-- **Scheduled change:** on a live page, **Schedule** saves your changes to publish at a date and time you pick, like new prices from 1 January. The page lists its scheduled changes, and you can move or cancel each one. See [Drafts and history](../../../docs/data/status-and-history.md#drafts-and-history)
+- **Schedule:** sets when the page's draft goes live, when the page leaves the site, or both, like new prices from 1 January. You can move or cancel each time. See [Schedule](../../../docs/data/status-and-history.md#schedule)
 
 ## Backups
 

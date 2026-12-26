@@ -924,15 +924,20 @@ function Form({
     const { what, entry, singular } = nameForMessages();
     const changes = commitChanges(unpublishPage({ path: live.path, text: live.text, drafts: waiting ? { waiting: waiting.text } : {} }), [
       live,
+      ...(waiting ? [waiting] : []),
     ]);
+    const kept = waiting && changes.length > 1 ? waiting : null;
     await act(siteT.forms.versions.commit.unpublish(singular, what), changes, t.forms.versions.unpublished(entry), true, (oids) => {
-      const saved = { path: live.path, oid: oids[live.path], text: String(changes[0].content) };
+      const text = String(changes[0].content);
+      const path = live.path in oids ? live.path : (Object.keys(oids).find((each) => each !== waiting?.path) ?? live.path);
+      const saved = { path, oid: oids[path], text };
       setLive(saved);
-      if (!waiting) {
+      if (kept) setWaiting(null);
+      if (kept || !waiting) {
         setBase(saved);
         setValues(valuesOf(collection, saved));
       }
-      env.onSaved(saved, { files: [], removed: [] });
+      env.onSaved(saved, { files: [], removed: [...(path === live.path ? [] : [live.path]), ...(kept ? [kept.path] : [])] });
     });
   }
   async function discardNow(draft = !!waiting) {
