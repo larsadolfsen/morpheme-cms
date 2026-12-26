@@ -1,13 +1,6 @@
 /* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
 
 @layer components {
-  .mo-block-table__grid {
-    --mo-comp-card-padding: 0;
-    --mo-comp-outlined-card-container-color: transparent;
-    --mo-comp-outlined-card-outline-color: transparent;
-  }
-}
-@layer components {
   .mo-block-link-row {
     --mo-comp-elevated-card-container-shape: var(--mo-comp-block-radius-small);
     --mo-comp-filled-card-container-shape: var(--mo-comp-block-radius-small);

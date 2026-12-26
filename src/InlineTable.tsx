@@ -1,4 +1,3 @@
-import { cardClass } from '@theme/ui/Card';
 import { useEffect, useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { t } from './i18n';
 import { InlineField } from './InlineItems';
@@ -6,6 +5,7 @@ import type { InlineViewProps } from './inlineViews';
 import { addRowAt, setCell } from './inlineGrid.mjs';
 import { gridFromPaste } from './inlineRows.mjs';
 import { alignOf, rectangle } from './standard/table/logic.mjs';
+import { cellClass } from './standard/table/view';
 import { oneLine } from '../lib/one-line.mjs';
 
 const fits = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
@@ -60,7 +60,11 @@ export default function InlineTable({ items, props, active, col, focus, onChange
       <Tag
         key={c}
         scope={Tag === 'th' ? 'col' : undefined}
-        className={[`mo-block-table__${align[c] ?? 'left'}`, 'mo-editor-inline-table-cell', here && 'mo-editor-inline-table-cell-active']
+        className={[
+          cellClass(Tag === 'th' ? 'header-cell' : 'cell', align[c]),
+          'mo-editor-inline-table-cell',
+          here && 'mo-editor-inline-table-cell-active',
+        ]
           .filter(Boolean)
           .join(' ')}
       >
@@ -78,7 +82,7 @@ export default function InlineTable({ items, props, active, col, focus, onChange
     );
   };
   const line = (r: number) => (
-    <tr key={r} data-row={r} className={r === active ? 'mo-editor-inline-table-row-active' : undefined}>
+    <tr key={r} data-row={r} className={header && r === 0 ? undefined : 'mo-data-table__row'}>
       {Array.from({ length: width }, (_, c) => cell(r, c))}
     </tr>
   );
@@ -86,10 +90,11 @@ export default function InlineTable({ items, props, active, col, focus, onChange
   return (
     <div ref={root} className="mo-editor-inline-list-host mo-editor-inline-table-host">
       <div
-        className={[cardClass('outlined'), 'mo-block-table', 'mo-block-table__grid', 'mo-editor-inline-table-box'].join(' ')}
+        className={['mo-data-table', props.striped === true && 'mo-data-table--striped', 'mo-editor-inline-table-box']
+          .filter(Boolean)
+          .join(' ')}
         role="region"
         aria-label={t.blocks.table.label}
-        data-striped={props.striped === true || undefined}
       >
         <table>
           {header && <thead>{line(0)}</thead>}
