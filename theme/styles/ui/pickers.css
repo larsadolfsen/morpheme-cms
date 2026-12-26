@@ -131,6 +131,7 @@
   .mo-date-picker__supporting-text {
     margin: 0;
     color: var(--mo-comp-date-picker-supporting-color, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
@@ -145,6 +146,7 @@
   }
   .mo-date-picker__headline {
     margin: 0;
+    font-family: var(--mo-comp-date-picker-modal-header-headline-font, var(--mo-sys-typescale-headline-large-font));
     font-size: var(--mo-comp-date-picker-modal-header-headline-size, var(--mo-sys-typescale-headline-large-size));
     line-height: var(--mo-comp-date-picker-modal-header-headline-line-height, var(--mo-sys-typescale-headline-large-line-height));
     font-weight: var(--mo-comp-date-picker-modal-header-headline-weight, var(--mo-sys-typescale-headline-large-weight));
@@ -152,6 +154,7 @@
   }
   /* A range's two days, smaller, so they fit on one line. */
   .mo-date-picker[data-range] .mo-date-picker__headline {
+    font-family: var(--mo-comp-date-picker-modal-range-selection-header-headline-font, var(--mo-sys-typescale-title-large-font));
     font-size: var(--mo-comp-date-picker-modal-range-selection-header-headline-size, var(--mo-sys-typescale-title-large-size));
     line-height: var(
       --mo-comp-date-picker-modal-range-selection-header-headline-line-height,
@@ -187,6 +190,7 @@
     background: transparent;
     color: var(--mo-comp-date-picker-menu-button-text, var(--mo-comp-block-text));
     font: inherit;
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
@@ -224,6 +228,7 @@
     height: 3rem;
     padding: 0;
     color: var(--mo-comp-date-picker-weekday-text, var(--mo-comp-block-text));
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -245,6 +250,7 @@
     background: transparent;
     color: var(--mo-comp-date-picker-day-text, var(--mo-comp-block-text));
     font: inherit;
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -329,6 +335,7 @@
     background: transparent;
     color: var(--mo-comp-date-picker-day-text, var(--mo-comp-block-text));
     font: inherit;
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -377,6 +384,7 @@
     justify-self: start;
     margin: 0 0 1.25rem;
     color: var(--mo-comp-time-picker-headline-color, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -396,12 +404,14 @@
     place-items: center;
     width: 1.5rem;
     height: var(--mo-comp-time-picker-box-height, 5rem);
+    font-family: var(--mo-comp-time-picker-time-selector-separator-font, var(--mo-sys-typescale-display-large-font));
     font-size: var(--mo-comp-time-picker-time-selector-separator-size, var(--mo-sys-typescale-display-large-size));
     line-height: var(--mo-comp-time-picker-time-selector-separator-line-height, var(--mo-sys-typescale-display-large-line-height));
     font-weight: var(--mo-comp-time-picker-time-selector-separator-weight, var(--mo-sys-typescale-display-large-weight));
     letter-spacing: var(--mo-comp-time-picker-time-selector-separator-tracking, var(--mo-sys-typescale-display-large-tracking));
   }
   .mo-time-picker__input .mo-time-picker__separator {
+    font-family: var(--mo-comp-time-input-time-input-field-separator-font, var(--mo-sys-typescale-display-large-font));
     font-size: var(--mo-comp-time-input-time-input-field-separator-size, var(--mo-sys-typescale-display-large-size));
     line-height: var(--mo-comp-time-input-time-input-field-separator-line-height, var(--mo-sys-typescale-display-large-line-height));
     font-weight: var(--mo-comp-time-input-time-input-field-separator-weight, var(--mo-sys-typescale-display-large-weight));
@@ -416,6 +426,7 @@
     background: var(--mo-comp-time-picker-box-surface, var(--mo-comp-block-tint));
     color: var(--mo-comp-time-picker-box-text, var(--mo-comp-block-text));
     font: inherit;
+    font-family: var(--mo-comp-time-picker-time-selector-label-text-font, var(--mo-sys-typescale-display-large-font));
     font-size: var(--mo-comp-time-picker-time-selector-label-text-size, var(--mo-sys-typescale-display-large-size));
     line-height: var(--mo-comp-time-picker-time-selector-label-text-line-height, var(--mo-sys-typescale-display-large-line-height));
     font-weight: var(--mo-comp-time-picker-time-selector-label-text-weight, var(--mo-sys-typescale-display-large-weight));
@@ -424,6 +435,7 @@
     text-align: center;
   }
   .mo-time-picker__text-field .mo-text-field__container {
+    font-family: var(--mo-comp-time-input-time-input-field-label-text-font, var(--mo-sys-typescale-display-medium-font));
     font-size: var(--mo-comp-time-input-time-input-field-label-text-size, var(--mo-sys-typescale-display-medium-size));
     line-height: var(--mo-comp-time-input-time-input-field-label-text-line-height, var(--mo-sys-typescale-display-medium-line-height));
     font-weight: var(--mo-comp-time-input-time-input-field-label-text-weight, var(--mo-sys-typescale-display-medium-weight));
@@ -483,6 +495,7 @@
     width: var(--mo-comp-time-picker-dial-knob, 3rem);
     height: var(--mo-comp-time-picker-dial-knob, 3rem);
     margin: calc(var(--mo-comp-time-picker-dial-knob, 3rem) / -2);
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -493,6 +506,7 @@
       rotate(calc(-1 * var(--mo-comp-time-picker-angle)));
   }
   .mo-time-picker__dial-number[data-inner] {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -566,6 +580,7 @@
     justify-self: stretch;
     margin: 0.75rem 0 0;
     color: var(--mo-comp-text-field-error, var(--mo-comp-block-accent));
+    font-family: var(--mo-sys-typescale-body-small-font);
     font-size: var(--mo-sys-typescale-body-small-size);
     line-height: var(--mo-sys-typescale-body-small-line-height);
     font-weight: var(--mo-sys-typescale-body-small-weight);
@@ -602,6 +617,7 @@
     background: transparent;
     color: var(--mo-comp-time-picker-period-text, var(--mo-comp-block-muted));
     font: inherit;
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);

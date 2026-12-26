@@ -220,6 +220,7 @@
     margin-block-start: 1.71429em;
     margin-block-end: 1.71429em;
     padding-inline-start: 1.14286em;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
@@ -247,6 +248,7 @@
     width: 100%;
     margin-block-start: 2em;
     margin-block-end: 2em;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
   }
@@ -291,6 +293,7 @@
   :where(.mo-prose) :where(figcaption):not(:where(.mo-is-not-prose, .mo-is-not-prose *)) {
     color: var(--mo-comp-prose-captions);
     margin-block-start: 0.857143em;
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);

@@ -51,6 +51,7 @@
     margin-inline: calc(-1 * var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)));
   }
   .mo-navigation-drawer__name {
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
@@ -72,6 +73,7 @@
   }
   .mo-navigation-drawer__role {
     color: var(--mo-sys-color-on-surface-variant);
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);

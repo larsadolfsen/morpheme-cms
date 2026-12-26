@@ -70,6 +70,7 @@
   .mo-checkbox__supporting {
     display: block;
     color: var(--mo-comp-checkbox-supporting-color, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);

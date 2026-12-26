@@ -81,7 +81,7 @@ test('the token files hold no prominent weight and no lead step', () => {
   assert.doesNotMatch(root, /typescale-lead/);
 });
 
-test('type.css has one class for each of the 15 roles, each reading its own four tokens', () => {
+test('type.css has one class for each of the 15 roles, each reading its own five tokens', () => {
   const classes = [...typeCss.matchAll(/^ {2}\.(mo-typescale-[a-z-]+) \{\n([^}]*)\}/gm)];
   assert.deepEqual(
     classes.map((m) => m[1]),
@@ -96,6 +96,7 @@ test('type.css has one class for each of the 15 roles, each reading its own four
       .split('\n')
       .map((l) => l.trim());
     const want = [
+      `font-family: var(--mo-sys-typescale-${role}-font);`,
       `font-size: var(--mo-sys-typescale-${role}-size);`,
       `line-height: var(--mo-sys-typescale-${role}-line-height);`,
       `font-weight: var(--mo-sys-typescale-${role}-weight);`,
@@ -108,6 +109,16 @@ test('type.css has one class for each of the 15 roles, each reading its own four
       name,
     );
   }
+});
+
+test("every rule that takes a size from the type scale takes its font too, so a theme's typeface reaches all text", () => {
+  const missing = [];
+  for (const folder of ['../', '../../src/'])
+    for (const file of readdirSync(new URL(folder, import.meta.url), { recursive: true }).filter((f) => f.endsWith('.css')))
+      for (const [, rule] of read(folder + file).matchAll(/\{([^{}]*)\}/g))
+        for (const [, size] of rule.matchAll(/font-size: ([^;]*typescale-[a-z-]+-size[^;]*);/g))
+          if (!/font-family: (?!inherit)/.test(rule)) missing.push(`${file}: ${size}`);
+  assert.deepEqual(missing, []);
 });
 
 test('the classes sit in @layer utilities, as the Tailwind utilities did', () => {

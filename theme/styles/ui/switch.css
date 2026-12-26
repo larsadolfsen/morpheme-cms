@@ -34,6 +34,7 @@
   }
   .mo-setting-row__label {
     display: block;
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -42,6 +43,7 @@
   .mo-setting-row__supporting {
     display: block;
     color: var(--mo-comp-setting-row-supporting-color, var(--mo-comp-switch-supporting-color, var(--mo-comp-block-muted)));
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);

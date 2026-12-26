@@ -195,6 +195,7 @@
     flex: 1;
     overflow: hidden;
     color: var(--mo-comp-navigation-rail-active-label-text-color, var(--mo-comp-block-text));
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
@@ -228,6 +229,7 @@
     display: none;
     padding-inline: 1rem;
     color: var(--mo-comp-navigation-rail-section-label-text, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -246,6 +248,7 @@
     display: none;
     margin-inline-start: auto;
     color: var(--mo-comp-navigation-rail-inactive-label-text-color, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -304,6 +307,7 @@
     color: var(--mo-comp-nav-rail-indicator-text, var(--mo-comp-block-accent));
   }
   .mo-nav-rail__label {
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -336,6 +340,7 @@
     color: var(--mo-comp-nav-rail-indicator-text, var(--mo-comp-block-accent));
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__label {
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
   }
@@ -357,6 +362,7 @@
     border-radius: var(--mo-sys-shape-corner-none);
   }
   .mo-nav-rail .mo-list__item-headline {
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     font-weight: var(--mo-sys-typescale-label-large-weight);
     line-height: var(--mo-sys-typescale-label-large-line-height);

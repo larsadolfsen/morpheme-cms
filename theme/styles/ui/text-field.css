@@ -58,6 +58,7 @@
     background: transparent;
     color: var(--mo-comp-block-text);
     font: inherit;
+    font-family: var(--mo-comp-filled-text-field-input-text-font, var(--mo-sys-typescale-body-large-font));
     font-size: var(--mo-comp-filled-text-field-input-text-size, var(--mo-sys-typescale-body-large-size));
   }
   .mo-text-field__input:focus {
@@ -67,9 +68,11 @@
     opacity: var(--mo-comp-text-field-disabled-opacity, 0.6);
   }
   :where(.mo-text-field.mo-is-outlined) .mo-text-field__input {
+    font-family: var(--mo-comp-outlined-text-field-input-text-font, var(--mo-sys-typescale-body-large-font));
     font-size: var(--mo-comp-outlined-text-field-input-text-size, var(--mo-sys-typescale-body-large-size));
   }
   :where(.mo-text-field.mo-is-small) .mo-text-field__input {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
   }
   /* A field that is tapped to choose (a button or a link with the field's classes): what is chosen in it, from the start. */
@@ -191,6 +194,7 @@
   }
   .mo-text-field__input:focus + .mo-text-field__label,
   .mo-text-field__input:not(:placeholder-shown) + .mo-text-field__label {
+    font-family: var(--mo-sys-typescale-body-small-font);
     font-size: var(--mo-sys-typescale-body-small-size);
     line-height: var(--mo-comp-filled-text-field-label-text-populated-line-height, var(--mo-sys-typescale-body-small-line-height));
   }
@@ -390,6 +394,7 @@
     gap: 1rem;
     margin: 0.25rem var(--mo-comp-text-field-padding, 1.25rem) 0;
     color: var(--mo-comp-text-field-supporting-color, var(--mo-comp-block-muted));
+    font-family: var(--mo-sys-typescale-body-small-font);
     font-size: var(--mo-sys-typescale-body-small-size);
     line-height: var(--mo-sys-typescale-body-small-line-height);
     font-weight: var(--mo-sys-typescale-body-small-weight);

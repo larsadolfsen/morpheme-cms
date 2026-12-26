@@ -22,6 +22,7 @@
   }
   .mo-block-person__name {
     display: block;
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
@@ -29,6 +30,7 @@
   }
   .mo-block-person__role {
     display: block;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -43,6 +45,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -68,6 +71,7 @@
     margin: 0;
   }
   .mo-block-facts dt {
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -82,6 +86,7 @@
     text-align: right;
   }
   .mo-block-facts__amount {
+    font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     font-weight: var(--mo-sys-typescale-title-large-weight);
@@ -98,6 +103,7 @@
   .mo-block-table table {
     width: 100%;
     border-collapse: collapse;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -134,6 +140,7 @@
   .mo-block-table__grid thead th {
     height: calc(3.5rem + var(--mo-sys-density) * var(--mo-sys-density-step));
     background: var(--mo-comp-block-tint);
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
@@ -193,12 +200,14 @@
     text-align: center;
   }
   .mo-block-badge > span {
+    font-family: var(--mo-sys-typescale-label-small-font);
     font-size: var(--mo-sys-typescale-label-small-size);
     line-height: var(--mo-sys-typescale-label-small-line-height);
     font-weight: var(--mo-sys-typescale-label-small-weight);
     letter-spacing: var(--mo-sys-typescale-label-small-tracking);
   }
   .mo-block-badge > strong {
+    font-family: var(--mo-sys-typescale-title-medium-font);
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
@@ -209,6 +218,7 @@
     display: flex;
     align-items: flex-start;
     gap: 1rem;
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);

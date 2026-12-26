@@ -142,6 +142,7 @@
   .mo-dialog__headline {
     flex-shrink: 0;
     margin: 0 0 1rem;
+    font-family: var(--mo-comp-dialog-headline-font, var(--mo-sys-typescale-headline-small-font));
     font-size: var(--mo-comp-dialog-headline-size, var(--mo-sys-typescale-headline-small-size));
     font-weight: var(--mo-comp-dialog-headline-weight, var(--mo-sys-typescale-headline-small-weight));
     letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
@@ -153,6 +154,7 @@
   .mo-dialog__supporting-text {
     flex-shrink: 0;
     /* M3 Dialogs > Specs, Enabled / Supporting text: size 14, line height 20, weight 400, tracking 0.25 (body medium), colour #49454F (on-surface-variant). */
+    font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
@@ -281,6 +283,7 @@
       margin: 0;
       overflow: hidden;
       color: var(--mo-comp-full-screen-dialog-header-headline-color);
+      font-family: var(--mo-comp-full-screen-dialog-header-headline-font);
       font-size: var(--mo-comp-full-screen-dialog-header-headline-size);
       font-weight: var(--mo-comp-full-screen-dialog-header-headline-weight);
       letter-spacing: var(--mo-comp-full-screen-dialog-header-headline-tracking);

@@ -1,0 +1,6 @@
+{
+  "id": "theme-font-in-headings",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A theme's font reaches all text, headings included, so a theme can use one font for headings and another for the rest"
+}

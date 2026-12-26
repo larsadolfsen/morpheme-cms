@@ -54,6 +54,7 @@
   /* An answer as it was written: paragraphs and lists apart, links in the accent. */
   .mo-block-accordion__answer {
     max-width: var(--mo-comp-block-text-measure-max);
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -89,6 +90,7 @@
      (expand/View.tsx). */
   .mo-block-accordion__row-text {
     max-width: var(--mo-comp-block-text-measure-max);
+    font-family: var(--mo-sys-typescale-body-large-font);
     font-size: var(--mo-sys-typescale-body-large-size);
     line-height: var(--mo-sys-typescale-body-large-line-height);
     font-weight: var(--mo-sys-typescale-body-large-weight);
@@ -110,12 +112,14 @@
   }
   @media (width >= 37.5rem) {
     .mo-block-accordion__row-text {
+      font-family: var(--mo-sys-typescale-body-large-font);
       font-size: var(--mo-sys-typescale-body-large-size);
       line-height: var(--mo-sys-typescale-body-large-line-height);
       font-weight: var(--mo-sys-typescale-body-large-weight);
       letter-spacing: var(--mo-sys-typescale-body-large-tracking);
     }
     .mo-block-accordion__answer {
+      font-family: var(--mo-sys-typescale-body-large-font);
       font-size: var(--mo-sys-typescale-body-large-size);
       line-height: var(--mo-sys-typescale-body-large-line-height);
       font-weight: var(--mo-sys-typescale-body-large-weight);

@@ -385,6 +385,7 @@
 /* A field's name: body small (12/16, 400) in on-surface-variant. */
 .mo-editor-text .mo-editor-inline-field-name {
   color: var(--mo-sys-color-on-surface-variant);
+  font-family: var(--mo-sys-typescale-body-small-font);
   font-size: var(--mo-sys-typescale-body-small-size);
   line-height: var(--mo-sys-typescale-body-small-line-height);
   font-weight: var(--mo-sys-typescale-body-small-weight);
@@ -394,6 +395,7 @@
 .mo-editor-text .mo-editor-inline-list-from {
   margin: 0 0 var(--mo-ref-space-100);
   color: var(--mo-sys-color-on-surface-variant);
+  font-family: var(--mo-sys-typescale-body-medium-font);
   font-size: var(--mo-sys-typescale-body-medium-size);
   line-height: var(--mo-sys-typescale-body-medium-line-height);
 }
@@ -441,6 +443,7 @@
   border-radius: var(--mo-sys-shape-corner-small);
   padding-inline: 1rem;
   color: var(--mo-sys-color-on-surface);
+  font-family: var(--mo-sys-typescale-label-large-font);
   font-size: var(--mo-sys-typescale-label-large-size);
   line-height: var(--mo-sys-typescale-label-large-line-height);
   font-weight: var(--mo-sys-typescale-label-large-weight);

@@ -98,6 +98,7 @@
     line-height: var(--mo-sys-typescale-label-medium-line-height);
   }
   .mo-nav-bar__label {
+    font-family: var(--mo-sys-typescale-label-medium-font);
     font-size: var(--mo-sys-typescale-label-medium-size);
     letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -138,6 +139,7 @@
     color: inherit;
   }
   .mo-nav-bar__start .mo-nav-bar__label {
+    font-family: var(--mo-sys-typescale-label-large-font);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
   }
@@ -195,6 +197,7 @@
       color: inherit;
     }
     .mo-nav-bar__auto .mo-nav-bar__label {
+      font-family: var(--mo-sys-typescale-label-large-font);
       font-size: var(--mo-sys-typescale-label-large-size);
       line-height: var(--mo-sys-typescale-label-large-line-height);
     }

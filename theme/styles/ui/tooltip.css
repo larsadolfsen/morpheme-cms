@@ -51,6 +51,7 @@
     background: var(--mo-comp-plain-tooltip-container-color, var(--mo-comp-block-text));
     padding: var(--mo-comp-tooltip-plain-padding, 0.25rem 0.5rem);
     color: var(--mo-comp-plain-tooltip-supporting-text-color, var(--mo-sys-color-surface));
+    font-family: var(--mo-comp-plain-tooltip-supporting-text-font, var(--mo-sys-typescale-body-small-font));
     font-size: var(--mo-comp-plain-tooltip-supporting-text-size, var(--mo-sys-typescale-body-small-size));
     letter-spacing: var(--mo-comp-plain-tooltip-supporting-text-tracking, var(--mo-sys-typescale-body-small-tracking));
     font-weight: var(--mo-comp-plain-tooltip-supporting-text-weight, var(--mo-sys-typescale-body-small-weight));
@@ -67,6 +68,7 @@
     background: var(--mo-comp-tooltip-rich-surface, var(--mo-sys-elevation-level2-color));
     padding: 0.75rem 1rem 0.5rem;
     color: var(--mo-comp-rich-tooltip-supporting-text-color, var(--mo-comp-block-muted));
+    font-family: var(--mo-comp-rich-tooltip-supporting-text-font, var(--mo-sys-typescale-body-medium-font));
     font-size: var(--mo-comp-rich-tooltip-supporting-text-size, var(--mo-sys-typescale-body-medium-size));
     line-height: var(--mo-comp-rich-tooltip-supporting-text-line-height, var(--mo-sys-typescale-body-medium-line-height));
     font-weight: var(--mo-comp-rich-tooltip-supporting-text-weight, var(--mo-sys-typescale-body-medium-weight));
@@ -80,6 +82,7 @@
   }
   .mo-tooltip__subhead {
     color: var(--mo-comp-rich-tooltip-subhead-color, var(--mo-comp-block-text));
+    font-family: var(--mo-comp-rich-tooltip-subhead-font, var(--mo-sys-typescale-title-small-font));
     font-size: var(--mo-comp-rich-tooltip-subhead-size, var(--mo-sys-typescale-title-small-size));
     line-height: var(--mo-comp-rich-tooltip-subhead-line-height, var(--mo-sys-typescale-title-small-line-height));
     font-weight: var(--mo-comp-rich-tooltip-subhead-weight, var(--mo-sys-typescale-title-small-weight));
