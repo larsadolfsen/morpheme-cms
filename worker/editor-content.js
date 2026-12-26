@@ -20,7 +20,7 @@ import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
-import { openStorage } from '../lib/storage/storage.mjs';
+import { openStorage, PAGE_TASKS } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
@@ -384,12 +384,20 @@ async function history({ path, revision }, held) {
   return json({ revisions: await held.history(path) });
 }
 
-/** Publishes the changes of the database's pages whose time has come, and clears the cache of each. The Worker's scheduled run calls it. @param {Record<string, any>} env */
+const SCHEDULER = { kind: 'account', id: 'scheduled' };
+
+/** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
+export async function runPageTasks(env) {
+  await runTasks(env, PAGE_TASKS, async ({ scheduledTime, data: { operation, id } }) => {
+    const answer = await openedOn(env).gateway[operation](SCHEDULER, id, { scheduledTime });
+    if (!answer.ok) throw new Error(answer.error.message);
+  });
+}
+
+/** Gives the pages whose own date has come the addresses other pages held. The Worker's hourly run calls it. @param {Record<string, any>} env */
 export async function publishDueContent(env, gateway = contentGateway(env)) {
-  if (!gateway) return [];
-  const published = await gateway.publishDue({ kind: 'account', id: 'scheduled' });
-  if (!published.ok) throw new Error(published.error.message);
-  return published.value;
+  const answer = await gateway?.publishDue(SCHEDULER);
+  if (answer && !answer.ok) throw new Error(answer.error.message);
 }
 
 /**

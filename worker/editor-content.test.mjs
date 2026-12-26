@@ -21,10 +21,10 @@ const writer = { kind: 'account', id: 'u5n2' };
 
 describe('/api/content', () => {
   let handleContent;
-  let publishDueContent;
+  let runPageTasks;
   let setUpContent;
   before(async () => {
-    [{ handleContent, publishDueContent, setUpContent }] = await workerModules('editor-content.js');
+    [{ handleContent, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
   });
 
   const site = async (published = []) => {
@@ -549,26 +549,28 @@ describe('/api/content', () => {
     assert.deepEqual(Object.keys(saved), ['src/content/pages/services/prices.md']);
   });
 
-  test('the history lists the revisions, and the scheduled run publishes what is due', async () => {
-    const { ask, gateway } = await site();
+  test('the history lists the revisions', async () => {
+    const { ask } = await site();
     const [file] = (await (await ask('list', {})).json()).files;
     await ask('save', { changes: [{ path: file.path, content: file.text.replace('Hello', 'Hi'), oid: file.oid }] });
     const { revisions } = await (await ask('history', { path: file.path })).json();
     assert.ok(revisions.length >= 2);
     assert.match((await (await ask('history', { path: file.path, revision: revisions[0].id })).json()).text, /Hi/);
-    assert.deepEqual(await publishDueContent({}, gateway), []);
   });
 
-  test('a change the editor schedules on a live page goes live in the scheduled run', async () => {
-    const { ask, gateway } = await site();
-    const [file] = (await (await ask('list', {})).json()).files;
+  test('a change the editor schedules on a live page goes live in the run each minute', async () => {
+    const { env, db, ask } = filled();
+    const text = '---\ntitle: About\npath: /about/\n---\n\nHello\n';
+    await ask('save', { changes: [{ path: 'src/content/pages/about.md', content: text, oid: null }] });
+    const [file] = (await ask('get', { paths: ['src/content/pages/about.md'] })).files;
     const path = 'src/drafts/pages/about.md';
     const content = file.text.replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00"').replace('Hello', 'New prices');
-    assert.equal((await ask('save', { changes: [{ path, content, oid: null }] })).status, 200);
-    const live = async () => (await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value.text;
-    assert.match(await live(), /Hello/);
-    assert.equal((await publishDueContent({}, gateway)).length, 1);
-    assert.match(await live(), /New prices/);
+    await ask('save', { changes: [{ path, content, oid: null }] });
+    const live = () => db.prepare("SELECT json_extract(published, '$.text') AS text FROM rows WHERE url = '/about/'").get().text;
+    assert.match(live(), /Hello/);
+    await runPageTasks(env);
+    assert.match(live(), /New prices/);
+    assert.equal(db.prepare('SELECT count(*) AS left FROM tasks').get().left, 0);
   });
 
   test('get answers the files at the paths it holds, and a site without a database leaves every save to git', async () => {
