@@ -15,7 +15,7 @@ What visitors get changes only through the deploy contract: new code, like an ap
 
 - **Only for code:** `preview`, `publish`, and `discard` are for a change to the site's code. Content, settings, colors, and token values are saved through the gateway's storage contract and never deployed. A draft of a page is previewed on the site itself, for a signed-in writer
 - **Live changes:** when a publish, an unpublish, an archive, a restore, a delete, or a restored backup changes what's live, the gateway calls `update` with every `@id` it changed, also of a document that's no longer public. The host's app decides what to build and how, and nothing else in the CMS builds or clears pages
-- **Live or building:** `live` means the change shows now. `building` means it shows when the host's build is done, like after a commit by the GitHub provider
+- **Live or building:** `live` means the change is live, and how soon visitors see it depends on the provider. `building` means it shows when the host's build is done, like after a commit by the GitHub provider
 - **Who deploys code:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
 - **An app's checks:** `preview` checks every installed app against the app contract, on every change to the site's code: a first install, an app's update, a change to the site's own app, and an update of Morpheme itself. The same checks run in `npm run check` and in the Appstore when an author publishes a version
 - **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
