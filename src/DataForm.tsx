@@ -14,7 +14,9 @@ import { DataFileFields } from './DataFileFields';
 import { fieldsOf, valuesOf } from './editor/data/files/dataFileValues';
 import SectionsField from './SectionsField';
 import { notOffered, withPageBlocks } from './editor/data/blocks/registry';
-import { creditedIn, shownAt, useUploads } from './images';
+import { shownAt } from './images';
+import { creditedIn, useUploads } from './editor/data/files/uploads';
+import { isUploadPath } from '../lib/storage/pagePaths.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { splitPicture } from '../lib/crop.mjs';
@@ -98,8 +100,12 @@ function Form({
   const fixed = collection.kind === 'files' && !!collection.pages;
   const [savedAt, setSavedAt] = useSavedAt(env, fixed ? base.path : '');
 
-  const images = useUploads(notify);
-  const [pickImage, picker] = useMediaPicker(env.media, images, env.files);
+  const images = useUploads(env, { inGit: true });
+  const [pickImage, picker] = useMediaPicker(
+    env.media.filter(({ path }) => !isUploadPath(path)),
+    images,
+    env.files,
+  );
   const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
   const context: FieldContext = {
     relations: env.relations,
