@@ -333,8 +333,10 @@ async function checkUpload() {
   ];
   let full = true;
   let sent;
-  await page.route(`${site}/api/content/upload`, (r) => {
+  let held;
+  await page.route(`${site}/api/content/upload`, async (r) => {
     if (full) return answer(r, 502, { error: 'The storage is full' });
+    await held;
     sent = r.request().postDataBuffer().toString('latin1');
     return answer(r, 200, { files });
   });
@@ -358,6 +360,33 @@ async function checkUpload() {
   await text.locator('img[src^="blob:"]').first().waitFor();
   const parts = (name) => sent.split(`name="${name}"`).length - 1;
   if (parts('file') !== 1 || !parts('sizes')) problems.push(`${label}: sent ${parts('file')} files and ${parts('sizes')} smaller sizes`);
+
+  let release;
+  held = new Promise((resolve) => (release = resolve));
+  const picker = page.locator('dialog[open][aria-label="Select an image"]');
+  const images = await text.locator('img').count();
+  const openPicker = () => page.locator('main button[aria-label="Image"]').first().click();
+  await openPicker();
+  await pick();
+  await page.keyboard.press('Escape');
+  await picker.waitFor({ state: 'detached' });
+  await openPicker();
+  const uploaded = page.waitForResponse(`${site}/api/content/upload`);
+  release();
+  await (await uploaded).finished();
+  await page.waitForTimeout(500);
+  if (!(await picker.count()) || (await text.locator('img').count()) !== images)
+    problems.push(`${label}: an upload whose picker was closed answered the next one`);
+  await page.keyboard.press('Escape');
+
+  sent = undefined;
+  await page.evaluate(() => (location.hash = '#new/popups'));
+  await page.reload();
+  await page.locator('main').getByRole('button', { name: /image/i }).first().click();
+  const own = await picker.locator('img[src^="/media/"]').count();
+  await pick();
+  await page.locator('main img[src^="blob:"]').first().waitFor();
+  if (sent || own) problems.push('upload in a promotion: its image is not kept in git');
   await page.close();
 }
 

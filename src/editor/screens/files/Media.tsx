@@ -7,17 +7,8 @@ import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
 import type { Env } from '../../shell/App';
 import { useState, useEffect, useMemo, useLayoutEffect, type ChangeEvent } from 'react';
-import {
-  publicPath,
-  pickImage,
-  pickedKindOf,
-  prepareFile,
-  prepareImage,
-  shownAt,
-  showMoved,
-  uploadFile,
-  uploadImage,
-} from '../../../images';
+import { publicPath, pickImage, pickedKindOf, shownAt, showMoved } from '../../../images';
+import { prepareFile, prepareImage, uploadFile, uploadImage } from '../../data/files/uploads';
 import { t, siteT } from '../../../i18n';
 import { tagIndex } from '../../blocks/filter-search/fileTagFilter.mjs';
 import { recordsIn, deleteRecord, renameRecord } from '../../../fileRecords.mjs';
@@ -148,9 +139,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         const files = await (kind ? uploadFile(file) : uploadImage(file));
         env.onUploaded(files);
         const name = files[0].path.split('/').pop()!;
-        env.notify({ text: capital(t.app.changes.added(kindAndName(t.media.kinds[kind ?? 'image'].word, name))) });
+        env.notify({ text: capital(t.app.changes.added(kindAndName(t.media.kinds[kind ?? 'image'].word, name))), kind: 'saved' });
       } catch (e) {
-        env.notify({ text: t.media.notUploaded((e as Error).message), error: true });
+        env.notify({ text: t.media.notUploaded((e as Error).message), error: true, kind: 'failed' });
       } finally {
         setAdding(false);
       }
