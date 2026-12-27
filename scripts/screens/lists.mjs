@@ -1532,6 +1532,9 @@ async function checkListColumnsLook(width) {
         return boxes.some((a) => boxes.some((b) => a.top === b.top && Math.abs(a.bottom - b.bottom) > 0.5));
       },
     );
+    const short = [...document.querySelectorAll('.mo-is-segmented.mo-block-list--columns > li')].some(
+      (li) => Math.abs(li.getBoundingClientRect().bottom - li.firstElementChild.getBoundingClientRect().bottom) > 0.5,
+    );
     return {
       list: [css.borderRadius, css.overflow],
       first: radii(list.firstElementChild),
@@ -1539,6 +1542,7 @@ async function checkListColumnsLook(width) {
       wide,
       cut: [...document.querySelectorAll('.mo-block-more')].map((el) => el.clientWidth),
       uneven,
+      short,
     };
   });
   if (!columns) problems.push(`${label}: no segmented List with three rows and a columnSpan`);
@@ -1550,6 +1554,7 @@ async function checkListColumnsLook(width) {
     if (!columns.cut.length || columns.cut.some((w) => w !== columns.wide))
       problems.push(`${label}: a list with Show more is ${columns.cut.join(', ')}px wide, not the page's ${columns.wide}px`);
     if (columns.uneven) problems.push(`${label}: the items in a row of a segmented list end at different heights`);
+    if (columns.short) problems.push(`${label}: an item's link or content does not fill its place in a segmented list`);
   }
   const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) problems.push(`${label}: no plain Expandable list with three items`);

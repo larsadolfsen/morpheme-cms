@@ -33,6 +33,9 @@
     display: grid;
     grid-template-columns: repeat(var(--mo-comp-grid-columns, 4), minmax(0, 1fr));
   }
+  .mo-text-section:not(.mo-is-full) :is(.mo-block-list--columns, .mo-block-accordion--columns) {
+    --mo-comp-grid-columns: 4;
+  }
   :is(.mo-block-list--columns, .mo-block-accordion--columns):not(.mo-is-segmented) {
     align-items: start;
     column-gap: var(--mo-sys-grid-gutter);
@@ -40,6 +43,10 @@
   .mo-block-list--columns:where(.mo-is-segmented) {
     border-radius: var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small));
     overflow: clip;
+  }
+  .mo-block-list--columns:where(.mo-is-segmented) > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mo-block-list--columns:where(.mo-is-segmented) > li:first-child {
     border-start-end-radius: var(--mo-comp-list-item-shape);

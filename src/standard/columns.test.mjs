@@ -76,4 +76,9 @@ test('the setting Items per row (columnSpan) is on Cards, List and Expandable li
     );
   }
   assert.match(grid, /\.mo-page__side,\s*\.mo-footer__about,\s*\.mo-footer__column \{\s*--mo-comp-grid-columns: 4;/);
+  assert.match(
+    read(`${theme}/styles/lists.css`),
+    /\.mo-text-section:not\(\.mo-is-full\) :is\(\.mo-block-list--columns, \.mo-block-accordion--columns\) \{\s*--mo-comp-grid-columns: 4;/,
+    'a list in a section with a colour or an image counts the columns the section covers (grids.md:27)',
+  );
 });
