@@ -22,7 +22,7 @@ for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) 
 
 const { editorViewCtx } = await import('@milkdown/kit/core');
 const { makeEditor, markdownOf, insertBlock, leaveListAtStart } = await import('./markdown.mjs');
-const { checkBoxes } = await import('./checkBoxes.mjs');
+const { checkMarks } = await import('./checkMarks.mjs');
 const { TextSelection } = await import('@milkdown/kit/prose/state');
 
 async function through(markdown) {
@@ -161,21 +161,15 @@ test('a check list item checked in the editor is saved as checked', async () => 
   assert.equal((await through(saved)).saved, saved);
 });
 
-test('a tap on the box of a check list item checks it, and the next tap unchecks it', async () => {
+test('every item of a check list has the same check mark, which is no part of the text', async () => {
   const editor = await makeEditor(document.createElement('div'), '- [ ] Bring a coat\n- [x] Book a table\n- Plain\n')
-    .use(checkBoxes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M1 2"/></svg>'))
+    .use(checkMarks('<svg xmlns="http://www.w3.org/2000/svg"><path d="M1 2"/></svg>'))
     .create();
   const { dom } = editor.action((ctx) => ctx.get(editorViewCtx));
-  const boxes = () => [...dom.querySelectorAll('li > .mo-checkbox')];
-  const checked = () => boxes().map((box) => box.querySelector('.mo-checkbox__input').hasAttribute('data-checked'));
-  const tap = (box) => box.dispatchEvent(new dom.ownerDocument.defaultView.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-  assert.deepEqual(checked(), [false, true]);
-  assert.ok(boxes().every((box) => box.querySelector('.mo-checkbox__icon path')));
-  tap(boxes()[0].querySelector('.mo-checkbox__input'));
-  assert.deepEqual(checked(), [true, true]);
-  assert.match(editor.action(markdownOf), /\[x\] Bring a coat\n.*\[x\] Book a table/);
-  tap(boxes()[0]);
-  assert.deepEqual(checked(), [false, true]);
+  const marks = [...dom.querySelectorAll('li')].map((li) => li.querySelector(':scope > svg')?.outerHTML);
+  assert.match(marks[0], /<path d="M1 2">/);
+  assert.deepEqual(marks, [marks[0], marks[0], undefined]);
+  assert.match(editor.action(markdownOf), /\[ \] Bring a coat\n.*\[x\] Book a table\n.*Plain/);
   await editor.destroy();
 });
 

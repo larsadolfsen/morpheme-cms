@@ -116,13 +116,10 @@ async function checkTypePage(width, height) {
       if (l[key][0] !== l[key][1]) problems.push(`${at} ${key} is ${l[key][0]}, body medium is ${l[key][1]}`);
     if (l.shown.replace(/\s+/g, ' ').trim() !== l.want) problems.push(`${at} line says "${l.shown}", expected "${l.want}"`);
     if (l.name === 'checklist') {
-      if (l.indent !== 0) problems.push(`${at} is indented ${l.indent} px, a check list has no bullet to make room for`);
-      if (!l.checked || l.checked === l.unchecked)
-        problems.push(`${at}: a checked item and an unchecked one are drawn alike (${l.checked})`);
-    } else {
-      if (!(l.indent > 0)) problems.push(`${at} has no indent`);
-      if (!l.nested) problems.push(`${at} has no nested list`);
-    }
+      if (!l.checked || l.checked !== l.unchecked)
+        problems.push(`${at}: an item typed as \`- [x]\` is drawn in ${l.checked}, one typed as \`- [ ]\` in ${l.unchecked}`);
+    } else if (!l.nested) problems.push(`${at} has no nested list`);
+    if (!(l.indent > 0)) problems.push(`${at} has no indent`);
     if (!l.marker || l.marker === 'rgba(0, 0, 0, 0)') problems.push(`${at} marker has no color`);
     if (!l.visible) problems.push(`${at} is not visible`);
   }

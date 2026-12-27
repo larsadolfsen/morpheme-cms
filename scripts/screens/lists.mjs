@@ -1273,7 +1273,7 @@ async function checkChecklistMarks() {
         const out = {};
         for (const list of document.querySelectorAll('.ProseMirror > ul')) {
           const color = list.getAttribute('data-section-color') ?? 'surface';
-          out[color] = ratio(getComputedStyle(list.querySelector('.mo-checkbox__input')).backgroundColor, list);
+          out[color] = ratio(getComputedStyle(list.querySelector('li svg')).color, list);
         }
         return out; })()`);
       await page.locator('.ProseMirror > ul').nth(1).scrollIntoViewIfNeeded();
@@ -1296,7 +1296,7 @@ async function checkChecklistMarks() {
           section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML = '<div class="mo-prose">' + window.checkList + '</div>';
           document.querySelector('main').append(section);
-          out[color] = ratio(getComputedStyle(section.querySelector('.mo-checkbox__input')).backgroundColor, section);
+          out[color] = ratio(getComputedStyle(section.querySelector('li svg')).color, section);
           if (color === 'primary') section.scrollIntoView();
         }
         return out; })()`);
@@ -1313,24 +1313,21 @@ async function checkChecklistMarks() {
           text.className = place;
           text.innerHTML = window.checkList;
           document.querySelector('main').append(text);
-          const input = text.querySelector('.mo-checkbox__input');
-          const box = input.getBoundingClientRect();
+          const mark = text.querySelector('li svg').getBoundingClientRect();
           const words = document.createRange();
-          words.selectNodeContents(text.querySelector('.mo-checkbox + *'));
-          const line = words.getClientRects()[0];
+          words.selectNodeContents(text.querySelector('li'));
+          const line = [...words.getClientRects()].at(-1);
           return {
             place,
-            text: Math.abs(middle(box) - middle(line)),
-            check: Math.abs(middle(box) - middle(text.querySelector('.mo-checkbox__icon').getBoundingClientRect())),
-            beside: line.left >= box.right,
-            opacity: getComputedStyle(input.parentElement).opacity,
+            off: Math.abs(middle(mark) - middle(line)),
+            beside: mark.right <= line.left && mark.left >= text.getBoundingClientRect().left,
           };
         });
       });
-      for (const { place, text, check, beside, opacity } of places)
-        if (text > 1 || check > 1 || !beside || opacity !== '1')
+      for (const { place, off, beside } of places)
+        if (off > 1 || !beside)
           problems.push(
-            `${width}px ${scheme} check list in .${place}: the text is ${text.toFixed(1)}px and the check ${check.toFixed(1)}px off the box's middle, beside it: ${beside}, opacity ${opacity}`,
+            `${width}px ${scheme} check list in .${place}: the check mark is ${off.toFixed(1)}px off the middle of its text, before it and inside the text's edge: ${beside}`,
           );
       await page.close();
     }

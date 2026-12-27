@@ -45,7 +45,7 @@ import { h1Of, h1TextOf, h1Written } from './editor/page-editor/titleH1.mjs';
 import { headingChoices } from '../lib/heading-levels.mjs';
 import { TEXT_COLORS, colorClass } from '../lib/text-colors.mjs';
 import { sectionAttrs, sectionHeading, sectionSettingsOf, setSection } from './sectionState.mjs';
-import { checkBoxes } from './checkBoxes.mjs';
+import { checkMarks } from './checkMarks.mjs';
 import { sectionFrame } from './sectionFrame';
 import { IMAGE, reachField, type BlockAsk, type EditFocus, type LiveBlock, type RowSpec, type SheetTarget } from './BlockDialog';
 import { cropView } from './editor/blocks/fields/CropView';
@@ -2662,7 +2662,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       .use(gapHere)
       .use(keepCaret)
       .use(tapBelow)
-      .use(checkBoxes(checkIcon))
+      .use(checkMarks(checkIcon))
       .use(history)
       .use(liveTracking)
       .use(clipboard);
