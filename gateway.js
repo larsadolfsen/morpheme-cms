@@ -10,6 +10,10 @@ export const gateway = Object.freeze({
     /** @param {{ document: Record<string, unknown>, openedAt: string | null }[]} changes */
     save: (changes, ...options) => api.storage('save', changes, ...options),
   }),
+  media: Object.freeze({
+    /** @param {{ name: string, bytes: Uint8Array }} file */
+    upload: (file) => api.media('upload', file),
+  }),
   tasks: Object.freeze({
     /** @param {{ name: string, scheduledTime: string, data?: unknown }} task */
     save: (task) => api.tasks('save', task),

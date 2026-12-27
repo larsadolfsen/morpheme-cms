@@ -1,0 +1,6 @@
+{
+  "id": "failing-tasks",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The start screen tells you when an app's task has failed for 24 hours, and which app it is"
+}

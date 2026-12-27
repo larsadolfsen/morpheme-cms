@@ -1,5 +1,6 @@
 import { cropStyle, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
 import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
+import { imagesRead } from '@morphemecms/cms/lib/requestOnce.mjs';
 import { recordsIn } from '@morphemecms/cms/src/fileRecords.mjs';
 import { libraryAltOf, resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
 import { readImageData } from './imageData.mjs';
@@ -13,15 +14,23 @@ const load = () => imageData().manifest;
 let records;
 const libraryRecords = () => (records ??= recordsIn(imageData().files, imageData().folder));
 
-export const libraryAlt = (src) => libraryAltOf(libraryRecords(), src);
+export const libraryAlt = (src) => {
+  const record = imagesRead().get(src?.split('#')[0]);
+  return record ? { alt: record.description, decorative: record.decorative } : libraryAltOf(libraryRecords(), src);
+};
 
 export function altFor(src, use = {}) {
   const { alt, decorative } = resolveAlt(use, libraryAlt(src));
   return { alt, decorative };
 }
 
+const uploaded = (src) => {
+  const record = imagesRead().get(src);
+  return record && { ...record, variants: (record.encoding ?? []).map(({ contentUrl, width }) => ({ src: contentUrl, w: width })) };
+};
+
 export function responsive(src) {
-  const info = load()[src];
+  const info = load()[src] ?? uploaded(src);
   if (!info) return {};
   const srcset = [...info.variants.map((v) => `${v.src} ${v.w}w`), `${src} ${info.width}w`].join(', ');
   return { srcset, width: info.width, height: info.height };
