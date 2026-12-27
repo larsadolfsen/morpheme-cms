@@ -37,10 +37,6 @@
     write();
     writeLists();
   });
-  addEventListener('load', () => {
-    write();
-    writeLists();
-  });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     write();
     writeLists();

@@ -1286,15 +1286,12 @@ async function checkChecklistMarks() {
             `${width}px ${scheme} check list in the editor: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
           );
       await page.goto(`${site}/`);
-      await page.evaluate((html) => {
-        window.checkList = html;
-      }, list);
       const onSite = await page.evaluate(`(() => { ${ratioOf}
         const out = {};
         for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
           section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
-          section.innerHTML = '<div class="mo-prose">' + window.checkList + '</div>';
+          section.innerHTML = '<div class="mo-prose">' + ${JSON.stringify(list)} + '</div>';
           document.querySelector('main').append(section);
           out[color] = ratio(getComputedStyle(section.querySelector('li svg')).color, section);
           if (color === 'primary') section.scrollIntoView();
@@ -1306,12 +1303,12 @@ async function checkChecklistMarks() {
           problems.push(
             `${width}px ${scheme} check list on the site: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
           );
-      const places = await page.evaluate(() => {
+      const places = await page.evaluate((html) => {
         const middle = (box) => box.top + box.height / 2;
         return ['mo-prose', 'mo-footer__text', 'mo-block-accordion__answer'].map((place) => {
           const text = document.createElement('div');
           text.className = place;
-          text.innerHTML = window.checkList;
+          text.innerHTML = html;
           document.querySelector('main').append(text);
           const mark = text.querySelector('li svg').getBoundingClientRect();
           const words = document.createRange();
@@ -1323,7 +1320,7 @@ async function checkChecklistMarks() {
             beside: mark.right <= line.left && mark.left >= text.getBoundingClientRect().left,
           };
         });
-      });
+      }, list);
       for (const { place, off, beside } of places)
         if (off > 1 || !beside)
           problems.push(
