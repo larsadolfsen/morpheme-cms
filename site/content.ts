@@ -8,7 +8,7 @@ import { isUnlisted, stateOf } from '@morphemecms/cms/lib/status.mjs';
 import { pageH1 } from '@morphemecms/cms/src/sections.mjs';
 import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/without-h1.mjs';
 import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
-import { blockRows, entriesWithRows, headerRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
+import { blockRows, drawable, entriesWithRows, headerRows, readAt, readingWithFiles } from '@morphemecms/cms/lib/storage/pageBody.mjs';
 import { bodyOf } from '@morphemecms/cms/lib/storage/markdownExport.mjs';
 import { headerFromFiles } from '@morphemecms/cms/lib/storage/headerDocuments.mjs';
 import { headerLayout, mainMenuId, navItems } from './header.mjs';
@@ -149,7 +149,7 @@ export async function movedTo(path: string): Promise<string | undefined> {
   const found = (await database?.get(VISITOR, { url: path })) as GatewayResult | undefined;
   if (found && !found.ok) throw new Error(found.error.message);
   const page = found?.ok ? found.value : undefined;
-  return page?.previousUrls?.some((old: { url: string }) => old.url === path) ? page.url : undefined;
+  return page && page.url !== path ? page.url : undefined;
 }
 
 const allPosts = () =>
@@ -161,7 +161,10 @@ const allPosts = () =>
 export const postAt = async (path: string) =>
   readAt(
     path,
-    (await allPosts()).find((p) => postPath(p) === path),
+    drawable(
+      database,
+      (await allPosts()).find((p) => postPath(p) === path),
+    ),
   );
 
 export async function getPosts({ unlisted = false } = {}): Promise<Post[]> {
@@ -206,10 +209,15 @@ const allPages = () =>
 
 const pagesByPath = () => once('pagesByPath', async () => new Map((await allPages()).map((p) => [p.data.path, p])));
 
-export const pageAt = async (path: string) => readAt(path, (await pagesByPath()).get(path));
+export const pageAt = async (path: string) => readAt(path, drawable(database, (await pagesByPath()).get(path)));
 
 /** The page a site can't be without (front, blog, 404): its file when the database holds its address but shows nothing there. */
-export const standardPageAt = async (path: string) => (await pageAt(path)) ?? (await pageFiles()).find((p) => p.data.path === path);
+export const standardPageAt = async (path: string) =>
+  (await pageAt(path)) ??
+  drawable(
+    database,
+    (await pageFiles()).find((p) => p.data.path === path),
+  );
 
 export async function getPages({ previews = true } = {}): Promise<Page[]> {
   readTags(LISTS_TAG);

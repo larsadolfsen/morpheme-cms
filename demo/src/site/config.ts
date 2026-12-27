@@ -13,9 +13,9 @@ export const config = defineSite({
   domain: 'morpheme.example',
   siteDescription:
     'Morpheme is the website editor for people who would rather run their business than their website. Edit any page from your phone, and every change is saved and checked.',
-  storage: { content: 'd1', fallback: 'github' },
+  storage: { content: 'd1', fallback: 'github', media: 'r2' },
   deploy: { provider: 'cloudflare', pages: 'cached' },
-  repo: { owner: 'morpheme', name: 'demo', branch: 'main' },
+  repo: { owner: 'larsadolfsen', name: 'morpheme-demo', branch: 'main' },
   booking: { path: '/get-started/', thanks: [] },
   aboutPath: '/about/',
   // The page that shows the theme's UI components, for the owner to review the tokens on (the demo and morpheme-staging only).

@@ -10,12 +10,12 @@ deploy: { provider: 'cloudflare', pages: 'cached' },
 signIn: 'github',
 ```
 
+A contract is the fixed set of operations for one job, like sending email. What's in `storage` is built into Morpheme, and you choose it when you install the site: a database or GitHub for the content, and a file storage for the files. See [Storage providers](storage-providers.md). You can write a provider for the contracts below.
+
 ## Which kind to write
 
 | To connect | Contract | You write | How |
 | :--- | :--- | :--- | :--- |
-| A SQLite database for content | Storage | `app.json` only | [A storage provider](storage-providers.md#a-storage-provider) |
-| A place for files | Media | `app.json` only | [Media providers](media.md#media-providers) |
 | A mail service | Email | `app.json` only | [An email sender](email.md#an-email-sender) |
 | A place for backups | Backup | `app.json` only | [A backup destination](backup.md#a-backup-destination) |
 | A host for the site | Deploy | A host app, with code | [The deploy contract](deploy.md#the-deploy-contract) |
@@ -25,25 +25,29 @@ Any other outside service needs no provider: your app calls it with [`gateway.ap
 
 ## Write one without code
 
-1. Make an app folder with an `app.json` whose `job` names the kind, like `storage-provider`
-2. Add the field for the kind, like `storageProvider`, with every host it calls, how the admin connects, and its request templates, unless Morpheme already speaks its protocol, like `s3`
+1. Make an app folder with an `app.json` whose `job` names the kind, like `email-sender`
+2. Add the field for the kind, like `emailSender`. It holds:
+   - every host the provider calls
+   - how the admin connects
+   - its request templates, which describe the requests to make. Leave them out when Morpheme already speaks its protocol, like `s3`
 3. Keep every token or key in a setting marked `secret`
 4. Run `npm run check`
-5. Install it, and for content or files, name the app's id in `src/site/config.ts`
+5. Install it
 
 ## Write a host app
 
-A host app fills in the four operations of the [deploy contract](deploy.md#the-deploy-contract). It decides what to build and how, and answers `update` with `live` or `building`. It also:
+A host app fills in the four operations of the [deploy contract](deploy.md#the-deploy-contract). It:
 
+- decides what to build and how
+- answers `update` with `live` or `building`
 - brings what renders pages on that host, like Astro's adapter, and pins its version. See [Rendering pages on a host](deploy.md#rendering-pages-on-a-host)
 - can fill in the [backup contract](backup.md#the-backup-contract) for the host's own restore points
 
 ## What every provider keeps to
 
 - **Fixed shape:** the CMS sees only what the contract returns, so it works the same with every provider
-- **The gateway's rules:** permissions, secrets, logging, and rate limits are enforced by the gateway, never by the provider
-- **Permissions at install:** the editor lists the provider's hosts and what it can do before it's installed
-- **Built in:** the database and GitHub storage providers are part of the gateway and need no install
+- **The gateway's rules:** the gateway enforces permissions, secrets, logging, and rate limits, never the provider
+- **Permissions at install:** before you install a provider, the editor lists its hosts and what it can do
 
 ## Read more
 

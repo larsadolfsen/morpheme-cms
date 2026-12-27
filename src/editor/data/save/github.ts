@@ -1,7 +1,7 @@
 import { config } from '@site/config';
 import { blobId } from '../../../../lib/git.mjs';
 import { editorTextOf } from '../../../../lib/storage/pageFileBlocks.mjs';
-import { FOOTER, isJsonIn, isPageFilePath } from '../../../../lib/storage/pagePaths.mjs';
+import { FOOTER, isJsonIn, isPageFilePath, isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
 import type { SiteMenus } from '../../../standard/site';
 
@@ -84,9 +84,12 @@ export const openPage = (url: string): Promise<OpenedPage> => content('documents
 export const inCookieList = (path: string) => isJsonIn(path, config.cookieList);
 
 const isContent = (path: string) =>
-  isPageFilePath(path) || path === config.colors || path === FOOTER || (hasDatabase() && inCookieList(path));
+  isPageFilePath(path) ||
+  path === config.colors ||
+  path === FOOTER ||
+  (hasDatabase() && (inCookieList(path) || isUploadPath(path) || isJsonIn(path, config.fileRecords)));
 
-const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`);
+const inFolder = (path: string, folder: string) => path.startsWith(`${folder}/`) || (folder === config.folders.media && isUploadPath(path));
 
 export async function graphql<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   const res = await fetch('/api/github/graphql', {

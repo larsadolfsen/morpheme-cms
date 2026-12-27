@@ -27,11 +27,17 @@ function knownEntry(value: unknown, say: Words): Entry | null {
   return whole && !('type' in value) && !('events' in value) ? ({ contract, type, operations, events } as Entry) : null;
 }
 
-export function permissionRows(permissions: unknown, say: Words, locale: string): { icon: string; text: string; more: string }[] {
+export function permissionRows(
+  permissions: unknown,
+  say: Words,
+  locale: string,
+  all = permissions,
+): { icon: string; text: string; more: string }[] {
   const list = (names: string[], words: Record<string, string>, type: 'conjunction' | 'disjunction') =>
     new Intl.ListFormat(locale, { type }).format(new Set(names.map((name) => words[name])));
   const values = [permissions].flat();
   const entries = values.map((value) => knownEntry(value, say));
+  const every = [all].flat().map((value) => knownEntry(value, say));
 
   return values.flatMap((value, i) => {
     const entry = entries[i];
@@ -42,7 +48,8 @@ export function permissionRows(permissions: unknown, say: Words, locale: string)
     if (contract !== 'storage') return { icon: ICONS[contract], text: say.whole[[contract, ...entry.operations].join(' ')], more: '' };
     const operations = group.flatMap((one) => one?.operations ?? []);
     const events = group.flatMap((one) => one?.events ?? []);
-    const drafts = operations.includes('save') && !operations.includes('publish') && !entries.includes(null) ? say.drafts : '';
+    const publishes = every.some((one) => !one || (one.type === type && one.operations.includes('publish')));
+    const drafts = operations.includes('save') && !publishes ? say.drafts : '';
     const told = events.length ? say.toldWhen(list(events, say.told, 'disjunction')) : '';
     return {
       icon: operations.every((operation) => READS.includes(operation)) ? 'visibility' : 'edit',

@@ -1,0 +1,6 @@
+{
+  "id": "app-update-asks",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app update that asks for more than the version you use now waits for your yes and shows what's new"
+}

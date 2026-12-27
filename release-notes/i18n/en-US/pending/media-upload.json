@@ -1,0 +1,6 @@
+{
+  "id": "media-upload",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A new or moved page can't take the address /media/ in the editor, because uploaded files will get it"
+}

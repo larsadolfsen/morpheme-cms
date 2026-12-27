@@ -18,6 +18,10 @@ declare module 'virtual:old-page-colors' {
   export default loaders;
 }
 
+declare module 'virtual:icon/*' {
+  const svg: string;
+  export default svg;
+}
 declare module 'virtual:theme-icons' {
   export const themeIcons: Record<string, string>;
   export const iconReplacements: Record<string, string>;

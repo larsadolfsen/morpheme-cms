@@ -12,6 +12,7 @@ export type PaneEntry = {
   beforeClose?: () => boolean | Promise<boolean>;
   opener?: HTMLElement | null;
   keepFocus?: boolean;
+  permanent?: boolean;
   onBlur?: () => void;
   onBack?: () => void;
   backLabel?: string;
@@ -33,10 +34,10 @@ const subscribe = (changed: () => void) => {
 };
 const snapshot = () => version;
 
-function add(id: string) {
+function add(id: string, under?: boolean) {
   leaving.delete(id);
   if (open.includes(id)) return;
-  open = [...open, id];
+  open = under ? [id, ...open] : [...open, id];
   publish();
 }
 function drop(id: string) {
@@ -62,7 +63,7 @@ export function usePane(entry: PaneEntry | null) {
   if (entry) last.current = entry;
   const going = !has && !!last.current && (open.includes(id) || leaving.has(id));
   useLayoutEffect(() => {
-    if (has) add(id);
+    if (has) add(id, entry?.permanent);
     else if (open.includes(id) && slot) leave(id);
     else drop(id);
   }, [has, id]);
@@ -112,7 +113,7 @@ function Pane({
   const controls = useRef<ReturnType<typeof siteStandardSideSheet> | null>(null);
   useEffect(() => {
     const sheet = box.current?.querySelector<HTMLElement>('[data-side-sheet-container]');
-    if (!sheet) return;
+    if (!sheet || latest.current.permanent) return;
     const made = siteStandardSideSheet(sheet, { beforeClose: () => latest.current.beforeClose?.() ?? true });
     controls.current = made;
     closers.set(id, made.close);
@@ -162,7 +163,7 @@ function Pane({
       <SiteSideSheet
         headline={entry.headline}
         headlineId={entry.headlineId}
-        closeLabel={t.common.close}
+        closeLabel={entry.permanent ? undefined : t.common.close}
         hidden={going}
         className="mo-editor-side-sheet"
         onBack={nested ? entry.onBack : undefined}
