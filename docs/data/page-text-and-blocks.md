@@ -18,7 +18,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 
 - **Text:** headings, paragraphs, lists, and simple tables are the page's own Markdown
 - **Code:** a fenced code block shows an icon button in its corner, **Copy code**. It copies the code and shows "Code copied" in a [snackbar](../components/snackbar/overview.md)
-- **Block:** `::block{#b4m9}` places the block whose `@id` is `b4m9`. This is Markdown's directive syntax, so a tool that doesn't know it shows it as a plain line
+- **Block:** `::block{#b4m9}` places the block whose `@id` is `b4m9`. This is Markdown's directive syntax, so a tool that doesn't know it shows it as a plain line. On GitHub, the page's file holds the whole block in that place. See [Page files](../gateway/storage-providers.md#page-files)
 - **Template:** `::template{#u7r2}` places a copy of a [template](../develop/templates.md), a group of blocks saved to reuse. It uses the same directive syntax. The `@id` is the copy's, and the copy names the template
 
 ### Who owns a block
