@@ -40,8 +40,11 @@ test('a component states its default width once, and the block that shows it bor
     assert.ok(read(`${theme}/blocks/${block}/View.tsx`).includes(`columnSpan ?? ${name}`), `${block}: the site borrows the default`);
     assert.ok(read(`../${inline}.tsx`).includes(name), `${inline}: the editor borrows the default`);
   }
-  for (const file of ['cards.css', 'base.css', 'lists.css', 'blocks/text-section.css'])
-    assert.doesNotMatch(read(`${theme}/styles/${file}`), /span min\(\d/, `${file} repeats a default width`);
+  assert.match(
+    read(`${theme}/styles/cards.css`),
+    /\.mo-block-cards > li \{\s*grid-column: span min\(4, var\(--mo-comp-grid-columns, 4\)\);/,
+    "an app's own markup, a ul.mo-block-cards with a plain li (card/code.md), has the card's default width too",
+  );
 });
 
 test('the setting Items per row (columnSpan) is on Cards, List and Expandable list, and the grid is the columns the pane covers', () => {
@@ -72,5 +75,5 @@ test('the setting Items per row (columnSpan) is on Cards, List and Expandable li
       `${width}: the text beside a column`,
     );
   }
-  assert.match(grid, /\.mo-page__side \{\s*--mo-comp-grid-columns: 4;/);
+  assert.match(grid, /\.mo-page__side,\s*\.mo-footer__about,\s*\.mo-footer__column \{\s*--mo-comp-grid-columns: 4;/);
 });

@@ -295,10 +295,10 @@ export function RowsFromList({
   undo,
   parts,
   onPart,
-  columnSpan = listItemColumnSpan,
+  columnSpan,
 }: {
   rows: Row[];
-  columnSpan?: number | 'full';
+  columnSpan: number | 'full';
   line: string;
   empty: boolean;
   editList?: () => void;

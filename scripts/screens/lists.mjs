@@ -1525,7 +1525,21 @@ async function checkListColumnsLook(width) {
       } = getComputedStyle(li);
       return [a, b, c, d];
     };
-    return { list: [css.borderRadius, css.overflow], first: radii(list.firstElementChild), last: radii(list.lastElementChild) };
+    const wide = document.querySelector('.mo-block-list:not(.mo-block-more *, .mo-footer *)').parentElement.clientWidth;
+    const uneven = [...document.querySelectorAll('.mo-is-segmented:is(.mo-block-list--columns, .mo-block-accordion--columns)')].some(
+      (ul) => {
+        const boxes = [...ul.children].map((li) => li.getBoundingClientRect());
+        return boxes.some((a) => boxes.some((b) => a.top === b.top && Math.abs(a.bottom - b.bottom) > 0.5));
+      },
+    );
+    return {
+      list: [css.borderRadius, css.overflow],
+      first: radii(list.firstElementChild),
+      last: radii(list.lastElementChild),
+      wide,
+      cut: [...document.querySelectorAll('.mo-block-more')].map((el) => el.clientWidth),
+      uneven,
+    };
   });
   if (!columns) problems.push(`${label}: no segmented List with three rows and a columnSpan`);
   else {
@@ -1533,6 +1547,9 @@ async function checkListColumnsLook(width) {
       problems.push(`${label}: the segmented List's own corners are ${columns.list}, not 16px and clipped`);
     if (`${columns.first}` !== '16px,4px,4px,4px') problems.push(`${label}: the first item's corners are ${columns.first}`);
     if (`${columns.last}` !== '4px,4px,16px,4px') problems.push(`${label}: the last item's corners are ${columns.last}`);
+    if (!columns.cut.length || columns.cut.some((w) => w !== columns.wide))
+      problems.push(`${label}: a list with Show more is ${columns.cut.join(', ')}px wide, not the page's ${columns.wide}px`);
+    if (columns.uneven) problems.push(`${label}: the items in a row of a segmented list end at different heights`);
   }
   const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) problems.push(`${label}: no plain Expandable list with three items`);

@@ -32,9 +32,9 @@
   .mo-block-accordion--columns {
     display: grid;
     grid-template-columns: repeat(var(--mo-comp-grid-columns, 4), minmax(0, 1fr));
-    align-items: start;
   }
   :is(.mo-block-list--columns, .mo-block-accordion--columns):not(.mo-is-segmented) {
+    align-items: start;
     column-gap: var(--mo-sys-grid-gutter);
   }
   .mo-block-list--columns:where(.mo-is-segmented) {
