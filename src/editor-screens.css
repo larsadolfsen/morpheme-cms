@@ -425,13 +425,15 @@
     min-inline-size: 0;
   }
   :is(.mo-editor-screen-content, .mo-editor-screen-content > [role='tabpanel']) {
-    > :where(:not(.mo-toolbar)) {
+    > :where(:not(.mo-toolbar, dialog, [popover])) {
       margin-block: 0;
     }
-    > :where(:not([hidden])) ~ :where(:not(.mo-toolbar)) {
+    > :where(:not([hidden])) ~ :where(:not(.mo-toolbar, dialog, [popover])),
+    > .mo-editor-stack-300 > * + section:not([data-fold-section]) {
       margin-block-start: var(--mo-comp-editor-rhythm-400);
     }
-    > :is(p, .mo-editor-supporting-text, .mo-editor-search-row, .mo-button-group, .mo-chip__set) + * {
+    > :is(p, .mo-editor-supporting-text, .mo-editor-search-row, .mo-button-group, .mo-chip__set)
+      + :where(:not(.mo-toolbar, dialog, [popover])) {
       margin-block-start: var(--mo-comp-editor-rhythm-300);
     }
   }

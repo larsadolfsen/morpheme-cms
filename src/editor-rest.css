@@ -31,11 +31,11 @@
   .mo-editor-stack-250 > :not(:last-child, :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
   }
-  :where(.mo-editor-stack-300 > :not(:last-child)) {
+  :where(.mo-editor-stack-300 > :not(:last-child, dialog, [popover])) {
     margin-block-start: 0;
     margin-block-end: var(--mo-ref-space-300);
   }
-  .mo-editor-stack-300 > :not(:last-child, :has(+ [data-fold-section])) {
+  .mo-editor-stack-300 > :not(:last-child, dialog, [popover], :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
 
