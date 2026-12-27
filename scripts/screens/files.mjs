@@ -386,7 +386,7 @@ async function checkUpload() {
   sent = undefined;
   await page.evaluate(() => (location.hash = '#new/popups'));
   await page.locator('main').getByRole('button', { name: /image/i }).first().click();
-  await picker.locator('img').first().waitFor();
+  await picker.locator('img[src]').first().waitFor();
   const own = await picker.locator('img[src^="blob:"]').count();
   await pick();
   await page.locator('main img[src^="blob:"]').first().waitFor();
