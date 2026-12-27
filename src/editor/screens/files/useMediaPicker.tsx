@@ -1,5 +1,6 @@
 import type { RepoFile } from '../../data/save/github';
-import { type Uploads, publicPath } from '../../../images';
+import { publicPath } from '../../../images';
+import type { Uploads } from '../../data/files/uploads';
 import { type ReactElement, useRef, useState } from 'react';
 import { mediaOf } from './files';
 import { mediaProvidersOf, activeApps } from '../../../apps';
@@ -41,6 +42,10 @@ export function useMediaPicker(
     answerMany.current = () => {};
     dialog.current?.close();
   };
+  const answerer = () => {
+    const asked = answer.current;
+    return (src: string) => asked === answer.current && done(src);
+  };
   const finish = () => {
     answerMany.current([...selection.keys]);
     answerMany.current = () => {};
@@ -64,12 +69,13 @@ export function useMediaPicker(
 
   async function pickFrom(item: MediaItem) {
     if (!provider) return;
+    const reply = answerer();
     setAdding(true);
     setProblem(null);
     try {
       const upload = await images.addFile(await providerFile(provider, item), { ...item.credit, source: provider.label });
       trackProviderDownload(provider, item);
-      done(publicPath(upload.path));
+      reply(publicPath(upload.path));
     } catch (e) {
       setProblem((e as Error).message === 'image' ? t.media.providers.failed : (e as Error).message);
     } finally {
@@ -138,8 +144,9 @@ export function useMediaPicker(
               icon="upload"
               busy={images.uploading}
               onClick={async () => {
+                const reply = answerer();
                 const added = await images.upload();
-                if (added) done(publicPath(added.path));
+                if (added) reply(publicPath(added.path));
               }}
             >
               {t.media.uploadNew}

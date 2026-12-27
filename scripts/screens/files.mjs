@@ -319,11 +319,87 @@ async function checkLibraryAlt() {
   await page.close();
 }
 
+async function checkUpload() {
+  const label = 'upload in a post';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const answer = (r, status, body) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route(`${site}/api/content/head`, (r) => answer(r, 200, { token: '', uploads: true }));
+  const src = '/media/2026/12/saturn-k3p9x.webp';
+  const files = [
+    { path: `public${src}`, oid: 'a'.repeat(40), text: '' },
+    { path: 'src/data/files/k3p9x.json', oid: 'b'.repeat(40), text: JSON.stringify({ src, categories: [], removed: [] }) },
+  ];
+  let full = true;
+  let sent;
+  let held;
+  await page.route(`${site}/api/content/upload`, async (r) => {
+    if (full) return answer(r, 502, { error: 'The storage is full' });
+    await held;
+    sent = r.request().postDataBuffer().toString('latin1');
+    return answer(r, 200, { files });
+  });
+  await page.evaluate(() => (location.hash = '#list/blog'));
+  await page.reload();
+  await page.locator('main a.mo-list__item-container').first().click();
+  const text = page.locator('main .ProseMirror').first();
+  await text.locator('p').first().click();
+  const before = await text.innerText();
+  await page.locator('main button[aria-label="Image"]').first().click();
+  const pick = async (button = 'Upload a new image') => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: button }).first().click();
+    await (await chooser).setFiles('public/images/uploads/2026/10/saturn.webp');
+  };
+  await pick();
+  await page.getByText('Couldn’t upload: The storage is full').first().waitFor();
+  if ((await text.innerText()) !== before) problems.push(`${label}: a failed upload changed the text`);
+  full = false;
+  await pick();
+  await text.locator('img[src^="blob:"]').first().waitFor();
+  const parts = (name) => sent.split(`name="${name}"`).length - 1;
+  if (parts('file') !== 1 || !parts('sizes')) problems.push(`${label}: sent ${parts('file')} files and ${parts('sizes')} smaller sizes`);
+
+  let release;
+  held = new Promise((resolve) => (release = resolve));
+  const picker = page.locator('dialog[open][aria-label="Select an image"]');
+  const images = await text.locator('img').count();
+  const openPicker = () => page.locator('main button[aria-label="Image"]').first().click();
+  await openPicker();
+  await pick();
+  await page.keyboard.press('Escape');
+  await picker.waitFor({ state: 'detached' });
+  await openPicker();
+  const uploaded = page.waitForResponse(`${site}/api/content/upload`);
+  release();
+  await (await uploaded).finished();
+  await page.waitForTimeout(500);
+  if (!(await picker.count()) || (await text.locator('img').count()) !== images)
+    problems.push(`${label}: an upload whose picker was closed answered the next one`);
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => (location.hash = '#files'));
+  await page.reload();
+  await pick('Add a file');
+  await page.locator('main img[src^="blob:"]').first().waitFor();
+  sent = undefined;
+  await page.evaluate(() => (location.hash = '#new/popups'));
+  await page.locator('main').getByRole('button', { name: /image/i }).first().click();
+  await picker.locator('img[src]').first().waitFor();
+  const own = await picker.locator('img[src^="blob:"]').count();
+  await pick();
+  await page.locator('main img[src^="blob:"]').first().waitFor();
+  if (sent || own) problems.push('upload in a promotion: its image is not kept in git');
+  await page.close();
+}
+
 export function register(unit) {
   for (const width of [375, 768, 1000, 1280]) unit(`checkFilesPane ${width}`, () => checkFilesPane(width));
   unit('checkFilesSelection', () => checkFilesSelection());
   unit('checkFilesDialog', () => checkFilesDialog());
   unit('checkRedirectsSelection', () => checkRedirectsSelection());
+  unit('checkUpload', () => checkUpload());
   unit('checkUnlistedPost', () => checkUnlistedPost());
   unit('checkLibraryAlt', () => checkLibraryAlt());
 }

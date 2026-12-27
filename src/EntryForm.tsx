@@ -21,7 +21,8 @@ import { looksOf, pageH1 } from './sections.mjs';
 import { h1FromTitle, titleFromH1 } from './editor/page-editor/titleH1.mjs';
 import { useFormSections } from './formSections';
 import { sectionsWithFields } from './formSectionList.mjs';
-import { creditedIn, publicPath, shownAt, useUploads } from './images';
+import { publicPath, shownAt } from './images';
+import { creditedIn, useUploads } from './editor/data/files/uploads';
 import { filerAddresses } from './editor/screens/files/files';
 import { useMediaPicker } from './editor/screens/files/useMediaPicker';
 import { autoTagChanges, newlyUsed } from './editor/page-editor/autoTags.mjs';
@@ -521,7 +522,7 @@ function Form({
     : addressOf(String(values.path ?? ''), post ? 'post' : 'page') || (isNew ? `/${slugify(String(values.title ?? ''))}/` : url);
 
   const tagged = collection.fields.some((f) => f.name === 'categories' && f.type === 'relation' && f.to === 'categories');
-  const images = useUploads(notify);
+  const images = useUploads(env);
   const [pickImage, picker, askImages] = useMediaPicker(env.media, images, env.files);
   pickMany.current = askImages;
 
