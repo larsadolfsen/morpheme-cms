@@ -16,6 +16,7 @@ The app's `editor.ts` lists each widget under `widgets`:
 - **The site's own data:** that's what a widget shows
 - **No advertising:** it never shows ads, sponsored content, or promotion of the app, its publisher, or anyone else
 - **Each person chooses:** they decide which widgets their start screen has, and in which order
+- **Except when something fails:** when a [task](../gateway/incoming.md#tasks) has failed for 24 hours, the editor names it in a card above everyone's widgets. The card goes away when the task works again, or when someone closes it, which hides it for everyone
 
 ## Read more
 

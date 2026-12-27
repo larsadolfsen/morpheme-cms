@@ -466,14 +466,15 @@ const SCHEDULER = { kind: 'account', id: 'scheduled' };
 /** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
 export async function runPageTasks(env) {
   let last = Promise.resolve();
-  await runTasks(env, PAGE_TASKS, ({ scheduledTime, data: { operation, id, agent, redirect } }) => {
+  const start = ({ scheduledTime, data: { operation, id, agent, redirect } }) => {
     const run = last.then(async () => {
       const answer = await openedOn(env).gateway[operation]({ kind: 'account', id: agent }, id, { scheduledTime, redirect });
       if (!answer.ok) throw new Error(answer.error.message);
     });
     last = run.catch(() => {});
     return run;
-  });
+  };
+  await runTasks(env, PAGE_TASKS, start, [], { stops: false });
 }
 
 const isLiveFile = ({ path, text }) => [PAGES, POSTS].some((folder) => path.startsWith(folder)) && text !== null && published(text);
@@ -515,9 +516,12 @@ export const appTasks =
       ? openedOn(env).tasks[operation](app, ...args)
       : { ok: false, error: { code: 'failed', message: 'Tasks need the site to have a database.' } };
 
-/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] */
-export async function runTasks(env, owner, start, schedules) {
-  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules);
+/** The tasks of the site; nothing when it has no database. @param {Record<string, any>} env */
+export const siteTasks = (env) => (databaseOf(env) ? openedOn(env).tasks : null);
+
+/** @param {Record<string, any>} env @param {string} owner @param {(task: import('../lib/gateway/tasks.mjs').Task) => Promise<unknown>} start @param {import('../lib/gateway/tasks.mjs').Schedule[]} [schedules] @param {{ stops?: boolean }} [options] */
+export async function runTasks(env, owner, start, schedules, options) {
+  if (databaseOf(env)) await openedOn(env).tasks.run(owner, start, schedules, options);
 }
 
 /** Keeps what failed for `app`. An error here stops nothing. @param {Record<string, any>} env @param {string | undefined} app @param {import('../lib/gateway/failures.mjs').Failure} failure */

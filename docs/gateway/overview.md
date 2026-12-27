@@ -116,7 +116,7 @@ What both kinds share:
 - Signatures of calls in other than the three, like Stripe's, with its time in the signature header, or one made with a public key.
 - How a permission reads the site's cookie list, and how a cookie scanner adds to it.
 - A permission to change only some fields of a document, like a page's old addresses.
-- How many times a failed event or task is tried again.
+- How many times a failed event is tried again.
 - The most rules an app may save.
 - How an app learns which person is asking, beyond whether they may edit the site.
 - How two apps are kept from setting each other off with events, again and again.
