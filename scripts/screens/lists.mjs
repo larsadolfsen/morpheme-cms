@@ -181,6 +181,8 @@ async function checkListColumns(width) {
   const src = [
     '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n',
     ...lists.flatMap(([type, props]) => spans.map((columnSpan) => block(type, { ...props, columnSpan, items: rows }))),
+    '<div data-section="primary-container"></div>\n\n## A section with a color',
+    block('list', { columnSpan: 4, items: rows }),
   ].join('\n\n');
   const measure = () =>
     [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')]
@@ -195,8 +197,11 @@ async function checkListColumns(width) {
         };
       });
   const verify = (where, found) => {
-    if (found.length !== lists.length * spans.length)
-      return problems.push(`${label} ${where}: expected ${lists.length * spans.length} lists, found ${found.length}`);
+    if (found.length !== lists.length * spans.length + 1)
+      return problems.push(`${label} ${where}: expected ${lists.length * spans.length + 1} lists, found ${found.length}`);
+    const inSection = found.pop();
+    if (inSection.grid !== 4 || !inSection.full)
+      problems.push(`${label} ${where}: a list in a section with a color counts ${inSection.grid} columns, not the 4 the section covers`);
     found.forEach((b, i) => {
       const span = spans[i % spans.length];
       const wanted = span ? Math.min(rows.length, Math.floor(b.grid / Math.min(span, b.grid))) : 1;
