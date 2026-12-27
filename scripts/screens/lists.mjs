@@ -229,7 +229,7 @@ async function checkListColumns(width) {
   front.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(front, site, {
     [home]: [
-      '---\ntitle: "T"\ndescription: "d"\npath: "/"\n---\n\n# T\n\nIntro.',
+      '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.',
       '<div data-section="primary-container"></div>\n\n## A section with a color',
       block('list', { columnSpan: 4, items: rows }),
     ].join('\n\n'),
