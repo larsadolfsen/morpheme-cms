@@ -33,11 +33,11 @@ Each app folder has one `app.json`.
 | `license` | SPDX string | yes | The app's license. |
 | `thirdParty` | `{ name, license, url }[]` | no | Code or assets the app uses from others. |
 | `icon` | Phosphor icon name | yes | The icon, such as `"Palette"`. |
-| `category` | string | no | The app's category. |
+| `applicationCategory` | string | no | The app's category. |
 | `keywords` | string[] | no | Words that help find the app. |
 | `version` | semver string | yes | The app's version, such as `"1.0.0"`. |
 | `releaseNotes` | `Record<version, string>` | no | The release notes per version. |
-| `screenshots` | `{ shows, label, values? }[]` | no | Screenshots of the app; `shows` is a keyword, see "Screenshot keywords". |
+| `screenshot` | `{ contentUrl, caption, shows, values? }[]` | no | Screenshots of the app; `shows` is a keyword, see "Screenshot keywords". |
 | `settings` | `{ fields, values, example? }` | no | The settings fields and their values. |
 | `lists` | `OwnedList[]` | no | The lists the app owns. |
 | `kinds` | `Record<list, AppKind>` | no | The kinds of the lists, without `draw`. |
@@ -62,7 +62,7 @@ Rules:
 
 ### Screenshot keywords
 
-Each entry of `screenshots` in an app's `index.ts` says what its image shows, in `shows`:
+Each entry of `screenshot` in an app's `app.json` says what its image shows, in `shows`:
 
 | Keyword | Shows | Image file |
 | :--- | :--- | :--- |

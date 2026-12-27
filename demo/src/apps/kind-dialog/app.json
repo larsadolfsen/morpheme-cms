@@ -5,7 +5,6 @@
   "license": "MIT",
   "icon": "campaign",
   "description": "A promotion kind that opens as the pop-up's dialog, to check that an app's part is drawn in the app's scope.",
-  "category": "content",
   "version": "1.0.0",
   "morpheme": ">=0.20.0",
   "kinds": {
