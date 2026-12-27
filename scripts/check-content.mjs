@@ -144,8 +144,7 @@ try {
     result.problems.push('Own lists: a list made from a _list.json is not read as a list (src/editor/data/lists/ownLists.ts).');
   enTexts = textProblems((await server.ssrLoadModule('@morphemecms/cms/src/i18n/en-US/index.ts')).enUS);
   if (existsSync('store/catalog.json')) catalog = JSON.parse(readFileSync('store/catalog.json', 'utf8'));
-  for (const id of appIds(root)) {
-    const manifest = manifests.get(id);
+  for (const [id, manifest] of manifests) {
     const app =
       manifest.manifest ??
       (existsSync(join(root, 'src/apps', id, 'index.ts')) ? (await server.ssrLoadModule(`/src/apps/${id}/index.ts`)).default : null);
