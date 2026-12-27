@@ -18,15 +18,17 @@ import { cookieListFiles } from '../lib/storage/cookieListFiles.mjs';
 import { footerFile } from '../lib/storage/footerFile.mjs';
 import { headerList } from '../lib/storage/headerList.mjs';
 import { mediaFiles } from '../lib/storage/mediaFiles.mjs';
+import { lookupBy } from '../lib/storage/liveLoader.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, isUploadPath, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
-import { WRITER as EDITOR, isPageFilePath, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
+import { WRITER as EDITOR, isPageFilePath, isUpload, must, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
-import { openStorage, PAGE_TASKS } from '../lib/storage/storage.mjs';
+import { openStorage, PAGE_TASKS, usedIdsIn } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
+import { published } from '../lib/versions.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
@@ -314,7 +316,7 @@ export async function handleContent(
       const listedFiles = lists.flatMap((list) => list.files).filter((file) => paths.includes(file.path));
       return json({ files: [...files, ...held, ...listedFiles] });
     }
-    if (route === 'save') return await save(body, pages, router, globals, { cookies, media });
+    if (route === 'save') return await save(body, pages, router, globals, { cookies, media, env });
     if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
     if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? gatewayStorage(router) : gateway, options);
     return json({ error: 'not found' }, 404);
@@ -354,7 +356,7 @@ const movesFile = ({ path, content, from }, changes) =>
   [PAGES, POSTS].some((folder) => path.startsWith(folder) && String(from).startsWith(folder)) &&
   changes.some((each) => each.path === from && each.content === null && isOid(each.oid));
 
-async function save({ changes, message }, pages, router, globals, { cookies, media } = {}) {
+async function save({ changes, message }, pages, router, globals, { cookies, media, env = {} } = {}) {
   const valid =
     Array.isArray(changes) &&
     changes.length > 0 &&
@@ -433,11 +435,10 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
   }
   if (files.length && !router) return json({ saved, git: [...files, ...left].map((c) => c.path) });
   if (files.length) {
-    const answer = await router.saveText(
-      message?.trim() || `Save ${files.length === 1 ? files[0].path : `${files.length} files`}`,
-      files.map(({ path, content, oid }) => ({ path, text: content, oid })),
-    );
+    const texts = files.map(({ path, content, oid }) => ({ path, text: content, oid }));
+    const answer = await router.saveText(message?.trim() || `Save ${files.length === 1 ? files[0].path : `${files.length} files`}`, texts);
     if (answer.conflicts) return json({ conflict: answer.conflicts[0].code }, 409);
+    await publishUploads(env, texts);
     Object.assign(saved, answer.saved);
     commit = answer.commit;
   }
@@ -476,6 +477,28 @@ export async function runPageTasks(env) {
     last = run.catch(() => {});
     return run;
   });
+}
+
+const isLiveFile = ({ path, text }) => [PAGES, POSTS].some((folder) => path.startsWith(folder)) && text !== null && published(text);
+
+/**
+ * Publishes the media records of the uploaded files that pages kept as files use, once those files are committed. The commit stands
+ * when this fails.
+ * @param {Record<string, any>} env @param {{ path: string, text: string | null }[]} files
+ */
+export async function publishUploads(env, files) {
+  const used = usedIdsIn(files.filter(isLiveFile).map(({ text }) => text));
+  if (!used.size || !databaseOf(env)) return;
+  const { storage, deploy } = openedOn(env);
+  const live = [];
+  const gateway = gatewayStorage(storage, { onLiveChange: async (ids) => void live.push(...ids) });
+  try {
+    for (const document of (await lookupBy(gateway, WRITER)(used)).values())
+      if (isUpload(document) && document.creativeWorkStatus === 'Draft') must(await gateway.publish(WRITER, document['@id']));
+  } catch (e) {
+    console.error(`The uploaded files of a saved page could not be published: ${e.message}`);
+  }
+  if (live.length) await deploy.update(live);
 }
 
 /** Gives the pages whose own date has come the addresses other pages held. The Worker's hourly run calls it. @param {Record<string, any>} env */

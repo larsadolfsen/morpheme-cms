@@ -14,7 +14,10 @@ const load = () => imageData().manifest;
 let records;
 const libraryRecords = () => (records ??= recordsIn(imageData().files, imageData().folder));
 
-export const libraryAlt = (src) => libraryAltOf(libraryRecords(), src);
+export const libraryAlt = (src) => {
+  const record = imagesRead().get(src?.split('#')[0]);
+  return record ? { alt: record.description, decorative: record.decorative } : libraryAltOf(libraryRecords(), src);
+};
 
 export function altFor(src, use = {}) {
   const { alt, decorative } = resolveAlt(use, libraryAlt(src));
