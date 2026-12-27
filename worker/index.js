@@ -13,15 +13,32 @@ import { handleNotFound, isVisit, json, recordNotFound } from './not-found.js';
 import { forgetOldConsents, handleConsent } from './consent.js';
 import { handleDashboard } from './dashboard.js';
 import { handleSettings } from './settings.js';
+import { FAILURES_ROUTE, handleAppFailures } from './app-failures.js';
+import { handleFailingTasks } from './failing-tasks.js';
 import { handleAppProblems } from './app-problems.js';
 import { handleAppSecrets, SECRET_ROUTE, secretsOf } from './app-secrets.js';
 import { APP_KEYS_ROUTE, forgetRemovedApps, handleAppKeys } from './removed-apps.js';
 import { access, mayEdit } from './session.js';
-import { handleContent, publishDueContent, appStorage, appTasks, retryPurges, runTasks, setUpContent } from './editor-content.js';
+import {
+  handleContent,
+  publishDueContent,
+  appStorage,
+  appTasks,
+  appUploads,
+  deleteOldFailures,
+  retryPurges,
+  runPageTasks,
+  runTasks,
+  saveFailure,
+  siteFailures,
+  siteTasks,
+  setUpContent,
+} from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
 import { callTool, forgetPending, handleMcpClient } from './mcp-client.js';
+import { handleMedia } from './media.js';
 import { handleMediaProviders } from './media-providers.js';
 import { handlePlan } from './plan-status.js';
 import { handleStatus } from './service-status.js';
@@ -47,18 +64,25 @@ const appSecrets = Object.fromEntries(
   Object.entries(siteWorker.appSecrets ?? {}).filter(([id]) => appsState.installed.includes(id) && idOf(id)),
 );
 const appPermissions = siteWorker.appPermissions ?? {};
+const readerOf = (app) => ({ kind: 'app', id: idOf(app), permissions: appPermissions[app] });
 const grantOf = (env, ctx, app) => ({
   hosts: appHosts[app],
   ...secretsOf(env, idOf(app), appSecrets[app], appMcp[app]),
-  storage: appStorage(env, ctx, { kind: 'app', id: idOf(app), permissions: appPermissions[app] }, app),
+  storage: appStorage(env, ctx, readerOf(app), app),
+  media: appUploads(env, readerOf(app), app),
   tasks: appTasks(env, idOf(app)),
+  onFailure: (failure) => ctx.waitUntil(saveFailure(env, idOf(app), failure)),
 });
-const appFailed = (app, operation, error) =>
+const logFailed = (app, operation, error) =>
   console.error(JSON.stringify({ app, operation, result: 'failed', error: String(error?.stack ?? error) }));
+const appFailed = (env, ctx, app, operation, error) => {
+  logFailed(app, operation, error);
+  ctx.waitUntil(saveFailure(env, idOf(app), { contract: 'app', operation, result: 'failed' }));
+};
 
 const contextOf = (app, env, ctx, request) => ({
   mayEdit: async () => (request ? mayEdit(request).catch(() => false) : false),
-  waitUntil: (work) => ctx.waitUntil(Promise.resolve(work).catch((error) => appFailed(app, 'waitUntil', error))),
+  waitUntil: (work) => ctx.waitUntil(Promise.resolve(work).catch((error) => appFailed(env, ctx, app, 'waitUntil', error))),
   mcp: { call: (tool, args) => api.mcp(app, appMcp[app]?.server, args, () => callTool(env, idOf(app), appMcp[app], tool, args)) },
   notify: (message) => notifyAll(env, { ...message, type: `${app}/${message.type}` }, appTexts[app]),
 });
@@ -72,6 +96,15 @@ async function runApp(app, env, ctx, work) {
     return await Promise.race([api.runAs(app, grantOf(env, ctx, app), work), late]);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function runTask(id, env, ctx, task) {
+  try {
+    await runApp(id, env, ctx, () => installed[id].task(task, contextOf(id, env, ctx)));
+  } catch (error) {
+    ctx.waitUntil(saveFailure(env, idOf(id), { contract: 'app', operation: 'task', result: 'failed' }));
+    throw error;
   }
 }
 
@@ -91,7 +124,7 @@ async function fetchApp(id, request, env, ctx) {
     answer.headers.delete('set-cookie');
     return answer;
   } catch (error) {
-    appFailed(id, 'fetch', error);
+    appFailed(env, ctx, id, 'fetch', error);
     return json({ error: 'app failed' }, 500);
   }
 }
@@ -169,6 +202,10 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
+    if (FAILURES_ROUTE.test(url.pathname))
+      return handleAppFailures(request, siteFailures(env), mayEdit, new Map(appsState.installed.map((folder) => [folder, idOf(folder)])));
+    if (url.pathname === '/api/apps/failing-tasks')
+      return handleFailingTasks(request, siteTasks(env), mayEdit, new Map(active.map((folder) => [idOf(folder), folder])));
     if (APP_KEYS_ROUTE.test(url.pathname)) return handleAppKeys(request, env, mayEdit, appsState.installed.map(idOf));
     if (SECRET_ROUTE.test(url.pathname)) return handleAppSecrets(request, env, appSecrets, mayEdit, idOf);
     if (url.pathname === '/api/autosave' || url.pathname === '/api/autosave/flush') return handleAutosave(request, env, ctx);
@@ -190,7 +227,7 @@ export default {
     const target = oauth ? undefined : (redirectFor(url) ?? (await withSlash(url, request, env)));
     let response = target
       ? new Response(null, { status: 301, headers: { location: new URL(target, url.origin).href } })
-      : (oauth ?? (await env.ASSETS.fetch(request)));
+      : (oauth ?? (await handleMedia(request, env)) ?? (await env.ASSETS.fetch(request)));
     const location = !target && !oauth && response.status >= 300 && response.status < 400 && response.headers.get('location');
     const end = location && onwardOf(location, url);
     if (end && end !== location)
@@ -207,7 +244,10 @@ export default {
 
   async scheduled(controller, env, ctx) {
     if (controller.cron === EACH_MINUTE) {
-      const ready = setUpContent(env).catch((e) => console.error(`The database could not be set up: ${e.message}`));
+      const ready = setUpContent(env)
+        .catch((e) => console.error(`The database could not be set up: ${e.message}`))
+        .then(() => runPageTasks(env))
+        .catch((e) => console.error(`The pages whose time has come could not be read: ${e.message}`));
       return ctx.waitUntil(
         Promise.allSettled([
           waitForBuilds(env),
@@ -218,8 +258,8 @@ export default {
             .filter(([id, app]) => app.task && idOf(id))
             .map(([id, app]) =>
               ready
-                .then(() => runTasks(env, idOf(id), (task) => runApp(id, env, ctx, () => app.task(task, contextOf(id, env, ctx)))))
-                .catch((error) => appFailed(id, 'task', error)),
+                .then(() => runTasks(env, idOf(id), (task) => runTask(id, env, ctx, task), siteWorker.appSchedules?.[id]))
+                .catch((error) => logFailed(id, 'task', error)),
             ),
         ]),
       );
@@ -230,6 +270,7 @@ export default {
         publishDueContent(env).catch((e) => console.error(`Scheduled database pages could not be published: ${e.message}`)),
         sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
         dailyCheck(env),
+        deleteOldFailures(env).catch((e) => console.error(`Old failures could not be deleted: ${e.message}`)),
         forgetOldConsents(env),
         forgetPending(env),
         forgetRemovedApps(env, appsState.installed.map(idOf), {
@@ -239,7 +280,9 @@ export default {
         ...Object.entries(installed).map(
           ([id, app]) =>
             app.scheduled &&
-            runApp(id, env, ctx, () => app.scheduled(contextOf(id, env, ctx))).catch((error) => appFailed(id, 'scheduled', error)),
+            runApp(id, env, ctx, () => app.scheduled(contextOf(id, env, ctx))).catch((error) =>
+              appFailed(env, ctx, id, 'scheduled', error),
+            ),
         ),
       ]),
     );

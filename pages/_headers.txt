@@ -1,6 +1,7 @@
 # Response headers (Cloudflare reads this file from the assets; on Apache this would be .htaccess).
 # Format: an address (with * for the rest), then its headers, indented, one to a line.
-# The host adds them to the files and pages from dist/, and pageSecurity.mjs adds the /* ones to what Astro draws on request.
+# The host adds them to the files and pages from dist/, and securityHeaders.mjs gives the /* ones to what Astro draws
+# on request (pageSecurity.mjs) and to the files people upload (worker/media.js).
 # The Worker's other answers (its redirects, /oauth/) do not have them.
 #
 # Every page and file:

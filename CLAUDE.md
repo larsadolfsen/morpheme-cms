@@ -140,3 +140,4 @@ Before the first edit of every task, load every skill this table lists for the t
 | [`decompose`](.claude/skills/decompose/SKILL.md) | you start a feature, or a task touches more than one area |
 | [`conventions`](.claude/skills/conventions/SKILL.md) | you open a pull request or review one |
 | [`patterns`](.claude/skills/patterns/SKILL.md) | you write or split code: how to structure components, logic, state and calls to the outside |
+| [`build-block`](.claude/skills/build-block/SKILL.md) | you build a new block of Morpheme's own, or rebuild one |

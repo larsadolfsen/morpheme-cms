@@ -3,6 +3,7 @@ import type { Env } from '../../shell/App';
 import { useDashboard, DashboardAction } from './DashboardEdit';
 import Screen from '../../shell/Screen';
 import { siteName } from '@site/editor';
+import { FailingTasks } from './FailingTasks';
 import { StartStatus } from './StartStatus';
 import { BlockedUpdateNotice } from '../../../BlockedUpdateNotice';
 import { UpdatesNotice } from '../../../UpdatesNotice';
@@ -16,6 +17,7 @@ export function Start({ builtAt, files, env }: { builtAt: Date | null; files: Re
   return (
     <Screen title={siteName} wide status={<StartStatus builtAt={builtAt} />} actions={<DashboardAction dash={dash} />} home>
       <div className="mo-editor-start-cards">
+        <FailingTasks env={env} />
         <BlockedUpdateNotice />
         <UpdatesNotice files={files} />
         <FirstRunCard files={files} />

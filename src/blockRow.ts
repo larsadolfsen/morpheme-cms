@@ -1,6 +1,7 @@
 import { iconButtonClass } from '@theme/ui/IconButton';
 import { blockBar, type BlockBarState, type BlockRow } from './blockBar';
 import { floatsAbove } from './blockActionList';
+import { svgHtml } from '../lib/svg.mjs';
 import { selectAllBlocksIcon } from './blockHandleIcon';
 import { barIcons } from './contextualMenu';
 
@@ -99,7 +100,7 @@ function draw(el: HTMLElement, row: { items: Tool[] }, name: string) {
         button.title = item.disabled.reason;
       } else button.title = item.label;
       if (item.pressed !== undefined) button.setAttribute('aria-pressed', String(item.pressed));
-      button.innerHTML = item.icon;
+      button.innerHTML = svgHtml(item.icon, 20);
       button.addEventListener('mousedown', (e) => e.preventDefault());
       button.addEventListener('click', (e) => {
         const live = drawn.get(el)?.items.find((i) => i.kind === item.kind) ?? item;

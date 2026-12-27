@@ -1,0 +1,6 @@
+{
+  "id": "uploaded-files-in-editor",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Files in the editor also shows the files in your site's file storage, with their alt text and tags"
+}

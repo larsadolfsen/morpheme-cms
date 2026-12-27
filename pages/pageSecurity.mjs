@@ -4,9 +4,8 @@ import { pagePolicy, scriptHashes, withPolicy } from '../lib/csp.mjs';
 import { withImageLoading } from '../lib/imageLoading.mjs';
 import { withIcons } from '../lib/materialAssets.mjs';
 import { PICK } from '../theme/components/pickPosts.mjs';
-import headers from './_headers.txt?raw';
+import { SECURITY_HEADERS } from './securityHeaders.mjs';
 
-const EVERY_PAGE = [...headers.match(/^\/\*\r?\n((?:[ \t]+.*\r?\n)+)/m)[1].matchAll(/([\w-]+):[ \t]*(.*\S)/g)];
 const IMAGES = __MO_IMAGE_LOADING__;
 const BUILT = [
   ...'__MO_BUILT_SCRIPTS__'.split(' '),
@@ -41,6 +40,6 @@ export const onRequest = async ({ isPrerendered, locals, url }, next) => {
   }
   const page = new Response(body, response);
   page.headers.delete('content-length');
-  for (const [, name, value] of EVERY_PAGE) page.headers.set(name, value);
+  for (const [name, value] of SECURITY_HEADERS) page.headers.set(name, value);
   return page;
 };

@@ -7,6 +7,9 @@ import { build } from 'esbuild';
 import { workerModules } from './worker-modules.mjs';
 import { config } from '../site/siteConfig.mjs';
 import { blobId, treeId } from '../lib/git.mjs';
+import { d1Connection } from '../lib/storage/connection.mjs';
+import { openStorage } from '../lib/storage/storage.mjs';
+import { d1 } from '../worker/fixtures/d1.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const ROOT = `${process.cwd()}/`;
@@ -436,29 +439,35 @@ async function run(label, bucket) {
   );
   if (post.path.startsWith('src/content/')) {
     const waiting = `src/drafts/${post.path.slice('src/content/'.length)}`;
-    const text = `---\ntitle: "Waiting (${label})"\npublishAt: "2020-01-01T08:00"\n---\n\nWaiting.\n`;
+    const image = { '@type': 'ImageObject', '@id': 'k3p9x', creativeWorkStatus: 'Draft', contentUrl: '/media/2026/12/pier-k3p9x.jpg' };
+    const text = `---\ntitle: "Waiting (${label})"\npublishAt: "2020-01-01T08:00:00.000Z"\n---\n\n![](${image.contentUrl})\n`;
+    const CONTENT = d1();
+    const storage = openStorage(d1Connection(CONTENT));
+    await storage.setup();
+    await storage.save({ kind: 'account', id: 'anna' }, [{ document: image, openedAt: null }]);
     await commitFiles(env, (await readFiles(env, [], ctx)).head, `Editor: draft (${label})`, [{ path: waiting, text }], ctx);
     await settle();
-    const names = await publishScheduled(env, Date.now(), ctx);
+    const names = await publishScheduled({ ...env, CONTENT }, Date.now(), ctx);
     await settle();
+    expect(await storage.get({ kind: 'visitor' }, { id: 'k3p9x' }), `${label}: the image of a scheduled page did not go live with it`);
     const after = await readFiles(env, [post.path, waiting], ctx);
     expect(names.length === 1, `${label}: the Worker published ${names.length} pages from a due waiting version, not 1`);
     expect(
-      after.texts[0] === `---\ntitle: "Waiting (${label})"\n---\n\nWaiting.\n`,
+      after.texts[0] === `---\ntitle: "Waiting (${label})"\n---\n\n![](${image.contentUrl})\n`,
       `${label}: the waiting version did not replace its page`,
     );
     expect(after.texts[1] === undefined, `${label}: the file of a published waiting version is still there`);
-    const later = `---\ntitle: "Later (${label})"\npublishAt: "2999-01-01T08:00"\n---\n`;
+    const later = `---\ntitle: "Later (${label})"\npublishAt: "2999-01-01T08:00:00.000Z"\n---\n`;
     await commitFiles(env, after.head, `Editor: draft later (${label})`, [{ path: waiting, text: later }], ctx);
     await settle();
     expect((await publishScheduled(env, Date.now(), ctx)).length === 0, `${label}: the Worker published a version that is not due`);
     await commitFiles(env, (await readFiles(env, [], ctx)).head, `Editor: discard (${label})`, [{ path: waiting, text: null }], ctx);
-    const old = `---\ntitle: "Old (${label})"\nstatus: "scheduled"\npublishAt: "2999-01-01T08:00"\n---\n\nOld.\n`;
+    const old = `---\ntitle: "Old (${label})"\nstatus: "scheduled"\npublishAt: "2999-01-01T08:00:00.000Z"\n---\n\nOld.\n`;
     await commitFiles(env, (await readFiles(env, [], ctx)).head, `Editor: old scheduled (${label})`, [{ path: post.path, text: old }], ctx);
     await settle();
     const legacy = {
       ...env,
-      ASSETS: { fetch: async () => new Response(JSON.stringify([{ path: post.path, publishAt: '2999-01-01T08:00' }])) },
+      ASSETS: { fetch: async () => new Response(JSON.stringify([{ path: post.path, publishAt: '2999-01-01T08:00:00.000Z' }])) },
     };
     expect(
       (await publishScheduled(legacy, Date.now(), ctx)).length === 0,
@@ -471,7 +480,7 @@ async function run(label, bucket) {
       `${label}: a Scheduled page did not become a draft`,
     );
     expect(
-      /publishAt: "2999-01-01T08:00"/.test(moved.texts[1] ?? '') && !/status/.test(moved.texts[1] ?? ''),
+      /publishAt: "2999-01-01T08:00:00.000Z"/.test(moved.texts[1] ?? '') && !/status/.test(moved.texts[1] ?? ''),
       `${label}: its time did not move to a waiting version`,
     );
     await commitFiles(env, moved.head, `Editor: discard (${label})`, [{ path: waiting, text: null }], ctx);

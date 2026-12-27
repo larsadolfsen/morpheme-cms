@@ -12,7 +12,7 @@ import {
 } from '../lib/autosave.mjs';
 import { candidatePaths } from '../lib/entryNames.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
-import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, timeOf, WAITING } from '../lib/versions.mjs';
+import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, setLine, timeOf, WAITING } from '../lib/versions.mjs';
 import { contentGateway } from './editor-content.js';
 import { commitFiles, readFiles } from './github.js';
 import { json } from './not-found.js';
@@ -30,9 +30,9 @@ export async function handleAutosave(request, env, ctx) {
   const url = new URL(request.url);
   const flush = url.pathname.replace(/\/$/, '') === '/api/autosave/flush';
   try {
-    if (flush) return request.method === 'POST' ? await flushAnswer(request, env, ctx, may.token) : json({ error: 'method' }, 405);
+    if (flush) return request.method === 'POST' ? await flushAnswer(request, env, ctx, may) : json({ error: 'method' }, 405);
     if (request.method === 'GET') return url.searchParams.has('path') ? await getAnswer(url, env) : await listAnswer(env);
-    if (request.method === 'PUT') return await putAnswer(request, env);
+    if (request.method === 'PUT') return await putAnswer(request, env, may.login);
     if (request.method === 'DELETE') return await deleteAnswer(url, env);
     return json({ error: 'method' }, 405);
   } catch (e) {
@@ -82,7 +82,7 @@ async function listAnswer(env) {
   return json({ drafts });
 }
 
-async function putAnswer(request, env) {
+async function putAnswer(request, env, savedBy) {
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BYTES * 2) return json({ error: 'too big' }, 413);
   const body = await request.json().catch(() => ({}));
   const id = idOf(body.id);
@@ -90,7 +90,7 @@ async function putAnswer(request, env) {
   if (!key || typeof body.text !== 'string') return json({ error: 'body' }, 400);
   if (byteLength(body.text) > MAX_BYTES) return json({ error: 'too big' }, 413);
   const savedAt = Date.now();
-  await env.FILES.put(key, JSON.stringify({ text: body.text, savedAt, ...makeOf(body) }));
+  await env.FILES.put(key, JSON.stringify({ text: body.text, savedAt, savedBy, ...makeOf(body) }));
   return json({ savedAt });
 }
 
@@ -101,7 +101,7 @@ async function deleteAnswer(url, env) {
   return json({ ok: true });
 }
 
-async function flushAnswer(request, env, ctx, token) {
+async function flushAnswer(request, env, ctx, { token, login }) {
   const body = await request.json().catch(() => ({}));
   const id = idOf(body.id);
   const key = keyOf(body.path, id);
@@ -111,16 +111,17 @@ async function flushAnswer(request, env, ctx, token) {
   const stored = await readValue(env, key);
   const text = body.text ?? stored?.text;
   if (text === undefined) return json({ error: 'not found' }, 404);
-  const result = await flushText(env, ctx, body.path, id, text, token, makeOf({ ...stored, ...body }));
+  const pages = contentPages(env, body.text === undefined ? stored.savedBy : login);
+  const result = await flushText(env, ctx, body.path, id, text, token, makeOf({ ...stored, ...body }), pages);
   if (result.result === 'moved') return json({ error: 'moved' }, 409);
   await env.FILES.delete(key);
   if (result.result === 'page') return json({ error: 'page' }, 404);
   return json({ committed: result.result === 'committed', path: result.path });
 }
 
-const contentPages = (env) => {
+const contentPages = (env, savedBy) => {
   const gateway = contentGateway(env);
-  return gateway ? pageFiles(gateway, { writer: { kind: 'account', id: 'autosave' } }) : null;
+  return gateway ? pageFiles(gateway, { writer: { kind: 'account', id: savedBy ?? 'autosave' } }) : null;
 };
 
 async function saveToDatabase(pages, path, change) {
@@ -134,7 +135,8 @@ async function saveToDatabase(pages, path, change) {
   return { result: 'committed', path };
 }
 
-async function flushToDatabase(pages, path, id, text) {
+async function flushToDatabase(pages, path, id, typed) {
+  const text = setLine(typed, 'publishAt', null);
   if (!(await pages.has(path))) return null;
   const [live] = await pages.get([path]);
   if (!live) return { result: 'page', path };
@@ -224,7 +226,18 @@ export async function sweepAutosaves(env, now = Date.now(), ctx) {
       if (action === 'keep') continue;
       const result =
         action === 'flush'
-          ? (await flushText(env, ctx, at.path, at.id, value.text, env.GITHUB_PUBLISH_TOKEN, makeOf(value))).result
+          ? (
+              await flushText(
+                env,
+                ctx,
+                at.path,
+                at.id,
+                value.text,
+                env.GITHUB_PUBLISH_TOKEN,
+                makeOf(value),
+                contentPages(env, value.savedBy),
+              )
+            ).result
           : 'none';
       if (result === 'committed' || result === 'same' || result === 'page') {
         await env.FILES.delete(object.key);

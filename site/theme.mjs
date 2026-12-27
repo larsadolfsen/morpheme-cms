@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { svgParts } from '@morphemecms/cms/lib/svg.mjs';
+import { svgHtml, svgParts } from '@morphemecms/cms/lib/svg.mjs';
 import { replacedName } from '@morphemecms/cms/lib/materialIcon.mjs';
 import { declarationProblems, ownerId } from '@morphemecms/cms/lib/licenses.mjs';
 import { installedPacks, isIconName, packFolder, packProblems, svgProblems } from './icons.mjs';
@@ -89,6 +89,7 @@ const standardTypes = () => folders(new URL('src/standard/', pkg)).filter((t) =>
 function iconProblems(theme) {
   const dir = `${themeFolder(theme)}/icons`;
   if (!has(dir)) return [];
+  const listed = new Set(Object.values(manifestOf(theme).iconReplacements ?? {}));
   const problems = [];
   for (const entry of readdirSync(new URL(dir, root), { withFileTypes: true })) {
     const file = `${dir}/${entry.name}`;
@@ -97,9 +98,11 @@ function iconProblems(theme) {
       problems.push(`${file}: a theme's icon is an SVG file, ${dir}/<name>.svg.`);
       continue;
     }
-    if (!isIconName(name))
+    const icon = `${theme}:${name.replace(/-fill$/, '')}`;
+    if (!isIconName(name)) problems.push(`${file}: a theme's icon is named in lower case, digits and _ (e.g. pin, pin-fill).`);
+    else if (!listed.has(icon))
       problems.push(
-        `${file}: the site draws no icon named "${name}". An icon is named as in Material Symbols (e.g. location_on, play_arrow-fill).`,
+        `${file}: it replaces no icon. Name the icon it replaces in "iconReplacements" in theme.json, e.g. { "menu": "${icon}" }.`,
       );
     problems.push(...svgProblems(file, readFileSync(new URL(file, root), 'utf8')));
   }
@@ -108,14 +111,32 @@ function iconProblems(theme) {
 
 const manifestOf = (theme) => JSON.parse(readFileSync(new URL(`${themeFolder(theme)}/theme.json`, root), 'utf8'));
 
-function replacementProblems(where, replacements) {
+const ownSvg = (name) => {
+  const file = new URL(`src/editor/icons/${name}.svg`, pkg);
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+};
+
+function replacementProblems(theme, replacements) {
   if (replacements === undefined) return [];
+  const where = `${themeFolder(theme)}/theme.json`;
   if (!replacements || typeof replacements !== 'object' || Array.isArray(replacements))
     return [`${where}: "iconReplacements" names the icon drawn in place of another, e.g. { "menu": "apps" }.`];
-  return Object.entries(replacements)
-    .flat()
-    .filter((name) => typeof name !== 'string' || !isIconName(name) || name.endsWith('-fill') || materialSvg(name) === null)
-    .map((name) => `${where}: "iconReplacements" names ${JSON.stringify(name)}, which is not a Material Symbols icon (without -fill).`);
+  const named = (name) => typeof name === 'string' && isIconName(name) && !name.endsWith('-fill');
+  return Object.entries(replacements).flatMap(([from, to]) => {
+    const [name, other] = [from, to].map((icon) => JSON.stringify(icon));
+    const problems = [];
+    if (!named(from) || (materialSvg(from) === null && ownSvg(from) === undefined))
+      problems.push(`${where}: "iconReplacements" names ${name}, which is not an icon (without -fill).`);
+    const own = typeof to === 'string' && !to.endsWith('-fill') ? ownIconFile(to, theme) : undefined;
+    if (own ? !has(own) : !named(to) || materialSvg(to) === null)
+      problems.push(
+        `${where}: "iconReplacements" draws ${other} in place of ${name}: ` +
+          (own
+            ? `there is no ${own}.`
+            : `it takes an icon of Material Symbols, or one of the theme's own, like "${theme}:pin" (without -fill).`),
+      );
+    return problems;
+  });
 }
 
 const ownPacks = (theme) =>
@@ -159,26 +180,57 @@ export function iconPackLicenses() {
   });
 }
 
-const iconFolders = (theme) => {
+const packDir = (theme) => {
   const pack = iconPack(theme);
-  return [...new Set([theme, STANDARD_THEME])]
-    .map((t) => `${themeFolder(t)}/icons/`)
-    .concat(SYSTEM_PACKS.includes(pack) ? [] : `${packFolder(pack)}/`);
+  return SYSTEM_PACKS.includes(pack) ? undefined : `${packFolder(pack)}/`;
 };
 
-function themeIcons() {
+/** The file of one of the theme's own icons, `<theme>:<name>`; undefined for any other name. @param {string} icon @param {string} theme */
+const ownIconFile = (icon, theme) => {
+  const name = icon.startsWith(`${theme}:`) ? icon.slice(theme.length + 1) : '';
+  return isIconName(name) ? `${themeFolder(theme)}/icons/${name}.svg` : undefined;
+};
+
+/** The drawing of one of the theme's own icons; undefined without a file that draws. @param {string} icon @param {string} theme */
+const ownDrawing = (icon, theme) => {
+  const file = ownIconFile(icon, theme);
+  const svg = file && has(file) ? readFileSync(new URL(file, root), 'utf8') : undefined;
+  return svgParts(svg) ? svg : undefined;
+};
+
+/** The theme's `iconReplacements` that can be drawn. @param {string} theme @returns {Record<string, string>} */
+const replacementsOf = (theme) =>
+  Object.fromEntries(
+    Object.entries(manifestOf(theme).iconReplacements ?? {}).filter(
+      ([from, to]) => !replacementProblems(theme, { [from]: to }).length && (!ownIconFile(to, theme) || ownDrawing(to, theme)),
+    ),
+  );
+
+const drawnName = (name, theme) => replacedName(name, replacementsOf(theme));
+
+function iconFile(name, theme) {
+  const own = ownDrawing(name, theme) ?? ownDrawing(name.replace(/-fill$/, ''), theme);
+  if (own) return own;
+  const dir = packDir(theme);
+  return dir && has(`${dir}${name}.svg`) ? readFileSync(new URL(`${dir}${name}.svg`, root), 'utf8') : undefined;
+}
+
+function themeIcons(theme) {
   const icons = {};
-  for (const dir of iconFolders(activeTheme()).reverse())
-    if (has(dir))
-      for (const f of readdirSync(new URL(dir, root)))
-        if (f.endsWith('.svg')) icons[f.slice(0, -'.svg'.length)] = readFileSync(new URL(dir + f, root), 'utf8');
+  const dir = packDir(theme);
+  for (const f of dir ? readdirSync(new URL(dir, root)) : [])
+    if (f.endsWith('.svg')) icons[f.slice(0, -'.svg'.length)] = readFileSync(new URL(dir + f, root), 'utf8');
+  for (const to of Object.values(replacementsOf(theme)))
+    for (const name of [to, `${to}-fill`]) {
+      const svg = ownDrawing(name, theme);
+      if (svg) icons[name] = svg;
+    }
   return icons;
 }
 
 export function themeIcon(name, theme = activeTheme()) {
-  const drawn = replacedName(name, manifestOf(theme).iconReplacements);
-  for (const dir of iconFolders(theme)) if (has(`${dir}${drawn}.svg`)) return readFileSync(new URL(`${dir}${drawn}.svg`, root), 'utf8');
-  return drawn === name ? null : materialSvg(drawn);
+  const drawn = drawnName(name, theme);
+  return iconFile(drawn, theme) ?? (drawn === name ? null : materialSvg(drawn));
 }
 
 const MOTION_FILE = 'src/data/motion.json';
@@ -216,6 +268,7 @@ const MATERIAL_ALL_ID = `\0${MATERIAL_ALL}`;
 const MATERIAL_SSR_ID = `\0${MATERIAL_SSR}`;
 
 export const THEME_ICONS = 'virtual:theme-icons';
+const ONE_ICON = 'virtual:icon/';
 export const THEME_COVERAGE = 'virtual:theme-coverage';
 export const SITE_FACTS = 'virtual:site-facts';
 export const IMAGE_DATA = 'virtual:image-data';
@@ -255,6 +308,14 @@ export function themeIconsModule(icons, replacements = {}) {
     all[name] = `<svg xmlns="http://www.w3.org/2000/svg"${box} fill="currentColor">${parts.inner}</svg>`;
   }
   return `export const themeIcons = ${JSON.stringify(all)};\nexport const iconReplacements = ${JSON.stringify(replacements)};`;
+}
+
+function iconModule(name) {
+  const drawn = drawnName(name, activeTheme());
+  const file = [iconFile(drawn, activeTheme()), ownSvg(drawn)].find(svgParts);
+  return file
+    ? `export default ${JSON.stringify(svgHtml(file, 48))};`
+    : `export { default } from '@material-symbols/svg-400/outlined/${drawn}.svg?raw';`;
 }
 
 function drawnBlockProblems(theme, standard) {
@@ -343,7 +404,7 @@ export function themeProblems(theme) {
       problems.push(
         `${themeFolder(theme)}/theme.json: "motion" is the motion scheme the theme uses when none is chosen: ${MOTION_SCHEMES.map((s) => `"${s}"`).join(', ')}.`,
       );
-    problems.push(...replacementProblems(`${themeFolder(theme)}/theme.json`, manifest.iconReplacements));
+    problems.push(...replacementProblems(theme, manifest.iconReplacements), ...iconProblems(theme));
     for (const p of templateProblems(manifest.templates)) problems.push(`${themeFolder(theme)}/theme.json: ${p}`);
     problems.push(
       ...declarationProblems({
@@ -372,7 +433,7 @@ export function themeProblems(theme) {
     : [])
     if (!packs.includes(entry))
       problems.push(`${themeFolder(theme)}/${THEME_PACKS_FOLDER}/${entry}: an icon pack is a folder with its ${ICON_PACK_FILE}.`);
-  return [...problems, ...iconProblems(theme), ...packs.flatMap((p) => packProblems(themePackId(theme, p)))];
+  return [...problems, ...packs.flatMap((p) => packProblems(themePackId(theme, p)))];
 }
 
 const SITE_DIRS = [fileURLToPath(new URL('src/site/', root)), fileURLToPath(new URL('defaults/', pkg))].map((d) => d.replaceAll('\\', '/'));
@@ -405,8 +466,8 @@ export const aliases = () => ({
 
 export function themePlugin() {
   const themes = [activeTheme(), STANDARD_THEME].map((t) => fileURLToPath(new URL(`${themeFolder(t)}/`, root)).replaceAll('\\', '/'));
-  const icons = themeIcons();
-  const { iconReplacements } = manifestOf(activeTheme());
+  const icons = themeIcons(activeTheme());
+  const iconReplacements = replacementsOf(activeTheme());
   let building = false;
   const isWorker = (environment) => environment.name === 'ssr' && (building || environment.config.resolve.conditions.includes('workerd'));
   return {
@@ -420,6 +481,7 @@ export function themePlugin() {
         if (adapter && (!adapter.server || isWorker(this.environment))) return adapter.file;
       }
       if (source === THEME_ICONS) return '\0' + THEME_ICONS;
+      if (source.startsWith(ONE_ICON)) return '\0' + source;
       if (source === THEME_COVERAGE) return '\0' + THEME_COVERAGE;
       if (source === SITE_FACTS) return '\0' + SITE_FACTS;
       if (source === IMAGE_DATA) return '\0' + IMAGE_DATA;
@@ -440,6 +502,7 @@ export function themePlugin() {
       if (id === MATERIAL_ALL_ID) return materialModule();
       if (id === MATERIAL_SSR_ID) return materialSsrModule(options?.ssr && !(building && this.environment.name === 'ssr'));
       if (id === '\0' + THEME_ICONS) return themeIconsModule(icons, iconReplacements);
+      if (id.startsWith('\0' + ONE_ICON)) return iconModule(id.slice(ONE_ICON.length + 1));
       if (id === '\0' + THEME_COVERAGE) return coverageModule(activeTheme());
       if (id === '\0' + SITE_FACTS) return `export default ${JSON.stringify(reduceFacts(detectFacts(process.cwd())))};`;
       if (id === '\0' + IMAGE_DATA) {

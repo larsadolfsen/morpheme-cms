@@ -4,15 +4,10 @@ import { iconReplacements, themeIcons } from 'virtual:theme-icons';
 import { brandOf, type BRANDS } from '../lib/brandLogos.mjs';
 import { svgParts } from '../lib/svg.mjs';
 import ssrMaterial from 'virtual:material-symbols-ssr';
-import moreVertFile from '@material-symbols/svg-400/outlined/more_vert.svg?raw';
-import closeFile from '@material-symbols/svg-400/outlined/close.svg?raw';
-import bodyA1File from './icons/body-a1.svg?raw';
-import bodyA2File from './icons/body-a2.svg?raw';
-import bodyA3File from './icons/body-a3.svg?raw';
-import addBlockFile from './icons/add-block.svg?raw';
-import blockSettingsFile from './icons/block-settings.svg?raw';
-import matchCaseFile from '@material-symbols/svg-400/outlined/match_case.svg?raw';
-import helpFile from '@material-symbols/svg-400/outlined/help.svg?raw';
+import moreVertFile from 'virtual:icon/more_vert';
+import closeFile from 'virtual:icon/close';
+import matchCaseFile from 'virtual:icon/match_case';
+import helpFile from 'virtual:icon/help';
 import facebookBrand from '../site/brand/facebook.svg?raw';
 import xBrand from '../site/brand/x.svg?raw';
 import linkedinBrand from '../site/brand/linkedin.svg?raw';
@@ -67,8 +62,11 @@ const FILLED = new Set(
 
 export const MISSING = 'help';
 
+const ownIcons: Record<string, string> = {};
+export const addIcons = (files: Record<string, string>) => void Object.assign(ownIcons, files);
+
 export function iconFile(name: string, weight?: 'fill'): string | undefined {
-  return weight ? themeIcons[`${name}-fill`] : themeIcons[name];
+  return weight ? themeIcons[`${name}-fill`] : (themeIcons[name] ?? ownIcons[name]);
 }
 
 const drawnName = (name: string) => replacedName(name, iconReplacements);
@@ -103,6 +101,7 @@ export function Svg({
       fallback={found.fallback}
       pending={found.pending}
       missing={found.file || found.pending ? undefined : drawn}
+      own={name in ownIcons ? name : undefined}
       weight={weight}
       size={size}
       className={className}
@@ -155,6 +154,7 @@ function Drawn({
   fallback,
   pending,
   missing,
+  own,
   weight,
   size,
   className,
@@ -162,6 +162,7 @@ function Drawn({
   iconColor,
 }: {
   file: string | undefined;
+  own?: string;
   fallback?: string;
   pending?: boolean;
   missing?: string;
@@ -183,6 +184,7 @@ function Drawn({
       {...(parts || pending ? {} : { 'data-icon-missing': missing ?? '', 'data-icon-weight': weight })}
       {...(parts && fallback !== undefined ? { 'data-icon-fallback': fallback } : {})}
       {...(iconColor ? { 'data-icon-color': iconColor } : {})}
+      {...(own ? { 'data-icon': own } : {})}
       suppressHydrationWarning={pending}
       className={className}
       xmlns="http://www.w3.org/2000/svg"
@@ -258,30 +260,6 @@ export const AaIcon = (({ size = 20, className }: { size?: number | string; clas
     />
   );
 }) as unknown as IconComponent;
-
-const bodyA = (file: string, name: string) =>
-  (({ size = 20, className }: { size?: number | string; className?: string }) => {
-    const parts = svgParts(file);
-    return (
-      <svg
-        width={size}
-        height={size}
-        fill="currentColor"
-        aria-hidden="true"
-        data-icon={name}
-        className={className}
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox={parts?.viewBox ?? MATERIAL_VIEWBOX}
-        dangerouslySetInnerHTML={{ __html: parts?.inner ?? '' }}
-      />
-    );
-  }) as unknown as IconComponent;
-export const BodyA1Icon = bodyA(bodyA1File, 'body_a1');
-export const BodyA2Icon = bodyA(bodyA2File, 'body_a2');
-export const BodyA3Icon = bodyA(bodyA3File, 'body_a3');
-
-export const AddBlockIcon = bodyA(addBlockFile, 'add_block');
-export const BlockSettingsIcon = bodyA(blockSettingsFile, 'block_settings');
 
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number | string; weight?: IconWeight }>;
 

@@ -1,9 +1,14 @@
 import { factColumns } from '../../../lib/itemFacts.mjs';
 import { siteLocale, siteT } from '../../i18n';
 import type { ViewOf } from '../view';
-import { alignOf, rectangle } from './logic.mjs';
+import { alignOf, rectangle, type Align } from './logic.mjs';
 
-export type TableView = { header: boolean; striped: boolean; rows: string[][]; align: ('left' | 'center' | 'right')[]; label: string };
+export type TableView = { header: boolean; striped: boolean; rows: string[][]; align: Align[]; label: string };
+
+export const cellClass = (element: 'header-cell' | 'cell', align: Align) => {
+  const name = `mo-data-table__${element}`;
+  return align === 'left' ? name : `${name} ${name}--${align === 'right' ? 'numeric' : align}`;
+};
 
 export const tableOf = (props: Record<string, any>): TableView => {
   const header = props.header !== false;
