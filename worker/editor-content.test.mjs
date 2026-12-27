@@ -94,7 +94,11 @@ describe('/api/content', () => {
       const held = bucket();
       const answer = await upload({ gateway, files: mediaBucket(held) });
       assert.equal(answer.status, 200);
-      const { file } = await answer.json();
+      const { file, files } = await answer.json();
+      assert.deepEqual(
+        files.map(({ path }) => path),
+        [`public${file.contentUrl}`, `src/data/files/${file['@id']}.json`],
+      );
       assert.match(file.contentUrl, /^\/media\/\d{4}\/\d\d\/harbor-at-dawn-.+\.png$/);
       assert.deepEqual([file['@type'], file.creativeWorkStatus, file.width, file.height], ['ImageObject', 'Draft', 1, 1]);
       const path = file.contentUrl.slice('/media/'.length);

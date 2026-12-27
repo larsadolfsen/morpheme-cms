@@ -59,6 +59,13 @@ const own = relative(root, fileURLToPath(new URL('..', import.meta.url)));
 const { allowedCspProblems, appCspProblems } = await import('../site/siteCsp.mjs');
 const { appCookieProblems } = await import('../site/appCookies.mjs');
 
+function fail(problems) {
+  console.error(`\nThe content does not follow the editor's rules (${problems.length}):\n`);
+  for (const line of problems) console.error(`  ${line}`);
+  console.error("\nFix the files (or the block's fields in src/apps/<app>/blocks/), then build the site again.\n");
+  process.exit(1);
+}
+
 const files = ['src/content', 'src/data']
   .filter((dir) => existsSync(dir))
   .flatMap((dir) =>
@@ -68,6 +75,19 @@ const files = ['src/content', 'src/data']
   )
   .concat([config.siteRedirects.rules, config.siteRedirects.map])
   .map((path) => ({ path, text: editorTextOf(readFileSync(path, 'utf8')) }));
+
+const manifests = new Map(appIds(root).map((id) => [id, readManifest(join(root, 'src/apps', id))]));
+const invalid = [];
+for (const [id, { problems }] of manifests) {
+  const dir = join(root, 'src/apps', id);
+  const older = building && !existsSync(join(dir, RECORD)) && isOlderApp(dir);
+  for (const problem of problems) {
+    const found = `src/apps/${id}/app.json: ${problem}`;
+    if (older) console.warn(`Warning: ${found}`);
+    else invalid.push(found);
+  }
+}
+if (invalid.length) fail(invalid);
 
 const server = await createServer({
   configFile: false,
@@ -129,18 +149,10 @@ try {
     result.problems.push('Own lists: a list made from a _list.json is not read as a list (src/editor/data/lists/ownLists.ts).');
   enTexts = textProblems((await server.ssrLoadModule('@morphemecms/cms/src/i18n/en-US/index.ts')).enUS);
   if (existsSync('store/catalog.json')) catalog = JSON.parse(readFileSync('store/catalog.json', 'utf8'));
-  for (const id of appIds(root)) {
-    const manifest = readManifest(join(root, 'src/apps', id));
+  for (const [id, manifest] of manifests) {
     const app =
       manifest.manifest ??
       (existsSync(join(root, 'src/apps', id, 'index.ts')) ? (await server.ssrLoadModule(`/src/apps/${id}/index.ts`)).default : null);
-    const dir = join(root, 'src/apps', id);
-    const older = building && !existsSync(join(dir, RECORD)) && isOlderApp(dir);
-    for (const problem of manifest.problems) {
-      const found = `src/apps/${id}/app.json: ${problem}`;
-      if (older) console.warn(`Warning: ${found}`);
-      else result.problems.push(found);
-    }
     if (!app) continue;
     if (manifest.manifest && roleOf(manifest.manifest) === 'plugin') {
       const { fullCodeProblems } = await import('@morphemecms/cms/lib/sandbox/bundle.mjs');
@@ -248,12 +260,7 @@ for (const { from, note } of settings.report) if (from === 'detected') console.l
 for (const warning of found.warnings) console.warn(`Warning: ${warning}`);
 result.problems.push(...found.problems);
 
-if (result.problems.length) {
-  console.error(`\nThe content does not follow the editor's rules (${result.problems.length}):\n`);
-  for (const line of result.problems) console.error(`  ${line}`);
-  console.error("\nFix the files (or the block's fields in src/apps/<app>/blocks/), then build the site again.\n");
-  process.exit(1);
-}
+if (result.problems.length) fail(result.problems);
 console.log(`${result.files} files and ${result.blocks} blocks follow the editor's rules.`);
 
 if (existsSync(join(root, 'wrangler.jsonc'))) {

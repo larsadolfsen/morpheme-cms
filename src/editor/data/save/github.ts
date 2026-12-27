@@ -29,7 +29,11 @@ export class ConflictError extends Error {
 async function request<T>(base: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${base}${path}`, {
     cache: 'no-store',
-    ...(body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    ...(body === undefined
+      ? {}
+      : body instanceof FormData
+        ? { method: 'POST', body }
+        : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });
   if (res.status === 401) throw new AuthError(t.app.loggedOut);
   const json = await res.json().catch(() => ({}));
@@ -54,6 +58,10 @@ export type HeaderEntry = { id: string; name: string; default: boolean; archived
 let database: boolean | undefined;
 
 const hasDatabase = () => database !== false;
+
+let uploads = false;
+
+export const takesUploads = () => uploads;
 
 export const headerList = (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
   content('documents', { type: 'WPHeader', action, ...input });
@@ -161,8 +169,10 @@ type Files = Head & { folders: Listed[][]; paths: (Listed | null)[] };
 const listFiles = (ask: { tree?: string; folders?: string[]; depth?: number; paths?: string[] }) => api<Files>('files', ask);
 
 export async function head(): Promise<Head> {
-  const [git, { token }] = await Promise.all([api<Head>('head'), content<{ token: string }>('head')]);
+  const [git, held] = await Promise.all([api<Head>('head'), content<{ token: string; uploads?: boolean }>('head')]);
+  const { token } = held;
   database = token !== '';
+  uploads = !!held.uploads;
   return token ? { ...git, commit: `${git.commit}+${token}` } : git;
 }
 
@@ -278,6 +288,15 @@ async function gitSavedAt(paths: string[]): Promise<Record<string, Date>> {
 }
 
 export type Change = { path: string; content: string | Uint8Array | null; oid: string | null; restore?: string; from?: string };
+
+export async function upload(name: string, file: Blob, sizes: Blob[] = []): Promise<RepoFile[]> {
+  const form = new FormData();
+  form.append('file', file, name);
+  for (const size of sizes) form.append('sizes', size);
+  const { files } = await content<{ files: Page[] }>('upload', form);
+  rememberTexts(files);
+  return files.map(({ path, oid, text }) => ({ path, oid, text }));
+}
 
 export type Saved = { commit: string; blobs: Record<string, string> };
 
