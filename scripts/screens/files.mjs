@@ -347,9 +347,9 @@ async function checkUpload() {
   await text.locator('p').first().click();
   const before = await text.innerText();
   await page.locator('main button[aria-label="Image"]').first().click();
-  const pick = async () => {
+  const pick = async (button = 'Upload a new image') => {
     const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload a new image' }).click();
+    await page.getByRole('button', { name: button }).first().click();
     await (await chooser).setFiles('public/images/uploads/2026/10/saturn.webp');
   };
   await pick();
@@ -379,11 +379,15 @@ async function checkUpload() {
     problems.push(`${label}: an upload whose picker was closed answered the next one`);
   await page.keyboard.press('Escape');
 
+  await page.evaluate(() => (location.hash = '#files'));
+  await page.reload();
+  await pick('Add a file');
+  await page.locator('main img[src^="blob:"]').first().waitFor();
   sent = undefined;
   await page.evaluate(() => (location.hash = '#new/popups'));
-  await page.reload();
   await page.locator('main').getByRole('button', { name: /image/i }).first().click();
-  const own = await picker.locator('img[src^="/media/"]').count();
+  await picker.locator('img').first().waitFor();
+  const own = await picker.locator('img[src^="blob:"]').count();
   await pick();
   await page.locator('main img[src^="blob:"]').first().waitFor();
   if (sent || own) problems.push('upload in a promotion: its image is not kept in git');
