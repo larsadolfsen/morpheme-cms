@@ -80,7 +80,7 @@ export const missingIcon = (name) =>
 const PHOSPHOR_OK = [
   {
     d: '<rect x="68" y="72"',
-    why: "the text bar's own glyphs (src/icons/text-*.svg, drawn in Phosphor's 256 box, not Phosphor's): the toolbar worker (contextual-toolbar-2) owns the bar; follow-up 2",
+    why: "the text bar's own glyphs (src/editor/icons/text_t_*.svg, drawn in Phosphor's 256 box, not Phosphor's): the toolbar worker (contextual-toolbar-2) owns the bar; follow-up 2",
   },
 ];
 export const phosphorGlyph = (d) => !PHOSPHOR_OK.some((ok) => d.startsWith(ok.d));

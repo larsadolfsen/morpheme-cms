@@ -39,7 +39,7 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 
 | Job | Active apps | Example |
 | :--- | :--- | :--- |
-| One app | One | A checkout, redirects, a sitemap, a [storage provider](../gateway/storage-providers.md#a-storage-provider) for content, a media provider for files, an [email sender](../gateway/email.md#an-email-sender) |
+| One app | One | A checkout, redirects, a sitemap, an [email sender](../gateway/email.md#an-email-sender) |
 | Several apps | Any number | Payment methods, like a card and a bank transfer, and [backup destinations](../gateway/backup.md#a-backup-destination), like Dropbox |
 
 - **Replacing:** when a job takes one app and you activate another, the first one is turned off. It keeps its folder, settings, and data
@@ -75,7 +75,7 @@ How it works with apps:
 - **Where it runs:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **No direct calls:** an app never calls an outside service itself. Its server code calls `gateway.api.fetch`, or the contract that fits. For every call, the gateway enforces permissions, secrets, logging, and rate limits
 - **The contracts:** [storage](../gateway/storage.md), [media](../gateway/media.md#media-providers), [email](../gateway/email.md#an-email-sender), [deploy](../gateway/deploy.md#the-deploy-contract), [auth](../gateway/auth.md#the-auth-contract), [backup](../gateway/backup.md#the-backup-contract), and [API](../gateway/api.md#the-api-contract)
-- **Providers:** a provider connects a contract to a service. An app adds one by filling in the contract. Adding one never changes the rest of the CMS. Morpheme keeps no code for any provider, except the gateway's own database and GitHub storage providers. See [Write a provider](../gateway/providers.md)
+- **Providers:** a provider connects a contract to a service. The database, GitHub, and the file storage are built into Morpheme, and you choose where the content and the files are kept when you install the site. Every other provider is an app that fills in a contract, and adding one never changes the rest of the CMS. See [Write a provider](../gateway/providers.md)
 - **Permissions:** an app shows the permissions it needs when a person installs it, and the gateway refuses everything else
 
 ## What an app adds
@@ -116,9 +116,7 @@ A block that isn't a Material 3 component, and that most sites don't need, is an
 ## What's missing
 
 - Which files a component's folder holds, and how a block imports it.
-- SQL dialects other than `sqlite` for storage providers.
 - How an app moves to another site with its id, when the id is the site's own.
-- Whether a media provider needs a request template to read a file back, for backups of files.
 - How the Cloudflare host app moves to an adapter that replaces `wrangler.jsonc` with its own configuration file, and what that means for sites already deployed.
 
 ## Open questions

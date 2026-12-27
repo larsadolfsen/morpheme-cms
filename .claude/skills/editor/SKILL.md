@@ -84,7 +84,9 @@ The editor's main menu:
 
 A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../../../docs/apps/preinstalled/redirects.md) and [Link checker](../../../docs/apps/preinstalled/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
-An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same. The page of an app that isn't installed ends with **Install**, at the trailing edge. An archived app has the text buttons **Delete keys** and **Delete data** before it, each only while there is something to delete, and each asks to confirm.
+An app's page has a **Usage** list: every page, layout, template and app that uses it or links to it, each a link into the editor on that page with that item selected. **Remove** archives the app through the archive dialog, which lists the same. The page of an app that isn't installed has the main action **Install**. An archived app has the text buttons **Delete keys** and **Delete data** beside it, each only while there is something to delete, and each asks to confirm.
+
+The app's name, developer, status, version, and short text are in an outlined card, 4 columns wide. The page's actions, like Install, Update, Uninstall, **Delete keys**, and **Delete data**, are in a standard side sheet called **Actions** from the large breakpoint, which stays open and stacks them with the main one on top, and in a row at the bottom of the page below it.
 
 ## Window sizes
 
@@ -144,7 +146,7 @@ Each content type's **Layouts** lists its [layouts](../../../docs/data/pages-and
 
 ## Make it yours
 
-- **Start screen:** has widgets, and each person places, orders and sets up their own
+- **Start screen:** has widgets, and each person places, orders and sets up their own. When a task has failed for 24 hours, a card above everyone's widgets names it. It goes away when the task works again, or when someone closes it, which hides it for everyone who can see it
 - **Theme:** the editor uses the site's theme, and each person can choose another theme for the editor, for themselves only
 - **Apps:** add pages, widgets and settings to the editor. See [Apps](../../../docs/apps/overview.md)
 

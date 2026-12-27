@@ -315,12 +315,13 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 ### The app's server code
 
-- **Signature.** `worker.js` exports up to two functions. Neither gets `env`, `ctx`, or tools:
+- **Signature.** `worker.js` exports up to three functions. None gets `env`, `ctx`, or tools:
 
   ```ts
   export default {
     async fetch(request: Request, context: AppContext): Promise<Response> {},
     async scheduled(context: AppContext): Promise<void> {},
+    async task(task: { name: string; scheduledTime: string; data: unknown }, context: AppContext): Promise<void> {},
   }
 
   type AppContext = {
@@ -331,7 +332,7 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
   }
   ```
 
-- **The helpers.** See [What the code gets](../docs/gateway/incoming.md#what-the-code-gets). `fetch` and `scheduled` each have 30 seconds. In `scheduled`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
+- **The helpers.** See [What the code gets](../docs/gateway/incoming.md#what-the-code-gets). `task` runs what the app saved with `gateway.tasks`, and what `tasks` in its `app.json` has on a schedule. `fetch`, `scheduled`, and `task` each have 30 seconds. In `scheduled` and `task`, `mayEdit` answers `false`. Outside calls go through `gateway.api.fetch`.
 - **Removed.** The `env`, `ctx` and `tools` arguments, and with them `tools.json`, `tools.github` and every binding. An app reads and saves content through `gateway.storage`, within the `permissions` in its `app.json`. See [Permissions](../docs/apps/permissions.md).
 - **The request.** It arrives without `Cookie` and `Authorization`, and the answer is sent without `Set-Cookie`.
 - **The build check.** `lib/serverCode.mjs` reads `worker.js`, `texts.ts` and every file they import. What server code may use is in [What server code may use](../docs/gateway/incoming.md#what-server-code-may-use). `npm run check:content` fails and names the file and line. In a build (`npm run build`, `npx morpheme ci-build`) it warns instead, writes `worker/apps.js` without that app, and the app's page lists why. An app in the site's own code (no `store.json`) written to an older contract doesn't stop the build either; its server code is left out.
@@ -371,7 +372,7 @@ An app written to an older contract keeps its global CSS. `npm run check:app-css
 - an attribute selector on `data-mo-app`;
 - a color, type, shape, spacing, elevation or motion value of the app's own, in any `.css` file or `.astro` `<style>` block: take it from a `--mo-` token. A `var()` fallback counts, and so does a value in a custom property that one of these properties reads. Layout stays the app's own: `0`, `auto`, percentages, `fr`, aspect ratios, widths, heights and positions, as do border and outline widths, `transparent`, `currentColor`, system colors, `inherit` and `linear`. A token override follows the same rule by what the token sets, so a column count or a width token takes the app's own number;
 - a `mo-` class the CMS does not have, in the app's code or CSS (`scripts/check-app-classes.mjs`, `npm run check:app-classes`; one line with the class, the file and the line). An app's own elements take plain class names, which the build scopes to the app (`.signup`, not `.mo-signup`); only the CMS's classes keep `mo-`. The CMS's classes are the `mo-` names written in its own CSS and code (`theme/`, `src/`, `defaults/`, `lib/`);
-- a block (`blocks/<type>/`) with a script or a listener for a click or key, a button, field, form or dialog of its own, or an import of another block, also one of the CMS's; and a rule in the app's CSS on the inside of a component (`scripts/check-blocks.mjs`; `docs/develop/blocks.md`, "Build from components"). Placing a component, its size and position, and setting its tokens stay allowed. This rule holds for every app, also one written to an older contract
+- a block (`blocks/<type>/`) with a script or a listener for a click or key, a button, field, form or dialog of its own, an import of another block, also one of the CMS's, or an SVG in its code or folder (it names its icon, and the icon component draws it); and a rule in the app's CSS on the inside of a component (`scripts/check-blocks.mjs`; `docs/develop/blocks.md`, "Build from components"). Placing a component, its size and position, and setting its tokens stay allowed. This rule holds for every app, also one written to an older contract
 
 **What the developer sees.** The source keeps the plain names; the browser's tools show the renamed ones (`--mo-app-shop-gap`, `mo-app-shop-fade`) and the selectors with `:where([data-mo-app="shop"])` before them. Two apps may use the same class, custom property and keyframes names without touching each other. A `@import` in an app's CSS is not scoped: put the rules in the app's own files. A `<style>` or `<style is:global>` block in an app's `.astro` file is not scoped either (the build rewrites `.css` files only); `check:content` still refuses a rule on `:root`, `html` or `body` in it, and the report lists the block. The developer guide (0.22.1) takes this section over.
 
@@ -443,7 +444,7 @@ A theme that draws its own bar does it in `ui/AppBar.tsx`. A theme that draws it
 An app may draw a part of the editor's own screens in place of the core's. `slots` is an optional field of the app (`AppDefinition` in `src/apps.ts`, or in `editor.ts`). It does not change the contract number, and an app without `slots` works as before. A slot is a `full` editor place, like `tabs`, so for first-party apps.
 
 - `versionSwitch`: the switch at the top of a page or post that has changes waiting, which the core draws as `Live` and `Scheduled` (`src/VersionSwitch.tsx`). The first installed app that has it is drawn instead. With none, the core's is drawn.
-- The component is given `VersionSwitchProps` (`src/VersionSwitch.tsx`): `entry` (`path`, `collection`, `title`, `post`), `versions` (the page file `live` first, then each waiting version: `id`, `state` and `publishAt`), `editing` (the id being edited), `busy`, `onEdit(id)`, and the four functions `publish(id?)`, `schedule(at | null, id?)`, `unpublish()` and `discard(id?)`.
+- The component is given `VersionSwitchProps` (`src/VersionSwitch.tsx`): `entry` (`path`, `collection`, `title`, `post`), `versions` (the page file `live` first, then each waiting version: `id`, `state` and `publishAt`, a moment like `2027-01-01T08:00:00Z`), `editing` (the id being edited), `busy`, `onEdit(id)`, and the four functions `publish(id?)`, `schedule(at | null, id?)`, with the same kind of moment, `unpublish()` and `discard(id?)`.
 - The core keeps at most two versions, `live` and `waiting`. The functions take any version id (a plain slug); a file for another id is `src/drafts/<collection>/<page>/<id>.md` (`lib/versions.mjs`).
 
 ```ts

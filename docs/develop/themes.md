@@ -68,19 +68,19 @@ A theme can ship [templates](templates.md) that suit its look, like a call to ac
 
 ## Icons
 
-Every icon has its Material Symbols name, like `location_on`, in the site, the editor, and the data. The site and the editor draw each icon from the theme's own icons in `src/themes/<id>/icons/`, or else from the icon pack the site uses.
+Every icon has a name, like `location_on` from Material Symbols, in the site, the editor, and the data. The site and the editor draw each icon from the icon pack the site uses, or else from Material Symbols.
 
-A theme can draw another icon in place of any Material Symbols icon, by naming both in `theme.json`:
+A theme can draw another icon in place of any of them, from Material Symbols or its own `icons/` folder. It lists every icon it replaces in `theme.json`. In the theme `coast`:
 
 ```json
-{ "iconReplacements": { "menu": "apps", "menu_open": "close" } }
+{ "iconReplacements": { "menu": "apps", "location_on": "coast:pin" } }
 ```
 
 - **Replacements:** the content and the components keep their names, so `menu` shows the `apps` icon everywhere. The filled version follows
-- **Applied once:** `{ "menu": "apps", "apps": "menu" }` swaps the two. The new name is then drawn like any other, from the theme's icons, the pack, or Material Symbols. A file named after the old name is no longer drawn
-- **Checked:** the build fails on a name Material Symbols doesn't have
+- **Applied once:** `{ "menu": "apps", "apps": "menu" }` swaps the two. The new name is then drawn like any other, from the pack or Material Symbols
+- **Checked:** the build fails on a name that doesn't exist, and on a file in `icons/` that isn't in the list
 - **Icon sets and packs:** more sets come from the Appstore, and the site's pack decides how Material Symbols names look. See [Icons](../styles/icons.md)
-- **Your own icons:** an SVG file in `icons/` named after the Material Symbols icon it replaces, like `location_on.svg`, and `location_on-fill.svg` for its filled version
+- **Your own drawings:** `coast:pin` is the file `src/themes/coast/icons/pin.svg`, with the theme's ID as its prefix. `pin-fill.svg` beside it is the filled version, and without one the same drawing is used for both
 - **An icon no pack has:** Material Symbols draws it, so an icon a writer picks always shows
 
 ## Accessibility rating

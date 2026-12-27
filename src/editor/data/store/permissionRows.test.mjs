@@ -67,3 +67,10 @@ test('a type listed twice gets one row, so an app that may publish never says th
     '',
   );
 });
+
+test('new permissions alone never say that an app saves drafts only when it already may publish', () => {
+  const event = { contract: 'storage', type: 'Event' };
+  const added = [{ ...event, operations: ['save'] }];
+  const all = [{ ...event, operations: ['save', 'publish'] }];
+  assert.equal(permissionRows(added, apps.permissions, 'en-US', all)[0].more, '');
+});

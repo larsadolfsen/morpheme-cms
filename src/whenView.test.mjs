@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { whenParts } from './whenView.mjs';
 
 const words = { today: 'today', yesterday: 'yesterday' };
-const now = new Date(2026, 10, 13, 9, 0);
-const at = (y, m, d) => new Date(y, m, d, 23, 42);
-const parts = (date) => whenParts(date, 'en-US', words, now);
+const now = new Date(Date.UTC(2026, 10, 13, 9, 0));
+const at = (y, m, d) => new Date(Date.UTC(y, m, d, 23, 42));
+const parts = (date) => whenParts(date, 'en-US', words, 'UTC', now);
 
 test('short form today is only the time', () => {
   assert.equal(parts(at(2026, 10, 13)).short, '11:42 PM');
@@ -26,5 +26,10 @@ test('short form another year keeps the year, and no short form has a day word o
 });
 
 test('the Danish locale gives a 24 hour time today', () => {
-  assert.equal(whenParts(at(2026, 10, 13), 'da-DK', words, now).short, '23.42');
+  assert.equal(whenParts(at(2026, 10, 13), 'da-DK', words, 'UTC', now).short, '23.42');
+});
+
+test('the day and the time are in the given time zone', () => {
+  const { shown, time } = whenParts(at(2026, 10, 12), 'da-DK', words, 'Asia/Tokyo', now);
+  assert.deepEqual([shown, time], ['today', '8.42']);
 });

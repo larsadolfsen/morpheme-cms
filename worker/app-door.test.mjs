@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, test } from 'node:test';
@@ -16,10 +16,11 @@ import { gateway } from ${JSON.stringify(fileURLToPath(new URL('../gateway.js', 
 export const apps = { installed: ['probe', 'other', 'broken'] }, appTexts = {}, contact = {}, standard = {}, moved = {};
 export const oldAddresses = { ids: {}, paths: {} };
 export const appHosts = { probe: ['api.example.com'] };
-export const appIdentifiers = { probe: 'app_7c1e4a9b2d5f8036' };
+export const appIdentifiers = { probe: 'app_7c1e4a9b2d5f8036', broken: 'app_2b6d9e1f4a7c3058' };
+export const appSchedules = { probe: [{ name: 'sync', repeatFrequency: 'PT1H' }] };
 export const appSecrets = { probe: ['key'], other: ['key'] };
 export const appPermissions = {
-  probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }, { contract: 'storage', type: 'Event', operations: ['save'] }],
+  probe: [{ contract: 'storage', type: 'Message', operations: ['list'] }, { contract: 'storage', type: 'Event', operations: ['save'] }, { contract: 'media', operations: ['upload'] }],
 };
 
 const write = async () => {
@@ -44,6 +45,12 @@ const probe = {
     const path = new URL(request.url).pathname;
     if (path.endsWith('/reads')) return Response.json(await read());
     if (path.endsWith('/save')) return Response.json(await write());
+    if (path.endsWith('/upload')) return Response.json(await gateway.media.upload({ name: 'Harbor.png', bytes: new Uint8Array(await request.arrayBuffer()) }));
+    if (path.endsWith('/later')) {
+      const save = (name) => gateway.tasks.save({ name, scheduledTime: new URL(request.url).searchParams.get('at'), data: { booking: 'b4m9' } });
+      await Promise.all([save('remind'), save('crash')]);
+      return Response.json(await gateway.tasks.list());
+    }
     if (path.endsWith('/crash')) throw new Error('private detail');
     if (path.endsWith('/nothing')) return;
     if (path.endsWith('/slow')) return new Promise(() => {});
@@ -61,9 +68,13 @@ const probe = {
   async scheduled(context) {
     globalThis.scheduledGot = [Object.keys(context), await context.mayEdit()];
   },
+  async task(task, context) {
+    if (task.name === 'crash') throw new Error('private detail');
+    globalThis.tasksGot.push([task, Object.keys(context), (await gateway.tasks.list()).ok]);
+  },
 };
 
-export const appWorkers = { probe, other: { fetch: async (request) => Response.json(request.url.endsWith('/save') ? await write() : await read()) }, broken: { scheduled: () => { throw new Error('crash'); } } };
+export const appWorkers = { probe, other: { fetch: async (request) => Response.json(request.url.endsWith('/upload') ? await gateway.media.upload({ name: 'a.png', bytes: new Uint8Array(1) }) : request.url.endsWith('/save') ? await write() : await read()) }, broken: { scheduled: () => { throw new Error('crash'); } } };
 `;
 
 const HELPERS = ['mayEdit', 'waitUntil', 'mcp', 'notify'];
@@ -103,7 +114,7 @@ async function built(storage) {
 }
 
 before(async () => {
-  worker = await built("{ content: 'd1' }");
+  worker = await built("{ content: 'd1', media: 'r2' }");
   fallingBack = await built("{ content: 'd1', fallback: 'github' }");
   github = await built("{ content: 'github' }");
 });
@@ -164,6 +175,30 @@ test('an app saves as itself, and nothing on an installation whose repository it
   assert.deepEqual([revisions.length, revisions[0].savedBy], [1, 'app:app_7c1e4a9b2d5f8036']);
 });
 
+test('an app with the media permission uploads as itself, and only to a site with a database and a file storage', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const kept = [];
+  const env = { CONTENT: d1(), MEDIA: { put: async (path) => kept.push(path), delete: async () => {} } };
+  const storage = openStorage(d1Connection(env.CONTENT));
+  await storage.setup();
+  const body = readFileSync(new URL('../demo/public/apple-touch-icon.png', import.meta.url));
+  const upload = async (app, site, bindings) =>
+    (await site.fetch(new Request(`https://site.test/api/${app}/upload`, { method: 'POST', body }), bindings, context())).json();
+  assert.equal((await upload('other', worker, env)).error.code, 'denied');
+  assert.equal((await upload('probe', worker, { CONTENT: env.CONTENT })).error.code, 'failed');
+  assert.equal((await upload('probe', github, env)).error.code, 'failed');
+  assert.deepEqual(kept, []);
+  const errors = t.mock.method(console, 'error', () => {});
+  const down = { ...env, MEDIA: { put: async () => Promise.reject(new Error('bucket morpheme-media')), delete: async () => {} } };
+  const failed = await upload('probe', worker, down);
+  assert.deepEqual([failed.error.code, /bucket/.test(failed.error.message)], ['failed', false]);
+  assert.match(errors.mock.calls[0].arguments[0], /"app":"probe".*bucket/);
+  const { value } = await upload('probe', worker, env);
+  assert.deepEqual([`/media/${kept}`, value.creativeWorkStatus], [value.contentUrl, 'Draft']);
+  const [revision] = await storage.history({ kind: 'account' }, value['@id']);
+  assert.equal(revision.savedBy, 'app:app_7c1e4a9b2d5f8036');
+});
+
 test('on a site without a database, an app’s save is one commit to the repository, and needs its token', async (t) => {
   t.mock.method(console, 'log', () => {});
   const commits = [];
@@ -202,11 +237,79 @@ test('an app that crashes, answers nothing or is too slow gives an error that sa
   assert.equal((await slow).status, 500);
 });
 
-test('the scheduled run gives an app only the helpers, and one that crashes stops nothing', async (t) => {
+test('what fails for an app is kept without its error, and a call that works or a conflict writes nothing', async (t) => {
+  for (const method of ['log', 'error']) t.mock.method(console, method, () => {});
+  let status = 200;
+  t.mock.method(globalThis, 'fetch', async () => new Response('private detail', { status }));
+  const env = { CONTENT: d1() };
+  await openStorage(d1Connection(env.CONTENT)).setup();
+  const failures = async () => {
+    const rows = await d1Connection(env.CONTENT).run('SELECT * FROM failures');
+    assert.doesNotMatch(JSON.stringify(rows), /private detail|late crash/);
+    return rows.map(({ app, contract, operation, host, result }) => [app, contract, operation, host, result].join(' ')).sort();
+  };
+  const run = async (site, path) => {
+    const ctx = context();
+    await (await site.fetch(new Request(`https://site.test/api/probe${path}`), env, ctx)).text();
+    for (const work of ctx.waiting) await work;
+  };
+  const APP = 'app_7c1e4a9b2d5f8036';
+  await run(worker, '/reads');
+  assert.deepEqual(await failures(), []);
+  await run(worker, '/save');
+  await run(worker, '/save');
+  assert.deepEqual(await failures(), [`${APP} storage save  denied`]);
+  status = 500;
+  await run(worker, '/');
+  await run(worker, '/crash');
+  await run(github, '/crash');
+  assert.deepEqual(await failures(), [
+    `${APP} api fetch api.example.com failed`,
+    `${APP} app fetch  failed`,
+    `${APP} app waitUntil  failed`,
+    `${APP} storage save  denied`,
+  ]);
+});
+
+test('the scheduled run gives an app only the helpers, keeps one that crashes, and deletes failures after 30 days', async (t) => {
   const errors = t.mock.method(console, 'error', () => {});
+  const env = { CONTENT: d1() };
+  const connection = d1Connection(env.CONTENT);
+  await openStorage(connection).setup();
+  await connection.run("INSERT INTO failures VALUES ('app_old', 'api', 'fetch', '', 'failed', '2020-01-01T00:00:00.000Z')");
   const ctx = context();
-  await worker.scheduled({ cron: '7 * * * *' }, {}, ctx);
-  await Promise.all(ctx.waiting);
+  await worker.scheduled({ cron: '7 * * * *' }, env, ctx);
+  for (const work of ctx.waiting) await work;
+  assert.deepEqual(
+    (await connection.run('SELECT app, operation FROM failures')).map(({ app, operation }) => [app, operation]),
+    [['app_2b6d9e1f4a7c3058', 'scheduled']],
+  );
   assert.deepEqual(globalThis.scheduledGot, [HELPERS, false]);
   assert.ok(errors.mock.calls.some((call) => /"app":"broken","operation":"scheduled"/.test(call.arguments[0])));
+});
+
+test('the run each minute starts the tasks an app saved or has on a schedule, as that app, and a task that crashes is kept', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 500 }));
+  const env = { CONTENT: d1() };
+  await openStorage(d1Connection(env.CONTENT)).setup();
+  globalThis.tasksGot = [];
+  const scheduledTime = new Date(Date.now() - 1000).toISOString();
+  const later = (site) => site.fetch(new Request(`https://site.test/api/probe/later?at=${scheduledTime}`), env, context());
+  const saved = await (await later(worker)).json();
+  assert.deepEqual(saved.value.map(({ name }) => name).sort(), ['crash', 'remind']);
+  const ctx = context();
+  await worker.scheduled({ cron: '* * * * *' }, env, ctx);
+  await Promise.all(ctx.waiting);
+  const [remind, sync] = globalThis.tasksGot.sort(([a], [b]) => a.name.localeCompare(b.name));
+  assert.deepEqual(remind, [{ name: 'remind', scheduledTime, data: { booking: 'b4m9' } }, HELPERS, true]);
+  assert.deepEqual([sync[0].name, sync[0].data], ['sync', null]);
+  assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT owner, name FROM tasks ORDER BY owner'), [
+    { owner: 'app_7c1e4a9b2d5f8036', name: 'crash' },
+    { owner: 'app_7c1e4a9b2d5f8036/schedule', name: 'sync' },
+  ]);
+  const kept = await d1Connection(env.CONTENT).run("SELECT contract, operation, result FROM failures WHERE contract = 'app'");
+  assert.deepEqual(kept, [{ contract: 'app', operation: 'task', result: 'failed' }]);
+  assert.equal((await (await later(github)).json()).error.code, 'failed');
 });

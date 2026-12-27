@@ -21,6 +21,7 @@ import type { Env } from './editor/shell/App';
 import { when } from './when';
 import { kindAndName, nameOf, savedText } from './editor/data/save/deploy';
 import { config, siteName } from '@site/editor';
+import { isUploadPath } from '../lib/storage/pagePaths.mjs';
 import { locale, siteT, t } from './i18n';
 import { ListItem } from '@theme/ui/List';
 
@@ -49,7 +50,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
   const [restoring, setRestoring] = useState(false);
   const [restoringMany, setRestoringMany] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [shown, setShown] = useState<{ file: DeletedFile; src: string; bytes: Uint8Array } | null>(null);
+  const [shown, setShown] = useState<{ file: DeletedFile; src: string; bytes?: Uint8Array } | null>(null);
 
   useEffect(() => {
     if (!folder) return;
@@ -75,9 +76,12 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     if (!images) return restore(file);
     setBusy(true);
     try {
-      const bytes = await env.bytes(file.oid);
-      const type = typeOf(file.path);
-      setShown({ file, bytes, src: URL.createObjectURL(new Blob([bytes as BlobPart], type ? { type } : undefined)) });
+      if (isUploadPath(file.path)) setShown({ file, src: publicPath(file.path) });
+      else {
+        const bytes = await env.bytes(file.oid);
+        const type = typeOf(file.path);
+        setShown({ file, bytes, src: URL.createObjectURL(new Blob([bytes as BlobPart], type ? { type } : undefined)) });
+      }
       dialog.current?.showModal();
     } catch (e) {
       env.notify({ text: t.history.notRestored((e as Error).message), error: true });
@@ -95,7 +99,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
 
   async function prepare(file: DeletedFile, ctx: Context, bytes?: Uint8Array, extra = 0): Promise<Prepared> {
     let content: string | Uint8Array = file.text;
-    if (images) content = bytes ?? (await env.bytes(file.oid));
+    if (images) content = isUploadPath(file.path) ? '' : (bytes ?? (await env.bytes(file.oid)));
     else if (collection!.kind === 'markdown') {
       const address = `/${slugOf(file.path, collection!.folder)}/`;
       const taken = env.taken(address, ctx.redirects!);

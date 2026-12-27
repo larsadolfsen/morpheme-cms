@@ -1,3 +1,4 @@
+import { pageOf } from '../../../../lib/versions.mjs';
 import { deleteRecord } from '../../../fileRecords.mjs';
 
 /**
@@ -26,4 +27,25 @@ export function mediaDeletion(srcs, { fileOf, isUsed, records }) {
     }
   }
   return { deleted, kept, changes };
+}
+
+/**
+ * The files that have a name, each once with all its text: a page's waiting version belongs to the page.
+ *
+ * @template {{ path: string, text: string }} F
+ * @param {F[]} files
+ * @param {(file: F) => string | null} nameOf
+ * @returns {{ path: string, name: string, text: string }[]}
+ */
+export function namedPages(files, nameOf) {
+  const paths = files.map((file) => file.path);
+  const pages = new Map();
+  for (const file of files.filter(({ text }) => text)) {
+    const path = pageOf(file.path, paths)?.path ?? file.path;
+    const name = nameOf({ ...file, path });
+    const page = pages.get(path);
+    if (page) page.text += `\n${file.text}`;
+    else if (name !== null) pages.set(path, { path, name, text: file.text });
+  }
+  return [...pages.values()];
 }

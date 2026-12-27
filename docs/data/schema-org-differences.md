@@ -117,6 +117,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
+| `removedKeywords` | On a file's record: the tags of its pages that a person took off it, so they don't come back | schema.org's `keywords` holds the tags it has, not the ones taken off |
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
 
 ### Fields on the site

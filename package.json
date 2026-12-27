@@ -43,6 +43,7 @@
     "!scripts/check-blocks.test.mjs",
     "!scripts/blocks.known.json",
     "!scripts/blocks.docs.json",
+    "!scripts/screens.known.json",
     "!scripts/gen-inventory.mjs",
     "!scripts/check-type-scale.mjs",
     "!scripts/check-type-scale.test.mjs",

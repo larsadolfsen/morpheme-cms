@@ -95,7 +95,6 @@
     "theme/styles/lists.css: :is(.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-is-segmented)) a.mo-list__item-container:focus-visible"
   ],
   "direction": [
-    "src/editor/blocks/fields/MediaAlt.tsx: imports ../preview/FileView",
     "src/editor/components/ButtonMenu.tsx: imports ../../standard/buttons/fields",
     "src/standard/cards/index.tsx: imports ../buttons/fields",
     "src/standard/cards/load.ts: imports ../buttons/load",

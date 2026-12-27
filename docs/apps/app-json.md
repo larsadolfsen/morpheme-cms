@@ -50,8 +50,56 @@ An app with any of these reaches outside the site, so it's a [connector](permiss
 | Field | Value |
 | :--- | :--- |
 | `hosts` | Every host its server code may call through [`gateway.api.fetch`](../gateway/api.md#the-api-contract). A call to any other host returns `denied` |
-| `csp` | The hosts a visitor's browser needs, listed per Content Security Policy directive |
+| `csp` | The hosts a visitor's browser needs, listed by what each is for. See [Hosts for the browser](#hosts-for-the-browser) |
+| `mcp` | The service's MCP server, how the site owner connects to it, and the tools the app may call. See [An MCP server](#an-mcp-server) |
 | `receives` | The calls it takes from outside, and how each sender proves who it is. See [Calls in](../gateway/incoming.md#calls-in) |
+
+#### Hosts for the browser
+
+A page's Content Security Policy is the list of hosts the browser may use on that page, and it stops everything from any other host. Your app adds to that list with `csp`, which has six names:
+
+| Name | What the browser may do with the host |
+| :--- | :--- |
+| `script` | Run its scripts |
+| `style` | Use its style sheets |
+| `img` | Show its images |
+| `connect` | Send data to it and get data from it |
+| `frame` | Show its pages in a frame on your page |
+| `form` | Send a form to it |
+
+List only the names your app needs. For example, an app that shows a Calendly booking calendar needs three:
+
+```json
+{
+  "csp": {
+    "script": ["https://assets.calendly.com"],
+    "style": ["https://assets.calendly.com"],
+    "frame": ["https://calendly.com"]
+  }
+}
+```
+
+#### An MCP server
+
+An MCP server is how a service lets other software use it, through a list of named tools. When a service has one, your app can call its tools with [`mcp.call`](../gateway/incoming.md#what-the-code-gets). `mcp` has three parts, and all are required:
+
+| Part | Value |
+| :--- | :--- |
+| `server` | The server's address, which starts with `https://` |
+| `auth` | How the site owner connects, on the app's page in the editor. `oauth`: they sign in at the service. `token`: they paste a token from the service, and `settings` needs a field named `token` with `secret: true`. `none`: the server needs no sign-in |
+| `tools` | The names of the tools the app may call, at least one. A call to any other tool is refused |
+
+For example, a Calendly app that gets a list of the site owner's event types:
+
+```json
+{
+  "mcp": {
+    "server": "https://mcp.calendly.com",
+    "auth": "oauth",
+    "tools": ["event_types-list_event_types"]
+  }
+}
+```
 
 ### Fields for providers
 
@@ -59,8 +107,6 @@ Each of these fields connects the site to a service, for an app with the job in 
 
 | Field | For the job | Value |
 | :--- | :--- | :--- |
-| `storageProvider` | `storage-provider` | The database it connects: its dialect, hosts, authentication, and requests. See [A storage provider](../gateway/storage-providers.md#a-storage-provider) |
-| `mediaProvider` | `media-provider` | Where the site's files live: its hosts, authentication, and requests. See [Media providers](../gateway/media.md#media-providers) |
 | `emailSender` | `email-sender` | How the site sends email: its hosts, authentication, and one request. See [An email sender](../gateway/email.md#an-email-sender) |
 | `backupDestination` | `backup-destination` | Where backups go: its protocol, hosts, authentication, and requests. See [A backup destination](../gateway/backup.md#a-backup-destination) |
 

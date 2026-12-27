@@ -40,7 +40,7 @@ export function svgFileProblems(base = root) {
       const file = `${dir}${entry.name}`;
       if (entry.isDirectory()) {
         if (!checkedElsewhere(file) && entry.name !== 'node_modules') walk(`${file}/`);
-      } else if (entry.name.endsWith('.svg')) {
+      } else if (/\.svg$/i.test(entry.name)) {
         const clean = cleanSvg(readFileSync(new URL(file, base), 'utf8'), { style: true });
         if (!clean) problems.push(`${file}: an SVG file is one well-formed <svg> and nothing else.`);
         else if (clean.removed.length)

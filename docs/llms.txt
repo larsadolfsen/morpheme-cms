@@ -13,14 +13,14 @@
 - [API contract](gateway/api.md): Your app calls any service that has no contract of its own through the gateway, which adds your key and checks the host
 - [Calls, events, and tasks](gateway/incoming.md): Your app answers calls from outside, reacts to what happens on the site, and does work on a schedule
 - [Storage contract](gateway/storage.md): The site reads and saves all its content through one contract, whatever database it uses
-- [Storage providers](gateway/storage-providers.md): A storage provider is the database or service that keeps a site's content, and you can add your own
+- [Storage providers](gateway/storage-providers.md): A storage provider is the database or service that keeps a site's content, and you choose it when you install the site
 - [Media contract](gateway/media.md): The site uploads, lists, and deletes files through one contract, wherever the files are kept
 - [Auth contract](gateway/auth.md): People sign in through a provider you choose, and Morpheme never keeps a password
 - [Backup contract](gateway/backup.md): The site makes and restores backups through one contract, whichever host or service keeps them
 - [Deploy contract](gateway/deploy.md): New code and new content reach visitors through one contract, on any host
 - [Email contract](gateway/email.md): The site and your app send email through the service the site has chosen
 - [Write a provider](gateway/providers.md): A provider connects one of the gateway's contracts to a service, so a site can use it with no change to the CMS
-- [Data](data/overview.md): The CMS gets and saves all content and media in one place, the gateway's storage and media contracts, whatever system the site runs on, and any app can connect it to a new database
+- [Data](data/overview.md): The CMS gets and saves all content and media in one place, the gateway's storage and media contracts, whatever system the site runs on
 - [Documents and IDs](data/documents-and-ids.md): Each page, post, block, and setting is one document with an ID that never changes
 - [Page text and blocks](data/page-text-and-blocks.md): A page is Markdown text, and each block has its own line in it
 - [Entries and item types](data/entries-and-item-types.md): Most blocks are a list of entries, and each entry's `item` has a schema.org type
@@ -147,7 +147,7 @@
 
 ## Apps
 
-- [Apps](apps/overview.md): An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS, and an app can declare an email sender, a media provider, a database or a backup destination, which the gateway connects to the outside
+- [Apps](apps/overview.md): An app is a folder of code and data that adds blocks, components, settings, pages and editor parts to a Morpheme site without changing the CMS
 - [Install an app](apps/install.md): You install an app from the Appstore or write it in your site's code, and you can remove it and bring it back
 - [app.json](apps/app-json.md): Every app has an `app.json` that says what it is, what it needs, and what it may do
 - [Permissions and roles](apps/permissions.md): Your app lists what it uses of the site, and the gateway refuses everything else

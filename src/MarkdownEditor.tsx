@@ -82,12 +82,11 @@ import { preview } from './editor/data/blocks/registry';
 import { leaveTo } from './FormFrame';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { snackbar } from '../lib/snackbar';
 import { announce } from '../lib/announce';
 import { actions, changeToActions } from './editor/data/settings/actions';
 import { editorCtx } from './editor/shell/editorCtx';
 import { textActions, type TextApi, type TextLabels } from './textActions';
-import { SiteSnackbar } from './themeUi';
+import { siteSnackbar } from './siteSnackbar';
 import { changeTo, targets } from '../lib/changeTo.mjs';
 import { t } from './i18n';
 import { inTransition, motionReduced, motionTiming } from '../lib/motion';
@@ -101,28 +100,17 @@ import { groupMove, hideChoice, removeChoice } from './editor/page-editor/blockA
 import { ask } from './ask';
 import { canPress, edgeScroll, movedAway } from '@theme/behaviors/long-press/longPressRules.mjs';
 import { canLabel, toggleLabel } from './eyebrowState.mjs';
-import {
-  AaIcon,
-  AddBlockIcon,
-  BodyA1Icon,
-  BodyA2Icon,
-  BodyA3Icon,
-  CloseIcon,
-  MoreVertIcon,
-  PreviewIcon,
-  ViewOnSiteIcon,
-  materialIcon,
-  type IconComponent,
-} from './icon';
+import { AaIcon, CloseIcon, MoreVertIcon, PreviewIcon, SvgFile, ViewOnSiteIcon, materialIcon, type IconComponent } from './icon';
 import { editElsewhereIcon, settingsHereIcon } from './editor/data/settings/meaningIcons';
-import eyeIcon from '@material-symbols/svg-400/outlined/visibility.svg?raw';
-import eyeSlashIcon from '@material-symbols/svg-400/outlined/visibility_off.svg?raw';
-import arrowUpIcon from '@material-symbols/svg-400/outlined/arrow_upward.svg?raw';
-import arrowDownIcon from '@material-symbols/svg-400/outlined/arrow_downward.svg?raw';
-import trashIcon from '@material-symbols/svg-400/outlined/delete.svg?raw';
-import { TextLargeIcon, TextMediumIcon, TextSmallIcon } from './editor/components/TextSizeIcons';
+import eyeIcon from 'virtual:icon/visibility';
+import eyeSlashIcon from 'virtual:icon/visibility_off';
+import arrowUpIcon from 'virtual:icon/arrow_upward';
+import arrowDownIcon from 'virtual:icon/arrow_downward';
+import trashIcon from 'virtual:icon/delete';
+import { AddBlockIcon, BodyA1Icon, BodyA2Icon, BodyA3Icon, TextLargeIcon, TextMediumIcon, TextSmallIcon } from './editor/icons';
 import '@milkdown/kit/prose/view/style/prosemirror.css';
 import { safeImageSrc } from '../lib/safe-url.mjs';
+import { svgHtml } from '../lib/svg.mjs';
 
 export type MarkdownHandle = {
   markdown: () => string | null;
@@ -1444,9 +1432,10 @@ const rawIcons = new Map<string, IconComponent>();
 function rawIcon(svg: string): IconComponent {
   let icon = rawIcons.get(svg);
   if (!icon) {
-    const html = svg.replace('<svg', '<svg width="20" height="20" fill="currentColor" aria-hidden="true"');
     icon = (() => (
-      <span aria-hidden="true" className="mo-editor-inline-icon" dangerouslySetInnerHTML={{ __html: html }} />
+      <span className="mo-editor-inline-icon">
+        <SvgFile file={svg} />
+      </span>
     )) as unknown as IconComponent;
     rawIcons.set(svg, icon);
   }
@@ -1622,16 +1611,11 @@ function setChangeToActions(owner: object, list: ReturnType<typeof changeToActio
 }
 
 function undoSnackbar(text: string, undo: () => void) {
-  const host = document.createElement('div');
-  const root = createRoot(host);
-  flushSync(() => root.render(<SiteSnackbar text={text} action={{ label: t.text.undo }} />));
-  const el = host.firstElementChild!.cloneNode(true) as HTMLElement;
-  root.unmount();
+  const el = siteSnackbar({ text, action: { label: t.text.undo } });
   el.querySelector('.mo-snackbar__action')?.addEventListener('click', () => {
     undo();
     el.remove();
   });
-  snackbar({ text, element: el });
 }
 
 const fresh = new WeakMap<object, number>();
@@ -1671,7 +1655,7 @@ function blockCard(
     if (!hidden) return;
     const badge = frame.insertBefore(document.createElement('span'), frame.firstChild);
     badge.className = 'mo-site-block-hidden-badge';
-    badge.innerHTML = eyeSlashIcon.replace('<svg', '<svg width="18" height="18" fill="currentColor" aria-hidden="true"');
+    badge.innerHTML = svgHtml(eyeSlashIcon, 18);
   };
   paintHidden();
   const shown = frame.appendChild(document.createElement('div'));
