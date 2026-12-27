@@ -521,7 +521,7 @@ function Form({
     : addressOf(String(values.path ?? ''), post ? 'post' : 'page') || (isNew ? `/${slugify(String(values.title ?? ''))}/` : url);
 
   const tagged = collection.fields.some((f) => f.name === 'categories' && f.type === 'relation' && f.to === 'categories');
-  const images = useUploads(notify);
+  const images = useUploads(env);
   const [pickImage, picker, askImages] = useMediaPicker(env.media, images, env.files);
   pickMany.current = askImages;
 

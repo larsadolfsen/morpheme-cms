@@ -1,0 +1,6 @@
+{
+  "id": "editor-uploads",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Images and files you upload in the editor go to the site’s file storage right away, and images get smaller sizes for phones"
+}

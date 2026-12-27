@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { slugify } from './schema';
 import { sourceColorsOf } from '../lib/dynamic-colors';
 import { config } from '@site/config';
-import type { Status } from './FormFrame';
+import type { Env } from './editor/shell/App';
+import { type RepoFile, takesUploads, upload } from './editor/data/save/github';
+import { FILE_MAX_BYTES, IMAGE_WIDTHS } from '../lib/mediaFile.mjs';
 import type { FileCredit } from './fileTags.mjs';
 import { t } from './i18n';
 import { settings } from '../site/settings';
@@ -61,20 +63,35 @@ export async function colorsInImage(file: Blob): Promise<string[]> {
   return sourceColorsOf(context.getImageData(0, 0, canvas.width, canvas.height).data);
 }
 
-export async function prepareImage(file: File): Promise<Upload> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
+const openImage = (file: File) =>
+  createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
     throw new Error(t.app.imageNotOpened);
   });
-  const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+
+async function encode(bitmap: ImageBitmap, width: number, height: number, type: string): Promise<Blob | null> {
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const encode = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
-  let blob = await encode('image/webp');
-  if (blob?.type !== 'image/webp') blob = await encode('image/jpeg');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d')!;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(bitmap, 0, 0, width, height);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
+  return blob?.type === type ? blob : null;
+}
+
+async function encodeImage(bitmap: ImageBitmap): Promise<{ blob: Blob; width: number; height: number }> {
+  const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const blob = (await encode(bitmap, width, height, 'image/webp')) ?? (await encode(bitmap, width, height, 'image/jpeg'));
   if (!blob) throw new Error(t.app.imageNotReady);
+  return { blob, width, height };
+}
+
+export async function prepareImage(file: File): Promise<Upload> {
+  const bitmap = await openImage(file);
+  const { blob } = await encodeImage(bitmap);
+  bitmap.close();
 
   const now = new Date();
   const folder = `${config.folders.media}/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -90,10 +107,12 @@ export async function prepareImage(file: File): Promise<Upload> {
   return upload;
 }
 
-export const FILE_MAX_MB = 10;
+const stopTooBig = (file: File) => {
+  if (file.size > FILE_MAX_BYTES) throw new Error(t.media.tooBig(FILE_MAX_BYTES / 1024 / 1024));
+};
 
 export async function prepareFile(file: File, taken: string[]): Promise<Upload> {
-  if (file.size > FILE_MAX_MB * 1024 * 1024) throw new Error(t.media.tooBig(FILE_MAX_MB));
+  stopTooBig(file);
   const folder = settings.filesFolder;
   const stem = slugify(file.name.replace(/\.[^.]*$/, '')) || 'file';
   const ending = pickedEnding(file);
@@ -106,22 +125,56 @@ export async function prepareFile(file: File, taken: string[]): Promise<Upload> 
 
 export const publicPath = (path: string) => path.replace(/^public/, '');
 
-export function useUploads(notify: (status: Status) => void) {
+async function send(name: string, file: Blob, sizes?: Blob[]): Promise<RepoFile[]> {
+  const files = await upload(name, file, sizes);
+  fresh.set(publicPath(files[0].path), URL.createObjectURL(file));
+  return files;
+}
+
+export async function uploadImage(file: File): Promise<RepoFile[]> {
+  const bitmap = await openImage(file);
+  const { blob, width, height } = await encodeImage(bitmap);
+  const sizes = [];
+  if (blob.type === 'image/webp')
+    for (const w of IMAGE_WIDTHS.filter((each) => each < width))
+      sizes.push(await encode(bitmap, w, Math.max(1, Math.round((w * height) / width)), 'image/webp'));
+  bitmap.close();
+  return send(
+    file.name,
+    blob,
+    sizes.filter((size) => size !== null),
+  );
+}
+
+export async function uploadFile(file: File): Promise<RepoFile[]> {
+  stopTooBig(file);
+  return send(file.name, file);
+}
+
+export function useUploads({ notify, onUploaded }: Pick<Env, 'notify' | 'onUploaded'>) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [uploading, setUploading] = useState(false);
 
-  async function upload(): Promise<Upload | null> {
+  async function uploadPicked(): Promise<{ path: string } | null> {
     const file = await pickImage();
     if (!file) return null;
+    const sends = takesUploads();
     notify({ text: t.app.preparingImage });
     setUploading(true);
     try {
+      if (sends) {
+        const files = await uploadImage(file);
+        onUploaded(files);
+        notify(null);
+        return files[0];
+      }
       const prepared = await prepareImage(file);
       setUploads((u) => [...u, prepared]);
       notify(null);
       return prepared;
     } catch (e) {
-      notify({ text: (e as Error).message, error: true });
+      const { message } = e as Error;
+      notify({ text: sends ? t.media.notUploaded(message) : message, error: true });
       return null;
     } finally {
       setUploading(false);
@@ -143,7 +196,7 @@ export function useUploads(notify: (status: Status) => void) {
   const usedIn = (text: string) => uploads.filter((u) => !u.saved && text.includes(publicPath(u.path)));
   const markSaved = (images: Upload[]) => setUploads((all) => all.map((u) => (images.includes(u) ? { ...u, saved: true } : u)));
 
-  return { upload, addFile, uploading, added, usedIn, markSaved };
+  return { upload: uploadPicked, addFile, uploading, added, usedIn, markSaved };
 }
 
 export type Uploads = ReturnType<typeof useUploads>;

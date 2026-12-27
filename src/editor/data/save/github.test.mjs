@@ -5,11 +5,13 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import sharp from 'sharp';
 import { workerModules } from '../../../../scripts/worker-modules.mjs';
 import { gatewaySchedule } from '../../../../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../../../../lib/gateway/storage.mjs';
 import { sqliteConnection } from '../../../../lib/storage/connection.mjs';
 import { openStorage } from '../../../../lib/storage/storage.mjs';
+import { mediaBucket } from '../../../../lib/storage/mediaBucket.mjs';
 import { importDocuments } from '../../../../lib/storage/transfer.mjs';
 
 const OID = (n) => String(n).repeat(40).slice(0, 40);
@@ -20,6 +22,8 @@ describe('the editor saves pages of the database through /api/content and everyt
   let gateway;
   const gitCommits = [];
   let gitFails = false;
+  const kept = new Map();
+  let files = null;
   const realFetch = globalThis.fetch;
 
   before(async () => {
@@ -61,7 +65,7 @@ describe('the editor saves pages of the database through /api/content and everyt
     globalThis.fetch = async (url, init = {}) => {
       const asked = new URL(url, 'https://site.test');
       if (asked.pathname.startsWith('/api/content/'))
-        return handleContent(new Request(asked, init), {}, {}, { mayEdit: async () => ({ push: true }), gateway, uses: storage });
+        return handleContent(new Request(asked, init), {}, {}, { mayEdit: async () => ({ push: true }), gateway, files, uses: storage });
       const route = asked.pathname.slice('/api/github/'.length);
       const body = init.body ? JSON.parse(init.body) : {};
       const json = (value) => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
@@ -186,6 +190,29 @@ describe('the editor saves pages of the database through /api/content and everyt
     const own = { path: 'src/data/files/abcd1234.json', content: '{"src":"/images/a.png"}', oid: null };
     await github.commit('Tags', [own]);
     assert.deepEqual([gitCommits.length, gitCommits.at(-1).changes[0].path], [before + 1, own.path]);
+  });
+
+  test('a new image goes to the file storage of a site that has one and not to git, and an upload that fails says why', async () => {
+    const before = gitCommits.length;
+    await github.head();
+    assert.equal(github.takesUploads(), false);
+    files = mediaBucket({
+      put: async (key, bytes) => kept.set(key, bytes) && { key },
+      delete: async (key) => void kept.delete(key),
+    });
+    await github.head();
+    assert.equal(github.takesUploads(), true);
+    const image = (width, height) =>
+      sharp({ create: { width, height, channels: 3, background: '#246' } })
+        .webp()
+        .toBuffer();
+    const [file, record] = await github.upload('Pier.jpg', new Blob([await image(600, 400)]), [new Blob([await image(480, 320)])]);
+    assert.match(file.path, /^public\/media\/\d{4}\/\d\d\/pier-.+\.webp$/);
+    assert.equal(JSON.parse(record.text).src, file.path.replace('public', ''));
+    assert.equal(kept.size, 2);
+    assert.deepEqual(await github.loadFiles([file.path, record.path]), [file, record]);
+    await assert.rejects(github.upload('notes.txt', new Blob(['text'])), /this type/);
+    assert.equal(gitCommits.length, before);
   });
 
   test('a page that is a file, and a new page the database cannot hold, are committed to git', async () => {

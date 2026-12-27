@@ -98,7 +98,7 @@ function Form({
   const fixed = collection.kind === 'files' && !!collection.pages;
   const [savedAt, setSavedAt] = useSavedAt(env, fixed ? base.path : '');
 
-  const images = useUploads(notify);
+  const images = useUploads(env);
   const [pickImage, picker] = useMediaPicker(env.media, images, env.files);
   const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
   const context: FieldContext = {
