@@ -91,7 +91,7 @@ export const apps = {
   unknownScreenshot: (shows: string) =>
     `The image "${shows}" shows nothing the app has: block:<type>, kind:<list>:<variant>, list:<id>, settings or page.`,
   noScreenshot: (file: string) => `${file} doesn’t exist. Take the images with npx morpheme app-screenshots.`,
-  unlistedScreenshot: 'The image isn’t under screenshots in the app’s index.ts.',
+  unlistedScreenshot: 'The image isn’t under screenshot in the app’s app.json.',
   widgetNoComponent: (key: string) => `The widget "${key}" has no component.`,
   install: 'Install',
   uninstall: 'Uninstall',

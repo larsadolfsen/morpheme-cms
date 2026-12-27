@@ -45,13 +45,13 @@ The smallest `app.json` has only the required fields:
 
 ### Fields that describe the app
 
-These say more about the app in the editor's app list and on the app's page:
+These say more about the app in the editor:
 
 | Field | Value |
 | :--- | :--- |
 | `applicationCategory` | What kind of app it is, which the app list filters by. One of `analytics`, `appearance`, `booking`, `email`, `forms`, `languages`, `payments`, `privacy`, `security`, `seo`, `shop`, and `social` |
 | `keywords` | More words a search finds the app by, like `["calendar", "tickets"]` |
-| `releaseNotes` | What's new in each version, by version number, like `{ "1.1.0": "Shows past events too." }` |
+| `releaseNotes` | What's new in each version, by version number, like `{ "1.1.0": "Shows past events too." }`. Shown for an app from the Appstore |
 | `screenshot` | Pictures of the app. See [Screenshots](#screenshots) |
 | `thirdParty` | The code, fonts, and images from others that the app contains, like `[{ "name": "Example Calendar", "license": "MIT", "url": "https://example.com" }]` |
 
