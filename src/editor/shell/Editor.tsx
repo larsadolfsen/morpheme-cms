@@ -384,6 +384,7 @@ export function Editor() {
     notFound: { list: loadNotFound, forget: forgetNotFound },
     appApi: (app, path = '', init) => fetch(`/api/${app}/${path}`, { cache: 'no-store', ...init }),
     taken: (address, redirects) => taken(address, relations, redirects),
+    onUploaded: (uploaded) => replace(uploaded),
     onSaved(file, more) {
       replace([file, ...(more?.files ?? [])], more?.removed);
       rememberEdit(file.path, more?.removed);

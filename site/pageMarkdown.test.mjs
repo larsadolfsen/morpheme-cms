@@ -29,7 +29,7 @@ process.chdir(site);
 const { createMarkdownProcessor } = await import('@astrojs/markdown-remark');
 const { pageHtml } = await import('./pageMarkdown.mjs');
 const { rehypePlugins, remarkPlugins } = await import('./markdownPlugins.mjs');
-const { responsive } = await import('./images.mjs');
+const { responsive, shareImage } = await import('./images.mjs');
 const { gatewayStorage } = await import('../lib/gateway/storage.mjs');
 const { inRequest, tagsRead } = await import('../lib/requestOnce.mjs');
 const { sqliteConnection } = await import('../lib/storage/connection.mjs');
@@ -160,5 +160,6 @@ test('a page kept as a file shows an uploaded image with the sizes and the alt t
     const posts = [{ data: { image: src }, body: 'Hello' }];
     await entriesWithRows(gateway, posts, { type: 'BlogPosting', addressOf: () => '/first/' });
     assert.equal(responsive(src).width, 1000, 'a list of posts shows it before a post is opened');
+    assert.deepEqual(shareImage(src), { src, width: 1000, height: 500, type: 'image/jpeg' });
   });
 });

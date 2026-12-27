@@ -1,5 +1,6 @@
 import { cropStyle, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
 import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
+import { encodingFormatOf } from '@morphemecms/cms/lib/mediaFile.mjs';
 import { imagesRead } from '@morphemecms/cms/lib/requestOnce.mjs';
 import { recordsIn } from '@morphemecms/cms/src/fileRecords.mjs';
 import { libraryAltOf, resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
@@ -146,5 +147,7 @@ export function firstPicture(body = '') {
 export function shareImage(address) {
   const { src } = splitPicture(address);
   const share = load()[src]?.share;
-  return share ? { src: share, width: 1200, height: 630, type: 'image/jpeg' } : { src };
+  if (share) return { src: share, width: 1200, height: 630, type: 'image/jpeg' };
+  const { width, height } = imagesRead().get(src) ?? {};
+  return width ? { src, width, height, type: encodingFormatOf(src.split('.').pop()) } : { src };
 }

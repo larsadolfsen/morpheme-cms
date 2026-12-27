@@ -44,6 +44,7 @@ export type Env = {
   notFound: { list: () => Promise<Missing[] | null>; forget: (paths: string[]) => Promise<void> };
   appApi: (app: string, path?: string, init?: RequestInit) => Promise<Response>;
   forget: (paths: string[]) => void;
+  onUploaded: (files: RepoFile[]) => void;
   onSaved: (file: RepoFile, more?: { files: RepoFile[]; removed: string[] }) => void;
   remove: (collection: Collection & { folder: string }, file: RepoFile, deleting: (b: boolean) => void) => void;
   removeMany: (collection: Collection & { folder: string }, files: RepoFile[]) => Promise<boolean>;
