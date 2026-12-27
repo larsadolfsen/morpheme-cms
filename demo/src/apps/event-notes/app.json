@@ -5,7 +5,6 @@
   "license": "MIT",
   "icon": "event",
   "description": "A made-up app that lists upcoming events, with a block, a promotion and settings.",
-  "category": "content",
   "keywords": ["events", "dates"],
   "version": "1.0.0",
   "morpheme": ">=0.20.0",

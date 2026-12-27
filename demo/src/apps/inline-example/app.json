@@ -5,7 +5,6 @@
   "license": "MIT",
   "icon": "format_list_numbered",
   "description": "A block typed in place, to check that an app's block can be.",
-  "category": "content",
   "version": "1.0.0",
   "morpheme": ">=0.20.0"
 }

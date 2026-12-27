@@ -43,6 +43,49 @@ The smallest `app.json` has only the required fields:
 | `tasks` | What it runs on a schedule, like `[{ "name": "sync", "repeatFrequency": "PT1H" }]`. See [Tasks](../gateway/incoming.md#tasks) |
 | `cookies` | The cookies it sets, with the setting that turns each on |
 
+### Fields that describe the app
+
+These say more about the app in the editor:
+
+| Field | Value |
+| :--- | :--- |
+| `applicationCategory` | What kind of app it is, which the app list filters by. One of `analytics`, `appearance`, `booking`, `email`, `forms`, `languages`, `payments`, `privacy`, `security`, `seo`, `shop`, and `social` |
+| `keywords` | More words a search finds the app by, like `["calendar", "tickets"]` |
+| `releaseNotes` | What's new in each version, by version number, like `{ "1.1.0": "Shows past events too." }`. Shown for an app from the Appstore |
+| `screenshot` | Pictures of the app. See [Screenshots](#screenshots) |
+| `thirdParty` | The code, fonts, and images from others that the app contains, like `[{ "name": "Example Calendar", "license": "MIT", "url": "https://example.com" }]` |
+
+#### Screenshots
+
+Screenshots are JPG files in the app's `screenshots/` folder, and `screenshot` lists them in the order they show. Each has these parts, and only `values` can be left out:
+
+| Part | Value |
+| :--- | :--- |
+| `contentUrl` | The file's name: its place in the list and what it shows, like `1-settings.jpg`. A `:` becomes a `-`, like `2-block-events.jpg` |
+| `caption` | The text that says what the picture shows |
+| `shows` | What the picture shows: `settings` for the app's settings, `page` for its own page in the editor, or `block:` and a block's name, like `block:events` |
+| `values` | Made-up values for the settings in the picture |
+
+For example, an events app with two screenshots:
+
+```json
+{
+  "screenshot": [
+    {
+      "contentUrl": "1-settings.jpg",
+      "caption": "Choose how many events to show",
+      "shows": "settings",
+      "values": { "numberOfEvents": 3 }
+    },
+    {
+      "contentUrl": "2-block-events.jpg",
+      "caption": "Your next events on a page",
+      "shows": "block:events"
+    }
+  ]
+}
+```
+
 ### Fields for connectors
 
 An app with any of these reaches outside the site, so it's a [connector](permissions.md#roles):
