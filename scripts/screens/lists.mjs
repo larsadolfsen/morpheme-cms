@@ -223,6 +223,27 @@ async function checkListColumns(width) {
   await frame.waitForSelector('ul.mo-block-list', { timeout: 30_000 });
   verify('in the Preview', await frame.evaluate(measure));
   await page.close();
+  const home = 'src/content/pages/home.md';
+  if (!existsSync(join(ROOT, home))) return;
+  const front = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  front.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(front, site, {
+    [home]: [
+      '---\ntitle: "T"\ndescription: "d"\npath: "/"\n---\n\n# T\n\nIntro.',
+      '<div data-section="primary-container"></div>\n\n## A section with a color',
+      block('list', { columnSpan: 4, items: rows }),
+    ].join('\n\n'),
+  });
+  await front.goto(`${site}/editor/#${home}`);
+  await front.waitForSelector('ul.mo-block-list', { timeout: 30_000 });
+  const [onFront] = await front.evaluate(measure);
+  const boxed = await front.locator('[data-section-box] ul.mo-block-list').count();
+  const all = width < 600 ? 4 : 8;
+  if (!boxed || onFront.grid !== all)
+    problems.push(
+      `${label} on the front page: a list in a section with a color counts ${onFront.grid} columns (${boxed} boxed), not the page's ${all}`,
+    );
+  await front.close();
 }
 
 async function checkChevronUnderHoverRow(width) {

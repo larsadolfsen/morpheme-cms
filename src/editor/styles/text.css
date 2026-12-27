@@ -8,7 +8,7 @@
     --mo-comp-grid-columns: 8;
   }
 }
-.mo-editor-text
+.mo-editor-text:not([data-sections])
   .ProseMirror
   > [data-section-box]:not([data-section-width='full'])
   :is(.mo-block-list--columns, .mo-block-accordion--columns) {
