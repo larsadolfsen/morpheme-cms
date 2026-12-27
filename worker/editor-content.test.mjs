@@ -719,6 +719,43 @@ describe('/api/content', () => {
     assert.deepEqual(answer, { saved: {}, git: ['src/content/pages/in-git.md', 'src/content/pages/news.md'] });
   });
 
+  test('uploaded files go live with the page that uses them when the page is kept as a file, and only once it is saved and on the site', async () => {
+    const env = { CONTENT: d1() };
+    const storage = openStorage(d1Connection(env.CONTENT));
+    await storage.setup();
+    const image = (id) => ({ '@type': 'ImageObject', '@id': id, creativeWorkStatus: 'Draft', contentUrl: `/media/2026/12/pier-${id}.jpg` });
+    const ids = ['k3p9x', 'b2c3d'];
+    await storage.save(
+      writer,
+      ids.map((id) => ({ document: image(id), openedAt: null })),
+    );
+    const cleared = [];
+    const { prepare } = env.CONTENT;
+    env.CONTENT.prepare = (sql) => (/INTO purges/.test(sql) && cleared.push(sql), prepare(sql));
+    const live = async () => (await Promise.all(ids.map((id) => storage.get({ kind: 'visitor' }, { id })))).filter(Boolean).length;
+    let conflicts;
+    const router = {
+      saveText: async (_message, changes) => (conflicts ? { conflicts } : { commit: COMMIT, saved: { [changes[0].path]: NEW } }),
+    };
+    const text = (status) => `---\ntitle: *Pier\n${status}---\n\n${ids.map((id) => `![](${image(id).contentUrl})`).join('\n\n')}\n`;
+    const save = async (path, content) => {
+      const body = JSON.stringify({ changes: [{ path, content, oid: STALE }] });
+      const request = new Request('https://site.test/api/content/save', { method: 'POST', body });
+      const { status } = await handleContent(request, env, {}, { mayEdit: async () => ({ push: true }), repository: null, router });
+      return [status, await live()];
+    };
+    const page = 'src/content/pages/pier.md';
+    assert.deepEqual(await save('src/drafts/pages/pier.md', text('')), [200, 0], 'a waiting version');
+    assert.deepEqual(await save(page, text('status: draft\n')), [200, 0]);
+    assert.deepEqual(await save(page, text('status: scheduled\npublishAt: "2099-01-01T08:00:00.000Z"\n')), [200, 0]);
+    conflicts = [{ code: 'conflict' }];
+    assert.deepEqual(await save(page, text('')), [409, 0]);
+    conflicts = undefined;
+    cleared.length = 0;
+    assert.deepEqual(await save(page, text('')), [200, 2]);
+    assert.equal(cleared.length, ids.length + 1, 'one request clears the cache for both files and the lists');
+  });
+
   test('with a router, the page files the database does not hold are saved as the Markdown sent, in one commit', async () => {
     const { ask } = await site();
     const asked = [];
