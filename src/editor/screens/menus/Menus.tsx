@@ -104,7 +104,7 @@ export default function Menus({ env }: { env: Env }) {
             </List>
           )}
           {archived.length > 0 && (
-            <section className="mo-editor-section">
+            <section>
               <h2 className="mo-typescale-label-large mo-editor-group-title">{say.deleted}</h2>
               <List kind="segmented" expand>
                 {archived.map(row)}

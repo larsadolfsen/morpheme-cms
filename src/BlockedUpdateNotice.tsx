@@ -20,17 +20,15 @@ export function BlockedUpdateNotice() {
   }, []);
   if (!blocked) return null;
   return (
-    <div className="mo-editor-blocked-notice">
-      <Notice
-        title={t.cms.blockedTitle}
-        action={
-          <Button kind="text" href={`#${CMS_ROUTE}`} aria-label={t.library.readMoreOn(t.cms.blockedTitle)}>
-            {t.library.readMore}
-          </Button>
-        }
-      >
-        {blockedText(blocked)}
-      </Notice>
-    </div>
+    <Notice
+      title={t.cms.blockedTitle}
+      action={
+        <Button kind="text" href={`#${CMS_ROUTE}`} aria-label={t.library.readMoreOn(t.cms.blockedTitle)}>
+          {t.library.readMore}
+        </Button>
+      }
+    >
+      {blockedText(blocked)}
+    </Notice>
   );
 }

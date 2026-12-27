@@ -454,7 +454,6 @@ export function List({
               </Tooltip>
             )
           }
-          className="mo-editor-library-toolbar"
         />
       )}
       {!appTab && chips.length > 0 && (

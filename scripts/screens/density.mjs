@@ -30,6 +30,18 @@ async function checkDensitySetting(width, height) {
     await page.getByRole('button', { name: label, exact: true }).click();
     if ((await attribute()) !== want || (await stored()) !== store)
       problems.push(`${width}px density setting: ${label} gave data-density ${await attribute()} and ${await stored()} in the browser`);
+    const space = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('div'));
+      probe.style.blockSize = 'var(--mo-comp-editor-rhythm-400)';
+      const rhythm = probe.offsetHeight;
+      probe.remove();
+      const parts = [...document.querySelector('.mo-editor-screen-content').children].map((part) => part.getBoundingClientRect());
+      return { rhythm, gaps: parts.slice(1).map((box, i) => Math.round(box.top - parts[i].bottom)) };
+    });
+    if (!space.gaps.length || space.gaps.some((gap) => gap !== space.rhythm))
+      problems.push(
+        `${width}px density setting: at ${label} the parts of Account are ${space.gaps.join(', ')} px apart, not ${space.rhythm}`,
+      );
   }
   if (sent.map((b) => b.density).join() !== 'small,medium')
     problems.push(`${width}px density setting: the account got ${JSON.stringify(sent)}, not small, medium`);

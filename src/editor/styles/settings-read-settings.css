@@ -51,20 +51,14 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-row,
       .mo-editor-first-run,
-      .mo-editor-group,
-      .mo-editor-group-inset,
       .mo-editor-group-title,
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-section,
-      .mo-editor-library-toolbar,
       .mo-editor-license-note,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-list-lead,
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
@@ -87,8 +81,6 @@
       .mo-editor-screen-title-actions,
       .mo-editor-section,
       .mo-editor-selection-dividers,
-      .mo-editor-settings-group,
-      .mo-editor-settings-section,
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
@@ -118,20 +110,14 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-row,
       .mo-editor-first-run,
-      .mo-editor-group,
-      .mo-editor-group-inset,
       .mo-editor-group-title,
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-section,
-      .mo-editor-library-toolbar,
       .mo-editor-license-note,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-list-lead,
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
@@ -154,8 +140,6 @@
       .mo-editor-screen-title-actions,
       .mo-editor-section,
       .mo-editor-selection-dividers,
-      .mo-editor-settings-group,
-      .mo-editor-settings-section,
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
@@ -179,10 +163,6 @@
     gap: var(--mo-ref-space-100);
   }
 
-  .mo-editor-settings-group {
-    margin-block-end: var(--mo-comp-editor-rhythm-300);
-  }
-
   .mo-editor-settings-inline-row {
     display: inline-flex;
     align-items: center;
@@ -204,10 +184,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mo-ref-space-150);
-  }
-
-  .mo-editor-settings-section {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
   }
 
   .mo-editor-settings-strong {

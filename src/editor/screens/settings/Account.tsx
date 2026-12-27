@@ -21,15 +21,15 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
   return (
     <Screen title={user ? (user.name ?? user.login) : t.common.parts.account} back={{ href: '#', label: siteName }}>
       {user && (
-        <div className="mo-editor-library-section">
+        <div>
           <AccountRow user={user} supporting={t.library.githubAccount(user.login)} />
         </div>
       )}
-      <section className="mo-editor-library-section">
+      <section>
         <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.theme}</h2>
         <ThemePicker />
       </section>
-      <section className="mo-editor-library-section">
+      <section>
         <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.density}</h2>
         <div data-density-fixed>
           <DensityPicker />
@@ -58,7 +58,7 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
   );
   return (
     <>
-      <section className="mo-editor-library-section">
+      <section>
         <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.notifications}</h2>
         <div className="mo-editor-library-apps">
           <Switch
@@ -76,7 +76,7 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
       {apps
         .filter((a) => a.notifications && installed.includes(a.id))
         .map((app) => (
-          <section key={app.id} className="mo-editor-library-section">
+          <section key={app.id}>
             <h2 className="mo-typescale-label-large mo-editor-group-title">{siteText(app.label)}</h2>
             <div className="mo-editor-library-apps">
               {Object.entries(app.notifications!.types).map(([id, label]) => choice(appType(app.id, id), siteText(label)))}

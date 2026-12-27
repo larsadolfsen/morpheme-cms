@@ -27,7 +27,7 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
         loading
         skeleton={
           <>
-            <div className={tiles ? 'mo-editor-search-row' : 'mo-editor-search-row mo-editor-library-toolbar'}>
+            <div className="mo-editor-search-row">
               <SkeletonLoader
                 shape={icon ? 'circle' : 'rectangle'}
                 className={icon ? 'mo-editor-list-loading-search-icon' : 'mo-editor-list-loading-search'}

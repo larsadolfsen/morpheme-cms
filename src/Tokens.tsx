@@ -300,7 +300,7 @@ export function StylePage({ page }: { page: StyleKind }) {
   }[page];
   return (
     <Screen title={title}>
-      <p className="mo-editor-group mo-editor-muted">{say.intro}</p>
+      <p className="mo-editor-muted">{say.intro}</p>
       {page === 'shape' && (
         <Group title={say.groups.shape}>
           {corners(style, rootSize).map((c) => (
