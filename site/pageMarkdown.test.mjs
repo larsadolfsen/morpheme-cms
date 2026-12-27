@@ -35,7 +35,7 @@ const { inRequest, tagsRead } = await import('../lib/requestOnce.mjs');
 const { sqliteConnection } = await import('../lib/storage/connection.mjs');
 const { blockHtml } = await import('../lib/blocks.mjs');
 const { documentsFromMarkdown, idMaker } = await import('../lib/storage/markdownImport.mjs');
-const { entriesWithRows } = await import('../lib/storage/pageBody.mjs');
+const { drawable, entriesWithRows } = await import('../lib/storage/pageBody.mjs');
 const { openStorage } = await import('../lib/storage/storage.mjs');
 
 const build = createMarkdownProcessor({ syntaxHighlight: false, remarkPlugins, rehypePlugins: rehypePlugins() });
@@ -144,7 +144,8 @@ test('a page kept as a file shows an uploaded image with the sizes and the alt t
   ];
   const drawn = () =>
     inRequest(async () => {
-      const [page, plain] = await entriesWithRows(gateway, files, { type: 'WebPage', addressOf: ({ data }) => data.path });
+      const entries = await entriesWithRows(gateway, files, { type: 'WebPage', addressOf: ({ data }) => data.path });
+      const [page, plain] = entries.map((entry) => drawable(gateway, entry));
       assert.equal(plain, files[1]);
       await page.load();
       return { html: await pageHtml(page.body), tags: tagsRead() };

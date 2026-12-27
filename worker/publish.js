@@ -1,4 +1,5 @@
 import { config } from '@site/config';
+import { publishUploads } from './editor-content.js';
 import { commitFiles, readFiles, readFolder } from './github.js';
 import { say } from './say.js';
 import { isDue, nameOf, published, scheduleOf } from '../lib/scheduled.mjs';
@@ -44,6 +45,7 @@ export async function publishScheduled(env, now = Date.now(), ctx) {
     ? say(config.locale, 'Publish scheduled: {names}', { names: said.join(', ') })
     : say(config.locale, 'Move {count} scheduled to waiting versions', { count: moved });
   await commitFiles(env, head, message, changes, ctx);
+  await publishUploads(env, changes);
   console.log(said.length ? `Published: ${said.join(', ')}` : `Moved ${moved} scheduled to waiting versions`);
   return said;
 }

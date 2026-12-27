@@ -19,7 +19,7 @@ if (!entry) {
 
 const [{ entry: website, error }] = await Promise.all([entry.rowIds ? getLiveEntry('websites', { id: 'site' }) : {}, entry.load?.()]);
 const Content = entry.load ? undefined : (await render(entry)).Content;
-const html = entry.load ? await pageHtml(entry.body!, { frontmatter: { ...entry.data, path } }) : undefined;
+const html = entry.load ? await pageHtml(entry.body!, { frontmatter: { path, image: post?.data.image } }) : undefined;
 if (error && error.name !== 'LiveEntryNotFoundError') throw error;
 if (website) Astro.cache.set(website);
 ---
