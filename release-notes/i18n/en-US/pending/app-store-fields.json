@@ -1,0 +1,6 @@
+{
+  "id": "app-store-fields",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app names its category and its screenshots the way the docs do, with the names from schema.org"
+}
