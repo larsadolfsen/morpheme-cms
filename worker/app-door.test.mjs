@@ -211,7 +211,7 @@ test('on a site without a database, an app’s save is one commit to the reposit
       const file = { oid: 'b1', object: { isBinary: false } };
       return Response.json({ data: { createCommitOnBranch: { commit: { oid: 'c2', tree: { oid: 't2' }, f0: file } } } });
     }
-    const target = { oid: 'c1', tree: { oid: 't1' } };
+    const target = { oid: 'c1', tree: { oid: 't1' }, history: { nodes: [] } };
     return Response.json({ data: { repository: { ref: { target }, t0: { entries: [] } } } });
   });
   const save = async (env) => (await github.fetch(new Request('https://site.test/api/probe/save'), env, context())).json();
