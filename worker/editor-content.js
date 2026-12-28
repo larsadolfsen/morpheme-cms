@@ -171,7 +171,7 @@ function repositoryOf(request, env, ctx) {
  */
 function routerOf(env, repository) {
   if (!repository) return null;
-  const github = githubProvider(repository, { colors: config.colors });
+  const github = githubProvider(repository, { colors: config.colors, reserved: [...config.reserved, '/blog/'] });
   if (!databaseOf(env)) return github;
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }

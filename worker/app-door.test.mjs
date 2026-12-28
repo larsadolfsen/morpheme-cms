@@ -84,7 +84,10 @@ let github;
 
 async function built(storage) {
   const dir = mkdtempSync(join(tmpdir(), 'app-door-'));
-  writeFileSync(join(dir, 'config.js'), `export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, storage: ${storage} };`);
+  writeFileSync(
+    join(dir, 'config.js'),
+    `export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, reserved: [], storage: ${storage} };`,
+  );
   writeFileSync(join(dir, 'worker.js'), SITE);
   const outfile = join(dir, 'index.mjs');
   await build({
