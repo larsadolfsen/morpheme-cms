@@ -1,4 +1,4 @@
-import ArrowLink from '@theme/blocks/ArrowLink';
+import ListButton from '@theme/blocks/ListButton';
 import BlogPosts from '@theme/components/BlogPosts';
 import PostList from '@theme/components/PostList';
 import type { PostsView } from '@morphemecms/cms/src/standard/posts/view';
@@ -22,7 +22,7 @@ export default function Posts({ view, headingId }: { view: PostsView; headingId?
           <PostList posts={posts} count={view.count} random={view.random} columns={1} headingId={headingId} />
         )}
         {view.more && <p className="mo-block-posts__note mo-block-posts__more">{view.more}</p>}
-        {view.all && <ArrowLink href={view.all.href} label={view.all.text} className="mo-block-posts__all" />}
+        {view.all && <ListButton button={{ label: view.all.text, href: view.all.href }} className="mo-block-posts__all" />}
       </div>
     </>
   );
