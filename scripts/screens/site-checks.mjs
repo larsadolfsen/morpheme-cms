@@ -256,6 +256,36 @@ async function checkBlockNames() {
   await page.close();
 }
 
+const LINK_BUTTONS = [
+  ['blog-posts', 'All posts', '/blog/'],
+  ['lists', 'See all', '/blocks/'],
+  ['lists', 'Show all', '/blog/'],
+];
+
+async function checkLinkButtons() {
+  const page = await browser.newPage();
+  for (const [slug, name, target] of LINK_BUTTONS) {
+    await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
+    const button = page.locator('main a.mo-button', { hasText: new RegExp(`^${name}$`) }).first();
+    if (!(await button.count())) {
+      problems.push(`/blocks/${slug}/: "${name}" is not a button that is a link`);
+      continue;
+    }
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await page
+      .waitForURL(new URL(target, site).href, { timeout: 5000 })
+      .catch(() => problems.push(`/blocks/${slug}/: Enter on "${name}" opens ${page.url()}, not ${target}`));
+  }
+  await page.goto(new URL('/blocks/buttons/', site).href, { waitUntil: 'domcontentloaded' });
+  const groups = page.locator('.mo-button-group');
+  if (!(await groups.filter({ has: page.locator('.mo-button + .mo-button') }).count()))
+    problems.push('/blocks/buttons/: a Buttons block with more than one entry is not a button group');
+  if (await page.locator('.mo-button-group:has(> .mo-button:only-child)').count())
+    problems.push('/blocks/buttons/: a Buttons block with one entry is a group, not a single button');
+  await page.close();
+}
+
 async function checkMenuDrawerWidth(width) {
   const label = `${width}px menu drawer`;
   const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -483,6 +513,7 @@ export function register(unit) {
   unit('checkHeaderSubmenus', () => checkHeaderSubmenus());
   unit('checkTabs', () => checkTabs());
   unit('checkBlockNames', () => checkBlockNames());
+  unit('checkLinkButtons', () => checkLinkButtons());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));

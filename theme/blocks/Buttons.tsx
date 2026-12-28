@@ -1,7 +1,7 @@
 import Button from '@theme/ui/Button';
 import type { ButtonView } from '@morphemecms/cms/src/standard/buttons/view';
 
-export default function Buttons({ buttons, className, onClick }: { buttons: ButtonView[]; className?: string; onClick?: () => void }) {
+export default function Buttons({ buttons, className }: { buttons: ButtonView[]; className?: string }) {
   return (
     <>
       {buttons.map((b, i) => (
@@ -14,7 +14,6 @@ export default function Buttons({ buttons, className, onClick }: { buttons: Butt
           data-open={b.open}
           className={className}
           aria-label={b.label}
-          onClick={onClick}
         >
           {b.text}
         </Button>

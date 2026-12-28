@@ -30,7 +30,7 @@ export default function ButtonGroup({
   ...rest
 }: {
   kind?: ButtonGroupKind;
-  label: string;
+  label?: string;
   selection?: ButtonGroupSelection;
   value?: string[];
   defaultValue?: string[];
