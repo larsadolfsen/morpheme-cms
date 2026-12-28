@@ -54,7 +54,7 @@ function Media({ item, own }: { item: CarouselItem; own?: boolean }) {
   if (item.media === 'video' && item.video)
     return (
       <span className="mo-block-carousel__item-media">
-        <Video {...item.video} titleHidden />
+        <Video {...item.video} titleHidden={!!(item.title || item.subhead || item.text || item.href)} />
       </span>
     );
   if (item.media === 'icon' && item.icon)

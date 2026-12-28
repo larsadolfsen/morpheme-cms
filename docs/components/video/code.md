@@ -27,7 +27,7 @@ Before it plays, a video is a link to its own page on YouTube or Vimeo. `data-vi
 </span>
 ```
 
-When the visitor presses it, the site's script puts the player in the link's place, in the same box:
+When the visitor presses it, the site's script puts the player in the link's place, in the same box. A video that is a plain item of a carousel opens in the [lightbox](../carousel/full-screen.md#lightbox) instead:
 
 ```html
 <span class="mo-video">
@@ -55,7 +55,7 @@ A new block can reuse the video, so every theme styles it. A recipe block is an 
 {
   "@type": "VideoObject",
   "name": "How we bake the bread",
-  "embedUrl": "https://www.youtube.com/watch?v=abc123"
+  "embedUrl": "https://www.youtube.com/embed/abc123"
 }
 ```
 

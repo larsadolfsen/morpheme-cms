@@ -1136,7 +1136,7 @@ function Form({
           {author.role && <span className="mo-typescale-body-medium mo-editor-author-role">{author.role}</span>}
         </p>
       )}
-      <div className="mo-editor-flow-4">
+      <div className="mo-stack">
         {headField('image') && <HeadImage field={headField('image')!} value={values.image} onChange={(v) => set('image', v)} />}
         {['imageDecorative', 'imageAlt'].map((n) => headField(n) && field(headField(n)!))}
       </div>
@@ -1234,33 +1234,29 @@ function Form({
                     </div>
                   </FoldSection>
                   {shows('seo') && (
-                    <FoldSection {...sectionProps('seo')}>
-                      <div ref={seoBox} className="mo-editor-flow-6">
-                        {rating.length > 0 && <CheckList title={t.forms.seoRating.title} items={rating} />}
-                        <SearchPreview
-                          domain={config.domain}
-                          path={resultPath}
-                          siteName={sharing.name}
-                          title={result.title}
-                          description={result.description}
-                          date={post ? String(values.date ?? '') : undefined}
-                          keyword={String(values.keyword ?? '')}
-                        />
-                        {fieldsIn(collection, 'seo').map(field)}
-                      </div>
+                    <FoldSection {...sectionProps('seo')} bodyRef={seoBox}>
+                      {rating.length > 0 && <CheckList title={t.forms.seoRating.title} items={rating} />}
+                      <SearchPreview
+                        domain={config.domain}
+                        path={resultPath}
+                        siteName={sharing.name}
+                        title={result.title}
+                        description={result.description}
+                        date={post ? String(values.date ?? '') : undefined}
+                        keyword={String(values.keyword ?? '')}
+                      />
+                      {fieldsIn(collection, 'seo').map(field)}
                     </FoldSection>
                   )}
                   {shows('share') && (
-                    <FoldSection {...sectionProps('share')}>
-                      <div ref={shareBox} className="mo-editor-flow-6">
-                        <SharePreview
-                          image={shownAt(splitPicture(card.image).src)}
-                          domain={config.domain}
-                          title={card.title}
-                          description={card.description}
-                        />
-                        {fieldsIn(collection, 'share').map(field)}
-                      </div>
+                    <FoldSection {...sectionProps('share')} bodyRef={shareBox}>
+                      <SharePreview
+                        image={shownAt(splitPicture(card.image).src)}
+                        domain={config.domain}
+                        title={card.title}
+                        description={card.description}
+                      />
+                      {fieldsIn(collection, 'share').map(field)}
                     </FoldSection>
                   )}
                   {shows('versions') && (
