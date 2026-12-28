@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import FormFrame from './FormFrame';
+import FormFrame from './editor/shell/FormFrame';
 import { FieldList } from './editor/blocks/fields/FieldList';
 import { Fields, type FieldContext } from './editor/blocks/fields/context';
 import { ObjectFields } from './editor/blocks/fields/ObjectFields';

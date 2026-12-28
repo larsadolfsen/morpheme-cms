@@ -10,7 +10,7 @@ import { announce } from '../../../../lib/announce';
 import { navItems } from '../../../../site/header.mjs';
 import { accepted, ask } from '../../../ask';
 import type { BlockProps } from '../../../blocks';
-import FormFrame, { savedStatus } from '../../../FormFrame';
+import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import { locale, t } from '../../../i18n';
 import { shownIn, warningsOf } from '../../../standard/tabs/logic.mjs';
 import { menuTabsOf } from '../../../standard/tabs/view';

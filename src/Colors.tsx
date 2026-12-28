@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
-import FormFrame, { useFormPages } from './FormFrame';
+import FormFrame, { useFormPages } from './editor/shell/FormFrame';
 import { ColorField } from './editor/components/color-picker/ColorField';
 import { ColorSwatches, EmptyNote, Group, Label, Notice, SupportingText, ProblemNote } from './ui';
 import { ColorTiles } from './editor/components/color-picker/ColorTiles';

@@ -6,7 +6,7 @@ import { SheetBody } from '../../components/SheetBody';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
-import { mayLeave } from '../../../FormFrame';
+import { mayLeave } from '../../shell/FormFrame';
 import { timeZone, when } from '../../../when';
 import type { Env } from '../../shell/App';
 import type { Version } from '../../data/save/github';

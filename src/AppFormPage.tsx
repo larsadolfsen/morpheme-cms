@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import FormFrame from './FormFrame';
+import FormFrame from './editor/shell/FormFrame';
 import PartFields, { hasPreview } from './PartFields';
 import PartFieldPage from './PartFieldPage';
 import PartFormProviders from './PartFormProviders';

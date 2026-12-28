@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
-import FormFrame from './FormFrame';
+import FormFrame from './editor/shell/FormFrame';
 import { SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
