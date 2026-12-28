@@ -265,7 +265,7 @@ export default function FormFrame<T extends string>({
     >
       <div className="mo-editor-stack-300">{children}</div>
       {(onDelete || publish?.actions?.length) && (
-        <div className="mo-editor-form-more mo-editor-stack-200">
+        <div className="mo-editor-stack-200">
           {!!publish?.actions?.length && (
             <Group>
               {publish.actions.map((a) => (

@@ -260,7 +260,7 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
     <Screen title={of?.name ?? t.common.parts.themes} wide back={{ href: `#${STORE_THEMES}`, label: t.common.parts.themeStore }}>
       {of ? (
         <>
-          <ul className={`${segmentedListClass} mo-editor-list-head`}>
+          <ul className={segmentedListClass}>
             <ListItem
               leadingImage={{ src: of.icon }}
               headline={of.name}
@@ -269,7 +269,7 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
             />
           </ul>
           {!pending && (
-            <div className="mo-editor-settings-section">
+            <div>
               <Button
                 disabled={actions.saving}
                 busy={actions.busy(of.id, 'install')}
@@ -280,13 +280,13 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
             </div>
           )}
           {images.length > 0 && (
-            <section className="mo-editor-settings-section">
+            <section>
               <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
               <ScreenshotCarousel label={t.library.themeLooks} images={images.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
             </section>
           )}
           {of.description && (
-            <section className="mo-editor-settings-section">
+            <section>
               <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
               <p className="mo-editor-settings-inset">{of.description}</p>
             </section>
@@ -344,7 +344,7 @@ export function ThemeStoreButtons({ of, env, files, top }: { of: ThemeInfo; env:
   const update = themeUpdateOf(of, catalog);
   if (top)
     return update ? (
-      <div className="mo-editor-settings-section">
+      <div>
         <Button disabled={actions.saving} busy={actions.busy(of.id, 'update')} onClick={() => actions.update(update, of.store!)}>
           {t.apps.update(update.version)}
         </Button>

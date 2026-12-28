@@ -174,7 +174,7 @@ export default function Advanced({ env }: { env: Env }) {
 
   return (
     <Screen title={t.common.parts.caching} wide back={backFrom('caching')}>
-      <section className="mo-editor-group">
+      <section>
         <h2 className="mo-typescale-label-large mo-editor-group-title">{t.advanced.r2Caching}</h2>
         <div className="mo-setting-list mo-editor-inset">
           {problem ? (
@@ -205,7 +205,7 @@ export default function Advanced({ env }: { env: Env }) {
           )}
         </div>
       </section>
-      <section className="mo-editor-group">
+      <section>
         <h2 className="mo-typescale-label-large mo-editor-group-title">{t.advanced.builds}</h2>
         {hintOpen && hasWaiting && (
           <div className="mo-editor-notice-inset">
