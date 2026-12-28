@@ -86,7 +86,7 @@ async function built(storage) {
   const dir = mkdtempSync(join(tmpdir(), 'app-door-'));
   writeFileSync(
     join(dir, 'config.js'),
-    `export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, reserved: [], storage: ${storage} };`,
+    `export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, reserved: [], redirects: 'src/data/redirects.json', siteRedirects: { rules: 'public/_redirects', map: 'src/data/old-addresses.json' }, storage: ${storage} };`,
   );
   writeFileSync(join(dir, 'worker.js'), SITE);
   const outfile = join(dir, 'index.mjs');

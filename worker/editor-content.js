@@ -33,11 +33,13 @@ import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
 import { mediaFilesOf } from './media.js';
+import { MOVED_PREFIXES } from './movedAddresses.js';
 import { json } from './not-found.js';
 import { APP_SAVE, pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
 
 const opened = new WeakMap();
+const OWN_FOLDERS = ['/api/', '/blog/tags/', '/editor/', '/oauth/', ...MOVED_PREFIXES.map(([old]) => old)];
 
 /** The `CONTENT` binding, unless the site keeps its content in GitHub. @param {Record<string, any>} env */
 const databaseOf = (env) => (config.storage?.content === 'github' ? undefined : env.CONTENT);
@@ -173,8 +175,9 @@ function routerOf(env, repository) {
   if (!repository) return null;
   const github = githubProvider(repository, {
     colors: config.colors,
-    redirects: config.redirects,
+    redirects: [config.redirects, config.siteRedirects.map, config.siteRedirects.rules],
     reserved: [...config.reserved, '/blog/'],
+    folders: OWN_FOLDERS,
   });
   if (!databaseOf(env)) return github;
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
