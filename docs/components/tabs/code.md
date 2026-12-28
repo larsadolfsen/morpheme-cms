@@ -10,6 +10,7 @@ Its names in the markup and the theme:
 | :--- | :--- |
 | Class | `mo-tabs` |
 | Variant classes | Primary tabs: `mo-tabs--primary`<br>Secondary tabs: `mo-tabs--secondary` |
+| Submenus | `data-submenus-off`: the window sizes that leave out the submenu buttons, like `compact medium` |
 | Tokens | `--mo-comp-primary-navigation-tab-*`, `--mo-comp-secondary-navigation-tab-*` |
 
 ## Markup
