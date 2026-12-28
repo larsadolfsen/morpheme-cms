@@ -38,7 +38,7 @@ const necessary = category('necessary');
   className="mo-cookie"
   style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
 >
-  <p class="mo-typescale-title-large">{cookies.heading}</p>
+  <Fragment slot="headline">{cookies.heading}</Fragment>
   <p class="mo-typescale-body-medium mo-cookie__text">
     {cookies.text}{' '}
     <a href={more} class="mo-cookie__link">
@@ -52,23 +52,23 @@ const necessary = category('necessary');
       <Checkbox label={c.label} supporting={c.text} name="consent" value={c.id} />
     ))}
   </fieldset>
-  <div class="mo-cookie__actions">
+  <p data-consent-id hidden class="mo-typescale-body-small mo-cookie__id">
+    {cookies.consentId}: <span></span>
+  </p>
+  <Fragment slot="actions">
+    <Button kind="text" data-consent="choose">
+      {cookies.choose}
+    </Button>
+    <Button kind="text" data-consent="save" hidden>
+      {cookies.save}
+    </Button>
     <Button kind="outlined" data-consent="denied">
       {cookies.no}
     </Button>
     <Button kind="outlined" data-consent="granted">
       {cookies.yes}
     </Button>
-  </div>
-  <Button kind="text" data-consent="choose" className="mo-cookie__choose">
-    {cookies.choose}
-  </Button>
-  <Button kind="outlined" data-consent="save" hidden className="mo-cookie__save">
-    {cookies.save}
-  </Button>
-  <p data-consent-id hidden class="mo-typescale-body-small mo-cookie__id">
-    {cookies.consentId}: <span></span>
-  </p>
+  </Fragment>
 </Dialog>
 
 <script>
