@@ -143,13 +143,6 @@
   .mo-editor-quiet-focus:focus {
     outline-style: none;
   }
-  /* Danger buttons (tone="error") in a section: left-aligned in the flow, side by side while they fit. */
-  .mo-editor-danger-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--mo-ref-space-150);
-  }
   /* A form's fields stacked, with the space between them on the rhythm (one column, the sheet's width). */
   .mo-editor-fields {
     display: flex;

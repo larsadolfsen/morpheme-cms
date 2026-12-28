@@ -349,16 +349,14 @@ function CropDialog({
           </ScreenAppBar>
           <main className="mo-editor-crop-page-main">{body}</main>
           <ActionSheet label={t.common.saveChanges}>
-            <div className="mo-editor-crop-actions">
-              {medium && (
-                <Button kind="outlined" onClick={() => void leave()}>
-                  {t.common.cancel}
-                </Button>
-              )}
-              <Button kind="filled" onClick={save}>
-                {t.common.save}
+            {medium && (
+              <Button kind="outlined" onClick={() => void leave()}>
+                {t.common.cancel}
               </Button>
-            </div>
+            )}
+            <Button kind="filled" onClick={save}>
+              {t.common.save}
+            </Button>
           </ActionSheet>
         </>
       )}

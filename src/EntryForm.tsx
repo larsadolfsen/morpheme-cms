@@ -50,6 +50,7 @@ import { SharePreview } from './editor/components/SharePreview';
 import { SheetList } from './editor/components/SheetList';
 import { useInView } from './editor/hooks/useInView';
 import Button from '@theme/ui/Button';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
 import { askToNotify } from './editor/data/notifications/notificationData';
 import {
@@ -1033,6 +1034,18 @@ function Form({
           ? [{ label: t.forms.deleteOne(collection.singular), filled: true, onClick: () => env.remove(collection, live, setDeleting) }]
           : []),
       ];
+  const dangerButtons = dangerRows.map((a) => (
+    <Button
+      key={a.label}
+      kind={a.filled ? 'filled' : 'outlined'}
+      tone="error"
+      icon={a.icon ?? 'delete'}
+      disabled={saving || deleting}
+      onClick={a.onClick}
+    >
+      {a.label}
+    </Button>
+  ));
   const publishBar = editsLive
     ? {
         onPublish: publishNow,
@@ -1257,20 +1270,7 @@ function Form({
                   )}
                   {shows('danger') && (
                     <FoldSection {...sectionProps('danger')}>
-                      <div className="mo-editor-danger-buttons">
-                        {dangerRows.map((a) => (
-                          <Button
-                            key={a.label}
-                            kind={a.filled ? 'filled' : 'outlined'}
-                            tone="error"
-                            icon={a.icon ?? 'delete'}
-                            disabled={saving || deleting}
-                            onClick={a.onClick}
-                          >
-                            {a.label}
-                          </Button>
-                        ))}
-                      </div>
+                      {dangerButtons.length > 1 ? <ButtonGroup label={t.forms.danger}>{dangerButtons}</ButtonGroup> : dangerButtons}
                     </FoldSection>
                   )}
                 </>
