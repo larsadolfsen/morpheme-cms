@@ -1,4 +1,4 @@
-export function showTab(row: Element, tab: Element) {
+function showTab(row: Element, tab: Element) {
   const box = row.getBoundingClientRect();
   const at = tab.getBoundingClientRect();
   if (at.left < box.left) row.scrollLeft -= box.left - at.left;
@@ -6,6 +6,7 @@ export function showTab(row: Element, tab: Element) {
 }
 
 export default function tabs() {
+  for (const tab of document.querySelectorAll('.mo-tabs__tab[aria-current]')) showTab(tab.closest('.mo-tabs')!, tab);
   document.querySelectorAll<HTMLElement>('.mo-tabs[role="tablist"]').forEach((list) => {
     const all = () =>
       [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')].filter((tab) => tab.closest('[role="tablist"]') === list);

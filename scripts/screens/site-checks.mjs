@@ -211,11 +211,23 @@ async function checkFooterTargets(width, touch) {
   await page.close();
 }
 
-async function checkTabsLandmark() {
-  const page = await browser.newPage();
+async function checkTabs() {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   await page.goto(new URL('/blocks/tabs/', site).href, { waitUntil: 'domcontentloaded' });
   const open = page.locator('main').getByRole('navigation').locator('a.mo-tabs__tab[aria-current="page"]');
   if (!(await open.count())) problems.push('tabs block: the open page is not marked inside a navigation landmark');
+  await page
+    .waitForFunction(
+      () =>
+        [...document.querySelectorAll('main .mo-tabs__tab[aria-current]')].every((tab) => {
+          const row = tab.closest('.mo-tabs').getBoundingClientRect();
+          const at = tab.getBoundingClientRect();
+          return at.left >= row.left - 1 && at.right <= row.right + 1;
+        }),
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => problems.push('tabs block: the row does not scroll to the tab of the open page'));
   await page.close();
 }
 
@@ -227,11 +239,11 @@ const NAMED_BLOCKS = [
   ['carousel', 'region', 'Uncontained'],
   ['lists', 'list', 'List with links'],
   ['lists', 'list', 'Expandable list as a FAQ'],
-  ['menu', 'navigation', 'Long menu'],
   ['steps', 'list', 'Three steps to a page'],
   ['tables', 'region', 'Table with a header row'],
   ['tables', 'region', 'Cookie list'],
   ['tabs', 'navigation', 'Tabs with icons'],
+  ['tabs', 'navigation', 'Long menu'],
 ];
 
 async function checkBlockNames() {
@@ -469,7 +481,7 @@ export function register(unit) {
   ])
     unit(`checkHeaderBreakpoints ${width}`, () => checkHeaderBreakpoints(width, 800, from));
   unit('checkHeaderSubmenus', () => checkHeaderSubmenus());
-  unit('checkTabsLandmark', () => checkTabsLandmark());
+  unit('checkTabs', () => checkTabs());
   unit('checkBlockNames', () => checkBlockNames());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));

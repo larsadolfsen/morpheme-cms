@@ -1,4 +1,4 @@
-/* The Menu block: a drop-down's button shows from the breakpoint in data-drop-downs-from upward. */
+/* The Tabs block with a menu: a drop-down's button shows from the breakpoint in data-drop-downs-from upward. */
 @layer components {
   @media (width < 37.5rem) {
     nav[data-drop-downs-from='medium'] [popovertarget] {

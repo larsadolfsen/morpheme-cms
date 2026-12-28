@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { headerBars, headerBlocks, headerLayout, headerOf } from './header.mjs';
+import { blockHtml } from '../lib/blocks.mjs';
+import { headerBars, headerBlocks, headerLayout, headerOf, mainMenuId } from './header.mjs';
 
 test('no file', () => {
   assert.deepEqual(headerOf(undefined), {
@@ -91,7 +92,7 @@ test('headerLayout: a bar is drawn again only where it changes, and the menu but
     '@id': 'bar',
     componentType: 'SmallAppBar',
     leading: 'Title',
-    breakpoints: { large: { center: '<div data-block="menutabs"></div>' }, extraLarge: { scrollBehavior: 'Static' } },
+    breakpoints: { large: { center: blockHtml('tabs', { entryMode: 'dynamic', menu: 'menu' }) }, extraLarge: { scrollBehavior: 'Static' } },
   };
   const [first, last] = headerLayout(header, new Map([['bar', bar]]), (text) => text);
   assert.deepEqual([first.from, first.until, last.from, last.until], [undefined, 'extraLarge', 'extraLarge', undefined]);
@@ -99,9 +100,21 @@ test('headerLayout: a bar is drawn again only where it changes, and the menu but
   assert.deepEqual(last.menuVariants, []);
   assert.deepEqual(
     first.center.map(({ from, parts }) => [from, parts.map(({ kind }) => kind)]),
-    [['large', ['menutabs']]],
+    [['large', ['tabs']]],
   );
   assert.deepEqual(first.leading, [{ from: undefined, until: undefined, parts: [{ kind: undefined, text: 'Title' }] }]);
+});
+
+test('headerLayout and mainMenuId: a Tabs block with its own tabs shows no menu, so the menu button and the main menu stay', () => {
+  const own = blockHtml('tabs', { menu: 'other', items: [{ label: 'Overview', href: '/' }] });
+  const header = { text: '::block{#bar}', source: { '@id': 'menu' } };
+  const bar = { '@id': 'bar', componentType: 'SmallAppBar', center: '::block{#own}' };
+  const block = (entryMode) => ({ '@id': 'own', componentType: 'SecondaryTabs', entryMode, source: { '@id': 'other' } });
+  const rows = (entryMode) => new Map([bar, block(entryMode)].map((row) => [row['@id'], row]));
+  const [layout] = headerLayout(header, rows('static'), (text) => text.replace('::block{#own}', own));
+  assert.deepEqual(layout.menuVariants, [{ from: undefined, until: undefined, text: '' }]);
+  assert.equal(mainMenuId(header, rows('static')), 'menu');
+  assert.equal(mainMenuId(header, rows('dynamic')), 'other');
 });
 
 test('headerLayout: a bar added above from a breakpoint comes first and takes the menu button there', () => {
