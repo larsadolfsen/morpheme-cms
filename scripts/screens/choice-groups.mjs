@@ -385,6 +385,50 @@ async function checkConnectedButtons(width) {
   await page.close();
 }
 
+async function checkStandardPress() {
+  const label = '1280px pressed standard group';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/ui'));
+  const group = page.locator('[data-part="ButtonGroup"] .mo-button-group.mo-is-standard:has(> .mo-button + .mo-button)').first();
+  await group.waitFor({ timeout: 30_000 });
+  await group.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready);
+  const buttons = group.locator(':scope > .mo-button');
+  const size = (button) =>
+    button.evaluate(async (b) => {
+      const g = b.parentElement;
+      await Promise.all(g.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+      const { width, height } = g.getBoundingClientRect();
+      return { width, height, button: b.getBoundingClientRect().width };
+    });
+  const press = async (what) => {
+    for (const button of await buttons.all()) {
+      const rest = await size(button);
+      await button.hover();
+      await page.mouse.down();
+      const held = await size(button);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      if (held.button - rest.button < 1)
+        problems.push(`${label}, ${what}: the pressed button is ${held.button} px wide, not wider than ${rest.button}`);
+      if (Math.abs(held.width - rest.width) > 0.5 || Math.abs(held.height - rest.height) > 0.5)
+        problems.push(
+          `${label}, ${what}: the group is ${held.width} x ${held.height} px while a button is pressed, not ${rest.width} x ${rest.height}`,
+        );
+    }
+  };
+  await press('one line');
+  await group.evaluate((g) => {
+    g.append(g.querySelector('.mo-button').cloneNode(true));
+    const [first, second] = [...g.querySelectorAll('.mo-button')].map((b) => b.getBoundingClientRect());
+    g.style.maxWidth = `${second.right - first.left}px`;
+  });
+  await press('wrapped');
+  await page.close();
+}
+
 async function checkButtonStyleOptions(width) {
   const label = `${width}px button style options`;
   const touch = width < 600;
@@ -427,6 +471,7 @@ async function checkButtonStyleOptions(width) {
 
 export function register(unit) {
   for (const width of [375, 1280]) unit(`connected buttons ${width}`, () => checkConnectedButtons(width));
+  unit('pressed standard group 1280', () => checkStandardPress());
   for (const width of [375, 1280]) unit(`choice-group button style options ${width}`, () => checkButtonStyleOptions(width));
   for (const width of [375, 1280])
     for (const locale of ['en-US']) unit(`choice-group parts ${width} ${locale}`, () => checkChoiceGroupParts(width, locale));
