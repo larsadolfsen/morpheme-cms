@@ -60,7 +60,6 @@
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-notice-inset,
       .mo-editor-own-field,
       .mo-editor-own-field-held,
       .mo-editor-photo-credit,
@@ -113,7 +112,6 @@
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-notice-inset,
       .mo-editor-own-field,
       .mo-editor-own-field-held,
       .mo-editor-photo-credit,
@@ -149,10 +147,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-settings-inset {
-    padding-inline: var(--mo-ref-space-200);
   }
 
   .mo-editor-settings-parts-list {

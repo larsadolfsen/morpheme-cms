@@ -286,10 +286,9 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
             </section>
           )}
           {of.description && (
-            <section>
-              <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
-              <p className="mo-editor-settings-inset">{of.description}</p>
-            </section>
+            <Group title={t.library.themeAbout} text>
+              <p>{of.description}</p>
+            </Group>
           )}
           {of.highlights.length > 0 && (
             <Group title={t.library.themeHighlights}>

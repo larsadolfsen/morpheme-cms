@@ -82,10 +82,9 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
         </section>
       )}
       {description && (
-        <section>
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
-          <p className="mo-editor-library-inset">{description}</p>
-        </section>
+        <Group title={t.library.themeAbout} text>
+          <p>{description}</p>
+        </Group>
       )}
       {highlights.length > 0 && (
         <Group title={t.library.themeHighlights}>

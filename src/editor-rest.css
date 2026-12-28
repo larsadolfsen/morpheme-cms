@@ -24,13 +24,6 @@
   .mo-editor-stack-200 > :not(:last-child, :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-200);
   }
-  :where(.mo-editor-stack-250 > :not(:last-child)) {
-    margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-250);
-  }
-  .mo-editor-stack-250 > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-250);
-  }
   :where(.mo-editor-stack-300 > :not(:last-child, dialog, [popover])) {
     margin-block-start: 0;
     margin-block-end: var(--mo-ref-space-300);
@@ -106,11 +99,6 @@
 
   /* The inset that lines text and rows up with a list's items. */
   .mo-editor-inset {
-    padding-inline: var(--mo-ref-space-200);
-  }
-  /* A notice inside a group, above its list. */
-  .mo-editor-notice-inset {
-    margin-block-end: var(--mo-comp-editor-rhythm-200);
     padding-inline: var(--mo-ref-space-200);
   }
   .mo-editor-chips {

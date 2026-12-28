@@ -1,6 +1,7 @@
 import { StoreConnectedRow } from './StoreConnectedRow';
 import { StoreConnectNotice } from './StoreConnectNotice';
 import { StoreRound, useStoreKey } from './StoreStatus';
+import { Group } from './ui';
 import { t } from './i18n';
 
 export function MorphemeConnection() {
@@ -17,9 +18,8 @@ function Connection({ again }: { again: () => void }) {
   ) : null;
   if (!body) return null;
   return (
-    <section>
-      <h2 className="mo-typescale-label-large mo-editor-group-title">{t.cms.storeConnection}</h2>
-      <div className="mo-editor-inset">{body}</div>
-    </section>
+    <Group title={t.cms.storeConnection} text>
+      {body}
+    </Group>
   );
 }

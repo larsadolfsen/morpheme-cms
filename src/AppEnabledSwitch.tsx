@@ -1,5 +1,6 @@
 import type { ChangeEvent } from 'react';
 import Switch from '@theme/ui/Switch';
+import { Group } from './ui';
 import { t } from './i18n';
 
 export default function AppEnabledSwitch({
@@ -12,7 +13,7 @@ export default function AppEnabledSwitch({
   onEnabled: (on: boolean) => void;
 }) {
   return (
-    <div className="mo-editor-inset">
+    <Group text>
       <Switch
         label={t.apps.enabled}
         icons="both"
@@ -20,6 +21,6 @@ export default function AppEnabledSwitch({
         disabled={busy}
         onChange={(e: ChangeEvent<HTMLInputElement>) => onEnabled(e.target.checked)}
       />
-    </div>
+    </Group>
   );
 }
