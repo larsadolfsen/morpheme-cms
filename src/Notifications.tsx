@@ -77,7 +77,7 @@ export function NotificationsPage({ siteName }: { siteName: string }) {
       ) : (
         <EmptyNote>{t.library.noNotifications}</EmptyNote>
       )}
-      <div className="mo-editor-notify-actions">
+      <div className="mo-row mo-row-wrap">
         <NotificationActions
           selected={0}
           hasItems={items.length > 0}
