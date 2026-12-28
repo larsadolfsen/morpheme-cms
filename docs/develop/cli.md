@@ -62,9 +62,9 @@ See [Backups](backups.md).
 
 | Command | What it does |
 | :--- | :--- |
-| `morpheme check:content` | Checks every document in the database by the editor's own rules, so a broken page never goes live |
+| `morpheme check:content` | Checks every document in the database by the editor's own rules, so a broken page never goes live. A draft's block that isn't filled in is only a warning |
 | `morpheme check:storage` | Checks that the site reaches its content and media services, and that the tables match the data model |
-| `morpheme check:editor` | Checks that the editor can open and save every page and post without changing it |
+| `morpheme check:editor` | Checks that the editor can open and save every page and post without changing it. For a draft, a difference is only a warning |
 | `morpheme check:screens` | Opens every screen of the editor in a browser, on a phone and a computer, and fails on errors and layout problems |
 | `morpheme check:preview` | Checks that the editor's preview of a page gives the same markup and style as the page on the site |
 | `morpheme check:apps` | Checks every installed app against the [app contract](../apps/overview.md): its imports, its blocks' data, its CSS tokens, and that it builds. The deploy contract's `preview` runs it on every code change |

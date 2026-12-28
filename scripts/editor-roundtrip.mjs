@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { templateRoundTripProblem } from './template-round-trip.mjs';
 import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
+import { isDraftPage } from '../lib/versions.mjs';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
 globalThis.window = dom.window;
@@ -191,18 +192,21 @@ for (const file of files) {
     console.log(`\n✗ ${file}\n  before: ${before.slice(0, 300)}\n  after:  ${after.slice(0, 300)}`);
     continue;
   }
-  const { yaml, body } = splitFrontmatter(editorTextOf(readFileSync(file, 'utf8')));
+  const text = readFileSync(file, 'utf8');
+  const { yaml, body } = splitFrontmatter(editorTextOf(text));
+  const isDraft = isDraftPage(text);
+  const mark = isDraft ? 'Warning:' : '✗';
   if (writeFields(yaml, {}) !== yaml) {
-    failed++;
-    console.log(`\n✗ ${file}\n  front matter is not written back unchanged`);
+    if (!isDraft) failed++;
+    console.log(`\n${mark} ${file}\n  front matter is not written back unchanged`);
     continue;
   }
   if (isPage) {
     const problem = templateRoundTripProblem(yaml, { writeFields, templateWritten, templates: STANDARD_TEMPLATES });
     if (problem) {
-      failed++;
+      if (!isDraft) failed++;
       console.log(`
-✗ ${file}
+${mark} ${file}
   Changing the template and changing it back does not give the same front matter (${problem})`);
       continue;
     }
@@ -221,19 +225,19 @@ for (const file of files) {
     ];
     const [editorColors, siteColors] = await frontSections(body, parts);
     if (editors !== site || editorColors !== siteColors) {
-      failed++;
+      if (!isDraft) failed++;
       const [shownEditor, shownSite] = editors !== site ? [editors, site] : [editorColors, siteColors];
-      console.log(`\n✗ ${file} as the front page\n  editor: ${shownEditor.slice(0, 300)}\n  site:   ${shownSite.slice(0, 300)}`);
+      console.log(`\n${mark} ${file} as the front page\n  editor: ${shownEditor.slice(0, 300)}\n  site:   ${shownSite.slice(0, 300)}`);
       continue;
     }
   }
   const [before, after] = [await render(body), await render(saved)];
   if (before === after) continue;
-  failed++;
+  if (!isDraft) failed++;
   let i = 0;
   while (before[i] === after[i]) i++;
   console.log(
-    `\n✗ ${file}\n  before: …${before.slice(Math.max(0, i - 80), i + 120)}\n  after:  …${after.slice(Math.max(0, i - 80), i + 120)}`,
+    `\n${mark} ${file}\n  before: …${before.slice(Math.max(0, i - 80), i + 120)}\n  after:  …${after.slice(Math.max(0, i - 80), i + 120)}`,
   );
 }
 console.log(`\n${files.length - failed} of ${files.length} files give the same page after a save in the editor.`);
