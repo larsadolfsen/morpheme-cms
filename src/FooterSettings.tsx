@@ -1,4 +1,4 @@
-import FormFrame from './FormFrame';
+import FormFrame from './editor/shell/FormFrame';
 import { FieldList } from './editor/blocks/fields/FieldList';
 import { Fields, type FieldContext } from './editor/blocks/fields/context';
 import { WrongField } from './editor/blocks/fields/wrongField';

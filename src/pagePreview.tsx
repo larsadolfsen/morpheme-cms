@@ -18,7 +18,7 @@ import type { BlockData } from './blocks';
 import { announce } from '../lib/announce';
 import { PreviewScreen } from './PreviewScreen';
 import Screen from './editor/shell/Screen';
-import { useFormPages } from './FormFrame';
+import { useFormPages } from './editor/shell/FormFrame';
 import { useKeepScroll } from './editor/hooks/useKeepScroll';
 import { replace } from './editor/shell/nav';
 import { t } from './i18n';

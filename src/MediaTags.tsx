@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import type { Env } from './editor/shell/App';
 import type { HeldRecord } from './editor/screens/files/useFileRecord';
-import { leaveTo } from './FormFrame';
+import { leaveTo } from './editor/shell/FormFrame';
 import { setTags } from './fileTags.mjs';
 import { t } from './i18n';
 import { MultiChoice } from './editor/components/MultiChoice';

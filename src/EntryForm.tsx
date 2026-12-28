@@ -51,7 +51,7 @@ import { SheetList } from './editor/components/SheetList';
 import { useInView } from './editor/hooks/useInView';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
-import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
+import FormFrame, { savedStatus, useSavedAt } from './editor/shell/FormFrame';
 import { askToNotify } from './editor/data/notifications/notificationData';
 import {
   clean,

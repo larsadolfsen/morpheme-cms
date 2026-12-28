@@ -2,7 +2,7 @@ import type { RepoFile } from '../src/editor/data/save/github';
 import type { NavItem } from '../site/header.mjs';
 import type { Option, TestimonialRow } from '../src/editor/blocks/fields/context';
 import type { PageState } from '../src/editor/components/PageState';
-import type { Status } from '../src/FormFrame';
+import type { Status } from '../src/editor/shell/FormFrame';
 import { blocksIn } from '../lib/blocks.mjs';
 import { inPreview } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';

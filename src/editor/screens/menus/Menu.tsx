@@ -8,7 +8,7 @@ import { moveInfo, stepMove, type SortMove } from '@theme/behaviors/sortable/mov
 import { useSortable, type SortInfo } from '@theme/behaviors/sortable/useSortable';
 import { announce } from '../../../../lib/announce';
 import { ask } from '../../../ask';
-import FormFrame, { savedStatus } from '../../../FormFrame';
+import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import { t } from '../../../i18n';
 import { LoadingIndicator, ProblemNote } from '../../../ui';
 import { menuList, type MenuState } from '../../data/save/github';

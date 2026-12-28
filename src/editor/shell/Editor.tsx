@@ -58,7 +58,7 @@ import {
   isOn,
 } from '../data/notifications/notificationData';
 import { syncDensity } from '../data/settings/density';
-import { leaveTo, inForm, type Status } from '../../FormFrame';
+import { leaveTo, inForm, type Status } from './FormFrame';
 import { useAtLeast } from '../hooks/useAtLeast';
 import { openNotifications } from './notificationsOpen';
 import { readCache, writeCache } from '../data/save/cache';
