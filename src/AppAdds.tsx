@@ -178,7 +178,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
           opener: opener.current,
           onBack: () => closeIt(),
           backLabel: t.common.back,
-          children: <div className="mo-editor-stack-250">{details}</div>,
+          children: details,
         }
       : null,
   );

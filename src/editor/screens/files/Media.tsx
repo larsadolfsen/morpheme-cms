@@ -37,6 +37,7 @@ import SelectionBar from '../../../SelectionBar';
 import { Gallery } from './Gallery';
 import { SiteSideSheet, SiteToolbar } from '../../../themeUi';
 import { CreateFab } from '../../components/CreateFab';
+import { SheetBody } from '../../components/SheetBody';
 
 let keptListScroll = 0;
 
@@ -417,7 +418,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         </div>
         {wide && (
           <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
-            {filePane.shown && <div className="mo-editor-rhythm-250">{details(filePane.shown)}</div>}
+            {filePane.shown && <SheetBody inPane>{details(filePane.shown)}</SheetBody>}
           </SiteSideSheet>
         )}
       </div>

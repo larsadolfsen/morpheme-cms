@@ -271,17 +271,7 @@ dialog {
   }
 }
 
-/* Notice and Video typed in place: the notice's text and the video's title are typed where the site draws them; the video's title
-   stands under its frame, as text of the page does. */
-.mo-editor-text .mo-editor-inline-notice {
-  display: block;
-  cursor: text;
-}
-
-.mo-editor-text .mo-editor-inline-notice p {
-  margin: 0;
-}
-
+/* Video typed in place: its title is typed where the site draws it, and stands under its frame, as text of the page does. */
 .mo-editor-text .mo-editor-inline-video {
   display: grid;
   gap: 0.5rem;
@@ -386,14 +376,6 @@ dialog {
 
 .mo-editor-text .mo-editor-inline-table-host > .mo-editor-inline-table-box {
   width: 100%;
-}
-
-/* The FAQ's text button typed in place under its questions (while the block is active): its text, then the slot for its page. */
-.mo-editor-text .mo-editor-inline-faq-button {
-  display: flex;
-  min-height: 2.5rem;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 /* The screen's own top padding (24 px, 32 px from a medium window up) takes the step too, from the medium width. */

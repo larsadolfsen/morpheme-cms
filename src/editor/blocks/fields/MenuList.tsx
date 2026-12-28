@@ -149,7 +149,7 @@ export function MenuList({
               )}
             </>
           ),
-          children: <div className="mo-editor-field-item-fields">{itemFields}</div>,
+          children: itemFields,
         }
       : null,
   );

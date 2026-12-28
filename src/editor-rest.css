@@ -44,22 +44,11 @@
   .mo-editor-muted {
     color: var(--mo-sys-color-on-surface-variant);
   }
-  .mo-editor-strong {
-    font-family: var(--mo-sys-typescale-title-small-font);
-    font-size: var(--mo-sys-typescale-title-small-size);
-    font-weight: var(--mo-sys-typescale-title-small-weight);
-    line-height: var(--mo-sys-typescale-title-small-line-height);
-    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
-  }
   .mo-editor-block {
     display: block;
   }
   .mo-editor-wrap-anywhere {
     overflow-wrap: anywhere;
-  }
-  .mo-editor-break-all {
-    min-inline-size: 0;
-    word-break: break-all;
   }
   .mo-editor-placeholder {
     color: var(--mo-sys-color-on-surface-variant);
@@ -160,11 +149,6 @@
     flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--mo-ref-space-150);
-  }
-  .mo-editor-hide-on-phone {
-    @media (width < 37.5rem) {
-      display: none;
-    }
   }
   /* A form's fields stacked, with the space between them on the rhythm (one column, the sheet's width). */
   .mo-editor-fields {
