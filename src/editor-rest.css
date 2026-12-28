@@ -101,11 +101,6 @@
   .mo-editor-inset {
     padding-inline: var(--mo-ref-space-200);
   }
-  .mo-editor-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
-  }
   /* The supporting text of a control and the space before it. */
   .mo-editor-supporting {
     margin-block-start: var(--mo-ref-space-100);
@@ -145,12 +140,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mo-ref-space-150);
-  }
-  .mo-editor-notify-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
-    margin-block-start: var(--mo-comp-editor-rhythm-200);
   }
 
   /* ---- The start screen's widgets (widgets/*.tsx, FirstRun.tsx) ---- */

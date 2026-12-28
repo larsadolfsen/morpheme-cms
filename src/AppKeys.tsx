@@ -68,7 +68,7 @@ function AppKey({ app, field }: { app: SiteApp; field: Field }) {
   };
 
   return (
-    <form className="mo-editor-key-form" onSubmit={save}>
+    <form className="mo-stack" onSubmit={save}>
       <TextField
         label={field.label}
         type="password"
@@ -86,7 +86,7 @@ function AppKey({ app, field }: { app: SiteApp; field: Field }) {
         onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
       />
       {open && (
-        <div className="mo-editor-form-actions">
+        <div className="mo-row mo-row-end">
           {state === 'set' && (
             <Button kind="text" disabled={busy} onClick={remove}>
               {t.apps.keyRemove}
