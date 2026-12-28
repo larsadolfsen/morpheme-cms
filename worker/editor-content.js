@@ -34,7 +34,7 @@ import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
 import { mediaFilesOf } from './media.js';
 import { json } from './not-found.js';
-import { pageRepository } from './pageRepository.js';
+import { APP_SAVE, pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
 
 const opened = new WeakMap();
@@ -171,7 +171,11 @@ function repositoryOf(request, env, ctx) {
  */
 function routerOf(env, repository) {
   if (!repository) return null;
-  const github = githubProvider(repository, { colors: config.colors, reserved: [...config.reserved, '/blog/'] });
+  const github = githubProvider(repository, {
+    colors: config.colors,
+    redirects: config.redirects,
+    reserved: [...config.reserved, '/blog/'],
+  });
   if (!databaseOf(env)) return github;
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }
@@ -205,7 +209,7 @@ export function appStorage(env, ctx, reader, app) {
     if (!saving || !repository || !answer.ok) return answer;
     reading = undefined;
     try {
-      await repository.flush(`Save from the app ${app}`);
+      await repository.flush(`${APP_SAVE}${app}`);
       return answer;
     } catch (error) {
       console.error(JSON.stringify({ app, operation: 'save', result: 'failed', error: String(error?.message ?? error) }));

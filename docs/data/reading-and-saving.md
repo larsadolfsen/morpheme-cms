@@ -154,7 +154,7 @@ On a site without a database, `save` also returns `denied` for what the reposito
 - private data, like a `Message`, a `ReserveAction`, or a `Person`'s `email` inside another document. So an app for bookings or leads needs a database
 - a page or a post that the site's build can't read, like a post without a `datePublished`, a page without a `name`, a field of the wrong kind, or an image in the text with no address on the site, like `![](photo.jpg)`
 - a page or a post with something its page file has no place for, like an `author`, a `VideoObject`, or a block inside a block. Nothing is left out without an error
-- a new page or post whose `url` can't be a file name: each part starts with `a` to `z` or a digit, takes those, hyphens, and underscores, at most 100 characters, and isn't `index`. A `url` has one to four parts. It isn't the file name of another page or post, or an address the site uses itself, like `/blog/` or `/editor/`
+- a new page or post whose `url` can't be a file name: each part starts with `a` to `z` or a digit, takes those, hyphens, and underscores, at most 100 characters, and isn't `index`. A `url` has one to four parts. It isn't the file name of another page or post, or an address the site uses itself, like `/blog/` or one below `/editor/`
 - a new `description` for an image that another page's file shows too, because each file keeps its own
 - a new block or media record without the document that places it
 - a `@type` that isn't letters and digits starting with a capital, at most 64

@@ -19,7 +19,7 @@ import { appCss } from './site/appCss.mjs';
 import { DRAWN } from './pages/drawn.mjs';
 import { isNoindex } from './site/noindex.mjs';
 import { line } from './lib/scheduled.mjs';
-import { published } from './lib/versions.mjs';
+import { isShown } from './lib/versions.mjs';
 import { writeMaterialShards } from './site/materialSymbols.mjs';
 import { activeTheme, aliases, ssr, iconPackLicenses, STANDARD_THEME, themeIcon, themePlugin } from './site/theme.mjs';
 import { licensesIntegration, siteOwners } from './lib/licenses.mjs';
@@ -84,12 +84,12 @@ const frontMatter = (file) => fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s
 
 /** @param {string} fm @param {string} name */
 const field = (fm, name) => fm.match(line(name))?.[1].trim() ?? '';
-/** The .md files of the published pages in a folder (none when the site has no folder of them yet). @param {string} dir */
+/** The .md files of the pages the site shows in a folder (none when the site has no folder of them yet). @param {string} dir */
 const markdown = (dir) =>
   fs.existsSync(dir)
     ? fs
         .readdirSync(dir, { recursive: true, encoding: 'utf8' })
-        .filter((f) => f.endsWith('.md') && published(fs.readFileSync(join(dir, f), 'utf8')))
+        .filter((f) => f.endsWith('.md') && isShown(fs.readFileSync(join(dir, f), 'utf8')))
     : [];
 const elsewhere = [
   ...markdown('src/content/pages').map((f) => {
