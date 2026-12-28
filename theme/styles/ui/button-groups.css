@@ -9,7 +9,8 @@
   its container, up to --mo-comp-button-group-connected-max-width from the medium width, as the buttons inside share it); in it .mo-button and
   .mo-icon-button in any size and shape, a toggle with aria-pressed in its look off and on (the buttons' above); in a
   standard group one that is on has the selected corners, in a connected one it is fully round. In a standard group the
-  one pressed is a little wider and its neighbours a little narrower (Material's 15 %), unless motion is reduced.
+  one pressed is a little wider and its neighbours a little narrower, in the same room, unless motion is reduced; one button
+  alone keeps its width.
     --mo-comp-button-group-standard-<size>-between-space, --mo-comp-button-group-connected-xsmall-between-space, --mo-comp-button-group-selected-radius
     --mo-comp-button-group-connected-small-inner-corner-corner-size (the small and medium buttons'), --mo-comp-button-group-connected-xsmall-inner-corner-corner-size, -large-, -xlarge-
   Toggles' colours are the buttons' (--button-toggle-*, --button-<kind>-selected-*, --icon-button-…-selected-*).
@@ -70,23 +71,49 @@
       box-shadow var(--mo-sys-motion-spring-default-effects),
       border-radius var(--mo-sys-motion-spring-fast-spatial),
       padding var(--mo-sys-motion-spring-fast-spatial),
+      margin var(--mo-sys-motion-spring-fast-spatial),
       width var(--mo-sys-motion-spring-fast-spatial);
   }
-  /* Pressed, a button in a standard group is 15 % wider and its neighbours narrower, so the group keeps its width. */
   @media (prefers-reduced-motion: no-preference) {
-    :where(.mo-button-group).mo-is-standard > .mo-button:active {
+    :where(.mo-button-group).mo-is-standard > .mo-button:active:not(:only-child) {
       padding-inline: calc(var(--mo-comp-button-inline) * 1.3);
+      margin-inline: calc(var(--mo-comp-button-inline) * -0.3);
     }
-    :where(.mo-button-group).mo-is-standard > .mo-button:has(+ :active),
+    :where(.mo-button-group).mo-is-standard > .mo-button:active:first-child:not(:only-child) {
+      padding-inline: calc(var(--mo-comp-button-inline) * 1.15);
+      margin-inline-start: 0;
+    }
+    :where(.mo-button-group).mo-is-standard > .mo-button:active:last-child:not(:only-child) {
+      padding-inline: calc(var(--mo-comp-button-inline) * 1.15);
+      margin-inline-end: 0;
+    }
+    :where(.mo-button-group).mo-is-standard > .mo-button:has(+ :active) {
+      padding-inline: calc(var(--mo-comp-button-inline) * 0.85);
+      margin-inline-end: calc(var(--mo-comp-button-inline) * 0.3);
+    }
     :where(.mo-button-group).mo-is-standard > :active + .mo-button {
       padding-inline: calc(var(--mo-comp-button-inline) * 0.85);
+      margin-inline-start: calc(var(--mo-comp-button-inline) * 0.3);
     }
-    :where(.mo-button-group).mo-is-standard > .mo-icon-button:active {
+    :where(.mo-button-group).mo-is-standard > .mo-icon-button:active:not(:only-child) {
       width: calc(var(--mo-comp-icon-button-width) * 1.15);
+      margin-inline: calc(var(--mo-comp-icon-button-width) * -0.075);
     }
-    :where(.mo-button-group).mo-is-standard > .mo-icon-button:has(+ :active),
+    :where(.mo-button-group).mo-is-standard > .mo-icon-button:active:first-child:not(:only-child) {
+      width: calc(var(--mo-comp-icon-button-width) * 1.075);
+      margin-inline-start: 0;
+    }
+    :where(.mo-button-group).mo-is-standard > .mo-icon-button:active:last-child:not(:only-child) {
+      width: calc(var(--mo-comp-icon-button-width) * 1.075);
+      margin-inline-end: 0;
+    }
+    :where(.mo-button-group).mo-is-standard > .mo-icon-button:has(+ :active) {
+      width: calc(var(--mo-comp-icon-button-width) * 0.925);
+      margin-inline-end: calc(var(--mo-comp-icon-button-width) * 0.075);
+    }
     :where(.mo-button-group).mo-is-standard > :active + .mo-icon-button {
       width: calc(var(--mo-comp-icon-button-width) * 0.925);
+      margin-inline-start: calc(var(--mo-comp-icon-button-width) * 0.075);
     }
   }
   /* Material: "The connected button group should span the width of the page or surface it's placed on, increasing the button widths

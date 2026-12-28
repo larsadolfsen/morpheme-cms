@@ -1,0 +1,6 @@
+{
+  "id": "button-group-press",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A row of buttons keeps its width while you press one, so the last button no longer jumps to a new line when the row only just fits"
+}
