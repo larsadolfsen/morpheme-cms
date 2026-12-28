@@ -15,6 +15,7 @@ import { Gallery } from './Gallery';
 import { SiteToolbar } from '../../../themeUi';
 import Button from '@theme/ui/Button';
 import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import { Notice } from '../../../ui';
 import MediaProviderPicker from '../../../MediaProviderPicker';
 
@@ -110,7 +111,7 @@ export function useMediaPicker(
           </>
         ) : null}
         {many ? null : providers.length ? (
-          <div className="mo-editor-media-providers" role="group" aria-label={t.media.pick}>
+          <ChipSet label={t.media.pick}>
             <Chip kind="filter" selected={!provider} onClick={() => setSource(null)} label={t.media.providers.own} />
             {providers.map((p) => (
               <Chip
@@ -121,7 +122,7 @@ export function useMediaPicker(
                 label={p.label}
               />
             ))}
-          </div>
+          </ChipSet>
         ) : null}
         {many ? null : provider ? (
           <>

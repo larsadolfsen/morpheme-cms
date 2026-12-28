@@ -786,11 +786,9 @@ export function useBlockDialog(
             <div className="mo-editor-block-dialog-fields">{open.step === 'section' ? sectionSettings : blockFields}</div>
           </main>
           <ActionSheet label={t.common.saveChanges}>
-            <div className="mo-editor-block-dialog-actions">
-              <Button kind="filled" onClick={() => (open.step === 'section' ? saveSection() : save(open.type))}>
-                {open.step === 'fields' && open.isNew ? t.blocks.insert : t.common.save}
-              </Button>
-            </div>
+            <Button kind="filled" onClick={() => (open.step === 'section' ? saveSection() : save(open.type))}>
+              {open.step === 'fields' && open.isNew ? t.blocks.insert : t.common.save}
+            </Button>
           </ActionSheet>
         </dialog>
       )}

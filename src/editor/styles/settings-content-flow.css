@@ -5,12 +5,6 @@
     flex-direction: column;
   }
 
-  .mo-editor-crop-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--mo-ref-space-100);
-  }
-
   .mo-editor-crop-bar {
     display: flex;
     block-size: var(--mo-ref-space-700);
