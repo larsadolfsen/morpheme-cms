@@ -22,3 +22,15 @@ test('sub-pages fold out from the chosen window size, until a larger one changes
   assert.deepEqual(viewOf({ foldOutFrom: 'compact' }).foldOut, ['compact', 'medium', 'expanded', 'large', 'extraLarge']);
   assert.deepEqual(viewOf({ foldOutFrom: 'medium', breakpoints: { large: { nesting: 'DrillDown' } } }).foldOut, ['medium', 'expanded']);
 });
+
+test("a chosen menu shows instead of the sidebar's own entries", () => {
+  const own = { items: [{ title: 'About', href: '/about/' }] };
+  assert.deepEqual(
+    viewOf(own).entries.map(({ name }) => name),
+    ['About'],
+  );
+  assert.deepEqual(
+    viewOf({ ...own, menu: 'k7d2' }).entries.map(({ name }) => name),
+    ['Services', 'More'],
+  );
+});

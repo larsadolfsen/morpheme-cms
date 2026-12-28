@@ -43,7 +43,7 @@ export const navigationSidebarViewOf = (
   menu: SiteMenu,
   path: string | undefined,
 ): NavigationSidebarView | null => {
-  const own = !!props.items?.length;
+  const own = !props.menu && !!props.items?.length;
   const items = own
     ? navItems(
         (props.items as Record<string, any>[]).map(({ title, href, icon }) => ({ name: title, url: href, icon })),

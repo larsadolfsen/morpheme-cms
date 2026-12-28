@@ -185,7 +185,6 @@
   .mo-nav-rail__items[hidden] {
     display: none;
   }
-  /* A rail with both ways to show sub-pages folds them out at each window size in data-navigation-rail-folds-at. */
   @media (width < 37.5rem) {
     .mo-nav-rail[data-navigation-rail-folds-at~='compact'] [data-navigation-rail-level],
     .mo-nav-rail:not([data-navigation-rail-folds-at~='compact']) [data-navigation-rail-fold-out] {
@@ -422,6 +421,7 @@
   .mo-nav-rail .mo-list__item-expand-summary a {
     position: relative;
     z-index: 1;
+    padding-block: var(--mo-ref-space-250);
     color: inherit;
     text-decoration: none;
   }
