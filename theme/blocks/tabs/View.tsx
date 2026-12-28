@@ -31,9 +31,8 @@ export default function TabsBlock({ view: { kind, menu, tabs }, headingId }: { v
       className={useInText('mo-block-tabs')}
       aria-label={menu && (menu.name ?? siteT.theme.mainMenu)}
       aria-labelledby={menu ? undefined : headingId}
-      data-submenus-off={(onSite && tabs.some(({ pages }) => pages.length) && menu?.submenusOff.join(' ')) || undefined}
     >
-      <Tabs kind={kind}>
+      <Tabs kind={kind} data-submenus-off={(onSite && tabs.some(({ pages }) => pages.length) && menu?.submenusOff.join(' ')) || undefined}>
         {tabs.map(({ href, text, icon, selected, newTab, pages }, i) => {
           const list = `${id}-${i}`;
           const opener = { popoverTarget: list, style: { anchorName: anchorOf(list) } as CSSProperties };

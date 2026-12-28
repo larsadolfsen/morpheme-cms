@@ -217,4 +217,29 @@
       transition: none;
     }
   }
+  @media (width < 37.5rem) {
+    .mo-tabs[data-submenus-off~='compact'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (37.5rem <= width < 52.5rem) {
+    .mo-tabs[data-submenus-off~='medium'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (52.5rem <= width < 75rem) {
+    .mo-tabs[data-submenus-off~='expanded'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (75rem <= width < 100rem) {
+    .mo-tabs[data-submenus-off~='large'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (width >= 100rem) {
+    .mo-tabs[data-submenus-off~='extraLarge'] [popovertarget] {
+      display: none;
+    }
+  }
 }
