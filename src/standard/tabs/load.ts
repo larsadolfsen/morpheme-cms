@@ -1,6 +1,7 @@
 import { standard } from '@site/standard';
+import { showsMenu } from '../../../site/header.mjs';
 import type { Load } from '../view';
-import { menuTabsOf, showsMenu, tabsOf, type TabItem, type TabsView } from './view';
+import { menuTabsOf, tabsOf, type TabItem, type TabsView } from './view';
 
 export const load: Load<TabsView> = async (props, { path }) => {
   if (showsMenu(props)) return menuTabsOf(props, await standard.menu(props.menu), path);

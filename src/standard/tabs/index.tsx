@@ -1,8 +1,8 @@
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
 import { iconOptions, materialIcon } from '../../icon';
+import { showsMenu } from '../../../site/header.mjs';
 import { entryModeField, whenDynamic, whenStatic } from '../dynamicFields';
-import { showsMenu } from './view';
 
 const text = t.blocks.tabs;
 const whenMenu = { ...whenDynamic, and: { field: 'from', is: [''] } };

@@ -1,5 +1,6 @@
 import { BLOCK_LINE, splitBlocks } from '../lib/blocks.mjs';
 import { BREAKPOINTS } from '../lib/breakpoints.mjs';
+import { blockTypeOf } from '../lib/itemList.mjs';
 
 /** @typedef {import('../lib/breakpoints.mjs').Breakpoint} Breakpoint */
 
@@ -99,7 +100,6 @@ export function navItems(items, pages) {
 
 const SIZES = /** @type {Breakpoint[]} */ (Object.keys(BREAKPOINTS));
 const PLACED = /data-block="(search|tabs|buttons)"/;
-const TABS = ['PrimaryTabs', 'SecondaryTabs'];
 
 /** A header or app bar with the changes of its `breakpoints` up to the size at `index`. @param {Record<string, any>} doc @param {number} index */
 const at = (doc, index) => SIZES.slice(1, index + 1).reduce((state, size) => ({ ...state, ...doc.breakpoints?.[size] }), doc);
@@ -118,9 +118,12 @@ export function mainMenuId(header, rows) {
   const tabs = blockIds(header.text)
     .flatMap((bar) => ['leading', 'center', 'trailing'].flatMap((area) => blockIds(rows.get(bar)?.[area])))
     .map((id) => rows.get(id))
-    .find((block) => TABS.includes(block?.componentType) && block.entryMode === 'dynamic' && block.source?.['@id']);
+    .find((block) => block && blockTypeOf(block) === 'tabs' && block.entryMode === 'dynamic' && block.source?.['@id']);
   return tabs?.source?.['@id'] ?? header.source?.['@id'];
 }
+
+/** Whether a Tabs block shows a menu instead of its own tabs. @param {Record<string, any>} props */
+export const showsMenu = (props) => props.entryMode === 'dynamic' && !!props.menu;
 
 /** Whether the address `href` is the open page or the section it is in. @param {string | undefined} current @param {string} href */
 export const inSection = (current, href) => current === href || (href !== '/' && !!current?.startsWith(href));
@@ -189,9 +192,7 @@ export function headerLayout(header, rows, drawn) {
     return {
       header: state,
       bars,
-      hasTabs: splitBlocks(lines.join('\n'), ['tabs']).some(
-        ({ type, props }) => type === 'tabs' && props.entryMode === 'dynamic' && props.menu,
-      ),
+      hasTabs: splitBlocks(lines.join('\n'), ['tabs']).some(({ type, props }) => type === 'tabs' && showsMenu(props)),
       actions: [...new Set(lines.filter((line) => line.includes('data-block="buttons"')))].join('\n\n'),
     };
   });

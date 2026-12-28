@@ -1,5 +1,5 @@
 import type { Breakpoint } from '../../../lib/breakpoints.mjs';
-import { inSection, type NavItem } from '../../../site/header.mjs';
+import { inSection, showsMenu, type NavItem } from '../../../site/header.mjs';
 import type { SiteMenu } from '../site';
 import type { ViewOf } from '../view';
 
@@ -11,8 +11,6 @@ type Props = Record<string, any>;
 const kindOf = (props: Props) => (props.design === 'secondary' ? 'secondary' : 'primary');
 
 const leads = ({ href, pages }: TabView) => href !== undefined || pages.length > 0;
-
-export const showsMenu = (props: Props) => props.entryMode === 'dynamic' && !!props.menu;
 
 export const tabsOf = (props: Props, path: string | undefined, nameOf: (href: string) => string): TabsView => ({
   kind: kindOf(props),
