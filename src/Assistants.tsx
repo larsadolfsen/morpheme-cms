@@ -52,7 +52,7 @@ export default function Assistants() {
 
   return (
     <Screen title={t.common.parts.assistants} back={backFrom(ASSISTANTS_ROUTE)}>
-      <SupportingText className="mo-editor-group-inset">{t.assistants.intro}</SupportingText>
+      <SupportingText className="mo-editor-settings-inset">{t.assistants.intro}</SupportingText>
       {problem && !state && (
         <div className="mo-editor-settings-inset">
           <ProblemNote alert>{problem}</ProblemNote>
@@ -60,12 +60,12 @@ export default function Assistants() {
       )}
       {!state && !problem && <EmptyNote busy>{t.assistants.loading}</EmptyNote>}
       {state && !state.ready && (
-        <div className="mo-editor-group-inset">
+        <div className="mo-editor-settings-inset">
           <ProblemNote>{t.assistants.notReady}</ProblemNote>
         </div>
       )}
       {state?.ready && (
-        <section className="mo-editor-settings-section">
+        <section>
           <h2 className="mo-typescale-label-large mo-editor-group-title">{t.assistants.connectTitle}</h2>
           <div className="mo-editor-settings-inset">
             <SupportingText>{t.assistants.connectText}</SupportingText>
@@ -84,7 +84,7 @@ export default function Assistants() {
         </section>
       )}
       {state && (
-        <section className="mo-editor-settings-section">
+        <section>
           <h2 className="mo-typescale-label-large mo-editor-group-title">{t.assistants.connectedTitle}</h2>
           {state.connections.length === 0 ? (
             <EmptyNote>{t.assistants.none}</EmptyNote>

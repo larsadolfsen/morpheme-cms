@@ -98,7 +98,6 @@ export function Blocks({ files }: { files: RepoFile[] }) {
           />
         }
         filter={filters.length > 0 && <Filters title={t.library.filter} selected={chips.length > 0} groups={filters} />}
-        className="mo-editor-library-toolbar"
       />
       {chips.length > 0 && (
         <ChipSet label={t.library.filter}>

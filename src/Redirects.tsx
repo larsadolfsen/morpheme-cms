@@ -409,7 +409,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
             />
           )
         }
-        className="mo-editor-settings-group"
       />
       {tab === 'redirects' && shownPage && (
         <ChipSet label={t.library.filter}>

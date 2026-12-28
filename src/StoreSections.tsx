@@ -13,27 +13,25 @@ export default function StoreSections({ env, files, section: opened }: { env: En
   const [chosen, setSection] = useState<Section>(() => readSection());
   const section = opened ?? chosen;
   const header = (
-    <div className="mo-editor-list-lead">
-      <ButtonGroup
-        kind="connected"
-        label={t.apps.sectionsLabel}
-        selection="required"
-        value={[section]}
-        onChange={([value]) => {
-          if (!value) return;
-          const next = value as Section;
-          saveSection(undefined, next);
-          setSection(next);
-          if (opened) location.hash = `#${STORE_ROUTE}/${next}`;
-        }}
-      >
-        {SECTIONS.map((value) => (
-          <Button key={value} kind="filled" value={value}>
-            {t.apps.sections[value]}
-          </Button>
-        ))}
-      </ButtonGroup>
-    </div>
+    <ButtonGroup
+      kind="connected"
+      label={t.apps.sectionsLabel}
+      selection="required"
+      value={[section]}
+      onChange={([value]) => {
+        if (!value) return;
+        const next = value as Section;
+        saveSection(undefined, next);
+        setSection(next);
+        if (opened) location.hash = `#${STORE_ROUTE}/${next}`;
+      }}
+    >
+      {SECTIONS.map((value) => (
+        <Button key={value} kind="filled" value={value}>
+          {t.apps.sections[value]}
+        </Button>
+      ))}
+    </ButtonGroup>
   );
   if (section === 'themes') return <ThemeStoreScreen env={env} header={header} />;
   return <RoleStore key={section} env={env} files={files} role={section === 'connectors' ? 'connector' : 'plugin'} header={header} />;
