@@ -57,7 +57,7 @@ export default defineBlock({
   ],
   detail: (p, data) => [
     showsMenu(p)
-      ? (data.relations.menus?.find((menu) => menu.value === p.menu)?.label ?? p.menu)
+      ? (data.relations.menus?.find((menu) => menu.value === p.menu)?.label ?? String(p.menu))
       : ((p.items ?? []) as { label?: string }[])
           .map((tab) => tab.label)
           .filter(Boolean)
