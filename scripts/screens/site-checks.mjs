@@ -227,11 +227,11 @@ const NAMED_BLOCKS = [
   ['carousel', 'region', 'Uncontained'],
   ['lists', 'list', 'List with links'],
   ['lists', 'list', 'Expandable list as a FAQ'],
-  ['menu', 'navigation', 'Long menu'],
   ['steps', 'list', 'Three steps to a page'],
   ['tables', 'region', 'Table with a header row'],
   ['tables', 'region', 'Cookie list'],
   ['tabs', 'navigation', 'Tabs with icons'],
+  ['tabs', 'navigation', 'Long menu'],
 ];
 
 async function checkBlockNames() {

@@ -15,7 +15,6 @@
     "theme/blocks/expand/script.ts: listens for click",
     "theme/blocks/list/script.ts: has a script",
     "theme/blocks/list/script.ts: listens for click",
-    "theme/blocks/menutabs/script.ts: has a script",
     "theme/layouts/Base.astro: runs a block's [data-video]"
   ],
   "control": [

@@ -11,7 +11,7 @@ const { variants, path, area } = Astro.props as {
 };
 const hooks: Record<string, { name: string; class: string }> = {
   search: { name: 'header-search', class: 'mo-header__search' },
-  menutabs: { name: 'header-nav', class: 'mo-placed-block' },
+  tabs: { name: 'header-nav', class: 'mo-placed-block' },
   buttons: { name: 'header-cta', class: 'mo-header__cta mo-placed-block' },
 };
 const drawn = await Promise.all(

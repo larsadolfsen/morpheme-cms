@@ -6,6 +6,10 @@ export function showTab(row: Element, tab: Element) {
 }
 
 export default function tabs() {
+  for (const row of document.querySelectorAll('.mo-tabs')) {
+    const chosen = row.querySelector('.mo-tabs__tab[aria-current]');
+    if (chosen) showTab(row, chosen);
+  }
   document.querySelectorAll<HTMLElement>('.mo-tabs[role="tablist"]').forEach((list) => {
     const all = () =>
       [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')].filter((tab) => tab.closest('[role="tablist"]') === list);

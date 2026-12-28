@@ -273,6 +273,7 @@ export function Editor() {
       ...relationsOf(files ?? [], menus.mainMenu),
       rowSources: rowSources(t.blocks.rows),
       contentTypes: [{ value: '/blog/', label: t.blocks.dynamicBlock.blog }],
+      menus: Object.entries(menus.menus).map(([value, { name }]) => ({ value, label: name ?? value })),
     };
   }, [files, menus]);
   const linkGroups = useMemo(() => {

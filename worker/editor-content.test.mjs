@@ -452,7 +452,7 @@ describe('/api/content', () => {
     assert.ok(shown.rows.has(bar) && !before.includes(bar), 'the copy has an app bar of its own');
     assert.equal(shown.header.readingProgress, true);
     assert.deepEqual(shown.header.source, { '@id': 'm1' });
-    assert.equal(shown.rows.size, 4, 'the bar, the site title, the Menu block and its menu');
+    assert.equal(shown.rows.size, 4, 'the bar, the site title, the Tabs block and its menu');
 
     assert.equal((await act('archive', { id: first.id })).headers[1].archived, true);
     assert.equal((await headerRows(gateway, first.id)).header['@id'], copy.id, 'an archived header gives way to the default');
@@ -469,7 +469,7 @@ describe('/api/content', () => {
       }),
       [
         ['SiteTitle', 'SearchBar'],
-        [undefined, 'MenuTabs'],
+        [undefined, 'PrimaryTabs'],
       ],
     );
     assert.equal(search.header.source, undefined);

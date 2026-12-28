@@ -1,31 +1,66 @@
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
 import { iconOptions, materialIcon } from '../../icon';
+import { entryModeField, whenDynamic, whenStatic } from '../dynamicFields';
+import { showsMenu } from './view';
+
+const text = t.blocks.tabs;
 
 export default defineBlock({
   group: 'buttons',
-  label: t.blocks.tabs.label,
+  label: text.label,
   icon: materialIcon('tab'),
-  hint: t.blocks.tabs.hint,
+  hint: text.hint,
   fields: [
     {
+      name: 'design',
+      label: text.design,
+      type: 'select',
+      segments: true,
+      options: [
+        { label: text.designPrimary, value: '' },
+        { label: text.designSecondary, value: 'secondary' },
+      ],
+    },
+    entryModeField,
+    { name: 'menu', label: text.menu, type: 'relation', to: 'menus', required: true, only: whenDynamic, keep: true },
+    {
+      name: 'dropDownsFrom',
+      label: text.dropDowns,
+      type: 'select',
+      options: [
+        { label: text.off, value: '' },
+        { label: text.compact, value: 'compact' },
+        { label: text.medium, value: 'medium' },
+        { label: text.expanded, value: 'expanded' },
+        { label: text.large, value: 'large' },
+        { label: text.extraLarge, value: 'extraLarge' },
+      ],
+      only: whenDynamic,
+      keep: true,
+    },
+    {
       name: 'items',
-      label: t.blocks.tabs.items,
-      singular: t.blocks.tabs.item,
+      label: text.items,
+      singular: text.item,
       type: 'list',
       summary: 'label',
       required: true,
+      only: whenStatic,
+      keep: true,
       fields: [
-        { name: 'label', label: t.blocks.tabs.text, type: 'string', hint: t.blocks.tabs.labelHint },
-        { name: 'href', label: t.blocks.tabs.href, type: 'relation', to: 'pages', fixed: true, required: true },
-        { name: 'icon', label: t.blocks.tabs.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
+        { name: 'label', label: text.text, type: 'string', hint: text.labelHint },
+        { name: 'href', label: text.href, type: 'relation', to: 'pages', fixed: true, required: true },
+        { name: 'icon', label: text.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
       ],
     },
   ],
-  detail: (p) => [
-    ((p.items ?? []) as { label?: string }[])
-      .map((tab) => tab.label)
-      .filter(Boolean)
-      .join(' · '),
+  detail: (p, data) => [
+    showsMenu(p)
+      ? (data.relations.menus?.find((menu) => menu.value === p.menu)?.label ?? p.menu)
+      : ((p.items ?? []) as { label?: string }[])
+          .map((tab) => tab.label)
+          .filter(Boolean)
+          .join(' · '),
   ],
 });

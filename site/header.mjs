@@ -98,7 +98,8 @@ export function navItems(items, pages) {
 }
 
 const SIZES = /** @type {Breakpoint[]} */ (Object.keys(BREAKPOINTS));
-const PLACED = /data-block="(search|menutabs|buttons)"/;
+const PLACED = /data-block="(search|tabs|buttons)"/;
+const TABS = ['PrimaryTabs', 'SecondaryTabs'];
 
 /** A header or app bar with the changes of its `breakpoints` up to the size at `index`. @param {Record<string, any>} doc @param {number} index */
 const at = (doc, index) => SIZES.slice(1, index + 1).reduce((state, size) => ({ ...state, ...doc.breakpoints?.[size] }), doc);
@@ -107,7 +108,7 @@ const at = (doc, index) => SIZES.slice(1, index + 1).reduce((state, size) => ({ 
 const blockIds = (text) => [...String(text ?? '').matchAll(BLOCK_LINE)].map((match) => match[1]);
 
 /**
- * The site's main menu is the one its default header shows: its first Tabs block's, else the header's own `source`.
+ * The site's main menu is the one its default header shows: its first Tabs block with a menu's, else the header's own `source`.
  *
  * @param {Record<string, any>} header the WPHeader
  * @param {Map<string, Record<string, any>>} rows its app bars and blocks by `@id`
@@ -117,7 +118,7 @@ export function mainMenuId(header, rows) {
   const tabs = blockIds(header.text)
     .flatMap((bar) => ['leading', 'center', 'trailing'].flatMap((area) => blockIds(rows.get(bar)?.[area])))
     .map((id) => rows.get(id))
-    .find((block) => block?.componentType === 'MenuTabs');
+    .find((block) => TABS.includes(block?.componentType) && block.entryMode === 'dynamic' && block.source?.['@id']);
   return tabs?.source?.['@id'] ?? header.source?.['@id'];
 }
 
@@ -125,7 +126,7 @@ export function mainMenuId(header, rows) {
 export const inSection = (current, href) => current === href || (href !== '/' && !!current?.startsWith(href));
 
 /**
- * An area's drawn text in runs of lines: one for each block that has its own place in the header (`search`, `menutabs`, `buttons`),
+ * An area's drawn text in runs of lines: one for each block that has its own place in the header (`search`, `tabs`, `buttons`),
  * and one for everything between them.
  * @param {string} text
  * @returns {{ kind: string | undefined, text: string }[]}
@@ -168,7 +169,7 @@ function runs(values, start = 0, end = SIZES.length) {
 /**
  * The app bars a header draws. A bar is drawn once for all the sizes it stays the same at; inside it, each area and the menu
  * button have one variant for each content they have (`from` and `until` say at which sizes). The menu button's text is the
- * buttons it repeats in the drawer; it is left out from large upward where the Menu block shows the menu in the header.
+ * buttons it repeats in the drawer; it is left out from large upward where a Tabs block shows a menu in the header.
  * @param {Record<string, any>} header the WPHeader
  * @param {Map<string, Record<string, any>>} rows its app bars by `@id`
  * @param {(text: string) => string} drawn an area's text with its `::block{#id}` lines as the blocks' divs
@@ -188,7 +189,9 @@ export function headerLayout(header, rows, drawn) {
     return {
       header: state,
       bars,
-      hasTabs: splitBlocks(lines.join('\n'), ['menutabs']).some((part) => part.type === 'menutabs'),
+      hasTabs: splitBlocks(lines.join('\n'), ['tabs']).some(
+        ({ type, props }) => type === 'tabs' && props.entryMode === 'dynamic' && props.menu,
+      ),
       actions: [...new Set(lines.filter((line) => line.includes('data-block="buttons"')))].join('\n\n'),
     };
   });
