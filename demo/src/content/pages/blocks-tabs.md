@@ -62,7 +62,7 @@ Each tab opens a page, with its icon above its label. The tab of the page you ar
 
 ## Secondary tabs
 
-Secondary tabs go below primary tabs, to split one page further.
+Secondary tabs go below primary tabs, to split one page further. On a narrow window, the row scrolls to the tab of the page you are on.
 
 :::block{#pp6ec}
 {
@@ -71,22 +71,52 @@ Secondary tabs go below primary tabs, to split one page further.
   "itemListElement": [
     {
       "@type": "ListItem",
-      "@id": "w2h6k",
-      "position": 1,
-      "name": "Tabs",
-      "item": {
-        "@type": "WebPage",
-        "url": "/blocks/tabs/"
-      }
-    },
-    {
-      "@type": "ListItem",
       "@id": "m8d3x",
-      "position": 2,
+      "position": 1,
       "name": "Lists",
       "item": {
         "@type": "WebPage",
         "url": "/blocks/lists/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "q4n7t",
+      "position": 2,
+      "name": "Buttons",
+      "item": {
+        "@type": "WebPage",
+        "url": "/blocks/buttons/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "v9c2r",
+      "position": 3,
+      "name": "Steps",
+      "item": {
+        "@type": "WebPage",
+        "url": "/blocks/steps/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "k3f8z",
+      "position": 4,
+      "name": "Cards",
+      "item": {
+        "@type": "WebPage",
+        "url": "/blocks/cards/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "w2h6k",
+      "position": 5,
+      "name": "Tabs",
+      "item": {
+        "@type": "WebPage",
+        "url": "/blocks/tabs/"
       }
     }
   ]
