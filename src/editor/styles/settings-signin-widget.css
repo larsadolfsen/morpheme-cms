@@ -46,11 +46,6 @@
     background-color: var(--mo-sys-color-surface);
   }
 
-  .mo-editor-tight-row {
-    display: flex;
-    gap: var(--mo-ref-space-25);
-  }
-
   .mo-editor-tools-bar {
     position: sticky;
     inset-block-start: env(safe-area-inset-top);
