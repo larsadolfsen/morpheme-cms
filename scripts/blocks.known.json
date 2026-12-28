@@ -3,8 +3,6 @@
     "theme/blocks/MoreRows.tsx: listens for click",
     "theme/blocks/cards/script.ts: has a script",
     "theme/blocks/cards/script.ts: listens for click",
-    "theme/blocks/cards/script.ts: listens for click",
-    "theme/blocks/cards/script.ts: listens for click",
     "theme/blocks/carousel/script.ts: has a script",
     "theme/blocks/carousel/script.ts: listens for click",
     "theme/blocks/carousel/script.ts: listens for click",
