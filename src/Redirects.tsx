@@ -329,17 +329,11 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
           opener: opener.current,
           onBack: () => void closeSheet(),
           backLabel: t.common.back,
-          children: (
-            <form
-              className="mo-editor-flow-5"
-              onSubmit={(e) => {
-                e.preventDefault();
-                save();
-              }}
-            >
-              {redirectFields}
-            </form>
-          ),
+          onSubmit: (e) => {
+            e.preventDefault();
+            save();
+          },
+          children: redirectFields,
         }
       : null,
   );
