@@ -2682,7 +2682,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       .use(onEdit)
       .use(looking)
       .use(numbering)
-      .use(sectionFrame(framed))
+      .use(sectionFrame(framed, sections))
       .use(gapHere)
       .use(keepCaret)
       .use(tapBelow)
@@ -3649,7 +3649,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       </Menu>
       <div
         ref={root}
-        className={`mo-editor-text mo-prose mo-editor-text-area ${sections ? 'mo-editor-text--sections' : ''} ${short ? 'mo-editor-text-short' : ''} ${spaced ? 'mo-editor-spaced' : ''}`}
+        className={`mo-editor-text mo-prose mo-editor-text-area ${short ? 'mo-editor-text-short' : ''} ${spaced ? 'mo-editor-spaced' : ''}`}
         style={
           {
             '--mo-comp-editor-gap-text': JSON.stringify(t.text.typeHere),

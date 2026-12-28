@@ -244,6 +244,19 @@ async function checkListColumns(width) {
       `${label} on the front page: a list in a section with a color counts ${onFront.grid} columns (${boxed} boxed), not the page's ${all}`,
     );
   await front.close();
+  const footer = 'src/data/footer.json';
+  if (!existsSync(join(ROOT, footer))) return;
+  const foot = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  foot.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(foot, site, {
+    [footer]: JSON.stringify({ text: `Text.\n\n## Explore\n\n${block('list', { columnSpan: 4, items: rows })}` }),
+  });
+  await foot.goto(`${site}/editor/#global/footer`);
+  await foot.waitForSelector('.ProseMirror ul.mo-block-list', { timeout: 30_000 });
+  const [inFooter] = await foot.evaluate(measure);
+  if (inFooter.grid !== 4 || !inFooter.full)
+    problems.push(`${label} in the footer's text: a list counts ${inFooter.grid} columns, not the 4 the site's footer counts`);
+  await foot.close();
 }
 
 async function checkChevronUnderHoverRow(width) {
