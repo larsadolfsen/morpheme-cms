@@ -1,4 +1,4 @@
-import { BREAKPOINTS } from '../../../lib/breakpoints.mjs';
+import { SIZES, sizesOn } from '../../../lib/breakpoints.mjs';
 import { showsMenu } from '../../../site/header.mjs';
 
 /**
@@ -8,16 +8,11 @@ import { showsMenu } from '../../../site/header.mjs';
  * @typedef {{ menu: string, offAt: Breakpoint[], row: string[], unlinked: string[], below: string[], icons: boolean, iconless: string[] }} Shown
  */
 
-const SIZES = /** @type {Breakpoint[]} */ (Object.keys(BREAKPOINTS));
-
 /** The window sizes where a menu's submenus are off: each size keeps what the one below it has until a change in `breakpoints`.
  * @param {Record<string, any>} props @returns {Breakpoint[]} */
 export function submenusOff({ dropDownsFrom, breakpoints }) {
-  let on = false;
-  return SIZES.filter((size) => {
-    on = size === dropDownsFrom || (breakpoints?.[size]?.dropDowns ?? on);
-    return !on;
-  });
+  const on = sizesOn(dropDownsFrom, breakpoints, 'dropDowns', true);
+  return SIZES.filter((size) => !on.includes(size));
 }
 
 /** @param {TabView[]} tabs @returns {TabView[]} */

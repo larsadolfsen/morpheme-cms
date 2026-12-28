@@ -2,12 +2,10 @@ import { useId, type CSSProperties } from 'react';
 import { siteT } from '@morphemecms/cms/src/i18n';
 import { Svg } from '@morphemecms/cms/src/icon';
 import type { TabsView, TabView } from '@morphemecms/cms/src/standard/tabs/view';
-import { useInText, useOnSite } from '@morphemecms/cms/src/standard/view';
+import { newTabProps, useInText, useOnSite } from '@morphemecms/cms/src/standard/view';
 import IconButton from '@theme/ui/IconButton';
 import { anchorOf, Menu, MenuItem } from '@theme/ui/Menu';
 import { Tab, Tabs } from '@theme/ui/Tabs';
-
-const newTabProps = (newTab: boolean) => (newTab ? { target: '_blank', rel: 'noopener' } : {});
 
 const items = (pages: TabView[]) =>
   pages.map(({ href, text, icon, selected, newTab, pages: below }, i) => (

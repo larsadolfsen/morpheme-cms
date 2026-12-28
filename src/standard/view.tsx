@@ -30,6 +30,8 @@ export function InProse({ children }: { children: ReactNode }) {
   return useOnSite() ? children : <div className="mo-prose mo-editor-prose-wide">{children}</div>;
 }
 
+export const newTabProps = (newTab: boolean) => (newTab ? { target: '_blank', rel: 'noopener' } : {});
+
 export function Link({
   href,
   className,

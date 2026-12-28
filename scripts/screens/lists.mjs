@@ -1330,7 +1330,7 @@ async function checkExpandList(width, height) {
         summary: !!sum,
         height: box?.height ?? 0,
         iconBg: icon ? getComputedStyle(icon).backgroundColor : '',
-        iconRotate: icon ? getComputedStyle(icon).rotate : '',
+        iconRotate: icon ? getComputedStyle(icon.querySelector('svg')).rotate : '',
         headColor: head ? getComputedStyle(head).color : '',
         hasBody: !!d.querySelector(':scope > .mo-list__item-expand-body'),
         open: d.open,

@@ -3,6 +3,7 @@ import { locale, t } from '../../i18n';
 import { iconOptions, materialIcon } from '../../icon';
 import { showsMenu } from '../../../site/header.mjs';
 import { entryModeField, whenDynamic, whenStatic } from '../dynamicFields';
+import { fromSizeOptions } from '../fromSizeOptions';
 import { shownIn, warningsOf } from './logic.mjs';
 import { viewOf, type TabItem } from './view';
 
@@ -33,14 +34,7 @@ export default defineBlock({
       name: 'dropDownsFrom',
       label: text.dropDowns,
       type: 'select',
-      options: [
-        { label: text.off, value: '' },
-        { label: text.compact, value: 'compact' },
-        { label: text.medium, value: 'medium' },
-        { label: text.expanded, value: 'expanded' },
-        { label: text.large, value: 'large' },
-        { label: text.extraLarge, value: 'extraLarge' },
-      ],
+      options: fromSizeOptions,
       only: whenMenu,
       keep: true,
     },

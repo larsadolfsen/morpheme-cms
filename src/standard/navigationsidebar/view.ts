@@ -1,3 +1,4 @@
+import { sizesOn, type Breakpoint } from '../../../lib/breakpoints.mjs';
 import { inSection, navItems } from '../../../site/header.mjs';
 import type { NavItem } from '../../../site/header.mjs';
 import type { SiteMenu } from '../site';
@@ -17,10 +18,9 @@ export type NavigationEntry = {
 export type NavigationSidebarView = {
   name?: string;
   side: 'leading' | 'trailing';
+  foldOut: Breakpoint[];
   entries: NavigationEntry[];
 };
-
-export const menuOf = (props: Record<string, any>): string => props.menu || 'menu';
 
 const entriesOf = (items: NavItem[], path: string | undefined, parent = ''): NavigationEntry[] =>
   items.map(({ name, url, icon, opensInNewTab, hasPart }, at) => {
@@ -43,7 +43,7 @@ export const navigationSidebarViewOf = (
   menu: SiteMenu,
   path: string | undefined,
 ): NavigationSidebarView | null => {
-  const own = !!props.items?.length;
+  const own = !props.menu && !!props.items?.length;
   const items = own
     ? navItems(
         (props.items as Record<string, any>[]).map(({ title, href, icon }) => ({ name: title, url: href, icon })),
@@ -52,8 +52,13 @@ export const navigationSidebarViewOf = (
     : menu.items;
   const entries = entriesOf(items, path);
   if (!entries.length) return null;
-  return { name: own ? undefined : menu.name, side: props.side === 'Trailing' ? 'trailing' : 'leading', entries };
+  return {
+    name: own ? undefined : menu.name,
+    side: props.side === 'Trailing' ? 'trailing' : 'leading',
+    foldOut: sizesOn(props.foldOutFrom, props.breakpoints, 'nesting', 'FoldOut'),
+    entries,
+  };
 };
 
 export const viewOf: ViewOf<NavigationSidebarView> = (props, data) =>
-  navigationSidebarViewOf(props, data.site.menus[menuOf(props)] ?? { items: [] }, data.path);
+  navigationSidebarViewOf(props, data.site.menus[props.menu] ?? { items: [] }, data.path);

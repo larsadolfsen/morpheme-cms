@@ -1,19 +1,26 @@
 import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { focusFirstRailItem, handleRailKey, NAVIGATION_RAIL_STORAGE } from './navigationRailControl';
 
-const isRemembered = (side: string) => {
+const isRemembered = (name: string) => {
   try {
-    return sessionStorage.getItem(`${NAVIGATION_RAIL_STORAGE}-${side}`) !== null;
+    return sessionStorage.getItem(`${NAVIGATION_RAIL_STORAGE}-${name}`) !== null;
   } catch {
     return false;
   }
 };
 
-const remember = (side: string, open: boolean) => {
+const remember = (name: string, open: boolean) => {
   try {
-    if (open) sessionStorage.setItem(`${NAVIGATION_RAIL_STORAGE}-${side}`, '');
-    else sessionStorage.removeItem(`${NAVIGATION_RAIL_STORAGE}-${side}`);
+    if (open) sessionStorage.setItem(`${NAVIGATION_RAIL_STORAGE}-${name}`, '');
+    else sessionStorage.removeItem(`${NAVIGATION_RAIL_STORAGE}-${name}`);
   } catch {}
+};
+
+const foldKey = (rail: HTMLElement, fold: HTMLElement) => `folds-${rail.ariaLabel}-${fold.dataset.navigationRailFold}`;
+
+const setFold = (fold: HTMLElement, open: boolean) => {
+  fold.toggleAttribute('open', open);
+  fold.querySelector('.mo-list__item-expand-button')?.setAttribute('aria-expanded', String(open));
 };
 
 export default function navigationRail(root: ParentNode = document) {
@@ -88,7 +95,12 @@ export default function navigationRail(root: ParentNode = document) {
         const target = e.target as HTMLElement;
         const opens = target.closest<HTMLElement>('[data-navigation-rail-opens]');
         const back = target.closest<HTMLElement>('[data-navigation-rail-back]');
-        if (opens) {
+        const fold = target.closest('.mo-list__item-expand-button')?.closest<HTMLElement>('[data-navigation-rail-fold]');
+        if (fold) {
+          const open = !fold.hasAttribute('open');
+          setFold(fold, open);
+          remember(foldKey(rail, fold), open);
+        } else if (opens) {
           showLevel(opens.dataset.navigationRailOpens!);
           focusFirstRailItem(rail);
         } else if (back) {
@@ -107,6 +119,8 @@ export default function navigationRail(root: ParentNode = document) {
       { signal },
     );
 
+    for (const fold of rail.querySelectorAll<HTMLElement>('[data-navigation-rail-fold]'))
+      if (isRemembered(foldKey(rail, fold))) setFold(fold, true);
     if (!adaptive) return;
     const adapt = () => {
       rail.classList.toggle('mo-nav-rail--modal', !wide.matches);
