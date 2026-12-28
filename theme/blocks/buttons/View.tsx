@@ -1,12 +1,14 @@
 import Buttons from '@theme/blocks/Buttons';
-import { buttonGroupClass } from '@theme/ui/ButtonGroup';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import type { ButtonsView } from '@morphemecms/cms/src/standard/buttons/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 
 export default function ButtonsBlock({ view, headingId }: { view: ButtonsView; headingId?: string }) {
+  const inText = useInText();
+  if (view.buttons.length === 1) return <Buttons buttons={view.buttons} className={inText} />;
   return (
-    <div role="group" aria-labelledby={headingId} className={useInText(buttonGroupClass('standard'))}>
+    <ButtonGroup aria-labelledby={headingId} className={inText}>
       <Buttons buttons={view.buttons} />
-    </div>
+    </ButtonGroup>
   );
 }

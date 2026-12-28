@@ -119,14 +119,12 @@ export function LinkList({
           opener: opener.current,
           onBack: () => close(),
           backLabel: t.common.back,
+          onSubmit: (e) => {
+            e.preventDefault();
+            done();
+          },
           children: (
-            <form
-              className="mo-editor-stack-250"
-              onSubmit={(e) => {
-                e.preventDefault();
-                done();
-              }}
-            >
+            <>
               <div>
                 <TextField
                   id="link-url"
@@ -145,7 +143,7 @@ export function LinkList({
                 />
               </div>
               {buttons}
-            </form>
+            </>
           ),
         }
       : null,

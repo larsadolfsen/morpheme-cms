@@ -40,6 +40,8 @@ import { alreadyChecked } from './already-checked.mjs';
 import { usesCiBuild, BUILD_COMMAND } from '../lib/build-command.mjs';
 import { oldPreviewWarnings } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
+import { editorTextOf, SECTION_LINE } from '../lib/storage/pageFileBlocks.mjs';
+import { isDraftPage } from '../lib/versions.mjs';
 
 if (process.env.MORPHEME_CONTENT_CHECKED) {
   let head = '';
@@ -58,6 +60,13 @@ const own = relative(root, fileURLToPath(new URL('..', import.meta.url)));
 const { allowedCspProblems, appCspProblems } = await import('../site/siteCsp.mjs');
 const { appCookieProblems } = await import('../site/appCookies.mjs');
 
+function fail(problems) {
+  console.error(`\nThe content does not follow the editor's rules (${problems.length}):\n`);
+  for (const line of problems) console.error(`  ${line}`);
+  console.error("\nFix the files (or the block's fields in src/apps/<app>/blocks/), then build the site again.\n");
+  process.exit(1);
+}
+
 const files = ['src/content', 'src/data']
   .filter((dir) => existsSync(dir))
   .flatMap((dir) =>
@@ -66,7 +75,20 @@ const files = ['src/content', 'src/data']
       .map((e) => join(e.parentPath, e.name).replaceAll('\\', '/')),
   )
   .concat([config.siteRedirects.rules, config.siteRedirects.map])
-  .map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+  .map((path) => ({ path, text: editorTextOf(readFileSync(path, 'utf8')) }));
+
+const manifests = new Map(appIds(root).map((id) => [id, readManifest(join(root, 'src/apps', id))]));
+const invalid = [];
+for (const [id, { problems }] of manifests) {
+  const dir = join(root, 'src/apps', id);
+  const older = building && !existsSync(join(dir, RECORD)) && isOlderApp(dir);
+  for (const problem of problems) {
+    const found = `src/apps/${id}/app.json: ${problem}`;
+    if (older) console.warn(`Warning: ${found}`);
+    else invalid.push(found);
+  }
+}
+if (invalid.length) fail(invalid);
 
 const server = await createServer({
   configFile: false,
@@ -85,6 +107,10 @@ const releases = [];
 try {
   const { problemsOf } = await server.ssrLoadModule('@morphemecms/cms/src/editor/data/save/checkSite.ts');
   result = problemsOf(files);
+  for (const { path, text } of files)
+    if (path.endsWith('.md'))
+      for (const [, id] of text.matchAll(SECTION_LINE))
+        result.problems.push(`${path}: the block ${id} can't be read, so visitors would see its JSON.`);
   const mine = await server.ssrLoadModule('@morphemecms/cms/src/editor/data/settings/site.ts');
   if (!files.some((f) => f.path.endsWith('/_list.json'))) {
     if (mine.collectionsFor(files) !== mine.collections)
@@ -124,18 +150,10 @@ try {
     result.problems.push('Own lists: a list made from a _list.json is not read as a list (src/editor/data/lists/ownLists.ts).');
   enTexts = textProblems((await server.ssrLoadModule('@morphemecms/cms/src/i18n/en-US/index.ts')).enUS);
   if (existsSync('store/catalog.json')) catalog = JSON.parse(readFileSync('store/catalog.json', 'utf8'));
-  for (const id of appIds(root)) {
-    const manifest = readManifest(join(root, 'src/apps', id));
+  for (const [id, manifest] of manifests) {
     const app =
       manifest.manifest ??
       (existsSync(join(root, 'src/apps', id, 'index.ts')) ? (await server.ssrLoadModule(`/src/apps/${id}/index.ts`)).default : null);
-    const dir = join(root, 'src/apps', id);
-    const older = building && !existsSync(join(dir, RECORD)) && isOlderApp(dir);
-    for (const problem of manifest.problems) {
-      const found = `src/apps/${id}/app.json: ${problem}`;
-      if (older) console.warn(`Warning: ${found}`);
-      else result.problems.push(found);
-    }
     if (!app) continue;
     if (manifest.manifest && roleOf(manifest.manifest) === 'plugin') {
       const { fullCodeProblems } = await import('@morphemecms/cms/lib/sandbox/bundle.mjs');
@@ -240,15 +258,14 @@ for (const warning of oldPreviewWarnings(
 
 const found = settingProblems(config, settings, files);
 for (const { from, note } of settings.report) if (from === 'detected') console.log(note);
-for (const warning of found.warnings) console.warn(`Warning: ${warning}`);
 result.problems.push(...found.problems);
+const drafts = files.filter((f) => f.path.endsWith('.md') && isDraftPage(f.text));
+const [ofDrafts, problems] = [true, false].map((wanted) =>
+  result.problems.filter((problem) => drafts.some(({ path }) => problem.startsWith(`${path}:`)) === wanted),
+);
+for (const warning of [...found.warnings, ...ofDrafts]) console.warn(`Warning: ${warning}`);
 
-if (result.problems.length) {
-  console.error(`\nThe content does not follow the editor's rules (${result.problems.length}):\n`);
-  for (const line of result.problems) console.error(`  ${line}`);
-  console.error("\nFix the files (or the block's fields in src/apps/<app>/blocks/), then build the site again.\n");
-  process.exit(1);
-}
+if (problems.length) fail(problems);
 console.log(`${result.files} files and ${result.blocks} blocks follow the editor's rules.`);
 
 if (existsSync(join(root, 'wrangler.jsonc'))) {

@@ -1,4 +1,4 @@
-import FormFrame from './FormFrame';
+import FormFrame from './editor/shell/FormFrame';
 import type { Field, Part } from './schema';
 import { problemAt } from './editor/data/save/check';
 import { up } from './editor/shell/nav';

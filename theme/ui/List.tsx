@@ -194,7 +194,7 @@ export function ListItem({
   expandName?: string;
   expandOpen?: boolean;
   expandProps?: { className?: string } & Record<string, unknown>;
-  expandToggle?: { label: string; onToggle: () => void; row?: boolean };
+  expandToggle?: { label: string; onToggle?: () => void; row?: boolean };
   className?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {

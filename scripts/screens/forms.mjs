@@ -417,7 +417,7 @@ async function checkDanger(width, height) {
     await page.goto(`${site}/editor/#src/content/pages/zz-danger.md`);
     await page.waitForSelector('.ProseMirror p', { timeout: 30_000 });
     const danger = page.locator('section[data-fold-section]').filter({ has: page.locator('[id$="-title"]', { hasText: /^Danger$/ }) });
-    const rows = () => danger.locator('.mo-editor-danger-buttons').getByRole('button');
+    const rows = () => danger.locator('.mo-button');
     const openDanger = async () => {
       const toggle = danger.locator('button.mo-list__item-expand-button');
       if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
@@ -502,13 +502,13 @@ async function checkDangerAlign(width, height, dir) {
     await danger.waitFor({ timeout: 10_000 });
     const toggle = danger.locator('button.mo-list__item-expand-button');
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
-    await danger.locator('.mo-editor-danger-buttons').getByRole('button').first().waitFor();
+    await danger.locator('.mo-button-group').getByRole('button').first().waitFor();
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
     const rows = await danger
-      .locator('.mo-editor-danger-buttons')
+      .locator('.mo-button-group')
       .getByRole('button')
       .evaluateAll((els) => {
-        const box = els[0]?.parentElement?.getBoundingClientRect();
+        const box = els[0]?.parentElement?.parentElement?.getBoundingClientRect();
         return els.map((e) => {
           const r = e.getBoundingClientRect();
           const rtl = getComputedStyle(e).direction === 'rtl';

@@ -31,15 +31,6 @@
     margin-top: 0.4rem;
     color: var(--mo-comp-block-muted);
   }
-  :is(
-      .mo-block-panel,
-      .mo-block-panel
-        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
-        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
-    )
-    > .mo-block-arrow-link {
-    margin-top: 1rem;
-  }
   /* Buttons in a panel, and a link after them (an app's: Calendly's, when the calendar does not show). */
   :is(
       .mo-block-panel,

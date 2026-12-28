@@ -80,7 +80,7 @@ import { barIcons, type BarAction } from './contextualMenu';
 import { blockBar, blockToolIds, splitRow, type BlockBarState, type CardRow } from './blockBar';
 import './blockRow';
 import { preview } from './editor/data/blocks/registry';
-import { leaveTo } from './FormFrame';
+import { leaveTo } from './editor/shell/FormFrame';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { announce } from '../lib/announce';

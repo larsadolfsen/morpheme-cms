@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import Screen from './editor/shell/Screen';
 import { ArrowLink } from './editor/components/ArrowLink';
-import { EmptyNote, Notice, ProblemNote, SupportingText } from './ui';
+import { EmptyNote, Group, Notice, ProblemNote, SupportingText } from './ui';
 import { MenuRow } from './editor/components/MenuRow';
 import Switch from '@theme/ui/Switch';
 import { DRAFTS } from '../lib/versions.mjs';
@@ -174,9 +174,8 @@ export default function Advanced({ env }: { env: Env }) {
 
   return (
     <Screen title={t.common.parts.caching} wide back={backFrom('caching')}>
-      <section className="mo-editor-group">
-        <h2 className="mo-typescale-label-large mo-editor-group-title">{t.advanced.r2Caching}</h2>
-        <div className="mo-setting-list mo-editor-inset">
+      <Group title={t.advanced.r2Caching} text>
+        <div className="mo-setting-list">
           {problem ? (
             <ProblemNote>{problem}</ProblemNote>
           ) : !file ? (
@@ -204,17 +203,14 @@ export default function Advanced({ env }: { env: Env }) {
             </>
           )}
         </div>
-      </section>
-      <section className="mo-editor-group">
-        <h2 className="mo-typescale-label-large mo-editor-group-title">{t.advanced.builds}</h2>
+      </Group>
+      <Group title={t.advanced.builds} text>
         {hintOpen && hasWaiting && (
-          <div className="mo-editor-notice-inset">
-            <Notice title={t.advanced.skipDraftBuildsTitle} onClose={closeHint}>
-              {t.advanced.skipDraftBuilds}
-            </Notice>
-          </div>
+          <Notice title={t.advanced.skipDraftBuildsTitle} onClose={closeHint}>
+            {t.advanced.skipDraftBuilds}
+          </Notice>
         )}
-        <div className="mo-setting-list mo-editor-inset">
+        <div className="mo-setting-list">
           {buildProblem ? (
             <ProblemNote>{buildProblem}</ProblemNote>
           ) : (
@@ -239,7 +235,7 @@ export default function Advanced({ env }: { env: Env }) {
             </>
           )}
         </div>
-      </section>
+      </Group>
     </Screen>
   );
 }

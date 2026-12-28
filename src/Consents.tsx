@@ -126,7 +126,7 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
           opener: opener.current,
           onBack: () => closeSheet(),
           backLabel: t.common.back,
-          children: <div className="mo-editor-stack-250">{details}</div>,
+          children: details,
         }
       : null,
   );
@@ -159,7 +159,6 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
             onChange={pickSort}
           />
         }
-        className="mo-editor-list-lead"
       />
       {problem && <ProblemNote>{problem}</ProblemNote>}
       {found === undefined && !problem && <EmptyNote busy>{t.consents.loading}</EmptyNote>}

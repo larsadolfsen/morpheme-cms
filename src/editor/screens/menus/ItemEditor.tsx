@@ -53,7 +53,7 @@ export default function ItemEditor({
   pages: MenuPage[];
   env: Env;
   opener: HTMLElement | null;
-  onApply: (item: MenuItem) => void;
+  onApply: (item: MenuItem) => Promise<boolean>;
   onClose: () => void;
 }) {
   const say = t.common.menus;
@@ -72,8 +72,8 @@ export default function ItemEditor({
     onClose();
   };
   const changed = () => JSON.stringify(itemOf(item, draft)) !== JSON.stringify(itemOf(item, draftOf(item)));
-  const apply = () => {
-    if (!changed() && !item['@id'].startsWith('new-')) return void close();
+  const apply = async () => {
+    if (!changed() && !item['@id'].startsWith('new-')) return close();
     const url = hrefOf(draft.url);
     const missing =
       link === 'page' && !draft.page
@@ -84,13 +84,12 @@ export default function ItemEditor({
             ? say.missingLabel
             : '';
     if (missing) return setProblem(missing);
-    onApply(itemOf(item, { ...draft, url }));
-    void close();
+    if (await onApply(itemOf(item, { ...draft, url }))) await close();
   };
   const leave = async () => {
     if (!changed()) return close();
     const choice = await closeChanged();
-    if (choice === 'keep') apply();
+    if (choice === 'keep') await apply();
     else if (choice === 'discard') await close();
   };
 

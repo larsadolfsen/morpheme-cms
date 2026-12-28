@@ -1,23 +1,23 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import Screen, { type Back } from './editor/shell/Screen';
+import Screen, { type Back } from './Screen';
 import type { AppBarScrollBehavior } from '@theme/ui/AppBar';
-import { ScreenHidden } from './editor/shell/screenHidden';
-import { ActionSheet } from './editor/components/ActionSheet';
-import { Group, LoadingIndicator } from './ui';
-import type { TabChoice } from './editor/components/TabChoice';
+import { ScreenHidden } from './screenHidden';
+import { ActionSheet } from '../components/ActionSheet';
+import { Group, LoadingIndicator } from '../../ui';
+import type { TabChoice } from '../components/TabChoice';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
-import { hasUnsaved, setUnsaved } from './editor/data/save/deploy';
-import { useBuildState } from './editor/data/save/buildState';
-import { askToNotify } from './editor/data/notifications/notificationData';
-import { choose } from './ask';
-import { when } from './when';
-import type { Env } from './editor/shell/App';
-import { t } from './i18n';
+import { hasUnsaved, setUnsaved } from '../data/save/deploy';
+import { useBuildState } from '../data/save/buildState';
+import { askToNotify } from '../data/notifications/notificationData';
+import { choose } from '../../ask';
+import { when } from '../../when';
+import type { Env } from './App';
+import { t } from '../../i18n';
 
-import type { Edit } from './schema';
-import type { EditorType } from './editor/data/notifications/notificationData';
+import type { Edit } from '../../schema';
+import type { EditorType } from '../data/notifications/notificationData';
 import { ListItem } from '@theme/ui/List';
 
 export type Status = { text: string; error?: boolean; edit?: Edit; kind?: EditorType } | null;
@@ -144,19 +144,17 @@ export function useUnsavedGuard(dirty: boolean, save: () => Promise<unknown>, di
 export function SaveBar({ saving, onSave }: { saving: boolean; onSave: () => Promise<unknown> }) {
   return (
     <ActionSheet label={t.common.saveChanges} className="mo-editor-save-bar">
-      <div className="mo-editor-form-actions">
-        <Button
-          kind="filled"
-          disabled={saving}
-          busy={saving}
-          onClick={() => {
-            askToNotify();
-            void onSave();
-          }}
-        >
-          {t.common.saveChanges}
-        </Button>
-      </div>
+      <Button
+        kind="filled"
+        disabled={saving}
+        busy={saving}
+        onClick={() => {
+          askToNotify();
+          void onSave();
+        }}
+      >
+        {t.common.saveChanges}
+      </Button>
     </ActionSheet>
   );
 }
@@ -265,7 +263,7 @@ export default function FormFrame<T extends string>({
     >
       <div className="mo-editor-stack-300">{children}</div>
       {(onDelete || publish?.actions?.length) && (
-        <div className="mo-editor-form-more mo-editor-stack-200">
+        <div className="mo-editor-stack-200">
           {!!publish?.actions?.length && (
             <Group>
               {publish.actions.map((a) => (
@@ -274,11 +272,9 @@ export default function FormFrame<T extends string>({
             </Group>
           )}
           {onDelete && (
-            <div className="mo-editor-danger-buttons">
-              <Button kind="filled" tone="error" icon="delete" disabled={saving} onClick={onDelete}>
-                {deleting ? <LoadingIndicator>{t.app.busy.deleting}</LoadingIndicator> : (deleteLabel ?? t.common.delete)}
-              </Button>
-            </div>
+            <Button kind="filled" tone="error" icon="delete" disabled={saving} onClick={onDelete}>
+              {deleting ? <LoadingIndicator>{t.app.busy.deleting}</LoadingIndicator> : (deleteLabel ?? t.common.delete)}
+            </Button>
           )}
         </div>
       )}

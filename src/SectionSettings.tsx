@@ -35,7 +35,7 @@ export default function SectionSettings({
   const fields = [...(image ? (values.image ? [IMAGE, ALT] : [IMAGE]) : []), ...(width ? [WIDTH] : [])];
   const { color } = values;
   return (
-    <div className="mo-editor-stack-250">
+    <>
       <SiteList kind="standard" role="group" aria-label={t.text.sectionColor}>
         <Option selected={!color} onClick={() => onChange({ ...values, color: '' })}>
           {t.text.sectionColors.none}
@@ -56,6 +56,6 @@ export default function SectionSettings({
           }}
         />
       )}
-    </div>
+    </>
   );
 }

@@ -23,6 +23,7 @@ export function filesOf(env, token, ctx) {
   const count = { github: 0, read: 0, written: 0 };
   const pending = [];
   const trees = new Map();
+  const read = new Map();
   const started = new Set();
 
   function ask(url, init = {}) {
@@ -204,14 +205,13 @@ export function filesOf(env, token, ctx) {
   }
 
   async function texts(oids) {
-    const wanted = [...new Set(oids)];
+    const wanted = [...new Set(oids)].filter((oid) => !read.has(oid));
     const found = await Promise.all(wanted.map((oid) => stored('blob', oid)));
-    const out = new Map();
     const missing = [];
     wanted.forEach((oid, i) => {
       const text = found[i] && textOf(found[i]);
       if (text === null || text === undefined) missing.push(oid);
-      else out.set(oid, text);
+      else read.set(oid, text);
     });
     for (let at = 0; at < missing.length; at += BATCH) {
       const some = missing.slice(at, at + BATCH);
@@ -225,14 +225,14 @@ export function filesOf(env, token, ctx) {
         some.map(async (oid, i) => {
           const blob = data.repository[`b${i}`];
           if (!blob) return;
-          if (blob.isBinary || blob.text == null) return out.set(oid, null);
-          out.set(oid, blob.text);
+          if (blob.isBinary || blob.text == null) return read.set(oid, null);
+          read.set(oid, blob.text);
           const bytes = encoder.encode(blob.text);
           if (!blob.isTruncated && (await blobId(bytes)) === oid) keep('blob', oid, bytes);
         }),
       );
     }
-    return new Map(oids.map((oid) => [oid, out.get(oid)]));
+    return new Map(oids.map((oid) => [oid, read.get(oid)]));
   }
 
   async function bytes(oid, repo = config.repo) {
@@ -346,7 +346,7 @@ export function toBase64(bytes) {
   return btoa(binary);
 }
 
-function fromBase64(text) {
+export function fromBase64(text) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
   const binary = atob(text);
   const bytes = new Uint8Array(binary.length);

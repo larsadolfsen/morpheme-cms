@@ -8,6 +8,7 @@
         {
           "@type": "SiteNavigationElement",
           "@id": "h3edp",
+          "icon": "home",
           "about": {
             "@id": "rzou2"
           }
@@ -15,6 +16,7 @@
         {
           "@type": "SiteNavigationElement",
           "@id": "u47dp",
+          "icon": "widgets",
           "about": {
             "@id": "hvv15"
           }
@@ -22,6 +24,7 @@
         {
           "@type": "SiteNavigationElement",
           "@id": "lpctk",
+          "icon": "palette",
           "about": {
             "@id": "orhfy"
           }
@@ -30,12 +33,14 @@
           "@type": "SiteNavigationElement",
           "@id": "vhu1k",
           "name": "Blog",
+          "icon": "article",
           "url": "/blog/"
         },
         {
           "@type": "SiteNavigationElement",
           "@id": "gs8t3",
           "name": "About",
+          "icon": "info",
           "about": {
             "@id": "xo1hl"
           }
@@ -43,9 +48,23 @@
         {
           "@type": "SiteNavigationElement",
           "@id": "svdvb",
+          "icon": "mail",
           "about": {
             "@id": "esigm"
           }
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "n6x2r",
+          "name": "More",
+          "hasPart": [
+            {
+              "@type": "SiteNavigationElement",
+              "@id": "j4c8w",
+              "name": "Tabs",
+              "url": "/blocks/tabs/"
+            }
+          ]
         }
       ],
       "creativeWorkStatus": "Published"

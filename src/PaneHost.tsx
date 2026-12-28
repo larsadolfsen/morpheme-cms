@@ -1,6 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SiteSideSheet, siteSheetLeft, siteStandardSideSheet } from './themeUi';
+import { SheetBody } from './editor/components/SheetBody';
 import { setPanelOpen } from './editor/shell/sidePanel';
 import { t } from './i18n';
 
@@ -9,6 +10,7 @@ export type PaneEntry = {
   headlineId: string;
   actions?: ReactNode;
   children: ReactNode;
+  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
   beforeClose?: () => boolean | Promise<boolean>;
   opener?: HTMLElement | null;
   keepFocus?: boolean;
@@ -170,7 +172,9 @@ function Pane({
         backLabel={entry.backLabel}
         actions={entry.actions}
       >
-        {entry.children}
+        <SheetBody inPane onSubmit={entry.onSubmit}>
+          {entry.children}
+        </SheetBody>
       </SiteSideSheet>
     </div>
   );

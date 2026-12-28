@@ -21,7 +21,8 @@ import { looksOf, pageH1 } from './sections.mjs';
 import { h1FromTitle, titleFromH1 } from './editor/page-editor/titleH1.mjs';
 import { useFormSections } from './formSections';
 import { sectionsWithFields } from './formSectionList.mjs';
-import { creditedIn, publicPath, shownAt, useUploads } from './images';
+import { publicPath, shownAt } from './images';
+import { creditedIn, useUploads } from './editor/data/files/uploads';
 import { filerAddresses } from './editor/screens/files/files';
 import { useMediaPicker } from './editor/screens/files/useMediaPicker';
 import { autoTagChanges, newlyUsed } from './editor/page-editor/autoTags.mjs';
@@ -49,7 +50,8 @@ import { SharePreview } from './editor/components/SharePreview';
 import { SheetList } from './editor/components/SheetList';
 import { useInView } from './editor/hooks/useInView';
 import Button from '@theme/ui/Button';
-import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
+import ButtonGroup from '@theme/ui/ButtonGroup';
+import FormFrame, { savedStatus, useSavedAt } from './editor/shell/FormFrame';
 import { askToNotify } from './editor/data/notifications/notificationData';
 import {
   clean,
@@ -521,7 +523,7 @@ function Form({
     : addressOf(String(values.path ?? ''), post ? 'post' : 'page') || (isNew ? `/${slugify(String(values.title ?? ''))}/` : url);
 
   const tagged = collection.fields.some((f) => f.name === 'categories' && f.type === 'relation' && f.to === 'categories');
-  const images = useUploads(notify);
+  const images = useUploads(env);
   const [pickImage, picker, askImages] = useMediaPicker(env.media, images, env.files);
   pickMany.current = askImages;
 
@@ -1032,6 +1034,18 @@ function Form({
           ? [{ label: t.forms.deleteOne(collection.singular), filled: true, onClick: () => env.remove(collection, live, setDeleting) }]
           : []),
       ];
+  const dangerButtons = dangerRows.map((a) => (
+    <Button
+      key={a.label}
+      kind={a.filled ? 'filled' : 'outlined'}
+      tone="error"
+      icon={a.icon ?? 'delete'}
+      disabled={saving || deleting}
+      onClick={a.onClick}
+    >
+      {a.label}
+    </Button>
+  ));
   const publishBar = editsLive
     ? {
         onPublish: publishNow,
@@ -1122,7 +1136,7 @@ function Form({
           {author.role && <span className="mo-typescale-body-medium mo-editor-author-role">{author.role}</span>}
         </p>
       )}
-      <div className="mo-editor-flow-4">
+      <div className="mo-stack">
         {headField('image') && <HeadImage field={headField('image')!} value={values.image} onChange={(v) => set('image', v)} />}
         {['imageDecorative', 'imageAlt'].map((n) => headField(n) && field(headField(n)!))}
       </div>
@@ -1220,33 +1234,29 @@ function Form({
                     </div>
                   </FoldSection>
                   {shows('seo') && (
-                    <FoldSection {...sectionProps('seo')}>
-                      <div ref={seoBox} className="mo-editor-flow-6">
-                        {rating.length > 0 && <CheckList title={t.forms.seoRating.title} items={rating} />}
-                        <SearchPreview
-                          domain={config.domain}
-                          path={resultPath}
-                          siteName={sharing.name}
-                          title={result.title}
-                          description={result.description}
-                          date={post ? String(values.date ?? '') : undefined}
-                          keyword={String(values.keyword ?? '')}
-                        />
-                        {fieldsIn(collection, 'seo').map(field)}
-                      </div>
+                    <FoldSection {...sectionProps('seo')} bodyRef={seoBox}>
+                      {rating.length > 0 && <CheckList title={t.forms.seoRating.title} items={rating} />}
+                      <SearchPreview
+                        domain={config.domain}
+                        path={resultPath}
+                        siteName={sharing.name}
+                        title={result.title}
+                        description={result.description}
+                        date={post ? String(values.date ?? '') : undefined}
+                        keyword={String(values.keyword ?? '')}
+                      />
+                      {fieldsIn(collection, 'seo').map(field)}
                     </FoldSection>
                   )}
                   {shows('share') && (
-                    <FoldSection {...sectionProps('share')}>
-                      <div ref={shareBox} className="mo-editor-flow-6">
-                        <SharePreview
-                          image={shownAt(splitPicture(card.image).src)}
-                          domain={config.domain}
-                          title={card.title}
-                          description={card.description}
-                        />
-                        {fieldsIn(collection, 'share').map(field)}
-                      </div>
+                    <FoldSection {...sectionProps('share')} bodyRef={shareBox}>
+                      <SharePreview
+                        image={shownAt(splitPicture(card.image).src)}
+                        domain={config.domain}
+                        title={card.title}
+                        description={card.description}
+                      />
+                      {fieldsIn(collection, 'share').map(field)}
                     </FoldSection>
                   )}
                   {shows('versions') && (
@@ -1256,20 +1266,7 @@ function Form({
                   )}
                   {shows('danger') && (
                     <FoldSection {...sectionProps('danger')}>
-                      <div className="mo-editor-danger-buttons">
-                        {dangerRows.map((a) => (
-                          <Button
-                            key={a.label}
-                            kind={a.filled ? 'filled' : 'outlined'}
-                            tone="error"
-                            icon={a.icon ?? 'delete'}
-                            disabled={saving || deleting}
-                            onClick={a.onClick}
-                          >
-                            {a.label}
-                          </Button>
-                        ))}
-                      </div>
+                      {dangerButtons.length > 1 ? <ButtonGroup label={t.forms.danger}>{dangerButtons}</ButtonGroup> : dangerButtons}
                     </FoldSection>
                   )}
                 </>

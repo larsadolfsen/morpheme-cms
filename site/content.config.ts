@@ -1,15 +1,37 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { PAGE_TEMPLATES } from '../lib/page-template.mjs';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
+
+/** Astro's `glob` over the site's page files, with each `:::block{#id}` section as the block the page's Markdown renders. */
+const pageFiles = (options: Parameters<typeof glob>[0]): ReturnType<typeof glob> => {
+  const files = glob(options);
+  return {
+    ...files,
+    load: (context) => {
+      const { entryTypes } = context as typeof context & {
+        entryTypes: Map<string, { getEntryInfo: (file: { contents: string }) => unknown }>;
+      };
+      const read = new Map(
+        [...entryTypes].map(([extension, type]) => [
+          extension,
+          { ...type, getEntryInfo: (file: { contents: string }) => type.getEntryInfo({ ...file, contents: editorTextOf(file.contents) }) },
+        ]),
+      );
+      return files.load({ ...context, entryTypes: read } as typeof context);
+    },
+  };
+};
 
 const status = {
+  id: z.coerce.string().optional(),
   header: z.preprocess((value) => (value ? String(value) : undefined), z.string().optional()),
   status: z.enum(['draft', 'unlisted', 'scheduled']).optional(),
   publishAt: z.string().optional(),
 };
 
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  loader: pageFiles({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
@@ -35,7 +57,7 @@ const blog = defineCollection({
 });
 
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  loader: pageFiles({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
     title: z.string(),
     path: z

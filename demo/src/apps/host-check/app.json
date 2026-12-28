@@ -5,7 +5,6 @@
   "license": "MIT",
   "icon": "dns",
   "description": "A made-up connector that shows what app server code gets, calls hosts, and reads and saves content through the gateway.",
-  "category": "content",
   "version": "1.0.0",
   "morpheme": ">=0.20.0",
   "hosts": ["example.com"],

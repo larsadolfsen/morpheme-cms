@@ -77,7 +77,7 @@ export default function AppInfoTab({
   const lasts = (c: AppCookie) => c.duration && t.apps.cookieLasts(c.duration);
   const category = (c: AppCookie) => t.blocks.cookies.entries.categories[categoryOf(c)];
   return (
-    <div>
+    <>
       {images.length > 0 && (
         <Group title={t.apps.screenshots} text>
           <ScreenshotCarousel label={t.apps.screenshots} images={images} />
@@ -132,6 +132,6 @@ export default function AppInfoTab({
           ))}
         </Group>
       )}
-    </div>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import type { RepoFile } from '../../data/save/github';
+import { type RepoFile, takesUploads } from '../../data/save/github';
 import { collections } from '../../data/settings/site';
 import { fixedName, slugify } from '../../../schema';
 import { fileName, mediaOf, filesOf, MEDIA, FILES, stemOf, endingOf, readdress, filerAddresses } from './files';
@@ -7,7 +7,8 @@ import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
 import type { Env } from '../../shell/App';
 import { useState, useEffect, useMemo, useLayoutEffect, type ChangeEvent } from 'react';
-import { publicPath, pickImage, pickedKindOf, prepareFile, prepareImage, shownAt, showMoved } from '../../../images';
+import { publicPath, pickImage, pickedKindOf, shownAt, showMoved } from '../../../images';
+import { prepareFile, prepareImage, uploadFile, uploadImage } from '../../data/files/uploads';
 import { t, siteT } from '../../../i18n';
 import { tagIndex } from '../../blocks/filter-search/fileTagFilter.mjs';
 import { recordsIn, deleteRecord, renameRecord } from '../../../fileRecords.mjs';
@@ -16,7 +17,7 @@ import { up, replace } from '../../shell/nav';
 import { useStandardSideSheet } from '../../hooks/useStandardSideSheet';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import { useScrollClearance } from '../../hooks/useScrollClearance';
-import { kindAndName, savedText } from '../../data/save/deploy';
+import { capital, kindAndName, savedText } from '../../data/save/deploy';
 import { ask } from '../../../ask';
 import { kindOf, FileView } from '../../blocks/preview/FileView';
 import { mediaDeletion, namedPages } from '../../data/files/mediaDelete.mjs';
@@ -36,6 +37,7 @@ import SelectionBar from '../../../SelectionBar';
 import { Gallery } from './Gallery';
 import { SiteSideSheet, SiteToolbar } from '../../../themeUi';
 import { CreateFab } from '../../components/CreateFab';
+import { SheetBody } from '../../components/SheetBody';
 
 let keptListScroll = 0;
 
@@ -127,12 +129,25 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
   const [renaming, setRenaming] = useState(false);
   const [editing, setEditing] = useState(false);
   async function add() {
-    const file = await pickImage(!!FILES);
+    const file = await pickImage(!!FILES || takesUploads());
     if (!file) return;
     const kind = pickedKindOf(file);
     if (!kind && !file.type.startsWith('image/')) return env.notify({ text: t.media.notAFile, error: true });
     setAdding(true);
     if (!kind) env.notify({ text: t.media.preparing });
+    if (takesUploads()) {
+      try {
+        const files = await (kind ? uploadFile(file) : uploadImage(file));
+        env.onUploaded(files);
+        const name = files[0].path.split('/').pop()!;
+        env.notify({ text: capital(t.app.changes.added(kindAndName(t.media.kinds[kind ?? 'image'].word, name))), kind: 'saved' });
+      } catch (e) {
+        env.notify({ text: t.media.notUploaded((e as Error).message), error: true, kind: 'failed' });
+      } finally {
+        setAdding(false);
+      }
+      return;
+    }
     try {
       const image = kind
         ? await prepareFile(
@@ -403,7 +418,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         </div>
         {wide && (
           <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
-            {filePane.shown && <div className="mo-editor-rhythm-250">{details(filePane.shown)}</div>}
+            {filePane.shown && <SheetBody inPane>{details(filePane.shown)}</SheetBody>}
           </SiteSideSheet>
         )}
       </div>

@@ -138,7 +138,6 @@ export default function SeoScores({ files, env }: { files: RepoFile[]; env: Env 
           />
         }
         filter={<Filters title={t.library.filter} selected={chips.length > 0} groups={filters} />}
-        className="mo-editor-list-lead"
       />
       {chips.length > 0 && (
         <ChipSet label={t.library.filter}>

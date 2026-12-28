@@ -5,6 +5,7 @@ import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import type { SiteApp } from './apps';
 import type { Field } from './schema';
+import { Group } from './ui';
 import { t } from './i18n';
 
 type State = 'loading' | 'set' | 'notSet' | 'noDatabase' | 'noVault' | 'forbidden' | 'unavailable';
@@ -67,7 +68,7 @@ function AppKey({ app, field }: { app: SiteApp; field: Field }) {
   };
 
   return (
-    <form className="mo-editor-key-form" onSubmit={save}>
+    <form className="mo-stack" onSubmit={save}>
       <TextField
         label={field.label}
         type="password"
@@ -85,7 +86,7 @@ function AppKey({ app, field }: { app: SiteApp; field: Field }) {
         onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
       />
       {open && (
-        <div className="mo-editor-form-actions">
+        <div className="mo-row mo-row-end">
           {state === 'set' && (
             <Button kind="text" disabled={busy} onClick={remove}>
               {t.apps.keyRemove}
@@ -102,13 +103,10 @@ function AppKey({ app, field }: { app: SiteApp; field: Field }) {
 
 export default function AppKeys({ app, fields }: { app: SiteApp; fields: Field[] }) {
   return (
-    <section className="mo-editor-group">
-      <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.keys}</h2>
-      <div className="mo-editor-stack-250 mo-editor-inset">
-        {fields.map((field) => (
-          <AppKey key={`${app.id}/${field.name}`} app={app} field={field} />
-        ))}
-      </div>
-    </section>
+    <Group title={t.apps.keys} text>
+      {fields.map((field) => (
+        <AppKey key={`${app.id}/${field.name}`} app={app} field={field} />
+      ))}
+    </Group>
   );
 }

@@ -1,4 +1,5 @@
 ---
+id: oioft
 title: "Cards"
 description: "Cards, shown live."
 path: "/blocks/cards/"
@@ -16,41 +17,443 @@ Drawn by the Card component: the Cards block.
 
 Group related ideas with an icon, a photo or just text, each linking to a page if you like.
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;With an icon&quot;,&quot;description&quot;:&quot;Icons come from the icon pack you choose under Appearance.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;iconColor&quot;:&quot;tertiary&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;On a surface&quot;,&quot;disambiguatingDescription&quot;:&quot;Outlined, Filled or Elevated&quot;,&quot;description&quot;:&quot;Cards use your theme’s surfaces, corners and shadows.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;icon&quot;:&quot;menu_book&quot;,&quot;iconColor&quot;:&quot;secondary&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;With a link&quot;,&quot;description&quot;:&quot;Link a card to a page and “Read more” appears at the bottom.&quot;,&quot;url&quot;:&quot;#&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;icon&quot;:&quot;military_tech&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Any number&quot;,&quot;description&quot;:&quot;Add as many cards as you like; they wrap neatly on every screen.&quot;}}]}"></div>
+:::block{#fomsw}
+{
+  "@type": "ItemList",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "s0pba",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "With an icon",
+        "description": "Icons come from the icon pack you choose under Appearance."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "auacr",
+      "position": 2,
+      "icon": "favorite",
+      "iconColor": "tertiary",
+      "item": {
+        "@type": "Thing",
+        "name": "On a surface",
+        "disambiguatingDescription": "Outlined, Filled or Elevated",
+        "description": "Cards use your theme’s surfaces, corners and shadows."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "q0yjx",
+      "position": 3,
+      "icon": "menu_book",
+      "iconColor": "secondary",
+      "item": {
+        "@type": "Thing",
+        "name": "With a link",
+        "description": "Link a card to a page and “Read more” appears at the bottom.",
+        "url": "#"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "yc1s2",
+      "position": 4,
+      "icon": "military_tech",
+      "item": {
+        "@type": "Thing",
+        "name": "Any number",
+        "description": "Add as many cards as you like; they wrap neatly on every screen."
+      }
+    }
+  ]
+}
+:::
 
 ## Cards: filled, without media
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Just text&quot;,&quot;disambiguatingDescription&quot;:&quot;Design Filled&quot;,&quot;description&quot;:&quot;No icon, no photo. Here a filled card on the primary container.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;One design&quot;,&quot;description&quot;:&quot;The design, the color and the media apply to every card in the block.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Only a headline&quot;}}],&quot;color&quot;:&quot;primary-container&quot;,&quot;media&quot;:&quot;none&quot;}"></div>
+:::block{#i0uvf}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "qsfu0",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Just text",
+        "disambiguatingDescription": "Design Filled",
+        "description": "No icon, no photo. Here a filled card on the primary container."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "u8obp",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "One design",
+        "description": "The design, the color and the media apply to every card in the block."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "urznz",
+      "position": 3,
+      "item": {
+        "@type": "Thing",
+        "name": "Only a headline"
+      }
+    }
+  ],
+  "color": "primary-container",
+  "media": "none"
+}
+:::
 
 ## Cards: filled, with icons
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text colour&quot;,&quot;description&quot;:&quot;An icon without a colour is drawn in the text colour.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;iconColor&quot;:&quot;primary&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Its own colour&quot;,&quot;description&quot;:&quot;Pick Primary, Secondary or Tertiary for the icon.&quot;}}]}"></div>
+:::block{#dtk9f}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "zhzvg",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Text colour",
+        "description": "An icon without a colour is drawn in the text colour."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "c14wv",
+      "position": 2,
+      "icon": "favorite",
+      "iconColor": "primary",
+      "item": {
+        "@type": "Thing",
+        "name": "Its own colour",
+        "description": "Pick Primary, Secondary or Tertiary for the icon."
+      }
+    }
+  ]
+}
+:::
 
 ## Cards: elevated, with buttons
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;ElevatedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;volunteer_activism&quot;,&quot;divider&quot;:true,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;With buttons&quot;,&quot;description&quot;:&quot;A card without a page can have buttons, as Material 3’s action area.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Get started&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Browse apps&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;military_tech&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;As many as you need&quot;,&quot;description&quot;:&quot;A card has no fixed maximum of buttons.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Read more&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+:::block{#yxu10}
+{
+  "@type": "ItemList",
+  "componentType": "ElevatedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "kpvgg",
+      "position": 1,
+      "icon": "volunteer_activism",
+      "divider": true,
+      "item": {
+        "@type": "Thing",
+        "name": "With buttons",
+        "description": "A card without a page can have buttons, as Material 3’s action area.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "y4qfn",
+            "name": "Get started",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "wydf9",
+            "name": "Browse apps",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "s1h6d",
+      "position": 2,
+      "icon": "military_tech",
+      "item": {
+        "@type": "Thing",
+        "name": "As many as you need",
+        "description": "A card has no fixed maximum of buttons.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "ynmr9",
+            "name": "Read more",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ]
+}
+:::
 
 ## Cards: filled, with a photo
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;With a photo&quot;,&quot;disambiguatingDescription&quot;:&quot;Media Image&quot;,&quot;description&quot;:&quot;A photo fills the top of the card, here on the secondary container.&quot;,&quot;image&quot;:&quot;/images/uploads/2026/10/andromeda.webp&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Cropped to fit&quot;,&quot;description&quot;:&quot;Every photo is cropped to the same shape, so the cards stay aligned. This card opens a page that shows the same photo first, so the photo grows into it.&quot;,&quot;url&quot;:&quot;/blocks/cards/photo/&quot;,&quot;image&quot;:&quot;/images/uploads/2026/10/earth-from-space.webp&quot;}}],&quot;color&quot;:&quot;secondary-container&quot;,&quot;media&quot;:&quot;image&quot;}"></div>
+:::block{#o3hui}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "w6oqg",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "With a photo",
+        "disambiguatingDescription": "Media Image",
+        "description": "A photo fills the top of the card, here on the secondary container.",
+        "image": "/images/uploads/2026/10/andromeda.webp"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "i4c0y",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Cropped to fit",
+        "description": "Every photo is cropped to the same shape, so the cards stay aligned. This card opens a page that shows the same photo first, so the photo grows into it.",
+        "url": "/blocks/cards/photo/",
+        "image": "/images/uploads/2026/10/earth-from-space.webp"
+      }
+    }
+  ],
+  "color": "secondary-container",
+  "media": "image"
+}
+:::
 
 ## Cards: filled, with a video
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;With a video&quot;,&quot;description&quot;:&quot;A video shows its still with a play button.&quot;,&quot;video&quot;:{&quot;@type&quot;:&quot;VideoObject&quot;,&quot;contentUrl&quot;:&quot;https://www.youtube.com/watch?v=aqz-KE-bpKQ&quot;}}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;One media for all cards&quot;,&quot;description&quot;:&quot;The block sets the media; each card gives its own video.&quot;}}],&quot;media&quot;:&quot;video&quot;,&quot;color&quot;:&quot;tertiary-container&quot;}"></div>
+:::block{#ia29w}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "y62lh",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "With a video",
+        "description": "A video shows its still with a play button.",
+        "video": {
+          "@type": "VideoObject",
+          "contentUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "htgpk",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "One media for all cards",
+        "description": "The block sets the media; each card gives its own video."
+      }
+    }
+  ],
+  "media": "video",
+  "color": "tertiary-container"
+}
+:::
 
 ## Image cards
 
 ### Images that open in the lightbox, with a keyword filter
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/editor-pages.webp&quot;,&quot;description&quot;:&quot;The pages screen of the editor&quot;,&quot;caption&quot;:&quot;Pages&quot;,&quot;keywords&quot;:[&quot;editor&quot;]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/editor-home.webp&quot;,&quot;description&quot;:&quot;The home screen of the editor&quot;,&quot;caption&quot;:&quot;Home&quot;,&quot;keywords&quot;:[&quot;editor&quot;]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/andromeda.webp&quot;,&quot;description&quot;:&quot;The Andromeda galaxy&quot;,&quot;caption&quot;:&quot;Andromeda&quot;,&quot;keywords&quot;:[&quot;space&quot;]}}],&quot;imageOpensIn&quot;:&quot;lightbox&quot;,&quot;filterBy&quot;:&quot;keywords&quot;}"></div>
+:::block{#xzlc2}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "xpxds",
+      "position": 1,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/editor-pages.webp",
+        "description": "The pages screen of the editor",
+        "caption": "Pages",
+        "keywords": [
+          "editor"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "rdvyi",
+      "position": 2,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/editor-home.webp",
+        "description": "The home screen of the editor",
+        "caption": "Home",
+        "keywords": [
+          "editor"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "syadi",
+      "position": 3,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+        "description": "The Andromeda galaxy",
+        "caption": "Andromeda",
+        "keywords": [
+          "space"
+        ]
+      }
+    }
+  ],
+  "imageOpensIn": "lightbox",
+  "filterBy": "keywords"
+}
+:::
 
 ### Images that do not open
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/editor-pages.webp&quot;,&quot;description&quot;:&quot;The pages screen of the editor&quot;,&quot;caption&quot;:&quot;Pages&quot;,&quot;keywords&quot;:[&quot;editor&quot;]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/editor-home.webp&quot;,&quot;description&quot;:&quot;The home screen of the editor&quot;,&quot;caption&quot;:&quot;Home&quot;,&quot;keywords&quot;:[&quot;editor&quot;]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/andromeda.webp&quot;,&quot;description&quot;:&quot;The Andromeda galaxy&quot;,&quot;caption&quot;:&quot;Andromeda&quot;,&quot;keywords&quot;:[&quot;space&quot;]}}],&quot;imageOpensIn&quot;:&quot;none&quot;}"></div>
+:::block{#ga5iz}
+{
+  "@type": "ItemList",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ski8h",
+      "position": 1,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/editor-pages.webp",
+        "description": "The pages screen of the editor",
+        "caption": "Pages",
+        "keywords": [
+          "editor"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "lmvw2",
+      "position": 2,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/editor-home.webp",
+        "description": "The home screen of the editor",
+        "caption": "Home",
+        "keywords": [
+          "editor"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "klw4b",
+      "position": 3,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+        "description": "The Andromeda galaxy",
+        "caption": "Andromeda",
+        "keywords": [
+          "space"
+        ]
+      }
+    }
+  ],
+  "imageOpensIn": "none"
+}
+:::
 
 ### Images that follow their own address
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;ElevatedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/editor-pages.webp&quot;,&quot;description&quot;:&quot;The pages screen of the editor&quot;,&quot;caption&quot;:&quot;Pages&quot;,&quot;keywords&quot;:[&quot;editor&quot;],&quot;url&quot;:&quot;/blocks/&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/editor-home.webp&quot;,&quot;description&quot;:&quot;The home screen of the editor&quot;,&quot;caption&quot;:&quot;Home&quot;,&quot;keywords&quot;:[&quot;editor&quot;],&quot;url&quot;:&quot;/blocks/&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;item&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;contentUrl&quot;:&quot;/images/uploads/2026/10/andromeda.webp&quot;,&quot;description&quot;:&quot;The Andromeda galaxy&quot;,&quot;caption&quot;:&quot;Andromeda&quot;,&quot;keywords&quot;:[&quot;space&quot;],&quot;url&quot;:&quot;/blocks/&quot;}}],&quot;imageOpensIn&quot;:&quot;link&quot;}"></div>
+:::block{#ea48u}
+{
+  "@type": "ItemList",
+  "componentType": "ElevatedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "wzcog",
+      "position": 1,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/editor-pages.webp",
+        "description": "The pages screen of the editor",
+        "caption": "Pages",
+        "keywords": [
+          "editor"
+        ],
+        "url": "/blocks/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "g4z28",
+      "position": 2,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/editor-home.webp",
+        "description": "The home screen of the editor",
+        "caption": "Home",
+        "keywords": [
+          "editor"
+        ],
+        "url": "/blocks/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "zkzhq",
+      "position": 3,
+      "item": {
+        "@type": "ImageObject",
+        "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+        "description": "The Andromeda galaxy",
+        "caption": "Andromeda",
+        "keywords": [
+          "space"
+        ],
+        "url": "/blocks/"
+      }
+    }
+  ],
+  "imageOpensIn": "link"
+}
+:::
 
 ## Card colors
 
@@ -58,95 +461,1199 @@ A filled card takes one of the container colors in Color pairs, with its matchin
 
 ### Filled card on primary
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on primary&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on primary&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;primary&quot;}"></div>
+:::block{#ioze7}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "sq37z",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on primary",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "vxbgh",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on primary",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "ll1b2",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "kr9tw",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "primary"
+}
+:::
 
 ### Filled card on secondary
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on secondary&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on secondary&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;secondary&quot;}"></div>
+:::block{#k2gn3}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "sprjh",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on secondary",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "v7wu9",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on secondary",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "qh082",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "xqfat",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "secondary"
+}
+:::
 
 ### Filled card on tertiary
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on tertiary&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on tertiary&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;tertiary&quot;}"></div>
+:::block{#d19c1}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "gp1f4",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on tertiary",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "u4is3",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on tertiary",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "b8bon",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "o4ghd",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "tertiary"
+}
+:::
 
 ### Filled card on error
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on error&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on error&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;error&quot;}"></div>
+:::block{#mxboe}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "rahjo",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on error",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "sjegv",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on error",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "jah76",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "obeuq",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "error"
+}
+:::
 
 ### Filled card on primary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on primary container&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on primary container&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;primary-container&quot;}"></div>
+:::block{#rhhin}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "il5ij",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on primary container",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "pu99t",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on primary container",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "mpa5p",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "cog8l",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "primary-container"
+}
+:::
 
 ### Filled card on secondary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on secondary container&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on secondary container&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;secondary-container&quot;}"></div>
+:::block{#k1mra}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "kpywb",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on secondary container",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "u8vy8",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on secondary container",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "jk86n",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "bvaja",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "secondary-container"
+}
+:::
 
 ### Filled card on tertiary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on tertiary container&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on tertiary container&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;tertiary-container&quot;}"></div>
+:::block{#e31l0}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "tb2jj",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on tertiary container",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "lp45w",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on tertiary container",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "f6mm7",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "zdavd",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "tertiary-container"
+}
+:::
 
 ### Filled card on error container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on error container&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on error container&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;error-container&quot;}"></div>
+:::block{#v8m89}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "tb43p",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on error container",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "nz7fx",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on error container",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "m6lw3",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "bkw2c",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "error-container"
+}
+:::
 
 ### Filled card on surface dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface dim&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface dim&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-dim&quot;}"></div>
+:::block{#abo4p}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "mi8bh",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface dim",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "fvb6o",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface dim",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "g7mtp",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "ukzem",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-dim"
+}
+:::
 
 ### Filled card on surface
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface&quot;}"></div>
+:::block{#t0b8q}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "fahfc",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ch3wf",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "hltsv",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "ych1x",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface"
+}
+:::
 
 ### Filled card on surface bright
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface bright&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface bright&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-bright&quot;}"></div>
+:::block{#e4396}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "mvweu",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface bright",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "wq297",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface bright",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "cel6d",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "aakse",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-bright"
+}
+:::
 
 ### Filled card on surface container lowest
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface container lowest&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface container lowest&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-container-lowest&quot;}"></div>
+:::block{#o00kl}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "fuowl",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface container lowest",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "rhqrv",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface container lowest",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "lfkln",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "njpp3",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-container-lowest"
+}
+:::
 
 ### Filled card on surface container low
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface container low&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface container low&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-container-low&quot;}"></div>
+:::block{#orop8}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "nyf72",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface container low",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "x3c83",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface container low",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "iayl8",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "uxq8y",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-container-low"
+}
+:::
 
 ### Filled card on surface container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface container&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface container&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-container&quot;}"></div>
+:::block{#le2c3}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "iwzpb",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface container",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "zfbmc",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface container",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "cuels",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "q6pa5",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-container"
+}
+:::
 
 ### Filled card on surface container high
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface container high&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface container high&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-container-high&quot;}"></div>
+:::block{#uu1y2}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ag82f",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface container high",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "uh1jr",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface container high",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "edndk",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "ok8ui",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-container-high"
+}
+:::
 
 ### Filled card on surface container highest
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface container highest&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface container highest&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-container-highest&quot;}"></div>
+:::block{#a73js}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "dsjbm",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface container highest",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "lhzu4",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface container highest",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "i7bs8",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "yeclm",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-container-highest"
+}
+:::
 
 ### Filled card on inverse surface
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on inverse surface&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on inverse surface&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;inverse-surface&quot;}"></div>
+:::block{#n0mw9}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "pqosf",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on inverse surface",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "rhpi9",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on inverse surface",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "vnfqu",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "inf89",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "inverse-surface"
+}
+:::
 
 ### Filled card on primary fixed
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on primary fixed&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on primary fixed&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;primary-fixed&quot;}"></div>
+:::block{#zzb4u}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "w34vm",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on primary fixed",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "bd3rp",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on primary fixed",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "oms9i",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "zbqgw",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "primary-fixed"
+}
+:::
 
 ### Filled card on primary fixed dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on primary fixed dim&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on primary fixed dim&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;primary-fixed-dim&quot;}"></div>
+:::block{#f0w9k}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "s0zkb",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on primary fixed dim",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "jsxmj",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on primary fixed dim",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "o8wfu",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "lw9qb",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "primary-fixed-dim"
+}
+:::
 
 ### Filled card on secondary fixed
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on secondary fixed&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on secondary fixed&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;secondary-fixed&quot;}"></div>
+:::block{#rkwyl}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "apzfw",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on secondary fixed",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "cexk4",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on secondary fixed",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "a4xqu",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "qlo67",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "secondary-fixed"
+}
+:::
 
 ### Filled card on secondary fixed dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on secondary fixed dim&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on secondary fixed dim&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;secondary-fixed-dim&quot;}"></div>
+:::block{#mjj8y}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "mhl0c",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on secondary fixed dim",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "r3ydp",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on secondary fixed dim",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "bhg43",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "hb02a",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "secondary-fixed-dim"
+}
+:::
 
 ### Filled card on tertiary fixed
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on tertiary fixed&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on tertiary fixed&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;tertiary-fixed&quot;}"></div>
+:::block{#s3x5z}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "a11ay",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on tertiary fixed",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "yhy67",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on tertiary fixed",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "jzimw",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "prfhc",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "tertiary-fixed"
+}
+:::
 
 ### Filled card on tertiary fixed dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on tertiary fixed dim&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on tertiary fixed dim&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;tertiary-fixed-dim&quot;}"></div>
+:::block{#vr9s9}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "un1mv",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on tertiary fixed dim",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "myivq",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on tertiary fixed dim",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "e8d2b",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "ai7bw",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "tertiary-fixed-dim"
+}
+:::
 
 <div data-section="tertiary-container"></div>
 
@@ -154,19 +1661,211 @@ A filled card takes one of the container colors in Color pairs, with its matchin
 
 ### Filled card on primary in a tertiary container section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on primary in a tertiary container section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on primary in a tertiary container section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;primary&quot;}"></div>
+:::block{#uq3lw}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "bu4gf",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on primary in a tertiary container section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "wkhgr",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on primary in a tertiary container section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "i89ww",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "lgqsz",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "primary"
+}
+:::
 
 ### Filled card on surface container high in a tertiary container section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface container high in a tertiary container section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface container high in a tertiary container section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-container-high&quot;}"></div>
+:::block{#kba8p}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "l6uzb",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface container high in a tertiary container section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "jx255",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface container high in a tertiary container section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "rz2xe",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "g6oqt",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-container-high"
+}
+:::
 
 ### Filled card on inverse surface in a tertiary container section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on inverse surface in a tertiary container section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on inverse surface in a tertiary container section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;inverse-surface&quot;}"></div>
+:::block{#vgncs}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "n1xdj",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on inverse surface in a tertiary container section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "zn77k",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on inverse surface in a tertiary container section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "a0hsh",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "u2r2q",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "inverse-surface"
+}
+:::
 
 ### Filled card on tertiary container in a tertiary container section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on tertiary container in a tertiary container section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on tertiary container in a tertiary container section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;tertiary-container&quot;}"></div>
+:::block{#kyl5o}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "t0yd3",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on tertiary container in a tertiary container section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "mp6pv",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on tertiary container in a tertiary container section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "qsdm4",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "rne0t",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "tertiary-container"
+}
+:::
 
 <div data-section="primary"></div>
 
@@ -174,16 +1873,208 @@ A filled card takes one of the container colors in Color pairs, with its matchin
 
 ### Filled card on primary in a primary section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on primary in a primary section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on primary in a primary section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;primary&quot;}"></div>
+:::block{#zs3dd}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "lq0b2",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on primary in a primary section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "xdet8",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on primary in a primary section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "fmpv0",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "plba5",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "primary"
+}
+:::
 
 ### Filled card on secondary container in a primary section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on secondary container in a primary section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on secondary container in a primary section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;secondary-container&quot;}"></div>
+:::block{#xpauf}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "p0qn4",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on secondary container in a primary section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "y1wl5",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on secondary container in a primary section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "d9a10",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "vpfor",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "secondary-container"
+}
+:::
 
 ### Filled card on surface container high in a primary section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on surface container high in a primary section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on surface container high in a primary section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;surface-container-high&quot;}"></div>
+:::block{#n3vak}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "notvc",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on surface container high in a primary section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ar1tc",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on surface container high in a primary section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "dp0uf",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "xulvs",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "surface-container-high"
+}
+:::
 
 ### Filled card on inverse surface in a primary section
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled card on inverse surface in a primary section&quot;,&quot;description&quot;:&quot;Its text and icon are the matching content color.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on inverse surface in a primary section&quot;,&quot;description&quot;:&quot;Its buttons keep their contrast.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}],&quot;color&quot;:&quot;inverse-surface&quot;}"></div>
+:::block{#eea9t}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "kcemx",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled card on inverse surface in a primary section",
+        "description": "Its text and icon are the matching content color."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "m5e8a",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on inverse surface in a primary section",
+        "description": "Its buttons keep their contrast.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "lquoq",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "s852o",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "color": "inverse-surface"
+}
+:::

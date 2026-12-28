@@ -1,31 +1,67 @@
-import { defineBlock } from '../../blocks';
-import { t } from '../../i18n';
+import { defineBlock, type BlockData, type BlockProps } from '../../blocks';
+import { locale, t } from '../../i18n';
 import { iconOptions, materialIcon } from '../../icon';
+import { showsMenu } from '../../../site/header.mjs';
+import { entryModeField, whenDynamic, whenStatic } from '../dynamicFields';
+import { fromSizeOptions } from '../fromSizeOptions';
+import { shownIn, warningsOf } from './logic.mjs';
+import { viewOf, type TabItem } from './view';
+
+const text = t.blocks.tabs;
+const whenMenu = { ...whenDynamic, and: { field: 'from', is: [''] } };
+const withPage = (items: unknown) => ((items ?? []) as TabItem[]).filter((tab) => tab.href);
+const shown = (props: BlockProps, data: BlockData) => shownIn({ ...props, items: withPage(props.items) }, (drawn) => viewOf(drawn, data));
 
 export default defineBlock({
   group: 'buttons',
-  label: t.blocks.tabs.label,
+  label: text.label,
   icon: materialIcon('tab'),
-  hint: t.blocks.tabs.hint,
+  hint: text.hint,
   fields: [
     {
+      name: 'design',
+      label: text.design,
+      type: 'select',
+      segments: true,
+      options: [
+        { label: text.designPrimary, value: '' },
+        { label: text.designSecondary, value: 'secondary' },
+      ],
+    },
+    entryModeField,
+    { name: 'menu', label: text.menu, type: 'relation', to: 'menus', required: true, only: whenMenu, keep: true },
+    {
+      name: 'dropDownsFrom',
+      label: text.dropDowns,
+      type: 'select',
+      options: fromSizeOptions,
+      only: whenMenu,
+      keep: true,
+    },
+    { name: 'showIcons', label: text.showIcons, type: 'boolean', default: true, missing: true },
+    {
       name: 'items',
-      label: t.blocks.tabs.items,
-      singular: t.blocks.tabs.item,
+      label: text.items,
+      singular: text.item,
       type: 'list',
       summary: 'label',
       required: true,
+      only: whenStatic,
+      keep: true,
       fields: [
-        { name: 'label', label: t.blocks.tabs.text, type: 'string', hint: t.blocks.tabs.labelHint },
-        { name: 'href', label: t.blocks.tabs.href, type: 'relation', to: 'pages', fixed: true, required: true },
-        { name: 'icon', label: t.blocks.tabs.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
+        { name: 'label', label: text.text, type: 'string', hint: text.labelHint },
+        { name: 'icon', label: text.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
+        { name: 'href', label: text.href, type: 'relation', to: 'pages', fixed: true, required: true },
       ],
     },
   ],
-  detail: (p) => [
-    ((p.items ?? []) as { label?: string }[])
-      .map((tab) => tab.label)
-      .filter(Boolean)
-      .join(' · '),
+  warnings: (was, now, data) => warningsOf(shown(was, data), shown(now, data), { say: text, locale }),
+  detail: (p, data) => [
+    showsMenu(p)
+      ? (data.relations.menus?.find((menu) => menu.value === p.menu)?.label ?? String(p.menu))
+      : ((p.items ?? []) as { label?: string }[])
+          .map((tab) => tab.label)
+          .filter(Boolean)
+          .join(' · '),
   ],
 });

@@ -4,11 +4,11 @@ type Script = () => void;
 type Load = () => Promise<Script>;
 
 const USED_BY: Record<string, string> = {
-  cards: '[data-cards-filter], [data-cards-lightbox]',
+  cards: '[data-cards-lightbox]',
   carousel: '[data-carousel-block]',
   expand: 'details.mo-list__item-expand',
   list: '.mo-block-more',
-  menutabs: '.mo-block-menutabs',
+  'filterable/filterable': '[data-filterable]',
   'components/popup': 'dialog[data-popup]',
   'ui/bottomSheet': '[data-bottom-sheet-standard]',
   'ui/carousel': '[data-carousel]',
@@ -25,7 +25,7 @@ const USED_BY: Record<string, string> = {
   'ui/snackbar': 'template[data-snackbar]',
   'ui/splitButton': '[data-split-button]',
   'ui/submenu': '.mo-tabs [popovertarget]',
-  'ui/tabs': '.mo-tabs[role="tablist"]',
+  'ui/tabs': '.mo-tabs__tab[aria-current], .mo-tabs[role="tablist"]',
   'ui/textField': '[data-text-field], .mo-text-field:has([data-error])',
   'ui/timePicker': '[data-time-picker]',
   'ui/toolbar': '.mo-toolbar[role="toolbar"]',
@@ -39,7 +39,10 @@ const byName = (found: Record<string, Load>) =>
   Object.fromEntries(Object.entries(found).map(([file, load]) => [nameOf(file), { file, load }]));
 
 const standard = byName(
-  import.meta.glob<Script>(['@saturn/blocks/*/script.ts', '@saturn/{ui,components}/*.script.ts'], { import: 'default' }),
+  import.meta.glob<Script>(
+    ['@saturn/blocks/*/script.ts', '@saturn/{ui,components}/*.script.ts', '@saturn/behaviors/filterable/*.script.ts'],
+    { import: 'default' },
+  ),
 );
 const theme = byName(import.meta.glob<Script>(['@theme/blocks/*/script.ts', '@theme/{ui,components}/*.script.ts'], { import: 'default' }));
 

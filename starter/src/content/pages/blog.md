@@ -1,4 +1,5 @@
 ---
+id: emi98
 title: "Blog"
 path: "/blog-page/"
 ---

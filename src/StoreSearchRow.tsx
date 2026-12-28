@@ -50,7 +50,6 @@ export function StoreSearchRow({
         label={label}
         sort={sortChoice(sort, pickSort)}
         filter={<Filters title={t.library.filter} selected={shown.length > 0} groups={groups} />}
-        className="mo-editor-list-lead"
       />
       {shown.length > 0 && (
         <ChipSet label={t.library.filter}>

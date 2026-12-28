@@ -112,9 +112,6 @@
   .mo-editor-photo-credit {
     display: inline-flex;
   }
-  .mo-editor-blocked-notice {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
-  }
   .mo-editor-updates-notice {
     margin-block-end: var(--mo-ref-space-300);
   }
@@ -424,7 +421,21 @@
     margin-inline-start: auto;
   }
   .mo-editor-screen-content {
+    margin-block-end: var(--mo-comp-editor-rhythm-400);
     min-inline-size: 0;
+  }
+  :is(.mo-editor-screen-content, .mo-editor-screen-content > [role='tabpanel']) {
+    > :where(:not(.mo-toolbar, dialog, [popover])) {
+      margin-block: 0;
+    }
+    > :where(:not([hidden])) ~ :where(:not(.mo-toolbar, dialog, [popover])),
+    > .mo-editor-stack-300 > * + section:not([data-fold-section]) {
+      margin-block-start: var(--mo-comp-editor-rhythm-400);
+    }
+    > :is(p, .mo-editor-supporting-text, .mo-editor-search-row, .mo-button-group, .mo-chip__set)
+      + :where(:not(.mo-toolbar, dialog, [popover])) {
+      margin-block-start: var(--mo-comp-editor-rhythm-300);
+    }
   }
   .mo-editor-screen-narrow-only {
     @media (width >= 52.5rem) {
@@ -432,18 +443,6 @@
     }
   }
 
-  .mo-editor-list-head {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
-  }
-  .mo-editor-library-section {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
-  }
-  .mo-editor-library-inset {
-    padding-inline: var(--mo-ref-space-200);
-  }
-  .mo-editor-library-toolbar {
-    margin-block-end: var(--mo-ref-space-300);
-  }
   .mo-editor-library-empty {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
     padding-inline: var(--mo-ref-space-50);
@@ -546,11 +545,6 @@
     margin-block-end: calc(-1 * var(--mo-ref-space-200));
     justify-content: flex-end;
   }
-  .mo-editor-media-providers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
-  }
   .mo-editor-media-saved-as {
     margin-block-start: var(--mo-ref-space-50);
   }
@@ -586,6 +580,9 @@
   .mo-editor-list-loading,
   .mo-editor-start-loading {
     animation: mo-editor-list-loading-show 0s linear var(--mo-comp-skeleton-delay) backwards;
+  }
+  .mo-editor-list-loading .mo-editor-search-row:has(+ .mo-editor-section) {
+    margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
   .mo-editor-list-loading-search {
     flex: 1;

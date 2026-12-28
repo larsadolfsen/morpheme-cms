@@ -73,6 +73,7 @@ export const media = {
   uploadNew: 'Upload a new image',
   add: 'Add a file',
   preparing: 'Preparing the image…',
+  notUploaded: (error: string) => `Couldn’t upload: ${error}`,
   notDeleted: (error: string) => `Couldn’t delete: ${error}`,
   clearSelection: (count: number) => `Clear selection, ${count} selected`,
   deleteFiles: (count: number) => `Delete ${count} ${count === 1 ? 'file' : 'files'}? They can be restored under Deleted files.`,

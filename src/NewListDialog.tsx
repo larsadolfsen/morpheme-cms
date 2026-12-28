@@ -88,16 +88,11 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
               </Button>
             </>
           ),
-          children: (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                create();
-              }}
-            >
-              {nameField}
-            </form>
-          ),
+          onSubmit: (e) => {
+            e.preventDefault();
+            create();
+          },
+          children: nameField,
         }
       : null,
   );

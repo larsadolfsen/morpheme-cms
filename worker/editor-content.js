@@ -7,10 +7,11 @@ import { colorProblems, declarations, MODES, withMaterialNames } from '../lib/co
 import { completeColors, dynamicColors, dynamicProblems } from '../lib/dynamic-colors';
 import { gatewayDeploy } from '../lib/gateway/deploy.mjs';
 import { gatewayFailures } from '../lib/gateway/failures.mjs';
-import { FILE_MAX_BYTES, gatewayMedia, removesFiles, TOO_LARGE } from '../lib/gateway/media.mjs';
+import { gatewayMedia, removesFiles, TOO_LARGE } from '../lib/gateway/media.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { gatewayTasks } from '../lib/gateway/tasks.mjs';
+import { FILE_MAX_BYTES } from '../lib/mediaFile.mjs';
 import { colorFile } from '../lib/storage/colorFiles.mjs';
 import { COOKIE_LIST, cookieListDocument } from '../lib/storage/cookieList.mjs';
 import { cookieListFiles } from '../lib/storage/cookieListFiles.mjs';
@@ -32,11 +33,13 @@ import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
 import { mediaFilesOf } from './media.js';
+import { MOVED_PREFIXES } from './movedAddresses.js';
 import { json } from './not-found.js';
-import { pageRepository } from './pageRepository.js';
+import { APP_SAVE, pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
 
 const opened = new WeakMap();
+const OWN_FOLDERS = ['/api/', '/blog/tags/', '/editor/', '/oauth/', ...MOVED_PREFIXES.map(([old]) => old)];
 
 /** The `CONTENT` binding, unless the site keeps its content in GitHub. @param {Record<string, any>} env */
 const databaseOf = (env) => (config.storage?.content === 'github' ? undefined : env.CONTENT);
@@ -170,7 +173,12 @@ function repositoryOf(request, env, ctx) {
  */
 function routerOf(env, repository) {
   if (!repository) return null;
-  const github = githubProvider(repository, { colors: config.colors });
+  const github = githubProvider(repository, {
+    colors: config.colors,
+    redirects: [config.redirects, config.siteRedirects.map, config.siteRedirects.rules],
+    reserved: [...config.reserved, '/blog/'],
+    folders: OWN_FOLDERS,
+  });
   if (!databaseOf(env)) return github;
   return config.storage?.fallback === 'github' ? withFallback(openedOn(env).storage, github) : null;
 }
@@ -204,7 +212,7 @@ export function appStorage(env, ctx, reader, app) {
     if (!saving || !repository || !answer.ok) return answer;
     reading = undefined;
     try {
-      await repository.flush(`Save from the app ${app}`);
+      await repository.flush(`${APP_SAVE}${app}`);
       return answer;
     } catch (error) {
       console.error(JSON.stringify({ app, operation: 'save', result: 'failed', error: String(error?.message ?? error) }));
@@ -237,7 +245,8 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
  * without. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
  * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes a
- * form with one `file`, and an image's smaller copies as `sizes`, and answers its media record.
+ * form with one `file`, and an image's smaller copies as `sizes`, and answers its media record and
+ * the files the editor reads it as. `head` says whether the site takes one.
  *
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, files?: import('../lib/storage/mediaFolder.mjs').MediaFiles | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, uses?: Parameters<typeof mediaFiles>[2]['uses'], writer?: { kind: 'account', id: string } }} [options]
@@ -294,7 +303,7 @@ export async function handleContent(
     return { files: [...files, ...held, ...list.files, ...uploads.files], token: [token, ...times].join('-') };
   };
   try {
-    if (route === 'head' && request.method === 'GET') return json({ token: (await listed()).token });
+    if (route === 'head' && request.method === 'GET') return json({ token: (await listed()).token, uploads: !!files });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     const body = await request.json().catch(() => ({}));
     if (route === 'list') {
@@ -336,7 +345,8 @@ async function upload(request, gateway, files, writer = EDITOR) {
   if (!parts.every((part) => part instanceof Blob)) return json({ error: 'There is no file to upload' }, 422);
   const [bytes, ...sizes] = await Promise.all(parts.map(async (part) => new Uint8Array(await part.arrayBuffer())));
   const saved = await gatewayMedia(gateway, files).upload(writer, { name: file.name, bytes, sizes });
-  return saved.ok ? json({ file: saved.value }) : json({ error: saved.error.message }, saved.error.code === 'denied' ? 422 : 502);
+  if (!saved.ok) return json({ error: saved.error.message }, saved.error.code === 'denied' ? 422 : 502);
+  return json({ file: saved.value, files: await mediaFiles(gateway, config.fileRecords, {}).filesOf([saved.value]) });
 }
 
 /** The answer of a request that failed; any other error is thrown on. @param {unknown} e */

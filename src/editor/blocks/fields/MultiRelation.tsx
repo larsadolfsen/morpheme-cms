@@ -4,7 +4,7 @@ import { useContext } from 'react';
 import { MultiChoice } from '../../components/MultiChoice';
 import { SheetLink } from '../../components/SheetLink';
 import { editTarget } from './EditLink';
-import { leaveTo } from '../../../FormFrame';
+import { leaveTo } from '../../shell/FormFrame';
 
 export function MultiRelation({
   field,

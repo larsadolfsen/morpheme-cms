@@ -10,7 +10,7 @@ test('the top bar has no build chip', () => {
 });
 
 test('the Publish button is busy while the website updates and stays until then', () => {
-  const frame = read('./FormFrame.tsx');
+  const frame = read('./editor/shell/FormFrame.tsx');
   assert.match(frame, /useBuildState\(\) === 'updating'/);
   assert.match(frame, /busy=\{publishing\}/);
   assert.match(frame, /publish\?\.label \|\| publishing/);

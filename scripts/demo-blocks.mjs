@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromItemList, isItemList } from '../lib/itemList.mjs';
 import { CONTAINER_COLORS } from '../lib/color-pairs.mjs';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -63,6 +64,7 @@ export const styleChecks = [
   ['list', 'design', '', 'rows/listParts.ts'],
   ['expand', 'design', '', 'rows/listParts.ts'],
   ['posts', 'design', ''],
+  ['tabs', 'design', ''],
   ['posts', 'show', 'categories'],
 ];
 
@@ -112,7 +114,7 @@ export const blockPages = {
   video: { title: 'Video', kind: 'special', types: ['video'] },
   search: { title: 'Search', kind: 'special', types: ['search'] },
   'site-title': { title: 'Site title', kind: 'special', types: ['sitetitle'] },
-  menu: { title: 'Menu', kind: 'special', types: ['menutabs', 'navigationsidebar'] },
+  menu: { title: 'Menu', kind: 'special', types: ['navigationsidebar'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
   'item-types': { title: 'Item types', kind: 'sections', types: [] },
 };
@@ -125,9 +127,10 @@ export function demoBlockPages(dir = pagesDir) {
   const files = readdirSync(dir)
     .filter((f) => /^blocks-.+\.md$/.test(f))
     .sort();
+  const read = (file) => editorTextOf(readFileSync(join(dir, file), 'utf8'));
   return {
-    index: readFileSync(join(dir, 'blocks.md'), 'utf8'),
-    pages: Object.fromEntries(files.map((f) => [f.slice('blocks-'.length, -'.md'.length), readFileSync(join(dir, f), 'utf8')])),
+    index: read('blocks.md'),
+    pages: Object.fromEntries(files.map((f) => [f.slice('blocks-'.length, -'.md'.length), read(f)])),
   };
 }
 

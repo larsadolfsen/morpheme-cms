@@ -45,7 +45,7 @@ The GitHub provider may sit next to a database as a fallback, like `storage: { c
 
 ### On GitHub
 
-- **The GitHub provider translates:** it writes each page as a Markdown file and reads it back as a document, as [`morpheme import`](../develop/cli.md) and `morpheme export` do. It does the same with the footer and colors files. The editor, the MCP server, and apps see documents only, never the files
+- **The GitHub provider translates:** it writes each page as a Markdown file and reads it back as a document, as [`morpheme import`](../develop/cli.md) and `morpheme export` do. See [Page files](#page-files). It does the same with the footer and colors files. The editor, the MCP server, and apps see documents only, never the files
 - **Private data:** a `Message`, a booking, and every other private document is never saved to the repository, so a site that keeps them needs a database
 
 These are in data files:
@@ -73,9 +73,48 @@ These are in data files:
 The editor sends Markdown until the 0.21 page editor works on documents:
 
 - **From the editor:** a page's Markdown, and the footer, the colors, and the cookie list as their files. The gateway gives each to the provider that holds it
-- **On GitHub:** the provider writes each as it was sent, in one commit, so a page that a database can't hold yet still saves, as a file
+- **On GitHub:** the provider writes a page as a [page file](#page-files) and each of the others as it was sent, in one commit. In a page file, a block that has no data model form yet stays as it was sent, so a page that a database can't hold yet still saves, as a file
 - **From apps and the MCP server:** documents
 - **Two places in one save:** a save can change something the database holds and also a file in git, like a picture or the list of installed apps. It's then a save to the database and a commit, until the gateways keep those files too
+
+## Page files
+
+On GitHub, a page or a post is one Markdown file that holds its own ID, its text, and its blocks:
+
+```markdown
+---
+id: p3k9w
+title: "Pricing"
+---
+
+## Plans
+
+Pick the plan that fits.
+
+:::block{#b4m9}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e2f7",
+      "position": 1,
+      "item": { "@type": "Thing", "name": "Basic" }
+    }
+  ]
+}
+:::
+
+All prices include VAT.
+```
+
+- **Page:** `id` in the front matter is the page's `@id`, so the page keeps it when its file is renamed. `title` is the page's `name`
+- **Without an ID:** a page file written by hand without an `id` gets one on its first save
+- **Unpublished changes:** they wait in a second page file under `src/drafts/`, which has the same `id`, because it's the same page
+- **Block:** a block sits where it shows, from `:::block{#b4m9}` to `:::`, with its fields as JSON between them. `b4m9` is the block's `@id`, so the JSON doesn't repeat it
+- **Entries:** each entry in a block has its own `@id`, as in every [document](../data/documents-and-ids.md#ids)
+- **As a document:** the page's `text` has the line [`::block{#b4m9}`](../data/page-text-and-blocks.md#page-text) in the same place, and the block is a document of its own
 
 ## How a database connects
 
@@ -97,10 +136,12 @@ A database doesn't implement the twelve operations of the contract. It gives Mor
 
 ## What's missing
 
+- The front matter name of each of a page's other fields
+- How a page file holds a copy of a [template](../develop/templates.md#place-a-copy)
 - How a site moves to another database or file storage later.
 - How a site names Turso in `storage`.
 - SQL dialects other than `sqlite`.
 
 ## Open questions
 
-None.
+- Which page keeps the ID when the files of two pages hold the same one?

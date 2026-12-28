@@ -52,39 +52,30 @@ export default function Assistants() {
 
   return (
     <Screen title={t.common.parts.assistants} back={backFrom(ASSISTANTS_ROUTE)}>
-      <SupportingText className="mo-editor-group-inset">{t.assistants.intro}</SupportingText>
-      {problem && !state && (
-        <div className="mo-editor-settings-inset">
-          <ProblemNote alert>{problem}</ProblemNote>
-        </div>
-      )}
+      <Group text>
+        <SupportingText>{t.assistants.intro}</SupportingText>
+        {problem && !state && <ProblemNote alert>{problem}</ProblemNote>}
+        {state && !state.ready && <ProblemNote>{t.assistants.notReady}</ProblemNote>}
+      </Group>
       {!state && !problem && <EmptyNote busy>{t.assistants.loading}</EmptyNote>}
-      {state && !state.ready && (
-        <div className="mo-editor-group-inset">
-          <ProblemNote>{t.assistants.notReady}</ProblemNote>
-        </div>
-      )}
       {state?.ready && (
-        <section className="mo-editor-settings-section">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.assistants.connectTitle}</h2>
-          <div className="mo-editor-settings-inset">
-            <SupportingText>{t.assistants.connectText}</SupportingText>
-            <ul className={segmentedListClass}>
-              <ListItem
-                headline={<code aria-label={t.assistants.address}>{state.address}</code>}
-                truncate
-                actions={
-                  <Button kind="text" icon="content_copy" onClick={() => copy(state.address)}>
-                    {t.assistants.copy}
-                  </Button>
-                }
-              />
-            </ul>
-          </div>
-        </section>
+        <Group title={t.assistants.connectTitle} text>
+          <SupportingText>{t.assistants.connectText}</SupportingText>
+          <ul className={segmentedListClass}>
+            <ListItem
+              headline={<code aria-label={t.assistants.address}>{state.address}</code>}
+              truncate
+              actions={
+                <Button kind="text" icon="content_copy" onClick={() => copy(state.address)}>
+                  {t.assistants.copy}
+                </Button>
+              }
+            />
+          </ul>
+        </Group>
       )}
       {state && (
-        <section className="mo-editor-settings-section">
+        <section>
           <h2 className="mo-typescale-label-large mo-editor-group-title">{t.assistants.connectedTitle}</h2>
           {state.connections.length === 0 ? (
             <EmptyNote>{t.assistants.none}</EmptyNote>

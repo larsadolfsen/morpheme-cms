@@ -14,12 +14,14 @@ import { DataFileFields } from './DataFileFields';
 import { fieldsOf, valuesOf } from './editor/data/files/dataFileValues';
 import SectionsField from './SectionsField';
 import { notOffered, withPageBlocks } from './editor/data/blocks/registry';
-import { creditedIn, shownAt, useUploads } from './images';
+import { shownAt } from './images';
+import { creditedIn, useUploads } from './editor/data/files/uploads';
+import { isUploadPath } from '../lib/storage/pagePaths.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { splitPicture } from '../lib/crop.mjs';
 import { useMediaPicker } from './editor/screens/files/useMediaPicker';
-import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
+import FormFrame, { savedStatus, useSavedAt } from './editor/shell/FormFrame';
 import { savedOn, VersionNotice, VersionsButton, WithVersions, type ShownVersion } from './editor/blocks/versions/Versions';
 import { CheckList } from './editor/components/CheckList';
 import { FoldSection } from './editor/components/FoldSection';
@@ -98,8 +100,12 @@ function Form({
   const fixed = collection.kind === 'files' && !!collection.pages;
   const [savedAt, setSavedAt] = useSavedAt(env, fixed ? base.path : '');
 
-  const images = useUploads(notify);
-  const [pickImage, picker] = useMediaPicker(env.media, images, env.files);
+  const images = useUploads(env, { inGit: true });
+  const [pickImage, picker] = useMediaPicker(
+    env.media.filter(({ path }) => !isUploadPath(path)),
+    images,
+    env.files,
+  );
   const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
   const context: FieldContext = {
     relations: env.relations,
@@ -361,9 +367,7 @@ function Form({
               }
             />
           ) : root ? (
-            <div className="mo-editor-stack-300">
-              <DataFileFields dataFile={dataFile!} value={values} onChange={setValues} />
-            </div>
+            <DataFileFields dataFile={dataFile!} value={values} onChange={setValues} />
           ) : drawn ? (
             <FormColumns
               first={<FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />}
@@ -382,11 +386,11 @@ function Form({
               }
             />
           ) : seoFields.length ? (
-            <div className="mo-editor-stack-300">
+            <>
               <FieldList fields={rest} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />
               {seoSection}
               {shareSection}
-            </div>
+            </>
           ) : (
             <FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />
           )}

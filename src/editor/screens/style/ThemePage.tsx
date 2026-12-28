@@ -59,7 +59,7 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
 
   return (
     <Screen title={of.name} wide back={backToThemes}>
-      <ul className={`${segmentedListClass} mo-editor-list-head`}>
+      <ul className={segmentedListClass}>
         <ListItem
           leadingImage={{ src: of.icon }}
           headline={of.name}
@@ -68,7 +68,7 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
         />
       </ul>
       {of.id !== chosen && themeInstalled(of.id) && (
-        <div className="mo-editor-library-section">
+        <div>
           <Button busy={saving} disabled={saving} onClick={use}>
             {t.library.useTheme}
           </Button>
@@ -76,16 +76,15 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
       )}
       <ThemeStoreButtons of={of} env={env} files={files} top />
       {of.screenshots.length > 0 && (
-        <section className="mo-editor-library-section">
+        <section>
           <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
           <ScreenshotCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
         </section>
       )}
       {description && (
-        <section className="mo-editor-library-section">
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeAbout}</h2>
-          <p className="mo-editor-library-inset">{description}</p>
-        </section>
+        <Group title={t.library.themeAbout} text>
+          <p>{description}</p>
+        </Group>
       )}
       {highlights.length > 0 && (
         <Group title={t.library.themeHighlights}>

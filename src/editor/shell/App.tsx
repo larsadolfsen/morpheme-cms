@@ -3,7 +3,7 @@ import type { Relation, Collection, FolderCollection } from '../../schema';
 import type { Option, ListRows, TestimonialRow } from '../blocks/fields/context';
 import { type SiteData, config, whatIsAt } from '@site/editor';
 import type { RepoFile, Change, Version, DeletedFile } from '../data/save/github';
-import type { Status } from '../../FormFrame';
+import type { Status } from './FormFrame';
 import type { AppNeeds, ShownApp, ShownTheme, ShownIconPack, StoreFile, StoreApp, StoreTheme } from '../../store';
 import type { Missing } from './notFound';
 import { t } from '../../i18n';
@@ -44,6 +44,7 @@ export type Env = {
   notFound: { list: () => Promise<Missing[] | null>; forget: (paths: string[]) => Promise<void> };
   appApi: (app: string, path?: string, init?: RequestInit) => Promise<Response>;
   forget: (paths: string[]) => void;
+  onUploaded: (files: RepoFile[]) => void;
   onSaved: (file: RepoFile, more?: { files: RepoFile[]; removed: string[] }) => void;
   remove: (collection: Collection & { folder: string }, file: RepoFile, deleting: (b: boolean) => void) => void;
   removeMany: (collection: Collection & { folder: string }, files: RepoFile[]) => Promise<boolean>;

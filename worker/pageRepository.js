@@ -4,6 +4,8 @@ import { filesOf, toBase64 } from './files.js';
 const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts', 'src/data'];
 const ARCHIVED = FOLDERS.slice(0, 2);
 const LATEST = 40;
+/** How the message of a commit with an app's save starts. Such a commit never removes a file. */
+export const APP_SAVE = 'Save from the app ';
 const NODE = 'oid tree { oid } committedDate author { name user { name login } }';
 
 const encoder = new TextEncoder();
@@ -16,12 +18,10 @@ const byOf = (author) => author.user?.name || author.name || author.user?.login 
  * branch that moved in between is refused by GitHub and the provider's conflict check never sees a half-saved set.
  *
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx @param {string} token
+ * @param {ReturnType<typeof filesOf>} files @param {{ commit: string, tree: string } | null} at the head to read and commit on, when it's known
  */
-export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
-  const files = filesOf(env, token, ctx);
-  let at = null;
+export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx), at = null) {
   const headOf = async () => (at ??= await files.head());
-  const removedOids = new Map();
 
   async function textsOf(paths) {
     const { tree } = await headOf();
@@ -38,21 +38,42 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
     const { tree } = await headOf();
     const found = [];
     for (const folder of ARCHIVED) found.push(...(await removedIn(folder, tree)));
-    removedOids.clear();
-    for (const file of found) if (!removedOids.has(file.path)) removedOids.set(file.path, file.oid);
-    return [...removedOids.keys()];
+    const oids = new Map();
+    for (const file of found) if (!oids.has(file.path)) oids.set(file.path, file.oid);
+    const texts = await files.texts([...oids.values()]);
+    return new Map([...oids].flatMap(([path, oid]) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
+  }
+
+  async function latestCommits(folder) {
+    const commits = [];
+    let page = { hasNextPage: true, endCursor: null };
+    while (page.hasNextPage && commits.length < LATEST) {
+      const data = await files.graphql(
+        `query($owner: String!, $name: String!, $path: String!, $ref: String!, $after: String) { repository(owner: $owner, name: $name) {
+          ref(qualifiedName: $ref) { target { ... on Commit {
+            history(first: 100, path: $path, after: $after) {
+              nodes { ${NODE} messageHeadline parents(first: 1) { nodes { tree { oid } } } }
+              pageInfo { hasNextPage endCursor }
+            }
+          } } }
+        } }`,
+        {
+          owner: config.repo.owner,
+          name: config.repo.name,
+          path: folder,
+          ref: `refs/heads/${config.repo.branch}`,
+          after: page.endCursor,
+        },
+      );
+      const { nodes, pageInfo } = data.repository.ref.target.history;
+      commits.push(...nodes.filter(({ messageHeadline }) => !messageHeadline.startsWith(APP_SAVE)));
+      page = pageInfo;
+    }
+    return commits.slice(0, LATEST);
   }
 
   async function removedIn(folder, tree) {
-    const history = await files.graphql(
-      `query($owner: String!, $name: String!, $path: String!, $ref: String!) { repository(owner: $owner, name: $name) {
-        ref(qualifiedName: $ref) { target { ... on Commit {
-          history(first: ${LATEST}, path: $path) { nodes { ${NODE} parents(first: 1) { nodes { tree { oid } } } } }
-        } } }
-      } }`,
-      { owner: config.repo.owner, name: config.repo.name, path: folder, ref: `refs/heads/${config.repo.branch}` },
-    );
-    const commits = history.repository.ref.target.history.nodes;
+    const commits = await latestCommits(folder);
     const gone = [];
     const added = new Set();
     let pairs = commits.map((commit, i) => ({
@@ -138,12 +159,6 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
     },
 
     removed,
-
-    async removedText(path) {
-      if (!removedOids.size) await removed();
-      const oid = removedOids.get(path);
-      return oid ? ((await files.texts([oid])).get(oid) ?? null) : null;
-    },
 
     finish: () => files.finish('Worker page files'),
   };

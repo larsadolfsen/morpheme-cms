@@ -24,18 +24,11 @@
   .mo-editor-stack-200 > :not(:last-child, :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-200);
   }
-  :where(.mo-editor-stack-250 > :not(:last-child)) {
-    margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-250);
-  }
-  .mo-editor-stack-250 > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-250);
-  }
-  :where(.mo-editor-stack-300 > :not(:last-child)) {
+  :where(.mo-editor-stack-300 > :not(:last-child, dialog, [popover])) {
     margin-block-start: 0;
     margin-block-end: var(--mo-ref-space-300);
   }
-  .mo-editor-stack-300 > :not(:last-child, :has(+ [data-fold-section])) {
+  .mo-editor-stack-300 > :not(:last-child, dialog, [popover], :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
 
@@ -44,22 +37,11 @@
   .mo-editor-muted {
     color: var(--mo-sys-color-on-surface-variant);
   }
-  .mo-editor-strong {
-    font-family: var(--mo-sys-typescale-title-small-font);
-    font-size: var(--mo-sys-typescale-title-small-size);
-    font-weight: var(--mo-sys-typescale-title-small-weight);
-    line-height: var(--mo-sys-typescale-title-small-line-height);
-    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
-  }
   .mo-editor-block {
     display: block;
   }
   .mo-editor-wrap-anywhere {
     overflow-wrap: anywhere;
-  }
-  .mo-editor-break-all {
-    min-inline-size: 0;
-    word-break: break-all;
   }
   .mo-editor-placeholder {
     color: var(--mo-sys-color-on-surface-variant);
@@ -75,7 +57,6 @@
   }
   /* The intro of a screen: a muted line above the list. */
   .mo-editor-note {
-    margin-block-end: var(--mo-comp-editor-rhythm-200);
     color: var(--mo-sys-color-on-surface-variant);
   }
   /* The small title of a part (Fields, Tags, Preview): medium weight, the space before what it names. */
@@ -116,27 +97,9 @@
 
   /* ---- Spaces round a block of a page ---- */
 
-  /* A group of a settings page (a section with its title, or a row of switches): the space before the next one. */
-  .mo-editor-group {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
-  }
   /* The inset that lines text and rows up with a list's items. */
   .mo-editor-inset {
     padding-inline: var(--mo-ref-space-200);
-  }
-  /* A notice inside a group, above its list. */
-  .mo-editor-notice-inset {
-    margin-block-end: var(--mo-comp-editor-rhythm-200);
-    padding-inline: var(--mo-ref-space-200);
-  }
-  /* The search row or the tabs above a list: the space before the list. */
-  .mo-editor-list-lead {
-    margin-block-end: var(--mo-ref-space-300);
-  }
-  .mo-editor-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
   }
   /* The supporting text of a control and the space before it. */
   .mo-editor-supporting {
@@ -163,21 +126,6 @@
   .mo-editor-quiet-focus:focus {
     outline-style: none;
   }
-  /* Danger buttons (tone="error") in a section: left-aligned in the flow, side by side while they fit. */
-  .mo-editor-danger-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--mo-ref-space-150);
-  }
-  .mo-editor-form-more {
-    margin-block-start: var(--mo-ref-space-600);
-  }
-  .mo-editor-hide-on-phone {
-    @media (width < 37.5rem) {
-      display: none;
-    }
-  }
   /* A form's fields stacked, with the space between them on the rhythm (one column, the sheet's width). */
   .mo-editor-fields {
     display: flex;
@@ -192,12 +140,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mo-ref-space-150);
-  }
-  .mo-editor-notify-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
-    margin-block-start: var(--mo-comp-editor-rhythm-200);
   }
 
   /* ---- The start screen's widgets (widgets/*.tsx, FirstRun.tsx) ---- */
@@ -412,7 +354,6 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--mo-ref-space-100);
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
     padding-inline: var(--mo-ref-space-200);
   }
   .mo-editor-own-field {

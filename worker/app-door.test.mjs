@@ -84,7 +84,10 @@ let github;
 
 async function built(storage) {
   const dir = mkdtempSync(join(tmpdir(), 'app-door-'));
-  writeFileSync(join(dir, 'config.js'), `export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, storage: ${storage} };`);
+  writeFileSync(
+    join(dir, 'config.js'),
+    `export const config = { repo: { owner: 'o', name: 'n', branch: 'main' }, reserved: [], redirects: 'src/data/redirects.json', siteRedirects: { rules: 'public/_redirects', map: 'src/data/old-addresses.json' }, storage: ${storage} };`,
+  );
   writeFileSync(join(dir, 'worker.js'), SITE);
   const outfile = join(dir, 'index.mjs');
   await build({
@@ -211,7 +214,7 @@ test('on a site without a database, an app’s save is one commit to the reposit
       const file = { oid: 'b1', object: { isBinary: false } };
       return Response.json({ data: { createCommitOnBranch: { commit: { oid: 'c2', tree: { oid: 't2' }, f0: file } } } });
     }
-    const target = { oid: 'c1', tree: { oid: 't1' } };
+    const target = { oid: 'c1', tree: { oid: 't1' }, history: { nodes: [], pageInfo: { hasNextPage: false } } };
     return Response.json({ data: { repository: { ref: { target }, t0: { entries: [] } } } });
   });
   const save = async (env) => (await github.fetch(new Request('https://site.test/api/probe/save'), env, context())).json();

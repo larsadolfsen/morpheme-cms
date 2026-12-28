@@ -91,7 +91,7 @@ export function WidgetSettings({
               </Button>
             </>
           ),
-          children: <div className="mo-editor-stack-250">{fieldsOf}</div>,
+          children: fieldsOf,
         }
       : null,
   );
