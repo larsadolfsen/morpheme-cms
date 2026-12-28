@@ -287,6 +287,39 @@ async function checkLinkButtons() {
   await page.close();
 }
 
+async function checkChipFilter() {
+  const page = await browser.newPage();
+  const address = new URL('/blocks/cards/', site).href;
+  const block = page.locator('main div:has(> div > .mo-chip__set)');
+  const chip = (name) => block.locator('.mo-chip', { hasText: new RegExp(`^${name}$`) });
+  const expect = async (when, shown, pressed, fragment) => {
+    const items = await block.locator('> ul > li:visible').count();
+    if (items !== shown) problems.push(`Filter chips: ${when}: ${items} items show, should be ${shown}`);
+    const chosen = (await block.locator('.mo-chip[aria-pressed="true"]').allTextContents()).join();
+    if (chosen !== pressed) problems.push(`Filter chips: ${when}: "${chosen}" is chosen, should be "${pressed}"`);
+    if (new URL(page.url()).hash !== fragment) problems.push(`Filter chips: ${when}: the address ends in "${new URL(page.url()).hash}"`);
+  };
+  await page.goto(address);
+  await chip('space').waitFor();
+  await expect('at the start', 3, '', '');
+  await chip('space').click();
+  await expect('after a click on "space"', 1, 'space', '#keywords=space');
+  if (await chip('editor').isEnabled()) problems.push('Filter chips: a chip that would show nothing can be chosen');
+  await page.keyboard.press('Space');
+  await expect('after the Space key on the chosen chip', 3, '', '');
+  await chip('editor').focus();
+  await page.keyboard.press('Enter');
+  await expect('after the Enter key on "editor"', 2, 'editor', '#keywords=editor');
+  await page.reload();
+  await chip('editor').waitFor();
+  await expect('after a reload of the filtered address', 2, 'editor', '#keywords=editor');
+  await block.locator('.mo-button', { hasText: /^Clear keywords$/ }).click();
+  await expect('after Clear', 3, '', '');
+  if (!(await chip('editor').evaluate((el) => el === document.activeElement)))
+    problems.push('Filter chips: Clear does not put the focus on the first chip');
+  await page.close();
+}
+
 async function checkMenuDrawerWidth(width) {
   const label = `${width}px menu drawer`;
   const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -515,6 +548,7 @@ export function register(unit) {
   unit('checkTabs', () => checkTabs());
   unit('checkBlockNames', () => checkBlockNames());
   unit('checkLinkButtons', () => checkLinkButtons());
+  unit('checkChipFilter', () => checkChipFilter());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));
