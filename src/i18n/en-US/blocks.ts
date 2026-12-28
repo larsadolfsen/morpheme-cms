@@ -179,7 +179,8 @@ export const blocks = {
     designPrimary: 'Primary',
     designSecondary: 'Secondary',
     menu: 'Menu',
-    dropDowns: 'Drop-downs',
+    dropDowns: 'Show submenus',
+    showIcons: 'Show icons',
     off: 'Off',
     compact: 'All window sizes',
     medium: 'Medium and up',
@@ -192,6 +193,13 @@ export const blocks = {
     labelHint: 'Without a label, the tab shows the page’s name.',
     href: 'Page',
     icon: 'Icon',
+    windows: { compact: 'compact', medium: 'medium', expanded: 'expanded', large: 'large', extraLarge: 'extra-large' },
+    inMenuBlock: 'in a Tabs block with this menu',
+    hidden: (names: string) => `${names} will be hidden`,
+    hiddenWhy: (count: number, sizes: string, place?: string) =>
+      `${count === 1 ? 'It has' : 'They have'} no link, and submenus are off${sizes && ` in ${sizes} windows`}${place ? ` ${place}` : ''}. Add a link or turn submenus on to show ${count === 1 ? 'it' : 'them'}.`,
+    missingIcons: 'Missing icons',
+    noIcon: (names: string, count: number) => `${names} ${count === 1 ? 'has' : 'have'} no icon.`,
   },
   navigationSidebar: {
     label: 'Sidebar',

@@ -27,6 +27,12 @@ export const ask = (text: string, yes: string, danger = false) =>
 export const choose = (question: Omit<Question, 'resolve'>) =>
   new Promise<{ choice: string; text: string } | null>((resolve) => open({ ...question, resolve }));
 
+/** Opens each warning in turn, and says whether OK answered them all. */
+export async function accepted(warnings: { title: string; text: string }[]) {
+  for (const warning of warnings) if (!(await choose({ ...warning, choices: [{ value: 'ok', label: t.common.ok }] }))) return false;
+  return true;
+}
+
 export const closeChanged = () =>
   choose({
     title: t.app.unsavedSheetTitle,

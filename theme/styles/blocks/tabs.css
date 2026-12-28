@@ -1,22 +1,27 @@
-/* The Tabs block with a menu: a drop-down's button shows from the breakpoint in data-drop-downs-from upward. */
+/* The Tabs block with a menu: a submenu's button is hidden at each window size in data-submenus-off. */
 @layer components {
   @media (width < 37.5rem) {
-    nav[data-drop-downs-from='medium'] [popovertarget] {
+    nav[data-submenus-off~='compact'] [popovertarget] {
       display: none;
     }
   }
-  @media (width < 52.5rem) {
-    nav[data-drop-downs-from='expanded'] [popovertarget] {
+  @media (37.5rem <= width < 52.5rem) {
+    nav[data-submenus-off~='medium'] [popovertarget] {
       display: none;
     }
   }
-  @media (width < 75rem) {
-    nav[data-drop-downs-from='large'] [popovertarget] {
+  @media (52.5rem <= width < 75rem) {
+    nav[data-submenus-off~='expanded'] [popovertarget] {
       display: none;
     }
   }
-  @media (width < 100rem) {
-    nav[data-drop-downs-from='extraLarge'] [popovertarget] {
+  @media (75rem <= width < 100rem) {
+    nav[data-submenus-off~='large'] [popovertarget] {
+      display: none;
+    }
+  }
+  @media (width >= 100rem) {
+    nav[data-submenus-off~='extraLarge'] [popovertarget] {
       display: none;
     }
   }

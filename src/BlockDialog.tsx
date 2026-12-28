@@ -30,7 +30,7 @@ import { shownAt } from './images';
 import MediaPanel, { type MediaPanelSpec } from './MediaPanel';
 import { t } from './i18n';
 import { snackbar } from '../lib/snackbar';
-import { choose as askChoice, closeChanged } from './ask';
+import { accepted, choose as askChoice, closeChanged } from './ask';
 import SectionSettings, { type SectionValues } from './SectionSettings';
 import { liveSheet, sheetLook } from './editor/shell/sheetPlacement.mjs';
 import { sheetSteps } from './liveSheet.mjs';
@@ -348,9 +348,15 @@ export function useBlockDialog(
     return at instanceof HTMLElement && at.closest('.mo-editor-side-sheet') && at.matches(typing) ? at : null;
   };
   const writeLive = (props: BlockProps) => live.current?.write(props, steps.current.change(typedIn()));
-  const changeFields = (next: BlockProps) => {
+  const setFields = (next: BlockProps) => {
     setValues(next);
     if (open?.step === 'fields' && open.live) writeLive(clean(blockOf(open.type)?.fields ?? [], next));
+  };
+
+  const changeFields = (next: BlockProps) => {
+    const warnings = block?.warnings?.(values, next, data) ?? [];
+    if (!warnings.length) return setFields(next);
+    void accepted(warnings).then((ok) => ok && setFields(next));
   };
 
   const settingsFields = (b: NonNullable<typeof block>) => {

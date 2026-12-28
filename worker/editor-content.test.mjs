@@ -380,7 +380,8 @@ describe('/api/content', () => {
       return { status: answer.status, ...(await answer.json()) };
     };
     const { id } = await act('create', { name: 'Main menu' });
-    const { menu, openedAt, pages } = await act('open', { id });
+    const { menu, openedAt, pages, tabs } = await act('open', { id });
+    assert.deepEqual(tabs, [], 'no Tabs block shows the new menu');
     assert.deepEqual((await act('links')).menus, {}, 'a new menu is a draft');
     const about = { '@id': pages.find((page) => page.name === 'About').id };
     const items = (hasPart) => ({ menu: { ...menu, hasPart }, openedAt });
@@ -409,10 +410,21 @@ describe('/api/content', () => {
     await gateway.restore(writer, id);
 
     await gateway.save(writer, [
-      { document: { '@type': 'ItemList', '@id': 'tabs1', source: { '@id': id } }, openedAt: null },
+      ...['tabs1', 'tabs2'].map((tabs) => ({
+        document: {
+          ...{ '@type': 'ItemList', '@id': tabs, componentType: 'PrimaryTabs', entryMode: 'dynamic', source: { '@id': id } },
+          ...{ showIcons: false, dropDowns: true },
+        },
+        openedAt: null,
+      })),
       { document: { '@type': 'WPHeader', '@id': 'h1', name: 'Top', text: '::block{#tabs1}' }, openedAt: null },
     ]);
     assert.deepEqual((await act('list')).menus[0].usedOn, [{ type: 'WPHeader', name: 'Top' }]);
+    assert.deepEqual(
+      (await act('open', { id })).tabs.map(({ showIcons, dropDownsFrom }) => [showIcons, dropDownsFrom]),
+      [[false, 'compact']],
+      'only the Tabs block that a page or a global holds',
+    );
     assert.equal((await act('archive', { id })).status, 422);
   });
 
