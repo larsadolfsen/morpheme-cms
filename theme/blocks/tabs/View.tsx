@@ -10,11 +10,12 @@ import { Tab, Tabs } from '@theme/ui/Tabs';
 const newTabProps = (newTab: boolean) => (newTab ? { target: '_blank', rel: 'noopener' } : {});
 
 const items = (pages: TabView[]) =>
-  pages.map(({ href, text, selected, newTab, pages: below }, i) => (
+  pages.map(({ href, text, icon, selected, newTab, pages: below }, i) => (
     <MenuItem
       key={i}
       href={href}
       selected={selected}
+      icon={icon}
       trailingIcon={newTab ? 'open_in_new' : undefined}
       submenu={below.length ? items(below) : undefined}
       submenuLabel={siteT.theme.subpagesOf(text)}
@@ -32,7 +33,7 @@ export default function TabsBlock({ view: { kind, menu, tabs }, headingId }: { v
       className={useInText('mo-block-tabs')}
       aria-label={menu && (menu.name ?? siteT.theme.mainMenu)}
       aria-labelledby={menu ? undefined : headingId}
-      data-drop-downs-from={onSite ? menu?.dropDownsFrom : undefined}
+      data-submenus-off={(onSite && tabs.some(({ pages }) => pages.length) && menu?.submenusOff.join(' ')) || undefined}
     >
       <Tabs kind={kind}>
         {tabs.map(({ href, text, icon, selected, newTab, pages }, i) => {

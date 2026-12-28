@@ -3,6 +3,7 @@ import { DateTimeField } from './editor/components/DateTimeField';
 import Button from '@theme/ui/Button';
 import { segmentedListClass } from '@theme/ui/List';
 import TextField from '@theme/ui/TextField';
+import type { Warning } from './blocks';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { t } from './i18n';
 
@@ -26,6 +27,11 @@ export const ask = (text: string, yes: string, danger = false) =>
 
 export const choose = (question: Omit<Question, 'resolve'>) =>
   new Promise<{ choice: string; text: string } | null>((resolve) => open({ ...question, resolve }));
+
+export async function accepted(warnings: Warning[]) {
+  for (const warning of warnings) if (!(await choose({ ...warning, choices: [{ value: 'ok', label: t.common.ok }] }))) return false;
+  return true;
+}
 
 export const closeChanged = () =>
   choose({

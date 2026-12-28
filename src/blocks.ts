@@ -11,6 +11,8 @@ import { materialIcon, type IconComponent as Icon } from './icon';
 
 export type BlockProps = Record<string, unknown>;
 
+export type Warning = { title: string; text: string };
+
 export type DrawBlock = (type: string, props: BlockProps) => ReactNode;
 
 export type BlockGroup = 'cards' | 'lists' | 'buttons' | 'media' | 'content' | 'developer';
@@ -25,6 +27,7 @@ export type SiteBlock = {
   fields: Field[];
   detail?: (props: BlockProps, data: BlockData) => string[];
   nameOf?: (props: BlockProps) => string;
+  warnings?: (was: BlockProps, now: BlockProps, data: BlockData) => Warning[];
   written?: boolean;
   former?: boolean;
   headerOnly?: boolean;

@@ -1,11 +1,15 @@
-import { defineBlock } from '../../blocks';
-import { t } from '../../i18n';
+import { defineBlock, type BlockData, type BlockProps } from '../../blocks';
+import { locale, t } from '../../i18n';
 import { iconOptions, materialIcon } from '../../icon';
 import { showsMenu } from '../../../site/header.mjs';
 import { entryModeField, whenDynamic, whenStatic } from '../dynamicFields';
+import { shownIn, warningsOf } from './logic.mjs';
+import { viewOf, type TabItem } from './view';
 
 const text = t.blocks.tabs;
 const whenMenu = { ...whenDynamic, and: { field: 'from', is: [''] } };
+const withPage = (items: unknown) => ((items ?? []) as TabItem[]).filter((tab) => tab.href);
+const shown = (props: BlockProps, data: BlockData) => shownIn({ ...props, items: withPage(props.items) }, (drawn) => viewOf(drawn, data));
 
 export default defineBlock({
   group: 'buttons',
@@ -40,6 +44,7 @@ export default defineBlock({
       only: whenMenu,
       keep: true,
     },
+    { name: 'showIcons', label: text.showIcons, type: 'boolean', default: true, missing: true },
     {
       name: 'items',
       label: text.items,
@@ -51,11 +56,12 @@ export default defineBlock({
       keep: true,
       fields: [
         { name: 'label', label: text.text, type: 'string', hint: text.labelHint },
-        { name: 'href', label: text.href, type: 'relation', to: 'pages', fixed: true, required: true },
         { name: 'icon', label: text.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
+        { name: 'href', label: text.href, type: 'relation', to: 'pages', fixed: true, required: true },
       ],
     },
   ],
+  warnings: (was, now, data) => warningsOf(shown(was, data), shown(now, data), { say: text, locale }),
   detail: (p, data) => [
     showsMenu(p)
       ? (data.relations.menus?.find((menu) => menu.value === p.menu)?.label ?? String(p.menu))
