@@ -380,6 +380,8 @@ async function checkUpload() {
   await page.keyboard.press('Escape');
 
   await page.evaluate(() => (location.hash = '#files'));
+  await page.locator('dialog[open]').getByRole('button', { name: 'Discard', exact: true }).click();
+  await page.waitForURL(/#files$/);
   await page.reload();
   await pick('Add a file');
   await page.locator('main img[src^="blob:"]').first().waitFor();
