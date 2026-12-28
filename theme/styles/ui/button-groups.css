@@ -80,12 +80,10 @@
       margin-inline: calc(var(--mo-comp-button-inline) * -0.3);
     }
     :where(.mo-button-group).mo-is-standard > .mo-button:active:first-child:not(:only-child) {
-      padding-inline: calc(var(--mo-comp-button-inline) * 1.15);
-      margin-inline-start: 0;
+      margin-inline: 0 calc(var(--mo-comp-button-inline) * -0.6);
     }
     :where(.mo-button-group).mo-is-standard > .mo-button:active:last-child:not(:only-child) {
-      padding-inline: calc(var(--mo-comp-button-inline) * 1.15);
-      margin-inline-end: 0;
+      margin-inline: calc(var(--mo-comp-button-inline) * -0.6) 0;
     }
     :where(.mo-button-group).mo-is-standard > .mo-button:has(+ :active) {
       padding-inline: calc(var(--mo-comp-button-inline) * 0.85);
@@ -95,17 +93,23 @@
       padding-inline: calc(var(--mo-comp-button-inline) * 0.85);
       margin-inline-start: calc(var(--mo-comp-button-inline) * 0.3);
     }
+    :where(.mo-button-group).mo-is-standard > .mo-button:has(+ :active:last-child) {
+      padding-inline: calc(var(--mo-comp-button-inline) * 0.7);
+      margin-inline-end: calc(var(--mo-comp-button-inline) * 0.6);
+    }
+    :where(.mo-button-group).mo-is-standard > :active:first-child + .mo-button {
+      padding-inline: calc(var(--mo-comp-button-inline) * 0.7);
+      margin-inline-start: calc(var(--mo-comp-button-inline) * 0.6);
+    }
     :where(.mo-button-group).mo-is-standard > .mo-icon-button:active:not(:only-child) {
       width: calc(var(--mo-comp-icon-button-width) * 1.15);
       margin-inline: calc(var(--mo-comp-icon-button-width) * -0.075);
     }
     :where(.mo-button-group).mo-is-standard > .mo-icon-button:active:first-child:not(:only-child) {
-      width: calc(var(--mo-comp-icon-button-width) * 1.075);
-      margin-inline-start: 0;
+      margin-inline: 0 calc(var(--mo-comp-icon-button-width) * -0.15);
     }
     :where(.mo-button-group).mo-is-standard > .mo-icon-button:active:last-child:not(:only-child) {
-      width: calc(var(--mo-comp-icon-button-width) * 1.075);
-      margin-inline-end: 0;
+      margin-inline: calc(var(--mo-comp-icon-button-width) * -0.15) 0;
     }
     :where(.mo-button-group).mo-is-standard > .mo-icon-button:has(+ :active) {
       width: calc(var(--mo-comp-icon-button-width) * 0.925);
@@ -114,6 +118,14 @@
     :where(.mo-button-group).mo-is-standard > :active + .mo-icon-button {
       width: calc(var(--mo-comp-icon-button-width) * 0.925);
       margin-inline-start: calc(var(--mo-comp-icon-button-width) * 0.075);
+    }
+    :where(.mo-button-group).mo-is-standard > .mo-icon-button:has(+ :active:last-child) {
+      width: calc(var(--mo-comp-icon-button-width) * 0.85);
+      margin-inline-end: calc(var(--mo-comp-icon-button-width) * 0.15);
+    }
+    :where(.mo-button-group).mo-is-standard > :active:first-child + .mo-icon-button {
+      width: calc(var(--mo-comp-icon-button-width) * 0.85);
+      margin-inline-start: calc(var(--mo-comp-icon-button-width) * 0.15);
     }
   }
   /* Material: "The connected button group should span the width of the page or surface it's placed on, increasing the button widths
