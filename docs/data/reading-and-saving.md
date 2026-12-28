@@ -144,7 +144,7 @@ These limits are Morpheme's choice.
 
 ### On GitHub
 
-- **Without a database:** a save is one commit of drafts, in the repository's [files](../gateway/storage-providers.md#storage-providers)
+- **Without a database:** a save is one commit of drafts, in the repository's [files](../gateway/storage-providers.md#storage-providers). A page or a post goes to its [page file](../gateway/storage-providers.md#page-files), and a change to a published one waits until a person publishes it
 - **With a database and the GitHub [fallback](../gateway/storage-providers.md#storage-providers):** new documents go to the database. The gateway checks the repository's files first, so a save never shadows one. An app saves no page or post that is kept in a file, and no block on one
 - **Token:** both kinds of site need the Worker's `GITHUB_PUBLISH_TOKEN` secret. Without it, `save` returns `failed`
 - **A file that can't be read:** when the gateway can't read a file it has to check, `save` returns `failed` until the file is fixed
@@ -152,11 +152,16 @@ These limits are Morpheme's choice.
 On a site without a database, `save` also returns `denied` for what the repository can't take:
 
 - private data, like a `Message`, a `ReserveAction`, or a `Person`'s `email` inside another document. So an app for bookings or leads needs a database
-- a page or a post
+- a page or a post that the site's build can't read, like a post without a `datePublished`, a page without a `name`, or a field of the wrong kind
+- a page or a post with something its page file has no place for, like an `author`, a `VideoObject`, or a block inside a block. Nothing is left out without an error
+- a new page or post whose `url` can't be a file name: each part takes `a` to `z`, digits, hyphens, and underscores, at most 100 characters, and a `url` has at most four parts
+- a new `description` for an image that another page's file shows too, because each file keeps its own
 - a block or a media record without the document that places it
 - a `@type` that isn't letters and digits starting with a capital, at most 64
 - a `@type` whose folder holds other files, like a list of your own, `apps`, or `testimonials`
 - a new `@id` that doesn't start with a letter or a digit, or is longer than 100 characters, and two that differ only in case
+
+An image in a page file has no `@id` of its own there: the provider makes one from its `contentUrl`. So a new image's `@id` can change in the save, and `save` returns each document as the repository keeps it.
 
 Files on such a site have limits too, which are Morpheme's choice:
 

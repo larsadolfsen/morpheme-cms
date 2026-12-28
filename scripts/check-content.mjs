@@ -257,7 +257,7 @@ for (const warning of oldPreviewWarnings(
 
 const found = settingProblems(config, settings, files);
 for (const { from, note } of settings.report) if (from === 'detected') console.log(note);
-for (const warning of found.warnings) console.warn(`Warning: ${warning}`);
+for (const warning of [...result.warnings, ...found.warnings]) console.warn(`Warning: ${warning}`);
 result.problems.push(...found.problems);
 
 if (result.problems.length) fail(result.problems);

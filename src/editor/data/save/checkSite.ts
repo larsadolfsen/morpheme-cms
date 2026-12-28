@@ -26,6 +26,7 @@ import { splitBlocks } from '../../../../lib/blocks.mjs';
 import { ownListProblems } from '../../../../lib/ownList.mjs';
 import { isRecordPath, recordProblems } from '../../../fileRecords.mjs';
 import { HEADERS, SITE } from '../../../../lib/storage/pagePaths.mjs';
+import { isDraftPage } from '../../../../lib/versions.mjs';
 import { t } from '../../../i18n';
 import { flatten, readAll, REDIRECT_FILES, type AllRedirects } from '../lists/redirectData';
 
@@ -33,8 +34,9 @@ const ratio = (n: number) => n.toLocaleString(config.locale, { maximumFractionDi
 
 export type SiteFile = { path: string; text: string };
 
-export function problemsOf(files: SiteFile[]): { problems: string[]; files: number; blocks: number } {
+export function problemsOf(files: SiteFile[]): { problems: string[]; warnings: string[]; files: number; blocks: number } {
   const problems: string[] = [];
+  const warnings: string[] = [];
   const byPath = new Map(files.map((f) => [f.path, f]));
   const checked = new Set<string>();
   let blocks = 0;
@@ -151,7 +153,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     const standard = standardPageOf(f, files);
     const front = standard?.key === 'front';
     for (const problem of blockProblems(f.text, asStandardTemplate(template, standard), front ? frontLeads : undefined))
-      problems.push(`${f.path}: ${problem}`);
+      (isDraftPage(f.text) ? warnings : problems).push(`${f.path}: ${problem}`);
   }
   const tagList = collections.find((c) => c.id === 'categories');
   const own = ownListProblems(files, {
@@ -162,7 +164,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
         : [],
     known: ['posts', 'testimonials', ...collections.filter((c) => c.kind === 'folder' && (c as OwnedList).asRows).map((c) => c.id)],
     blocks: files.flatMap((f) =>
-      f.path.endsWith('.md')
+      f.path.endsWith('.md') && !isDraftPage(f.text)
         ? splitBlocks(f.text, null).flatMap((part) =>
             'type' in part && part.props?.entryMode !== 'dynamic' && typeof part.props?.from === 'string' && part.props.from.trim()
               ? [{ path: f.path, from: part.props.from.trim() }]
@@ -184,7 +186,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
           : t.check.recordDuplicate(p.value!);
     problems.push(`${p.path}: ${text}`);
   }
-  return { problems, files: checked.size, blocks };
+  return { problems, warnings, files: checked.size, blocks };
 }
 
 function chainsOf(all: AllRedirects, flat: AllRedirects): string[] {
