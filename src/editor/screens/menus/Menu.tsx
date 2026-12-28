@@ -7,7 +7,7 @@ import Tooltip from '@theme/ui/Tooltip';
 import { moveInfo, stepMove, type SortMove } from '@theme/behaviors/sortable/moveTree.mjs';
 import { useSortable, type SortInfo } from '@theme/behaviors/sortable/useSortable';
 import { announce } from '../../../../lib/announce';
-import { navItems, type NavItem } from '../../../../site/header.mjs';
+import { navItems } from '../../../../site/header.mjs';
 import { accepted, ask } from '../../../ask';
 import type { BlockProps } from '../../../blocks';
 import FormFrame, { savedStatus } from '../../../FormFrame';
@@ -19,7 +19,7 @@ import { menuList, type MenuState } from '../../data/save/github';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
 import ItemEditor, { type MenuPage } from './ItemEditor';
-import { addedAfter, addedUnder, movedTo, placeOf, removed, replaced, rowsOf, type MenuItem } from './menuItems.mjs';
+import { addedAfter, addedUnder, movedTo, placeOf, removed, replaced, rowsOf, withoutLink, type MenuItem } from './menuItems.mjs';
 
 type Opened = {
   menu?: { '@id': string; name: string; hasPart?: MenuItem[] };
@@ -67,11 +67,15 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
   };
   const allowed = (next: MenuItem[]) => {
     const pages = new Map(opened?.pages.map((page) => [page.id, page]));
-    const [was, now] = [items, next].map((list) => navItems(list, pages));
-    const shown = (props: BlockProps, drawnItems: NavItem[]) =>
-      shownIn(props, (drawn) => menuTabsOf(drawn, { items: drawnItems }, undefined));
+    const shown = (props: BlockProps, list: MenuItem[]) => {
+      const drawnItems = navItems(list, pages);
+      return {
+        ...shownIn(props, (drawn) => menuTabsOf(drawn, { items: drawnItems }, undefined)),
+        unlinked: withoutLink(list, pages),
+      };
+    };
     const warnings = (opened?.tabs ?? []).flatMap((props) =>
-      warningsOf(shown(props, was), shown(props, now), { say: t.blocks.tabs, locale, place: t.blocks.tabs.inMenuBlock }),
+      warningsOf(shown(props, items), shown(props, next), { say: t.blocks.tabs, locale, place: t.blocks.tabs.inMenuBlock }),
     );
     return accepted([...new Map(warnings.map((warning) => [warning.title + warning.text, warning])).values()]);
   };

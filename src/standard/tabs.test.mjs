@@ -95,6 +95,9 @@ test('a dialog names a menu item that leaves the row of tabs as a sub-item', () 
   assert.deepEqual(saidFor(menuShown({}, [services]), menuShown({}, [under(services)])), [], 'it never was a tab');
   const on = { dropDownsFrom: 'compact' };
   assert.deepEqual(saidFor(menuShown(on, [services, about]), menuShown(on, [under(services)])), [], 'submenus are on');
+  const [kept, twin] = [{ ...services, hasPart: [design, about, about] }, under(services)];
+  assert.deepEqual(saidFor(menuShown({}, [twin, about, design]), menuShown({}, [kept, design])), [hidden], 'other items have its name');
+  assert.deepEqual(saidFor(menuShown({}, [services, about]), menuShown({}, [under(services), about])), [], 'a tab with its name stays');
 });
 
 test('a dialog names the items without an icon when icons are switched on, or when one is added', () => {

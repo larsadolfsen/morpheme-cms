@@ -40,12 +40,18 @@ export function shownIn(props, draw) {
   };
 }
 
-/** @param {string[]} was @param {string[]} now */
-function added(was, now) {
-  if (now.length <= was.length) return [];
-  const others = now.filter((name) => !was.includes(name));
-  return others.length ? others : now;
+/** The names that aren't in `others`, each counted once for each item with it. @param {string[]} names @param {string[]} others */
+function without(names, others) {
+  const left = [...others];
+  return names.filter((name) => {
+    const at = left.indexOf(name);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
 }
+
+/** @param {string[]} was @param {string[]} now */
+const added = (was, now) => (now.length > was.length ? without(now, was) : []);
 
 /** The dialogs a change of a Tabs block, or of the menu it shows, opens before it's made. `place` says where the block is.
  * @param {Shown} was @param {Shown} now
@@ -56,7 +62,8 @@ export function warningsOf(was, now, { say, locale, place }) {
   const sameMenu = was.menu === now.menu;
   const offInMore = now.offAt.some((size) => !was.offAt.includes(size));
   const hidden = now.offAt.length ? added(sameMenu && !offInMore ? was.unlinked : [], now.unlinked) : [];
-  const moved = now.offAt.length && sameMenu ? added(was.below, now.below).filter((name) => was.row.includes(name)) : [];
+  const leftRow = without(was.row, now.row);
+  const moved = now.offAt.length && sameMenu ? added(was.below, now.below).filter((name) => leftRow.includes(name)) : [];
   const iconless = now.icons ? added(sameMenu && was.icons ? was.iconless : [], now.iconless) : [];
   const everywhere = now.offAt.length === SIZES.length;
   const sizes = everywhere ? '' : list(now.offAt.map((size) => say.windows[size]));
