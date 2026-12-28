@@ -41,6 +41,7 @@ import { usesCiBuild, BUILD_COMMAND } from '../lib/build-command.mjs';
 import { oldPreviewWarnings } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { editorTextOf, SECTION_LINE } from '../lib/storage/pageFileBlocks.mjs';
+import { isDraftPage } from '../lib/versions.mjs';
 
 if (process.env.MORPHEME_CONTENT_CHECKED) {
   let head = '';
@@ -257,10 +258,14 @@ for (const warning of oldPreviewWarnings(
 
 const found = settingProblems(config, settings, files);
 for (const { from, note } of settings.report) if (from === 'detected') console.log(note);
-for (const warning of [...result.warnings, ...found.warnings]) console.warn(`Warning: ${warning}`);
 result.problems.push(...found.problems);
+const drafts = files.filter((f) => f.path.endsWith('.md') && isDraftPage(f.text));
+const [ofDrafts, problems] = [true, false].map((wanted) =>
+  result.problems.filter((problem) => drafts.some(({ path }) => problem.startsWith(`${path}:`)) === wanted),
+);
+for (const warning of [...found.warnings, ...ofDrafts]) console.warn(`Warning: ${warning}`);
 
-if (result.problems.length) fail(result.problems);
+if (problems.length) fail(problems);
 console.log(`${result.files} files and ${result.blocks} blocks follow the editor's rules.`);
 
 if (existsSync(join(root, 'wrangler.jsonc'))) {

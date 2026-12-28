@@ -50,7 +50,7 @@ try {
   writeFileSync(about, readFileSync(about, 'utf8').replace('---\n', '---\nheader: own\n'));
   writeFileSync(
     join(dir, 'src/content/blog/unfinished.md'),
-    '---\nid: unfinished\ntitle: "2026-12-01"\ndate: "2026-12-01"\nstatus: "draft"\n---\n\n{x}\n<div data-block="unknown"></div>\n{y}\n\n:::block{#unfinished-cards}\n{ "@type": "ItemList", "blockType": "cards" }\n:::\n',
+    '---\nid: unfinished\ntitle: "2026-12-01"\ndate: "2026-12-01"\nstatus: "draft"\n---\n\n{x}\n<div data-block="unknown"></div>\n{y}\n\n<div class="flex mt-4">x</div>\n\n:::block{#unfinished-cards}\n{ "@type": "ItemList", "blockType": "cards" }\n:::\n',
   );
   const run = (args) => execFileSync(process.execPath, args, { cwd: dir, stdio: 'inherit' });
   run([fileURLToPath(new URL('check-content.mjs', import.meta.url))]);
