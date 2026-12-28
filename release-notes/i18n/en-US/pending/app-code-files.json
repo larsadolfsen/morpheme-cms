@@ -1,0 +1,6 @@
+{
+  "id": "app-code-files",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app's build code runs when its files are in the app's folder, and app.json no longer repeats them"
+}
