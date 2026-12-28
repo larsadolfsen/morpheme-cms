@@ -123,7 +123,7 @@ Secondary tabs go below primary tabs, to split one page further. On a narrow win
 }
 :::
 
-## A menu with drop-downs
+## A menu with submenus
 
 The main menu. From a window 840 pixels wide, a page with sub-pages has a button that opens them.
 
@@ -146,7 +146,7 @@ The main menu. From a window 840 pixels wide, a page with sub-pages has a button
 
 ## A long menu
 
-The menu named Long menu. When the tabs don't fit, the row scrolls sideways.
+The menu named Long menu, with its icons and without submenus. Its item More has no link, so it's hidden here. When the tabs don't fit, the row scrolls sideways.
 
 :::block{#bak3m}
 {

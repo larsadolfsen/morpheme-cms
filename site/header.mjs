@@ -76,7 +76,7 @@ export function headerBlocks(text) {
  * One with nothing to open, like an item whose page isn't published, is left out.
  *
  * @param {Record<string, any>[] | undefined} items
- * @param {Map<string, { name: string, url: string }>} pages the published pages by `@id`
+ * @param {Map<string, { name: string, url?: string }>} pages the published pages by `@id`
  * @returns {NavItem[]}
  */
 export function navItems(items, pages) {

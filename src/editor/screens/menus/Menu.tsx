@@ -7,17 +7,27 @@ import Tooltip from '@theme/ui/Tooltip';
 import { moveInfo, stepMove, type SortMove } from '@theme/behaviors/sortable/moveTree.mjs';
 import { useSortable, type SortInfo } from '@theme/behaviors/sortable/useSortable';
 import { announce } from '../../../../lib/announce';
-import { ask } from '../../../ask';
+import { navItems } from '../../../../site/header.mjs';
+import { accepted, ask } from '../../../ask';
+import type { BlockProps } from '../../../blocks';
 import FormFrame, { savedStatus } from '../../../FormFrame';
-import { t } from '../../../i18n';
+import { locale, t } from '../../../i18n';
+import { shownIn, warningsOf } from '../../../standard/tabs/logic.mjs';
+import { menuTabsOf } from '../../../standard/tabs/view';
 import { LoadingIndicator, ProblemNote } from '../../../ui';
 import { menuList, type MenuState } from '../../data/save/github';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
 import ItemEditor, { type MenuPage } from './ItemEditor';
-import { addedAfter, addedUnder, movedTo, placeOf, removed, replaced, rowsOf, type MenuItem } from './menuItems.mjs';
+import { addedAfter, addedUnder, movedTo, placeOf, removed, replaced, rowsOf, withoutLink, type MenuItem } from './menuItems.mjs';
 
-type Opened = { menu?: { '@id': string; name: string; hasPart?: MenuItem[] }; openedAt?: string; state?: MenuState; pages?: MenuPage[] };
+type Opened = {
+  menu?: { '@id': string; name: string; hasPart?: MenuItem[] };
+  openedAt?: string;
+  state?: MenuState;
+  pages?: MenuPage[];
+  tabs?: BlockProps[];
+};
 
 type Editing = { item: MenuItem; place: (items: MenuItem[], item: MenuItem) => MenuItem[]; opener: HTMLElement | null };
 
@@ -55,12 +65,33 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
     const name = nameOf(place.list[place.index]);
     announce(cancelled ? say.notMoved(name) : say.moved(name, position, numberOfItems, level));
   };
+  const allowed = (next: MenuItem[]) => {
+    const pages = new Map(opened?.pages.map((page) => [page.id, page]));
+    const shown = (props: BlockProps, list: MenuItem[]) => {
+      const drawnItems = navItems(list, pages);
+      return {
+        ...shownIn(props, (drawn) => menuTabsOf(drawn, { items: drawnItems }, undefined)),
+        unlinked: withoutLink(list, pages),
+      };
+    };
+    const warnings = (opened?.tabs ?? []).flatMap((props) =>
+      warningsOf(shown(props, items), shown(props, next), { say: t.blocks.tabs, locale, place: t.blocks.tabs.inMenuBlock }),
+    );
+    return accepted([...new Map(warnings.map((warning) => [warning.title + warning.text, warning])).values()]);
+  };
   const move = (to: SortMove) => {
     const open = new Set(folded);
     if (to.parent) open.delete(to.parent);
     const next = movedTo(items, to);
     setFolded(open);
     setItems(next);
+    void allowed(next).then((ok) => {
+      if (ok) return;
+      setItems(items);
+      setFolded(folded);
+      const place = placeOf(items, to.id)!;
+      announce(say.notMoved(nameOf(place.list[place.index])));
+    });
     return rowsOf(next, open);
   };
   const sort = useSortable({ levels: Infinity, onMove: move, say: announceMove });
@@ -239,7 +270,12 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
           pages={opened.pages}
           env={env}
           opener={editing.opener}
-          onApply={(item) => setItems((now) => editing.place(now, item))}
+          onApply={async (item) => {
+            const next = editing.place(items, item);
+            const ok = await allowed(next);
+            if (ok) setItems(next);
+            return ok;
+          }}
           onClose={() => setEditing(null)}
         />
       )}
