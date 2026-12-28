@@ -209,6 +209,7 @@
     "src/MediaPanel.tsx: mo-editor-media-panel-actions",
     "src/MediaPanel.tsx: mo-editor-media-panel-preview",
     "src/MediaProviderPicker.tsx: mo-editor-image-results",
+    "src/MediaProviderPicker.tsx: mo-editor-key-form",
     "src/ModalSheetSample.tsx: mo-editor-sample-text",
     "src/NewListDialog.tsx: mo-editor-quiet-focus",
     "src/OwnList.tsx: mo-editor-add-button",

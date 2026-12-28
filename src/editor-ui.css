@@ -549,7 +549,11 @@
     padding-block-end: var(--mo-ref-space-400);
   }
   .mo-editor-section {
+    --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-200);
     margin-block-end: var(--mo-ref-space-400);
+  }
+  .mo-editor-inset > .mo-stack {
+    --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-150);
   }
   /* The score's tone (CS2's status colours, deviation EP1): the ring's indicator, its number and a check's mark. */
   .mo-editor-score-good {

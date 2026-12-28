@@ -39,6 +39,13 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
 
+  .mo-editor-key-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-ref-space-150);
+    row-gap: var(--mo-comp-editor-rhythm-150);
+  }
+
   .mo-editor-license-paragraph {
     margin-block-end: var(--mo-ref-space-150);
     padding-inline: var(--mo-ref-space-200);
