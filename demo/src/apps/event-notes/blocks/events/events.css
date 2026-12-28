@@ -1,7 +1,0 @@
-.events__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--mo-comp-card-gap);
-  padding: 0;
-  list-style: none;
-}

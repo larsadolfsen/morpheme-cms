@@ -14,6 +14,7 @@ export default function Inline({ items, active, focus, onChange }: InlineViewPro
       renderItem={({ index: i, here, next, field }) => (
         <ListItem
           key={i}
+          role="group"
           data-row={i}
           aria-current={here ? 'true' : undefined}
           aria-label={next ? 'New ticket' : `Ticket ${i + 1} of ${items.length}`}
