@@ -5,6 +5,7 @@ import { entryModeField, whenDynamic, whenStatic } from '../dynamicFields';
 import { showsMenu } from './view';
 
 const text = t.blocks.tabs;
+const whenMenu = { ...whenDynamic, and: { field: 'from', is: [''] } };
 
 export default defineBlock({
   group: 'buttons',
@@ -23,7 +24,7 @@ export default defineBlock({
       ],
     },
     entryModeField,
-    { name: 'menu', label: text.menu, type: 'relation', to: 'menus', required: true, only: whenDynamic, keep: true },
+    { name: 'menu', label: text.menu, type: 'relation', to: 'menus', required: true, only: whenMenu, keep: true },
     {
       name: 'dropDownsFrom',
       label: text.dropDowns,
@@ -36,7 +37,7 @@ export default defineBlock({
         { label: text.large, value: 'large' },
         { label: text.extraLarge, value: 'extraLarge' },
       ],
-      only: whenDynamic,
+      only: whenMenu,
       keep: true,
     },
     {
