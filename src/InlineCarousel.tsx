@@ -16,7 +16,7 @@ import { CardMedia, cardKinds, type CardKind } from '@theme/ui/Card';
 import { ratioOf } from '@theme/blocks/carousel/View';
 import Buttons from '@theme/blocks/Buttons';
 import Divider from '@theme/ui/Divider';
-import Video from '@theme/blocks/video/View';
+import Video from '@theme/ui/Video';
 import { Svg } from './icon';
 
 const hasMedia = (item: CarouselItem) => !!(item.icon || item.image || item.video);
@@ -54,7 +54,7 @@ function Media({ item, own }: { item: CarouselItem; own?: boolean }) {
   if (item.media === 'video' && item.video)
     return (
       <span className="mo-block-carousel__item-media">
-        <Video view={item.video} />
+        <Video {...item.video} titleHidden />
       </span>
     );
   if (item.media === 'icon' && item.icon)
@@ -319,7 +319,7 @@ export default function InlineCarousel({
                 />
               </CardMedia>
             ) : one?.media === 'video' && one.video ? (
-              <Video view={one.video} />
+              <Video {...one.video} />
             ) : (
               <Media item={one!} />
             );

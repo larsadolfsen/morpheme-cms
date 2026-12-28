@@ -400,6 +400,10 @@
 - [Tooltip: Accessibility](components/tooltip/accessibility.md): What a tooltip's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Plain tooltip](components/tooltip/plain.md): A plain tooltip is a short label, like the name of an icon button
 - [Rich tooltip](components/tooltip/rich.md): A rich tooltip tells more, with an optional subhead, links, and text buttons
+- [Video](components/video/overview.md): A video shows an image with a play button, and plays a video from YouTube or Vimeo when you press it
+- [Video: Data](components/video/data.md): What a video stores and reads: its names, values, and fields
+- [Video: Code](components/video/code.md): The markup, classes, and tokens of a video, and how to use and extend them in an app or a theme
+- [Video: Accessibility](components/video/accessibility.md): What a video's markup and keys do for people who use a screen reader, a keyboard, or larger text
 
 ## Blog
 

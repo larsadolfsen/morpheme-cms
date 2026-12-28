@@ -1,0 +1,73 @@
+@layer components {
+  .mo-video {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 0;
+    aspect-ratio: 16 / 9;
+    border-radius: inherit;
+  }
+  .mo-video__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    block-size: 100%;
+    padding: var(--mo-ref-space-200);
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--mo-sys-color-surface-container);
+    color: var(--mo-sys-color-on-surface);
+    text-decoration: none;
+  }
+  .mo-video__image {
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+  }
+  .mo-video__image:has(~ .mo-video__title)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      var(--mo-comp-theme-scrim-colour),
+      calc(2 * var(--mo-sys-typescale-title-medium-line-height) + 3 * var(--mo-ref-space-200)),
+      transparent calc(2 * var(--mo-sys-typescale-title-medium-line-height) + 7 * var(--mo-ref-space-200))
+    );
+  }
+  .mo-video__play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+  @media (hover: hover) {
+    .mo-video__link:hover .mo-video__play {
+      background: var(--mo-comp-icon-button-filled-hover, var(--mo-comp-block-accent-hover));
+    }
+  }
+  .mo-video__title {
+    position: relative;
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--mo-sys-typescale-title-medium-font);
+    font-size: var(--mo-sys-typescale-title-medium-size);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
+    font-weight: var(--mo-sys-typescale-title-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .mo-video__image ~ .mo-video__title {
+    color: var(--mo-comp-theme-on-scrim-colour);
+  }
+  .mo-video__player {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    border-radius: inherit;
+  }
+}

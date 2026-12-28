@@ -1,6 +1,6 @@
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import type { LinkCard } from '@morphemecms/cms/src/standard/cards/view';
-import Video from '@theme/blocks/video/View';
+import Video from '@theme/ui/Video';
 import { Svg } from '@morphemecms/cms/src/icon';
 
 export const cutStyle = ([x, y, w]: number[]) => ({
@@ -38,7 +38,7 @@ export function CardMedia({ card }: { card: LinkCard }) {
       )}
       {card.media === 'video' && card.video && (
         <span className="mo-block-cards__card-video">
-          <Video view={card.video} />
+          <Video {...card.video} />
         </span>
       )}
       {card.media === 'icon' && card.icon && (

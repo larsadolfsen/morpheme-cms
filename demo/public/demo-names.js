@@ -46,7 +46,7 @@
     ['.mo-divider', () => 'Divider'],
     ['.mo-snackbar', () => 'Snackbar'],
     ['.mo-tooltip__anchor', () => 'Tooltip'],
-    ['.mo-block-video__facade', () => 'Video facade'],
+    ['.mo-video', () => 'Video'],
   ];
   // A theme's part has more than one class (`mo-button`, `mo-is-filled`): `.mo-list__item-container` must not take `.mo-list`, so each rule is
   // matched on the element's own class list, never on a parent's.

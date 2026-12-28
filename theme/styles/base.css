@@ -35,7 +35,7 @@
 @import './blocks/tabs.css';
 @import './blocks/cta-prices.css';
 @import './blocks/checklist.css';
-/* The fallback layer of the blocks (prose, the video facade, the heading parts, the colours, the text alignment): right before the lists. */
+/* The fallback layer of the blocks (prose, the heading parts, the colours, the text alignment): right before the lists. */
 @import './blocks/prose.css';
 /* The designs of the lists (List, List - Expand): Default and Card. */
 @import './lists.css';
@@ -262,7 +262,7 @@
     border-radius: 0;
   }
   /* Video embeds (an embed that needs another size, an app's calendar, sets its own). */
-  .mo-prose :where(iframe:not(.mo-lightbox__frame)) {
+  .mo-prose :where(iframe:not(.mo-lightbox__frame, .mo-video__player)) {
     width: 100%;
     aspect-ratio: 16 / 9;
     height: auto;
