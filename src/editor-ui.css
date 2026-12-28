@@ -772,7 +772,7 @@
   }
   /* The back row reads as the page's top bar does (owner, 26 Nov 2026: "Write the current menu name in the menu with the same type as the
      page name, and the back arrow with the same size."): the section's name in the top bar's headline type (Material 3, Top app bar,
-     Guidelines: "Small: Title large") and the arrow in a 48dp target with the 24dp icon, as .mo-editor-screen-back. The arrow's
+     Guidelines: "Small: Title large") and the arrow in a 48dp target with the 24dp icon. The arrow's
      glyph stays over the items' icons (the target reaches out past the item's padding). */
   .mo-editor-main-drawer-back-row .mo-navigation-drawer__back {
     color: var(--mo-comp-app-bar-title-color, var(--mo-comp-block-text));
@@ -871,7 +871,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {
@@ -888,7 +887,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {
@@ -905,7 +903,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {
@@ -922,7 +919,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {

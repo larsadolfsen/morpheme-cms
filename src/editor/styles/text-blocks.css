@@ -367,30 +367,6 @@
   margin-bottom: 0.25rem;
 }
 
-/* A row of a list the owner made: its fields stacked in the order they were added; a slot has its name above it. */
-.mo-editor-text .mo-editor-inline-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  white-space: normal;
-}
-
-.mo-editor-text .mo-editor-inline-field-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--mo-ref-space-50);
-}
-
-/* A field's name: body small (12/16, 400) in on-surface-variant. */
-.mo-editor-text .mo-editor-inline-field-name {
-  color: var(--mo-sys-color-on-surface-variant);
-  font-family: var(--mo-sys-typescale-body-small-font);
-  font-size: var(--mo-sys-typescale-body-small-size);
-  line-height: var(--mo-sys-typescale-body-small-line-height);
-  font-weight: var(--mo-sys-typescale-body-small-weight);
-}
-
 /* A List that reads a list: the line that says which, over its rows. */
 .mo-editor-text .mo-editor-inline-list-from {
   margin: 0 0 var(--mo-ref-space-100);
