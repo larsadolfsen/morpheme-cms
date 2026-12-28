@@ -410,20 +410,24 @@ describe('/api/content', () => {
     await gateway.restore(writer, id);
 
     await gateway.save(writer, [
-      ...['tabs1', 'tabs2'].map((tabs) => ({
+      ...[
+        ['tabs1', 'dynamic'],
+        ['tabs2', 'dynamic'],
+        ['tabs3', 'static'],
+      ].map(([tabs, entryMode]) => ({
         document: {
-          ...{ '@type': 'ItemList', '@id': tabs, componentType: 'PrimaryTabs', entryMode: 'dynamic', source: { '@id': id } },
+          ...{ '@type': 'ItemList', '@id': tabs, componentType: 'PrimaryTabs', entryMode, source: { '@id': id } },
           ...{ showIcons: false, dropDowns: true },
         },
         openedAt: null,
       })),
-      { document: { '@type': 'WPHeader', '@id': 'h1', name: 'Top', text: '::block{#tabs1}' }, openedAt: null },
+      { document: { '@type': 'WPHeader', '@id': 'h1', name: 'Top', text: '::block{#tabs1}\n\n::block{#tabs3}' }, openedAt: null },
     ]);
     assert.deepEqual((await act('list')).menus[0].usedOn, [{ type: 'WPHeader', name: 'Top' }]);
     assert.deepEqual(
       (await act('open', { id })).tabs.map(({ showIcons, dropDownsFrom }) => [showIcons, dropDownsFrom]),
       [[false, 'compact']],
-      'only the Tabs block that a page or a global holds',
+      'only the Tabs block that shows the menu, and that a page or a global holds',
     );
     assert.equal((await act('archive', { id })).status, 422);
   });
