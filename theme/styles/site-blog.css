@@ -113,7 +113,6 @@
   }
   .mo-post-author__portrait {
     --mo-comp-avatar-size: 2.75rem;
-    object-position: 50% 20%;
   }
   .mo-post-author__name {
     display: block;

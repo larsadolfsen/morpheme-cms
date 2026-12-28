@@ -43,6 +43,8 @@ The `header` element draws no box of its own, with `display: contents`, so a sti
 
 An app bar with a `containerColor` takes that color and its content color from [Color pairs](../../data/entries-and-item-types.md#color-pairs), and keeps them on scroll. In a React component, pass `containerColor` to the app bar. It sets `data-container-color` on the bar, and the app bar's styles take the colors from it.
 
+In a React component, `AppBarTitle` draws the headline as a link, with a logo before it and a subtitle under it. Pass `href`, and the ones you have of `logo`, `headline`, and `subtitle`. The [Site title](../../develop/blocks/site-title/code.md#markup) block uses it, and its page has the markup.
+
 While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. The bar keeps the progress indicator's Material 3 colors: the active indicator is primary and the track is secondary container.
 
 ```html
