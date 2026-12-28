@@ -443,9 +443,6 @@
     }
   }
 
-  .mo-editor-library-inset {
-    padding-inline: var(--mo-ref-space-200);
-  }
   .mo-editor-library-empty {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
     padding-inline: var(--mo-ref-space-50);
