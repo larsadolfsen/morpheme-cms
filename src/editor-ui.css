@@ -684,6 +684,10 @@
   .mo-editor-screen-primary {
     min-inline-size: 0;
   }
+  .mo-editor-screen-primary,
+  .mo-editor-screen-column {
+    --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-200);
+  }
   @media (width >= 75rem) {
     .mo-editor-screen-grid {
       display: grid;
