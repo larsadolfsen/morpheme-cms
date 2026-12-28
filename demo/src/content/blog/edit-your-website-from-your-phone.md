@@ -1,4 +1,5 @@
 ---
+id: jd60t
 title: "Edit your website from your phone"
 date: 2026-10-27
 description: "Most website changes are small and urgent. Morpheme lets you make them from wherever you are."

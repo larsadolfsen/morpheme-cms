@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { templateRoundTripProblem } from './template-round-trip.mjs';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
 globalThis.window = dom.window;
@@ -190,7 +191,7 @@ for (const file of files) {
     console.log(`\n✗ ${file}\n  before: ${before.slice(0, 300)}\n  after:  ${after.slice(0, 300)}`);
     continue;
   }
-  const { yaml, body } = splitFrontmatter(readFileSync(file, 'utf8'));
+  const { yaml, body } = splitFrontmatter(editorTextOf(readFileSync(file, 'utf8')));
   if (writeFields(yaml, {}) !== yaml) {
     failed++;
     console.log(`\n✗ ${file}\n  front matter is not written back unchanged`);

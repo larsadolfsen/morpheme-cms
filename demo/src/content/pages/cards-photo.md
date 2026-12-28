@@ -1,4 +1,5 @@
 ---
+id: pbkfj
 title: "Earth from space"
 description: "The page a card's photo grows into."
 path: "/blocks/cards/photo/"

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 
 const BLOCK = /<div data-block="([^"]+)"(?: data-props="([^"]*)")?\s*><\/div>/g;
 const names = {};
@@ -33,7 +34,7 @@ export function addNamesView(site) {
   const pages = join(site, 'src/content/pages');
   const blocksOf = new Map();
   for (const file of readdirSync(pages).filter((f) => f.endsWith('.md'))) {
-    const md = readFileSync(join(pages, file), 'utf8');
+    const md = editorTextOf(readFileSync(join(pages, file), 'utf8'));
     const path = frontPath(md);
     if (path) blocksOf.set(path, blockNames(md));
   }

@@ -1,4 +1,5 @@
 ---
+id: esigm
 title: "Contact"
 description: "Get in touch with Morpheme."
 seoTitle: "Contact | Morpheme"
@@ -9,8 +10,85 @@ seoDescription: "Questions about Morpheme, the app store or themes? Call or emai
 
 Questions about the editor, the app store or themes? We’d love to hear from you.
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;call&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Call&quot;,&quot;description&quot;:&quot;+1 555 010 0199, weekdays 9 a.m. to 4 p.m.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;mail&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Email&quot;,&quot;description&quot;:&quot;hello@morpheme.example. We reply within one business day.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;icon&quot;:&quot;location_on&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Visit&quot;,&quot;description&quot;:&quot;1 Example Street, 12345 Exampleville.&quot;}}]}"></div>
+:::block{#xndhy}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "zu5p3",
+      "position": 1,
+      "icon": "call",
+      "item": {
+        "@type": "Thing",
+        "name": "Call",
+        "description": "+1 555 010 0199, weekdays 9 a.m. to 4 p.m."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "xqh6f",
+      "position": 2,
+      "icon": "mail",
+      "item": {
+        "@type": "Thing",
+        "name": "Email",
+        "description": "hello@morpheme.example. We reply within one business day."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "slsjd",
+      "position": 3,
+      "icon": "location_on",
+      "item": {
+        "@type": "Thing",
+        "name": "Visit",
+        "description": "1 Example Street, 12345 Exampleville."
+      }
+    }
+  ]
+}
+:::
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;icon&quot;:&quot;call&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;&quot;},&quot;to&quot;:&quot;phone&quot;}]}"></div>
+:::block{#con6t}
+{
+  "@type": "ItemList",
+  "componentType": "FilledButton",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "oj4p6",
+      "position": 1,
+      "componentType": "FilledButton",
+      "icon": "call",
+      "item": {
+        "@type": "Thing",
+        "name": ""
+      },
+      "to": "phone"
+    }
+  ]
+}
+:::
 
-<div data-block="expand" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;SegmentedExpandableList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Is this a real company?&quot;,&quot;description&quot;:&quot;No. This is Morpheme’s demo site, with made-up contact details, so you can see how a site looks in every theme.&quot;}}],&quot;faq&quot;:true}"></div>
+:::block{#btj9z}
+{
+  "@type": "ItemList",
+  "componentType": "SegmentedExpandableList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e5qg4",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Is this a real company?",
+        "description": "No. This is Morpheme’s demo site, with made-up contact details, so you can see how a site looks in every theme."
+      }
+    }
+  ],
+  "faq": true
+}
+:::

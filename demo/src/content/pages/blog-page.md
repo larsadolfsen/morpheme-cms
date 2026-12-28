@@ -1,4 +1,5 @@
 ---
+id: wnog5
 title: "Blog"
 seoTitle: "Blog | Morpheme"
 seoDescription: "Tips on editing, design, SEO, apps and security for websites built with Morpheme."

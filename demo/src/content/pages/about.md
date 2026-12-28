@@ -1,4 +1,5 @@
 ---
+id: xo1hl
 title: "About Morpheme"
 description: "What Morpheme is built on, and why your site stays fast and safe."
 seoTitle: "About Morpheme"
@@ -15,7 +16,47 @@ Morpheme is a website editor for sites built with [Astro](https://astro.build) a
 
 ## Three proven parts
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;auto_stories&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;GitHub&quot;,&quot;description&quot;:&quot;Your content lives as plain files in your own repository. Every save is one commit.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Astro&quot;,&quot;description&quot;:&quot;Your site is built ahead of time into finished pages that open instantly.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;icon&quot;:&quot;support&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Cloudflare&quot;,&quot;description&quot;:&quot;Pages are served from a location near each visitor, and sign-in runs on Cloudflare Workers.&quot;}}]}"></div>
+:::block{#ojscr}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "dyh8q",
+      "position": 1,
+      "icon": "auto_stories",
+      "item": {
+        "@type": "Thing",
+        "name": "GitHub",
+        "description": "Your content lives as plain files in your own repository. Every save is one commit."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "d1kem",
+      "position": 2,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Astro",
+        "description": "Your site is built ahead of time into finished pages that open instantly."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "rkll5",
+      "position": 3,
+      "icon": "support",
+      "item": {
+        "@type": "Thing",
+        "name": "Cloudflare",
+        "description": "Pages are served from a location near each visitor, and sign-in runs on Cloudflare Workers."
+      }
+    }
+  ]
+}
+:::
 
 <p class="mo-typescale-label-medium">Step by step</p>
 
