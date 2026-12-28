@@ -144,19 +144,17 @@ export function useUnsavedGuard(dirty: boolean, save: () => Promise<unknown>, di
 export function SaveBar({ saving, onSave }: { saving: boolean; onSave: () => Promise<unknown> }) {
   return (
     <ActionSheet label={t.common.saveChanges} className="mo-editor-save-bar">
-      <div className="mo-editor-form-actions">
-        <Button
-          kind="filled"
-          disabled={saving}
-          busy={saving}
-          onClick={() => {
-            askToNotify();
-            void onSave();
-          }}
-        >
-          {t.common.saveChanges}
-        </Button>
-      </div>
+      <Button
+        kind="filled"
+        disabled={saving}
+        busy={saving}
+        onClick={() => {
+          askToNotify();
+          void onSave();
+        }}
+      >
+        {t.common.saveChanges}
+      </Button>
     </ActionSheet>
   );
 }
@@ -274,11 +272,9 @@ export default function FormFrame<T extends string>({
             </Group>
           )}
           {onDelete && (
-            <div className="mo-editor-danger-buttons">
-              <Button kind="filled" tone="error" icon="delete" disabled={saving} onClick={onDelete}>
-                {deleting ? <LoadingIndicator>{t.app.busy.deleting}</LoadingIndicator> : (deleteLabel ?? t.common.delete)}
-              </Button>
-            </div>
+            <Button kind="filled" tone="error" icon="delete" disabled={saving} onClick={onDelete}>
+              {deleting ? <LoadingIndicator>{t.app.busy.deleting}</LoadingIndicator> : (deleteLabel ?? t.common.delete)}
+            </Button>
           )}
         </div>
       )}
