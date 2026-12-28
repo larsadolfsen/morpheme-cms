@@ -1,6 +1,6 @@
 import { drawerKeyTarget } from '@morphemecms/cms/lib/drawerKeys.mjs';
 
-const itemSelector = '.mo-nav-rail__item, a.mo-list__item-container, .mo-list__item-expand-button';
+const itemSelector = '.mo-nav-rail__item, a.mo-list__item-container, .mo-list__item-expand-summary a, .mo-list__item-expand-button';
 const focusableSelector = `${itemSelector}, .mo-nav-rail__header button, .mo-nav-rail__headline[href]`;
 
 const arrowKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
@@ -14,9 +14,7 @@ export const NAVIGATION_RAIL_RESTORE_SCRIPT = `try {
 } catch {}`;
 
 const visible = (root: HTMLElement, selector: string) =>
-  [...root.querySelectorAll<HTMLElement>(selector)].filter(
-    (el) => !el.hidden && !el.hasAttribute('disabled') && el.getClientRects().length > 0,
-  );
+  [...root.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.hasAttribute('disabled') && el.checkVisibility());
 
 export function focusFirstRailItem(root: HTMLElement) {
   visible(root, itemSelector)[0]?.focus();

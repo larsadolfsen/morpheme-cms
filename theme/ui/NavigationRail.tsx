@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import type { Breakpoint } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
 import { ExtendedFab } from '@theme/ui/Fab';
@@ -17,6 +18,7 @@ export type NavigationRailLevel = {
   backLabel: string;
   items: ReactNode;
 };
+export type NavigationRailFoldOut = { sizes: Breakpoint[]; items: ReactNode };
 
 export const navigationRailClass = 'mo-nav-rail';
 export const navigationRailItemClass = 'mo-nav-rail__item';
@@ -51,6 +53,7 @@ export default function NavigationRail({
   scrim = true,
   levels,
   level,
+  foldOut,
   ref,
   onExpandedChange,
   onKeyDown,
@@ -71,6 +74,7 @@ export default function NavigationRail({
   scrim?: boolean;
   levels?: NavigationRailLevel[];
   level?: string;
+  foldOut?: NavigationRailFoldOut;
   ref?: Ref<HTMLElement>;
   onExpandedChange?: (expanded: boolean) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
@@ -111,6 +115,7 @@ export default function NavigationRail({
       className={[navigationRailClasses(modality, expandedBehavior, side), className].filter(Boolean).join(' ')}
       data-navigation-rail=""
       data-navigation-rail-adaptive={modality === 'adaptive' ? '' : undefined}
+      data-navigation-rail-folds-at={foldOut?.sizes.join(' ')}
       data-expanded={expanded || undefined}
       popover={popover}
       onKeyDown={(event) => {
@@ -137,6 +142,11 @@ export default function NavigationRail({
               </div>
             ),
         )}
+        {foldOut && header != null && (
+          <div className="mo-nav-rail__header-content" data-navigation-rail-fold-out="">
+            {header}
+          </div>
+        )}
         {menuLabel !== undefined && (
           <button
             type="button"
@@ -159,6 +169,11 @@ export default function NavigationRail({
           {panel.items}
         </div>
       ))}
+      {foldOut && (
+        <div className="mo-nav-rail__items" data-navigation-rail-fold-out="">
+          {foldOut.items}
+        </div>
+      )}
     </nav>
   );
   return modality !== 'standard' && scrim ? (

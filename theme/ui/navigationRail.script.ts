@@ -16,6 +16,27 @@ const remember = (side: string, open: boolean) => {
   } catch {}
 };
 
+const foldsKey = (rail: HTMLElement) => `${NAVIGATION_RAIL_STORAGE}-folds-${rail.ariaLabel}`;
+
+const openFolds = (rail: HTMLElement) => {
+  try {
+    for (const id of JSON.parse(sessionStorage.getItem(foldsKey(rail)) ?? '[]')) setFold(rail, id, true);
+  } catch {}
+};
+
+const setFold = (rail: HTMLElement, id: string, open: boolean) => {
+  const fold = rail.querySelector<HTMLElement>(`[data-navigation-rail-fold="${CSS.escape(id)}"]`);
+  fold?.toggleAttribute('open', open);
+  fold?.querySelector('.mo-list__item-expand-button')?.setAttribute('aria-expanded', String(open));
+};
+
+const rememberFolds = (rail: HTMLElement) => {
+  const open = [...rail.querySelectorAll<HTMLElement>('[data-navigation-rail-fold][open]')].map((fold) => fold.dataset.navigationRailFold);
+  try {
+    sessionStorage.setItem(foldsKey(rail), JSON.stringify(open));
+  } catch {}
+};
+
 export default function navigationRail(root: ParentNode = document) {
   const wide = matchMedia(atLeast('expanded'));
   const page = document.documentElement;
@@ -88,7 +109,11 @@ export default function navigationRail(root: ParentNode = document) {
         const target = e.target as HTMLElement;
         const opens = target.closest<HTMLElement>('[data-navigation-rail-opens]');
         const back = target.closest<HTMLElement>('[data-navigation-rail-back]');
-        if (opens) {
+        const fold = target.closest('.mo-list__item-expand-button')?.closest<HTMLElement>('[data-navigation-rail-fold]');
+        if (fold) {
+          setFold(rail, fold.dataset.navigationRailFold!, !fold.hasAttribute('open'));
+          rememberFolds(rail);
+        } else if (opens) {
           showLevel(opens.dataset.navigationRailOpens!);
           focusFirstRailItem(rail);
         } else if (back) {
@@ -107,6 +132,7 @@ export default function navigationRail(root: ParentNode = document) {
       { signal },
     );
 
+    openFolds(rail);
     if (!adaptive) return;
     const adapt = () => {
       rail.classList.toggle('mo-nav-rail--modal', !wide.matches);

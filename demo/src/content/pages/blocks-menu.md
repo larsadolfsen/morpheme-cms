@@ -44,3 +44,39 @@ The main menu in a sidebar. Its button opens it over the page on a narrow window
   "side": "Trailing"
 }
 :::
+
+## Sub-pages that fold out
+
+The sub-pages are in the same list, under their page. The arrow opens and closes them, and the page's name goes to the page.
+
+:::block{#fk2wb}
+{
+  "@type": "ItemList",
+  "componentType": "NavigationSidebar",
+  "source": {
+    "@id": "menu"
+  },
+  "entryMode": "dynamic",
+  "nesting": "FoldOut"
+}
+:::
+
+## Fold out from expanded and up
+
+A window under 840 pixels wide shows one level at a time. A wider one folds the sub-pages out.
+
+:::block{#zuy1f}
+{
+  "@type": "ItemList",
+  "componentType": "NavigationSidebar",
+  "source": {
+    "@id": "menu"
+  },
+  "entryMode": "dynamic",
+  "breakpoints": {
+    "expanded": {
+      "nesting": "FoldOut"
+    }
+  }
+}
+:::
