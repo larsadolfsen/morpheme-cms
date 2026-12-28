@@ -99,7 +99,7 @@ export default function MediaProviderPicker({
   if (needsKey)
     return (
       <form
-        className="mo-editor-key-form"
+        className="mo-stack"
         onSubmit={(e) => {
           e.preventDefault();
           void connect();
@@ -122,7 +122,7 @@ export default function MediaProviderPicker({
     );
 
   return (
-    <div className="mo-editor-key-form">
+    <div className="mo-stack">
       <SearchBar value={query} onChange={setQuery} label={text.search(provider.label)} />
       {error ? (
         <Notice role="alert" title={error}>
