@@ -8,7 +8,6 @@
 // data-editor marks the footer (the editor's preview of Globals › Footer).
 import { markdownHtml } from '@morphemecms/cms/lib/inline';
 import { footerParts } from '@morphemecms/cms/lib/text-sections.mjs';
-import Icon from '@theme/components/Icon.astro';
 import Container from '@theme/components/Container.astro';
 import LogoMark from '@theme/components/LogoMark.astro';
 import RichText from '@theme/components/RichText.astro';
@@ -65,10 +64,9 @@ const { lead, columns, bottom } = footerParts(await markdownHtml(await footerTex
         </span>
         <div class="mo-row mo-row-wrap">
           {banner && (
-            <button type="button" data-cookie-settings class="mo-button mo-is-text">
-              <Icon name="cookie" size={18} />
+            <Button kind="text" icon="cookie" data-cookie-settings>
               {siteT.theme.cookieSettings}
-            </button>
+            </Button>
           )}
           <ButtonGroup kind="connected" label={siteT.theme.colorScheme} data-scheme-choice>
             <Button kind="outlined" size="xsmall" selected={false} data-scheme="light" tabIndex={-1}>

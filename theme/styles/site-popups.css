@@ -40,7 +40,9 @@
     min-inline-size: 0;
   }
   .mo-cookie__choose {
+    display: flex;
     margin-block-start: 0.75rem;
+    margin-inline-start: auto;
   }
   .mo-cookie__save {
     inline-size: 100%;
