@@ -56,8 +56,8 @@ export default defineBlock({
       keep: true,
       fields: [
         { name: 'label', label: text.text, type: 'string', hint: text.labelHint },
-        { name: 'href', label: text.href, type: 'relation', to: 'pages', fixed: true, required: true },
         { name: 'icon', label: text.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
+        { name: 'href', label: text.href, type: 'relation', to: 'pages', fixed: true, required: true },
       ],
     },
   ],

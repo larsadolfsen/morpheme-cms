@@ -7,7 +7,7 @@ import Tooltip from '@theme/ui/Tooltip';
 import { moveInfo, stepMove, type SortMove } from '@theme/behaviors/sortable/moveTree.mjs';
 import { useSortable, type SortInfo } from '@theme/behaviors/sortable/useSortable';
 import { announce } from '../../../../lib/announce';
-import { navItems } from '../../../../site/header.mjs';
+import { navItems, type NavItem } from '../../../../site/header.mjs';
 import { accepted, ask } from '../../../ask';
 import type { BlockProps } from '../../../blocks';
 import FormFrame, { savedStatus } from '../../../FormFrame';
@@ -67,10 +67,11 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
   };
   const allowed = (next: MenuItem[]) => {
     const pages = new Map(opened?.pages.map((page) => [page.id, page]));
-    const shown = (props: BlockProps, list: MenuItem[]) =>
-      shownIn(props, (drawn) => menuTabsOf(drawn, { items: navItems(list, pages) }, undefined));
+    const [was, now] = [items, next].map((list) => navItems(list, pages));
+    const shown = (props: BlockProps, drawnItems: NavItem[]) =>
+      shownIn(props, (drawn) => menuTabsOf(drawn, { items: drawnItems }, undefined));
     const warnings = (opened?.tabs ?? []).flatMap((props) =>
-      warningsOf(shown(props, items), shown(props, next), { say: t.blocks.tabs, locale, place: t.blocks.tabs.inMenuBlock }),
+      warningsOf(shown(props, was), shown(props, now), { say: t.blocks.tabs, locale, place: t.blocks.tabs.inMenuBlock }),
     );
     return accepted([...new Map(warnings.map((warning) => [warning.title + warning.text, warning])).values()]);
   };
@@ -80,7 +81,13 @@ export default function Menu({ id, env }: { id: string; env: Env }) {
     const next = movedTo(items, to);
     setFolded(open);
     setItems(next);
-    void allowed(next).then((ok) => ok || setItems(items));
+    void allowed(next).then((ok) => {
+      if (ok) return;
+      setItems(items);
+      setFolded(folded);
+      const place = placeOf(items, to.id)!;
+      announce(say.notMoved(nameOf(place.list[place.index])));
+    });
     return rowsOf(next, open);
   };
   const sort = useSortable({ levels: Infinity, onMove: move, say: announceMove });

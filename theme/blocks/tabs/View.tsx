@@ -33,7 +33,7 @@ export default function TabsBlock({ view: { kind, menu, tabs }, headingId }: { v
       className={useInText('mo-block-tabs')}
       aria-label={menu && (menu.name ?? siteT.theme.mainMenu)}
       aria-labelledby={menu ? undefined : headingId}
-      data-submenus-off={(onSite && menu?.submenusOff.join(' ')) || undefined}
+      data-submenus-off={(onSite && tabs.some(({ pages }) => pages.length) && menu?.submenusOff.join(' ')) || undefined}
     >
       <Tabs kind={kind}>
         {tabs.map(({ href, text, icon, selected, newTab, pages }, i) => {

@@ -5,14 +5,16 @@ import { showsMenu } from '../../../site/header.mjs';
  * @typedef {import('../../../lib/breakpoints.mjs').Breakpoint} Breakpoint
  * @typedef {import('./view').TabsView} TabsView
  * @typedef {import('./view').TabView} TabView
- * @typedef {{ menu: string, offAt: Breakpoint[], unlinked: string[], icons: boolean, mixed: boolean, iconless: string[] }} Shown
+ * @typedef {{ menu: string, offAt: Breakpoint[], row: string[], unlinked: string[], below: string[], icons: boolean, iconless: string[] }} Shown
  */
+
+const SIZES = /** @type {Breakpoint[]} */ (Object.keys(BREAKPOINTS));
 
 /** The window sizes where a menu's submenus are off: each size keeps what the one below it has until a change in `breakpoints`.
  * @param {Record<string, any>} props @returns {Breakpoint[]} */
 export function submenusOff({ dropDownsFrom, breakpoints }) {
   let on = false;
-  return /** @type {Breakpoint[]} */ (Object.keys(BREAKPOINTS)).filter((size) => {
+  return SIZES.filter((size) => {
     on = size === dropDownsFrom || (breakpoints?.[size]?.dropDowns ?? on);
     return !on;
   });
@@ -21,21 +23,20 @@ export function submenusOff({ dropDownsFrom, breakpoints }) {
 /** @param {TabView[]} tabs @returns {TabView[]} */
 const withPages = (tabs) => tabs.flatMap((tab) => [tab, ...withPages(tab.pages)]);
 
-/** What a Tabs block with `props` shows of the tabs that `draw` gives it: the items with no link, and the ones with no icon.
+/** What a Tabs block with `props` shows of the tabs that `draw` gives it. With submenus off, only the `row` is left.
  * @param {Record<string, any>} props @param {(props: Record<string, any>) => TabsView | null} draw @returns {Shown} */
 export function shownIn(props, draw) {
   const tabsWith = (/** @type {Record<string, any>} */ change) => draw({ ...props, ...change })?.tabs ?? [];
-  const drawn = withPages(tabsWith({ showIcons: true }));
-  const iconless = drawn.filter(({ icon }) => !icon).map(({ text }) => text);
+  const named = (/** @type {TabView[]} */ tabs) => tabs.map(({ text }) => text);
+  const all = tabsWith({ dropDownsFrom: 'compact' });
   return {
     menu: showsMenu(props) ? props.menu : '',
     offAt: submenusOff(props),
-    unlinked: tabsWith({ dropDownsFrom: 'compact' })
-      .filter(({ href }) => href === undefined)
-      .map(({ text }) => text),
+    row: named(all.filter(({ href }) => href !== undefined)),
+    unlinked: named(all.filter(({ href }) => href === undefined)),
+    below: named(withPages(all.flatMap(({ pages }) => pages))),
     icons: props.showIcons !== false,
-    mixed: iconless.length < drawn.length,
-    iconless,
+    iconless: named(withPages(tabsWith({ showIcons: true })).filter(({ icon }) => !icon)),
   };
 }
 
@@ -55,12 +56,13 @@ export function warningsOf(was, now, { say, locale, place }) {
   const sameMenu = was.menu === now.menu;
   const offInMore = now.offAt.some((size) => !was.offAt.includes(size));
   const hidden = now.offAt.length ? added(sameMenu && !offInMore ? was.unlinked : [], now.unlinked) : [];
-  const beside = now.icons && now.mixed ? added(sameMenu ? was.iconless : [], now.iconless) : [];
-  const iconless = now.icons && !was.icons ? now.iconless : beside;
-  const everywhere = now.offAt.length === Object.keys(BREAKPOINTS).length;
+  const moved = now.offAt.length && sameMenu ? added(was.below, now.below).filter((name) => was.row.includes(name)) : [];
+  const iconless = now.icons ? added(sameMenu && was.icons ? was.iconless : [], now.iconless) : [];
+  const everywhere = now.offAt.length === SIZES.length;
   const sizes = everywhere ? '' : list(now.offAt.map((size) => say.windows[size]));
   return [
     ...(hidden.length ? [{ title: say.hidden(list(hidden)), text: say.hiddenWhy(hidden.length, sizes, place) }] : []),
+    ...(moved.length ? [{ title: say.hidden(list(moved)), text: say.movedWhy(moved.length, sizes, place) }] : []),
     ...(iconless.length ? [{ title: say.missingIcons, text: say.noIcon(list(iconless), iconless.length) }] : []),
   ];
 }

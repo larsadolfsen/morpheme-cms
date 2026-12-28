@@ -198,6 +198,8 @@ export const blocks = {
     hidden: (names: string) => `${names} will be hidden`,
     hiddenWhy: (count: number, sizes: string, place?: string) =>
       `${count === 1 ? 'It has' : 'They have'} no link, and submenus are off${sizes && ` in ${sizes} windows`}${place ? ` ${place}` : ''}. Add a link or turn submenus on to show ${count === 1 ? 'it' : 'them'}.`,
+    movedWhy: (count: number, sizes: string, place?: string) =>
+      `${count === 1 ? 'It’s a sub-item' : 'They’re sub-items'}, and submenus are off${sizes && ` in ${sizes} windows`}${place ? ` ${place}` : ''}. Turn submenus on to show ${count === 1 ? 'it' : 'them'}.`,
     missingIcons: 'Missing icons',
     noIcon: (names: string, count: number) => `${names} ${count === 1 ? 'has' : 'have'} no icon.`,
   },

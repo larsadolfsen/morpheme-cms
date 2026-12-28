@@ -84,7 +84,20 @@ test('a dialog names every menu item that a change hides, and no item that was h
   assert.deepEqual(saidFor(menuShown(off), menuShown({ design: 'secondary' })), []);
 });
 
-test('a dialog names the items without an icon when icons are switched on, or when one is added beside icons', () => {
+test('a dialog names a menu item that leaves the row of tabs as a sub-item', () => {
+  const [about, design] = ['About', 'Design'].map((name) => ({ name, url: `/${name}/` }));
+  const services = { name: 'Services', url: '/services/', hasPart: [design] };
+  const more = { name: 'More', hasPart: [design] };
+  const under = (parent) => ({ ...parent, hasPart: [design, about] });
+  const hidden = ['About will be hidden', 'It’s a sub-item, and submenus are off. Turn submenus on to show it.'];
+  assert.deepEqual(saidFor(menuShown({}, [services, about]), menuShown({}, [under(services)])), [hidden]);
+  assert.deepEqual(saidFor(menuShown({}, [more, about]), menuShown({}, [under(more)])), [hidden], 'its parent was hidden');
+  assert.deepEqual(saidFor(menuShown({}, [services]), menuShown({}, [under(services)])), [], 'it never was a tab');
+  const on = { dropDownsFrom: 'compact' };
+  assert.deepEqual(saidFor(menuShown(on, [services, about]), menuShown(on, [under(services)])), [], 'submenus are on');
+});
+
+test('a dialog names the items without an icon when icons are switched on, or when one is added', () => {
   const plain = { name: 'Contact', url: '/contact/' };
   const drawn = { name: 'Services', url: '/services/', icon: 'home', hasPart: [{ name: 'Design', url: '/design/' }] };
   const icons = (list, props = {}) => menuShown({ showIcons: true, ...props }, list);
@@ -95,6 +108,6 @@ test('a dialog names the items without an icon when icons are switched on, or wh
   );
   assert.deepEqual(saidFor(menuShown({}, [plain]), icons([plain])), missing('Contact has no icon.'));
   assert.deepEqual(saidFor(icons([drawn]), icons([drawn, plain])), missing('Contact has no icon.'));
-  assert.deepEqual(saidFor(icons([plain]), icons([plain, { ...plain, name: 'About' }])), [], 'no icons beside it');
+  assert.deepEqual(saidFor(icons([plain]), icons([plain, { ...plain, name: 'About' }])), missing('About has no icon.'), 'no other icon');
   assert.deepEqual(saidFor(icons([drawn, plain]), icons([drawn, { ...plain, name: 'Contact us' }])), [], 'a new name');
 });
