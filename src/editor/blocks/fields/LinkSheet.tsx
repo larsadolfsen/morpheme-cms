@@ -143,7 +143,7 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
               {remove}
             </>
           ),
-          children: <div className="mo-editor-stack-250">{fields}</div>,
+          children: fields,
         }
       : null,
   );

@@ -662,11 +662,7 @@ export function useBlockDialog(
                 </Button>
               </>
             ),
-          children: (
-            <div className="mo-editor-block-dialog-fields">
-              {open.step === 'row' ? rowFields : open.step === 'section' ? sectionSettings : blockFields}
-            </div>
-          ),
+          children: open.step === 'row' ? rowFields : open.step === 'section' ? sectionSettings : blockFields,
         }
       : null,
   );
