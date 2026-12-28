@@ -381,7 +381,6 @@
     --mo-comp-list-expand-surface: transparent;
     --mo-comp-list-expand-padding-inline: var(--mo-ref-space-200);
     --mo-comp-list-expand-padding-block: var(--mo-ref-space-200);
-    --mo-comp-list-expand-gap-inline: var(--mo-ref-space-150);
     --mo-comp-list-list-item-selected-container-expressive-shape: var(
       --mo-comp-navigation-rail-active-indicator-shape,
       var(--mo-sys-shape-corner-full)
@@ -391,6 +390,9 @@
     --mo-comp-list-item-icon-size: var(--mo-comp-nav-rail-item-icon-size, 1.5rem);
     --mo-comp-list-list-item-leading-icon-color: currentColor;
     color: var(--mo-comp-navigation-rail-inactive-label-text-color, var(--mo-comp-block-muted));
+  }
+  .mo-nav-rail .mo-list__item-expand-summary {
+    --mo-comp-list-list-item-between-space: var(--mo-ref-space-150);
   }
   .mo-nav-rail .mo-list__item-expand-icon {
     width: var(--mo-comp-nav-rail-item-icon-size, 1.5rem);

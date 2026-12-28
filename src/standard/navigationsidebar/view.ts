@@ -22,12 +22,6 @@ export type NavigationSidebarView = {
   entries: NavigationEntry[];
 };
 
-const foldOutOf = ({ foldOutFrom, breakpoints }: Record<string, any>) =>
-  sizesOn(foldOutFrom, (size) => {
-    const nesting = breakpoints?.[size]?.nesting;
-    return nesting && nesting === 'FoldOut';
-  });
-
 const entriesOf = (items: NavItem[], path: string | undefined, parent = ''): NavigationEntry[] =>
   items.map(({ name, url, icon, opensInNewTab, hasPart }, at) => {
     const id = `${parent}${at}`;
@@ -61,7 +55,7 @@ export const navigationSidebarViewOf = (
   return {
     name: own ? undefined : menu.name,
     side: props.side === 'Trailing' ? 'trailing' : 'leading',
-    foldOut: foldOutOf(props),
+    foldOut: sizesOn(props.foldOutFrom, props.breakpoints, 'nesting', 'FoldOut'),
     entries,
   };
 };

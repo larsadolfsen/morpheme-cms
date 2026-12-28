@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
+import { SIZES } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { siteT } from '@morphemecms/cms/src/i18n';
-import { Link, useInText } from '@morphemecms/cms/src/standard/view';
+import { Link, newTabProps, useInText } from '@morphemecms/cms/src/standard/view';
 import type { NavigationEntry, NavigationSidebarView } from '@morphemecms/cms/src/standard/navigationsidebar/view';
 import IconButton from '@theme/ui/IconButton';
 import List, { ListItem } from '@theme/ui/List';
@@ -32,24 +32,22 @@ const levelItem = (entry: NavigationEntry) =>
     pageItem(entry)
   );
 
-const linkProps = ({ url, selected, newTab }: NavigationEntry) => ({
-  href: url,
+const linkProps = ({ selected, newTab }: NavigationEntry) => ({
   'aria-current': selected ? ('page' as const) : undefined,
-  ...(newTab ? { target: '_blank', rel: 'noopener' } : {}),
+  ...newTabProps(newTab),
+});
+
+const rowProps = ({ icon, selected, newTab }: NavigationEntry) => ({
+  leadingIcon: icon,
+  selected,
+  trailingIcon: newTab ? 'open_in_new' : undefined,
 });
 
 const subPage = (entry: NavigationEntry) =>
   entry.hasPart.length ? (
     fold(entry)
   ) : (
-    <ListItem
-      key={entry.id}
-      leadingIcon={entry.icon}
-      headline={entry.name}
-      selected={entry.selected}
-      trailingIcon={entry.newTab ? 'open_in_new' : undefined}
-      {...linkProps(entry)}
-    />
+    <ListItem key={entry.id} headline={entry.name} href={entry.url} {...rowProps(entry)} {...linkProps(entry)} />
   );
 
 const fold = (entry: NavigationEntry) => (
@@ -59,18 +57,16 @@ const fold = (entry: NavigationEntry) => (
     expandOpen={entry.hasPart.some((part) => part.within)}
     expandToggle={{ label: siteT.theme.subpagesOf(entry.name), row: true }}
     expandProps={{ 'data-navigation-rail-fold': entry.id }}
-    leadingIcon={entry.icon}
     headline={
       entry.url ? (
-        <Link {...linkProps(entry)} href={entry.url}>
+        <Link href={entry.url} {...linkProps(entry)}>
           {entry.name}
         </Link>
       ) : (
         entry.name
       )
     }
-    selected={entry.selected}
-    trailingIcon={entry.newTab ? 'open_in_new' : undefined}
+    {...rowProps(entry)}
   >
     <List>{entry.hasPart.map(subPage)}</List>
   </ListItem>
@@ -98,9 +94,8 @@ export default function NavigationSidebar({
   const id = useId();
   const className = useInText();
   const buttonClassName = useInText(side === 'trailing' && 'mo-row mo-row-end');
-  const levels = levelsOf(entries);
-  const folds = levels.length > 0 && foldOut.length > 0;
-  const foldsOnly = folds && foldOut.length === Object.keys(BREAKPOINTS).length;
+  const foldsOnly = foldOut.length === SIZES.length;
+  const levels = foldsOnly ? [] : levelsOf(entries);
   return (
     <>
       <div className={buttonClassName}>
@@ -114,15 +109,15 @@ export default function NavigationSidebar({
         expandedBehavior="hide"
         side={side}
         header={<NavigationRailHeadline>{name}</NavigationRailHeadline>}
-        levels={(foldsOnly ? [] : levels).map(({ entry, parent }) => ({
+        levels={levels.map(({ entry, parent }) => ({
           id: entry.id,
           headline: entry.name,
           href: entry.url,
           backLabel: siteT.common.backTo(parent?.name ?? name),
           items: entry.hasPart.map(levelItem),
         }))}
-        level={foldsOnly ? undefined : levels.findLast(({ entry }) => entry.within)?.entry.id}
-        foldOut={folds && !foldsOnly ? { sizes: foldOut, items: entries.map(foldItem) } : undefined}
+        level={levels.findLast(({ entry }) => entry.within)?.entry.id}
+        foldOut={levels.length && foldOut.length ? { sizes: foldOut, items: entries.map(foldItem) } : undefined}
         className={className}
       >
         {entries.map(foldsOnly ? foldItem : levelItem)}

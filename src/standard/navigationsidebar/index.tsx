@@ -11,7 +11,7 @@ export default defineBlock({
   icon: materialIcon('side_navigation'),
   hint: text.hint,
   fields: [
-    { name: 'menu', label: text.menu, type: 'relation', to: 'menus', required: true },
+    { name: 'menu', label: text.menu, type: 'relation', to: 'menus' },
     { name: 'foldOutFrom', label: text.foldOut, type: 'select', hint: text.foldOutHint, options: fromSizeOptions },
     {
       name: 'side',
