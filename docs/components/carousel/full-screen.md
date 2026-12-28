@@ -72,6 +72,7 @@ The lightbox shows the images and videos of a [card](../card/data.md#media-in-a-
 - **Zoom:** a double tap or double click zooms an image in round the point chosen, never beyond its own size, and again zooms it out. A pinch of two fingers or a touchpad, and the plus and minus keys, zoom too. **Zoom in** and **Zoom out** icon buttons in the header do the same step. A zoomed image moves with a drag, as far as its edges meet the window's and no further. Moving to another item, or closing, puts the zoom back to fit
 - **Count:** "3 of 12", announced as the visitor moves, in an `aria-live="polite"` region
 - **One copy:** the page holds no second copy of the images. The dialog reads the images the block shows when it opens, so a filter changes them
+- **What opens it:** an element with `data-lightbox-image` around an image, or with a video player's address in `data-lightbox-video`, inside the dialog's parent element. `data-caption` holds an image's caption
 - **Without JavaScript:** a card's image is a link to the image file, so it still opens
 
 To keep the example short, it leaves out the dialog's own classes:

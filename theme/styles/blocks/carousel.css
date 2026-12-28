@@ -94,7 +94,7 @@
     text-decoration: none;
   }
   /* A plain image opens full screen on a tap. */
-  .mo-block-carousel__item[data-carousel-image] {
+  .mo-block-carousel__item[data-lightbox-image] {
     cursor: zoom-in;
   }
   .mo-block-carousel__item.mo-has-no-media {

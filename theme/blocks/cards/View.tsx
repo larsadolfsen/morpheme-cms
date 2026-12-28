@@ -32,7 +32,7 @@ export default function Cards({ view, headingId }: { view: CardsView; headingId?
   );
   if (!wrapped) return cards;
   return (
-    <div className={inText} data-cards-lightbox={lightbox ? '' : undefined} data-filterable={view.filter ? '' : undefined}>
+    <div className={inText} data-filterable={view.filter ? '' : undefined}>
       {view.filter && (
         <>
           <div className="mo-block-cards__filter" data-filter-chips="" hidden>
@@ -140,7 +140,8 @@ function LinkCards({
     if (card.imageOnly && card.image) {
       const label = card.image.alt || card.title ? undefined : card.caption || say.imageName;
       if (card.href) return <Card {...parts} href={card.href} aria-label={label} />;
-      if (opens === 'lightbox') return <Card {...parts} href={card.image.src} aria-label={label} data-image="" />;
+      if (opens === 'lightbox')
+        return <Card {...parts} href={card.image.src} aria-label={label} data-lightbox-image="" data-caption={card.caption || undefined} />;
       return <Card {...parts} />;
     }
     return card.href ? (
@@ -162,7 +163,7 @@ function LinkCards({
       data-filter-items={filterable ? '' : undefined}
     >
       {items.map((card, i) => (
-        <li key={i} style={span} data-caption={card.caption} data-keywords={card.keywords && JSON.stringify(card.keywords)}>
+        <li key={i} style={span} data-keywords={card.keywords && JSON.stringify(card.keywords)}>
           {cardOf(card)}
         </li>
       ))}
