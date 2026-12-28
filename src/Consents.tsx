@@ -159,7 +159,6 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
             onChange={pickSort}
           />
         }
-        className="mo-editor-list-lead"
       />
       {problem && <ProblemNote>{problem}</ProblemNote>}
       {found === undefined && !problem && <EmptyNote busy>{t.consents.loading}</EmptyNote>}

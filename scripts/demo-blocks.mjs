@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromItemList, isItemList } from '../lib/itemList.mjs';
 import { CONTAINER_COLORS } from '../lib/color-pairs.mjs';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -125,9 +126,10 @@ export function demoBlockPages(dir = pagesDir) {
   const files = readdirSync(dir)
     .filter((f) => /^blocks-.+\.md$/.test(f))
     .sort();
+  const read = (file) => editorTextOf(readFileSync(join(dir, file), 'utf8'));
   return {
-    index: readFileSync(join(dir, 'blocks.md'), 'utf8'),
-    pages: Object.fromEntries(files.map((f) => [f.slice('blocks-'.length, -'.md'.length), readFileSync(join(dir, f), 'utf8')])),
+    index: read('blocks.md'),
+    pages: Object.fromEntries(files.map((f) => [f.slice('blocks-'.length, -'.md'.length), read(f)])),
   };
 }
 

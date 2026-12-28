@@ -7,6 +7,7 @@ import { SheetTitle } from './editor/components/SheetTitle';
 import { SheetBody } from './editor/components/SheetBody';
 import { useAtLeast } from './editor/hooks/useAtLeast';
 import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
 import type { FolderCollection } from './schema';
@@ -436,14 +437,13 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           />
         }
         filter={filters.length > 0 && <Filters title={t.library.filter} selected={chips.length > 0} groups={filters} />}
-        className="mo-editor-settings-group"
       />
       {chips.length > 0 && (
-        <div className="mo-editor-filter-row">
+        <ChipSet label={t.library.filter}>
           {chips.map((c) => (
             <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
           ))}
-        </div>
+        </ChipSet>
       )}
       <div className="mo-editor-split">
         <div className="mo-fill">

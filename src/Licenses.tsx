@@ -184,12 +184,7 @@ export default function Licenses() {
         <EmptyNote>{t.licenses.missing}</EmptyNote>
       ) : (
         <>
-          <SearchRow
-            value={query}
-            onChange={setQuery}
-            label={t.common.searchIn(t.common.parts.licenses)}
-            className="mo-editor-settings-group"
-          />
+          <SearchRow value={query} onChange={setQuery} label={t.common.searchIn(t.common.parts.licenses)} />
           {groups.length ? (
             groups.map((g) => (
               <Group key={g.key} title={g.title}>
@@ -245,7 +240,7 @@ export function LicensePage({ id }: { id: string }) {
             )}
           </Group>
           {photo && <img src={photo} alt={work!.name} className="mo-editor-license-photo" />}
-          <section className="mo-editor-settings-section">
+          <section>
             <h2 className="mo-typescale-label-large mo-editor-group-title">{t.licenses.text}</h2>
             {work?.standard && <SupportingText>{t.licenses.standardText(work.license)}</SupportingText>}
             {text ? (

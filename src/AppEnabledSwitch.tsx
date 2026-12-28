@@ -12,7 +12,7 @@ export default function AppEnabledSwitch({
   onEnabled: (on: boolean) => void;
 }) {
   return (
-    <div className="mo-editor-group mo-editor-inset">
+    <div className="mo-editor-inset">
       <Switch
         label={t.apps.enabled}
         icons="both"

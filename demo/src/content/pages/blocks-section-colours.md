@@ -1,4 +1,5 @@
 ---
+id: wsxge
 title: "Section colours"
 description: "Sections on every Material colour pair and an image, holding the main blocks."
 path: "/blocks/section-colours/"
@@ -27,19 +28,205 @@ Body text on surface keeps its contrast, with a [link](/about/) and `inline code
 
 ### Buttons on surface
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Surface&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#d5w1h}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "kclac",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on Surface",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "baeda",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "oe919",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "o0y03",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Surface&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Surface&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Surface&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+:::block{#gcnpw}
+{
+  "@type": "ItemList",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "o2fxb",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on Surface",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "uykl1",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on Surface",
+        "description": "Its button sits inside the card.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "utmgc",
+            "name": "Open on Surface",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "blsy8",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ]
+}
+:::
 
 ### List on surface
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+:::block{#re6np}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "gie6s",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Row on Surface",
+        "description": "A row with a text."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "kf0d0",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Second row on Surface",
+        "description": "And its supporting text."
+      }
+    }
+  ]
+}
+:::
 
 ### Table on surface
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
+:::block{#r41yo}
+{
+  "@type": "ItemList",
+  "componentType": "DataTable",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ebh8f",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Free",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "kycnr",
+            "name": "Pages",
+            "value": 10
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "bzaut",
+            "name": "On Surface",
+            "value": "Yes"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "azwzb",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Plus",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "efmx6",
+            "name": "Pages",
+            "value": 100
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "za9xq",
+            "name": "On Surface",
+            "value": "Yes"
+          }
+        ]
+      }
+    }
+  ],
+  "firstColumnHeader": "Plan",
+  "striped": false
+}
+:::
 
 ### Image on surface
 
@@ -60,19 +247,205 @@ Body text on primary container keeps its contrast, with a [link](/about/) and `i
 
 ### Buttons on primary container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Primary container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#tlcbl}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "jg45l",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on Primary container",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "glnay",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "onvzk",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "v92yu",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on primary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Primary container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Primary container&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Primary container&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+:::block{#p48zs}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "alf79",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on Primary container",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "mg8p7",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on Primary container",
+        "description": "Its button sits inside the card.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "irca7",
+            "name": "Open on Primary container",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "pq1ij",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ]
+}
+:::
 
 ### List on primary container
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Primary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Primary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+:::block{#j6q3y}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "dx2gj",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Row on Primary container",
+        "description": "A row with a text."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "a1s8z",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Second row on Primary container",
+        "description": "And its supporting text."
+      }
+    }
+  ]
+}
+:::
 
 ### Table on primary container
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
+:::block{#n6y9q}
+{
+  "@type": "ItemList",
+  "componentType": "DataTable",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "tkamf",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Free",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "r7tf6",
+            "name": "Pages",
+            "value": 10
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "fwvru",
+            "name": "On Primary container",
+            "value": "Yes"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "n4tri",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Plus",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "izx0i",
+            "name": "Pages",
+            "value": 100
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "pw94b",
+            "name": "On Primary container",
+            "value": "Yes"
+          }
+        ]
+      }
+    }
+  ],
+  "firstColumnHeader": "Plan",
+  "striped": false
+}
+:::
 
 
 <div data-section="secondary-container"></div>
@@ -90,19 +463,205 @@ Body text on secondary container keeps its contrast, with a [link](/about/) and 
 
 ### Buttons on secondary container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Secondary container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#e5q2j}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "jwjpr",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on Secondary container",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "f594a",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "y9z77",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ojftm",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on secondary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;ElevatedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Secondary container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Secondary container&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Secondary container&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+:::block{#itxfb}
+{
+  "@type": "ItemList",
+  "componentType": "ElevatedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "c4q78",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on Secondary container",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "yrub7",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on Secondary container",
+        "description": "Its button sits inside the card.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "yejrk",
+            "name": "Open on Secondary container",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "bdwpo",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ]
+}
+:::
 
 ### List on secondary container
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Secondary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Secondary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+:::block{#jape5}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ifkij",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Row on Secondary container",
+        "description": "A row with a text."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ctc2x",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Second row on Secondary container",
+        "description": "And its supporting text."
+      }
+    }
+  ]
+}
+:::
 
 ### Table on secondary container
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
+:::block{#yjzd9}
+{
+  "@type": "ItemList",
+  "componentType": "DataTable",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ha4jr",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Free",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "ta22u",
+            "name": "Pages",
+            "value": 10
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "ki07n",
+            "name": "On Secondary container",
+            "value": "Yes"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "akple",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Plus",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "ow8y9",
+            "name": "Pages",
+            "value": 100
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "tync9",
+            "name": "On Secondary container",
+            "value": "Yes"
+          }
+        ]
+      }
+    }
+  ],
+  "firstColumnHeader": "Plan",
+  "striped": false
+}
+:::
 
 
 <div data-section="tertiary-container"></div>
@@ -120,19 +679,205 @@ Body text on tertiary container keeps its contrast, with a [link](/about/) and `
 
 ### Buttons on tertiary container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Tertiary container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#vcaj6}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ie0va",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on Tertiary container",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ry4e1",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ubjpg",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "xj06o",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on tertiary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Tertiary container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Tertiary container&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Tertiary container&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+:::block{#tnmsh}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "mpffw",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on Tertiary container",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "m9h18",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on Tertiary container",
+        "description": "Its button sits inside the card.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "hcjta",
+            "name": "Open on Tertiary container",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "uu2un",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ]
+}
+:::
 
 ### List on tertiary container
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Tertiary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Tertiary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+:::block{#ec9s3}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ukpwz",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Row on Tertiary container",
+        "description": "A row with a text."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "dpuae",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Second row on Tertiary container",
+        "description": "And its supporting text."
+      }
+    }
+  ]
+}
+:::
 
 ### Table on tertiary container
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:true}"></div>
+:::block{#sfo13}
+{
+  "@type": "ItemList",
+  "componentType": "DataTable",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "nd64z",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Free",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "au7a1",
+            "name": "Pages",
+            "value": 10
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "y3376",
+            "name": "On Tertiary container",
+            "value": "Yes"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "zoii3",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Plus",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "b0h6g",
+            "name": "Pages",
+            "value": 100
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "kuqo1",
+            "name": "On Tertiary container",
+            "value": "Yes"
+          }
+        ]
+      }
+    }
+  ],
+  "firstColumnHeader": "Plan",
+  "striped": true
+}
+:::
 
 
 <div data-section="primary"></div>
@@ -143,11 +888,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on primary
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on primary&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#ur7dh}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ulx8v",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on primary",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "hoekj",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "bbic0",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "fty7a",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on primary
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on primary&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#n78r7}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "vk43c",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on primary",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="secondary"></div>
 
@@ -157,11 +975,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on secondary
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on secondary&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#ma4fv}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "vproo",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on secondary",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "anwje",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "qi0y6",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "fef4z",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on secondary
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on secondary&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#gpsyg}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "asrrs",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on secondary",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="tertiary"></div>
 
@@ -171,11 +1062,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on tertiary
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on tertiary&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#ymsvu}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ke6nj",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on tertiary",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "zurr5",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "w7qhp",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "td8mh",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on tertiary
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on tertiary&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#d1cdk}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "r5u3w",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on tertiary",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="error"></div>
 
@@ -185,11 +1149,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on error
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on error&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#a03ps}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "er8u7",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on error",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "fe8lc",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "gurhu",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "gtluj",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on error
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on error&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#cr5t4}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ixbfm",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on error",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="error-container"></div>
 
@@ -199,11 +1236,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on error container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on error container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#v28jt}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "xze6h",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on error container",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "b3xae",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "qstxt",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "eaqfc",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on error container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on error container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#ppkhd}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "zh1l9",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on error container",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="surface-dim"></div>
 
@@ -213,11 +1323,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on surface dim
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on surface dim&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#ioyn0}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "wyen0",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on surface dim",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "mwzvx",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "traol",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "u1e7y",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on surface dim&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#a0e6h}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "gwj9k",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on surface dim",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="surface-bright"></div>
 
@@ -227,11 +1410,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on surface bright
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on surface bright&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#ps85h}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "cx3zg",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on surface bright",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "cg5zc",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "hrzaj",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "gcnme",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface bright
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on surface bright&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#rzotg}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "os23r",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on surface bright",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="surface-container-lowest"></div>
 
@@ -241,11 +1497,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on surface container lowest
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on surface container lowest&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#v1de3}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "lkix6",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on surface container lowest",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "vlck2",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "kxtx4",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ihc9p",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface container lowest
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on surface container lowest&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#xegzr}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "g49q6",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on surface container lowest",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="surface-container-low"></div>
 
@@ -255,11 +1584,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on surface container low
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on surface container low&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#ttkj7}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "l84rk",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on surface container low",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "l216y",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "q5vg5",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "bnpbk",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface container low
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on surface container low&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#o41jq}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "n5xw9",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on surface container low",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="surface-container"></div>
 
@@ -269,11 +1671,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on surface container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on surface container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#skpu3}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "wb4qt",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on surface container",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "rdcvq",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "a0nbd",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "i7isa",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on surface container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#d9lry}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "begjs",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on surface container",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="surface-container-high"></div>
 
@@ -283,11 +1758,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on surface container high
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on surface container high&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#l7pde}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "f0idq",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on surface container high",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "cbkid",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ffjvk",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ix1y5",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface container high
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on surface container high&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#ubsxr}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "potyl",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on surface container high",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="surface-container-highest"></div>
 
@@ -297,11 +1845,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on surface container highest
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on surface container highest&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#unaf4}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "pmriw",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on surface container highest",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "hc6yd",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ngfiz",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "vqbvx",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface container highest
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on surface container highest&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#jrm99}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "o2s2h",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on surface container highest",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="inverse-surface"></div>
 
@@ -311,11 +1932,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on inverse surface
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on inverse surface&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#a9t8s}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "tye06",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on inverse surface",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "a8lbx",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "lcx52",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "hz4nz",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on inverse surface
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on inverse surface&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#saw4p}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "hcqch",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on inverse surface",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="primary-fixed"></div>
 
@@ -325,11 +2019,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on primary fixed
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on primary fixed&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#qfjc8}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "sv46l",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on primary fixed",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ur74c",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "zs7n9",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "lejqi",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on primary fixed
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on primary fixed&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#k6tan}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "t2m0r",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on primary fixed",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="primary-fixed-dim"></div>
 
@@ -339,11 +2106,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on primary fixed dim
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on primary fixed dim&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#buqy5}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "jl4e4",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on primary fixed dim",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "fln2g",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "gbn3g",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "oj4qc",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on primary fixed dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on primary fixed dim&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#bimo6}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "ed798",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on primary fixed dim",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="secondary-fixed"></div>
 
@@ -353,11 +2193,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on secondary fixed
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on secondary fixed&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#e6yai}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "h9bz6",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on secondary fixed",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "rge8v",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "w87m0",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "i1k3x",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on secondary fixed
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on secondary fixed&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#vpnn8}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "gltoe",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on secondary fixed",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="secondary-fixed-dim"></div>
 
@@ -367,11 +2280,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on secondary fixed dim
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on secondary fixed dim&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#evkfz}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "qzada",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on secondary fixed dim",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "szfp5",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ksdbw",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "tj1j2",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on secondary fixed dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on secondary fixed dim&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#v5ys8}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "z2m0n",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on secondary fixed dim",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="tertiary-fixed"></div>
 
@@ -381,11 +2367,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on tertiary fixed
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on tertiary fixed&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#gctw7}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "nq7zn",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on tertiary fixed",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "r3q7s",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "odpdk",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "ksd56",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on tertiary fixed
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on tertiary fixed&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#k6zv2}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "wh0xo",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on tertiary fixed",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="tertiary-fixed-dim"></div>
 
@@ -395,11 +2454,84 @@ The text of a section: a [link](/about/), some **bold text** and *italic text*.
 
 ### Buttons on tertiary fixed dim
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on tertiary fixed dim&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#igdfu}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "p238s",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on tertiary fixed dim",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "o8d31",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "qvcfx",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "kskef",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on tertiary fixed dim
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on tertiary fixed dim&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}}]}"></div>
+:::block{#t0jsk}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "vo87n",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on tertiary fixed dim",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    }
+  ]
+}
+:::
 
 <div data-section="" data-picture="/images/uploads/2026/10/andromeda.webp" data-alt="A galaxy of stars"></div>
 
@@ -416,19 +2548,205 @@ Body text on image keeps its contrast, with a [link](/about/) and `inline code`.
 
 ### Buttons on image
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Image&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#hrgfb}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "s2c5v",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on Image",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "hkqj4",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "fyb9p",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "jz9dl",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on image
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Image&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Image&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Image&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+:::block{#aas1v}
+{
+  "@type": "ItemList",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "oy5bq",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on Image",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "qzbxm",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on Image",
+        "description": "Its button sits inside the card.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "by1m5",
+            "name": "Open on Image",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "kur1m",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ]
+}
+:::
 
 ### List on image
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+:::block{#uom49}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "pcpa0",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Row on Image",
+        "description": "A row with a text."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "w2lb8",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Second row on Image",
+        "description": "And its supporting text."
+      }
+    }
+  ]
+}
+:::
 
 ### Table on image
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
+:::block{#l1k6c}
+{
+  "@type": "ItemList",
+  "componentType": "DataTable",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "lrter",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Free",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "t9bh2",
+            "name": "Pages",
+            "value": 10
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "vl0ax",
+            "name": "On Image",
+            "value": "Yes"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "zc132",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Plus",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "ppx0l",
+            "name": "Pages",
+            "value": 100
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "cidkd",
+            "name": "On Image",
+            "value": "Yes"
+          }
+        ]
+      }
+    }
+  ],
+  "firstColumnHeader": "Plan",
+  "striped": false
+}
+:::
 
 
 <div data-section="surface" data-picture="/images/uploads/2026/10/andromeda.webp" data-alt="A galaxy of stars"></div>
@@ -446,17 +2764,203 @@ Body text on surface with image keeps its contrast, with a [link](/about/) and `
 
 ### Buttons on surface with image
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Surface with image&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+:::block{#dx4ng}
+{
+  "@type": "ItemList",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "aj7ba",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Filled on Surface with image",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "jf7jk",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Tonal",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "k5v3m",
+      "position": 3,
+      "componentType": "OutlinedButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Outlined",
+        "url": "#"
+      },
+      "to": "page"
+    },
+    {
+      "@type": "ListItem",
+      "@id": "f8iec",
+      "position": 4,
+      "componentType": "TextButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Text",
+        "url": "#"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
 
 ### Cards on surface with image
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;OutlinedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Surface with image&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Surface with image&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Surface with image&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+:::block{#rl9f4}
+{
+  "@type": "ItemList",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "og1a6",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Card on Surface with image",
+        "description": "A card on a section keeps its text and icon readable."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "lp8p1",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Button card on Surface with image",
+        "description": "Its button sits inside the card.",
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "s8un4",
+            "name": "Open on Surface with image",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          },
+          {
+            "@type": "Action",
+            "@id": "zbw5p",
+            "name": "Later",
+            "target": "#",
+            "to": "page",
+            "kind": "text"
+          }
+        ]
+      }
+    }
+  ]
+}
+:::
 
 ### List on surface with image
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface with image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface with image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+:::block{#a5lsf}
+{
+  "@type": "ItemList",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "jnjji",
+      "position": 1,
+      "icon": "lightbulb",
+      "item": {
+        "@type": "Thing",
+        "name": "Row on Surface with image",
+        "description": "A row with a text."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "qvc0r",
+      "position": 2,
+      "icon": "favorite",
+      "item": {
+        "@type": "Thing",
+        "name": "Second row on Surface with image",
+        "description": "And its supporting text."
+      }
+    }
+  ]
+}
+:::
 
 ### Table on surface with image
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface with image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface with image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
+:::block{#lrg8w}
+{
+  "@type": "ItemList",
+  "componentType": "DataTable",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "oj5pb",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Free",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "j1ih7",
+            "name": "Pages",
+            "value": 10
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "zeqaa",
+            "name": "On Surface with image",
+            "value": "Yes"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "sxj0o",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Plus",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "@id": "wib18",
+            "name": "Pages",
+            "value": 100
+          },
+          {
+            "@type": "PropertyValue",
+            "@id": "aqcp0",
+            "name": "On Surface with image",
+            "value": "Yes"
+          }
+        ]
+      }
+    }
+  ],
+  "firstColumnHeader": "Plan",
+  "striped": false
+}
+:::
 

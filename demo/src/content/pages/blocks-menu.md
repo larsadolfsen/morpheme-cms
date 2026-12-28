@@ -1,4 +1,5 @@
 ---
+id: tfdj6
 title: "Menu"
 description: "A menu shown as tabs, with drop-downs, shown live."
 path: "/blocks/menu/"
@@ -17,13 +18,38 @@ A special block for the header: one of your menus as a row of tabs.
 
 The main menu. From a window 840 pixels wide, a page with sub-pages has a button that opens them.
 
-<div data-block="menutabs" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;MenuTabs&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;dropDowns&quot;:false,&quot;breakpoints&quot;:{&quot;expanded&quot;:{&quot;dropDowns&quot;:true}}}"></div>
+:::block{#thxy8}
+{
+  "@type": "ItemList",
+  "componentType": "MenuTabs",
+  "source": {
+    "@id": "menu"
+  },
+  "entryMode": "dynamic",
+  "dropDowns": false,
+  "breakpoints": {
+    "expanded": {
+      "dropDowns": true
+    }
+  }
+}
+:::
 
 ## A long menu
 
 The menu named Long menu. When the tabs don't fit, the row scrolls sideways.
 
-<div data-block="menutabs" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;MenuTabs&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;mobile-menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;dropDowns&quot;:false}"></div>
+:::block{#s81ug}
+{
+  "@type": "ItemList",
+  "componentType": "MenuTabs",
+  "source": {
+    "@id": "mobile-menu"
+  },
+  "entryMode": "dynamic",
+  "dropDowns": false
+}
+:::
 
 [A header with a sidebar on each side](/sidebar-header/)
 
@@ -31,8 +57,27 @@ The menu named Long menu. When the tabs don't fit, the row scrolls sideways.
 
 The main menu in a sidebar. Its button opens it over the page on a narrow window, and beside the page on a wide one, where it stays open. A page with sub-pages opens its own level.
 
-<div data-block="navigationsidebar" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;NavigationSidebar&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;}"></div>
+:::block{#fk2wb}
+{
+  "@type": "ItemList",
+  "componentType": "NavigationSidebar",
+  "source": {
+    "@id": "menu"
+  },
+  "entryMode": "dynamic"
+}
+:::
 
 ## Sidebar on the right
 
-<div data-block="navigationsidebar" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;NavigationSidebar&quot;,&quot;source&quot;:{&quot;@id&quot;:&quot;menu&quot;},&quot;entryMode&quot;:&quot;dynamic&quot;,&quot;side&quot;:&quot;Trailing&quot;}"></div>
+:::block{#zuy1f}
+{
+  "@type": "ItemList",
+  "componentType": "NavigationSidebar",
+  "source": {
+    "@id": "menu"
+  },
+  "entryMode": "dynamic",
+  "side": "Trailing"
+}
+:::

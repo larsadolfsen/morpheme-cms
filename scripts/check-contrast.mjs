@@ -12,6 +12,7 @@ import { blockHtml } from '../lib/blocks.mjs';
 import { demoBlocksTestBody } from './demo-blocks.mjs';
 import { PARTS, checksOf, statementOfChecks, summaryLines } from '../lib/accessibility.mjs';
 import { statementOf, statementPlace } from './theme-statement.mjs';
+import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 
 const ROOT = `${process.cwd()}/`;
 const PAGE = 'src/content/pages/contrast-test.md';
@@ -320,7 +321,7 @@ const hasComponentPages = existsSync(sitePages) && readdirSync(sitePages).some((
 const body = hasComponentPages
   ? demoBlocksTestBody(sitePages)
   : existsSync(siteBlocks)
-    ? readFileSync(siteBlocks, 'utf8').replace(/^---[\s\S]*?---\n/, '')
+    ? editorTextOf(readFileSync(siteBlocks, 'utf8')).replace(/^---[\s\S]*?---\n/, '')
     : demoBlocksTestBody();
 const kinds = `## Button kinds\n\n${blockHtml('buttons', {
   items: ['filled', 'tonal', 'outlined', 'text'].map((kind) => ({

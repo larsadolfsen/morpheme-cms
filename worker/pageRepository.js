@@ -16,12 +16,10 @@ const byOf = (author) => author.user?.name || author.name || author.user?.login 
  * branch that moved in between is refused by GitHub and the provider's conflict check never sees a half-saved set.
  *
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx @param {string} token
+ * @param {ReturnType<typeof filesOf>} files @param {{ commit: string, tree: string } | null} at the head to read and commit on, when it's known
  */
-export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
-  const files = filesOf(env, token, ctx);
-  let at = null;
+export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx), at = null) {
   const headOf = async () => (at ??= await files.head());
-  const removedOids = new Map();
 
   async function textsOf(paths) {
     const { tree } = await headOf();
@@ -38,9 +36,10 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
     const { tree } = await headOf();
     const found = [];
     for (const folder of ARCHIVED) found.push(...(await removedIn(folder, tree)));
-    removedOids.clear();
-    for (const file of found) if (!removedOids.has(file.path)) removedOids.set(file.path, file.oid);
-    return [...removedOids.keys()];
+    const oids = new Map();
+    for (const file of found) if (!oids.has(file.path)) oids.set(file.path, file.oid);
+    const texts = await files.texts([...oids.values()]);
+    return new Map([...oids].flatMap(([path, oid]) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
   }
 
   async function removedIn(folder, tree) {
@@ -138,12 +137,6 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
     },
 
     removed,
-
-    async removedText(path) {
-      if (!removedOids.size) await removed();
-      const oid = removedOids.get(path);
-      return oid ? ((await files.texts([oid])).get(oid) ?? null) : null;
-    },
 
     finish: () => files.finish('Worker page files'),
   };

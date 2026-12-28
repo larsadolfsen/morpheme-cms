@@ -46,7 +46,7 @@ export default function AppConnection({ app }: { app: SiteApp }) {
 
   const ready = state.connected && !state.needsSignIn;
   return (
-    <section className="mo-editor-group">
+    <section>
       <h2 className="mo-typescale-label-large mo-editor-group-title">{t.apps.mcpConnectsTo(state.host)}</h2>
       <ul className={segmentedListClass}>
         <ListItem

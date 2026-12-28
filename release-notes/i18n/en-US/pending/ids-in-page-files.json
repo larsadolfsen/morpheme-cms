@@ -1,0 +1,6 @@
+{
+  "id": "ids-in-page-files",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a site that keeps its pages as files on GitHub, a page and its blocks keep their IDs when you save the page or rename its file"
+}

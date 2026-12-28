@@ -249,13 +249,7 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
 
   return (
     <Screen title={title} wide back={backFrom('apps')}>
-      <SearchRow
-        value={query}
-        onChange={setQuery}
-        label={t.common.searchIn(title)}
-        sort={sortChoice(sort, pickSort)}
-        className="mo-editor-app-list-search"
-      />
+      <SearchRow value={query} onChange={setQuery} label={t.common.searchIn(title)} sort={sortChoice(sort, pickSort)} />
       {groups.length ? (
         groups.map((g) => (
           <Group key={g.key ?? 'all'} title={g.key ?? undefined}>
@@ -900,7 +894,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   return (
     <Screen title={app?.label ?? (pending ? id : t.apps.find)} wide back={pending ? backToApps : backToStore}>
       {app && (
-        <div className="mo-stack">
+        <>
           <AppHead
             icon={storeIcon(app.icon)}
             label={app.label}
@@ -929,7 +923,7 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
               </Group>
             ))}
           </AppInfoTab>
-        </div>
+        </>
       )}
       {!app &&
         (catalog === null ? (
@@ -1095,7 +1089,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   }
 
   return (
-    <div className="mo-stack">
+    <>
       <AppHead
         icon={<app.icon />}
         label={app.label}
@@ -1105,11 +1099,11 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         hint={app.hint}
       />
       {on && tab === 'settings' ? (
-        <div>
+        <>
           <AppEnabledSwitch enabled={!off} busy={saving} onEnabled={turn} />
           {fields}
           <AppSettingsTab app={app} env={env} files={files} enabled={!off} />
-        </div>
+        </>
       ) : (
         <AppInfoTab
           id={app.id}
@@ -1169,6 +1163,6 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           )}
         />
       )}
-    </div>
+    </>
   );
 }

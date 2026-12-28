@@ -44,13 +44,10 @@ Each app folder has one `app.json`.
 | `cookies` | `AppCookieDecl[]` | no | The cookies the app sets. |
 | `csp` | `Record<directive, address[]>` | no | The addresses the app needs, per directive (`script`, `style`, `img`, `connect`, `frame`, `form`), each like `https://example.com` or `https://*.example.com`. The build refuses any other value. |
 | `reads` | `ReadScope[]` | no | The site data the app may read. |
-| `hooks` | string[] | no | The hooks the app has, by file name. |
-| `afterBuild` | boolean | no | True when the app has `after-build.ts`. |
 
 Rules:
 
-- `hooks` lists exactly the files in `hooks/`.
-- `afterBuild` is true exactly when `after-build.ts` exists.
+- Each file in `hooks/` is a known hook.
 - Each cookie's `when.setting` is a field in `settings.fields`. The form is `{ "setting": "<field name>" }`.
 - Unknown keys fail the check.
 

@@ -165,10 +165,6 @@
   .mo-editor-field-add-text {
     margin-block-start: var(--mo-ref-space-50);
   }
-  /* AppList.tsx */
-  .mo-editor-app-list-search {
-    margin-block-end: var(--mo-comp-editor-rhythm-300);
-  }
   /* BrandForm.tsx */
   .mo-editor-brand-heading {
     margin-block-end: var(--mo-ref-space-50);

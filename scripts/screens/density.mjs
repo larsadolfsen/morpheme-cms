@@ -30,7 +30,31 @@ async function checkDensitySetting(width, height) {
     await page.getByRole('button', { name: label, exact: true }).click();
     if ((await attribute()) !== want || (await stored()) !== store)
       problems.push(`${width}px density setting: ${label} gave data-density ${await attribute()} and ${await stored()} in the browser`);
+    const space = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('div'));
+      probe.style.blockSize = 'var(--mo-comp-editor-rhythm-400)';
+      const rhythm = probe.offsetHeight;
+      probe.remove();
+      const parts = [...document.querySelector('.mo-editor-screen-content').children].map((part) => part.getBoundingClientRect());
+      return { rhythm, gaps: parts.slice(1).map((box, i) => Math.round(box.top - parts[i].bottom)) };
+    });
+    if (!space.gaps.length || space.gaps.some((gap) => gap !== space.rhythm))
+      problems.push(
+        `${width}px density setting: at ${label} the parts of Account are ${space.gaps.join(', ')} px apart, not ${space.rhythm}`,
+      );
   }
+  const layered = await page.evaluate(() => {
+    const marginsIn = (home) =>
+      ['<dialog class="mo-sheet mo-is-bottom mo-sheet__fit"></dialog>', '<ul popover class="mo-menu"></ul>'].map((html) => {
+        home.insertAdjacentHTML('beforeend', html);
+        const { marginBlock } = getComputedStyle(home.lastElementChild);
+        home.lastElementChild.remove();
+        return marginBlock;
+      });
+    return { layout: marginsIn(document.querySelector('.mo-editor-screen-content')), free: marginsIn(document.body) };
+  });
+  if (`${layered.layout}` !== `${layered.free}`)
+    problems.push(`${width}px density setting: a sheet and a menu in a screen have margins ${layered.layout}, not ${layered.free}`);
   if (sent.map((b) => b.density).join() !== 'small,medium')
     problems.push(`${width}px density setting: the account got ${JSON.stringify(sent)}, not small, medium`);
   await page.evaluate(() => localStorage.setItem('editor-density', 'small'));
