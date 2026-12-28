@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HEADERS, SITE } from '../lib/storage/pagePaths.mjs';
@@ -48,6 +48,10 @@ try {
   writeFileSync(join(dir, SITE), JSON.stringify({ header: { '@id': 'chosen' } }));
   const about = join(dir, 'src/content/pages/about.md');
   writeFileSync(about, readFileSync(about, 'utf8').replace('---\n', '---\nheader: own\n'));
+  writeFileSync(
+    join(dir, 'src/content/blog/unfinished.md'),
+    '---\nid: unfinished\ntitle: "2026-12-01"\ndate: "2026-12-01"\nstatus: "draft"\n---\n\n{x}\n<div data-block="unknown"></div>\n{y}\n\n<div class="flex mt-4">x</div>\n\n:::block{#unfinished-cards}\n{ "@type": "ItemList", "blockType": "cards" }\n:::\n',
+  );
   const run = (args) => execFileSync(process.execPath, args, { cwd: dir, stdio: 'inherit' });
   run([fileURLToPath(new URL('check-content.mjs', import.meta.url))]);
   run([fileURLToPath(new URL('editor-roundtrip.mjs', import.meta.url))]);
@@ -59,6 +63,7 @@ try {
   if (!home.includes('mo-app-bar--large-flexible')) throw new Error("The home page doesn't show the site's chosen header.");
   if (!readFileSync(join(dir, 'dist', 'about', 'index.html'), 'utf8').includes('mo-app-bar--medium-flexible'))
     throw new Error("The About page doesn't show its own header.");
+  if (existsSync(join(dir, 'dist', 'unfinished'))) throw new Error('A draft page file is on the built site.');
   const wrong = await criticalProblems(join(dir, 'dist'));
   if (wrong.length) throw new Error(wrong.join('\n'));
   console.log('\nThe demo works with the CMS.');

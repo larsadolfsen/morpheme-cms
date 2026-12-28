@@ -16,7 +16,7 @@ export async function workerModules(...names) {
   const config = join(dir, 'config.mjs');
   writeFileSync(
     config,
-    "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' }, colors: 'src/data/colors.json', cookieList: 'src/data/cookie-list', fileRecords: 'src/data/files', deploy: { provider: 'cloudflare' } };",
+    "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' }, colors: 'src/data/colors.json', reserved: [], redirects: 'src/data/redirects.json', siteRedirects: { rules: 'public/_redirects', map: 'src/data/old-addresses.json' }, cookieList: 'src/data/cookie-list', fileRecords: 'src/data/files', deploy: { provider: 'cloudflare' } };",
   );
   const own = alias['@site/config'] && existsSync(join(ROOT, alias['@site/config']));
   const data = existsSync(join(ROOT, 'src/data/colors.json'))
