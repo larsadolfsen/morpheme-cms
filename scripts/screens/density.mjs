@@ -42,6 +42,20 @@ async function checkDensitySetting(width, height) {
       problems.push(
         `${width}px density setting: at ${label} the parts of Account are ${space.gaps.join(', ')} px apart, not ${space.rhythm}`,
       );
+    const group = await page.evaluate(() => {
+      const content = document.querySelector('.mo-editor-screen-content');
+      content.insertAdjacentHTML(
+        'beforeend',
+        '<section class="mo-editor-section"><div class="mo-stack mo-editor-inset"><form class="mo-stack"></form></div></section>',
+      );
+      const section = content.lastElementChild;
+      const gaps = [...section.querySelectorAll('.mo-stack')].map((stack) => getComputedStyle(stack).rowGap);
+      section.remove();
+      return gaps.join();
+    });
+    const wanted = want === '-1' ? '12px,8px' : '16px,12px';
+    if (group !== wanted)
+      problems.push(`${width}px density setting: at ${label} a group and a form in it have gaps ${group}, not ${wanted}`);
   }
   const layered = await page.evaluate(() => {
     const marginsIn = (home) =>
