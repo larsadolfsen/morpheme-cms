@@ -56,7 +56,7 @@ const STYLES = [
 const measure = (STYLES) => {
   const tagOf = (el) => (/^(a|button|span)$/i.test(el.tagName) && el.matches('.mo-button, .mo-chip') ? 'link' : el.tagName.toLowerCase());
   const drop =
-    'source, script, style, template, noscript, link, meta, [data-snackbar], .mo-snackbar__stack, dialog, [data-editor-preview], .mo-block-video__facade, .mo-carousel__indicator, .mo-block-cards__show-all, .mo-list__item-expand-body, .mo-block-testimonials__filters, [data-demo-names="toggle"]';
+    'source, script, style, template, noscript, link, meta, [data-snackbar], .mo-snackbar__stack, dialog, [data-editor-preview], .mo-video, .mo-carousel__indicator, .mo-block-cards__show-all, .mo-list__item-expand-body, .mo-block-testimonials__filters, [data-demo-names="toggle"]';
   const root = document.body;
   const rows = [];
   const walk = (el, path) => {

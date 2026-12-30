@@ -14,6 +14,7 @@ export const THEME_PARTS = [
   { id: 'List', group: 'ui', prefixes: ['mo-list'] },
   { id: 'Dialog', group: 'ui', prefixes: ['mo-dialog'] },
   { id: 'Lightbox', group: 'ui', prefixes: ['mo-lightbox'] },
+  { id: 'Video', group: 'ui', prefixes: ['mo-video'] },
   { id: 'BottomSheet', group: 'ui', prefixes: ['mo-sheet'] },
   { id: 'Carousel', group: 'ui', prefixes: ['mo-carousel'] },
   { id: 'Menu', group: 'ui', prefixes: ['mo-menu'] },

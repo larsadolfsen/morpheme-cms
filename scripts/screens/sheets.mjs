@@ -1489,7 +1489,7 @@ async function checkVideoChangeLink(width, height = 800) {
         ?.outerHTML.slice(0, 300) ?? '',
   );
   if (!kept.includes('dQw4w9WgXcQ')) problems.push(`${label}: the video does not show the new link (${kept})`);
-  const stillSrc = () => page.locator('.mo-site-block-inline .mo-block-video__facade-image img').first().getAttribute('src');
+  const stillSrc = () => page.locator('.mo-site-block-inline .mo-video__image img').first().getAttribute('src');
   if (!(await sheetOpen().getByText('Thumbnail', { exact: true }).count())) {
     await page.locator('.mo-editor-tools-context button[aria-label="Change link"]').first().click();
     await page.waitForTimeout(900);
