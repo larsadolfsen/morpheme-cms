@@ -338,7 +338,7 @@ test('a duplicated or pasted block has an ID of its own, and one that is cut and
   const editor = await makeEditor(document.createElement('div'), text).use(pastedCopies).create();
   editor.action((ctx) => {
     const view = ctx.get(editorViewCtx);
-    const props = () => parseBlock(markdownOf(ctx).trim()).props;
+    const props = () => parseBlock(markdownOf(ctx).trim())?.props;
     const block = view.state.doc.firstChild;
     const isCopy = ({ '@id': id, ...rest }) => {
       assert.ok(id);
