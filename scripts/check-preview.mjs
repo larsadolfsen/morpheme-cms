@@ -172,6 +172,14 @@ for (const scheme of ['light', 'dark']) {
       await live.goto(name === 'home' ? `${site}/` : `${site}/${name}/`);
       await live.waitForSelector('main');
       await live.waitForTimeout(300);
+      await live.evaluate(() =>
+        Promise.allSettled(
+          document
+            .getAnimations()
+            .filter((a) => a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished),
+        ).then(() => undefined),
+      );
       await live.evaluate(() => document.querySelectorAll('[data-demo-names="toggle"]').forEach((el) => el.remove()));
       const liveRows = await live.evaluate(measure, STYLES);
       problems.push(...compare(label, liveRows, previewRows));
