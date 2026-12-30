@@ -1155,6 +1155,45 @@ async function checkCanvasButtons(width, height) {
   }
   await page.close();
 }
+async function checkCardsLightbox(width, height) {
+  const label = `${width}px card lightbox`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.goto(new URL('/blocks/cards/', site).href);
+  const block = page.locator('[data-filterable]:has(> dialog[data-lightbox])').first();
+  const cards = block.locator('a.mo-block-cards__card');
+  const dialog = block.locator('dialog[data-lightbox]');
+  const count = dialog.locator('[data-lightbox-count]');
+  const second = cards.nth(1);
+  const back = () => second.evaluate((el) => el === document.activeElement);
+  await block.locator('[data-filter-chips]:not([hidden])').waitFor();
+
+  await second.click();
+  await dialog.locator('.mo-lightbox__item').nth(2).waitFor();
+  const text = (await count.textContent())?.trim();
+  if (text !== '2 of 3') problems.push(`${label}: the count reads "${text}", not "2 of 3"`);
+  const captioned = await dialog.locator('.mo-lightbox__item').nth(1).textContent();
+  if (!captioned?.includes('Home')) problems.push(`${label}: the chosen image shows "${captioned}", not its caption`);
+  await page.waitForTimeout(500);
+  await dialog.locator('[data-dialog-close]').click();
+  await dialog.waitFor({ state: 'hidden' });
+  if (!(await back())) problems.push(`${label}: the close button does not give the focus back to the card`);
+
+  await page.keyboard.press('Enter');
+  await dialog.waitFor();
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  if (!(await back())) problems.push(`${label}: Escape does not give the focus back to the card`);
+
+  await block.locator('[data-keyword="editor"]').click();
+  await second.click();
+  await dialog.waitFor();
+  const filtered = (await count.textContent())?.trim();
+  if (filtered !== '2 of 2') problems.push(`${label}: with a filter the count reads "${filtered}", not "2 of 2"`);
+  await page.close();
+}
+
 export function register(unit) {
   for (const [w, h] of [
     [390, 844],
@@ -1185,6 +1224,7 @@ export function register(unit) {
     unit(`checkCardsSpacing ${width}`, () => checkCardsSpacing(width, height));
     unit(`checkCardGutter ${width}`, () => checkCardGutter(width, height));
     unit(`checkCardMediaCorners ${width}`, () => checkCardMediaCorners(width, height));
+    unit(`checkCardsLightbox ${width}`, () => checkCardsLightbox(width, height));
     unit(`checkCardsEditorSpacing ${width}`, () => checkCardsEditorSpacing(width, height));
     unit(`checkCardsElevation ${width}`, () => checkCardsElevation(width, height));
     for (const scheme of ['light', 'dark']) unit(`checkPostMeta ${width} ${scheme}`, () => checkPostMeta(width, height, scheme));

@@ -62,7 +62,7 @@ A theme changes the skeleton through its tokens in `styles/global.css`:
 
 ```css
 :root {
-  --mo-comp-skeleton-container-color: var(--mo-sys-color-surface-container-highest);
+  --mo-comp-skeleton-pulse-color: var(--mo-sys-color-surface-container-high);
 }
 ```
 

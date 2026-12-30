@@ -1157,9 +1157,9 @@ test('the Lightbox is the one helper’s: it names nothing and starts no transit
   assert.match(control, /dialog\(el, leave\)/, 'Escape, the close button and Back all go through leave');
   const dialog = strip(read('../ui/dialogControl.ts'));
   assert.match(dialog, /el\.addEventListener\('cancel'/, 'Escape is taken over by a dialog that has its own closing');
-  const carousel = read('../blocks/carousel/script.ts');
-  assert.match(carousel, /from: img,/, 'the Carousel’s image is its source');
-  assert.match(carousel, /from: el\.querySelector<HTMLElement>\('\.mo-block-carousel__item-media'\) \?\? el,/, 'and its video’s media');
+  const opener = read('../ui/lightbox.script.ts');
+  assert.match(opener, /from: img,/, 'an image is its own source');
+  assert.match(opener, /from: el\.querySelector<HTMLElement>\('\[data-video\]'\) \?\? el,/, 'and a video its link');
   const rules = css.match(/:root:active-view-transition-type\(container-transform-in-page\) \.mo-lightbox__modal,[^}]*\}/)?.[0] ?? '';
   assert.match(rules, /::backdrop[^{]*\{\s*transition: none;/, 'the dialog and its scrim do not fade by themselves while it runs');
   assert.match(
