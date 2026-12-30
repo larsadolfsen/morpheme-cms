@@ -1,0 +1,6 @@
+{
+  "id": "schedule-dialog",
+  "kind": "line",
+  "mark": "feature",
+  "text": "You can set a time to publish a page, a time to unpublish it, and the page visitors go to afterward, all in one Schedule dialog"
+}

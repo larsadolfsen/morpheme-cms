@@ -10,9 +10,11 @@ import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { d1Connection, sqliteConnection } from '../lib/storage/connection.mjs';
 import { repository } from '../lib/storage/fixtures/repository.mjs';
+import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
+import { withFallback } from '../lib/storage/providers.mjs';
 import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
@@ -53,7 +55,7 @@ describe('/api/content', () => {
         {},
         { mayEdit: async () => may, gateway, router, uses: storage },
       );
-    return { gateway, ask };
+    return { storage, gateway, ask };
   };
 
   describe('upload', () => {
@@ -233,18 +235,6 @@ describe('/api/content', () => {
       assert.equal((await save([{ path, content: page.replace('Hello', 'Hi'), oid: saved[path] }])).status, 200);
       const { image } = (await gateway.get(writer, { url: '/pier/' })).value;
       assert.deepEqual(image, { '@id': 'k3p9x' });
-    });
-
-    test('a new alt text waits for the date of a page that is shown later, and is live with it', async () => {
-      const { gateway, held, save } = await uploaded();
-      const path = 'src/content/pages/pier.md';
-      const page = (date) => `---\ntitle: Pier\nimage: ${PHOTO}\ndate: ${date}\n---\n\nHello\n`;
-      const shown = async () => (await gateway.get({ kind: 'visitor' }, { id: 'k3p9x' })).value;
-      const { saved } = await save([{ path, content: page(new Date(Date.now() + 3600_000).toISOString()), oid: null }]);
-      await save([{ path: RECORD, content: told({ alt: 'A harbor' }), oid: (await held(RECORD)).oid }]);
-      assert.equal(await shown(), null);
-      await save([{ path, content: page('2026-01-01T00:00:00Z'), oid: saved[path] }]);
-      assert.equal((await shown()).description, 'A harbor');
     });
 
     test('a new alt text doesn’t make an open footer look changed', async () => {
@@ -562,7 +552,7 @@ describe('/api/content', () => {
   });
 
   test('a page opens as a document with its status, from the database or from a file with a block that has no data form', async () => {
-    const { gateway, ask } = await site();
+    const { storage, gateway, ask } = await site();
     const open = async (url, asking = ask) => {
       const answer = await asking('documents', { type: 'WebPage', action: 'open', url });
       return answer.json();
@@ -578,7 +568,11 @@ describe('/api/content', () => {
     const draft = await open('/new/');
     assert.deepEqual([draft.status, draft.shells], ['draft', ['/about/']]);
 
-    const files = repository({ 'src/content/pages/news.md': '---\ntitle: News\n---\n\n<div data-block="posts"></div>\n' });
+    const files = repository({
+      'src/content/pages/news.md': '---\ntitle: News\n---\n\n<div data-block="posts"></div>\n',
+      'src/content/pages/draft.md': '---\ntitle: Draft\nstatus: draft\n---\n',
+      'src/content/pages/later.md': '---\ntitle: Later\nstatus: scheduled\npublishAt: 2999-01-01T08:00:00Z\n---\n',
+    });
     const fromFiles = async (route, body) =>
       handleContent(
         new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
@@ -588,6 +582,18 @@ describe('/api/content', () => {
       );
     const news = await open('/news/', fromFiles);
     assert.deepEqual([news.page.text, news.status], ['<div data-block="posts"></div>', 'published']);
+    const withFiles = async (route, body) =>
+      handleContent(
+        new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
+        {},
+        {},
+        { mayEdit: async () => ({ push: true }), gateway, repository: files, router: withFallback(storage, githubProvider(files)) },
+      );
+    for (const asking of [fromFiles, withFiles]) {
+      assert.equal((await open('/draft/', asking)).status, 'draft');
+      assert.equal((await open('/later/', asking)).status, 'scheduled');
+    }
+    assert.equal((await open('/new/', withFiles)).status, 'draft');
     assert.equal(files.commits.length, 0);
   });
 
@@ -970,8 +976,9 @@ describe('/api/content', () => {
     await ask('save', { changes: [{ path: 'src/content/pages/about.md', content: text, oid: null }] });
     const [file] = (await ask('get', { paths: ['src/content/pages/about.md'] })).files;
     const path = 'src/drafts/pages/about.md';
-    const content = file.text.replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00:00.000Z"').replace('Hello', 'New prices');
-    await ask('save', { changes: [{ path, content, oid: null }] });
+    await ask('save', { changes: [{ path, content: file.text.replace('Hello', 'New prices'), oid: null }] });
+    const { times } = await ask('schedule', { path: file.path, publishTime: '2020-01-01T08:00:00.000Z' });
+    assert.deepEqual(times, { publishTime: '2020-01-01T08:00:00.000Z' });
     const live = () => db.prepare("SELECT json_extract(published, '$.text') AS text FROM rows WHERE url = '/about/'").get().text;
     assert.match(live(), /Hello/);
     await runPageTasks(env);
