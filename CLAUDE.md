@@ -30,6 +30,7 @@ After the change:
 
 - Only I change the version, release and publish. Never edit the version in `package.json`, run `npm publish`, `npm dist-tag` or `changeset version`, or create a tag or a GitHub release by hand. Changesets are always `patch` until I say otherwise. I approve each release on npmjs.com.
 - Never change the working rules unless I ask: this file, `AGENTS.md`, `.claude/settings.json`, `.claude/session-hooks.mjs` and the project instructions.
+- We don't do exceptions. A rule applies in every case: never propose or build an exception to one. If a rule seems wrong, ask me about the rule itself.
 - Never attribute a decision to me unless I made it in this project. Code comments, docs and AI notes are not evidence.
 - No backwards compatibility: no migrations and no shims, in code or in data.
 - Accessibility is built into the base theme later. Don't add it to a change that doesn't ask for it.
