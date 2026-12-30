@@ -441,7 +441,7 @@ export const parts = {
     dragged: 'Dragged',
     remove: (label: string) => `Remove ${label}`,
     containment: {
-      title: 'Dialogs, sheets, carousel and video',
+      title: 'Dialogs, sheets, carousel, video, table and steps',
       dialog:
         'A dialog over the page with an icon, a heading, a text, and buttons, only the dialog, for example, a pop-up or the cookie question.',
       bottomSheet:
@@ -450,6 +450,20 @@ export const parts = {
         'Cards or images in a row that are swiped sideways, with dots under them: all the same size, in several shapes, in several sizes, one large (from the start or in the middle) and one at a time.',
       video: 'A video from YouTube or Vimeo, with its image and a play button, which loads nothing from there until you play it.',
       videoKinds: { image: 'With an image', noImage: 'Without an image' },
+      dataTable: 'Rows and columns to compare values in, with numbers at the end of their column. A wide table scrolls sideways.',
+      dataTableKinds: { header: 'With a header row', striped: 'Striped rows' },
+      dataTableHeader: ['Plan', 'Support', 'Price'],
+      dataTableRows: [
+        ['Basic', 'Email', '€9'],
+        ['Pro', 'Email and phone', '€19'],
+        ['Team', 'A person of your own', '€49'],
+      ],
+      steps: 'Numbered steps along a line, each with a title and a text.',
+      stepItems: [
+        { title: 'Install', text: 'Run the installer and open the editor.' },
+        { title: 'Write', text: 'Add a page and write its first block.' },
+        { title: 'Publish', text: 'Publish the site from the editor.' },
+      ],
       dialogKinds: {
         basic: 'Basic',
         icon: 'With icon, list, and divider',

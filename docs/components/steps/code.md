@@ -8,7 +8,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-steps` |
+| Import | `@theme/ui/Steps`: `Steps`, `Step` |
+| Class | `mo-steps` |
 | Variant classes | None |
 | Tokens | None of its own: `--mo-comp-list-list-item-*` and `--mo-comp-divider-*` |
 
@@ -17,26 +18,26 @@ Its names in the markup and the theme:
 Steps are an `ol`. The number is drawn in the markup and hidden from screen readers, because the list's own numbering isn't used:
 
 ```html
-<ol class="mo-block-steps">
-  <li class="mo-block-steps__step">
-    <span aria-hidden="true" class="mo-block-steps__step-number">1</span>
-    <div class="mo-block-steps__step-body">
-      <h3 class="mo-block-steps__step-title">Install</h3>
-      <p class="mo-block-steps__step-text">Run the installer and open the editor.</p>
+<ol class="mo-steps">
+  <li class="mo-steps__step">
+    <span aria-hidden="true" class="mo-steps__step-number">1</span>
+    <div class="mo-steps__step-body">
+      <h3 class="mo-steps__step-title">Install</h3>
+      <p class="mo-steps__step-text">Run the installer and open the editor.</p>
     </div>
   </li>
-  <li class="mo-block-steps__step">
-    <span aria-hidden="true" class="mo-block-steps__step-number">2</span>
-    <div class="mo-block-steps__step-body">
-      <h3 class="mo-block-steps__step-title">Write</h3>
-      <p class="mo-block-steps__step-text">Add a page and write its first block.</p>
+  <li class="mo-steps__step">
+    <span aria-hidden="true" class="mo-steps__step-number">2</span>
+    <div class="mo-steps__step-body">
+      <h3 class="mo-steps__step-title">Write</h3>
+      <p class="mo-steps__step-text">Add a page and write its first block.</p>
     </div>
   </li>
-  <li class="mo-block-steps__step">
-    <span aria-hidden="true" class="mo-block-steps__step-number">3</span>
-    <div class="mo-block-steps__step-body">
-      <h3 class="mo-block-steps__step-title">Publish</h3>
-      <p class="mo-block-steps__step-text">Publish the site from the editor.</p>
+  <li class="mo-steps__step">
+    <span aria-hidden="true" class="mo-steps__step-number">3</span>
+    <div class="mo-steps__step-body">
+      <h3 class="mo-steps__step-title">Publish</h3>
+      <p class="mo-steps__step-text">Publish the site from the editor.</p>
     </div>
   </li>
 </ol>
@@ -66,8 +67,8 @@ Steps have no tokens of their own. If you make a theme, fill the tokens of the p
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the block's entries in order. Each step's number is its `position`. See [Data](data.md)
-2. Render an `ol` with `mo-block-steps`
-3. Render each entry as an `li` with `mo-block-steps__step`, a hidden number, and a heading and text
+2. Render an `ol` with `mo-steps`
+3. Render each entry as an `li` with `mo-steps__step`, a hidden number, and a heading and text
 4. Keep the heading level that fits the page
 
 ## Use a steps in a theme
@@ -106,12 +107,12 @@ A new block can reuse the steps' classes, so every theme styles it. A recipe met
 3. Render each step with the steps' classes, and a class of the block's own for anything extra:
 
 ```html
-<ol class="mo-block-steps mo-block-method">
-  <li class="mo-block-steps__step">
-    <span aria-hidden="true" class="mo-block-steps__step-number">1</span>
-    <div class="mo-block-steps__step-body">
-      <h3 class="mo-block-steps__step-title">Boil</h3>
-      <p class="mo-block-steps__step-text">Boil the pasta for ten minutes.</p>
+<ol class="mo-steps mo-block-method">
+  <li class="mo-steps__step">
+    <span aria-hidden="true" class="mo-steps__step-number">1</span>
+    <div class="mo-steps__step-body">
+      <h3 class="mo-steps__step-title">Boil</h3>
+      <p class="mo-steps__step-text">Boil the pasta for ten minutes.</p>
     </div>
   </li>
 </ol>

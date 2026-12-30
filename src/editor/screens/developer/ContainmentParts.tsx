@@ -1,5 +1,16 @@
 import type { ReactNode } from 'react';
-import { SiteBottomSheet, SiteButton, SiteCard, SiteCarousel, SiteCheckbox, SiteDialog, SiteVideo } from '../../../themeUi';
+import {
+  SiteBottomSheet,
+  SiteButton,
+  SiteCard,
+  SiteCarousel,
+  SiteCheckbox,
+  SiteDataTable,
+  SiteDialog,
+  SiteStep,
+  SiteSteps,
+  SiteVideo,
+} from '../../../themeUi';
 import ModalSheetSample from '../../../ModalSheetSample';
 import FullScreenDialogSample from '../../../FullScreenDialogSample';
 import { named, Part } from '../../components/PartsShown';
@@ -227,6 +238,20 @@ function Videos() {
   );
 }
 
+function DataTables() {
+  const table = { header: say.dataTableHeader, rows: say.dataTableRows, align: ['left', 'left', 'right'] as const };
+  return (
+    <>
+      <Shown label={say.dataTableKinds.header}>
+        <SiteDataTable {...table} label={say.dataTableKinds.header} />
+      </Shown>
+      <Shown label={say.dataTableKinds.striped}>
+        <SiteDataTable {...table} striped label={say.dataTableKinds.striped} />
+      </Shown>
+    </>
+  );
+}
+
 export default function ContainmentParts() {
   return (
     <>
@@ -248,6 +273,20 @@ export default function ContainmentParts() {
       <Part name="Video" m3="none" use={say.video}>
         <Preview>
           <Videos />
+        </Preview>
+      </Part>
+      <Part name="DataTable" m3="none" use={say.dataTable}>
+        <Preview>
+          <DataTables />
+        </Preview>
+      </Part>
+      <Part name="Steps" m3="none" use={say.steps}>
+        <Preview>
+          <SiteSteps>
+            {say.stepItems.map((step, i) => (
+              <SiteStep key={step.title} number={i + 1} {...step} />
+            ))}
+          </SiteSteps>
         </Preview>
       </Part>
     </>
