@@ -360,9 +360,23 @@ test('a duplicated or pasted block has an ID of its own, and one that is cut and
     act('cut');
     assert.deepEqual(paste(slice), parseBlock(text.trim()).props);
     isCopy(paste(slice));
-    put(block);
+    put(block.type.create({ ...block.attrs, props: { items: [{ ...block.attrs.props.items[0], title: 'Two' }] } }));
     act('cut');
     isCopy(paste(slice));
+    const drop = (key) => {
+      view.dragging = { slice, move: !key };
+      view.dom.dispatchEvent(Object.assign(new Event('drop', { bubbles: true, cancelable: true }), { [key]: true }));
+      view.dragging = { slice, move: !!key };
+      const props = paste(slice);
+      view.dragging = null;
+      return props;
+    };
+    assert.deepEqual(drop(''), parseBlock(text.trim()).props);
+    isCopy(drop('ctrlKey'));
+    act('copy');
+    const quote = view.state.schema.nodes.blockquote.create(null, block);
+    paste(new Slice(Fragment.from(quote), 0, 0));
+    isCopy(view.state.doc.firstChild.firstChild.attrs.props);
   });
   await editor.destroy();
 });
