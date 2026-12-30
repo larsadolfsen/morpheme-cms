@@ -92,7 +92,7 @@ async function checkSectionCardContrast() {
           .flatMap((section) => ['elevated', 'filled', 'outlined'].map((kind) => `${section}/${kind}`))
           .map((id) => {
             const [section, kind] = id.split('/');
-            return `<div class="mo-text-section mo-is-${section} mo-is-colored"><div class="mo-block-cards"><div class="mo-${kind}-card mo-block-cards__card" data-button-case="${id}"><div class="mo-${kind}-card__body"><div class="mo-${kind}-card__actions"><a class="mo-button mo-is-text" href="#">Read more</a></div></div></div></div></div>`;
+            return `<div class="mo-text-section mo-is-${section} mo-is-colored"><div class="mo-block-cards"><div class="mo-${kind}-card mo-block-cards__card" data-button-case="${id}"><div class="mo-${kind}-card__body"><div class="mo-${kind}-card__headline">Headline</div><div class="mo-${kind}-card__actions"><a class="mo-button mo-is-text" href="#">Read more</a></div></div></div></div></div>`;
           })
           .join('');
         document.body.insertAdjacentHTML('afterbegin', html + buttons);
@@ -106,13 +106,13 @@ async function checkSectionCardContrast() {
           const bg = rgba(getComputedStyle(el).backgroundColor);
           return bg.slice(0, 3).map((v, i) => Math.round((v * bg[3] + under[i] * (255 - bg[3])) / 255));
         };
-        const links = [...document.querySelectorAll('[data-button-case]')].map((card) => ({
-          id: card.dataset.buttonCase,
-          what: 'text button',
-          need: 4.5,
-          fg: rgba(getComputedStyle(card.querySelector('.mo-button')).color),
-          surface: on(card, rgba(getComputedStyle(card.closest('.mo-text-section')).backgroundColor)),
-        }));
+        const links = [...document.querySelectorAll('[data-button-case]')].flatMap((card) => {
+          const surface = on(card, rgba(getComputedStyle(card.closest('.mo-text-section')).backgroundColor));
+          return [
+            ['headline', card.querySelector('[class$="-card__headline"]')],
+            ['text button', card.querySelector('.mo-button')],
+          ].map(([what, part]) => ({ id: card.dataset.buttonCase, what, need: 4.5, fg: rgba(getComputedStyle(part).color), surface }));
+        });
         const parts = [...document.querySelectorAll('[data-case]')].flatMap((box) => {
           const card = box.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)');
           const surface = on(card, rgba(getComputedStyle(box).backgroundColor));
