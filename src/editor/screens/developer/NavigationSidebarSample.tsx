@@ -3,7 +3,7 @@ import NavigationSidebar from '@theme/blocks/navigationsidebar/View';
 import navigationRail from '@theme/ui/navigationRail.script';
 import { t } from '../../../i18n';
 import { navigationSidebarViewOf } from '../../../standard/navigationsidebar/view';
-import { Example } from '../../../PartsShown';
+import { Example } from '../../components/PartsShown';
 
 const { parts } = t.common;
 

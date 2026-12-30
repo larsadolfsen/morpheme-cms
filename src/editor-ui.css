@@ -882,7 +882,7 @@
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {
-  margin-block-end: var(--mo-ref-space-150);
+  margin-block-end: var(--mo-comp-editor-rhythm-150);
 }
 .mo-editor-rhythm-200
   > :not(
