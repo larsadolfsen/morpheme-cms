@@ -363,18 +363,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  :where(.mo-editor-parts-sections > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-500);
-  }
-  .mo-editor-parts-sections > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-500);
-  }
-  :where(.mo-editor-parts-intro > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-150);
-  }
-  .mo-editor-parts-intro > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-150);
-  }
   .mo-editor-parts-intro-text {
     color: var(--mo-sys-color-on-surface-variant);
   }

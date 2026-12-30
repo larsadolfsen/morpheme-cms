@@ -1,12 +1,12 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Choice, EmptyNote, Filters, SearchRow, SupportingText, useKept } from './ui';
+import { Choice, EmptyNote, Filters, SearchRow, SupportingText, useKept } from '../../ui';
 import Chip from '@theme/ui/Chip';
-import { byText } from './schema';
-import { CoverageBadge } from './CoverageBadge';
-import { themeCoverage } from './editor/data/lists/coverage';
-import { headed, letterOf } from './Sheet';
-import { t } from './i18n';
-import { materialIcon } from './icon';
+import { byText } from '../../schema';
+import { CoverageBadge } from '../../CoverageBadge';
+import { themeCoverage } from '../data/lists/coverage';
+import { headed, letterOf } from '../../Sheet';
+import { t } from '../../i18n';
+import { materialIcon } from '../../icon';
 
 const PartName = createContext<'h2' | 'h3'>('h3');
 
@@ -89,7 +89,7 @@ export function PartsShown({
 
   return (
     <>
-      <div className="mo-editor-flow-3">
+      <div className="mo-editor-rhythm-150">
         <SearchRow
           value={search}
           onChange={setSearch}
@@ -138,7 +138,7 @@ export function PartsShown({
         )}
       </div>
       <Shown.Provider value={{ group, style, query: search, sort, groups, order }}>
-        <div ref={list} className={sort === 'group' ? 'mo-editor-flow-10' : 'mo-editor-settings-parts-list'}>
+        <div ref={list} className="mo-editor-settings-parts-list">
           {headings.map((h) => (
             <div key={h.key} style={{ order: h.order }}>
               <h2 className="mo-typescale-title-large mo-editor-form-heading">{h.key}</h2>
@@ -210,7 +210,7 @@ export function Part({
       data-m3={m3}
       role="group"
       aria-labelledby={heading}
-      className="mo-editor-flow-3"
+      className="mo-editor-rhythm-150"
       style={{ order: shown.order.get(name) }}
     >
       <div>

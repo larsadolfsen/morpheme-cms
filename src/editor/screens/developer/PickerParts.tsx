@@ -8,7 +8,7 @@ import {
   datePickerTexts,
   timePickerTexts,
 } from '../../../themeUi';
-import { Example, Part } from '../../../PartsShown';
+import { Example, Part } from '../../components/PartsShown';
 import { Preview } from '../../components/Preview';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
