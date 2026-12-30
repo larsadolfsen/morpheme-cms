@@ -75,12 +75,11 @@ export default function Assistants() {
         </Group>
       )}
       {state && (
-        <section>
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.assistants.connectedTitle}</h2>
+        <Group title={t.assistants.connectedTitle} plain>
           {state.connections.length === 0 ? (
             <EmptyNote>{t.assistants.none}</EmptyNote>
           ) : (
-            <Group>
+            <ul className={segmentedListClass}>
               {state.connections.map((c) => {
                 const used = lastUsedOf(c);
                 return (
@@ -99,9 +98,9 @@ export default function Assistants() {
                   />
                 );
               })}
-            </Group>
+            </ul>
           )}
-        </section>
+        </Group>
       )}
     </Screen>
   );

@@ -22,7 +22,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 ## Every screen
 
 - **App bar:** it hides when you scroll down and comes back when you scroll up. In the page editor it stays in place, because the text toolbar sits right under it
-- **Group headings:** the heading above a group of fields is a plain heading element with the class `mo-type-label-large` and the color role `on-surface-variant`. A form's heading is a plain heading element with `mo-type-title-large`. Neither is a component
+- **Group headings:** the heading above a group comes from the shared `Group` component, which draws a heading element with the class `mo-typescale-label-large` and the color role `on-surface-variant`. A form's heading is a plain heading element with `mo-type-title-large`, not a component
 
 ## Sign in
 
@@ -50,7 +50,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 
 An open page has five parts: the app bar, a **Blocks** side sheet on the left, the page in the centre, a **Settings** side sheet on the right, and a docked toolbar at the bottom. The design spec is the Claude Doc "Open page editor: design spec".
 
-- **App bar:** a small app bar with Back, the page name and its status under it, Save, and Publish. It stays in place while the page scrolls, and it has no search and no notifications. The status line opens a menu that changes the status. Publish is a split button whose menu has Schedule change. On compact, Save is an icon button that opens a menu with Save and Save and close
+- **App bar:** a small app bar with Back, the page name and its status under it, Save, and Publish. It stays in place while the page scrolls, and it has no search and no notifications. The status line opens a menu that changes the status. Publish is a split button whose menu has Schedule. On compact, Save is an icon button that opens a menu with Save and Save and close
 - **Blocks:** a list of Page, the header, each block with its items, the supporting pane, and the footer. A row selects its part and scrolls to it, and has a drag handle and a menu with Move up, Move down, and Remove. **Page** opens the page's settings
 - **Page:** the page at the chosen window size, in the site's theme, scaled down when it's wider than the centre. There's no zoom and no separate preview
 - **View toolbar:** a small floating toolbar in the standard colors at the top right of the page. It holds the View menu (window size, **Full length** or **Fixed screen**, and the page's **Light**, **Dark**, or **System** colors) and the **Show helpers** toggle. With helpers hidden, the page shows no selection, no markers, and no hidden blocks, and can't be edited. It hides while something is selected
@@ -128,7 +128,7 @@ Each content type's **Layouts** lists its [layouts](../../../docs/data/pages-and
 - **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good, by hand after a confirm that lists every place it's marked, or by the archive after 30 days
 - **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/data/status-and-history.md#status)
 - **Publish:** puts your latest version on the site, and the change shows within seconds
-- **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a layout, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
+- **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a layout, a template, and **Settings** itself. It lists recent saves with who saved each, and for a page each time it was published or unpublished and who did it. It shows what changed in each save, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
 - **Schedule:** sets when the page's draft goes live, when the page leaves the site, or both, like new prices from 1 January. You can move or cancel each time. See [Schedule](../../../docs/data/status-and-history.md#schedule)
 
 ## Backups
