@@ -130,15 +130,6 @@ export function entriesOf(app: SiteApp, list: string, files: RepoFile[]): { href
     });
 }
 
-export const listsOf = (app: SiteApp, files: RepoFile[]) =>
-  (app.lists ?? []).map((l) => ({
-    key: l.id,
-    icon: l.icon,
-    label: l.label,
-    href: `#list/${l.id}`,
-    count: files.filter((f) => f.path.startsWith(`${l.folder}/`) && f.path.endsWith('.json')).length,
-  }));
-
 export function usesOf(app: SiteApp, files: RepoFile[]): { href: string; title: string; icon: Icon }[] {
   const pages = new Map<string, { title: string; icon: Icon }>();
   for (const b of siteBlocks.filter((x) => x.app === app.id))
@@ -146,8 +137,7 @@ export function usesOf(app: SiteApp, files: RepoFile[]): { href: string; title: 
   const entries = Object.entries(app.kinds ?? {}).flatMap(([list, kind]) =>
     entriesOf(app, list, files).map((e) => ({ ...e, icon: kind.icon })),
   );
-  const lists = listsOf(app, files).flatMap((l) => (l.count ? [{ href: l.href, title: l.label, icon: l.icon }] : []));
-  return [...[...pages].map(([path, p]) => ({ href: `#${path}`, ...p })), ...entries, ...lists];
+  return [...[...pages].map(([path, p]) => ({ href: `#${path}`, ...p })), ...entries];
 }
 
 export function kindsOf(app: SiteApp) {

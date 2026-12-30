@@ -1,6 +1,6 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { BlockData } from './blocks';
-import type { Field, FolderCollection, KindPart, Opens, OwnedList, PreviewVariant } from './schema';
+import type { Field, FolderCollection, KindPart, Opens, PreviewVariant } from './schema';
 import type { LegacyCategory, Role } from '../lib/storeCategories.mjs';
 import type { AppCategory, AppCookie, AppNeeds, AppShot, StoreRecord } from './store';
 import type { ThirdParty } from './editor/data/store/licenseData';
@@ -67,8 +67,6 @@ export type AppNotifications = {
 };
 export type AppNotification = { type: string; id: string; text: string; error?: boolean; to?: string; link?: string };
 
-export type AppList = OwnedList;
-
 export type AppDefinition = {
   mcp?: { server: string; auth: 'oauth' | 'token' | 'none'; tools: string[] };
   label: string;
@@ -82,7 +80,6 @@ export type AppDefinition = {
   cookieList?: AppCookie[];
   settings?: AppSettings;
   kinds?: Record<string, AppKind>;
-  lists?: AppList[];
   version?: string;
   defaultLanguage?: string;
   releaseNotes?: Record<string, string>;
@@ -135,15 +132,7 @@ export function appFromManifest(
   texts?: Record<string, unknown>,
   id?: string,
 ): AppDefinition {
-  const {
-    icon,
-    kinds,
-    lists,
-    settings,
-    mediaProviders,
-    texts: _texts,
-    ...rest
-  } = definitionOf(manifest, editor, texts) as AppDefinitionData;
+  const { icon, kinds, settings, mediaProviders, texts: _texts, ...rest } = definitionOf(manifest, editor, texts) as AppDefinitionData;
   return {
     ...rest,
     ...(mediaProviders ? { mediaProviders: mediaProviders.map((p) => ({ ...p, icon: iconOf(p.icon) })) } : {}),
@@ -152,7 +141,6 @@ export function appFromManifest(
     ...(kinds
       ? { kinds: Object.fromEntries(Object.entries(kinds).map(([list, k]) => [list, { ...k, icon: iconOf(String(k.icon)) }])) }
       : {}),
-    ...(lists ? { lists: lists.map((l) => ({ ...(l as object), icon: iconOf(String((l as { icon?: string }).icon)) })) } : {}),
   } as unknown as AppDefinition;
 }
 
