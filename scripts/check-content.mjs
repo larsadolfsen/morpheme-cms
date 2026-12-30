@@ -84,10 +84,9 @@ const files = [...pathsIn('src/content', 'src/data'), config.siteRedirects.rules
 const pagePaths = pathsIn('src/content', DRAFTS).filter(isPageFilePath);
 const pageFiles = new Map(pagePaths.map((path) => [path, readFileSync(path, 'utf8')]));
 const isDraftFile = (path) => path.startsWith(`${DRAFTS}/`) || isDraftPage(pageFiles.get(path));
-const sharedIds = [true, false].map((wanted) =>
-  sharedIdProblems(pagesIn(pageFiles).map(idsOfPage)).flatMap(({ paths, problem }) =>
-    paths.every(isDraftFile) === wanted ? [problem] : [],
-  ),
+const sharedIds = sharedIdProblems(pagesIn(pageFiles).map(idsOfPage));
+const [sharedByDrafts, sharedByPages] = [true, false].map((wanted) =>
+  sharedIds.flatMap(({ paths, problem }) => (paths.every(isDraftFile) === wanted ? [problem] : [])),
 );
 
 const manifests = new Map(appIds(root).map((id) => [id, readManifest(join(root, 'src/apps', id))]));
@@ -276,9 +275,9 @@ const drafts = files.filter((f) => f.path.endsWith('.md') && isDraftPage(f.text)
 const [ofDrafts, problems] = [true, false].map((wanted) =>
   result.problems.filter((problem) => drafts.some(({ path }) => problem.startsWith(`${path}:`)) === wanted),
 );
-for (const warning of [...found.warnings, ...ofDrafts, ...sharedIds[0]]) console.warn(`Warning: ${warning}`);
+for (const warning of [...found.warnings, ...ofDrafts, ...sharedByDrafts]) console.warn(`Warning: ${warning}`);
 
-problems.push(...sharedIds[1]);
+problems.push(...sharedByPages);
 if (problems.length) fail(problems);
 console.log(`${result.files} files and ${result.blocks} blocks follow the editor's rules.`);
 
