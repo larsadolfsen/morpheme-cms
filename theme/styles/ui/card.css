@@ -90,9 +90,7 @@
   }
   :where(.mo-filled-card) {
     background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));
-    box-shadow:
-      inset 0 0 0 1px var(--mo-comp-card-filled-line, transparent),
-      var(--mo-comp-card-shadow);
+    box-shadow: var(--mo-comp-card-shadow);
   }
   :where(.mo-outlined-card) {
     background: var(--mo-comp-outlined-card-container-color, var(--mo-sys-elevation-level0-color));
