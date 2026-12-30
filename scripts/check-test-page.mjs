@@ -8,10 +8,14 @@ const problems = [];
 const text = coreBlocksPage();
 const types = coreBlockTypes();
 const SITE_DATA = ['posts', 'sitetitle'];
-const mustDraw = types.filter((t) => !SITE_DATA.includes(t)).length;
+const mustDraw = types.filter((t) => !SITE_DATA.includes(t));
 for (const type of types) if (!text.includes(`data-block="${type}"`)) problems.push(`the test page has no "${type}" block`);
 
 const { files: testFiles, copies } = coreTestSite(root);
+testFiles[CORE_PAGE_FILE] = text.replace(
+  /<div data-block="([a-z]+)"(?: data-props="[^"]*")?\s*><\/div>/g,
+  (block, type) => `\n\nStarts ${type}\n\n${block}\n\nEnds ${type}`,
+);
 const found = await withTestSite(
   root,
   testFiles,
@@ -30,7 +34,9 @@ const found = await withTestSite(
       linkedFrom: files
         .filter((e) => e.name.endsWith('.html') && join(e.parentPath, e.name) !== page && read(e).includes(`href="${address}"`))
         .map((e) => join(e.parentPath, e.name).slice(dist.length)),
-      blocksDrawn: new Set([...html.matchAll(/class="[^"]*\b(block-[a-z]+)/g)].map((m) => m[1])).size,
+      blocksDrawn: [...html.matchAll(/<p>Starts ([a-z]+)<\/p>([\s\S]*?)<p>Ends \1<\/p>/g)]
+        .filter((m) => m[2].includes('<'))
+        .map((m) => m[1]),
       copy,
     };
   },
@@ -46,8 +52,8 @@ else {
   if (found.inRss.length) problems.push('the test page is in the RSS feed');
   if (found.linkedFrom.length)
     problems.push(`the test page is linked from ${found.linkedFrom.slice(0, 3).join(', ')}: it must be in no list`);
-  if (found.blocksDrawn < mustDraw)
-    problems.push(`the built test page draws ${found.blocksDrawn} kinds of block, at least ${mustDraw} are expected`);
+  const undrawn = mustDraw.filter((type) => !found.blocksDrawn.includes(type));
+  if (undrawn.length) problems.push(`the built test page draws nothing for ${undrawn.join(', ')}`);
   if (existsSync(found.copy)) problems.push('the temporary copy of the site was not deleted');
 }
 if (existsSync(join(root, CORE_PAGE_FILE))) problems.push(`${CORE_PAGE_FILE} was written to the site's own folder`);
