@@ -1,5 +1,5 @@
 import { config } from '@site/config';
-import { repairCopies } from '../lib/storage/copiedPages.mjs';
+import { HistoryLimit, repairCopies } from '../lib/storage/copiedPages.mjs';
 import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { filesOf, toBase64 } from './files.js';
 
@@ -9,7 +9,7 @@ const LATEST = 40;
 /** After this many requests to GitHub, a repair of copied pages reads no more of the history, because a host can stop a save that makes over 50. */
 const HISTORY_REQUESTS = 28;
 /** How many it may always make for the history, also when it took more than that to read the pages of a large site. */
-const LEAST_HISTORY = 8;
+const LEAST_HISTORY = 6;
 /** How many files' histories one request reads. */
 const HISTORIES = 10;
 /** How the message of a commit with an app's save starts. Such a commit never removes a file. */
@@ -38,6 +38,7 @@ const byOf = (author) => author.user?.name || author.name || author.user?.login 
  */
 export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx)) {
   let at = null;
+  let most;
   const headOf = async () => (at ??= await files.head());
 
   async function textsOf(paths) {
@@ -162,6 +163,7 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     read: (paths) => textsOf(paths),
 
     async commit(message, changes) {
+      files.stopAt(Infinity);
       const head = await headOf();
       at = null;
       const { commit } = await files.save(
@@ -196,6 +198,8 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     removed,
 
     changesOf(paths, from) {
+      most ??= Math.max(HISTORY_REQUESTS, files.asked() + LEAST_HISTORY);
+      files.stopAt(most, new HistoryLimit());
       const firsts = new Map();
       const firstOf = async (i) => {
         const start = i - (i % HISTORIES);
@@ -233,15 +237,16 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
         const { tree } = await headOf();
         const folders = (await files.foldersAt(PAGE_FOLDERS.map((path) => ({ root: tree, path })))).join();
         if (!answer && folders === checked.folders) return { repaired: [], unclear: checked.unclear };
-        let most;
-        const mayReadHistory = () => files.asked() < (most ??= Math.max(HISTORY_REQUESTS, files.asked() + LEAST_HISTORY));
-        const { repaired, shared, unclear, isDone } = await repairCopies(this, { ...answer, known: checked, mayReadHistory });
+        most = undefined;
+        const { repaired, shared, unclear, isDone } = await repairCopies(this, { ...answer, known: checked });
         if (!repaired.length && (isDone || !env.FILES)) checked = { folders, shared, unclear };
         return { repaired, unclear };
       } catch (error) {
         console.error(`Copied pages could not get IDs of their own: ${error.message}`);
         at = null;
         return { repaired: [], unclear: [] };
+      } finally {
+        files.stopAt(Infinity);
       }
     },
 
