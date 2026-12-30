@@ -236,7 +236,7 @@ export function filesOf(env, token, ctx) {
   async function wholeText(oid) {
     if (!read.has(oid)) {
       const whole = await bytes(oid);
-      read.set(oid, whole && textOf(whole));
+      read.set(oid, whole && (textOf(whole) ?? new TextDecoder().decode(whole)));
     }
     return read.get(oid);
   }

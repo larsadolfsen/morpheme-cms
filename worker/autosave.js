@@ -156,7 +156,17 @@ async function flushToDatabase(pages, path, id, typed) {
   return live.times.publishTime ? { result: 'moved', path } : save(draftPath(path), text, waiting?.oid ?? null);
 }
 
-export async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}, pages = contentPages(env)) {
+export async function flushText(
+  env,
+  ctx,
+  path,
+  id,
+  text,
+  token,
+  { create = false, to = '' } = {},
+  pages = contentPages(env),
+  repairCopies = () => pageRepository(env, ctx, token).repairCopies(),
+) {
   if (pages && !create) {
     const done = await flushToDatabase(pages, path, id, text);
     if (done) return done;
@@ -165,7 +175,7 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   if (create && !wanted) return { result: 'page', path };
   const names = wanted ? candidatePaths(wanted) : [];
   const paths = [path, draftPath(path, id), ...names];
-  await pageRepository(env, ctx, token).repairCopies();
+  await repairCopies();
   const read = await readFiles(env, paths, ctx, token);
   const texts = new Map(paths.map((each, i) => [each, read.texts[i]]));
   const repository = batched(pageRepository(env, ctx, token));
@@ -222,6 +232,8 @@ export async function sweepAutosaves(env, now = Date.now(), ctx) {
   const done = { flushed: 0, deleted: 0 };
   if (!env.FILES) return done;
   const prefix = `${SITE}/${PREFIX}/`;
+  let repaired;
+  const repairOnce = () => (repaired ??= pageRepository(env, ctx).repairCopies());
   let cursor;
   do {
     const page = await env.FILES.list({ prefix, cursor });
@@ -249,6 +261,7 @@ export async function sweepAutosaves(env, now = Date.now(), ctx) {
                 env.GITHUB_PUBLISH_TOKEN,
                 makeOf(value),
                 contentPages(env, value.savedBy),
+                repairOnce,
               )
             ).result
           : 'none';

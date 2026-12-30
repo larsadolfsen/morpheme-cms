@@ -1036,6 +1036,9 @@ try {
     await put('Copy the long page', { 'long-copy': long });
     await b.repairCopies();
     expect(now('long-copy') === long.replace('lgpge', writtenIds(now('long-copy'))[0]), 'a repair cut off a long page');
+    const marked = `\uFEFF${long.replace('lgpge', 'mkpge')}`;
+    await put('Add a long page from another editor', { marked });
+    expect((await b.loadFiles([at('marked')]))[0].text.endsWith('End\n'), 'a long page with a byte order mark opened without its text');
     const stale = { path: at('long'), oid: out('rev-parse', `HEAD:${at('long')}`) };
     await put('Edit the end', { long: long.replace('End', 'New end') });
     await b.commit('Edit it late', [{ ...stale, content: long }]).then(
