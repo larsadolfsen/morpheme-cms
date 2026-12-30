@@ -22,7 +22,9 @@
     border: var(--mo-comp-outlined-card-outline-width, 1px) solid transparent;
     padding: var(--mo-comp-card-padding, var(--mo-ref-space-200));
   }
-  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):has(> :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)) {
+  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):has(
+    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+  ) {
     display: flex;
     flex-direction: column;
   }
