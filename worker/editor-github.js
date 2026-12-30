@@ -126,7 +126,7 @@ async function commit({ message, changes }, files, repository) {
   const moved = changes.map((c, i) => (now[i]?.oid ?? null) !== c.oid);
   const maybeRepaired = changes.flatMap((c, i) => (moved[i] && c.oid && now[i] && isPageFilePath(c.path) ? [i] : []));
   const texts = await files.texts(maybeRepaired.flatMap((i) => [changes[i].oid, now[i].oid]));
-  for (const i of maybeRepaired) moved[i] = !differsOnlyInIds(texts.get(changes[i].oid) ?? '', texts.get(now[i].oid) ?? '');
+  for (const i of maybeRepaired) moved[i] = !differsOnlyInIds(texts.get(changes[i].oid), texts.get(now[i].oid));
   const conflict = moved.indexOf(true);
   if (conflict >= 0) return json({ conflict: changes[conflict].oid ? 'changed' : 'exists' }, 409);
   const pages = changes.filter((c) => isPageFilePath(c.path)).map((c) => ({ path: c.path, text: c.content && textOf(c.content) }));

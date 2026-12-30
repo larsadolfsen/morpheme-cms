@@ -88,11 +88,14 @@ const bytesOf = (oid) => objectOf(oid).bytes;
 const isBinary = (oid) => bytesOf(oid).subarray(0, 8000).includes(0);
 const TRUNCATED = 'src/data/menus/menu.json';
 const truncated = new Set([out('rev-parse', `HEAD:${TRUNCATED}`)]);
+const TEXT_LIMIT = 200_000;
+const REQUEST_LIMIT = 50;
+const MANY_COPIES = 15;
 const blobOf = (oid) =>
   isBinary(oid)
     ? { text: null, isBinary: true, isTruncated: false }
-    : truncated.has(oid)
-      ? { text: new TextDecoder().decode(bytesOf(oid)).slice(0, 20), isBinary: false, isTruncated: true }
+    : truncated.has(oid) || bytesOf(oid).length > TEXT_LIMIT
+      ? { text: new TextDecoder().decode(bytesOf(oid)).slice(0, truncated.has(oid) ? 20 : TEXT_LIMIT), isBinary: false, isTruncated: true }
       : { text: new TextDecoder().decode(bytesOf(oid)), isBinary: false, isTruncated: false };
 function entriesOf(oid) {
   const bytes = bytesOf(oid);
@@ -164,7 +167,7 @@ function graphql({ query, variables = {} }) {
       nodes: out('log', '-1', '--format=%P', oid)
         .split(' ')
         .filter(Boolean)
-        .map((parent) => ({ oid: parent })),
+        .map((parent) => ({ oid: parent, tree: { oid: treeOfCommit(parent) } })),
     });
     const fileOf = (oid) => ({ oid: pathAt(`${oid}:${variables.path}`) });
     const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
@@ -347,7 +350,7 @@ function filesAt(commit, folder, depth = 3) {
     .map((line) => {
       const [meta, path] = line.split('\t');
       const oid = meta.split(' ')[2];
-      const text = blobOf(oid).text ?? '';
+      const text = isBinary(oid) ? '' : new TextDecoder().decode(bytesOf(oid));
       return { path, oid, text: isPageFilePath(path) ? editorTextOf(text) : text };
     })
     .filter((f) => f.path.slice(folder.length + 1).split('/').length <= depth)
@@ -886,7 +889,10 @@ try {
     );
   }
   for (const oid of truncated)
-    expect(!bucket.objects.has(`${owner}/${name}/blob/${oid}`), `R2: a file that GitHub gave only a part of was kept`);
+    expect(
+      Buffer.from(bucket.objects.get(`${owner}/${name}/blob/${oid}`) ?? bytesOf(oid)).equals(Buffer.from(bytesOf(oid))),
+      'R2: a file that GitHub gave only a part of was kept in part',
+    );
 
   {
     const [{ waitForBuilds }] = await workerModules('push.js');
@@ -968,7 +974,7 @@ try {
       );
     const block = ':::block{#cpblk}\n{\n  "@type": "ItemList",\n  "componentType": "FilledCard",\n  "itemListElement": []\n}\n:::';
     const plans = `---\nid: cppge\ntitle: Plans\n---\n\nText\n\n${block}\n`;
-    const now = (name) => blobOf(out('rev-parse', `HEAD:${at(name)}`)).text;
+    const now = (name) => new TextDecoder().decode(bytesOf(out('rev-parse', `HEAD:${at(name)}`)));
     await put('Add plans', { plans });
     await put('Copy plans', { a: plans });
     await put('Rename plans', { plans: null, 'our-plans': plans });
@@ -1004,6 +1010,32 @@ try {
     await b.commit('Edit the original', [{ ...mine, content: mine.text.replace('Text', 'Our text') }]);
     expect(now('our-plans') === plans.replace('Text', 'Our text'), 'a save of the original with a new copy lost its IDs');
     expect(!writtenIds(now('b')).includes('cppge'), 'a save did not give a new copy IDs of its own first');
+    const many = (count) =>
+      `---\nid: mnpge\ntitle: Many\n---\n\nText\n\n${Array.from({ length: count }, (_, i) => block.replace('cpblk', `mnb${i}`)).join('\n\n')}\n`;
+    for (let count = 0; count <= MANY_COPIES; count++) await put('Add a block', { many: many(count) });
+    for (let count = 1; count <= MANY_COPIES; count++)
+      await put('Copy a block', { [`one-${count}`]: `---\nid: mno${count}\n---\n\n${block.replace('cpblk', `mnb${count - 1}`)}\n` });
+    const [saved] = await b.loadFiles([at('our-plans')]);
+    const start = asked;
+    await b.commit('Edit another page', [{ ...saved, content: saved.text.replace('Our text', 'Text') }]);
+    expect(asked - start <= REQUEST_LIMIT, `a save with many copied pages asked GitHub ${asked - start} times`);
+    for (let round = 0; round < MANY_COPIES; round++) await b.repairCopies();
+    expect(now('many') === many(MANY_COPIES), 'the original of many copied blocks lost an ID');
+    expect(
+      Array.from({ length: MANY_COPIES }, (_, i) => now(`one-${i + 1}`)).every((text) => !text.includes('{#mnb')),
+      'copied blocks a save left for later never got IDs of their own',
+    );
+    const long = `---\nid: lgpge\ntitle: Long\n---\n\n${'Long text. '.repeat(TEXT_LIMIT / 10)}\n\nEnd\n`;
+    await put('Add a long page', { long });
+    await put('Copy the long page', { 'long-copy': long });
+    await b.repairCopies();
+    expect(now('long-copy') === long.replace('lgpge', writtenIds(now('long-copy'))[0]), 'a repair cut off a long page');
+    const stale = { path: at('long'), oid: out('rev-parse', `HEAD:${at('long')}`) };
+    await put('Edit the end', { long: long.replace('End', 'New end') });
+    await b.commit('Edit it late', [{ ...stale, content: long }]).then(
+      () => problems.push('a late save overwrote the end of a long page'),
+      (e) => expect(e instanceof b.ConflictError, `a late save of a long page gave ${e.message}`),
+    );
     await settle();
   }
 } finally {
