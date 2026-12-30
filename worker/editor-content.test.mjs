@@ -445,6 +445,13 @@ describe('/api/content', () => {
     ]);
     await gateway.publish(writer, 'm1');
     const first = (await act('create', { name: 'Main header', header: { readingProgress: true } })).headers[0];
+    const [firstBar] = blockIdsOf((await gateway.get(writer, { id: first.id })).value);
+    const { dateModified: openedAt, ...withMenu } = (await gateway.get(writer, { id: firstBar })).value;
+    const entry = { '@type': 'ListItem', '@id': 'call', position: 1, item: { '@type': 'Thing', name: 'Call' }, url: '/call/' };
+    await gateway.save(writer, [
+      { document: { '@type': 'ItemList', '@id': 'b1', componentType: 'FilledButton', itemListElement: [entry] }, openedAt: null },
+      { document: { ...withMenu, text: `${withMenu.text}\n\n::block{#b1}` }, openedAt },
+    ]);
     const copy = (await act('copy', { id: first.id, name: 'Main header' })).headers.find((header) => header.id !== first.id);
     assert.equal(copy.name, 'Main header 2');
     await act('makeDefault', { id: copy.id });
@@ -469,7 +476,11 @@ describe('/api/content', () => {
     assert.ok(shown.rows.has(bar) && !before.includes(bar), 'the copy has an app bar of its own');
     assert.equal(shown.header.readingProgress, true);
     assert.deepEqual(shown.header.source, { '@id': 'm1' });
-    assert.equal(shown.rows.size, 4, 'the bar, the site title, the Tabs block and its menu');
+    assert.equal(shown.rows.size, 5, 'the bar, the site title, the Tabs block, its menu and the button');
+    const [button] = [...shown.rows.values()].filter((each) => each.componentType === 'FilledButton');
+    const [{ '@id': entryId, ...copied }] = button.itemListElement;
+    assert.ok(entryId && entryId !== 'call', "the copy's entries have IDs of their own");
+    assert.deepEqual({ ...copied, '@id': 'call' }, entry);
 
     assert.equal((await act('archive', { id: first.id })).headers[1].archived, true);
     assert.equal((await headerRows(gateway, first.id)).header['@id'], copy.id, 'an archived header gives way to the default');
