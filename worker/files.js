@@ -317,7 +317,11 @@ export function filesOf(env, token, ctx) {
     const done = data.createCommitOnBranch.commit;
     roots.set(done.oid, done.tree.oid);
     const saved = new Map(kept.map((c, i) => [c.path, { oid: done[`f${i}`].oid, binary: done[`f${i}`].object?.isBinary === true }]));
-    if (bucket) later(keepSaved(at.tree, done.tree.oid, changes, saved).catch(() => {}));
+    if (bucket || trees.has(at.tree)) {
+      const kept = keepSaved(at.tree, done.tree.oid, changes, saved).catch(() => {});
+      if (trees.has(at.tree)) await kept;
+      else later(kept);
+    }
     return { commit: done.oid, blobs: Object.fromEntries([...saved].map(([path, f]) => [path, f.oid])) };
   }
 
@@ -349,11 +353,18 @@ export function filesOf(env, token, ctx) {
       if (oid) above.set(baseOf(dir), { name: baseOf(dir), oid, mode: TREE_MODE, type: 'tree' });
       else above.delete(baseOf(dir));
     }
-    for (const { oid, entries } of made) keep('tree', oid, JSON.stringify({ entries }), true);
+    for (const { oid, entries } of made) {
+      trees.set(oid, entries);
+      keep('tree', oid, JSON.stringify({ entries }), true);
+    }
     for (const c of changes) {
       if (c.contents === null) continue;
       const contents = fromBase64(c.contents);
-      if ((await blobId(contents)) === saved.get(c.path).oid) keep('blob', saved.get(c.path).oid, contents, true);
+      const { oid, binary } = saved.get(c.path);
+      if ((await blobId(contents)) !== oid) continue;
+      const text = binary ? null : textOf(contents);
+      if (text !== undefined) read.set(oid, text);
+      keep('blob', oid, contents, true);
     }
   }
 
