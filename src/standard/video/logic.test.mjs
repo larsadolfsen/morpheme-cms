@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { thumbnailAlt, thumbnailOf } from './logic.mjs';
+import { thumbnailAlt, thumbnailOf } from '../../videoThumbnail.mjs';
 
 test('no thumbnail is none, so the video link gives the still', () => {
   assert.equal(thumbnailOf({}), '');
@@ -25,9 +25,9 @@ test('the block has a Thumbnail image field, in its sheet, with texts in both la
   assert.match(readFileSync(new URL('../../i18n/en-US/blocks.ts', import.meta.url), 'utf8'), /thumbnail: 'Thumbnail'/);
 });
 
-test('the view draws the thumbnail with the same View.tsx, and the site loads it', () => {
-  const view = readFileSync(new URL('./view.ts', import.meta.url), 'utf8');
-  const load = readFileSync(new URL('./load.ts', import.meta.url), 'utf8');
+test('the view draws the thumbnail, and the site loads it', () => {
+  const view = readFileSync(new URL('../../video.ts', import.meta.url), 'utf8');
+  const load = readFileSync(new URL('../../videoLoad.ts', import.meta.url), 'utf8');
   assert.match(view, /thumbnailOf\(props\)/);
   assert.match(load, /thumbnailOf\(props\)/);
   assert.match(load, /imageOf\(thumbnail\)/);
@@ -52,7 +52,7 @@ test('a decorative thumbnail has an empty alt, never made up, and the text is ne
   assert.doesNotMatch(alt, /required/);
 });
 
-test('View.tsx draws the thumbnail’s alt, empty when decorative', () => {
-  const view = readFileSync(new URL('../../../theme/blocks/video/View.tsx', import.meta.url), 'utf8');
+test('the Video component draws the thumbnail’s alt, empty when decorative', () => {
+  const view = readFileSync(new URL('../../../theme/ui/Video.tsx', import.meta.url), 'utf8');
   assert.match(view, /alt=\{still\.alt \?\? ''\}/);
 });

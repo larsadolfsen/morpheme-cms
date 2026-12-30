@@ -1,4 +1,4 @@
-import { resolveAlt } from '../../imageAlt.mjs';
+import { resolveAlt } from './imageAlt.mjs';
 
 /** @param {Record<string, any>} props */
 export const thumbnailOf = (props) => String(props?.thumbnail ?? '').trim();

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SiteBottomSheet, SiteButton, SiteCard, SiteCarousel, SiteCheckbox, SiteDialog } from '../../../themeUi';
+import { SiteBottomSheet, SiteButton, SiteCard, SiteCarousel, SiteCheckbox, SiteDialog, SiteVideo } from '../../../themeUi';
 import ModalSheetSample from '../../../ModalSheetSample';
 import FullScreenDialogSample from '../../../FullScreenDialogSample';
 import { named, Part } from '../../../PartsShown';
@@ -213,6 +213,20 @@ function Carousels() {
   );
 }
 
+function Videos() {
+  const video = { href: 'https://www.youtube.com/', player: '', title: say.heading };
+  return (
+    <>
+      <Shown label={say.videoKinds.image}>
+        <SiteVideo {...video} still={{ src: exampleImage }} />
+      </Shown>
+      <Shown label={say.videoKinds.noImage}>
+        <SiteVideo {...video} still={null} />
+      </Shown>
+    </>
+  );
+}
+
 export default function ContainmentParts() {
   return (
     <>
@@ -229,6 +243,11 @@ export default function ContainmentParts() {
       <Part name="Carousel" m3="md.comp.carousel" use={say.carousel}>
         <Preview>
           <Carousels />
+        </Preview>
+      </Part>
+      <Part name="Video" m3="none" use={say.video}>
+        <Preview>
+          <Videos />
         </Preview>
       </Part>
     </>

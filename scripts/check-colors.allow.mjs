@@ -79,12 +79,6 @@ export const allow = [
     line: /mask-?[iI]mage|0 0 #0000/,
     reason: 'a mask fades by alpha only; #000 is its opaque stop; #0000 is no shadow',
   },
-  {
-    kind: 'fixed-colour',
-    file: /^theme\/styles\/blocks(\/[a-z-]+)?\.css$/,
-    line: /mo-block-video__facade|^\s*(background: #000|color: #fff|background: linear-gradient\(to bottom, rgb|filter: drop-shadow|text-shadow)/,
-    reason: 'the video still: white title and play button over a black shade on an image, whatever the theme',
-  },
   { kind: 'fixed-colour', file: /^(src\/i18n\/|lib\/hooks\.ts)/, line: any, reason: 'a text that names a colour' },
   {
     kind: 'fixed-colour',
