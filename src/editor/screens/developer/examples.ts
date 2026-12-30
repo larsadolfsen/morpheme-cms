@@ -2,7 +2,7 @@ import { categoryOf } from '../../../../lib/cookieCategories.mjs';
 import type { BlockData } from '../../../blocks';
 import { siteOf } from '@site/editor';
 import { t } from '../../../i18n';
-import { apps, listExamples } from '../../data/settings/site';
+import { apps } from '../../data/settings/site';
 import { withDefaults } from '../../data/save/check';
 import type { FolderCollection } from '../../../schema';
 
@@ -54,7 +54,7 @@ export function exampleData(): BlockData {
     apps: Object.fromEntries(apps.flatMap((a) => (a.settings ? [[a.id, { ...a.settings.values, ...a.settings.example }]] : []))),
   };
   return {
-    lists: listExamples,
+    lists: {},
     testimonials,
     relations: {
       pages: pages.map((p) => ({ value: p.path, label: p.title })),

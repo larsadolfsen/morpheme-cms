@@ -13,8 +13,8 @@ const statusOf = (status, publishAt) =>
 /** @param {unknown} value @returns {string | undefined} */
 const textOf = (value) => (value === undefined || value === null || value === '' ? undefined : String(value));
 
-/** Each markdown file under the folder of a collection, as an entry. A draft page that has a waiting version with a time
- * (src/drafts/, lib/versions.mjs) is Scheduled, at that time; a stored status Scheduled (an older site) is too.
+/** Each markdown file under the folder of a collection, as an entry. A draft page with a time to publish, on the page or on
+ * its waiting version (src/drafts/, lib/versions.mjs), is Scheduled, at that time; a stored status Scheduled (an older site) is too.
  * @param {{ path: string; text: string }[]} files
  * @param {{ id: string; folder: string }[]} collections
  * @returns {Entry[]} */
