@@ -387,12 +387,14 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
   for (const { from } of single) if (from && pages && (await pages.has(from))) moved.push(from);
   const isGlobal = (c) => Object.hasOwn(GLOBALS, c.path);
   const replaced = new Map();
+  const gone = [...moved];
   for (const { path, content, oid } of single) {
     const live = content === null ? pageOf(path, [])?.path : undefined;
-    if (live && pages && single.some((c) => c.content !== null && (c.from ?? c.path) === live) && (await pages.has(path)))
-      replaced.set(live, { path, oid });
+    if (live && pages && single.some((c) => c.content !== null && (c.from ?? c.path) === live) && (await pages.has(path))) {
+      replaced.set(live, oid);
+      gone.push(path);
+    }
   }
-  const gone = [...moved, ...[...replaced.values()].map((waiting) => waiting.path)];
   const ordered = [
     ...single.filter(isGlobal),
     ...single.filter((c) => !isGlobal(c) && c.content === null && !gone.includes(c.path)),
@@ -400,8 +402,7 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
   ];
   const pageChange = ({ path, content, oid, restore, from }) => {
     const opened = moved.includes(from) ? single.find((c) => c.path === from) : undefined;
-    const waiting = replaced.get(from ?? path)?.oid;
-    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path, waiting };
+    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path, waiting: replaced.get(from ?? path) };
   };
   try {
     if (pages && changes.length > 1) await pages.check(ordered.filter((c) => !isGlobal(c)).map(pageChange));
@@ -429,7 +430,7 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
         }
         continue;
       }
-      const known = moved.includes(change.from) || (pages ? await pages.has(change.path) : false);
+      const known = moved.includes(change.from) || replaced.has(change.path) || (pages ? await pages.has(change.path) : false);
       if (!known && (!pages || change.oid !== null || change.content === null)) {
         files.push(change);
         continue;
