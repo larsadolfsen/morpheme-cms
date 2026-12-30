@@ -2,7 +2,7 @@ import '../../editor.css';
 import type { Relation, Collection, FolderCollection } from '../../schema';
 import type { Option, ListRows, TestimonialRow } from '../blocks/fields/context';
 import { type SiteData, config, whatIsAt } from '@site/editor';
-import type { RepoFile, Change, Version, DeletedFile, keepsPages, schedulePage, unpublishPage } from '../data/save/github';
+import type { RepoFile, Change, Version, Versions, DeletedFile, keepsPages, schedulePage, unpublishPage } from '../data/save/github';
 import type { Status } from './FormFrame';
 import type { AppNeeds, ShownApp, ShownTheme, ShownIconPack, StoreFile, StoreApp, StoreTheme } from '../../store';
 import type { Missing } from './notFound';
@@ -29,7 +29,7 @@ export type Env = {
     schedule: typeof schedulePage;
     unpublish: typeof unpublishPage;
   };
-  versions: (path: string, after?: string) => Promise<{ versions: Version[]; more: string | null }>;
+  versions: (path: string, after?: string) => Promise<Versions>;
   versionText: (version: Version, path: string) => Promise<string | null>;
   deleted: (folder: string, options?: { text?: boolean }) => Promise<DeletedFile[]>;
   taken: (address: string, redirects: RepoFile[]) => Taken | null;
