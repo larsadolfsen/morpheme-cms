@@ -1,8 +1,7 @@
 import { config } from '@site/config';
 import { filesOf, toBase64 } from './files.js';
 
-export async function readFiles(env, paths, ctx, token = env.GITHUB_PUBLISH_TOKEN) {
-  const files = filesOf(env, token, ctx);
+export async function readFiles(env, paths, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx)) {
   try {
     const at = await files.head();
     const entries = await files.entriesAt(at.tree, paths);
@@ -64,8 +63,16 @@ export async function readStoreItems(env, folders, ctx, token = env.GITHUB_PUBLI
   }
 }
 
-export async function commitFiles(env, head, headline, changes, ctx, token = env.GITHUB_PUBLISH_TOKEN, onBranch = undefined) {
-  const files = filesOf(env, token, ctx);
+export async function commitFiles(
+  env,
+  head,
+  headline,
+  changes,
+  ctx,
+  token = env.GITHUB_PUBLISH_TOKEN,
+  onBranch = undefined,
+  files = filesOf(env, token, ctx),
+) {
   try {
     const at = { commit: head, tree: await files.rootOf(head) };
     return (

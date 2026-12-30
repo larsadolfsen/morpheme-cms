@@ -112,6 +112,12 @@ All prices include VAT.
 - **Page:** `id` in the front matter is the page's `@id`, so the page keeps it when its file is renamed. `title` is the page's `name`
 - **Without an ID:** a page file written by hand without an `id` gets one on its first save
 - **Unpublished changes:** they wait in a second page file under `src/drafts/`, which has the same `id`, because it's the same page
+- **Copy of a page file:** the original keeps its ID, and the copy and its blocks get new ones. The gateway does it by itself, so nobody edits an ID, and other people can publish meanwhile
+- **Which one is the original:** the page that held the ID first. The gateway reads it from the files' commits, and a renamed page is still the same page. It never uses `datePublished`, because a copied file has the same one
+- **When it happens:** when someone opens the editor, before a save, and each hour. The gateway writes the new IDs to the copy's file in a commit of its own, also when the page is live, because nothing a visitor reads changes
+- **When the commits can't tell:** for example when both files came in one commit. The editor asks which page is the original
+- **Until then:** both pages stay on the site at their own addresses. A menu item or another link by the shared ID goes to one of the two, the same one in every build
+- **Copy of a block:** on another page, it works like a copy of a page. In the same file, the first block keeps the ID and the later one gets a new one
 - **Block:** a block sits where it shows, from `:::block{#b4m9}` to `:::`, with its fields as JSON between them. `b4m9` is the block's `@id`, so the JSON doesn't repeat it
 - **Entries:** each entry in a block has its own `@id`, as in every [document](../data/documents-and-ids.md#ids)
 - **As a document:** the page's `text` has the line [`::block{#b4m9}`](../data/page-text-and-blocks.md#page-text) in the same place, and the block is a document of its own
@@ -144,4 +150,4 @@ A database doesn't implement the twelve operations of the contract. It gives Mor
 
 ## Open questions
 
-- Which page keeps the ID when the files of two pages hold the same one?
+None.
