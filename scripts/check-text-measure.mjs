@@ -26,7 +26,7 @@ const pages = readdirSync(dist, { recursive: true })
   .filter((f) => f.endsWith('index.html') && !f.startsWith('editor') && !f.startsWith('_') && !f.includes('404'))
   .map((f) => `/${f.slice(0, -'index.html'.length)}`);
 
-const BLOCKS = '.mo-block-list, .mo-block-accordion, .mo-block-steps, .mo-block-posts__rows';
+const BLOCKS = '.mo-block-list, .mo-block-accordion, .mo-steps, .mo-block-posts__rows';
 const problems = [];
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 for (const width of [375, 768, 1280, 1580]) {
@@ -59,7 +59,7 @@ for (const width of [375, 768, 1280, 1580]) {
           for (let e = block; e && !before?.matches?.('p'); e = e.parentElement) before = e.previousElementSibling;
           const w = Math.round(block.getBoundingClientRect().width);
           const name = block.className.toString().split(' ')[0];
-          if (block.matches('.mo-block-steps')) {
+          if (block.matches('.mo-steps')) {
             if (w > 721) out.push(`${name} is ${w}px wide, more than 720px`);
           } else {
             const grid = block.matches('.mo-block-posts__rows') ? block.querySelector('.mo-post-list') : block;
