@@ -226,9 +226,13 @@ export function filesOf(env, token, ctx) {
           const blob = data.repository[`b${i}`];
           if (!blob) return;
           if (blob.isBinary || blob.text == null) return read.set(oid, null);
+          if (blob.isTruncated) {
+            const whole = await bytes(oid);
+            return read.set(oid, whole && textOf(whole));
+          }
           read.set(oid, blob.text);
-          const bytes = encoder.encode(blob.text);
-          if (!blob.isTruncated && (await blobId(bytes)) === oid) keep('blob', oid, bytes);
+          const encoded = encoder.encode(blob.text);
+          if ((await blobId(encoded)) === oid) keep('blob', oid, encoded);
         }),
       );
     }

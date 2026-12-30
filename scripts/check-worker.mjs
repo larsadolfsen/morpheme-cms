@@ -88,11 +88,12 @@ const bytesOf = (oid) => objectOf(oid).bytes;
 const isBinary = (oid) => bytesOf(oid).subarray(0, 8000).includes(0);
 const TRUNCATED = 'src/data/menus/menu.json';
 const truncated = new Set([out('rev-parse', `HEAD:${TRUNCATED}`)]);
+const TEXT_LIMIT = 200_000;
 const blobOf = (oid) =>
   isBinary(oid)
     ? { text: null, isBinary: true, isTruncated: false }
-    : truncated.has(oid)
-      ? { text: new TextDecoder().decode(bytesOf(oid)).slice(0, 20), isBinary: false, isTruncated: true }
+    : truncated.has(oid) || bytesOf(oid).length > TEXT_LIMIT
+      ? { text: new TextDecoder().decode(bytesOf(oid)).slice(0, truncated.has(oid) ? 20 : TEXT_LIMIT), isBinary: false, isTruncated: true }
       : { text: new TextDecoder().decode(bytesOf(oid)), isBinary: false, isTruncated: false };
 function entriesOf(oid) {
   const bytes = bytesOf(oid);
@@ -347,7 +348,7 @@ function filesAt(commit, folder, depth = 3) {
     .map((line) => {
       const [meta, path] = line.split('\t');
       const oid = meta.split(' ')[2];
-      const text = blobOf(oid).text ?? '';
+      const text = isBinary(oid) ? '' : new TextDecoder().decode(bytesOf(oid));
       return { path, oid, text: isPageFilePath(path) ? editorTextOf(text) : text };
     })
     .filter((f) => f.path.slice(folder.length + 1).split('/').length <= depth)
@@ -886,7 +887,10 @@ try {
     );
   }
   for (const oid of truncated)
-    expect(!bucket.objects.has(`${owner}/${name}/blob/${oid}`), `R2: a file that GitHub gave only a part of was kept`);
+    expect(
+      Buffer.from(bucket.objects.get(`${owner}/${name}/blob/${oid}`) ?? bytesOf(oid)).equals(Buffer.from(bytesOf(oid))),
+      'R2: a file that GitHub gave only a part of was kept in part',
+    );
 
   {
     const [{ waitForBuilds }] = await workerModules('push.js');
@@ -968,7 +972,7 @@ try {
       );
     const block = ':::block{#cpblk}\n{\n  "@type": "ItemList",\n  "componentType": "FilledCard",\n  "itemListElement": []\n}\n:::';
     const plans = `---\nid: cppge\ntitle: Plans\n---\n\nText\n\n${block}\n`;
-    const now = (name) => blobOf(out('rev-parse', `HEAD:${at(name)}`)).text;
+    const now = (name) => new TextDecoder().decode(bytesOf(out('rev-parse', `HEAD:${at(name)}`)));
     await put('Add plans', { plans });
     await put('Copy plans', { a: plans });
     await put('Rename plans', { plans: null, 'our-plans': plans });
@@ -1013,6 +1017,17 @@ try {
     expect(now('team-old') === team, 'the page a person named as the original lost its IDs');
     expect(!writtenIds(now('team')).some((id) => ['tmpge', 'tmblk'].includes(id)), 'the other page did not get IDs of its own');
     expect(!(await b.repairCopies()).unclear.length, 'a question is asked again after it was answered');
+    const long = `---\nid: lgpge\ntitle: Long\n---\n\n${'Long text. '.repeat(TEXT_LIMIT / 10)}\n\nEnd\n`;
+    await put('Add a long page', { long });
+    await put('Copy the long page', { 'long-copy': long });
+    await b.repairCopies();
+    expect(now('long-copy') === long.replace('lgpge', writtenIds(now('long-copy'))[0]), 'a repair cut off a long page');
+    const stale = { path: at('long'), oid: out('rev-parse', `HEAD:${at('long')}`) };
+    await put('Edit the end', { long: long.replace('End', 'New end') });
+    await b.commit('Edit it late', [{ ...stale, content: long }]).then(
+      () => problems.push('a late save overwrote the end of a long page'),
+      (e) => expect(e instanceof b.ConflictError, `a late save of a long page gave ${e.message}`),
+    );
     await settle();
   }
 } finally {
