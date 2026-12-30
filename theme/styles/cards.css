@@ -69,10 +69,6 @@
   .mo-block-carousel__card-icon[data-icon-color] {
     color: var(--mo-comp-icon-color);
   }
-  .mo-block-carousel__card :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) {
-    margin-top: auto;
-    padding-top: var(--mo-comp-card-action-gap, var(--mo-ref-space-200));
-  }
   .mo-block-carousel__card-more {
     display: inline-flex;
     align-items: center;
