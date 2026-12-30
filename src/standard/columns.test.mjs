@@ -27,24 +27,22 @@ test('the theme draws the setting as data-columns="one" on the posts, and the CS
   assert.match(css, /:not\(\[data-columns='one'\]\)/);
 });
 
-test('a component states its default width once, and the block that shows it borrows it and lets columnSpan win', () => {
+test('a component states its default width once, as a token, and its block places a plain li by it', () => {
   const theme = '../../theme';
-  const components = [
-    ['cards', 'Card', 'cardColumnSpan', '4', 'InlineCards'],
-    ['list', 'List', 'listItemColumnSpan', "'full'", 'InlineList'],
-    ['expand', 'List', 'expandableListItemColumnSpan', "'full'", 'InlineList'],
-  ];
-  for (const [block, component, name, width, inline] of components) {
-    assert.ok(read(`${theme}/ui/${component}.tsx`).includes(`export const ${name} = ${width};`), `${component} states ${name}`);
-    assert.ok(read(`./${block}/index.tsx`).includes(`columnSpanField(${name})`), `${block}: the setting starts at the default`);
-    assert.ok(read(`${theme}/blocks/${block}/View.tsx`).includes(`columnSpan ?? ${name}`), `${block}: the site borrows the default`);
-    assert.ok(read(`../${inline}.tsx`).includes(name), `${inline}: the editor borrows the default`);
+  for (const [block, file, token, width, css, name] of [
+    ['cards', 'card', '--mo-comp-card-column-span', 4, 'cards', 'mo-block-cards'],
+    ['list', 'list', '--mo-comp-list-item-column-span', 12, 'lists', 'mo-block-list'],
+    ['expand', 'list', '--mo-comp-list-expand-item-column-span', 12, 'lists', 'mo-block-accordion'],
+  ]) {
+    assert.match(read(`${theme}/styles/tokens/material/comp/${file}.css`), new RegExp(`^:root \\{[^}]*${token}: ${width};`, 'm'), token);
+    assert.ok(
+      read(`${theme}/styles/${css}.css`).includes(
+        `.${name} > li {\n    grid-column: span min(var(${token}), var(--mo-comp-grid-columns, 4));`,
+      ),
+      `${name}: an app's own markup (card/code.md, list/code.md) has the default width too`,
+    );
+    assert.ok(read(`./${block}/index.tsx`).includes(`columnSpanField('${token}'`), `${block}: the setting shows the token's value`);
   }
-  assert.match(
-    read(`${theme}/styles/cards.css`),
-    /\.mo-block-cards > li \{\s*grid-column: span min\(4, var\(--mo-comp-grid-columns, 4\)\);/,
-    "an app's own markup, a ul.mo-block-cards with a plain li (card/code.md), has the card's default width too",
-  );
 });
 
 test('the setting Items per row (columnSpan) is on Cards, List and Expandable list, and the grid is the columns the pane covers', () => {
@@ -78,7 +76,7 @@ test('the setting Items per row (columnSpan) is on Cards, List and Expandable li
   assert.match(grid, /\.mo-page__side,\s*\.mo-footer__about,\s*\.mo-footer__column \{\s*--mo-comp-grid-columns: 4;/);
   assert.match(
     read(`${theme}/styles/lists.css`),
-    /\.mo-text-section:not\(\.mo-is-full, \.mo-section__panel\) :is\(\.mo-block-list--columns, \.mo-block-accordion--columns\) \{\s*--mo-comp-grid-columns: 4;/,
+    /\.mo-text-section:not\(\.mo-is-full, \.mo-section__panel\) :is\(\.mo-block-list, \.mo-block-accordion\) \{\s*--mo-comp-grid-columns: 4;/,
     'a list in a section with a colour or an image counts the columns the section covers (grids.md:27)',
   );
 });

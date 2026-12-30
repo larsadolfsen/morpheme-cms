@@ -205,6 +205,7 @@ export const forms = {
   noIconYet: 'No icon yet',
   changeIcon: 'Change icon',
   fixedPages: 'Default pages',
+  themeDefault: 'Default',
   pages: 'Pages',
   choose: 'Select…',
   noChoice: 'None',

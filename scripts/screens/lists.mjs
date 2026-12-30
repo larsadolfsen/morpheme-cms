@@ -225,6 +225,39 @@ async function checkListColumns(width) {
   await frame.waitForSelector('ul.mo-block-list', { timeout: 30_000 });
   verify('in the Preview', await frame.evaluate(measure));
   await page.close();
+  const themed = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  themed.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  const cards = [undefined, 4].map((columnSpan) => block('cards', { columnSpan, items: rows }));
+  await openEditor(themed, site, { [BUILT_PAGE]: [src, ...cards].join('\n\n') });
+  await themed.goto(`${site}/editor/#${BUILT_PAGE}`);
+  await themed.waitForSelector('ul.mo-block-cards', { timeout: 30_000 });
+  await clickPreview(themed);
+  await themed.waitForFunction(() => document.querySelector('[data-preview-page] iframe'), null, { timeout: 30_000 });
+  const themedFrame = themed.frames().find((f) => f !== themed.mainFrame());
+  await themedFrame.waitForSelector('ul.mo-block-cards', { timeout: 30_000 });
+  for (const [where, target] of [
+    ['in the editor', themed],
+    ['in the Preview', themedFrame],
+  ]) {
+    const found = await target.evaluate(() => {
+      for (const component of ['card', 'list-item', 'list-expand-item'])
+        document.documentElement.style.setProperty(`--mo-comp-${component}-column-span`, '2');
+      return [...document.querySelectorAll('ul:is(.mo-block-list, .mo-block-accordion, .mo-block-cards)')]
+        .filter((ul) => !ul.closest('footer'))
+        .map((ul) => ({ name: ul.className, item: getComputedStyle(ul.children[0]).gridColumn, own: ul.children[0].style.gridColumn }));
+    });
+    const following = found.filter((b) => !b.own).length;
+    if (following !== lists.length + 1)
+      problems.push(`${label} ${where}: ${following} blocks follow the default width, not the ${lists.length + 1} without columnSpan`);
+    for (const b of found) {
+      const span = b.own ? b.own.match(/min\((\d+)/)?.[1] : '2';
+      if (!b.item.startsWith(`span ${span}`))
+        problems.push(
+          `${label} ${where}: ${b.name} is "${b.item}" wide with a theme's default of 2 and ${b.own ? 'its own' : 'no'} columnSpan, not span ${span}`,
+        );
+    }
+  }
+  await themed.close();
   const home = 'src/content/pages/home.md';
   if (!existsSync(join(ROOT, home))) return;
   const front = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -1580,7 +1613,7 @@ async function checkListColumnsLook(width) {
   }
   await animationsSettled(page);
   const columns = await page.evaluate(() => {
-    const list = document.querySelector('.mo-is-segmented.mo-block-list--columns:has(> li:nth-child(3))');
+    const list = document.querySelector('.mo-is-segmented.mo-block-list:has(> li:nth-child(3)[style*="grid-column"])');
     if (!list) return null;
     const css = getComputedStyle(list);
     const radii = (li) => {
@@ -1593,13 +1626,11 @@ async function checkListColumnsLook(width) {
       return [a, b, c, d];
     };
     const wide = document.querySelector('.mo-block-list:not(.mo-block-more *, .mo-footer *)').parentElement.clientWidth;
-    const uneven = [...document.querySelectorAll('.mo-is-segmented:is(.mo-block-list--columns, .mo-block-accordion--columns)')].some(
-      (ul) => {
-        const boxes = [...ul.children].map((li) => li.getBoundingClientRect());
-        return boxes.some((a) => boxes.some((b) => a.top === b.top && Math.abs(a.bottom - b.bottom) > 0.5));
-      },
-    );
-    const short = [...document.querySelectorAll('.mo-is-segmented.mo-block-list--columns > li')].some(
+    const uneven = [...document.querySelectorAll('.mo-is-segmented:is(.mo-block-list, .mo-block-accordion)')].some((ul) => {
+      const boxes = [...ul.children].map((li) => li.getBoundingClientRect());
+      return boxes.some((a) => boxes.some((b) => a.top === b.top && Math.abs(a.bottom - b.bottom) > 0.5));
+    });
+    const short = [...document.querySelectorAll('.mo-is-segmented.mo-block-list > li')].some(
       (li) => Math.abs(li.getBoundingClientRect().bottom - li.firstElementChild.getBoundingClientRect().bottom) > 0.5,
     );
     return {

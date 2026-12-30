@@ -1,7 +1,6 @@
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
-import { expandableListItemColumnSpan } from '@theme/ui/List';
-import { columnSpanField } from '../columnSpan';
+import { columnSpanField, fullWidth } from '../columnSpan';
 import { fromLine, nameWith, rowsFromFields, typed } from '../rows/fields';
 import { designField, leadingField, listInline, listRowFields, moreFields } from '../rows/listParts';
 import { materialIcon } from '../../icon';
@@ -48,7 +47,7 @@ export default defineBlock({
     },
     designField,
     leadingField,
-    columnSpanField(expandableListItemColumnSpan),
+    columnSpanField('--mo-comp-list-expand-item-column-span', fullWidth),
     ...moreFields,
   ],
   example: {

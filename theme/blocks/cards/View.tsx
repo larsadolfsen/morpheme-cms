@@ -5,7 +5,7 @@ import Lightbox from '@theme/ui/Lightbox';
 import { siteT } from '@morphemecms/cms/src/i18n';
 import type { CardsView, LinkCard } from '@morphemecms/cms/src/standard/cards/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
-import Card, { type CardKind, CardMedia as MediaBox, cardColumnSpan, cardKinds } from '@theme/ui/Card';
+import Card, { type CardKind, CardMedia as MediaBox, cardKinds } from '@theme/ui/Card';
 import ImageFrame from '@theme/ui/ImageFrame';
 import { cutStyle, sizes } from '@theme/blocks/CardMedia';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
@@ -155,7 +155,7 @@ function LinkCards({
       <Card {...parts} actions={card.buttons.length > 0 ? <Buttons buttons={card.buttons} /> : undefined} divider={card.divider} />
     );
   };
-  const span = columnSpanStyle(columnSpan ?? cardColumnSpan);
+  const span = columnSpanStyle(columnSpan);
   return (
     <ul
       className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}

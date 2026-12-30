@@ -83,6 +83,7 @@ export type Field = {
   summary?: string | string[];
   singular?: string;
   default?: unknown;
+  defaultToken?: string;
   missing?: unknown;
   only?: Only;
   versions?: boolean;

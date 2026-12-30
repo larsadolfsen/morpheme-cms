@@ -3,8 +3,6 @@ import { Link } from '@morphemecms/cms/src/standard/view';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Divider from './Divider';
 
-export const cardColumnSpan = 4;
-
 export const cardKinds = ['elevated', 'filled', 'outlined'] as const;
 export type CardKind = (typeof cardKinds)[number];
 

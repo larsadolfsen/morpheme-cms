@@ -65,8 +65,8 @@ for (const width of [375, 768, 1280, 1580]) {
             const grid = block.matches('.mo-block-posts__rows') ? block.querySelector('.mo-post-list') : block;
             const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
             const one = block.matches("[data-columns='one']");
-            const inColumns = block.matches('.mo-block-list--columns, .mo-block-accordion--columns');
-            const wanted = inColumns
+            const onGrid = block.matches('.mo-block-list, .mo-block-accordion');
+            const wanted = onGrid
               ? Number(getComputedStyle(block).getPropertyValue('--mo-comp-grid-columns'))
               : block.matches('.mo-block-posts__rows') && !one && w >= 984
                 ? 2
@@ -101,8 +101,8 @@ for (const width of [375, 768, 1280, 1580]) {
     for (const f of found) problems.push(`${path} at ${width}px: ${f}`);
     if (path === '/blocks/lists/') {
       const both = await page.evaluate(() => [
-        !!document.querySelector('.mo-block-list--columns'),
-        !!document.querySelector('.mo-block-list:not(.mo-block-list--columns)'),
+        !!document.querySelector(".mo-block-list > li[style*='grid-column']"),
+        !!document.querySelector('.mo-block-list > li:not([style])'),
       ]);
       if (!both[0] || !both[1]) problems.push(`/blocks/lists/ at ${width}px: it needs a List with columnSpan and one without`);
     }

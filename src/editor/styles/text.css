@@ -8,8 +8,8 @@
     --mo-comp-grid-columns: 8;
   }
 }
-.mo-editor-text-short .ProseMirror :is(.mo-block-list--columns, .mo-block-accordion--columns),
-.mo-editor-text .ProseMirror > [data-section-box]:not([data-section-width]) :is(.mo-block-list--columns, .mo-block-accordion--columns) {
+.mo-editor-text-short .ProseMirror :is(.mo-block-list, .mo-block-accordion),
+.mo-editor-text .ProseMirror > [data-section-box]:not([data-section-width]) :is(.mo-block-list, .mo-block-accordion) {
   --mo-comp-grid-columns: 4;
 }
 

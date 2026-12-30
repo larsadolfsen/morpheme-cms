@@ -65,7 +65,6 @@ import { shownAt } from './images';
 import { cropStyle, joinPicture, splitPicture } from '../lib/crop.mjs';
 import { describe, htmlBlock, type BlockProps } from './blocks';
 import { RowsFromList } from './InlineList';
-import { expandableListItemColumnSpan, listItemColumnSpan } from '@theme/ui/List';
 import { columnSpanOf } from './standard/columnSpan';
 import { typedInPlace } from './typedInPlace.mjs';
 import type { Change, Focus, Item as Row } from './InlineItems';
@@ -1731,10 +1730,7 @@ function blockCard(
               }))}
               onPart={rowParts(node.attrs.props) ? (part) => pickPart(part) : undefined}
               rows={dynamic.rows}
-              columnSpan={
-                columnSpanOf(node.attrs.props).columnSpan ??
-                (node.attrs.type === 'expand' ? expandableListItemColumnSpan : listItemColumnSpan)
-              }
+              columnSpan={columnSpanOf(node.attrs.props).columnSpan}
               line={fromLine(node.attrs.props, ask.data)[0] ?? ''}
               empty={dynamic.rows.length === 0}
               editList={listPageOf(node.attrs.props) ? () => (location.hash = listPageOf(node.attrs.props)!) : undefined}

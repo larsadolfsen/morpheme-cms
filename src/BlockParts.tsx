@@ -9,6 +9,7 @@ import { apps, preview, siteBlocks, standardTypes } from './editor/data/blocks/r
 import { exampleImage, exampleData, kindExample } from './editor/screens/developer/examples';
 import type { Field, FolderCollection, PreviewVariant } from './schema';
 import { kindDraw } from './apps';
+import { defaultOf } from './editor/blocks/fields/defaultOf';
 import { collections } from './editor/data/settings/site';
 import { t } from './i18n';
 
@@ -33,7 +34,7 @@ function versionsOf(block: SiteBlock): PreviewVariant[] {
     ...first.options.map((o) => ({ label: o.label, props: { [first.name]: o.value }, hint: o.hint })),
     ...rest.flatMap((c) =>
       (c.options ?? [])
-        .filter((o) => o.value !== String(c.default ?? ''))
+        .filter((o) => o.value !== defaultOf(c))
         .map((o) => ({ label: o.label, props: { [c.name]: o.value }, hint: o.hint })),
     ),
     ...block.fields
@@ -42,7 +43,7 @@ function versionsOf(block: SiteBlock): PreviewVariant[] {
         const gate = block.fields.find((g) => g.name === c.only!.field);
         const on = gate?.options?.find((o) => o.value === c.only!.is[0]);
         return (c.options ?? [])
-          .filter((o) => o.value !== String(c.default ?? ''))
+          .filter((o) => o.value !== defaultOf(c))
           .map((o) => ({
             label: on ? `${on.label} · ${o.label}` : o.label,
             props: { [c.only!.field]: c.only!.is[0], ...(o.only ? { [o.only.field]: o.only.is[0] } : {}), [c.name]: o.value },

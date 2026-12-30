@@ -28,32 +28,38 @@
     border-top-color: transparent;
     box-shadow: 0 var(--mo-comp-divider-thickness, 1px) 0 var(--mo-sys-color-surface-container);
   }
-  .mo-block-list--columns,
-  .mo-block-accordion--columns {
+  .mo-block-list,
+  .mo-block-accordion {
     display: grid;
     grid-template-columns: repeat(var(--mo-comp-grid-columns, 4), minmax(0, 1fr));
   }
-  .mo-text-section:not(.mo-is-full, .mo-section__panel) :is(.mo-block-list--columns, .mo-block-accordion--columns) {
+  .mo-block-list > li {
+    grid-column: span min(var(--mo-comp-list-item-column-span), var(--mo-comp-grid-columns, 4));
+  }
+  .mo-block-accordion > li {
+    grid-column: span min(var(--mo-comp-list-expand-item-column-span), var(--mo-comp-grid-columns, 4));
+  }
+  .mo-text-section:not(.mo-is-full, .mo-section__panel) :is(.mo-block-list, .mo-block-accordion) {
     --mo-comp-grid-columns: 4;
   }
-  :is(.mo-block-list--columns, .mo-block-accordion--columns):not(.mo-is-segmented) {
+  :is(.mo-block-list, .mo-block-accordion):not(.mo-is-segmented) {
     align-items: start;
     column-gap: var(--mo-sys-grid-gutter);
   }
-  .mo-block-list--columns:where(.mo-is-segmented) {
+  .mo-block-list:where(.mo-is-segmented) {
     border-radius: var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small));
     overflow: clip;
   }
-  .mo-block-list--columns:where(.mo-is-segmented) > li:first-child {
+  .mo-block-list:where(.mo-is-segmented) > li:first-child {
     border-start-end-radius: var(--mo-comp-list-item-shape);
   }
-  .mo-block-list--columns:where(.mo-is-segmented) > li:last-child {
+  .mo-block-list:where(.mo-is-segmented) > li:last-child {
     border-end-start-radius: var(--mo-comp-list-item-shape);
   }
-  .mo-block-accordion--columns:where(.mo-is-segmented) > li:first-child {
+  .mo-block-accordion:where(.mo-is-segmented) > li:first-child {
     border-start-end-radius: var(--mo-comp-list-expand-item-radius, 0);
   }
-  .mo-block-accordion--columns:where(.mo-is-segmented) > li:last-child {
+  .mo-block-accordion:where(.mo-is-segmented) > li:last-child {
     border-end-start-radius: var(--mo-comp-list-expand-item-radius, 0);
   }
   /* An open item has M3's selected corners, 16 dp all around, at every width (Lists › Specs, Shape morphing). */

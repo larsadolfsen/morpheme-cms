@@ -12,7 +12,7 @@ import { buttonsOf as resolveButtons } from './standard/buttons/view';
 import shared from './standard/cards/shared';
 import { columnSpanOf } from './standard/columnSpan';
 import { ratioProp, shownCards, type LinkCard, type LinkCardProps } from './standard/cards/view';
-import { cardColumnSpan, cardKinds, type CardKind } from '@theme/ui/Card';
+import { cardKinds, type CardKind } from '@theme/ui/Card';
 import Buttons from '@theme/blocks/Buttons';
 import Divider from '@theme/ui/Divider';
 import { CardMedia } from '@theme/blocks/CardMedia';
@@ -56,7 +56,7 @@ export default function InlineCards({
   const cards = shownCards(items as LinkCardProps[], data, props.media, ratioProp(props));
   const type: CardKind = cardKinds.find((k) => k === props.design) ?? 'outlined';
   const colored = type === 'filled' && props.color ? `mo-block-cards__${props.color} mo-is-colored` : undefined;
-  const span = columnSpanStyle(columnSpanOf(props).columnSpan ?? cardColumnSpan);
+  const span = columnSpanStyle(columnSpanOf(props).columnSpan);
   const media = cards[0]?.media ?? 'icon';
   const kinds = [
     { kind: 'icon', label: t.blocks.cards.mediaIcon, Icon: materialIcon('shapes') },

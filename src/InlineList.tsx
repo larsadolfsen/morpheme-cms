@@ -1,6 +1,5 @@
 import type { MouseEvent } from 'react';
 import { buttonClass } from '@theme/ui/Button';
-import { expandableListItemColumnSpan, listItemColumnSpan } from '@theme/ui/List';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
 import { iconColorOf } from './iconColor';
 import { shownAt } from './images';
@@ -64,8 +63,7 @@ export default function InlineList({
 }) {
   const look = kind ?? (props?.design === 'segmented' ? 'segmented' : 'standard');
   const segmented = look === 'segmented';
-  const span = columnSpanOf(props ?? {}).columnSpan ?? (fold ? expandableListItemColumnSpan : listItemColumnSpan);
-  const li = { style: columnSpanStyle(span) };
+  const li = { style: columnSpanStyle(columnSpanOf(props ?? {}).columnSpan) };
   const [withIcon, withText, withHref] = [show.icon !== false, show.text !== false, show.href !== false && !fold];
   const buttonHref = listRowFields({ buttons: true })
     .find((f) => f.name === 'buttons')
@@ -145,21 +143,12 @@ export default function InlineList({
         fold ? (
           <SiteList
             expand
-            className={[
-              'mo-block-accordion mo-editor-inline-segmented',
-              span !== 'full' && 'mo-block-accordion--columns',
-              segmented && 'mo-is-segmented',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            className={['mo-block-accordion mo-editor-inline-segmented', segmented && 'mo-is-segmented'].filter(Boolean).join(' ')}
           >
             {rows}
           </SiteList>
         ) : (
-          <SiteList
-            kind={look}
-            className={['mo-block-list mo-editor-inline-list', span !== 'full' && 'mo-block-list--columns'].filter(Boolean).join(' ')}
-          >
+          <SiteList kind={look} className="mo-block-list mo-editor-inline-list">
             {rows}
           </SiteList>
         )
@@ -298,7 +287,7 @@ export function RowsFromList({
   columnSpan,
 }: {
   rows: Row[];
-  columnSpan: number | 'full';
+  columnSpan?: number;
   line: string;
   empty: boolean;
   editList?: () => void;
@@ -345,10 +334,7 @@ export function RowsFromList({
           ))}
         </div>
       )}
-      <SiteList
-        className={['mo-block-list mo-editor-inline-list', columnSpan !== 'full' && 'mo-block-list--columns'].filter(Boolean).join(' ')}
-        onClick={tapped}
-      >
+      <SiteList className="mo-block-list mo-editor-inline-list" onClick={tapped}>
         {rows.map((r, i) => (
           <SiteListItem
             key={i}

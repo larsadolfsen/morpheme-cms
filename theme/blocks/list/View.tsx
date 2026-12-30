@@ -3,7 +3,7 @@ import MoreRows from '@theme/blocks/MoreRows';
 import { cutAt, type ListView, type ListRow } from '@morphemecms/cms/src/standard/list/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
-import List, { ListItem, listItemColumnSpan } from '@theme/ui/List';
+import List, { ListItem } from '@theme/ui/List';
 import { leadingProps } from '@morphemecms/cms/src/standard/list/leading';
 import { iconColorOf } from '@morphemecms/cms/src/iconColor';
 
@@ -18,7 +18,7 @@ export default function ListBlock({ view, headingId }: { view: ListView; heading
           segmented={view.design === 'segmented'}
           className={inText}
           cut={cut}
-          columnSpan={view.columnSpan ?? listItemColumnSpan}
+          columnSpan={view.columnSpan}
           headingId={headingId}
         />
       </MoreRows>
@@ -38,14 +38,14 @@ function Rows({
   segmented?: boolean;
   className?: string;
   cut?: number;
-  columnSpan: number | 'full';
+  columnSpan?: number;
   headingId?: string;
 }) {
   const withText = items.some((r) => r.text);
   return (
     <List
       kind={segmented ? 'segmented' : 'standard'}
-      className={['mo-block-list', columnSpan !== 'full' && 'mo-block-list--columns', className].filter(Boolean).join(' ')}
+      className={['mo-block-list', className].filter(Boolean).join(' ')}
       aria-labelledby={headingId}
     >
       {items.map((r, i) => (

@@ -58,6 +58,7 @@ function choiceGroupsIn(root) {
       });
       return {
         form,
+        chosen: g.querySelector(':scope > .mo-choice-group__list input:checked')?.value,
         circleOff,
         centreOff,
         sampleOff,
@@ -113,6 +114,10 @@ async function checkChoiceGroupFields(width, locale) {
   await openEditor(page, site, { [path]: CHOICE_PAGE });
   await page.goto(`${site}/editor/#${path}`);
   await page.waitForSelector('.ProseMirror .mo-site-block-card', { timeout: 30_000 });
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--mo-comp-card-column-span', '3');
+    document.documentElement.style.setProperty('--mo-comp-list-expand-item-column-span', '4');
+  });
   const sheet = () =>
     page
       .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
@@ -209,6 +214,10 @@ async function checkChoiceGroupFields(width, locale) {
         `${label} ${name}: ${groups.length} choice groups in its settings, not ${expected} (${groups.map((g) => g.name).join(', ')})`,
       );
     checkChoiceGroups(`${label} ${name}`, groups);
+    const perRow = groups.find((g) => g.name === 'Items per row');
+    const themed = [undefined, '3', '4'][i];
+    if (perRow?.chosen !== themed)
+      problems.push(`${label} ${name}: Items per row shows ${perRow?.chosen}, not the theme's default ${themed}`);
     if (process.env.SHOTS_FULL) await here.screenshot({ path: `${process.env.SHOTS_FULL}-fields-${width}-${locale}-${i}.png` });
     await close();
   }

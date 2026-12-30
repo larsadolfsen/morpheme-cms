@@ -7,7 +7,7 @@ import { leadingProps } from '@morphemecms/cms/src/standard/list/leading';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Button from '@theme/ui/Button';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
-import List, { ListItem, expandableListItemColumnSpan } from '@theme/ui/List';
+import List, { ListItem } from '@theme/ui/List';
 import Chip from '@theme/ui/Chip';
 
 export default function Expand({ view, headingId }: { view: ExpandView; headingId?: string }) {
@@ -22,7 +22,7 @@ export default function Expand({ view, headingId }: { view: ExpandView; headingI
             group={view.group}
             several={view.several}
             cut={cut}
-            columnSpan={view.columnSpan ?? expandableListItemColumnSpan}
+            columnSpan={view.columnSpan}
             segmented={view.design === 'segmented'}
             headingId={headingId}
           />
@@ -45,19 +45,13 @@ function Accordion({
   group?: string;
   several?: boolean;
   cut?: number;
-  columnSpan: number | 'full';
+  columnSpan?: number;
   segmented?: boolean;
   headingId?: string;
 }) {
   const own = useId();
   return (
-    <List
-      expand
-      className={['mo-block-accordion', columnSpan !== 'full' && 'mo-block-accordion--columns', segmented && 'mo-is-segmented']
-        .filter(Boolean)
-        .join(' ')}
-      aria-labelledby={headingId}
-    >
+    <List expand className={segmented ? 'mo-block-accordion mo-is-segmented' : 'mo-block-accordion'} aria-labelledby={headingId}>
       {rows.map((row, i) => (
         <ListItem
           key={i}

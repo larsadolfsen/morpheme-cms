@@ -11,9 +11,6 @@ export type ListKind = 'standard' | 'segmented';
 export type ListDividers = 'full-width' | 'inset' | 'middle-inset' | 'none';
 export type ListItemLines = 1 | 2 | 3;
 
-export const listItemColumnSpan = 'full';
-export const expandableListItemColumnSpan = 'full';
-
 export const listClass = 'mo-list';
 
 export const standardListClass = 'mo-list mo-is-not-prose';
