@@ -64,7 +64,7 @@ import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
 import { cropStyle, joinPicture, splitPicture } from '../lib/crop.mjs';
 import { describe, htmlBlock, type BlockProps } from './blocks';
-import { RowsFromList } from './InlineList';
+import { FromLine, RowsFromList } from './InlineList';
 import { typedInPlace } from './typedInPlace.mjs';
 import type { Change, Focus, Item as Row } from './InlineItems';
 import { leaveOut } from './pageEmptyRows';
@@ -1723,7 +1723,7 @@ function blockCard(
         flushSync(() =>
           root.render(
             <>
-              <p className="mo-editor-inline-list-from">{describe(block, node.attrs.props, ask.data).join('. ') || t.blocks.rows.empty}</p>
+              <FromLine>{describe(block, node.attrs.props, ask.data).join('. ') || t.blocks.rows.empty}</FromLine>
               {preview(node.attrs.type, node.attrs.props, ask.data)}
             </>,
           ),

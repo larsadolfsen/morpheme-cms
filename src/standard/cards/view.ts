@@ -158,6 +158,7 @@ const postCards = (props: Record<string, any>, data: BlockData): LinkCardProps[]
         image: post.image,
         alt: post.imageAlt,
         href: `/${post.slug}/`,
+        keywords: post.categories,
         datePublished: post.date.toISOString().slice(0, 10),
       }))
     : [];

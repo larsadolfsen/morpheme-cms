@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { buttonClass } from '@theme/ui/Button';
 import { iconColorOf } from './iconColor';
 import { shownAt } from './images';
@@ -275,6 +275,8 @@ export default function InlineList({
   );
 }
 
+export const FromLine = ({ children }: { children: ReactNode }) => <p className="mo-editor-inline-list-from">{children}</p>;
+
 export function RowsFromList({
   rows,
   line,
@@ -310,14 +312,14 @@ export function RowsFromList({
   };
   return (
     <div className="mo-editor-inline-list-host">
-      <p className="mo-editor-inline-list-from">{empty ? `${line}. ${t.blocks.rows.empty}` : line}</p>
+      <FromLine>{empty ? `${line}. ${t.blocks.rows.empty}` : line}</FromLine>
       {undo && (
-        <p className="mo-editor-inline-list-from">
+        <FromLine>
           {undo.note}{' '}
           <SiteButton kind="text" className="mo-editor-inline-list-edit" onClick={undo.run}>
             {undo.label}
           </SiteButton>
-        </p>
+        </FromLine>
       )}
       {editList && (
         <SiteButton kind="text" className="mo-editor-inline-list-edit" onClick={editList}>
