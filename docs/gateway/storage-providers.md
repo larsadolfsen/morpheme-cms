@@ -112,9 +112,9 @@ All prices include VAT.
 - **Page:** `id` in the front matter is the page's `@id`, so the page keeps it when its file is renamed. `title` is the page's `name`
 - **Without an ID:** a page file written by hand without an `id` gets one on its first save
 - **Unpublished changes:** they wait in a second page file under `src/drafts/`, which has the same `id`, because it's the same page
-- **Copy of a page file:** the original keeps its ID, and the copy gets a new one. Delete the `id` line in the copy, and it and its blocks get their own IDs on its first save. A copy that's only in `src/drafts/`, under a new name, needs no change
+- **Copy of a page file:** the original keeps its ID, and the copy gets a new one. Delete the `id` line in the copy, and it and its blocks get their own IDs on its first save. A copy that's only in `src/drafts/`, under a new name, needs no change, because the page in `src/content/` counts as the original
 - **Two files with the same `id`:** the [content check](../develop/cli.md#check) stops the new version from going live, names both files, and says what to change. The live site stays as it was. An app can't find a page by the shared ID or save either page
-- **Copy of a block in a file:** give the copy an ID of its own in its `:::block{#b4m9}` line. The content check stops a new version where two blocks have the same ID, and suggests a new one
+- **Copy of a block in a file:** give the copy an ID of its own in its `:::block{#b4m9}` line, and delete the `@id` of each entry in it. The content check stops a new version where two blocks have the same ID, and suggests a new one
 - **Block:** a block sits where it shows, from `:::block{#b4m9}` to `:::`, with its fields as JSON between them. `b4m9` is the block's `@id`, so the JSON doesn't repeat it
 - **Entries:** each entry in a block has its own `@id`, as in every [document](../data/documents-and-ids.md#ids)
 - **As a document:** the page's `text` has the line [`::block{#b4m9}`](../data/page-text-and-blocks.md#page-text) in the same place, and the block is a document of its own
