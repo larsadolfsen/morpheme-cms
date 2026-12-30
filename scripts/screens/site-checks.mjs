@@ -393,8 +393,8 @@ async function checkCardLinks() {
     await opens('the text button', more);
   }
   await page.goto(new URL('/blocks/blog-posts/', site).href);
-  const featured = page.locator('main a.mo-outlined-card').first();
-  if (!(await featured.count())) problems.push('Card links: the newest post is not a card');
+  const featured = page.locator('main a.mo-blog-featured').first();
+  if (!(await featured.count())) problems.push('Card links: the newest post is not a link');
   else await opens('the newest post', featured);
   await page.close();
 }
@@ -402,7 +402,7 @@ async function checkCardLinks() {
 async function checkCardImages() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`Card images: ${e.message}`));
-  for (const path of ['/blocks/cards/', '/blocks/blog-posts/', '/build-a-page-from-blocks/']) {
+  for (const path of ['/blocks/cards/', '/build-a-page-from-blocks/']) {
     await page.goto(new URL(path, site).href);
     const fits = await page
       .locator('main :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) .mo-image-frame img')

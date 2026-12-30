@@ -7,7 +7,7 @@ The markup, classes, and tokens of the blog posts block, and how to use and exte
 | Name | Value |
 | :--- | :--- |
 | Block row | A `Blog` |
-| Markup, classes, and tokens | The theme's components'. The newest post of the `featured` layout is a [horizontal card](../../../components/card/code.md#horizontal-card) |
+| Markup, classes, and tokens | The theme's components' |
 | Blocks folder | `blocks/<type>/` of an app. See [What an app adds](../../../apps/overview.md#what-an-app-adds) |
 
 ## Use it in an app

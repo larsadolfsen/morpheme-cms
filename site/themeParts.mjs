@@ -9,7 +9,7 @@ export const THEME_PARTS = [
   {
     id: 'Card',
     group: 'ui',
-    prefixes: ['mo-card', 'mo-elevated-card', 'mo-filled-card', 'mo-outlined-card', 'mo-staggered-grid', 'mo-staggered-grid__span'],
+    prefixes: ['mo-elevated-card', 'mo-filled-card', 'mo-outlined-card', 'mo-staggered-grid', 'mo-staggered-grid__span'],
   },
   { id: 'List', group: 'ui', prefixes: ['mo-list'] },
   { id: 'Dialog', group: 'ui', prefixes: ['mo-dialog'] },

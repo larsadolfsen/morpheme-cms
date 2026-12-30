@@ -55,22 +55,6 @@ A card in a block with `moreText` set to "Read more":
 
 Each variant page has the full markup and the tokens a theme fills.
 
-### Horizontal card
-
-A card with the class `mo-card--horizontal` shows its media beside its text from the expanded breakpoint up, and above it in a narrower window. Without media, it looks like any other card. Use it for one card that fills the row, like the newest post of a blog:
-
-```html
-<a class="mo-card mo-card--outlined mo-card--horizontal" href="/blog/first-post/">
-  <div class="mo-card__media">
-    <img src="/images/first-post.webp" alt="" width="1600" height="1000">
-  </div>
-  <div class="mo-card__body">
-    <h2 class="mo-card__headline">First post</h2>
-    <div class="mo-card__supporting">Why we started the blog.</div>
-  </div>
-</a>
-```
-
 ### Detail view markup
 
 A card with a `text` is a link to the entry's `url`, so it works without JavaScript. With JavaScript, choosing it loads the main content of that page and shows it in the block's one `dialog`. The dialog sits after the list and is empty until a card fills it, so the page holds no copy of any long text:

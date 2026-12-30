@@ -245,12 +245,6 @@
     + :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions) {
     margin-top: 0;
   }
-  @media (width >= 52.5rem) {
-    .mo-card--horizontal.mo-has-media {
-      display: grid;
-      grid-template-columns: 7fr 5fr;
-    }
-  }
   /* Selected (Material 3's Selection page: "a check mark icon, a checkbox component, a change in surface color, or a
      combination"): the selected surface and a check mark. The only ring is the focus ring. */
   :where(:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)).mo-is-selected {
