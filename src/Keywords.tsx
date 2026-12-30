@@ -159,7 +159,7 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
   const sorts: Sort[] = counted ? ['az', 'za', 'most', 'fewest'] : ['az', 'za'];
 
   return (
-    <section className="mo-editor-stack-300">
+    <>
       <h2 className="mo-typescale-title-large mo-editor-form-heading">{t.keywords.title}</h2>
       <SearchRow
         value={query}
@@ -205,6 +205,6 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
           <EmptyNote item>{all.length ? t.keywords.noMatch : t.keywords.none}</EmptyNote>
         </ul>
       )}
-    </section>
+    </>
   );
 }

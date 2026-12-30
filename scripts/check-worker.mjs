@@ -238,7 +238,7 @@ const [
   { handleR2 },
   { handlePlan, paidFrom },
   { publishScheduled },
-  { handleAutosave, sweepAutosaves },
+  { flushText, handleAutosave, sweepAutosaves },
   { handleContent, appStorage },
   { pageRepository },
 ] = await workerModules(
@@ -1028,6 +1028,19 @@ try {
     expect(now('team-old') === team, 'the page a person named as the original lost its IDs');
     expect(!writtenIds(now('team')).some((id) => ['tmpge', 'tmblk'].includes(id)), 'the other page did not get IDs of its own');
     expect(!(await b.repairCopies()).unclear.length, 'a question is asked again after it was answered');
+    await put('Copy plans to a folder', { '2024/05/plans': plans });
+    const text = now('our-plans').replace('Our text', 'Draft text');
+    const flushing = requests.length;
+    const flushed = await flushText({ GITHUB_PUBLISH_TOKEN: 'token' }, ctx, at('our-plans'), 'waiting', text, 'token');
+    expect(flushed.result === 'committed', `an autosave next to a new copy gave ${flushed.result}`);
+    const objects = requests
+      .slice(flushing)
+      .flatMap((request) => [...request.matchAll(/: object\(oid: \\"([0-9a-f]+)/g)].map(([, oid]) => oid));
+    expect(
+      objects.length && objects.length === new Set(objects).size,
+      'an autosave next to a new copy read a file or folder from GitHub twice',
+    );
+    expect(!writtenIds(now('2024/05/plans')).includes('cppge'), 'an autosave did not give a new copy IDs of its own first');
     const many = (count) =>
       `---\nid: mnpge\ntitle: Many\n---\n\nText\n\n${Array.from({ length: count }, (_, i) => block.replace('cpblk', `mnb${i}`)).join('\n\n')}\n`;
     for (let count = 0; count <= MANY_COPIES; count++) await put('Add a block', { many: many(count) });

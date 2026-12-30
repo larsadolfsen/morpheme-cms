@@ -34,6 +34,7 @@ import {
   setUpContent,
 } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
+import { filesOf } from './files.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
 import { callTool, forgetPending, handleMcpClient } from './mcp-client.js';
@@ -263,12 +264,15 @@ export default {
         ]),
       );
     }
-    const repairCopies = repairOnce(env, ctx);
+    const files = filesOf(env, env.GITHUB_PUBLISH_TOKEN, ctx);
+    const repairCopies = repairOnce(env, ctx, files);
     ctx.waitUntil(
       Promise.all([
         Promise.all([
           publishScheduled(env),
-          sweepAutosaves(env, Date.now(), ctx, repairCopies).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
+          sweepAutosaves(env, Date.now(), ctx, files, repairCopies).catch((e) =>
+            console.error(`Autosaves could not be swept: ${e.message}`),
+          ),
         ]).then(() => env.GITHUB_PUBLISH_TOKEN && repairCopies()),
         dailyCheck(env),
         deleteOldFailures(env).catch((e) => console.error(`Old failures could not be deleted: ${e.message}`)),

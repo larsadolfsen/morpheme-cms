@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blobId, treeId } from '../lib/git.mjs';
+import { blobId, TREE_MODE, treeId } from '../lib/git.mjs';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -85,6 +85,56 @@ test('the pages of a very large site are read in as many requests as one save ca
     files.stopAt(10, new Error('No more'));
     await assert.rejects(files.texts(oids), /No more/);
     assert.equal(asked, 10);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('what a save wrote is read without asking GitHub again, however deep the folder is', async () => {
+  const blobOf = async (text) => ({
+    oid: await blobId(new TextEncoder().encode(text)),
+    mode: FILE_MODE,
+    type: 'blob',
+    object: { isBinary: false },
+  });
+  const folders = ['src', 'content', 'blog', '2024', '05'];
+  const treesWith = async (text) => {
+    const trees = new Map();
+    let entry = { name: 'plans.md', ...(await blobOf(text)) };
+    for (const name of [...folders].reverse()) {
+      const entries = [entry, { name: 'other.md', ...(await blobOf(`In ${name}`)) }].sort((a, b) => (a.name < b.name ? -1 : 1));
+      const oid = await treeId(entries);
+      trees.set(oid, entries);
+      entry = { name, oid, mode: TREE_MODE, type: 'tree' };
+    }
+    const root = await treeId([entry]);
+    return { root, trees: trees.set(root, [entry]) };
+  };
+  const before = await treesWith('Old');
+  const after = await treesWith('New');
+  const realFetch = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async (_url, init) => {
+    asked++;
+    const { query } = JSON.parse(init.body);
+    if (query.includes('createCommitOnBranch'))
+      return Response.json({
+        data: { createCommitOnBranch: { commit: { oid: 'c2', tree: { oid: after.root }, f0: await blobOf('New') } } },
+      });
+    const trees = [...query.matchAll(/(t\d+): object\(oid: "(\w+)"\)/g)];
+    return Response.json({
+      data: { repository: Object.fromEntries(trees.map(([, name, oid]) => [name, { entries: before.trees.get(oid) }])) },
+    });
+  };
+  try {
+    const files = filesOf({}, 'token');
+    const path = [...folders, 'plans.md'].join('/');
+    await files.entriesAt(before.root, [path]);
+    asked = 0;
+    await files.save({ commit: 'c1', tree: before.root }, 'Save', [{ path, contents: Buffer.from('New').toString('base64') }]);
+    const [saved] = await files.entriesAt(after.root, [path]);
+    assert.equal((await files.texts([saved.oid])).get(saved.oid), 'New');
+    assert.equal(asked, 1);
   } finally {
     globalThis.fetch = realFetch;
   }
