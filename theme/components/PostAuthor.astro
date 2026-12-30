@@ -2,8 +2,7 @@
 // The author of a blog post: a round image (when the site has one), the name and the role under it.
 // Props: name, role, portrait. A theme may replace this file to redesign the author.
 import Avatar from '@theme/ui/Avatar';
-import { altFor, responsive } from '@morphemecms/cms/site/images.mjs';
-import { decorativeOf } from '@morphemecms/cms/lib/crop.mjs';
+import { imageFor } from '@morphemecms/cms/site/images.mjs';
 
 interface Props {
   name: string;
@@ -11,17 +10,10 @@ interface Props {
   portrait?: string;
 }
 const { name, role, portrait } = Astro.props;
-const { address, decorative } = decorativeOf(portrait ?? '');
 ---
 
 <div class="mo-row mo-post-author">
-  {portrait && (
-    <Avatar
-      image={{ src: portrait, ...responsive(portrait), alt: altFor(address, { decorative }).alt, sizes: '44px' }}
-      loading="eager"
-      className="mo-post-author__portrait"
-    />
-  )}
+  {portrait && <Avatar image={{ ...imageFor(portrait), sizes: '44px' }} loading="eager" className="mo-post-author__portrait" />}
   <div class="mo-post-author__text">
     <span class="mo-post-author__name">{name}</span>
     {role && <span class="mo-typescale-body-medium mo-post-author__role">{role}</span>}
