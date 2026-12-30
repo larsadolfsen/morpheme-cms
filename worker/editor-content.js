@@ -243,7 +243,8 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * the editor sent, in one commit. Until the 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub
  * session (the demo) or a fallback, `git` lists the paths that no provider took, which the editor commits as before. The colors, the
  * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
- * without. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
+ * without. `schedule` sets when a page of the database is published and unpublished, and `unpublish` takes it off the site now, each with
+ * the page its visitors are sent to. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
  * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes a
  * form with one `file`, and an image's smaller copies as `sizes`, and answers its media record and
  * the files the editor reads it as. `head` says whether the site takes one.
@@ -281,6 +282,7 @@ export async function handleContent(
     } catch (e) {
       return failure(e);
     }
+    if (route === 'schedule' || route === 'unpublish') return json({ error: 'The site needs a database for this.' }, 422);
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
   const pages = pageFiles(gateway, options);
@@ -324,6 +326,7 @@ export async function handleContent(
       return json({ files: [...files, ...held, ...listedFiles] });
     }
     if (route === 'save') return await save(body, pages, router, globals, { cookies, media, env });
+    if (route === 'schedule' || route === 'unpublish') return await pageStatus(route, body, pages);
     if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
     if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? gatewayStorage(router) : gateway, options);
     return json({ error: 'not found' }, 404);
@@ -450,6 +453,13 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
     commit = answer.commit;
   }
   return json({ saved, git: left.map((c) => c.path), commit });
+}
+
+async function pageStatus(route, { path, oid, publishTime, unpublishTime, redirect }, pages) {
+  const optional = [publishTime, unpublishTime, redirect].every((value) => value == null || typeof value === 'string');
+  if (!isPageFilePath(path) || !optional || (redirect && !isPageFilePath(redirect))) return json({ error: 'request' }, 400);
+  if (route === 'schedule') return json({ times: await pages.schedule({ path, publishTime, unpublishTime, redirect }) });
+  return json({ file: await pages.unpublish({ path, oid, redirect }) });
 }
 
 async function documents({ type, action, ...input }, gateway, options) {

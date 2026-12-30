@@ -13,7 +13,7 @@ import {
 import { candidatePaths } from '../lib/entryNames.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
 import { batched } from '../lib/storage/githubProvider.mjs';
-import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, setLine, timeOf, WAITING } from '../lib/versions.mjs';
+import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, WAITING } from '../lib/versions.mjs';
 import { contentGateway } from './editor-content.js';
 import { pageFilesOf } from '../lib/storage/pageFileIds.mjs';
 import { commitFiles, readFiles } from './github.js';
@@ -138,20 +138,21 @@ async function saveToDatabase(pages, path, change) {
   return { result: 'committed', path };
 }
 
-async function flushToDatabase(pages, path, id, typed) {
-  const text = setLine(typed, 'publishAt', null);
+async function flushToDatabase(pages, path, id, text) {
   if (!(await pages.has(path))) return null;
   const [live] = await pages.get([path]);
   if (!live) return { result: 'page', path };
   if (id !== WAITING) return { result: 'moved', path };
   const save = (file, body, oid) => saveToDatabase(pages, path, { path: file, text: body, oid });
-  if (!live.published && isDraftPage(live.text))
-    return live.text === draftPage(text) ? { result: 'same', path } : save(path, draftPage(text), live.oid);
+  if (!live.published && isDraftPage(live.text)) {
+    if (live.text === draftPage(text)) return { result: 'same', path };
+    return live.times.publishTime ? { result: 'moved', path } : save(path, draftPage(text), live.oid);
+  }
   if (live.text === text) return { result: 'same', path };
   if (!live.published) return { result: 'moved', path };
   const [waiting] = await pages.get([draftPath(path)]);
   if (waiting?.text === text) return { result: 'same', path };
-  return waiting && timeOf(waiting.text) ? { result: 'moved', path } : save(draftPath(path), text, waiting?.oid ?? null);
+  return live.times.publishTime ? { result: 'moved', path } : save(draftPath(path), text, waiting?.oid ?? null);
 }
 
 export async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}, pages = contentPages(env)) {
