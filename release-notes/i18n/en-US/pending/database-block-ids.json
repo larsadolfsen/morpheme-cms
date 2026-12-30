@@ -1,0 +1,6 @@
+{
+  "id": "database-block-ids",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a site with a database, blocks keep their IDs when you add, move or remove a block between them, and when you publish a draft"
+}
