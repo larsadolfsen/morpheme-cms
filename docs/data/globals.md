@@ -71,6 +71,7 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **One design setting:** `containerColor`. The color of the text and icons follows from it, so they stay readable. There are no settings for type, spacing, or layout
 - **Blocks inside:** a promotion takes only the blocks its own block lists, or none, and a save refuses any other. There's only one level: those blocks place no blocks of their own. See [Promotion blocks](../develop/blocks.md#promotion-blocks)
 - **Owner:** the blocks inside belong to the promotion. They are saved, published, and archived with it
+- **Start and end:** optional, with a publish time and an unpublish time, like a page. See [Schedule](status-and-history.md#schedule). A promotion kept as a file on GitHub has neither, because what a [data file](../gateway/storage-providers.md) holds can't be scheduled
 - **A special look:** it's a block of its own, like a Black Friday promotion from an app. A [theme](../develop/themes.md) adds no promotions, and changes how all of them look through its design tokens
 - **Not an ad:** schema.org's `WPAdBlock` isn't used, because a promotion can be a booking
 
@@ -159,8 +160,6 @@ The site writes `/manifest.webmanifest`, so a browser offers to install it. It h
 
 ## Open questions
 
-- How does a promotion start and end at a set time? A [schedule](status-and-history.md#schedule) is a page's, and only a page, a post, or an item with a page can be [unpublished](../gateway/storage.md)
-- How does a promotion kept as a file on GitHub start and end? What a [data file](../gateway/storage-providers.md) holds can't be scheduled
 - Which promotion shows when two of them want the same place on a page?
 - What happens when a promotion in the corner and the site's FAB are on the same page?
 - Does the notice stay a global of its own beside promotions?

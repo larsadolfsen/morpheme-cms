@@ -105,6 +105,7 @@ A schedule is a [task](../gateway/incoming.md#tasks) of the page, so the gateway
 - **Changed or cancelled:** the old time never runs. The page goes live and its time is removed in one transaction, so a retry never publishes what you wrote afterwards
 - **Publishing or unpublishing by hand:** removes the time that did the same. Archiving the page removes both
 - **Who can change a scheduled draft:** only a person with the `publish` permission, because what they save goes live without anyone pressing **Publish**. An app can't save it at all. The same goes for each block and media record the page uses
+- **A promotion:** takes both times too. At the unpublish time it leaves every page it shows on, and is a draft again. It has no address, so there's no redirect
 - **A page kept as a file on GitHub:** it holds its own publish time, which the site checks each hour. It has no unpublish time
 
 ## Change sets
