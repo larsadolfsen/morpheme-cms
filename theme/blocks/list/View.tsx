@@ -1,9 +1,9 @@
 import ListButton from '@theme/blocks/ListButton';
-import MoreRows from '@theme/blocks/MoreRows';
 import { cutAt, type ListView, type ListRow } from '@morphemecms/cms/src/standard/list/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
 import List, { ListItem } from '@theme/ui/List';
+import ListMore, { extraItem } from '@theme/ui/ListMore';
 import { leadingProps } from '@morphemecms/cms/src/standard/list/leading';
 import { iconColorOf } from '@morphemecms/cms/src/iconColor';
 
@@ -12,7 +12,7 @@ export default function ListBlock({ view, headingId }: { view: ListView; heading
   const cut = cutAt(view.max, view.items.length);
   return (
     <>
-      <MoreRows cut={cut} label={view.showMore} className={inText} after={<ListButton button={view.button} className={inText} />}>
+      <ListMore cut={cut} label={view.showMore} className={inText} after={<ListButton button={view.button} className={inText} />}>
         <Rows
           items={view.items}
           segmented={view.design === 'segmented'}
@@ -21,7 +21,7 @@ export default function ListBlock({ view, headingId }: { view: ListView; heading
           columnSpan={view.columnSpan}
           headingId={headingId}
         />
-      </MoreRows>
+      </ListMore>
     </>
   );
 }
@@ -51,7 +51,7 @@ function Rows({
       {items.map((r, i) => (
         <ListItem
           key={i}
-          li={{ style: columnSpanStyle(columnSpan) }}
+          li={{ style: columnSpanStyle(columnSpan), ...extraItem(i, cut) }}
           href={r.href || undefined}
           leadingIcon={r.icon || undefined}
           {...leadingProps(r)}
@@ -59,7 +59,6 @@ function Rows({
           headline={r.title}
           supporting={withText ? (r.text ?? '') : undefined}
           trailingIcon={r.href ? 'keyboard_arrow_right' : undefined}
-          {...(cut !== undefined && i >= cut ? { 'data-extra': '' } : {})}
         />
       ))}
     </List>

@@ -47,8 +47,7 @@ async function checkNamesView(width, height, page) {
     expected: document.querySelector('script[data-blocks]')?.dataset.blocks.split('|').length ?? 0,
     roots: [...document.querySelectorAll('main .mo-is-in-text')].filter(
       (el) =>
-        !el.parentElement.closest('.mo-is-in-text') &&
-        !el.matches('.mo-block-list__button, .mo-block-more__button, .mo-block-buttons__row'),
+        !el.parentElement.closest('.mo-is-in-text') && !el.matches('.mo-block-list__button, .mo-list__more-actions, .mo-list__more-button'),
     ).length,
     events: [...document.querySelectorAll('[data-demo-names="block"], [data-demo-names="part"]')].filter(
       (e) => getComputedStyle(e).pointerEvents !== 'none',
