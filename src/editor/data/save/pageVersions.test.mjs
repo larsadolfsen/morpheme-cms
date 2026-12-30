@@ -57,3 +57,12 @@ test('waitingOf: the pages with a waiting version, with the earliest time', () =
   assert.deepEqual(found.get('src/content/pages/b.md'), {});
   assert.equal(found.has('src/content/pages/c.md'), false);
 });
+
+test('waitingOf: a page of the database waits when it has a publish time beside its text', () => {
+  const publishTime = '2027-02-02T14:00:00.000Z';
+  const found = waitingOf([
+    { ...PAGE, times: { publishTime } },
+    { ...file('src/content/pages/b.md'), times: { unpublishTime: publishTime } },
+  ]);
+  assert.deepEqual([...found], [[PAGE.path, { publishAt: publishTime }]]);
+});

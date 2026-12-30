@@ -1,6 +1,6 @@
 import { DRAFTS, pageOf as pageOfDraft, timeOf, versionsOf } from '../../../../lib/versions.mjs';
 
-/** @typedef {{ path: string; oid: string; text: string }} RepoFile */
+/** @typedef {{ path: string; oid: string; text: string; times?: { publishTime?: string } }} RepoFile */
 /** @typedef {{ path: string; content: string | Uint8Array | null; oid: string | null }} Change */
 
 /** The page file with the waiting versions of it that are loaded: what `publish`, `schedule`, `unpublish` and `discard` take.
@@ -32,8 +32,8 @@ export function commitChanges(changes, files) {
   });
 }
 
-/** The pages and posts that have a waiting version, by their page file: `{ publishAt }`, the earliest time among their waiting versions,
- * if any has one. For the lists' marks (`Unpublished changes`, `Scheduled`).
+/** The pages and posts that have a waiting version or a time to publish, by their page file: `{ publishAt }`, the earliest time, if any.
+ * For the lists' marks (`Changed`, `Scheduled`).
  * @param {RepoFile[]} files @returns {Map<string, { publishAt?: string }>} */
 export function waitingOf(files) {
   const pages = files.filter((f) => f.path.endsWith('.md') && !f.path.startsWith(`${DRAFTS}/`)).map((f) => f.path);
@@ -47,5 +47,6 @@ export function waitingOf(files) {
     const earliest = time && (!before?.publishAt || time < before.publishAt) ? time : before?.publishAt;
     found.set(at.path, earliest ? { publishAt: earliest } : {});
   }
+  for (const { path, times } of files) if (times?.publishTime) found.set(path, { publishAt: times.publishTime });
   return found;
 }

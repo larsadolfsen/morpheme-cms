@@ -243,7 +243,8 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * the editor sent, in one commit. Until the 0.21 page editor works on documents the editor sends the page's Markdown. Without a GitHub
  * session (the demo) or a fallback, `git` lists the paths that no provider took, which the editor commits as before. The colors, the
  * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
- * without. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
+ * without. `schedule` sets when a page of the database is published and unpublished, and `unpublish` takes it off the site now, each with
+ * the page its visitors are sent to. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
  * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes a
  * form with one `file`, and an image's smaller copies as `sizes`, and answers its media record and
  * the files the editor reads it as. `head` says whether the site takes one.
@@ -281,6 +282,7 @@ export async function handleContent(
     } catch (e) {
       return failure(e);
     }
+    if (route === 'schedule' || route === 'unpublish') return json({ error: 'The site needs a database for this.' }, 422);
     return json({ token: '', files: [], archived: [], revisions: [], text: null });
   }
   const pages = pageFiles(gateway, options);
@@ -324,8 +326,9 @@ export async function handleContent(
       return json({ files: [...files, ...held, ...listedFiles] });
     }
     if (route === 'save') return await save(body, pages, router, globals, { cookies, media, env });
+    if (route === 'schedule' || route === 'unpublish') return await pageStatus(route, body, pages);
     if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
-    if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? gatewayStorage(router) : gateway, options);
+    if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? withTimes(router) : gateway, options);
     return json({ error: 'not found' }, 404);
   } catch (e) {
     return failure(e);
@@ -358,6 +361,9 @@ function failure(e) {
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
 }
 
+const isTimes = (times) =>
+  [times?.publishTime, times?.unpublishTime, times?.redirect].every((value) => value == null || typeof value === 'string');
+
 const movesFile = ({ path, content, from }, changes) =>
   typeof content === 'string' &&
   [PAGES, POSTS].some((folder) => path.startsWith(folder) && String(from).startsWith(folder)) &&
@@ -373,7 +379,9 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
         (c.content === null || typeof c.content === 'string') &&
         (c.oid === null || isOid(c.oid)) &&
         (c.restore === undefined || typeof c.restore === 'string') &&
-        (c.from === undefined || movesFile(c, changes)),
+        (c.from === undefined || movesFile(c, changes)) &&
+        isTimes(c) &&
+        isTimes(c.times),
     );
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
@@ -400,9 +408,18 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
     ...single.filter((c) => !isGlobal(c) && c.content === null && !gone.includes(c.path)),
     ...single.filter((c) => !isGlobal(c) && c.content !== null),
   ];
-  const pageChange = ({ path, content, oid, restore, from }) => {
+  const pageChange = ({ path, content, oid, restore, from, publishTime, times }) => {
     const opened = moved.includes(from) ? single.find((c) => c.path === from) : undefined;
-    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path, waiting: replaced.get(from ?? path) };
+    return {
+      path,
+      text: content,
+      oid: opened ? opened.oid : oid,
+      restore,
+      from: opened?.path,
+      waiting: replaced.get(from ?? path),
+      publishTime,
+      times,
+    };
   };
   try {
     if (pages && changes.length > 1) await pages.check(ordered.filter((c) => !isGlobal(c)).map(pageChange));
@@ -461,6 +478,15 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
   return json({ saved, git: left.map((c) => c.path), commit });
 }
 
+async function pageStatus(route, { path, oid, publishTime, unpublishTime, redirect }, pages) {
+  if (!isPageFilePath(path) || !isTimes({ publishTime, unpublishTime, redirect }) || (redirect && !isPageFilePath(redirect)))
+    return json({ error: 'request' }, 400);
+  if (route === 'schedule') return json({ times: await pages.schedule({ path, publishTime, unpublishTime, redirect }) });
+  return json({ file: await pages.unpublish({ path, oid, redirect }) });
+}
+
+const withTimes = (storage) => ({ ...gatewayStorage(storage), schedule: gatewaySchedule(storage) });
+
 async function documents({ type, action, ...input }, gateway, options) {
   const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
   if (!list || !Object.hasOwn(list, action)) return json({ error: 'request' }, 400);
@@ -469,7 +495,7 @@ async function documents({ type, action, ...input }, gateway, options) {
 
 async function repositoryDocuments(input, repository, options) {
   const files = batched(repository);
-  const answer = await documents(input, gatewayStorage(githubProvider(files, { colors: config.colors })), options);
+  const answer = await documents(input, withTimes(githubProvider(files, { colors: config.colors })), options);
   await files.flush(`Save ${input.type} (${input.action})`);
   return answer;
 }
@@ -477,10 +503,8 @@ async function repositoryDocuments(input, repository, options) {
 async function history({ path, revision }, held) {
   if (!isPageFilePath(path) && !isCookiePath(path)) return json({ error: 'request' }, 400);
   if (typeof revision === 'string') return json({ text: await held.revisionText(path, revision) });
-  return json({ revisions: await held.history(path) });
+  return json(await held.history(path));
 }
-
-const SCHEDULER = { kind: 'account', id: 'scheduled' };
 
 /** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
 export async function runPageTasks(env) {
@@ -516,12 +540,6 @@ export async function publishUploads(env, files) {
     console.error(`The uploaded files of a saved page could not be published: ${e.message}`);
   }
   if (live.length) await deploy.update(live);
-}
-
-/** Gives the pages whose own date has come the addresses other pages held. The Worker's hourly run calls it. @param {Record<string, any>} env */
-export async function publishDueContent(env, gateway = contentGateway(env)) {
-  const answer = await gateway?.publishDue(SCHEDULER);
-  if (answer && !answer.ok) throw new Error(answer.error.message);
 }
 
 /**

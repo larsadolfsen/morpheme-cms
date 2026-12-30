@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { DateTimeField } from './editor/components/DateTimeField';
+import PagePicker, { type Group } from './editor/blocks/fields/PagePicker';
 import Button from '@theme/ui/Button';
 import { segmentedListClass } from '@theme/ui/List';
 import TextField from '@theme/ui/TextField';
@@ -13,7 +13,7 @@ type Question = {
   notes?: { title: string; text?: string; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
-  input?: { label: string; value: string; type?: 'datetime' };
+  input?: { label: string; value: string; hint?: string; pages?: Group[] };
   cancel?: boolean;
   confirmLast?: boolean;
   danger?: boolean;
@@ -61,7 +61,7 @@ export function Ask() {
     const el = dialog.current;
     if (!question || !el || el.open) return;
     el.showModal();
-    el.querySelector<HTMLElement>('input, [data-ask-confirm]')?.focus();
+    el.querySelector<HTMLElement>('#ask-input, [data-ask-confirm]')?.focus();
   }, [question]);
 
   const answer = (choice: string | null) => {
@@ -78,14 +78,14 @@ export function Ask() {
       tabIndex={-1}
       aria-labelledby={question?.title ? titleId : question?.text ? textId : undefined}
       aria-describedby={question?.title && question.text ? textId : undefined}
-      onCancel={() => answer(null)}
+      onCancel={(e) => e.target === e.currentTarget && answer(null)}
       className={`${siteDialogModalClass} mo-editor-quiet-focus`}
     >
       <form
         method="dialog"
         onSubmit={(e) => {
           e.preventDefault();
-          if (confirm) answer(confirm.value);
+          if (confirm && document.activeElement?.closest('dialog') === dialog.current) answer(confirm.value);
         }}
       >
         <SiteDialog
@@ -131,8 +131,15 @@ export function Ask() {
                 </div>
               )}
               {question?.input &&
-                (question.input.type === 'datetime' ? (
-                  <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
+                (question.input.pages ? (
+                  <PagePicker
+                    id="ask-input"
+                    title={question.input.label}
+                    groups={question.input.pages}
+                    value={text}
+                    inField={question.input}
+                    onChange={setText}
+                  />
                 ) : (
                   <TextField
                     id="ask-input"
