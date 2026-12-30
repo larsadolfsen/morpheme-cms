@@ -280,6 +280,7 @@ export const AUTOLINK_DATA = 'virtual:autolink-data';
  * pages made at build time keep the first. */
 const ADAPTERS = [
   ['site/siteConfig.mjs', 'site/siteConfig.vite.mjs', false],
+  ['site/checkIcon.mjs', 'site/checkIcon.vite.mjs', false],
   ['lib/inline.ts', 'lib/inline.vite.ts', true],
   ['site/imageData.mjs', 'site/imageData.vite.mjs', true],
   ['lib/videoFiles.mjs', 'lib/videoFiles.vite.mjs', true],
