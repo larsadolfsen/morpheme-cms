@@ -132,6 +132,7 @@
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) > .mo-image-frame {
     inline-size: 100%;
     block-size: 100%;
+    object-fit: cover;
   }
   :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img,
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) img,

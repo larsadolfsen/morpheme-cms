@@ -399,6 +399,21 @@ async function checkCardLinks() {
   await page.close();
 }
 
+async function checkCardImages() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Card images: ${e.message}`));
+  for (const path of ['/blocks/cards/', '/blocks/blog-posts/', '/build-a-page-from-blocks/']) {
+    await page.goto(new URL(path, site).href);
+    const fits = await page
+      .locator('main :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) .mo-image-frame img')
+      .evaluateAll((images) => images.map((image) => getComputedStyle(image).objectFit));
+    if (!fits.length) problems.push(`Card images: ${path} shows no card with an image`);
+    const stretched = fits.filter((fit) => fit !== 'cover').length;
+    if (stretched) problems.push(`Card images: ${path} stretches ${stretched} of ${fits.length} images instead of cropping them`);
+  }
+  await page.close();
+}
+
 async function checkMenuDrawerWidth(width) {
   const label = `${width}px menu drawer`;
   const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -677,6 +692,7 @@ export function register(unit) {
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
   unit('checkSvgImage', () => checkSvgImage());
   unit('checkCardLinks', () => checkCardLinks());
+  unit('checkCardImages', () => checkCardImages());
   unit('checkHeaderScrollBehavior 390', () => checkHeaderScrollBehavior(390, 800));
   unit('checkHeaderScrollBehavior 1280', () => checkHeaderScrollBehavior(1280, 800));
   for (const [width, from] of [
