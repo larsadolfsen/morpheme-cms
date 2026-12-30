@@ -83,6 +83,12 @@ const files = [...pathsIn('src/content', 'src/data'), config.siteRedirects.rules
 }));
 const pagePaths = pathsIn('src/content', DRAFTS).filter(isPageFilePath);
 const pageFiles = new Map(pagePaths.map((path) => [path, readFileSync(path, 'utf8')]));
+const isDraftFile = (path) => path.startsWith(`${DRAFTS}/`) || isDraftPage(pageFiles.get(path));
+const sharedIds = [true, false].map((wanted) =>
+  sharedIdProblems(pagesIn(pageFiles).map(idsOfPage)).flatMap(({ paths, problem }) =>
+    paths.every(isDraftFile) === wanted ? [problem] : [],
+  ),
+);
 
 const manifests = new Map(appIds(root).map((id) => [id, readManifest(join(root, 'src/apps', id))]));
 const invalid = [];
@@ -118,7 +124,6 @@ try {
     if (path.endsWith('.md'))
       for (const [, id] of text.matchAll(SECTION_LINE))
         result.problems.push(`${path}: the block ${id} can't be read, so visitors would see its JSON.`);
-  result.problems.push(...sharedIdProblems(pagesIn(pageFiles).map(idsOfPage)).map(({ problem }) => problem));
   const mine = await server.ssrLoadModule('@morphemecms/cms/src/editor/data/settings/site.ts');
   if (!files.some((f) => f.path.endsWith('/_list.json'))) {
     if (mine.collectionsFor(files) !== mine.collections)
@@ -271,8 +276,9 @@ const drafts = files.filter((f) => f.path.endsWith('.md') && isDraftPage(f.text)
 const [ofDrafts, problems] = [true, false].map((wanted) =>
   result.problems.filter((problem) => drafts.some(({ path }) => problem.startsWith(`${path}:`)) === wanted),
 );
-for (const warning of [...found.warnings, ...ofDrafts]) console.warn(`Warning: ${warning}`);
+for (const warning of [...found.warnings, ...ofDrafts, ...sharedIds[0]]) console.warn(`Warning: ${warning}`);
 
+problems.push(...sharedIds[1]);
 if (problems.length) fail(problems);
 console.log(`${result.files} files and ${result.blocks} blocks follow the editor's rules.`);
 
