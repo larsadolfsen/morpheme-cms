@@ -58,30 +58,24 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
   );
   return (
     <>
-      <section>
-        <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.notifications}</h2>
-        <div className="mo-editor-library-apps">
-          <Switch
-            label={t.library.onDevice}
-            supporting={t.library.onDeviceHint}
-            icons="both"
-            checked={device}
-            onChange={async (e: ChangeEvent<HTMLInputElement>) => {
-              if (!(await setDevice(e.target.checked))) snackbar({ text: t.library.deviceBlocked, error: true });
-            }}
-          />
-          {EDITOR_TYPES.map((type) => choice(type, t.library.notificationTypes[type]))}
-        </div>
-      </section>
+      <Group title={t.library.notifications} text>
+        <Switch
+          label={t.library.onDevice}
+          supporting={t.library.onDeviceHint}
+          icons="both"
+          checked={device}
+          onChange={async (e: ChangeEvent<HTMLInputElement>) => {
+            if (!(await setDevice(e.target.checked))) snackbar({ text: t.library.deviceBlocked, error: true });
+          }}
+        />
+        {EDITOR_TYPES.map((type) => choice(type, t.library.notificationTypes[type]))}
+      </Group>
       {apps
         .filter((a) => a.notifications && installed.includes(a.id))
         .map((app) => (
-          <section key={app.id}>
-            <h2 className="mo-typescale-label-large mo-editor-group-title">{siteText(app.label)}</h2>
-            <div className="mo-editor-library-apps">
-              {Object.entries(app.notifications!.types).map(([id, label]) => choice(appType(app.id, id), siteText(label)))}
-            </div>
-          </section>
+          <Group key={app.id} title={siteText(app.label)} text>
+            {Object.entries(app.notifications!.types).map(([id, label]) => choice(appType(app.id, id), siteText(label)))}
+          </Group>
         ))}
     </>
   );
