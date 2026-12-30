@@ -486,8 +486,6 @@ async function history({ path, revision }, held) {
   return json({ revisions: await held.history(path) });
 }
 
-const SCHEDULER = { kind: 'account', id: 'scheduled' };
-
 /** Publishes and unpublishes the pages whose time has come. The Worker's run each minute calls it. @param {Record<string, any>} env */
 export async function runPageTasks(env) {
   let last = Promise.resolve();
@@ -522,12 +520,6 @@ export async function publishUploads(env, files) {
     console.error(`The uploaded files of a saved page could not be published: ${e.message}`);
   }
   if (live.length) await deploy.update(live);
-}
-
-/** Gives the pages whose own date has come the addresses other pages held. The Worker's hourly run calls it. @param {Record<string, any>} env */
-export async function publishDueContent(env, gateway = contentGateway(env)) {
-  const answer = await gateway?.publishDue(SCHEDULER);
-  if (answer && !answer.ok) throw new Error(answer.error.message);
 }
 
 /**

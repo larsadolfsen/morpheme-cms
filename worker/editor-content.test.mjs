@@ -235,18 +235,6 @@ describe('/api/content', () => {
       assert.deepEqual(image, { '@id': 'k3p9x' });
     });
 
-    test('a new alt text waits for the date of a page that is shown later, and is live with it', async () => {
-      const { gateway, held, save } = await uploaded();
-      const path = 'src/content/pages/pier.md';
-      const page = (date) => `---\ntitle: Pier\nimage: ${PHOTO}\ndate: ${date}\n---\n\nHello\n`;
-      const shown = async () => (await gateway.get({ kind: 'visitor' }, { id: 'k3p9x' })).value;
-      const { saved } = await save([{ path, content: page(new Date(Date.now() + 3600_000).toISOString()), oid: null }]);
-      await save([{ path: RECORD, content: told({ alt: 'A harbor' }), oid: (await held(RECORD)).oid }]);
-      assert.equal(await shown(), null);
-      await save([{ path, content: page('2026-01-01T00:00:00Z'), oid: saved[path] }]);
-      assert.equal((await shown()).description, 'A harbor');
-    });
-
     test('a new alt text doesn’t make an open footer look changed', async () => {
       const { gateway, held, save } = await uploaded();
       const path = 'src/data/footer.json';
