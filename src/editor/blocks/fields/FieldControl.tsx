@@ -212,7 +212,7 @@ export function FieldControl({ field, value, onChange }: Props) {
         control = (
           <SingleSelectList
             label={field.label}
-            value={text || String(field.default ?? '')}
+            value={text || defaultOf(field)}
             items={offered.map(({ value: v, label: name, icon: Glyph, disabled }) => ({
               value: v,
               headline: name,

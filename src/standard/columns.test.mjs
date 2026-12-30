@@ -34,7 +34,7 @@ test('a component states its default width once, as a token, and its block place
     ['list', 'list', '--mo-comp-list-item-column-span', 12, 'lists', 'mo-block-list'],
     ['expand', 'list', '--mo-comp-list-expand-item-column-span', 12, 'lists', 'mo-block-accordion'],
   ]) {
-    assert.match(read(`${theme}/styles/tokens/material/comp/${file}.css`), new RegExp(`^:root \\{[^}]*${token}: ${width};`, 'm'), token);
+    assert.match(read(`${theme}/styles/tokens/base/comp/${file}.css`), new RegExp(`^:root \\{[^}]*${token}: ${width};`, 'm'), token);
     assert.ok(
       read(`${theme}/styles/${css}.css`).includes(
         `.${name} > li {\n    grid-column: span min(var(${token}), var(--mo-comp-grid-columns, 4));`,

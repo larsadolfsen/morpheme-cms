@@ -185,6 +185,8 @@ async function checkListColumns(width) {
     ...lists.flatMap(([type, props]) => spans.map((columnSpan) => block(type, { ...props, columnSpan, items: rows }))),
     '<div data-section="primary-container"></div>\n\n## A section with a color',
     block('list', { columnSpan: 4, items: rows }),
+    block('expand', { from: 'posts', howMany: 2 }),
+    ...[undefined, 4].map((columnSpan) => block('cards', { columnSpan, items: rows })),
   ].join('\n\n');
   const measure = () =>
     [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')]
@@ -199,9 +201,9 @@ async function checkListColumns(width) {
         };
       });
   const verify = (where, found) => {
-    if (found.length !== lists.length * spans.length + 1)
-      return problems.push(`${label} ${where}: expected ${lists.length * spans.length + 1} lists, found ${found.length}`);
-    const inSection = found.pop();
+    if (found.length !== lists.length * spans.length + 2)
+      return problems.push(`${label} ${where}: expected ${lists.length * spans.length + 2} lists, found ${found.length}`);
+    const [inSection] = found.splice(-2);
     if (inSection.grid !== 4 || !inSection.full)
       problems.push(`${label} ${where}: a list in a section with a color counts ${inSection.grid} columns, not the 4 the section covers`);
     found.forEach((b, i) => {
@@ -224,40 +226,31 @@ async function checkListColumns(width) {
   const frame = page.frames().find((f) => f !== page.mainFrame());
   await frame.waitForSelector('ul.mo-block-list', { timeout: 30_000 });
   verify('in the Preview', await frame.evaluate(measure));
-  await page.close();
-  const themed = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
-  themed.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  const cards = [undefined, 4].map((columnSpan) => block('cards', { columnSpan, items: rows }));
-  await openEditor(themed, site, { [BUILT_PAGE]: [src, ...cards].join('\n\n') });
-  await themed.goto(`${site}/editor/#${BUILT_PAGE}`);
-  await themed.waitForSelector('ul.mo-block-cards', { timeout: 30_000 });
-  await clickPreview(themed);
-  await themed.waitForFunction(() => document.querySelector('[data-preview-page] iframe'), null, { timeout: 30_000 });
-  const themedFrame = themed.frames().find((f) => f !== themed.mainFrame());
-  await themedFrame.waitForSelector('ul.mo-block-cards', { timeout: 30_000 });
   for (const [where, target] of [
-    ['in the editor', themed],
-    ['in the Preview', themedFrame],
+    ['in the editor', page],
+    ['in the Preview', frame],
   ]) {
     const found = await target.evaluate(() => {
-      for (const component of ['card', 'list-item', 'list-expand-item'])
-        document.documentElement.style.setProperty(`--mo-comp-${component}-column-span`, '2');
+      const theme = { card: 2, 'list-item': 2, 'list-expand-item': 4 };
+      for (const [component, span] of Object.entries(theme))
+        document.documentElement.style.setProperty(`--mo-comp-${component}-column-span`, span);
       return [...document.querySelectorAll('ul:is(.mo-block-list, .mo-block-accordion, .mo-block-cards)')]
         .filter((ul) => !ul.closest('footer'))
-        .map((ul) => ({ name: ul.className, item: getComputedStyle(ul.children[0]).gridColumn, own: ul.children[0].style.gridColumn }));
+        .map((ul) => ({
+          name: ul.className,
+          item: getComputedStyle(ul.children[0]).gridColumn.match(/span (\d+)/)?.[1] ?? 'auto',
+          own: ul.children[0].style.gridColumn.match(/min\((\d+)/)?.[1],
+        }));
     });
-    const following = found.filter((b) => !b.own).length;
-    if (following !== lists.length + 1)
-      problems.push(`${label} ${where}: ${following} blocks follow the default width, not the ${lists.length + 1} without columnSpan`);
-    for (const b of found) {
-      const span = b.own ? b.own.match(/min\((\d+)/)?.[1] : '2';
-      if (!b.item.startsWith(`span ${span}`))
-        problems.push(
-          `${label} ${where}: ${b.name} is "${b.item}" wide with a theme's default of 2 and ${b.own ? 'its own' : 'no'} columnSpan, not span ${span}`,
-        );
-    }
+    const following = found.filter((b) => !b.own).map((b) => b.item);
+    if (following.join() !== '2,2,4,4,4,2')
+      problems.push(
+        `${label} ${where}: blocks without columnSpan span ${following}, not the theme's 2 for lists, 4 for expandable lists, 2 for cards`,
+      );
+    for (const b of found.filter((b) => b.own && b.item !== b.own))
+      problems.push(`${label} ${where}: ${b.name} spans ${b.item}, not its own columnSpan ${b.own}`);
   }
-  await themed.close();
+  await page.close();
   const home = 'src/content/pages/home.md';
   if (!existsSync(join(ROOT, home))) return;
   const front = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });

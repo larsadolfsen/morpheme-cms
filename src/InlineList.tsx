@@ -287,7 +287,7 @@ export function RowsFromList({
   columnSpan,
 }: {
   rows: Row[];
-  columnSpan?: number;
+  columnSpan?: number | string;
   line: string;
   empty: boolean;
   editList?: () => void;
