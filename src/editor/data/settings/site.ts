@@ -1,16 +1,7 @@
 import * as site from '@site/editor';
 import type { ColorPair } from '../../../../lib/colors';
 import { backTarget, placeOf as menuPlaceOf } from '../../../../lib/menu.mjs';
-import {
-  activeApps,
-  appFromManifest,
-  appIdOf,
-  scopedKinds,
-  withKinds,
-  type AppDefinition,
-  type AppList,
-  type SiteApp,
-} from '../../../apps';
+import { appFromManifest, appIdOf, scopedKinds, withKinds, type AppDefinition, type SiteApp } from '../../../apps';
 import {
   appBlocks,
   appEditors,
@@ -125,7 +116,6 @@ function build(say: (text: string) => string, link: boolean) {
             },
           ]),
         ),
-      lists: a.lists?.map((l) => collection(l) as AppList),
     }) as A;
   return { block, collection, part, group, color, pair, app };
 }
@@ -274,29 +264,24 @@ const standardLists = Object.values(
   return shown;
 });
 
-const listsOf = (all: SiteApp[]) => all.flatMap((a) => a.lists ?? []);
-
-export const writtenCollections = [...site.collections, ...standardLists.map(asWritten), ...listsOf(writtenApps)].map((c) =>
-  withKinds(c, writtenApps),
-);
-export const collections = [...each(site.collections, local.collection), ...standardLists, ...listsOf(apps)].map((c) => {
+export const writtenCollections = [...site.collections, ...standardLists.map(asWritten)].map((c) => withKinds(c, writtenApps));
+export const collections = [...each(site.collections, local.collection), ...standardLists].map((c) => {
   const merged = withKinds(c, apps);
   if (merged !== c) written.set(merged, withKinds(asWritten(c), writtenApps));
   return merged;
 });
 
-const ownedLists = [...standardLists, ...listsOf(writtenApps)];
-setRowLists(ownedLists);
+setRowLists(standardLists);
 
-export const setOwnRowLists = (files: { path: string; text: string }[]) => setRowLists([...ownedLists, ...ownListsOf(files)]);
+export const setOwnRowLists = (files: { path: string; text: string }[]) => setRowLists([...standardLists, ...ownListsOf(files)]);
 
 export const listExamples: ListRows = Object.fromEntries(
-  ownedLists.flatMap((l) => (l.examples ? [[l.id, l.examples.map((row, i) => ({ ...row, slug: String(i + 1) }))]] : [])),
+  standardLists.flatMap((l) => (l.examples ? [[l.id, l.examples.map((row, i) => ({ ...row, slug: String(i + 1) }))]] : [])),
 );
 
 export const listRowsOf = (files: { path: string; text: string }[]): ListRows =>
   Object.fromEntries(
-    [...ownedLists, ...ownListsOf(files)].map((l) => [
+    [...standardLists, ...ownListsOf(files)].map((l) => [
       l.id,
       files
         .filter((f) => f.path.startsWith(`${l.folder}/`) && f.path.endsWith('.json') && isEntryPath(f.path))
@@ -322,20 +307,17 @@ export const isOwnList = (files: { path: string; text: string }[], id: string) =
 
 export const icons = {
   ...site.icons,
-  ...Object.fromEntries(ownedLists.map((l) => [l.id, l.icon])),
+  ...Object.fromEntries(standardLists.map((l) => [l.id, l.icon])),
   ...Object.fromEntries(
     [...appearance, ...seoParts, ...partScreens.flatMap((s) => s.parts)].flatMap((p) => (p.icon ? [[p.id, p.icon]] : [])),
   ),
 };
 
-export const lists = [...site.lists, ...ownedLists.map((l) => l.id)];
+export const lists = [...site.lists, ...standardLists.map((l) => l.id)];
 
 export const listsShown = (files: { path: string; text: string }[]) => {
-  const installed = activeApps(files);
   const own = ownListsOf(files).map((l) => l.id);
-  return [
-    ...site.lists,
-    ...[...standardLists, ...listsOf(writtenApps.filter((a) => installed.includes(a.id)))].map((l) => l.id),
-    ...own.filter((id) => !collections.some((c) => c.id === id)),
-  ].filter((id) => id !== site.config.lists.cookies);
+  return [...site.lists, ...standardLists.map((l) => l.id), ...own.filter((id) => !collections.some((c) => c.id === id))].filter(
+    (id) => id !== site.config.lists.cookies,
+  );
 };

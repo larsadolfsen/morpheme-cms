@@ -89,7 +89,7 @@ export const apps = {
   noneInstalled: (what: string) => `No ${what.toLowerCase()} installed yet. Find some in the Store.`,
   noDeveloper: 'There are no apps from that developer',
   unknownScreenshot: (shows: string) =>
-    `The image "${shows}" shows nothing the app has: block:<type>, kind:<list>:<variant>, list:<id>, settings or page.`,
+    `The image "${shows}" shows nothing the app has: block:<type>, kind:<list>:<variant>, settings or page.`,
   noScreenshot: (file: string) => `${file} doesn’t exist. Take the images with npx morpheme app-screenshots.`,
   unlistedScreenshot: 'The image isn’t in the app’s list of screenshots.',
   widgetNoComponent: (key: string) => `The widget "${key}" has no component.`,
