@@ -30,6 +30,7 @@ const USED_BY: Record<string, string> = {
   'ui/timePicker': '[data-time-picker]',
   'ui/toolbar': '.mo-toolbar[role="toolbar"]',
   'ui/tooltip': '*',
+  'ui/video': 'a[data-video]',
 };
 
 const nameOf = (file: string) =>

@@ -4,7 +4,7 @@ import type { CarouselItem, CarouselView } from '@morphemecms/cms/src/standard/c
 import { Link, useInText } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/Buttons';
 import { loadingOf, sizesOf } from '@theme/blocks/carousel/logic.mjs';
-import Video from '@theme/blocks/video/View';
+import Video from '@theme/ui/Video';
 import Button from '@theme/ui/Button';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
 import Carousel from '@theme/ui/Carousel';
@@ -93,7 +93,7 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
           <Picture item={item} cut layout={layout} rank={rankOf(i)} />
         </MediaBox>
       ) : item.media === 'video' && item.video ? (
-        <Video view={item.video} />
+        <Video {...item.video} />
       ) : undefined;
     const parts = {
       kind: type,
@@ -122,6 +122,7 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
   const plainOf = (item: CarouselItem, i: number) => {
     const image = item.media === 'image' && item.image;
     const video = item.media === 'video' && item.video;
+    const labelled = !!(item.title || item.subhead || item.text || item.href);
     const body = (
       <>
         {image && (
@@ -137,13 +138,13 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
         )}
         {video && (
           <span className="mo-block-carousel__item-media">
-            <Video view={item.video!} />
+            <Video {...video} titleHidden={labelled} />
           </span>
         )}
         {item.media === 'icon' && item.icon && (
           <Svg name={item.icon} size={28} className="mo-block-carousel__item-icon" iconColor={item.iconColor} />
         )}
-        {(item.title || item.subhead || item.text || item.href) && (
+        {labelled && (
           <span className="mo-block-carousel__item-label" data-carousel-fade="0.5 8" data-carousel-inset="1rem">
             <span className="mo-block-carousel__item-title" data-carousel-fade="0.1 10">
               {item.title}

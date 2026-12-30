@@ -108,7 +108,7 @@ async function checkCarouselImages(width, height, scale) {
           ? `${c.dataset.carouselLayout}-center`
           : c.dataset.carouselLayout
         : 'uncontained',
-      images: [...c.querySelectorAll('img:not(.mo-block-video__facade-image img)')].map((img) => ({
+      images: [...c.querySelectorAll('img:not(.mo-video__image img)')].map((img) => ({
         loading: img.getAttribute('loading'),
         priority: img.getAttribute('fetchpriority'),
         sizes: img.getAttribute('sizes'),
@@ -3363,7 +3363,7 @@ async function checkCarouselVideoThumbnail(width, height) {
   if (await use.count()) await use.first().click();
   await page.waitForTimeout(900);
   if (!/Alt text/.test(await text())) problems.push(`${label}: the video item has no Alt text once it has a thumbnail (${await text()})`);
-  const still = () => page.locator('.mo-editor-inline-carousel .mo-block-video__facade-image img').first().getAttribute('src');
+  const still = () => page.locator('.mo-editor-inline-carousel .mo-video__image img').first().getAttribute('src');
   const src = await still();
   const host = (() => {
     try {
@@ -3398,10 +3398,10 @@ async function checkCarouselVideoThumbnailSite(width, height) {
       asked.push(r.url());
   });
   if (!(await onTestPage(page, label))) return page.close();
-  const item = page.locator('.mo-block-carousel .mo-block-video__facade-image img[src*="braies"]').first();
+  const item = page.locator('.mo-block-carousel .mo-video__image img[src*="braies"]').first();
   if (!(await item.count())) problems.push(`${label}: no video item draws its own thumbnail on the carousel's Blocks page`);
   else {
-    const frame = item.locator('xpath=ancestor::a[contains(concat(" ",normalize-space(@class)," ")," mo-block-video__facade ")][1]');
+    const frame = item.locator('xpath=ancestor::a[contains(concat(" ",normalize-space(@class)," ")," mo-video__link ")][1]');
     if (!(await frame.locator('svg').count())) problems.push(`${label}: the video item with a thumbnail has no play button`);
     if (!/own thumbnail/.test((await frame.textContent()) ?? ''))
       problems.push(`${label}: the video item with a thumbnail has lost its title`);
@@ -3476,7 +3476,7 @@ async function checkCarouselImageFill(width, height) {
             const media = li.querySelector('.mo-block-carousel__item-media');
             const img = media?.querySelector('img');
             if (!media || !img) continue;
-            if (!img.complete || !img.naturalWidth || img.closest('.mo-block-video__facade')) continue;
+            if (!img.complete || !img.naturalWidth || img.closest('.mo-video')) continue;
             seen++;
             const a = (li.firstElementChild ?? li).getBoundingClientRect();
             const m = media.getBoundingClientRect();
@@ -3536,7 +3536,7 @@ async function checkCarouselVideoBox(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('.mo-block-carousel:has(.mo-is-multi-aspect .mo-block-video__facade)').first();
+  const root = page.locator('.mo-block-carousel:has(.mo-is-multi-aspect .mo-video)').first();
   if (!(await root.count())) {
     problems.push(`${label}: no multi-aspect ratio carousel of videos on the Blocks page`);
     return page.close();
@@ -3547,7 +3547,7 @@ async function checkCarouselVideoBox(width, height) {
     const room = el.querySelector('.mo-carousel').getBoundingClientRect().width;
     const items = [...el.querySelectorAll('[data-carousel-item]')].map((li) => {
       const box = li.getBoundingClientRect();
-      const video = li.querySelector('.mo-block-video__facade')?.getBoundingClientRect();
+      const video = li.querySelector('.mo-video')?.getBoundingClientRect();
       return { w: box.width, h: box.height, videoTop: video ? video.top - box.top : null, videoH: video?.height ?? null };
     });
     return { room, vw: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth, items };
@@ -3571,13 +3571,13 @@ async function checkCarouselMixedRow(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const count = await page
-    .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+    .locator('.mo-block-carousel:has(.mo-video):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
     .count();
   if (count < 4)
     problems.push(`${label}: ${count} mixed image and video carousels on the Blocks page (expected one for each fixed layout)`);
   for (let n = 0; n < count; n++) {
     const root = page
-      .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+      .locator('.mo-block-carousel:has(.mo-video):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
       .nth(n);
     await root.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
@@ -3586,8 +3586,8 @@ async function checkCarouselMixedRow(width, height) {
       const items = [...el.querySelectorAll('[data-carousel-item]')].map((li) => {
         const box = li.getBoundingClientRect();
         const media = li.querySelector('.mo-block-carousel__item-media')?.getBoundingClientRect();
-        const facade = li.querySelector('.mo-block-video__facade')?.getBoundingClientRect();
-        const play = li.querySelector('.mo-block-video__facade button, .mo-block-video__facade svg');
+        const facade = li.querySelector('.mo-video')?.getBoundingClientRect();
+        const play = li.querySelector('.mo-video button, .mo-video svg');
         return {
           x: box.left,
           w: box.width,

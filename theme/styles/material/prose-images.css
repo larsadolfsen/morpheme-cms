@@ -8,7 +8,9 @@
   .mo-prose :where(img):not(:where(.mo-is-not-prose img)),
   .mo-prose :where(.mo-image-frame):not(:where(.mo-is-not-prose .mo-image-frame)),
   .mo-site-picture__crop,
-  .mo-prose :where(iframe) {
+  .mo-prose :where(iframe:not(.mo-video__player)),
+  .mo-prose > .mo-video,
+  .mo-video.mo-is-in-text {
     border-radius: var(--mo-sys-shape-corner-large);
   }
 }
