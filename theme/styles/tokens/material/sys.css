@@ -261,6 +261,7 @@
   --mo-comp-block-text: var(--mo-comp-card-headline-color);
   --mo-comp-block-muted: var(--mo-comp-card-supporting-color);
   --mo-comp-block-accent: var(--mo-comp-card-icon-color);
+  --mo-comp-block-on-accent: var(--mo-comp-block-page-on-primary);
   --mo-comp-button-text-label-text-color: var(--mo-comp-block-accent);
   --mo-comp-button-text-hover: color-mix(
     in srgb,

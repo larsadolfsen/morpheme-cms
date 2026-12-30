@@ -87,12 +87,21 @@ async function checkSectionCardContrast() {
             return `<div class="mo-text-section mo-is-${section}-container mo-is-colored" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-filled-card mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><span class="mo-video mo-is-not-prose"><a class="mo-video__link" href="#"><span class="mo-icon-button mo-is-filled mo-is-medium mo-video__play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg></span><span class="mo-video__title">Title</span></a></span></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
           })
           .join('');
-        const strong = ['primary', 'secondary', 'tertiary', 'error', 'inverse-surface', 'primary-container', 'surface-container'];
+        const strong = [
+          'primary',
+          'secondary',
+          'tertiary',
+          'error',
+          'inverse-surface',
+          'primary-container',
+          'tertiary-container',
+          'surface-container',
+        ];
         const buttons = strong
           .flatMap((section) => ['elevated', 'filled', 'outlined'].map((kind) => `${section}/${kind}`))
           .map((id) => {
             const [section, kind] = id.split('/');
-            return `<div class="mo-text-section mo-is-${section} mo-is-colored"><div class="mo-block-cards"><div class="mo-${kind}-card mo-block-cards__card" data-button-case="${id}"><div class="mo-${kind}-card__body"><div class="mo-${kind}-card__headline">Headline</div><div class="mo-${kind}-card__actions"><a class="mo-button mo-is-text" href="#">Read more</a></div></div></div></div></div>`;
+            return `<div class="mo-text-section mo-is-${section} mo-is-colored"><div class="mo-block-cards"><div class="mo-${kind}-card mo-block-cards__card" data-button-case="${id}"><div class="mo-${kind}-card__body"><div class="mo-${kind}-card__headline">Headline</div><div class="mo-${kind}-card__actions"><a class="mo-button mo-is-text" href="#">Read more</a><a class="mo-button mo-is-filled" href="#">Buy</a></div></div></div></div></div>`;
           })
           .join('');
         document.body.insertAdjacentHTML('afterbegin', html + buttons);
@@ -110,8 +119,15 @@ async function checkSectionCardContrast() {
           const surface = on(card, rgba(getComputedStyle(card.closest('.mo-text-section')).backgroundColor));
           return [
             ['headline', card.querySelector('[class$="-card__headline"]')],
-            ['text button', card.querySelector('.mo-button')],
-          ].map(([what, part]) => ({ id: card.dataset.buttonCase, what, need: 4.5, fg: rgba(getComputedStyle(part).color), surface }));
+            ['text button', card.querySelector('.mo-button.mo-is-text')],
+            ['filled button', card.querySelector('.mo-button.mo-is-filled')],
+          ].map(([what, part]) => ({
+            id: card.dataset.buttonCase,
+            what,
+            need: 4.5,
+            fg: rgba(getComputedStyle(part).color),
+            surface: on(part, surface),
+          }));
         });
         const parts = [...document.querySelectorAll('[data-case]')].flatMap((box) => {
           const card = box.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)');
