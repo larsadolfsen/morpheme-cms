@@ -76,6 +76,10 @@
 - [Media block: Data](develop/blocks/media/data.md): What the media block stores and reads
 - [Media block: Code](develop/blocks/media/code.md): The markup, classes, and tokens of the media block, and how to use it in an app or a theme
 - [Media block: Accessibility](develop/blocks/media/accessibility.md): What the media block guarantees for people who use a screen reader or a keyboard
+- [Image and text block](develop/blocks/image-and-text/overview.md): The Image and text block shows an image or a video with text beside it or below it, right on the page
+- [Image and text block: Data](develop/blocks/image-and-text/data.md): What the image and text block stores and reads
+- [Image and text block: Code](develop/blocks/image-and-text/code.md): The markup, classes, and tokens of the image and text block, and how to use it in an app or a theme
+- [Image and text block: Accessibility](develop/blocks/image-and-text/accessibility.md): What the image and text block guarantees for people who use a screen reader or a keyboard
 - [Blog posts block](develop/blocks/blog-posts/overview.md): The Blog posts block shows the posts of the Blog app as a list or with the newest post large
 - [Blog posts block: Data](develop/blocks/blog-posts/data.md): What the blog posts block stores and reads
 - [Blog posts block: Code](develop/blocks/blog-posts/code.md): The markup, classes, and tokens of the blog posts block, and how to use it in an app or a theme
@@ -212,6 +216,7 @@
 - [Elevated card](components/card/elevated.md): An elevated card block, with `componentType: ElevatedCard`, shows each entry as a card with a shadow
 - [Filled card](components/card/filled.md): A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow
 - [Outlined card](components/card/outlined.md): An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow
+- [Plain card](components/card/plain.md): A plain card, with `componentType: PlainCard`, shows an entry without a border, a background, or a shadow
 - [Carousel](components/carousel/overview.md): A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts
 - [Carousel: Data](components/carousel/data.md): What a carousel stores and reads: its names, values, and fields
 - [Carousel: Code](components/carousel/code.md): The markup, classes, and tokens of a carousel, and how to use and extend them in an app or a theme
