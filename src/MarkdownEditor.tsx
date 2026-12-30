@@ -39,6 +39,7 @@ import { listKindOf, styleOf } from './editor/data/settings/styleKind.mjs';
 import { listRows, styleRows } from './editor/data/settings/styleMenu.mjs';
 import { planBar } from './textBar.mjs';
 import { sizeListText, sizeOfList } from './editor/data/lists/listSize.mjs';
+import { copyOfBlock, pastedCopies } from './blockCopy';
 import { HTML, insertBlock, makeEditor, markdownOf, partsOf, siteBlockSchema, spacing } from './markdown.mjs';
 import { firstHeading, topHeadings } from './editor/page-editor/firstHeading.mjs';
 import { h1Of, h1TextOf, h1Written } from './editor/page-editor/titleH1.mjs';
@@ -647,7 +648,7 @@ function selectionBar(view: EditorView, sheet: BlockAsk | undefined, places: num
     rows.push({
       icon: duplicateIcon,
       label: t.text.duplicateBlock,
-      action: () => blockSelection.own(() => view.dispatch(view.state.tr.insert(at(one.place) + one.node.nodeSize, one.node))),
+      action: () => blockSelection.own(() => view.dispatch(view.state.tr.insert(at(one.place) + one.node.nodeSize, copyOfBlock(one.node)))),
     });
   const hide = hideChoice(infos.map((i) => ({ place: i.place, hidden: i.hidden, stays: i.stays || (i.noHide && !i.hidden) })));
   if (hide.targets.length)
@@ -2685,6 +2686,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       .use(checkMarks(checkIcon))
       .use(history)
       .use(liveTracking)
+      .use(pastedCopies)
       .use(clipboard);
     if (h1) made = made.use(firstHeading);
     (spaced ? made.use(spacing) : made).create().then((created) => {

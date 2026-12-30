@@ -1,4 +1,4 @@
-import { Example, Part, PartGroup, PartSub } from './PartsShown';
+import { Example, Part, PartGroup, PartSub } from './editor/components/PartsShown';
 import FrameParts from './editor/shell/FrameParts';
 import { Preview } from './editor/components/Preview';
 import {
