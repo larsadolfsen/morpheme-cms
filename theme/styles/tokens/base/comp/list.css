@@ -1,5 +1,10 @@
 /* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
 
+:root {
+  --mo-comp-list-item-column-span: 12;
+  --mo-comp-list-expand-item-column-span: 12;
+}
+
 /* The list of posts (PostList.tsx): a List with a leading image, 88 high on a phone and 128 from medium (larger imagery on
      larger screens), a rule above each row (a divider of its own: the grid has two columns), the image's corners
      --mo-comp-theme-post-picture-radius (Material 3: 8dp). */

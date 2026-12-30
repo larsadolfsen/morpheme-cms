@@ -7,7 +7,8 @@ import type { CardsView, LinkCard } from '@morphemecms/cms/src/standard/cards/vi
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import Card, { type CardKind, CardMedia as MediaBox, cardKinds } from '@theme/ui/Card';
 import ImageFrame from '@theme/ui/ImageFrame';
-import { columnSpanStyle, cutStyle, sizes } from '@theme/blocks/CardMedia';
+import { cutStyle, sizes } from '@theme/blocks/CardMedia';
+import { columnSpanStyle } from '@theme/blocks/columnSpan';
 import Video from '@theme/ui/Video';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Buttons from '@theme/blocks/Buttons';

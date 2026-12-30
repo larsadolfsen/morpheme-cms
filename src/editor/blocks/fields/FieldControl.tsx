@@ -7,6 +7,7 @@ import { shownLibraryAlt } from '../../../imageAlt.mjs';
 import type { InField } from '../../components/InField';
 import { t } from '../../../i18n';
 import { hintOf } from './hintOf';
+import { defaultOf } from './defaultOf';
 import Switch from '@theme/ui/Switch';
 import Checkbox from '@theme/ui/Checkbox';
 import { FieldGroup } from '../../components/FieldGroup';
@@ -181,9 +182,14 @@ export function FieldControl({ field, value, onChange }: Props) {
         break;
       }
       if (field.segments) {
-        const shown = text || String(field.default ?? '');
+        const byDefault = defaultOf(field);
+        const shown = text || byDefault;
         const sampleLabel = field.sample ? sampleTextOf(field.sample, around?.value, context) : undefined;
-        const choices = offered.map(({ value, label, icon: Glyph, swatch, disabled }) => ({
+        const named =
+          !field.defaultToken || offered.some((o) => o.value === byDefault)
+            ? offered
+            : [{ label: t.forms.themeDefault, value: byDefault }, ...offered];
+        const choices = named.map(({ value, label, icon: Glyph, swatch, disabled }) => ({
           value,
           label,
           icon: Glyph && <Glyph />,
@@ -191,7 +197,8 @@ export function FieldControl({ field, value, onChange }: Props) {
           disabled,
           sample: field.sample ? choiceSample(field.sample, value, { label: sampleLabel }) : undefined,
         }));
-        control = <ChoiceGroup label={field.label} value={shown} choices={choices} dots={field.dots} labelHidden onChange={onChange} />;
+        const pick = (chosen: string) => onChange(field.defaultToken && chosen === byDefault ? '' : chosen);
+        control = <ChoiceGroup label={field.label} value={shown} choices={choices} dots={field.dots} labelHidden onChange={pick} />;
         if (colored?.low)
           control = (
             <>
@@ -205,7 +212,7 @@ export function FieldControl({ field, value, onChange }: Props) {
         control = (
           <SingleSelectList
             label={field.label}
-            value={text || String(field.default ?? '')}
+            value={text || defaultOf(field)}
             items={offered.map(({ value: v, label: name, icon: Glyph, disabled }) => ({
               value: v,
               headline: name,

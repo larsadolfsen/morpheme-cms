@@ -28,7 +28,7 @@ function imageStrip(src: string, alt: string, color: string | null, width: strin
   return strip;
 }
 
-function sectionDecorations(doc: Node): Decoration[] {
+function sectionDecorations(doc: Node, wide: boolean): Decoration[] {
   const parts: { node: Node; pos: number }[] = [];
   doc.forEach((node, pos) => void parts.push({ node, pos }));
   const nodes = parts.map(({ node }) => node);
@@ -48,6 +48,7 @@ function sectionDecorations(doc: Node): Decoration[] {
         attrs['data-section-box'] = sectionPart(index, range);
         if (color) attrs['data-section-color'] = color;
         if (width === 'full') attrs['data-section-width'] = 'full';
+        else if (wide) attrs['data-section-width'] = 'page';
         if (image) attrs['data-section-picture'] = '';
       }
       if (Object.keys(attrs).length) out.push(Decoration.node(pos, pos + node.nodeSize, attrs));
@@ -133,13 +134,13 @@ function placeBackdrops(view: EditorView) {
   });
 }
 
-export const sectionFrame = (on: boolean) =>
+export const sectionFrame = (on: boolean, wide = false) =>
   $prose(
     () =>
       new Plugin({
         props: {
           decorations: ({ doc, selection }) =>
-            DecorationSet.create(doc, [...(on ? [...sectionDecorations(doc)] : []), ...focusDecorations(doc, selection)]),
+            DecorationSet.create(doc, [...(on ? [...sectionDecorations(doc, wide)] : []), ...focusDecorations(doc, selection)]),
         },
         view: (view) => {
           let frame = 0;

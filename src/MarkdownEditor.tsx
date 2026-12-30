@@ -65,6 +65,7 @@ import { shownAt } from './images';
 import { cropStyle, joinPicture, splitPicture } from '../lib/crop.mjs';
 import { describe, htmlBlock, type BlockProps } from './blocks';
 import { FromLine, RowsFromList } from './InlineList';
+import { columnSpanOf } from './standard/columnSpan';
 import { typedInPlace } from './typedInPlace.mjs';
 import type { Change, Focus, Item as Row } from './InlineItems';
 import { leaveOut } from './pageEmptyRows';
@@ -1745,7 +1746,10 @@ function blockCard(
               }))}
               onPart={rowParts(node.attrs.props) ? (part) => pickPart(part) : undefined}
               rows={dynamic.rows}
-              oneColumn={node.attrs.props.columns === false}
+              columnSpan={
+                columnSpanOf(node.attrs.props).columnSpan ??
+                (node.attrs.type === 'expand' ? 'var(--mo-comp-list-expand-item-column-span)' : undefined)
+              }
               line={fromLine(node.attrs.props, ask.data)[0] ?? ''}
               empty={dynamic.rows.length === 0}
               editList={listPageOf(node.attrs.props) ? () => (location.hash = listPageOf(node.attrs.props)!) : undefined}
@@ -2674,7 +2678,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       .use(onEdit)
       .use(looking)
       .use(numbering)
-      .use(sectionFrame(framed))
+      .use(sectionFrame(framed, sections))
       .use(gapHere)
       .use(keepCaret)
       .use(tapBelow)
