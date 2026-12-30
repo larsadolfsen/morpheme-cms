@@ -266,8 +266,10 @@ export default {
     }
     ctx.waitUntil(
       Promise.all([
-        publishScheduled(env).then(() => env.GITHUB_PUBLISH_TOKEN && pageRepository(env, ctx).repairCopies()),
-        sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
+        Promise.all([
+          publishScheduled(env),
+          sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
+        ]).then(() => env.GITHUB_PUBLISH_TOKEN && pageRepository(env, ctx).repairCopies()),
         dailyCheck(env),
         deleteOldFailures(env).catch((e) => console.error(`Old failures could not be deleted: ${e.message}`)),
         forgetOldConsents(env),

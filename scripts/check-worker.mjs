@@ -162,16 +162,19 @@ function graphql({ query, variables = {} }) {
     repository.ref = { target };
   }
   if (query.includes('object(oid: $from)')) {
-    const { nodes, pageInfo } = historyOf(variables.path, 50, Number(variables.after ?? 0), variables.from);
     const parentsOf = (oid) => ({
       nodes: out('log', '-1', '--format=%P', oid)
         .split(' ')
         .filter(Boolean)
-        .map((parent) => ({ oid: parent, tree: { oid: treeOfCommit(parent) } })),
+        .map((parent) => ({ oid: parent })),
     });
-    const fileOf = (oid) => ({ oid: pathAt(`${oid}:${variables.path}`) });
-    const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
-    repository.object = { history: { nodes: seen, pageInfo } };
+    repository.object = {};
+    for (const [, alias, first, path] of query.matchAll(/(h\d+): history\(first: (\d+), path: ("(?:[^"\\]|\\.)*")/g)) {
+      const { nodes, pageInfo } = historyOf(unquote(path), Number(first), Number(variables.after ?? 0), variables.from);
+      const fileOf = (oid) => ({ oid: pathAt(`${oid}:${unquote(path)}`) });
+      const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
+      repository.object[alias] = { nodes: seen, pageInfo };
+    }
   }
   if (query.includes('object(oid: $oid)'))
     repository.object = kindOf(variables.oid) === 'commit' ? { tree: { oid: treeOfCommit(variables.oid) } } : null;
@@ -181,7 +184,10 @@ function graphql({ query, variables = {} }) {
   }
   for (const [, alias, expression] of query.matchAll(/(\w+): object\(expression: ("(?:[^"\\]|\\.)*")\)/g)) {
     const oid = pathAt(unquote(expression));
-    repository[alias] = oid && { oid, ...(kindOf(oid) === 'blob' ? blobOf(oid) : {}) };
+    repository[alias] = oid && {
+      oid,
+      ...(kindOf(oid) === 'blob' ? blobOf(oid) : kindOf(oid) === 'tree' ? { entries: entriesOf(oid) } : {}),
+    };
   }
   return { data };
 }
@@ -1039,6 +1045,9 @@ try {
     await put('Copy the long page', { 'long-copy': long });
     await b.repairCopies();
     expect(now('long-copy') === long.replace('lgpge', writtenIds(now('long-copy'))[0]), 'a repair cut off a long page');
+    const marked = `\uFEFF${long.replace('lgpge', 'mkpge')}`;
+    await put('Add a long page from another editor', { marked });
+    expect((await b.loadFiles([at('marked')]))[0].text.endsWith('End\n'), 'a long page with a byte order mark opened without its text');
     const stale = { path: at('long'), oid: out('rev-parse', `HEAD:${at('long')}`) };
     await put('Edit the end', { long: long.replace('End', 'New end') });
     await b.commit('Edit it late', [{ ...stale, content: long }]).then(

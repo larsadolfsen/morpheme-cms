@@ -494,7 +494,10 @@ async function documents({ type, action, ...input }, gateway, options) {
   return json(await list[action](input));
 }
 
+const READS = ['list', 'open', 'links'];
+
 async function repositoryDocuments(input, repository, options) {
+  if (!READS.includes(input.action)) await repository.repairCopies();
   const files = batched(repository);
   const answer = await documents(input, withTimes(githubProvider(files, { colors: config.colors })), options);
   await files.flush(`Save ${input.type} (${input.action})`);

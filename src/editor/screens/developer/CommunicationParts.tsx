@@ -16,7 +16,7 @@ import {
 } from '../../../themeUi';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { Svg } from '../../../icon';
-import { Example as Group, named, Part } from '../../../PartsShown';
+import { Example as Group, named, Part } from '../../components/PartsShown';
 import { Preview } from '../../components/Preview';
 import { t } from '../../../i18n';
 
