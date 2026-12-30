@@ -70,6 +70,10 @@ export function ScheduleDialog({
     const wrong = dialog.current?.querySelector<HTMLElement>('input[aria-invalid="true"]');
     if (wrong) return wrong.focus();
     if (standard && draft.unpublish) return setProblems({ unpublish: v.standardPage });
+    const withoutDate = (field: 'publish' | 'unpublish') =>
+      !draft[field] && !before[field] && !!dialog.current?.querySelector<HTMLInputElement>(`[id="${id}-${field}-time"]`)?.value;
+    if (withoutDate('publish')) return setProblems({ publish: v.needsDate });
+    if (withoutDate('unpublish')) return setProblems({ unpublish: v.needsDate });
     const answer = timesFrom(draft, times, { zone: timeZone, live });
     if ('problems' in answer) {
       const { publish, unpublish } = answer.problems;

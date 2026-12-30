@@ -361,6 +361,9 @@ function failure(e) {
     : json({ error: e.message }, e.code === 'refused' ? 422 : 502);
 }
 
+const isTimes = (times) =>
+  [times?.publishTime, times?.unpublishTime, times?.redirect].every((value) => value == null || typeof value === 'string');
+
 const movesFile = ({ path, content, from }, changes) =>
   typeof content === 'string' &&
   [PAGES, POSTS].some((folder) => path.startsWith(folder) && String(from).startsWith(folder)) &&
@@ -376,7 +379,9 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
         (c.content === null || typeof c.content === 'string') &&
         (c.oid === null || isOid(c.oid)) &&
         (c.restore === undefined || typeof c.restore === 'string') &&
-        (c.from === undefined || movesFile(c, changes)),
+        (c.from === undefined || movesFile(c, changes)) &&
+        isTimes(c) &&
+        isTimes(c.times),
     );
   if (!valid || (message !== undefined && typeof message !== 'string')) return json({ error: 'request' }, 400);
   const saved = {};
@@ -394,9 +399,9 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
     ...single.filter((c) => !isGlobal(c) && c.content === null && !moved.includes(c.path)),
     ...single.filter((c) => !isGlobal(c) && c.content !== null),
   ];
-  const pageChange = ({ path, content, oid, restore, from }) => {
+  const pageChange = ({ path, content, oid, restore, from, publishTime, times }) => {
     const opened = moved.includes(from) ? single.find((c) => c.path === from) : undefined;
-    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path };
+    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path, publishTime, times };
   };
   try {
     if (pages && changes.length > 1) await pages.check(ordered.filter((c) => !isGlobal(c)).map(pageChange));
@@ -456,8 +461,8 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
 }
 
 async function pageStatus(route, { path, oid, publishTime, unpublishTime, redirect }, pages) {
-  const optional = [publishTime, unpublishTime, redirect].every((value) => value == null || typeof value === 'string');
-  if (!isPageFilePath(path) || !optional || (redirect && !isPageFilePath(redirect))) return json({ error: 'request' }, 400);
+  if (!isPageFilePath(path) || !isTimes({ publishTime, unpublishTime, redirect }) || (redirect && !isPageFilePath(redirect)))
+    return json({ error: 'request' }, 400);
   if (route === 'schedule') return json({ times: await pages.schedule({ path, publishTime, unpublishTime, redirect }) });
   return json({ file: await pages.unpublish({ path, oid, redirect }) });
 }

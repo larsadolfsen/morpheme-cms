@@ -302,7 +302,15 @@ async function gitSavedAt(paths: string[]): Promise<Record<string, Date>> {
   );
 }
 
-export type Change = { path: string; content: string | Uint8Array | null; oid: string | null; restore?: string; from?: string };
+export type Change = {
+  path: string;
+  content: string | Uint8Array | null;
+  oid: string | null;
+  restore?: string;
+  from?: string;
+  publishTime?: string | null;
+  times?: ChangedTimes;
+};
 
 export async function upload(name: string, file: Blob, sizes: Blob[] = []): Promise<RepoFile[]> {
   const form = new FormData();
@@ -328,7 +336,7 @@ export async function commit(message: string, sent: Change[]): Promise<Saved> {
     list.length
       ? content<Answer>('save', {
           message,
-          changes: list.map(({ path, content: text, oid, restore, from }) => ({ path, content: text, oid, restore, from })),
+          changes: list.map(({ content: text, ...change }) => ({ ...change, content: text })),
         })
       : { saved: {}, git: [], commit: '' };
   const removedCookie = (c: Change) => c.content === null && inCookieList(c.path);

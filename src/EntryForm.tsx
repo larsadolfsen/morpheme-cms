@@ -588,7 +588,13 @@ function Form({
     return save(undefined, { ...values, title: chosen }, intent, at);
   }
 
-  async function save(other?: string, values = named(), intent: Intent = 'save', at = ''): Promise<RepoFile | void> {
+  async function save(
+    other?: string,
+    values = named(),
+    intent: Intent = 'save',
+    at = '',
+    changedTimes?: ChangedTimes,
+  ): Promise<RepoFile | void> {
     if (wrongField.stop(problemsAt(collection.fields, values))) return;
     if (
       standard &&
@@ -773,15 +779,17 @@ function Form({
       viaDraft && scheduling
         ? (schedule({ path: isNew ? path : live.path, text: next, drafts: { waiting: draftText } }, at)[0].text ?? '')
         : draftText;
+    const known =
+      !isNew && live.times && (viaDraft || !isPublished(next)) ? { publishTime: live.times.publishTime ?? null, times: changedTimes } : {};
     const changes: Change[] = viaDraft
       ? [
-          { path: waitingPath, content: waitingText, oid: waiting?.oid || null },
+          { path: waitingPath, content: waitingText, oid: waiting?.oid || null, ...known },
           ...(isNew ? [{ path, content: next, oid: null }] : []),
           ...(legacyText !== undefined ? [{ path: live.path, content: legacyText, oid: live.oid || null }] : []),
           ...used.map((u) => ({ path: u.path, content: u.bytes, oid: null })),
         ]
       : [
-          { path, content: next, oid: path === base.path ? live.oid || null : null, from: removed[0] },
+          { path, content: next, oid: path === base.path ? live.oid || null : null, from: removed[0], ...known },
           ...removed.map((p) => ({ path: p, content: null, oid: live.oid })),
           ...(foldWaiting && waiting ? [{ path: waiting.path, content: null, oid: waiting.oid }] : []),
           ...others.map((f) => ({ path: f.path, content: f.text, oid: f.oid })),
@@ -824,7 +832,9 @@ function Form({
           ? { path, oid: oids[path], text: next }
           : legacyText !== undefined
             ? { ...live, oid: oids[live.path], text: legacyText }
-            : live;
+            : changedTimes
+              ? { ...live, times: await timesOf(live.path) }
+              : live;
         images.markSaved(used);
         setLive(kept);
         setWaiting(draft);
@@ -833,13 +843,19 @@ function Form({
         setBodyChanged(false);
         setSavedAt(new Date());
         env.onSaved(kept, { files: [draft], removed: [] });
-        notify({ text: scheduling ? t.forms.versions.savedScheduled(when(new Date(at))) : t.forms.versions.savedWaiting });
+        notify({
+          text: scheduling
+            ? t.forms.versions.savedScheduled(when(new Date(at)))
+            : changedTimes
+              ? t.forms.versions.savedTimes(entry)
+              : t.forms.versions.savedWaiting,
+        });
         return kept;
       }
       const file = path in oids ? path : livePathOf({ '@type': post ? 'BlogPosting' : 'WebPage', url: address });
       const nowLive = isPublished(next);
       const kept = nowLive ? withoutPublishTime(live.times) : live.times;
-      const times = isNew || nowLive !== livePublished ? await timesOf(file) : kept;
+      const times = isNew || changedTimes || nowLive !== livePublished ? await timesOf(file) : kept;
       const saved = { path: file, oid: oids[file], text: next, times };
       setLive(saved);
       if (intent === 'publish' || (moved && !renaming)) setFollowsH1(false);
@@ -861,7 +877,7 @@ function Form({
         ],
         removed: [...(base.path && file !== base.path ? [base.path] : []), ...(foldWaiting && waiting ? [waiting.path] : [])],
       });
-      notify({ text: savedText(change), kind: 'saved' });
+      notify({ text: changedTimes ? t.forms.versions.savedTimes(entry) : savedText(change), kind: 'saved' });
       if (version) onVersion(null);
       if (moved && !renaming) {
         void choose({
@@ -1049,8 +1065,10 @@ function Form({
       return at ? save(undefined, named(), 'schedule', at) : cancelSchedule();
     }
     if (!isNew && typedAddress && typedAddress !== url) return notify({ text: t.forms.versions.scheduleWithAddress, error: true });
-    const page = isNew || dirty ? await save(undefined, named(), 'draft') : live;
-    if (!page || same) return page;
+    const savesText = isNew || (dirty && !(editsLive && changed.publishTime === null));
+    const page = savesText ? await save(undefined, named(), 'draft', '', isNew || same ? undefined : changed) : live;
+    if (page && version) onVersion(null);
+    if (!page || same || (!isNew && page !== live)) return page;
     if (!page.times) return notify({ text: t.forms.versions.keptAsFile, error: true });
     setSaving(true);
     try {
@@ -1061,12 +1079,10 @@ function Form({
       return next;
     } catch (e) {
       const { message } = e as Error;
-      const text =
-        page !== live ? t.forms.versions.savedNotScheduled(message) : e instanceof ConflictError ? message : t.common.notSaved(message);
+      const text = isNew ? t.forms.versions.savedNotScheduled(message) : e instanceof ConflictError ? message : t.common.notSaved(message);
       notify({ text, error: true, kind: 'failed' });
     } finally {
       setSaving(false);
-      if (version) onVersion(null);
     }
   }
   async function cancelSchedule() {
