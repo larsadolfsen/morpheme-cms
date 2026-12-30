@@ -65,7 +65,7 @@ import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
 import { cropStyle, joinPicture, splitPicture } from '../lib/crop.mjs';
 import { describe, htmlBlock, type BlockProps } from './blocks';
-import { RowsFromList } from './InlineList';
+import { FromLine, RowsFromList } from './InlineList';
 import { typedInPlace } from './typedInPlace.mjs';
 import type { Change, Focus, Item as Row } from './InlineItems';
 import { leaveOut } from './pageEmptyRows';
@@ -1716,6 +1716,22 @@ function blockCard(
     if (inline) {
       card.setAttribute('aria-description', hidden ? t.text.hiddenOnPage : '');
       card.setAttribute('aria-label', block?.nameOf?.(node.attrs.props) ?? block?.label ?? node.attrs.type);
+      const entries = hasEntryMode(block?.fields) && node.attrs.props.entryMode === 'dynamic';
+      shown.inert = entries;
+      if (block && entries) {
+        active = null;
+        focus = null;
+        flushSync(() =>
+          root.render(
+            <>
+              <FromLine>{describe(block, node.attrs.props, ask.data).join('. ') || t.blocks.rows.empty}</FromLine>
+              {preview(node.attrs.type, node.attrs.props, ask.data)}
+            </>,
+          ),
+        );
+        bar?.refresh(dynSelected);
+        return;
+      }
       const dynamic = hasEntryMode(block?.fields) ? undefined : editorRows(node.attrs.props, ask.data);
       if (dynamic) {
         active = null;

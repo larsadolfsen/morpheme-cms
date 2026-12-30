@@ -4,6 +4,8 @@ export const history = {
   notLoaded: (error: string) => `Couldn’t load the versions: ${error}`,
   none: 'There are no earlier versions',
   by: (name: string) => `Saved by ${name}`,
+  published: (name: string) => (name ? `Published by ${name}` : 'Published'),
+  unpublished: (name: string) => (name ? `Unpublished by ${name}` : 'Unpublished'),
   current: 'Current version',
   more: 'Show older versions',
   opening: 'Loading the version…',
