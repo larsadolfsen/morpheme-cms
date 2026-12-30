@@ -66,10 +66,8 @@ const standardBlocks = siteBlocks.filter((b) => standardTypes.has(b.type));
 export function ComponentParts() {
   return (
     <Screen title={screens.components} back={back}>
-      <div className="mo-stack">
-        <p className="mo-editor-parts-intro-text">{screens.componentsIntro}</p>
-        <CoverageSummary />
-      </div>
+      <p className="mo-editor-parts-intro-text">{screens.componentsIntro}</p>
+      <CoverageSummary />
       <PartsShown groups={galleryGroups(true)} keep="parts-components" search={screens.search} none={screens.none} styleFilter>
         <ComponentGallery editor />
       </PartsShown>
