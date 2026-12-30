@@ -781,7 +781,7 @@ export const parts = {
     },
     cardsAndLists: {
       title: 'Cards and lists',
-      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
+      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. A plain card has no surface. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
       anatomy: {
         headline: 'Headline',
         subhead: 'Subhead',
@@ -793,6 +793,8 @@ export const parts = {
       list: 'Items under each other on 1, 2, or 3 lines, with an icon, an avatar, an image, a video, a choice, text, and an arrow, with or without lines between them, or each on its own surface. An item can do something when tapped, have actions beside it, and have its text side by side on a wide screen.',
       kinds: { elevated: 'Elevated', filled: 'Filled', outlined: 'Outlined' },
       link: 'Outlined, a link',
+      plain: 'Plain',
+      plainLink: 'Plain, a link',
       text: 'What is on the card.',
       items: ['An item', 'An item that is a link', 'An item with an icon'],
       supporting: 'Text under the item',
