@@ -1,0 +1,6 @@
+{
+  "id": "card-one-place",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "\"Read more\" on a card is now a button that opens the page, and the newest blog post is shown as a card"
+}

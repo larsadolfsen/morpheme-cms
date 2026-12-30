@@ -36,6 +36,7 @@ type Common = Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> & {
   kind?: CardKind;
   dragged?: boolean;
   selected?: boolean;
+  horizontal?: boolean;
   media?: ReactNode;
   icon?: ReactNode;
   headline?: ReactNode;
@@ -65,6 +66,7 @@ export default function Card({
   actions,
   divider,
   selected,
+  horizontal,
   as: Box = 'div',
   href,
   className,
@@ -73,7 +75,13 @@ export default function Card({
 }: CardProps) {
   const slotMedia = media !== undefined && media !== null && media !== false && media !== true;
   const parts = slotMedia || icon || headline || subhead || supporting || actions;
-  const classes = [cardClass(kind, { dragged, media: media === true || slotMedia, selected }), className].filter(Boolean).join(' ');
+  const classes = [
+    cardClass(kind, { dragged, media: media === true || slotMedia, selected }),
+    horizontal && 'mo-card--horizontal',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const part = `mo-${kind}-card`;
   const Headline = headingLevel ? (`h${headingLevel}` as const) : 'div';
   const body = icon || headline || subhead || supporting || children || actions;

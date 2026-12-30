@@ -515,7 +515,7 @@ async function checkCardsSpacing(width, height) {
       const text = q(
         '.mo-block-cards__card-text, .mo-block-cards__card :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting)',
       );
-      const more = q('.mo-block-cards__card-more');
+      const more = q('.mo-is-text.mo-button');
       const border = parseFloat(getComputedStyle(card).borderTopWidth);
       return {
         left: px(r(title).left - c.left - border),
@@ -523,7 +523,7 @@ async function checkCardsSpacing(width, height) {
         mediaToTitle: icon ? px(r(title).top - r(icon).bottom) : null,
         titleToSubhead: subhead ? px(r(subhead).top - r(title).bottom) : null,
         toText: px(r(text).top - r(subhead || title).bottom),
-        textToMore: more ? px(r(more).top + parseFloat(getComputedStyle(more).paddingTop) - r(text).bottom) : null,
+        textToMore: more ? px(r(more).top - r(text).bottom) : null,
         moreBottom: more ? px(c.bottom - border - r(more).bottom) : null,
         top: px(r(title).top - c.top - border),
       };
@@ -533,7 +533,7 @@ async function checkCardsSpacing(width, height) {
         '.mo-block-cards__card-subhead, .mo-block-cards__card :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead)',
       ),
     );
-    const linkCard = cards.find((c) => c.querySelector('.mo-block-cards__card-more'));
+    const linkCard = cards.find((c) => c.querySelector('.mo-is-text.mo-button'));
     const iconCard = cards.find((c) => c.querySelector('.mo-block-cards__card-icon'));
     const colGap = cards.length > 1 ? px(r(cards[1]).left - r(cards[0]).right) : null;
     const below = cards.find((c) => r(c).top - r(cards[0]).top >= 1);
@@ -712,7 +712,7 @@ async function checkCardsEditorSpacing(width, height) {
             border -
             r(
               card.querySelector(
-                '.mo-block-cards__card-more, .mo-block-cards__card-actions, .mo-block-cards__card :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions)',
+                '.mo-block-cards__card-actions, .mo-block-cards__card :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions)',
               ) ?? text,
             ).bottom,
         ),
