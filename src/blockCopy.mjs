@@ -14,7 +14,8 @@ export function copyOfBlock(node) {
   return node.type.create({ ...node.attrs, props }, null, node.marks);
 }
 
-/** Pasted and dropped blocks are copies, except a block that was cut or dragged from its place: that one is moved. */
+/** Pasted and dropped blocks are copies, except a block that was cut or dragged from its place: that one is moved. One
+ * that is back after an undo is a copy too. */
 export const pastedCopies = $prose(() => {
   let cut = false;
   return new Plugin({
@@ -24,11 +25,11 @@ export const pastedCopies = $prose(() => {
         copy: () => void (cut = false),
       },
       transformPasted: (slice, view) => {
-        const moves = view.dragging ? view.dragging.move : cut;
+        if (view.dragging?.move) return slice;
+        const moved = cut && !view.dragging;
         if (!view.dragging) cut = false;
-        if (moves) return slice;
-        const nodes = [];
-        slice.content.forEach((node) => nodes.push(copyOfBlock(node)));
+        const onPage = view.state.doc.children;
+        const nodes = slice.content.content.map((node) => (moved && !onPage.some((each) => each.eq(node)) ? node : copyOfBlock(node)));
         return new Slice(Fragment.from(nodes), slice.openStart, slice.openEnd);
       },
     },

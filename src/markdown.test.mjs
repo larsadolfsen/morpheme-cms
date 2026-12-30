@@ -360,6 +360,9 @@ test('a duplicated or pasted block has an ID of its own, and one that is cut and
     act('cut');
     assert.deepEqual(paste(slice), parseBlock(text.trim()).props);
     isCopy(paste(slice));
+    put(block);
+    act('cut');
+    isCopy(paste(slice));
   });
   await editor.destroy();
 });
