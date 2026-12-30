@@ -24,6 +24,8 @@ const PAGE_FOLDERS = FOLDERS.slice(0, 3);
  * between. A repair that was stopped isn't kept on a site with R2, which holds what it read, so the next one gets further.
  */
 let checked = { folders: '', shared: '', unclear: [] };
+const textsByPath = (entries, texts) =>
+  new Map(entries.flatMap(({ path, oid }) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
 const byOf = (author) => author.user?.name || author.name || author.user?.login || '';
 
 /**
@@ -32,20 +34,17 @@ const byOf = (author) => author.user?.name || author.name || author.user?.login 
  * branch that moved in between is refused by GitHub and the provider's conflict check never sees a half-saved set.
  *
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx @param {string} token
- * @param {ReturnType<typeof filesOf>} files @param {{ commit: string, tree: string } | null} at the head to read and commit on, when it's known
+ * @param {ReturnType<typeof filesOf>} files
  */
-export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx), at = null) {
+export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx)) {
+  let at = null;
   const headOf = async () => (at ??= await files.head());
 
   async function textsOf(paths) {
     const { tree } = await headOf();
     const entries = await files.entriesAt(tree, paths);
-    const texts = await files.texts(entries.flatMap((entry) => (entry?.type === 'blob' ? [entry.oid] : [])));
-    return new Map(
-      paths.flatMap((path, i) =>
-        entries[i]?.type === 'blob' && typeof texts.get(entries[i].oid) === 'string' ? [[path, texts.get(entries[i].oid)]] : [],
-      ),
-    );
+    const there = paths.flatMap((path, i) => (entries[i]?.type === 'blob' ? [{ path, oid: entries[i].oid }] : []));
+    return textsByPath(there, await files.texts(there.map(({ oid }) => oid)));
   }
 
   async function historyOf(paths, from, after = null) {
@@ -74,10 +73,8 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     const { tree } = await headOf();
     const found = [];
     for (const folder of ARCHIVED) found.push(...(await removedIn(folder, tree)));
-    const oids = new Map();
-    for (const file of found) if (!oids.has(file.path)) oids.set(file.path, file.oid);
-    const texts = await files.texts([...oids.values()]);
-    return new Map([...oids].flatMap(([path, oid]) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
+    const latest = found.filter(({ path }, i) => found.findIndex((file) => file.path === path) === i);
+    return textsByPath(latest, await files.texts(latest.map(({ oid }) => oid)));
   }
 
   async function latestCommits(folder) {
@@ -218,12 +215,15 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     },
 
     async pagesAt(commits) {
-      const folders = await files.foldersOf(commits, PAGE_FOLDERS);
-      const lists = await files.filesUnder(folders.flat(), 6);
-      const pages = lists.map((list) => list.filter(({ path, binary }) => isPageFilePath(path) && !binary));
+      const lists = await files.filesUnder((await files.foldersOf(commits, PAGE_FOLDERS)).flat(), 6);
+      const pages = commits.map((_, i) =>
+        lists
+          .slice(i * PAGE_FOLDERS.length, (i + 1) * PAGE_FOLDERS.length)
+          .flat()
+          .filter(({ path, binary }) => isPageFilePath(path) && !binary),
+      );
       const texts = await files.texts(pages.flat().map(({ oid }) => oid));
-      const textsIn = (some) => some.flatMap(({ path, oid }) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : []));
-      return commits.map((_, i) => new Map(textsIn(pages.slice(i * PAGE_FOLDERS.length, (i + 1) * PAGE_FOLDERS.length).flat())));
+      return pages.map((entries) => textsByPath(entries, texts));
     },
 
     textOf: files.wholeText,

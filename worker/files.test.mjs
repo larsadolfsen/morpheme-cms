@@ -64,3 +64,22 @@ test('a save writes each tree to R2 once, with a slow R2', async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test('the pages of a very large site are read in as many requests as one save can make', async () => {
+  const realFetch = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async (_url, init) => {
+    asked++;
+    const objects = JSON.parse(init.body).query.matchAll(/(b\d+): object\(oid: "(\w+)"\)/g);
+    const repository = Object.fromEntries([...objects].map(([, name, oid]) => [name, { text: `Page ${oid}`, isBinary: false }]));
+    return Response.json({ data: { repository } });
+  };
+  try {
+    const oids = Array.from({ length: 10_000 }, (_, i) => `o${i}`);
+    const texts = await filesOf({}, 'token').texts(oids);
+    assert.ok(oids.every((oid) => texts.get(oid) === `Page ${oid}`));
+    assert.ok(asked <= 30, `${asked} requests`);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

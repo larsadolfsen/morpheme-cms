@@ -239,7 +239,7 @@ const [
   { handlePlan, paidFrom },
   { publishScheduled },
   { handleAutosave, sweepAutosaves },
-  { handleContent },
+  { handleContent, appStorage },
   { pageRepository },
 ] = await workerModules(
   'editor-github.js',
@@ -991,6 +991,9 @@ try {
     await put('Edit elsewhere', { other: 'Moved\n' });
     const before = head();
     expect(!(await late.repairCopies()).repaired.length && head() === before, 'copied pages were repaired on a branch that had moved');
+    const reader = { kind: 'app', id: 'reader', permissions: [] };
+    await appStorage({ GITHUB_PUBLISH_TOKEN: 'token' }, ctx, reader, 'reader')('save', []);
+    expect(head() === before, 'an app that may not save had copied pages repaired');
     await b.repairCopies();
     expect(now('our-plans') === plans, 'the original page did not keep its IDs after it was renamed and copied');
     const [page, own] = writtenIds(now('a'));
