@@ -10,6 +10,7 @@ import { config, siteOf } from '@site/editor';
 import { parseBlock } from '../lib/blocks.mjs';
 import { FormColumns } from './editor/components/FormColumns';
 import { Preview } from './editor/components/Preview';
+import { Group } from './ui';
 import { t } from './i18n';
 import type { usePartForm } from './CompanyForm';
 
@@ -50,19 +51,11 @@ export default function PartFields({
       {shown ? (
         <FormColumns
           first={<FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />}
-          main={
-            <div>
-              <p className="mo-editor-subtitle">{t.company.preview}</p>
-              <div className="mo-editor-stack-300">
-                {shown.map((s) => (
-                  <section key={s.label}>
-                    {s.label && <h3 className="mo-editor-preview-label">{s.label}</h3>}
-                    <Preview>{s.block}</Preview>
-                  </section>
-                ))}
-              </div>
-            </div>
-          }
+          main={shown.map((s) => (
+            <Group key={s.label} title={s.label || t.company.preview} plain>
+              <Preview>{s.block}</Preview>
+            </Group>
+          ))}
         />
       ) : part.rows ? (
         <FieldRows fields={fields} value={values} onChange={setValues} />
