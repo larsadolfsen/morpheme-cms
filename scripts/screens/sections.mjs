@@ -84,7 +84,7 @@ async function checkSectionCardContrast() {
           .map((id) => {
             const [section, color] = id.split('/');
             const cardsColor = color ? ` mo-block-cards__${color}` : '';
-            return `<div class="mo-text-section mo-is-${section}-container mo-is-colored" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-filled-card mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><a class="mo-block-video__facade" href="#"><svg viewBox="0 0 24 24" width="48" height="48" data-play><circle cx="12" cy="12" r="10" fill="currentColor"/></svg><span class="mo-block-video__facade-title">Title</span></a></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
+            return `<div class="mo-text-section mo-is-${section}-container mo-is-colored" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-filled-card mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><span class="mo-video mo-is-not-prose"><a class="mo-video__link" href="#"><span class="mo-icon-button mo-is-filled mo-is-medium mo-video__play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg></span><span class="mo-video__title">Title</span></a></span></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
           })
           .join('');
         document.body.insertAdjacentHTML('afterbegin', html);
@@ -96,15 +96,18 @@ async function checkSectionCardContrast() {
         };
         return [...document.querySelectorAll('[data-case]')].flatMap((box) => {
           const card = box.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)');
-          const bg = rgba(getComputedStyle(card).backgroundColor);
-          const under = rgba(getComputedStyle(box).backgroundColor);
-          const surface = bg[3] === 255 ? bg : bg.slice(0, 3).map((v, i) => Math.round((v * bg[3] + under[i] * (255 - bg[3])) / 255));
+          const on = (el, under) => {
+            const bg = rgba(getComputedStyle(el).backgroundColor);
+            return bg.slice(0, 3).map((v, i) => Math.round((v * bg[3] + under[i] * (255 - bg[3])) / 255));
+          };
+          const surface = on(card, rgba(getComputedStyle(box).backgroundColor));
+          const video = on(box.querySelector('.mo-video__link'), surface);
           return [
-            ['headline', '.mo-block-cards__card-title', 4.5],
-            ['text', '.mo-block-cards__card-text', 4.5],
-            ['video title', '.mo-block-video__facade-title', 4.5],
-            ['play button', '.mo-block-video__facade svg', 3],
-          ].map(([what, selector, need]) => ({
+            ['headline', '.mo-block-cards__card-title', 4.5, surface],
+            ['text', '.mo-block-cards__card-text', 4.5, surface],
+            ['video title', '.mo-video__title', 4.5, video],
+            ['play button', '.mo-video__play', 3, on(box.querySelector('.mo-video__play'), video)],
+          ].map(([what, selector, need, surface]) => ({
             id: box.dataset.case,
             what,
             need,

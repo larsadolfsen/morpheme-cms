@@ -183,6 +183,10 @@ export const customComponents = [
   { class: 'mo-text-*', reason: "The site's text section and its parts." },
   { class: 'mo-truncate', reason: 'A text utility.' },
   { class: 'mo-ui-components', reason: 'The components gallery of the editor.' },
+  {
+    class: 'mo-video',
+    reason: 'A video from YouTube or Vimeo that plays when you press it (docs/components/video/); M3 has no video component.',
+  },
   { class: 'mo-visually-hidden', reason: 'The accessibility utility.' },
 ];
 

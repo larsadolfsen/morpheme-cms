@@ -9,7 +9,7 @@ import Card, { type CardKind, CardMedia as MediaBox, cardKinds } from '@theme/ui
 import ImageFrame from '@theme/ui/ImageFrame';
 import { cutStyle, sizes } from '@theme/blocks/CardMedia';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
-import Video from '@theme/blocks/video/View';
+import Video from '@theme/ui/Video';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Buttons from '@theme/blocks/Buttons';
 
@@ -97,7 +97,7 @@ function mediaOf(card: LinkCard, kind: CardKind) {
       </MediaBox>
     );
   }
-  if (card.media === 'video' && card.video) return <Video view={card.video} />;
+  if (card.media === 'video' && card.video) return <Video {...card.video} />;
   return undefined;
 }
 
