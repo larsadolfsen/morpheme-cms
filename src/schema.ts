@@ -186,7 +186,6 @@ export type OwnedList = FolderCollection & {
   icon: Icon;
   asRows?: { title: string; text?: string; icon?: string; href?: string; tags?: string };
   fieldKinds?: Record<string, string>;
-  examples?: Record<string, unknown>[];
 };
 
 export type DataFile = {

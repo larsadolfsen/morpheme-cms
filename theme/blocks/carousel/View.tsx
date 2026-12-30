@@ -165,9 +165,9 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
       );
     const tap =
       image && image.src
-        ? { 'data-carousel-image': '', 'data-caption': item.title || undefined }
+        ? { 'data-lightbox-image': '', 'data-caption': item.title || undefined }
         : video && video.player
-          ? { 'data-carousel-video': video.player, 'data-title': video.title, 'data-aspect': item.aspect }
+          ? { 'data-lightbox-video': video.player, 'data-title': video.title, 'data-aspect': item.aspect }
           : {};
     return (
       <div className={own} {...tap}>
