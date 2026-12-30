@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CORE_PAGE_FILE, CORE_PAGE_ID, coreBlockTypes, coreBlocksPage, coreTestSite } from './core-blocks-page.mjs';
+import { textOf } from '../lib/criticalExtract.mjs';
 import { withTestSite } from './test-site.mjs';
 
 const root = `${process.cwd()}/`;
@@ -35,7 +36,7 @@ const found = await withTestSite(
         .filter((e) => e.name.endsWith('.html') && join(e.parentPath, e.name) !== page && read(e).includes(`href="${address}"`))
         .map((e) => join(e.parentPath, e.name).slice(dist.length)),
       blocksDrawn: [...html.matchAll(/<p>Starts ([a-z]+)<\/p>([\s\S]*?)<p>Ends \1<\/p>/g)]
-        .filter((m) => m[2].includes('<'))
+        .filter((m) => !m[2].includes('data-block="') && (textOf(m[2]).trim() || m[2].includes('<img')))
         .map((m) => m[1]),
       copy,
     };

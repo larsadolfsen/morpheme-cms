@@ -176,7 +176,9 @@ for (const scheme of ['light', 'dark']) {
         Promise.allSettled(
           document
             .getAnimations()
-            .filter((a) => a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity)
+            .filter(
+              (a) => a.playState === 'running' && a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity,
+            )
             .map((a) => a.finished),
         ).then(() => undefined),
       );
