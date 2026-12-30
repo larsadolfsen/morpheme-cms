@@ -60,8 +60,7 @@ try {
         const kind = app.kinds[key];
         const variant = kind.variants?.[Number(n)];
         shots[id].push({ name, parts: `list/${key}`, part: variant ? `${kind.label} · ${variant.label}` : kind.label });
-      } else if (what === 'list') shots[id].push({ name, editor: `list/${key}` });
-      else if (what === 'settings') {
+      } else if (what === 'settings') {
         const kind = categoryOf(app.category).category;
         const inKind = (x) => x.apps?.some((k) => categoryOf(k).category === kind);
         const home = kind && partScreens.find(inKind);
