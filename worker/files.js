@@ -8,6 +8,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const BATCH = 100;
 const FILE_MODE = 0o100644;
+const TREE = '... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } }';
 
 export class GitHubError extends Error {
   constructor(message, status) {
@@ -140,30 +141,51 @@ export function filesOf(env, token, ctx) {
       const some = missing.slice(at, at + BATCH);
       const data = await graphql(
         `query ($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
-          ${some.map((oid, i) => `t${i}: object(oid: ${JSON.stringify(oid)}) { ... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } } }`).join('\n')}
+          ${some.map((oid, i) => `t${i}: object(oid: ${JSON.stringify(oid)}) { ${TREE} }`).join('\n')}
         } }`,
         { owner, name },
       );
-      await Promise.all(
-        some.map(async (oid, i) => {
-          const got = data.repository[`t${i}`]?.entries;
-          const entries = got
-            ? sortTree(
-                got.map((e) => ({
-                  name: e.name,
-                  oid: e.oid,
-                  mode: e.mode,
-                  type: e.type,
-                  ...(e.type === 'blob' ? { binary: e.object?.isBinary === true } : {}),
-                })),
-              )
-            : null;
-          trees.set(oid, entries);
-          if (entries && (await treeId(entries)) === oid) keep('tree', oid, JSON.stringify({ entries }));
-        }),
-      );
+      await Promise.all(some.map((oid, i) => keepTree(oid, data.repository[`t${i}`]?.entries)));
     }
     return new Map(oids.map((oid) => [oid, trees.get(oid) ?? null]));
+  }
+
+  async function keepTree(oid, got) {
+    const entries = got
+      ? sortTree(
+          got.map((e) => ({
+            name: e.name,
+            oid: e.oid,
+            mode: e.mode,
+            type: e.type,
+            ...(e.type === 'blob' ? { binary: e.object?.isBinary === true } : {}),
+          })),
+        )
+      : null;
+    trees.set(oid, entries);
+    if (entries && (await treeId(entries)) === oid) keep('tree', oid, JSON.stringify({ entries }));
+  }
+
+  async function foldersOf(commits, paths) {
+    const found = await Promise.all(commits.map((commit) => stored('folders', commit)));
+    const folders = new Map(commits.flatMap((commit, i) => (found[i] ? [[commit, JSON.parse(textOf(found[i]))]] : [])));
+    const missing = commits.filter((commit) => !folders.has(commit));
+    if (missing.length) {
+      const places = missing.flatMap((commit) => paths.map((path) => ({ commit, path })));
+      const { repository } = await graphql(
+        `query ($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
+          ${places.map(({ commit, path }, i) => `t${i}: object(expression: ${JSON.stringify(`${commit}:${path}`)}) { oid ${TREE} }`).join('\n')}
+        } }`,
+        { owner, name },
+      );
+      await Promise.all(Object.values(repository).map((tree) => tree && keepTree(tree.oid, tree.entries)));
+      missing.forEach((commit, at) => {
+        const oids = Object.fromEntries(paths.map((path, i) => [path, repository[`t${at * paths.length + i}`]?.oid ?? null]));
+        folders.set(commit, oids);
+        keep('folders', commit, JSON.stringify(oids));
+      });
+    }
+    return commits.map((commit) => paths.map((path) => ({ path, oid: folders.get(commit)[path] })));
   }
 
   async function foldersAt(places) {
@@ -188,8 +210,15 @@ export function filesOf(env, token, ctx) {
 
   async function filesIn(root, folders, depth) {
     const starts = await foldersAt(folders.map((path) => ({ root, path })));
+    return filesUnder(
+      starts.map((oid, i) => ({ oid, path: folders[i] })),
+      depth,
+    );
+  }
+
+  async function filesUnder(folders, depth) {
     const lists = folders.map(() => []);
-    let level = starts.flatMap((oid, i) => (oid ? [{ oid, path: folders[i], list: lists[i] }] : []));
+    let level = folders.flatMap(({ oid, path }, i) => (oid ? [{ oid, path, list: lists[i] }] : []));
     for (let d = 1; d <= depth && level.length; d++) {
       const got = await treesOf(level.map((l) => l.oid));
       const next = [];
@@ -204,7 +233,15 @@ export function filesOf(env, token, ctx) {
     return lists;
   }
 
-  async function texts(oids) {
+  async function wholeText(oid) {
+    if (!read.has(oid)) {
+      const whole = await bytes(oid);
+      read.set(oid, whole && textOf(whole));
+    }
+    return read.get(oid);
+  }
+
+  async function texts(oids, { leaveLong = false } = {}) {
     const wanted = [...new Set(oids)].filter((oid) => !read.has(oid));
     const found = await Promise.all(wanted.map((oid) => stored('blob', oid)));
     const missing = [];
@@ -226,10 +263,7 @@ export function filesOf(env, token, ctx) {
           const blob = data.repository[`b${i}`];
           if (!blob) return;
           if (blob.isBinary || blob.text == null) return read.set(oid, null);
-          if (blob.isTruncated) {
-            const whole = await bytes(oid);
-            return read.set(oid, whole && textOf(whole));
-          }
+          if (blob.isTruncated) return leaveLong ? undefined : wholeText(oid);
           read.set(oid, blob.text);
           const encoded = encoder.encode(blob.text);
           if ((await blobId(encoded)) === oid) keep('blob', oid, encoded);
@@ -330,17 +364,18 @@ export function filesOf(env, token, ctx) {
   return {
     /** How many requests this one has made to GitHub. */
     asked: () => count.github,
-    /** Tells which folder a commit has as its root, so that nobody asks GitHub. */
-    keepRoot: (commit, tree) => void roots.set(commit, tree),
     ask,
     graphql,
     head,
     rootOf,
     treesOf,
     foldersAt,
+    foldersOf,
     entriesAt,
     filesIn,
+    filesUnder,
     texts,
+    wholeText,
     bytes,
     save,
     finish,

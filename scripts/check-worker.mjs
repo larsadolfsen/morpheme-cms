@@ -162,16 +162,19 @@ function graphql({ query, variables = {} }) {
     repository.ref = { target };
   }
   if (query.includes('object(oid: $from)')) {
-    const { nodes, pageInfo } = historyOf(variables.path, 50, Number(variables.after ?? 0), variables.from);
     const parentsOf = (oid) => ({
       nodes: out('log', '-1', '--format=%P', oid)
         .split(' ')
         .filter(Boolean)
-        .map((parent) => ({ oid: parent, tree: { oid: treeOfCommit(parent) } })),
+        .map((parent) => ({ oid: parent })),
     });
-    const fileOf = (oid) => ({ oid: pathAt(`${oid}:${variables.path}`) });
-    const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
-    repository.object = { history: { nodes: seen, pageInfo } };
+    repository.object = {};
+    for (const [, alias, first, path] of query.matchAll(/(h\d+): history\(first: (\d+), path: ("(?:[^"\\]|\\.)*")/g)) {
+      const { nodes, pageInfo } = historyOf(unquote(path), Number(first), Number(variables.after ?? 0), variables.from);
+      const fileOf = (oid) => ({ oid: pathAt(`${oid}:${unquote(path)}`) });
+      const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
+      repository.object[alias] = { nodes: seen, pageInfo };
+    }
   }
   if (query.includes('object(oid: $oid)'))
     repository.object = kindOf(variables.oid) === 'commit' ? { tree: { oid: treeOfCommit(variables.oid) } } : null;
@@ -181,7 +184,10 @@ function graphql({ query, variables = {} }) {
   }
   for (const [, alias, expression] of query.matchAll(/(\w+): object\(expression: ("(?:[^"\\]|\\.)*")\)/g)) {
     const oid = pathAt(unquote(expression));
-    repository[alias] = oid && { oid, ...(kindOf(oid) === 'blob' ? blobOf(oid) : {}) };
+    repository[alias] = oid && {
+      oid,
+      ...(kindOf(oid) === 'blob' ? blobOf(oid) : kindOf(oid) === 'tree' ? { entries: entriesOf(oid) } : {}),
+    };
   }
   return { data };
 }

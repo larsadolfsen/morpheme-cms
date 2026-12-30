@@ -21,6 +21,7 @@ export function demoDocuments({ handleContent }) {
       list: async () => [...held.keys()].filter((path) => FOLDERS.some((folder) => path.startsWith(folder)) && /\.(md|json)$/.test(path)),
       read: async (paths) => new Map(paths.flatMap((path) => (held.has(path) ? [[path, held.get(path)]] : []))),
       commit: async (_message, made) => void changes.push(...made),
+      repairCopies: async () => ({ repaired: [], unclear: [] }),
       history: async () => [],
       versionText: async () => null,
       removed: async () => new Map(),
