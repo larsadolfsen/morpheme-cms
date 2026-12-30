@@ -30,10 +30,10 @@ export default function ListMore({
       </>
     );
   return (
-    <div ref={root} className="mo-list__more mo-is-not-prose" data-list-more="">
+    <div ref={root} className="mo-block-more mo-is-not-prose" data-list-more="">
       <div id={id}>{children}</div>
-      <div className={['mo-list__more-actions', className].filter(Boolean).join(' ')}>
-        <div className="mo-list__more-button">
+      <div className={['mo-block-more__actions', className].filter(Boolean).join(' ')}>
+        <div className="mo-block-more__button">
           <Button kind="text" aria-controls={id} aria-expanded="false" onClick={() => root.current && showMore(root.current)}>
             {label}
           </Button>

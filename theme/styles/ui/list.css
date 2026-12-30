@@ -788,20 +788,17 @@
     color: inherit;
   }
 
-  /* "Show more" under a list (ListMore.tsx): without script every item shows and the button is hidden; with script (data-cut) the items after
-     the first ones are hidden until the button shows them. */
-  .mo-list__more:not([data-cut]) .mo-list__more-button,
-  .mo-list__more[data-cut] [data-list-extra] {
+  .mo-block-more:not([data-cut]) .mo-block-more__button,
+  .mo-block-more[data-cut] [data-list-extra] {
     display: none;
   }
-  /* The buttons under the list stand on one row, moved out by a text button's side padding so their labels line up with the list's edge. */
-  .mo-list__more > .mo-list__more-actions {
+  .mo-block-more > .mo-block-more__actions {
     display: flex;
     flex-wrap: wrap;
     margin-top: 0.5rem;
     margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
   }
-  .mo-list__more > .mo-list__more-actions > * {
+  .mo-block-more > .mo-block-more__actions > * {
     margin: 0;
   }
 }

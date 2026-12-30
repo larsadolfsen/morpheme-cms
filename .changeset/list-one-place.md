@@ -2,4 +2,4 @@
 '@morphemecms/cms': patch
 ---
 
-"Show more" under a list moves the keyboard to the first new row, also when the rows are links.
+"Show more" under a list also moves the keyboard to the first new row when the rows are links.

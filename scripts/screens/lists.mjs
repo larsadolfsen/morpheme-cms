@@ -1505,13 +1505,13 @@ async function checkListButtonsRow(width) {
     problems.push(`${label}: the demo's Lists page (/blocks/lists/) did not open`);
     return page.close();
   }
-  const row = page.locator('.mo-list__more-actions:has(.mo-list__more-button ~ .mo-block-list__button)').first();
+  const row = page.locator('.mo-block-more__actions:has(.mo-block-more__button ~ .mo-block-list__button)').first();
   if (!(await row.count())) {
     problems.push(`${label}: no list with a row limit has both Show more and a text button under it`);
     return page.close();
   }
   await row.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.mo-list__more[data-cut]'), null, { timeout: 10_000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector('.mo-block-more[data-cut]'), null, { timeout: 10_000 }).catch(() => {});
   const got = await row.evaluate((el) => {
     const [a, b] = [...el.children].map((c) => {
       const box = c.getBoundingClientRect();
@@ -1540,7 +1540,7 @@ async function checkListButtonsRow(width) {
   }
   if (got.wrap !== 'wrap') problems.push(`${label}: the buttons' row is ${got.wrap}, so a narrow screen cannot wrap it`);
   if (!(got.nb > got.na + 1)) problems.push(`${label}: in 120 px the second button stays on the first one's row (${got.na}, ${got.nb})`);
-  const more = page.locator('.mo-list__more:has([data-list-extra] > .mo-list__item-container)').first();
+  const more = page.locator('.mo-block-more:has([data-list-extra] > .mo-list__item-container)').first();
   if (!(await more.count())) problems.push(`${label}: no plain list with a row limit`);
   else {
     await more.locator('[data-list-extra] > .mo-list__item-container').evaluateAll((rows) =>
@@ -1550,7 +1550,7 @@ async function checkListButtonsRow(width) {
         row.replaceWith(link);
       }),
     );
-    await more.locator('.mo-list__more-button button').focus();
+    await more.locator('.mo-block-more__button button').focus();
     await page.keyboard.press('Enter');
     const on = await more.evaluate((el) => el.querySelector('[data-list-extra] > a') === document.activeElement);
     if (!on) problems.push(`${label}: Show more does not move the keyboard to the first new row, a link`);
@@ -1631,7 +1631,7 @@ async function checkListColumnsLook(width) {
       } = getComputedStyle(li);
       return [a, b, c, d];
     };
-    const wide = document.querySelector('.mo-block-list:not(.mo-list__more *, .mo-footer *)').parentElement.clientWidth;
+    const wide = document.querySelector('.mo-block-list:not(.mo-block-more *, .mo-footer *)').parentElement.clientWidth;
     const uneven = [...document.querySelectorAll('.mo-is-segmented:is(.mo-block-list, .mo-block-accordion)')].some((ul) => {
       const boxes = [...ul.children].map((li) => li.getBoundingClientRect());
       return boxes.some((a) => boxes.some((b) => a.top === b.top && Math.abs(a.bottom - b.bottom) > 0.5));
@@ -1646,7 +1646,7 @@ async function checkListColumnsLook(width) {
       first: radii(list.firstElementChild),
       last: radii(list.lastElementChild),
       wide,
-      cut: [...document.querySelectorAll('.mo-list__more')].map((el) => el.clientWidth),
+      cut: [...document.querySelectorAll('.mo-block-more')].map((el) => el.clientWidth),
       uneven,
       low,
     };

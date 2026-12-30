@@ -1,7 +1,7 @@
 import { motionTiming } from '@morphemecms/cms/lib/motion';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const buttonOf = (root: HTMLElement) => root.querySelector<HTMLElement>('.mo-list__more-button [aria-controls]');
+const buttonOf = (root: HTMLElement) => root.querySelector<HTMLElement>('.mo-block-more__button [aria-controls]');
 
 export function cutList(root: HTMLElement) {
   root.setAttribute('data-cut', '');
