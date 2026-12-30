@@ -2,7 +2,7 @@
 
 An image shows a photo, a drawing, or an SVG in a frame that keeps its place on the page while it loads
 
-- Every image on a site is drawn the same way: in a card, a carousel, a post, and a popup
+- An image is drawn the same way in a card, a carousel, a post, and a popup
 - The page never jumps, because the frame has the image's shape before the image arrives
 - The browser gets the size that fits the screen, and loads an image only when it comes near the window
 - An SVG is shown as an image, so nothing inside it can run
