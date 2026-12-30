@@ -28,7 +28,7 @@ import { WRITER as EDITOR, isPageFilePath, isUpload, must, PageFileError, pageFi
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage, PAGE_TASKS, usedIdsIn } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
-import { published } from '../lib/versions.mjs';
+import { pageOf, published } from '../lib/versions.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
@@ -386,14 +386,23 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
   const moved = [];
   for (const { from } of single) if (from && pages && (await pages.has(from))) moved.push(from);
   const isGlobal = (c) => Object.hasOwn(GLOBALS, c.path);
+  const replaced = new Map();
+  const gone = [...moved];
+  for (const { path, content, oid } of single) {
+    const live = content === null ? pageOf(path, [])?.path : undefined;
+    if (live && pages && single.some((c) => c.content !== null && (c.from ?? c.path) === live) && (await pages.has(path))) {
+      replaced.set(live, oid);
+      gone.push(path);
+    }
+  }
   const ordered = [
     ...single.filter(isGlobal),
-    ...single.filter((c) => !isGlobal(c) && c.content === null && !moved.includes(c.path)),
+    ...single.filter((c) => !isGlobal(c) && c.content === null && !gone.includes(c.path)),
     ...single.filter((c) => !isGlobal(c) && c.content !== null),
   ];
   const pageChange = ({ path, content, oid, restore, from }) => {
     const opened = moved.includes(from) ? single.find((c) => c.path === from) : undefined;
-    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path };
+    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path, waiting: replaced.get(from ?? path) };
   };
   try {
     if (pages && changes.length > 1) await pages.check(ordered.filter((c) => !isGlobal(c)).map(pageChange));
@@ -421,7 +430,7 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
         }
         continue;
       }
-      const known = moved.includes(change.from) || (pages ? await pages.has(change.path) : false);
+      const known = moved.includes(change.from) || replaced.has(change.path) || (pages ? await pages.has(change.path) : false);
       if (!known && (!pages || change.oid !== null || change.content === null)) {
         files.push(change);
         continue;

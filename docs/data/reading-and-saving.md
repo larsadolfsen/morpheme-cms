@@ -157,7 +157,6 @@ On a site without a database, `save` also returns `denied` for what the reposito
 - a new page or post whose `url` can't be a file name: each part starts with `a` to `z` or a digit, takes those, hyphens, and underscores, at most 100 characters, and isn't `index`. A `url` has one to four parts. It isn't the file name of another page or post, or an address the site uses itself, like `/blog/` or one below `/editor/`
 - a new `description` for an image that another page's file shows too, because each file keeps its own
 - a new block or media record without the document that places it
-- a page or a post that shares its ID, or a block's, with another page's file, until it's clear which one is the [original](../gateway/storage-providers.md#page-files)
 - a `@type` that isn't letters and digits starting with a capital, at most 64
 - a `@type` whose folder holds other files, like a list of your own, `apps`, or `testimonials`
 - a new `@id` that doesn't start with a letter or a digit, or is longer than 100 characters, and two that differ only in case

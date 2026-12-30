@@ -1,6 +1,0 @@
-{
-  "id": "copied-page-files",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "When you copy a page file by hand, the original keeps its ID, and the site's check names two files that have the same one"
-}

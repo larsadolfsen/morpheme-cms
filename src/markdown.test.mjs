@@ -22,8 +22,11 @@ for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) 
 
 const { editorViewCtx } = await import('@milkdown/kit/core');
 const { makeEditor, markdownOf, insertBlock, leaveListAtStart } = await import('./markdown.mjs');
+const { copyOfBlock, pastedCopies } = await import('./blockCopy.mjs');
+const { parseBlock } = await import('../lib/blocks.mjs');
 const { checkMarks } = await import('./checkMarks.mjs');
 const { TextSelection } = await import('@milkdown/kit/prose/state');
+const { Fragment, Slice } = await import('@milkdown/kit/prose/model');
 
 async function through(markdown) {
   const editor = await makeEditor(document.createElement('div'), markdown).create();
@@ -328,4 +331,52 @@ test('a size chosen in a list sizes the touched items and keeps the list; medium
   assert.match(out.many, /<span class="mo-typescale-body-large">d<\/span>/);
   assert.ok(!out.none.includes('<span'), out.none);
   assert.equal(out.kinds, 'bullet_list');
+});
+
+test('a duplicated or pasted block has an ID of its own, and one that is cut and pasted keeps its IDs', async () => {
+  const text = `${blockHtml('cards', { items: [{ '@id': 'e1', title: 'One', buttons: [{ '@id': 'b1', label: 'Go' }] }] })}\n`;
+  const editor = await makeEditor(document.createElement('div'), text).use(pastedCopies).create();
+  editor.action((ctx) => {
+    const view = ctx.get(editorViewCtx);
+    const props = () => parseBlock(markdownOf(ctx).trim())?.props;
+    const block = view.state.doc.firstChild;
+    const isCopy = ({ '@id': id, ...rest }) => {
+      assert.ok(id);
+      assert.deepEqual(rest, { items: [{ title: 'One', buttons: [{ label: 'Go' }] }] });
+      return id;
+    };
+    const put = (node) => view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, node));
+    put(copyOfBlock(block));
+    const first = isCopy(props());
+    const paste = (slice) => {
+      view.someProp('transformPasted', (change) => void (slice = change(slice, view, false)));
+      put(slice.content);
+      return props();
+    };
+    const slice = new Slice(Fragment.from(block), 0, 0);
+    const act = (name) => view.dom.dispatchEvent(new Event(name, { bubbles: true, cancelable: true }));
+    act('copy');
+    assert.notEqual(isCopy(paste(slice)), first);
+    act('cut');
+    assert.deepEqual(paste(slice), parseBlock(text.trim()).props);
+    isCopy(paste(slice));
+    put(block.type.create({ ...block.attrs, props: { items: [{ ...block.attrs.props.items[0], title: 'Two' }] } }));
+    act('cut');
+    isCopy(paste(slice));
+    const drop = (key) => {
+      view.dragging = { slice, move: !key };
+      view.dom.dispatchEvent(Object.assign(new Event('drop', { bubbles: true, cancelable: true }), { [key]: true }));
+      view.dragging = { slice, move: !!key };
+      const props = paste(slice);
+      view.dragging = null;
+      return props;
+    };
+    assert.deepEqual(drop(''), parseBlock(text.trim()).props);
+    isCopy(drop('ctrlKey'));
+    act('copy');
+    const quote = view.state.schema.nodes.blockquote.create(null, block);
+    paste(new Slice(Fragment.from(quote), 0, 0));
+    isCopy(view.state.doc.firstChild.firstChild.attrs.props);
+  });
+  await editor.destroy();
 });

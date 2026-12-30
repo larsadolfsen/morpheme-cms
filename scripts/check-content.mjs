@@ -41,9 +41,7 @@ import { usesCiBuild, BUILD_COMMAND } from '../lib/build-command.mjs';
 import { oldPreviewWarnings } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { editorTextOf, SECTION_LINE } from '../lib/storage/pageFileBlocks.mjs';
-import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
-import { idsOfPage, pagesIn, sharedIdProblems } from '../lib/storage/pageFileIds.mjs';
-import { DRAFTS, isDraftPage } from '../lib/versions.mjs';
+import { isDraftPage } from '../lib/versions.mjs';
 
 if (process.env.MORPHEME_CONTENT_CHECKED) {
   let head = '';
@@ -69,25 +67,15 @@ function fail(problems) {
   process.exit(1);
 }
 
-const pathsIn = (...folders) =>
-  folders
-    .filter((dir) => existsSync(dir))
-    .flatMap((dir) =>
-      readdirSync(dir, { recursive: true, withFileTypes: true })
-        .filter((e) => e.isFile() && /\.(md|json)$/.test(e.name))
-        .map((e) => join(e.parentPath, e.name).replaceAll('\\', '/')),
-    );
-const files = [...pathsIn('src/content', 'src/data'), config.siteRedirects.rules, config.siteRedirects.map].map((path) => ({
-  path,
-  text: editorTextOf(readFileSync(path, 'utf8')),
-}));
-const pagePaths = pathsIn('src/content', DRAFTS).filter(isPageFilePath);
-const pageFiles = new Map(pagePaths.map((path) => [path, readFileSync(path, 'utf8')]));
-const isDraftFile = (path) => path.startsWith(`${DRAFTS}/`) || isDraftPage(pageFiles.get(path));
-const sharedIds = sharedIdProblems(pagesIn(pageFiles).map(idsOfPage));
-const [sharedByDrafts, sharedByPages] = [true, false].map((wanted) =>
-  sharedIds.flatMap(({ paths, problem }) => (paths.every(isDraftFile) === wanted ? [problem] : [])),
-);
+const files = ['src/content', 'src/data']
+  .filter((dir) => existsSync(dir))
+  .flatMap((dir) =>
+    readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile() && /\.(md|json)$/.test(e.name))
+      .map((e) => join(e.parentPath, e.name).replaceAll('\\', '/')),
+  )
+  .concat([config.siteRedirects.rules, config.siteRedirects.map])
+  .map((path) => ({ path, text: editorTextOf(readFileSync(path, 'utf8')) }));
 
 const manifests = new Map(appIds(root).map((id) => [id, readManifest(join(root, 'src/apps', id))]));
 const invalid = [];
@@ -275,9 +263,8 @@ const drafts = files.filter((f) => f.path.endsWith('.md') && isDraftPage(f.text)
 const [ofDrafts, problems] = [true, false].map((wanted) =>
   result.problems.filter((problem) => drafts.some(({ path }) => problem.startsWith(`${path}:`)) === wanted),
 );
-for (const warning of [...found.warnings, ...ofDrafts, ...sharedByDrafts]) console.warn(`Warning: ${warning}`);
+for (const warning of [...found.warnings, ...ofDrafts]) console.warn(`Warning: ${warning}`);
 
-problems.push(...sharedByPages);
 if (problems.length) fail(problems);
 console.log(`${result.files} files and ${result.blocks} blocks follow the editor's rules.`);
 
