@@ -7,7 +7,7 @@ const API = 'https://api.github.com';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const BATCH = 100;
-const MOST_BATCHES = 30;
+const MOST_BATCHES = 25;
 const FILE_MODE = 0o100644;
 const TREE = '... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } }';
 
@@ -27,8 +27,10 @@ export function filesOf(env, token, ctx) {
   const trees = new Map();
   const read = new Map();
   const started = new Set();
+  let limit = { requests: Infinity };
 
-  function ask(url, init = {}) {
+  async function ask(url, init = {}) {
+    if (count.github >= limit.requests) throw limit.error;
     count.github++;
     return fetch(url, {
       ...init,
@@ -272,7 +274,9 @@ export function filesOf(env, token, ctx) {
         }),
       );
     };
-    await Promise.all(batches.map(readBatch));
+    const now = batches.slice(0, limit.requests - count.github);
+    await Promise.all(now.map(readBatch));
+    if (now.length < batches.length) throw limit.error;
     return new Map(oids.map((oid) => [oid, read.get(oid)]));
   }
 
@@ -366,6 +370,10 @@ export function filesOf(env, token, ctx) {
 
   return {
     asked: () => count.github,
+    /** Throws the error instead of making more than this many requests to GitHub. @param {number} requests @param {Error} [error] */
+    stopAt: (requests, error) => {
+      limit = { requests, error };
+    },
     ask,
     graphql,
     head,

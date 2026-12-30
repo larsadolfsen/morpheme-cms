@@ -65,7 +65,7 @@ test('a save writes each tree to R2 once, with a slow R2', async () => {
   }
 });
 
-test('the pages of a very large site are read in as many requests as one save can make', async () => {
+test('the pages of a very large site are read in as many requests as one save can make, and never past a limit', async () => {
   const realFetch = globalThis.fetch;
   let asked = 0;
   globalThis.fetch = async (_url, init) => {
@@ -79,6 +79,12 @@ test('the pages of a very large site are read in as many requests as one save ca
     const texts = await filesOf({}, 'token').texts(oids);
     assert.ok(oids.every((oid) => texts.get(oid) === `Page ${oid}`));
     assert.ok(asked <= 30, `${asked} requests`);
+
+    asked = 0;
+    const files = filesOf({}, 'token');
+    files.stopAt(10, new Error('No more'));
+    await assert.rejects(files.texts(oids), /No more/);
+    assert.equal(asked, 10);
   } finally {
     globalThis.fetch = realFetch;
   }
