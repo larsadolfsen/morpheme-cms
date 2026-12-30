@@ -113,7 +113,7 @@ const fileIds = () =>
   once('fileIds', async () => {
     const entries = await Promise.all([getCollection('pages'), getCollection('blog')]);
     const files = entries.flat().map(({ filePath, data }) => ({ path: filePath!, ids: data.id ? [data.id] : [] }));
-    const owners = idOwners(files);
+    const owners = idOwners(files.map((file) => ({ path: file.path, files: [file] })));
     return new Map(files.map(({ path, ids }) => [path, pageIdOf(path, ids, owners)]));
   });
 
