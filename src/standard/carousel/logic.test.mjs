@@ -88,7 +88,7 @@ test('the field is the video block’s: same label and hint, shown only for a vi
 
 test('the site passes the thumbnail through the Video block’s own code', () => {
   assert.match(read('./load.ts'), /facadeWithThumbnail\(video, item, item\.title\)/);
-  assert.match(read('../video/load.ts'), /export function facadeWithThumbnail/);
+  assert.match(read('../../videoLoad.ts'), /export function facadeWithThumbnail/);
 });
 
 test('the alt text is in use for an image item, and for a video item only while it has a thumbnail', () => {

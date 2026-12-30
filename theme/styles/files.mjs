@@ -26,6 +26,7 @@ export const UI_PART_FILES = [
   'ui/loading-indicator.css',
   'ui/progress-indicators.css',
   'ui/skeleton.css',
+  'ui/video.css',
   'ui/snackbar.css',
   'ui/tooltip.css',
   'ui/navigation-bar.css',

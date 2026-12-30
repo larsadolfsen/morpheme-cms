@@ -81,10 +81,4 @@ export const allow = [
     line: /^box-shadow: 0 -?3px 0 0 var\(--mo-sys-color-primary\)$/,
     reason: "the editor's drop indicator is a 3px line above or below a part: an offset and no blur, a line and not a height",
   },
-  {
-    file: /^theme\/styles\/blocks\/prose\.css$/,
-    line: /^filter: drop-shadow\(0 2px 8px rgb\(0 0 0 \/ 0\.5\)\)$/,
-    reason:
-      "the video facade's play icon sits on a video, M3's case for a shadow (\"Protect elements\"); drop-shadow() takes one shadow and not the level tokens' two-part list, so it keeps a drop-shadow of level 3's strength until the icon is drawn as a box",
-  },
 ];

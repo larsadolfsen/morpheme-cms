@@ -287,6 +287,60 @@ async function checkLinkButtons() {
   await page.close();
 }
 
+async function checkVideoPlay(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  const asked = [];
+  await page.route(/^https:\/\/[^/]*(youtube|ytimg|vimeo)/, (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: 'text/html', body: '' });
+  });
+  for (const slug of ['video', 'cards']) {
+    const label = `${width}px video on /blocks/${slug}/`;
+    const response = await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'networkidle' });
+    if (!response || response.status() >= 400) {
+      console.log(`Skipped: ${label} (the site has no such page).`);
+      continue;
+    }
+    const video = page.locator('main .mo-video').first();
+    if (!(await video.count())) {
+      problems.push(`${label}: no video`);
+      continue;
+    }
+    await video.scrollIntoViewIfNeeded();
+    const link = video.locator('a[data-video]');
+    const box = () =>
+      video.evaluate((el) => {
+        const rect = (e) => {
+          const { x, y, width: w, height: h } = e.getBoundingClientRect();
+          return [x + scrollX, y + scrollY, w, h].map(Math.round).join(' ');
+        };
+        return `${rect(el)} | ${rect(el.firstElementChild)} | ${getComputedStyle(el.firstElementChild).borderRadius}`;
+      });
+    if (!/^https:\/\/(www\.youtube|vimeo)\.com\//.test(await link.evaluate((a) => a.href)))
+      problems.push(`${label}: the link is not the video's own page`);
+    if (!(await link.locator('.mo-video__play').isVisible())) problems.push(`${label}: no play button`);
+    if (asked.length) problems.push(`${label}: asks ${asked[0]} before it is played`);
+    const [before, name] = [await box(), await link.getAttribute('data-title')];
+    await link.focus();
+    await page.keyboard.press('Enter');
+    const player = video.locator('iframe');
+    if (
+      !(await player.waitFor({ timeout: 5000 }).then(
+        () => true,
+        () => false,
+      ))
+    ) {
+      problems.push(`${label}: Enter does not play it`);
+      continue;
+    }
+    if ((await player.getAttribute('title')) !== name) problems.push(`${label}: the player is not named "${name}"`);
+    if (!(await player.evaluate((el) => el === document.activeElement))) problems.push(`${label}: the player does not get the focus`);
+    if ((await box()) !== before) problems.push(`${label}: the video moves when it plays (${before}, then ${await box()})`);
+    asked.length = 0;
+  }
+  await page.close();
+}
+
 async function checkChipFilter() {
   const page = await browser.newPage();
   const address = new URL('/blocks/cards/', site).href;
@@ -427,10 +481,10 @@ async function checkImageSkeletonCorners() {
   const label = 'image skeleton corners';
   const cases = [
     { path: '/about/', within: '.mo-prose .mo-image-frame' },
-    { path: '/blocks/video/', within: '.mo-block-video__facade-still .mo-image-frame' },
+    { path: '/blocks/video/', within: '.mo-video .mo-image-frame' },
   ];
   const photo = '/images/uploads/2026/10/earth-from-space.webp';
-  const still = `<a class="mo-block-video__facade mo-block-video__facade-still" href="#"><span class="mo-image-frame mo-block-video__facade-image"><img src="${photo}" alt=""></span><span class="mo-block-video__facade-title">Video</span></a>`;
+  const still = `<span class="mo-video mo-is-not-prose mo-is-in-text"><a class="mo-video__link" href="#"><span class="mo-image-frame mo-video__image"><img src="${photo}" alt=""></span><span class="mo-video__title">Video</span></a></span>`;
   for (const { path, within } of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', locale: 'en-US' });
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
@@ -445,7 +499,7 @@ async function checkImageSkeletonCorners() {
       await route.fulfill({ body: readFileSync(file), contentType: 'image/webp' }).catch(() => {});
     });
     const response = await page.goto(new URL(path, site).href, { waitUntil: 'domcontentloaded' }).catch(() => null);
-    if (response && response.status() < 400 && within.includes('facade-still') && !(await page.locator(within).count()))
+    if (response && response.status() < 400 && within.includes('mo-video') && !(await page.locator(within).count()))
       await page.evaluate((html) => document.querySelector('.mo-prose')?.insertAdjacentHTML('afterbegin', html), still);
     if (!response || response.status() >= 400 || !(await page.locator(within).count())) {
       console.log(`${label}: ${path} skipped, the site has no such page or no image in it.`);
@@ -572,6 +626,7 @@ export function register(unit) {
   unit('checkLinkButtons', () => checkLinkButtons());
   unit('checkChipFilter', () => checkChipFilter());
   unit('checkHints', () => checkHints());
+  for (const w of [375, 1280]) unit(`checkVideoPlay ${w}`, () => checkVideoPlay(w));
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));
   unit('checkFooterTargets 320', () => checkFooterTargets(320, true));

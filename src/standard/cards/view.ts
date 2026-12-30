@@ -9,7 +9,7 @@ import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
 import { textOf, type Button } from '../buttons/fields';
 import { kindOf, type ButtonView } from '../buttons/view';
-import { viewOf as videoViewOf, type VideoView } from '../video/view';
+import { viewOf as videoViewOf, type VideoView } from '../../video';
 import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import shared from './shared';
 import { cutOf, DEFAULT_RATIO, opensOf, ratioProp } from './logic.mjs';
