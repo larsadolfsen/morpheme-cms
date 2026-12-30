@@ -12,9 +12,9 @@
 // Its `enabled` is read by Base.astro: switched off, neither the banner nor this script (and so no
 // Google tag) is on the site.
 import { isConsentCategory, type CookieCategory } from '@morphemecms/cms/lib/cookieCategories.mjs';
-import { buttonClass } from '@theme/ui/Button';
+import Button from '@theme/ui/Button';
 import Checkbox from '@theme/ui/Checkbox';
-import { dialogClass } from '@theme/ui/Dialog';
+import Dialog from '@theme/ui/Dialog';
 import cookies from '@data/cookies.json';
 import { cookiesHref } from '@morphemecms/cms/site/standardPages';
 import { consentCategories } from '../../site/consent';
@@ -29,16 +29,16 @@ const choices = consentCategories.map(category);
 const necessary = category('necessary');
 ---
 
-<div
+<Dialog
   id="cookie-consent"
   data-cookies={listed}
   role="region"
   aria-label={siteT.theme.cookies}
   hidden
-  class:list={[dialogClass, 'mo-cookie']}
-  style="margin-bottom: env(safe-area-inset-bottom)"
+  className="mo-cookie"
+  style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
 >
-  <p class="mo-typescale-title-large">{cookies.heading}</p>
+  <Fragment slot="headline">{cookies.heading}</Fragment>
   <p class="mo-typescale-body-medium mo-cookie__text">
     {cookies.text}{' '}
     <a href={more} class="mo-cookie__link">
@@ -52,24 +52,24 @@ const necessary = category('necessary');
       <Checkbox label={c.label} supporting={c.text} name="consent" value={c.id} />
     ))}
   </fieldset>
-  <div class="mo-cookie__actions">
-    <button type="button" data-consent="denied" class={buttonClass('outlined')}>
-      {cookies.no}
-    </button>
-    <button type="button" data-consent="granted" class={buttonClass('outlined')}>
-      {cookies.yes}
-    </button>
-  </div>
-  <button type="button" data-consent="choose" class="mo-link mo-typescale-body-medium mo-cookie__choose">
-    {cookies.choose}
-  </button>
-  <button type="button" data-consent="save" hidden class={`${buttonClass('outlined')} mo-cookie__save`}>
-    {cookies.save}
-  </button>
   <p data-consent-id hidden class="mo-typescale-body-small mo-cookie__id">
     {cookies.consentId}: <span></span>
   </p>
-</div>
+  <Fragment slot="actions">
+    <Button kind="text" data-consent="choose">
+      {cookies.choose}
+    </Button>
+    <Button kind="text" data-consent="save" hidden>
+      {cookies.save}
+    </Button>
+    <Button kind="outlined" data-consent="denied">
+      {cookies.no}
+    </Button>
+    <Button kind="outlined" data-consent="granted">
+      {cookies.yes}
+    </Button>
+  </Fragment>
+</Dialog>
 
 <script>
   import type { ConsentCategory } from '@morphemecms/cms/lib/cookieCategories.mjs';

@@ -77,7 +77,6 @@ export const OTHER_BASE_FILES = [
   'blocks/panel.css',
   'blocks/person-facts.css',
   'blocks/link-row.css',
-  'blocks/tabs.css',
   'blocks/cta-prices.css',
   'blocks/checklist.css',
   'blocks/prose.css',

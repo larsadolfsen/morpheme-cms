@@ -112,11 +112,7 @@
     --mo-comp-row-gap: 0.75rem;
   }
   .mo-post-author__portrait {
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border-radius: calc(infinity * 1px);
-    object-fit: cover;
-    object-position: 50% 20%;
+    --mo-comp-avatar-size: 2.75rem;
   }
   .mo-post-author__name {
     display: block;

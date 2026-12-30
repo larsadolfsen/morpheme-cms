@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Link } from '@morphemecms/cms/src/standard/view';
 import trackOnScroll from '@theme/behaviors/on-scroll/onScroll';
 import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 
@@ -16,6 +17,38 @@ const aligned = { Leading: false, Center: 'mo-app-bar--center-aligned', Trailing
 
 export const appBarClasses = (kind?: AppBarKind, centerAlignment: AppBarCenterAlignment = 'Leading') =>
   [appBarClass, kind && `mo-app-bar--${kind}`, kind && aligned[centerAlignment]].filter(Boolean).join(' ');
+
+export function AppBarTitle({
+  href,
+  logo,
+  headline,
+  subtitle,
+  className,
+}: {
+  href: string;
+  logo?: { src: string; alt: string };
+  headline?: string;
+  subtitle?: string;
+  className?: string;
+}) {
+  const line = subtitle && <div className="mo-app-bar__subtitle">{subtitle}</div>;
+  if (!logo && !headline) return line && <div className={['mo-app-bar__headline-group', className].filter(Boolean).join(' ')}>{line}</div>;
+  const name = headline && <div className="mo-truncate">{headline}</div>;
+  const link = (
+    <Link href={href} className="mo-app-bar__headline mo-row">
+      {logo && <img className="mo-keep" src={logo.src} alt={logo.alt} width={32} height={32} />}
+      {line ? (
+        <div className="mo-fill">
+          {name}
+          {line}
+        </div>
+      ) : (
+        name
+      )}
+    </Link>
+  );
+  return className ? <div className={className}>{link}</div> : link;
+}
 
 export default function AppBar({
   kind,

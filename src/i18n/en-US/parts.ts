@@ -525,6 +525,7 @@ export const parts = {
         center: 'in the middle',
         right: 'to the right',
         tabs: 'Tab bar',
+        title: 'With a logo and the site title',
         noticeName: 'Notice',
         notice: 'Closed on Monday.',
         color: 'Container color',

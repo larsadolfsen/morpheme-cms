@@ -586,6 +586,27 @@ async function checkHeaderSubmenus() {
   await page.close();
 }
 
+async function checkSubmenusFromExpanded() {
+  const label = 'submenus from expanded';
+  const page = await browser.newPage({ viewport: { width: 412, height: 800 } });
+  await page.goto(`${site}/blocks/tabs/`, { waitUntil: 'load' });
+  const tabs = page.locator('[data-submenus-off="compact medium"]').first();
+  const button = tabs.locator('button[popovertarget]').first();
+  for (const [width, shown] of [
+    [412, false],
+    [760, false],
+    [1280, true],
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    if (!(await tabs.locator('.mo-tabs__tab').first().isVisible())) problems.push(`${label}: at ${width}px the tabs are not shown`);
+    if ((await button.isVisible()) !== shown) problems.push(`${label}: at ${width}px a submenu's button is ${shown ? 'hidden' : 'shown'}`);
+  }
+  await button.click();
+  await page.waitForTimeout(300);
+  if (!(await tabs.locator('[popover]:popover-open').count())) problems.push(`${label}: at 1280px the button does not open the submenu`);
+  await page.close();
+}
+
 export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
@@ -599,6 +620,7 @@ export function register(unit) {
   ])
     unit(`checkHeaderBreakpoints ${width}`, () => checkHeaderBreakpoints(width, 800, from));
   unit('checkHeaderSubmenus', () => checkHeaderSubmenus());
+  unit('checkSubmenusFromExpanded', () => checkSubmenusFromExpanded());
   unit('checkTabs', () => checkTabs());
   unit('checkBlockNames', () => checkBlockNames());
   unit('checkLinkButtons', () => checkLinkButtons());
