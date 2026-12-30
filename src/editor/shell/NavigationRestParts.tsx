@@ -16,7 +16,7 @@ import {
   SiteButton,
 } from '../../themeUi';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Example, Part } from '../../PartsShown';
+import { Example, Part } from '../components/PartsShown';
 import { SearchBarButton } from '@theme/ui/Search';
 import navigationRail from '@theme/ui/navigationRail.script';
 import { Preview } from '../components/Preview';

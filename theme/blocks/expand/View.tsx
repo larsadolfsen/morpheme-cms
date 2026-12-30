@@ -6,6 +6,7 @@ import { useId } from 'react';
 import { leadingProps } from '@morphemecms/cms/src/standard/list/leading';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Button from '@theme/ui/Button';
+import { columnSpanStyle } from '@theme/blocks/columnSpan';
 import List, { ListItem } from '@theme/ui/List';
 import Chip from '@theme/ui/Chip';
 
@@ -21,7 +22,7 @@ export default function Expand({ view, headingId }: { view: ExpandView; headingI
             group={view.group}
             several={view.several}
             cut={cut}
-            oneColumn={view.oneColumn}
+            columnSpan={view.columnSpan}
             segmented={view.design === 'segmented'}
             headingId={headingId}
           />
@@ -36,7 +37,7 @@ function Accordion({
   group,
   several,
   cut,
-  oneColumn,
+  columnSpan,
   segmented,
   headingId,
 }: {
@@ -44,21 +45,17 @@ function Accordion({
   group?: string;
   several?: boolean;
   cut?: number;
-  oneColumn?: boolean;
+  columnSpan?: number;
   segmented?: boolean;
   headingId?: string;
 }) {
   const own = useId();
   return (
-    <List
-      expand
-      className={segmented ? 'mo-block-accordion mo-is-segmented' : 'mo-block-accordion'}
-      aria-labelledby={headingId}
-      data-columns={oneColumn ? 'one' : undefined}
-    >
+    <List expand className={segmented ? 'mo-block-accordion mo-is-segmented' : 'mo-block-accordion'} aria-labelledby={headingId}>
       {rows.map((row, i) => (
         <ListItem
           key={i}
+          li={{ style: columnSpanStyle(columnSpan) }}
           expand
           expandName={several ? undefined : (group ?? own)}
           expandProps={{

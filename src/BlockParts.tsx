@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import Screen from './editor/shell/Screen';
-import { PartGroup, Part, PartsShown } from './PartsShown';
+import { PartGroup, Part, PartsShown } from './editor/components/PartsShown';
 import { CoverageSummary } from './CoverageSummary';
 import { ComponentGallery, galleryGroups } from './ComponentGallery';
 import { Preview } from './editor/components/Preview';
@@ -9,6 +9,7 @@ import { apps, preview, siteBlocks, standardTypes } from './editor/data/blocks/r
 import { exampleImage, exampleData, kindExample } from './editor/screens/developer/examples';
 import type { Field, FolderCollection, PreviewVariant } from './schema';
 import { kindDraw } from './apps';
+import { defaultOf } from './editor/blocks/fields/defaultOf';
 import { collections } from './editor/data/settings/site';
 import { t } from './i18n';
 
@@ -31,18 +32,20 @@ function versionsOf(block: SiteBlock): PreviewVariant[] {
   if (!first?.options) return [{ label: '', props: {} }];
   return [
     ...first.options.map((o) => ({ label: o.label, props: { [first.name]: o.value }, hint: o.hint })),
-    ...rest.flatMap((c) =>
-      (c.options ?? [])
-        .filter((o) => o.value !== String(c.default ?? ''))
-        .map((o) => ({ label: o.label, props: { [c.name]: o.value }, hint: o.hint })),
-    ),
+    ...rest.flatMap((c) => {
+      const byDefault = defaultOf(c);
+      return (c.options ?? [])
+        .filter((o) => o.value !== byDefault)
+        .map((o) => ({ label: o.label, props: { [c.name]: o.value }, hint: o.hint }));
+    }),
     ...block.fields
       .filter((f) => f.type === 'select' && f.versions && f.only)
       .flatMap((c) => {
         const gate = block.fields.find((g) => g.name === c.only!.field);
         const on = gate?.options?.find((o) => o.value === c.only!.is[0]);
+        const byDefault = defaultOf(c);
         return (c.options ?? [])
-          .filter((o) => o.value !== String(c.default ?? ''))
+          .filter((o) => o.value !== byDefault)
           .map((o) => ({
             label: on ? `${on.label} · ${o.label}` : o.label,
             props: { [c.only!.field]: c.only!.is[0], ...(o.only ? { [o.only.field]: o.only.is[0] } : {}), [c.name]: o.value },
@@ -66,15 +69,11 @@ const standardBlocks = siteBlocks.filter((b) => standardTypes.has(b.type));
 export function ComponentParts() {
   return (
     <Screen title={screens.components} back={back}>
-      <div className="mo-editor-parts-sections">
-        <div className="mo-editor-parts-intro">
-          <p className="mo-editor-parts-intro-text">{screens.componentsIntro}</p>
-          <CoverageSummary />
-        </div>
-        <PartsShown groups={galleryGroups(true)} keep="parts-components" search={screens.search} none={screens.none} styleFilter>
-          <ComponentGallery editor />
-        </PartsShown>
-      </div>
+      <p className="mo-editor-parts-intro-text">{screens.componentsIntro}</p>
+      <CoverageSummary />
+      <PartsShown groups={galleryGroups(true)} keep="parts-components" search={screens.search} none={screens.none} styleFilter>
+        <ComponentGallery editor />
+      </PartsShown>
     </Screen>
   );
 }
@@ -84,21 +83,19 @@ export function BlocksParts() {
   const blocks = [...standardBlocks, ...apps.flatMap((app) => siteBlocks.filter((b) => b.app === app.id))];
   return (
     <Screen title={screens.blocks} back={back}>
-      <div className="mo-editor-parts-sections">
-        <p className="mo-editor-parts-intro-text">{screens.blocksIntro}</p>
-        <PartsShown
-          groups={blocks.map((b) => ({ id: b.type, title: b.label }))}
-          keep="parts-blocks"
-          search={screens.search}
-          none={screens.none}
-        >
-          {blocks.map((b) => (
-            <PartGroup key={b.type} group={b.type}>
-              <BlockShown block={b} data={data} />
-            </PartGroup>
-          ))}
-        </PartsShown>
-      </div>
+      <p className="mo-editor-parts-intro-text">{screens.blocksIntro}</p>
+      <PartsShown
+        groups={blocks.map((b) => ({ id: b.type, title: b.label }))}
+        keep="parts-blocks"
+        search={screens.search}
+        none={screens.none}
+      >
+        {blocks.map((b) => (
+          <PartGroup key={b.type} group={b.type}>
+            <BlockShown block={b} data={data} />
+          </PartGroup>
+        ))}
+      </PartsShown>
     </Screen>
   );
 }
@@ -124,25 +121,23 @@ export function KindParts({ id }: { id: string }) {
   const kinds = [...own, ...added];
   return (
     <Screen title={list.label} back={back}>
-      <div className="mo-editor-parts-sections">
-        <p className="mo-editor-parts-intro-text">{screens.kindsIntro(list.singular)}</p>
-        <PartsShown
-          groups={kinds.map((k) => ({ id: k.id, title: k.label }))}
-          keep={`parts-list-${list.id}`}
-          search={screens.search}
-          none={screens.none}
-        >
-          {kinds.map((k) => (
-            <PartGroup key={k.id} group={k.id}>
-              {k.variants.map((v) => (
-                <Part key={v.label} name={v.label ? `${k.label} · ${v.label}` : k.label} use={k.hint}>
-                  <Preview>{k.draw({ ...kindExample(list, k.id), ...v.props }, data)}</Preview>
-                </Part>
-              ))}
-            </PartGroup>
-          ))}
-        </PartsShown>
-      </div>
+      <p className="mo-editor-parts-intro-text">{screens.kindsIntro(list.singular)}</p>
+      <PartsShown
+        groups={kinds.map((k) => ({ id: k.id, title: k.label }))}
+        keep={`parts-list-${list.id}`}
+        search={screens.search}
+        none={screens.none}
+      >
+        {kinds.map((k) => (
+          <PartGroup key={k.id} group={k.id}>
+            {k.variants.map((v) => (
+              <Part key={v.label} name={v.label ? `${k.label} · ${v.label}` : k.label} use={k.hint}>
+                <Preview>{k.draw({ ...kindExample(list, k.id), ...v.props }, data)}</Preview>
+              </Part>
+            ))}
+          </PartGroup>
+        ))}
+      </PartsShown>
     </Screen>
   );
 }

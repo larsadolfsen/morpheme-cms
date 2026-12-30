@@ -6,7 +6,8 @@ import { siteBlocks } from '../../data/blocks/registry';
 import type { Env } from '../../shell/App';
 import { useMemo, useState } from 'react';
 import { exampleData, exampleImage } from './examples';
-import { useGrouped, useSearched, PartGroup, Part } from '../../../PartsShown';
+import { useGrouped, useSearched, PartGroup, Part } from '../../components/PartsShown';
+import { SheetBody } from '../../components/SheetBody';
 import { exampleOf } from '../../../blocks';
 import { newValue, problemAt } from '../../data/save/check';
 import { useWrongField, WrongField } from '../../blocks/fields/wrongField';
@@ -246,9 +247,9 @@ export function FieldTypes({ env }: { env: Env }) {
           {intro && <SupportingText medium>{f.intro('packages/editor/src/fields.tsx')}</SupportingText>}
           {types.map((type) => (
             <Part key={type.name} name={type.name} use={type.use}>
-              <div className="mo-editor-flow-5">
+              <SheetBody inPane>
                 <FieldList fields={type.fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />
-              </div>
+              </SheetBody>
             </Part>
           ))}
           <Part name="useWrongField, WrongField, problemAt" use={f.use.check}>

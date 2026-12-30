@@ -27,7 +27,9 @@
       --mo-comp-grid-columns: 8;
     }
   }
-  .mo-page__side {
+  .mo-page__side,
+  .mo-footer__about,
+  .mo-footer__column {
     --mo-comp-grid-columns: 4;
   }
 }

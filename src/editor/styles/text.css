@@ -8,6 +8,10 @@
     --mo-comp-grid-columns: 8;
   }
 }
+.mo-editor-text-short .ProseMirror :is(.mo-block-list, .mo-block-accordion),
+.mo-editor-text .ProseMirror > [data-section-box]:not([data-section-width]) :is(.mo-block-list, .mo-block-accordion) {
+  --mo-comp-grid-columns: 4;
+}
 
 /* The text typed in place has no frame of its own: the focus is shown on what has it, the section the cursor is in (data-section-focus,
    sectionFrame.ts) or the block in focus (its own outline). The frame draws only while the text itself has the focus (:focus-visible), so it is gone when the

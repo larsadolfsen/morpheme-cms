@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { SiteBottomSheet, SiteButton, SiteCard, SiteCarousel, SiteCheckbox, SiteDialog, SiteVideo } from '../../../themeUi';
 import ModalSheetSample from '../../../ModalSheetSample';
 import FullScreenDialogSample from '../../../FullScreenDialogSample';
-import { named, Part } from '../../../PartsShown';
+import { named, Part } from '../../components/PartsShown';
 import { Preview } from '../../components/Preview';
 import { exampleImage } from './examples';
 import { t } from '../../../i18n';
