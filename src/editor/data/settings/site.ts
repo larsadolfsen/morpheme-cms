@@ -271,13 +271,7 @@ export const collections = [...each(site.collections, local.collection), ...stan
   return merged;
 });
 
-setRowLists(standardLists);
-
-export const setOwnRowLists = (files: { path: string; text: string }[]) => setRowLists([...standardLists, ...ownListsOf(files)]);
-
-export const listExamples: ListRows = Object.fromEntries(
-  standardLists.flatMap((l) => (l.examples ? [[l.id, l.examples.map((row, i) => ({ ...row, slug: String(i + 1) }))]] : [])),
-);
+export const setOwnRowLists = (files: { path: string; text: string }[]) => setRowLists(ownListsOf(files));
 
 export const listRowsOf = (files: { path: string; text: string }[]): ListRows =>
   Object.fromEntries(

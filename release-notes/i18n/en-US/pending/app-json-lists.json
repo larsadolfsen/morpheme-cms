@@ -2,5 +2,5 @@
   "id": "app-json-lists",
   "kind": "line",
   "mark": "improvement",
-  "text": "app.json no longer takes lists, a field that no app used"
+  "text": "app.json no longer takes lists, a field for an app's own lists"
 }
