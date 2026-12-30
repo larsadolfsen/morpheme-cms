@@ -6,8 +6,8 @@ import { siteT } from '@morphemecms/cms/src/i18n';
 import type { CardsView, LinkCard } from '@morphemecms/cms/src/standard/cards/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import Card, { type CardKind, CardMedia as MediaBox, cardKinds } from '@theme/ui/Card';
-import ImageFrame from '@theme/ui/ImageFrame';
-import { columnSpanStyle, cutStyle, sizes } from '@theme/blocks/CardMedia';
+import Image from '@theme/ui/Image';
+import { columnSpanStyle, sizes } from '@theme/blocks/CardMedia';
 import Video from '@theme/ui/Video';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Buttons from '@theme/blocks/Buttons';
@@ -74,25 +74,7 @@ function mediaOf(card: LinkCard, kind: CardKind) {
     const [w, h] = card.ratio ? card.ratio.split(':').map(Number) : [3, 2];
     return (
       <MediaBox kind={kind} ratio={w && h ? w / h : 3 / 2}>
-        <ImageFrame
-          width={card.image.width}
-          height={card.image.height}
-          sized={card.image.crop ? false : undefined}
-          style={card.image.crop ? { blockSize: '100%' } : undefined}
-        >
-          <img
-            data-mo-hero={card.href ? '' : undefined}
-            style={card.image.crop ? cutStyle(card.image.crop) : undefined}
-            src={card.image.src}
-            srcSet={card.image.srcset}
-            sizes={card.image.srcset ? sizes : undefined}
-            width={card.image.width}
-            height={card.image.height}
-            alt={card.image.alt ?? ''}
-            loading="lazy"
-            decoding="async"
-          />
-        </ImageFrame>
+        <Image image={card.image} sizes={sizes} hero={Boolean(card.href)} />
       </MediaBox>
     );
   }

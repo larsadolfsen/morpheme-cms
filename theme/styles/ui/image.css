@@ -1,0 +1,44 @@
+@layer components {
+  .mo-image-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .mo-image-frame > img,
+  .mo-image-frame > picture,
+  .mo-image-frame > picture > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: inherit;
+    object-position: inherit;
+    border-radius: inherit;
+  }
+  .mo-image-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--mo-comp-skeleton-container-color);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      visibility var(--mo-sys-motion-spring-fast-effects-duration);
+  }
+  .mo-image-frame.mo-is-loading::before {
+    opacity: 1;
+    visibility: visible;
+  }
+  .mo-image-frame.mo-is-loading img {
+    opacity: 0;
+  }
+  .mo-image-frame.mo-is-loaded img {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}

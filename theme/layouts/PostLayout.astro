@@ -5,10 +5,10 @@
 // data-editor marks what the editor's preview fills in with what is in its form ("Preview",
 // packages/editor/src/pagePreview.tsx): the heading, the lead, the image and the text. The text goes through RichText (blocks={false}: a post draws no blocks, but its coloured sections are panels).
 import { splitLead } from '@morphemecms/cms/lib/lead.mjs';
-import { altFor, firstImage, heroImage, picturesOf } from '@morphemecms/cms/site/images.mjs';
+import { altFor, firstImage, heroImage, imageFor, picturesOf } from '@morphemecms/cms/site/images.mjs';
 import Base from '@theme/layouts/Base.astro';
 import { HERO_ID } from '@theme/ui/transitions';
-import Img from '@theme/components/Img.astro';
+import Image from '@theme/ui/Image';
 import EndBlock from '@theme/components/EndBlock.astro';
 import RichText from '@theme/components/RichText.astro';
 import { hiddenFromSearch, nofollowLinks } from '@morphemecms/cms/lib/status.mjs';
@@ -100,13 +100,11 @@ const related = (await getPosts())
 
     {image && (
       <div data-editor="image" class="mo-post__image">
-        <Img
+        <Image
           id={HERO_ID}
-          src={image}
-          alt={imageAlt ?? ''}
-          decorative={post.data.imageDecorative}
-          fetchpriority="high"
-          class="mo-post__picture"
+          image={imageFor(image, { alt: imageAlt ?? '', decorative: post.data.imageDecorative })}
+          fetchPriority="high"
+          className="mo-post__picture"
           sizes="min(60rem, calc(100vw - 2.5rem))"
         />
       </div>

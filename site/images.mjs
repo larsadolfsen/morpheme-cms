@@ -1,4 +1,4 @@
-import { cropStyle, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
+import { cropStyle, decorativeOf, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
 import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 import { encodingFormatOf } from '@morphemecms/cms/lib/mediaFile.mjs';
 import { imagesRead } from '@morphemecms/cms/lib/requestOnce.mjs';
@@ -35,6 +35,11 @@ export function responsive(src) {
   if (!info) return {};
   const srcset = [...info.variants.map((v) => `${v.src} ${v.w}w`), `${src} ${info.width}w`].join(', ');
   return { srcset, width: info.width, height: info.height };
+}
+
+export function imageFor(src, { alt, decorative } = {}) {
+  const marked = decorativeOf(src);
+  return { src, ...responsive(src), alt: altFor(marked.address, { alt, decorative: decorative || marked.decorative }).alt };
 }
 
 const scaled = (sizes, scale) =>
