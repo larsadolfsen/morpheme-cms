@@ -161,7 +161,7 @@ On a site without a database, `save` also returns `denied` for what the reposito
 - a `@type` whose folder holds other files, like a list of your own, `apps`, or `testimonials`
 - a new `@id` that doesn't start with a letter or a digit, or is longer than 100 characters, and two that differ only in case
 
-An image in a page file has no `@id` of its own there: the provider makes one from its `contentUrl`. So a new image's `@id` can change in the save, and `save` returns each document as the repository keeps it.
+A new image in a page file gets its `@id` from its `contentUrl` in the first save, whatever `@id` the app sent, and it never changes after that. An image with another `contentUrl` is a new image. `save` returns each document with its `@id`.
 
 Files on such a site have limits too, which are Morpheme's choice:
 
