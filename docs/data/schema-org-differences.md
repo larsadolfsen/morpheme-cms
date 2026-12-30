@@ -59,7 +59,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |
 | `entryMode` | On the `ItemList`: which items it reads, `static` or `dynamic` | schema.org has no field for where a list gets its items from |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/`, or one document's `@id` | schema.org has no field for filling a list from other content |
-| `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
+| `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match. On a promotion: the rules that choose the posts it shows on | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
 | `nesting` | On the navigation sidebar block: how a page's sub-pages show, `DrillDown` or `FoldOut` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the navigation sidebar block: `Rail`, its top-level items show as tabs at the top of the rail | schema.org has no field for how a menu groups its items |
@@ -73,7 +73,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
-| `containerColor` | On a `ListItem` or an app bar: the background's container color from [Color pairs](entries-and-item-types.md#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
+| `containerColor` | On a `ListItem`, an app bar, or a promotion: the background's container color from [Color pairs](entries-and-item-types.md#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |

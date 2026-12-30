@@ -32,10 +32,11 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
-1. Read the promotion global and its `componentType`. See [Data](data.md)
-2. Render a `dialog` element with `mo-dialog`, `role="alertdialog"`, and `aria-labelledby` and `aria-describedby` for its headline and text. See [Basic dialog](basic.md) for the full markup
-3. Open it only once the page has loaded, never while the cookie banner or another dialog is open
-4. Move the focus to the first control when it opens, and back where it was when it closes
+For a promotion, make a promotion block that names `BasicDialog`, and Morpheme draws and opens the dialog. See [Promotions from an app](../../apps/promotions.md). For any other dialog:
+
+1. Render a `dialog` element with `mo-dialog`, `role="alertdialog"`, and `aria-labelledby` and `aria-describedby` for its headline and text. See [Basic dialog](basic.md) for the full markup
+2. Open it only once the page has loaded, never while the cookie banner or another dialog is open
+3. Move the focus to the first control when it opens, and back where it was when it closes
 
 ## Use a dialog in a theme
 

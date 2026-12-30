@@ -31,7 +31,48 @@ A global shows across the site, not in one page's blocks. Each global's data has
 - **As many menus as you like:** you add, name, rename, and delete menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name` and its items. A new site starts with one, named `Main menu`, a menu like any other
 - **Where a menu shows:** a [Tabs](../develop/blocks/tabs/overview.md), [navigation rail](../components/navigation-rail/collapsed.md#as-a-block), or [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) block picks the menu it shows
 - **Notice:** its text is in `description`, and the time it stops showing is in `expires`
-- **Promotion:** its `componentType` says how it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. It needs only its buttons in `potentialAction`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
+- **Promotion:** a ready-made block that asks visitors to act. See [Promotions](#promotions)
+
+### Promotions
+
+A promotion is a ready-made block that asks visitors to do something, like sign up, book a table, or use a discount code. It shows on one page, some pages, or every page.
+
+Morpheme and [apps](../apps/promotions.md) provide the blocks. You pick one, fill in its settings, and choose its pages. A sign-up from an app that shows on two pages, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "WebPageElement",
+  "@id": "g6p1",
+  "blockType": "newsletter/signup",
+  "componentType": "BasicDialog",
+  "isPartOf": [{ "@id": "p3k9w" }, { "@id": "p8x2k" }],
+  "openOn": "time",
+  "openAt": 5,
+  "containerColor": "tertiary-container",
+  "name": "10% off your first order",
+  "description": "Sign up and save on your first order.",
+  "text": "::block{#f6k2}"
+}
+```
+
+| Field | Required | Holds |
+| :--- | :--- | :--- |
+| `blockType` | On an app's promotion | The block's name, like `newsletter/signup`. See [Name your block](../develop/blocks.md#name-your-block) |
+| `componentType` | Yes | The component that shows it: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. The block sets it |
+| `isPartOf` | Without a `filter` | Where it shows: `{ "@id": "site" }` for every page, or a list of references to pages |
+| `filter` | Without `isPartOf` | Shows it on the posts with a tag. Each rule is on `keywords`, with the comparison `contains`. See [Collections, categories, and tags](pages-and-posts.md#collections-categories-and-tags) |
+| `containerColor` | No | The background, a container color from [Color pairs](entries-and-item-types.md#color-pairs). Without it, the component's own color |
+| `text` | When the block requires a block inside | The blocks inside the promotion, each on a line of its own as `::block{#f6k2}` |
+
+The rest is content the block asks for, like `name`, `description`, `image`, and `potentialAction`. See the fields of a [dialog](../components/dialog/data.md#promotion) and a [bottom sheet](../components/bottom-sheet/data.md#promotion).
+
+- **Never on a page:** you don't build or edit a promotion as a page, and no page's `text` places one
+- **The block decides the design:** how the promotion looks and where it sits on the screen, so you only fill in the content, like the headline, the text, the buttons, and which form fields show
+- **One design setting:** `containerColor`. The color of the text and icons follows from it, so they stay readable. There are no settings for type, spacing, or layout
+- **Blocks inside:** a promotion takes only the blocks its own block lists, or none, and a save refuses any other. There's only one level: those blocks place no blocks of their own. See [Promotion blocks](../develop/blocks.md#promotion-blocks)
+- **Owner:** the blocks inside belong to the promotion. They are saved, published, and archived with it
+- **A special look:** it's a block of its own, like a Black Friday promotion from an app. A [theme](../develop/themes.md) adds no promotions, and changes how all of them look through its design tokens
+- **Not an ad:** schema.org's `WPAdBlock` isn't used, because a promotion can be a booking
 
 ## The site and the business
 
@@ -114,8 +155,16 @@ The site writes `/manifest.webmanifest`, so a browser offers to install it. It h
 
 ## What's missing
 
-None.
+- The `componentType` of a promotion that's neither a dialog nor a bottom sheet, like a banner at the top or a button in the corner of the page
 
 ## Open questions
 
-None.
+- How does a promotion start and end at a set time? A [schedule](status-and-history.md#schedule) is a page's, and only a page, a post, or an item with a page can be [unpublished](../gateway/storage.md)
+- How does a promotion kept as a file on GitHub start and end? What a [data file](../gateway/storage-providers.md) holds can't be scheduled
+- Which promotion shows when two of them want the same place on a page?
+- What happens when a promotion in the corner and the site's FAB are on the same page?
+- Does the notice stay a global of its own beside promotions?
+- How often may a promotion interrupt a visitor?
+- How does a visitor copy a discount code from a promotion?
+- Do the blocks inside a promotion keep their own design settings, like a card's color?
+- Does a promotion chosen for a page also show on that page's [translations](../develop/languages.md)?

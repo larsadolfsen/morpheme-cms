@@ -365,11 +365,29 @@ Each block names the layouts it may be placed on, and a layout can require a blo
 | `events/agenda` | Every page and layout | |
 | `events/signup` | The event's item layout | The event's item layout |
 
-- **No list:** a block that names no layout may go on every page
+- **No list:** a block that names no layout may go on every page, except a [promotion block](#promotion-blocks), which goes on none
 - **Insert menu:** offers only the blocks that may go on the layout the writer edits, each in its `group`: `cards`, `lists`, `buttons`, `media`, `content`, or `developer`
 - **Header:** only the blocks that name the header may go there, each in the areas of an [app bar](../components/app-bar/overview.md#blocks) that it names
 - **Required:** the editor never removes a required block, so a writer can change everything around a sign-up form without breaking it
 - **Templates:** the insert menu offers a template only where every block in it may go
+
+### Promotion blocks
+
+A [promotion](../data/globals.md#promotions) is a block too, but nobody places it on a page. A person picks it as a new promotion and chooses its pages. The block says so in `index.tsx`, and names the blocks it takes:
+
+| Setting | Holds |
+| :--- | :--- |
+| `promotion` | `true` makes the block a promotion. Only these blocks are offered as a new promotion, and the insert menu never offers them |
+| `allowedBlocks` | The blocks a person may put inside it, like `['form', 'text', 'media']`. An app's block has its full name, like `events/signup`, and `text` is Markdown text. Without it, none |
+| `requiredBlocks` | The blocks in `allowedBlocks` it can't be without, like `['form']` |
+
+- **The promotion decides:** elsewhere a block names where it may go. Here the promotion names the blocks it takes, so a new block goes in only when the promotion's developer adds it to the list
+- **Locked:** a promotion without `allowedBlocks`, like a booking sheet, takes no blocks. Only its own settings change
+- **Checked:** the editor offers only the allowed blocks, and a save refuses any other. The editor never removes a required one
+- **One level:** a block inside a promotion places no blocks of its own, as in an [app bar](../components/app-bar/data.md#app-bar)
+- **Settings are content:** give the block fields for its content, like a headline, and none for type, spacing, or layout. The background color is the one design setting, and every promotion has it
+
+See [Promotions from an app](../apps/promotions.md) for a whole example.
 
 ## Check the block
 
@@ -386,12 +404,14 @@ A block's code runs without a sandbox, so the Appstore takes blocks only from fi
 - [Data](../data/overview.md), for how each block is stored as a row and how a frontend reads it
 - [Design tokens](../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Templates](templates.md), for blocks a writer saves once and reuses on many pages
+- [Promotions from an app](../apps/promotions.md), for a block that promotes the site across its pages
 - [ItemList](https://schema.org/ItemList), [ListItem](https://schema.org/ListItem), and [Event](https://schema.org/Event) on schema.org, for the types behind the example
 
 ## What's missing
 
 - What `shared.ts` exports, and how `check-page.md` places a block
 - How a block's settings name the layouts it may go on or is required on
+- The names `allowedBlocks` uses for Morpheme's own blocks
 - Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 
 ## Open questions

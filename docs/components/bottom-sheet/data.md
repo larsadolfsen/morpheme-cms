@@ -4,14 +4,14 @@ What a bottom sheet stores and reads: its names, values, and fields
 
 ## Promotion
 
-A promotion is a `WebPageElement` global. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+A [promotion](../../data/globals.md#promotions) is a ready-made block, stored as a `WebPageElement` global. These are the names a bottom sheet reads. [Promotions](../../data/globals.md#promotions) has the rest, like the pages it shows on. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
 | `type` column | Text | Yes | `WebPageElement`. See [Rows](../../data/documents-and-ids.md#rows) |
 | `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | A short ID from the editor, like `g1h2`. It never changes, and it's also the `id` column |
-| `componentType` | Text | Yes | `StandardBottomSheet`, where the page behind it still works, or `ModalBottomSheet`, over a scrim |
+| `componentType` | Text | Yes | `StandardBottomSheet`, where the page behind it still works, or `ModalBottomSheet`, over a scrim. The promotion's block sets it, and a person doesn't choose it |
 | `name`, `description`, `image`, `potentialAction`, `openOn`, `openAt` | | | As in a [dialog](../dialog/data.md#promotion) |
 
 See [WebPageElement](https://schema.org/WebPageElement) and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
@@ -24,7 +24,10 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 {
   "@type": "WebPageElement",
   "@id": "g6p1",
+  "blockType": "newsletter/signup-sheet",
   "componentType": "ModalBottomSheet",
+  "isPartOf": { "@id": "site" },
+  "openOn": "button",
   "name": "10% off your first order",
   "description": "Sign up and save on your first order.",
   "image": {
@@ -51,6 +54,8 @@ A promotion in a bottom sheet has the same fields as one in a [dialog](../dialog
 | `name`, `description`, `image`, `potentialAction` | `WebPageElement` | As in a dialog |
 
 - **Only buttons:** a promotion in a standard bottom sheet can hold only its buttons, like **Book a table** and **Call** along the bottom of a phone's screen
+- **Nothing to open:** a standard bottom sheet is on the page from the start, so it has no `openOn`
+- **A locked sheet:** a promotion's block can allow no blocks inside it, like a booking sheet, where only its own settings change
 
 ## Read more
 
@@ -62,4 +67,4 @@ None.
 
 ## Open questions
 
-None.
+- How does a booking sheet show on larger windows than a phone's?

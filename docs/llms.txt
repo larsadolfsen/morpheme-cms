@@ -155,6 +155,7 @@
 - [Content types from apps](apps/content-types.md): Your app adds a type of content, like events or recipes, and each item can have its own page
 - [Components and styles from an app](apps/components.md): Your app's blocks use Morpheme's components, its own, and the theme's design tokens
 - [Templates from an app](apps/templates.md): Your app adds templates, blocks saved to reuse, like opening hours or a call to action
+- [Promotions from an app](apps/promotions.md): Your app adds promotions, ready-made blocks that ask visitors to act, like a newsletter sign-up
 - [Side sheets from an app](apps/side-sheets.md): Your app opens a side sheet of its own, like a shop's cart
 - [Widgets from an app](apps/widgets.md): Your app adds widgets to the editor's start screen
 - [Blog](apps/preinstalled/blog.md): The Blog app adds posts, the blog page, the post layout, and the feed, and every new site has it installed, though you can remove it

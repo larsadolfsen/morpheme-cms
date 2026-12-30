@@ -4,7 +4,7 @@ A dialog asks for a decision or shows a promotion on a surface over the page
 
 - Use a dialog for something that needs attention before the page goes on
 - Two variants: basic, full-screen
-- On the site, a promotion is a basic dialog, stored with `componentType` `BasicDialog`
+- On the site, a basic dialog shows a [promotion](../../data/globals.md#promotions) whose block opens in one, stored with `componentType` `BasicDialog`
 - In the editor, dialogs confirm risky actions and hold short forms
 
 ## Variants
@@ -42,6 +42,7 @@ A promotion shown in a dialog, as JSON in the `data` column of its row:
   "@type": "WebPageElement",
   "@id": "g6p1",
   "componentType": "BasicDialog",
+  "isPartOf": { "@id": "site" },
   "openOn": "time",
   "openAt": 5,
   "name": "10% off your first order",
@@ -56,7 +57,7 @@ A promotion shown in a dialog, as JSON in the `data` column of its row:
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Bottom sheet](../bottom-sheet/overview.md), the other way a promotion opens
-- [Content types](../../data/globals.md), for promotions
+- [Promotions](../../data/globals.md#promotions), for what a promotion is and where it shows
 - [Overview](https://m3.material.io/components/dialogs/overview), [Specs](https://m3.material.io/components/dialogs/specs), [Guidelines](https://m3.material.io/components/dialogs/guidelines), and [Accessibility](https://m3.material.io/components/dialogs/accessibility) of dialogs in Material 3
 
 ## What's missing
