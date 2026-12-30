@@ -19,19 +19,9 @@
     "src/editor/blocks/fields/HeadImage.tsx: <button>",
     "src/editor/blocks/fields/HeadTitle.tsx: <textarea>",
     "theme/components/ActionBar.astro: toolbarClass()",
-    "theme/components/CookieConsent.astro: <button>",
-    "theme/components/CookieConsent.astro: <button>",
-    "theme/components/CookieConsent.astro: <button>",
-    "theme/components/CookieConsent.astro: <button>",
-    "theme/components/CookieConsent.astro: buttonClass()",
-    "theme/components/CookieConsent.astro: buttonClass()",
-    "theme/components/CookieConsent.astro: buttonClass()",
-    "theme/components/Footer.astro: <button>",
     "theme/components/MobileMenu.tsx: <dialog>",
     "theme/components/Popup.astro: <dialog>",
-    "theme/components/Popup.astro: <dialog>",
-    "theme/components/ShareRow.astro: <button>",
-    "theme/components/ShareRow.astro: iconButtonClass()"
+    "theme/components/Popup.astro: <dialog>"
   ],
   "hands-off": [
     "theme/styles/base.css: .mo-block-panels :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline))",
