@@ -7,6 +7,7 @@ const API = 'https://api.github.com';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const BATCH = 100;
+const MOST_BATCHES = 30;
 const FILE_MODE = 0o100644;
 const TREE = '... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } }';
 
@@ -236,7 +237,7 @@ export function filesOf(env, token, ctx) {
   async function wholeText(oid) {
     if (!read.has(oid)) {
       const whole = await bytes(oid);
-      read.set(oid, whole && (textOf(whole) ?? new TextDecoder().decode(whole)));
+      read.set(oid, whole && new TextDecoder().decode(whole));
     }
     return read.get(oid);
   }
@@ -250,8 +251,9 @@ export function filesOf(env, token, ctx) {
       if (text === null || text === undefined) missing.push(oid);
       else read.set(oid, text);
     });
-    for (let at = 0; at < missing.length; at += BATCH) {
-      const some = missing.slice(at, at + BATCH);
+    const size = Math.max(BATCH, Math.ceil(missing.length / MOST_BATCHES));
+    const batches = Array.from({ length: Math.ceil(missing.length / size) }, (_, i) => missing.slice(i * size, (i + 1) * size));
+    const readBatch = async (some) => {
       const data = await graphql(
         `query ($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
           ${some.map((oid, i) => `b${i}: object(oid: ${JSON.stringify(oid)}) { ... on Blob { text isBinary isTruncated } }`).join('\n')}
@@ -269,7 +271,8 @@ export function filesOf(env, token, ctx) {
           if ((await blobId(encoded)) === oid) keep('blob', oid, encoded);
         }),
       );
-    }
+    };
+    await Promise.all(batches.map(readBatch));
     return new Map(oids.map((oid) => [oid, read.get(oid)]));
   }
 
@@ -362,7 +365,6 @@ export function filesOf(env, token, ctx) {
   }
 
   return {
-    /** How many requests this one has made to GitHub. */
     asked: () => count.github,
     ask,
     graphql,

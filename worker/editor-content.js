@@ -203,8 +203,9 @@ export function appStorage(env, ctx, reader, app) {
   return async (operation, ...args) => {
     const saving = operation === 'save';
     const repository = saving ? open() : (reading ??= open());
-    if (saving) await repository?.repairCopies();
-    const storage = routerOf(env, repository) ?? (databaseOf(env) ? openedOn(env).storage : null);
+    const router = routerOf(env, repository);
+    if (saving && router && reader.permissions?.some(({ operations }) => operations.includes('save'))) await repository.repairCopies();
+    const storage = router ?? (databaseOf(env) ? openedOn(env).storage : null);
     if (!storage && !saving) {
       const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
       return { ok: false, error: { code: 'failed', message } };

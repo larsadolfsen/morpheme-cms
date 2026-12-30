@@ -228,12 +228,16 @@ export async function flushText(
   return commit([{ path, text: body }], path);
 }
 
-export async function sweepAutosaves(env, now = Date.now(), ctx) {
+/** The repair of copied pages, for everything one run does. @param {Record<string, any>} env @param {{ waitUntil?: Function }} [ctx] */
+export const repairOnce = (env, ctx) => {
+  let repaired;
+  return () => (repaired ??= pageRepository(env, ctx).repairCopies());
+};
+
+export async function sweepAutosaves(env, now = Date.now(), ctx, repairCopies = repairOnce(env, ctx)) {
   const done = { flushed: 0, deleted: 0 };
   if (!env.FILES) return done;
   const prefix = `${SITE}/${PREFIX}/`;
-  let repaired;
-  const repairOnce = () => (repaired ??= pageRepository(env, ctx).repairCopies());
   let cursor;
   do {
     const page = await env.FILES.list({ prefix, cursor });
@@ -261,7 +265,7 @@ export async function sweepAutosaves(env, now = Date.now(), ctx) {
                 env.GITHUB_PUBLISH_TOKEN,
                 makeOf(value),
                 contentPages(env, value.savedBy),
-                repairOnce,
+                repairCopies,
               )
             ).result
           : 'none';
