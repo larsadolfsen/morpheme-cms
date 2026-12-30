@@ -397,14 +397,11 @@ export default function Parts({ env }: { env: Env }) {
                 <ListItemLeadingIcon icon="folder" />
                 <ListItemLeadingIcon icon="edit" selected />
               </div>
-              <section>
-                <h2 className="mo-typescale-label-large mo-editor-group-title">{sample.rows}</h2>
-                <ul className={listClass}>
-                  <ListItem headline={sample.versionNow} />
-                  <ListItem disabled headline={t.library.pageGone} />
-                  <ListItem onClick={() => {}} leadingIcon="logout" headline={t.library.logOut} />
-                </ul>
-              </section>
+              <Group title={sample.rows}>
+                <ListItem headline={sample.versionNow} />
+                <ListItem disabled headline={t.library.pageGone} />
+                <ListItem onClick={() => {}} leadingIcon="logout" headline={t.library.logOut} />
+              </Group>
             </Part>
 
             <Part name="ListItem selectable, selecting, selected, selectOnLeading" use={use.selectRow}>
