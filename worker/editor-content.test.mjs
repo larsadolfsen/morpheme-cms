@@ -558,6 +558,18 @@ describe('/api/content', () => {
     const { id } = await menus('create', { name: 'Footer' });
     assert.ok(files.store.has(`src/drafts/data/menus/${id}.json`));
     assert.equal((await menus('archive', { id })).menus.find((each) => each.id === id).archived, true);
+
+    const [plans, copied] = ['src/content/pages/z-plans.md', 'src/content/pages/copy.md'];
+    const text = '---\nid: plans\ntitle: Plans\n---\n\nHello\n';
+    await files.commit('Add', [{ path: plans, text }]);
+    await files.commit('Copy', [{ path: copied, text }]);
+    await menus('list');
+    assert.equal(files.store.get(copied), text, 'reading a list changes no page file');
+    assert.equal((await menus('rename', { id: 'm1', name: 'Legal' })).status, 200);
+    assert.equal(files.store.get(plans), text);
+    assert.notEqual(files.store.get(copied), text, 'a copied page gets an ID of its own before a menu is saved');
+    assert.equal(files.store.get(copied).replace(/^id: .*$/m, 'id: plans'), text);
+
     const stale = await ask('save', { changes: [{ path: 'src/data/footer.json', content: footer, oid: STALE }] });
     assert.equal(stale.status, 409);
     assert.equal(files.store.get('src/data/colors.json'), red);
