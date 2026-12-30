@@ -13,7 +13,7 @@ import {
 import { candidatePaths } from '../lib/entryNames.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
 import { batched } from '../lib/storage/githubProvider.mjs';
-import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, WAITING } from '../lib/versions.mjs';
+import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, setLine, WAITING } from '../lib/versions.mjs';
 import { contentGateway } from './editor-content.js';
 import { pageFilesOf } from '../lib/storage/pageFileIds.mjs';
 import { commitFiles, readFiles } from './github.js';
@@ -138,7 +138,8 @@ async function saveToDatabase(pages, path, change) {
   return { result: 'committed', path };
 }
 
-async function flushToDatabase(pages, path, id, text) {
+async function flushToDatabase(pages, path, id, typed) {
+  const text = setLine(typed, 'publishAt', null);
   if (!(await pages.has(path))) return null;
   const [live] = await pages.get([path]);
   if (!live) return { result: 'page', path };

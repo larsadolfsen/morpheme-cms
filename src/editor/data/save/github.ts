@@ -3,6 +3,7 @@ import { blobId } from '../../../../lib/git.mjs';
 import { editorTextOf } from '../../../../lib/storage/pageFileBlocks.mjs';
 import { FOOTER, isJsonIn, isPageFilePath, isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
+import type { ChangedTimes, Times } from '../../../scheduleTimes.mjs';
 import type { SiteMenus } from '../../../standard/site';
 
 export const REPO = config.repo;
@@ -132,7 +133,8 @@ export async function viewer(): Promise<Viewer> {
   return { ...data.viewer, canSave: ['ADMIN', 'MAINTAIN', 'WRITE'].includes(permission) };
 }
 
-export type RepoFile = { path: string; oid: string; text: string };
+/** `times` is there for a page or post of the database: when it is published and unpublished, and the file its visitors are sent to. */
+export type RepoFile = { path: string; oid: string; text: string; times?: Times };
 
 export type Head = { commit: string; tree: string };
 
@@ -195,7 +197,7 @@ export async function loadFolders<K extends string>(
   const fromGit = keys.map((k, i) => inGit[i].map((f) => byPath.get(f.path)!));
   const merged = keys.map((k, i) => {
     const here = pages.filter((p) => inFolder(p.path, folders[k]));
-    return [...fromGit[i].filter((f) => !here.some((p) => p.path === f.path)), ...here.map(({ path, oid, text }) => ({ path, oid, text }))];
+    return [...fromGit[i].filter((f) => !here.some((p) => p.path === f.path)), ...here.map(asFile)];
   });
   return {
     folders: Object.fromEntries(keys.map((k, i) => [k, merged[i]])) as Record<K, RepoFile[]>,
@@ -210,7 +212,7 @@ export async function loadFiles(paths: string[], tree?: string): Promise<RepoFil
   const found = await withTexts(listed.paths.filter((f): f is Listed => !!f));
   return paths.flatMap((p) => {
     const file = pages.find((f) => f.path === p) ?? found.find((f) => f.path === p);
-    return file ? [{ path: file.path, oid: file.oid, text: file.text }] : [];
+    return file ? [asFile(file)] : [];
   });
 }
 
@@ -220,6 +222,19 @@ async function pagesAt(paths: string[]): Promise<Page[]> {
   const { files } = await content<{ files: Page[] }>('get', { paths: wanted });
   rememberTexts(files);
   return files;
+}
+
+const asFile = ({ path, oid, text, times }: RepoFile): RepoFile => ({ path, oid, text, ...(times && { times }) });
+
+export const keepsPages = () => !!database;
+
+export const schedulePage = (path: string, times: ChangedTimes): Promise<Times> =>
+  content<{ times: Times }>('schedule', { path, ...times }).then((answer) => answer.times);
+
+export async function unpublishPage({ path, oid }: RepoFile, redirect: string): Promise<RepoFile> {
+  const { file } = await content<{ file: Page }>('unpublish', { path, oid, redirect: redirect || null });
+  rememberTexts([file]);
+  return asFile(file);
 }
 
 export type Repo = { owner: string; name: string };
@@ -295,7 +310,7 @@ export async function upload(name: string, file: Blob, sizes: Blob[] = []): Prom
   for (const size of sizes) form.append('sizes', size);
   const { files } = await content<{ files: Page[] }>('upload', form);
   rememberTexts(files);
-  return files.map(({ path, oid, text }) => ({ path, oid, text }));
+  return files.map(asFile);
 }
 
 export type Saved = { commit: string; blobs: Record<string, string> };
