@@ -122,7 +122,7 @@ export async function siteConfig() {
     markdown: {
       processor: unified({
         remarkPlugins,
-        rehypePlugins: rehypePlugins({ digest: linksDigest(), play: themeIcon('play_arrow-fill') }),
+        rehypePlugins: rehypePlugins({ digest: linksDigest(), play: themeIcon('play_arrow-fill'), check: themeIcon('check') }),
       }),
     },
     integrations: [
