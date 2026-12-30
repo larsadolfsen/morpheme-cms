@@ -353,10 +353,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           {code?.includes(src) && <ListItem disabled headline={t.media.siteDesign} />}
         </Group>
       ) : (
-        <div>
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.media.usedOn}</h2>
+        <Group title={t.media.usedOn} plain>
           <p className="mo-typescale-body-medium mo-editor-media-muted">{t.media.noPages}</p>
-        </div>
+        </Group>
       )}
       <RecordFields key={src} src={src} files={files} env={env} />
       {code && !used.has(src) && (

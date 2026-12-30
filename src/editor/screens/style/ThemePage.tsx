@@ -76,10 +76,9 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
       )}
       <ThemeStoreButtons of={of} env={env} files={files} top />
       {of.screenshots.length > 0 && (
-        <section>
-          <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
+        <Group title={t.library.themeLooks} plain>
           <ScreenshotCarousel label={t.library.themeLooks} images={of.screenshots.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
-        </section>
+        </Group>
       )}
       {description && (
         <Group title={t.library.themeAbout} text>
