@@ -724,7 +724,6 @@
     border-end-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
   }
   .mo-is-segmented > li > .mo-list__item-container {
-    block-size: 100%;
     border-radius: inherit;
     padding-inline: var(--mo-comp-list-segmented-padding-inline, 1rem);
   }
