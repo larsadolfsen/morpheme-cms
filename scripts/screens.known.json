@@ -429,7 +429,6 @@
     "src/editor/screens/menus/ItemEditor.tsx: mo-editor-field-item-fields",
     "src/editor/screens/menus/Menus.tsx: mo-editor-group-title",
     "src/editor/screens/settings/Account.tsx: mo-editor-group-title",
-    "src/editor/screens/settings/Account.tsx: mo-editor-library-apps",
     "src/editor/screens/style/ThemePage.tsx: mo-editor-group-title",
     "src/pagePreview.tsx: mo-editor-preview-page",
     "src/sectionFrame.ts: mo-editor-section-picture"
