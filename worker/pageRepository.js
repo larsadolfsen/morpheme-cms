@@ -232,23 +232,31 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
 
     textOf: files.wholeText,
 
-    async repairCopies(answer) {
+    async settleCopies(answer) {
       try {
         const { tree } = await headOf();
         const folders = (await files.foldersAt(PAGE_FOLDERS.map((path) => ({ root: tree, path })))).join();
         if (!answer && folders === checked.folders) return { repaired: [], unclear: checked.unclear, isDone: true };
         most = undefined;
-        const { repaired, shared, unclear, ...done } = await repairCopies(this, { ...answer, known: checked });
-        const isDone = done.isDone || (!repaired.length && !env.FILES);
-        if (!repaired.length && isDone) checked = { folders, shared, unclear };
-        return { repaired, unclear, isDone };
+        const { shared, ...found } = await repairCopies(this, { ...answer, known: checked });
+        const isUnchanged = !found.repaired.length;
+        const isDone = found.isDone || (isUnchanged && !env.FILES);
+        if (isUnchanged && isDone) checked = { folders, shared, unclear: found.unclear };
+        return { ...found, isDone };
       } catch (error) {
-        console.error(`Copied pages could not get IDs of their own: ${error.message}`);
         at = null;
-        if (answer) throw error;
-        return { repaired: [], unclear: [], isDone: true };
+        throw error;
       } finally {
         files.stopAt(Infinity);
+      }
+    },
+
+    async repairCopies() {
+      try {
+        return await this.settleCopies();
+      } catch (error) {
+        console.error(`Copied pages could not get IDs of their own: ${error.message}`);
+        return { repaired: [], unclear: [] };
       }
     },
 

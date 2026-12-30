@@ -66,7 +66,7 @@ import { leaveTo, inForm, type Status } from './FormFrame';
 import { useAtLeast } from '../hooks/useAtLeast';
 import { openNotifications } from './notificationsOpen';
 import { readCache, writeCache } from '../data/save/cache';
-import { type Relation, slugOf } from '../../schema';
+import { type Relation, collectionOf, slugOf } from '../../schema';
 import type { Option } from '../blocks/fields/context';
 import { rowSources } from '../../standard/rows/view';
 import { applyColors, applyMotion } from '../../theme';
@@ -92,6 +92,7 @@ import {
 import { loadNotFound, forgetNotFound } from './notFound';
 import { rememberEdit } from '../data/dashboard/startStorage';
 import { ask, Ask, chooseOriginal } from '../../ask';
+import { settleCopies } from '../data/save/settleCopies.mjs';
 import { bulkDeletion } from '../data/files/bulkDelete.mjs';
 import { isEntryPath } from '../../../lib/ownList.mjs';
 import { withSaved } from '../../../lib/buildInstall.mjs';
@@ -116,8 +117,6 @@ import { CommandPalette } from './CommandPalette';
 
 const FOLDERS = config.folders;
 
-/** How often the editor asks for the rest of a repair that one request to the Worker couldn't finish. */
-const MORE_REPAIRS = 5;
 const FOLDERS_KEY = JSON.stringify(FOLDERS);
 
 const json = (file: RepoFile) => JSON.parse(file.text) as Record<string, unknown>;
@@ -217,40 +216,21 @@ export function Editor() {
     let checked = 0;
     let repairing: Promise<void> | undefined;
     const repair = async (answer?: { original: string; choices: string[] }) => {
-      let { repaired, unclear, isDone } = await repairCopies(answer);
-      for (let more = 0; !isDone && more < MORE_REPAIRS; more++) {
-        const next = await repairCopies();
-        ({ unclear, isDone } = next);
-        repaired = [...repaired, ...next.repaired];
-      }
+      const { repaired, unclear } = await repairCopies(answer).catch((e) => {
+        if (answer) notify({ text: (e as Error).message, error: true });
+        throw e;
+      });
       if (repaired.length) {
         checked = 0;
         await refresh();
       }
       return unclear;
     };
-    const settleCopies = async () => {
-      const asked = new Set<string>();
-      let unclear = await repair();
-      for (let pages; !stopped && (pages = unclear.find((each) => !asked.has(each.join())));) {
-        asked.add(pages.join());
-        const nameAt = (path: string) => {
-          const file = filesNow.current?.find((each) => each.path === path);
-          return file
-            ? `${nameOf(
-                collectionsFor([]).find(({ kind }) => kind === 'markdown'),
-                file,
-              )} (${path})`
-            : path;
-        };
-        const original = await chooseOriginal(pages.map((path) => ({ value: path, label: nameAt(path) })));
-        if (original)
-          unclear = await repair({ original, choices: pages }).catch((e) => {
-            notify({ text: (e as Error).message, error: true });
-            throw e;
-          });
-      }
+    const choiceOf = (path: string) => {
+      const file = filesNow.current?.find((each) => each.path === path);
+      return { value: path, label: file ? `${nameOf(collectionOf(collectionsFor([]), path)?.collection, file)} (${path})` : path };
     };
+    const choose = (pages: string[]) => chooseOriginal(pages.map(choiceOf));
     async function refresh() {
       if (stopped || hasUnsaved() || Date.now() - checked < 30_000) return;
       checked = Date.now();
@@ -271,7 +251,7 @@ export function Editor() {
           setFiles(Object.values(loaded.folders).flat());
         }
         if (user.canSave) {
-          repairing ??= settleCopies().catch(() => {
+          repairing ??= settleCopies({ repair, choose, isStopped: () => stopped }).catch(() => {
             repairing = undefined;
           });
         }

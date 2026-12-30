@@ -178,10 +178,21 @@ export async function head(): Promise<Head> {
   return token ? { ...git, commit: `${git.commit}+${token}` } : git;
 }
 
+const MOST_REPAIRS = 6;
+
 /** Gives copied page files IDs of their own. @param answer the path of the page a person named as the original, and the pages it was chosen between
- * @returns repaired: the files that changed, unclear: the pages to choose the original between, isDone: false when another call gets further */
-export const repairCopies = (answer: { original?: string; choices?: string[] } = {}) =>
-  api<{ repaired: string[]; unclear: string[][]; isDone: boolean }>('copies', answer);
+ * @returns repaired: the files that changed, unclear: the pages to choose the original between */
+export async function repairCopies(answer: { original?: string; choices?: string[] } = {}) {
+  const repaired: string[] = [];
+  let unclear: string[][] = [];
+  let isDone = false;
+  for (let round = 0; !isDone && round < MOST_REPAIRS; round++) {
+    const found = await api<{ repaired: string[]; unclear: string[][]; isDone: boolean }>('copies', round ? {} : answer);
+    repaired.push(...found.repaired);
+    ({ unclear, isDone } = found);
+  }
+  return { repaired, unclear };
+}
 
 export async function loadFolders<K extends string>(
   folders: Record<K, string>,
