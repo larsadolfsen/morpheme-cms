@@ -903,6 +903,26 @@ describe('/api/content', () => {
     assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value.url, '/about-us/');
   });
 
+  test('a move is saved with the links to it in a waiting version and in the footer', async () => {
+    const { ask } = await site();
+    const files = async () => (await (await ask('list', {})).json()).files;
+    const [about] = await files();
+    const team = { path: 'src/content/pages/team.md', content: '---\ntitle: Team\n---\nHi\n', oid: null };
+    const waiting = { path: 'src/drafts/pages/team.md', content: '---\ntitle: Team\n---\n[About](/about/)\n', oid: null };
+    await ask('save', { changes: [team] });
+    const { saved } = await (await ask('save', { changes: [waiting] })).json();
+    const answer = await ask('save', {
+      changes: [
+        { path: 'src/content/pages/about-us.md', content: about.text, oid: null, from: about.path },
+        { path: about.path, content: null, oid: about.oid },
+        { path: waiting.path, content: waiting.content.replace('/about/', '/about-us/'), oid: saved[waiting.path] },
+        { path: 'src/data/footer.json', content: '{ "text": "[About](/about-us/)" }', oid: null },
+      ],
+    });
+    assert.equal(answer.status, 200);
+    assert.match((await files()).find((file) => file.path === waiting.path).text, /\/about-us\//);
+  });
+
   test('a page can take the address another page leaves in the same save', async () => {
     const { ask } = await site();
     const files = async () => (await (await ask('list', {})).json()).files;
