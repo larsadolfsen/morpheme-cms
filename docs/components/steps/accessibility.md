@@ -17,12 +17,12 @@ A block or part built on the steps keeps these guarantees when it follows these 
 4. Keep the contrast of the text and the number
 
 ```html
-<ol class="mo-block-steps">
-  <li class="mo-block-steps__step">
-    <span aria-hidden="true" class="mo-block-steps__step-number">1</span>
-    <div class="mo-block-steps__step-body">
-      <h3 class="mo-block-steps__step-title">Install</h3>
-      <p class="mo-block-steps__step-text">Run the installer and open the editor.</p>
+<ol class="mo-steps">
+  <li class="mo-steps__step">
+    <span aria-hidden="true" class="mo-steps__step-number">1</span>
+    <div class="mo-steps__step-body">
+      <h3 class="mo-steps__step-title">Install</h3>
+      <p class="mo-steps__step-text">Run the installer and open the editor.</p>
     </div>
   </li>
 </ol>

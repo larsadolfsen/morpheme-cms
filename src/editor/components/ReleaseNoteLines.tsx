@@ -1,5 +1,5 @@
-import { t } from './i18n';
-import type { ReleaseNote } from '../lib/releaseNotes.mjs';
+import { t } from '../../i18n';
+import type { ReleaseNote } from '../../../lib/releaseNotes.mjs';
 
 export function ReleaseNoteLines({ lines }: { lines: ReleaseNote[] }) {
   return (

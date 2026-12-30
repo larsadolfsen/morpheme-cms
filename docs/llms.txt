@@ -291,6 +291,10 @@
 - [Outlined icon button](components/icon-button/outlined.md): An outlined icon button draws an outline around its icon, with no container
 - [Standard icon button](components/icon-button/standard.md): A standard icon button shows only its icon, with no container, for actions that sit beside other content
 - [Tonal icon button](components/icon-button/tonal.md): A tonal icon button sets its icon on a container in the secondary container color
+- [Image](components/image/overview.md): An image shows a photo, a drawing, or an SVG in a frame that keeps its place on the page while it loads
+- [Image: Data](components/image/data.md): What an image stores and reads: its names, values, and fields
+- [Image: Code](components/image/code.md): The markup, classes, and tokens of an image, and how to use and extend them in an app or a theme
+- [Image: Accessibility](components/image/accessibility.md): What an image's markup does for people who use a screen reader or larger text
 - [List](components/list/overview.md): A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented
 - [List: Data](components/list/data.md): What a list stores and reads: its names, values, and fields
 - [List: Code](components/list/code.md): The markup, classes, and tokens of a list, and how to use and extend them in an app or a theme

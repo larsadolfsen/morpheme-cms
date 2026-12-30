@@ -540,6 +540,45 @@ async function checkImageSkeletonCorners() {
   }
 }
 
+async function checkSvgImage() {
+  const label = 'an SVG in an image';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+  const outside = [];
+  await page.route('https://outside.test/**', (route) => {
+    outside.push(route.request().url());
+    return route.abort();
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect id="r" width="120" height="80" fill="#00ff00"/><image href="https://outside.test/a.png" width="1" height="1"/><script>document.getElementById('r').setAttribute('fill', '#ff0000'); (window.parent || window).svgRan = true;</script></svg>`;
+  await page.route(
+    (url) => url.pathname.startsWith('/images/'),
+    (route) => route.fulfill({ body: svg, contentType: 'image/svg+xml' }),
+  );
+  const response = await page.goto(new URL('/blocks/cards/', site).href, { waitUntil: 'load' }).catch(() => null);
+  const image = page.locator('main .mo-image-frame > img').first();
+  if (!response || response.status() >= 400) console.log(`Skipped: ${label} (the site has no page of cards).`);
+  else if (!(await image.count())) problems.push(`${label}: the page of cards has no image`);
+  else {
+    await image.scrollIntoViewIfNeeded();
+    const got = await image.evaluate(async (img) => {
+      await img.decode().catch(() => {});
+      const { width, height } = img.getBoundingClientRect();
+      const canvas = new OffscreenCanvas(3, 3);
+      const paint = canvas.getContext('2d');
+      if (img.naturalWidth) paint.drawImage(img, 0, 0, 3, 3);
+      return {
+        shown: width > 0 && height > 0,
+        color: [...paint.getImageData(1, 1, 1, 1).data].join(' '),
+        ran: Boolean(window.svgRan),
+        inline: img.parentElement.querySelectorAll('svg').length,
+      };
+    });
+    if (!got.shown || !['0 255 0 255', '255 0 0 255'].includes(got.color)) problems.push(`${label}: it is not drawn (${got.color})`);
+    if (got.ran || got.inline || got.color === '255 0 0 255') problems.push(`${label}: its script can run`);
+    if (outside.length) problems.push(`${label}: it loads ${outside[0]}`);
+  }
+  await page.close();
+}
+
 async function checkHeaderSubmenus() {
   const label = '1280px header submenus';
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -611,6 +650,7 @@ export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
+  unit('checkSvgImage', () => checkSvgImage());
   unit('checkHeaderScrollBehavior 390', () => checkHeaderScrollBehavior(390, 800));
   unit('checkHeaderScrollBehavior 1280', () => checkHeaderScrollBehavior(1280, 800));
   for (const [width, from] of [

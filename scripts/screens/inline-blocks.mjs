@@ -897,9 +897,9 @@ async function checkSteps(width, height) {
   await page.waitForSelector('.mo-editor-inline-steps .mo-editor-inline-list-row-active [data-field="title"]');
   const steps = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('.mo-editor-inline-steps .mo-block-steps__step[data-row]:not(.mo-editor-inline-list-row-next)')].map(
+      [...document.querySelectorAll('.mo-editor-inline-steps .mo-steps__step[data-row]:not(.mo-editor-inline-list-row-next)')].map(
         (li) => ({
-          number: li.querySelector('.mo-block-steps__step-number').textContent,
+          number: li.querySelector('.mo-steps__step-number').textContent,
           title: li.querySelector('[data-field="title"]').value,
           text: li.querySelector('[data-field="text"]').value,
         }),
@@ -907,7 +907,7 @@ async function checkSteps(width, height) {
     );
   const faded = () => page.locator('.mo-editor-inline-steps .mo-editor-inline-list-row-next').count();
   if ((await faded()) !== 1) problems.push(`${label}: a new Steps block does not start with one faded, empty step`);
-  const number = await page.locator('.mo-editor-inline-steps .mo-block-steps__step-number').first().textContent();
+  const number = await page.locator('.mo-editor-inline-steps .mo-steps__step-number').first().textContent();
   if (number !== '1') problems.push(`${label}: the first step is numbered ${number}`);
   await page.keyboard.type('Order');
   await page.keyboard.press('Enter');
@@ -930,22 +930,20 @@ async function checkSteps(width, height) {
   )
     problems.push(`${label}: Enter did not go heading, text, next step: ${JSON.stringify(now)}`);
   const off = await page.evaluate(() =>
-    [...document.querySelectorAll('.mo-editor-inline-steps .mo-block-steps__step[data-row]:not(.mo-editor-inline-list-row-next)')].map(
-      (li) => {
-        const n = li.querySelector('.mo-block-steps__step-number').getBoundingClientRect();
-        const f = li.querySelector('[data-field="title"]');
-        const c = getComputedStyle(f);
-        const lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.2;
-        const first = f.getBoundingClientRect().top + parseFloat(c.borderTopWidth) + parseFloat(c.paddingTop) + lh / 2;
-        return Math.abs(first - (n.top + n.height / 2));
-      },
-    ),
+    [...document.querySelectorAll('.mo-editor-inline-steps .mo-steps__step[data-row]:not(.mo-editor-inline-list-row-next)')].map((li) => {
+      const n = li.querySelector('.mo-steps__step-number').getBoundingClientRect();
+      const f = li.querySelector('[data-field="title"]');
+      const c = getComputedStyle(f);
+      const lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.2;
+      const first = f.getBoundingClientRect().top + parseFloat(c.borderTopWidth) + parseFloat(c.paddingTop) + lh / 2;
+      return Math.abs(first - (n.top + n.height / 2));
+    }),
   );
   if (!off.length || off.some((d) => !(d <= 1)))
     problems.push(`${label}: a step's heading is not centred on its number (off by ${off.map((d) => d.toFixed(1)).join(', ')} px)`);
   const lineProblems = () =>
     page.evaluate(() => {
-      const lis = [...document.querySelectorAll('.mo-editor-inline-steps .mo-block-steps__step')];
+      const lis = [...document.querySelectorAll('.mo-editor-inline-steps .mo-steps__step')];
       const out = [];
       lis.forEach((li, i) => {
         const c = getComputedStyle(li, '::before');
@@ -956,8 +954,8 @@ async function checkSteps(width, height) {
         }
         if (!drawn) return out.push(`step ${i + 1} draws no line`);
         const r = li.getBoundingClientRect();
-        const to = lis[i + 1].querySelector('.mo-block-steps__step-number').getBoundingClientRect();
-        const from = li.querySelector('.mo-block-steps__step-number').getBoundingClientRect();
+        const to = lis[i + 1].querySelector('.mo-steps__step-number').getBoundingClientRect();
+        const from = li.querySelector('.mo-steps__step-number').getBoundingClientRect();
         const top = r.top + parseFloat(c.top);
         const bottom = r.bottom - parseFloat(c.bottom);
         if (Math.abs(top - (from.top + from.height / 2)) > 1 || Math.abs(bottom - (to.top + to.height / 2)) > 1)
@@ -1015,7 +1013,7 @@ async function checkSteps(width, height) {
     if (taken !== expected > 0)
       problems.push(`${label}: the paste ${html} was ${taken ? 'taken over' : 'left as it is'}, not the other way`);
     await p2.waitForTimeout(300);
-    const made = await p2.locator('.mo-editor-inline-steps .mo-block-steps__step[data-row]:not(.mo-editor-inline-list-row-next)').count();
+    const made = await p2.locator('.mo-editor-inline-steps .mo-steps__step[data-row]:not(.mo-editor-inline-list-row-next)').count();
     if (made !== expected) problems.push(`${label}: pasting ${html} made ${made} steps, not ${expected}`);
     await p2.close();
   }
