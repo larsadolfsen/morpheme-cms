@@ -1,6 +1,9 @@
 import { config, relationsOf, testimonialsOf, siteOf, usedBy, siteName, type SiteData } from '@site/editor';
 import {
   type RepoFile,
+  keepsPages,
+  schedulePage,
+  unpublishPage,
   type Viewer,
   viewer,
   head,
@@ -374,6 +377,7 @@ export function Editor() {
     notify,
     commit: save,
     savedAt,
+    pages: { inDatabase: keepsPages, schedule: schedulePage, unpublish: unpublishPage },
     versions: versionsOf,
     versionText,
     deleted: deletedFiles,

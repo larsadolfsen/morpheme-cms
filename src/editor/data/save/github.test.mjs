@@ -287,8 +287,10 @@ describe('the editor saves pages of the database through /api/content and everyt
 
   test('versions, saved times and deleted pages come from the database for its pages', async () => {
     const path = 'src/content/pages/about.md';
-    const { versions } = await github.versionsOf(path);
+    const { versions, publications } = await github.versionsOf(path);
     assert.ok(versions.length >= 2);
+    assert.equal(publications.at(-1).operation, 'publish');
+    assert.ok(publications.at(-1).at instanceof Date);
     assert.equal(versions[0].tree, '');
     assert.match(await github.versionText(versions[0], path), /Yo/);
     assert.ok((await github.savedAt([path]))[path] instanceof Date);
