@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import sharp from 'sharp';
 import { workerModules } from '../scripts/worker-modules.mjs';
+import { blockHtml } from '../lib/blocks.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
@@ -839,16 +840,17 @@ describe('/api/content', () => {
   });
 
   test('publishing a waiting version saves the page and removes the waiting file in one call', async () => {
-    const { ask } = await site();
+    const { ask, gateway } = await site();
     const [file] = (await (await ask('list', {})).json()).files;
     const draft = 'src/drafts/pages/about.md';
-    const waiting = await (
-      await ask('save', { changes: [{ path: draft, content: file.text.replace('Hello', 'Waiting'), oid: null }] })
-    ).json();
+    const text = (word) => `${file.text.replace('Hello', word)}\n\n${blockHtml('cards', { items: [{ title: 'New' }] })}\n`;
+    const blocks = async () => (await gateway.get(writer, { url: '/about/' })).value.text.match(/::block\{#\w+\}/g);
+    const waiting = await (await ask('save', { changes: [{ path: draft, content: text('Waiting'), oid: null }] })).json();
     assert.deepEqual(waiting.git, []);
+    const written = await blocks();
     const publish = await ask('save', {
       changes: [
-        { path: file.path, content: file.text.replace('Hello', 'Live'), oid: file.oid },
+        { path: file.path, content: text('Live'), oid: file.oid },
         { path: draft, content: null, oid: waiting.saved[draft] },
       ],
     });
@@ -859,6 +861,7 @@ describe('/api/content', () => {
       [file.path],
     );
     assert.match(files[0].text, /Live/);
+    assert.deepEqual(await blocks(), written);
   });
 
   test('a new address moves the document in the database instead of making a new one', async () => {
@@ -904,6 +907,26 @@ describe('/api/content', () => {
     assert.deepEqual((await files()).map((file) => file.path).sort(), ['src/content/pages/about-us.md', team.path]);
     assert.match((await files()).find((file) => file.path === team.path).text, /\/about-us\//);
     assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value.url, '/about-us/');
+  });
+
+  test('a move is saved with the links to it in a waiting version and in the footer', async () => {
+    const { ask } = await site();
+    const files = async () => (await (await ask('list', {})).json()).files;
+    const [about] = await files();
+    const team = { path: 'src/content/pages/team.md', content: '---\ntitle: Team\n---\nHi\n', oid: null };
+    const waiting = { path: 'src/drafts/pages/team.md', content: '---\ntitle: Team\n---\n[About](/about/)\n', oid: null };
+    await ask('save', { changes: [team] });
+    const { saved } = await (await ask('save', { changes: [waiting] })).json();
+    const answer = await ask('save', {
+      changes: [
+        { path: 'src/content/pages/about-us.md', content: about.text, oid: null, from: about.path },
+        { path: about.path, content: null, oid: about.oid },
+        { path: waiting.path, content: waiting.content.replace('/about/', '/about-us/'), oid: saved[waiting.path] },
+        { path: 'src/data/footer.json', content: '{ "text": "[About](/about-us/)" }', oid: null },
+      ],
+    });
+    assert.equal(answer.status, 200);
+    assert.match((await files()).find((file) => file.path === waiting.path).text, /\/about-us\//);
   });
 
   test('a page can take the address another page leaves in the same save', async () => {
