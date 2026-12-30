@@ -79,9 +79,7 @@ export default function InlineCards({
             key={n}
             role="group"
             aria-label={t.blocks.buttons.buttonOf(n + 1, list.length)}
-            className={[buttonClass(kindOf(b)), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(
-              ' ',
-            )}
+            className={[buttonClass(kindOf(b)), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(' ')}
           >
             <InlineField
               name={`button-${n}`}

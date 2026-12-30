@@ -1,5 +1,15 @@
 import type { ReactNode } from 'react';
-import { SiteBottomSheet, SiteButton, SiteCard, SiteCarousel, SiteCheckbox, SiteDialog, SiteImage, SiteVideo } from '../../../themeUi';
+import {
+  SiteBottomSheet,
+  SiteButton,
+  SiteCard,
+  SiteCarousel,
+  SiteCarouselItem,
+  SiteCheckbox,
+  SiteDialog,
+  SiteImage,
+  SiteVideo,
+} from '../../../themeUi';
 import ModalSheetSample from '../../../ModalSheetSample';
 import FullScreenDialogSample from '../../../FullScreenDialogSample';
 import { named, Part } from '../../../PartsShown';
@@ -20,18 +30,7 @@ function Shown({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Image({ n }: { n: number }) {
-  return (
-    <span className="mo-block-carousel__item">
-      <span className="mo-block-carousel__item-media">
-        <img src={exampleImage} alt="" />
-      </span>
-      <span className="mo-block-carousel__item-label" data-carousel-fade="0.5 8" data-carousel-inset="1rem">
-        <span className="mo-block-carousel__item-title" data-carousel-fade="0.1 10">
-          {say.image(n)}
-        </span>
-      </span>
-    </span>
-  );
+  return <SiteCarouselItem media={<img src={exampleImage} alt="" />} title={say.image(n)} />;
 }
 
 function Dialogs() {

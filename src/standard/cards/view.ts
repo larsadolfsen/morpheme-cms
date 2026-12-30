@@ -133,8 +133,7 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unkn
   cardsOf(items, media, ratio, {
     image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
     video: (url, title) => videoViewOf({ url, title }, data),
-    buttons: (card) =>
-      (card.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
+    buttons: (card) => (card.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
   });
 
 export const filterOf = (props: Record<string, any>, items: LinkCard[]) => {

@@ -31,7 +31,8 @@
   --mo-comp-outlined-card-outline-color: var(--mo-sys-color-outline-variant);
 }
 @layer components {
-  .mo-block-cards__card {
+  .mo-block-cards__card,
+  .mo-block-carousel__card {
     --mo-comp-card-icon-color: var(--mo-comp-block-text);
   }
 }

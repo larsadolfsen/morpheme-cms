@@ -616,22 +616,22 @@ main[tabindex='-1']:focus {
   height: auto;
   aspect-ratio: var(--mo-comp-carousel-item-aspect, 1);
 }
-.mo-editor-text .mo-editor-inline-carousel > li > .mo-block-carousel__item {
+.mo-editor-text .mo-editor-inline-carousel > li > .mo-carousel-item {
   height: 100%;
   min-height: 0;
   aspect-ratio: auto;
 }
-.mo-editor-text .mo-editor-inline-carousel > li:not(:has(> .mo-block-carousel__item)) {
+.mo-editor-text .mo-editor-inline-carousel > li:not(:has(> .mo-carousel-item)) {
   aspect-ratio: auto;
 }
-.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-box {
+.mo-editor-text .mo-editor-inline-carousel .mo-carousel-item .mo-editor-inline-card-media-box {
   position: absolute;
   inset: 0;
 }
-.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-view {
+.mo-editor-text .mo-editor-inline-carousel .mo-carousel-item .mo-editor-inline-card-media-view {
   height: 100%;
 }
-.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-slots {
+.mo-editor-text .mo-editor-inline-carousel .mo-carousel-item .mo-editor-inline-card-slots {
   position: relative;
   z-index: 1;
   margin: 0.5rem;

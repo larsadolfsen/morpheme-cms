@@ -928,14 +928,11 @@ test('the Show all page has no transition of its own: its slide and fade are the
   assert.match(view, /import \{ transitionDocument \} from '\.\/transitions\.ts';/);
   assert.ok(!/startViewTransition/.test(view.replace(/\/\/.*$/gm, '')), 'pageView.ts calls the one helper, never the browser’s API');
   assert.ok(
-    !/animate\(|animation|transition/.test(read('./blocks/carousel.css').match(/\.mo-block-carousel\[data-view\] \{[^}]*\}/)?.[0] ?? ''),
+    !/animate\(|animation|transition/.test(read('./ui/carousel.css').match(/\.mo-carousel__frame\[data-view\] \{[^}]*\}/)[0]),
     'the view’s CSS animates nothing',
   );
   assert.ok(!/\[data-view\]|show-all/.test(css), 'transitions.css has no rule of its own for it');
-  assert.ok(
-    !/(?:^|[^-])startViewTransition/.test(read('../blocks/carousel/script.ts')),
-    'the carousel script opens it through pageView.ts',
-  );
+  assert.ok(!/(?:^|[^-])startViewTransition/.test(read('../ui/carousel.script.ts')), 'the carousel script opens it through pageView.ts');
 });
 
 test('transitionDocument takes the type container-transform, waits for a change that is async and hands back the transition', async () => {

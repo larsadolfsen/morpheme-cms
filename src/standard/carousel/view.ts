@@ -135,8 +135,7 @@ export const shownItems = (items: CarouselItemProps[], data: BlockData, layout: 
   itemsOf(items, layout, ratio, {
     image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
     video: (item) => videoViewOf({ url: item.video, title: item.title, thumbnail: item.thumbnail, alt: item.alt }, data),
-    buttons: (item) =>
-      (item.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
+    buttons: (item) => (item.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
   });
 
 export const viewOf: ViewOf<CarouselView> = (props, data) => {

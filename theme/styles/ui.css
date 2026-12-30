@@ -74,6 +74,7 @@
 @import './ui/skeleton.css';
 @import './ui/image.css';
 @import './ui/video.css';
+@import './ui/carousel.css';
 @import './ui/snackbar.css';
 @import './ui/tooltip.css';
 @import './ui/navigation-bar.css';

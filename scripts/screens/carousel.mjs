@@ -159,7 +159,7 @@ async function checkCarouselNoScript(width, height) {
   if (!response || response.status() >= 400) problems.push(`${label}: /blocks/carousel/ did not open`);
   else {
     const rows = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-carousel-block]')].map((block) => {
+      [...document.querySelectorAll('[data-carousel-frame]')].map((block) => {
         const item = block.querySelector('.mo-carousel__item');
         const box = item?.getBoundingClientRect();
         const row = block.querySelector('[data-carousel-items]')?.getBoundingClientRect();
@@ -240,7 +240,7 @@ async function checkCarouselGap(width, height, rtl = false) {
     }, k);
     const all = await page.evaluate((idx) => {
       const row = document.querySelectorAll('[data-carousel-items]')[idx];
-      const box = row.closest('[data-carousel-block]')?.querySelector('.mo-block-carousel__show-all');
+      const box = row.closest('[data-carousel-frame]')?.querySelector('.mo-carousel__show-all');
       const button = box?.querySelector('button');
       if (!box || !button || getComputedStyle(box).display === 'none') return null;
       const text = document.createRange();
@@ -345,7 +345,7 @@ async function checkCarouselFullScreen(width, height) {
         gap: cs.columnGap,
         rowWidth: Math.round(row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
         itemWidth: Math.round(item.getBoundingClientRect().width),
-        radius: getComputedStyle(item.querySelector('.mo-block-carousel__item') ?? item).borderTopLeftRadius,
+        radius: getComputedStyle(item.querySelector('.mo-carousel-item') ?? item).borderTopLeftRadius,
       };
     });
     return {
@@ -544,7 +544,7 @@ async function checkLightboxTransition(kind, width, height, rtl) {
       return (await transitions())[index];
     };
     const block = page
-      .locator('[data-carousel-block]:has([data-lightbox-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
+      .locator('[data-carousel-frame]:has([data-lightbox-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
       .first();
     if (!(await block.count())) {
       problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
@@ -676,7 +676,7 @@ async function checkLightboxRadius(kind, width, height) {
       return transition;
     };
   });
-  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
+  const block = page.locator('[data-carousel-frame]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
@@ -731,7 +731,7 @@ async function checkLightboxLayout(kind, width, height, layout) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'reduce' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
+  const block = page.locator('[data-carousel-frame]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
@@ -835,7 +835,7 @@ async function checkLightboxPageStays(kind, width, height) {
       return transition;
     };
   });
-  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
+  const block = page.locator('[data-carousel-frame]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
@@ -924,7 +924,7 @@ async function checkLightboxLateral(kind, width, height, rtl) {
       await page.waitForFunction((i) => window.__moTransitions[i]?.finished, index, { timeout: 8000 }).catch(() => {});
       return (await transitions())[index];
     };
-    const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
+    const block = page.locator('[data-carousel-frame]:has([data-lightbox-image])').first();
     if (!(await block.count())) {
       problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
       return page.close();
@@ -1139,7 +1139,7 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
     await page.waitForFunction(() => window.__moTransitions.every((t) => t.finished), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(150);
   };
-  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
+  const block = page.locator('[data-carousel-frame]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
     return page.close();
@@ -2197,7 +2197,7 @@ async function checkCarouselShowAllSlide(width, height, rtl) {
         return transition;
       };
     });
-    const block = page.locator('[data-carousel-block]:has([data-carousel-show-all])').first();
+    const block = page.locator('[data-carousel-frame]:has([data-carousel-show-all])').first();
     await block.scrollIntoViewIfNeeded();
     const transitions = () => page.evaluate(() => window.__moTransitions);
     const readyTransition = async (index) => {
@@ -2268,7 +2268,7 @@ async function checkCarouselShowAll(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const blocks = '[data-carousel-block]:has([data-carousel-show-all])';
+  const blocks = '[data-carousel-frame]:has([data-carousel-show-all])';
   const count = await page.locator(blocks).count();
   if (!count) problems.push(`${label}: no carousel with Show all on the Blocks page`);
   const openAndMeasure = async (k, how) => {
@@ -2616,7 +2616,7 @@ async function checkCarousel(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('[data-carousel-block]:not(.mo-has-cards):not(.mo-has-header):not(:has([data-carousel-layout]))').first();
+  const root = page.locator('[data-carousel-frame]:not(.mo-has-cards):not(.mo-has-header):not(:has([data-carousel-layout]))').first();
   if (!(await root.count())) return (problems.push(`${label}: no carousel on the Blocks page`), page.close());
   await root.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
@@ -2641,8 +2641,8 @@ async function checkCarousel(width, height) {
       firstLeft: Math.round(a.left - rowBox.left),
       widths: items.map((i) => Math.round(i.getBoundingClientRect().width)),
       cardWidths: items.map((i) => {
-        const card = i.querySelector('.mo-block-carousel__item');
-        const saved = [...card.querySelectorAll('.mo-block-carousel__item-text')].map((p) => [p, p.textContent]);
+        const card = i.querySelector('.mo-carousel-item');
+        const saved = [...card.querySelectorAll('.mo-carousel-item__text')].map((p) => [p, p.textContent]);
         saved.forEach(([p]) => (p.textContent = 'Short'));
         const w = Math.round(card.getBoundingClientRect().width);
         saved.forEach(([p, t]) => (p.textContent = t));
@@ -2651,13 +2651,13 @@ async function checkCarousel(width, height) {
       gaps: items.slice(1).map((i, n) => Math.round(i.getBoundingClientRect().left - items[n].getBoundingClientRect().right)),
       firstRight: Math.round(a.right),
       secondLeft: Math.round(b.left),
-      radius: getComputedStyle(items[0].querySelector('.mo-block-carousel__item')).borderTopLeftRadius,
+      radius: getComputedStyle(items[0].querySelector('.mo-carousel-item')).borderTopLeftRadius,
       surfaces: items.map((i) => {
-        const item = i.querySelector('.mo-block-carousel__item');
+        const item = i.querySelector('.mo-carousel-item');
         const s = getComputedStyle(item);
         const b = item.getBoundingClientRect();
-        const label = item.querySelector('.mo-block-carousel__item-label')?.getBoundingClientRect();
-        const media = item.querySelector('.mo-block-carousel__item-media')?.getBoundingClientRect();
+        const label = item.querySelector('.mo-carousel-item__label')?.getBoundingClientRect();
+        const media = item.querySelector('.mo-carousel-item__media')?.getBoundingClientRect();
         return {
           border: s.borderTopWidth,
           shadow: s.boxShadow,
@@ -2669,7 +2669,7 @@ async function checkCarousel(width, height) {
       }),
       indicators: el.querySelectorAll('[data-carousel-indicator], [data-carousel-dot]').length,
       items: items.length,
-      showAll: getComputedStyle(show.closest('.mo-block-carousel__show-all')).display,
+      showAll: getComputedStyle(show.closest('.mo-carousel__show-all')).display,
       region: el.querySelector('[role="region"]')?.getAttribute('aria-label') ?? null,
       itemLabels: items.map((i) => i.getAttribute('aria-label')),
       pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
@@ -2727,7 +2727,7 @@ async function checkCarousel(width, height) {
   await button.click();
   await page.waitForTimeout(300);
   const open = await root.evaluate((el) => {
-    const bar = el.querySelector('.mo-block-carousel__bar');
+    const bar = el.querySelector('.mo-carousel__bar');
     const box = el.getBoundingClientRect();
     return {
       view: el.hasAttribute('data-view'),
@@ -2753,7 +2753,7 @@ async function checkCarousel(width, height) {
   if (back.view || !back.focus)
     problems.push(`${label}: Back did not close the Show all page with the focus on "Show all" (${JSON.stringify(back)})`);
   const layouts = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-carousel-block]')].map((el) => {
+    [...document.querySelectorAll('[data-carousel-frame]')].map((el) => {
       const c = el.querySelector('[data-carousel]');
       const row = el.querySelector('[data-carousel-items]');
       row.scrollLeft = 0;
@@ -2783,10 +2783,10 @@ async function checkCarousel(width, height) {
         rowLeft: Math.round(rb.left),
         rowWidth: Math.round(rb.width),
         showAll: (() => {
-          const box = el.querySelector('.mo-block-carousel__show-all');
+          const box = el.querySelector('.mo-carousel__show-all');
           return !!box && getComputedStyle(box).display !== 'none';
         })(),
-        header: !!el.querySelector('.mo-block-carousel__header'),
+        header: !!el.querySelector('.mo-carousel__header'),
         indicators: el.querySelectorAll('[data-carousel-indicator], [data-carousel-dot]').length,
         count: el.querySelectorAll('[data-carousel-item]').length,
       };
@@ -2819,13 +2819,13 @@ async function checkCarousel(width, height) {
     if (l.layout === 'hero' && l.itemWidth <= l.rowWidth / 3)
       problems.push(`${at}: the hero's large item is only ${l.itemWidth}px of ${l.rowWidth}px`);
   }
-  const carousels = page.locator('[data-carousel-block]');
+  const carousels = page.locator('[data-carousel-frame]');
   for (let i = 0; i < (await carousels.count()); i++) {
     const one = carousels.nth(i);
     const kind = await one.evaluate((el) => el.querySelector('[data-carousel]')?.getAttribute('data-carousel-layout') ?? 'uncontained');
     if (
       !(await one.evaluate((el) => {
-        const box = el.querySelector('.mo-block-carousel__show-all');
+        const box = el.querySelector('.mo-carousel__show-all');
         return !!box && getComputedStyle(box).display !== 'none';
       }))
     )
@@ -2835,12 +2835,12 @@ async function checkCarousel(width, height) {
     await card.evaluate((el) => (el.querySelector('a[href], button') ?? el).focus());
     await page.keyboard.press('ArrowDown');
     const onShowAll = await one.evaluate(
-      (el) => document.activeElement === el.querySelector('.mo-block-carousel__show-all [data-carousel-show-all]'),
+      (el) => document.activeElement === el.querySelector('.mo-carousel__show-all [data-carousel-show-all]'),
     );
     if (!onShowAll)
       problems.push(`${label} (${kind}, carousel ${i + 1}): Down from a card did not move the focus to that carousel's "Show all"`);
   }
-  const centre = page.locator('[data-carousel-block]:has([data-carousel-alignment="center"])').first();
+  const centre = page.locator('[data-carousel-frame]:has([data-carousel-alignment="center"])').first();
   if (await centre.count()) {
     await centre.scrollIntoViewIfNeeded();
     for (const at of ['start', 'end']) {
@@ -2880,8 +2880,8 @@ async function checkCarousel(width, height) {
     const one = page
       .locator(
         kind === 'hero-center'
-          ? '[data-carousel-block]:has([data-carousel-alignment="center"])'
-          : `[data-carousel-block]:has([data-carousel-layout="${kind}"]:not([data-carousel-alignment]))`,
+          ? '[data-carousel-frame]:has([data-carousel-alignment="center"])'
+          : `[data-carousel-frame]:has([data-carousel-layout="${kind}"]:not([data-carousel-alignment]))`,
       )
       .first();
     if (!(await one.count())) continue;
@@ -2907,8 +2907,8 @@ async function checkCarousel(width, height) {
     const one = page
       .locator(
         kind === 'hero-center'
-          ? '[data-carousel-block]:has([data-carousel-alignment="center"])'
-          : `[data-carousel-block]:has([data-carousel-layout="${kind}"]:not([data-carousel-alignment]))`,
+          ? '[data-carousel-frame]:has([data-carousel-alignment="center"])'
+          : `[data-carousel-frame]:has([data-carousel-layout="${kind}"]:not([data-carousel-alignment]))`,
       )
       .first();
     if (!(await one.count())) continue;
@@ -2947,7 +2947,7 @@ async function checkCarousel(width, height) {
     }
   }
   {
-    const one = page.locator('[data-carousel-block]:has([data-carousel-layout="multi-browse"]:not([data-carousel-alignment]))').first();
+    const one = page.locator('[data-carousel-frame]:has([data-carousel-layout="multi-browse"]:not([data-carousel-alignment]))').first();
     if (await one.count()) {
       await one.scrollIntoViewIfNeeded();
       await one.locator('[data-carousel-items]').evaluate((row) => row.scrollTo({ left: 0, behavior: 'instant' }));
@@ -2957,9 +2957,9 @@ async function checkCarousel(width, height) {
           .map((m) => {
             const b = m.getBoundingClientRect();
             const inset = parseFloat(m.style.getPropertyValue('--mo-comp-carousel-mask-inset')) || 0;
-            const title = m.querySelector('.mo-block-carousel__item-title');
-            const text = m.querySelector('.mo-block-carousel__item-text');
-            const label = m.querySelector('.mo-block-carousel__item-label');
+            const title = m.querySelector('.mo-carousel-item__title');
+            const text = m.querySelector('.mo-carousel-item__text');
+            const label = m.querySelector('.mo-carousel-item__label');
             const opacity = (n) =>
               n ? parseFloat(getComputedStyle(n).opacity) * (label ? parseFloat(getComputedStyle(label).opacity) : 1) : 0;
             return {
@@ -3014,7 +3014,7 @@ async function checkCarouselHeader(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('[data-carousel-block].mo-has-header').first();
+  const root = page.locator('[data-carousel-frame].mo-has-header').first();
   if (!(await root.count())) return (problems.push(`${label}: no carousel with a header on the Blocks page`), page.close());
   await root.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
@@ -3023,7 +3023,7 @@ async function checkCarouselHeader(width, height) {
   const state = () =>
     root.evaluate((el) => {
       const arrow = el.querySelector('[data-carousel-arrow]');
-      const head = el.querySelector('.mo-block-carousel__heading');
+      const head = el.querySelector('.mo-carousel__heading');
       const a = arrow?.getBoundingClientRect();
       const h = head?.getBoundingClientRect();
       const visible = (n) => !!n && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden';
@@ -3036,7 +3036,7 @@ async function checkCarouselHeader(width, height) {
         headerLeft: h ? Math.round(h.left) : null,
         firstLeft: Math.round(el.querySelector('[data-carousel-item]').getBoundingClientRect().left),
         forward: visible(arrow),
-        showAll: !!el.querySelector('.mo-block-carousel__show-all'),
+        showAll: !!el.querySelector('.mo-carousel__show-all'),
         stacked: el.hasAttribute('data-view'),
         title: el.querySelector('.mo-app-bar__headline')?.textContent.trim() ?? null,
         titleFocus: document.activeElement === el.querySelector('.mo-app-bar__headline'),
@@ -3473,7 +3473,7 @@ async function checkCarouselImageFill(width, height) {
           const bad = [];
           let seen = 0;
           for (const li of row.querySelectorAll('[data-carousel-item]')) {
-            const media = li.querySelector('.mo-block-carousel__item-media');
+            const media = li.querySelector('.mo-carousel-item__media');
             const img = media?.querySelector('img');
             if (!media || !img) continue;
             if (!img.complete || !img.naturalWidth || img.closest('.mo-video')) continue;
@@ -3571,21 +3571,19 @@ async function checkCarouselMixedRow(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const count = await page
-    .locator('.mo-block-carousel:has(.mo-video):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+    .locator('.mo-block-carousel:has(.mo-video):has(.mo-carousel-item__media img):not(:has(.mo-is-multi-aspect))')
     .count();
   if (count < 4)
     problems.push(`${label}: ${count} mixed image and video carousels on the Blocks page (expected one for each fixed layout)`);
   for (let n = 0; n < count; n++) {
-    const root = page
-      .locator('.mo-block-carousel:has(.mo-video):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
-      .nth(n);
+    const root = page.locator('.mo-block-carousel:has(.mo-video):has(.mo-carousel-item__media img):not(:has(.mo-is-multi-aspect))').nth(n);
     await root.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     const m = await root.evaluate((el) => {
       const vw = document.documentElement.clientWidth;
       const items = [...el.querySelectorAll('[data-carousel-item]')].map((li) => {
         const box = li.getBoundingClientRect();
-        const media = li.querySelector('.mo-block-carousel__item-media')?.getBoundingClientRect();
+        const media = li.querySelector('.mo-carousel-item__media')?.getBoundingClientRect();
         const facade = li.querySelector('.mo-video')?.getBoundingClientRect();
         const play = li.querySelector('.mo-video button, .mo-video svg');
         return {
@@ -3729,15 +3727,15 @@ async function checkCarouselImageTap(width, height) {
   await page.waitForTimeout(800);
   const dialog = root.locator('dialog[data-lightbox]');
   const open = () => dialog.evaluate((d) => d.open);
-  const others = page.locator('.mo-block-carousel [data-carousel-item]:has(a.mo-block-carousel__item[href])').first();
+  const others = page.locator('.mo-block-carousel [data-carousel-item]:has(a.mo-carousel-item[href])').first();
   if (await others.count()) {
     const before = await page.evaluate(() => location.href);
     await others.evaluate((el) => el.querySelector('a').addEventListener('click', (e) => e.preventDefault(), { once: true }));
-    await others.locator('a.mo-block-carousel__item').click({ force: true });
+    await others.locator('a.mo-carousel-item').click({ force: true });
     if (await page.locator('dialog[data-lightbox][open]').count()) problems.push(`${label}: an item with a page opens the viewer`);
     if ((await page.evaluate(() => location.href)) !== before) problems.push(`${label}: the page address changed on a prevented click`);
   }
-  const image = root.locator('.mo-block-carousel__item[data-lightbox-image]').first();
+  const image = root.locator('.mo-carousel-item[data-lightbox-image]').first();
   await image.scrollIntoViewIfNeeded();
   await image.click();
   if (!(await open())) {
@@ -3806,7 +3804,7 @@ async function checkCarouselVideoTap(width, height) {
       problems.push(`${tag}: no such video on the Blocks page`);
       continue;
     }
-    const block = video.locator('xpath=ancestor::*[@data-carousel-block][1]');
+    const block = video.locator('xpath=ancestor::*[@data-carousel-frame][1]');
     await block.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     const dialog = block.locator('dialog[data-lightbox]');
@@ -3913,9 +3911,9 @@ async function checkCarouselKeys(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   await page.waitForTimeout(800);
-  const n = await page.locator('[data-carousel-block] [data-carousel-items]').count();
+  const n = await page.locator('[data-carousel-frame] [data-carousel-items]').count();
   for (let k = 0; k < n; k++) {
-    const row = page.locator('[data-carousel-block] [data-carousel-items]').nth(k);
+    const row = page.locator('[data-carousel-frame] [data-carousel-items]').nth(k);
     const item = row.locator('[data-carousel-item]').first();
     await item.scrollIntoViewIfNeeded();
     const focusable = await item.evaluate((el) => el.tabIndex === 0 || !!el.querySelector('a[href], button'));
@@ -3954,7 +3952,7 @@ async function checkCarouselRtl(width, height) {
   await page.waitForTimeout(800);
   if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') problems.push(`${label}: the page did not load right to left`);
   for (const layout of ['multi-browse', 'hero']) {
-    const block = page.locator(`[data-carousel-block]:has([data-carousel-layout="${layout}"])`).first();
+    const block = page.locator(`[data-carousel-frame]:has([data-carousel-layout="${layout}"])`).first();
     if (!(await block.count())) continue;
     await block.scrollIntoViewIfNeeded();
     await block.hover();
@@ -4000,7 +3998,7 @@ async function checkCarouselTouchNav(width, height, touch) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   await page.waitForTimeout(800);
-  const blocks = page.locator('[data-carousel-block]');
+  const blocks = page.locator('[data-carousel-frame]');
   const n = await blocks.count();
   if (!n) problems.push(`${label}: no carousel on the Blocks page`);
   const nav = (block) => block.evaluate((el) => getComputedStyle(el.querySelector('.mo-carousel__nav')).display);
@@ -4062,9 +4060,9 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
   };
   const want = 'none';
   const measure = (i, index) =>
-    document.querySelectorAll('[data-carousel-block]')[i] &&
+    document.querySelectorAll('[data-carousel-frame]')[i] &&
     (() => {
-      const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
+      const row = document.querySelectorAll('[data-carousel-frame]')[i].querySelector('[data-carousel-items]');
       const items = [...row.querySelectorAll('[data-carousel-item]')];
       const item = items[index];
       const rtl = getComputedStyle(row).direction === 'rtl';
@@ -4107,23 +4105,23 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
   const probe = async (reducedMotion) => {
     const page = await open(reducedMotion);
     if (!page) return;
-    const n = await page.locator('[data-carousel-block]').count();
+    const n = await page.locator('[data-carousel-frame]').count();
     let measured = 0;
     for (let k = 0; k < n; k++) {
       const layout = await page.evaluate((i) => {
-        const block = document.querySelectorAll('[data-carousel-block]')[i];
+        const block = document.querySelectorAll('[data-carousel-frame]')[i];
         block.scrollIntoView({ block: 'center' });
         return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
       }, k);
       if (layout !== 'multi-browse' && layout !== 'hero') continue;
       const count = await page.evaluate(
-        (i) => document.querySelectorAll('[data-carousel-block]')[i].querySelectorAll('[data-carousel-item]').length,
+        (i) => document.querySelectorAll('[data-carousel-frame]')[i].querySelectorAll('[data-carousel-item]').length,
         k,
       );
       if (count < 3) continue;
       measured++;
       await page.evaluate(
-        (i) => (document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]').scrollLeft = 0),
+        (i) => (document.querySelectorAll('[data-carousel-frame]')[i].querySelector('[data-carousel-items]').scrollLeft = 0),
         k,
       );
       await page.waitForTimeout(500);
@@ -4133,7 +4131,7 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
         await page.evaluate(
           ([i, index]) =>
             document
-              .querySelectorAll('[data-carousel-block]')
+              .querySelectorAll('[data-carousel-frame]')
               [i].querySelectorAll('[data-carousel-item]')
               [index].focus({ preventScroll: true }),
           [k, index],
@@ -4165,25 +4163,25 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
   const page = await open(false);
   if (!page) return;
   const first = await page.evaluate(() => {
-    const block = [...document.querySelectorAll('[data-carousel-block]')].find((b) =>
+    const block = [...document.querySelectorAll('[data-carousel-frame]')].find((b) =>
       ['multi-browse', 'hero'].includes(b.querySelector('[data-carousel-layout]')?.dataset.carouselLayout),
     );
     block.scrollIntoView({ block: 'center' });
-    return [...document.querySelectorAll('[data-carousel-block]')].indexOf(block);
+    return [...document.querySelectorAll('[data-carousel-frame]')].indexOf(block);
   });
   const before = await page.evaluate(
-    (i) => Math.abs(document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]').scrollLeft),
+    (i) => Math.abs(document.querySelectorAll('[data-carousel-frame]')[i].querySelector('[data-carousel-items]').scrollLeft),
     first,
   );
   const point = await page.evaluate((i) => {
-    const item = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-item][tabindex]');
+    const item = document.querySelectorAll('[data-carousel-frame]')[i].querySelector('[data-carousel-item][tabindex]');
     const r = (item?.querySelector('[data-carousel-mask]') ?? item)?.getBoundingClientRect();
     return r ? [r.left + r.width / 2, r.top + 8] : null;
   }, first);
   if (point) await page.mouse.click(point[0], point[1]);
   await page.waitForTimeout(1100);
   const after = await page.evaluate(
-    (i) => Math.abs(document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]').scrollLeft),
+    (i) => Math.abs(document.querySelectorAll('[data-carousel-frame]')[i].querySelector('[data-carousel-items]').scrollLeft),
     first,
   );
   if (Math.abs(after - before) > 1)
@@ -4204,11 +4202,11 @@ async function checkCarouselEdgeBleed(width, height, rtl, gutter = '') {
   if (!(await onTestPage(page, label))) return page.close();
   if (gutter) await page.addStyleTag({ content: `:root { --mo-comp-theme-page-gutter: ${gutter}; }` });
   await page.waitForTimeout(800);
-  const n = await page.locator('[data-carousel-block]').count();
+  const n = await page.locator('[data-carousel-frame]').count();
   let measured = 0;
   for (let k = 0; k < n; k++) {
     const layout = await page.evaluate((i) => {
-      const block = document.querySelectorAll('[data-carousel-block]')[i];
+      const block = document.querySelectorAll('[data-carousel-frame]')[i];
       block.scrollIntoView({ block: 'center' });
       return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
     }, k);
@@ -4217,7 +4215,7 @@ async function checkCarouselEdgeBleed(width, height, rtl, gutter = '') {
     for (const fraction of [0, 0.4, 0.8, 1]) {
       const r = await page.evaluate(
         async ([i, fraction]) => {
-          const block = document.querySelectorAll('[data-carousel-block]')[i];
+          const block = document.querySelectorAll('[data-carousel-frame]')[i];
           const row = block.querySelector('[data-carousel-items]');
           const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
           row.style.scrollSnapType = 'none';
@@ -4292,11 +4290,11 @@ async function checkCarouselRestArrangement(width, height, rtl) {
     });
   if (!(await onTestPage(page, label))) return page.close();
   await page.waitForTimeout(800);
-  const n = await page.locator('[data-carousel-block]').count();
+  const n = await page.locator('[data-carousel-frame]').count();
   let measured = 0;
   for (let k = 0; k < n; k++) {
     const kind = await page.evaluate((i) => {
-      const block = document.querySelectorAll('[data-carousel-block]')[i];
+      const block = document.querySelectorAll('[data-carousel-frame]')[i];
       const c = block.querySelector('[data-carousel-layout]');
       block.scrollIntoView({ block: 'center' });
       return c ? `${c.dataset.carouselLayout}${c.dataset.carouselAlignment === 'center' ? '-center' : ''}` : 'uncontained';
@@ -4304,7 +4302,7 @@ async function checkCarouselRestArrangement(width, height, rtl) {
     if (!/^(multi-browse|hero)/.test(kind)) continue;
     measured++;
     const rests = await page.evaluate((i) => {
-      const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
+      const row = document.querySelectorAll('[data-carousel-frame]')[i].querySelector('[data-carousel-items]');
       const cs = getComputedStyle(row);
       const rtl = cs.direction === 'rtl';
       const lead = (parseFloat(cs.scrollPaddingInlineStart) || 0) - (parseFloat(cs.paddingInlineStart) || 0);
@@ -4324,7 +4322,7 @@ async function checkCarouselRestArrangement(width, height, rtl) {
     for (const rest of rests) {
       const r = await page.evaluate(
         async ([i, s]) => {
-          const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
+          const row = document.querySelectorAll('[data-carousel-frame]')[i].querySelector('[data-carousel-items]');
           const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
           row.style.scrollSnapType = 'none';
           row.scrollLeft = dir * s;
@@ -4428,17 +4426,17 @@ async function checkCarouselStartSliver(width, height, rtl) {
     });
   if (!(await onTestPage(page, label))) return page.close();
   await page.waitForTimeout(800);
-  const n = await page.locator('[data-carousel-block]').count();
+  const n = await page.locator('[data-carousel-frame]').count();
   let measured = 0;
   for (let c = 0; c < n; c++) {
     const layout = await page.evaluate((i) => {
-      const block = document.querySelectorAll('[data-carousel-block]')[i];
+      const block = document.querySelectorAll('[data-carousel-frame]')[i];
       block.scrollIntoView({ block: 'center' });
       return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
     }, c);
     if (layout !== 'multi-browse' && layout !== 'hero') continue;
     const count = await page.evaluate(
-      (i) => document.querySelectorAll('[data-carousel-block]')[i].querySelectorAll('[data-carousel-item]').length,
+      (i) => document.querySelectorAll('[data-carousel-frame]')[i].querySelectorAll('[data-carousel-item]').length,
       c,
     );
     measured++;
@@ -4446,7 +4444,7 @@ async function checkCarouselStartSliver(width, height, rtl) {
       for (const nudge of [0, 23]) {
         const found = await page.evaluate(
           async ([i, k, nudge]) => {
-            const block = document.querySelectorAll('[data-carousel-block]')[i];
+            const block = document.querySelectorAll('[data-carousel-frame]')[i];
             const row = block.querySelector('[data-carousel-items]');
             const items = [...block.querySelectorAll('[data-carousel-item]')];
             const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
@@ -4503,7 +4501,7 @@ async function checkCarouselShowAllBar(width, height, rtl) {
       await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
     });
   if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('[data-carousel-block]:has([data-carousel-show-all])').first();
+  const root = page.locator('[data-carousel-frame]:has([data-carousel-show-all])').first();
   await root.scrollIntoViewIfNeeded();
   await root.locator('[data-carousel-show-all]').click();
   await page.waitForTimeout(400);
