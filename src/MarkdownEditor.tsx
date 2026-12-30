@@ -1715,6 +1715,22 @@ function blockCard(
     if (inline) {
       card.setAttribute('aria-description', hidden ? t.text.hiddenOnPage : '');
       card.setAttribute('aria-label', block?.nameOf?.(node.attrs.props) ?? block?.label ?? node.attrs.type);
+      const entries = hasEntryMode(block?.fields) && node.attrs.props.entryMode === 'dynamic';
+      shown.inert = entries;
+      if (block && entries) {
+        active = null;
+        focus = null;
+        flushSync(() =>
+          root.render(
+            <>
+              <p className="mo-editor-inline-list-from">{describe(block, node.attrs.props, ask.data).join('. ') || t.blocks.rows.empty}</p>
+              {preview(node.attrs.type, node.attrs.props, ask.data)}
+            </>,
+          ),
+        );
+        bar?.refresh(dynSelected);
+        return;
+      }
       const dynamic = hasEntryMode(block?.fields) ? undefined : editorRows(node.attrs.props, ask.data);
       if (dynamic) {
         active = null;

@@ -8,6 +8,8 @@ import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
 import { columnSpanField } from '../columnSpan';
 import { dynamicFields, whenStatic } from '../dynamicFields';
+import { fromLine } from '../rows/fields';
+import { listOfAddress } from '../rows/rows.mjs';
 import { example } from './shared';
 
 const imageInUse = { field: 'media', is: ['image'], or: { field: 'itemType', is: ['ImageObject'] } };
@@ -153,5 +155,8 @@ export default defineBlock({
     },
   ],
   example,
-  detail: (p) => [((p.items ?? []) as { title?: string }[]).map((c) => c.title).join(' · ')],
+  detail: (p, data) =>
+    p.entryMode === 'dynamic'
+      ? fromLine({ ...p, from: listOfAddress(p.from) }, data)
+      : [((p.items ?? []) as { title?: string }[]).map((c) => c.title).join(' · ')],
 });

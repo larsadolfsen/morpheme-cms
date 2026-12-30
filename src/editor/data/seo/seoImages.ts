@@ -88,9 +88,10 @@ export function images(body: string): ImageUse[] {
       if (marker?.image) found.push({ alt: marker.alt ?? '', decorative: false });
     }
     for (const block of blocksIn(p, true)) {
-      found.push(...stringsIn(block.props).flatMap(textImages));
-      if (block.type === 'cards' && block.props.media === 'image' && Array.isArray(block.props.items))
-        for (const card of block.props.items) if (card?.image) found.push({ alt: '', decorative: false });
+      const props = block.props.entryMode === 'dynamic' ? { ...block.props, items: undefined } : block.props;
+      found.push(...stringsIn(props).flatMap(textImages));
+      if (block.type === 'cards' && props.media === 'image' && Array.isArray(props.items))
+        for (const card of props.items) if (card?.image) found.push({ alt: '', decorative: false });
     }
   }
   return found;

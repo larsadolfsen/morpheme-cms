@@ -1,6 +1,9 @@
 /** The source a block's `from` field names, or undefined for typed rows (empty, missing or not a text). @param {unknown} from @returns {string | undefined} */
 export const sourceOf = (from) => (typeof from === 'string' && from.trim() !== '' ? from.trim() : undefined);
 
+/** The list that a dynamic block's content type address names in a List and a List - Expand. @param {unknown} address */
+export const listOfAddress = (address) => (address === '/blog/' ? 'posts' : address);
+
 /** `How many` as a whole number of at least 1; anything else (empty, 0, a negative, text) is all of them.
  * @param {unknown} value @returns {number | undefined} */
 export const howManyOf = (value) => {
