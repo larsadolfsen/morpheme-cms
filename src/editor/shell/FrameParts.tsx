@@ -1,4 +1,4 @@
-import { Part } from '../../PartsShown';
+import { Part } from '../components/PartsShown';
 import { t } from '../../i18n';
 
 const { frame } = t.parts.screens;
