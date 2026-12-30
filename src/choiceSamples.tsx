@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { SiteButton } from './themeUi';
 import { blockButtonKinds, type ButtonKind } from './standard/view';
 import { t } from './i18n';
-import { textOf, type Button } from './standard/buttons/fields';
+import { textOf, type Button } from './buttons';
 import type { BlockData } from './blocks';
 
 export type ChoiceSampleKind = 'button';

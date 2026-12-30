@@ -8,8 +8,7 @@ import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import { sharedIn } from './shared';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
-import { buttonList, type Button } from './standard/buttons/fields';
-import { buttonsOf as resolveButtons } from './standard/buttons/view';
+import { buttonList, kindOf, type Button } from './buttons';
 import shared from './standard/carousel/shared';
 import { cardLayouts, layoutOf, ratioProp, shownItems, type CarouselItem, type CarouselItemProps } from './standard/carousel/view';
 import { CardMedia, cardKinds, type CardKind } from '@theme/ui/Card';
@@ -167,7 +166,7 @@ export default function InlineCarousel({
             key={n}
             role="group"
             aria-label={t.blocks.buttons.buttonOf(n + 1, list.length)}
-            className={[buttonClass(resolveButtons([b], data)[0]?.kind), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(
+            className={[buttonClass(kindOf(b)), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(
               ' ',
             )}
           >

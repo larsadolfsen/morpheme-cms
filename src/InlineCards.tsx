@@ -7,8 +7,7 @@ import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import { sharedIn } from './shared';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
-import { buttonList, type Button } from './standard/buttons/fields';
-import { buttonsOf as resolveButtons } from './standard/buttons/view';
+import { buttonList, kindOf, type Button } from './buttons';
 import shared from './standard/cards/shared';
 import { columnSpanOf } from './standard/columnSpan';
 import { ratioProp, shownCards, type LinkCard, type LinkCardProps } from './standard/cards/view';
@@ -80,7 +79,7 @@ export default function InlineCards({
             key={n}
             role="group"
             aria-label={t.blocks.buttons.buttonOf(n + 1, list.length)}
-            className={[buttonClass(resolveButtons([b], data)[0]?.kind), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(
+            className={[buttonClass(kindOf(b)), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(
               ' ',
             )}
           >

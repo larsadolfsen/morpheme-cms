@@ -7,15 +7,14 @@ import { iconColorOf } from '../../iconColor';
 import { containerColorOf } from '../../containerColor';
 import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
-import { textOf, type Button } from '../buttons/fields';
-import { kindOf, type ButtonView } from '../buttons/view';
+import { buttonViewOf, type Button, type ButtonView } from '../../buttons';
 import { viewOf as videoViewOf, type VideoView } from '../../video';
 import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import shared from './shared';
-import { cutOf, DEFAULT_RATIO, opensOf, ratioProp } from './logic.mjs';
-import { keywordList, keywordsOf } from './logic.mjs';
+import { cutOf, DEFAULT_RATIO, ratioProp } from '../../../lib/crop.mjs';
+import { keywordList, keywordsOf, opensOf } from './logic.mjs';
 
-export { DEFAULT_RATIO, ratioProp } from './logic.mjs';
+export { DEFAULT_RATIO, ratioProp } from '../../../lib/crop.mjs';
 
 export type CardMedia = 'none' | 'icon' | 'image' | 'video';
 export type LinkCard = {
@@ -135,7 +134,7 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unkn
     image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
     video: (url, title) => videoViewOf({ url, title }, data),
     buttons: (card) =>
-      (card.buttons ?? []).map((b) => ({ href: b.href ?? '', text: textOf(b, data), kind: kindOf(b), icon: b.icon })).filter((b) => b.text),
+      (card.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
   });
 
 export const filterOf = (props: Record<string, any>, items: LinkCard[]) => {

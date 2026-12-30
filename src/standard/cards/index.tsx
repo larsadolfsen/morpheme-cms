@@ -4,7 +4,7 @@ import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
 import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
-import { buttonList } from '../buttons/fields';
+import { buttonList } from '../../buttons';
 import { FORMATS } from '../../../lib/crop.mjs';
 import { columnSpanField } from '../columnSpan';
 import { dynamicFields, whenStatic } from '../dynamicFields';

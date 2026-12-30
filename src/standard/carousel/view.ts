@@ -5,14 +5,12 @@ import { iconColorOf } from '../../iconColor';
 import { containerColorOf } from '../../containerColor';
 import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
-import { textOf, type Button } from '../buttons/fields';
-import { kindOf, type ButtonView } from '../buttons/view';
+import { buttonViewOf, type Button, type ButtonView } from '../../buttons';
 import { viewOf as videoViewOf, type VideoView } from '../../video';
 import shared from './shared';
-import { ratioOf } from '../../../lib/crop.mjs';
-import { ASPECTS, aspectProp, cutOf, DEFAULT_RATIO, ratioProp, VIDEO_ASPECT } from '../cards/logic.mjs';
+import { ASPECTS, aspectProp, cutOf, DEFAULT_RATIO, ratioOf, ratioProp, VIDEO_ASPECT } from '../../../lib/crop.mjs';
 
-export { ASPECTS, DEFAULT_ASPECT, DEFAULT_RATIO, VIDEO_ASPECT, aspectProp, ratioProp } from '../cards/logic.mjs';
+export { ASPECTS, DEFAULT_ASPECT, DEFAULT_RATIO, VIDEO_ASPECT, aspectProp, ratioProp } from '../../../lib/crop.mjs';
 
 export const blockLayouts = ['multi-browse', 'uncontained', 'hero', 'full-screen'] as const;
 export type BlockLayout = (typeof blockLayouts)[number];
@@ -138,7 +136,7 @@ export const shownItems = (items: CarouselItemProps[], data: BlockData, layout: 
     image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
     video: (item) => videoViewOf({ url: item.video, title: item.title, thumbnail: item.thumbnail, alt: item.alt }, data),
     buttons: (item) =>
-      (item.buttons ?? []).map((b) => ({ href: b.href ?? '', text: textOf(b, data), kind: kindOf(b), icon: b.icon })).filter((b) => b.text),
+      (item.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
   });
 
 export const viewOf: ViewOf<CarouselView> = (props, data) => {

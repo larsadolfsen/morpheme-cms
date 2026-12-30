@@ -1,6 +1,6 @@
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
-import { buttonList } from './fields';
+import { buttonList } from '../../buttons';
 import { materialIcon } from '../../icon';
 
 export default defineBlock({

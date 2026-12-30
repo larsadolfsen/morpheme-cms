@@ -1,4 +1,4 @@
-import { loadButtons } from '@morphemecms/cms/src/standard/buttons/load';
+import { loadButtons } from '@morphemecms/cms/src/buttonsLoad';
 import { imageOf } from '@morphemecms/cms/src/standard/load';
 import type { Popup } from '@morphemecms/cms/site/popups';
 import type { PopupBoxView } from '@theme/components/PopupView';

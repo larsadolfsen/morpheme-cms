@@ -2,7 +2,7 @@ import { facadeOf } from '../../../lib/video.mjs';
 import { videoOf } from '../../../lib/video-id.mjs';
 import { imageOf } from '../load';
 import type { Load } from '../view';
-import { loadButtons } from '../buttons/load';
+import { loadButtons } from '../../buttonsLoad';
 import { columnSpanOf } from '../columnSpan';
 import { opensOf } from './logic.mjs';
 import shared from './shared';

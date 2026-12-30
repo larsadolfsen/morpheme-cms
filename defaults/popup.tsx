@@ -1,6 +1,6 @@
 import type { BlockData } from '../src/blocks';
 import type { KindPart } from '../src/schema';
-import { buttonsOf } from '../src/standard/buttons/view';
+import { buttonViewOf } from '../src/buttons';
 import { shownImage } from '../src/standard/view';
 import PopupView from '@theme/components/PopupView';
 import BottomSheet from '@theme/ui/BottomSheet';
@@ -15,7 +15,7 @@ function buttonOf(p: Record<string, any>, data: BlockData): PopupButtonView | un
   if (p.button === 'file') return { file: { href: '', label: own || 'Download PDF' } };
   if (p.button !== 'booking' && p.button !== 'phone' && p.button !== 'page') return undefined;
   const icon = p.button === 'phone' ? 'call' : 'arrow_forward';
-  return { buttons: buttonsOf([{ to: p.button, label: own, href: p.href, kind: 'filled', icon }], data) };
+  return { buttons: [buttonViewOf({ to: p.button, label: own, href: p.href, kind: 'filled', icon }, data)] };
 }
 
 export function drawPopup(p: Record<string, any>, data: BlockData, part?: KindPart) {

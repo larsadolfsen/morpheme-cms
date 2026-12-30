@@ -1,5 +1,5 @@
 import Buttons from '@theme/blocks/Buttons';
-import type { ButtonView } from '@morphemecms/cms/src/standard/buttons/view';
+import type { ButtonView } from '@morphemecms/cms/src/buttons';
 import Button from '@theme/ui/Button';
 
 export type PopupButtonView = { file: { href: string; label: string } } | { buttons: ButtonView[] };

@@ -1,12 +1,14 @@
 import { config } from '@site/config';
-import { siteText, t } from '../../i18n';
-import { iconOptions } from '../../icon';
-import type { Field } from '../../schema';
-import type { BlockData } from '../../blocks';
-import type { ButtonTargetName } from '../site';
-import { blockButtonKinds } from '../view';
+import { siteText, t } from './i18n';
+import { iconOptions } from './icon';
+import type { Field } from './schema';
+import type { BlockData } from './blocks';
+import type { ButtonTargetName } from './standard/site';
+import { blockButtonKinds, type BlockButtonKind, type ButtonKind } from './standard/view';
 
 export type Button = { label?: string; to?: string; href?: string; open?: string; kind?: string; icon?: string };
+
+export type ButtonView = { href: string; text: string; label?: string; open?: string; kind: ButtonKind; icon?: string };
 
 export const targets: ButtonTargetName[] = config.buttonTargets ?? [];
 
@@ -90,3 +92,13 @@ export const textOf = (b: Button, data: BlockData) => {
   const target = data.site.buttons[b.to ?? ''];
   return [own || target?.text, target?.after].filter(Boolean).join(' ');
 };
+
+export const kindOf = (b: Button): BlockButtonKind =>
+  b.kind === 'elevated' ? 'tonal' : (blockButtonKinds.find((k) => k === b.kind) ?? 'filled');
+
+export const buttonViewOf = (b: Button, data: BlockData): ButtonView => ({
+  href: b.href ?? '',
+  text: textOf(b, data),
+  kind: kindOf(b),
+  icon: b.icon,
+});
