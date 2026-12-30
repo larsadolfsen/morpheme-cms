@@ -53,6 +53,7 @@ test('a decorative thumbnail has an empty alt, never made up, and the text is ne
 });
 
 test('the Video component draws the thumbnail’s alt, empty when decorative', () => {
-  const view = readFileSync(new URL('../../../theme/ui/Video.tsx', import.meta.url), 'utf8');
-  assert.match(view, /alt=\{still\.alt \?\? ''\}/);
+  const source = (name) => readFileSync(new URL(`../../../theme/ui/${name}.tsx`, import.meta.url), 'utf8');
+  assert.match(source('Video'), /<Image image=\{still\} (?!.*\balt=)/);
+  assert.match(source('Image'), /alt = image\.alt \?\? ''/);
 });

@@ -1,4 +1,4 @@
-import Img from '@theme/components/Img';
+import Image from '@theme/ui/Image';
 import PostList from '@theme/components/PostList';
 import PostMeta from '@theme/components/PostMeta';
 import type { PostView } from '@theme/components/posts';
@@ -22,7 +22,7 @@ export default function BlogPosts({ posts, headingId }: { posts: PostView[]; hea
       <Link href={featured.href} className="mo-blog-featured">
         {featured.image && (
           <div className="mo-blog-featured__picture">
-            <Img
+            <Image
               image={featured.image}
               alt={featured.imageAlt ?? ''}
               fetchPriority="high"

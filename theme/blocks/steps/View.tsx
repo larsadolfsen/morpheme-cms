@@ -1,28 +1,13 @@
-import type { StepsView, Step } from '@morphemecms/cms/src/standard/steps/view';
+import type { StepsView } from '@morphemecms/cms/src/standard/steps/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
+import Steps, { Step } from '@theme/ui/Steps';
 
-export default function Steps({ view, headingId }: { view: StepsView; headingId?: string }) {
+export default function StepsBlock({ view, headingId }: { view: StepsView; headingId?: string }) {
   return (
-    <>
-      <StepList items={view.items} className={useInText() || 'mo-is-in-text'} headingId={headingId} />
-    </>
-  );
-}
-
-function StepList({ items, className, headingId }: { items: Step[]; className?: string; headingId?: string }) {
-  return (
-    <ol className={className ? `mo-block-steps ${className}` : 'mo-block-steps'} aria-labelledby={headingId}>
-      {items.map((s, i) => (
-        <li key={i} className="mo-block-steps__step">
-          <span aria-hidden="true" className="mo-block-steps__step-number">
-            {i + 1}
-          </span>
-          <div className="mo-block-steps__step-body">
-            {s.title && <h3 className="mo-block-steps__step-title">{s.title}</h3>}
-            {s.text && <p className="mo-block-steps__step-text">{s.text}</p>}
-          </div>
-        </li>
+    <Steps className={useInText() || 'mo-is-in-text'} aria-labelledby={headingId}>
+      {view.items.map((step, i) => (
+        <Step key={i} number={i + 1} title={step.title} text={step.text} />
       ))}
-    </ol>
+    </Steps>
   );
 }

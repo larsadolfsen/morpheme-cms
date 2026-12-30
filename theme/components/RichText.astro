@@ -8,7 +8,8 @@
 // show the opening of the new versions too. A section with a colour, an image or the whole width is drawn as <section class="mo-text-section mo-is-<color>"> around its parts (lib/text-sections.mjs). Each block gets its type, and its shared texts as `texts` (blockTexts).
 import { headingIdOf, splitBlocks } from '@morphemecms/cms/lib/blocks.mjs';
 import { sectionClass, sectionsOf } from '@morphemecms/cms/lib/text-sections.mjs';
-import Img from '@theme/components/Img.astro';
+import { imageFor } from '@morphemecms/cms/site/images.mjs';
+import Image from '@theme/ui/Image';
 import { blockSites } from '@morphemecms/cms/src/standard/sites';
 import type { LoadContext } from '@morphemecms/cms/src/standard/view';
 import { blockTexts } from '@morphemecms/cms/site/site';
@@ -42,11 +43,10 @@ const runs = sectionsOf(html).map((run) => ({
   return (
     <Run {...(boxed ? { class: sectionClass(run.color, run) } : {})}>
       {run.image && (
-        <Img
-          src={run.image}
-          alt={run.alt ?? ''}
+        <Image
+          image={imageFor(run.image, { alt: run.alt ?? '' })}
           sizes={run.width === 'full' ? '100vw' : 'min(72rem, 100vw)'}
-          class="mo-text-section__image"
+          className="mo-text-section__image"
         />
       )}
       {run.parts.map((p, i) => {

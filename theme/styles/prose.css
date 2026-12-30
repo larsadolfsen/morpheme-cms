@@ -165,7 +165,7 @@
     margin-block-end: 2em;
     display: block;
   }
-  /* An image in the text sits in its frame (skeleton.css): the frame has the space around it, so the skeleton is the size of the image. */
+  /* An image in the text sits in its frame (image.css): the frame has the space around it, so the skeleton is the size of the image. */
   :where(.mo-prose) .mo-image-frame:not(:where(.mo-is-not-prose, .mo-is-not-prose *, .mo-site-picture__crop)) {
     margin-block-start: 2em;
     margin-block-end: 2em;

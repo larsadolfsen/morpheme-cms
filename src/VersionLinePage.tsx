@@ -1,6 +1,6 @@
 import Screen from './editor/shell/Screen';
 import { CMS_ROUTE } from './CmsPage';
-import { ReleaseNotes } from './ReleaseNotes';
+import { ReleaseNotes } from './editor/components/ReleaseNotes';
 import { ArrowLink } from './editor/components/ArrowLink';
 import { EmptyNote, Group } from './ui';
 import { runningLine, runningNotes } from './editor/data/save/bundledNotes';
