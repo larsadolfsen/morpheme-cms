@@ -740,6 +740,16 @@ async function checkCardsEditorSpacing(width, height) {
   want('the headline to the text', rest.toText, 8);
   if (rest.rowGap !== null) want('the gap between cards in a column', rest.rowGap, 8);
   if (rest.colGap !== null) want('the gap between cards in a row', rest.colGap, 8);
+  const labels = await page.evaluate(() =>
+    [...document.querySelectorAll('ul.mo-block-cards .mo-block-cards__card-actions > .mo-button.mo-is-text:first-child')].map((button) => {
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      const title = button.closest('.mo-block-cards__card').querySelector('.mo-block-cards__card-title');
+      return Math.round(range.getBoundingClientRect().left - title.getBoundingClientRect().left);
+    }),
+  );
+  if (!labels.length) problems.push(`${label}: no card has a text button`);
+  for (const inset of new Set(labels)) want('the inset of the label of a text button from the headline', inset, 0);
   await page.locator('ul.mo-block-cards .mo-block-cards__card').first().locator('[data-field="title"]').focus();
   await page
     .waitForSelector(
