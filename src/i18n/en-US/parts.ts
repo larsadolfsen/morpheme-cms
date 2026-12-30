@@ -441,13 +441,15 @@ export const parts = {
     dragged: 'Dragged',
     remove: (label: string) => `Remove ${label}`,
     containment: {
-      title: 'Dialogs, sheets and carousel',
+      title: 'Dialogs, sheets, carousel and video',
       dialog:
         'A dialog over the page with an icon, a heading, a text, and buttons, only the dialog, for example, a pop-up or the cookie question.',
       bottomSheet:
         'A sheet from the bottom: modal over the page, on a computer as a dialog in the middle, for example, the booking sheet, or standard at the bottom of the screen, with the page usable behind it, dragged up and down.',
       carousel:
         'Cards or images in a row that are swiped sideways, with dots under them: all the same size, in several shapes, in several sizes, one large (from the start or in the middle) and one at a time.',
+      video: 'A video from YouTube or Vimeo, with its image and a play button, which loads nothing from there until you play it.',
+      videoKinds: { image: 'With an image', noImage: 'Without an image' },
       dialogKinds: {
         basic: 'Basic',
         icon: 'With icon, list, and divider',

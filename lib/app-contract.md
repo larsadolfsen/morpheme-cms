@@ -175,6 +175,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/table/load`
 - `@morphemecms/cms/src/standard/video/view`
 - `@morphemecms/cms/src/standard/video/load`
+- `@morphemecms/cms/src/video`
 
 **The gateway, for an app's server code.**
 
