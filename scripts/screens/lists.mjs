@@ -173,44 +173,47 @@ async function checkListColumns(width) {
     { title: 'Two', text: 'Second' },
     { title: 'Three', text: 'Third' },
   ];
+  const spans = [undefined, 4, 2];
+  const lists = [
+    ['list', {}],
+    ['list', { design: 'segmented' }],
+    ['expand', {}],
+    ['expand', { design: 'segmented', faq: true }],
+  ];
   const src = [
     '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n',
-    block('list', { items: rows }),
-    block('list', { columns: false, items: rows }),
-    block('expand', { items: rows }),
-    block('expand', { columns: false, items: rows }),
-    block('expand', { design: 'segmented', faq: true, items: rows }),
-    block('expand', { design: 'segmented', faq: true, columns: false, items: rows }),
+    ...lists.flatMap(([type, props]) => spans.map((columnSpan) => block(type, { ...props, columnSpan, items: rows }))),
+    '<div data-section="primary-container"></div>\n\n## A section with a color',
+    block('list', { columnSpan: 4, items: rows }),
+    block('expand', { from: 'posts', howMany: 2 }),
+    ...[undefined, 4].map((columnSpan) => block('cards', { columnSpan, items: rows })),
   ].join('\n\n');
   const measure = () =>
     [...document.querySelectorAll('ul.mo-block-list, ul.mo-block-accordion')]
       .filter((ul) => !ul.closest('footer'))
       .map((ul) => {
-        const w = Math.round(ul.getBoundingClientRect().width);
+        const tops = [...ul.children].map((li) => Math.round(li.getBoundingClientRect().top));
         return {
-          name: ul.className.split(' ').find((c) => c.startsWith('block-')),
-          one: ul.dataset.columns === 'one',
-          width: w,
-          columns: getComputedStyle(ul).gridTemplateColumns.split(' ').length,
+          name: ul.className,
+          grid: Number(getComputedStyle(ul).getPropertyValue('--mo-comp-grid-columns') || 4),
+          perRow: tops.filter((top) => top === tops[0]).length,
+          full: Math.round(ul.getBoundingClientRect().width - ul.children[0].getBoundingClientRect().width) <= 1,
         };
       });
   const verify = (where, found) => {
-    if (found.filter((b) => b.one).length !== 3 || found.filter((b) => !b.one).length !== 3)
-      return problems.push(
-        `${label} ${where}: expected 3 lists with Columns off and 3 with it on, found ${JSON.stringify(found.map((b) => b.one))}`,
-      );
-    for (const b of found) {
-      if (b.one) {
-        if (b.columns !== 1 || b.width > 721)
-          problems.push(
-            `${label} ${where}: ${b.name} with Columns off has ${b.columns} columns and is ${b.width}px wide (one column, at most 720px)`,
-          );
-      } else {
-        const wanted = b.width >= 1080 ? 3 : b.width >= 720 ? 2 : 1;
-        if (b.columns !== wanted)
-          problems.push(`${label} ${where}: ${b.name} with Columns on has ${b.columns} columns at ${b.width}px, not ${wanted}`);
-      }
-    }
+    if (found.length !== lists.length * spans.length + 2)
+      return problems.push(`${label} ${where}: expected ${lists.length * spans.length + 2} lists, found ${found.length}`);
+    const [inSection] = found.splice(-2);
+    if (inSection.grid !== 4 || !inSection.full)
+      problems.push(`${label} ${where}: a list in a section with a color counts ${inSection.grid} columns, not the 4 the section covers`);
+    found.forEach((b, i) => {
+      const span = spans[i % spans.length];
+      const wanted = span ? Math.min(rows.length, Math.floor(b.grid / Math.min(span, b.grid))) : 1;
+      if (b.perRow !== wanted || (!span && !b.full))
+        problems.push(
+          `${label} ${where}: ${b.name} with columnSpan ${span ?? 'unset'} has ${b.perRow} items per row of ${b.grid} columns${span ? '' : b.full ? '' : ', not at full width'}, not ${wanted}`,
+        );
+    });
   };
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
@@ -223,7 +226,65 @@ async function checkListColumns(width) {
   const frame = page.frames().find((f) => f !== page.mainFrame());
   await frame.waitForSelector('ul.mo-block-list', { timeout: 30_000 });
   verify('in the Preview', await frame.evaluate(measure));
+  for (const [where, target] of [
+    ['in the editor', page],
+    ['in the Preview', frame],
+  ]) {
+    const found = await target.evaluate(() => {
+      const theme = { card: 2, 'list-item': 2, 'list-expand-item': 4 };
+      for (const [component, span] of Object.entries(theme))
+        document.documentElement.style.setProperty(`--mo-comp-${component}-column-span`, span);
+      return [...document.querySelectorAll('ul:is(.mo-block-list, .mo-block-accordion, .mo-block-cards)')]
+        .filter((ul) => !ul.closest('footer'))
+        .map((ul) => ({
+          name: ul.className,
+          item: getComputedStyle(ul.children[0]).gridColumn.match(/span (\d+)/)?.[1] ?? 'auto',
+          own: ul.children[0].style.gridColumn.match(/min\((\d+)/)?.[1],
+        }));
+    });
+    const following = found.filter((b) => !b.own).map((b) => b.item);
+    if (following.join() !== '2,2,4,4,4,2')
+      problems.push(
+        `${label} ${where}: blocks without columnSpan span ${following}, not the theme's 2 for lists, 4 for expandable lists, 2 for cards`,
+      );
+    for (const b of found.filter((b) => b.own && b.item !== b.own))
+      problems.push(`${label} ${where}: ${b.name} spans ${b.item}, not its own columnSpan ${b.own}`);
+  }
   await page.close();
+  const home = 'src/content/pages/home.md';
+  if (!existsSync(join(ROOT, home))) return;
+  const front = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  front.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(front, site, {
+    [home]: [
+      '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.',
+      '<div data-section="primary-container"></div>\n\n## A section with a color',
+      block('list', { columnSpan: 4, items: rows }),
+    ].join('\n\n'),
+  });
+  await front.goto(`${site}/editor/#${home}`);
+  await front.waitForSelector('ul.mo-block-list', { timeout: 30_000 });
+  const [onFront] = await front.evaluate(measure);
+  const boxed = await front.locator('[data-section-box] ul.mo-block-list').count();
+  const all = width < 600 ? 4 : 8;
+  if (!boxed || onFront.grid !== all)
+    problems.push(
+      `${label} on the front page: a list in a section with a color counts ${onFront.grid} columns (${boxed} boxed), not the page's ${all}`,
+    );
+  await front.close();
+  const footer = 'src/data/footer.json';
+  if (!existsSync(join(ROOT, footer))) return;
+  const foot = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  foot.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(foot, site, {
+    [footer]: JSON.stringify({ text: `Text.\n\n## Explore\n\n${block('list', { columnSpan: 4, items: rows })}` }),
+  });
+  await foot.goto(`${site}/editor/#global/footer`);
+  await foot.waitForSelector('.ProseMirror ul.mo-block-list', { timeout: 30_000 });
+  const [inFooter] = await foot.evaluate(measure);
+  if (inFooter.grid !== 4 || !inFooter.full)
+    problems.push(`${label} in the footer's text: a list counts ${inFooter.grid} columns, not the 4 the site's footer counts`);
+  await foot.close();
 }
 
 async function checkChevronUnderHoverRow(width) {
@@ -1543,38 +1604,50 @@ async function checkListColumnsLook(width) {
     problems.push(`${label}: the demo's Lists page (/blocks/lists/) did not open`);
     return page.close();
   }
+  await animationsSettled(page);
   const columns = await page.evaluate(() => {
-    const list = document.querySelector('.mo-is-segmented.mo-block-list:not([data-columns="one"]):has(> li:nth-child(3))');
+    const list = document.querySelector('.mo-is-segmented.mo-block-list:has(> li:nth-child(3)[style*="grid-column"])');
     if (!list) return null;
-    const tops = [...list.children].map((li) => Math.round(li.getBoundingClientRect().top));
+    const css = getComputedStyle(list);
+    const radii = (li) => {
+      const {
+        borderTopLeftRadius: a,
+        borderTopRightRadius: b,
+        borderBottomRightRadius: c,
+        borderBottomLeftRadius: d,
+      } = getComputedStyle(li);
+      return [a, b, c, d];
+    };
+    const wide = document.querySelector('.mo-block-list:not(.mo-block-more *, .mo-footer *)').parentElement.clientWidth;
+    const uneven = [...document.querySelectorAll('.mo-is-segmented:is(.mo-block-list, .mo-block-accordion)')].some((ul) => {
+      const boxes = [...ul.children].map((li) => li.getBoundingClientRect());
+      return boxes.some((a) => boxes.some((b) => a.top === b.top && Math.abs(a.bottom - b.bottom) > 0.5));
+    });
+    const low = [
+      ...document.querySelectorAll(
+        '.mo-is-segmented.mo-block-list .mo-list__item-leading:not(.mo-list__item-leading-image, .mo-list__item-leading-video)',
+      ),
+    ].some((el) => Math.abs(el.getBoundingClientRect().top - el.nextElementSibling.getBoundingClientRect().top) > 2);
     return {
-      count: tops.filter((t) => t === tops[0]).length,
-      radii: [...list.children].map((li) => {
-        const css = getComputedStyle(li);
-        return [css.borderTopLeftRadius, css.borderBottomLeftRadius];
-      }),
+      list: [css.borderRadius, css.overflow],
+      first: radii(list.firstElementChild),
+      last: radii(list.lastElementChild),
+      wide,
+      cut: [...document.querySelectorAll('.mo-block-more')].map((el) => el.clientWidth),
+      uneven,
+      low,
     };
   });
-  if (!columns) problems.push(`${label}: no segmented List with three rows and Columns on`);
+  if (!columns) problems.push(`${label}: no segmented List with three rows and a columnSpan`);
   else {
-    const big = '16px';
-    const small = '4px';
-    const want =
-      columns.count >= 3
-        ? [
-            [big, big],
-            [big, big],
-            [big, big],
-          ]
-        : [
-            [big, small],
-            [big, big],
-            [small, big],
-          ];
-    columns.radii.forEach((r, i) => {
-      if (r[0] !== want[i][0] || r[1] !== want[i][1])
-        problems.push(`${label}: with ${columns.count} columns, row ${i + 1}'s top and bottom left corners are ${r}, not ${want[i]}`);
-    });
+    if (`${columns.list}` !== '16px,clip')
+      problems.push(`${label}: the segmented List's own corners are ${columns.list}, not 16px and clipped`);
+    if (`${columns.first}` !== '16px,4px,4px,4px') problems.push(`${label}: the first item's corners are ${columns.first}`);
+    if (`${columns.last}` !== '4px,4px,16px,4px') problems.push(`${label}: the last item's corners are ${columns.last}`);
+    if (!columns.cut.length || columns.cut.some((w) => w !== columns.wide))
+      problems.push(`${label}: a list with Show more is ${columns.cut.join(', ')}px wide, not the page's ${columns.wide}px`);
+    if (columns.uneven) problems.push(`${label}: the items in a row of a segmented list end at different heights`);
+    if (columns.low) problems.push(`${label}: a text does not start beside its icon in a segmented list`);
   }
   const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) problems.push(`${label}: no plain Expandable list with three items`);

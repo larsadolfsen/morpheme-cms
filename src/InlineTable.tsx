@@ -5,8 +5,8 @@ import type { InlineViewProps } from './inlineViews';
 import { addRowAt, setCell } from './inlineGrid.mjs';
 import { gridFromPaste } from './inlineRows.mjs';
 import { alignOf, rectangle } from './standard/table/logic.mjs';
-import { cellClass } from './standard/table/view';
 import { oneLine } from '../lib/one-line.mjs';
+import { dataTableCellClass, dataTableClass } from '@theme/ui/DataTable';
 
 const fits = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
 
@@ -61,7 +61,7 @@ export default function InlineTable({ items, props, active, col, focus, onChange
         key={c}
         scope={Tag === 'th' ? 'col' : undefined}
         className={[
-          cellClass(Tag === 'th' ? 'header-cell' : 'cell', align[c]),
+          dataTableCellClass(Tag === 'th' ? 'header-cell' : 'cell', align[c]),
           'mo-editor-inline-table-cell',
           here && 'mo-editor-inline-table-cell-active',
         ]
@@ -90,9 +90,7 @@ export default function InlineTable({ items, props, active, col, focus, onChange
   return (
     <div ref={root} className="mo-editor-inline-list-host mo-editor-inline-table-host">
       <div
-        className={['mo-data-table', props.striped === true && 'mo-data-table--striped', 'mo-editor-inline-table-box']
-          .filter(Boolean)
-          .join(' ')}
+        className={`${dataTableClass(props.striped === true)} mo-editor-inline-table-box`}
         role="region"
         aria-label={t.blocks.table.label}
       >

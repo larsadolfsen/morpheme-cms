@@ -171,7 +171,10 @@
     overflow-y: auto;
   }
   .mo-dialog__supporting-text + .mo-dialog__content {
-    margin-top: 1rem;
+    padding-top: var(--mo-ref-space-200);
+  }
+  .mo-dialog__content > .mo-dialog__supporting-text:not(:last-child) {
+    margin-bottom: var(--mo-ref-space-200);
   }
   .mo-dialog .mo-dialog__divider {
     flex-shrink: 0;

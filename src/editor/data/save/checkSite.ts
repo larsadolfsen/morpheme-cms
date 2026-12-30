@@ -14,7 +14,7 @@ import {
 import { colorProblems, lowContrast, MODES, withMaterialNames } from '../../../../lib/colors';
 import { completeColors, dynamicProblems } from '../../../../lib/dynamic-colors';
 import { APP_HOOKS, hooksOf } from '../../../../lib/hooks';
-import { slugOf, type OwnedList, type Part } from '../../../schema';
+import { slugOf, type Part } from '../../../schema';
 import { apps, asStandardTemplate, blockProblems, siteBlocks, standardPageOf, withPageBlocks } from '../blocks/registry';
 import { installedApps, settingsFile } from '../../../apps';
 import { formFields } from '../../../../lib/appDefinition.mjs';
@@ -160,11 +160,11 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
       tagList?.kind === 'folder'
         ? files.filter((f) => f.path.startsWith(`${tagList.folder}/`)).map((f) => slugOf(f.path, tagList.folder))
         : [],
-    known: ['posts', 'testimonials', ...collections.filter((c) => c.kind === 'folder' && (c as OwnedList).asRows).map((c) => c.id)],
+    known: ['posts', 'testimonials'],
     blocks: files.flatMap((f) =>
       f.path.endsWith('.md')
         ? splitBlocks(f.text, null).flatMap((part) =>
-            'type' in part && part.props?.entryMode !== 'dynamic' && typeof part.props?.from === 'string' && part.props.from.trim()
+            'type' in part && !part.props?.entryMode && typeof part.props?.from === 'string' && part.props.from.trim()
               ? [{ path: f.path, from: part.props.from.trim() }]
               : [],
           )

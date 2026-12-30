@@ -286,6 +286,8 @@ async function checkTableSectionColors(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const sections = ['primary', 'tertiary-container', 'inverse-surface'].map((color) => ({ color, className: sectionClass(color) }));
+  const picture = 'an image';
+  sections.push({ color: picture, className: 'mo-text-section mo-has-image' });
   await page.evaluate((all) => {
     const row = '<tr class="mo-data-table__row"><td class="mo-data-table__cell">1</td></tr>';
     for (const { color, className } of all) {
@@ -304,7 +306,8 @@ async function checkTableSectionColors(width, height) {
         return Object.entries({ header, cell, stripe }).map(([part, el]) => ({ color: section.dataset.checkColor, part, ratio: ratio(getComputedStyle(el).color, section, 1, el) }));
       }); })()`);
     for (const { color, part, ratio } of got)
-      if (ratio < 4.5) problems.push(`${label} (${scheme}): the ${part} on ${color} has contrast ${ratio.toFixed(2)}:1, below 4.5`);
+      if (ratio < 4.5 && !(color === picture && part === 'cell'))
+        problems.push(`${label} (${scheme}): the ${part} on ${color} has contrast ${ratio.toFixed(2)}:1, below 4.5`);
   }
   await page.close();
 }

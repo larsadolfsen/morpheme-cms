@@ -31,6 +31,7 @@ export const dynamicFields: Field[] = [
     required: true,
     hint: t.blocks.dynamicBlock.fromHint,
     only: whenDynamic,
+    keep: true,
   },
   {
     name: 'tags',
@@ -41,6 +42,14 @@ export const dynamicFields: Field[] = [
     add: t.blocks.dynamicBlock.addTag,
     hint: t.blocks.dynamicBlock.tagsHint,
     only: whenDynamic,
+    keep: true,
   },
-  { name: 'howMany', label: t.blocks.dynamicBlock.howMany, type: 'number', hint: t.blocks.dynamicBlock.howManyHint, only: whenDynamic },
+  {
+    name: 'howMany',
+    label: t.blocks.dynamicBlock.howMany,
+    type: 'number',
+    hint: t.blocks.dynamicBlock.howManyHint,
+    only: whenDynamic,
+    keep: true,
+  },
 ];

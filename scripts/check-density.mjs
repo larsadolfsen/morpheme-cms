@@ -28,13 +28,13 @@ export const PARTS = [
   },
   {
     name: 'table cell',
-    file: 'theme/styles/blocks/person-facts.css',
+    file: 'theme/styles/ui/data-table.css',
     selector: '.mo-data-table__cell',
     reads: '--mo-sys-density',
   },
   {
     name: 'table header',
-    file: 'theme/styles/blocks/person-facts.css',
+    file: 'theme/styles/ui/data-table.css',
     selector: '.mo-data-table__header-cell',
     reads: '--mo-sys-density',
   },

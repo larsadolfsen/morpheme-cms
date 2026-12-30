@@ -8,6 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
+| Import | `@theme/ui/DataTable`: `DataTable` |
 | Class | `mo-data-table` |
 | Element classes | `mo-data-table__header-cell`, `mo-data-table__row`, `mo-data-table__cell` |
 | Variant classes | `mo-data-table--striped` |
