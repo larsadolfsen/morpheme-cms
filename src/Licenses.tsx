@@ -240,8 +240,7 @@ export function LicensePage({ id }: { id: string }) {
             )}
           </Group>
           {photo && <img src={photo} alt={work!.name} className="mo-editor-license-photo" />}
-          <section>
-            <h2 className="mo-typescale-label-large mo-editor-group-title">{t.licenses.text}</h2>
+          <Group title={t.licenses.text} plain>
             {work?.standard && <SupportingText>{t.licenses.standardText(work.license)}</SupportingText>}
             {text ? (
               paragraphsOf(text).map((p, i) => (
@@ -252,7 +251,7 @@ export function LicensePage({ id }: { id: string }) {
             ) : (
               <EmptyNote>{t.licenses.noText}</EmptyNote>
             )}
-          </section>
+          </Group>
         </>
       )}
     </Screen>

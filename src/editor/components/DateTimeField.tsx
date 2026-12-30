@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { locale, t } from '../../i18n';
 import { dayPeriods, SiteDatePicker, SiteTimePicker } from '../../themeUi';
 import type { InField } from './InField';
@@ -20,7 +21,9 @@ export function DateTimeField({
   hint,
   problem,
 }: InField & { id: string; value: string; onChange: (value: string) => void }) {
-  const [day = '', time = ''] = value.split('T');
+  const [day = '', stored = ''] = value.split('T');
+  const [picked, setPicked] = useState(stored);
+  const time = stored || picked;
   const join = (d: string, h: string) => (d ? `${d}T${h || '00:00'}` : '');
   return (
     <div className="mo-editor-date-time-field">
@@ -33,7 +36,10 @@ export function DateTimeField({
           error={problem}
           value={day}
           texts={editorDatePickerTexts}
-          onChange={(d: string) => onChange(join(d, time))}
+          onChange={(d: string) => {
+            setPicked(time);
+            onChange(join(d, time));
+          }}
         />
         <SiteTimePicker
           id={`${id}-time`}
@@ -42,7 +48,10 @@ export function DateTimeField({
           value={time.slice(0, 5)}
           timeFormat={hour12 ? '12h' : '24h'}
           texts={timePickerTexts}
-          onChange={(h: string) => onChange(join(day, h))}
+          onChange={(h: string) => {
+            setPicked(h);
+            onChange(join(day, h));
+          }}
         />
       </div>
     </div>

@@ -21,7 +21,6 @@ import { APP_KEYS_ROUTE, forgetRemovedApps, handleAppKeys } from './removed-apps
 import { access, mayEdit } from './session.js';
 import {
   handleContent,
-  publishDueContent,
   appStorage,
   appTasks,
   appUploads,
@@ -267,7 +266,6 @@ export default {
     ctx.waitUntil(
       Promise.all([
         publishScheduled(env),
-        publishDueContent(env).catch((e) => console.error(`Scheduled database pages could not be published: ${e.message}`)),
         sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
         dailyCheck(env),
         deleteOldFailures(env).catch((e) => console.error(`Old failures could not be deleted: ${e.message}`)),

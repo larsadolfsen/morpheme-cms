@@ -280,10 +280,9 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
             </div>
           )}
           {images.length > 0 && (
-            <section>
-              <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.themeLooks}</h2>
+            <Group title={t.library.themeLooks} plain>
               <ScreenshotCarousel label={t.library.themeLooks} images={images.map((x) => ({ src: x.src, label: shotName(x.key) }))} />
-            </section>
+            </Group>
           )}
           {of.description && (
             <Group title={t.library.themeAbout} text>

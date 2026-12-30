@@ -66,3 +66,49 @@ test('typed rows are set aside, not thrown away, while a list is picked (the liv
   assert.equal(clean([{ ...fields[1], keep: false }], { from: 'posts', items }).items, undefined);
   for (const type of ['list', 'expand']) assert.match(read(`../${type}/index.tsx`), /only: typed,\s*keep: true,/);
 });
+
+test('a Cards block keeps its own cards while it is dynamic, its source, tags and number while it is static, and shows only the ones in use', async () => {
+  const { build } = await import('esbuild');
+  const dir = mkdtempSync(join(tmpdir(), 'dynamic-cards-'));
+  const out = join(dir, 'cards.mjs');
+  const stub = join(dir, 'stub.mjs');
+  writeFileSync(stub, 'export default {}; export const config = {}; export const texts = {}; export const appTexts = {};');
+  await build({
+    stdin: {
+      contents: `export { clean } from './src/editor/data/save/check.ts'; export { default as cards } from './src/standard/cards/index.tsx'; export { viewOf } from './src/standard/cards/view.ts';`,
+      resolveDir: fileURLToPath(new URL('../../..', import.meta.url)),
+    },
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    outfile: out,
+    logLevel: 'silent',
+    define: { 'import.meta.env': '{"SSR":true}' },
+    alias: { '@site/config': stub, '@site/texts': stub },
+    plugins: [
+      {
+        name: 'virtual',
+        setup(b) {
+          b.onResolve({ filter: /^virtual:|\?raw$/ }, (a) => ({ path: a.path, namespace: 'virtual' }));
+          b.onLoad({ filter: /.*/, namespace: 'virtual' }, () => ({
+            contents: 'export default {}; export const themeIcons = {}; export const iconReplacements = {};',
+            loader: 'js',
+          }));
+        },
+      },
+    ],
+  });
+  const { clean, cards, viewOf } = await import(pathToFileURL(out).href);
+  const both = { from: '/blog/', tags: ['news'], howMany: 3, items: [{ title: 'Own card' }] };
+  for (const entryMode of ['dynamic', 'static']) assert.deepEqual(clean(cards.fields, { entryMode, ...both }), { entryMode, ...both });
+  assert.deepEqual(clean(cards.fields, { entryMode: 'static', from: '', items: both.items }), { entryMode: 'static', items: both.items });
+  assert.deepEqual(clean(cards.fields, { entryMode: 'dynamic', from: '/blog/', items: [] }), { entryMode: 'dynamic', from: '/blog/' });
+
+  const post = (title, categories) => ({ slug: title, title, date: new Date('2026-01-02'), minutes: 1, categories });
+  const data = { site: { posts: [post('new', ['news']), post('other', []), post('old', ['news'])], blocks: {} }, relations: {}, lists: {} };
+  const shown = (props) => viewOf(props, data).items.map((c) => c.title);
+  assert.deepEqual(shown({ entryMode: 'dynamic', ...both, howMany: 1 }), ['new']);
+  assert.deepEqual(shown({ entryMode: 'dynamic', ...both }), ['new', 'old']);
+  assert.deepEqual(shown({ entryMode: 'dynamic', items: both.items }), []);
+  assert.deepEqual(shown({ entryMode: 'static', ...both }), ['Own card']);
+});

@@ -191,7 +191,7 @@ export const library = {
     unlisted: 'Hidden',
     scheduled: 'Scheduled',
     scheduledAt: (when: string) => `Scheduled ${when}`,
-    unpublishedChanges: 'Unpublished changes',
+    unpublishedChanges: 'Changed',
     scheduledChanges: (when: string) => `Scheduled changes ${when}`,
   },
   versions: {
