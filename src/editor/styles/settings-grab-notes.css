@@ -39,13 +39,6 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
 
-  .mo-editor-key-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mo-ref-space-150);
-    row-gap: var(--mo-comp-editor-rhythm-150);
-  }
-
   .mo-editor-license-paragraph {
     margin-block-end: var(--mo-ref-space-150);
     padding-inline: var(--mo-ref-space-200);
@@ -113,7 +106,6 @@
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
       .mo-editor-post-head,
-      .mo-editor-preview-label,
       .mo-editor-sample-text,
       .mo-editor-score,
       .mo-editor-screen-content,
@@ -124,7 +116,6 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-subtitle,
       .mo-editor-subtitle-tight,
       .mo-editor-swatches-title,
       .mo-editor-updates-notice,
@@ -172,7 +163,6 @@
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
       .mo-editor-post-head,
-      .mo-editor-preview-label,
       .mo-editor-sample-text,
       .mo-editor-score,
       .mo-editor-screen-content,
@@ -183,7 +173,6 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-subtitle,
       .mo-editor-subtitle-tight,
       .mo-editor-swatches-title,
       .mo-editor-updates-notice,
@@ -224,7 +213,6 @@
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
       .mo-editor-post-head,
-      .mo-editor-preview-label,
       .mo-editor-sample-text,
       .mo-editor-score,
       .mo-editor-screen-content,
@@ -235,7 +223,6 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-subtitle,
       .mo-editor-subtitle-tight,
       .mo-editor-swatches-title,
       .mo-editor-updates-notice,
