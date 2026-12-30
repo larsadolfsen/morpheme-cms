@@ -44,6 +44,7 @@ import { handlePlan } from './plan-status.js';
 import { handleStatus } from './service-status.js';
 import { handleR2 } from './r2-status.js';
 import { publishScheduled, SCHEDULED_LIST } from './publish.js';
+import { pageRepository } from './pageRepository.js';
 import { handleAutosave, sweepAutosaves } from './autosave.js';
 import { handlePush, notifyAll, waitForBuilds } from './push.js';
 import { dailyCheck, handleCms, watchUpdate } from './cms-update.js';
@@ -266,7 +267,7 @@ export default {
     }
     ctx.waitUntil(
       Promise.all([
-        publishScheduled(env),
+        publishScheduled(env).then(() => env.GITHUB_PUBLISH_TOKEN && pageRepository(env, ctx).repairCopies()),
         publishDueContent(env).catch((e) => console.error(`Scheduled database pages could not be published: ${e.message}`)),
         sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
         dailyCheck(env),

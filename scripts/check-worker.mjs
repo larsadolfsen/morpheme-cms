@@ -111,8 +111,8 @@ function entriesOf(oid) {
 }
 const treeOfCommit = (commit) => new TextDecoder().decode(bytesOf(commit).subarray(5, 45));
 const head = () => readFileSync(join(REPO, '.git/refs/heads', branch), 'utf8').trim();
-function historyOf(path, first, after = 0) {
-  const lines = out('log', '--format=%H%x00%T%x00%P%x00%cI%x00%an%x00%s', `-n${first + 1}`, `--skip=${after}`, head(), '--', path)
+function historyOf(path, first, after = 0, from = head()) {
+  const lines = out('log', '--format=%H%x00%T%x00%P%x00%cI%x00%an%x00%s', `-n${first + 1}`, `--skip=${after}`, from, '--', path)
     .split('\n')
     .filter(Boolean);
   const nodes = lines.slice(0, first).map((line) => {
@@ -157,6 +157,18 @@ function graphql({ query, variables = {} }) {
       target[alias ?? 'history'] = found;
     }
     repository.ref = { target };
+  }
+  if (query.includes('object(oid: $from)')) {
+    const { nodes, pageInfo } = historyOf(variables.path, 50, Number(variables.after ?? 0), variables.from);
+    const parentsOf = (oid) => ({
+      nodes: out('log', '-1', '--format=%P', oid)
+        .split(' ')
+        .filter(Boolean)
+        .map((parent) => ({ oid: parent })),
+    });
+    const fileOf = (oid) => ({ oid: pathAt(`${oid}:${variables.path}`) });
+    const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
+    repository.object = { history: { nodes: seen, pageInfo } };
   }
   if (query.includes('object(oid: $oid)'))
     repository.object = kindOf(variables.oid) === 'commit' ? { tree: { oid: treeOfCommit(variables.oid) } } : null;
@@ -945,6 +957,53 @@ try {
     for (let save = 0; save < 101; save++)
       await repository().commit('Save from the app planner', [{ path: 'src/content/pages/other.md', text: `${save}\n` }]);
     expect((await repository().removed()).has(page), 'the page repository does not list a deleted page after many saves of an app');
+    await settle();
+  }
+  {
+    const at = (name) => `src/content/pages/${name}.md`;
+    const put = (message, files) =>
+      pageRepository({}, ctx, 'token').commit(
+        message,
+        Object.entries(files).map(([name, text]) => ({ path: at(name), text })),
+      );
+    const block = ':::block{#cpblk}\n{\n  "@type": "ItemList",\n  "componentType": "FilledCard",\n  "itemListElement": []\n}\n:::';
+    const plans = `---\nid: cppge\ntitle: Plans\n---\n\nText\n\n${block}\n`;
+    const now = (name) => blobOf(out('rev-parse', `HEAD:${at(name)}`)).text;
+    await put('Add plans', { plans });
+    await put('Copy plans', { a: plans });
+    await put('Rename plans', { plans: null, 'our-plans': plans });
+    const b = await browser();
+    const opened = (await b.loadFiles([at('a')]))[0];
+    const late = pageRepository({}, ctx, 'token');
+    await late.list();
+    await put('Edit elsewhere', { other: 'Moved\n' });
+    const before = head();
+    expect(!(await late.repairCopies()).repaired.length && head() === before, 'copied pages were repaired on a branch that had moved');
+    await b.repairCopies();
+    expect(now('our-plans') === plans, 'the original page did not keep its IDs after it was renamed and copied');
+    const [page, own] = writtenIds(now('a'));
+    expect(
+      page !== 'cppge' && own !== 'cpblk' && now('a') === plans.replace('cppge', page).replace('cpblk', own),
+      'a copy has the wrong file',
+    );
+    expect(out('rev-parse', 'HEAD~1') === before, 'the copy did not get its IDs in one commit');
+    const repaired = head();
+    await b.repairCopies();
+    expect(head() === repaired, 'a second repair of copied pages changed something');
+    await b.commit('Edit the copy', [{ ...opened, content: opened.text.replace('Text', 'New text') }]);
+    expect(
+      now('a') === plans.replace('cppge', page).replace('cpblk', own).replace('Text', 'New text'),
+      'a save after a repair lost something',
+    );
+    await b.commit('Edit it late', [{ ...opened, content: 'Late' }]).then(
+      () => problems.push('a save after a repair overwrote what someone wrote'),
+      (e) => expect(e instanceof b.ConflictError, `a late save gave ${e.message}`),
+    );
+    await put('Copy plans again', { b: plans });
+    const [mine] = await b.loadFiles([at('our-plans')]);
+    await b.commit('Edit the original', [{ ...mine, content: mine.text.replace('Text', 'Our text') }]);
+    expect(now('our-plans') === plans.replace('Text', 'Our text'), 'a save of the original with a new copy lost its IDs');
+    expect(!writtenIds(now('b')).includes('cppge'), 'a save did not give a new copy IDs of its own first');
     await settle();
   }
 } finally {

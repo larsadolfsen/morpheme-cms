@@ -163,6 +163,7 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   if (create && !wanted) return { result: 'page', path };
   const names = wanted ? candidatePaths(wanted) : [];
   const paths = [path, draftPath(path, id), ...names];
+  await pageRepository(env, ctx, token).repairCopies();
   const read = await readFiles(env, paths, ctx, token);
   const texts = new Map(paths.map((each, i) => [each, read.texts[i]]));
   const repository = batched(pageRepository(env, ctx, token));

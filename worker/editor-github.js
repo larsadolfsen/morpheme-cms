@@ -1,4 +1,5 @@
 import { config } from '@site/config';
+import { differsOnlyInIds } from '../lib/storage/copiedPages.mjs';
 import { pageFilesOf } from '../lib/storage/pageFileIds.mjs';
 import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { access, forget, noSession, sessionToken } from './session.js';
@@ -32,7 +33,9 @@ export async function handleGitHub(request, env, ctx) {
     if (route === 'files') return await listed(body, files);
     if (route === 'trees') return await folders(body, files);
     if (route === 'texts') return await texts(body, files);
-    if (route === 'commit') return await commit(body, files, (at) => pageRepository(env, ctx, token, files, at));
+    const repository = pageRepository(env, ctx, token, files);
+    if (route === 'commit') return await commit(body, files, repository);
+    if (route === 'copies') return may.push ? json(await repository.repairCopies()) : json({ error: 'forbidden' }, 403);
     return json({ error: 'not found' }, 404);
   } catch (e) {
     if (e instanceof GitHubError) return githubFailure(e);
@@ -105,7 +108,7 @@ async function blob(request, oid, files) {
   });
 }
 
-async function commit({ message, changes }, files, repositoryAt) {
+async function commit({ message, changes }, files, repository) {
   if (
     typeof message !== 'string' ||
     !message ||
@@ -114,15 +117,20 @@ async function commit({ message, changes }, files, repositoryAt) {
     !changes.every((c) => isPath(c?.path) && (c.content === null || typeof c.content === 'string') && (c.oid === null || isOid(c.oid)))
   )
     return json({ error: 'request' }, 400);
-  const at = await files.head();
+  await repository.repairCopies();
+  const at = await repository.head();
   const now = await files.entriesAt(
     at.tree,
     changes.map((c) => c.path),
   );
-  const conflict = changes.findIndex((c, i) => (now[i]?.oid ?? null) !== c.oid);
+  const moved = changes.map((c, i) => (now[i]?.oid ?? null) !== c.oid);
+  const maybeRepaired = changes.flatMap((c, i) => (moved[i] && c.oid && now[i] && isPageFilePath(c.path) ? [i] : []));
+  const texts = await files.texts(maybeRepaired.flatMap((i) => [changes[i].oid, now[i].oid]));
+  for (const i of maybeRepaired) moved[i] = !differsOnlyInIds(texts.get(changes[i].oid) ?? '', texts.get(now[i].oid) ?? '');
+  const conflict = moved.indexOf(true);
   if (conflict >= 0) return json({ conflict: changes[conflict].oid ? 'changed' : 'exists' }, 409);
   const pages = changes.filter((c) => isPageFilePath(c.path)).map((c) => ({ path: c.path, text: c.content && textOf(c.content) }));
-  const written = await pageFilesOf(pages, repositoryAt(at));
+  const written = await pageFilesOf(pages, repository);
   const contents = new Map(written.map(({ path, text }) => [path, text && toBase64(new TextEncoder().encode(text))]));
   return json(
     await files.save(

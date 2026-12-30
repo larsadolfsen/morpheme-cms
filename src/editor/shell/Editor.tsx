@@ -5,6 +5,7 @@ import {
   viewer,
   head,
   loadFolders,
+  repairCopies,
   AuthError,
   rememberTexts,
   type Change,
@@ -209,6 +210,12 @@ export function Editor() {
     if (signedOut) return;
     let stopped = false;
     let checked = 0;
+    let repairing: Promise<void> | undefined;
+    const repair = async () => {
+      if (!(await repairCopies())) return;
+      checked = 0;
+      await refresh();
+    };
     async function refresh() {
       if (stopped || hasUnsaved() || Date.now() - checked < 30_000) return;
       checked = Date.now();
@@ -228,6 +235,7 @@ export function Editor() {
           commitOf.current = loaded.commit;
           setFiles(Object.values(loaded.folders).flat());
         }
+        if (user.canSave) repairing ??= repair().catch(() => {});
       } catch (e) {
         if (e instanceof AuthError) signOut();
         else if (!commitOf.current) setError((e as Error).message);

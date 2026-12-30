@@ -1,4 +1,6 @@
 import { config } from '@site/config';
+import { repairCopies } from '../lib/storage/copiedPages.mjs';
+import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { filesOf, toBase64 } from './files.js';
 
 const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts', 'src/data'];
@@ -10,6 +12,9 @@ const NODE = 'oid tree { oid } committedDate author { name user { name login } }
 
 const encoder = new TextEncoder();
 const isMarkdown = (path) => path.endsWith('.md');
+const PAGE_FOLDERS = FOLDERS.slice(0, 3);
+/** The page folders as they were when no page shared an ID the commits could tell about, and the pages a person has to choose between. */
+let checked = { folders: '', unclear: [] };
 const byOf = (author) => author.user?.name || author.name || author.user?.login || '';
 
 /**
@@ -115,6 +120,8 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
   }
 
   return {
+    head: headOf,
+
     async list() {
       const { tree } = await headOf();
       const lists = await files.filesIn(tree, FOLDERS, 6);
@@ -159,6 +166,56 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     },
 
     removed,
+
+    async *changesOf(path, from) {
+      let page = { hasNextPage: true, endCursor: null };
+      while (page.hasNextPage) {
+        const data = await files.graphql(
+          `query($owner: String!, $name: String!, $path: String!, $from: GitObjectID!, $after: String) { repository(owner: $owner, name: $name) {
+            object(oid: $from) { ... on Commit { history(first: 50, path: $path, after: $after) {
+              nodes { oid committedDate parents(first: 10) { nodes { oid } } file(path: $path) { oid } }
+              pageInfo { hasNextPage endCursor }
+            } } }
+          } }`,
+          {
+            owner: config.repo.owner,
+            name: config.repo.name,
+            path,
+            from: from ?? (await headOf()).commit,
+            after: page.endCursor,
+          },
+        );
+        const { nodes, pageInfo } = data.repository.object.history;
+        const texts = await files.texts(nodes.flatMap(({ file }) => (file ? [file.oid] : [])));
+        for (const { oid, committedDate, parents, file } of nodes)
+          yield { id: oid, savedAt: committedDate, parents: parents.nodes.map((parent) => parent.oid), text: texts.get(file?.oid) ?? null };
+        page = pageInfo;
+      }
+    },
+
+    async pagesAt(commit) {
+      const lists = await files.filesIn(await files.rootOf(commit), PAGE_FOLDERS, 6);
+      const pages = lists.flat().filter(({ path, binary }) => isPageFilePath(path) && !binary);
+      const texts = await files.texts(pages.map(({ oid }) => oid));
+      return new Map(pages.flatMap(({ path, oid }) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
+    },
+
+    textOf: async (oid) => (await files.texts([oid])).get(oid) ?? null,
+
+    async repairCopies(answer) {
+      try {
+        const { tree } = await headOf();
+        const folders = (await files.foldersAt(PAGE_FOLDERS.map((path) => ({ root: tree, path })))).join();
+        if (!answer && folders === checked.folders) return { repaired: [], unclear: checked.unclear };
+        const done = await repairCopies(this, answer);
+        if (!done.repaired.length) checked = { folders, unclear: done.unclear };
+        return done;
+      } catch (error) {
+        console.error(`Copied pages could not get IDs of their own: ${error.message}`);
+        at = null;
+        return { repaired: [], unclear: [] };
+      }
+    },
 
     finish: () => files.finish('Worker page files'),
   };
