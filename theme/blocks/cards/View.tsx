@@ -28,29 +28,30 @@ export default function Cards({ view, headingId }: { view: CardsView; headingId?
       columnSpan={view.columnSpan}
       className={wrapped ? undefined : inText}
       headingId={headingId}
+      filterable={Boolean(view.filter)}
     />
   );
   if (!wrapped) return cards;
   return (
-    <div className={inText} data-cards-lightbox={lightbox ? '' : undefined} data-cards-filter={view.filter ? '' : undefined}>
+    <div className={inText} data-cards-lightbox={lightbox ? '' : undefined} data-filterable={view.filter ? '' : undefined}>
       {view.filter && (
         <>
-          <div className="mo-block-cards__filter" data-cards-filter-box="" hidden>
+          <div className="mo-block-cards__filter" data-filter-chips="" hidden>
             <ChipSet label={say.filterLabel}>
               {view.filter.map((keyword) => (
                 <Chip key={keyword} kind="filter" label={keyword} data-keyword={keyword} />
               ))}
             </ChipSet>
-            <Button kind="text" className="mo-block-cards__clear" data-cards-clear="" hidden>
+            <Button kind="text" className="mo-block-cards__clear" data-filter-clear="" hidden>
               {say.clear}
             </Button>
           </div>
-          <p className="mo-visually-hidden" data-cards-count="" data-template={say.count} aria-live="polite" />
+          <p className="mo-visually-hidden" data-filter-count="" data-template={say.count} aria-live="polite" />
         </>
       )}
       {cards}
       {view.filter && (
-        <p className="mo-block-cards__empty" data-cards-empty="" hidden>
+        <p className="mo-block-cards__empty" data-filter-empty="" hidden>
           {say.empty}
         </p>
       )}
@@ -109,6 +110,7 @@ function LinkCards({
   columnSpan,
   className,
   headingId,
+  filterable,
 }: {
   items: LinkCard[];
   more: string;
@@ -118,6 +120,7 @@ function LinkCards({
   columnSpan?: number;
   className?: string;
   headingId?: string;
+  filterable?: boolean;
 }) {
   const say = siteT.blocks.cards;
   const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
@@ -154,7 +157,11 @@ function LinkCards({
   };
   const span = columnSpanStyle(columnSpan ?? cardColumnSpan);
   return (
-    <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')} aria-labelledby={headingId}>
+    <ul
+      className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}
+      aria-labelledby={headingId}
+      data-filter-items={filterable ? '' : undefined}
+    >
       {items.map((card, i) => (
         <li key={i} style={span} data-caption={card.caption} data-keywords={card.keywords && JSON.stringify(card.keywords)}>
           {cardOf(card)}

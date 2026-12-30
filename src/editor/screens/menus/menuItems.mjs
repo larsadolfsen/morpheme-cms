@@ -55,6 +55,11 @@ export function movedTo(items, { id, parent, before }) {
     : changed(rest, parent, (list, index) => list.with(index, { ...list[index], hasPart: put(list[index].hasPart ?? []) }));
 }
 
+/** The names of the top-level items with nothing to open but their sub-items. The site shows none of them while submenus are off.
+ * @param {MenuItem[]} items @param {Map<string, { url?: string }>} pages @returns {string[]} */
+export const withoutLink = (items, pages) =>
+  items.flatMap(({ name, about, url }) => (name && !(about ? pages.get(about['@id'])?.url : url) ? [name] : []));
+
 /** @param {MenuItem} item @returns {number} */
 const levelsUnder = (item) => (item.hasPart?.length ? 1 + Math.max(...item.hasPart.map(levelsUnder)) : 0);
 

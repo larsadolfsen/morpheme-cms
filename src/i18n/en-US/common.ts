@@ -6,6 +6,7 @@ export const common = {
   loaded: 'Loaded',
   progressAt: (label: string, percent: number) => `${label} ${percent}%`,
   cancel: 'Cancel',
+  ok: 'OK',
   close: 'Close',
   sheetTaller: 'Make the sheet taller',
   sheetSmaller: 'Make the sheet shorter',

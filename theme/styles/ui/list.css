@@ -438,9 +438,7 @@
     margin-block: calc((1.5rem - var(--mo-comp-list-expand-icon-size, 2.5rem)) / 2);
     border-radius: var(--mo-comp-list-expand-icon-radius, var(--mo-sys-shape-corner-full));
     background: transparent;
-    transition:
-      rotate var(--mo-sys-motion-spring-default-spatial),
-      background-color var(--mo-sys-motion-spring-default-effects);
+    transition: background-color var(--mo-sys-motion-spring-default-effects);
   }
   /* The caret as a button of its own (ListItem `expandToggle`: an item whose headline holds fields): the same container, with the button's own look taken off. */
   .mo-list__item-expand-button {
@@ -485,9 +483,12 @@
   .mo-list__item-expand-icon > svg {
     width: 1.5rem;
     height: 1.5rem;
+    transition: rotate var(--mo-sys-motion-spring-default-spatial);
+  }
+  .mo-list__item-expand[open] > .mo-list__item-expand-summary .mo-list__item-expand-icon > svg {
+    rotate: 180deg;
   }
   .mo-list__item-expand[open] > .mo-list__item-expand-summary .mo-list__item-expand-icon {
-    rotate: 180deg;
     background: var(--mo-comp-list-expand-icon-open-surface, var(--mo-sys-color-surface-container));
   }
   /* The state layer (hovered, focused, pressed) is on the whole item, its open body too (owner, 16 Nov 2026: "The whole body should have the touch colour"),
@@ -552,7 +553,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .mo-list__item-expand-icon {
+    .mo-list__item-expand-icon,
+    .mo-list__item-expand-icon > svg {
       transition: none;
     }
   }

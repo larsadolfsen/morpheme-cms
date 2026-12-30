@@ -1,5 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { rehypeChecklist } from '../../lib/rehype-checklist.mjs';
 import { clickPreview, openEditor, virtualFile } from '../built-site.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { BUILT_PAGE, LIST_PAGE, ROOT, block, browser, problems, shots, site } from './support/context.mjs';
@@ -1286,6 +1288,8 @@ async function checkListRowColors() {
 }
 
 async function checkChecklistMarks() {
+  const processor = await createMarkdownProcessor({ rehypePlugins: [rehypeChecklist] });
+  const list = (await processor.render('- [x] Photos are resized\n- [ ] Pages load fast')).code;
   for (const scheme of ['light', 'dark']) {
     for (const width of [375, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 740 }, colorScheme: scheme, locale: 'en-US' });
@@ -1304,8 +1308,7 @@ async function checkChecklistMarks() {
         const out = {};
         for (const list of document.querySelectorAll('.ProseMirror > ul')) {
           const color = list.getAttribute('data-section-color') ?? 'surface';
-          const li = list.querySelector('li');
-          out[color] = ratio(getComputedStyle(li, '::before').backgroundColor, list);
+          out[color] = ratio(getComputedStyle(list.querySelector('li svg')).color, list);
         }
         return out; })()`);
       await page.locator('.ProseMirror > ul').nth(1).scrollIntoViewIfNeeded();
@@ -1318,15 +1321,17 @@ async function checkChecklistMarks() {
             `${width}px ${scheme} check list in the editor: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
           );
       await page.goto(`${site}/`);
+      await page.evaluate((html) => {
+        window.checkList = html;
+      }, list);
       const onSite = await page.evaluate(`(() => { ${ratioOf}
         const out = {};
         for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
           section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
-          section.innerHTML = '<div class="mo-prose"><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> Photos are resized</li></ul></div>';
+          section.innerHTML = '<div class="mo-prose">' + window.checkList + '</div>';
           document.querySelector('main').append(section);
-          const mark = section.querySelector('input');
-          out[color] = ratio(getComputedStyle(mark).backgroundColor, section);
+          out[color] = ratio(getComputedStyle(section.querySelector('li svg')).color, section);
           if (color === 'primary') section.scrollIntoView();
         }
         return out; })()`);
@@ -1335,6 +1340,29 @@ async function checkChecklistMarks() {
         if (ratio < 3)
           problems.push(
             `${width}px ${scheme} check list on the site: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
+          );
+      const places = await page.evaluate(() => {
+        const middle = (box) => box.top + box.height / 2;
+        return ['mo-prose', 'mo-footer__text', 'mo-block-accordion__answer'].map((place) => {
+          const text = document.createElement('div');
+          text.className = place;
+          text.innerHTML = window.checkList;
+          document.querySelector('main').append(text);
+          const mark = text.querySelector('li svg').getBoundingClientRect();
+          const words = document.createRange();
+          words.selectNodeContents(text.querySelector('li'));
+          const line = [...words.getClientRects()].at(-1);
+          return {
+            place,
+            off: Math.abs(middle(mark) - middle(line)),
+            beside: mark.right <= line.left && mark.left >= text.getBoundingClientRect().left,
+          };
+        });
+      });
+      for (const { place, off, beside } of places)
+        if (off > 1 || !beside)
+          problems.push(
+            `${width}px ${scheme} check list in .${place}: the check mark is ${off.toFixed(1)}px off the middle of its text, before it and inside the text's edge: ${beside}`,
           );
       await page.close();
     }
@@ -1365,7 +1393,7 @@ async function checkExpandList(width, height) {
         summary: !!sum,
         height: box?.height ?? 0,
         iconBg: icon ? getComputedStyle(icon).backgroundColor : '',
-        iconRotate: icon ? getComputedStyle(icon).rotate : '',
+        iconRotate: icon ? getComputedStyle(icon.querySelector('svg')).rotate : '',
         headColor: head ? getComputedStyle(head).color : '',
         hasBody: !!d.querySelector(':scope > .mo-list__item-expand-body'),
         open: d.open,

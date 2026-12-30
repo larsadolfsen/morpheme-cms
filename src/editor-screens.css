@@ -443,9 +443,6 @@
     }
   }
 
-  .mo-editor-library-inset {
-    padding-inline: var(--mo-ref-space-200);
-  }
   .mo-editor-library-empty {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
     padding-inline: var(--mo-ref-space-50);
@@ -547,11 +544,6 @@
     margin-inline: calc(-1 * var(--mo-sys-grid-margin));
     margin-block-end: calc(-1 * var(--mo-ref-space-200));
     justify-content: flex-end;
-  }
-  .mo-editor-media-providers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
   }
   .mo-editor-media-saved-as {
     margin-block-start: var(--mo-ref-space-50);

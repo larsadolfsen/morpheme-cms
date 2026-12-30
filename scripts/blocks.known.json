@@ -1,10 +1,7 @@
 {
   "script": [
-    "theme/blocks/Buttons.tsx: listens for click",
     "theme/blocks/MoreRows.tsx: listens for click",
     "theme/blocks/cards/script.ts: has a script",
-    "theme/blocks/cards/script.ts: listens for click",
-    "theme/blocks/cards/script.ts: listens for click",
     "theme/blocks/cards/script.ts: listens for click",
     "theme/blocks/carousel/script.ts: has a script",
     "theme/blocks/carousel/script.ts: listens for click",
@@ -15,15 +12,12 @@
     "theme/blocks/expand/script.ts: listens for click",
     "theme/blocks/list/script.ts: has a script",
     "theme/blocks/list/script.ts: listens for click",
-    "theme/blocks/menutabs/script.ts: has a script",
     "theme/layouts/Base.astro: runs a block's [data-video]"
   ],
   "control": [
     "src/editor/blocks/fields/CropView.tsx: <dialog>",
     "src/editor/blocks/fields/HeadImage.tsx: <button>",
     "src/editor/blocks/fields/HeadTitle.tsx: <textarea>",
-    "src/editor/blocks/fields/LinkList.tsx: <form>",
-    "theme/blocks/buttons/View.tsx: buttonGroupClass()",
     "theme/components/ActionBar.astro: toolbarClass()",
     "theme/components/CookieConsent.astro: <button>",
     "theme/components/CookieConsent.astro: <button>",

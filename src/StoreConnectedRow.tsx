@@ -26,9 +26,11 @@ export function StoreConnectedRow({ site, onDisconnected }: { site: string; onDi
       <ul className={segmentedListClass}>
         <ListItem leadingIcon={<MorphemeLogo />} headline={t.apps.connected} supporting={site} />
       </ul>
-      <Button kind="text" disabled={busy} onClick={disconnectNow}>
-        {t.apps.disconnect}
-      </Button>
+      <div>
+        <Button kind="text" disabled={busy} onClick={disconnectNow}>
+          {t.apps.disconnect}
+        </Button>
+      </div>
     </>
   );
 }

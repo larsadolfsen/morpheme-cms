@@ -58,7 +58,7 @@ import {
   isOn,
 } from '../data/notifications/notificationData';
 import { syncDensity } from '../data/settings/density';
-import { leaveTo, inForm, type Status } from '../../FormFrame';
+import { leaveTo, inForm, type Status } from './FormFrame';
 import { useAtLeast } from '../hooks/useAtLeast';
 import { openNotifications } from './notificationsOpen';
 import { readCache, writeCache } from '../data/save/cache';
@@ -273,6 +273,7 @@ export function Editor() {
       ...relationsOf(files ?? [], menus.mainMenu),
       rowSources: rowSources(t.blocks.rows),
       contentTypes: [{ value: '/blog/', label: t.blocks.dynamicBlock.blog }],
+      menus: Object.entries(menus.menus).map(([value, { name }]) => ({ value, label: name ?? value })),
     };
   }, [files, menus]);
   const linkGroups = useMemo(() => {

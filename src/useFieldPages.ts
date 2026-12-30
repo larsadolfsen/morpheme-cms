@@ -1,4 +1,4 @@
-import { useFormPages } from './FormFrame';
+import { useFormPages } from './editor/shell/FormFrame';
 import { useKeepScroll } from './editor/hooks/useKeepScroll';
 import type { Field, Part } from './schema';
 

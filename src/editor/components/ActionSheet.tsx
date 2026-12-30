@@ -16,7 +16,7 @@ export function ActionSheet({ label, className, children }: { label: string; cla
       liftAboveKeyboard
       className={['mo-editor-action-sheet', moved && 'mo-editor-moved', className].filter(Boolean).join(' ')}
     >
-      {children}
+      <div className="mo-editor-form-actions">{children}</div>
     </SiteBottomSheet>
   );
 }

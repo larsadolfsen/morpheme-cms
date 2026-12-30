@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
-import FormFrame, { useFormPages } from './FormFrame';
+import FormFrame, { useFormPages } from './editor/shell/FormFrame';
 import { ColorField } from './editor/components/color-picker/ColorField';
 import { ColorSwatches, EmptyNote, Group, Label, Notice, SupportingText, ProblemNote } from './ui';
 import { ColorTiles } from './editor/components/color-picker/ColorTiles';
@@ -237,7 +237,7 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
 
   function preview(mode: Mode) {
     return (
-      <section className="mo-editor-flow-4">
+      <section className="mo-stack">
         <ColorsPreview colors={colors[mode]} title={t.colors.preview.title(t.colors[mode])} />
         {low[mode].length > 0 && (
           <ProblemNote alert>
@@ -263,9 +263,9 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
           cards={false}
           sticky
           main={
-            <section className="mo-editor-flow-5">
+            <>
               <FormField label={d.base} hint={custom ? d.customHint : undefined}>
-                <div className="mo-editor-flow-3">
+                <div className="mo-stack">
                   <ColorTiles
                     label={d.base}
                     colors={BASE_COLORS.map((which, i) => ({
@@ -275,21 +275,23 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                       onChange: (color) => update((c) => withBaseColor(c, which, color)),
                     }))}
                   />
-                  <Button kind="outlined" icon="image" onClick={fromImage}>
-                    {d.fromImage}
-                  </Button>
+                  <div>
+                    <Button kind="outlined" icon="image" onClick={fromImage}>
+                      {d.fromImage}
+                    </Button>
+                  </div>
                 </div>
               </FormField>
               {older && <Notice title={d.olderTitle}>{d.older}</Notice>}
               {lowSecond.length > 0 && (
-                <div className="mo-editor-flow-4">
+                <div className="mo-stack">
                   {lowSecond.map((which) => (
                     <SupportingText key={which}>{d.lowOnPage(t.colors.preview[which])}</SupportingText>
                   ))}
                 </div>
               )}
               <FormField label={custom ? d.custom : d.scheme} hint={custom ? d.wheelHintCustom : d.schemeHint}>
-                <div className="mo-editor-flow-4">
+                <div className="mo-stack">
                   <ChipSet label={d.scheme}>
                     {VARIANTS.map((v) => (
                       <Chip
@@ -340,15 +342,11 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                   </ButtonGroup>
                 </FormField>
               )}
-            </section>
+            </>
           }
-          side={
-            <div className="mo-editor-flow-6">
-              {MODES.map((m) => (
-                <div key={m}>{preview(m)}</div>
-              ))}
-            </div>
-          }
+          side={MODES.map((m) => (
+            <div key={m}>{preview(m)}</div>
+          ))}
         />
       </>
     );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
-import FormFrame from './FormFrame';
+import FormFrame from './editor/shell/FormFrame';
 import PartFields, { hasPreview } from './PartFields';
 import PartFieldPage from './PartFieldPage';
 import PartFormProviders from './PartFormProviders';

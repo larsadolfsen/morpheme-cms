@@ -8,7 +8,7 @@ import { rehypeSanitize } from './rehype-sanitize.mjs';
 import { rehypeEmphasize } from './rehype-emphasize.mjs';
 import { rehypeDivider } from './rehype-divider.mjs';
 import { rehypeAlign } from './text-align.mjs';
-import { rehypeChecklistNames } from './rehype-checklist-names.mjs';
+import { rehypeChecklist } from './rehype-checklist.mjs';
 import { remarkChecklists } from './remark-checklist.mjs';
 import { remarkListHeads } from './remark-list-head.mjs';
 import { remarkBlockLabels } from './remark-block-label.mjs';
@@ -24,7 +24,7 @@ export const processor = unified()
   .use(rehypeSanitize)
   .use(rehypeEmphasize)
   .use(rehypeDivider)
-  .use(rehypeChecklistNames)
+  .use(rehypeChecklist)
   .use(rehypeAlign)
   .use(rehypeStringify, { allowDangerousHtml: true });
 

@@ -22,6 +22,7 @@ for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) 
 
 const { editorViewCtx } = await import('@milkdown/kit/core');
 const { makeEditor, markdownOf, insertBlock, leaveListAtStart } = await import('./markdown.mjs');
+const { checkMarks } = await import('./checkMarks.mjs');
 const { TextSelection } = await import('@milkdown/kit/prose/state');
 
 async function through(markdown) {
@@ -158,6 +159,18 @@ test('a check list item checked in the editor is saved as checked', async () => 
   await editor.destroy();
   assert.match(saved, /\[x\] Bring a coat\n.*\[ \] Book a table/);
   assert.equal((await through(saved)).saved, saved);
+});
+
+test('every item of a check list has the same check mark, which is no part of the text', async () => {
+  const editor = await makeEditor(document.createElement('div'), '- [ ] Bring a coat\n- [x] Book a table\n- Plain\n')
+    .use(checkMarks('<svg xmlns="http://www.w3.org/2000/svg"><path d="M1 2"/></svg>'))
+    .create();
+  const { dom } = editor.action((ctx) => ctx.get(editorViewCtx));
+  const marks = [...dom.querySelectorAll('li')].map((li) => li.querySelector(':scope > svg')?.outerHTML);
+  assert.match(marks[0], /<path d="M1 2">/);
+  assert.deepEqual(marks, [marks[0], marks[0], undefined]);
+  assert.match(editor.action(markdownOf), /\[ \] Bring a coat\n.*\[x\] Book a table\n.*Plain/);
+  await editor.destroy();
 });
 
 test('an empty H1 is not written', async () => {

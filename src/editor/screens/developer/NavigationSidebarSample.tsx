@@ -25,9 +25,9 @@ export function NavigationSidebarSample() {
   useEffect(() => navigationRail(root.current!), []);
   return (
     <div className="mo-editor-nav-demo-row" ref={root}>
-      {['Leading', 'Trailing'].map((side, i) => (
-        <Example key={side} label={t.parts.screens.example(i + 1)} flat>
-          <NavigationSidebar view={navigationSidebarViewOf({ side }, { items }, undefined)!} />
+      {[{}, { side: 'Trailing' }, { foldOutFrom: 'compact' }].map((props, i) => (
+        <Example key={i} label={t.parts.screens.example(i + 1)} flat>
+          <NavigationSidebar view={navigationSidebarViewOf(props, { items }, undefined)!} />
         </Example>
       ))}
     </div>

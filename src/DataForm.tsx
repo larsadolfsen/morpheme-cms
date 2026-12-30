@@ -21,7 +21,7 @@ import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { splitPicture } from '../lib/crop.mjs';
 import { useMediaPicker } from './editor/screens/files/useMediaPicker';
-import FormFrame, { savedStatus, useSavedAt } from './FormFrame';
+import FormFrame, { savedStatus, useSavedAt } from './editor/shell/FormFrame';
 import { savedOn, VersionNotice, VersionsButton, WithVersions, type ShownVersion } from './editor/blocks/versions/Versions';
 import { CheckList } from './editor/components/CheckList';
 import { FoldSection } from './editor/components/FoldSection';
@@ -367,9 +367,7 @@ function Form({
               }
             />
           ) : root ? (
-            <div className="mo-editor-stack-300">
-              <DataFileFields dataFile={dataFile!} value={values} onChange={setValues} />
-            </div>
+            <DataFileFields dataFile={dataFile!} value={values} onChange={setValues} />
           ) : drawn ? (
             <FormColumns
               first={<FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />}
@@ -388,11 +386,11 @@ function Form({
               }
             />
           ) : seoFields.length ? (
-            <div className="mo-editor-stack-300">
+            <>
               <FieldList fields={rest} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />
               {seoSection}
               {shareSection}
-            </div>
+            </>
           ) : (
             <FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />
           )}

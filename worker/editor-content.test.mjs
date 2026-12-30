@@ -380,7 +380,8 @@ describe('/api/content', () => {
       return { status: answer.status, ...(await answer.json()) };
     };
     const { id } = await act('create', { name: 'Main menu' });
-    const { menu, openedAt, pages } = await act('open', { id });
+    const { menu, openedAt, pages, tabs } = await act('open', { id });
+    assert.deepEqual(tabs, [], 'no Tabs block shows the new menu');
     assert.deepEqual((await act('links')).menus, {}, 'a new menu is a draft');
     const about = { '@id': pages.find((page) => page.name === 'About').id };
     const items = (hasPart) => ({ menu: { ...menu, hasPart }, openedAt });
@@ -409,10 +410,25 @@ describe('/api/content', () => {
     await gateway.restore(writer, id);
 
     await gateway.save(writer, [
-      { document: { '@type': 'ItemList', '@id': 'tabs1', source: { '@id': id } }, openedAt: null },
-      { document: { '@type': 'WPHeader', '@id': 'h1', name: 'Top', text: '::block{#tabs1}' }, openedAt: null },
+      ...[
+        ['tabs1', 'dynamic'],
+        ['tabs2', 'dynamic'],
+        ['tabs3', 'static'],
+      ].map(([tabs, entryMode]) => ({
+        document: {
+          ...{ '@type': 'ItemList', '@id': tabs, componentType: 'PrimaryTabs', entryMode, source: { '@id': id } },
+          ...{ showIcons: false, dropDowns: true },
+        },
+        openedAt: null,
+      })),
+      { document: { '@type': 'WPHeader', '@id': 'h1', name: 'Top', text: '::block{#tabs1}\n\n::block{#tabs3}' }, openedAt: null },
     ]);
     assert.deepEqual((await act('list')).menus[0].usedOn, [{ type: 'WPHeader', name: 'Top' }]);
+    assert.deepEqual(
+      (await act('open', { id })).tabs.map(({ showIcons, dropDownsFrom }) => [showIcons, dropDownsFrom]),
+      [[false, 'compact']],
+      'only the Tabs block that shows the menu, and that a page or a global holds',
+    );
     assert.equal((await act('archive', { id })).status, 422);
   });
 
@@ -452,7 +468,7 @@ describe('/api/content', () => {
     assert.ok(shown.rows.has(bar) && !before.includes(bar), 'the copy has an app bar of its own');
     assert.equal(shown.header.readingProgress, true);
     assert.deepEqual(shown.header.source, { '@id': 'm1' });
-    assert.equal(shown.rows.size, 4, 'the bar, the site title, the Menu block and its menu');
+    assert.equal(shown.rows.size, 4, 'the bar, the site title, the Tabs block and its menu');
 
     assert.equal((await act('archive', { id: first.id })).headers[1].archived, true);
     assert.equal((await headerRows(gateway, first.id)).header['@id'], copy.id, 'an archived header gives way to the default');
@@ -469,7 +485,7 @@ describe('/api/content', () => {
       }),
       [
         ['SiteTitle', 'SearchBar'],
-        [undefined, 'MenuTabs'],
+        [undefined, 'PrimaryTabs'],
       ],
     );
     assert.equal(search.header.source, undefined);

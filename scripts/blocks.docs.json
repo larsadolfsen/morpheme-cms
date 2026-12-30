@@ -2319,13 +2319,11 @@
     "docs/components/form/data.md: valueOptions",
     "docs/components/form/data.md: valueRequired",
     "docs/components/list/data.md: supportingTextLines",
-    "docs/components/navigation-rail/data.md: nesting",
     "docs/components/radio-button/data.md: valueName",
     "docs/components/radio-button/data.md: valueOptions",
     "docs/develop/blocks/cards/data.md: cardMedia",
     "docs/develop/blocks/cards/data.md: supportingTextLines",
     "docs/develop/blocks/expandable-list/data.md: singleOpen",
-    "docs/develop/blocks/list/data.md: supportingTextLines",
-    "docs/develop/blocks/tabs/data.md: showIcons"
+    "docs/develop/blocks/list/data.md: supportingTextLines"
   ]
 }

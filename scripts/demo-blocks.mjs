@@ -64,6 +64,7 @@ export const styleChecks = [
   ['list', 'design', '', 'rows/listParts.ts'],
   ['expand', 'design', '', 'rows/listParts.ts'],
   ['posts', 'design', ''],
+  ['tabs', 'design', ''],
   ['posts', 'show', 'categories'],
 ];
 
@@ -113,7 +114,7 @@ export const blockPages = {
   video: { title: 'Video', kind: 'special', types: ['video'] },
   search: { title: 'Search', kind: 'special', types: ['search'] },
   'site-title': { title: 'Site title', kind: 'special', types: ['sitetitle'] },
-  menu: { title: 'Menu', kind: 'special', types: ['menutabs', 'navigationsidebar'] },
+  menu: { title: 'Menu', kind: 'special', types: ['navigationsidebar'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
   'item-types': { title: 'Item types', kind: 'sections', types: [] },
 };

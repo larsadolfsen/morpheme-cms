@@ -212,11 +212,8 @@ export default function OwnListSheet({
           opener: opener.current,
           onBack: () => void closeSheet(),
           backLabel: t.common.back,
-          children: (
-            <form className="mo-editor-stack-250" onSubmit={(e) => e.preventDefault()}>
-              {body}
-            </form>
-          ),
+          onSubmit: (e) => e.preventDefault(),
+          children: body,
         }
       : null,
   );

@@ -549,7 +549,11 @@
     padding-block-end: var(--mo-ref-space-400);
   }
   .mo-editor-section {
+    --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-200);
     margin-block-end: var(--mo-ref-space-400);
+  }
+  .mo-editor-inset > .mo-stack {
+    --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-150);
   }
   /* The score's tone (CS2's status colours, deviation EP1): the ring's indicator, its number and a check's mark. */
   .mo-editor-score-good {
@@ -680,6 +684,10 @@
   .mo-editor-screen-primary {
     min-inline-size: 0;
   }
+  .mo-editor-screen-primary,
+  .mo-editor-screen-column {
+    --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-200);
+  }
   @media (width >= 75rem) {
     .mo-editor-screen-grid {
       display: grid;
@@ -772,7 +780,7 @@
   }
   /* The back row reads as the page's top bar does (owner, 26 Nov 2026: "Write the current menu name in the menu with the same type as the
      page name, and the back arrow with the same size."): the section's name in the top bar's headline type (Material 3, Top app bar,
-     Guidelines: "Small: Title large") and the arrow in a 48dp target with the 24dp icon, as .mo-editor-screen-back. The arrow's
+     Guidelines: "Small: Title large") and the arrow in a 48dp target with the 24dp icon. The arrow's
      glyph stays over the items' icons (the target reaches out past the item's padding). */
   .mo-editor-main-drawer-back-row .mo-navigation-drawer__back {
     color: var(--mo-comp-app-bar-title-color, var(--mo-comp-block-text));
@@ -871,7 +879,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {
@@ -888,7 +895,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {
@@ -905,7 +911,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {
@@ -922,7 +927,6 @@
     .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
-    .mo-editor-main-drawer-divider,
     .mo-editor-sheet-phone,
     .mo-editor-group-title
   ) {

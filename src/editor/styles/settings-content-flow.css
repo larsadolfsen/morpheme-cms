@@ -5,12 +5,6 @@
     flex-direction: column;
   }
 
-  .mo-editor-crop-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--mo-ref-space-100);
-  }
-
   .mo-editor-crop-bar {
     display: flex;
     block-size: var(--mo-ref-space-700);
@@ -51,7 +45,6 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-block-label,
-      .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
@@ -60,16 +53,11 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-license-note,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-main-drawer-divider,
-      .mo-editor-media-group-title,
-      .mo-editor-media-used-title,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-notice-inset,
       .mo-editor-own-field,
       .mo-editor-own-field-held,
       .mo-editor-photo-credit,
@@ -81,7 +69,6 @@
       .mo-editor-score,
       .mo-editor-screen-content,
       .mo-editor-screen-heading,
-      .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
       .mo-editor-selection-dividers,
@@ -112,7 +99,6 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-block-label,
-      .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
@@ -121,16 +107,11 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-license-note,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-main-drawer-divider,
-      .mo-editor-media-group-title,
-      .mo-editor-media-used-title,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-notice-inset,
       .mo-editor-own-field,
       .mo-editor-own-field-held,
       .mo-editor-photo-credit,
@@ -142,7 +123,6 @@
       .mo-editor-score,
       .mo-editor-screen-content,
       .mo-editor-screen-heading,
-      .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
       .mo-editor-selection-dividers,
@@ -159,62 +139,6 @@
     margin-block-end: var(--mo-comp-editor-rhythm-150);
   }
 
-  :where(.mo-editor-flow-4 > :not(:last-child)) {
-    margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-200);
-  }
-  .mo-editor-flow-4
-    > :not(
-      :last-child,
-      :has(+ [data-fold-section]),
-      .mo-editor-block-label,
-      .mo-editor-empty-note,
-      .mo-editor-field-hint,
-      .mo-editor-field-label,
-      .mo-editor-field-title,
-      .mo-editor-first-run,
-      .mo-editor-group-title,
-      .mo-editor-intro,
-      .mo-editor-library-apps,
-      .mo-editor-library-empty,
-      .mo-editor-license-note,
-      .mo-editor-license-paragraph,
-      .mo-editor-license-photo,
-      .mo-editor-main-drawer-divider,
-      .mo-editor-media-group-title,
-      .mo-editor-media-used-title,
-      .mo-editor-note,
-      .mo-editor-note-article,
-      .mo-editor-notes,
-      .mo-editor-notice-inset,
-      .mo-editor-own-field,
-      .mo-editor-own-field-held,
-      .mo-editor-photo-credit,
-      .mo-editor-picker-hint,
-      .mo-editor-picker-search,
-      .mo-editor-post-head,
-      .mo-editor-preview-label,
-      .mo-editor-sample-text,
-      .mo-editor-score,
-      .mo-editor-screen-content,
-      .mo-editor-screen-heading,
-      .mo-editor-screen-search-bar,
-      .mo-editor-screen-title-actions,
-      .mo-editor-section,
-      .mo-editor-selection-dividers,
-      .mo-editor-sheet-chips,
-      .mo-editor-sheet-phone,
-      .mo-editor-sheet-search,
-      .mo-editor-subtitle,
-      .mo-editor-subtitle-tight,
-      .mo-editor-swatches-title,
-      .mo-editor-updates-notice,
-      .mo-editor-used-title,
-      .mo-editor-version-nav
-    ) {
-    margin-block-end: var(--mo-comp-editor-rhythm-200);
-  }
-
   :where(.mo-editor-flow-5 > :not(:last-child)) {
     margin-block-start: 0;
     margin-block-end: var(--mo-ref-space-300);
@@ -224,7 +148,6 @@
       :last-child,
       :has(+ [data-fold-section]),
       .mo-editor-block-label,
-      .mo-editor-empty-note,
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
@@ -233,16 +156,11 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-license-note,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-main-drawer-divider,
-      .mo-editor-media-group-title,
-      .mo-editor-media-used-title,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-notice-inset,
       .mo-editor-own-field,
       .mo-editor-own-field-held,
       .mo-editor-photo-credit,
@@ -254,7 +172,6 @@
       .mo-editor-score,
       .mo-editor-screen-content,
       .mo-editor-screen-heading,
-      .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
       .mo-editor-selection-dividers,
@@ -269,61 +186,5 @@
       .mo-editor-version-nav
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
-  }
-
-  :where(.mo-editor-flow-6 > :not(:last-child)) {
-    margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-300);
-  }
-  .mo-editor-flow-6
-    > :not(
-      :last-child,
-      :has(+ [data-fold-section]),
-      .mo-editor-block-label,
-      .mo-editor-empty-note,
-      .mo-editor-field-hint,
-      .mo-editor-field-label,
-      .mo-editor-field-title,
-      .mo-editor-first-run,
-      .mo-editor-group-title,
-      .mo-editor-intro,
-      .mo-editor-library-apps,
-      .mo-editor-library-empty,
-      .mo-editor-license-note,
-      .mo-editor-license-paragraph,
-      .mo-editor-license-photo,
-      .mo-editor-main-drawer-divider,
-      .mo-editor-media-group-title,
-      .mo-editor-media-used-title,
-      .mo-editor-note,
-      .mo-editor-note-article,
-      .mo-editor-notes,
-      .mo-editor-notice-inset,
-      .mo-editor-own-field,
-      .mo-editor-own-field-held,
-      .mo-editor-photo-credit,
-      .mo-editor-picker-hint,
-      .mo-editor-picker-search,
-      .mo-editor-post-head,
-      .mo-editor-preview-label,
-      .mo-editor-sample-text,
-      .mo-editor-score,
-      .mo-editor-screen-content,
-      .mo-editor-screen-heading,
-      .mo-editor-screen-search-bar,
-      .mo-editor-screen-title-actions,
-      .mo-editor-section,
-      .mo-editor-selection-dividers,
-      .mo-editor-sheet-chips,
-      .mo-editor-sheet-phone,
-      .mo-editor-sheet-search,
-      .mo-editor-subtitle,
-      .mo-editor-subtitle-tight,
-      .mo-editor-swatches-title,
-      .mo-editor-updates-notice,
-      .mo-editor-used-title,
-      .mo-editor-version-nav
-    ) {
-    margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
 }

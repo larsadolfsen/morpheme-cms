@@ -4,6 +4,8 @@ import { filesOf, toBase64 } from './files.js';
 const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts', 'src/data'];
 const ARCHIVED = FOLDERS.slice(0, 2);
 const LATEST = 40;
+/** How the message of a commit with an app's save starts. Such a commit never removes a file. */
+export const APP_SAVE = 'Save from the app ';
 const NODE = 'oid tree { oid } committedDate author { name user { name login } }';
 
 const encoder = new TextEncoder();
@@ -42,16 +44,36 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     return new Map([...oids].flatMap(([path, oid]) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
   }
 
+  async function latestCommits(folder) {
+    const commits = [];
+    let page = { hasNextPage: true, endCursor: null };
+    while (page.hasNextPage && commits.length < LATEST) {
+      const data = await files.graphql(
+        `query($owner: String!, $name: String!, $path: String!, $ref: String!, $after: String) { repository(owner: $owner, name: $name) {
+          ref(qualifiedName: $ref) { target { ... on Commit {
+            history(first: 100, path: $path, after: $after) {
+              nodes { ${NODE} messageHeadline parents(first: 1) { nodes { tree { oid } } } }
+              pageInfo { hasNextPage endCursor }
+            }
+          } } }
+        } }`,
+        {
+          owner: config.repo.owner,
+          name: config.repo.name,
+          path: folder,
+          ref: `refs/heads/${config.repo.branch}`,
+          after: page.endCursor,
+        },
+      );
+      const { nodes, pageInfo } = data.repository.ref.target.history;
+      commits.push(...nodes.filter(({ messageHeadline }) => !messageHeadline.startsWith(APP_SAVE)));
+      page = pageInfo;
+    }
+    return commits.slice(0, LATEST);
+  }
+
   async function removedIn(folder, tree) {
-    const history = await files.graphql(
-      `query($owner: String!, $name: String!, $path: String!, $ref: String!) { repository(owner: $owner, name: $name) {
-        ref(qualifiedName: $ref) { target { ... on Commit {
-          history(first: ${LATEST}, path: $path) { nodes { ${NODE} parents(first: 1) { nodes { tree { oid } } } } }
-        } } }
-      } }`,
-      { owner: config.repo.owner, name: config.repo.name, path: folder, ref: `refs/heads/${config.repo.branch}` },
-    );
-    const commits = history.repository.ref.target.history.nodes;
+    const commits = await latestCommits(folder);
     const gone = [];
     const added = new Set();
     let pairs = commits.map((commit, i) => ({

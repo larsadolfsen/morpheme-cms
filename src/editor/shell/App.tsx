@@ -3,7 +3,7 @@ import type { Relation, Collection, FolderCollection } from '../../schema';
 import type { Option, ListRows, TestimonialRow } from '../blocks/fields/context';
 import { type SiteData, config, whatIsAt } from '@site/editor';
 import type { RepoFile, Change, Version, DeletedFile } from '../data/save/github';
-import type { Status } from '../../FormFrame';
+import type { Status } from './FormFrame';
 import type { AppNeeds, ShownApp, ShownTheme, ShownIconPack, StoreFile, StoreApp, StoreTheme } from '../../store';
 import type { Missing } from './notFound';
 import { t } from '../../i18n';

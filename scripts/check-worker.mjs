@@ -112,16 +112,17 @@ function entriesOf(oid) {
 const treeOfCommit = (commit) => new TextDecoder().decode(bytesOf(commit).subarray(5, 45));
 const head = () => readFileSync(join(REPO, '.git/refs/heads', branch), 'utf8').trim();
 function historyOf(path, first, after = 0) {
-  const lines = out('log', '--format=%H%x00%T%x00%P%x00%cI%x00%an', `-n${first + 1}`, `--skip=${after}`, head(), '--', path)
+  const lines = out('log', '--format=%H%x00%T%x00%P%x00%cI%x00%an%x00%s', `-n${first + 1}`, `--skip=${after}`, head(), '--', path)
     .split('\n')
     .filter(Boolean);
   const nodes = lines.slice(0, first).map((line) => {
-    const [oid, tree, parents, date, author] = line.split('\0');
+    const [oid, tree, parents, date, author, messageHeadline] = line.split('\0');
     const parent = parents.split(' ')[0];
     return {
       oid,
       tree: { oid: tree },
       committedDate: date,
+      messageHeadline,
       author: { name: author, user: { name: author, login: 'anna' } },
       parents: { nodes: parent ? [{ oid: parent, tree: { oid: treeOfCommit(parent) } }] : [] },
     };
@@ -941,6 +942,9 @@ try {
     const gone = repository();
     expect((await gone.removed()).has(page), 'the page repository does not list a deleted page');
     expect((await gone.removed()).get(page) === edits[1], 'the page repository did not give the text a deleted page had');
+    for (let save = 0; save < 101; save++)
+      await repository().commit('Save from the app planner', [{ path: 'src/content/pages/other.md', text: `${save}\n` }]);
+    expect((await repository().removed()).has(page), 'the page repository does not list a deleted page after many saves of an app');
     await settle();
   }
 } finally {

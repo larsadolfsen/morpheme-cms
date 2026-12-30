@@ -29,7 +29,10 @@ test('the item is a details with its summary as the item (keyboard and screen re
   assert.match(list, /<details[\s\S]*?<summary className=\{`\$\{classes\} mo-list__item-expand-summary`\}/);
   assert.match(list, /name=\{expandName\}/);
   assert.match(list, /open=\{expandOpen\}/);
-  assert.match(ui, /\.mo-list__item-expand\[open\] > \.mo-list__item-expand-summary \.mo-list__item-expand-icon\s*\{[^}]*rotate: 180deg/);
+  assert.match(
+    ui,
+    /\.mo-list__item-expand\[open\] > \.mo-list__item-expand-summary \.mo-list__item-expand-icon > svg\s*\{[^}]*rotate: 180deg/,
+  );
 });
 
 test("the state layers and the focus ring are the List's own tokens, the corner is M3's 16dp", () => {
@@ -62,7 +65,10 @@ test('the glide script finds the part', () => {
 });
 
 test('the reduced-motion rule stops the caret from turning', () => {
-  assert.match(ui, /prefers-reduced-motion: reduce\)\s*\{\s*\.mo-list__item-expand-icon\s*\{\s*transition: none/);
+  assert.match(
+    ui,
+    /prefers-reduced-motion: reduce\)\s*\{\s*\.mo-list__item-expand-icon,\s*\.mo-list__item-expand-icon > svg\s*\{\s*transition: none/,
+  );
 });
 
 test('a row kept open by code carries its actions beside the caret, and the caret covers the head on request', () => {
@@ -70,7 +76,7 @@ test('a row kept open by code carries its actions beside the caret, and the care
     list,
     /<span className="mo-list__item-expand-actions">\{actions\}<\/span>[\s\S]*?<button[\s\S]*?mo-list__item-expand-button--row/,
   );
-  assert.match(list, /expandToggle\?: \{ label: string; onToggle: \(\) => void; row\?: boolean \}/);
+  assert.match(list, /expandToggle\?: \{ label: string; onToggle\?: \(\) => void; row\?: boolean \}/);
   assert.match(ui, /\.mo-list__item-expand-button--row::before\s*\{\s*inset: 0/);
   assert.match(ui, /\.mo-list__item-expand-actions\s*\{[^}]*z-index: 1/);
   assert.match(ui, /\.mo-list__item-expand-summary:has\(> \.mo-list__item-expand-button--row\)\s*\{\s*position: relative/);

@@ -161,7 +161,7 @@ Blocks with their own content or logic, a page each.
       "item": {
         "@type": "Thing",
         "name": "Menu",
-        "description": "A special block for the header: one of your menus as a row of tabs.",
+        "description": "One of your menus in a sidebar.",
         "url": "/blocks/menu/"
       }
     },

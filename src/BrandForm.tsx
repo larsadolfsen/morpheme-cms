@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
-import FormFrame from './FormFrame';
+import FormFrame from './editor/shell/FormFrame';
 import { SupportingText } from './ui';
 import Button from '@theme/ui/Button';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import { SiteCard, SiteLoadingIndicator } from './themeUi';
 import { pickImage } from './images';
 import { BRAND_FILES, FAVICON, iconFiles, LOGO, logoFile, openImage, solid, type Image } from './editor/data/files/brand';
@@ -128,11 +129,9 @@ export default function BrandForm({ env }: { env: Env }) {
             <span aria-hidden="true" className="mo-keep mo-editor-brand-logo-mark" style={mask} />
             <span className="mo-typescale-title-medium">{siteName}</span>
           </SiteCard>
-          <div className="mo-editor-brand-actions">
-            <Button kind="outlined" disabled={saving} onClick={newLogo}>
-              {t.company.brand.newLogo}
-            </Button>
-          </div>
+          <Button kind="outlined" disabled={saving} onClick={newLogo}>
+            {t.company.brand.newLogo}
+          </Button>
         </div>
       </section>
       <section>
@@ -148,14 +147,14 @@ export default function BrandForm({ env }: { env: Env }) {
               <img data-icon-preview src={icon} alt="" className="mo-keep mo-editor-brand-icon" />
             )}
           </span>
-          <div className="mo-editor-brand-actions">
+          <ButtonGroup label={t.company.brand.icon}>
             <Button kind="outlined" disabled={saving || drawing} onClick={async () => newIcon(await pick(), false)}>
               {t.company.brand.newIcon}
             </Button>
             <Button kind="outlined" disabled={saving || drawing || !loaded} onClick={iconFromLogo}>
               {t.company.brand.iconFromLogo}
             </Button>
-          </div>
+          </ButtonGroup>
         </div>
       </section>
     </FormFrame>

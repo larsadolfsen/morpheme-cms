@@ -3,7 +3,7 @@ import { Icon, type IconComponent as PhosphorIcon } from './icon';
 import { config } from '@site/editor';
 import { List } from './editor/screens/lists/List';
 import Screen from './editor/shell/Screen';
-import { SaveBar, useFormPages, useUnsavedGuard } from './FormFrame';
+import { SaveBar, useFormPages, useUnsavedGuard } from './editor/shell/FormFrame';
 import OwnListSheet from './OwnListSheet';
 import AddFieldMenu from './AddFieldMenu';
 import { Menu, MenuItem } from '@theme/ui/Menu';

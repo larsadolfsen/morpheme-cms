@@ -211,11 +211,23 @@ async function checkFooterTargets(width, touch) {
   await page.close();
 }
 
-async function checkTabsLandmark() {
-  const page = await browser.newPage();
+async function checkTabs() {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   await page.goto(new URL('/blocks/tabs/', site).href, { waitUntil: 'domcontentloaded' });
   const open = page.locator('main').getByRole('navigation').locator('a.mo-tabs__tab[aria-current="page"]');
   if (!(await open.count())) problems.push('tabs block: the open page is not marked inside a navigation landmark');
+  await page
+    .waitForFunction(
+      () =>
+        [...document.querySelectorAll('main .mo-tabs__tab[aria-current]')].every((tab) => {
+          const row = tab.closest('.mo-tabs').getBoundingClientRect();
+          const at = tab.getBoundingClientRect();
+          return at.left >= row.left - 1 && at.right <= row.right + 1;
+        }),
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => problems.push('tabs block: the row does not scroll to the tab of the open page'));
   await page.close();
 }
 
@@ -227,11 +239,11 @@ const NAMED_BLOCKS = [
   ['carousel', 'region', 'Uncontained'],
   ['lists', 'list', 'List with links'],
   ['lists', 'list', 'Expandable list as a FAQ'],
-  ['menu', 'navigation', 'Long menu'],
   ['steps', 'list', 'Three steps to a page'],
   ['tables', 'region', 'Table with a header row'],
   ['tables', 'region', 'Cookie list'],
   ['tabs', 'navigation', 'Tabs with icons'],
+  ['tabs', 'navigation', 'Long menu'],
 ];
 
 async function checkBlockNames() {
@@ -241,6 +253,70 @@ async function checkBlockNames() {
     if (!(await page.locator('main').getByRole(role, { name, exact: true }).count()))
       problems.push(`/blocks/${slug}/: no ${role} is named "${name}"`);
   }
+  await page.close();
+}
+
+const LINK_BUTTONS = [
+  ['blog-posts', 'All posts'],
+  ['lists', 'See all'],
+  ['lists', 'Show all'],
+];
+
+async function checkLinkButtons() {
+  const page = await browser.newPage();
+  for (const [slug, name] of LINK_BUTTONS) {
+    await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
+    const button = page.locator('main a.mo-button', { hasText: new RegExp(`^${name}$`) }).first();
+    if (!(await button.count())) {
+      problems.push(`/blocks/${slug}/: "${name}" is not a button that is a link`);
+      continue;
+    }
+    const target = await button.evaluate((link) => link.href);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await page
+      .waitForURL(target, { timeout: 5000 })
+      .catch(() => problems.push(`/blocks/${slug}/: Enter on "${name}" opens ${page.url()}, not ${target}`));
+  }
+  await page.goto(new URL('/blocks/buttons/', site).href, { waitUntil: 'domcontentloaded' });
+  const groups = page.locator('.mo-button-group');
+  if (!(await groups.filter({ has: page.locator('.mo-button + .mo-button') }).count()))
+    problems.push('/blocks/buttons/: a Buttons block with more than one entry is not a button group');
+  if (await page.locator('.mo-button-group:has(> .mo-button:only-child)').count())
+    problems.push('/blocks/buttons/: a Buttons block with one entry is a group, not a single button');
+  await page.close();
+}
+
+async function checkChipFilter() {
+  const page = await browser.newPage();
+  const address = new URL('/blocks/cards/', site).href;
+  const block = page.locator('main div:has(> div > .mo-chip__set)');
+  const chip = (name) => block.locator('.mo-chip', { hasText: new RegExp(`^${name}$`) });
+  const expect = async (when, shown, pressed, fragment) => {
+    const items = await block.locator('> ul > li:visible').count();
+    if (items !== shown) problems.push(`Filter chips: ${when}: ${items} items show, should be ${shown}`);
+    const chosen = (await block.locator('.mo-chip[aria-pressed="true"]').allTextContents()).join();
+    if (chosen !== pressed) problems.push(`Filter chips: ${when}: "${chosen}" is chosen, should be "${pressed}"`);
+    if (new URL(page.url()).hash !== fragment) problems.push(`Filter chips: ${when}: the address ends in "${new URL(page.url()).hash}"`);
+  };
+  await page.goto(address);
+  await chip('space').waitFor();
+  await expect('at the start', 3, '', '');
+  await chip('space').click();
+  await expect('after a click on "space"', 1, 'space', '#keywords=space');
+  if (await chip('editor').isEnabled()) problems.push('Filter chips: a chip that would show nothing can be chosen');
+  await page.keyboard.press('Space');
+  await expect('after the Space key on the chosen chip', 3, '', '');
+  await chip('editor').focus();
+  await page.keyboard.press('Enter');
+  await expect('after the Enter key on "editor"', 2, 'editor', '#keywords=editor');
+  await page.reload();
+  await chip('editor').waitFor();
+  await expect('after a reload of the filtered address', 2, 'editor', '#keywords=editor');
+  await block.locator('.mo-button', { hasText: /^Clear keywords$/ }).click();
+  await expect('after Clear', 3, '', '');
+  if (!(await chip('editor').evaluate((el) => el === document.activeElement)))
+    problems.push('Filter chips: Clear does not put the focus on the first chip');
   await page.close();
 }
 
@@ -456,6 +532,27 @@ async function checkHeaderSubmenus() {
   await page.close();
 }
 
+async function checkSubmenusFromExpanded() {
+  const label = 'submenus from expanded';
+  const page = await browser.newPage({ viewport: { width: 412, height: 800 } });
+  await page.goto(`${site}/blocks/tabs/`, { waitUntil: 'load' });
+  const tabs = page.locator('[data-submenus-off="compact medium"]').first();
+  const button = tabs.locator('button[popovertarget]').first();
+  for (const [width, shown] of [
+    [412, false],
+    [760, false],
+    [1280, true],
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    if (!(await tabs.locator('.mo-tabs__tab').first().isVisible())) problems.push(`${label}: at ${width}px the tabs are not shown`);
+    if ((await button.isVisible()) !== shown) problems.push(`${label}: at ${width}px a submenu's button is ${shown ? 'hidden' : 'shown'}`);
+  }
+  await button.click();
+  await page.waitForTimeout(300);
+  if (!(await tabs.locator('[popover]:popover-open').count())) problems.push(`${label}: at 1280px the button does not open the submenu`);
+  await page.close();
+}
+
 export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
@@ -469,8 +566,11 @@ export function register(unit) {
   ])
     unit(`checkHeaderBreakpoints ${width}`, () => checkHeaderBreakpoints(width, 800, from));
   unit('checkHeaderSubmenus', () => checkHeaderSubmenus());
-  unit('checkTabsLandmark', () => checkTabsLandmark());
+  unit('checkSubmenusFromExpanded', () => checkSubmenusFromExpanded());
+  unit('checkTabs', () => checkTabs());
   unit('checkBlockNames', () => checkBlockNames());
+  unit('checkLinkButtons', () => checkLinkButtons());
+  unit('checkChipFilter', () => checkChipFilter());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));
