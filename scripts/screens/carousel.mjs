@@ -181,7 +181,6 @@ async function checkCarouselNoScript(width, height) {
     const look = await page.evaluate(() => {
       const rows = [...document.querySelectorAll('[data-carousel-items]')];
       const plain = document.querySelector('.mo-block-carousel:not(.mo-is-colored) .mo-block-carousel__card');
-      const colored = document.querySelector('.mo-block-carousel.mo-is-colored .mo-block-carousel__card');
       const colorIn = (card, chosen) => {
         const icon = document.createElement('span');
         icon.className = 'mo-block-carousel__card-icon';
@@ -191,22 +190,22 @@ async function checkCarouselNoScript(width, height) {
         icon.remove();
         return got;
       };
-      return {
+      const found = {
         contained: rows.every((row) => getComputedStyle(row).overscrollBehaviorX === 'contain'),
         linked: document.querySelectorAll('a.mo-block-carousel__card[href]').length,
         nested: document.querySelectorAll('.mo-block-carousel__card .mo-block-carousel__card-more a').length,
         text: getComputedStyle(plain).color,
         icon: colorIn(plain),
         chosen: colorIn(plain, 'tertiary'),
-        coloredText: colored && getComputedStyle(colored).color,
-        coloredChosen: colored && colorIn(colored, 'tertiary'),
       };
+      plain.closest('.mo-block-carousel').classList.add('mo-block-carousel__primary', 'mo-is-colored');
+      return { ...found, coloredText: getComputedStyle(plain).color, coloredChosen: colorIn(plain, 'tertiary') };
     });
     if (!look.contained) problems.push(`${label}: a swipe at the end of a carousel leaves it (overscroll-behavior-x is not contain)`);
     if (!look.linked || look.nested) problems.push(`${label}: a card with an address is not one link`);
     if (look.icon !== look.text) problems.push(`${label}: a card's icon is ${look.icon}, not the text's ${look.text}`);
     if (look.chosen === look.icon) problems.push(`${label}: a chosen icon color does not show`);
-    if (!look.coloredText || look.coloredChosen !== look.coloredText)
+    if (look.coloredText === look.text || look.coloredChosen !== look.coloredText)
       problems.push(`${label}: an icon on a colored card is ${look.coloredChosen}, not the matching ${look.coloredText}`);
   }
   await context.close();
