@@ -7,7 +7,7 @@ import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
 import { textOf, type Button } from '../buttons/fields';
 import { kindOf, type ButtonView } from '../buttons/view';
-import { viewOf as videoViewOf, type VideoView } from '../video/view';
+import { viewOf as videoViewOf, type VideoView } from '../../video';
 import shared from './shared';
 import { ratioOf } from '../../../lib/crop.mjs';
 import { ASPECTS, aspectProp, cutOf, DEFAULT_RATIO, ratioProp, VIDEO_ASPECT } from '../cards/logic.mjs';

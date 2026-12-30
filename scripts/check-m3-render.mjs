@@ -30,6 +30,7 @@ export const NONE = {
   SkeletonLoader:
     'M3 has no skeleton loader component, only the Skeleton loaders pattern on Motion > Transitions > Transition patterns; it prints no tokens or sizes.',
   Avatar: 'Material 3 has no avatar component; its page names a list item’s leading avatar only (Lists, Specs).',
+  Video: 'Material 3 has no video component; its pages name a list item’s leading video only (Lists, Specs).',
 };
 
 const { allow } = await import(pathToFileURL(join(import.meta.dirname, 'm3-render.allow.mjs')).href).catch(() => ({ allow: [] }));
