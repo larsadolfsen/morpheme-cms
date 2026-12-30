@@ -14,7 +14,7 @@ import {
   fabMenuKinds,
   splitButtonKinds,
 } from '../../../themeUi';
-import { Example, named, Part } from '../../../PartsShown';
+import { Example, named, Part, PartSub } from '../../components/PartsShown';
 import { Preview } from '../../components/Preview';
 import { useState } from 'react';
 import { t } from '../../../i18n';
@@ -155,12 +155,11 @@ export default function ActionParts() {
           <div className="mo-editor-sample-stack-6">
             <StyleChoice styles={['filled', 'tonal', 'outlined']} />
             <StyleChoice styles={['filled', 'tonal', 'outlined']} form="list" />
-            <div className="mo-editor-flow-2">
-              <p className="mo-typescale-label-large">{say.narrow}</p>
+            <PartSub name={say.narrow}>
               <div className="mo-editor-narrow-sample" data-choice-narrow>
                 <StyleChoice styles={buttonStyles} />
               </div>
-            </div>
+            </PartSub>
           </div>
         </Preview>
       </Part>

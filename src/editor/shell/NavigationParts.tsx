@@ -26,7 +26,7 @@ import {
   fabKinds,
   fabSizes,
 } from '../../themeUi';
-import { Example, named, Part } from '../../PartsShown';
+import { Example, named, Part } from '../components/PartsShown';
 import { Preview } from '../components/Preview';
 import { exampleImage } from '../screens/developer/examples';
 import { t } from '../../i18n';
