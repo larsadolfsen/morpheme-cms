@@ -6,6 +6,8 @@ import { filesOf, toBase64 } from './files.js';
 const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts', 'src/data'];
 const ARCHIVED = FOLDERS.slice(0, 2);
 const LATEST = 40;
+/** After this many requests to GitHub, a repair of copied pages reads no more of the history, because a host can stop a save that makes over 50. */
+const HISTORY_REQUESTS = 28;
 /** How the message of a commit with an app's save starts. Such a commit never removes a file. */
 export const APP_SAVE = 'Save from the app ';
 const NODE = 'oid tree { oid } committedDate author { name user { name login } }';
@@ -173,7 +175,7 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
         const data = await files.graphql(
           `query($owner: String!, $name: String!, $path: String!, $from: GitObjectID!, $after: String) { repository(owner: $owner, name: $name) {
             object(oid: $from) { ... on Commit { history(first: 50, path: $path, after: $after) {
-              nodes { oid committedDate parents(first: 10) { nodes { oid } } file(path: $path) { oid } }
+              nodes { oid tree { oid } committedDate parents(first: 10) { nodes { oid tree { oid } } } file(path: $path) { oid } }
               pageInfo { hasNextPage endCursor }
             } } }
           } }`,
@@ -186,6 +188,7 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
           },
         );
         const { nodes, pageInfo } = data.repository.object.history;
+        for (const { oid, tree } of nodes.flatMap((node) => [node, ...node.parents.nodes])) files.keepRoot(oid, tree.oid);
         const texts = await files.texts(nodes.flatMap(({ file }) => (file ? [file.oid] : [])));
         for (const { oid, committedDate, parents, file } of nodes)
           yield { id: oid, savedAt: committedDate, parents: parents.nodes.map((parent) => parent.oid), text: texts.get(file?.oid) ?? null };
@@ -207,8 +210,8 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
         const { tree } = await headOf();
         const folders = (await files.foldersAt(PAGE_FOLDERS.map((path) => ({ root: tree, path })))).join();
         if (!answer && folders === checked.folders) return { repaired: [], unclear: checked.unclear };
-        const done = await repairCopies(this, answer);
-        if (!done.repaired.length) checked = { folders, unclear: done.unclear };
+        const done = await repairCopies(this, { ...answer, mayReadHistory: () => files.asked() < HISTORY_REQUESTS });
+        if (!done.repaired.length && done.isDone) checked = { folders, unclear: done.unclear };
         return done;
       } catch (error) {
         console.error(`Copied pages could not get IDs of their own: ${error.message}`);

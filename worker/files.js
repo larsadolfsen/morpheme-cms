@@ -327,7 +327,24 @@ export function filesOf(env, token, ctx) {
     return ctx ? Promise.resolve() : all;
   }
 
-  return { ask, graphql, head, rootOf, treesOf, foldersAt, entriesAt, filesIn, texts, bytes, save, finish };
+  return {
+    /** How many requests this one has made to GitHub. */
+    asked: () => count.github,
+    /** Tells which folder a commit has as its root, so that nobody asks GitHub. */
+    keepRoot: (commit, tree) => void roots.set(commit, tree),
+    ask,
+    graphql,
+    head,
+    rootOf,
+    treesOf,
+    foldersAt,
+    entriesAt,
+    filesIn,
+    texts,
+    bytes,
+    save,
+    finish,
+  };
 }
 
 function textOf(bytes) {

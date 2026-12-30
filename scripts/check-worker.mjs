@@ -89,6 +89,8 @@ const isBinary = (oid) => bytesOf(oid).subarray(0, 8000).includes(0);
 const TRUNCATED = 'src/data/menus/menu.json';
 const truncated = new Set([out('rev-parse', `HEAD:${TRUNCATED}`)]);
 const TEXT_LIMIT = 200_000;
+const REQUEST_LIMIT = 50;
+const MANY_COPIES = 15;
 const blobOf = (oid) =>
   isBinary(oid)
     ? { text: null, isBinary: true, isTruncated: false }
@@ -165,7 +167,7 @@ function graphql({ query, variables = {} }) {
       nodes: out('log', '-1', '--format=%P', oid)
         .split(' ')
         .filter(Boolean)
-        .map((parent) => ({ oid: parent })),
+        .map((parent) => ({ oid: parent, tree: { oid: treeOfCommit(parent) } })),
     });
     const fileOf = (oid) => ({ oid: pathAt(`${oid}:${variables.path}`) });
     const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
@@ -1017,6 +1019,21 @@ try {
     expect(now('team-old') === team, 'the page a person named as the original lost its IDs');
     expect(!writtenIds(now('team')).some((id) => ['tmpge', 'tmblk'].includes(id)), 'the other page did not get IDs of its own');
     expect(!(await b.repairCopies()).unclear.length, 'a question is asked again after it was answered');
+    const many = (count) =>
+      `---\nid: mnpge\ntitle: Many\n---\n\nText\n\n${Array.from({ length: count }, (_, i) => block.replace('cpblk', `mnb${i}`)).join('\n\n')}\n`;
+    for (let count = 0; count <= MANY_COPIES; count++) await put('Add a block', { many: many(count) });
+    for (let count = 1; count <= MANY_COPIES; count++)
+      await put('Copy a block', { [`one-${count}`]: `---\nid: mno${count}\n---\n\n${block.replace('cpblk', `mnb${count - 1}`)}\n` });
+    const [saved] = await b.loadFiles([at('our-plans')]);
+    const start = asked;
+    await b.commit('Edit another page', [{ ...saved, content: saved.text.replace('Our text', 'Text') }]);
+    expect(asked - start <= REQUEST_LIMIT, `a save with many copied pages asked GitHub ${asked - start} times`);
+    for (let round = 0; round < MANY_COPIES; round++) await b.repairCopies();
+    expect(now('many') === many(MANY_COPIES), 'the original of many copied blocks lost an ID');
+    expect(
+      Array.from({ length: MANY_COPIES }, (_, i) => now(`one-${i + 1}`)).every((text) => !text.includes('{#mnb')),
+      'copied blocks a save left for later never got IDs of their own',
+    );
     const long = `---\nid: lgpge\ntitle: Long\n---\n\n${'Long text. '.repeat(TEXT_LIMIT / 10)}\n\nEnd\n`;
     await put('Add a long page', { long });
     await put('Copy the long page', { 'long-copy': long });
