@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactElement, type ChangeEvent } from 'react';
 import { EmptyNote, Notice, SupportingText } from './ui';
+import { SheetBody } from './editor/components/SheetBody';
 import { SearchBar } from './editor/components/SearchBar';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
@@ -98,8 +99,8 @@ export default function MediaProviderPicker({
   if (needsKey === null) return <EmptyNote busy>{text.loading}</EmptyNote>;
   if (needsKey)
     return (
-      <form
-        className="mo-editor-key-form"
+      <SheetBody
+        inPane
         onSubmit={(e) => {
           e.preventDefault();
           void connect();
@@ -118,11 +119,11 @@ export default function MediaProviderPicker({
         <Button type="submit" disabled={!key.trim()}>
           {text.saveKey}
         </Button>
-      </form>
+      </SheetBody>
     );
 
   return (
-    <div className="mo-editor-key-form">
+    <>
       <SearchBar value={query} onChange={setQuery} label={text.search(provider.label)} />
       {error ? (
         <Notice role="alert" title={error}>
@@ -154,6 +155,6 @@ export default function MediaProviderPicker({
           {text.more}
         </Button>
       ) : null}
-    </div>
+    </>
   );
 }

@@ -173,11 +173,7 @@ export function VersionList({ env, path, oid, onPick }: { env: Env; path: string
     if (!(await list.pick(v))) return;
     requestAnimationFrame(() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
   };
-  return (
-    <div className="mo-editor-stack-200">
-      <VersionRows list={list} onPick={(v) => void pick(v)} />
-    </div>
-  );
+  return <VersionRows list={list} onPick={(v) => void pick(v)} />;
 }
 
 export function VersionNotice({ version, onCurrent }: { version: ShownVersion; onCurrent: () => void }) {
