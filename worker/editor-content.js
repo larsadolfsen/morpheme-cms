@@ -328,7 +328,7 @@ export async function handleContent(
     if (route === 'save') return await save(body, pages, router, globals, { cookies, media, env });
     if (route === 'schedule' || route === 'unpublish') return await pageStatus(route, body, pages);
     if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
-    if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? gatewayStorage(router) : gateway, options);
+    if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? withTimes(router) : gateway, options);
     return json({ error: 'not found' }, 404);
   } catch (e) {
     return failure(e);
@@ -467,6 +467,8 @@ async function pageStatus(route, { path, oid, publishTime, unpublishTime, redire
   return json({ file: await pages.unpublish({ path, oid, redirect }) });
 }
 
+const withTimes = (storage) => ({ ...gatewayStorage(storage), schedule: gatewaySchedule(storage) });
+
 async function documents({ type, action, ...input }, gateway, options) {
   const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
   if (!list || !Object.hasOwn(list, action)) return json({ error: 'request' }, 400);
@@ -475,7 +477,7 @@ async function documents({ type, action, ...input }, gateway, options) {
 
 async function repositoryDocuments(input, repository, options) {
   const files = batched(repository);
-  const answer = await documents(input, gatewayStorage(githubProvider(files, { colors: config.colors })), options);
+  const answer = await documents(input, withTimes(githubProvider(files, { colors: config.colors })), options);
   await files.flush(`Save ${input.type} (${input.action})`);
   return answer;
 }
