@@ -366,11 +366,7 @@ export default function InlineCarousel({
                   {(here || next || String(item.text ?? '').trim() !== '') && (
                     <span className="mo-block-carousel__card-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
                   )}
-                  {one?.href && more && (
-                    <span className="mo-block-carousel__card-actions">
-                      <span className={buttonClass('text')}>{more}</span>
-                    </span>
-                  )}
+                  {one?.href && more && <span className="mo-block-carousel__card-more">{more}</span>}
                   {!one?.href &&
                     item.divider === true &&
                     ((one?.buttons.length ?? 0) > 0 || (here && Array.isArray(item.buttons) && item.buttons.length > 0)) && (

@@ -63,6 +63,22 @@
   .mo-block-cards__card-icon {
     color: var(--mo-comp-block-text);
   }
+  .mo-block-carousel__card-icon {
+    color: var(--mo-sys-color-on-surface);
+  }
+  .mo-block-carousel__card-icon[data-icon-color] {
+    color: var(--mo-comp-icon-color);
+  }
+  .mo-block-carousel__card-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-ref-space-100);
+    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
+    color: var(--mo-sys-color-primary);
+  }
+  .mo-block-carousel.mo-is-colored :is(.mo-block-carousel__card-icon, .mo-block-carousel__card-more) {
+    color: inherit;
+  }
   /* A video at the top fills it as an image does, with its play button. The media is its own rounded rectangle, flush with the card's top and sides:
      its top corners are the card's (clipped by it) and its bottom corners are the card's radius too, so the card's surface shows behind them (the
      media in M3's Cards page, Container example; no radius is printed for it, so the card's 12dp, --mo-comp-elevated-card-container-shape). */

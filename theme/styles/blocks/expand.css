@@ -15,8 +15,7 @@
   }
   /* A chosen icon colour (data-icon-color) on the lead of a List - Expand row and on a card's icon, which both read --mo-comp-icon-color. */
   .mo-block-accordion__lead[data-icon-color],
-  .mo-block-cards__card .mo-block-cards__card-icon[data-icon-color],
-  .mo-block-carousel__card .mo-block-carousel__card-icon[data-icon-color] {
+  .mo-block-cards__card .mo-block-cards__card-icon[data-icon-color] {
     color: var(--mo-comp-icon-color);
   }
   /* The text button under the last row of "Segmented list" and "FAQ list" (ListButton.tsx). */

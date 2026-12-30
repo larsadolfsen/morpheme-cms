@@ -585,7 +585,7 @@ main[tabindex='-1']:focus {
 }
 
 /* The Carousel block typed in place (InlineCarousel.tsx): its items stacked in rows, each in the frame the site draws it in (theme/styles/cards.css and
-   blocks/carousel.css; one drawing): as high as the row (--mo-comp-carousel-height) and as wide as its layout makes it (85% of the block below 35.5rem, a half
+   ui/carousel.css; one drawing): as high as the row (--mo-comp-carousel-height) and as wide as its layout makes it (85% of the block below 35.5rem, a half
    and a third as it widens, a large item in Multi-browse and Hero) or, in Multi-aspect ratio, as wide as its own aspect (--mo-comp-carousel-item-aspect, set
    by InlineCarousel.tsx from the item's aspect or its image), so the editor shows what the site shows. */
 .mo-editor-text .mo-editor-inline-carousel {

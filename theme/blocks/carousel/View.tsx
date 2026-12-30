@@ -5,7 +5,6 @@ import { useInText } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/Buttons';
 import { loadingOf, sizesOf } from '@theme/blocks/carousel/logic.mjs';
 import Video from '@theme/ui/Video';
-import Button from '@theme/ui/Button';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
 import Carousel, { CarouselFrame, CarouselItem } from '@theme/ui/Carousel';
 import { aspectOf } from '@theme/ui/carouselLayout';
@@ -87,15 +86,18 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
       subhead: item.subhead || undefined,
       supporting: item.text || undefined,
     };
-    if (item.href && !more) return <Card {...parts} href={item.href} />;
-    const actions = item.href ? (
-      <Button kind="text" href={item.href}>
-        {more}
-      </Button>
+    return item.href ? (
+      <Card {...parts} href={item.href}>
+        {more && (
+          <span className="mo-block-carousel__card-more">
+            {more}
+            <Svg name="arrow_forward" size={18} />
+          </span>
+        )}
+      </Card>
     ) : (
-      item.buttons.length > 0 && <Buttons buttons={item.buttons} />
+      <Card {...parts} actions={item.buttons.length > 0 && <Buttons buttons={item.buttons} />} divider={item.divider} />
     );
-    return <Card {...parts} actions={actions} divider={item.divider} />;
   };
 
   const plainOf = (item: Item, i: number) => {
