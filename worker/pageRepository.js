@@ -213,6 +213,7 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
       } catch (error) {
         console.error(`Copied pages could not get IDs of their own: ${error.message}`);
         at = null;
+        if (answer) throw error;
         return { repaired: [], unclear: [] };
       }
     },

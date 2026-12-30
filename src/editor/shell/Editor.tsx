@@ -88,7 +88,7 @@ import {
 } from '../../store';
 import { loadNotFound, forgetNotFound } from './notFound';
 import { rememberEdit } from '../data/dashboard/startStorage';
-import { ask, Ask } from '../../ask';
+import { ask, Ask, chooseOriginal } from '../../ask';
 import { bulkDeletion } from '../data/files/bulkDelete.mjs';
 import { isEntryPath } from '../../../lib/ownList.mjs';
 import { withSaved } from '../../../lib/buildInstall.mjs';
@@ -211,10 +211,31 @@ export function Editor() {
     let stopped = false;
     let checked = 0;
     let repairing: Promise<void> | undefined;
-    const repair = async () => {
-      if (!(await repairCopies())) return;
-      checked = 0;
-      await refresh();
+    const repair = async (original?: string) => {
+      const { repaired, unclear } = await repairCopies(original);
+      if (repaired.length) {
+        checked = 0;
+        await refresh();
+      }
+      return unclear;
+    };
+    const settleCopies = async () => {
+      const asked = new Set<string>();
+      let unclear = await repair().catch(() => []);
+      for (let pages; !stopped && (pages = unclear.find((each) => !asked.has(each.join())));) {
+        asked.add(pages.join());
+        const nameAt = (path: string) => {
+          const file = filesNow.current?.find((each) => each.path === path);
+          return file
+            ? `${nameOf(
+                collectionsFor([]).find(({ kind }) => kind === 'markdown'),
+                file,
+              )} (${path})`
+            : path;
+        };
+        const original = await chooseOriginal(pages.map((path) => ({ value: path, label: nameAt(path) })));
+        if (original) unclear = await repair(original);
+      }
     };
     async function refresh() {
       if (stopped || hasUnsaved() || Date.now() - checked < 30_000) return;
@@ -235,7 +256,7 @@ export function Editor() {
           commitOf.current = loaded.commit;
           setFiles(Object.values(loaded.folders).flat());
         }
-        if (user.canSave) repairing ??= repair().catch(() => {});
+        if (user.canSave) repairing ??= settleCopies().catch((e) => notify({ text: (e as Error).message, error: true }));
       } catch (e) {
         if (e instanceof AuthError) signOut();
         else if (!commitOf.current) setError((e as Error).message);

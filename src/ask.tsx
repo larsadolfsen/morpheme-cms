@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } 
 import { DateTimeField } from './editor/components/DateTimeField';
 import Button from '@theme/ui/Button';
 import { segmentedListClass } from '@theme/ui/List';
+import ChoiceGroup from '@theme/ui/ChoiceGroup';
 import TextField from '@theme/ui/TextField';
 import type { Warning } from './blocks';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
@@ -13,7 +14,7 @@ type Question = {
   notes?: { title: string; text?: string; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
-  input?: { label: string; value: string; type?: 'datetime' };
+  input?: { label: string; value: string; type?: 'datetime' | 'options'; options?: Choice[] };
   cancel?: boolean;
   confirmLast?: boolean;
   danger?: boolean;
@@ -32,6 +33,14 @@ export async function accepted(warnings: Warning[]) {
   for (const warning of warnings) if (!(await choose({ ...warning, choices: [{ value: 'ok', label: t.common.ok }] }))) return false;
   return true;
 }
+
+export const chooseOriginal = (pages: Choice[]) =>
+  choose({
+    title: t.app.original.title,
+    text: t.app.original.text,
+    input: { type: 'options', label: t.app.original.pages, value: '', options: pages },
+    choices: [{ value: 'original', label: t.app.original.confirm }],
+  }).then((a) => a?.text);
 
 export const closeChanged = () =>
   choose({
@@ -70,6 +79,7 @@ export function Ask() {
   };
 
   const choices = question?.choices ?? [];
+  const needsOption = question?.input?.type === 'options' && !text;
   const confirm = choices[0];
   const showCancel = question?.confirmLast ? false : choices.length > 1 ? question?.cancel !== false : true;
   return (
@@ -85,7 +95,7 @@ export function Ask() {
         method="dialog"
         onSubmit={(e) => {
           e.preventDefault();
-          if (confirm) answer(confirm.value);
+          if (confirm && !needsOption) answer(confirm.value);
         }}
       >
         <SiteDialog
@@ -104,6 +114,7 @@ export function Ask() {
                   key={c.value}
                   kind="text"
                   tone={question?.danger && c === confirm ? 'error' : undefined}
+                  disabled={needsOption}
                   data-ask-confirm={c === confirm ? '' : undefined}
                   onClick={() => answer(c.value)}
                 >
@@ -131,7 +142,16 @@ export function Ask() {
                 </div>
               )}
               {question?.input &&
-                (question.input.type === 'datetime' ? (
+                (question.input.type === 'options' ? (
+                  <ChoiceGroup
+                    label={question.input.label}
+                    labelHidden
+                    form="list"
+                    choices={question.input.options ?? []}
+                    value={text}
+                    onChange={setText}
+                  />
+                ) : question.input.type === 'datetime' ? (
                   <DateTimeField id="ask-input" label={question.input.label} value={text} onChange={setText} />
                 ) : (
                   <TextField
