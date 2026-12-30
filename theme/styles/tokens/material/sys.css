@@ -261,6 +261,12 @@
   --mo-comp-block-text: var(--mo-comp-card-headline-color);
   --mo-comp-block-muted: var(--mo-comp-card-supporting-color);
   --mo-comp-block-accent: var(--mo-comp-card-icon-color);
+  --mo-comp-button-text-label-text-color: var(--mo-comp-block-accent);
+  --mo-comp-button-text-hover: color-mix(
+    in srgb,
+    var(--mo-comp-block-accent) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
 }
 /* The focus ring on a section colour is the container's on-colour, like the text (M3 prints the ring as `secondary`, which on a container is the
    wrong pair). A rule of its own: the head above declares the ring on the same parts and, in the editor, is more specific than the rules above; a

@@ -18,10 +18,13 @@
 */
 @layer components {
   :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) {
+    display: block;
+    border: var(--mo-comp-outlined-card-outline-width, 1px) solid transparent;
+    padding: var(--mo-comp-card-padding, var(--mo-ref-space-200));
+  }
+  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):has(> :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)) {
     display: flex;
     flex-direction: column;
-    border: 1px solid transparent;
-    padding: var(--mo-comp-card-padding, var(--mo-ref-space-200));
   }
   .mo-elevated-card {
     border-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
@@ -30,7 +33,6 @@
     border-radius: var(--mo-comp-filled-card-container-shape, var(--mo-comp-block-radius));
   }
   .mo-outlined-card {
-    border-width: var(--mo-comp-outlined-card-outline-width, 1px);
     border-color: var(--mo-comp-outlined-card-outline-color, var(--mo-comp-block-line));
     border-radius: var(--mo-comp-outlined-card-container-shape, var(--mo-comp-block-radius));
   }
@@ -242,7 +244,7 @@
     margin-top: 0;
   }
   @media (width >= 52.5rem) {
-    .mo-card--horizontal {
+    .mo-card--horizontal.mo-has-media {
       display: grid;
       grid-template-columns: 7fr 5fr;
     }

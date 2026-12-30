@@ -87,14 +87,29 @@ async function checkSectionCardContrast() {
             return `<div class="mo-text-section mo-is-${section}-container mo-is-colored" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-filled-card mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><span class="mo-video mo-is-not-prose"><a class="mo-video__link" href="#"><span class="mo-icon-button mo-is-filled mo-is-medium mo-video__play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg></span><span class="mo-video__title">Title</span></a></span></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
           })
           .join('');
-        document.body.insertAdjacentHTML('afterbegin', html);
+        const strong = ['primary', 'secondary', 'tertiary', 'error', 'inverse-surface', 'primary-container', 'surface-container'];
+        const buttons = strong
+          .flatMap((section) => ['elevated', 'filled', 'outlined'].map((kind) => `${section}/${kind}`))
+          .map((id) => {
+            const [section, kind] = id.split('/');
+            return `<div class="mo-text-section mo-is-${section} mo-is-colored"><div class="mo-block-cards"><div class="mo-${kind}-card mo-block-cards__card" data-button-case="${id}"><div class="mo-${kind}-card__body"><div class="mo-${kind}-card__actions"><a class="mo-button mo-is-text" href="#">Read more</a></div></div></div></div></div>`;
+          })
+          .join('');
+        document.body.insertAdjacentHTML('afterbegin', html + buttons);
         const rgba = (css) => {
           const c = document.createElement('canvas').getContext('2d');
           c.fillStyle = css;
           c.fillRect(0, 0, 1, 1);
           return [...c.getImageData(0, 0, 1, 1).data];
         };
-        return [...document.querySelectorAll('[data-case]')].flatMap((box) => {
+        const links = [...document.querySelectorAll('[data-button-case]')].map((card) => ({
+          id: card.dataset.buttonCase,
+          what: 'text button',
+          need: 4.5,
+          fg: rgba(getComputedStyle(card.querySelector('.mo-button')).color),
+          surface: rgba(getComputedStyle(card).backgroundColor).slice(0, 3),
+        }));
+        const parts = [...document.querySelectorAll('[data-case]')].flatMap((box) => {
           const card = box.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)');
           const on = (el, under) => {
             const bg = rgba(getComputedStyle(el).backgroundColor);
@@ -115,12 +130,13 @@ async function checkSectionCardContrast() {
             surface,
           }));
         });
+        return [...links, ...parts];
       });
       for (const f of found) {
         const got = ratio(f.fg, f.surface);
         if (got < f.need)
           problems.push(
-            `Section card contrast (${f.id}, ${scheme}, ${width}): the ${f.what} of a filled card is ${got.toFixed(2)}:1 (needs ${f.need})`,
+            `Section card contrast (${f.id}, ${scheme}, ${width}): the ${f.what} of a card is ${got.toFixed(2)}:1 (needs ${f.need})`,
           );
       }
       await page.close();

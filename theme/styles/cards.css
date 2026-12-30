@@ -287,6 +287,9 @@
   .mo-block-cards__card {
     height: 100%;
   }
+  .mo-block-cards__card-icon {
+    color: var(--mo-comp-block-text);
+  }
   /* A video at the top fills it as an image does, with its play button. The media is its own rounded rectangle, flush with the card's top and sides:
      its top corners are the card's (clipped by it) and its bottom corners are the card's radius too, so the card's surface shows behind them (the
      media in M3's Cards page, Container example; no radius is printed for it, so the card's 12dp, --mo-comp-elevated-card-container-shape). */
@@ -359,7 +362,7 @@
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-comp-block-muted);
   }
-  .mo-block-cards.mo-is-colored :is(.mo-block-cards__card-text, .mo-block-cards__card-subhead) {
+  .mo-block-cards.mo-is-colored :is(.mo-block-cards__card-icon, .mo-block-cards__card-text, .mo-block-cards__card-subhead) {
     color: inherit;
   }
   /* .mo-block-checklist.: the Checklist's own `.mo-block-checklist` rule (blocks.css) comes after this file, so this needs the second class to keep winning. */
