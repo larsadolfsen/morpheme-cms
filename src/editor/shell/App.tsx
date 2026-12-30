@@ -2,7 +2,7 @@ import '../../editor.css';
 import type { Relation, Collection, FolderCollection } from '../../schema';
 import type { Option, ListRows, TestimonialRow } from '../blocks/fields/context';
 import { type SiteData, config, whatIsAt } from '@site/editor';
-import type { RepoFile, Change, Version, DeletedFile } from '../data/save/github';
+import type { RepoFile, Change, Version, Versions, DeletedFile } from '../data/save/github';
 import type { Status } from './FormFrame';
 import type { AppNeeds, ShownApp, ShownTheme, ShownIconPack, StoreFile, StoreApp, StoreTheme } from '../../store';
 import type { Missing } from './notFound';
@@ -24,7 +24,7 @@ export type Env = {
   notify: (status: Status) => void;
   commit: (message: string, changes: Change[], change: string, onSite?: boolean) => Promise<Record<string, string>>;
   savedAt: (paths: string[]) => Promise<Record<string, Date>>;
-  versions: (path: string, after?: string) => Promise<{ versions: Version[]; more: string | null }>;
+  versions: (path: string, after?: string) => Promise<Versions>;
   versionText: (version: Version, path: string) => Promise<string | null>;
   deleted: (folder: string, options?: { text?: boolean }) => Promise<DeletedFile[]>;
   taken: (address: string, redirects: RepoFile[]) => Taken | null;

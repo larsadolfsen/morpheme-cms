@@ -955,6 +955,24 @@ describe('/api/content', () => {
     );
   });
 
+  test('the history says when a page was published and unpublished, and by whom', async () => {
+    const { ask, gateway } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const page = (await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value;
+    assert.equal((await gateway.unpublish({ kind: 'account', id: 'anna' }, page['@id'])).ok, true);
+    const [draft] = (await (await ask('list', {})).json()).files;
+    await ask('save', { changes: [{ path: file.path, content: draft.text.replace(/^status: draft\n/m, ''), oid: draft.oid }] });
+    const { publications } = await (await ask('history', { path: file.path })).json();
+    assert.deepEqual(
+      publications.slice(0, 2).map(({ operation, by }) => [operation, by]),
+      [
+        ['publish', 'editor'],
+        ['unpublish', 'anna'],
+      ],
+    );
+    assert.ok(publications[0].at >= publications[1].at);
+  });
+
   test('the history lists the revisions', async () => {
     const { ask } = await site();
     const [file] = (await (await ask('list', {})).json()).files;

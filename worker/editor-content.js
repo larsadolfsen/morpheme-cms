@@ -468,7 +468,7 @@ async function repositoryDocuments(input, repository, options) {
 async function history({ path, revision }, held) {
   if (!isPageFilePath(path) && !isCookiePath(path)) return json({ error: 'request' }, 400);
   if (typeof revision === 'string') return json({ text: await held.revisionText(path, revision) });
-  return json({ revisions: await held.history(path) });
+  return json(await held.history(path));
 }
 
 const SCHEDULER = { kind: 'account', id: 'scheduled' };

@@ -342,6 +342,8 @@ function base64(bytes: Uint8Array): string {
 }
 
 export type Version = { commit: string; tree: string; at: Date; by: string };
+export type Publication = { id: string; operation: 'publish' | 'unpublish'; at: Date; by: string };
+export type Versions = { versions: Version[]; publications?: Publication[]; more: string | null };
 
 type HistoryNode = {
   oid: string;
@@ -359,10 +361,18 @@ const versionOf = (n: HistoryNode): Version => ({
   by: n.author.user?.name || n.author.name || n.author.user?.login || '',
 });
 
-export async function versionsOf(path: string, after?: string): Promise<{ versions: Version[]; more: string | null }> {
+export async function versionsOf(path: string, after?: string): Promise<Versions> {
   if (!after && (isPageFilePath(path) || inCookieList(path)) && hasDatabase()) {
-    const { revisions } = await content<{ revisions: { id: string; at: string; by: string }[] }>('history', { path });
-    if (revisions.length) return { versions: revisions.map((r) => ({ commit: r.id, tree: '', at: new Date(r.at), by: r.by })), more: null };
+    const { revisions, publications } = await content<{
+      revisions: { id: string; at: string; by: string }[];
+      publications?: (Omit<Publication, 'at'> & { at: string })[];
+    }>('history', { path });
+    if (revisions.length)
+      return {
+        versions: revisions.map((r) => ({ commit: r.id, tree: '', at: new Date(r.at), by: r.by })),
+        publications: publications?.map((p) => ({ ...p, at: new Date(p.at) })),
+        more: null,
+      };
   }
   const data = await graphql<{
     repository: {
