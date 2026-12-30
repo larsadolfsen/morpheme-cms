@@ -37,9 +37,9 @@ export async function handleGitHub(request, env, ctx) {
     if (route === 'commit') return await commit(body, files, repository);
     if (route === 'copies') {
       if (!may.push) return json({ error: 'forbidden' }, 403);
-      return json(
-        await repository.repairCopies(isPath(body.original) && isPageFilePath(body.original) ? { original: body.original } : undefined),
-      );
+      const { original, choices } = body;
+      const isAnswer = Array.isArray(choices) && choices.includes(original);
+      return json(await repository.repairCopies(isAnswer ? { original, choices } : undefined));
     }
     return json({ error: 'not found' }, 404);
   } catch (e) {

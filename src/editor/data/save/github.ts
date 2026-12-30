@@ -178,9 +178,10 @@ export async function head(): Promise<Head> {
   return token ? { ...git, commit: `${git.commit}+${token}` } : git;
 }
 
-/** Gives copied page files IDs of their own. @param original the path of the page a person named as the original
- * @returns repaired: the files that changed, unclear: the pages to choose the original between */
-export const repairCopies = (original?: string) => api<{ repaired: string[]; unclear: string[][] }>('copies', { original });
+/** Gives copied page files IDs of their own. @param answer the path of the page a person named as the original, and the pages it was chosen between
+ * @returns repaired: the files that changed, unclear: the pages to choose the original between, isDone: false when another call gets further */
+export const repairCopies = (answer: { original?: string; choices?: string[] } = {}) =>
+  api<{ repaired: string[]; unclear: string[][]; isDone: boolean }>('copies', answer);
 
 export async function loadFolders<K extends string>(
   folders: Record<K, string>,

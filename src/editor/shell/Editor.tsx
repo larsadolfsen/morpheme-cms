@@ -116,6 +116,8 @@ import { CommandPalette } from './CommandPalette';
 
 const FOLDERS = config.folders;
 
+/** How often the editor asks for the rest of a repair that one request to the Worker couldn't finish. */
+const MORE_REPAIRS = 5;
 const FOLDERS_KEY = JSON.stringify(FOLDERS);
 
 const json = (file: RepoFile) => JSON.parse(file.text) as Record<string, unknown>;
@@ -214,8 +216,13 @@ export function Editor() {
     let stopped = false;
     let checked = 0;
     let repairing: Promise<void> | undefined;
-    const repair = async (original?: string) => {
-      const { repaired, unclear } = await repairCopies(original);
+    const repair = async (answer?: { original: string; choices: string[] }) => {
+      let { repaired, unclear, isDone } = await repairCopies(answer);
+      for (let more = 0; !isDone && more < MORE_REPAIRS; more++) {
+        const next = await repairCopies();
+        ({ unclear, isDone } = next);
+        repaired = [...repaired, ...next.repaired];
+      }
       if (repaired.length) {
         checked = 0;
         await refresh();
@@ -224,7 +231,7 @@ export function Editor() {
     };
     const settleCopies = async () => {
       const asked = new Set<string>();
-      let unclear = await repair().catch(() => []);
+      let unclear = await repair();
       for (let pages; !stopped && (pages = unclear.find((each) => !asked.has(each.join())));) {
         asked.add(pages.join());
         const nameAt = (path: string) => {
@@ -237,7 +244,11 @@ export function Editor() {
             : path;
         };
         const original = await chooseOriginal(pages.map((path) => ({ value: path, label: nameAt(path) })));
-        if (original) unclear = await repair(original);
+        if (original)
+          unclear = await repair({ original, choices: pages }).catch((e) => {
+            notify({ text: (e as Error).message, error: true });
+            throw e;
+          });
       }
     };
     async function refresh() {
@@ -259,7 +270,11 @@ export function Editor() {
           commitOf.current = loaded.commit;
           setFiles(Object.values(loaded.folders).flat());
         }
-        if (user.canSave) repairing ??= settleCopies().catch((e) => notify({ text: (e as Error).message, error: true }));
+        if (user.canSave) {
+          repairing ??= settleCopies().catch(() => {
+            repairing = undefined;
+          });
+        }
       } catch (e) {
         if (e instanceof AuthError) signOut();
         else if (!commitOf.current) setError((e as Error).message);

@@ -236,16 +236,17 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
       try {
         const { tree } = await headOf();
         const folders = (await files.foldersAt(PAGE_FOLDERS.map((path) => ({ root: tree, path })))).join();
-        if (!answer && folders === checked.folders) return { repaired: [], unclear: checked.unclear };
+        if (!answer && folders === checked.folders) return { repaired: [], unclear: checked.unclear, isDone: true };
         most = undefined;
-        const { repaired, shared, unclear, isDone } = await repairCopies(this, { ...answer, known: checked });
-        if (!repaired.length && (isDone || !env.FILES)) checked = { folders, shared, unclear };
-        return { repaired, unclear };
+        const { repaired, shared, unclear, ...done } = await repairCopies(this, { ...answer, known: checked });
+        const isDone = done.isDone || (!repaired.length && !env.FILES);
+        if (!repaired.length && isDone) checked = { folders, shared, unclear };
+        return { repaired, unclear, isDone };
       } catch (error) {
         console.error(`Copied pages could not get IDs of their own: ${error.message}`);
         at = null;
         if (answer) throw error;
-        return { repaired: [], unclear: [] };
+        return { repaired: [], unclear: [], isDone: true };
       } finally {
         files.stopAt(Infinity);
       }

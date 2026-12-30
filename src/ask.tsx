@@ -57,13 +57,18 @@ export function Ask() {
   const [question, setQuestion] = useState<Question | null>(null);
   const [text, setText] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const questions = useRef<Question[]>([]);
   const titleId = useId();
   const textId = useId();
 
+  const show = (q: Question) => {
+    setQuestion(q);
+    setText(q.input?.value ?? '');
+  };
   useEffect(() => {
     open = (q) => {
-      setQuestion(q);
-      setText(q.input?.value ?? '');
+      questions.current.push(q);
+      if (questions.current.length === 1) show(q);
     };
   }, []);
   useEffect(() => {
@@ -74,8 +79,11 @@ export function Ask() {
   }, [question]);
 
   const answer = (choice: string | null) => {
-    question?.resolve(choice === null ? null : { choice, text });
+    if (!question || questions.current[0] !== question) return;
+    question.resolve(choice === null ? null : { choice, text });
     dialog.current?.close();
+    questions.current.shift();
+    if (questions.current.length) show(questions.current[0]);
   };
 
   const choices = question?.choices ?? [];
