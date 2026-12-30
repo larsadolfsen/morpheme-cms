@@ -367,6 +367,11 @@ export const customTokens = [
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
   },
   {
+    token: '--mo-comp-card-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
+  },
+  {
     token: '--mo-comp-card-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
   },
@@ -526,6 +531,16 @@ export const customTokens = [
     token: '--mo-comp-icon-button-outlined-surface',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
+  },
+  {
+    token: '--mo-comp-list-expand-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
   },
   {
     token: '--mo-comp-list-item-disabled-opacity',
@@ -1153,6 +1168,11 @@ export const customCompTokens = [
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
   },
   {
+    token: '--mo-comp-card-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
+  },
+  {
     token: '--mo-comp-card-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
   },
@@ -1298,6 +1318,16 @@ export const customCompTokens = [
     token: '--mo-comp-icon-button-outlined-surface',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
+  },
+  {
+    token: '--mo-comp-list-expand-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
   },
   {
     token: '--mo-comp-list-item-disabled-opacity',

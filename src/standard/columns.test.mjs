@@ -3,23 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const blocks = ['list', 'expand', 'posts'];
-
-test('List, Expandable list and Blog posts have the setting Columns, and their views carry it', () => {
-  for (const name of blocks) {
-    assert.match(read(`./${name}/index.tsx`), /columnsField\(/, `${name} has no Columns field`);
-    const views = [`./${name}/view.ts`, `./${name}/load.ts`].map((f) => {
-      try {
-        return read(f);
-      } catch {
-        return '';
-      }
-    });
-    assert.ok(
-      views.some((v) => /columnsOf\(/.test(v)),
-      `${name}'s view does not carry Columns`,
-    );
-  }
+test('Blog posts have the setting Columns, and their view carries it', () => {
+  assert.match(read('./posts/index.tsx'), /columnsField\(/);
+  for (const f of ['view.ts', 'load.ts']) assert.match(read(`./posts/${f}`), /columnsOf\(/, `posts/${f}`);
 });
 
 test('the setting is on when a block has none, and its texts are in both languages', () => {
@@ -33,33 +19,40 @@ test('the setting is on when a block has none, and its texts are in both languag
   }
 });
 
-test('the theme draws the setting as data-columns="one" on the list, and the CSS keys on it', () => {
+test('the theme draws the setting as data-columns="one" on the posts, and the CSS keys on it', () => {
   const theme = '../../theme';
-  for (const f of ['blocks/list/View.tsx', 'blocks/expand/View.tsx', 'blocks/posts/View.tsx'])
-    assert.match(read(`${theme}/${f}`), /data-columns=\{/, `${f} does not draw data-columns`);
+  assert.match(read(`${theme}/blocks/posts/View.tsx`), /data-columns=\{/);
   const css = read(`${theme}/styles/blocks/text-section.css`);
   assert.match(css, /\[data-columns='one'\]/);
   assert.match(css, /:not\(\[data-columns='one'\]\)/);
 });
 
-test('Cards has the setting Items per row (columnSpan), the view carries it, and the grid is the columns the pane covers', () => {
-  assert.match(read('./cards/index.tsx'), /columnSpanField\(\)/);
-  for (const f of ['view.ts', 'load.ts']) assert.match(read(`./cards/${f}`), /\.\.\.columnSpanOf\(props\)/, `cards/${f}`);
-  const span = read('./columnSpan.ts');
-  assert.match(span, /options: \[\s*\{ label: '1', value: '4' \},\s*\{ label: '2', value: '2' \}/);
+test('a component states its default width once, as a token, and its block places a plain li by it', () => {
   const theme = '../../theme';
-  const cards = read(`${theme}/blocks/cards/View.tsx`);
+  for (const [block, file, token, width, css, name] of [
+    ['cards', 'card', '--mo-comp-card-column-span', 4, 'cards', 'mo-block-cards'],
+    ['list', 'list', '--mo-comp-list-item-column-span', 12, 'lists', 'mo-block-list'],
+    ['expand', 'list', '--mo-comp-list-expand-item-column-span', 12, 'lists', 'mo-block-accordion'],
+  ]) {
+    assert.match(read(`${theme}/styles/tokens/base/comp/${file}.css`), new RegExp(`^:root \\{[^}]*${token}: ${width};`, 'm'), token);
+    assert.ok(
+      read(`${theme}/styles/${css}.css`).includes(
+        `.${name} > li {\n    grid-column: span min(var(${token}), var(--mo-comp-grid-columns, 4));`,
+      ),
+      `${name}: an app's own markup (card/code.md, list/code.md) has the default width too`,
+    );
+    assert.ok(read(`./${block}/index.tsx`).includes(`columnSpanField('${token}'`), `${block}: the setting shows the token's value`);
+  }
+});
+
+test('the setting Items per row (columnSpan) is on Cards, List and Expandable list, and the grid is the columns the pane covers', () => {
+  for (const f of ['cards/view.ts', 'cards/load.ts', 'list/view.ts', 'expand/view.ts'])
+    assert.match(read(`./${f}`), /\.\.\.columnSpanOf\(props\)/, f);
+  const theme = '../../theme';
   assert.match(
-    read(`${theme}/blocks/CardMedia.tsx`),
+    read(`${theme}/blocks/columnSpan.ts`),
     /span min\(\$\{span\}, var\(--mo-comp-grid-columns, 4\)\)/,
     'never wider than the grid',
-  );
-  assert.match(cards, /columnSpanStyle\(columnSpan\)/);
-  const css = read(`${theme}/styles/cards.css`);
-  assert.match(
-    css,
-    /\.mo-block-cards > li \{\s*grid-column: span min\(4, var\(--mo-comp-grid-columns, 4\)\);/,
-    'a card is 4 columns by default',
   );
   for (const file of ['cards.css', 'base.css'])
     assert.doesNotMatch(
@@ -80,5 +73,10 @@ test('Cards has the setting Items per row (columnSpan), the view carries it, and
       `${width}: the text beside a column`,
     );
   }
-  assert.match(grid, /\.mo-page__side \{\s*--mo-comp-grid-columns: 4;/);
+  assert.match(grid, /\.mo-page__side,\s*\.mo-footer__about,\s*\.mo-footer__column \{\s*--mo-comp-grid-columns: 4;/);
+  assert.match(
+    read(`${theme}/styles/lists.css`),
+    /\.mo-text-section:not\(\.mo-is-full, \.mo-section__panel\) :is\(\.mo-block-list, \.mo-block-accordion\) \{\s*--mo-comp-grid-columns: 4;/,
+    'a list in a section with a colour or an image counts the columns the section covers (grids.md:27)',
+  );
 });

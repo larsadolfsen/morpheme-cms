@@ -331,7 +331,7 @@ export function ListItem({
     const { className: detailsClass, ...detailsRest } = expandProps ?? {};
     const open = !!expandOpen;
     return (
-      <li role={presentation ? 'presentation' : undefined}>
+      <li role={presentation ? 'presentation' : undefined} {...li}>
         <div
           {...(open ? { open: true } : {})}
           className={['mo-list__item-expand', detailsClass].filter(Boolean).join(' ')}
@@ -364,7 +364,7 @@ export function ListItem({
   if (expand) {
     const { className: detailsClass, ...detailsRest } = expandProps ?? {};
     return (
-      <li role={presentation ? 'presentation' : undefined}>
+      <li role={presentation ? 'presentation' : undefined} {...li}>
         <details
           name={expandName}
           open={expandOpen}

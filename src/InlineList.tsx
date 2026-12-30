@@ -1,12 +1,13 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { buttonClass } from '@theme/ui/Button';
+import { columnSpanStyle } from '@theme/blocks/columnSpan';
 import { iconColorOf } from './iconColor';
 import { shownAt } from './images';
 import { leadingProps } from './standard/list/leading';
 import { leadingOf, type ListRowProps } from './standard/list/view';
 import { t } from './i18n';
 import { SiteButton, SiteList, SiteListItem } from './themeUi';
-import { columnsAttr } from './standard/columns';
+import { columnSpanOf } from './standard/columnSpan';
 import { listRowFields } from './standard/rows/listParts';
 import type { Field } from './schema';
 import InlineItems, { foldOf, InlineField, InlineIcon, InlineSlot, type Change, type Focus, type Item } from './InlineItems';
@@ -62,6 +63,7 @@ export default function InlineList({
 }) {
   const look = kind ?? (props?.design === 'segmented' ? 'segmented' : 'standard');
   const segmented = look === 'segmented';
+  const li = { style: columnSpanStyle(columnSpanOf(props ?? {}).columnSpan) };
   const [withIcon, withText, withHref] = [show.icon !== false, show.text !== false, show.href !== false && !fold];
   const buttonHref = listRowFields({ buttons: true })
     .find((f) => f.name === 'buttons')
@@ -141,15 +143,12 @@ export default function InlineList({
         fold ? (
           <SiteList
             expand
-            className={
-              segmented ? 'mo-block-accordion mo-is-segmented mo-editor-inline-segmented' : 'mo-block-accordion mo-editor-inline-segmented'
-            }
-            data-columns={columnsAttr(props)}
+            className={['mo-block-accordion mo-editor-inline-segmented', segmented && 'mo-is-segmented'].filter(Boolean).join(' ')}
           >
             {rows}
           </SiteList>
         ) : (
-          <SiteList kind={look} className="mo-block-list mo-editor-inline-list" data-columns={columnsAttr(props)}>
+          <SiteList kind={look} className="mo-block-list mo-editor-inline-list">
             {rows}
           </SiteList>
         )
@@ -201,6 +200,7 @@ export default function InlineList({
           return (
             <SiteListItem
               key={i}
+              li={li}
               expand
               expandOpen={open.open}
               expandToggle={open.toggle}
@@ -231,6 +231,7 @@ export default function InlineList({
         return (
           <SiteListItem
             key={i}
+            li={li}
             data-row={i}
             role="group"
             aria-current={here ? 'true' : undefined}
@@ -285,10 +286,10 @@ export function RowsFromList({
   undo,
   parts,
   onPart,
-  oneColumn,
+  columnSpan,
 }: {
   rows: Row[];
-  oneColumn?: boolean;
+  columnSpan?: number | string;
   line: string;
   empty: boolean;
   editList?: () => void;
@@ -335,10 +336,11 @@ export function RowsFromList({
           ))}
         </div>
       )}
-      <SiteList className="mo-block-list mo-editor-inline-list" data-columns={oneColumn ? 'one' : undefined} onClick={tapped}>
+      <SiteList className="mo-block-list mo-editor-inline-list" onClick={tapped}>
         {rows.map((r, i) => (
           <SiteListItem
             key={i}
+            li={{ style: columnSpanStyle(columnSpan) }}
             headline={r.title}
             supporting={r.text || undefined}
             leadingIcon={r.icon || undefined}

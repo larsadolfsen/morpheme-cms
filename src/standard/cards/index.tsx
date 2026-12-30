@@ -57,7 +57,7 @@ export default defineBlock({
       ],
     },
     containerColorField,
-    columnSpanField(),
+    columnSpanField('--mo-comp-card-column-span'),
     {
       name: 'media',
       label: t.blocks.cards.media,
