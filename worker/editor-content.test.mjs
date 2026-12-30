@@ -479,16 +479,13 @@ describe('/api/content', () => {
     assert.equal((await act('delete', { id: first.id })).status, 400);
     assert.equal((await act('create', {})).status, 422);
 
-    const menu = (await gateway.get(writer, { id: 'm1' })).value;
-    await gateway.save(writer, [
-      { document: { ...menu, name: 'Navigation', dateModified: undefined }, openedAt: menu.dateModified },
-      {
-        document: { '@type': 'SiteNavigationElement', '@id': 'a1', name: 'Footer links', creativeWorkStatus: 'Published' },
-        openedAt: null,
-      },
-    ]);
-    await gateway.publish(writer, 'm1');
-    await gateway.publish(writer, 'a1');
+    const menuNamed = async (id, name) => {
+      const { dateModified, ...menu } = (await gateway.get(writer, { id })).value ?? { '@type': 'SiteNavigationElement', '@id': id };
+      await gateway.save(writer, [{ document: { ...menu, name, creativeWorkStatus: 'Published' }, openedAt: dateModified ?? null }]);
+      await gateway.publish(writer, id);
+    };
+    await menuNamed('m1', 'Navigation');
+    await menuNamed('a1', 'Footer links');
     const made = await act('create', { name: 'Search header', readyMade: 'search', searchName: 'Search' });
     const search = await headerRows(gateway, made.headers.find((header) => header.name === 'Search header').id);
     assert.deepEqual(
@@ -502,6 +499,18 @@ describe('/api/content', () => {
       ],
     );
     assert.equal(mainMenuId(search.header, search.rows), 'm1', 'a renamed main menu is still the one a new header shows');
+
+    await gateway.save(writer, [
+      { document: { '@type': 'WPHeader', '@id': 'bare', name: 'Bare', text: '', creativeWorkStatus: 'Published' }, openedAt: null },
+    ]);
+    await gateway.publish(writer, 'bare');
+    await act('makeDefault', { id: 'bare' });
+    await menuNamed('m1', 'Main menu');
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await menuNamed('a1', 'More links');
+    const beside = await act('create', { name: 'Beside a bare one', readyMade: 'search', searchName: 'Search' });
+    const besideBare = await headerRows(gateway, beside.headers.find((header) => header.name === 'Beside a bare one').id);
+    assert.equal(mainMenuId(besideBare.header, besideBare.rows), 'm1', 'a default header without a menu leaves it to the name');
     assert.equal(search.header.source, undefined);
     assert.equal((await act('create', { name: 'x', readyMade: 'none' })).status, 422);
     assert.equal((await ask('documents', { type: 'WebPage', action: 'list' })).status, 400);
