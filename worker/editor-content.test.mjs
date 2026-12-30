@@ -14,6 +14,7 @@ import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
+import { mainMenuId } from '../site/header.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
@@ -478,6 +479,16 @@ describe('/api/content', () => {
     assert.equal((await act('delete', { id: first.id })).status, 400);
     assert.equal((await act('create', {})).status, 422);
 
+    const menu = (await gateway.get(writer, { id: 'm1' })).value;
+    await gateway.save(writer, [
+      { document: { ...menu, name: 'Navigation', dateModified: undefined }, openedAt: menu.dateModified },
+      {
+        document: { '@type': 'SiteNavigationElement', '@id': 'a1', name: 'Footer links', creativeWorkStatus: 'Published' },
+        openedAt: null,
+      },
+    ]);
+    await gateway.publish(writer, 'm1');
+    await gateway.publish(writer, 'a1');
     const made = await act('create', { name: 'Search header', readyMade: 'search', searchName: 'Search' });
     const search = await headerRows(gateway, made.headers.find((header) => header.name === 'Search header').id);
     assert.deepEqual(
@@ -490,6 +501,7 @@ describe('/api/content', () => {
         [undefined, 'PrimaryTabs'],
       ],
     );
+    assert.equal(mainMenuId(search.header, search.rows), 'm1', 'a renamed main menu is still the one a new header shows');
     assert.equal(search.header.source, undefined);
     assert.equal((await act('create', { name: 'x', readyMade: 'none' })).status, 422);
     assert.equal((await ask('documents', { type: 'WebPage', action: 'list' })).status, 400);
