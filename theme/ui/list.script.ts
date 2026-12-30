@@ -4,7 +4,7 @@ import { cutList, showMore } from '@theme/ui/listMoreControl';
 export default function list() {
   document.querySelectorAll<HTMLElement>('[data-list-more]').forEach(cutList);
   document.addEventListener('click', (e) => {
-    const root = (e.target as Element | null)?.closest('.mo-block-more__button [aria-controls]')?.closest<HTMLElement>('[data-list-more]');
+    const root = (e.target as Element | null)?.closest('.mo-list__more-button [aria-controls]')?.closest<HTMLElement>('[data-list-more]');
     if (root) showMore(root);
   });
 
