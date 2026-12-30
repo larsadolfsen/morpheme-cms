@@ -1,17 +1,14 @@
 import { parserCtx } from '@milkdown/kit/core';
-import { Fragment, type Node, Slice } from '@milkdown/kit/prose/model';
+import { DOMParser, DOMSerializer, Fragment, type Node, Slice } from '@milkdown/kit/prose/model';
 import { Plugin } from '@milkdown/kit/prose/state';
 import type { EditorView } from '@milkdown/kit/prose/view';
 import { $prose } from '@milkdown/kit/utils';
-import { ITEM_LIST_BLOCKS } from '../lib/itemList.mjs';
-import { entryIdsOf, withEntryIds } from '../lib/storage/pageFileBlocks.mjs';
+import { entryIdsOf, hasStoredForm, withEntryIds } from '../lib/storage/pageFileBlocks.mjs';
 import { isMac } from './editor/shell/shortcuts.ts';
-
-const holdsId = (type: string) => type.includes('/') || ITEM_LIST_BLOCKS.includes(type) || type === 'search' || type === 'sitetitle';
 
 /** A block's node as a copy: with an ID of its own, and entries that get theirs when the page is saved. Any other node as it is. */
 export function copyOfBlock(node: Node): Node {
-  if (node.type.name !== 'siteBlock' || !holdsId(node.attrs.type)) return node;
+  if (node.type.name !== 'siteBlock' || !hasStoredForm(node.attrs.type)) return node;
   const props = { ...withEntryIds(node.attrs.props, () => undefined), '@id': crypto.randomUUID() };
   return node.type.create({ ...node.attrs, props }, null, node.marks);
 }
@@ -48,9 +45,11 @@ export const pastedCopies = $prose((ctx) => {
       handlePaste: (view, event) => {
         const text = event.clipboardData?.getData('text/plain') ?? '';
         const isCode = view.state.selection.$from.parent.type.spec.code;
-        if (isCode || !text.includes('<div data-block=') || event.clipboardData?.getData('text/html')) return false;
-        const { content } = ctx.get(parserCtx)(text);
-        view.dispatch(view.state.tr.replaceSelection(withCopies(Slice.maxOpen(content), view)));
+        const isOther = ['text/html', 'vscode-editor-data'].some((type) => event.clipboardData?.getData(type));
+        if (isCode || isOther || !text.includes('<div data-block=')) return false;
+        const { schema } = view.state;
+        const dom = DOMSerializer.fromSchema(schema).serializeFragment(ctx.get(parserCtx)(text).content);
+        view.dispatch(view.state.tr.replaceSelection(withCopies(DOMParser.fromSchema(schema).parseSlice(dom), view)));
         return true;
       },
     },
