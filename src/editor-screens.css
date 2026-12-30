@@ -448,16 +448,6 @@
     padding-inline: var(--mo-ref-space-50);
     color: var(--mo-sys-color-on-surface-variant);
   }
-  .mo-editor-library-apps {
-    :where(& > :not(:last-child)) {
-      margin-block-start: 0;
-      margin-block-end: var(--mo-ref-space-300);
-    }
-    padding-inline: var(--mo-ref-space-200);
-  }
-  .mo-editor-library-apps > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-250);
-  }
   /* What a row ends with (icon buttons, a drop-down, a switch) stands 16 px from the row's end edge, as the list item's own trailing space (Material 3, Lists: Specs). */
   .mo-editor-library-row-actions {
     display: flex;
