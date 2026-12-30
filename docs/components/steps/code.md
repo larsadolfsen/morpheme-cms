@@ -8,6 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
+| Import | `@theme/ui/Steps`: `Steps`, `Step` |
 | Class | `mo-steps` |
 | Variant classes | None |
 | Tokens | None of its own: `--mo-comp-list-list-item-*` and `--mo-comp-divider-*` |
