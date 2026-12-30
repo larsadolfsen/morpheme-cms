@@ -28,7 +28,7 @@ import { WRITER as EDITOR, isPageFilePath, isUpload, must, PageFileError, pageFi
 import { withFallback } from '../lib/storage/providers.mjs';
 import { openStorage, PAGE_TASKS, usedIdsIn } from '../lib/storage/storage.mjs';
 import { saveAndPublish, WRITER } from '../lib/storage/transfer.mjs';
-import { published } from '../lib/versions.mjs';
+import { draftPath, published } from '../lib/versions.mjs';
 import { githubFailure } from './editor-github.js';
 import { GitHubError } from './files.js';
 import { cookieFiles } from './cookie-files.js';
@@ -386,14 +386,21 @@ async function save({ changes, message }, pages, router, globals, { cookies, med
   const moved = [];
   for (const { from } of single) if (from && pages && (await pages.has(from))) moved.push(from);
   const isGlobal = (c) => Object.hasOwn(GLOBALS, c.path);
+  const replaced = [];
+  for (const { path, content, from = path } of single) {
+    const waiting = content !== null && single.find((c) => c.content === null && c.path === draftPath(from));
+    if (waiting && pages && (await pages.has(waiting.path))) replaced.push(waiting);
+  }
+  const gone = [...moved, ...replaced.map((c) => c.path)];
   const ordered = [
     ...single.filter(isGlobal),
-    ...single.filter((c) => !isGlobal(c) && c.content === null && !moved.includes(c.path)),
+    ...single.filter((c) => !isGlobal(c) && c.content === null && !gone.includes(c.path)),
     ...single.filter((c) => !isGlobal(c) && c.content !== null),
   ];
   const pageChange = ({ path, content, oid, restore, from }) => {
     const opened = moved.includes(from) ? single.find((c) => c.path === from) : undefined;
-    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path };
+    const waiting = replaced.find((c) => c.path === draftPath(from ?? path))?.oid;
+    return { path, text: content, oid: opened ? opened.oid : oid, restore, from: opened?.path, waiting };
   };
   try {
     if (pages && changes.length > 1) await pages.check(ordered.filter((c) => !isGlobal(c)).map(pageChange));
