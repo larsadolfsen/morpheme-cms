@@ -39,7 +39,7 @@ import { listKindOf, styleOf } from './editor/data/settings/styleKind.mjs';
 import { listRows, styleRows } from './editor/data/settings/styleMenu.mjs';
 import { planBar } from './textBar.mjs';
 import { sizeListText, sizeOfList } from './editor/data/lists/listSize.mjs';
-import { copyOfBlock, pastedCopies } from './blockCopy.mjs';
+import { copyOfBlock, pastedCopies } from './blockCopy';
 import { HTML, insertBlock, makeEditor, markdownOf, partsOf, siteBlockSchema, spacing } from './markdown.mjs';
 import { firstHeading, topHeadings } from './editor/page-editor/firstHeading.mjs';
 import { h1Of, h1TextOf, h1Written } from './editor/page-editor/titleH1.mjs';
@@ -2666,8 +2666,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       .use(checkMarks(checkIcon))
       .use(history)
       .use(liveTracking)
-      .use(clipboard)
-      .use(pastedCopies);
+      .use(pastedCopies)
+      .use(clipboard);
     if (h1) made = made.use(firstHeading);
     (spaced ? made.use(spacing) : made).create().then((created) => {
       if (cancelled) return created.destroy();
