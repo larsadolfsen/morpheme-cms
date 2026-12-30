@@ -29,7 +29,7 @@ import { autoTagChanges, newlyUsed } from './editor/page-editor/autoTags.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { inUse, problemAt, problemsAt } from './editor/data/save/check';
-import { isOver, localTime, momentOf, timeOfMoment } from '../lib/notice.mjs';
+import { localTime, timeOfMoment } from '../lib/notice.mjs';
 import { splitPicture } from '../lib/crop.mjs';
 import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './editor/data/blocks/registry';
 import { useAnnounce } from './editor/hooks/useAnnounce';
@@ -51,7 +51,7 @@ import { SheetList } from './editor/components/SheetList';
 import { useInView } from './editor/hooks/useInView';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
-import FormFrame, { savedStatus, useSavedAt } from './editor/shell/FormFrame';
+import FormFrame, { savedStatus, useSavedAt, type Status } from './editor/shell/FormFrame';
 import { askToNotify } from './editor/data/notifications/notificationData';
 import {
   clean,
@@ -76,6 +76,8 @@ import { useFocusWhile } from './editor/hooks/focus';
 import VersionSwitch, { versionTabs, WaitingNotice } from './VersionSwitch';
 import { activeApps, versionSwitchOf } from './apps';
 import { usePagePreview } from './pagePreview';
+import { redirectGroups, ScheduleDialog } from './ScheduleDialog';
+import type { ChangedTimes, Draft as DraftTimes } from './scheduleTimes.mjs';
 import { ScreenHidden } from './editor/shell/screenHidden';
 import { migrateStatus } from '../lib/status.mjs';
 import { timeZone, when } from './when';
@@ -169,6 +171,9 @@ const inForm = (fields: Field[], values: Record<string, unknown>, offered: strin
     ]),
   );
 
+const withoutPublishTime = (times: RepoFile['times']) => times && { ...times, publishTime: undefined };
+
+type Intent = 'save' | 'draft' | 'publish' | 'schedule';
 type Props = { collection: MarkdownCollection; file: RepoFile; env: Env; preview?: boolean };
 
 export default function EntryForm(props: Props) {
@@ -213,6 +218,8 @@ function Form({
   const [bodyChanged, setBodyChanged] = useState(() => !!shown && shown.body !== parts.body);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [timesOpen, setTimesOpen] = useState(false);
+  const [typedTimes, setTypedTimes] = useState<DraftTimes>();
   const text = useRef<MarkdownHandle>(null);
   const url = String(initial.path);
   const off = useMemo(() => notOffered(env.files), [env.files]);
@@ -232,7 +239,15 @@ function Form({
 
   const [copyReady, setCopyReady] = useState(false);
   const isNew = !live.path;
-  const waitingVersions = waiting ? versionsOf({ path: live.path, text: live.text, drafts: { waiting: waiting.text } }) : [];
+  const redirectPages = useMemo(() => (timesOpen ? redirectGroups(env.files, live.path) : []), [timesOpen, env.files, live.path]);
+  const inDatabase = isNew ? env.pages.inDatabase() : !!live.times;
+  const storedTime = live.times?.publishTime ?? (waiting ? timeOf(waiting.text) : undefined);
+  const scheduledAt = timeOfMoment(storedTime) === null ? undefined : storedTime;
+  const waitingVersions = waiting
+    ? versionsOf({ path: live.path, text: live.text, drafts: { waiting: waiting.text } }).map((v) =>
+        v.id === 'live' ? v : { ...v, publishAt: scheduledAt },
+      )
+    : [];
   const formTitle = isNew ? collection.create! : String(initial.title || collection.singular);
   const [blockAsk, blockDialog] = useBlockDialog(
     useMemo(() => (front ? sectionBlocks(siteBlocks, frontLeads) : undefined), [front]),
@@ -568,17 +583,18 @@ function Form({
     }
   }
 
-  function saveTitled(
-    chosen: string,
-    values: Record<string, unknown>,
-    intent: 'save' | 'publish' | 'schedule',
-    at: string,
-  ): Promise<unknown> {
+  function saveTitled(chosen: string, values: Record<string, unknown>, intent: Intent, at: string): Promise<RepoFile | void> {
     onTitle(chosen);
     return save(undefined, { ...values, title: chosen }, intent, at);
   }
 
-  async function save(other?: string, values = named(), intent: 'save' | 'publish' | 'schedule' = 'save', at = ''): Promise<unknown> {
+  async function save(
+    other?: string,
+    values = named(),
+    intent: Intent = 'save',
+    at = '',
+    changedTimes?: ChangedTimes,
+  ): Promise<RepoFile | void> {
     if (wrongField.stop(problemsAt(collection.fields, values))) return;
     if (
       standard &&
@@ -730,13 +746,16 @@ function Form({
       }
     }
     const scheduling = intent === 'schedule';
-    const viaDraft = scheduling || (!isNew && !moved && !version && !editsLive && intent === 'save' && (livePublished || !!waiting));
+    const viaDraft =
+      scheduling ||
+      (!isNew && !moved && (intent === 'draft' || (intent === 'save' && !version && !editsLive)) && (livePublished || !!waiting));
     const foldWaiting = !!waiting && !viaDraft && intent === 'publish';
     const legacy = scheduling && !isNew ? migrateScheduled({ path: live.path, text: live.text })[0] : undefined;
     const legacyText = legacy ? (legacy.text ?? '') : undefined;
     if (intent === 'publish') next = clean(next);
-    if (intent === 'save' && next === base.text && !moved && !redirectChanges.length) {
+    if (intent !== 'publish' && intent !== 'schedule' && next === base.text && !moved && !redirectChanges.length) {
       setBodyChanged(false);
+      if (intent === 'draft') return live;
       return notify({ text: t.forms.nothingToSave });
     }
     const used = images.usedIn(next);
@@ -760,15 +779,17 @@ function Form({
       viaDraft && scheduling
         ? (schedule({ path: isNew ? path : live.path, text: next, drafts: { waiting: draftText } }, at)[0].text ?? '')
         : draftText;
+    const known =
+      !isNew && live.times && (viaDraft || !isPublished(next)) ? { publishTime: live.times.publishTime ?? null, times: changedTimes } : {};
     const changes: Change[] = viaDraft
       ? [
-          { path: waitingPath, content: waitingText, oid: waiting?.oid || null },
+          { path: waitingPath, content: waitingText, oid: waiting?.oid || null, ...known },
           ...(isNew ? [{ path, content: next, oid: null }] : []),
           ...(legacyText !== undefined ? [{ path: live.path, content: legacyText, oid: live.oid || null }] : []),
           ...used.map((u) => ({ path: u.path, content: u.bytes, oid: null })),
         ]
       : [
-          { path, content: next, oid: path === base.path ? live.oid || null : null, from: removed[0] },
+          { path, content: next, oid: path === base.path ? live.oid || null : null, from: removed[0], ...known },
           ...removed.map((p) => ({ path: p, content: null, oid: live.oid })),
           ...(foldWaiting && waiting ? [{ path: waiting.path, content: null, oid: waiting.oid }] : []),
           ...others.map((f) => ({ path: f.path, content: f.text, oid: f.oid })),
@@ -811,7 +832,9 @@ function Form({
           ? { path, oid: oids[path], text: next }
           : legacyText !== undefined
             ? { ...live, oid: oids[live.path], text: legacyText }
-            : live;
+            : changedTimes
+              ? { ...live, times: await timesOf(live.path) }
+              : live;
         images.markSaved(used);
         setLive(kept);
         setWaiting(draft);
@@ -820,11 +843,20 @@ function Form({
         setBodyChanged(false);
         setSavedAt(new Date());
         env.onSaved(kept, { files: [draft], removed: [] });
-        notify({ text: scheduling ? t.forms.versions.savedScheduled(when(new Date(at))) : t.forms.versions.savedWaiting });
-        return true;
+        notify({
+          text: scheduling
+            ? t.forms.versions.savedScheduled(when(new Date(at)))
+            : changedTimes
+              ? t.forms.versions.savedTimes(entry)
+              : t.forms.versions.savedWaiting,
+        });
+        return kept;
       }
       const file = path in oids ? path : livePathOf({ '@type': post ? 'BlogPosting' : 'WebPage', url: address });
-      const saved = { path: file, oid: oids[file], text: next };
+      const nowLive = isPublished(next);
+      const kept = nowLive ? withoutPublishTime(live.times) : live.times;
+      const times = isNew || changedTimes || nowLive !== livePublished ? await timesOf(file) : kept;
+      const saved = { path: file, oid: oids[file], text: next, times };
       setLive(saved);
       if (intent === 'publish' || (moved && !renaming)) setFollowsH1(false);
       if (foldWaiting) setWaiting(null);
@@ -845,7 +877,7 @@ function Form({
         ],
         removed: [...(base.path && file !== base.path ? [base.path] : []), ...(foldWaiting && waiting ? [waiting.path] : [])],
       });
-      notify({ text: savedText(change), kind: 'saved' });
+      notify({ text: changedTimes ? t.forms.versions.savedTimes(entry) : savedText(change), kind: 'saved' });
       if (version) onVersion(null);
       if (moved && !renaming) {
         void choose({
@@ -858,7 +890,7 @@ function Form({
           cancel: false,
         }).then((seen) => seen?.choice === 'see' && (location.hash = TAB_ROUTES.redirects));
       }
-      return true;
+      return saved;
     } catch (e) {
       if (e instanceof ConflictError && e.exists && isNew && !typed) {
         const chosen = await otherTitle(String(values.title), loaded, String(values.title));
@@ -874,19 +906,32 @@ function Form({
     }
   }
 
+  async function timesOf(path: string) {
+    if (!inDatabase) return undefined;
+    try {
+      return (await env.load([path]))[0]?.times;
+    } catch {
+      return {};
+    }
+  }
+
   const nameForMessages = () => {
     const what = `"${slugOf(live.path, collection.folder)}"`;
     const entry = kindAndName(collection.singular, String(initial.title ?? '').trim() || slugOf(live.path, collection.folder));
     return { what, entry, singular: asWritten(collection).singular };
   };
-  async function act(message: string, changes: Change[], change: string, onSite: boolean, done: (oids: Record<string, string>) => void) {
+  const act = (message: string, changes: Change[], change: string, onSite: boolean, done: (oids: Record<string, string>) => void) =>
+    run(async () => {
+      done(await env.commit(message, changes, change, onSite));
+      return { text: onSite ? savedText(change) : change, ...(onSite ? { kind: 'saved' as const } : {}) };
+    });
+  async function run(work: () => Promise<Status>) {
     setSaving(true);
     notify({ text: t.common.saving });
     try {
-      const oids = await env.commit(message, changes, change, onSite);
-      done(oids);
+      const done = await work();
       setSavedAt(new Date());
-      notify({ text: onSite ? savedText(change) : change, ...(onSite ? { kind: 'saved' as const } : {}) });
+      notify(done);
       return true;
     } catch (e) {
       notify({ text: e instanceof ConflictError ? e.message : t.common.notSaved((e as Error).message), error: true, kind: 'failed' });
@@ -894,6 +939,13 @@ function Form({
       setSaving(false);
     }
   }
+  const showFile = (shown: RepoFile) => {
+    setBase(shown);
+    setValues(valuesOf(collection, shown));
+    setBodyChanged(false);
+    setBody(splitFrontmatter(shown.text).body);
+    setEra((n) => n + 1);
+  };
   async function publishNow() {
     if (waiting && livePublished && (await liveChangedAfter())) {
       const answer = await choose({
@@ -921,9 +973,30 @@ function Form({
       title: t.forms.versions.unpublishTitle(post),
       text: t.forms.versions.unpublishText(post),
       choices: [{ value: 'unpublish', label: t.forms.versions.unpublish }],
+      input: inDatabase
+        ? {
+            label: t.forms.versions.redirectTo,
+            value: live.times?.redirect ?? '',
+            hint: t.forms.versions.redirectHint,
+            pages: redirectGroups(env.files, live.path),
+          }
+        : undefined,
     });
     if (!answer) return;
     const { what, entry, singular } = nameForMessages();
+    if (inDatabase)
+      return run(async () => {
+        const saved = await env.pages.unpublish(live, answer.text);
+        setLive(saved);
+        setWaiting(null);
+        setEditing('waiting');
+        showFile(saved);
+        env.onSaved(saved, {
+          files: [],
+          removed: [...(saved.path === live.path ? [] : [live.path]), ...(waiting ? [waiting.path] : [])],
+        });
+        return { text: savedText(t.forms.versions.unpublished(entry)), kind: 'saved' as const };
+      });
     const changes = commitChanges(unpublishPage({ path: live.path, text: live.text, drafts: waiting ? { waiting: waiting.text } : {} }), [
       live,
       ...(waiting ? [waiting] : []),
@@ -954,11 +1027,7 @@ function Form({
     const back = draft || !waiting || editsLive ? live : { ...live, text: waiting.text };
     const reset = () => {
       setEditing(waiting && !draft && editsLive ? 'live' : 'waiting');
-      setBase(back);
-      setValues(valuesOf(collection, back));
-      setBodyChanged(false);
-      setBody(splitFrontmatter(back.text).body);
-      setEra((n) => n + 1);
+      showFile(back);
     };
     if (!draft || !waiting) {
       reset();
@@ -967,9 +1036,11 @@ function Form({
     }
     const changes = commitChanges(discardWaiting({ path: live.path, text: live.text, drafts: { waiting: waiting.text } }), [live, waiting]);
     await act(siteT.forms.versions.commit.discard(singular, what), changes, t.forms.versions.discarded(entry), false, () => {
+      const kept = { ...live, times: withoutPublishTime(live.times) };
+      setLive(kept);
       setWaiting(null);
       reset();
-      env.onSaved(live, { files: [], removed: [waiting.path] });
+      env.onSaved(kept, { files: [], removed: [waiting.path] });
     });
   }
   async function switchTo(id: string) {
@@ -983,33 +1054,42 @@ function Form({
       });
       if (!answer) return;
     }
-    const shownFile = to === 'live' ? live : { ...live, text: waiting.text };
     setEditing(to);
-    setBase(shownFile);
-    setValues(valuesOf(collection, shownFile));
-    setBodyChanged(false);
-    setBody(splitFrontmatter(shownFile.text).body);
-    setEra((n) => n + 1);
+    showFile(to === 'live' ? live : { ...live, text: waiting.text });
   }
-  const storedTime = waiting ? timeOf(waiting.text) : undefined;
-  const scheduledAt = timeOfMoment(storedTime) === null ? undefined : storedTime;
-  async function scheduleNow() {
-    const answer = await choose({
-      title: t.forms.versions.scheduleTitle,
-      text: t.forms.versions.scheduleText(post),
-      input: { label: t.forms.versions.scheduleTime, value: scheduledAt ? localTime(scheduledAt, timeZone) : '', type: 'datetime' },
-      choices: [{ value: 'schedule', label: t.forms.versions.schedule }],
-    });
-    if (!answer) return;
-    const at = momentOf(answer.text, timeZone);
-    if (!at || isOver(at)) return notify({ text: t.forms.versions.scheduleNeedsFuture, error: true });
-    return save(undefined, named(), 'schedule', at);
+  async function saveTimes(changed: ChangedTimes) {
+    const same = !Object.keys(changed).length;
+    if (same && !dirty) return true;
+    if (!inDatabase) {
+      const at = same ? scheduledAt : changed.publishTime;
+      return at ? save(undefined, named(), 'schedule', at) : cancelSchedule();
+    }
+    if (!isNew && typedAddress && typedAddress !== url) return notify({ text: t.forms.versions.scheduleWithAddress, error: true });
+    const savesText = isNew || (dirty && !(editsLive && changed.publishTime === null));
+    const page = savesText ? await save(undefined, named(), 'draft', '', isNew || same ? undefined : changed) : live;
+    if (page && version) onVersion(null);
+    if (!page || same || (!isNew && page !== live)) return page;
+    if (!page.times) return notify({ text: t.forms.versions.keptAsFile, error: true });
+    setSaving(true);
+    try {
+      const next = { ...page, times: await env.pages.schedule(page.path, changed) };
+      setLive(next);
+      env.onSaved(next);
+      notify({ text: t.forms.versions.savedTimes(kindAndName(collection.singular, String(values.title ?? '').trim())) });
+      return next;
+    } catch (e) {
+      const { message } = e as Error;
+      const text = isNew ? t.forms.versions.savedNotScheduled(message) : e instanceof ConflictError ? message : t.common.notSaved(message);
+      notify({ text, error: true, kind: 'failed' });
+    } finally {
+      setSaving(false);
+    }
   }
   async function cancelSchedule() {
     if (!waiting) return;
     const { what, entry, singular } = nameForMessages();
     const changes = commitChanges(schedule({ path: live.path, text: live.text, drafts: { waiting: waiting.text } }, null), [live, waiting]);
-    await act(
+    return act(
       siteT.forms.versions.commit.cancelSchedule(singular, what),
       changes,
       t.forms.versions.scheduledCancelled(entry),
@@ -1017,14 +1097,12 @@ function Form({
       (oids) => {
         const draft = { path: waiting.path, oid: oids[waiting.path], text: String(changes[0].content) };
         setWaiting(draft);
+        if (!editsLive) setBase({ ...base, text: draft.text });
         env.onSaved(live, { files: [draft], removed: [] });
       },
     );
   }
-  const scheduleRows = [
-    { label: t.forms.versions.schedule, onClick: scheduleNow },
-    ...(scheduledAt ? [{ label: t.forms.versions.cancelSchedule, onClick: cancelSchedule }] : []),
-  ];
+  const scheduleRow = { label: t.forms.versions.schedule, onClick: () => setTimesOpen(true) };
   const dangerRows: { label: string; icon?: string; onClick: () => void; filled?: boolean }[] = isNew
     ? []
     : [
@@ -1052,11 +1130,11 @@ function Form({
         actions: [...(dirty ? [] : [{ label: t.forms.versions.unpublish, onClick: unpublishNow }])],
       }
     : state === 'draft'
-      ? { label: t.forms.versions.publish, onPublish: publishNow, actions: [...scheduleRows] }
+      ? { label: t.forms.versions.publish, onPublish: publishNow, actions: [scheduleRow] }
       : {
           ...(state === 'waiting' || dirty ? { label: t.forms.versions.publish } : {}),
           onPublish: publishNow,
-          actions: [...scheduleRows, ...(dirty ? [] : [{ label: t.forms.versions.unpublish, onClick: unpublishNow }])],
+          actions: [scheduleRow, ...(dirty ? [] : [{ label: t.forms.versions.unpublish, onClick: unpublishNow }])],
         };
 
   const [openPreview, previewPage] = usePagePreview(file.path || `new/${collection.id}`, preview, formTitle);
@@ -1156,6 +1234,7 @@ function Form({
               state,
               editsLive,
               scheduledAt,
+              unpublishAt: live.times?.unpublishTime,
               savedAt,
               saving,
               deleting,
@@ -1190,7 +1269,7 @@ function Form({
                     busy={saving || deleting}
                     onEdit={(id) => void switchTo(id)}
                     publish={() => publishNow()}
-                    schedule={(at) => (at === null ? cancelSchedule() : save(undefined, named(), 'schedule', at))}
+                    schedule={(at) => saveTimes({ publishTime: at })}
                     unpublish={unpublishNow}
                     discard={() => discardNow()}
                   />
@@ -1295,6 +1374,24 @@ function Form({
         </ScreenHidden.Provider>
         {blockDialog}
         {picker}
+        {timesOpen && (
+          <ScheduleDialog
+            times={live.times ?? { publishTime: scheduledAt }}
+            live={livePublished}
+            post={post}
+            standard={!!standard}
+            groups={inDatabase ? redirectPages : undefined}
+            typed={typedTimes}
+            onSave={async (changed, typed) => {
+              setTypedTimes(typed);
+              if (await saveTimes(changed)) setTypedTimes(undefined);
+            }}
+            onClose={() => {
+              setTimesOpen(false);
+              setTypedTimes(undefined);
+            }}
+          />
+        )}
         {previewPage}
       </WrongField.Provider>
     </Fields.Provider>
@@ -1305,6 +1402,7 @@ function versionStatus({
   state,
   editsLive,
   scheduledAt,
+  unpublishAt,
   savedAt,
   saving,
   deleting,
@@ -1314,6 +1412,7 @@ function versionStatus({
   state: 'draft' | 'published' | 'waiting';
   editsLive?: boolean;
   scheduledAt?: string;
+  unpublishAt?: string;
   savedAt?: Date | null;
   saving: boolean;
   deleting?: boolean;
@@ -1327,6 +1426,10 @@ function versionStatus({
   if (editsLive) return t.forms.versions.editingLive;
   if (scheduledAt) return t.forms.versions.scheduledLine(when(new Date(scheduledAt)));
   if (state === 'draft') return t.forms.versions.draftLine;
+  if (unpublishAt) {
+    const now = state === 'waiting' ? t.forms.versions.waitingLine : t.forms.versions.live;
+    return `${now} · ${t.forms.versions.unpublishLine(when(new Date(unpublishAt)))}`;
+  }
   if (state === 'waiting') return t.forms.versions.waitingLine;
   return savedAt ? t.forms.versions.publishedLine(when(savedAt)) : undefined;
 }
