@@ -33,10 +33,9 @@ const isOnPage = (doc: Node) => {
 export const pastedCopies = $prose((ctx) => {
   let cut = false;
   let copyKey = false;
-  const pasted = (slice: Slice, view: EditorView) => {
-    const isCopy = cut ? isOnPage(view.state.doc) : () => true;
-    cut = false;
-    return new Slice(copiesIn(slice.content, isCopy), slice.openStart, slice.openEnd);
+  const withCopies = (slice: Slice, view: EditorView) => {
+    const isPasted = cut ? isOnPage(view.state.doc) : () => true;
+    return new Slice(copiesIn(slice.content, view.dragging ? () => copyKey : isPasted), slice.openStart, slice.openEnd);
   };
   return new Plugin({
     props: {
@@ -45,22 +44,13 @@ export const pastedCopies = $prose((ctx) => {
         copy: () => void (cut = false),
         drop: (_view, event) => void (copyKey = event[isMac() ? 'altKey' : 'ctrlKey']),
       },
-      transformPasted: (slice, view) => {
-        if (!view.dragging) return pasted(slice, view);
-        return copyKey
-          ? new Slice(
-              copiesIn(slice.content, () => true),
-              slice.openStart,
-              slice.openEnd,
-            )
-          : slice;
-      },
+      transformPasted: withCopies,
       handlePaste: (view, event) => {
         const text = event.clipboardData?.getData('text/plain') ?? '';
         const isCode = view.state.selection.$from.parent.type.spec.code;
         if (isCode || !text.includes('<div data-block=') || event.clipboardData?.getData('text/html')) return false;
         const { content } = ctx.get(parserCtx)(text);
-        view.dispatch(view.state.tr.replaceSelection(pasted(Slice.maxOpen(content), view)));
+        view.dispatch(view.state.tr.replaceSelection(withCopies(Slice.maxOpen(content), view)));
         return true;
       },
     },

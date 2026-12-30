@@ -367,11 +367,16 @@ test('a duplicated or pasted block has an ID of its own, and one that is cut and
     act('cut');
     const fresh = block.type.create({ ...block.attrs, props: { '@id': 'c0py', items: [{ title: 'One', buttons: [{ label: 'Go' }] }] } });
     assert.notEqual(isCopy(paste(new Slice(Fragment.from(fresh), 0, 0))), 'c0py');
-    act('copy');
-    put(block);
     const clipboardData = { getData: (type) => (type === 'text/plain' ? text : '') };
-    assert.ok(view.someProp('handlePaste', (paste) => paste(view, { clipboardData }, Slice.empty)));
-    isCopy(props());
+    const pasteText = () => {
+      view.someProp('transformPasted', (change) => void change(Slice.empty, view, true));
+      assert.ok(view.someProp('handlePaste', (handle) => handle(view, { clipboardData }, Slice.empty)));
+      return props();
+    };
+    act('copy');
+    isCopy(pasteText());
+    act('cut');
+    assert.deepEqual(pasteText(), parseBlock(text.trim()).props);
     const drop = (key) => {
       view.dragging = { slice, move: !key };
       view.dom.dispatchEvent(Object.assign(new Event('drop', { bubbles: true, cancelable: true }), { [key]: true }));
