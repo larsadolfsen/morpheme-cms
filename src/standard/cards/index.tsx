@@ -87,6 +87,7 @@ export default defineBlock({
       summary: 'title',
       required: true,
       only: whenStatic,
+      keep: true,
       fields: [
         { ...iconColorField, only: { field: 'media', is: ['icon'] } },
         {
