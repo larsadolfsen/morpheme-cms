@@ -1540,6 +1540,21 @@ async function checkListButtonsRow(width) {
   }
   if (got.wrap !== 'wrap') problems.push(`${label}: the buttons' row is ${got.wrap}, so a narrow screen cannot wrap it`);
   if (!(got.nb > got.na + 1)) problems.push(`${label}: in 120 px the second button stays on the first one's row (${got.na}, ${got.nb})`);
+  const more = page.locator('.mo-list__more:has([data-list-extra] > .mo-list__item-container)').first();
+  if (!(await more.count())) problems.push(`${label}: no plain list with a row limit`);
+  else {
+    await more.locator('[data-list-extra] > .mo-list__item-container').evaluateAll((rows) =>
+      rows.forEach((row) => {
+        const link = Object.assign(document.createElement('a'), { href: '#', className: row.className });
+        link.append(...row.childNodes);
+        row.replaceWith(link);
+      }),
+    );
+    await more.locator('.mo-list__more-button button').focus();
+    await page.keyboard.press('Enter');
+    const on = await more.evaluate((el) => el.querySelector('[data-list-extra] > a') === document.activeElement);
+    if (!on) problems.push(`${label}: Show more does not move the keyboard to the first new row, a link`);
+  }
   await page.close();
 }
 
