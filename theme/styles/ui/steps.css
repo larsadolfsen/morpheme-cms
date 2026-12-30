@@ -1,0 +1,59 @@
+@layer components {
+  .mo-steps {
+    position: relative;
+    max-width: var(--mo-comp-block-list-measure-max);
+  }
+  .mo-steps > :not(:last-child) {
+    margin-bottom: var(--mo-comp-block-step-gap);
+  }
+  .mo-steps__step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) / 2);
+    bottom: calc(-1 * var(--mo-comp-block-step-gap) - var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) / 2);
+    inset-inline-start: calc(var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) / 2);
+    width: var(--mo-comp-divider-thickness, 1px);
+    background: var(--mo-comp-divider-color, var(--mo-comp-block-line));
+  }
+  .mo-steps__step {
+    position: relative;
+    display: flex;
+    gap: var(--mo-comp-list-list-item-between-space, 0.75rem);
+  }
+  .mo-steps__step-number {
+    position: relative;
+    display: grid;
+    width: var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem);
+    height: var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem);
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--mo-comp-list-list-item-leading-avatar-shape, var(--mo-sys-shape-corner-full));
+    background: var(--mo-comp-list-list-item-leading-avatar-color, var(--mo-comp-block-accent));
+    color: var(--mo-comp-list-list-item-leading-avatar-label-color, var(--mo-comp-block-on-accent));
+    font-family: var(--mo-sys-typescale-title-medium-font);
+    font-size: var(--mo-sys-typescale-title-medium-size);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
+    font-weight: var(--mo-sys-typescale-title-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+  .mo-steps__step-body {
+    padding-top: calc((var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) - var(--mo-sys-typescale-title-large-line-height)) / 2);
+  }
+  .mo-steps__step-title {
+    color: var(--mo-comp-list-list-item-label-text-color, inherit);
+    font-family: var(--mo-sys-typescale-title-large-font);
+    font-size: var(--mo-sys-typescale-title-large-size);
+    line-height: var(--mo-sys-typescale-title-large-line-height);
+    font-weight: var(--mo-sys-typescale-title-large-weight);
+    letter-spacing: var(--mo-sys-typescale-title-large-tracking);
+  }
+  .mo-steps__step-text {
+    color: var(--mo-comp-list-list-item-supporting-text-color, var(--mo-comp-block-muted));
+  }
+}
+@layer fallback {
+  .mo-steps .mo-steps__step-title {
+    margin-block: 0;
+  }
+}

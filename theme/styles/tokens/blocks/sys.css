@@ -436,8 +436,15 @@
   }
 }
 @layer components {
-  .mo-block-steps {
+  .mo-steps {
     --mo-comp-block-step-gap: 2.5rem;
+  }
+  :is(
+      :where(.mo-text-section).mo-is-colored:not(.mo-has-image),
+      .mo-editor-text .ProseMirror > [data-section-color]:not([data-section-color='surface'], [data-section-picture])
+    )
+    :is(.mo-data-table__header-cell, .mo-data-table--striped .mo-data-table__row:nth-child(even)) {
+    color: var(--mo-comp-block-page-on-surface);
   }
 }
 /* A filled card on a container color: the matching pair (lib/color-pairs.mjs), its container and its roles. The page's own roles are read from --mo-comp-block-page-*, so a section's swap does not change them. The card is one of the parts whose tokens are declared again from the roles (the selector heads of the token files); these rules are not in a layer and are more specific than those heads, so the card's pair wins. */

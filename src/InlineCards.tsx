@@ -15,7 +15,8 @@ import { ratioProp, shownCards, type LinkCard, type LinkCardProps } from './stan
 import { cardKinds, type CardKind } from '@theme/ui/Card';
 import Buttons from '@theme/blocks/Buttons';
 import Divider from '@theme/ui/Divider';
-import { CardMedia, columnSpanStyle } from '@theme/blocks/CardMedia';
+import { CardMedia } from '@theme/blocks/CardMedia';
+import { columnSpanStyle } from '@theme/blocks/columnSpan';
 
 const hasMedia = (card: LinkCard) => !!(card.icon || card.image || card.video);
 

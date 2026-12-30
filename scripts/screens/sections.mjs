@@ -102,19 +102,19 @@ async function checkSectionCardContrast() {
           c.fillRect(0, 0, 1, 1);
           return [...c.getImageData(0, 0, 1, 1).data];
         };
+        const on = (el, under) => {
+          const bg = rgba(getComputedStyle(el).backgroundColor);
+          return bg.slice(0, 3).map((v, i) => Math.round((v * bg[3] + under[i] * (255 - bg[3])) / 255));
+        };
         const links = [...document.querySelectorAll('[data-button-case]')].map((card) => ({
           id: card.dataset.buttonCase,
           what: 'text button',
           need: 4.5,
           fg: rgba(getComputedStyle(card.querySelector('.mo-button')).color),
-          surface: rgba(getComputedStyle(card).backgroundColor).slice(0, 3),
+          surface: on(card, rgba(getComputedStyle(card.closest('.mo-text-section')).backgroundColor)),
         }));
         const parts = [...document.querySelectorAll('[data-case]')].flatMap((box) => {
           const card = box.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)');
-          const on = (el, under) => {
-            const bg = rgba(getComputedStyle(el).backgroundColor);
-            return bg.slice(0, 3).map((v, i) => Math.round((v * bg[3] + under[i] * (255 - bg[3])) / 255));
-          };
           const surface = on(card, rgba(getComputedStyle(box).backgroundColor));
           const video = on(box.querySelector('.mo-video__link'), surface);
           return [

@@ -5,7 +5,7 @@ import { Menu, MenuItem } from '@theme/ui/Menu';
 import Tooltip from '@theme/ui/Tooltip';
 import { ask, choose } from '../../../ask';
 import { t } from '../../../i18n';
-import { LoadingIndicator, ProblemNote } from '../../../ui';
+import { Group, LoadingIndicator, ProblemNote } from '../../../ui';
 import { CreateFab } from '../../components/CreateFab';
 import { menuList, type MenuEntry } from '../../data/save/github';
 import { backFrom } from '../../data/settings/site';
@@ -104,12 +104,11 @@ export default function Menus({ env }: { env: Env }) {
             </List>
           )}
           {archived.length > 0 && (
-            <section>
-              <h2 className="mo-typescale-label-large mo-editor-group-title">{say.deleted}</h2>
+            <Group title={say.deleted} plain>
               <List kind="segmented" expand>
                 {archived.map(row)}
               </List>
-            </section>
+            </Group>
           )}
           <CreateFab label={say.new} busy={busy} onClick={create} />
         </>

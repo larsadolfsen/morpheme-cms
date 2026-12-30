@@ -22,7 +22,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 ## Every screen
 
 - **App bar:** it hides when you scroll down and comes back when you scroll up. In the page editor it stays in place, because the text toolbar sits right under it
-- **Group headings:** the heading above a group of fields is a plain heading element with the class `mo-type-label-large` and the color role `on-surface-variant`. A form's heading is a plain heading element with `mo-type-title-large`. Neither is a component
+- **Group headings:** the heading above a group comes from the shared `Group` component, which draws a heading element with the class `mo-typescale-label-large` and the color role `on-surface-variant`. A form's heading is a plain heading element with `mo-type-title-large`, not a component
 
 ## Sign in
 

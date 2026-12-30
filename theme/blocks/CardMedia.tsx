@@ -4,8 +4,6 @@ import Image from '@theme/ui/Image';
 import Video from '@theme/ui/Video';
 import { Svg } from '@morphemecms/cms/src/icon';
 
-export const columnSpanStyle = (span?: number) => (span ? { gridColumn: `span min(${span}, var(--mo-comp-grid-columns, 4))` } : undefined);
-
 export const sizes = `(min-width: ${BREAKPOINTS.medium}px) 352px, 100vw`;
 
 export function CardMedia({ card }: { card: LinkCard }) {

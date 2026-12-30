@@ -10,7 +10,7 @@ Its names in the markup and the theme:
 | :--- | :--- |
 | Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-card mo-card--elevated`<br>Filled card: `mo-card mo-card--filled`<br>Outlined card: `mo-card mo-card--outlined` |
 | Variant classes | None |
-| Tokens | `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*` |
+| Tokens | `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*`<br>Default width in grid columns: `--mo-comp-card-column-span` |
 
 ## Markup
 

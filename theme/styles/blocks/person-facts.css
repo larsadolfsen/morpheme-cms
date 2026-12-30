@@ -1,5 +1,5 @@
 /*
-  The Icon list, Facts, Table and Badge blocks (.mo-block-icon-list, .mo-block-facts, .mo-data-table and its parts,
+  The Icon list, Facts and Badge blocks (.mo-block-icon-list, .mo-block-facts,
   .mo-block-badge and .mo-has-badge). Moved here from blocks.css with their rules unchanged and in the order they had
   (docs/superpowers/plans/2026-11-16-css-split.md). Imported by base.css right after blocks.css, in the same layer (components), so every
   rule that stayed in blocks.css after these still comes before them in the cascade; none of those rules sets a property of the same
@@ -60,84 +60,6 @@
     font-weight: var(--mo-sys-typescale-title-large-weight);
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);
     font-variant-numeric: tabular-nums;
-  }
-
-  .mo-data-table {
-    overflow-x: auto;
-    border: 1px solid var(--mo-comp-block-line);
-    border-radius: var(--mo-sys-shape-corner-extra-small);
-    color: var(--mo-comp-block-text);
-  }
-  .mo-data-table table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: var(--mo-sys-typescale-body-medium-font);
-    font-size: var(--mo-sys-typescale-body-medium-size);
-    line-height: var(--mo-sys-typescale-body-medium-line-height);
-    font-weight: var(--mo-sys-typescale-body-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-  }
-  :is(.mo-data-table__header-cell, .mo-data-table__cell) {
-    min-width: 6rem;
-    padding: 0.5rem 1rem;
-    text-align: start;
-  }
-  .mo-data-table__header-cell {
-    height: calc(3.5rem + var(--mo-sys-density) * var(--mo-sys-density-step));
-    background: var(--mo-comp-block-tint);
-    font-family: var(--mo-sys-typescale-label-large-font);
-    font-size: var(--mo-sys-typescale-label-large-size);
-    line-height: var(--mo-sys-typescale-label-large-line-height);
-    font-weight: var(--mo-sys-typescale-label-large-weight);
-    letter-spacing: var(--mo-sys-typescale-label-large-tracking);
-  }
-  .mo-data-table__cell {
-    height: calc(3.25rem + var(--mo-sys-density) * var(--mo-sys-density-step));
-    border-bottom: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
-    font-weight: inherit;
-  }
-  .mo-data-table__row:last-child .mo-data-table__cell {
-    border-bottom: 0;
-  }
-  :is(.mo-data-table__header-cell--center, .mo-data-table__cell--center) {
-    text-align: center;
-  }
-  :is(.mo-data-table__header-cell--numeric, .mo-data-table__cell--numeric) {
-    text-align: end;
-  }
-  /* "Striped rows": every second body row in the quieter --mo-comp-block-stripe (the header keeps the tint). */
-  .mo-data-table--striped .mo-data-table__row:nth-child(even) {
-    background: var(--mo-comp-block-stripe);
-  }
-  :is(
-      :where(.mo-text-section).mo-is-colored:not(.mo-has-image),
-      .mo-editor-text .ProseMirror > [data-section-color]:not([data-section-color='surface'], [data-section-picture])
-    )
-    :is(.mo-data-table__header-cell, .mo-data-table--striped .mo-data-table__row:nth-child(even)) {
-    color: var(--mo-comp-block-page-on-surface);
-  }
-  @media (hover: hover) {
-    .mo-data-table__row:hover {
-      background: var(
-        --mo-sys-state-hover-state-layer-color,
-        color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-      );
-    }
-    /* The state layer over the stripe, so a striped row stays striped under the pointer. */
-    .mo-data-table--striped .mo-data-table__row:nth-child(even):hover {
-      background:
-        linear-gradient(
-          var(
-            --mo-sys-state-hover-state-layer-color,
-            color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-          ),
-          var(
-            --mo-sys-state-hover-state-layer-color,
-            color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-          )
-        ),
-        var(--mo-comp-block-stripe);
-    }
   }
 
   /* A badge: a small word over a number in a light square ("Spar / 10%"), and a text beside one. */

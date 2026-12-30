@@ -242,7 +242,8 @@ export function clean(fields: Field[], value: Record<string, unknown>, around?: 
     const f = fields.find((x) => x.name === key);
     const empty = v == null || v === '' || (Array.isArray(v) && v.length === 0);
     if (f?.switchFor) continue;
-    if (f && ((!f.required && empty) || (!f.keep && !inUse(f, fields, value, around)))) continue;
+    if (f && empty && !f.required) continue;
+    if (f && (empty || !f.keep) && !inUse(f, fields, value, around)) continue;
     if (f?.digitsInPairs && typeof v === 'string') out[key] = inPairs(f, v);
     else if (f?.pattern && typeof v === 'string') out[key] = v.trim();
     else if (f?.type === 'object') out[key] = clean(f.fields!, v as Record<string, unknown>, here);

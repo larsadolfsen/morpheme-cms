@@ -31,8 +31,6 @@ export const ALLOWED = [
     ['theme/styles/cards.css', '34rem'],
     ['theme/styles/cards.css', '40rem'],
     ['theme/styles/cards.css', '56rem'],
-    ['theme/styles/lists.css', '44.5rem'],
-    ['theme/styles/lists.css', '67.5rem'],
     ['theme/styles/blocks/panel.css', '18.5rem'],
   ].map(([file, text]) => ({
     file,

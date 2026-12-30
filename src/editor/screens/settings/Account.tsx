@@ -25,16 +25,14 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
           <AccountRow user={user} supporting={t.library.githubAccount(user.login)} />
         </div>
       )}
-      <section>
-        <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.theme}</h2>
+      <Group title={t.library.theme} plain>
         <ThemePicker />
-      </section>
-      <section>
-        <h2 className="mo-typescale-label-large mo-editor-group-title">{t.library.density}</h2>
+      </Group>
+      <Group title={t.library.density} plain>
         <div data-density-fixed>
           <DensityPicker />
         </div>
-      </section>
+      </Group>
       <LocalePicker />
       <NotificationChoices files={files} />
       <Group>
