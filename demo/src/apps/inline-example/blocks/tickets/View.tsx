@@ -1,15 +1,13 @@
-// How "Tickets" looks, on the site and in the editor: each ticket's name and description, under each other.
+import { useInText } from '@morphemecms/cms/src/standard/view';
+import List, { ListItem } from '@theme/ui/List';
 import type { TicketsView } from './tickets';
 
-export default function View({ view }: { view: TicketsView }) {
+export default function View({ view, headingId }: { view: TicketsView; headingId?: string }) {
   return (
-    <ul className="mo-block-list">
+    <List className={useInText()} aria-labelledby={headingId}>
       {view.tickets.map((ticket, i) => (
-        <li key={i} className="row">
-          <strong>{ticket.name}</strong>
-          {ticket.description ? <p>{ticket.description}</p> : null}
-        </li>
+        <ListItem key={i} headline={ticket.name} supporting={ticket.description} />
       ))}
-    </ul>
+    </List>
   );
 }

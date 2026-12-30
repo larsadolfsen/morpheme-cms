@@ -21,12 +21,14 @@ import {
   SiteTab,
   SiteTabs,
   SiteAppBar,
+  SiteAppBarTitle,
   extendedFabSizes,
   fabKinds,
   fabSizes,
 } from '../../themeUi';
 import { Example, named, Part } from '../../PartsShown';
 import { Preview } from '../components/Preview';
+import { exampleImage } from '../screens/developer/examples';
 import { t } from '../../i18n';
 
 const say = t.parts.screens.navigation;
@@ -194,6 +196,12 @@ export default function NavigationParts({ scrollSpecimens }: { scrollSpecimens?:
               leading={back}
               headline={`${bar.kinds.small}, ${bar.right}`}
               trailing={<SiteIconButton icon="person" label={bar.profile} />}
+            />
+            <SiteAppBar
+              {...named(bar.title)}
+              kind="small"
+              leading={<SiteAppBarTitle href="" logo={{ src: exampleImage, alt: '' }} headline={say.name} subtitle={bar.subtitle} />}
+              trailing={actions}
             />
             <SiteAppBar
               {...named(bar.tabs)}
