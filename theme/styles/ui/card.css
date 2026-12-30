@@ -126,7 +126,7 @@
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) > picture {
     display: contents;
   }
-  /* An image in the media sits in its frame (skeleton.css), which fills the media. */
+  /* An image in the media sits in its frame (image.css), which fills the media. */
   :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) > .mo-image-frame,
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) > .mo-image-frame {
     inline-size: 100%;

@@ -634,8 +634,8 @@ test('a name left on a page that comes back from the cache is taken off before t
 
 test("the match is written down where it is made: the card has data-mo-hero, the page's first image the id mo-hero, and the page waits for it", () => {
   const cards = read('../blocks/cards/View.tsx');
-  assert.match(cards, /data-mo-hero=\{card\.href \? '' : undefined\}/, 'only the image of a card that is a link');
-  assert.equal(cards.match(/data-mo-hero/g).length, 1, 'once in the code');
+  assert.match(cards, /hero=\{Boolean\(card\.href\)\}/, 'only the image of a card that is a link');
+  assert.equal(cards.match(/hero=/g).length, 1, 'once in the code');
   assert.equal(HERO_ID, 'mo-hero');
   const images = read('../../site/images.mjs');
   assert.match(
@@ -678,7 +678,7 @@ test('a card in a hidden item (the posts block that picks a few at random) is no
 });
 
 test("a post card is a source too: the image of a posts-block card (list or newest large) has data-mo-hero, and the post's first image the id mo-hero and the wait", () => {
-  const img = read('../components/Img.tsx');
+  const img = read('../ui/Image.tsx');
   assert.match(img, /data-mo-hero=\{hero \? '' : undefined\}/, 'the shared image draws the attribute on request');
   assert.match(read('../components/PostList.tsx'), /hero=\{Boolean\(post\.href\)\}/, 'the posts of a list');
   assert.match(read('../components/BlogPosts.tsx'), /hero=\{Boolean\(featured\.href\)\}/, 'the newest post, large');
@@ -687,9 +687,9 @@ test("a post card is a source too: the image of a posts-block card (list or newe
     0,
     'the related post card under a post is not a source (the block is)',
   );
-  assert.match(read('../components/Img.astro'), /\bid=\{id\}/);
+  assert.match(img, /\bid=\{id\}/);
   const layout = read('../layouts/PostLayout.astro');
-  assert.match(layout, /<Img\s+id=\{HERO_ID\}/, "the featured image is the page's first image");
+  assert.match(layout, /<Image\s+id=\{HERO_ID\}/, "the featured image is the page's first image");
   assert.match(
     layout,
     /const hero = Boolean\(image \|\| firstImage\(post\.body\)\);/,
@@ -750,8 +750,8 @@ test('a card clicked that the row has cut off moves nothing, whatever other card
 
 test('a carousel item that links to a page is a source too: the image of a card or a plain item has data-mo-hero', () => {
   const view = read('../blocks/carousel/View.tsx');
-  assert.match(view, /data-mo-hero=\{item\.href \? '' : undefined\}/, 'only the image of an item that is a link');
-  assert.equal(view.match(/data-mo-hero=/g).length, 1, 'once, in the shared Picture that the card and the plain item both draw');
+  assert.match(view, /hero=\{Boolean\(item\.href\)\}/, 'only the image of an item that is a link');
+  assert.equal(view.match(/hero=/g).length, 1, 'once, in the shared Picture that the card and the plain item both draw');
 });
 
 test('a note left by a finished move and Back does not name the image of a later move that names nothing: a cut-off or hidden card clicked goes forward, and Back backward', () => {

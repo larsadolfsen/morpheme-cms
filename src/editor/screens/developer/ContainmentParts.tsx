@@ -7,6 +7,7 @@ import {
   SiteCheckbox,
   SiteDataTable,
   SiteDialog,
+  SiteImage,
   SiteStep,
   SiteSteps,
   SiteVideo,
@@ -238,6 +239,23 @@ function Videos() {
   );
 }
 
+function Images() {
+  const image = { src: exampleImage, alt: say.heading, width: 640, height: 400 };
+  return (
+    <>
+      <Shown label={say.imageKinds.whole}>
+        <SiteImage image={image} />
+      </Shown>
+      <Shown label={say.imageKinds.shape}>
+        <SiteImage image={image} ratio="1 / 1" />
+      </Shown>
+      <Shown label={say.imageKinds.crop}>
+        <SiteImage image={{ ...image, crop: [50, 10, 50, 50] }} ratio="16 / 10" />
+      </Shown>
+    </>
+  );
+}
+
 function DataTables() {
   const table = { header: say.dataTableHeader, rows: say.dataTableRows, align: ['left', 'left', 'right'] as const };
   return (
@@ -268,6 +286,11 @@ export default function ContainmentParts() {
       <Part name="Carousel" m3="md.comp.carousel" use={say.carousel}>
         <Preview>
           <Carousels />
+        </Preview>
+      </Part>
+      <Part name="Image" m3="none" use={say.siteImage}>
+        <Preview>
+          <Images />
         </Preview>
       </Part>
       <Part name="Video" m3="none" use={say.video}>

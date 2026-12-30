@@ -12,15 +12,7 @@ import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
 import AppBar from '@theme/ui/AppBar';
 import Lightbox from '@theme/ui/Lightbox';
-import ImageFrame from '@theme/ui/ImageFrame';
-
-const cutStyle = ([x, y, w]: number[]) => ({
-  width: `${Math.round((100 / w) * 100 * 100) / 100}%`,
-  height: 'auto',
-  maxWidth: 'none',
-  objectFit: 'fill' as const,
-  transform: `translate(${-Math.round(x * 10) / 10}%, ${-Math.round(y * 10) / 10}%)`,
-});
+import Image from '@theme/ui/Image';
 
 const widen = (img: HTMLImageElement) => {
   if (!img.naturalWidth || !img.naturalHeight) return;
@@ -54,24 +46,15 @@ function Picture({
   rank: number;
   onSize?: (img: HTMLImageElement) => void;
 }) {
-  const image = item.image!;
-  const crop = image.crop && cut ? image.crop : undefined;
+  const image = cut ? item.image! : { ...item.image!, crop: undefined };
   return (
-    <ImageFrame width={image.width} height={image.height} sized={crop ? false : undefined} style={crop ? { blockSize: '100%' } : undefined}>
-      <img
-        style={crop ? cutStyle(crop) : undefined}
-        src={image.src}
-        srcSet={image.srcset}
-        sizes={image.srcset ? sizesOf(layout, { crop: crop?.[2] }) : undefined}
-        width={image.width}
-        height={image.height}
-        alt={image.alt ?? ''}
-        {...loadingOf(rank)}
-        decoding="async"
-        data-mo-hero={item.href ? '' : undefined}
-        onLoad={onSize ? (e) => onSize(e.currentTarget) : undefined}
-      />
-    </ImageFrame>
+    <Image
+      image={image}
+      sizes={sizesOf(layout, { crop: image.crop?.[2] })}
+      hero={Boolean(item.href)}
+      onLoad={onSize && ((e) => onSize(e.currentTarget))}
+      {...loadingOf(rank)}
+    />
   );
 }
 

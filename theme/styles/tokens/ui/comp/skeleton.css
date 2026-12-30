@@ -8,7 +8,7 @@
 }
 @layer components {
   :root {
-    --mo-comp-skeleton-container-color: var(--mo-sys-color-surface-container-high);
+    --mo-comp-skeleton-container-color: var(--mo-sys-color-surface-container);
     --mo-comp-skeleton-pulse-color: var(--mo-sys-color-surface-container-highest);
     --mo-comp-skeleton-pulse-direction: to bottom right;
     --mo-comp-skeleton-pulse-width: 40%;
