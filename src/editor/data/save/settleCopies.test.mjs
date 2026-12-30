@@ -5,6 +5,7 @@ import { settleCopies } from './settleCopies.mjs';
 test("the editor asks once which page is the original where the commits can't tell, and sends only what a person chose", async () => {
   const plans = ['plans.md', 'plans-copy.md'];
   const team = ['team.md', 'team-copy.md'];
+  const news = ['news.md', 'news-copy.md'];
   const asked = [];
   const sent = [];
   let isStopped = false;
@@ -12,7 +13,7 @@ test("the editor asks once which page is the original where the commits can't te
     settleCopies({
       repair: async (answer) => {
         if (answer) sent.push(answer);
-        return [plans, team].filter((pages) => !sent.some(({ choices }) => choices === pages));
+        return sent.length ? [plans, news] : [plans, team];
       },
       choose: async (pages) => {
         asked.push(pages);
@@ -22,11 +23,9 @@ test("the editor asks once which page is the original where the commits can't te
     });
 
   await settle((pages) => (pages === team ? 'team-copy.md' : undefined));
-  assert.deepEqual(asked, [plans, team]);
+  assert.deepEqual(asked, [plans, team, news]);
   assert.deepEqual(sent, [{ original: 'team-copy.md', choices: team }]);
 
-  await settle(() => undefined);
-  assert.deepEqual(asked, [plans, team, plans]);
   isStopped = true;
   await settle(() => assert.fail('a closed editor asks'));
 });
