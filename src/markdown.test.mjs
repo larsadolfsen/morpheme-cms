@@ -22,7 +22,7 @@ for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) 
 
 const { editorViewCtx } = await import('@milkdown/kit/core');
 const { makeEditor, markdownOf, insertBlock, leaveListAtStart } = await import('./markdown.mjs');
-const { copyOfBlock, pastedCopies } = await import('./blockCopy.mjs');
+const { copyOfBlock, pastedCopies } = await import('./blockCopy.ts');
 const { parseBlock } = await import('../lib/blocks.mjs');
 const { checkMarks } = await import('./checkMarks.mjs');
 const { TextSelection } = await import('@milkdown/kit/prose/state');
@@ -363,6 +363,20 @@ test('a duplicated or pasted block has an ID of its own, and one that is cut and
     put(block.type.create({ ...block.attrs, props: { items: [{ ...block.attrs.props.items[0], title: 'Two' }] } }));
     act('cut');
     isCopy(paste(slice));
+    put(block.type.create({ ...block.attrs, props: { '@id': 'c0py', items: [{ title: 'Two' }] } }));
+    act('cut');
+    const fresh = block.type.create({ ...block.attrs, props: { '@id': 'c0py', items: [{ title: 'One', buttons: [{ label: 'Go' }] }] } });
+    assert.notEqual(isCopy(paste(new Slice(Fragment.from(fresh), 0, 0))), 'c0py');
+    const clipboardData = { getData: (type) => (type === 'text/plain' ? text : '') };
+    const pasteText = () => {
+      view.someProp('transformPasted', (change) => void change(Slice.empty, view, true));
+      assert.ok(view.someProp('handlePaste', (handle) => handle(view, { clipboardData }, Slice.empty)));
+      return props();
+    };
+    act('copy');
+    isCopy(pasteText());
+    act('cut');
+    assert.deepEqual(pasteText(), parseBlock(text.trim()).props);
     const drop = (key) => {
       view.dragging = { slice, move: !key };
       view.dom.dispatchEvent(Object.assign(new Event('drop', { bubbles: true, cancelable: true }), { [key]: true }));
