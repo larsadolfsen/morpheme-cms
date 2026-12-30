@@ -8,6 +8,8 @@ import { buttonList } from '../../buttons';
 import { FORMATS } from '../../../lib/crop.mjs';
 import { columnSpanField } from '../columnSpan';
 import { dynamicFields, whenStatic } from '../dynamicFields';
+import { fromLine } from '../rows/fields';
+import { listOfAddress } from '../rows/rows.mjs';
 import { example } from './shared';
 
 const imageInUse = { field: 'media', is: ['image'], or: { field: 'itemType', is: ['ImageObject'] } };
@@ -55,7 +57,7 @@ export default defineBlock({
       ],
     },
     containerColorField,
-    columnSpanField(),
+    columnSpanField('--mo-comp-card-column-span'),
     {
       name: 'media',
       label: t.blocks.cards.media,
@@ -87,6 +89,7 @@ export default defineBlock({
       summary: 'title',
       required: true,
       only: whenStatic,
+      keep: true,
       fields: [
         { ...iconColorField, only: { field: 'media', is: ['icon'] } },
         {
@@ -152,5 +155,8 @@ export default defineBlock({
     },
   ],
   example,
-  detail: (p) => [((p.items ?? []) as { title?: string }[]).map((c) => c.title).join(' · ')],
+  detail: (p, data) =>
+    p.entryMode === 'dynamic'
+      ? fromLine({ ...p, from: listOfAddress(p.from) }, data)
+      : [((p.items ?? []) as { title?: string }[]).map((c) => c.title).join(' · ')],
 });

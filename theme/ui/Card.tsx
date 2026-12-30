@@ -77,7 +77,7 @@ export default function Card({
   const parts = slotMedia || icon || headline || subhead || supporting || actions;
   const classes = [
     cardClass(kind, { dragged, media: media === true || slotMedia, selected }),
-    horizontal && 'mo-card--horizontal',
+    horizontal && 'mo-card mo-card--horizontal',
     className,
   ]
     .filter(Boolean)

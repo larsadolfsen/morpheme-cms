@@ -29,6 +29,8 @@ export const UI_PART_FILES = [
   'ui/image.css',
   'ui/video.css',
   'ui/carousel.css',
+  'ui/data-table.css',
+  'ui/steps.css',
   'ui/snackbar.css',
   'ui/tooltip.css',
   'ui/navigation-bar.css',

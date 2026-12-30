@@ -1,0 +1,6 @@
+{
+  "id": "app-file-names",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An app from the Appstore works the same on every computer, however upper and lower case count in its file names"
+}

@@ -107,7 +107,9 @@ Each row on its own surface, with a small gap between the rows (the segmented li
 }
 :::
 
-## List in one column
+## List in columns
+
+An item is as wide as the page. Items per row puts more of them side by side when there's room.
 
 :::block{#mevrw}
 {
@@ -148,13 +150,58 @@ Each row on its own surface, with a small gap between the rows (the segmented li
       }
     }
   ],
-  "columns": false
+  "columnSpan": 4
+}
+:::
+
+### Segmented design in columns
+
+:::block{#ekv20}
+{
+  "@type": "ItemList",
+  "componentType": "SegmentedList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "q7wzd",
+      "position": 1,
+      "icon": "schedule",
+      "item": {
+        "@type": "Thing",
+        "name": "Scheduled",
+        "description": "Publishes on its own at the time you pick."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "x4rfk",
+      "position": 2,
+      "icon": "info",
+      "item": {
+        "@type": "Thing",
+        "name": "Draft",
+        "description": "Stays in the editor until you publish it. You can change it as often as you like, and nothing shows on the site."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e9tbn",
+      "position": 3,
+      "icon": "door_open",
+      "item": {
+        "@type": "Thing",
+        "name": "Hidden",
+        "description": "Opens at its address but stays off Google."
+      }
+    }
+  ],
+  "columnSpan": 4
 }
 :::
 
 ## List with links
 
-:::block{#ekv20}
+:::block{#jbjvq}
 {
   "@type": "ItemList",
   "componentType": "StandardList",
@@ -201,7 +248,7 @@ Each row on its own surface, with a small gap between the rows (the segmented li
 
 ## List from the blog
 
-:::block{#jbjvq}
+:::block{#idu9h}
 {
   "@type": "ItemList",
   "componentType": "StandardList",
@@ -214,7 +261,7 @@ Each row on its own surface, with a small gap between the rows (the segmented li
 
 With `Maximum rows`, only the first rows show and a text button shows the rest.
 
-:::block{#idu9h}
+:::block{#gchoi}
 {
   "@type": "ItemList",
   "componentType": "StandardList",
@@ -292,7 +339,7 @@ An avatar shows the row's image, or the first letter of its heading when the row
 
 ### Plain design
 
-:::block{#gchoi}
+:::block{#kjbu3}
 {
   "@type": "ItemList",
   "componentType": "StandardList",
@@ -354,7 +401,7 @@ An avatar shows the row's image, or the first letter of its heading when the row
 
 ### Segmented design
 
-:::block{#kjbu3}
+:::block{#xtxf5}
 {
   "@type": "ItemList",
   "componentType": "SegmentedList",
@@ -420,7 +467,7 @@ A square or a landscape image leads each row.
 
 ### Square image, Plain design
 
-:::block{#xtxf5}
+:::block{#wbv5u}
 {
   "@type": "ItemList",
   "componentType": "StandardList",
@@ -462,7 +509,7 @@ A square or a landscape image leads each row.
 
 ### Landscape image, Plain design
 
-:::block{#wbv5u}
+:::block{#xcc36}
 {
   "@type": "ItemList",
   "componentType": "StandardList",
@@ -504,7 +551,7 @@ A square or a landscape image leads each row.
 
 ### Square image, Segmented design
 
-:::block{#xcc36}
+:::block{#fnyq4}
 {
   "@type": "ItemList",
   "componentType": "SegmentedList",
@@ -546,7 +593,7 @@ A square or a landscape image leads each row.
 
 ### Landscape image, Segmented design
 
-:::block{#fnyq4}
+:::block{#ysb5l}
 {
   "@type": "ItemList",
   "componentType": "SegmentedList",
@@ -592,7 +639,7 @@ An avatar shows the row's image, or the first letter of its heading when the row
 
 ### Plain design
 
-:::block{#ysb5l}
+:::block{#lb7f7}
 {
   "@type": "ItemList",
   "componentType": "StandardExpandableList",
@@ -654,7 +701,7 @@ An avatar shows the row's image, or the first letter of its heading when the row
 
 ### Segmented design
 
-:::block{#lb7f7}
+:::block{#xm5yb}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",
@@ -720,7 +767,7 @@ A square or a landscape image leads each row.
 
 ### Square image, Plain design
 
-:::block{#xm5yb}
+:::block{#aebk1}
 {
   "@type": "ItemList",
   "componentType": "StandardExpandableList",
@@ -762,7 +809,7 @@ A square or a landscape image leads each row.
 
 ### Landscape image, Plain design
 
-:::block{#aebk1}
+:::block{#r5020}
 {
   "@type": "ItemList",
   "componentType": "StandardExpandableList",
@@ -804,7 +851,7 @@ A square or a landscape image leads each row.
 
 ### Square image, Segmented design
 
-:::block{#r5020}
+:::block{#o7t6w}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",
@@ -846,7 +893,7 @@ A square or a landscape image leads each row.
 
 ### Landscape image, Segmented design
 
-:::block{#o7t6w}
+:::block{#mz7g6}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",
@@ -888,7 +935,7 @@ A square or a landscape image leads each row.
 
 ## List with links, Segmented design
 
-:::block{#mz7g6}
+:::block{#dtkpq}
 {
   "@type": "ItemList",
   "componentType": "SegmentedList",
@@ -939,7 +986,7 @@ A square or a landscape image leads each row.
 
 Rows that fold out with a text and a link, with a text button under the last row. A row with a page and no text shows the beginning of the page.
 
-:::block{#dtkpq}
+:::block{#kine8}
 {
   "@type": "ItemList",
   "componentType": "StandardExpandableList",
@@ -984,7 +1031,7 @@ Rows that fold out with a text and a link, with a text button under the last row
 
 ### Segmented design
 
-:::block{#kine8}
+:::block{#nboeb}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",
@@ -1034,7 +1081,7 @@ Rows that fold out with a text and a link, with a text button under the last row
 
 ### Plain design
 
-:::block{#nboeb}
+:::block{#t54vo}
 {
   "@type": "ItemList",
   "componentType": "StandardExpandableList",
@@ -1066,7 +1113,7 @@ Rows that fold out with a text and a link, with a text button under the last row
 
 ### Segmented design
 
-:::block{#t54vo}
+:::block{#r6ncy}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",
@@ -1122,7 +1169,7 @@ With `Maximum rows`, only the first rows show and a text button shows the rest.
 
 ### Plain design
 
-:::block{#r6ncy}
+:::block{#p7ci0}
 {
   "@type": "ItemList",
   "componentType": "StandardExpandableList",
@@ -1217,7 +1264,7 @@ With `Maximum rows`, only the first rows show and a text button shows the rest.
 
 ### Segmented design
 
-:::block{#p7ci0}
+:::block{#fb95e}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",
@@ -1314,7 +1361,7 @@ With `Maximum rows`, only the first rows show and a text button shows the rest.
 
 ### Plain design
 
-:::block{#fb95e}
+:::block{#xsydd}
 {
   "@type": "ItemList",
   "componentType": "StandardExpandableList",
@@ -1326,7 +1373,7 @@ With `Maximum rows`, only the first rows show and a text button shows the rest.
 
 ### Segmented design
 
-:::block{#xsydd}
+:::block{#pna5q}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",
@@ -1340,7 +1387,7 @@ With `Maximum rows`, only the first rows show and a text button shows the rest.
 
 With `Mark as FAQ` the rows are questions and answers, ready for Google to show in search results. An answer can have bold, italic, links and lists.
 
-:::block{#pna5q}
+:::block{#x0sbn}
 {
   "@type": "ItemList",
   "componentType": "SegmentedExpandableList",

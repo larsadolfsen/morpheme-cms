@@ -27,6 +27,8 @@ export { default as SiteCard, CardMedia as SiteCardMedia, cardKinds, cardClass a
 export { default as SiteImageTile } from '@theme/ui/ImageTile';
 export { default as SiteImage } from '@theme/ui/Image';
 export { default as SiteVideo } from '@theme/ui/Video';
+export { default as SiteDataTable } from '@theme/ui/DataTable';
+export { default as SiteSteps, Step as SiteStep } from '@theme/ui/Steps';
 export {
   default as SiteList,
   ListItem as SiteListItem,

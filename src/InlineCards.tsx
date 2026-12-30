@@ -14,7 +14,8 @@ import { ratioProp, shownCards, type LinkCard, type LinkCardProps } from './stan
 import { cardKinds, type CardKind } from '@theme/ui/Card';
 import Buttons from '@theme/blocks/Buttons';
 import Divider from '@theme/ui/Divider';
-import { CardMedia, columnSpanStyle } from '@theme/blocks/CardMedia';
+import { CardMedia } from '@theme/blocks/CardMedia';
+import { columnSpanStyle } from '@theme/blocks/columnSpan';
 
 const hasMedia = (card: LinkCard) => !!(card.icon || card.image || card.video);
 
@@ -216,8 +217,8 @@ export default function InlineCards({
                 {(here || next || String(item.text ?? '').trim() !== '') && (
                   <span className="mo-block-cards__card-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
                 )}
-                {card?.href && more && (
-                  <span className="mo-block-cards__card-actions">
+                {card?.href && !card.imageOnly && more && (
+                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
                     <span className={buttonClass('text')}>{more}</span>
                   </span>
                 )}
@@ -228,7 +229,7 @@ export default function InlineCards({
                   )}
                 {here && buttonsOf(i, item)}
                 {!card?.href && !here && (card?.buttons.length ?? 0) > 0 && (
-                  <span className="mo-block-cards__card-actions">
+                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
                     <Buttons buttons={card!.buttons} />
                   </span>
                 )}

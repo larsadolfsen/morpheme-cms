@@ -23,7 +23,7 @@
 @import './tokens/blocks/sys.css';
 /* The blocks, one file for each block or family of blocks (blocks.css, the one file they were, is gone: docs/theme-css-split.md), in the order their
    rules had in it: the text sections and what the text of a page shares first, then Steps, List - Expand, Buttons and links,
-   Panel, Person (with Icon list, Facts, Table and Badge), Link row, Call to action and Prices, Checklist, and the fallback layer (prose …). */
+   Panel, Person (with Icon list, Facts and Badge), Link row, Call to action and Prices, Checklist, and the fallback layer (prose …). */
 @import './blocks/text-section.css';
 @import './blocks/steps.css';
 @import './blocks/expand.css';

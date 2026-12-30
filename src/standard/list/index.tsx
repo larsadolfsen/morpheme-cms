@@ -1,6 +1,6 @@
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
-import { columnsField } from '../columns';
+import { columnSpanField, fullWidth } from '../columnSpan';
 import { fromLine, nameWith, rowsFromFields, typed } from '../rows/fields';
 import { designField, leadingField, listInline, listRowFields, moreFields } from '../rows/listParts';
 import { materialIcon } from '../../icon';
@@ -29,7 +29,7 @@ export default defineBlock({
     },
     designField,
     leadingField,
-    columnsField(),
+    columnSpanField('--mo-comp-list-item-column-span', fullWidth),
     ...moreFields,
   ],
   example: {

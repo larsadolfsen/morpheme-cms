@@ -23,6 +23,7 @@
     "mo-card__actions",
     "mo-card__body",
     "mo-card__headline",
+    "mo-card__media",
     "mo-card__supporting",
     "mo-carousel--contained",
     "mo-carousel--full-screen",

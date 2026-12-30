@@ -44,7 +44,7 @@
     grid-template-columns: repeat(var(--mo-comp-grid-columns, 4), minmax(0, 1fr));
   }
   .mo-block-cards > li {
-    grid-column: span min(4, var(--mo-comp-grid-columns, 4));
+    grid-column: span min(var(--mo-comp-card-column-span), var(--mo-comp-grid-columns, 4));
   }
   .mo-block-cards__filter {
     display: flex;
@@ -59,6 +59,9 @@
   .mo-block-cards__card,
   .mo-block-carousel__card {
     height: 100%;
+  }
+  .mo-block-cards__card-icon {
+    color: var(--mo-comp-block-text);
   }
   /* A video at the top fills it as an image does, with its play button. The media is its own rounded rectangle, flush with the card's top and sides:
      its top corners are the card's (clipped by it) and its bottom corners are the card's radius too, so the card's surface shows behind them (the
@@ -132,7 +135,7 @@
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-comp-block-muted);
   }
-  .mo-block-cards.mo-is-colored :is(.mo-block-cards__card-text, .mo-block-cards__card-subhead) {
+  .mo-block-cards.mo-is-colored :is(.mo-block-cards__card-icon, .mo-block-cards__card-text, .mo-block-cards__card-subhead) {
     color: inherit;
   }
   /* .mo-block-checklist.: the Checklist's own `.mo-block-checklist` rule (blocks.css) comes after this file, so this needs the second class to keep winning. */
