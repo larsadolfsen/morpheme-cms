@@ -19,7 +19,7 @@ const addressOf = (holds) => {
   const file = existsSync(DIST) ? findPage(DIST, holds) : undefined;
   return file && `/${relative(DIST, file).replace(/index\.html$/, '')}`;
 };
-const address = addressOf(/<dialog[^>]*data-popup=[^>]*data-trigger="scroll"/);
+const address = addressOf(/<dialog[^>]*data-promotion="scroll"/);
 const barAddress = addressOf(/<div id="[^"]+" class="mo-action-bar"/);
 if (!address && !barAddress) {
   console.log('The site has no pop-up that opens on scroll and no action bar: skipped.');
@@ -41,17 +41,17 @@ for (const [width, height] of address ? windows : []) {
   await page.waitForTimeout(500);
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   const opened = await page
-    .waitForFunction(() => document.querySelector('dialog[data-popup]')?.open, null, { timeout: 8000 })
+    .waitForFunction(() => document.querySelector('dialog[data-promotion="scroll"]')?.open, null, { timeout: 8000 })
     .then(() => true)
     .catch(() => false);
   if (!opened) problems.push(`${label}: the pop-up did not open on scroll`);
   else {
     await page.waitForTimeout(400);
     const state = await page.evaluate(() => {
-      const dialog = document.querySelector('dialog[data-popup]');
+      const dialog = document.querySelector('dialog[data-promotion="scroll"]');
       const active = document.activeElement;
       return {
-        onClose: !!active?.matches?.('[data-popup-close]') && dialog.contains(active),
+        onClose: !!active?.matches?.('button[command="close"]') && dialog.contains(active),
         onDialog: active === dialog,
         where: active && active !== document.body ? active.outerHTML.slice(0, 80) : 'body',
       };

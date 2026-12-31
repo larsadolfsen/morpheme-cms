@@ -1,8 +1,10 @@
-/** The promotions a visitor has closed, kept in the browser under `key`. */
-export function closedIn(key: string) {
+const KEY = 'promotions-closed';
+
+/** The promotions a visitor has closed, kept in the browser. */
+export function closedPromotions() {
   const read = (): string[] => {
     try {
-      return JSON.parse(localStorage.getItem(key) ?? '[]');
+      return JSON.parse(localStorage.getItem(KEY) ?? '[]');
     } catch {
       return [];
     }
@@ -11,7 +13,7 @@ export function closedIn(key: string) {
     has: (id: string) => read().includes(id),
     add: (id: string) => {
       try {
-        localStorage.setItem(key, JSON.stringify([...new Set([...read(), id])]));
+        localStorage.setItem(KEY, JSON.stringify([...new Set([...read(), id])]));
       } catch {}
     },
   };

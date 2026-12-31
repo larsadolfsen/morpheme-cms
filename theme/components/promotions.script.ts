@@ -1,8 +1,8 @@
 import type { BottomSheetControls } from '@theme/ui/bottomSheetControl';
-import { closedIn, openItself } from './openItself';
+import { closedPromotions, openItself } from './openItself';
 
 export default function promotions() {
-  const closed = closedIn('promotions-closed');
+  const closed = closedPromotions();
   const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-promotion]')];
   const sheets = new Map<HTMLDialogElement, BottomSheetControls>();
   const opened = (dialog: HTMLDialogElement) => dialog.dispatchEvent(new Event('promotion:open'));

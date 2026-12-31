@@ -20,11 +20,3 @@ export function scoped<P extends object>(id: string, Component: ComponentType<P>
   Scoped.displayName = `Scoped(${Component.displayName ?? Component.name ?? id})`;
   return Scoped;
 }
-
-const parts = new WeakMap<object, Map<string, ComponentType<any>>>();
-export function scopedPart<P extends object>(id: string, Component: ComponentType<P>): ComponentType<P> {
-  const byId = parts.get(Component) ?? new Map<string, ComponentType<any>>();
-  parts.set(Component, byId);
-  if (!byId.has(id)) byId.set(id, scoped(id, Component));
-  return byId.get(id)!;
-}

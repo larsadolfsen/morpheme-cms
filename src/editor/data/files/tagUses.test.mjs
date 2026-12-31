@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blockHtml } from '../../../../lib/blocks.mjs';
-import { promotionTags, recordUse, tagUses, taggedWith } from './tagUses.mjs';
+import { promotionWithTag, recordUse, tagUses, taggedWith } from './tagUses.mjs';
 
 const folders = {
   blog: 'src/content/blog',
   pages: 'src/content/pages',
   testimonials: 'src/data/testimonials',
-  popups: 'src/data/popups',
   fileRecords: 'src/data/files',
 };
 
@@ -55,16 +54,6 @@ test('a testimonial counts for the tags in its categories', () => {
   assert.deepEqual(pathsOf([file], 'editing'), ['src/data/testimonials/x.json']);
 });
 
-test('a promotion counts for the tags when it is shown on tagged posts', () => {
-  const tagged = { path: 'src/data/popups/p.json', text: '{"where":"tags","tags":["seo"]}' };
-  assert.deepEqual(pathsOf([tagged], 'seo'), ['src/data/popups/p.json']);
-});
-
-test('a promotion shown on all posts does not count for a tag', () => {
-  const all = { path: 'src/data/popups/p.json', text: '{"where":"all","tags":["seo"]}' };
-  assert.deepEqual(pathsOf([all], 'seo'), []);
-});
-
 test('a tag file is not a use', () => {
   const file = { path: 'src/data/categories/seo.json', text: '{"categories":["seo"]}' };
   assert.equal(tagUses([file], folders).size, 0);
@@ -80,16 +69,13 @@ test('a testimonial with broken JSON is skipped without an error', () => {
   assert.equal(tagUses([file], folders).size, 0);
 });
 
-test('promotionTags gives the tags of a promotion shown on tagged posts', () => {
-  assert.deepEqual(promotionTags({ where: 'tags', tags: ['a', 2] }), ['a', '2']);
-});
-
-test('promotionTags gives no tags for a promotion shown elsewhere', () => {
-  assert.deepEqual(promotionTags({ where: 'pages', tags: ['a'] }), []);
-});
-
-test('promotionTags gives no tags without a tag list', () => {
-  assert.deepEqual(promotionTags({ where: 'tags' }), []);
+test('a promotion uses a tag when the saved or the live version is shown on its posts, and not when it is deleted', () => {
+  const shownOn = (tag) => ({ filter: { match: 'any', rules: [{ field: 'keywords', comparison: 'contains', value: tag }] } });
+  const everywhere = { promotion: { isPartOf: { '@id': 'site' } }, archived: false };
+  const changed = { promotion: shownOn('news'), live: shownOn('seo'), archived: false };
+  assert.equal(promotionWithTag([everywhere, changed], 'news'), changed);
+  assert.equal(promotionWithTag([everywhere, changed], 'seo'), changed);
+  assert.equal(promotionWithTag([everywhere, { ...changed, archived: true }], 'seo'), undefined);
 });
 
 test('taggedWith lists the pages and testimonials with a tag, not blocks', () => {

@@ -95,7 +95,7 @@ test('the name walk reads the editor screens and one Blocks page per block, neve
     'src/content/pages/zz-check-page.md',
     'src/content/pages/blocks.md',
     'src/data/categories/seo.json',
-    'src/data/popups/booking-bar.json',
+    'src/data/promotions/pb9tw.json',
     'src%2Fcontent%2Fpages%2Fabout.md',
   ])
     assert.equal(announceWalks(hash), false, hash);

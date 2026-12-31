@@ -1,0 +1,27 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pb9tw",
+      "componentType": "StandardBottomSheet",
+      "isPartOf": {
+        "@id": "site"
+      },
+      "name": "Get started",
+      "potentialAction": [
+        {
+          "@id": "pa9mv",
+          "name": "Get started",
+          "target": "/get-started/",
+          "componentType": "FilledButton"
+        },
+        {
+          "@id": "pc2mv",
+          "name": "Call us",
+          "target": "tel:+15550100199",
+          "componentType": "OutlinedButton"
+        }
+      ]
+    }
+  ]
+}

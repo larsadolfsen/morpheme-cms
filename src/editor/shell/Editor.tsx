@@ -22,6 +22,7 @@ import {
   loadBytes,
   ConflictError,
   login,
+  loadPromotions,
   promotionLinks,
   menuList,
   type MenuLinks,
@@ -67,7 +68,7 @@ import { leaveTo, inForm, type Status } from './FormFrame';
 import { useAtLeast } from '../hooks/useAtLeast';
 import { openNotifications } from './notificationsOpen';
 import { readCache, writeCache } from '../data/save/cache';
-import { type Relation, collectionOf, slugOf } from '../../schema';
+import { type Collection, type Relation, collectionOf, slugOf } from '../../schema';
 import type { Option } from '../blocks/fields/context';
 import { rowSources } from '../../standard/rows/view';
 import { applyColors, applyMotion } from '../../theme';
@@ -395,6 +396,16 @@ export function Editor() {
     setFiles((all) => withSaved(all ?? [], saved, removed));
   };
 
+  const promotionsToCheck = async (collection: Collection) => {
+    if (collection.id !== 'tags') return [];
+    try {
+      return (await loadPromotions()).promotions;
+    } catch (e) {
+      notify({ text: t.app.notDeleted((e as Error).message), error: true, kind: 'failed' });
+      return null;
+    }
+  };
+
   const env: Env = {
     relations,
     lists: listRows,
@@ -436,7 +447,9 @@ export function Editor() {
       }
     },
     async remove(collection, file, deleting) {
-      const reason = usedBy(collection, file, files ?? []);
+      const promotions = await promotionsToCheck(collection);
+      if (!promotions) return;
+      const reason = usedBy(collection, file, files ?? [], promotions);
       if (reason) return notify(reason);
       if (!(await ask(t.app.deleteEntry(collection.singular), t.common.delete, true))) return;
       deleting(true);
@@ -458,7 +471,9 @@ export function Editor() {
       }
     },
     async removeMany(collection, picked) {
-      const { changes, kept } = bulkDeletion(picked, (f: RepoFile) => usedBy(collection, f, files ?? [])?.text);
+      const promotions = await promotionsToCheck(collection);
+      if (!promotions) return false;
+      const { changes, kept } = bulkDeletion(picked, (f: RepoFile) => usedBy(collection, f, files ?? [], promotions)?.text);
       const what = lower(collection.label);
       if (kept.length) notify({ text: t.app.notDeletedSome(kept.length, what, kept[0].reason), error: true, kind: 'failed' });
       if (!changes.length) return false;

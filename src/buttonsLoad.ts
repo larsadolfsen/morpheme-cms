@@ -1,7 +1,7 @@
 import { standard } from '@site/standard';
 import { copyViewOf, kindOf, type Button, type ButtonView } from './buttons';
 
-export async function loadButtons(items: Button[] | undefined, shared?: Button[], { bar = false } = {}): Promise<ButtonView[]> {
+export async function loadButtons(items: Button[] | undefined, shared?: Button[]): Promise<ButtonView[]> {
   const list = items?.length ? items : (shared ?? []);
   const buttons = await Promise.all(
     list.map(async (b): Promise<ButtonView | null> => {
@@ -12,12 +12,10 @@ export async function loadButtons(items: Button[] | undefined, shared?: Button[]
       const promotion = target ? undefined : await standard.promotion(href);
       if (promotion === null) return null;
       if (promotion) return { opens: promotion.id, text: own || promotion.name, kind: kindOf(b), icon: b.icon };
-      const full = target && [own || target.text, target.after].filter(Boolean).join(' ');
       const [leadsTo, text] = target
-        ? [target.href, bar ? own || target.text : full!]
+        ? [target.href, [own || target.text, target.after].filter(Boolean).join(' ')]
         : [href || '/', own || (await standard.pageName(href))];
-      const icon = b.icon || (bar ? (target?.open === 'booking' ? 'calendar_today' : b.to === 'phone' ? 'call' : 'arrow_forward') : '');
-      return { href: leadsTo, text, label: bar && full !== text ? full : undefined, open: target?.open, kind: kindOf(b), icon };
+      return { href: leadsTo, text, kind: kindOf(b), icon: b.icon };
     }),
   );
   return buttons.flatMap((b) => (b ? [b] : []));

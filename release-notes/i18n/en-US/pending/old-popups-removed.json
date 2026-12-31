@@ -1,0 +1,6 @@
+{
+  "id": "old-popups-removed",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Pop-ups and action bars made before this version no longer show, so make them again under Content › Promotion"
+}

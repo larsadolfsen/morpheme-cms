@@ -3,8 +3,6 @@ import '@theme/styles/global.css';
 import Header from '@theme/components/Header.astro';
 import Footer from '@theme/components/Footer.astro';
 import CookieConsent from '@theme/components/CookieConsent.astro';
-import Popup from '@theme/components/Popup.astro';
-import ActionBar from '@theme/components/ActionBar.astro';
 import Promotions from '@theme/components/Promotions.astro';
 import AppSlot from '@theme/components/AppSlot.astro';
 // The theme's own font files, loaded before the CSS asks for them (FontPreload.astro).
@@ -205,8 +203,6 @@ const jsonLd = {
       </main>
 
       {banner && <CookieConsent />}
-      {/* The pop-ups for this page ("Promotion" in the editor). */}
-      <Popup />
 
       {
         /* A blog post's related posts, in the footer instead of the practical links. */
@@ -278,8 +274,6 @@ const jsonLd = {
         showChoice();
       });
     </script>
-    {/* The bars at the bottom of a phone's screen, before the apps' (only the first one is shown). */}
-    <ActionBar />
     <AppSlot name="body-end" />
   </body>
 </html>

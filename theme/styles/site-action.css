@@ -1,9 +1,7 @@
-/* The site's action bar: the bottom sheet with a docked toolbar in it (ActionBar.astro, defaults/popup.tsx).
-   Moved here from components.css with its rules unchanged and in their order; imported by base.css where components.css was, in the same layers
-   (docs/superpowers/plans/2026-11-16-css-split.md). */
+/* The site's action bar: the bottom sheet with a docked toolbar in it (theme/blocks/actionbar/View.tsx). */
 @layer components {
   /* An action bar (a promotion): a standard bottom sheet (.mo-sheet__standard.mo-is-bottom, ui.css) with a docked toolbar in it, in every
-     window. The page gets room under its footer, and only the first bar on a page is shown. */
+     window. The page gets room under its footer. */
   .mo-action-bar {
     transition:
       transform var(--mo-sys-motion-spring-slow-spatial),
@@ -72,51 +70,27 @@
       pointer-events: none;
     }
   }
-  .mo-action-bar ~ .mo-action-bar {
-    display: none;
-  }
   body:has(.mo-action-bar) {
     padding-bottom: 6rem;
   }
   /* The sheet's room round what is in it is the row's (the toolbar's), which has no surface of its own (the sheet's shows),
      no line over it and no blur behind it. */
-  :where(.mo-sheet__standard).mo-is-bottom:is(.mo-action-bar, .mo-action-bar__sheet, :where(.mo-action-bar).mo-is-drawn) {
+  :where(.mo-sheet__standard).mo-is-bottom.mo-action-bar__sheet {
     padding-bottom: 0;
   }
-  :where(.mo-sheet__standard).mo-is-bottom:is(.mo-action-bar, .mo-action-bar__sheet, :where(.mo-action-bar).mo-is-drawn)
-    > .mo-sheet__content {
+  :where(.mo-sheet__standard).mo-is-bottom.mo-action-bar__sheet > .mo-sheet__content {
     overflow: visible;
     padding: 0;
   }
   .mo-toolbar.mo-action-bar__row {
     background: none;
   }
-  /* Its buttons and its text, in the row, on the site and as the editor draws it: one button alone the whole width; two side by side
-     as wide as each other, unless one's text needs more (a button's text stays on one line), and under each other, each
-     the whole width, when they cannot stand side by side; a text (a list row of two lines, the theme's List) in the room
-     the button beside it leaves, without the row's own room round it, the button as wide as its text (under the text,
-     the whole width, when they cannot stand side by side). */
+  /* Its buttons in the row: one alone is the whole width, and two are as wide as each other side by side, or under each other when they
+     cannot stand side by side. */
   .mo-action-bar__row {
     flex-wrap: wrap;
   }
   .mo-action-bar__row > .mo-button {
     flex: 1 1 0;
-  }
-  .mo-action-bar__row:has(> .mo-action-bar__text) > .mo-button {
-    flex: 1 0 auto;
-  }
-  .mo-action-bar__text {
-    flex: 1000 1 0;
-    min-width: 8rem;
-  }
-  /* The editor's drawing of one (defaults/popup.tsx): the same sheet, in its place in the editor's frame
-     instead of fixed at the bottom of the screen, as wide as a phone, with the sheet's own corners and shadow. It is a
-     wide="sheet" there (the editor is wider than the medium width), the selector names data-wide to win over that. */
-  :where(.mo-sheet__standard).mo-is-bottom:where(.mo-action-bar).mo-is-drawn[data-wide] {
-    position: static;
-    width: 100%;
-    max-width: 24rem;
-    max-height: none;
-    margin-inline: auto;
   }
 }

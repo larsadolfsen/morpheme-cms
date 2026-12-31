@@ -88,7 +88,7 @@ export const standard: StandardSite = {
     return page ? displayTitle(page.data.title) : menuName(href);
   },
   buttons: {
-    booking: { href: site.bookingPath, text: site.labels.book, open: 'booking' },
+    booking: { href: site.bookingPath, text: site.labels.book },
     phone: { href: site.phoneHref, text: site.labels.call, after: site.phone },
   },
   promotion: promotionOpened,

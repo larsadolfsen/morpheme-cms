@@ -1,0 +1,40 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pe6hs",
+      "componentType": "BasicDialog",
+      "filter": {
+        "match": "any",
+        "rules": [
+          {
+            "field": "keywords",
+            "comparison": "contains",
+            "value": "editing"
+          }
+        ]
+      },
+      "openOn": "scroll",
+      "openAt": 50,
+      "name": "See it for yourself",
+      "description": "Set up a site in an afternoon and make your first change from your phone tonight.",
+      "image": {
+        "@id": "pi7qd"
+      },
+      "potentialAction": [
+        {
+          "@id": "pa8mv",
+          "name": "Get started",
+          "target": "/get-started/",
+          "componentType": "FilledButton"
+        }
+      ]
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "pi7qd",
+      "contentUrl": "/images/uploads/2026/10/editor-start.webp",
+      "description": "The Morpheme editor open on a phone"
+    }
+  ]
+}

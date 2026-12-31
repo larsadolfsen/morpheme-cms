@@ -8,6 +8,7 @@ import {
   REDUCED_MOTION_QUERY,
   TRANSITION_TYPES,
   TRANSITION_TYPE_SCRIPT,
+  transitionDocument,
   transitionsReduced,
 } from '../ui/transitions.ts';
 import { DEFAULT_SCHEME, SPRINGS, motionCss, schemeInUse, springCss } from '../../lib/motion.ts';
@@ -24,6 +25,25 @@ test('the cross-document view transition is on for every visitor, not only with 
     'site-page.css no longer holds it',
   );
   assert.ok(!/@view-transition/.test(read('./site-page.css').replace(/\/\*[\s\S]*?\*\//g, '')));
+});
+
+test('a transition that a newer one skips leaves no error behind', async () => {
+  const errors = [];
+  const onError = (error) => errors.push(error.message);
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  process.on('unhandledRejection', onError);
+  globalThis.document = {
+    startViewTransition: () => ({ ready: Promise.reject(new Error('Transition was skipped')), finished: Promise.resolve() }),
+  };
+  try {
+    transitionDocument('top-level', () => {});
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(errors, []);
+  } finally {
+    process.off('unhandledRejection', onError);
+    if (before) Object.defineProperty(globalThis, 'document', before);
+    else delete globalThis.document;
+  }
 });
 
 test('a section shows at once: no part of a page waits hidden for a scroll effect nobody chose', () => {
@@ -810,7 +830,7 @@ test('transitionDocument runs the change as a view transition of the type, and a
   const had = globalThis.document;
   try {
     const calls = [];
-    globalThis.document = { startViewTransition: (options) => calls.push(options) };
+    globalThis.document = { startViewTransition: (options) => (calls.push(options), { ready: Promise.resolve() }) };
     let ran = 0;
     transitionDocument('forward', () => ran++);
     transitionDocument('backward', () => ran++);
@@ -883,7 +903,11 @@ test('the Show all page opens as forward and closes as backward, the history ent
       replaceState() {},
       back: () => ((globalThis.history.state = null), listeners.popstate()),
     };
-    globalThis.document = { body, activeElement: null, startViewTransition: (options) => queued.push(options) };
+    globalThis.document = {
+      body,
+      activeElement: null,
+      startViewTransition: (options) => (queued.push(options), { ready: Promise.resolve() }),
+    };
     const { openPageView, closePageView, openView } = await import(`../ui/pageView.ts?show-all-slide`);
 
     openPageView(root, opener, title);
@@ -939,7 +963,7 @@ test('transitionDocument takes the type container-transform, waits for a change 
   const { transitionDocument } = await import('../ui/transitions.ts');
   const had = globalThis.document;
   try {
-    const made = { finished: Promise.resolve() };
+    const made = { ready: Promise.resolve(), finished: Promise.resolve() };
     const calls = [];
     globalThis.document = {
       startViewTransition: (options) => (calls.push(options), made),
@@ -1267,7 +1291,9 @@ test('transitionDocument takes the lateral types', async () => {
   const had = globalThis.document;
   try {
     const calls = [];
-    globalThis.document = { startViewTransition: (options) => (calls.push(options), { finished: Promise.resolve() }) };
+    globalThis.document = {
+      startViewTransition: (options) => (calls.push(options), { ready: Promise.resolve(), finished: Promise.resolve() }),
+    };
     transitionDocument('lateral-next', () => {});
     transitionDocument('lateral-previous', () => {});
     assert.deepEqual(

@@ -32,9 +32,9 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  * they are found in its content when it is built (lib/siteSettings.mjs, `settings` in site/settings.ts).
  * @typedef {object} SiteChoices
  * @property {{ src: string; alt: string } | null} picture The owner's image, or none.
- * @property {{ path: string; thanks: string[] }} booking The booking page, where "Book an appointment" goes when no booking sheet
- *   opens ('': the site has none, and the header has no button to it), and the pages a booking or an order ends on: not
- *   for search engines (site/noindex.mjs), and without the action bar.
+ * @property {{ path: string; thanks: string[] }} booking The booking page, where "Book an appointment" goes
+ *   ('': the site has none, and the header has no button to it), and the pages a booking or an order ends on: not
+ *   for search engines (site/noindex.mjs).
  * @property {string} aboutPath The page about the owner (an AboutPage in the structured data), or ''.
  * @property {string} componentsPath The address of the page that shows the theme's UI components as a visitor sees them (`/ui/`), with a slash at
  *   both ends, or '': no page, as on every site that does not set it. Only the CMS's demo and `morpheme-staging` set it; the page is not for search

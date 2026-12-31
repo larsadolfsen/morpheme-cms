@@ -444,13 +444,13 @@ async function checkUpload() {
   await pick('Add a file');
   await page.locator('main img[src^="blob:"]').first().waitFor();
   sent = undefined;
-  await page.evaluate(() => (location.hash = '#new/popups'));
+  await page.evaluate(() => (location.hash = '#new/testimonials'));
   await page.locator('main').getByRole('button', { name: /image/i }).first().click();
   await (has('src/data/files') ? picker.locator('img[src]') : picker.getByRole('button', { name: 'Upload a new image' })).first().waitFor();
   const own = await picker.locator('img[src^="blob:"]').count();
   await pick();
   await page.locator('main img[src^="blob:"]').first().waitFor();
-  if (sent || own) problems.push('upload in a promotion: its image is not kept in git');
+  if (sent || own) problems.push('upload in a testimonial: its image is not kept in git');
   await page.close();
 }
 

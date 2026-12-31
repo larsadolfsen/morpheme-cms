@@ -62,7 +62,7 @@ try {
           colorScheme: shot.dark ? 'dark' : 'light',
         });
         await page.goto(`${site}${shot.path}`, { waitUntil: 'networkidle' });
-        await page.addStyleTag({ content: '#cookie-consent, dialog[data-popup] { display: none !important; }' });
+        await page.addStyleTag({ content: '#cookie-consent, dialog[data-promotion] { display: none !important; }' });
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(800);
         await page.screenshot({ path: join(folder, `${i + 1}-${shot.key}.jpg`), type: 'jpeg', quality: 80 });
