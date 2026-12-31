@@ -22,6 +22,7 @@ import { when } from './when';
 import { kindAndName, nameOf, savedText } from './editor/data/save/deploy';
 import { config, siteName } from '@site/editor';
 import { isUploadPath } from '../lib/storage/pagePaths.mjs';
+import { draftPath } from '../lib/versions.mjs';
 import { locale, siteT, t } from './i18n';
 import { ListItem } from '@theme/ui/List';
 
@@ -38,7 +39,7 @@ const lower = (s: string) => s.charAt(0).toLocaleLowerCase(locale) + s.slice(1);
 
 type Context = { redirects?: Awaited<ReturnType<Env['load']>>; records: DeletedFile[] };
 type Restoring = Change & { content: string | Uint8Array };
-type Prepared = { changes: Restoring[]; content: string | Uint8Array } | { taken: string };
+type Prepared = { changes: Restoring[] } | { taken: string };
 
 export default function Deleted({ id, files, env }: { id: string; files: RepoFile[]; env: Env }) {
   const images = id === 'files';
@@ -113,7 +114,13 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
       const record = deletedRecordFor(publicPath(file.path), file.at, ctx.records, recordsIn(files, config.fileRecords));
       if (record) changes.push({ path: record.path, content: record.text, oid: null });
     }
-    return { changes, content };
+    return { changes };
+  }
+
+  async function restoredFiles(changes: Restoring[], oids: Record<string, string>): Promise<RepoFile[]> {
+    if (collection?.kind === 'markdown' && env.pages.inDatabase())
+      return env.load(Object.keys(oids).flatMap((path) => [path, draftPath(path)]));
+    return changes.map(({ path, content }) => ({ path, oid: oids[path], text: typeof content === 'string' ? content : '' }));
   }
 
   async function restore(file: DeletedFile, bytes?: Uint8Array) {
@@ -125,7 +132,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     try {
       const made = await prepare(file, await context(), bytes);
       if ('taken' in made) return env.notify({ text: t.history.restoreTaken(made.taken), error: true });
-      const { changes, content } = made;
+      const { changes } = made;
       const what = images ? siteT.media.kinds[kindOf(file.path)].word : asWritten(collection!).singular;
       const change = t.app.changes.restored(kindAndName(images ? t.media.kinds[kindOf(file.path)].word : collection!.singular, name));
       const oids = await env.commit(
@@ -133,15 +140,11 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         changes,
         change,
       );
-      env.onSaved(
-        { path: file.path, oid: oids[file.path], text: typeof content === 'string' ? content : '' },
-        changes.length > 1
-          ? { files: changes.slice(1).map((c) => ({ path: c.path, oid: oids[c.path], text: String(c.content) })), removed: [] }
-          : undefined,
-      );
+      const [saved, ...more] = await restoredFiles(changes, oids);
+      env.onSaved(saved, { files: more, removed: [] });
       setDeleted((all) => all?.filter((f) => f !== file) ?? null);
       dialog.current?.close();
-      env.notify({ text: savedText(change), kind: 'saved', edit: images ? undefined : { to: file.path, text: t.history.open } });
+      env.notify({ text: savedText(change), kind: 'saved', edit: images ? undefined : { to: saved.path, text: t.history.open } });
     } catch (e) {
       env.notify({
         text: e instanceof ConflictError ? e.message : t.history.notRestored((e as Error).message),
@@ -187,13 +190,8 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         changes,
         change,
       );
-      env.onSaved(
-        { path: changes[0].path, oid: oids[changes[0].path], text: typeof changes[0].content === 'string' ? changes[0].content : '' },
-        {
-          files: changes.slice(1).map((c) => ({ path: c.path, oid: oids[c.path], text: typeof c.content === 'string' ? c.content : '' })),
-          removed: [],
-        },
-      );
+      const [saved, ...more] = await restoredFiles(changes, oids);
+      env.onSaved(saved, { files: more, removed: [] });
       setDeleted((all) => all?.filter((f) => !first.includes(f)) ?? null);
       env.notify({ text: t.history.restoredMany(first.length, what), kind: 'saved' });
       if (!left.length) selection.removed();
