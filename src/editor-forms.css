@@ -136,12 +136,6 @@
   .mo-editor-field-add {
     margin-block-start: var(--mo-ref-space-100);
   }
-  :where(.mo-editor-field-item-fields > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-250);
-  }
-  .mo-editor-field-item-fields > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-250);
-  }
   .mo-editor-field-item-actions {
     display: flex;
     padding-inline-end: var(--mo-ref-space-200);

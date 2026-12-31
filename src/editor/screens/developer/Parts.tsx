@@ -655,7 +655,7 @@ export default function Parts({ env }: { env: Env }) {
             <FormColumns
               first={<Label>{sample.status}</Label>}
               main={<TextField multiline id="parts-columns" label={t.forms.text} rows={4} />}
-              side={<h2 className="mo-typescale-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>}
+              side={<h2 className="mo-typescale-title-large">{t.forms.otherFields}</h2>}
             />
           </Part>
 

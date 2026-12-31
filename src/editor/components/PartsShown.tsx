@@ -141,7 +141,7 @@ export function PartsShown({
         <div ref={list} className="mo-editor-settings-parts-list">
           {headings.map((h) => (
             <div key={h.key} style={{ order: h.order }}>
-              <h2 className="mo-typescale-title-large mo-editor-form-heading">{h.key}</h2>
+              <h2 className="mo-typescale-title-large">{h.key}</h2>
             </div>
           ))}
           {children}
@@ -158,9 +158,7 @@ export function PartGroup({ group, title, children }: { group: string; title?: s
   if (shown.sort !== 'group') return <div className="mo-contents">{children}</div>;
   return (
     <div className="mo-editor-parts-group">
-      {!shown.group && (
-        <h2 className="mo-typescale-title-large mo-editor-form-heading">{shown.groups.find((g) => g.id === group)?.title ?? title}</h2>
-      )}
+      {!shown.group && <h2 className="mo-typescale-title-large">{shown.groups.find((g) => g.id === group)?.title ?? title}</h2>}
       {children}
     </div>
   );

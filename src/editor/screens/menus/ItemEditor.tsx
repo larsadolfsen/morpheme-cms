@@ -5,6 +5,7 @@ import { closeChanged } from '../../../ask';
 import { t } from '../../../i18n';
 import { iconOptions } from '../../../icon';
 import { usePane } from '../../../PaneHost';
+import { SheetBody } from '../../components/SheetBody';
 import { SiteDialog, siteDialogModalClass } from '../../../themeUi';
 import { ProblemNote } from '../../../ui';
 import { Fields } from '../../blocks/fields/context';
@@ -106,43 +107,39 @@ export default function ItemEditor({
         site: env.site,
       }}
     >
-      <div className="mo-editor-field-item-fields">
-        <FieldList
-          fields={[{ name: 'name', label: say.label, type: 'string', hint: pageName ? say.labelHint(pageName) : undefined }]}
-          value={draft}
-          onChange={set}
-        />
-        <ButtonGroup
-          kind="connected"
-          label={say.linkTo}
-          selection="required"
-          value={[link]}
-          onChange={([next]) => next && set({ ...draft, link: next })}
-        >
-          <Button kind="tonal" value="page">
-            {say.page}
-          </Button>
-          <Button kind="tonal" value="url">
-            {say.address}
-          </Button>
-          <Button kind="tonal" value="none">
-            {say.none}
-          </Button>
-        </ButtonGroup>
-        <FieldList
-          fields={[
-            ...(link === 'page'
-              ? [{ name: 'page', label: say.page, type: 'relation' as const, to: 'pages' as const, required: true }]
-              : []),
-            ...(link === 'url' ? [{ name: 'url', label: say.address, type: 'string' as const }] : []),
-            { name: 'icon', label: say.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
-            ...(link === 'none' ? [] : [{ name: 'newTab', label: say.newTab, type: 'boolean' as const }]),
-          ]}
-          value={draft}
-          onChange={set}
-        />
-        {problem && <ProblemNote alert>{problem}</ProblemNote>}
-      </div>
+      <FieldList
+        fields={[{ name: 'name', label: say.label, type: 'string', hint: pageName ? say.labelHint(pageName) : undefined }]}
+        value={draft}
+        onChange={set}
+      />
+      <ButtonGroup
+        kind="connected"
+        label={say.linkTo}
+        selection="required"
+        value={[link]}
+        onChange={([next]) => next && set({ ...draft, link: next })}
+      >
+        <Button kind="tonal" value="page">
+          {say.page}
+        </Button>
+        <Button kind="tonal" value="url">
+          {say.address}
+        </Button>
+        <Button kind="tonal" value="none">
+          {say.none}
+        </Button>
+      </ButtonGroup>
+      <FieldList
+        fields={[
+          ...(link === 'page' ? [{ name: 'page', label: say.page, type: 'relation' as const, to: 'pages' as const, required: true }] : []),
+          ...(link === 'url' ? [{ name: 'url', label: say.address, type: 'string' as const }] : []),
+          { name: 'icon', label: say.icon, type: 'select', icons: true, options: iconOptions(t.blocks.icons) },
+          ...(link === 'none' ? [] : [{ name: 'newTab', label: say.newTab, type: 'boolean' as const }]),
+        ]}
+        value={draft}
+        onChange={set}
+      />
+      {problem && <ProblemNote alert>{problem}</ProblemNote>}
     </Fields.Provider>
   );
 
@@ -198,7 +195,7 @@ export default function ItemEditor({
           </Button>
         }
       >
-        {form}
+        <SheetBody inPane>{form}</SheetBody>
       </SiteDialog>
     </dialog>
   );
