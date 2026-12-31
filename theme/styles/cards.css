@@ -295,7 +295,7 @@
     margin-block: auto 0;
     margin-inline: calc(-1 * var(--mo-comp-card-padding, 1rem));
   }
-  .mo-block-cards__card > :has(+ .mo-block-cards__card-divider) {
+  .mo-block-cards__card :has(+ .mo-block-cards__card-divider) {
     margin-bottom: var(--mo-comp-card-action-gap, 1rem);
   }
   .mo-block-cards__card-divider + .mo-block-cards__card-actions {

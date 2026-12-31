@@ -85,12 +85,15 @@ export default function Card({
   const Headline = headingLevel ? (`h${headingLevel}` as const) : 'div';
   const body = icon || headline || subhead || supporting || children || actions;
   const sided = slotMedia && body;
-  const side = sided && mediaPlacement !== 'Top' && `mo-card--media-${mediaPlacement.toLowerCase()}`;
-  const sizes = sided && {
-    'data-media-placement-large': mediaPlacementFrom?.large?.toLowerCase(),
-    'data-media-placement-extra-large': mediaPlacementFrom?.extraLarge?.toLowerCase(),
-  };
-  const classes = [look, side, className].filter(Boolean).join(' ');
+  const { large, extraLarge } = mediaPlacementFrom ?? {};
+  const placements = sided
+    ? [
+        mediaPlacement !== 'Top' && `mo-card--media-${mediaPlacement.toLowerCase()}`,
+        large && `mo-card--media-${large.toLowerCase()}-from-large`,
+        extraLarge && `mo-card--media-${extraLarge.toLowerCase()}-from-extra-large`,
+      ]
+    : [];
+  const classes = [look, ...placements, className].filter(Boolean).join(' ');
   const content = parts ? (
     <>
       {slotMedia && <div className={plain ? 'mo-card__media' : `${part}__media-slot`}>{media}</div>}
@@ -110,12 +113,12 @@ export default function Card({
     children
   );
   return href === undefined ? (
-    <Box className={classes} {...(Box === 'button' ? { type: 'button' as const } : {})} {...sizes} {...rest}>
+    <Box className={classes} {...(Box === 'button' ? { type: 'button' as const } : {})} {...rest}>
       {content}
       {selected && <Svg name="check" size={18} className={`${part}__check`} />}
     </Box>
   ) : (
-    <Link href={href} className={classes} {...sizes} {...rest}>
+    <Link href={href} className={classes} {...rest}>
       {content}
     </Link>
   );

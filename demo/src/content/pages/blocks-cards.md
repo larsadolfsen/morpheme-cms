@@ -318,7 +318,7 @@ In a narrow window the media is above the text.
         "name": "The whole card is a link",
         "description": "This card opens a page. Its text is longer than the text of the card before it, and the photo is as high as the card.",
         "url": "/blocks/cards/photo/",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": "/images/uploads/2026/10/earth-from-space.webp#format=3:2&crop=20,10,60,60"
       }
     }
   ],
@@ -338,6 +338,7 @@ In a narrow window the media is above the text.
       "@type": "ListItem",
       "@id": "p4s3a",
       "position": 1,
+      "divider": true,
       "item": {
         "@type": "Thing",
         "name": "Watch first",

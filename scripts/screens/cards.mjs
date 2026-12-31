@@ -932,16 +932,19 @@ async function checkCardMediaPlacement(width, height) {
       );
       const plain = card.matches('.mo-card--plain');
       const shown = r(card.querySelector('[class*="__media-slot"] :is(img, .mo-video__link), .mo-card__media img'));
-      const line = plain ? 0 : 1;
+      const edge = plain ? 0 : 1;
+      const line = card.querySelector('.mo-divider');
       return {
-        name: `${card.closest('.mo-editor-parts-example, li')?.textContent.trim().slice(0, 40)}`,
+        name: card.textContent.trim().slice(0, 40),
         plain,
         side: card.matches('.mo-card--media-leading') ? 'left' : 'right',
-        moves: card.dataset.mediaPlacementLarge === 'top',
+        moves: card.matches('.mo-card--media-top-from-large'),
         at: m.right <= t.left ? 'left' : t.right <= m.left ? 'right' : m.bottom <= t.top ? 'top' : 'over the text',
+        high: m.height / m.width,
         share: m.width / (m.width + t.width),
-        gap: plain ? Math.abs((m.top + m.bottom - t.top - t.bottom) / 2) : c.height - 2 * line - m.height,
-        full: Math.abs(shown.height - m.height),
+        gap: plain ? Math.abs((m.top + m.bottom - t.top - t.bottom) / 2) : c.height - 2 * edge - m.height,
+        empty: Math.max(shown.top - m.top, m.bottom - shown.bottom, shown.left - m.left, m.right - shown.right),
+        line: line && r(line).top - r(line.previousElementSibling).bottom,
       };
     });
   const check = (where, cards) => {
@@ -950,11 +953,14 @@ async function checkCardMediaPlacement(width, height) {
       const want = !wide || (card.moves && width >= 1200) ? 'top' : card.side;
       const what = `the media of "${card.name}" ${where}`;
       if (card.at !== want) problems.push(`${label}: ${what} is at the ${card.at}, not the ${want}`);
+      if (card.line !== null && card.line < 16)
+        problems.push(`${label}: "${card.name}" ${where} has ${card.line}px above its line, not 16px`);
       if (want === 'top' || card.at !== want) continue;
+      if (card.high > 3) problems.push(`${label}: ${what} is ${card.high.toFixed(1)} times as high as it is wide`);
       if (Math.abs(card.share - 7 / 12) > 0.03) problems.push(`${label}: ${what} takes ${card.share.toFixed(2)} of the width, not 7 of 12`);
       if (card.gap > 1)
         problems.push(`${label}: ${what} ${card.plain ? 'is not centered beside the text' : `leaves ${card.gap}px of the side empty`}`);
-      if (card.full > 1) problems.push(`${label}: ${what} is ${card.full}px off its own box`);
+      if (card.empty > 1) problems.push(`${label}: ${what} leaves ${card.empty}px of its own box empty`);
     }
   };
   await page.goto(new URL('/blocks/cards/', site).href);
@@ -1008,20 +1014,22 @@ async function checkCardDivider(width, height) {
         ':is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions), .mo-block-cards__card-actions',
       );
       const box = card.getBoundingClientRect();
+      const slot = card.querySelector('.mo-card--media-trailing [class$="__media-slot"]')?.getBoundingClientRect();
+      const end = slot && slot.left > box.left + 2 ? slot.left : box.right;
       const l = line?.getBoundingClientRect();
       return {
         title: card.textContent.trim().slice(0, 14),
         lines: card.querySelectorAll('.mo-divider').length,
         buttons: !!actions,
-        full: l ? Math.abs(l.left - box.left - 1) <= 2 && Math.abs(box.right - l.right - 1) <= 2 : null,
+        full: l ? Math.abs(l.left - box.left - 1) <= 2 && Math.abs(end - l.right - 1) <= 2 : null,
         above: l && actions ? l.bottom <= actions.getBoundingClientRect().top + 1 : null,
         tag: line?.tagName,
       };
     });
   const judge = (where, cards) => {
     const withLine = cards.filter((c) => c.lines);
-    if (withLine.length !== 1)
-      problems.push(`${label} (${where}): ${withLine.length} cards have a divider, not 1 (${JSON.stringify(cards)})`);
+    if (withLine.length !== 2)
+      problems.push(`${label} (${where}): ${withLine.length} cards have a divider, not 2 (${JSON.stringify(cards)})`);
     for (const c of withLine) {
       if (c.tag !== 'HR') problems.push(`${label} (${where}): the divider is not the theme's <hr>`);
       if (!c.buttons) problems.push(`${label} (${where}): "${c.title}" has a divider and no buttons`);

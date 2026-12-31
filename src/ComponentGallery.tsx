@@ -461,19 +461,6 @@ function CardParts() {
                 supporting={say.anatomy.supporting}
               />
             </Example>
-            {(['Leading', 'Trailing'] as const).map((side) =>
-              (['plain', 'outlined'] as const).map((k) => (
-                <Example key={`${side}-${k}`} label={say.mediaAtSide[side][k]} flat>
-                  <SiteCard
-                    kind={k}
-                    media={<img src={exampleImage} alt="" />}
-                    mediaPlacement={side}
-                    headline={say.anatomy.headline}
-                    supporting={say.anatomy.supporting}
-                  />
-                </Example>
-              )),
-            )}
             <Example label={say.plainLink} flat>
               <OnSite>
                 <SiteCard
@@ -496,6 +483,21 @@ function CardParts() {
             {cardKinds.map((k) => (
               <SiteCard key={k} kind={k} dragged headline={`${say.kinds[k]} · ${screens.dragged}`} supporting={say.text} />
             ))}
+          </div>
+          <div className="mo-editor-parts-fields">
+            {(['Leading', 'Trailing'] as const).map((side) =>
+              (['plain', 'outlined'] as const).map((k) => (
+                <PartSub key={`${side}-${k}`} name={say.mediaAtSide[side][k]}>
+                  <SiteCard
+                    kind={k}
+                    media={<img src={exampleImage} alt="" />}
+                    mediaPlacement={side}
+                    headline={say.anatomy.headline}
+                    supporting={say.anatomy.supporting}
+                  />
+                </PartSub>
+              )),
+            )}
           </div>
         </Preview>
       </Part>

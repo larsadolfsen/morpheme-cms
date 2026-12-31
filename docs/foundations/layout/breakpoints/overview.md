@@ -31,9 +31,9 @@ The five widths are the same everywhere, and what they measure depends on what c
 | A block's options (`breakpoints`) and its items (`columnSpan`) | The grid columns the block covers | The block's column count, never a width |
 | The side a card's image or video sits on (`mediaPlacement`) | The width of the window | `@media (width ...)` |
 
-A block counts the grid columns it covers: 4, 8, or 12. That is the pane's count, unless the block covers fewer, like a block of 4 columns in a pane of 8. It doesn't read a pixel width and doesn't use container queries. A block's `breakpoints` use the same count: 4 columns behave as compact, 8 as medium, and 12 as large. A supporting pane covers 4 columns, so a card block there behaves as compact, even on a large window, and shows one or two cards per row as on a phone. See [Grids](../grids-spacing/grids.md#column-span) for the columns each pane covers.
+A block counts the grid columns it covers: 4, 8, or 12. That is the pane's count, unless the block covers fewer, like a block of 4 columns in a pane of 8. It doesn't read a pixel width and doesn't use container queries. A block's `breakpoints` use the same count, except for `mediaPlacement`: 4 columns behave as compact, 8 as medium, and 12 as large. A supporting pane covers 4 columns, so a card block there behaves as compact, even on a large window, and shows one or two cards per row as on a phone. See [Grids](../grids-spacing/grids.md#column-span) for the columns each pane covers.
 
-Counting columns is Morpheme's choice. A block has three steps, not five: expanded and extra-large can't be told apart inside a block, because medium and expanded both have 8 columns and large and extra-large both have 12. A block's `breakpoints` therefore hold `medium` and `large`. The page frame, navigation, header, footer, and supporting pane keep all five. The size an image loads at still follows the window: `srcset` and `sizes` can't read a block's columns, so see [Media](../../../develop/media.md) for how `columnSpan` sets them.
+Counting columns is Morpheme's choice. A block has three steps, not five: expanded and extra-large can't be told apart inside a block, because medium and expanded both have 8 columns and large and extra-large both have 12. A block's `breakpoints` therefore hold `medium` and `large`, except for `mediaPlacement`. The page frame, navigation, header, footer, and supporting pane keep all five. The size an image loads at still follows the window: `srcset` and `sizes` can't read a block's columns, so see [Media](../../../develop/media.md) for how `columnSpan` sets them.
 
 ## What changes at each breakpoint
 
@@ -66,7 +66,7 @@ Design compact first, then ask five questions at each larger breakpoint:
 
 A block's breakpoints are its [column counts](#window-and-columns), not the window's widths. A block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, `scrollEffect`, and `numberOfItemsShown` set what a block of 4 columns shows, and `breakpoints` holds only the changes, under `medium` and `large`. A change starts at its breakpoint and holds for every larger one until a later change replaces it. A change to a smaller step therefore reaches every larger one that has not changed the same field.
 
-[`mediaPlacement`](../../../components/card/data.md#media-at-the-side) is the one option that follows the window's width. The media of a card can sit at the side only from expanded, 840px and up, so its changes are held under `expanded`, `large`, and `extraLarge`.
+[`mediaPlacement`](../../../components/card/data.md#media-at-the-side) follows the window's width instead. The media of a card can sit at the side only from expanded, 840px and up, so its changes are held under `expanded`, `large`, and `extraLarge`.
 
 A block that shows a list at compact, filled cards from medium, and a data table from large, as JSON in the `data` column of its row. Its entries are left out:
 
