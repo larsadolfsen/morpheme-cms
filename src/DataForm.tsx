@@ -30,7 +30,7 @@ import { Group, Notice } from './ui';
 import { Preview } from './editor/components/Preview';
 import { SharePreview } from './editor/components/SharePreview';
 import Button from '@theme/ui/Button';
-import { SearchPreview } from './SearchPreview';
+import { SearchPreview } from './editor/components/SearchPreview';
 import { searchedAs } from './editor/data/lists/googleResult.mjs';
 import { plain, SEO_FIELDS, seoRating, SHARE_FIELDS, sharedAs } from './editor/data/seo/seo';
 import type { Env } from './editor/shell/App';

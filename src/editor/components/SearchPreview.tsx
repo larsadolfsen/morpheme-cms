@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
-import { boldParts, searchCrumbs } from './editor/data/lists/googleResult.mjs';
+import { boldParts, searchCrumbs } from '../data/lists/googleResult.mjs';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
-import { tabKeys } from './editor/shell/transitions';
-import { shortDate } from './when';
-import { t } from './i18n';
-import { Icon } from './icon';
+import { tabKeys } from '../shell/transitions';
+import { shortDate } from '../../when';
+import { t } from '../../i18n';
+import { Icon } from '../../icon';
 
 type Device = 'mobile' | 'desktop';
 
