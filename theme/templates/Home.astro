@@ -21,9 +21,7 @@ import type { FrontPage } from '@morphemecms/cms/site/home';
 type Props = FrontPage;
 const { page, heading, headingHtml } = Astro.props;
 const isDrawn = (type: string) => type === 'text' || type === 'top' || Object.hasOwn(blockSites, type);
-const sections = Astro.props.sections
-  .filter((s) => isDrawn(s.type))
-  .map((s) => (s.type === 'top' ? { ...s, items: s.items.filter((item) => !item.block || isDrawn(item.block.type)) } : s));
+const sections = Astro.props.sections.filter((s) => isDrawn(s.type));
 // The sections before the H1's panel stay above it; the panel takes the place of the heading.
 const panel = sections.find((s) => s.type === 'top');
 // A label that ends a text belongs to the section after it (a block or a text with a heading), not to a section of its own:
