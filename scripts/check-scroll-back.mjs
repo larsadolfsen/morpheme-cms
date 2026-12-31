@@ -17,7 +17,7 @@ for (const width of [390, 1280]) {
   const page = await (await browser.newContext({ viewport: { width, height: 500 }, locale: 'en-US' })).newPage();
   await openEditor(page, site);
   await page.goto(`${site}/editor/`);
-  await page.waitForSelector('.mo-editor-start-cards', { timeout: 30_000 });
+  await page.waitForSelector('.mo-editor-widget', { timeout: 30_000 });
   await page.waitForTimeout(1500);
   const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   if (room < 200) {

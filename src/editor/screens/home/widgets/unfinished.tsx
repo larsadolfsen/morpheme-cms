@@ -6,7 +6,7 @@ import { unfinishedOf } from '../../../data/dashboard/unfinished.mjs';
 import { useStartData } from '../../../data/dashboard/startData';
 import type { WidgetProps } from '../../../data/dashboard/widgets';
 import { keep } from '../../../components/keep';
-import { segmentedListClass } from '../../../../ui';
+import { EmptyNote, segmentedListClass, SupportingText } from '../../../../ui';
 import Button from '@theme/ui/Button';
 import { ListItem } from '@theme/ui/List';
 
@@ -31,26 +31,27 @@ export function UnfinishedWidget({ editing }: WidgetProps) {
   if (!rows.length && !editing) return null;
   return (
     <>
-      <h2 className="mo-typescale-title-medium mo-editor-widget-list-title">{t.library.unfinishedTitle}</h2>
-      {rows.length ? (
-        <ul className={segmentedListClass}>
-          {rows.slice(0, shown).map((row) => {
-            const Icon = icons[row.collection];
-            return (
-              <ListItem
-                key={row.path}
-                href={`#${row.path}`}
-                leadingIcon={Icon && <Icon />}
-                headline={row.title}
-                supporting={statusText(row.status, row.at)}
-                truncate
-              />
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="mo-typescale-body-medium mo-editor-widget-empty">{t.library.unfinishedEmpty}</p>
-      )}
+      <h2 className="mo-typescale-title-medium">{t.library.unfinishedTitle}</h2>
+      <ul className={segmentedListClass}>
+        {rows.slice(0, shown).map((row) => {
+          const Icon = icons[row.collection];
+          return (
+            <ListItem
+              key={row.path}
+              href={`#${row.path}`}
+              leadingIcon={Icon && <Icon />}
+              headline={row.title}
+              supporting={statusText(row.status, row.at)}
+              truncate
+            />
+          );
+        })}
+        {!rows.length && (
+          <EmptyNote item>
+            <SupportingText medium>{t.library.unfinishedEmpty}</SupportingText>
+          </EmptyNote>
+        )}
+      </ul>
       {rows.length > shown && (
         <Button kind="tonal" href={`#list/${rows[0].collection}`} onClick={() => keep(`${rows[0].collection}-status`, 'unfinished')}>
           {t.library.unfinishedShowAll}

@@ -7,7 +7,7 @@ import { loadSavedTimes, saved } from '../../../data/save/savedTimes';
 import { latestEdits } from '../../../data/dashboard/startView.mjs';
 import { startListOf, storedEdits } from '../../../data/dashboard/startStorage';
 import { useStartData } from '../../../data/dashboard/startData';
-import { segmentedListClass } from '../../../../ui';
+import { EmptyNote, segmentedListClass, SupportingText } from '../../../../ui';
 import { ListItem } from '@theme/ui/List';
 
 const SHOWN = 3;
@@ -38,26 +38,27 @@ export function ContinueWidget() {
   });
   return (
     <>
-      <h2 className="mo-typescale-title-medium mo-editor-widget-list-title">{t.library.continueTitle}</h2>
-      {rows.length ? (
-        <ul className={segmentedListClass}>
-          {rows.slice(0, SHOWN).map(({ edit, collection, file }) => {
-            const Icon = icons[collection.id];
-            return (
-              <ListItem
-                key={edit.path}
-                href={`#${edit.path}`}
-                leadingIcon={Icon && <Icon />}
-                headline={nameOf(collection, file)}
-                supporting={t.library.recentEdit(capital(collection.singular ?? collection.label), when(new Date(edit.at)))}
-                truncate
-              />
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="mo-typescale-body-medium mo-editor-widget-empty">{history ? t.library.continueEmpty : t.app.loading}</p>
-      )}
+      <h2 className="mo-typescale-title-medium">{t.library.continueTitle}</h2>
+      <ul className={segmentedListClass}>
+        {rows.slice(0, SHOWN).map(({ edit, collection, file }) => {
+          const Icon = icons[collection.id];
+          return (
+            <ListItem
+              key={edit.path}
+              href={`#${edit.path}`}
+              leadingIcon={Icon && <Icon />}
+              headline={nameOf(collection, file)}
+              supporting={t.library.recentEdit(capital(collection.singular ?? collection.label), when(new Date(edit.at)))}
+              truncate
+            />
+          );
+        })}
+        {!rows.length && (
+          <EmptyNote item>
+            <SupportingText medium>{history ? t.library.continueEmpty : t.app.loading}</SupportingText>
+          </EmptyNote>
+        )}
+      </ul>
     </>
   );
 }

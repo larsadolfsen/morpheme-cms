@@ -10,13 +10,14 @@ import { UpdatesNotice } from '../../../UpdatesNotice';
 import { FirstRunCard } from '../../shell/FirstRun';
 import { StartDataContext } from '../../data/dashboard/startData';
 import { Dashboard } from './DashboardGrid';
+import { WidgetGrid } from '../../components/WidgetGrid';
 import { StartFab } from '../../components/StartFab';
 
 export function Start({ builtAt, files, env }: { builtAt: Date | null; files: RepoFile[]; env: Env }) {
   const dash = useDashboard(files);
   return (
     <Screen title={siteName} wide status={<StartStatus builtAt={builtAt} />} actions={<DashboardAction dash={dash} />} home>
-      <div className="mo-editor-start-cards">
+      <WidgetGrid>
         <FailingTasks env={env} />
         <BlockedUpdateNotice />
         <UpdatesNotice files={files} />
@@ -24,7 +25,7 @@ export function Start({ builtAt, files, env }: { builtAt: Date | null; files: Re
         <StartDataContext.Provider value={{ files, savedAt: env.savedAt, builtAt }}>
           <Dashboard dash={dash} env={env} files={files} />
         </StartDataContext.Provider>
-      </div>
+      </WidgetGrid>
       {!dash.editing && <StartFab />}
     </Screen>
   );

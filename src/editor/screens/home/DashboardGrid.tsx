@@ -8,7 +8,7 @@ import type { Placement } from '../../data/dashboard/dashboard.mjs';
 import type { Env } from '../../shell/App';
 import type { RepoFile } from '../../data/save/github';
 import { EditableCards, saveErrorText, type DashboardEditing } from './DashboardEdit';
-import { WidgetGrid, WidgetTile } from '../../components/WidgetGrid';
+import { WidgetTile } from '../../components/WidgetGrid';
 import { AddWidget } from './AddWidget';
 import { WidgetSettings } from './WidgetSettings';
 import { widgetGroups, type WidgetDefinition } from '../../data/dashboard/widgets';
@@ -68,7 +68,7 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
     );
   }
   return (
-    <div className="mo-editor-start-cards">
+    <>
       {dash.error && (
         <Notice role="alert" title={t.dashboard.notSaved}>
           {saveErrorText[dash.error]}
@@ -95,13 +95,11 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
           )}
         </>
       ) : (
-        <WidgetGrid>
-          {dash.shown.map(({ placement, definition }) => (
-            <WidgetTile key={placement.id} size={definition.size} label={definition.label}>
-              {draw(placement, definition)}
-            </WidgetTile>
-          ))}
-        </WidgetGrid>
+        dash.shown.map(({ placement, definition }) => (
+          <WidgetTile key={placement.id} size={definition.size} label={definition.label}>
+            {draw(placement, definition)}
+          </WidgetTile>
+        ))
       )}
       {!dash.editing && (
         <div>
@@ -110,6 +108,6 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
           </Button>
         </div>
       )}
-    </div>
+    </>
   );
 }

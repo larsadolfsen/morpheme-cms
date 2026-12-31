@@ -79,18 +79,6 @@
 
   /* ---- The start screen's widgets (widgets/*.tsx, FirstRun.tsx) ---- */
 
-  /* A card that holds a list keeps its 16 dp padding on every side (M3 Cards, Specs: "Left/right padding 16dp") and the list sits inside it, so a row's layer has the card's
-     padding on each side. A row's own 16 dp leading and trailing space (Lists, Specs) puts its text 16 dp in from the layer, so the title and the empty line take the same
-     16 dp and line up with the text. M3 prints nothing for a list inside a card (docs/material-deviations.md, "Where Material 3 is silent"). */
-  .mo-editor-widget-list-title {
-    padding-inline: var(--mo-ref-space-200);
-    padding-block-end: var(--mo-ref-space-100);
-  }
-  .mo-editor-widget-empty {
-    padding-inline: var(--mo-ref-space-200);
-    padding-block-end: var(--mo-ref-space-100);
-    color: var(--mo-sys-color-on-surface-variant);
-  }
   .mo-editor-widgets {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -98,14 +86,18 @@
     @media (width >= 37.5rem) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    & > :is(.mo-editor-widget-slot--full, .mo-editor-widget-card--full) {
+    & > * {
       grid-column: 1 / -1;
     }
     & > :is(.mo-editor-widget-slot--small, .mo-editor-widget-card--small) {
+      grid-column: auto;
       @media (width >= 37.5rem) {
         grid-column: span 2;
       }
     }
+  }
+  .mo-editor-widgets.mo-editor-widgets > * {
+    margin-block: 0;
   }
   .mo-editor-widget-slot:empty {
     display: none;
@@ -127,6 +119,10 @@
     & :is(h2, p) {
       margin: 0;
     }
+    &:has(> .mo-list) > h2 {
+      padding-inline: var(--mo-ref-space-200);
+      padding-block-end: var(--mo-ref-space-100);
+    }
   }
   .mo-editor-widget-card.mo-is-dragged {
     z-index: 10;
@@ -143,16 +139,6 @@
       opacity: var(--mo-sys-state-dragged-state-layer-opacity);
       pointer-events: none;
     }
-  }
-  /* The start screen's cards (the notices, the first-run card and the dashboard's grid): one gap between all of them, the cards' own
-     (M3 Cards, Specs: "Padding between cards 8dp max"); the grid keeps the same gap inside. */
-  .mo-editor-start-cards {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mo-comp-card-gap, 0.5rem);
-  }
-  .mo-editor-start-cards.mo-editor-start-cards > * {
-    margin-block: 0;
   }
   .mo-editor-first-run {
     position: relative;
