@@ -82,7 +82,7 @@ The editor's main menu:
 - **Categories:** only for a type that schema.org gives a category, in `category`, like `Product`, or `recipeCategory` on `Recipe`. A post has none
 - **Tags:** one list for the whole site, so a tag like "vegan" can be on posts and recipes alike
 - **Promotions:** you pick a [promotion block](../../../docs/data/globals.md#promotions), fill in its settings, and choose its pages. The FAB block is called **Action button**
-- **Blocks inside a promotion:** you're offered only the blocks the promotion allows, a required one can't be removed, and their design settings aren't shown. In a form you can add, remove, rename and reorder the fields. A field the promotion needs can be renamed and moved, but not removed
+- **Blocks inside a promotion:** you're offered only the blocks the promotion allows, a required one can't be removed, and their design settings aren't shown. In a form you can add, remove, rename and reorder the fields. A field the promotion needs can be renamed and moved, but not removed. You're offered only the fields the promotion allows, and no way to add one when they're all there
 - **Promotions that conflict:** when two want the same place on the same page, both say so, before and after you publish: the other one's name, the pages they share, and which one shows there. It's a text that stays while the conflict does, and you can still publish. The MCP says the same
 - **On the page its button opens:** a switch on every promotion, off by default, stored as `showOnTarget`
 

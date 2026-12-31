@@ -16,6 +16,7 @@ export default defineBlock({
   componentType: 'BasicDialog',
   allowedBlocks: ['form', 'text', 'media'],
   requiredBlocks: ['form'],
+  allowedFormFields: ['email', 'name'],
   requiredFormFields: ['email'],
   fields: [
     { name: 'name', label: 'Headline', type: 'string', required: true },
@@ -32,7 +33,7 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
 2. Set `promotion` to `true`, so the block is offered as a new promotion and never in the insert menu
 3. Name the component that shows it in `componentType`, like `BasicDialog`. [Morpheme's promotions](../data/globals.md#morphemes-promotions) lists them
 4. List the blocks a person may put inside it in `allowedBlocks`, and the ones it can't be without in `requiredBlocks`. Leave both out to lock it
-5. List the form fields your app can't work without in `requiredFormFields`, like the email address of a sign-up
+5. List the form fields your app can't work without in `requiredFormFields`, like the email address of a sign-up. When it can use only some fields, list those in `allowedFormFields`, so nobody adds another
 6. Add a field for each piece of content, with schema.org's names
 7. In `View.tsx`, draw the box and what's inside it, from [components](../develop/blocks.md#build-from-components)
 
@@ -48,7 +49,7 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
   - **Closing:** a `BasicDialog` or a `Banner` that a visitor closes on one page is closed on every page of the site. A `StandardBottomSheet` and an action button can't be closed. A `ModalBottomSheet` closes when the visitor is done, and its button opens it again
   - **After closing:** a `BasicDialog` has `reopenLabel`, the text of a button that opens it again. It's off until the person turns it on
   - **Scrolling:** a promotion that stays on the page moves out of sight as the visitor scrolls down, and comes back as they scroll up
-- **The checks:** a save refuses a block that isn't in `allowedBlocks`, and a form without a field in `requiredFormFields`
+- **The checks:** a save refuses a block that isn't in `allowedBlocks`, a form without a field in `requiredFormFields`, and a form with a field that isn't in `allowedFormFields`
 
 ## What your block decides
 
