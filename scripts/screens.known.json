@@ -176,7 +176,6 @@
     "src/PreviewScreen.tsx: mo-editor-preview-stage",
     "src/PreviewScreen.tsx: mo-editor-preview-width",
     "src/PreviewScreen.tsx: mo-editor-preview-width-value",
-    "src/ShortcutsSheet.tsx: mo-editor-shortcuts-dialog",
     "src/StartLoading.tsx: mo-editor-dashboard-grid",
     "src/StartLoading.tsx: mo-editor-start-loading",
     "src/StartLoading.tsx: mo-editor-widget-slot",
