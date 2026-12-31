@@ -17,6 +17,7 @@ import { COOKIE_LIST, cookieFields } from '@morphemecms/cms/lib/storage/cookieLi
 import type { CookieItem, SiteMenu } from '@morphemecms/cms/src/standard/site';
 import { idOwners, pageIdOf } from '@morphemecms/cms/lib/storage/pageFileIds.mjs';
 import { lookupBy, referencesIn } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
+import { selected } from '@morphemecms/cms/lib/storage/storage.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
 import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
@@ -263,9 +264,8 @@ export const livePromotions = () =>
   once('promotions', async (): Promise<Promotion[]> => {
     const [{ live: files }, rows] = await Promise.all([filePromotions(), database ? listed(database, VISITOR, LAST_PUBLISHED) : []]);
     const held = files.length ? await rowPromotionIds() : new Set<string>();
-    return [...rows, ...files.filter((file) => !held.has(file['@id']))].filter(
-      (promotion) => !promotion.blockType && promotionBlockName(promotion),
-    );
+    const live = [...rows, ...files.filter((file) => !held.has(file['@id']))];
+    return selected(live, { sort: LAST_PUBLISHED }).filter((promotion: Promotion) => !promotion.blockType && promotionBlockName(promotion));
   });
 
 const withImages = async (promotions: Promotion[]): Promise<Promotion[]> => {

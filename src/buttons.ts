@@ -151,7 +151,6 @@ export const actionList: Field = {
       only: { field: 'to', is: ['promotion'] },
     },
     fieldOf('copyText'),
-    fieldOf('icon'),
   ],
 };
 

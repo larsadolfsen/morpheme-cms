@@ -472,6 +472,15 @@ describe('/api/content', () => {
     const second = await act('save', { promotion: { ...popup, name: 'Other' }, openedAt: null });
     assert.equal(second.promotions.find((each) => each.promotion['@id'] === second.id).promotion.image['@id'], promotion.image['@id']);
 
+    const twin = { '@type': 'ImageObject', '@id': 'i2abc', contentUrl: '/images/sale.webp', description: 'Two' };
+    await gateway.save(writer, [{ document: twin, openedAt: null }]);
+    const other = second.promotions.find((each) => each.promotion['@id'] === second.id).promotion;
+    const { dateModified: openedAt, ...row } = { ...other, image: { '@id': 'i2abc' } };
+    await gateway.save(writer, [{ document: row, openedAt }]);
+    const [same] = (await act('list')).promotions.filter((each) => each.promotion['@id'] === second.id);
+    const resaved = await act('save', { promotion: { ...same.promotion, name: 'Same image' }, openedAt: same.promotion.dateModified });
+    assert.equal(resaved.promotions.find((each) => each.promotion['@id'] === second.id).promotion.image['@id'], 'i2abc');
+
     const unpublished = await act('unpublish', { id: made.id });
     assert.deepEqual([at(unpublished).state, await live(made.id)], ['draft', null]);
     const [publishTime, unpublishTime] = ['2099-01-01T08:00:00.000Z', '2099-02-01T08:00:00.000Z'];
@@ -707,6 +716,19 @@ describe('/api/content', () => {
       times: { publishTime: '2099-01-01T08:00:00.000Z' },
     });
     assert.equal(timed.status, 502);
+
+    const upload = { '@type': 'ImageObject', '@id': 'u1abc', creativeWorkStatus: 'Draft', contentUrl: '/media/2026/12/sale-u1abc.webp' };
+    await gateway.save(writer, [{ document: upload, openedAt: null }]);
+    const last = async (image) => {
+      const promotion = (await act('list')).promotions.find((each) => each.promotion['@id'] === 'k1').promotion;
+      return act('publish', { promotion: { ...promotion, image }, openedAt: promotion.dateModified });
+    };
+    const pictured = await last({ contentUrl: '/images/new.webp' });
+    assert.deepEqual([pictured.promotions[0].promotion['@id'], pictured.promotions[0].state], ['k1', 'published'], 'published last');
+    const held = JSON.parse(files.store.get('src/data/promotions/k1.json'))['@graph'];
+    assert.equal(held.find((each) => each['@type'] === 'ImageObject')?.contentUrl, '/images/new.webp');
+    await last({ contentUrl: upload.contentUrl });
+    assert.ok((await gateway.get({ kind: 'visitor' }, { id: 'u1abc' })).value, 'an uploaded image goes live with it');
   });
 
   test('a page opens as a document with its status, from the database or from a file with a block that has no data form', async () => {
