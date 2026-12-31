@@ -68,15 +68,6 @@
     }
   }
 
-  .mo-editor-used-title {
-    margin-block-end: var(--mo-ref-space-50);
-    font-family: var(--mo-sys-typescale-title-small-font);
-    font-size: var(--mo-sys-typescale-title-small-size);
-    line-height: var(--mo-sys-typescale-title-small-line-height);
-    font-weight: var(--mo-sys-typescale-title-small-weight);
-    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
-  }
-
   /* A widget's frame in edit mode is the theme's elevated Card (Cards, Specs: 16 dp left/right padding, 8 dp between cards): its controls stand at the top
      start and top end, and the content is inside the card's padding. */
   .mo-editor-widget-bar {
