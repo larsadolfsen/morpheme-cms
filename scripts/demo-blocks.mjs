@@ -105,6 +105,7 @@ export function styleProblems(text, dir = join(root, 'src/standard')) {
 export const blockPages = {
   buttons: { title: 'Buttons', kind: 'basic', types: ['buttons'], via: '@theme/ui/Button' },
   cards: { title: 'Cards', kind: 'basic', types: ['cards'], via: '@theme/ui/Card' },
+  'image-and-text': { title: 'Image and text', kind: 'basic', types: ['imageandtext'], via: '@theme/ui/Card' },
   carousel: { title: 'Carousel', kind: 'basic', types: ['carousel'], via: '@theme/ui/Carousel' },
   lists: { title: 'Lists', kind: 'basic', types: ['list', 'expand'], via: '@theme/ui/List' },
   steps: { title: 'Steps', kind: 'basic', types: ['steps'], via: '@theme/ui/Steps' },
