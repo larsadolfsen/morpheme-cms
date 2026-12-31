@@ -3,10 +3,11 @@ import { t } from '../../i18n';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import { buttonList, type Button } from '../../buttons';
 import type { Field } from '../../schema';
+import type { InlineViewProps } from '../../inlineViews';
 
 const field = (name: string) => buttonList.fields!.find((f) => f.name === name)!;
 
-export type ButtonPatch = Partial<Pick<Button, 'to' | 'href' | 'open' | 'kind' | 'icon'>>;
+export type ButtonPatch = Partial<Pick<Button, 'to' | 'href' | 'open' | 'copyText' | 'kind' | 'icon'>>;
 
 export default function ButtonMenu({
   anchor,
@@ -15,6 +16,7 @@ export default function ButtonMenu({
   onRemove,
   onPick,
   onIcon,
+  onRow,
   onClose,
 }: {
   anchor: HTMLElement | null;
@@ -23,16 +25,27 @@ export default function ButtonMenu({
   onRemove: () => void;
   onPick: (field: Field, value: string, title: string) => Promise<string | null>;
   onIcon: () => void;
+  onRow: InlineViewProps['onRow'];
   onClose: () => void;
 }) {
   const to = button.to ?? (field('to').default as string) ?? 'page';
-  const targets = useMemo(() => (field('to').options ?? []).filter((o) => o.value !== 'page'), []);
+  const targets = useMemo(() => (field('to').options ?? []).filter((o) => o.value !== 'page' && o.value !== 'copy'), []);
   const kinds = field('kind').options ?? [];
   const kind = kinds.some((k) => k.value === button.kind) ? button.kind : button.kind ? 'tonal' : 'filled';
   const page = async () => {
     onClose();
     const picked = await onPick(field('href'), button.href ?? '', t.blocks.buttons.href);
     if (picked !== null) onChange({ to: 'page', href: picked });
+  };
+  const copy = () => {
+    onClose();
+    const before = { to: button.to, copyText: button.copyText };
+    onRow?.({
+      headline: t.blocks.buttons.copy,
+      fields: [field('copyText')],
+      value: { to: 'copy', copyText: button.copyText ?? '' },
+      onChange: (v) => onChange(v.copyText ? { to: 'copy', copyText: String(v.copyText) } : before),
+    });
   };
   const target = async (value: string) => {
     onClose();
@@ -51,6 +64,9 @@ export default function ButtonMenu({
           {o.label}
         </MenuItem>
       ))}
+      <MenuItem icon="content_copy" selected={to === 'copy'} onClick={copy}>
+        {t.blocks.buttons.copy}
+      </MenuItem>
       <MenuDivider />
       {kinds.map((k) => (
         <MenuItem

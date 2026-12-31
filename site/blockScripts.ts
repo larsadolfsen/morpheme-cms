@@ -9,7 +9,7 @@ const USED_BY: Record<string, string> = {
   'ui/bottomSheet': '[data-bottom-sheet-standard]',
   'ui/carousel': '[data-carousel]',
   'ui/checkbox': '[data-indeterminate]',
-  'ui/copyLink': '[data-copy-link]',
+  'ui/copyText': '[data-copy-text]',
   'ui/dataTable': '[data-table-source]',
   'ui/datePicker': '[data-date-picker]',
   'ui/dropdownMenu': '[data-dropdown-menu]',
