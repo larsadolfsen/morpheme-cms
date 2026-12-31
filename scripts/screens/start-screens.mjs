@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { CMS_STATUS, openEditor } from '../built-site.mjs';
 import {
+  ROOT,
   browser,
   enApps,
   enApp,
@@ -863,6 +864,7 @@ async function checkDashboardEdit(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   const dashboard = { saved: [], fail: null };
+  const [app] = JSON.parse(readFileSync(join(ROOT, 'src/data/apps.json'), 'utf8')).installed;
   await page.route(`${site}/api/apps/failing-tasks`, (r) =>
     r.request().method() === 'POST'
       ? r.fulfill({ status: 204 })
@@ -870,7 +872,7 @@ async function checkDashboardEdit(width, height) {
           contentType: 'application/json',
           body: JSON.stringify({
             until: '2027-01-02T09:00:00.000Z',
-            apps: [{ app: 'event-notes', tasks: 1, name: 'sync', startTime: '2027-01-01T08:00:00.000Z' }],
+            apps: [{ app, tasks: 1, name: 'sync', startTime: '2027-01-01T08:00:00.000Z' }],
           }),
         }),
   );
@@ -878,7 +880,7 @@ async function checkDashboardEdit(width, height) {
   await page.evaluate(() => (location.hash = ''));
   const failing = page.locator('.mo-editor-start-cards > :first-child', { hasText: enDashboard.failingTitle });
   await failing.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the failing tasks are not above the widgets`));
-  if (!(await failing.locator('a[href="#apps/event-notes"]', { hasText: 'sync' }).count()))
+  if (!(await failing.locator(`a[href="#apps/${app}"]`, { hasText: 'sync' }).count()))
     problems.push(`${label}: the failing task is not named with a link to its app`);
   await failing.getByRole('button', { name: 'Close' }).click();
   await failing.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => problems.push(`${label}: the failing tasks can't be closed`));

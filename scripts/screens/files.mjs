@@ -1,5 +1,5 @@
 import { openEditor } from '../built-site.mjs';
-import { UNLISTED_POST, browser, problems, site } from './support/context.mjs';
+import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
 import { onTestPage } from './support/shared.mjs';
 
 async function checkUnlistedPost() {
@@ -347,10 +347,11 @@ async function checkUpload() {
   await text.locator('p').first().click();
   const before = await text.innerText();
   await page.locator('main button[aria-label="Image"]').first().click();
+  const image = { name: 'saturn.png', mimeType: 'image/png', buffer: await page.screenshot() };
   const pick = async (button = 'Upload a new image') => {
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: button }).first().click();
-    await (await chooser).setFiles('public/images/uploads/2026/10/saturn.webp');
+    await (await chooser).setFiles(image);
   };
   await pick();
   await page.getByText('Couldn’t upload: The storage is full').first().waitFor();
@@ -388,7 +389,7 @@ async function checkUpload() {
   sent = undefined;
   await page.evaluate(() => (location.hash = '#new/popups'));
   await page.locator('main').getByRole('button', { name: /image/i }).first().click();
-  await picker.locator('img[src]').first().waitFor();
+  await (has('src/data/files') ? picker.locator('img[src]') : picker.getByRole('button', { name: 'Upload a new image' })).first().waitFor();
   const own = await picker.locator('img[src^="blob:"]').count();
   await pick();
   await page.locator('main img[src^="blob:"]').first().waitFor();

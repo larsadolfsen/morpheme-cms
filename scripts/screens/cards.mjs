@@ -1291,6 +1291,8 @@ async function checkCanvasButtons(width, height) {
 }
 async function checkCardsLightbox(width, height) {
   const label = `${width}px card lightbox`;
+  if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
+    return void console.log(`${label}: skipped, the site has no Cards page, which the demo has.`);
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await page.goto(new URL('/blocks/cards/', site).href);
