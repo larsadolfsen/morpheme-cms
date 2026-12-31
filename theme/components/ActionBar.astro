@@ -51,7 +51,7 @@ const shown = await Promise.all(
 ---
 
 {shown.some((s) => s.heading || s.button) && (
-  <BottomSheet kind="standard" dragHandle={false} states={['expanded']} label={siteT.theme.actions} className="mo-action-bar">
+  <BottomSheet kind="standard" wide="sheet" dragHandle={false} states={['expanded']} label={siteT.theme.actions} className="mo-action-bar">
     <div class={`${toolbarClass()} mo-action-bar__row`} role="toolbar" aria-label={siteT.theme.actions}>
       {shown.map((s) =>
         s.button ? (

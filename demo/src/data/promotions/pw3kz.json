@@ -14,9 +14,7 @@
       "name": "10% off your first order",
       "description": "Sign up and save on your first order.",
       "image": {
-        "@type": "ImageObject",
-        "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
-        "description": "Clouds over the Earth seen from a spacecraft"
+        "@id": "pi4rx"
       },
       "potentialAction": [
         {
@@ -32,6 +30,12 @@
           "componentType": "FilledButton"
         }
       ]
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "pi4rx",
+      "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+      "description": "Clouds over the Earth seen from a spacecraft"
     }
   ]
 }

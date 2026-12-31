@@ -29,6 +29,7 @@
     border: 0;
     background: transparent;
     color: inherit;
+    overscroll-behavior: contain;
   }
   /* The dialog itself has the focus when it opens (dialogFocus.ts), so no control looks chosen: no ring on the container. */
   :where(dialog).mo-is-modal:focus {
@@ -133,7 +134,6 @@
   :where(dialog).mo-is-modal :where(.mo-dialog).mo-is-basic {
     max-height: calc(100dvh - 3rem);
   }
-  /* A close button at the top end, over the image when there is one; without one the headline keeps clear of it. */
   :where(.mo-dialog).mo-is-basic > .mo-dialog__close {
     position: absolute;
     inset-block-start: var(--mo-ref-space-150);
@@ -149,7 +149,6 @@
   .mo-dialog__close + .mo-dialog__headline {
     padding-inline-end: var(--mo-ref-space-400);
   }
-  /* An image reaches the dialog's edges, and is what gives way in a low window. */
   :where(.mo-dialog).mo-is-basic > .mo-image-frame {
     flex-shrink: 1000;
     min-height: 0;

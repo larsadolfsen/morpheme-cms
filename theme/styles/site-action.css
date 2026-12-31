@@ -9,9 +9,7 @@
       transform var(--mo-sys-motion-spring-slow-spatial),
       opacity var(--mo-sys-motion-spring-fast-effects);
   }
-  /* Out of the way while the page scrolls down and back when it scrolls up, but not while one of its buttons has the focus. The root's
-     scroll-state query knows the direction; where it is not known promotions.script.ts sets data-hidden. With reduced motion it only fades. */
-  .mo-action-bar[data-hidden]:not(:focus-within) {
+  .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
     transform: translateY(100%);
   }
   @supports (container-type: scroll-state) {
@@ -19,11 +17,11 @@
       container-type: scroll-state;
     }
     @container scroll-state((scrolled: block-end) and (scrollable: block-start)) {
-      .mo-action-bar:not(:focus-within) {
+      .mo-action-bar:not(:has(:focus-visible)) {
         transform: translateY(100%);
       }
       @media (prefers-reduced-motion: reduce) {
-        .mo-action-bar:not(:focus-within) {
+        .mo-action-bar:not(:has(:focus-visible)) {
           transform: none;
           opacity: 0;
           pointer-events: none;
@@ -32,7 +30,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .mo-action-bar[data-hidden]:not(:focus-within) {
+    .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
       transform: none;
       opacity: 0;
       pointer-events: none;

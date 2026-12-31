@@ -1,15 +1,15 @@
 ---
 import { ModalDialog } from '@theme/ui/Dialog';
-import { promotionsAt } from '@morphemecms/cms/site/content';
+import { livePromotions, withPromotions } from '@morphemecms/cms/site/content';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
 
-const html = await Astro.slots.render('default');
-const promotions = await promotionsAt(Astro.url.pathname, html);
+const [drawn] = await Promise.all([Astro.slots.render('default'), livePromotions()]);
+const { html, promotions } = await withPromotions(Astro.url, drawn);
 ---
 
 <Fragment set:html={html} />
-{promotions.map(({ promotion, block, byItself }) =>
-  promotion.componentType === 'BasicDialog' ? (
+{promotions.map(({ promotion, block, opens, byItself }) =>
+  opens ? (
     <ModalDialog
       id={promotion['@id']}
       role="alertdialog"

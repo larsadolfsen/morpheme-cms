@@ -33,18 +33,4 @@ export default function promotions() {
       if (dialog && command === 'show-modal') open(dialog);
       if (dialog && command === 'close') dialog.close();
     });
-
-  const bar = document.querySelector<HTMLElement>('.mo-action-bar');
-  if (bar && !CSS.supports('container-type', 'scroll-state')) {
-    let last = scrollY;
-    addEventListener(
-      'scroll',
-      () => {
-        if (Math.abs(scrollY - last) < 8) return;
-        bar.toggleAttribute('data-hidden', scrollY > last && scrollY > 0);
-        last = scrollY;
-      },
-      { passive: true },
-    );
-  }
 }

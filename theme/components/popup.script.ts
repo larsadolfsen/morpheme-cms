@@ -51,6 +51,7 @@ export default function popups() {
   // The one that opens by itself: the first the visitor has not closed.
   const popup = all.find((d) => !controls.has(d) && !isClosed(d.dataset.popup!));
   if (popup) {
-    openItself(popup, popup.dataset.trigger, Number(popup.dataset.scroll ?? popup.dataset.delay), () => openIt(popup));
+    const { trigger, scroll, delay } = popup.dataset;
+    openItself(popup, trigger, Number(trigger === 'scroll' ? scroll : delay), () => openIt(popup));
   }
 }
