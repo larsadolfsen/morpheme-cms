@@ -27,11 +27,12 @@ Every entry is a `ListItem` with an `item`.
 | `position` | `ListItem` | Number | Yes | The entry's place in the list, starting at `1` |
 | `componentType` | `ListItem` | Text | Yes | The button's kind: `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton` |
 | `icon` | `ListItem` | Text | For an icon button | The name of a Material Symbols icon, like `arrow_forward` |
+| `copyText` | `ListItem` | Text | No | Text the button copies, like `WINTER10`. A button has this or a `url`, never both |
 | `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
 | `name` | `item` | Text | Yes | The button's label, as plain text |
 | `url` | `item` | Path or URL | No | A path, like `/pricing/`, a `tel:` or `mailto:` address, or `#` and the `@id` of a popup or bottom sheet, like `#g1h2`, to open it |
 
-See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg) for `componentType`, `icon`, and `source`.
+See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg) for `componentType`, `icon`, `copyText`, and `source`.
 
 ## Example
 

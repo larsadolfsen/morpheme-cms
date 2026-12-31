@@ -21,13 +21,15 @@ A button with a `target` is an `a` element. A button that does something on the 
 <button type="button" class="mo-button mo-button--outlined">No, thanks</button>
 ```
 
+A button with a `copyText` is a `button` element too. Morpheme copies the text and shows the message, so your block needs no script. When the browser refuses to copy, the message says so.
+
 Each variant page has the full markup and the tokens a theme fills.
 
 ## Use a button in an app
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
-1. Read the action's `name`, `target`, and `componentType` from the entry. See [Data](data.md)
+1. Read the action's `name`, `target`, `copyText`, and `componentType` from the entry. See [Data](data.md)
 2. Render an `a` element when there's a `target`, and a `button` element when there isn't
 3. Add `mo-button` and the variant class that matches `componentType`
 

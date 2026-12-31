@@ -5,7 +5,7 @@ A button starts an action, like opening a page or answering the cookie banner
 - Use a button for an action that has a label, such as Buy or Get started
 - Five variants: elevated, filled, tonal, outlined, text
 - A button is stored as an entry's `potentialAction`, with the variant in `componentType`
-- A button with a `target` is a link, and a button without one acts on the page
+- A button with a `target` is a link, and a button without one acts on the page, like copying a discount code
 
 ## Variants
 
@@ -38,6 +38,7 @@ A button has a container and a label. The icon is optional.
 | Label | `name` | The text inside the button |
 | Icon | `icon` | An icon before the label |
 | Target | `target` | The address the button opens |
+| Copied text | `copyText` | Not shown. The button copies it |
 
 ## Example
 

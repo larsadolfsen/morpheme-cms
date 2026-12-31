@@ -182,6 +182,5 @@ None.
 
 ## Open questions
 
-- How does a visitor copy a discount code from a promotion?
 - Do the blocks inside a promotion keep their own design settings, like a card's color?
 - Does a promotion chosen for a page also show on that page's [translations](../develop/languages.md)?

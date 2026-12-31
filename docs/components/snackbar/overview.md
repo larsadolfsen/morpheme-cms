@@ -4,7 +4,7 @@ A snackbar confirms an action with a short message near the lower edge of the sc
 
 - Use a snackbar for a short update about something that just happened
 - A snackbar goes away on its own, unless it holds an action
-- The site shows "Link copied" after the share row's copy button
+- The site shows "Link copied" after the share row's copy button, and "Copied" after a [button](../button/overview.md) that copies a text
 - The editor shows short messages in the text editor
 
 ## When to use a snackbar
