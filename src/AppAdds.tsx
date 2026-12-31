@@ -69,23 +69,21 @@ function SwitchedRow({
       headline={add.label}
       supporting={add.hint}
       actions={
-        <span className="mo-editor-app-add-actions">
-          <Switch
-            label={add.label}
-            hideLabel
-            icons="both"
-            checked={on}
-            disabled={busy || saving}
-            onChange={async (e: ChangeEvent<HTMLInputElement>) => {
-              onBusy(true);
-              try {
-                await turn(e.target.checked);
-              } finally {
-                onBusy(false);
-              }
-            }}
-          />
-        </span>
+        <Switch
+          label={add.label}
+          hideLabel
+          icons="both"
+          checked={on}
+          disabled={busy || saving}
+          onChange={async (e: ChangeEvent<HTMLInputElement>) => {
+            onBusy(true);
+            try {
+              await turn(e.target.checked);
+            } finally {
+              onBusy(false);
+            }
+          }}
+        />
       }
     />
   );

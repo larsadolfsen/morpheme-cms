@@ -244,11 +244,32 @@ export function filesOf(env, token, ctx) {
     return read.get(oid);
   }
 
-  async function texts(oids, { leaveLong = false } = {}) {
-    const wanted = [...new Set(oids)].filter((oid) => !read.has(oid));
-    const found = await Promise.all(wanted.map((oid) => stored('blob', oid)));
+  async function readTogether(name) {
+    const found = await stored('texts', name);
+    try {
+      for (const [oid, text] of found ? JSON.parse(textOf(found)) : []) read.set(oid, text);
+    } catch {}
+  }
+
+  function keepTogether(name, oids) {
+    if (!bucket) return;
+    const own = async (oid) => typeof read.get(oid) === 'string' && (await blobId(encoder.encode(read.get(oid)))) === oid;
+    later(
+      Promise.all(oids.map(async (oid) => ((await own(oid)) ? [[oid, read.get(oid)]] : [])))
+        .then((found) => keep('texts', name, JSON.stringify(found.flat())))
+        .catch(() => {}),
+    );
+  }
+
+  async function texts(oids, { leaveLong = false, together } = {}) {
+    const isNew = (oid) => !read.has(oid);
+    const wanted = [...new Set(oids)].filter(isNew);
+    if (together && wanted.length > BATCH) await readTogether(together);
+    const single = wanted.filter(isNew);
+    const isMany = together && single.length > BATCH;
+    const found = isMany ? [] : await Promise.all(single.map((oid) => stored('blob', oid)));
     const missing = [];
-    wanted.forEach((oid, i) => {
+    single.forEach((oid, i) => {
       const text = found[i] && textOf(found[i]);
       if (text === null || text === undefined) missing.push(oid);
       else read.set(oid, text);
@@ -269,13 +290,18 @@ export function filesOf(env, token, ctx) {
           if (blob.isBinary || blob.text == null) return read.set(oid, null);
           if (blob.isTruncated) return leaveLong ? undefined : wholeText(oid);
           read.set(oid, blob.text);
+          if (isMany) return;
           const encoded = encoder.encode(blob.text);
           if ((await blobId(encoded)) === oid) keep('blob', oid, encoded);
         }),
       );
     };
     const now = batches.slice(0, limit.requests - count.github);
-    await Promise.all(now.map(readBatch));
+    try {
+      await Promise.all(now.map(readBatch));
+    } finally {
+      if (isMany) keepTogether(together, wanted);
+    }
     if (now.length < batches.length) throw limit.error;
     return new Map(oids.map((oid) => [oid, read.get(oid)]));
   }
