@@ -6,6 +6,7 @@ export type SharedTexts = {
   values: Record<string, unknown>;
   preview?: { props?: Record<string, unknown>; shared?: boolean; variants?: PreviewVariant[] };
   upgradeValues?: (values: Record<string, unknown>) => Record<string, unknown>;
+  storedValues?: (values: Record<string, unknown>) => Record<string, unknown>;
 };
 export const defineShared = (texts: SharedTexts) => texts;
 

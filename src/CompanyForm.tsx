@@ -50,7 +50,8 @@ export function usePartForm({ part, env, files }: Props) {
     if (wrongField.stop(problemAt(fields, values))) return;
     const data = dataOf(base.text);
     const target = at ? (data[at] ??= {}) : data;
-    const cleaned = clean(fields, values);
+    const typed = clean(fields, values);
+    const cleaned = part.storedValues?.(typed) ?? typed;
     for (const f of fields) if (!(f.name in cleaned)) delete target[f.name];
     Object.assign(target, cleaned);
     const text = `${JSON.stringify(data, null, 2)}\n`;

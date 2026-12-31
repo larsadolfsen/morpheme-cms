@@ -24,6 +24,7 @@ await build({
   stdin: {
     contents: `export { buttonList, buttonViewOf } from './src/buttons.ts';
 export { loadButtons } from './src/buttonsLoad.ts';
+export { default as sharedButtons } from './src/standard/buttons/shared.ts';
 export { load as loadExpand } from './src/standard/expand/load.ts';
 export { check, clean } from './src/editor/data/save/check.ts';`,
     resolveDir: fileURLToPath(new URL('..', import.meta.url)),
@@ -49,7 +50,7 @@ export { check, clean } from './src/editor/data/save/check.ts';`,
     },
   ],
 });
-const { buttonList, buttonViewOf, check, clean, loadButtons, loadExpand } = await import(pathToFileURL(out).href);
+const { buttonList, buttonViewOf, check, clean, loadButtons, loadExpand, sharedButtons } = await import(pathToFileURL(out).href);
 const { fields } = buttonList;
 const relations = { promotions: [{ value: 'g1h2', label: 'Summer sale' }] };
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -77,7 +78,24 @@ test('a button on a page opens the promotion a person picks for it, with the pro
 
 test('a button that opens a promotion needs one, and is not on the site while the promotion is off', async () => {
   assert.notEqual(check(fields, { to: 'promotion', kind: 'filled' }), null);
-  assert.deepEqual(await loadButtons([{ to: 'promotion' }, { to: 'promotion', promotion: 'off' }]), []);
+  assert.deepEqual(await loadButtons([{ href: '#off' }]), []);
+});
+
+test('a button that led to a promotion shows its new target', () => {
+  const site = { buttons: { booking: { text: 'Book' } } };
+  const view = buttonViewOf({ to: 'booking', href: '#g1h2' }, { relations, site });
+  assert.deepEqual([view.opens, view.text], [undefined, 'Book']);
+});
+
+test('the default buttons keep a promotion as an address too', async () => {
+  const items = [
+    { to: 'promotion', promotion: 'g1h2', kind: 'filled' },
+    { to: 'booking', kind: 'tonal' },
+  ];
+  const stored = sharedButtons.storedValues({ items });
+  assert.deepEqual(stored, { items: [{ kind: 'filled', href: '#g1h2' }, items[1]] });
+  assert.deepEqual(plain(sharedButtons.upgradeValues(stored)), { items });
+  assert.equal((await loadButtons(undefined, stored.items))[0].opens, 'g1h2');
 });
 
 test('a button that leads to a block on its page stays a link, in the editor and on the site', async () => {

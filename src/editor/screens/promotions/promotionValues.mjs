@@ -13,10 +13,7 @@ const linkOf = (href, kindOf) => {
   return to === 'page' ? { to, href } : { to, address: href };
 };
 
-const targetOf = ({ to, href = '', address = '', promotion = '' }, addressOf) => {
-  if (to === 'promotion') return `#${promotion}`;
-  return to === 'page' ? href : addressOf(address);
-};
+const targetOf = ({ to, href = '', address = '' }, addressOf) => (to === 'page' ? href : addressOf(address));
 
 const buttonsOf = (actions = [], kindOf) =>
   buttonsOfActions(actions).map(({ href, kind: _kind, ...button }) => ({ ...button, ...linkOf(href, kindOf) }));

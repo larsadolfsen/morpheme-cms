@@ -6,8 +6,7 @@ export async function loadButtons(items: Button[] | undefined, shared?: Button[]
   const buttons = await Promise.all(
     list.map(async (b): Promise<ButtonView | null> => {
       if (b.to === 'copy') return b.copyText ? copyViewOf(b) : null;
-      if (b.to === 'promotion' && !b.promotion) return null;
-      const href = b.to === 'promotion' ? `#${b.promotion}` : (b.href ?? '');
+      const href = b.href ?? '';
       const target = b.to ? standard.buttons[b.to] : undefined;
       const own = b.label?.trim();
       const promotion = target ? undefined : await standard.promotion(href);

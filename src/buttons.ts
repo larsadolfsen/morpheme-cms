@@ -142,8 +142,10 @@ export const actionList: Field = {
   ],
 };
 
-export const promotionOf = (b: Button, promotions: Option[] = []) =>
-  b.to === 'promotion' ? b.promotion : promotions.find((o) => b.href === `#${o.value}`)?.value;
+export const promotionOf = ({ to = 'page', href, promotion }: Button, promotions: Option[] = []) => {
+  if (to === 'promotion') return promotion;
+  return to === 'page' ? promotions.find((o) => `#${o.value}` === href)?.value : undefined;
+};
 
 export const textOf = (b: Button, data: BlockData) => {
   const own = b.label?.trim();

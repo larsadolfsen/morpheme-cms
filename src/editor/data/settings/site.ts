@@ -131,7 +131,7 @@ function sharedPartsOf(blocks: Folders<BlockDefinition>, shared: Folders<SharedT
     const block = blocks[path.replace(/shared\.ts$/, 'index.tsx')]?.default;
     if (!block) return [];
     const type = blockNameOf(path);
-    const { fields, values, preview, upgradeValues } = m.default;
+    const { fields, values, preview, upgradeValues, storedValues } = m.default;
     return [
       {
         id: type,
@@ -142,6 +142,7 @@ function sharedPartsOf(blocks: Folders<BlockDefinition>, shared: Folders<SharedT
         fields,
         defaults: values,
         upgradeValues,
+        storedValues,
         preview: { type, ...preview },
         back: { href: '#blocks', label: t.common.parts.blocks },
       },

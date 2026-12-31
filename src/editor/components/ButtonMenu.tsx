@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
-import { t } from '../../i18n';
+import { siteText, t } from '../../i18n';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
-import { buttonList, promotionOf, type Button } from '../../buttons';
+import { buttonList, promotionOf, targets, type Button } from '../../buttons';
 import type { Field } from '../../schema';
 import type { Option } from '../blocks/fields/context';
 import type { InlineViewProps } from '../../inlineViews';
@@ -33,7 +32,6 @@ export default function ButtonMenu({
 }) {
   const promotion = promotionOf(button, promotions);
   const to = promotion ? 'promotion' : (button.to ?? (field('to').default as string) ?? 'page');
-  const targets = useMemo(() => (field('to').options ?? []).filter((o) => !['page', 'promotion', 'copy'].includes(o.value)), []);
   const kinds = field('kind').options ?? [];
   const kind = kinds.some((k) => k.value === button.kind) ? button.kind : button.kind ? 'tonal' : 'filled';
   const page = async () => {
@@ -63,10 +61,10 @@ export default function ButtonMenu({
           selected={to === o.value}
           onClick={() => {
             onClose();
-            onChange({ to: o.value });
+            onChange({ to: o.value, href: undefined });
           }}
         >
-          {o.label}
+          {siteText(o.label)}
         </MenuItem>
       ))}
       <MenuItem icon="web_asset" selected={to === 'promotion'} onClick={() => fill('promotion', 'promotion', promotion)}>

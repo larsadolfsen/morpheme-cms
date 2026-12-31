@@ -250,6 +250,7 @@ export type Part = {
   defaults?: Record<string, unknown>;
   upgrade?: (data: Record<string, unknown>) => Record<string, unknown>;
   upgradeValues?: (values: Record<string, unknown>) => Record<string, unknown>;
+  storedValues?: (values: Record<string, unknown>) => Record<string, unknown>;
   preview?: {
     type: string;
     props?: Record<string, unknown>;

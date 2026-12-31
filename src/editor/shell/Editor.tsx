@@ -306,16 +306,16 @@ export function Editor() {
     );
   }, [user?.login, onPromotions]);
 
-  const relations = useMemo<Record<Relation, Option[]>>(() => {
+  const siteRelations = useMemo(() => {
     setOwnRowLists(files ?? []);
     return {
       ...relationsOf(files ?? [], menus.mainMenu),
       rowSources: rowSources(t.blocks.rows),
       contentTypes: [{ value: '/blog/', label: t.blocks.dynamicBlock.blog }],
       menus: Object.entries(menus.menus).map(([value, { name }]) => ({ value, label: name ?? value })),
-      promotions,
     };
-  }, [files, menus, promotions]);
+  }, [files, menus]);
+  const relations = useMemo<Record<Relation, Option[]>>(() => ({ ...siteRelations, promotions }), [siteRelations, promotions]);
   const linkGroups = useMemo(() => {
     const fixed = relations.fixed.filter((f) => !relations.pages.some((o) => o.value === f.value));
     return [
