@@ -1,14 +1,15 @@
 # A site with Morpheme CMS
 
 The website is built with [Astro](https://astro.build), runs on [Cloudflare](https://www.cloudflare.com) and is edited
-in the editor at `/editor/`: pages, posts, images and settings. Every save is one commit in this repository, and
-Cloudflare builds and publishes the site by itself afterwards.
+in the editor at `/editor/`: pages, posts, images and settings. The site's database holds its content, and its file
+storage holds uploaded images and videos. A save that changes a file in this repository is one commit, and Cloudflare builds and publishes
+the site by itself afterwards.
 
 The editor, the standard theme *Material* and the site's Worker are the package [`@morphemecms/cms`](https://www.npmjs.com/package/@morphemecms/cms)
 (MIT). What belongs to the site itself is here:
 
 - `src/site/config.ts`: the site's name, domain, language, GitHub repository, where its content and its uploaded files are kept (`storage`) and its host (`deploy`); the rest is the package's standard (`defineSite`). Change `repo` to your own repository first: nobody can sign in to the editor before that.
-- `wrangler.jsonc`: what the site uses on Cloudflare. The first deploy creates its databases and its file storage. Add [R2](https://developers.cloudflare.com/r2/get-started/), Cloudflare's file storage, to your Cloudflare account before that.
+- `wrangler.jsonc`: what the site uses on Cloudflare. The first deploy creates its databases and its file storage. Add [R2](https://developers.cloudflare.com/r2/get-started/), Cloudflare's file storage, to your Cloudflare account before that. Cloudflare asks for a payment card or PayPal, also when the site stays within the free monthly usage.
 - `src/site/worker.js`: what the Worker gets from the site.
 - The secret `GITHUB_PUBLISH_TOKEN` (`npx wrangler secret put GITHUB_PUBLISH_TOKEN`) lets the Worker write to the site's GitHub repository, also when it updates the CMS. The token needs **Contents: Read and write** and **Checks: Read**.
 - The secret `MORPHEME_STORE_KEY` (`npx wrangler secret put MORPHEME_STORE_KEY`) connects the site to the Morpheme store; without it, the *Appstore* only has the site's own apps and themes.
