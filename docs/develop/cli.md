@@ -16,7 +16,7 @@ npx morpheme dev
 
 | Command | What it does |
 | :--- | :--- |
-| `morpheme dev` | Runs the site and the editor on your computer, with a SQLite file and a media folder in `.morpheme/`. It runs `morpheme setup` on them first |
+| `morpheme dev` | Runs the site and the editor on your computer, with a SQLite file and a media folder in `.morpheme/`. It runs `morpheme setup` on them first. The editor opens without sign-in, and only your computer can reach it |
 | `morpheme setup` | Creates or updates the tables, and the rows with fixed `@id`s, in a SQLite file. A host's database, like D1, is set up by the site's Worker. Running it again changes nothing that's up to date |
 | `morpheme migrate` | Rewrites the documents that use an older form of a block into the form the editor saves. `--check` only lists them |
 | `morpheme locale <code>` | Run once, in a new site: sets the site's language and lays `i18n/<code>/` over the starter's texts |
