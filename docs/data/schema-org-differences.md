@@ -92,6 +92,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
 | `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
 | `reopenLabel` | On a promotion that opens: the text of the button that opens it again after a visitor closes it | schema.org has no field for how an element opens again |
+| `showOnTarget` | On a promotion: `true` shows it on the page its own button opens too | schema.org has no field for where an element is left out |
 
 ### Fields on a page, a post, an item, or a layout
 

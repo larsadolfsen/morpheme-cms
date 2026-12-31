@@ -56,7 +56,7 @@ An action button on every page, as JSON in the `data` column of its row:
 | `potentialAction` | `WebPageElement` | One action: the extended FAB's icon and label. 2 to 6: the FAB menu's items |
 
 - **One action or a menu:** with one action, it's an extended FAB. Adding a second makes it a FAB that opens a [FAB menu](../fab-menu/overview.md), because Material 3 opens a FAB menu only from a FAB, never from an extended FAB. Its actions should be closely related, as Material 3 asks
-- **Its own page:** it doesn't show on the page its `target` opens
+- **Its own page:** it doesn't show on the page its `target` opens, unless `showOnTarget` is `true`. See [Promotions](../../data/globals.md#promotions)
 - **Back to top:** an action whose `target` is `#top` scrolls to the top of the page. When it is the only action, the button shows only after the visitor has scrolled down one window height, and it moves focus to the top of the page. With `prefers-reduced-motion`, the page jumps instead of scrolling
 
 ## Read more
