@@ -380,10 +380,12 @@ A [promotion](../data/globals.md#promotions) is a block too, but nobody places i
 | `promotion` | `true` makes the block a promotion. Only these blocks are offered as a new promotion, and the insert menu never offers them |
 | `allowedBlocks` | The blocks a person may put inside it, like `['form', 'text', 'media']`. An app's block has its full name, like `events/signup`, and `text` is Markdown text. Without it, none |
 | `requiredBlocks` | The blocks in `allowedBlocks` it can't be without, like `['form']` |
+| `requiredFormFields` | The fields its form can't be without, each by its [`valueName`](../components/form/data.md#block-and-fields), like `['email']` |
 
 - **The promotion decides:** elsewhere a block names where it may go. Here the promotion names the blocks it takes, so a new block goes in only when the promotion's developer adds it to the list
 - **Locked:** a promotion without `allowedBlocks`, like a booking sheet, takes no blocks. Only its own settings change
 - **Checked:** a save refuses a block that isn't allowed, and a promotion without a required one
+- **Form fields:** a person chooses which fields the form shows. One in `requiredFormFields` stays in the form, keeps its `valueName`, and has `valueRequired` set to `true`, so your app always gets the answer. Its label and its place in the form can change. A save refuses a form without it
 - **One level:** a block inside a promotion places no blocks of its own, as in an [app bar](../components/app-bar/data.md#app-bar)
 - **No design settings inside:** a block inside a promotion follows the theme, so its design settings don't apply there
 - **Few settings:** the design follows the theme, so give the block fields for what a person needs to change, like the headline, the form fields that show, or the background color. The rest of the look comes from the components and their tokens
