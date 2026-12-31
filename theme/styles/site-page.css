@@ -234,6 +234,9 @@
   .mo-page__text:where(.mo-is-single-column) > :not(.mo-is-not-prose, :where(.mo-text-section).mo-is-full) {
     min-inline-size: min(var(--mo-comp-block-text-measure-min), 100%);
   }
+  .mo-video.mo-is-in-text {
+    max-inline-size: var(--mo-comp-block-text-measure-max);
+  }
   /* A text that spans its container, not the 65ch of `.mo-prose` (a text the editor's preview draws). */
   .mo-text-whole {
     max-inline-size: none;

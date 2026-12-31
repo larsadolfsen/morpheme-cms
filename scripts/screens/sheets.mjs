@@ -144,7 +144,7 @@ async function checkTopBarActions(width, height) {
 
 async function checkPhoneSheet(width = 375, height = 740) {
   const label = `${width}px block sheet on a phone`;
-  const path = BUILT_PAGE;
+  const path = 'src/content/pages/about.md';
   const lines = Array.from({ length: 16 }, (_, i) => `Line ${i + 1} of the page.`).join('\n\n');
   const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n${lines}\n\n![The Moon](/images/uploads/2026/10/moon.webp)\n\nMore text.\n`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -1489,7 +1489,7 @@ async function checkVideoChangeLink(width, height = 800) {
         ?.outerHTML.slice(0, 300) ?? '',
   );
   if (!kept.includes('dQw4w9WgXcQ')) problems.push(`${label}: the video does not show the new link (${kept})`);
-  const stillSrc = () => page.locator('.mo-site-block-inline .mo-block-video__facade-image img').first().getAttribute('src');
+  const stillSrc = () => page.locator('.mo-site-block-inline .mo-video__image img').first().getAttribute('src');
   if (!(await sheetOpen().getByText('Thumbnail', { exact: true }).count())) {
     await page.locator('.mo-editor-tools-context button[aria-label="Change link"]').first().click();
     await page.waitForTimeout(900);

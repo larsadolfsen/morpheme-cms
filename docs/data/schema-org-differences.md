@@ -47,6 +47,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `blockType` | On an app's `ItemList` or other block: its name, `<app>/<block>` | schema.org names a kind of thing with a `…Type` field, but has none for the block that shows it |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
+| `mediaPlacement` | On the `ItemList`: whether a card's image or video is at the `Top`, or `Leading` or `Trailing` beside the text | schema.org has no field for how a list is laid out |
 | `cardMedia` | On the `ItemList`: whether a card shows its image as a `Thumbnail` or an `Image`, Material 3's names for the two card elements | schema.org has no field for how a list is laid out |
 | `listMedia` | On the `ItemList`: whether a list row leads with an `Avatar`, an `Image`, or a `Video` thumbnail, Material 3's names for a list's leading elements | schema.org has no field for how a list is laid out |
 | `numberOfItemsShown` | On the `ItemList`: how many entries show before **Show more** | schema.org's `numberOfItems` is how many the list has, not how many it shows |

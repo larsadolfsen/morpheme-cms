@@ -9,8 +9,9 @@ import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
 import { textOf, type Button } from '../buttons/fields';
 import { kindOf, type ButtonView } from '../buttons/view';
-import { viewOf as videoViewOf, type VideoView } from '../video/view';
+import { viewOf as videoViewOf, type VideoView } from '../../video';
 import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
+import { chosenFrom, listOfAddress } from '../rows/rows.mjs';
 import shared from './shared';
 import { cutOf, DEFAULT_RATIO, opensOf, ratioProp } from './logic.mjs';
 import { keywordList, keywordsOf } from './logic.mjs';
@@ -144,8 +145,27 @@ export const filterOf = (props: Record<string, any>, items: LinkCard[]) => {
   return keywords.length >= 2 ? { filter: keywords } : {};
 };
 
+const postCards = (props: Record<string, any>, data: BlockData): LinkCardProps[] =>
+  listOfAddress(props.from) === 'posts'
+    ? chosenFrom(
+        data.site.posts.map((post) => ({ ...post, tags: post.categories })),
+        props.tags,
+        props.howMany,
+      ).map((post) => ({
+        itemType: 'BlogPosting',
+        title: post.title,
+        text: post.description,
+        image: post.image,
+        alt: post.imageAlt,
+        href: `/${post.slug}/`,
+        keywords: post.categories,
+        datePublished: post.date.toISOString().slice(0, 10),
+      }))
+    : [];
+
 export const viewOf: ViewOf<CardsView> = (props, data) => {
-  const items = shownCards(props.items ?? [], data, props.media, ratioProp(props));
+  const cards = props.entryMode === 'dynamic' ? postCards(props, data) : (props.items ?? []);
+  const items = shownCards(cards, data, props.media, ratioProp(props));
   return {
     design: props.design || undefined,
     color: props.design === 'filled' ? containerColorOf(props.color) : undefined,

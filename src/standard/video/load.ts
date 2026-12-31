@@ -1,18 +1,7 @@
-import { facadeOf } from '../../../lib/video.mjs';
 import { videoOf } from '../../../lib/video-id.mjs';
-import { imageOf } from '../load';
+import type { VideoView } from '../../video';
+import { facadeWithThumbnail } from '../../videoLoad';
 import type { Load } from '../view';
-import { thumbnailAlt, thumbnailOf } from './logic.mjs';
-import type { VideoView } from './view';
-
-export function facadeWithThumbnail(video: NonNullable<ReturnType<typeof videoOf>>, props: Record<string, any>, title?: string): VideoView {
-  const view = facadeOf(video, title);
-  const thumbnail = thumbnailOf(props);
-  if (!thumbnail) return view;
-  const { src, srcset, alt: library } = imageOf(thumbnail);
-  const alt = props.alt?.trim() ? thumbnailAlt(props) : (library ?? '');
-  return { ...view, still: { src, ...(srcset ? { srcset } : {}), alt } };
-}
 
 export const load: Load<VideoView> = async (props) => {
   const video = videoOf(String(props.url ?? ''));

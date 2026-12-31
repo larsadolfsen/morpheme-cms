@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './editor/shell/Screen';
-import { Choice, Filters, Group, segmentedListClass, listClass, SupportingText, SearchRow, EmptyNote } from './ui';
+import { Choice, Filters, Group, segmentedListClass, SupportingText, SearchRow, EmptyNote } from './ui';
 import { Preview } from './editor/components/Preview';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { SheetTitle } from './editor/components/SheetTitle';
@@ -89,13 +89,12 @@ function Looks({ children, note }: { children: ReactNode; note: (blank: boolean)
     setBlank(!!el && !el.textContent?.trim() && !el.querySelector('img, svg, iframe, video'));
   }, [children]);
   return (
-    <div>
-      <p className="mo-editor-block-label">{t.blockSettings.looks}</p>
+    <Group title={t.blockSettings.looks} text>
       <div ref={box} hidden={blank}>
         <Preview>{children}</Preview>
       </div>
-      <SupportingText className={blank ? '' : 'mo-editor-hint-space'}>{note(blank)}</SupportingText>
-    </div>
+      <SupportingText>{note(blank)}</SupportingText>
+    </Group>
   );
 }
 
@@ -147,16 +146,14 @@ export function useOnOff(id: string, count: number, texts: SwitchTexts, env: Env
 function OnOffSwitch({ id, count, texts, env, files }: { id: string; count: number; texts: SwitchTexts; env: Env; files: RepoFile[] }) {
   const { on, stuck, saving, turn } = useOnOff(id, count, texts, env, files);
   return (
-    <div>
-      <Switch
-        label={texts.label}
-        icons="both"
-        checked={on}
-        disabled={stuck || saving}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
-      />
-      <SupportingText className="mo-editor-hint-space">{stuck ? texts.stuck : on ? texts.onHint : texts.offHint}</SupportingText>
-    </div>
+    <Switch
+      label={texts.label}
+      supporting={stuck ? texts.stuck : on ? texts.onHint : texts.offHint}
+      icons="both"
+      checked={on}
+      disabled={stuck || saving}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
+    />
   );
 }
 
@@ -406,18 +403,13 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       </ul>
       {shown.looks}
       {shown.toggle}
-      <div>
-        <p className="mo-editor-used-title">{shown.usedTitle}</p>
+      <Group title={shown.usedTitle} text={!shown.used.length}>
         {shown.used.length ? (
-          <ul className={listClass}>
-            {shown.used.map((u) => (
-              <ListItem key={u.href} href={u.href} onClick={() => dialog.current?.close()} headline={u.title} />
-            ))}
-          </ul>
+          shown.used.map((u) => <ListItem key={u.href} href={u.href} onClick={() => dialog.current?.close()} headline={u.title} />)
         ) : (
           <EmptyNote>{shown.none}</EmptyNote>
         )}
-      </div>
+      </Group>
     </>
   );
 

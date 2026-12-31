@@ -26,7 +26,7 @@ const pages = readdirSync(dist, { recursive: true })
   .filter((f) => f.endsWith('index.html') && !f.startsWith('editor') && !f.startsWith('_') && !f.includes('404'))
   .map((f) => `/${f.slice(0, -'index.html'.length)}`);
 
-const BLOCKS = '.mo-block-list, .mo-block-accordion, .mo-block-steps, .mo-block-posts__rows';
+const BLOCKS = '.mo-block-list, .mo-block-accordion, .mo-steps, .mo-block-posts__rows';
 const problems = [];
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 for (const width of [375, 768, 1280, 1580]) {
@@ -59,13 +59,18 @@ for (const width of [375, 768, 1280, 1580]) {
           for (let e = block; e && !before?.matches?.('p'); e = e.parentElement) before = e.previousElementSibling;
           const w = Math.round(block.getBoundingClientRect().width);
           const name = block.className.toString().split(' ')[0];
-          if (block.matches('.mo-block-steps')) {
+          if (block.matches('.mo-steps')) {
             if (w > 721) out.push(`${name} is ${w}px wide, more than 720px`);
           } else {
             const grid = block.matches('.mo-block-posts__rows') ? block.querySelector('.mo-post-list') : block;
             const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
             const one = block.matches("[data-columns='one']");
-            const wanted = one ? 1 : block.matches('.mo-block-posts__rows') ? (w >= 984 ? 2 : 1) : w >= 1080 ? 3 : w >= 720 ? 2 : 1;
+            const onGrid = block.matches('.mo-block-list, .mo-block-accordion');
+            const wanted = onGrid
+              ? Number(getComputedStyle(block).getPropertyValue('--mo-comp-grid-columns'))
+              : block.matches('.mo-block-posts__rows') && !one && w >= 984
+                ? 2
+                : 1;
             if (columns !== wanted) out.push(`${name} has ${columns} columns at ${w}px${one ? ' with Columns off' : ''}, not ${wanted}`);
             if (one && w > 721) out.push(`${name} with Columns off is ${w}px wide, more than 720px`);
           }
@@ -96,10 +101,10 @@ for (const width of [375, 768, 1280, 1580]) {
     for (const f of found) problems.push(`${path} at ${width}px: ${f}`);
     if (path === '/blocks/lists/') {
       const both = await page.evaluate(() => [
-        !!document.querySelector(".mo-block-list[data-columns='one']"),
-        !!document.querySelector('.mo-block-list:not([data-columns])'),
+        !!document.querySelector(".mo-block-list > li[style*='grid-column']"),
+        !!document.querySelector('.mo-block-list > li:not([style])'),
       ]);
-      if (!both[0] || !both[1]) problems.push(`/blocks/lists/ at ${width}px: it needs a List with Columns off and one with Columns on`);
+      if (!both[0] || !both[1]) problems.push(`/blocks/lists/ at ${width}px: it needs a List with columnSpan and one without`);
     }
   }
   await page.close();

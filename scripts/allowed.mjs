@@ -183,6 +183,11 @@ export const customComponents = [
   { class: 'mo-text-*', reason: "The site's text section and its parts." },
   { class: 'mo-truncate', reason: 'A text utility.' },
   { class: 'mo-ui-components', reason: 'The components gallery of the editor.' },
+  { class: 'mo-steps', reason: 'Numbered steps along a line (docs/components/steps/); M3 has no steps component.' },
+  {
+    class: 'mo-video',
+    reason: 'A video from YouTube or Vimeo that plays when you press it (docs/components/video/); M3 has no video component.',
+  },
   { class: 'mo-visually-hidden', reason: 'The accessibility utility.' },
 ];
 
@@ -252,6 +257,41 @@ export const customTokens = [
     token: '--mo-comp-nav-rail-padding',
     reason:
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-outline-offset',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-thickness',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-hover-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-media-shape',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-supporting-text-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
   },
   {
     token: '--mo-comp-sheet-bottom-scrim',
@@ -360,6 +400,11 @@ export const customTokens = [
   {
     token: '--mo-comp-card-action-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
+  },
+  {
+    token: '--mo-comp-card-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
   },
   {
     token: '--mo-comp-card-gap',
@@ -521,6 +566,16 @@ export const customTokens = [
     token: '--mo-comp-icon-button-outlined-surface',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
+  },
+  {
+    token: '--mo-comp-list-expand-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
   },
   {
     token: '--mo-comp-list-item-disabled-opacity',
@@ -1035,6 +1090,41 @@ export const customTokens = [
 
 export const customCompTokens = [
   {
+    token: '--mo-comp-plain-card-focus-indicator-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-outline-offset',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-thickness',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-hover-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-media-shape',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-supporting-text-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
     token: '--mo-comp-skeleton-*',
     reason:
       'M3 has no skeleton loader component, only the Skeleton loaders transition pattern, which prints no tokens, shapes or sizes; the shapes come from its shape scale, typescale and list item (PM decision, 8 Dec 2026).',
@@ -1146,6 +1236,11 @@ export const customCompTokens = [
   {
     token: '--mo-comp-card-action-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
+  },
+  {
+    token: '--mo-comp-card-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
   },
   {
     token: '--mo-comp-card-gap',
@@ -1293,6 +1388,16 @@ export const customCompTokens = [
     token: '--mo-comp-icon-button-outlined-surface',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
+  },
+  {
+    token: '--mo-comp-list-expand-item-column-span',
+    reason:
+      'How many grid columns the component is wide by default (docs/foundations/layout/grids-spacing/grids.md); M3 prints no token for it.',
   },
   {
     token: '--mo-comp-list-item-disabled-opacity',

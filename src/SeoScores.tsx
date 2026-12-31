@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import Screen from './editor/shell/Screen';
-import { Choice, EmptyNote, Filters, Group, listClass, scoreOf, SearchRow, useKept } from './ui';
+import { Choice, EmptyNote, Filters, Group, listClass, scoreOf, SearchRow, SupportingText, useKept } from './ui';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import ScoreRing from './editor/components/ScoreRing';
@@ -123,7 +123,7 @@ export default function SeoScores({ files, env }: { files: RepoFile[]; env: Env 
       back={{ href: '#seo', label: t.common.parts.seo }}
       status={average === null ? undefined : t.seo.average(average)}
     >
-      <p className="mo-typescale-body-medium mo-editor-note">{t.seo.intro}</p>
+      <SupportingText medium>{t.seo.intro}</SupportingText>
       <SearchRow
         value={query}
         onChange={setQuery}

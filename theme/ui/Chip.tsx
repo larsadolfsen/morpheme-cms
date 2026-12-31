@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
+import Image from '@theme/ui/Image';
 
 export type ChipKind = 'assist' | 'filter' | 'input' | 'suggestion';
 
@@ -49,7 +50,7 @@ export default function Chip({
   const content = (
     <>
       {kind === 'filter' && <Svg name="check" size={18} className="mo-chip__check" />}
-      {avatar ? <img src={avatar} alt="" className="mo-chip__avatar" /> : icon && <Glyph icon={icon} size={18} />}
+      {avatar ? <Image image={{ src: avatar }} className="mo-chip__avatar" /> : icon && <Glyph icon={icon} size={18} />}
       {label}
       {trailingIcon && !removable && <Glyph icon={trailingIcon} size={18} className="mo-chip__trailing-icon" />}
     </>

@@ -4,7 +4,7 @@ import type { CarouselItem, CarouselView } from '@morphemecms/cms/src/standard/c
 import { Link, useInText } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/Buttons';
 import { loadingOf, sizesOf } from '@theme/blocks/carousel/logic.mjs';
-import Video from '@theme/blocks/video/View';
+import Video from '@theme/ui/Video';
 import Button from '@theme/ui/Button';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
 import Carousel from '@theme/ui/Carousel';
@@ -12,15 +12,7 @@ import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
 import AppBar from '@theme/ui/AppBar';
 import Lightbox from '@theme/ui/Lightbox';
-import ImageFrame from '@theme/ui/ImageFrame';
-
-const cutStyle = ([x, y, w]: number[]) => ({
-  width: `${Math.round((100 / w) * 100 * 100) / 100}%`,
-  height: 'auto',
-  maxWidth: 'none',
-  objectFit: 'fill' as const,
-  transform: `translate(${-Math.round(x * 10) / 10}%, ${-Math.round(y * 10) / 10}%)`,
-});
+import Image from '@theme/ui/Image';
 
 const widen = (img: HTMLImageElement) => {
   if (!img.naturalWidth || !img.naturalHeight) return;
@@ -54,24 +46,15 @@ function Picture({
   rank: number;
   onSize?: (img: HTMLImageElement) => void;
 }) {
-  const image = item.image!;
-  const crop = image.crop && cut ? image.crop : undefined;
+  const image = cut ? item.image! : { ...item.image!, crop: undefined };
   return (
-    <ImageFrame width={image.width} height={image.height} sized={crop ? false : undefined} style={crop ? { blockSize: '100%' } : undefined}>
-      <img
-        style={crop ? cutStyle(crop) : undefined}
-        src={image.src}
-        srcSet={image.srcset}
-        sizes={image.srcset ? sizesOf(layout, { crop: crop?.[2] }) : undefined}
-        width={image.width}
-        height={image.height}
-        alt={image.alt ?? ''}
-        {...loadingOf(rank)}
-        decoding="async"
-        data-mo-hero={item.href ? '' : undefined}
-        onLoad={onSize ? (e) => onSize(e.currentTarget) : undefined}
-      />
-    </ImageFrame>
+    <Image
+      image={image}
+      sizes={sizesOf(layout, { crop: image.crop?.[2] })}
+      hero={Boolean(item.href)}
+      onLoad={onSize && ((e) => onSize(e.currentTarget))}
+      {...loadingOf(rank)}
+    />
   );
 }
 
@@ -93,7 +76,7 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
           <Picture item={item} cut layout={layout} rank={rankOf(i)} />
         </MediaBox>
       ) : item.media === 'video' && item.video ? (
-        <Video view={item.video} />
+        <Video {...item.video} />
       ) : undefined;
     const parts = {
       kind: type,
@@ -122,6 +105,7 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
   const plainOf = (item: CarouselItem, i: number) => {
     const image = item.media === 'image' && item.image;
     const video = item.media === 'video' && item.video;
+    const labelled = !!(item.title || item.subhead || item.text || item.href);
     const body = (
       <>
         {image && (
@@ -137,13 +121,13 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
         )}
         {video && (
           <span className="mo-block-carousel__item-media">
-            <Video view={item.video!} />
+            <Video {...video} titleHidden={labelled} />
           </span>
         )}
         {item.media === 'icon' && item.icon && (
           <Svg name={item.icon} size={28} className="mo-block-carousel__item-icon" iconColor={item.iconColor} />
         )}
-        {(item.title || item.subhead || item.text || item.href) && (
+        {labelled && (
           <span className="mo-block-carousel__item-label" data-carousel-fade="0.5 8" data-carousel-inset="1rem">
             <span className="mo-block-carousel__item-title" data-carousel-fade="0.1 10">
               {item.title}
@@ -164,9 +148,9 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
       );
     const tap =
       image && image.src
-        ? { 'data-carousel-image': '', 'data-caption': item.title || undefined }
+        ? { 'data-lightbox-image': '', 'data-caption': item.title || undefined }
         : video && video.player
-          ? { 'data-carousel-video': video.player, 'data-title': video.title, 'data-aspect': item.aspect }
+          ? { 'data-lightbox-video': video.player, 'data-title': video.title, 'data-aspect': item.aspect }
           : {};
     return (
       <div className={own} {...tap}>

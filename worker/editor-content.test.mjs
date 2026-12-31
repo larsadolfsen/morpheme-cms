@@ -5,14 +5,18 @@ import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import sharp from 'sharp';
 import { workerModules } from '../scripts/worker-modules.mjs';
+import { blockHtml } from '../lib/blocks.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { d1Connection, sqliteConnection } from '../lib/storage/connection.mjs';
 import { repository } from '../lib/storage/fixtures/repository.mjs';
+import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { headerRows } from '../lib/storage/pageBody.mjs';
+import { mainMenuId } from '../site/header.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
+import { withFallback } from '../lib/storage/providers.mjs';
 import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
@@ -53,7 +57,7 @@ describe('/api/content', () => {
         {},
         { mayEdit: async () => may, gateway, router, uses: storage },
       );
-    return { gateway, ask };
+    return { storage, gateway, ask };
   };
 
   describe('upload', () => {
@@ -233,18 +237,6 @@ describe('/api/content', () => {
       assert.equal((await save([{ path, content: page.replace('Hello', 'Hi'), oid: saved[path] }])).status, 200);
       const { image } = (await gateway.get(writer, { url: '/pier/' })).value;
       assert.deepEqual(image, { '@id': 'k3p9x' });
-    });
-
-    test('a new alt text waits for the date of a page that is shown later, and is live with it', async () => {
-      const { gateway, held, save } = await uploaded();
-      const path = 'src/content/pages/pier.md';
-      const page = (date) => `---\ntitle: Pier\nimage: ${PHOTO}\ndate: ${date}\n---\n\nHello\n`;
-      const shown = async () => (await gateway.get({ kind: 'visitor' }, { id: 'k3p9x' })).value;
-      const { saved } = await save([{ path, content: page(new Date(Date.now() + 3600_000).toISOString()), oid: null }]);
-      await save([{ path: RECORD, content: told({ alt: 'A harbor' }), oid: (await held(RECORD)).oid }]);
-      assert.equal(await shown(), null);
-      await save([{ path, content: page('2026-01-01T00:00:00Z'), oid: saved[path] }]);
-      assert.equal((await shown()).description, 'A harbor');
     });
 
     test('a new alt text doesn’t make an open footer look changed', async () => {
@@ -444,6 +436,13 @@ describe('/api/content', () => {
     ]);
     await gateway.publish(writer, 'm1');
     const first = (await act('create', { name: 'Main header', header: { readingProgress: true } })).headers[0];
+    const [firstBar] = blockIdsOf((await gateway.get(writer, { id: first.id })).value);
+    const { dateModified: openedAt, ...withMenu } = (await gateway.get(writer, { id: firstBar })).value;
+    const entry = { '@type': 'ListItem', '@id': 'call', position: 1, item: { '@type': 'Thing', name: 'Call' }, url: '/call/' };
+    await gateway.save(writer, [
+      { document: { '@type': 'ItemList', '@id': 'b1', componentType: 'FilledButton', itemListElement: [entry] }, openedAt: null },
+      { document: { ...withMenu, text: `${withMenu.text}\n\n::block{#b1}` }, openedAt },
+    ]);
     const copy = (await act('copy', { id: first.id, name: 'Main header' })).headers.find((header) => header.id !== first.id);
     assert.equal(copy.name, 'Main header 2');
     await act('makeDefault', { id: copy.id });
@@ -468,7 +467,11 @@ describe('/api/content', () => {
     assert.ok(shown.rows.has(bar) && !before.includes(bar), 'the copy has an app bar of its own');
     assert.equal(shown.header.readingProgress, true);
     assert.deepEqual(shown.header.source, { '@id': 'm1' });
-    assert.equal(shown.rows.size, 4, 'the bar, the site title, the Tabs block and its menu');
+    assert.equal(shown.rows.size, 5, 'the bar, the site title, the Tabs block, its menu and the button');
+    const [button] = [...shown.rows.values()].filter((each) => each.componentType === 'FilledButton');
+    const [{ '@id': entryId, ...copied }] = button.itemListElement;
+    assert.ok(entryId && entryId !== 'call', "the copy's entries have IDs of their own");
+    assert.deepEqual({ ...copied, '@id': 'call' }, entry);
 
     assert.equal((await act('archive', { id: first.id })).headers[1].archived, true);
     assert.equal((await headerRows(gateway, first.id)).header['@id'], copy.id, 'an archived header gives way to the default');
@@ -476,6 +479,13 @@ describe('/api/content', () => {
     assert.equal((await act('delete', { id: first.id })).status, 400);
     assert.equal((await act('create', {})).status, 422);
 
+    const menuNamed = async (id, name) => {
+      const { dateModified, ...menu } = (await gateway.get(writer, { id })).value ?? { '@type': 'SiteNavigationElement', '@id': id };
+      await gateway.save(writer, [{ document: { ...menu, name, creativeWorkStatus: 'Published' }, openedAt: dateModified ?? null }]);
+      await gateway.publish(writer, id);
+    };
+    await menuNamed('m1', 'Navigation');
+    await menuNamed('a1', 'Footer links');
     const made = await act('create', { name: 'Search header', readyMade: 'search', searchName: 'Search' });
     const search = await headerRows(gateway, made.headers.find((header) => header.name === 'Search header').id);
     assert.deepEqual(
@@ -488,6 +498,19 @@ describe('/api/content', () => {
         [undefined, 'PrimaryTabs'],
       ],
     );
+    assert.equal(mainMenuId(search.header, search.rows), 'm1', 'a renamed main menu is still the one a new header shows');
+
+    await gateway.save(writer, [
+      { document: { '@type': 'WPHeader', '@id': 'bare', name: 'Bare', text: '', creativeWorkStatus: 'Published' }, openedAt: null },
+    ]);
+    await gateway.publish(writer, 'bare');
+    await act('makeDefault', { id: 'bare' });
+    await menuNamed('m1', 'Main menu');
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await menuNamed('a1', 'More links');
+    const beside = await act('create', { name: 'Beside a bare one', readyMade: 'search', searchName: 'Search' });
+    const besideBare = await headerRows(gateway, beside.headers.find((header) => header.name === 'Beside a bare one').id);
+    assert.equal(mainMenuId(besideBare.header, besideBare.rows), 'm1', 'a default header without a menu leaves it to the name');
     assert.equal(search.header.source, undefined);
     assert.equal((await act('create', { name: 'x', readyMade: 'none' })).status, 422);
     assert.equal((await ask('documents', { type: 'WebPage', action: 'list' })).status, 400);
@@ -556,13 +579,25 @@ describe('/api/content', () => {
     const { id } = await menus('create', { name: 'Footer' });
     assert.ok(files.store.has(`src/drafts/data/menus/${id}.json`));
     assert.equal((await menus('archive', { id })).menus.find((each) => each.id === id).archived, true);
+
+    const [plans, copied] = ['src/content/pages/z-plans.md', 'src/content/pages/copy.md'];
+    const text = '---\nid: plans\ntitle: Plans\n---\n\nHello\n';
+    await files.commit('Add', [{ path: plans, text }]);
+    await files.commit('Copy', [{ path: copied, text }]);
+    await menus('list');
+    assert.equal(files.store.get(copied), text, 'reading a list changes no page file');
+    assert.equal((await menus('rename', { id: 'm1', name: 'Legal' })).status, 200);
+    assert.equal(files.store.get(plans), text);
+    assert.notEqual(files.store.get(copied), text, 'a copied page gets an ID of its own before a menu is saved');
+    assert.equal(files.store.get(copied).replace(/^id: .*$/m, 'id: plans'), text);
+
     const stale = await ask('save', { changes: [{ path: 'src/data/footer.json', content: footer, oid: STALE }] });
     assert.equal(stale.status, 409);
     assert.equal(files.store.get('src/data/colors.json'), red);
   });
 
   test('a page opens as a document with its status, from the database or from a file with a block that has no data form', async () => {
-    const { gateway, ask } = await site();
+    const { storage, gateway, ask } = await site();
     const open = async (url, asking = ask) => {
       const answer = await asking('documents', { type: 'WebPage', action: 'open', url });
       return answer.json();
@@ -578,7 +613,11 @@ describe('/api/content', () => {
     const draft = await open('/new/');
     assert.deepEqual([draft.status, draft.shells], ['draft', ['/about/']]);
 
-    const files = repository({ 'src/content/pages/news.md': '---\ntitle: News\n---\n\n<div data-block="posts"></div>\n' });
+    const files = repository({
+      'src/content/pages/news.md': '---\ntitle: News\n---\n\n<div data-block="posts"></div>\n',
+      'src/content/pages/draft.md': '---\ntitle: Draft\nstatus: draft\n---\n',
+      'src/content/pages/later.md': '---\ntitle: Later\nstatus: scheduled\npublishAt: 2999-01-01T08:00:00Z\n---\n',
+    });
     const fromFiles = async (route, body) =>
       handleContent(
         new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
@@ -588,6 +627,18 @@ describe('/api/content', () => {
       );
     const news = await open('/news/', fromFiles);
     assert.deepEqual([news.page.text, news.status], ['<div data-block="posts"></div>', 'published']);
+    const withFiles = async (route, body) =>
+      handleContent(
+        new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
+        {},
+        {},
+        { mayEdit: async () => ({ push: true }), gateway, repository: files, router: withFallback(storage, githubProvider(files)) },
+      );
+    for (const asking of [fromFiles, withFiles]) {
+      assert.equal((await open('/draft/', asking)).status, 'draft');
+      assert.equal((await open('/later/', asking)).status, 'scheduled');
+    }
+    assert.equal((await open('/new/', withFiles)).status, 'draft');
     assert.equal(files.commits.length, 0);
   });
 
@@ -833,16 +884,17 @@ describe('/api/content', () => {
   });
 
   test('publishing a waiting version saves the page and removes the waiting file in one call', async () => {
-    const { ask } = await site();
+    const { ask, gateway } = await site();
     const [file] = (await (await ask('list', {})).json()).files;
     const draft = 'src/drafts/pages/about.md';
-    const waiting = await (
-      await ask('save', { changes: [{ path: draft, content: file.text.replace('Hello', 'Waiting'), oid: null }] })
-    ).json();
+    const text = (word) => `${file.text.replace('Hello', word)}\n\n${blockHtml('cards', { items: [{ title: 'New' }] })}\n`;
+    const blocks = async () => (await gateway.get(writer, { url: '/about/' })).value.text.match(/::block\{#\w+\}/g);
+    const waiting = await (await ask('save', { changes: [{ path: draft, content: text('Waiting'), oid: null }] })).json();
     assert.deepEqual(waiting.git, []);
+    const written = await blocks();
     const publish = await ask('save', {
       changes: [
-        { path: file.path, content: file.text.replace('Hello', 'Live'), oid: file.oid },
+        { path: file.path, content: text('Live'), oid: file.oid },
         { path: draft, content: null, oid: waiting.saved[draft] },
       ],
     });
@@ -853,6 +905,7 @@ describe('/api/content', () => {
       [file.path],
     );
     assert.match(files[0].text, /Live/);
+    assert.deepEqual(await blocks(), written);
   });
 
   test('a new address moves the document in the database instead of making a new one', async () => {
@@ -898,6 +951,26 @@ describe('/api/content', () => {
     assert.deepEqual((await files()).map((file) => file.path).sort(), ['src/content/pages/about-us.md', team.path]);
     assert.match((await files()).find((file) => file.path === team.path).text, /\/about-us\//);
     assert.equal((await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value.url, '/about-us/');
+  });
+
+  test('a move is saved with the links to it in a waiting version and in the footer', async () => {
+    const { ask } = await site();
+    const files = async () => (await (await ask('list', {})).json()).files;
+    const [about] = await files();
+    const team = { path: 'src/content/pages/team.md', content: '---\ntitle: Team\n---\nHi\n', oid: null };
+    const waiting = { path: 'src/drafts/pages/team.md', content: '---\ntitle: Team\n---\n[About](/about/)\n', oid: null };
+    await ask('save', { changes: [team] });
+    const { saved } = await (await ask('save', { changes: [waiting] })).json();
+    const answer = await ask('save', {
+      changes: [
+        { path: 'src/content/pages/about-us.md', content: about.text, oid: null, from: about.path },
+        { path: about.path, content: null, oid: about.oid },
+        { path: waiting.path, content: waiting.content.replace('/about/', '/about-us/'), oid: saved[waiting.path] },
+        { path: 'src/data/footer.json', content: '{ "text": "[About](/about-us/)" }', oid: null },
+      ],
+    });
+    assert.equal(answer.status, 200);
+    assert.match((await files()).find((file) => file.path === waiting.path).text, /\/about-us\//);
   });
 
   test('a page can take the address another page leaves in the same save', async () => {
@@ -955,6 +1028,24 @@ describe('/api/content', () => {
     );
   });
 
+  test('the history says when a page was published and unpublished, and by whom', async () => {
+    const { ask, gateway } = await site();
+    const [file] = (await (await ask('list', {})).json()).files;
+    const page = (await gateway.get({ kind: 'visitor' }, { url: '/about/' })).value;
+    assert.equal((await gateway.unpublish({ kind: 'account', id: 'anna' }, page['@id'])).ok, true);
+    const [draft] = (await (await ask('list', {})).json()).files;
+    await ask('save', { changes: [{ path: file.path, content: draft.text.replace(/^status: draft\n/m, ''), oid: draft.oid }] });
+    const { publications } = await (await ask('history', { path: file.path })).json();
+    assert.deepEqual(
+      publications.slice(0, 2).map(({ operation, by }) => [operation, by]),
+      [
+        ['publish', 'editor'],
+        ['unpublish', 'anna'],
+      ],
+    );
+    assert.ok(publications[0].at >= publications[1].at);
+  });
+
   test('the history lists the revisions', async () => {
     const { ask } = await site();
     const [file] = (await (await ask('list', {})).json()).files;
@@ -970,8 +1061,9 @@ describe('/api/content', () => {
     await ask('save', { changes: [{ path: 'src/content/pages/about.md', content: text, oid: null }] });
     const [file] = (await ask('get', { paths: ['src/content/pages/about.md'] })).files;
     const path = 'src/drafts/pages/about.md';
-    const content = file.text.replace('title: About', 'title: About\npublishAt: "2020-01-01T08:00:00.000Z"').replace('Hello', 'New prices');
-    await ask('save', { changes: [{ path, content, oid: null }] });
+    await ask('save', { changes: [{ path, content: file.text.replace('Hello', 'New prices'), oid: null }] });
+    const { times } = await ask('schedule', { path: file.path, publishTime: '2020-01-01T08:00:00.000Z' });
+    assert.deepEqual(times, { publishTime: '2020-01-01T08:00:00.000Z' });
     const live = () => db.prepare("SELECT json_extract(published, '$.text') AS text FROM rows WHERE url = '/about/'").get().text;
     assert.match(live(), /Hello/);
     await runPageTasks(env);

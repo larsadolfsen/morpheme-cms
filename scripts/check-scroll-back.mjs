@@ -17,7 +17,7 @@ for (const width of [390, 1280]) {
   const page = await (await browser.newContext({ viewport: { width, height: 500 }, locale: 'en-US' })).newPage();
   await openEditor(page, site);
   await page.goto(`${site}/editor/`);
-  await page.waitForSelector('.mo-editor-tools, [data-editor-screen]', { timeout: 30_000 }).catch(() => {});
+  await page.waitForSelector('.mo-editor-start-cards', { timeout: 30_000 });
   await page.waitForTimeout(1500);
   const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   if (room < 200) {
@@ -32,8 +32,12 @@ for (const width of [390, 1280]) {
   await page.waitForTimeout(1200);
   const there = await page.evaluate(() => scrollY);
   if (there !== 0) problems.push(`${width}px editor: a new screen opens at ${there}px, not at the top`);
+  await page.route('**/api/cms', async (route) => {
+    await new Promise((done) => setTimeout(done, 600));
+    await route.fallback();
+  });
   await page.goBack();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(2000);
   const back = await page.evaluate(() => scrollY);
   if (!near(back, kept)) problems.push(`${width}px editor: back returns to ${back}px, not to ${kept}px`);
   await page.close();

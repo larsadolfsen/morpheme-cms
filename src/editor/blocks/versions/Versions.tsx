@@ -9,7 +9,7 @@ import Button from '@theme/ui/Button';
 import { mayLeave } from '../../shell/FormFrame';
 import { timeZone, when } from '../../../when';
 import type { Env } from '../../shell/App';
-import type { Version } from '../../data/save/github';
+import type { Publication, Version } from '../../data/save/github';
 import { locale, siteLocale, t } from '../../../i18n';
 import { ListItem } from '@theme/ui/List';
 
@@ -56,6 +56,7 @@ class Unreadable extends Component<{ onError: () => void; children: ReactNode },
 
 function useVersionList(env: Env, path: string, onPick: (v: ShownVersion) => void) {
   const [versions, setVersions] = useState<Version[] | null>(null);
+  const [publications, setPublications] = useState<Publication[]>([]);
   const [more, setMore] = useState<string | null>(null);
   const [problem, setProblem] = useState('');
   const [loading, setLoading] = useState(false);
@@ -66,6 +67,7 @@ function useVersionList(env: Env, path: string, onPick: (v: ShownVersion) => voi
     try {
       const page = await env.versions(path, after);
       setVersions((was) => [...(after ? (was ?? []) : []), ...page.versions]);
+      if (!after) setPublications(page.publications ?? []);
       setMore(page.more);
     } catch (e) {
       setProblem(t.history.notLoaded((e as Error).message));
@@ -92,26 +94,34 @@ function useVersionList(env: Env, path: string, onPick: (v: ShownVersion) => voi
     }
   }
 
-  return { versions, more, problem, loading, load, pick };
+  return { versions, publications, more, problem, loading, load, pick };
 }
 
 function VersionRows({ list, onPick }: { list: ReturnType<typeof useVersionList>; onPick: (v: Version) => void }) {
-  const { versions, more, problem, loading, load } = list;
+  const { versions, publications, more, problem, loading, load } = list;
+  const rows = [
+    ...publications.map(({ id, operation, at, by }) => ({
+      key: id,
+      at,
+      supporting: operation === 'publish' ? t.history.published(by) : t.history.unpublished(by),
+      onClick: undefined,
+    })),
+    ...(versions ?? []).map((v, i) => ({
+      key: v.commit,
+      at: v.at,
+      supporting: i === 0 ? t.history.current : v.by && t.history.by(v.by),
+      onClick: i === 0 ? undefined : () => onPick(v),
+    })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
   return (
     <>
       {problem && <ProblemNote>{problem}</ProblemNote>}
       {!versions && !problem && <EmptyNote busy>{t.history.loading}</EmptyNote>}
-      {versions && versions.length < 2 && !more && <p className="mo-editor-muted">{t.history.none}</p>}
-      {versions && versions.length > 0 && (
+      {versions && rows.length < 2 && !more && <p className="mo-editor-muted">{t.history.none}</p>}
+      {rows.length > 0 && (
         <ul className={listClass}>
-          {versions.map((v, i) => (
-            <ListItem
-              key={v.commit}
-              onClick={i === 0 ? undefined : () => onPick(v)}
-              headline={capital(when(v.at))}
-              supporting={i === 0 ? t.history.current : v.by && t.history.by(v.by)}
-              truncate
-            />
+          {rows.map(({ key, at, supporting, onClick }) => (
+            <ListItem key={key} onClick={onClick} headline={capital(when(at))} supporting={supporting} truncate />
           ))}
         </ul>
       )}
@@ -163,11 +173,7 @@ export function VersionList({ env, path, oid, onPick }: { env: Env; path: string
     if (!(await list.pick(v))) return;
     requestAnimationFrame(() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
   };
-  return (
-    <div className="mo-editor-stack-200">
-      <VersionRows list={list} onPick={(v) => void pick(v)} />
-    </div>
-  );
+  return <VersionRows list={list} onPick={(v) => void pick(v)} />;
 }
 
 export function VersionNotice({ version, onCurrent }: { version: ShownVersion; onCurrent: () => void }) {

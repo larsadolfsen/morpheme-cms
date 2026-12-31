@@ -1,10 +1,14 @@
 import { config, relationsOf, testimonialsOf, siteOf, usedBy, siteName, type SiteData } from '@site/editor';
 import {
   type RepoFile,
+  keepsPages,
+  schedulePage,
+  unpublishPage,
   type Viewer,
   viewer,
   head,
   loadFolders,
+  repairCopies,
   AuthError,
   rememberTexts,
   type Change,
@@ -62,7 +66,7 @@ import { leaveTo, inForm, type Status } from './FormFrame';
 import { useAtLeast } from '../hooks/useAtLeast';
 import { openNotifications } from './notificationsOpen';
 import { readCache, writeCache } from '../data/save/cache';
-import { type Relation, slugOf } from '../../schema';
+import { type Relation, collectionOf, slugOf } from '../../schema';
 import type { Option } from '../blocks/fields/context';
 import { rowSources } from '../../standard/rows/view';
 import { applyColors, applyMotion } from '../../theme';
@@ -87,7 +91,8 @@ import {
 } from '../../store';
 import { loadNotFound, forgetNotFound } from './notFound';
 import { rememberEdit } from '../data/dashboard/startStorage';
-import { ask, Ask } from '../../ask';
+import { ask, Ask, chooseOriginal } from '../../ask';
+import { settleCopies } from '../data/save/settleCopies.mjs';
 import { bulkDeletion } from '../data/files/bulkDelete.mjs';
 import { isEntryPath } from '../../../lib/ownList.mjs';
 import { withSaved } from '../../../lib/buildInstall.mjs';
@@ -209,6 +214,23 @@ export function Editor() {
     if (signedOut) return;
     let stopped = false;
     let checked = 0;
+    let repairing: Promise<void> | undefined;
+    const repair = async (answer?: { original: string; choices: string[] }) => {
+      const { repaired, unclear } = await repairCopies(answer).catch((e) => {
+        if (answer) notify({ text: (e as Error).message, error: true });
+        throw e;
+      });
+      if (repaired.length) {
+        checked = 0;
+        await refresh();
+      }
+      return unclear;
+    };
+    const choiceOf = (path: string) => {
+      const file = filesNow.current?.find((each) => each.path === path);
+      return { value: path, label: file ? `${nameOf(collectionOf(collectionsFor([]), path)?.collection, file)} (${path})` : path };
+    };
+    const choose = (pages: string[]) => chooseOriginal(pages.map(choiceOf));
     async function refresh() {
       if (stopped || hasUnsaved() || Date.now() - checked < 30_000) return;
       checked = Date.now();
@@ -227,6 +249,11 @@ export function Editor() {
           }
           commitOf.current = loaded.commit;
           setFiles(Object.values(loaded.folders).flat());
+        }
+        if (user.canSave) {
+          repairing ??= settleCopies({ repair, choose, isStopped: () => stopped }).catch(() => {
+            repairing = undefined;
+          });
         }
       } catch (e) {
         if (e instanceof AuthError) signOut();
@@ -366,6 +393,7 @@ export function Editor() {
     notify,
     commit: save,
     savedAt,
+    pages: { inDatabase: keepsPages, schedule: schedulePage, unpublish: unpublishPage },
     versions: versionsOf,
     versionText,
     deleted: deletedFiles,

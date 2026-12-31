@@ -38,17 +38,6 @@ const listedPost = (p: Post): ListedPost => ({
   minutes: readingMinutes(p.body),
 });
 
-type AsRows = { title: string; text?: string; icon?: string; href?: string; tags?: string };
-const rowLists = new Map<string, { folder: string; asRows: AsRows }>(
-  Object.values(
-    import.meta.glob<{ lists?: { id: string; folder: string; asRows?: AsRows }[] }>('/src/apps/*/app.json', {
-      eager: true,
-      import: 'default',
-    }),
-  )
-    .flatMap((manifest) => manifest.lists ?? [])
-    .flatMap((l) => (l.asRows ? [[l.id, { folder: l.folder, asRows: l.asRows }] as const] : [])),
-);
 const dataFiles = import.meta.glob<Record<string, unknown>>('@data/*/*.json', { import: 'default' });
 const ownDefinitions = import.meta.glob<string>('@data/*/_list.json', { query: '?raw', import: 'default' });
 
@@ -72,22 +61,18 @@ export const standard: StandardSite = {
       }));
       return { items, page: testimonialsPath };
     }
-    let list = rowLists.get(id);
-    if (!list) {
-      const file = Object.keys(ownDefinitions).find((f) => f.split('/').slice(-2)[0] === id);
-      const { definition } = file ? parseDefinition(await ownDefinitions[file]()) : {};
-      if (!definition) return { items: [] };
-      list = { folder: id, asRows: asRowsOf(definition) };
-    }
-    const folder = list.folder.split('/').pop();
+    const file = Object.keys(ownDefinitions).find((f) => f.split('/').slice(-2)[0] === id);
+    const { definition } = file ? parseDefinition(await ownDefinitions[file]()) : {};
+    if (!definition) return { items: [] };
+    const asRows = asRowsOf(definition);
     const entries = await Promise.all(
       Object.entries(dataFiles)
-        .filter(([file]) => isEntryPath(file) && file.split('/').slice(-2)[0] === folder)
+        .filter(([file]) => isEntryPath(file) && file.split('/').slice(-2)[0] === id)
         .sort(([a], [b]) => a.localeCompare(b))
         .map(async ([, load]) => load()),
     );
     entries.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-    return { items: entries.map((e) => itemOfEntry(e, list.asRows) as SourceItem) };
+    return { items: entries.map((e) => itemOfEntry(e, asRows) as SourceItem) };
   },
   async pageOpening(href, preview) {
     const page = await pageAt(href);

@@ -1,4 +1,4 @@
-import Img from '@theme/components/Img';
+import Image from '@theme/ui/Image';
 import PostMeta from '@theme/components/PostMeta';
 import type { PostView } from '@theme/components/posts';
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
@@ -38,7 +38,7 @@ export default function PostList({
             lines={3}
             leadingMedia={
               post.image ? (
-                <Img
+                <Image
                   image={post.image}
                   alt=""
                   hero={Boolean(post.href)}

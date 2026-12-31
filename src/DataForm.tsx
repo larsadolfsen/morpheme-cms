@@ -30,7 +30,7 @@ import { Group, Notice } from './ui';
 import { Preview } from './editor/components/Preview';
 import { SharePreview } from './editor/components/SharePreview';
 import Button from '@theme/ui/Button';
-import { SearchPreview } from './SearchPreview';
+import { SearchPreview } from './editor/components/SearchPreview';
 import { searchedAs } from './editor/data/lists/googleResult.mjs';
 import { plain, SEO_FIELDS, seoRating, SHARE_FIELDS, sharedAs } from './editor/data/seo/seo';
 import type { Env } from './editor/shell/App';
@@ -371,19 +371,11 @@ function Form({
           ) : drawn ? (
             <FormColumns
               first={<FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />}
-              main={
-                <div>
-                  <p className="mo-editor-subtitle">{t.company.preview}</p>
-                  <div className="mo-editor-stack-300">
-                    {drawn.map((d) => (
-                      <section key={d.label}>
-                        {d.label && <h3 className="mo-editor-preview-label">{d.label}</h3>}
-                        <Preview>{d.node}</Preview>
-                      </section>
-                    ))}
-                  </div>
-                </div>
-              }
+              main={drawn.map((d) => (
+                <Group key={d.label} title={d.label || t.company.preview} plain>
+                  <Preview>{d.node}</Preview>
+                </Group>
+              ))}
             />
           ) : seoFields.length ? (
             <>

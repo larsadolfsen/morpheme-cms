@@ -28,7 +28,7 @@ export default function MoreRows({
       </>
     );
   return (
-    <div ref={root} className="mo-block-more" data-max={cut}>
+    <div ref={root} className="mo-block-more mo-is-not-prose" data-max={cut}>
       <div id={id}>{children}</div>
       <div className={className ? `mo-block-buttons__row ${className}` : 'mo-block-buttons__row'}>
         <div

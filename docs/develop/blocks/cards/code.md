@@ -17,7 +17,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Read the block's `entryMode`. A `static` block has its entries in `itemListElement`. A `dynamic` block gets them from `source`
 2. Choose the component from `componentType` and draw each entry with the [Card](../../../components/card/code.md) component's markup
 3. Name the block for screen readers with the heading right above it, with `aria-labelledby`
-4. Apply its settings: `supportingTextLines`, `cardMedia`, `moreText`, `columnSpan`, `imageOpensIn`, `breakpoints`
+4. Apply its settings: `supportingTextLines`, `cardMedia`, `mediaPlacement`, `moreText`, `columnSpan`, `imageOpensIn`, `breakpoints`
 
 ## Use it in a theme
 

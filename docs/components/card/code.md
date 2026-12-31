@@ -8,9 +8,9 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-card mo-card--elevated`<br>Filled card: `mo-card mo-card--filled`<br>Outlined card: `mo-card mo-card--outlined` |
-| Variant classes | None |
-| Tokens | `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*` |
+| Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-card mo-card--elevated`<br>Filled card: `mo-card mo-card--filled`<br>Outlined card: `mo-card mo-card--outlined`<br>Plain card: `mo-card mo-card--plain` |
+| Variant classes | `mo-card--media-leading` and `mo-card--media-trailing`, for [media at the side](data.md#media-at-the-side) |
+| Tokens | `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*`, `--mo-comp-plain-card-*`<br>Default width in grid columns: `--mo-comp-card-column-span` |
 
 ## Markup
 

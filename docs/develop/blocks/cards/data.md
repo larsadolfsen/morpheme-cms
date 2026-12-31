@@ -17,6 +17,7 @@ Store these names and values exactly. The frontend, themes, and apps read them b
 | `numberOfItems` | Number | No | How many entries the frontend reads from `source`, like `3` |
 | `supportingTextLines` | Number | No | How many lines of supporting text a card shows, `1`, `2`, or `3`. The default is `2` |
 | `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
+| `mediaPlacement` | Text | No | Where a card's image or video sits: `Top`, `Leading`, or `Trailing`. Without it, `Top`. See [Media at the side](../../../components/card/data.md#media-at-the-side) |
 | `moreText` | Text | No | The label of the text button that opens each card's `url` or detail view, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
 | `imageOpensIn` | Text | No | How a card's image opens: `none`, `lightbox`, `gallery`, or `link`. Without it, the theme's default applies |

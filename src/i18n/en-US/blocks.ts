@@ -115,6 +115,7 @@ export const blocks = {
   },
   columnSpan: {
     label: 'Items per row',
+    full: 'Full width',
     about: 'On a narrow screen. A wider screen fits more.',
   },
   list: {
@@ -444,7 +445,7 @@ export const blocks = {
     icon: 'Icon',
     image: 'Image',
     href: 'Page',
-    hrefHint: 'With a page, the whole card is the link and has no buttons.',
+    hrefHint: 'With a page, the card has a link to it and no buttons.',
     more: 'Link text',
     moreText: 'Read more',
     viewer: 'Images',

@@ -3,9 +3,15 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openEditor } from '../built-site.mjs';
 import { allow, nestedUnits } from '../spacing-grid.allow.mjs';
-import { DIST, browser, problems, site } from './support/context.mjs';
+import { DIST, ROOT, browser, problems, site } from './support/context.mjs';
 import { animationsSettled, hintContrasts, onTestPage } from './support/shared.mjs';
 import { shortfall } from './support/statement.mjs';
+
+const onlyInDemo = (label, page) => {
+  if (existsSync(join(ROOT, `src/content/pages/blocks-${page}.md`))) return false;
+  console.log(`${label}: skipped, the site has no blocks-${page} page, which the demo has.`);
+  return true;
+};
 
 async function checkSpacingGrid(width, height) {
   const label = `${width}px spacing grid`;
@@ -212,6 +218,7 @@ async function checkFooterTargets(width, touch) {
 }
 
 async function checkTabs() {
+  if (onlyInDemo('tabs block', 'tabs')) return;
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   await page.goto(new URL('/blocks/tabs/', site).href, { waitUntil: 'domcontentloaded' });
   const open = page.locator('main').getByRole('navigation').locator('a.mo-tabs__tab[aria-current="page"]');
@@ -247,6 +254,7 @@ const NAMED_BLOCKS = [
 ];
 
 async function checkBlockNames() {
+  if (onlyInDemo('block names', 'tabs')) return;
   const page = await browser.newPage();
   for (const [slug, role, name] of NAMED_BLOCKS) {
     await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
@@ -263,6 +271,7 @@ const LINK_BUTTONS = [
 ];
 
 async function checkLinkButtons() {
+  if (onlyInDemo('link buttons', 'lists')) return;
   const page = await browser.newPage();
   for (const [slug, name] of LINK_BUTTONS) {
     await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
@@ -287,7 +296,62 @@ async function checkLinkButtons() {
   await page.close();
 }
 
+async function checkVideoPlay(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  const asked = [];
+  await page.route(/^https:\/\/[^/]*(youtube|ytimg|vimeo)/, (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: 'text/html', body: '' });
+  });
+  for (const slug of ['video', 'cards']) {
+    const label = `${width}px video on /blocks/${slug}/`;
+    const response = await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'networkidle' });
+    if (!response || response.status() >= 400) {
+      console.log(`Skipped: ${label} (the site has no such page).`);
+      continue;
+    }
+    const video = page.locator('main .mo-video').first();
+    if (!(await video.count())) {
+      problems.push(`${label}: no video`);
+      continue;
+    }
+    await video.scrollIntoViewIfNeeded();
+    const link = video.locator('a[data-video]');
+    const box = () =>
+      video.evaluate((el) => {
+        const rect = (e) => {
+          const { x, y, width: w, height: h } = e.getBoundingClientRect();
+          return [x + scrollX, y + scrollY, w, h].map(Math.round).join(' ');
+        };
+        return `${rect(el)} | ${rect(el.firstElementChild)} | ${getComputedStyle(el.firstElementChild).borderRadius}`;
+      });
+    if (!/^https:\/\/(www\.youtube|vimeo)\.com\//.test(await link.evaluate((a) => a.href)))
+      problems.push(`${label}: the link is not the video's own page`);
+    if (!(await link.locator('.mo-video__play').isVisible())) problems.push(`${label}: no play button`);
+    if (asked.length) problems.push(`${label}: asks ${asked[0]} before it is played`);
+    const [before, name] = [await box(), await link.getAttribute('data-title')];
+    await link.focus();
+    await page.keyboard.press('Enter');
+    const player = video.locator('iframe');
+    if (
+      !(await player.waitFor({ timeout: 5000 }).then(
+        () => true,
+        () => false,
+      ))
+    ) {
+      problems.push(`${label}: Enter does not play it`);
+      continue;
+    }
+    if ((await player.getAttribute('title')) !== name) problems.push(`${label}: the player is not named "${name}"`);
+    if (!(await player.evaluate((el) => el === document.activeElement))) problems.push(`${label}: the player does not get the focus`);
+    if ((await box()) !== before) problems.push(`${label}: the video moves when it plays (${before}, then ${await box()})`);
+    asked.length = 0;
+  }
+  await page.close();
+}
+
 async function checkChipFilter() {
+  if (onlyInDemo('chip filter', 'cards')) return;
   const page = await browser.newPage();
   const address = new URL('/blocks/cards/', site).href;
   const block = page.locator('main div:has(> div > .mo-chip__set)');
@@ -317,6 +381,46 @@ async function checkChipFilter() {
   await expect('after Clear', 3, '', '');
   if (!(await chip('editor').evaluate((el) => el === document.activeElement)))
     problems.push('Filter chips: Clear does not put the focus on the first chip');
+  await page.close();
+}
+
+async function checkCardLinks() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Card links: ${e.message}`));
+  const opens = async (what, link) => {
+    const href = await link.getAttribute('href');
+    await link.click();
+    await page
+      .waitForURL((url) => url.pathname === href, { timeout: 5000 })
+      .catch(() => problems.push(`Card links: ${what} opens ${page.url()}, not ${href}`));
+  };
+  await page.goto(site);
+  const more = page.locator('main .mo-block-cards__card a.mo-button.mo-is-text[href^="/"]').first();
+  if (!(await more.count())) problems.push('Card links: no card has a text button that opens its page');
+  else {
+    if (await more.evaluate((link) => Boolean(link.parentElement.closest('a'))))
+      problems.push('Card links: a card with a text button is a link too');
+    await opens('the text button', more);
+  }
+  await page.goto(new URL('/blocks/blog-posts/', site).href);
+  const featured = page.locator('main a.mo-blog-featured').first();
+  if (!(await featured.count())) problems.push('Card links: the newest post is not a link');
+  else await opens('the newest post', featured);
+  await page.close();
+}
+
+async function checkCardImages() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Card images: ${e.message}`));
+  for (const path of ['/blocks/cards/', '/build-a-page-from-blocks/']) {
+    await page.goto(new URL(path, site).href);
+    const fits = await page
+      .locator('main :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) .mo-image-frame img')
+      .evaluateAll((images) => images.map((image) => getComputedStyle(image).objectFit));
+    if (!fits.length) problems.push(`Card images: ${path} shows no card with an image`);
+    const stretched = fits.filter((fit) => fit !== 'cover').length;
+    if (stretched) problems.push(`Card images: ${path} stretches ${stretched} of ${fits.length} images instead of cropping them`);
+  }
   await page.close();
 }
 
@@ -427,10 +531,10 @@ async function checkImageSkeletonCorners() {
   const label = 'image skeleton corners';
   const cases = [
     { path: '/about/', within: '.mo-prose .mo-image-frame' },
-    { path: '/blocks/video/', within: '.mo-block-video__facade-still .mo-image-frame' },
+    { path: '/blocks/video/', within: '.mo-video .mo-image-frame' },
   ];
   const photo = '/images/uploads/2026/10/earth-from-space.webp';
-  const still = `<a class="mo-block-video__facade mo-block-video__facade-still" href="#"><span class="mo-image-frame mo-block-video__facade-image"><img src="${photo}" alt=""></span><span class="mo-block-video__facade-title">Video</span></a>`;
+  const still = `<span class="mo-video mo-is-not-prose mo-is-in-text"><a class="mo-video__link" href="#"><span class="mo-image-frame mo-video__image"><img src="${photo}" alt=""></span><span class="mo-video__title">Video</span></a></span>`;
   for (const { path, within } of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', locale: 'en-US' });
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
@@ -445,7 +549,7 @@ async function checkImageSkeletonCorners() {
       await route.fulfill({ body: readFileSync(file), contentType: 'image/webp' }).catch(() => {});
     });
     const response = await page.goto(new URL(path, site).href, { waitUntil: 'domcontentloaded' }).catch(() => null);
-    if (response && response.status() < 400 && within.includes('facade-still') && !(await page.locator(within).count()))
+    if (response && response.status() < 400 && within.includes('mo-video') && !(await page.locator(within).count()))
       await page.evaluate((html) => document.querySelector('.mo-prose')?.insertAdjacentHTML('afterbegin', html), still);
     if (!response || response.status() >= 400 || !(await page.locator(within).count())) {
       console.log(`${label}: ${path} skipped, the site has no such page or no image in it.`);
@@ -486,8 +590,48 @@ async function checkImageSkeletonCorners() {
   }
 }
 
+async function checkSvgImage() {
+  const label = 'an SVG in an image';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+  const outside = [];
+  await page.route('https://outside.test/**', (route) => {
+    outside.push(route.request().url());
+    return route.abort();
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect id="r" width="120" height="80" fill="#00ff00"/><image href="https://outside.test/a.png" width="1" height="1"/><script>document.getElementById('r').setAttribute('fill', '#ff0000'); (window.parent || window).svgRan = true;</script></svg>`;
+  await page.route(
+    (url) => url.pathname.startsWith('/images/'),
+    (route) => route.fulfill({ body: svg, contentType: 'image/svg+xml' }),
+  );
+  const response = await page.goto(new URL('/blocks/cards/', site).href, { waitUntil: 'load' }).catch(() => null);
+  const image = page.locator('main .mo-image-frame > img').first();
+  if (!response || response.status() >= 400) console.log(`Skipped: ${label} (the site has no page of cards).`);
+  else if (!(await image.count())) problems.push(`${label}: the page of cards has no image`);
+  else {
+    await image.scrollIntoViewIfNeeded();
+    const got = await image.evaluate(async (img) => {
+      await img.decode().catch(() => {});
+      const { width, height } = img.getBoundingClientRect();
+      const canvas = new OffscreenCanvas(3, 3);
+      const paint = canvas.getContext('2d');
+      if (img.naturalWidth) paint.drawImage(img, 0, 0, 3, 3);
+      return {
+        shown: width > 0 && height > 0,
+        color: [...paint.getImageData(1, 1, 1, 1).data].join(' '),
+        ran: Boolean(window.svgRan),
+        inline: img.parentElement.querySelectorAll('svg').length,
+      };
+    });
+    if (!got.shown || !['0 255 0 255', '255 0 0 255'].includes(got.color)) problems.push(`${label}: it is not drawn (${got.color})`);
+    if (got.ran || got.inline || got.color === '255 0 0 255') problems.push(`${label}: its script can run`);
+    if (outside.length) problems.push(`${label}: it loads ${outside[0]}`);
+  }
+  await page.close();
+}
+
 async function checkHeaderSubmenus() {
   const label = '1280px header submenus';
+  if (onlyInDemo(label, 'tabs')) return;
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await page.goto(`${site}/contact/`, { waitUntil: 'networkidle' });
@@ -534,6 +678,7 @@ async function checkHeaderSubmenus() {
 
 async function checkSubmenusFromExpanded() {
   const label = 'submenus from expanded';
+  if (onlyInDemo(label, 'tabs')) return;
   const page = await browser.newPage({ viewport: { width: 412, height: 800 } });
   await page.goto(`${site}/blocks/tabs/`, { waitUntil: 'load' });
   const tabs = page.locator('[data-submenus-off="compact medium"]').first();
@@ -557,6 +702,9 @@ export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
+  unit('checkSvgImage', () => checkSvgImage());
+  unit('checkCardLinks', () => checkCardLinks());
+  unit('checkCardImages', () => checkCardImages());
   unit('checkHeaderScrollBehavior 390', () => checkHeaderScrollBehavior(390, 800));
   unit('checkHeaderScrollBehavior 1280', () => checkHeaderScrollBehavior(1280, 800));
   for (const [width, from] of [
@@ -572,6 +720,7 @@ export function register(unit) {
   unit('checkLinkButtons', () => checkLinkButtons());
   unit('checkChipFilter', () => checkChipFilter());
   unit('checkHints', () => checkHints());
+  for (const w of [375, 1280]) unit(`checkVideoPlay ${w}`, () => checkVideoPlay(w));
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));
   unit('checkFooterTargets 320', () => checkFooterTargets(320, true));

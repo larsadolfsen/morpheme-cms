@@ -13,7 +13,7 @@ import type { Env } from './editor/shell/App';
 import { kindKey, type SiteApp } from './apps';
 import { offBlocks, siteBlocks } from './editor/data/blocks/registry';
 import { t } from './i18n';
-import { entriesOf, kindsOf, listsOf } from './AppList';
+import { entriesOf, kindsOf } from './AppList';
 import { ListItem } from '@theme/ui/List';
 
 function addsOf(app: SiteApp, files: RepoFile[]) {
@@ -69,23 +69,21 @@ function SwitchedRow({
       headline={add.label}
       supporting={add.hint}
       actions={
-        <span className="mo-editor-app-add-actions">
-          <Switch
-            label={add.label}
-            hideLabel
-            icons="both"
-            checked={on}
-            disabled={busy || saving}
-            onChange={async (e: ChangeEvent<HTMLInputElement>) => {
-              onBusy(true);
-              try {
-                await turn(e.target.checked);
-              } finally {
-                onBusy(false);
-              }
-            }}
-          />
-        </span>
+        <Switch
+          label={add.label}
+          hideLabel
+          icons="both"
+          checked={on}
+          disabled={busy || saving}
+          onChange={async (e: ChangeEvent<HTMLInputElement>) => {
+            onBusy(true);
+            try {
+              await turn(e.target.checked);
+            } finally {
+              onBusy(false);
+            }
+          }}
+        />
       }
     />
   );
@@ -99,7 +97,6 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
   const headingId = useId();
   const [switching, setSwitching] = useState(false);
   const adds = addsOf(app, files);
-  const lists = listsOf(app, files);
   const open = adds.find((a) => a.key === openKey);
 
   const addsGroup = (title: string, items: typeof adds) =>
@@ -188,20 +185,6 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
       {addsGroup(
         t.apps.blocks,
         adds.filter((a) => a.block),
-      )}
-      {lists.length > 0 && (
-        <Group title={t.apps.lists}>
-          {lists.map((l) => (
-            <ListItem
-              key={l.key}
-              href={on ? l.href : undefined}
-              leadingIcon={<l.icon />}
-              headline={l.label}
-              trailingSupporting={l.count}
-              trailingIcon={on ? 'keyboard_arrow_right' : undefined}
-            />
-          ))}
-        </Group>
       )}
       {[...new Set(adds.flatMap((a) => (a.block ? [] : [a.more])))].map((title) =>
         addsGroup(

@@ -1,0 +1,6 @@
+{
+  "id": "dynamic-keeps-cards",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A Cards block keeps its own cards when you switch it to Dynamic, so they're there when you switch back to Static"
+}

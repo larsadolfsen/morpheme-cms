@@ -272,7 +272,7 @@
     grid-template-columns: repeat(var(--mo-comp-grid-columns, 4), minmax(0, 1fr));
   }
   .mo-block-cards > li {
-    grid-column: span min(4, var(--mo-comp-grid-columns, 4));
+    grid-column: span min(var(--mo-comp-card-column-span), var(--mo-comp-grid-columns, 4));
   }
   .mo-block-cards__filter {
     display: flex;
@@ -285,40 +285,8 @@
     color: var(--mo-comp-block-muted);
   }
   .mo-block-cards__card {
-    display: flex;
     height: 100%;
-    flex-direction: column;
-    /* Its edge a border (the outlined card's line, none on the others), so an image at the top stays inside it. */
-    border: 1px solid transparent;
-    /* The card's shadow as it is now (ui.css: at rest, pointed at, dragged), without its line. */
-    box-shadow: var(--mo-comp-card-shadow, 0 0 #0000);
-    color: inherit;
-    /* The same with a page (a link, as the site has links) and without one (not a link). */
-    font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
-    text-decoration: none;
-    transition:
-      border-color var(--mo-sys-motion-spring-default-effects),
-      box-shadow var(--mo-sys-motion-spring-default-effects);
   }
-  .mo-block-cards__card:where(.mo-outlined-card) {
-    border-color: var(--mo-comp-outlined-card-outline-color, var(--mo-comp-block-line));
-  }
-  /* A card of the Cards block on the Card's parts (cards/View.tsx): its text fills the card, so the link at the end and the buttons are at the bottom
-     and the cards of a row are as high as the tallest. */
-  .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
-    flex: 1;
-  }
-  .mo-block-cards__card
-    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
-    > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) {
-    margin-top: auto;
-    padding-top: var(--mo-comp-card-action-gap, 1rem);
-  }
-  .mo-block-cards__card :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) > .mo-block-cards__card-more {
-    margin-top: 0;
-    padding-top: 0;
-  }
-  /* An icon without a colour of its own (`iconColor`) is the text colour, as a row's icon is (Text in the editor's Icon color); v0.16.0 drew it in the accent. */
   .mo-block-cards__card-icon {
     color: var(--mo-comp-block-text);
   }
@@ -365,13 +333,11 @@
     background: var(--mo-comp-block-tint);
     aspect-ratio: 3 / 2;
   }
-  .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img,
   .mo-block-cards__card-picture img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale var(--mo-sys-motion-spring-slow-spatial);
   }
   .mo-block-cards__card-title {
     margin-top: var(--mo-comp-card-media-gap, 1rem);
@@ -389,19 +355,6 @@
     margin-top: var(--mo-comp-card-text-gap, 0.5rem);
     color: var(--mo-comp-block-muted);
   }
-  .mo-block-cards__card-more {
-    display: inline-flex;
-    margin-top: auto;
-    align-items: center;
-    gap: 0.5rem;
-    padding-top: var(--mo-comp-card-action-gap, 1rem);
-    font-weight: var(--mo-sys-typescale-emphasized-body-medium-weight);
-    color: var(--mo-comp-block-accent);
-  }
-  .mo-block-cards__card-arrow {
-    transition: translate var(--mo-sys-motion-spring-default-spatial);
-  }
-
   .mo-block-cards__card-subhead {
     margin-top: var(--mo-comp-card-subhead-gap, 0.25rem);
     font-family: var(--mo-sys-typescale-body-medium-font);
@@ -409,22 +362,8 @@
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     color: var(--mo-comp-block-muted);
   }
-  .mo-block-cards.mo-is-colored
-    :is(.mo-block-cards__card-icon, .mo-block-cards__card-text, .mo-block-cards__card-subhead, .mo-block-cards__card-more) {
+  .mo-block-cards.mo-is-colored :is(.mo-block-cards__card-icon, .mo-block-cards__card-text, .mo-block-cards__card-subhead) {
     color: inherit;
-  }
-  @media (hover: hover) {
-    a.mo-block-cards__card:hover .mo-block-cards__card-arrow {
-      translate: 0.25rem 0;
-    }
-    a.mo-block-cards__card:hover
-      :is(.mo-block-cards__card-picture, :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media))
-      img {
-      scale: 1.03;
-    }
-  }
-  .mo-is-featured {
-    box-shadow: inset 0 0 0 2px var(--mo-comp-block-accent);
   }
   /* .mo-block-checklist.: the Checklist's own `.mo-block-checklist` rule (blocks.css) comes after this file, so this needs the second class to keep winning. */
   /* A narrow card: a long text on its button goes onto two lines rather than out of the card. */
@@ -434,13 +373,5 @@
   }
   .mo-not-found__suggestion {
     max-width: 42rem;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mo-block-cards__card,
-    .mo-block-cards__card-arrow,
-    .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img,
-    .mo-block-cards__card-picture img {
-      transition: none;
-    }
   }
 }

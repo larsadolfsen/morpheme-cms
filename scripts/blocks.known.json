@@ -1,18 +1,13 @@
 {
   "script": [
     "theme/blocks/MoreRows.tsx: listens for click",
-    "theme/blocks/cards/script.ts: has a script",
-    "theme/blocks/cards/script.ts: listens for click",
     "theme/blocks/carousel/script.ts: has a script",
     "theme/blocks/carousel/script.ts: listens for click",
-    "theme/blocks/carousel/script.ts: listens for click",
-    "theme/blocks/carousel/script.ts: listens for keydown",
     "theme/blocks/carousel/script.ts: listens for keydown",
     "theme/blocks/expand/script.ts: has a script",
     "theme/blocks/expand/script.ts: listens for click",
     "theme/blocks/list/script.ts: has a script",
-    "theme/blocks/list/script.ts: listens for click",
-    "theme/layouts/Base.astro: runs a block's [data-video]"
+    "theme/blocks/list/script.ts: listens for click"
   ],
   "control": [
     "src/editor/blocks/fields/CropView.tsx: <dialog>",
@@ -67,15 +62,6 @@
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) a",
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) a:hover",
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) svg",
-    "theme/styles/blocks/prose.css: .mo-prose :is( .mo-block-cards__card-video, .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot), .mo-block-carousel__item-media ) iframe",
-    "theme/styles/blocks/text-section.css: .mo-list.mo-block-accordion:not([data-columns='one'])",
-    "theme/styles/blocks/text-section.css: .mo-list.mo-block-list:not([data-columns='one'])",
-    "theme/styles/cards.css: .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img",
-    "theme/styles/cards.css: .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img",
-    "theme/styles/cards.css: .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)",
-    "theme/styles/cards.css: .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)",
-    "theme/styles/cards.css: .mo-block-cards__card:where(.mo-outlined-card)",
-    "theme/styles/cards.css: a.mo-block-cards__card:hover :is(.mo-block-cards__card-picture, :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)) img",
     "theme/styles/lists.css: :is(.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-is-segmented)) a.mo-list__item-container:focus-visible"
   ],
   "direction": [
@@ -84,22 +70,16 @@
     "src/standard/cards/load.ts: imports ../buttons/load",
     "src/standard/cards/view.ts: imports ../buttons/fields",
     "src/standard/cards/view.ts: imports ../buttons/view",
-    "src/standard/cards/view.ts: imports ../video/view",
     "src/standard/carousel/index.tsx: imports ../buttons/fields",
     "src/standard/carousel/index.tsx: imports ../cards/logic.mjs",
     "src/standard/carousel/load.ts: imports ../buttons/load",
-    "src/standard/carousel/load.ts: imports ../video/load",
     "src/standard/carousel/view.ts: imports ../buttons/fields",
     "src/standard/carousel/view.ts: imports ../buttons/view",
     "src/standard/carousel/view.ts: imports ../cards/logic.mjs",
     "src/standard/carousel/view.ts: imports ../cards/logic.mjs",
-    "src/standard/carousel/view.ts: imports ../video/view",
     "src/standard/expand/load.ts: imports ../list/shared",
     "src/standard/expand/view.ts: imports ../list/shared",
     "src/standard/expand/view.ts: imports ../list/view",
-    "theme/blocks/CardMedia.tsx: imports @theme/blocks/video/View",
-    "theme/blocks/cards/View.tsx: imports @theme/blocks/video/View",
-    "theme/blocks/carousel/View.tsx: imports @theme/blocks/video/View",
     "theme/blocks/expand/View.tsx: imports @morphemecms/cms/src/standard/list/leading",
     "theme/ui/carousel.script.ts: names data-carousel-block"
   ]

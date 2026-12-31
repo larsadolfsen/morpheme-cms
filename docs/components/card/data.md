@@ -12,12 +12,13 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- | :--- |
 | `@type` | Text | Yes | `ItemList` |
 | `@id` | ID | Yes | A short ID from the editor, like `b4m9`. It never changes, and it's also the `id` column |
-| `componentType` | Text | Yes | `ElevatedCard`, `FilledCard`, or `OutlinedCard` |
+| `componentType` | Text | Yes | `ElevatedCard`, `FilledCard`, `OutlinedCard`, or `PlainCard` |
 | `itemListElement` | List of `ListItem` | One of this or `source` | The entries, in order |
 | `source` | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/` |
 | `numberOfItems` | Number | No | How many entries the site reads from `source`, like `3` |
-| `supportingTextLines` | Number | No | How many lines of supporting text a card shows, `1`, `2`, or `3`. The default is `2`, and the headline doesn't count toward them |
+| `supportingTextLines` | Number | No | How many lines of supporting text a card shows, `1`, `2`, or `3`. The default is `2`, or all of them on a plain card, and the headline doesn't count toward them |
 | `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
+| `mediaPlacement` | Text | No | Where a card's image or video sits: `Top`, `Leading`, or `Trailing`. Without it, `Top`. See [Media at the side](#media-at-the-side) |
 | `moreText` | Text | No | The label of the text button that opens each card's `url` or detail view, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
 | `imageOpensIn` | Text | No | How a card's image opens when a visitor chooses it: `none`, `lightbox`, `gallery`, or `link`. `none` opens nothing, `lightbox` opens it in the [lightbox](../carousel/full-screen.md#lightbox), `gallery` opens a full-screen gallery page, and `link` follows the entry's `url`. Without it, the theme's default applies, and a theme that doesn't provide the chosen way opens the gallery page. See [Themes](../../develop/themes.md#defaults-a-theme-sets). A card with a `url` follows its `url`, or opens its detail view when it has a `text`, instead |
@@ -109,7 +110,7 @@ A card reads the entry's `ListItem` and its `item`. See [Data model](../../data/
 | `moreText` | `ItemList` | The label of the text button that opens the `url` or the detail view. With it, the card isn't a link and doesn't open |
 | `potentialAction` | `item` | The buttons in the action area, when the card has no `url` |
 | `divider` | `ListItem` | A line above the buttons |
-| `containerColor` | `ListItem` | The filled card's container color. Text and icons take the matching content color. Elevated and outlined cards keep their surface colors |
+| `containerColor` | `ListItem` | The filled card's container color. Text and icons take the matching content color. Elevated and outlined cards keep their surface colors, and a plain card has none |
 
 A card never drops data it doesn't show:
 
@@ -129,9 +130,21 @@ A card with a `text` opens a detail view when a visitor chooses it. The detail v
 - **Content:** the entry's media at full size, its headline and subhead, its `text` as Markdown, and its buttons from `potentialAction`. A card with a `text` shows no buttons of its own, because it's one link, so the buttons sit in the detail view
 - **Close:** a close icon button in the dialog's header, and Escape. Focus returns to the card that opened it
 - **`moreText`:** in a block with `moreText`, a card with a `text` shows a text button with that label that opens the detail view the same way, and the card itself isn't a link
-- **Without a `text`:** an entry with a `url` is a link, an entry with buttons holds them, and an entry with neither is a plain card that doesn't open
+- **Without a `text`:** an entry with a `url` is a link, an entry with buttons holds them, and an entry with neither is a card that doesn't open
 
 See [Detail view markup](code.md#detail-view-markup).
+
+### Media at the side
+
+`mediaPlacement` puts the full image or the video of each card above or beside its text:
+
+- **`Top`:** the media is above the text
+- **`Leading`:** it's before the text: on the left, or on the right in a right-to-left language
+- **`Trailing`:** it's after the text: on the right, or on the left in a right-to-left language
+- **Narrow windows:** below the expanded breakpoint the media is on top, whatever the value
+- **Larger windows:** `breakpoints` can change it from the expanded breakpoint up, like `{ "large": { "mediaPlacement": "Top" } }`
+- **In a frame:** on an elevated, filled, or outlined card, the media fills the card's side from edge to edge
+- **Not for icons and thumbnails:** they stay where they are
 
 ### Cards on the grid
 

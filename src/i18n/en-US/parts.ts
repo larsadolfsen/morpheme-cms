@@ -52,6 +52,7 @@ export const parts = {
       'The sheet with a whole page in it (the preview), as tall as the screen. The page is in a frame, as wide as a phone or a computer, and nothing in it runs.',
     foldSection:
       'A section of a long form (a page, a blog post) that expands and collapses by its heading. Only the first is open from the start.',
+    searchPreview: 'A page as a search result, on a phone and on a computer: the site, the address, the title, and the description.',
     sharePreview: "A link to a page as it looks when it is shared: the image, the website's domain, the title, and the description.",
     formColumns:
       'A form on a wide screen: the text at the left, the status and the other fields on cards at the right. On a smaller screen below each other. The heading over the fields is always the same.',
@@ -441,13 +442,31 @@ export const parts = {
     dragged: 'Dragged',
     remove: (label: string) => `Remove ${label}`,
     containment: {
-      title: 'Dialogs, sheets and carousel',
+      title: 'Dialogs, sheets, carousel, video, table and steps',
       dialog:
         'A dialog over the page with an icon, a heading, a text, and buttons, only the dialog, for example, a pop-up or the cookie question.',
       bottomSheet:
         'A sheet from the bottom: modal over the page, on a computer as a dialog in the middle, for example, the booking sheet, or standard at the bottom of the screen, with the page usable behind it, dragged up and down.',
       carousel:
         'Cards or images in a row that are swiped sideways, with dots under them: all the same size, in several shapes, in several sizes, one large (from the start or in the middle) and one at a time.',
+      siteImage: 'A photo or an SVG in a frame, which keeps its place on the page and shows a skeleton while the image loads.',
+      imageKinds: { whole: 'Whole', shape: 'In a fixed shape', crop: 'Cropped by the writer' },
+      video: 'A video from YouTube or Vimeo, with its image and a play button, which loads nothing from there until you play it.',
+      videoKinds: { image: 'With an image', noImage: 'Without an image' },
+      dataTable: 'Rows and columns to compare values in, with numbers at the end of their column. A wide table scrolls sideways.',
+      dataTableKinds: { header: 'With a header row', striped: 'Striped rows' },
+      dataTableHeader: ['Plan', 'Support', 'Price'],
+      dataTableRows: [
+        ['Basic', 'Email', '€9'],
+        ['Pro', 'Email and phone', '€19'],
+        ['Team', 'A person of your own', '€49'],
+      ],
+      steps: 'Numbered steps along a line, each with a title and a text.',
+      stepItems: [
+        { title: 'Install', text: 'Run the installer and open the editor.' },
+        { title: 'Write', text: 'Add a page and write its first block.' },
+        { title: 'Publish', text: 'Publish the site from the editor.' },
+      ],
       dialogKinds: {
         basic: 'Basic',
         icon: 'With icon, list, and divider',
@@ -763,7 +782,7 @@ export const parts = {
     },
     cardsAndLists: {
       title: 'Cards and lists',
-      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
+      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. A plain card has no surface. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
       anatomy: {
         headline: 'Headline',
         subhead: 'Subhead',
@@ -775,6 +794,8 @@ export const parts = {
       list: 'Items under each other on 1, 2, or 3 lines, with an icon, an avatar, an image, a video, a choice, text, and an arrow, with or without lines between them, or each on its own surface. An item can do something when tapped, have actions beside it, and have its text side by side on a wide screen.',
       kinds: { elevated: 'Elevated', filled: 'Filled', outlined: 'Outlined' },
       link: 'Outlined, a link',
+      plain: 'Plain',
+      plainLink: 'Plain, a link',
       text: 'What is on the card.',
       items: ['An item', 'An item that is a link', 'An item with an icon'],
       supporting: 'Text under the item',

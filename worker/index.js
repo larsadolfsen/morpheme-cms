@@ -21,7 +21,6 @@ import { APP_KEYS_ROUTE, forgetRemovedApps, handleAppKeys } from './removed-apps
 import { access, mayEdit } from './session.js';
 import {
   handleContent,
-  publishDueContent,
   appStorage,
   appTasks,
   appUploads,
@@ -35,6 +34,7 @@ import {
   setUpContent,
 } from './editor-content.js';
 import { handleGitHub } from './editor-github.js';
+import { filesOf } from './files.js';
 import { handleConnection } from './store-connection.js';
 import { handleStore } from './store.js';
 import { callTool, forgetPending, handleMcpClient } from './mcp-client.js';
@@ -44,7 +44,7 @@ import { handlePlan } from './plan-status.js';
 import { handleStatus } from './service-status.js';
 import { handleR2 } from './r2-status.js';
 import { publishScheduled, SCHEDULED_LIST } from './publish.js';
-import { handleAutosave, sweepAutosaves } from './autosave.js';
+import { handleAutosave, repairOnce, sweepAutosaves } from './autosave.js';
 import { handlePush, notifyAll, waitForBuilds } from './push.js';
 import { dailyCheck, handleCms, watchUpdate } from './cms-update.js';
 import { postRelease } from './release-post.js';
@@ -264,11 +264,16 @@ export default {
         ]),
       );
     }
+    const files = filesOf(env, env.GITHUB_PUBLISH_TOKEN, ctx);
+    const repairCopies = repairOnce(env, ctx, files);
     ctx.waitUntil(
       Promise.all([
-        publishScheduled(env),
-        publishDueContent(env).catch((e) => console.error(`Scheduled database pages could not be published: ${e.message}`)),
-        sweepAutosaves(env, Date.now(), ctx).catch((e) => console.error(`Autosaves could not be swept: ${e.message}`)),
+        Promise.all([
+          publishScheduled(env),
+          sweepAutosaves(env, Date.now(), ctx, files, repairCopies).catch((e) =>
+            console.error(`Autosaves could not be swept: ${e.message}`),
+          ),
+        ]).then(() => env.GITHUB_PUBLISH_TOKEN && repairCopies()),
         dailyCheck(env),
         deleteOldFailures(env).catch((e) => console.error(`Old failures could not be deleted: ${e.message}`)),
         forgetOldConsents(env),

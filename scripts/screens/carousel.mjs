@@ -108,7 +108,7 @@ async function checkCarouselImages(width, height, scale) {
           ? `${c.dataset.carouselLayout}-center`
           : c.dataset.carouselLayout
         : 'uncontained',
-      images: [...c.querySelectorAll('img:not(.mo-block-video__facade-image img)')].map((img) => ({
+      images: [...c.querySelectorAll('img:not(.mo-video__image img)')].map((img) => ({
         loading: img.getAttribute('loading'),
         priority: img.getAttribute('fetchpriority'),
         sizes: img.getAttribute('sizes'),
@@ -544,7 +544,7 @@ async function checkLightboxTransition(kind, width, height, rtl) {
       return (await transitions())[index];
     };
     const block = page
-      .locator('[data-carousel-block]:has([data-carousel-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
+      .locator('[data-carousel-block]:has([data-lightbox-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
       .first();
     if (!(await block.count())) {
       problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
@@ -552,7 +552,7 @@ async function checkLightboxTransition(kind, width, height, rtl) {
     }
     await block.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
-    const tapper = block.locator('[data-carousel-image]').first();
+    const tapper = block.locator('[data-lightbox-image]').first();
     const dialog = block.locator('dialog[data-lightbox]').first();
     const thumb = tapper.locator('img').first();
     const isOpen = () => dialog.evaluate((d) => d.open);
@@ -617,11 +617,10 @@ async function checkLightboxTransition(kind, width, height, rtl) {
       if (kind === 'showall' && !(await block.evaluate((el) => el.hasAttribute('data-view'))))
         problems.push(`${label}: ${mode}: closing the Lightbox by ${closeBy} also closed the Show all page`);
       if (closeBy !== 'Back') {
-        const focus = await page.evaluate((sel) => {
-          const item = document.querySelector(sel);
+        const focus = await tapper.evaluate((item) => {
           const at = document.activeElement;
-          return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
-        }, '[data-carousel-image]');
+          return !!(at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
+        });
         if (!focus) problems.push(`${label}: ${mode}: the focus did not return to the tapped item after ${closeBy}`);
       }
     }
@@ -677,14 +676,14 @@ async function checkLightboxRadius(kind, width, height) {
       return transition;
     };
   });
-  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  const tapper = block.locator('[data-carousel-image]').first();
+  const tapper = block.locator('[data-lightbox-image]').first();
   const dialog = block.locator('dialog[data-lightbox]').first();
   const itemRadius = await tapper.evaluate((el) => {
     for (let e = el; e; e = e.parentElement) {
@@ -732,13 +731,13 @@ async function checkLightboxLayout(kind, width, height, layout) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'reduce' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
-  const tapper = block.locator('[data-carousel-image]').first();
+  const tapper = block.locator('[data-lightbox-image]').first();
   await tapper.click();
   const dialog = block.locator('dialog[data-lightbox]').first();
   await dialog.waitFor({ state: 'visible' });
@@ -836,14 +835,14 @@ async function checkLightboxPageStays(kind, width, height) {
       return transition;
     };
   });
-  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: no block that opens its images on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  const tapper = block.locator('[data-carousel-image]').first();
+  const tapper = block.locator('[data-lightbox-image]').first();
   const dialog = block.locator('dialog[data-lightbox]').first();
   const judge = (at, frames) => {
     if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the root were read`);
@@ -925,14 +924,14 @@ async function checkLightboxLateral(kind, width, height, rtl) {
       await page.waitForFunction((i) => window.__moTransitions[i]?.finished, index, { timeout: 8000 }).catch(() => {});
       return (await transitions())[index];
     };
-    const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+    const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
     if (!(await block.count())) {
       problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
       return page.close();
     }
     await block.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
-    const tapper = block.locator('[data-carousel-image]').first();
+    const tapper = block.locator('[data-lightbox-image]').first();
     const dialog = block.locator('dialog[data-lightbox]').first();
     await tapper.click();
     await page
@@ -1140,14 +1139,14 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
     await page.waitForFunction(() => window.__moTransitions.every((t) => t.finished), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(150);
   };
-  const block = page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  const block = page.locator('[data-carousel-block]:has([data-lightbox-image])').first();
   if (!(await block.count())) {
     problems.push(`${label}: ${mode}: no Carousel with a plain image on the Blocks page`);
     return page.close();
   }
   await block.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  const tappers = block.locator('[data-carousel-image]');
+  const tappers = block.locator('[data-lightbox-image]');
   let tapper = tappers.first();
   const dialog = block.locator('dialog[data-lightbox]').first();
   const read = () =>
@@ -3076,7 +3075,7 @@ async function checkCarouselHeader(width, height) {
     problems.push(`${label}: the back arrow did not close the page with the focus on the arrow (${JSON.stringify(again)})`);
   await root.locator('[data-carousel-arrow]').click();
   await page.waitForTimeout(300);
-  const image = root.locator('[data-carousel-image]').first();
+  const image = root.locator('[data-lightbox-image]').first();
   if (await image.count()) {
     await image.click();
     await page.waitForTimeout(400);
@@ -3364,7 +3363,7 @@ async function checkCarouselVideoThumbnail(width, height) {
   if (await use.count()) await use.first().click();
   await page.waitForTimeout(900);
   if (!/Alt text/.test(await text())) problems.push(`${label}: the video item has no Alt text once it has a thumbnail (${await text()})`);
-  const still = () => page.locator('.mo-editor-inline-carousel .mo-block-video__facade-image img').first().getAttribute('src');
+  const still = () => page.locator('.mo-editor-inline-carousel .mo-video__image img').first().getAttribute('src');
   const src = await still();
   const host = (() => {
     try {
@@ -3399,10 +3398,10 @@ async function checkCarouselVideoThumbnailSite(width, height) {
       asked.push(r.url());
   });
   if (!(await onTestPage(page, label))) return page.close();
-  const item = page.locator('.mo-block-carousel .mo-block-video__facade-image img[src*="braies"]').first();
+  const item = page.locator('.mo-block-carousel .mo-video__image img[src*="braies"]').first();
   if (!(await item.count())) problems.push(`${label}: no video item draws its own thumbnail on the carousel's Blocks page`);
   else {
-    const frame = item.locator('xpath=ancestor::a[contains(concat(" ",normalize-space(@class)," ")," mo-block-video__facade ")][1]');
+    const frame = item.locator('xpath=ancestor::a[contains(concat(" ",normalize-space(@class)," ")," mo-video__link ")][1]');
     if (!(await frame.locator('svg').count())) problems.push(`${label}: the video item with a thumbnail has no play button`);
     if (!/own thumbnail/.test((await frame.textContent()) ?? ''))
       problems.push(`${label}: the video item with a thumbnail has lost its title`);
@@ -3477,7 +3476,7 @@ async function checkCarouselImageFill(width, height) {
             const media = li.querySelector('.mo-block-carousel__item-media');
             const img = media?.querySelector('img');
             if (!media || !img) continue;
-            if (!img.complete || !img.naturalWidth || img.closest('.mo-block-video__facade')) continue;
+            if (!img.complete || !img.naturalWidth || img.closest('.mo-video')) continue;
             seen++;
             const a = (li.firstElementChild ?? li).getBoundingClientRect();
             const m = media.getBoundingClientRect();
@@ -3537,7 +3536,7 @@ async function checkCarouselVideoBox(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('.mo-block-carousel:has(.mo-is-multi-aspect .mo-block-video__facade)').first();
+  const root = page.locator('.mo-block-carousel:has(.mo-is-multi-aspect .mo-video)').first();
   if (!(await root.count())) {
     problems.push(`${label}: no multi-aspect ratio carousel of videos on the Blocks page`);
     return page.close();
@@ -3548,7 +3547,7 @@ async function checkCarouselVideoBox(width, height) {
     const room = el.querySelector('.mo-carousel').getBoundingClientRect().width;
     const items = [...el.querySelectorAll('[data-carousel-item]')].map((li) => {
       const box = li.getBoundingClientRect();
-      const video = li.querySelector('.mo-block-video__facade')?.getBoundingClientRect();
+      const video = li.querySelector('.mo-video')?.getBoundingClientRect();
       return { w: box.width, h: box.height, videoTop: video ? video.top - box.top : null, videoH: video?.height ?? null };
     });
     return { room, vw: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth, items };
@@ -3572,13 +3571,13 @@ async function checkCarouselMixedRow(width, height) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   const count = await page
-    .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+    .locator('.mo-block-carousel:has(.mo-video):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
     .count();
   if (count < 4)
     problems.push(`${label}: ${count} mixed image and video carousels on the Blocks page (expected one for each fixed layout)`);
   for (let n = 0; n < count; n++) {
     const root = page
-      .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+      .locator('.mo-block-carousel:has(.mo-video):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
       .nth(n);
     await root.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
@@ -3587,8 +3586,8 @@ async function checkCarouselMixedRow(width, height) {
       const items = [...el.querySelectorAll('[data-carousel-item]')].map((li) => {
         const box = li.getBoundingClientRect();
         const media = li.querySelector('.mo-block-carousel__item-media')?.getBoundingClientRect();
-        const facade = li.querySelector('.mo-block-video__facade')?.getBoundingClientRect();
-        const play = li.querySelector('.mo-block-video__facade button, .mo-block-video__facade svg');
+        const facade = li.querySelector('.mo-video')?.getBoundingClientRect();
+        const play = li.querySelector('.mo-video button, .mo-video svg');
         return {
           x: box.left,
           w: box.width,
@@ -3721,7 +3720,7 @@ async function checkCarouselImageTap(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('.mo-block-carousel:has([data-carousel-image])').first();
+  const root = page.locator('.mo-block-carousel:has([data-lightbox-image])').first();
   if (!(await root.count())) {
     problems.push(`${label}: no carousel with a plain image on the Blocks page`);
     return page.close();
@@ -3738,7 +3737,7 @@ async function checkCarouselImageTap(width, height) {
     if (await page.locator('dialog[data-lightbox][open]').count()) problems.push(`${label}: an item with a page opens the viewer`);
     if ((await page.evaluate(() => location.href)) !== before) problems.push(`${label}: the page address changed on a prevented click`);
   }
-  const image = root.locator('.mo-block-carousel__item[data-carousel-image]').first();
+  const image = root.locator('.mo-block-carousel__item[data-lightbox-image]').first();
   await image.scrollIntoViewIfNeeded();
   await image.click();
   if (!(await open())) {
@@ -3786,19 +3785,19 @@ async function checkCarouselVideoTap(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('.mo-block-carousel:has([data-carousel-video])').first();
+  const root = page.locator('.mo-block-carousel:has([data-lightbox-video])').first();
   if (!(await root.count())) {
     problems.push(`${label}: no carousel with a plain video on the Blocks page`);
     return page.close();
   }
   const cases = [
-    { name: 'landscape video', pick: () => root.locator('[data-carousel-video]').first(), close: 'Escape' },
+    { name: 'landscape video', pick: () => root.locator('[data-lightbox-video]').first(), close: 'Escape' },
     {
       name: 'portrait video',
-      pick: () => page.locator('[data-carousel-video][data-aspect="0.5625"]').first(),
+      pick: () => page.locator('[data-lightbox-video][data-aspect="0.5625"]').first(),
       close: 'button',
     },
-    { name: 'landscape video', pick: () => root.locator('[data-carousel-video]').first(), close: 'button' },
+    { name: 'landscape video', pick: () => root.locator('[data-lightbox-video]').first(), close: 'button' },
   ];
   for (const c of cases) {
     const tag = `${label} (${c.name}, closed with ${c.close})`;

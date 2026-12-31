@@ -17,6 +17,7 @@ let undoing: number | null = null;
 if (!step()) history.replaceState({ at, prev: null } satisfies Step, '');
 
 export function arrived(from: string): { undo: () => void; redo: () => void; back: boolean; scroll: number } | null {
+  stopRestore?.();
   const now = step();
   if (undoing !== null && now?.at === undoing) {
     at = undoing;
@@ -57,24 +58,22 @@ export function up(href: string) {
 }
 
 const GIVE_UP = 3000;
+const STOPS = ['wheel', 'pointerdown', 'keydown'] as const;
 let stopRestore: (() => void) | null = null;
 
 export function restoreScroll(top: number) {
   stopRestore?.();
   scrollTo(0, top);
   if (top <= 0) return;
-  const grown = new ResizeObserver(() => {
-    scrollTo(0, top);
-    if (Math.abs(scrollY - top) < 1) stop();
-  });
+  const grown = new ResizeObserver(() => scrollTo(0, top));
   const stop = () => {
     clearTimeout(timer);
     grown.disconnect();
-    for (const type of ['wheel', 'touchstart', 'keydown'] as const) removeEventListener(type, stop);
+    for (const type of STOPS) removeEventListener(type, stop);
     if (stopRestore === stop) stopRestore = null;
   };
   const timer = setTimeout(stop, GIVE_UP);
-  for (const type of ['wheel', 'touchstart', 'keydown'] as const) addEventListener(type, stop, { passive: true, once: true });
+  for (const type of STOPS) addEventListener(type, stop, { passive: true, once: true });
   grown.observe(document.documentElement);
   stopRestore = stop;
 }

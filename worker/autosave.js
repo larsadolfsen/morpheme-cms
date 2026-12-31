@@ -13,9 +13,10 @@ import {
 import { candidatePaths } from '../lib/entryNames.mjs';
 import { pageFiles } from '../lib/storage/pageFiles.mjs';
 import { batched } from '../lib/storage/githubProvider.mjs';
-import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, setLine, timeOf, WAITING } from '../lib/versions.mjs';
+import { draftPage, draftPath, isDraftPage, isVersionId, published, saveDraft, setLine, WAITING } from '../lib/versions.mjs';
 import { contentGateway } from './editor-content.js';
 import { pageFilesOf } from '../lib/storage/pageFileIds.mjs';
+import { filesOf } from './files.js';
 import { commitFiles, readFiles } from './github.js';
 import { pageRepository } from './pageRepository.js';
 import { json } from './not-found.js';
@@ -145,16 +146,29 @@ async function flushToDatabase(pages, path, id, typed) {
   if (!live) return { result: 'page', path };
   if (id !== WAITING) return { result: 'moved', path };
   const save = (file, body, oid) => saveToDatabase(pages, path, { path: file, text: body, oid });
-  if (!live.published && isDraftPage(live.text))
-    return live.text === draftPage(text) ? { result: 'same', path } : save(path, draftPage(text), live.oid);
+  if (!live.published && isDraftPage(live.text)) {
+    if (live.text === draftPage(text)) return { result: 'same', path };
+    return live.times.publishTime ? { result: 'moved', path } : save(path, draftPage(text), live.oid);
+  }
   if (live.text === text) return { result: 'same', path };
   if (!live.published) return { result: 'moved', path };
   const [waiting] = await pages.get([draftPath(path)]);
   if (waiting?.text === text) return { result: 'same', path };
-  return waiting && timeOf(waiting.text) ? { result: 'moved', path } : save(draftPath(path), text, waiting?.oid ?? null);
+  return live.times.publishTime ? { result: 'moved', path } : save(draftPath(path), text, waiting?.oid ?? null);
 }
 
-export async function flushText(env, ctx, path, id, text, token, { create = false, to = '' } = {}, pages = contentPages(env)) {
+export async function flushText(
+  env,
+  ctx,
+  path,
+  id,
+  text,
+  token,
+  { create = false, to = '' } = {},
+  pages = contentPages(env),
+  files = filesOf(env, token, ctx),
+  repairCopies = repairOnce(env, ctx, files),
+) {
   if (pages && !create) {
     const done = await flushToDatabase(pages, path, id, text);
     if (done) return done;
@@ -163,9 +177,10 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   if (create && !wanted) return { result: 'page', path };
   const names = wanted ? candidatePaths(wanted) : [];
   const paths = [path, draftPath(path, id), ...names];
-  const read = await readFiles(env, paths, ctx, token);
+  await repairCopies();
+  const read = await readFiles(env, paths, ctx, token, files);
   const texts = new Map(paths.map((each, i) => [each, read.texts[i]]));
-  const repository = batched(pageRepository(env, ctx, token));
+  const repository = batched(pageRepository(env, ctx, token, files));
   const written = (changes) => pageFilesOf(changes, repository);
   const [page, draft] = read.texts;
   const name = (p) => p.replace(/^src\/content\//, '');
@@ -173,7 +188,7 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
     const changes = await written(edits);
     if (changes.every((change) => change.text === texts.get(change.path))) return { result: 'same', path: file };
     try {
-      await commitFiles(env, read.head, say(config.locale, 'Draft: {name}', { name: name(file) }), changes, ctx, token);
+      await commitFiles(env, read.head, say(config.locale, 'Draft: {name}', { name: name(file) }), changes, ctx, token, undefined, files);
     } catch (e) {
       console.error(`Autosave could not be saved to git: ${e.message}`);
       return { result: 'moved', path: file };
@@ -215,7 +230,19 @@ export async function flushText(env, ctx, path, id, text, token, { create = fals
   return commit([{ path, text: body }], path);
 }
 
-export async function sweepAutosaves(env, now = Date.now(), ctx) {
+/** The repair of copied pages, for everything one run does. @param {Record<string, any>} env @param {{ waitUntil?: Function }} [ctx] @param {ReturnType<typeof filesOf>} [files] */
+export const repairOnce = (env, ctx, files) => {
+  let repaired;
+  return () => (repaired ??= pageRepository(env, ctx, undefined, files).repairCopies());
+};
+
+export async function sweepAutosaves(
+  env,
+  now = Date.now(),
+  ctx,
+  files = filesOf(env, env.GITHUB_PUBLISH_TOKEN, ctx),
+  repairCopies = repairOnce(env, ctx, files),
+) {
   const done = { flushed: 0, deleted: 0 };
   if (!env.FILES) return done;
   const prefix = `${SITE}/${PREFIX}/`;
@@ -246,6 +273,8 @@ export async function sweepAutosaves(env, now = Date.now(), ctx) {
                 env.GITHUB_PUBLISH_TOKEN,
                 makeOf(value),
                 contentPages(env, value.savedBy),
+                files,
+                repairCopies,
               )
             ).result
           : 'none';

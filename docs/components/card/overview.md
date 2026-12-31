@@ -3,7 +3,8 @@
 Cards display the entries of a list, with their media, text, and actions
 
 - Use cards for entries that each have a subject, such as a feature, a product, or a post
-- Three variants: elevated, filled, outlined
+- Three variants with a frame, elevated, filled, and outlined, and one without, plain
+- The image goes on top or at the side
 - Every variant reads the same entry data
 - A card with a `url` is a link, and a card without one holds its own buttons
 - Supporting text is a short summary, cut off at a set number of lines
@@ -12,13 +13,14 @@ Cards display the entries of a list, with their media, text, and actions
 
 ## Variants
 
-There are three card variants. Each reads the same data, so the variant you use depends on style alone.
+There are four card variants. Each reads the same data, so the variant you use depends on style alone.
 
 | Variant | `componentType` | Separation from the background |
 | :--- | :--- | :--- |
 | [Elevated card](elevated.md) | `ElevatedCard` | A shadow |
 | [Filled card](filled.md) | `FilledCard` | A filled container |
 | [Outlined card](outlined.md) | `OutlinedCard` | An outline |
+| [Plain card](plain.md) | `PlainCard` | None. The [Image and text block](../../develop/blocks/image-and-text/overview.md) uses it, and the [Cards block](../../develop/blocks/cards/overview.md) offers the other three |
 
 ## When to use a card
 
@@ -35,8 +37,8 @@ A card has one required part, the container. Every other part is optional, and e
 
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
-| Container | `containerColor` | The card's surface |
-| Media | `image`, `video`, `icon` | A thumbnail, the full image, a video, or an icon |
+| Container | `containerColor` | The card's surface. A plain card's container is invisible |
+| Media | `image`, `video`, `icon` | A thumbnail, the full image, a video, or an icon, on top or at the side, as `mediaPlacement` says |
 | Headline | `name` | The subject of the card |
 | Subhead | `disambiguatingDescription` | One short line below the headline |
 | Supporting text | `description` | A short summary, cut off at `supportingTextLines` lines |

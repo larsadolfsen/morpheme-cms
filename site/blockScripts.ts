@@ -4,7 +4,6 @@ type Script = () => void;
 type Load = () => Promise<Script>;
 
 const USED_BY: Record<string, string> = {
-  cards: '[data-cards-lightbox]',
   carousel: '[data-carousel-block]',
   expand: 'details.mo-list__item-expand',
   list: '.mo-block-more',
@@ -17,6 +16,7 @@ const USED_BY: Record<string, string> = {
   'ui/datePicker': '[data-date-picker]',
   'ui/dropdownMenu': '[data-dropdown-menu]',
   'ui/fabMenu': '[data-fab-menu]',
+  'ui/lightbox': 'dialog[data-lightbox]',
   'ui/navigationRail': '[data-navigation-rail]',
   'ui/scrollField': '[data-scroll-field]',
   'ui/search': '[data-search]',
@@ -30,6 +30,7 @@ const USED_BY: Record<string, string> = {
   'ui/timePicker': '[data-time-picker]',
   'ui/toolbar': '.mo-toolbar[role="toolbar"]',
   'ui/tooltip': '*',
+  'ui/video': 'a[data-video]',
 };
 
 const nameOf = (file: string) =>
