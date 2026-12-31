@@ -53,6 +53,7 @@ export default function InlineCards({
   };
   const cards = shownCards(items as LinkCardProps[], data, props.media, ratioProp(props));
   const type: CardKind = cardKinds.find((k) => k === props.design) ?? 'outlined';
+  const actionsClass = `mo-block-cards__card-actions mo-${type}-card__actions`;
   const colored = type === 'filled' && props.color ? `mo-block-cards__${props.color} mo-is-colored` : undefined;
   const placement = mediaPlacementOf(props);
   const span = columnSpanStyle(columnSpanOf(props).columnSpan);
@@ -90,7 +91,7 @@ export default function InlineCards({
       });
     const made = () => ({ label: '', to: 'page', kind: 'filled' });
     return (
-      <span className={`mo-block-cards__card-actions mo-${type}-card__actions mo-editor-inline-card-buttons`}>
+      <span className={`${actionsClass} mo-editor-inline-card-buttons`}>
         {list.map((b, n) => (
           <span
             key={n}
@@ -221,7 +222,7 @@ export default function InlineCards({
                   <span className="mo-block-cards__card-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
                 )}
                 {card?.href && !card.imageOnly && more && (
-                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
+                  <span className={actionsClass}>
                     <span className={buttonClass('text')}>{more}</span>
                   </span>
                 )}
@@ -232,7 +233,7 @@ export default function InlineCards({
                   )}
                 {here && buttonsOf(i, item)}
                 {!card?.href && !here && (card?.buttons.length ?? 0) > 0 && (
-                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
+                  <span className={actionsClass}>
                     <Buttons buttons={card!.buttons} />
                   </span>
                 )}

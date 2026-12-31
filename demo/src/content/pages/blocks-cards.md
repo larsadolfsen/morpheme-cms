@@ -287,113 +287,6 @@ Group related ideas with an icon, a photo or just text, each linking to a page i
 }
 :::
 
-## Cards: the media at the side
-
-In a narrow window the media is above the text.
-
-### Photos at the left
-
-:::block{#p4s1d}
-{
-  "@type": "ItemList",
-  "componentType": "OutlinedCard",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "p4s2a",
-      "position": 1,
-      "item": {
-        "@type": "Thing",
-        "name": "Beside the text",
-        "description": "The photo fills the left side of the card, from edge to edge.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "p4s2b",
-      "position": 2,
-      "item": {
-        "@type": "Thing",
-        "name": "The whole card is a link",
-        "description": "This card opens a page. Its text is longer than the text of the card before it, and the photo is as high as the card.",
-        "url": "/blocks/cards/photo/",
-        "image": "/images/uploads/2026/10/earth-from-space.webp#format=3:2&crop=20,10,60,60"
-      }
-    }
-  ],
-  "media": "image",
-  "mediaPlacement": "Leading"
-}
-:::
-
-### Videos at the right, with buttons
-
-:::block{#p4s1e}
-{
-  "@type": "ItemList",
-  "componentType": "ElevatedCard",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "p4s3a",
-      "position": 1,
-      "divider": true,
-      "item": {
-        "@type": "Thing",
-        "name": "Watch first",
-        "description": "The video fills the right side of the card.",
-        "video": {
-          "@type": "VideoObject",
-          "contentUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
-        },
-        "potentialAction": [
-          {
-            "@type": "Action",
-            "@id": "p4s4a",
-            "name": "Open",
-            "target": "#",
-            "to": "page",
-            "kind": "filled"
-          }
-        ]
-      }
-    }
-  ],
-  "media": "video",
-  "mediaPlacement": "Trailing"
-}
-:::
-
-### Photos at the left, and above the text in a large window
-
-:::block{#p4s1f}
-{
-  "@type": "ItemList",
-  "componentType": "FilledCard",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "p4s5a",
-      "position": 1,
-      "item": {
-        "@type": "Thing",
-        "name": "Moves with the window",
-        "description": "The photo is beside the text from 840 pixels, and above it from 1200 pixels.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
-      }
-    }
-  ],
-  "media": "image",
-  "mediaPlacement": "Leading",
-  "breakpoints": {
-    "large": {
-      "mediaPlacement": "Top"
-    }
-  }
-}
-:::
-
 ## Image cards
 
 ### Images that open in the lightbox, with a keyword filter
@@ -2183,5 +2076,112 @@ A filled card takes one of the container colors in Color pairs, with its matchin
     }
   ],
   "color": "inverse-surface"
+}
+:::
+
+## Cards: the media at the side
+
+In a narrow window the media is above the text.
+
+### Photos at the left
+
+:::block{#tob57}
+{
+  "@type": "ItemList",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "p4s2a",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Beside the text",
+        "description": "The photo fills the left side of the card, from edge to edge.",
+        "image": "/images/uploads/2026/10/andromeda.webp"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "p4s2b",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "The whole card is a link",
+        "description": "This card opens a page. Its text is longer than the text of the card before it, and the photo is as high as the card.",
+        "url": "/blocks/cards/photo/",
+        "image": "/images/uploads/2026/10/earth-from-space.webp#format=3:2&crop=20,10,60,60"
+      }
+    }
+  ],
+  "media": "image",
+  "mediaPlacement": "Leading"
+}
+:::
+
+### Videos at the right, with buttons
+
+:::block{#prs6z}
+{
+  "@type": "ItemList",
+  "componentType": "ElevatedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "p4s3a",
+      "position": 1,
+      "divider": true,
+      "item": {
+        "@type": "Thing",
+        "name": "Watch first",
+        "description": "The video fills the right side of the card.",
+        "video": {
+          "@type": "VideoObject",
+          "contentUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+        },
+        "potentialAction": [
+          {
+            "@type": "Action",
+            "@id": "p4s4a",
+            "name": "Open",
+            "target": "#",
+            "to": "page",
+            "kind": "filled"
+          }
+        ]
+      }
+    }
+  ],
+  "media": "video",
+  "mediaPlacement": "Trailing"
+}
+:::
+
+### Photos at the left, and above the text in a large window
+
+:::block{#sp8ls}
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "p4s5a",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Moves with the window",
+        "description": "The photo is beside the text from 840 pixels, and above it from 1200 pixels.",
+        "image": "/images/uploads/2026/10/andromeda.webp"
+      }
+    }
+  ],
+  "media": "image",
+  "mediaPlacement": "Leading",
+  "breakpoints": {
+    "large": {
+      "mediaPlacement": "Top"
+    }
+  }
 }
 :::

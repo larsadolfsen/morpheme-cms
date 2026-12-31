@@ -16,21 +16,7 @@ export default function Cards({ view, headingId }: { view: CardsView; headingId?
   const inText = useInText() || undefined;
   const lightbox = view.opens === 'lightbox' && view.items.some((card) => card.imageOnly && card.image && !card.href);
   const wrapped = lightbox || Boolean(view.filter);
-  const cards = (
-    <LinkCards
-      items={view.items}
-      opens={view.opens}
-      design={view.design}
-      color={view.color}
-      more={view.more}
-      columnSpan={view.columnSpan}
-      mediaPlacement={view.mediaPlacement}
-      mediaPlacementFrom={view.mediaPlacementFrom}
-      className={wrapped ? undefined : inText}
-      headingId={headingId}
-      filterable={Boolean(view.filter)}
-    />
-  );
+  const cards = <LinkCards view={view} className={wrapped ? undefined : inText} headingId={headingId} />;
   if (!wrapped) return cards;
   return (
     <div className={inText} data-filterable={view.filter ? '' : undefined}>
@@ -70,31 +56,8 @@ export default function Cards({ view, headingId }: { view: CardsView; headingId?
   );
 }
 
-function LinkCards({
-  items,
-  more,
-  opens,
-  design,
-  color,
-  columnSpan,
-  mediaPlacement,
-  mediaPlacementFrom,
-  className,
-  headingId,
-  filterable,
-}: {
-  items: LinkCard[];
-  more: string;
-  opens: CardsView['opens'];
-  design?: string;
-  color?: string;
-  columnSpan?: number;
-  mediaPlacement?: CardsView['mediaPlacement'];
-  mediaPlacementFrom?: CardsView['mediaPlacementFrom'];
-  className?: string;
-  headingId?: string;
-  filterable?: boolean;
-}) {
+function LinkCards({ view, className, headingId }: { view: CardsView; className?: string; headingId?: string }) {
+  const { items, more, opens, design, color, columnSpan, mediaPlacement, mediaPlacementFrom, filter } = view;
   const say = siteT.blocks.cards;
   const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
   const colored = type === 'filled' && color ? `mo-block-cards__${color} mo-is-colored` : undefined;
@@ -135,7 +98,7 @@ function LinkCards({
     <ul
       className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}
       aria-labelledby={headingId}
-      data-filter-items={filterable ? '' : undefined}
+      data-filter-items={filter ? '' : undefined}
     >
       {items.map((card, i) => (
         <li key={i} style={span} data-keywords={card.keywords && JSON.stringify(card.keywords)}>

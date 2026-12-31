@@ -39,13 +39,9 @@ const PLACEMENTS = /** @type {const} */ (['Top', 'Leading', 'Trailing']);
  * @returns {{ mediaPlacement?: MediaPlacement, mediaPlacementFrom?: { large?: MediaPlacement, extraLarge?: MediaPlacement } }}
  */
 export function mediaPlacementOf(props) {
+  const chosen = [props, ...SIZES.map((name) => props.breakpoints?.[name])].map((set) => set?.mediaPlacement);
   /** @param {import('../../../lib/breakpoints.mjs').Breakpoint} size */
-  const at = (size) =>
-    SIZES.slice(0, SIZES.indexOf(size) + 1)
-      .map((name) => props.breakpoints?.[name]?.mediaPlacement)
-      .findLast((placement) => PLACEMENTS.includes(placement)) ??
-    PLACEMENTS.find((placement) => placement === props.mediaPlacement) ??
-    'Top';
+  const at = (size) => chosen.slice(0, SIZES.indexOf(size) + 2).findLast((placement) => PLACEMENTS.includes(placement)) ?? 'Top';
   const [expanded, large, extraLarge] = [at('expanded'), at('large'), at('extraLarge')];
   const from = { ...(large === expanded ? {} : { large }), ...(extraLarge === large ? {} : { extraLarge }) };
   return {

@@ -917,12 +917,11 @@ async function checkPlainCardThemed(scheme) {
   await page.close();
 }
 
-async function checkCardMediaPlacement(width, height) {
-  const label = `${width}px card media at the side`;
+async function checkCardMediaPlacement() {
+  const label = 'card media at the side';
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
     return void console.log(`${label}: skipped, the site has no Cards page, which the demo has.`);
-  const wide = width >= 840;
-  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  const page = await browser.newPage({ locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   const read = () =>
     [...document.querySelectorAll('.mo-card--media-leading, .mo-card--media-trailing')].map((card) => {
@@ -947,10 +946,13 @@ async function checkCardMediaPlacement(width, height) {
         line: line && r(line).top - r(line.previousElementSibling).bottom,
       };
     });
-  const check = (where, cards) => {
+  const check = async (screen, width) => {
+    await page.setViewportSize({ width, height: 900 });
+    const where = `${screen} at ${width}px`;
+    const cards = await page.evaluate(read);
     if (!cards.length) problems.push(`${label}: no card with its media at the side ${where}`);
     for (const card of cards) {
-      const want = !wide || (card.moves && width >= 1200) ? 'top' : card.side;
+      const want = width < 840 || (card.moves && width >= 1200) ? 'top' : card.side;
       const what = `the media of "${card.name}" ${where}`;
       if (card.at !== want) problems.push(`${label}: ${what} is at the ${card.at}, not the ${want}`);
       if (card.line !== null && card.line < 16)
@@ -964,14 +966,14 @@ async function checkCardMediaPlacement(width, height) {
     }
   };
   await page.goto(new URL('/blocks/cards/', site).href);
-  check('on the site', await page.evaluate(read));
+  for (const width of [839, 840, 1280]) await check('on the site', width);
   await openEditor(page, site);
   await page.evaluate(() => (location.hash = '#developer/parts/ui'));
   await page.waitForSelector('[data-part="Card"] .mo-card--plain');
-  check('in the Card part', await page.evaluate(read));
+  for (const width of [839, 840, 1280]) await check('in the Card part', width);
   await page.evaluate(() => (location.hash = '#src/content/pages/blocks-cards.md'));
   await page.waitForSelector('ul.mo-editor-inline-cards');
-  check('in the editor', await page.evaluate(read));
+  for (const width of [839, 840, 1280]) await check('in the editor', width);
   await page.close();
 }
 
@@ -1420,12 +1422,7 @@ export function register(unit) {
     unit(`checkCardDivider ${width}`, () => checkCardDivider(width, height));
   unit('checkPlainCard 1280', () => checkPlainCard(1280, 900));
   for (const scheme of ['light', 'dark']) unit(`checkPlainCardThemed ${scheme}`, () => checkPlainCardThemed(scheme));
-  for (const [width, height] of [
-    [839, 900],
-    [840, 900],
-    [1280, 900],
-  ])
-    unit(`checkCardMediaPlacement ${width}`, () => checkCardMediaPlacement(width, height));
+  unit('checkCardMediaPlacement', checkCardMediaPlacement);
   unit('checkCardDesigns 1280', () => checkCardDesigns(1280, 900));
   unit('checkCardsElevation 768', () => checkCardsElevation(768, 1024));
   for (const [width, height] of [

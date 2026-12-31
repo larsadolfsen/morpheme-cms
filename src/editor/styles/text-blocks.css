@@ -436,13 +436,13 @@
   position: relative;
 }
 .mo-editor-text
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot):has(.mo-editor-inline-card-media) {
+  position: relative;
+}
+.mo-editor-text
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)
   :is(.mo-editor-inline-card-media-box, .mo-editor-inline-card-media-view) {
-  display: flex;
-  flex: none;
-  justify-content: center;
-  inline-size: 100%;
-  block-size: 100%;
+  display: contents;
 }
 .mo-editor-text .mo-editor-inline-card-media {
   position: absolute;
@@ -458,7 +458,7 @@
   cursor: pointer;
 }
 .mo-editor-text .mo-editor-inline-card-media:focus-visible {
-  outline-offset: calc(-1 * var(--mo-sys-state-focus-indicator-thickness));
+  outline-offset: var(--mo-sys-state-focus-indicator-inner-offset);
 }
 /* A card's buttons while it is active: the text of each is typed on the button itself (InlineCards.tsx), drawn in the theme button of its style. */
 .mo-editor-text .mo-editor-inline-card-button {
