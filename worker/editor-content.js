@@ -83,7 +83,7 @@ const openedOn = (env, onLiveChange) => {
           onLiveChange: onLiveChange ?? update,
           onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
         }),
-        schedule: gatewaySchedule(storage),
+        schedule: gatewaySchedule(storage, { promotionBlock }),
       },
     });
   }
@@ -490,7 +490,7 @@ async function pageStatus(route, { path, oid, publishTime, unpublishTime, redire
   return json({ file: await pages.unpublish({ path, oid, redirect }) });
 }
 
-const withTimes = (storage) => ({ ...gatewayStorage(storage, { promotionBlock }), schedule: gatewaySchedule(storage) });
+const withTimes = (storage) => ({ ...gatewayStorage(storage, { promotionBlock }), schedule: gatewaySchedule(storage, { promotionBlock }) });
 
 async function documents({ type, action, ...input }, gateway, options) {
   const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
