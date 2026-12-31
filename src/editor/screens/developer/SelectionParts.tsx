@@ -8,8 +8,10 @@ import {
   SiteSlider,
   SiteSwitch,
 } from '../../../themeUi';
-import { Example, named, Part } from '../../components/PartsShown';
+import { Example, Part } from '../../components/PartsShown';
 import { Preview } from '../../components/Preview';
+import { SheetBody } from '../../components/SheetBody';
+import { SupportingText } from '../../../ui';
 import { t } from '../../../i18n';
 
 const say = t.parts.screens.selection;
@@ -17,7 +19,7 @@ const dividerKinds = ['full-width', 'inset', 'middle-inset'] as const;
 const sliderSizes = ['xsmall', 'small', 'medium', 'large', 'xlarge'] as const;
 
 export default function SelectionParts() {
-  const grid = 'mo-editor-selection-columns';
+  const grid = 'mo-grid mo-grid-2';
   const sheet = (kind: 'standard' | 'modal', back = false) => (
     <SiteSideSheet
       kind={kind}
@@ -100,7 +102,7 @@ export default function SelectionParts() {
       </Part>
       <Part name="Slider" m3="md.comp.slider" use={say.slider}>
         <Preview>
-          <div className="mo-editor-selection-sliders">
+          <div className={grid}>
             <Example label={t.parts.screens.example(1)}>
               <SiteSlider label={say.volume} value={40} valueLabel />
             </Example>
@@ -120,7 +122,9 @@ export default function SelectionParts() {
               <SiteSlider label={say.balance} min={-50} max={50} step={10} value={-30} centered stops valueLabel="always" />
             </Example>
           </div>
-          <div className="mo-editor-selection-sliders">
+        </Preview>
+        <Preview>
+          <div className={grid}>
             {sliderSizes.map((size) => (
               <SiteSlider key={size} label={say.sliderSizes[size]} size={size} value={60} />
             ))}
@@ -131,7 +135,9 @@ export default function SelectionParts() {
               <SiteSlider label={`${say.brightness}: ${say.sliderSizes.large}`} size="large" value={4} icon="light_mode" />
             </Example>
           </div>
-          <div className="mo-editor-selection-vertical-sliders" role="group" aria-label={say.verticalSliders}>
+        </Preview>
+        <Preview>
+          <div className="mo-row mo-row-wrap mo-row-between" role="group" aria-label={say.verticalSliders}>
             <SiteSlider label={say.volume} orientation="vertical" value={40} valueLabel />
             <SiteSlider label={say.count} orientation="vertical" max={10} value={6} stops />
             <SiteSlider label={say.price} orientation="vertical" max={1000} step={50} range={[200, 700]} handleLabels={say.handles} />
@@ -141,45 +147,46 @@ export default function SelectionParts() {
       </Part>
       <Part name="Divider" m3="md.comp.divider" use={say.divider}>
         <Preview>
-          <div className="mo-editor-selection-dividers">
+          <div className="mo-stack">
             {dividerKinds.map((k) => (
-              <div key={k} className="mo-editor-selection-kind">
-                <p className="mo-typescale-body-medium mo-editor-parts-label">{say.kinds[k]}</p>
+              <Example key={k} shown label={say.kinds[k]}>
                 <SiteDivider kind={k} />
-              </div>
+              </Example>
             ))}
-            <div className="mo-editor-selection-vertical-dividers">
-              <span className="mo-typescale-body-medium mo-editor-parts-label">{say.kinds.vertical}</span>
-              <SiteDivider vertical />
-              <span className="mo-typescale-body-medium mo-editor-parts-label">{say.kinds['middle-inset']}</span>
-              <SiteDivider vertical kind="middle-inset" />
-            </div>
+            {(['vertical', 'middle-inset'] as const).map((k) => (
+              <Example key={`vertical-${k}`} shown label={k === 'vertical' ? say.kinds.vertical : `${say.kinds.vertical}: ${say.kinds[k]}`}>
+                <div className="mo-row">
+                  <SiteButton kind="text" size="medium">
+                    {say.cancel}
+                  </SiteButton>
+                  <SiteDivider vertical kind={k === 'vertical' ? undefined : k} />
+                  <SiteButton kind="text" size="medium">
+                    {say.apply}
+                  </SiteButton>
+                </div>
+              </Example>
+            ))}
           </div>
         </Preview>
       </Part>
       <Part name="SideSheet" m3="md.comp.sheet.side" use={say.sideSheet}>
-        <Preview>
-          <div className="mo-editor-selection-sheets">
-            <div className="mo-editor-selection-kind" {...named(say.sheetKinds.standard)}>
-              <p className="mo-typescale-body-medium mo-editor-parts-label">{say.sheetKinds.standard}</p>
-              <div className="mo-editor-selection-sheet-stage">
-                <p className="mo-editor-selection-sheet-page">{say.page}</p>
-                {sheet('standard')}
+        {[false, true].map((back) => (
+          <Example key={String(back)} shown label={back ? say.sheetKinds.withBack : say.sheetKinds.standard}>
+            <Preview stage>
+              <div className="mo-fill mo-truncate">
+                <SheetBody>
+                  <SupportingText medium>{say.page}</SupportingText>
+                </SheetBody>
               </div>
-            </div>
-            <div className="mo-editor-selection-kind" {...named(say.sheetKinds.withBack)}>
-              <p className="mo-typescale-body-medium mo-editor-parts-label">{say.sheetKinds.withBack}</p>
-              <div className="mo-editor-selection-sheet-stage">
-                <p className="mo-editor-selection-sheet-page">{say.page}</p>
-                {sheet('standard', true)}
-              </div>
-            </div>
-            <div className="mo-editor-selection-kind" {...named(say.sheetKinds.modal)}>
-              <p className="mo-typescale-body-medium mo-editor-parts-label">{say.sheetKinds.modal}</p>
-              <div className="mo-editor-selection-modal-stage">{sheet('modal')}</div>
-            </div>
-          </div>
-        </Preview>
+              {sheet('standard', back)}
+            </Preview>
+          </Example>
+        ))}
+        <div className={grid}>
+          <Example shown label={say.sheetKinds.modal}>
+            <Preview stage>{sheet('modal')}</Preview>
+          </Example>
+        </div>
       </Part>
     </>
   );

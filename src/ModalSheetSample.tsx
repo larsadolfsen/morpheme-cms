@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { SiteBottomSheet, SiteButton, siteBottomSheet, siteBottomSheetClass } from './themeUi';
+import { SheetBody } from './editor/components/SheetBody';
 import { t } from './i18n';
 
 const say = t.parts.screens.containment;
@@ -31,11 +32,11 @@ export default function ModalSheetSample({
           closeLabel={say.close}
           footer={say.footer}
         >
-          {say.paragraphs.map((text) => (
-            <p key={text} className="mo-editor-sample-text">
-              {text}
-            </p>
-          ))}
+          <SheetBody>
+            {say.paragraphs.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </SheetBody>
         </SiteBottomSheet>
       </dialog>
     </>

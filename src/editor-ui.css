@@ -655,6 +655,14 @@
       min-inline-size: min-content;
     }
   }
+  .mo-site-block-preview--stage {
+    padding: 0;
+    container-type: size;
+    display: flex;
+    block-size: calc(8 * var(--mo-ref-space-800));
+    overflow: hidden;
+    contain: layout;
+  }
   .mo-editor-block-preview-frame {
     position: relative;
     min-block-size: 0;
