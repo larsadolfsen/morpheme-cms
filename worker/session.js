@@ -7,11 +7,15 @@ export const sessionCookie = (token) => `${COOKIE}=${token}; Path=/api/; Max-Age
 
 export const noSession = () => `${COOKIE}=; Path=/api/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
 
-export function sessionToken(request) {
-  const url = new URL(request.url);
+/** Whether the site itself asks, and not another website open in the same browser. @param {Request} request */
+export function isOwnRequest(request) {
   const site = request.headers.get('sec-fetch-site');
   const origin = request.headers.get('origin');
-  if (site ? site !== 'same-origin' : origin && origin !== url.origin) return null;
+  return site ? site === 'same-origin' : !origin || origin === new URL(request.url).origin;
+}
+
+export function sessionToken(request) {
+  if (!isOwnRequest(request)) return null;
   return request.headers.get('cookie')?.match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`))?.[1] ?? null;
 }
 
