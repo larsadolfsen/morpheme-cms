@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SearchRow, SupportingText, useKept } from './ui';
 import { backFrom } from './editor/data/settings/site';
@@ -82,10 +82,11 @@ function LicenseRow({
       headline={name}
       supporting={
         under.length > 0 &&
-        under.map((line) => (
-          <span key={line} className="mo-editor-settings-block">
+        under.map((line, i) => (
+          <Fragment key={line}>
+            {i > 0 && <br />}
             {line}
-          </span>
+          </Fragment>
         ))
       }
       trailingIcon={href ? 'keyboard_arrow_right' : undefined}
@@ -240,17 +241,9 @@ export function LicensePage({ id }: { id: string }) {
             )}
           </Group>
           {photo && <img src={photo} alt={work!.name} className="mo-editor-license-photo" />}
-          <Group title={t.licenses.text} plain>
+          <Group title={t.licenses.text} text>
             {work?.standard && <SupportingText>{t.licenses.standardText(work.license)}</SupportingText>}
-            {text ? (
-              paragraphsOf(text).map((p, i) => (
-                <p key={i} className="mo-editor-license-paragraph">
-                  {p}
-                </p>
-              ))
-            ) : (
-              <EmptyNote>{t.licenses.noText}</EmptyNote>
-            )}
+            {text ? paragraphsOf(text).map((p, i) => <p key={i}>{p}</p>) : <EmptyNote>{t.licenses.noText}</EmptyNote>}
           </Group>
         </>
       )}

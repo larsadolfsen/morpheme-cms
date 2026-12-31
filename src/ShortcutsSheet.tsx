@@ -34,9 +34,7 @@ export function showShortcuts() {
 }
 
 const Rows = ({ rows }: { rows: ShortcutRow[] }) =>
-  rows.map((r) => (
-    <ListItem key={r.id} headline={r.label} trailing={<kbd className="mo-editor-shortcut-key">{shortcutText(r.key)}</kbd>} />
-  ));
+  rows.map((r) => <ListItem key={r.id} headline={r.label} trailingSupporting={shortcutText(r.key)} />);
 
 export function ShortcutsSheet() {
   const open = useShortcutsOpen();

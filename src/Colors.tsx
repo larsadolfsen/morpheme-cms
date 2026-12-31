@@ -241,7 +241,7 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
         <ColorsPreview colors={colors[mode]} title={t.colors.preview.title(t.colors[mode])} />
         {low[mode].length > 0 && (
           <ProblemNote alert>
-            <ul className="mo-editor-flow-1">
+            <ul className="mo-stack">
               {low[mode].map((pair) => (
                 <li key={`${pair.text}-${pair.on}`}>{t.colors.tooLow(pair.what, ratio(pair.ratio), ratio(pair.min))}</li>
               ))}
@@ -363,7 +363,7 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
           first={preview(mode)}
           main={
             <>
-              <div className="mo-editor-colors-columns">
+              <div className="mo-grid mo-grid-2">
                 {colorFields.map((field) => {
                   const id = `color-${mode}-${field.name}`;
                   return (
@@ -382,10 +382,12 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                   );
                 })}
               </div>
-              <section className="mo-editor-flow-2">
-                <Button kind="outlined" disabled={isDefault || saving} onClick={() => setColors(defaultColors)}>
-                  {t.colors.standard}
-                </Button>
+              <section className="mo-stack">
+                <div className="mo-row">
+                  <Button kind="outlined" disabled={isDefault || saving} onClick={() => setColors(defaultColors)}>
+                    {t.colors.standard}
+                  </Button>
+                </div>
                 <SupportingText>{t.colors.standardHint}</SupportingText>
                 <SupportingText>{t.colors.icons}</SupportingText>
               </section>

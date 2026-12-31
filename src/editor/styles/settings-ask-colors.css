@@ -32,7 +32,6 @@
       .mo-editor-first-run,
       .mo-editor-group-title,
       .mo-editor-library-empty,
-      .mo-editor-license-paragraph,
       .mo-editor-license-photo,
       .mo-editor-note-article,
       .mo-editor-photo-credit,
@@ -66,18 +65,5 @@
 
   .mo-editor-below {
     padding-block-end: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-colors-columns {
-    display: grid;
-    gap: var(--mo-ref-space-300);
-    & > * {
-      min-inline-size: 0;
-    }
-  }
-  @media (width >= 37.5rem) {
-    .mo-editor-colors-columns {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 }

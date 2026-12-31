@@ -31,15 +31,6 @@
     display: inline-flex;
   }
 
-  .mo-editor-license-paragraph {
-    margin-block-end: var(--mo-ref-space-150);
-    padding-inline: var(--mo-ref-space-200);
-    overflow-wrap: break-word;
-    &:last-child {
-      margin-block-end: var(--mo-ref-space-0);
-    }
-  }
-
   .mo-editor-license-photo {
     display: block;
     block-size: auto;
@@ -85,7 +76,6 @@
       .mo-editor-first-run,
       .mo-editor-group-title,
       .mo-editor-library-empty,
-      .mo-editor-license-paragraph,
       .mo-editor-license-photo,
       .mo-editor-note-article,
       .mo-editor-photo-credit,
@@ -133,7 +123,6 @@
       .mo-editor-first-run,
       .mo-editor-group-title,
       .mo-editor-library-empty,
-      .mo-editor-license-paragraph,
       .mo-editor-license-photo,
       .mo-editor-note-article,
       .mo-editor-photo-credit,
