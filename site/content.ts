@@ -252,7 +252,10 @@ const idsOf = (promotions: Promotion[]) => new Set<string>(promotions.map((promo
 
 let fromFiles: Promise<{ live: Promotion[]; ids: Set<string> }> | undefined;
 const filePromotions = () =>
-  (fromFiles ??= Promise.all([listed(dataFiles, VISITOR), listed(dataFiles, EDITOR)]).then(([live, all]) => ({ live, ids: idsOf(all) })));
+  (fromFiles ??= Promise.all([listed(dataFiles, VISITOR, LAST_PUBLISHED), listed(dataFiles, EDITOR)]).then(([live, all]) => ({
+    live,
+    ids: idsOf(all),
+  })));
 const rowPromotionIds = () => once('promotionIds', async () => (database ? idsOf(await listed(database, EDITOR)) : new Set<string>()));
 
 /** The promotions a visitor may see that a block of Morpheme's own draws, the one published last first. */
