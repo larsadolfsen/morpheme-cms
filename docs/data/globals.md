@@ -70,6 +70,7 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **Blocks inside:** a promotion takes only the blocks its own block lists, or none, and a save refuses any other. There's only one level: those blocks place no blocks of their own. See [Promotion blocks](../develop/blocks.md#promotion-blocks)
 - **Owner:** the blocks inside belong to the promotion. They are saved, published, and archived with it
 - **Start and end:** optional, with a publish time and an unpublish time, like a page. See [Schedule](status-and-history.md#schedule). A promotion kept as a file on GitHub has neither, because what a [data file](../gateway/storage-providers.md) holds can't be scheduled
+- **Translations:** a promotion chosen for a page shows on the page's translations too, in the translation's language when the promotion has a copy in it. See [Globals](../develop/languages.md#globals)
 - **Two in the same place:** only one shows. A promotion chosen for the page itself wins over one chosen by tag, and one chosen by tag wins over one for every page. When both are chosen the same way, the one [published](status-and-history.md#publish-history) last wins, and a scheduled one counts from the time it goes live
 - **On the page its button opens:** a promotion doesn't show on a page that one of its own actions has as its `target`, so a `Book a table` button isn't on `/book/`. With `showOnTarget` set to `true`, it shows there too
 - **Closed for the site:** a popup and a notification have a close button. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit
@@ -183,4 +184,3 @@ None.
 ## Open questions
 
 - Do the blocks inside a promotion keep their own design settings, like a card's color?
-- Does a promotion chosen for a page also show on that page's [translations](../develop/languages.md)?
