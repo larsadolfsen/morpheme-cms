@@ -75,7 +75,7 @@ export default function InlineCards({
       });
     const made = () => ({ label: '', to: 'page', kind: 'filled' });
     return (
-      <span className="mo-block-cards__card-actions mo-editor-inline-card-buttons">
+      <span className={`mo-block-cards__card-actions mo-${type}-card__actions mo-editor-inline-card-buttons`}>
         {list.map((b, n) => (
           <span
             key={n}
@@ -220,7 +220,11 @@ export default function InlineCards({
                 {(here || next || String(item.text ?? '').trim() !== '') && (
                   <span className="mo-block-cards__card-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
                 )}
-                {card?.href && <span className="mo-block-cards__card-more">{more}</span>}
+                {card?.href && !card.imageOnly && more && (
+                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
+                    <span className={buttonClass('text')}>{more}</span>
+                  </span>
+                )}
                 {!card?.href &&
                   item.divider === true &&
                   ((card?.buttons.length ?? 0) > 0 || (here && Array.isArray(item.buttons) && item.buttons.length > 0)) && (
@@ -228,7 +232,7 @@ export default function InlineCards({
                   )}
                 {here && buttonsOf(i, item)}
                 {!card?.href && !here && (card?.buttons.length ?? 0) > 0 && (
-                  <span className="mo-block-cards__card-actions">
+                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
                     <Buttons buttons={card!.buttons} />
                   </span>
                 )}

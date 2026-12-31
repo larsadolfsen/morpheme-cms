@@ -71,6 +71,7 @@ import EditorFooter from '../../shell/EditorFooter';
 import { FoldSection } from '../../components/FoldSection';
 import { SectionPane } from '../../components/SectionPane';
 import Badge from '@theme/ui/Badge';
+import { SearchPreview } from '../../components/SearchPreview';
 import { SharePreview } from '../../components/SharePreview';
 import { ColorsPreview } from '../../components/color-picker/ColorsPreview';
 import { ColorTiles } from '../../components/color-picker/ColorTiles';
@@ -563,14 +564,13 @@ export default function Parts({ env }: { env: Env }) {
             <BottomSheet ref={dialog} aria-label={sample.aSheet} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
               <SheetTitle title={sample.aSheet} onClose={() => dialog.current?.close()} />
               <SheetList div>
-                <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{sample.group}</h3>
-                <ul className={listClass}>
+                <SheetList title={sample.group}>
                   {['a', 'b', 'c'].map((v) => (
                     <Option key={v} selected={picked === v} onClick={() => setPicked(v)}>
                       {sample.option(v.toUpperCase())}
                     </Option>
                   ))}
-                </ul>
+                </SheetList>
               </SheetList>
               <SheetActions
                 onCancel={() => dialog.current?.close()}
@@ -702,6 +702,18 @@ export default function Parts({ env }: { env: Env }) {
                 </nav>
               </SectionPane>
             </div>
+          </Part>
+
+          <Part name="SearchPreview" use={use.searchPreview}>
+            <SearchPreview
+              domain={sample.domain}
+              path=""
+              siteName={sample.domain}
+              title={examples.pages[0]}
+              description={examples.text}
+              date="2026-10-01"
+              keyword={examples.text.split(' ')[1]}
+            />
           </Part>
 
           <Part name="SharePreview" use={use.sharePreview}>

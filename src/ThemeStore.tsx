@@ -312,7 +312,7 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
           <StoreLicenseRows licenses={of.licenses} name={of.name} author={of.author} version={of.version} />
           <DeveloperRow name={of.author} />
           {pending && (
-            <div>
+            <div className="mo-stack mo-row-start">
               <Button
                 kind="outlined"
                 disabled={actions.saving}
@@ -321,7 +321,7 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
               >
                 {t.apps.uninstall}
               </Button>
-              <SupportingText className="mo-editor-hint-space">{t.library.themePendingHint}</SupportingText>
+              <SupportingText>{t.library.themePendingHint}</SupportingText>
             </div>
           )}
         </>
@@ -350,7 +350,7 @@ export function ThemeStoreButtons({ of, env, files, top }: { of: ThemeInfo; env:
     ) : null;
   const free = canUninstall(of.id, files) && themeInstalled(of.id);
   return (
-    <div>
+    <div className="mo-stack mo-row-start">
       <Button
         kind="outlined"
         disabled={actions.saving || !free}
@@ -359,7 +359,7 @@ export function ThemeStoreButtons({ of, env, files, top }: { of: ThemeInfo; env:
       >
         {t.apps.uninstall}
       </Button>
-      <SupportingText className="mo-editor-hint-space">
+      <SupportingText>
         {!themeInstalled(of.id)
           ? t.library.themeUninstalled(of.name)
           : free

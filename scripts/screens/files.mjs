@@ -1,5 +1,5 @@
 import { openEditor } from '../built-site.mjs';
-import { UNLISTED_POST, browser, problems, site } from './support/context.mjs';
+import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
 import { onTestPage } from './support/shared.mjs';
 
 async function checkUnlistedPost() {
@@ -297,6 +297,29 @@ async function checkFilesPane(width) {
   await page.close();
 }
 
+async function checkMessageOverToolbar() {
+  const page = await browser.newPage({ viewport: { width: 375, height: 800 }, locale: 'en-US' });
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#assistants'));
+  await page.locator('[data-fab]').waitFor({ state: 'detached' });
+  const at = await page.evaluate(async () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="mo-toolbar mo-is-docked mo-is-standard" data-page-toolbar></div><div class="mo-snackbar__stack"><div class="mo-snackbar">Saved</div></div>',
+    );
+    await Promise.all(
+      [...document.querySelectorAll('.mo-snackbar')]
+        .at(-1)
+        .getAnimations()
+        .map((animation) => animation.finished),
+    );
+    const box = (selector) => [...document.querySelectorAll(selector)].at(-1).getBoundingClientRect();
+    return { message: box('.mo-snackbar').bottom, toolbar: box('[data-page-toolbar]').top };
+  });
+  if (!(at.message <= at.toolbar)) problems.push(`message over the page's toolbar: it covers the toolbar (${JSON.stringify(at)})`);
+  await page.close();
+}
+
 async function checkLibraryAlt() {
   const label = 'library alt text';
   const page = await browser.newPage({ locale: 'en-US' });
@@ -347,10 +370,11 @@ async function checkUpload() {
   await text.locator('p').first().click();
   const before = await text.innerText();
   await page.locator('main button[aria-label="Image"]').first().click();
+  const image = { name: 'saturn.png', mimeType: 'image/png', buffer: await page.screenshot() };
   const pick = async (button = 'Upload a new image') => {
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: button }).first().click();
-    await (await chooser).setFiles('public/images/uploads/2026/10/saturn.webp');
+    await (await chooser).setFiles(image);
   };
   await pick();
   await page.getByText('Couldn’t upload: The storage is full').first().waitFor();
@@ -388,7 +412,7 @@ async function checkUpload() {
   sent = undefined;
   await page.evaluate(() => (location.hash = '#new/popups'));
   await page.locator('main').getByRole('button', { name: /image/i }).first().click();
-  await picker.locator('img[src]').first().waitFor();
+  await (has('src/data/files') ? picker.locator('img[src]') : picker.getByRole('button', { name: 'Upload a new image' })).first().waitFor();
   const own = await picker.locator('img[src^="blob:"]').count();
   await pick();
   await page.locator('main img[src^="blob:"]').first().waitFor();
@@ -403,5 +427,6 @@ export function register(unit) {
   unit('checkRedirectsSelection', () => checkRedirectsSelection());
   unit('checkUpload', () => checkUpload());
   unit('checkUnlistedPost', () => checkUnlistedPost());
+  unit('checkMessageOverToolbar', () => checkMessageOverToolbar());
   unit('checkLibraryAlt', () => checkLibraryAlt());
 }

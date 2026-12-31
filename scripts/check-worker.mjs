@@ -88,11 +88,14 @@ const bytesOf = (oid) => objectOf(oid).bytes;
 const isBinary = (oid) => bytesOf(oid).subarray(0, 8000).includes(0);
 const TRUNCATED = 'src/data/menus/menu.json';
 const truncated = new Set([out('rev-parse', `HEAD:${TRUNCATED}`)]);
+const TEXT_LIMIT = 200_000;
+const REQUEST_LIMIT = 50;
+const MANY_COPIES = 15;
 const blobOf = (oid) =>
   isBinary(oid)
     ? { text: null, isBinary: true, isTruncated: false }
-    : truncated.has(oid)
-      ? { text: new TextDecoder().decode(bytesOf(oid)).slice(0, 20), isBinary: false, isTruncated: true }
+    : truncated.has(oid) || bytesOf(oid).length > TEXT_LIMIT
+      ? { text: new TextDecoder().decode(bytesOf(oid)).slice(0, truncated.has(oid) ? 20 : TEXT_LIMIT), isBinary: false, isTruncated: true }
       : { text: new TextDecoder().decode(bytesOf(oid)), isBinary: false, isTruncated: false };
 function entriesOf(oid) {
   const bytes = bytesOf(oid);
@@ -111,8 +114,8 @@ function entriesOf(oid) {
 }
 const treeOfCommit = (commit) => new TextDecoder().decode(bytesOf(commit).subarray(5, 45));
 const head = () => readFileSync(join(REPO, '.git/refs/heads', branch), 'utf8').trim();
-function historyOf(path, first, after = 0) {
-  const lines = out('log', '--format=%H%x00%T%x00%P%x00%cI%x00%an%x00%s', `-n${first + 1}`, `--skip=${after}`, head(), '--', path)
+function historyOf(path, first, after = 0, from = head()) {
+  const lines = out('log', '--format=%H%x00%T%x00%P%x00%cI%x00%an%x00%s', `-n${first + 1}`, `--skip=${after}`, from, '--', path)
     .split('\n')
     .filter(Boolean);
   const nodes = lines.slice(0, first).map((line) => {
@@ -158,6 +161,21 @@ function graphql({ query, variables = {} }) {
     }
     repository.ref = { target };
   }
+  if (query.includes('object(oid: $from)')) {
+    const parentsOf = (oid) => ({
+      nodes: out('log', '-1', '--format=%P', oid)
+        .split(' ')
+        .filter(Boolean)
+        .map((parent) => ({ oid: parent })),
+    });
+    repository.object = {};
+    for (const [, alias, first, path] of query.matchAll(/(h\d+): history\(first: (\d+), path: ("(?:[^"\\]|\\.)*")/g)) {
+      const { nodes, pageInfo } = historyOf(unquote(path), Number(first), Number(variables.after ?? 0), variables.from);
+      const fileOf = (oid) => ({ oid: pathAt(`${oid}:${unquote(path)}`) });
+      const seen = nodes.map((node) => ({ ...node, parents: parentsOf(node.oid), file: fileOf(node.oid).oid ? fileOf(node.oid) : null }));
+      repository.object[alias] = { nodes: seen, pageInfo };
+    }
+  }
   if (query.includes('object(oid: $oid)'))
     repository.object = kindOf(variables.oid) === 'commit' ? { tree: { oid: treeOfCommit(variables.oid) } } : null;
   for (const [, alias, oid] of query.matchAll(/(\w+): object\(oid: ("[0-9a-f]+")\)/g)) {
@@ -166,7 +184,10 @@ function graphql({ query, variables = {} }) {
   }
   for (const [, alias, expression] of query.matchAll(/(\w+): object\(expression: ("(?:[^"\\]|\\.)*")\)/g)) {
     const oid = pathAt(unquote(expression));
-    repository[alias] = oid && { oid, ...(kindOf(oid) === 'blob' ? blobOf(oid) : {}) };
+    repository[alias] = oid && {
+      oid,
+      ...(kindOf(oid) === 'blob' ? blobOf(oid) : kindOf(oid) === 'tree' ? { entries: entriesOf(oid) } : {}),
+    };
   }
   return { data };
 }
@@ -217,8 +238,8 @@ const [
   { handleR2 },
   { handlePlan, paidFrom },
   { publishScheduled },
-  { handleAutosave, sweepAutosaves },
-  { handleContent },
+  { flushText, handleAutosave, sweepAutosaves },
+  { handleContent, appStorage },
   { pageRepository },
 ] = await workerModules(
   'editor-github.js',
@@ -335,7 +356,7 @@ function filesAt(commit, folder, depth = 3) {
     .map((line) => {
       const [meta, path] = line.split('\t');
       const oid = meta.split(' ')[2];
-      const text = blobOf(oid).text ?? '';
+      const text = isBinary(oid) ? '' : new TextDecoder().decode(bytesOf(oid));
       return { path, oid, text: isPageFilePath(path) ? editorTextOf(text) : text };
     })
     .filter((f) => f.path.slice(folder.length + 1).split('/').length <= depth)
@@ -874,7 +895,10 @@ try {
     );
   }
   for (const oid of truncated)
-    expect(!bucket.objects.has(`${owner}/${name}/blob/${oid}`), `R2: a file that GitHub gave only a part of was kept`);
+    expect(
+      Buffer.from(bucket.objects.get(`${owner}/${name}/blob/${oid}`) ?? bytesOf(oid)).equals(Buffer.from(bytesOf(oid))),
+      'R2: a file that GitHub gave only a part of was kept in part',
+    );
 
   {
     const [{ waitForBuilds }] = await workerModules('push.js');
@@ -945,6 +969,107 @@ try {
     for (let save = 0; save < 101; save++)
       await repository().commit('Save from the app planner', [{ path: 'src/content/pages/other.md', text: `${save}\n` }]);
     expect((await repository().removed()).has(page), 'the page repository does not list a deleted page after many saves of an app');
+    await settle();
+  }
+  {
+    const at = (name) => `src/content/pages/${name}.md`;
+    const put = (message, files) =>
+      pageRepository({}, ctx, 'token').commit(
+        message,
+        Object.entries(files).map(([name, text]) => ({ path: at(name), text })),
+      );
+    const block = ':::block{#cpblk}\n{\n  "@type": "ItemList",\n  "componentType": "FilledCard",\n  "itemListElement": []\n}\n:::';
+    const plans = `---\nid: cppge\ntitle: Plans\n---\n\nText\n\n${block}\n`;
+    const now = (name) => new TextDecoder().decode(bytesOf(out('rev-parse', `HEAD:${at(name)}`)));
+    await put('Add plans', { plans });
+    await put('Copy plans', { a: plans });
+    await put('Rename plans', { plans: null, 'our-plans': plans });
+    const b = await browser();
+    const opened = (await b.loadFiles([at('a')]))[0];
+    const late = pageRepository({}, ctx, 'token');
+    await late.list();
+    await put('Edit elsewhere', { other: 'Moved\n' });
+    const before = head();
+    expect(!(await late.repairCopies()).repaired.length && head() === before, 'copied pages were repaired on a branch that had moved');
+    const reader = { kind: 'app', id: 'reader', permissions: [] };
+    await appStorage({ GITHUB_PUBLISH_TOKEN: 'token' }, ctx, reader, 'reader')('save', []);
+    expect(head() === before, 'an app that may not save had copied pages repaired');
+    await b.repairCopies();
+    expect(now('our-plans') === plans, 'the original page did not keep its IDs after it was renamed and copied');
+    const [page, own] = writtenIds(now('a'));
+    expect(
+      page !== 'cppge' && own !== 'cpblk' && now('a') === plans.replace('cppge', page).replace('cpblk', own),
+      'a copy has the wrong file',
+    );
+    expect(out('rev-parse', 'HEAD~1') === before, 'the copy did not get its IDs in one commit');
+    const repaired = head();
+    await b.repairCopies();
+    expect(head() === repaired, 'a second repair of copied pages changed something');
+    await b.commit('Edit the copy', [{ ...opened, content: opened.text.replace('Text', 'New text') }]);
+    expect(
+      now('a') === plans.replace('cppge', page).replace('cpblk', own).replace('Text', 'New text'),
+      'a save after a repair lost something',
+    );
+    await b.commit('Edit it late', [{ ...opened, content: 'Late' }]).then(
+      () => problems.push('a save after a repair overwrote what someone wrote'),
+      (e) => expect(e instanceof b.ConflictError, `a late save gave ${e.message}`),
+    );
+    await put('Copy plans again', { b: plans });
+    const [mine] = await b.loadFiles([at('our-plans')]);
+    await b.commit('Edit the original', [{ ...mine, content: mine.text.replace('Text', 'Our text') }]);
+    expect(now('our-plans') === plans.replace('Text', 'Our text'), 'a save of the original with a new copy lost its IDs');
+    expect(!writtenIds(now('b')).includes('cppge'), 'a save did not give a new copy IDs of its own first');
+    const team = plans.replace('cppge', 'tmpge').replace('cpblk', 'tmblk');
+    await put('Add two pages', { team, 'team-old': team });
+    const { unclear } = await b.repairCopies();
+    expect(same(unclear, [[at('team-old'), at('team')]]), `two pages from one commit gave ${JSON.stringify(unclear)} to choose between`);
+    expect(now('team') === team && now('team-old') === team, 'pages the commits can’t tell apart were changed before anyone was asked');
+    await b.repairCopies({ original: at('team-old'), choices: unclear[0] });
+    expect(now('team-old') === team, 'the page a person named as the original lost its IDs');
+    expect(!writtenIds(now('team')).some((id) => ['tmpge', 'tmblk'].includes(id)), 'the other page did not get IDs of its own');
+    expect(!(await b.repairCopies()).unclear.length, 'a question is asked again after it was answered');
+    await put('Copy plans to a folder', { '2024/05/plans': plans });
+    const text = now('our-plans').replace('Our text', 'Draft text');
+    const flushing = requests.length;
+    const flushed = await flushText({ GITHUB_PUBLISH_TOKEN: 'token' }, ctx, at('our-plans'), 'waiting', text, 'token');
+    expect(flushed.result === 'committed', `an autosave next to a new copy gave ${flushed.result}`);
+    const objects = requests
+      .slice(flushing)
+      .flatMap((request) => [...request.matchAll(/: object\(oid: \\"([0-9a-f]+)/g)].map(([, oid]) => oid));
+    expect(
+      objects.length && objects.length === new Set(objects).size,
+      'an autosave next to a new copy read a file or folder from GitHub twice',
+    );
+    expect(!writtenIds(now('2024/05/plans')).includes('cppge'), 'an autosave did not give a new copy IDs of its own first');
+    const many = (count) =>
+      `---\nid: mnpge\ntitle: Many\n---\n\nText\n\n${Array.from({ length: count }, (_, i) => block.replace('cpblk', `mnb${i}`)).join('\n\n')}\n`;
+    for (let count = 0; count <= MANY_COPIES; count++) await put('Add a block', { many: many(count) });
+    for (let count = 1; count <= MANY_COPIES; count++)
+      await put('Copy a block', { [`one-${count}`]: `---\nid: mno${count}\n---\n\n${block.replace('cpblk', `mnb${count - 1}`)}\n` });
+    const [saved] = await b.loadFiles([at('our-plans')]);
+    const start = asked;
+    await b.commit('Edit another page', [{ ...saved, content: saved.text.replace('Our text', 'Text') }]);
+    expect(asked - start <= REQUEST_LIMIT, `a save with many copied pages asked GitHub ${asked - start} times`);
+    for (let round = 0; round < MANY_COPIES; round++) await b.repairCopies();
+    expect(now('many') === many(MANY_COPIES), 'the original of many copied blocks lost an ID');
+    expect(
+      Array.from({ length: MANY_COPIES }, (_, i) => now(`one-${i + 1}`)).every((text) => !text.includes('{#mnb')),
+      'copied blocks a save left for later never got IDs of their own',
+    );
+    const long = `---\nid: lgpge\ntitle: Long\n---\n\n${'Long text. '.repeat(TEXT_LIMIT / 10)}\n\nEnd\n`;
+    await put('Add a long page', { long });
+    await put('Copy the long page', { 'long-copy': long });
+    await b.repairCopies();
+    expect(now('long-copy') === long.replace('lgpge', writtenIds(now('long-copy'))[0]), 'a repair cut off a long page');
+    const marked = `\uFEFF${long.replace('lgpge', 'mkpge')}`;
+    await put('Add a long page from another editor', { marked });
+    expect((await b.loadFiles([at('marked')]))[0].text.endsWith('End\n'), 'a long page with a byte order mark opened without its text');
+    const stale = { path: at('long'), oid: out('rev-parse', `HEAD:${at('long')}`) };
+    await put('Edit the end', { long: long.replace('End', 'New end') });
+    await b.commit('Edit it late', [{ ...stale, content: long }]).then(
+      () => problems.push('a late save overwrote the end of a long page'),
+      (e) => expect(e instanceof b.ConflictError, `a late save of a long page gave ${e.message}`),
+    );
     await settle();
   }
 } finally {

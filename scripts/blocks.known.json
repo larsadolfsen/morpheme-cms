@@ -57,12 +57,6 @@
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) a",
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) a:hover",
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) svg",
-    "theme/styles/cards.css: .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img",
-    "theme/styles/cards.css: .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img",
-    "theme/styles/cards.css: .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)",
-    "theme/styles/cards.css: .mo-block-cards__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)",
-    "theme/styles/cards.css: .mo-block-cards__card:where(.mo-outlined-card)",
-    "theme/styles/cards.css: a.mo-block-cards__card:hover :is(.mo-block-cards__card-picture, :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)) img",
     "theme/styles/lists.css: :is(.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-is-segmented)) a.mo-list__item-container:focus-visible"
   ],
   "direction": [

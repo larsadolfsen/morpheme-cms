@@ -3,9 +3,15 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openEditor } from '../built-site.mjs';
 import { allow, nestedUnits } from '../spacing-grid.allow.mjs';
-import { DIST, browser, problems, site } from './support/context.mjs';
+import { DIST, ROOT, browser, problems, site } from './support/context.mjs';
 import { animationsSettled, hintContrasts, onTestPage } from './support/shared.mjs';
 import { shortfall } from './support/statement.mjs';
+
+const onlyInDemo = (label, page) => {
+  if (existsSync(join(ROOT, `src/content/pages/blocks-${page}.md`))) return false;
+  console.log(`${label}: skipped, the site has no blocks-${page} page, which the demo has.`);
+  return true;
+};
 
 async function checkSpacingGrid(width, height) {
   const label = `${width}px spacing grid`;
@@ -212,6 +218,7 @@ async function checkFooterTargets(width, touch) {
 }
 
 async function checkTabs() {
+  if (onlyInDemo('tabs block', 'tabs')) return;
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   await page.goto(new URL('/blocks/tabs/', site).href, { waitUntil: 'domcontentloaded' });
   const open = page.locator('main').getByRole('navigation').locator('a.mo-tabs__tab[aria-current="page"]');
@@ -247,6 +254,7 @@ const NAMED_BLOCKS = [
 ];
 
 async function checkBlockNames() {
+  if (onlyInDemo('block names', 'tabs')) return;
   const page = await browser.newPage();
   for (const [slug, role, name] of NAMED_BLOCKS) {
     await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
@@ -263,6 +271,7 @@ const LINK_BUTTONS = [
 ];
 
 async function checkLinkButtons() {
+  if (onlyInDemo('link buttons', 'lists')) return;
   const page = await browser.newPage();
   for (const [slug, name] of LINK_BUTTONS) {
     await page.goto(new URL(`/blocks/${slug}/`, site).href, { waitUntil: 'domcontentloaded' });
@@ -342,6 +351,7 @@ async function checkVideoPlay(width) {
 }
 
 async function checkChipFilter() {
+  if (onlyInDemo('chip filter', 'cards')) return;
   const page = await browser.newPage();
   const address = new URL('/blocks/cards/', site).href;
   const block = page.locator('main div:has(> div > .mo-chip__set)');
@@ -371,6 +381,46 @@ async function checkChipFilter() {
   await expect('after Clear', 3, '', '');
   if (!(await chip('editor').evaluate((el) => el === document.activeElement)))
     problems.push('Filter chips: Clear does not put the focus on the first chip');
+  await page.close();
+}
+
+async function checkCardLinks() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Card links: ${e.message}`));
+  const opens = async (what, link) => {
+    const href = await link.getAttribute('href');
+    await link.click();
+    await page
+      .waitForURL((url) => url.pathname === href, { timeout: 5000 })
+      .catch(() => problems.push(`Card links: ${what} opens ${page.url()}, not ${href}`));
+  };
+  await page.goto(site);
+  const more = page.locator('main .mo-block-cards__card a.mo-button.mo-is-text[href^="/"]').first();
+  if (!(await more.count())) problems.push('Card links: no card has a text button that opens its page');
+  else {
+    if (await more.evaluate((link) => Boolean(link.parentElement.closest('a'))))
+      problems.push('Card links: a card with a text button is a link too');
+    await opens('the text button', more);
+  }
+  await page.goto(new URL('/blocks/blog-posts/', site).href);
+  const featured = page.locator('main a.mo-blog-featured').first();
+  if (!(await featured.count())) problems.push('Card links: the newest post is not a link');
+  else await opens('the newest post', featured);
+  await page.close();
+}
+
+async function checkCardImages() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Card images: ${e.message}`));
+  for (const path of ['/blocks/cards/', '/build-a-page-from-blocks/']) {
+    await page.goto(new URL(path, site).href);
+    const fits = await page
+      .locator('main :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) .mo-image-frame img')
+      .evaluateAll((images) => images.map((image) => getComputedStyle(image).objectFit));
+    if (!fits.length) problems.push(`Card images: ${path} shows no card with an image`);
+    const stretched = fits.filter((fit) => fit !== 'cover').length;
+    if (stretched) problems.push(`Card images: ${path} stretches ${stretched} of ${fits.length} images instead of cropping them`);
+  }
   await page.close();
 }
 
@@ -581,6 +631,7 @@ async function checkSvgImage() {
 
 async function checkHeaderSubmenus() {
   const label = '1280px header submenus';
+  if (onlyInDemo(label, 'tabs')) return;
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await page.goto(`${site}/contact/`, { waitUntil: 'networkidle' });
@@ -627,6 +678,7 @@ async function checkHeaderSubmenus() {
 
 async function checkSubmenusFromExpanded() {
   const label = 'submenus from expanded';
+  if (onlyInDemo(label, 'tabs')) return;
   const page = await browser.newPage({ viewport: { width: 412, height: 800 } });
   await page.goto(`${site}/blocks/tabs/`, { waitUntil: 'load' });
   const tabs = page.locator('[data-submenus-off="compact medium"]').first();
@@ -651,6 +703,8 @@ export function register(unit) {
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
   unit('checkSvgImage', () => checkSvgImage());
+  unit('checkCardLinks', () => checkCardLinks());
+  unit('checkCardImages', () => checkCardImages());
   unit('checkHeaderScrollBehavior 390', () => checkHeaderScrollBehavior(390, 800));
   unit('checkHeaderScrollBehavior 1280', () => checkHeaderScrollBehavior(1280, 800));
   for (const [width, from] of [

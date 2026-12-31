@@ -12,7 +12,7 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { SheetTitle } from '../../components/SheetTitle';
 import { SheetBody } from '../../components/SheetBody';
 import { Gallery } from './Gallery';
-import { SiteToolbar } from '../../../themeUi';
+import { SheetActions } from '../../components/SheetActions';
 import Button from '@theme/ui/Button';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
@@ -94,21 +94,14 @@ export function useMediaPicker(
       <SheetTitle title={many ? t.media.pickMany : t.media.pick} onClose={() => done(null)} />
       <SheetBody>
         {many ? (
-          <>
-            <Gallery
-              srcs={srcs}
-              selection={selection}
-              onPick={(src) => {
-                const made = selection.row(src);
-                if (made && 'selectable' in made) made.onSelectedChange?.();
-              }}
-            />
-            {selection.count > 0 && (
-              <SiteToolbar label={t.media.pick} kind="docked" className="mo-editor-media-pick-bar">
-                <Button onClick={finish}>{t.media.addPicked(selection.count)}</Button>
-              </SiteToolbar>
-            )}
-          </>
+          <Gallery
+            srcs={srcs}
+            selection={selection}
+            onPick={(src) => {
+              const made = selection.row(src);
+              if (made && 'selectable' in made) made.onSelectedChange?.();
+            }}
+          />
         ) : null}
         {many ? null : providers.length ? (
           <ChipSet label={t.media.pick}>
@@ -156,6 +149,7 @@ export function useMediaPicker(
           </>
         )}
       </SheetBody>
+      {selection.count > 0 && <SheetActions onCancel={() => done(null)} onDone={finish} done={t.media.addPicked(selection.count)} />}
     </BottomSheet>
   );
   return [ask, element, askMany];

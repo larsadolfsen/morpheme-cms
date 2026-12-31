@@ -82,16 +82,13 @@ function usePageSheet({ value, groups, required, title, hint, onChange, onClosed
           </ul>
         )}
         {found.map((g) => (
-          <section key={g.title} className="mo-editor-sheet-group">
-            {groups.length > 1 && <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{g.title}</h3>}
-            <ul>
-              {g.options.map((o) => (
-                <Choice key={o.value} role="option" selected={o.value === value} onClick={() => pick(o.value)}>
-                  {o.label}
-                </Choice>
-              ))}
-            </ul>
-          </section>
+          <SheetList key={g.title} title={groups.length > 1 ? g.title : ''}>
+            {g.options.map((o) => (
+              <Choice key={o.value} role="option" selected={o.value === value} onClick={() => pick(o.value)}>
+                {o.label}
+              </Choice>
+            ))}
+          </SheetList>
         ))}
         {!found.length && <EmptyNote>{t.forms.noPages}</EmptyNote>}
       </SheetList>

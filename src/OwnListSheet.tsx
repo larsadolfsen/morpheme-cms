@@ -1,8 +1,18 @@
-import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref, type ChangeEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { SheetBody } from './editor/components/SheetBody';
 import { SheetTitle } from './editor/components/SheetTitle';
-import { SupportingText } from './ui';
+import { Group, SupportingText } from './ui';
 import { atLeastNow } from './editor/components/atLeastNow';
 import Button from '@theme/ui/Button';
 import Switch from '@theme/ui/Switch';
@@ -51,8 +61,7 @@ export default function OwnListSheet({
   const id = collection.id;
   const [label, setLabel] = useState(definition.label);
   const [busy, setBusy] = useState(false);
-  const addAt = useRef<HTMLSpanElement>(null);
-  const [adding, setAdding] = useState(false);
+  const [addAt, setAddAt] = useState<HTMLElement | null>(null);
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -138,63 +147,66 @@ export default function OwnListSheet({
         onBlur={rename}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => isActionEnter(e) && (e.preventDefault(), rename())}
       />
-      <div>
-        <p className="mo-editor-subtitle-tight">{t.ownList.fields}</p>
-        {definition.fields.map((f: { id: string; kind: string; label?: string }) => {
-          const off = dropped.includes(f.id);
-          const held = off ? heldBy(entries, f.id) : 0;
-          return (
-            <div key={f.id} className="mo-editor-own-field">
-              <FieldName
-                kind={t.ownList[f.kind as 'icon']}
-                value={nameOf(definition, f, kindNames())}
-                disabled={busy}
-                onSave={(name) => {
-                  const own = name.trim() === nameOf(definition, { ...f, label: undefined }, kindNames()) ? '' : name;
-                  if (own !== (f.label ?? '')) onChange(renameField(definition, f.id, own));
-                }}
-              />
-              <Switch
-                label={t.ownList.shown}
-                icons="both"
-                checked={!off}
-                disabled={busy}
-                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                  onChange(
-                    e.target.checked || heldBy(entries, f.id) > 0
-                      ? toggleField(definition, f.id, e.target.checked)
-                      : confirmDrop(definition, f.id, []).definition,
-                  )
-                }
-              />
-              {off ? (
-                <div className="mo-editor-own-field-held">
-                  <SupportingText>{t.ownList.held(held)}</SupportingText>
-                  {held > 0 && (
-                    <Button kind="text" disabled={busy} onClick={() => void remove(f.id, t.ownList.removeData)}>
-                      {t.ownList.removeData}
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                <Button kind="text" disabled={busy} onClick={() => void remove(f.id, t.ownList.removeField)}>
-                  {t.ownList.removeField}
-                </Button>
-              )}
-            </div>
-          );
-        })}
-        <span ref={addAt} className="mo-editor-inline-block">
-          <Button kind="text" disabled={busy} aria-haspopup="menu" aria-expanded={adding} onClick={() => setAdding(!adding)}>
-            {t.ownList.addField}
-          </Button>
-        </span>
-        <AddFieldMenu
-          anchor={adding ? addAt.current : null}
-          onPick={(kind) => onChange(addField(definition, kind).definition)}
-          onClose={() => setAdding(false)}
-        />
-      </div>
+      <Group title={t.ownList.fields} plain>
+        <div className="mo-stack">
+          {definition.fields.map((f: { id: string; kind: string; label?: string }) => {
+            const off = dropped.includes(f.id);
+            const held = off ? heldBy(entries, f.id) : 0;
+            return (
+              <div key={f.id}>
+                <FieldName
+                  kind={t.ownList[f.kind as 'icon']}
+                  value={nameOf(definition, f, kindNames())}
+                  disabled={busy}
+                  onSave={(name) => {
+                    const own = name.trim() === nameOf(definition, { ...f, label: undefined }, kindNames()) ? '' : name;
+                    if (own !== (f.label ?? '')) onChange(renameField(definition, f.id, own));
+                  }}
+                />
+                <Switch
+                  label={t.ownList.shown}
+                  icons="both"
+                  checked={!off}
+                  disabled={busy}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    onChange(
+                      e.target.checked || heldBy(entries, f.id) > 0
+                        ? toggleField(definition, f.id, e.target.checked)
+                        : confirmDrop(definition, f.id, []).definition,
+                    )
+                  }
+                />
+                {off ? (
+                  <>
+                    <SupportingText>{t.ownList.held(held)}</SupportingText>
+                    {held > 0 && (
+                      <Button kind="text" disabled={busy} onClick={() => void remove(f.id, t.ownList.removeData)}>
+                        {t.ownList.removeData}
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <Button kind="text" disabled={busy} onClick={() => void remove(f.id, t.ownList.removeField)}>
+                    {t.ownList.removeField}
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+          <div>
+            <Button
+              kind="text"
+              disabled={busy}
+              aria-haspopup="menu"
+              aria-expanded={!!addAt}
+              onClick={(e: MouseEvent<HTMLElement>) => setAddAt(addAt ? null : e.currentTarget)}
+            >
+              {t.ownList.addField}
+            </Button>
+          </div>
+        </div>
+        <AddFieldMenu anchor={addAt} onPick={(kind) => onChange(addField(definition, kind).definition)} onClose={() => setAddAt(null)} />
+      </Group>
       <Button kind="outlined" tone="error" disabled={busy} onClick={() => void deleteList()}>
         {t.ownList.delete}
       </Button>
