@@ -32,11 +32,15 @@ const writer = { kind: 'account', id: 'u5n2' };
 describe('/api/content', () => {
   let handleContent;
   let contentGateway;
+  let folderFiles;
   let mediaUses;
   let runPageTasks;
   let setUpContent;
   before(async () => {
-    [{ contentGateway, handleContent, mediaUses, runPageTasks, setUpContent }] = await workerModules('editor-content.js');
+    [{ contentGateway, handleContent, mediaUses, runPageTasks, setUpContent }, { folderFiles }] = await workerModules(
+      'editor-content.js',
+      'folderFiles.js',
+    );
   });
 
   const site = async (published = []) => {
@@ -1099,6 +1103,11 @@ describe('/api/content', () => {
     const uses = (bindings, fallback) => mediaUses({ ...env, ...bindings }, storage, fallback).versions(['/media/2026/12/a-ab1cd.jpg']);
     assert.deepEqual(await uses({}, null), []);
     await assert.rejects(uses({}, 'github'), /GITHUB_PUBLISH_TOKEN/);
+    const folder = await mkdtemp(join(tmpdir(), 'morpheme-uses-'));
+    await mkdir(join(folder, 'src/content/pages'), { recursive: true });
+    await writeFile(join(folder, 'src/content/pages/about.md'), '---\nid: abpge\ntitle: About\n---\n\n![](/media/2026/12/a-ab1cd.jpg)\n');
+    const inFolder = await uses({ SITE_FILES: folderFiles(folder, 'anna') }, 'github');
+    assert.deepEqual([...new Set(inFolder.map(({ document }) => document['@id']))], ['abpge'], 'on your own computer');
     t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 502 }));
     await assert.rejects(uses({ GITHUB_PUBLISH_TOKEN: 'key' }, 'github'), (error) => error.status === 502);
   });

@@ -51,12 +51,15 @@ const databaseOf = (env) => (config.storage?.content === 'github' ? undefined : 
 export const mediaUses = (env, storage, fallback = config.storage?.fallback) => ({
   async versions(needles) {
     if (fallback !== 'github') return storage.versions(needles);
-    if (!env.GITHUB_PUBLISH_TOKEN)
+    if (!env.SITE_FILES && !env.GITHUB_PUBLISH_TOKEN)
       throw new PageFileError(
         'refused',
         'A file is deleted only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.',
       );
-    return withFallback(storage, githubProvider(pageRepository(env, undefined), { colors: config.colors })).versions(needles);
+    return withFallback(
+      storage,
+      githubProvider(pageRepository(env, undefined, undefined, env.SITE_FILES), { colors: config.colors }),
+    ).versions(needles);
   },
 });
 

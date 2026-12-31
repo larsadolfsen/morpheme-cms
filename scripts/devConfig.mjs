@@ -8,7 +8,8 @@ const localEnv = fileURLToPath(new URL('../lib/storage/localEnv.mjs', import.met
 const localEditor = fileURLToPath(new URL('../worker/localEditor.js', import.meta.url));
 
 /**
- * Answers the editor's addresses, before Astro answers that they lack a trailing slash, and publishes the pages whose time has come.
+ * Answers the addresses of the editor and of uploaded files, before Astro answers that they lack a trailing slash, and publishes
+ * the pages whose time has come.
  * @param {import('vite').ViteDevServer} server
  */
 const answerEditor = (server) => () => {
@@ -26,7 +27,7 @@ const answerEditor = (server) => () => {
     async handle(req, res, next) {
       try {
         await publishScheduled();
-        if (!req.url.startsWith('/api/')) return next();
+        if (!/^\/(api|media)\//.test(req.url)) return next();
         const { answer } = await load();
         const response = await answer(createRequest(req, { allowedDomains: [{ hostname: '127.0.0.1' }, { hostname: 'localhost' }] }));
         if (!response) return next();
