@@ -171,12 +171,14 @@ export function Example({
   className,
   flat,
   shown,
+  room,
   children,
 }: {
   label: string;
   className?: string;
   flat?: boolean;
   shown?: boolean;
+  room?: 'above' | 'below';
   children: ReactNode;
 }) {
   if (shown)
@@ -187,7 +189,7 @@ export function Example({
       </div>
     );
   return (
-    <div className={className} style={flat ? { display: 'contents' } : undefined} {...named(label)}>
+    <div className={className} data-room={room} style={flat ? { display: 'contents' } : undefined} {...named(label)}>
       {children}
     </div>
   );
