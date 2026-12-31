@@ -30,13 +30,17 @@
   padding-inline: calc(var(--mo-comp-editor-frame-outset) - var(--mo-comp-editor-frame-line));
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--mo-sys-motion-spring-default-effects);
+  transition:
+    border-color var(--mo-sys-motion-spring-default-effects),
+    background-color var(--mo-sys-motion-spring-default-effects);
 }
 
-.mo-editor-text .mo-site-block-card:hover,
-.mo-editor-text .mo-site-block-card[aria-pressed='true'],
-.mo-editor-text .mo-site-block-card:has(> .mo-site-block-card-button[aria-pressed='true']) {
-  background: var(--mo-sys-color-primary);
+.mo-editor-text .mo-site-block-card:where(:hover) {
+  background: var(--mo-sys-state-hover-state-layer-color);
+}
+
+.mo-editor-text .mo-site-block-card:where([aria-pressed='true'], :has(> .mo-site-block-card-button[aria-pressed='true'])) {
+  background: var(--mo-sys-state-pressed-state-layer-color);
 }
 
 /* The button of a block that is not typed in place lies over its frame and its preview, which only draws the block (MarkdownEditor.tsx blockCard): it holds no
