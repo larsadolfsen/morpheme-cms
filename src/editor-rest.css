@@ -71,9 +71,6 @@
     padding-inline: var(--mo-ref-space-200);
   }
   /* The supporting text of a control and the space before it. */
-  .mo-editor-supporting {
-    margin-block-start: var(--mo-ref-space-100);
-  }
   .mo-editor-supporting-tight {
     margin-block-start: var(--mo-ref-space-50);
   }

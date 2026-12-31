@@ -1,6 +1,5 @@
 {
   "screen": [
-    "src/Advanced.tsx: mo-editor-supporting",
     "src/BlockDialog.tsx: mo-editor-block-dialog-bar",
     "src/BlockDialog.tsx: mo-editor-block-dialog-fields",
     "src/BlockDialog.tsx: mo-editor-block-dialog-filters",
@@ -211,7 +210,6 @@
     "src/StartLoading.tsx: mo-editor-start-loading",
     "src/StartLoading.tsx: mo-editor-widget-slot",
     "src/StartLoading.tsx: mo-editor-widgets",
-    "src/ThemeStore.tsx: mo-editor-hint-space",
     "src/Tokens.tsx: has a style of its own",
     "src/UpdatesNotice.tsx: mo-editor-photo-credit",
     "src/UpdatesNotice.tsx: mo-editor-photo-credit-tooltip",

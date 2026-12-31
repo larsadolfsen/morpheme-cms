@@ -18,7 +18,7 @@ export const advanced = {
   paidBuilds: 'Workers Paid plan',
   paidBuildsHint: 'The editor waits 10 minutes for a build instead of 20. Turn on when your Cloudflare account has Workers Paid.',
   plan: {
-    no: 'Can be turned on once the Cloudflare account has Workers Paid.',
+    no: 'The account doesn’t have it now.',
     'no-key': 'The editor has no Cloudflare API token, so it can’t see whether the account has Workers Paid.',
     refused: 'Cloudflare didn’t let the editor’s API token read the account’s plan. The API token needs Billing: Read.',
     failed: 'Cloudflare didn’t answer whether the account has Workers Paid. Try again later.',
