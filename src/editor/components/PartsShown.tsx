@@ -244,7 +244,7 @@ export function Part({
   );
 }
 
-export function PartSub({ name, children }: { name: string; children: ReactNode }) {
+export function PartSub({ name, row, children }: { name: string; row?: boolean; children: ReactNode }) {
   const Tag = useContext(PartName) === 'h3' ? 'h4' : 'h3';
   const heading = useId();
   return (
@@ -252,7 +252,7 @@ export function PartSub({ name, children }: { name: string; children: ReactNode 
       <Tag id={heading} className="mo-typescale-label-medium mo-editor-part-sub-name">
         {name}
       </Tag>
-      {children}
+      {row ? <div className="mo-editor-parts-row">{children}</div> : children}
     </div>
   );
 }

@@ -436,7 +436,7 @@ export const parts = {
     checkboxParent: 'All cookies',
     checkboxError: 'Check the box to continue.',
     chips: 'Chips',
-    chip: "Assist (a link to something related), filter (one of a few choices, the selected one marked), input and suggestion: elevated (on an image), selected, with an icon or an image, with a button that removes it, while it is dragged, only shown, and gray when it can't be used.",
+    chip: "Assist (a link to something related), filter (one of a few choices, the selected one marked), input and suggestion: elevated, selected, with an icon or an image, with a button that removes it, while it is dragged, only shown, and gray when it can't be used.",
     chipSet: 'Chips side by side in a group: on as many lines as they need, or on one line that scrolls sideways.',
     chipSetLayouts: { wrap: 'Several lines', scroll: 'Scroll sideways' },
     chipKinds: { assist: 'Assist', filter: 'Filter', input: 'Input', suggestion: 'Suggestion' },
