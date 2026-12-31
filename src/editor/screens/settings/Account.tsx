@@ -22,7 +22,7 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
     <Screen title={user ? (user.name ?? user.login) : t.common.parts.account} back={{ href: '#', label: siteName }}>
       {user && (
         <div>
-          <AccountRow user={user} supporting={t.library.githubAccount(user.login)} />
+          <AccountRow user={user} supporting={user.login && t.library.githubAccount(user.login)} />
         </div>
       )}
       <Group title={t.library.theme} plain>
@@ -35,9 +35,11 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
       </Group>
       <LocalePicker />
       <NotificationChoices files={files} />
-      <Group>
-        <ListItem onClick={onLogout} leadingIcon="logout" headline={t.library.logOut} />
-      </Group>
+      {user?.login && (
+        <Group>
+          <ListItem onClick={onLogout} leadingIcon="logout" headline={t.library.logOut} />
+        </Group>
+      )}
     </Screen>
   );
 }

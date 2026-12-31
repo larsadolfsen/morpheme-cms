@@ -10,7 +10,7 @@ signIn: 'github',
 
 ## The auth contract
 
-People sign in to the editor and the MCP server only through the auth contract, a fixed set of operations for signing in. A proven provider, like GitHub or Google, checks who they are. Morpheme never keeps passwords.
+People sign in to the editor and the MCP server only through the auth contract, a fixed set of operations for signing in. A proven provider, like GitHub or Google, checks who they are. Morpheme never keeps passwords. On your own computer, with `morpheme dev`, nobody signs in.
 
 Morpheme defines the operations, and a sign-in app fills them in for each provider:
 

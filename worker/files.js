@@ -1,5 +1,5 @@
 import { config } from '@site/config';
-import { blobId, sortTree, TREE_MODE, treeId } from '../lib/git.mjs';
+import { blobId, FILE_MODE, sortTree, TREE_MODE, treeId } from '../lib/git.mjs';
 
 const { owner, name, branch } = config.repo;
 const KEY = `${owner}/${name}`;
@@ -8,7 +8,6 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const BATCH = 100;
 const MOST_BATCHES = 25;
-const FILE_MODE = 0o100644;
 const TREE = '... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } }';
 
 export class GitHubError extends Error {
@@ -38,12 +37,10 @@ export function filesOf(env, token, ctx) {
     });
   }
 
+  const question = (body) => ask(`${API}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+
   async function graphql(query, variables = {}) {
-    const res = await ask(`${API}/graphql`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ query, variables }),
-    });
+    const res = await question(JSON.stringify({ query, variables }));
     const body = await res.json().catch(() => ({}));
     if (!res.ok || body.errors?.length) throw new GitHubError(body.errors?.[0]?.message ?? body.message ?? '', res.status);
     return body.data;
@@ -191,50 +188,7 @@ export function filesOf(env, token, ctx) {
     return commits.map((commit) => paths.map((path) => ({ path, oid: folders.get(commit)[path] })));
   }
 
-  async function foldersAt(places) {
-    let at = places.map(({ root, path }) => ({ oid: root, rest: path ? path.split('/') : [] }));
-    for (;;) {
-      const on = at.filter((a) => a.oid && a.rest.length);
-      if (!on.length) return at.map((a) => a.oid);
-      const got = await treesOf(on.map((a) => a.oid));
-      at = at.map((a) => {
-        if (!a.oid || !a.rest.length) return a;
-        const entry = got.get(a.oid)?.find((e) => e.name === a.rest[0]);
-        return { oid: entry?.type === 'tree' ? entry.oid : null, rest: a.rest.slice(1) };
-      });
-    }
-  }
-
-  async function entriesAt(root, paths) {
-    const dirs = await foldersAt(paths.map((p) => ({ root, path: parentOf(p) })));
-    const got = await treesOf(dirs.filter(Boolean));
-    return paths.map((p, i) => (dirs[i] && got.get(dirs[i])?.find((e) => e.name === baseOf(p))) || null);
-  }
-
-  async function filesIn(root, folders, depth) {
-    const starts = await foldersAt(folders.map((path) => ({ root, path })));
-    return filesUnder(
-      starts.map((oid, i) => ({ oid, path: folders[i] })),
-      depth,
-    );
-  }
-
-  async function filesUnder(folders, depth) {
-    const lists = folders.map(() => []);
-    let level = folders.flatMap(({ oid, path }, i) => (oid ? [{ oid, path, list: lists[i] }] : []));
-    for (let d = 1; d <= depth && level.length; d++) {
-      const got = await treesOf(level.map((l) => l.oid));
-      const next = [];
-      for (const l of level)
-        for (const e of got.get(l.oid) ?? []) {
-          const path = l.path ? `${l.path}/${e.name}` : e.name;
-          if (e.type === 'tree') next.push({ oid: e.oid, path, list: l.list });
-          else if (e.type === 'blob') l.list.push({ path, oid: e.oid, binary: e.binary === true });
-        }
-      level = next;
-    }
-    return lists;
-  }
+  const { foldersAt, entriesAt, filesIn, filesUnder } = walkTrees(treesOf);
 
   async function wholeText(oid) {
     if (!read.has(oid)) {
@@ -412,6 +366,7 @@ export function filesOf(env, token, ctx) {
       limit = { requests, error };
     },
     ask,
+    question,
     graphql,
     head,
     rootOf,
@@ -427,6 +382,59 @@ export function filesOf(env, token, ctx) {
     save,
     finish,
   };
+}
+
+/**
+ * What is where in Git's trees, given the entries of each tree by its id.
+ * @param {(oids: string[]) => Promise<Map<string, { name: string, oid: string, type: string, binary?: boolean }[] | null>>} treesOf
+ */
+export function walkTrees(treesOf) {
+  async function foldersAt(places) {
+    let at = places.map(({ root, path }) => ({ oid: root, rest: path ? path.split('/') : [] }));
+    for (;;) {
+      const on = at.filter((a) => a.oid && a.rest.length);
+      if (!on.length) return at.map((a) => a.oid);
+      const got = await treesOf(on.map((a) => a.oid));
+      at = at.map((a) => {
+        if (!a.oid || !a.rest.length) return a;
+        const entry = got.get(a.oid)?.find((e) => e.name === a.rest[0]);
+        return { oid: entry?.type === 'tree' ? entry.oid : null, rest: a.rest.slice(1) };
+      });
+    }
+  }
+
+  async function entriesAt(root, paths) {
+    const dirs = await foldersAt(paths.map((p) => ({ root, path: parentOf(p) })));
+    const got = await treesOf(dirs.filter(Boolean));
+    return paths.map((p, i) => (dirs[i] && got.get(dirs[i])?.find((e) => e.name === baseOf(p))) || null);
+  }
+
+  async function filesIn(root, folders, depth) {
+    const starts = await foldersAt(folders.map((path) => ({ root, path })));
+    return filesUnder(
+      starts.map((oid, i) => ({ oid, path: folders[i] })),
+      depth,
+    );
+  }
+
+  async function filesUnder(folders, depth) {
+    const lists = folders.map(() => []);
+    let level = folders.flatMap(({ oid, path }, i) => (oid ? [{ oid, path, list: lists[i] }] : []));
+    for (let d = 1; d <= depth && level.length; d++) {
+      const got = await treesOf(level.map((l) => l.oid));
+      const next = [];
+      for (const l of level)
+        for (const e of got.get(l.oid) ?? []) {
+          const path = l.path ? `${l.path}/${e.name}` : e.name;
+          if (e.type === 'tree') next.push({ oid: e.oid, path, list: l.list });
+          else if (e.type === 'blob') l.list.push({ path, oid: e.oid, binary: e.binary === true });
+        }
+      level = next;
+    }
+    return lists;
+  }
+
+  return { foldersAt, entriesAt, filesIn, filesUnder };
 }
 
 function textOf(bytes) {
