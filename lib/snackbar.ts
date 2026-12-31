@@ -1,4 +1,4 @@
-import { announce } from './announce';
+import { announce, openModals } from './announce';
 
 export type SnackbarMessage = {
   text: string;
@@ -14,7 +14,19 @@ let stack: HTMLDivElement | undefined;
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const working = (text: string) => text.endsWith('…');
 
-export function snackbar(next: SnackbarMessage | null) {
+const hasAction = (next: SnackbarMessage | null) => !!next?.element?.querySelector('.mo-snackbar__action, .mo-snackbar__link');
+
+function whenModalsClose(run: () => void) {
+  const watch = new MutationObserver(() => {
+    if (openModals().length) return;
+    watch.disconnect();
+    run();
+  });
+  watch.observe(document.body, { subtree: true, childList: true, attributeFilter: ['open'] });
+}
+
+export function snackbar(next: SnackbarMessage | null): void {
+  if (hasAction(next) && openModals().length) return whenModalsClose(() => snackbar(next));
   stack ??= Object.assign(document.createElement('div'), { className: 'mo-snackbar__stack' });
   stack.popover = 'manual';
   if (!stack.isConnected) document.body.append(stack);

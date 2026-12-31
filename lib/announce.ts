@@ -42,7 +42,7 @@ function giveModal(dialog: Element) {
   dialog.append(pair.host);
 }
 
-function openModals(): Element[] {
+export function openModals(): Element[] {
   return typeof document.querySelectorAll === 'function' ? [...document.querySelectorAll('dialog[open]')].filter(isModal) : [];
 }
 

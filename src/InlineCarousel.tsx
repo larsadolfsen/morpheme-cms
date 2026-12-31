@@ -107,9 +107,11 @@ export default function InlineCarousel({
   onPick,
 }: InlineViewProps) {
   const [menu, setMenu] = useState<{ card: number; row: number; at: HTMLElement } | null>(null);
+  const latest = useRef(items);
+  latest.current = items;
   const change = (card: number, row: number, patch: ButtonPatch) =>
     onChange({
-      items: items.map((r, j) =>
+      items: latest.current.map((r, j) =>
         j === card ? { ...r, buttons: ((r.buttons ?? []) as Button[]).map((x, m) => (m === row ? { ...x, ...patch } : x)) } : r,
       ),
       active: card,
@@ -434,6 +436,7 @@ export default function InlineCarousel({
           }}
           onPick={onPick}
           onIcon={() => pickIcon(menu.card, menu.row)}
+          onRow={onRow}
           onClose={() => setMenu(null)}
         />
       )}

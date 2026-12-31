@@ -502,6 +502,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
         problems.push(`${label}: the menu does not show that the button leads to a page`);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
+      await checkCopyText(page, label, openMenu, menu);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
       await page.locator('.mo-editor-inline-list-row [data-field="label"]').first().click();
@@ -709,6 +710,11 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       .catch(() => problems.push(`${label}: Enter on the options of a Text card button opens no menu`));
     await noCardSheet('the button menu');
     await page.keyboard.press('Escape');
+    const openMenu = async () => {
+      await row.locator('.mo-editor-inline-card-button [aria-label="Button options"]').first().click();
+      await menu.locator('[role^=menuitem]').first().waitFor({ timeout: 4000 });
+    };
+    await checkCopyText(page, label, openMenu, menu);
     await page
       .locator('dialog[open] button[aria-label="Close"]')
       .click({ timeout: 1000 })
@@ -1224,6 +1230,31 @@ async function checkExpandSelect(width, height) {
   for (const found of await edges()) problems.push(`${label} (selected): ${found}`);
   await page.screenshot({ path: join(shots, `expand-select-${width}.png`) });
   await page.close();
+}
+
+async function checkCopyText(page, label, openMenu, menu) {
+  const copy = menu.locator('[role^=menuitem]', { hasText: /^Copy a text$/ });
+  const field = page.getByRole('textbox', { name: 'Text to copy' });
+  const close = async () => {
+    await page.keyboard.press('Escape');
+    await field.waitFor({ state: 'hidden', timeout: 4000 }).catch(() => {});
+  };
+  try {
+    await openMenu();
+    await copy.click({ timeout: 4000 });
+    await field.fill('WINTER', { timeout: 4000 });
+    await field.pressSequentially('10');
+    await close();
+    await openMenu();
+    if ((await copy.getAttribute('aria-checked')) !== 'true')
+      problems.push(`${label}: the menu does not show that the button copies a text`);
+    await copy.click();
+    const kept = await field.inputValue({ timeout: 4000 });
+    if (kept !== 'WINTER10') problems.push(`${label}: the button copies "${kept}", not the typed WINTER10`);
+    await close();
+  } catch (e) {
+    problems.push(`${label}: a button cannot be set to copy a text: ${e.message.split('\n')[0]}`);
+  }
 }
 
 export function register(unit) {

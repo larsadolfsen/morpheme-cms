@@ -8,6 +8,7 @@ export default function Buttons({ buttons, className }: { buttons: ButtonView[];
         <Button
           key={i}
           href={b.href}
+          copyText={b.copyText}
           kind={b.kind}
           icon={b.icon !== 'arrow_forward' ? b.icon : undefined}
           trailingIcon={b.icon === 'arrow_forward' ? 'arrow_forward' : undefined}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { t } from './i18n';
 import { Icon } from './icon';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
@@ -10,11 +10,13 @@ import { buttonGroupClass } from '@theme/ui/ButtonGroup';
 import { buttonsOf } from './standard/buttons/view';
 import type { Button } from './buttons';
 
-export default function InlineButtons({ items, data, active, focus, onChange, onIcon, onPick }: InlineViewProps) {
+export default function InlineButtons({ items, data, active, focus, onChange, onIcon, onRow, onPick }: InlineViewProps) {
   const own = items as Button[];
   const [menu, setMenu] = useState<{ row: number; at: HTMLElement } | null>(null);
+  const latest = useRef(items);
+  latest.current = items;
   const change = (row: number, patch: ButtonPatch) =>
-    onChange({ items: items.map((r, j) => (j === row ? { ...r, ...patch } : r)), active: row, focus: null });
+    onChange({ items: latest.current.map((r, j) => (j === row ? { ...r, ...patch } : r)), active: row, focus: null });
   const shared = own.length === 0 ? buttonsOf(undefined, data) : [];
   return (
     <>
@@ -91,6 +93,7 @@ export default function InlineButtons({ items, data, active, focus, onChange, on
           onRemove={() => onChange({ items: items.filter((_, j) => j !== menu.row), active: Math.max(0, menu.row - 1), focus: null })}
           onPick={onPick}
           onIcon={() => onIcon(menu.row)}
+          onRow={onRow}
           onClose={() => setMenu(null)}
         />
       )}

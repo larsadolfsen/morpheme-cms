@@ -1,5 +1,5 @@
 import { buttonClass } from '@theme/ui/Button';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Icon, materialIcon } from './icon';
 import { t } from './i18n';
 import { SiteButton, SiteCard } from './themeUi';
@@ -84,9 +84,11 @@ function InlineCardItems({
   onMediaKind: (item: number, kind: string) => void;
 }) {
   const [menu, setMenu] = useState<{ card: number; row: number; at: HTMLElement } | null>(null);
+  const latest = useRef(items);
+  latest.current = items;
   const change = (card: number, row: number, patch: ButtonPatch) =>
     onChange({
-      items: items.map((r, j) =>
+      items: latest.current.map((r, j) =>
         j === card ? { ...r, buttons: ((r.buttons ?? []) as Button[]).map((x, m) => (m === row ? { ...x, ...patch } : x)) } : r,
       ),
       active: card,
@@ -316,6 +318,7 @@ function InlineCardItems({
           }}
           onPick={onPick}
           onIcon={() => pickIcon(menu.card, menu.row)}
+          onRow={onRow}
           onClose={() => setMenu(null)}
         />
       )}

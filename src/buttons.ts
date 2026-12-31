@@ -6,9 +6,25 @@ import type { BlockData } from './blocks';
 import type { ButtonTargetName } from './standard/site';
 import { blockButtonKinds, type BlockButtonKind, type ButtonKind } from './standard/view';
 
-export type Button = { label?: string; to?: string; href?: string; open?: string; kind?: string; icon?: string };
+export type Button = {
+  label?: string;
+  to?: string;
+  href?: string;
+  open?: string;
+  copyText?: string;
+  kind?: string;
+  icon?: string;
+};
 
-export type ButtonView = { href: string; text: string; label?: string; open?: string; kind: ButtonKind; icon?: string };
+export type ButtonView = {
+  href?: string;
+  copyText?: string;
+  text: string;
+  label?: string;
+  open?: string;
+  kind: ButtonKind;
+  icon?: string;
+};
 
 export const targets: ButtonTargetName[] = config.buttonTargets ?? [];
 
@@ -38,6 +54,7 @@ export const buttonList: Field = {
       options: [
         ...targets.map((o) => ({ label: siteText(o.label), value: o.value, onPage: o.pick })),
         { label: t.blocks.buttons.page, value: 'page' },
+        { label: t.blocks.buttons.copy, value: 'copy' },
       ],
     },
     ...targets.flatMap((o): Field[] =>
@@ -55,7 +72,23 @@ export const buttonList: Field = {
           ]
         : [],
     ),
-    { name: 'href', label: t.blocks.buttons.href, type: 'relation', to: 'pages', fixed: true, hint: t.blocks.buttons.hrefHint },
+    {
+      name: 'copyText',
+      label: t.blocks.buttons.copyText,
+      type: 'string',
+      required: true,
+      hint: t.blocks.buttons.copyTextHint,
+      only: { field: 'to', is: ['copy'] },
+    },
+    {
+      name: 'href',
+      label: t.blocks.buttons.href,
+      type: 'relation',
+      to: 'pages',
+      fixed: true,
+      hint: t.blocks.buttons.hrefHint,
+      only: { field: 'to', is: ['copy'], not: true },
+    },
     {
       name: 'kind',
       label: t.blocks.buttons.kind,
@@ -83,6 +116,7 @@ export const buttonList: Field = {
 
 export const textOf = (b: Button, data: BlockData) => {
   const own = b.label?.trim();
+  if (b.to === 'copy') return own || b.copyText || '';
   if (b.to === 'page') return own || data.site.pages.find((p) => p.path === b.href)?.title || b.href || '';
   const pick = targets.find((o) => o.value === b.to)?.pick;
   if (pick) {
@@ -97,7 +131,7 @@ export const kindOf = (b: Button): BlockButtonKind =>
   b.kind === 'elevated' ? 'tonal' : (blockButtonKinds.find((k) => k === b.kind) ?? 'filled');
 
 export const buttonViewOf = (b: Button, data: BlockData): ButtonView => ({
-  href: b.href ?? '',
+  ...(b.to === 'copy' ? { copyText: b.copyText ?? '' } : { href: b.href ?? '' }),
   text: textOf(b, data),
   kind: kindOf(b),
   icon: b.icon,

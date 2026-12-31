@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Glyph, Svg, drawsFilled, type IconRef } from '@morphemecms/cms/src/icon';
+import { siteT } from '@morphemecms/cms/src/i18n';
 import { Link, type ButtonKind } from '@morphemecms/cms/src/standard/view';
 import BusyContent from './BusyContent';
 
@@ -39,6 +40,7 @@ export default function Button({
   icon,
   trailingIcon,
   href,
+  copyText,
   type = 'button',
   className,
   children,
@@ -53,6 +55,7 @@ export default function Button({
   icon?: IconRef;
   trailingIcon?: IconRef;
   href?: string;
+  copyText?: string;
   type?: 'button' | 'submit';
   className?: string;
   children: ReactNode;
@@ -77,6 +80,9 @@ export default function Button({
       type={type}
       className={classes}
       aria-pressed={toggle ? selected : undefined}
+      {...(copyText === undefined
+        ? {}
+        : { 'data-copy-text': copyText, 'data-copied': siteT.theme.copied, 'data-not-copied': siteT.theme.notCopied })}
       {...rest}
       {...(isBusy ? { disabled: true, 'aria-busy': true } : {})}
     >
