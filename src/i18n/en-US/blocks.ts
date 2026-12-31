@@ -4,6 +4,11 @@ export const blocks = {
   noneHere: 'There are no blocks to insert here',
   noneNamed: (query: string) => `No results for "${query}"`,
   gone: (type: string) => `The block "${type}" no longer exists. Remove it from the text.`,
+  unknown: {
+    label: 'Unknown block',
+    app: (id: string) => `This block needs the app “${id}”. The page keeps it, but doesn’t show it to visitors.`,
+    kind: 'The editor doesn’t know this block. The page keeps it, but doesn’t show it to visitors.',
+  },
   notSaved: (why: string) => `The block can't be saved yet. ${why}`,
   restoreTitle: 'Restore your unsaved changes?',
   restoreText: (block: string) => `Your changes to ${block} weren’t saved.`,

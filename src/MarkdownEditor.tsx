@@ -65,7 +65,7 @@ import { editsInPanel, liveSheet } from './editor/shell/sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
 import { cropStyle, joinPicture, splitPicture } from '../lib/crop.mjs';
-import { describe, htmlBlock, type BlockProps } from './blocks';
+import { describe, htmlBlock, type BlockData, type BlockProps } from './blocks';
 import { FromLine, RowsFromList } from './InlineList';
 import { columnSpanOf } from './standard/columnSpan';
 import { typedInPlace } from './typedInPlace.mjs';
@@ -82,7 +82,7 @@ import { rowParts } from './standard/rows/view';
 import { barIcons, type BarAction } from './contextualMenu';
 import { blockBar, blockToolIds, splitRow, type BlockBarState, type CardRow } from './blockBar';
 import './blockRow';
-import { preview } from './editor/data/blocks/registry';
+import { aboutUnknown, preview } from './editor/data/blocks/registry';
 import { leaveTo } from './editor/shell/FormFrame';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
@@ -637,7 +637,7 @@ function selectionBar(view: EditorView, sheet: BlockAsk | undefined, places: num
         stays: locked || last,
         noHide: !!block?.shown,
         more: max === undefined || all.filter((b) => b.type === type).length < max,
-        name: String(block?.nameOf?.(node.attrs.props) ?? block?.label ?? type),
+        name: String(block?.nameOf?.(node.attrs.props) ?? block?.label ?? t.blocks.unknown.label),
       },
     ];
   });
@@ -1631,7 +1631,7 @@ function blockCard(
     card.type = 'button';
     card.className = 'mo-site-block-card-button';
   } else card.setAttribute('role', 'group');
-  const name = block?.nameOf?.(node.attrs.props) ?? block?.label ?? node.attrs.type;
+  const name = block?.nameOf?.(node.attrs.props) ?? block?.label ?? t.blocks.unknown.label;
   card.setAttribute('aria-label', name);
   const paintHidden = () => {
     dom.classList.toggle('mo-site-block-hidden', hidden || over);
@@ -1717,6 +1717,7 @@ function blockCard(
     if (c.items || c.props) setItems(c.items ?? rows(), c.props, c.step);
     else draw();
   };
+  const linesOf = (data: BlockData) => (block ? describe(block, node.attrs.props, data) : [name, aboutUnknown(node.attrs.type)]);
   const draw = () => {
     const ask = asker();
     if (!ask) return;
@@ -1822,7 +1823,7 @@ function blockCard(
       bar?.refresh(active !== null || dynSelected);
       return;
     }
-    const lines = block ? describe(block, node.attrs.props, ask.data) : [];
+    const lines = linesOf(ask.data);
     card.setAttribute('aria-description', [hidden ? t.text.hiddenOnPage : '', ...lines].filter(Boolean).join('. '));
     const image = preview(node.attrs.type, node.attrs.props, ask.data) ?? (
       <div className="mo-site-block-lines">
@@ -2494,12 +2495,7 @@ function blockCard(
         node = next;
         hidden = now === true;
         paintHidden();
-        card.setAttribute(
-          'aria-description',
-          [hidden ? t.text.hiddenOnPage : '', ...(block ? describe(block, node.attrs.props, asker()!.data) : [])]
-            .filter(Boolean)
-            .join('. '),
-        );
+        card.setAttribute('aria-description', [hidden ? t.text.hiddenOnPage : '', ...linesOf(asker()!.data)].filter(Boolean).join('. '));
         (dom as CardHost).refresh?.();
         return true;
       }

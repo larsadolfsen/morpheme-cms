@@ -1,0 +1,6 @@
+{
+  "id": "unknown-blocks",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A page keeps a block that the editor doesn’t know, such as one from an app that isn’t installed, and the editor shows a placeholder for it"
+}
