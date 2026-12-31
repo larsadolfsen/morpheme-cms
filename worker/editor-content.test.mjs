@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import sharp from 'sharp';
 import { workerModules } from '../scripts/worker-modules.mjs';
-import { blockHtml } from '../lib/blocks.mjs';
+import { blockHtml, blockIdsOf } from '../lib/blocks.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
@@ -17,7 +17,7 @@ import { headerRows } from '../lib/storage/pageBody.mjs';
 import { mainMenuId } from '../site/header.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
-import { blockIdsOf, openStorage } from '../lib/storage/storage.mjs';
+import { openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
 
