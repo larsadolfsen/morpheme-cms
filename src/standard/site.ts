@@ -3,7 +3,7 @@ import type { NavItem } from '../../site/header.mjs';
 
 export type ButtonTargetName = { value: string; label: string; note?: string };
 
-export type ButtonText = { text: string; after?: string; open?: string };
+export type ButtonText = { text: string; after?: string };
 
 export type PostChoice = {
   show?: string;

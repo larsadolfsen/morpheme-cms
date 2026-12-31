@@ -206,7 +206,6 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/site/content`
 - `@morphemecms/cms/site/images.mjs`
 - `@morphemecms/cms/site/standardPages`
-- `@morphemecms/cms/site/popups`
 - `@morphemecms/cms/site/noindex.mjs`
 - `@morphemecms/cms/site/social.mjs`
 - `@morphemecms/cms/site/sections`
@@ -360,7 +359,7 @@ An `app.json` with `"reads": ["cookies"]` is refused. The app's server code read
 
 ## Contract 8: scoped CSS
 
-**The raise.** `THEME_API` and `APP_API` are 8 and `APP_APIS` in `lib/contracts.mjs` is `[8]`, replacing 7. The editor reads contract 8 only, the store offers a CMS at 8 only apps and themes written to 8, and an installed app or theme written to 7 is refused with `The key "api" must be 8.` until its author publishes a new version; a published version is not rewritten. Contract 8 has contract 5's keys. What it adds is in this section and below: scoped CSS (an app's own classes are plain names, `check:app-classes`), a promotion kind in the app's scope that opens as a dialog or a bottom sheet, Material 3's names with no alias (`check:m3-names`), and the public imports (`check:imports`).
+**The raise.** `THEME_API` and `APP_API` are 8 and `APP_APIS` in `lib/contracts.mjs` is `[8]`, replacing 7. The editor reads contract 8 only, the store offers a CMS at 8 only apps and themes written to 8, and an installed app or theme written to 7 is refused with `The key "api" must be 8.` until its author publishes a new version; a published version is not rewritten. Contract 8 has contract 5's keys. What it adds is in this section and below: scoped CSS (an app's own classes are plain names, `check:app-classes`), Material 3's names with no alias (`check:m3-names`), and the public imports (`check:imports`).
 
 Spec: `docs/superpowers/specs/2026-11-20-scoped-app-css-design.md`. The outer element of every app block carries `data-mo-app="<id>"` (the CMS puts it on the element
 the view returns, so no element is added to the page's flow; a view that returns a fragment or nothing of its own gets one that takes no space, `display: contents`; the app does not write it and cannot remove it). From the contract that raises `SCOPED_CSS_FROM_API` (8, `lib/appCss.mjs`), the build
@@ -383,16 +382,6 @@ An app written to an older contract keeps its global CSS. `npm run check:app-css
 - a block (`blocks/<type>/`) with a script or a listener for a click or key, a button, field, form or dialog of its own, an import of another block, also one of the CMS's, or an SVG in its code or folder (it names its icon, and the icon component draws it); and a rule in the app's CSS on the inside of a component (`scripts/check-blocks.mjs`; `docs/develop/blocks.md`, "Build from components"). Placing a component, its size and position, and setting its tokens stay allowed. This rule holds for every app, also one written to an older contract
 
 **What the developer sees.** The source keeps the plain names; the browser's tools show the renamed ones (`--mo-app-shop-gap`, `mo-app-shop-fade`) and the selectors with `:where([data-mo-app="shop"])` before them. Two apps may use the same class, custom property and keyframes names without touching each other. A `@import` in an app's CSS is not scoped: put the rules in the app's own files. A `<style>` or `<style is:global>` block in an app's `.astro` file is not scoped either (the build rewrites `.css` files only); `check:content` still refuses a rule on `:root`, `html` or `body` in it, and the report lists the block. The developer guide (0.22.1) takes this section over.
-
-### Contract 8: an app's promotion kind
-
-An app adds a kind of promotion (`kinds.popups` in its `index.ts` or `editor.ts`; its part is `src/apps/<app>/popups/View.tsx`, taken on the site by `theme/components/Popup.astro` and drawn in the editor by the app's `part` or `draw`). The kind is a promotion block like the others, drawn with the CMS's own classes.
-
-- **In the app's scope.** The CMS draws the part inside `data-mo-app="<id>"` on its outer element, on the site (`PopupView.tsx`, `PopupSheet.tsx`) and in the editor (`scopedKinds` in `src/apps.ts`: the part's `View` and the kind's `draw`), so the build's scoped CSS applies to it, as it does to an app's blocks, and reaches nothing else.
-- **The surface.** A kind opens as the pop-up's dialog (the default) or as the theme's modal bottom sheet (Material 3, `theme/ui/BottomSheet.tsx`). The part says which: `export const surface = 'bottom-sheet'` in `popups/View.tsx` (`'dialog'` is the default); the app passes the same in `part: { View, viewOf, surface }` for the editor's drawing. No key or file of `app.json` changes. The CMS draws the sheet, its handle, its close button and its closing (`bottomSheet()` in `theme/ui/bottomSheetControl.ts`: the scrim, Escape and the drag close it); the app gives only what is inside. A sheet opens only when a button opens it: a button that books (`data-open="booking"`), which opens the first sheet of the page; never by itself, so it has no trigger.
-- **What stays.** `data-popup-off` (an element in the part: the kind cannot be shown without its settings) and the event `popup:done` (the visitor is done: not shown again) work on both surfaces.
-- **What goes.** A kind without a part no longer shows itself through `slots/` (Calendly's booking sheet in `slots/body-end.astro`): from contract 8 a kind has a part, and an app written to 7 is not loaded.
-- **Scripts.** A part that needs a script (Calendly's widget loader) listens for the event `popup:open`, which the CMS sends to the part's `<dialog>` each time it opens, on both surfaces (`part.closest('dialog')`), and sends `popup:done` to it when the visitor is done.
 
 **A theme's private custom property** is `--mo-theme-*` (`docs/css-tokens.md`); it is not renamed, and only files in the theme's own folder declare or read one (`check:content`, so `check:themes`).
 

@@ -296,12 +296,12 @@ export function Editor() {
     );
   }, [user?.login, onGlobals]);
 
-  const [promotions, setPromotions] = useState<Option[]>([]);
+  const [promotions, setPromotions] = useState<Record<string, any>[]>([]);
   const onPromotions = route.startsWith('promotions');
   useEffect(() => {
     if (!user) return;
     promotionLinks().then(
-      (list) => setPromotions(openedOptions(list.promotions)),
+      (list) => setPromotions(list.promotions ?? []),
       (e) => notify({ text: (e as Error).message, error: true }),
     );
   }, [user?.login, onPromotions]);
@@ -315,7 +315,10 @@ export function Editor() {
       menus: Object.entries(menus.menus).map(([value, { name }]) => ({ value, label: name ?? value })),
     };
   }, [files, menus]);
-  const relations = useMemo<Record<Relation, Option[]>>(() => ({ ...siteRelations, promotions }), [siteRelations, promotions]);
+  const relations = useMemo<Record<Relation, Option[]>>(
+    () => ({ ...siteRelations, promotions: openedOptions(promotions) }),
+    [siteRelations, promotions],
+  );
   const linkGroups = useMemo(() => {
     const fixed = relations.fixed.filter((f) => !relations.pages.some((o) => o.value === f.value));
     return [
@@ -436,7 +439,7 @@ export function Editor() {
       }
     },
     async remove(collection, file, deleting) {
-      const reason = usedBy(collection, file, files ?? []);
+      const reason = usedBy(collection, file, files ?? [], promotions);
       if (reason) return notify(reason);
       if (!(await ask(t.app.deleteEntry(collection.singular), t.common.delete, true))) return;
       deleting(true);
@@ -458,7 +461,7 @@ export function Editor() {
       }
     },
     async removeMany(collection, picked) {
-      const { changes, kept } = bulkDeletion(picked, (f: RepoFile) => usedBy(collection, f, files ?? [])?.text);
+      const { changes, kept } = bulkDeletion(picked, (f: RepoFile) => usedBy(collection, f, files ?? [], promotions)?.text);
       const what = lower(collection.label);
       if (kept.length) notify({ text: t.app.notDeletedSome(kept.length, what, kept[0].reason), error: true, kind: 'failed' });
       if (!changes.length) return false;

@@ -241,11 +241,6 @@
   .mo-text-whole {
     max-inline-size: none;
   }
-  /* The pop-up as the editor's preview draws it: a phone's width, centred. */
-  .mo-popup-preview {
-    margin-inline: auto;
-    max-inline-size: 28rem;
-  }
   /* The space between the page's header and its text, and above a page's first section when its heading is on a colour. */
   .mo-page__body {
     margin-block-start: 2rem;

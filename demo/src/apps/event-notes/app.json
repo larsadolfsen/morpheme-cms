@@ -23,13 +23,5 @@
       { "name": "showDates", "label": "Show dates", "type": "boolean" }
     ],
     "values": { "heading": "Upcoming events", "layout": "list", "showDates": true }
-  },
-  "kinds": {
-    "popups": {
-      "label": "Event note",
-      "icon": "event",
-      "hint": "A promotion that shows its heading as an event note.",
-      "fields": []
-    }
   }
 }

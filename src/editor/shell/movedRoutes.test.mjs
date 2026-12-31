@@ -105,7 +105,6 @@ test('every old route prefix opens the screen where it is now', () => {
     'liste/priser/cookiescanner': 'list/priser/cookiescanner',
     'liste/kategorier': 'list/tags',
     ny: 'new',
-    'ny/popups/mailchimp': 'new/popups/mailchimp',
     'ny/kategorier': 'new/tags',
     'ny/udtalelser': 'new/testimonials',
     slettet: 'deleted',

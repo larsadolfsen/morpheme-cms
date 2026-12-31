@@ -4,7 +4,7 @@ import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
 
 /**
  * @typedef {{ path: string; text: string }} TagFile
- * @typedef {{ blog: string; pages: string; testimonials: string; popups: string; fileRecords?: string }} TagFolders
+ * @typedef {{ blog: string; pages: string; testimonials: string; fileRecords?: string }} TagFolders
  */
 
 /** The front matter fields of a file; a broken one gives no fields (never throws). @param {TagFile} f */
@@ -33,12 +33,11 @@ const inFolder = (path, folder, ext) => path.startsWith(`${folder}/`) && path.en
 const recordOf = (f, folders) =>
   folders.fileRecords !== undefined && isRecordPath(f.path, folders.fileRecords) ? parseRecord(f.text) : null;
 
-/** The tags a promotion is shown on the posts of (Promotion, "Shown on": "Blog posts with tags").
- * @param {Record<string, unknown>} d
- * @returns {string[]} */
-export function promotionTags(d) {
-  return d.where === 'tags' && Array.isArray(d.tags) ? d.tags.map(String) : [];
-}
+/** The tags of the pages a promotion is shown on. @param {Record<string, any>} promotion @returns {string[]} */
+export const promotionTags = ({ filter }) =>
+  (filter?.rules ?? [])
+    .filter((/** @type {{ field: string }} */ { field }) => field === 'keywords')
+    .map((/** @type {{ value: string }} */ { value }) => value);
 
 /** The tags a block picks: a "Blog posts" or "Testimonials" block's categories, and its link.
  * @param {string} type
@@ -73,8 +72,6 @@ export function tagUses(files, folders) {
       for (const b of blocksIn(f.text)) add(f, blockTags(b.type, b.props));
     } else if (inFolder(f.path, folders.testimonials, '.json')) {
       add(f, jsonOf(f).categories);
-    } else if (inFolder(f.path, folders.popups, '.json')) {
-      add(f, promotionTags(jsonOf(f)));
     } else {
       const record = recordOf(f, folders);
       if (record) add(f, record.categories);

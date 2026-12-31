@@ -22,8 +22,6 @@ export type ButtonView = {
   copyText?: string;
   opens?: string;
   text: string;
-  label?: string;
-  open?: string;
   kind: ButtonKind;
   icon?: string;
 };

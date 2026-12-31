@@ -8,10 +8,15 @@ export const CORE_PAGE_FILE = `src/content/pages/${CORE_PAGE_ID}.md`;
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
-/** The types of the core blocks: the folders in src/standard/ with an index.tsx (the registry collects them the same way). @returns {string[]} */
+const isPageBlock = (type) => {
+  const definition = here(`../src/standard/${type}/index.tsx`);
+  return existsSync(definition) && !/^\s*promotion: true,$/m.test(readFileSync(definition, 'utf8'));
+};
+
+/** The types of the core blocks a page can have: the folders in src/standard/ with an index.tsx, but not the promotion blocks. @returns {string[]} */
 export const coreBlockTypes = () =>
   readdirSync(here('../src/standard'), { withFileTypes: true })
-    .filter((d) => d.isDirectory() && existsSync(here(`../src/standard/${d.name}/index.tsx`)))
+    .filter((d) => d.isDirectory() && isPageBlock(d.name))
     .map((d) => d.name)
     .sort();
 

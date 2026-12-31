@@ -6,14 +6,8 @@ import { internalLinks } from '@site/internalLinks';
 import { config } from '@site/config';
 export { config };
 import { collections, standardPageFieldsOf } from '@site/collections';
-import { drawActionBar, drawPopup } from '@site/popup';
 import { materialIcon, type IconComponent as Icon } from '../src/icon';
 
-const promotions = collections.find((c) => c.id === 'popups');
-if (promotions?.kind === 'folder') {
-  promotions.draws = { standard: (values, data) => drawPopup(values, data), bookingbar: drawActionBar };
-  promotions.drawPart = drawPopup;
-}
 export { collections };
 export { companyParts } from '@site/company';
 export { blockParts } from '@site/blockTexts';
@@ -39,7 +33,6 @@ export const icons: Record<string, Icon> = {
   header: materialIcon('web'),
   menu: materialIcon('list'),
   tags: materialIcon('sell'),
-  popups: materialIcon('campaign'),
   promotions: materialIcon('campaign'),
   company: materialIcon('apartment'),
   content: materialIcon('article'),

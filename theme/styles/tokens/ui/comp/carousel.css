@@ -5,7 +5,7 @@
   Dialogs (Dialog.tsx, dialogClass, dialogClassOf, dialogModalClass, and dialog() in
   dialogControl.ts for what a modal one does in a browser; m3.material.io/components/dialogs): .mo-dialog is the container (a
   pop-up's box, the cookie question), and .mo-dialog.mo-is-modal the <dialog> it is shown in over the page, in the middle with
-  the scrim behind it (a pop-up, Popup.astro). With its parts it is Material's basic dialog, .mo-dialog.mo-is-basic: optionally its
+  the scrim behind it (a pop-up, Promotion.astro). With its parts it is Material's basic dialog, .mo-dialog.mo-is-basic: optionally its
   icon (.mo-dialog__icon, centred over the headline with .mo-has-icon), .mo-dialog__headline, .mo-dialog__supporting-text,
   .mo-dialog__content (what else it shows, scrolling), optionally .mo-dialog__divider and .mo-dialog__actions at its end. There is no
   full-screen dialog: a full screen is a page with a back arrow.

@@ -1,0 +1,6 @@
+p {
+  font-weight: var(--mo-sys-typescale-emphasized-body-large-weight);
+}
+.event-note {
+  color: var(--mo-sys-color-primary);
+}
