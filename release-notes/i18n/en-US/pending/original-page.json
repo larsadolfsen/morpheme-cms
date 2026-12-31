@@ -1,0 +1,6 @@
+{
+  "id": "original-page",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "When Morpheme can't see which of two copied pages is the original, the editor asks you, and so does `morpheme import`"
+}

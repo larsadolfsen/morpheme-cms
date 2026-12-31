@@ -1019,6 +1019,15 @@ try {
     await b.commit('Edit the original', [{ ...mine, content: mine.text.replace('Text', 'Our text') }]);
     expect(now('our-plans') === plans.replace('Text', 'Our text'), 'a save of the original with a new copy lost its IDs');
     expect(!writtenIds(now('b')).includes('cppge'), 'a save did not give a new copy IDs of its own first');
+    const team = plans.replace('cppge', 'tmpge').replace('cpblk', 'tmblk');
+    await put('Add two pages', { team, 'team-old': team });
+    const { unclear } = await b.repairCopies();
+    expect(same(unclear, [[at('team-old'), at('team')]]), `two pages from one commit gave ${JSON.stringify(unclear)} to choose between`);
+    expect(now('team') === team && now('team-old') === team, 'pages the commits can’t tell apart were changed before anyone was asked');
+    await b.repairCopies({ original: at('team-old'), choices: unclear[0] });
+    expect(now('team-old') === team, 'the page a person named as the original lost its IDs');
+    expect(!writtenIds(now('team')).some((id) => ['tmpge', 'tmblk'].includes(id)), 'the other page did not get IDs of its own');
+    expect(!(await b.repairCopies()).unclear.length, 'a question is asked again after it was answered');
     await put('Copy plans to a folder', { '2024/05/plans': plans });
     const text = now('our-plans').replace('Our text', 'Draft text');
     const flushing = requests.length;
