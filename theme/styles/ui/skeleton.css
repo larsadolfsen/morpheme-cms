@@ -8,6 +8,8 @@
   so every placeholder lights up where the band passes, from the top left to the bottom right (mirrored in right-to-left text). One sweep, always the
   same way, on the slow effects spring, repeated while loading: it starts and ends off the page. Only with `prefers-reduced-motion: no-preference`; without it the placeholders stand still.
   The content fades in on the fast effects spring on top of the skeleton, which fades out.
+  .mo-skeleton-region--delayed shows only after --mo-comp-skeleton-delay. When the page takes it away, a copy (.mo-skeleton-region--leaving) fades out
+  over the page's new content, which fades in.
 */
 @layer components {
   .mo-skeleton {
@@ -59,6 +61,21 @@
     }
   }
 
+  .mo-skeleton-region--delayed > .mo-skeleton-region__skeleton {
+    animation: mo-skeleton-show 0s linear var(--mo-comp-skeleton-delay) backwards;
+  }
+  .mo-skeleton-region.mo-skeleton-region--leaving {
+    position: fixed;
+    z-index: 1;
+    pointer-events: none;
+    & > .mo-skeleton-region__skeleton {
+      animation: mo-skeleton-leave var(--mo-sys-motion-spring-fast-effects) forwards;
+    }
+  }
+  :root[data-skeleton-leaving] main {
+    animation: mo-skeleton-arrive var(--mo-sys-motion-spring-fast-effects) backwards;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .mo-skeleton-region.mo-is-loading .mo-skeleton,
     .mo-image-frame.mo-is-loading::before {
@@ -76,6 +93,21 @@
     .mo-image-frame.mo-is-loading {
       animation: mo-skeleton-pulse var(--mo-sys-motion-spring-slow-effects) infinite;
     }
+  }
+}
+@keyframes mo-skeleton-show {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes mo-skeleton-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mo-skeleton-arrive {
+  from {
+    opacity: 0;
   }
 }
 @keyframes mo-skeleton-pulse {

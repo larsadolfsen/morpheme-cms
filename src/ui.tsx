@@ -1,4 +1,5 @@
 import { type ReactNode, useState, useRef, useEffect, isValidElement, Fragment } from 'react';
+import SkeletonLoader from '@theme/ui/SkeletonLoader';
 import { SiteCard, SiteTooltip, SiteIconButton, SiteButton, siteListClasses, SiteLoadingIndicator, SiteDivider } from './themeUi';
 import { Announce, LoadAnnounce } from './editor/hooks/useAnnounce';
 import { CloseButton } from './editor/components/CloseButton';
@@ -274,7 +275,20 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
   );
 }
 
-export function Group({ title, text, plain, children }: { title?: string; text?: boolean; plain?: boolean; children: ReactNode }) {
+export function SearchRowLoading() {
+  const size = 'var(--mo-comp-icon-button-small-container-height)';
+  return (
+    <div className="mo-editor-search-row">
+      {useAtLeast('medium') ? (
+        <SkeletonLoader shape="rectangle" height="var(--mo-comp-search-bar-container-height)" />
+      ) : (
+        <SkeletonLoader shape="circle" width={size} height={size} />
+      )}
+    </div>
+  );
+}
+
+export function Group({ title, text, plain, children }: { title?: ReactNode; text?: boolean; plain?: boolean; children: ReactNode }) {
   return (
     <section className="mo-editor-section">
       {title && <h2 className="mo-typescale-label-large mo-editor-group-title">{title}</h2>}

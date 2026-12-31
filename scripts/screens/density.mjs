@@ -637,10 +637,10 @@ async function checkListLoading(width, height) {
       window.__loadingFor = 0;
       let created = 0;
       setInterval(() => {
-        const l = document.querySelector('.mo-editor-list-loading');
+        const l = document.querySelector('.mo-skeleton-region--delayed');
         if (l && !created) created = performance.now();
         if (created && !window.__loadingFor && !l) window.__loadingFor = performance.now() - created;
-        if (l && getComputedStyle(l).visibility === 'visible') {
+        if (l && getComputedStyle(l.firstElementChild).visibility === 'visible') {
           window.__skeletonSeen = true;
           window.__skeletonDelay ??= performance.now() - created;
         }
@@ -659,7 +659,7 @@ async function checkListLoading(width, height) {
     const items = (inSkeleton) =>
       page.evaluate(
         ([tiles, inSkeleton]) => {
-          const root = inSkeleton ? '.mo-editor-list-loading' : 'main#main-content';
+          const root = inSkeleton ? '.mo-skeleton-region--delayed' : 'main#main-content';
           const all = [...document.querySelectorAll(tiles ? `${root} .mo-staggered-grid li` : `${root} .mo-list__item-container`)]
             .filter((e) => e.getBoundingClientRect().height > 0)
             .map((e) => {
@@ -689,11 +689,13 @@ async function checkListLoading(width, height) {
         },
         [tiles, inSkeleton],
       );
-    await page.waitForSelector('.mo-editor-list-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no loading screen`));
+    await page
+      .waitForSelector('.mo-skeleton-region--delayed', { timeout: 30_000 })
+      .catch(() => problems.push(`${label}: no loading screen`));
     await page.waitForTimeout(600);
     const shown = await page.evaluate(() => ({
-      visible: getComputedStyle(document.querySelector('.mo-editor-list-loading') ?? document.body).visibility,
-      busy: document.querySelector('.mo-editor-list-loading .mo-skeleton-region')?.getAttribute('aria-busy'),
+      visible: getComputedStyle(document.querySelector('.mo-skeleton-region--delayed > *') ?? document.body).visibility,
+      busy: document.querySelector('.mo-skeleton-region--delayed')?.getAttribute('aria-busy'),
     }));
     if (shown.visible !== 'visible') problems.push(`${label}: no skeleton after the delay (${shown.visible})`);
     const delay = await page.evaluate(() => window.__skeletonDelay);
@@ -704,7 +706,7 @@ async function checkListLoading(width, height) {
     await page.waitForTimeout(400);
     if (JSON.stringify(await items(true)) !== JSON.stringify(skeleton)) problems.push(`${label}: something moves while the skeleton shows`);
     const drawn = await page.evaluate(() => ({
-      headings: document.querySelectorAll('.mo-editor-list-loading .mo-editor-list-loading-group').length,
+      headings: document.querySelectorAll('.mo-skeleton-region--delayed h2').length,
       height: innerHeight,
     }));
     if (!skeleton.length) problems.push(`${label}: no skeleton ${tiles ? 'tiles' : 'rows'}`);
@@ -750,7 +752,7 @@ async function checkListLoading(width, height) {
     }
     const left = await page.evaluate(() => ({
       busy: document.querySelectorAll('[aria-busy="true"]').length,
-      skeletons: document.querySelectorAll('.mo-editor-list-loading, .mo-editor-list-leaving').length,
+      skeletons: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region--leaving').length,
     }));
     if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
     if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
@@ -815,11 +817,11 @@ async function checkStartLoading(width, height) {
         window.__skeletonSeen = false;
         window.__t = {};
         setInterval(() => {
-          const e = document.querySelector('.mo-editor-start-loading');
+          const e = document.querySelector('.mo-skeleton-region--delayed');
           if (e && !window.__t.exists) window.__t.exists = performance.now();
           if (!e && window.__t.exists && !window.__t.gone) window.__t.gone = performance.now();
-          const l = document.querySelector('.mo-editor-start-loading');
-          if (l && getComputedStyle(l).visibility === 'visible') {
+          const l = document.querySelector('.mo-skeleton-region--delayed');
+          if (l && getComputedStyle(l.firstElementChild).visibility === 'visible') {
             window.__skeletonSeen = true;
           }
         }, 10);
@@ -830,7 +832,7 @@ async function checkStartLoading(width, height) {
     const firsts = (page, skeleton) =>
       page.evaluate((skeleton) => {
         const grid = document.querySelector(
-          skeleton ? '.mo-editor-start-loading .mo-editor-widgets' : 'main#main-content .mo-editor-widgets',
+          skeleton ? '.mo-skeleton-region--delayed .mo-editor-widgets' : 'main#main-content .mo-editor-widgets',
         );
         const cards = [...(grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? [])]
           .map((e) => [e, e.getBoundingClientRect()])
@@ -850,7 +852,7 @@ async function checkStartLoading(width, height) {
     if (held === 'files') {
       await page.waitForTimeout(900);
       const early = await page.evaluate(() => ({
-        skeleton: document.querySelectorAll('.mo-editor-start-loading').length,
+        skeleton: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region--leaving').length,
       }));
       if (early.skeleton) problems.push(`${label}: a skeleton shows while the files load`);
       open();
@@ -858,11 +860,13 @@ async function checkStartLoading(width, height) {
       await page.close();
       continue;
     }
-    await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no loading screen`));
+    await page
+      .waitForSelector('.mo-skeleton-region--delayed', { timeout: 30_000 })
+      .catch(() => problems.push(`${label}: no loading screen`));
     await page.waitForTimeout(600);
     const shown = await page.evaluate(() => ({
-      visible: getComputedStyle(document.querySelector('.mo-editor-start-loading') ?? document.body).visibility,
-      busy: document.querySelector('.mo-editor-start-loading .mo-skeleton-region')?.getAttribute('aria-busy'),
+      visible: getComputedStyle(document.querySelector('.mo-skeleton-region--delayed > *') ?? document.body).visibility,
+      busy: document.querySelector('.mo-skeleton-region--delayed')?.getAttribute('aria-busy'),
       height: innerHeight,
     }));
     if (shown.visible !== 'visible') problems.push(`${label}: no skeleton after the delay (${shown.visible})`);
@@ -899,7 +903,7 @@ async function checkStartLoading(width, height) {
       problems.push(`${label}: the skeleton has ${skeleton.columns} columns and the loaded dashboard ${real.columns}`);
     const left = await page.evaluate(() => ({
       busy: document.querySelectorAll('[aria-busy="true"]').length,
-      skeletons: document.querySelectorAll('.mo-editor-start-loading, .mo-editor-list-leaving').length,
+      skeletons: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region--leaving').length,
     }));
     if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
     if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
@@ -959,8 +963,10 @@ async function checkStartLoadingBoth(width, height) {
         localStorage.setItem('editor-first-run-closed', closed);
         window.__frames = [];
         const tick = () => {
-          const live = document.querySelector('.mo-editor-start-loading');
-          const shown = (live && getComputedStyle(live).visibility === 'visible') || !!document.querySelector('.mo-editor-list-leaving');
+          const live = document.querySelector('.mo-skeleton-region--delayed');
+          const shown =
+            (live && getComputedStyle(live.firstElementChild).visibility === 'visible') ||
+            !!document.querySelector('.mo-skeleton-region--leaving');
           const widgets = !!document.querySelector('main#main-content .mo-editor-widget');
           window.__frames.push({ t: performance.now(), shown, widgets });
           requestAnimationFrame(tick);
@@ -1021,12 +1027,12 @@ async function checkStartLoadingNotice(width, height) {
           : t[k],
   });
   const opening = openEditor(proxy, site).catch(() => {});
-  await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no skeleton`));
+  await page.waitForSelector('.mo-skeleton-region--delayed', { timeout: 30_000 }).catch(() => problems.push(`${label}: no skeleton`));
   await page.waitForTimeout(600);
   const tops = (skeleton) =>
     page.evaluate((skeleton) => {
       const grid = document.querySelector(
-        skeleton ? '.mo-editor-start-loading .mo-editor-widgets' : 'main#main-content .mo-editor-widgets',
+        skeleton ? '.mo-skeleton-region--delayed .mo-editor-widgets' : 'main#main-content .mo-editor-widgets',
       );
       const lefts = new Map();
       for (const e of grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? []) {
