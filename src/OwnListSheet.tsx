@@ -17,7 +17,7 @@ import { atLeastNow } from './editor/components/atLeastNow';
 import Button from '@theme/ui/Button';
 import Switch from '@theme/ui/Switch';
 import TextField from '@theme/ui/TextField';
-import { usePane } from './PaneHost';
+import { usePane } from './editor/shell/PaneHost';
 import AddFieldMenu from './AddFieldMenu';
 import { kindNames } from './editor/data/lists/ownLists';
 import { ask } from './ask';

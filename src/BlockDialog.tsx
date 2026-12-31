@@ -36,7 +36,7 @@ import { accepted, choose as askChoice, closeChanged } from './ask';
 import SectionSettings, { type SectionValues } from './SectionSettings';
 import { liveSheet, sheetLook } from './editor/shell/sheetPlacement.mjs';
 import { sheetSteps } from './liveSheet.mjs';
-import { usePane } from './PaneHost';
+import { usePane } from './editor/shell/PaneHost';
 import { siteFollowKeyboard, siteSheetLeft } from './themeUi';
 import { typedInPlace } from './typedInPlace.mjs';
 import { useSheetBack } from './editor/hooks/useSheetBack';

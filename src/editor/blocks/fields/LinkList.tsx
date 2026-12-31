@@ -12,7 +12,7 @@ import { SheetTitle } from '../../components/SheetTitle';
 import { atLeastNow } from '../../components/atLeastNow';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
-import { usePane } from '../../../PaneHost';
+import { usePane } from '../../shell/PaneHost';
 import { t } from '../../../i18n';
 import { type IconRef } from '../../../icon';
 import { ListItem } from '@theme/ui/List';

@@ -7,7 +7,7 @@ import { SheetBody } from './editor/components/SheetBody';
 import { SheetTitle } from './editor/components/SheetTitle';
 import { atLeastNow } from './editor/components/atLeastNow';
 import Switch from '@theme/ui/Switch';
-import { usePane } from './PaneHost';
+import { usePane } from './editor/shell/PaneHost';
 import type { RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import { kindKey, type SiteApp } from './apps';

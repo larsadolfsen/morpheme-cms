@@ -8,7 +8,7 @@ import { atLeastNow } from '../../components/atLeastNow';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import TextField from '@theme/ui/TextField';
-import { usePane } from '../../../PaneHost';
+import { usePane } from '../../shell/PaneHost';
 import { closeChanged } from '../../../ask';
 import { t } from '../../../i18n';
 import { isActionEnter } from '../../../../lib/enterKey.mjs';

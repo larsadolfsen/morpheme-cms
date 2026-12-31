@@ -17,7 +17,7 @@ import { SheetBody } from '../../components/SheetBody';
 import { SheetTitle } from '../../components/SheetTitle';
 import { atLeastNow } from '../../components/atLeastNow';
 import Button from '@theme/ui/Button';
-import { usePane } from '../../../PaneHost';
+import { usePane } from '../../shell/PaneHost';
 import { siteSheetLeft } from '../../../themeUi';
 
 export function WidgetSettings({

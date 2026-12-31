@@ -55,7 +55,7 @@ import { sortChoice, useSort } from './editor/data/store/storeSort';
 import { told } from './editor/data/notifications/notificationData';
 import { kindAndName } from './editor/data/save/deploy';
 import AppInfoTab, { needRows } from './AppInfoTab';
-import { usePane } from './PaneHost';
+import { usePane } from './editor/shell/PaneHost';
 import { useAtLeast } from './editor/hooks/useAtLeast';
 import AppAdds from './AppAdds';
 import AppFormPage from './AppFormPage';

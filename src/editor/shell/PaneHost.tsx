@@ -1,9 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SiteSideSheet, siteSheetLeft, siteStandardSideSheet } from './themeUi';
-import { SheetBody } from './editor/components/SheetBody';
-import { holdPanelOpen } from './editor/shell/sidePanel';
-import { t } from './i18n';
+import { SiteSideSheet, siteSheetLeft, siteStandardSideSheet } from '../../themeUi';
+import { SheetBody } from '../components/SheetBody';
+import { holdPanelOpen } from './sidePanel';
+import { t } from '../../i18n';
 
 export type PaneEntry = {
   headline: string;

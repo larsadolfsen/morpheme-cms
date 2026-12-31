@@ -112,7 +112,7 @@ import { LoadAnnounce } from '../hooks/useAnnounce';
 import { LinkAsk } from '../blocks/fields/LinkSheet';
 import CropViewHost from '../blocks/fields/CropView';
 import Notifications from '../../Notifications';
-import PaneHost from '../../PaneHost';
+import PaneHost from './PaneHost';
 import { CommandPalette } from './CommandPalette';
 
 const FOLDERS = config.folders;
