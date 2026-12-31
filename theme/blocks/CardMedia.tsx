@@ -1,6 +1,6 @@
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { ratioOf } from '@morphemecms/cms/lib/crop.mjs';
-import type { LinkCard } from '@morphemecms/cms/src/standard/cards/view';
+import type { LinkCard } from '@morphemecms/cms/src/standard/cardItems/view';
 import { CardMedia, type CardKind } from '@theme/ui/Card';
 import Image from '@theme/ui/Image';
 import Video from '@theme/ui/Video';

@@ -1,0 +1,109 @@
+import Button from '@theme/ui/Button';
+import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
+import Lightbox from '@theme/ui/Lightbox';
+import { siteT } from '@morphemecms/cms/src/i18n';
+import type { CardsView, LinkCard } from '@morphemecms/cms/src/standard/cardItems/view';
+import { useInText } from '@morphemecms/cms/src/standard/view';
+import Card, { type CardKind } from '@theme/ui/Card';
+import { mediaOf } from '@theme/blocks/CardMedia';
+import { columnSpanStyle } from '@theme/blocks/columnSpan';
+import { Svg } from '@morphemecms/cms/src/icon';
+import Buttons from '@theme/blocks/Buttons';
+
+export default function CardList({ view, kind, headingId }: { view: CardsView; kind: CardKind; headingId?: string }) {
+  const say = siteT.blocks.cards;
+  const inText = useInText() || undefined;
+  const lightbox = view.opens === 'lightbox' && view.items.some((card) => card.imageOnly && card.image && !card.href);
+  const wrapped = lightbox || Boolean(view.filter);
+  const cards = <LinkCards view={view} kind={kind} className={wrapped ? undefined : inText} headingId={headingId} />;
+  if (!wrapped) return cards;
+  return (
+    <div className={inText} data-filterable={view.filter ? '' : undefined}>
+      {view.filter && (
+        <>
+          <div className="mo-block-cards__filter" data-filter-chips="" hidden>
+            <ChipSet label={say.filterLabel}>
+              {view.filter.map((keyword) => (
+                <Chip key={keyword} kind="filter" label={keyword} data-keyword={keyword} />
+              ))}
+            </ChipSet>
+            <Button kind="text" className="mo-block-cards__clear" data-filter-clear="" hidden>
+              {say.clear}
+            </Button>
+          </div>
+          <p className="mo-visually-hidden" data-filter-count="" data-template={say.count} aria-live="polite" />
+        </>
+      )}
+      {cards}
+      {view.filter && (
+        <p className="mo-block-cards__empty" data-filter-empty="" hidden>
+          {say.empty}
+        </p>
+      )}
+      {lightbox && (
+        <Lightbox
+          label={say.viewer}
+          closeLabel={say.close}
+          previousLabel={say.previous}
+          nextLabel={say.next}
+          zoomInLabel={say.zoomIn}
+          zoomOutLabel={say.zoomOut}
+          data-position={say.position}
+        />
+      )}
+    </div>
+  );
+}
+
+function LinkCards({ view, kind, className, headingId }: { view: CardsView; kind: CardKind; className?: string; headingId?: string }) {
+  const { items, more, opens, color, columnSpan, mediaPlacement, mediaPlacementFrom, filter } = view;
+  const say = siteT.blocks.cards;
+  const colored = color ? `mo-block-cards__${color} mo-is-colored` : undefined;
+  const cardOf = (card: LinkCard) => {
+    const parts = {
+      kind,
+      className: 'mo-block-cards__card',
+      media: mediaOf(card, kind),
+      mediaPlacement,
+      mediaPlacementFrom,
+      icon:
+        card.media === 'icon' && card.icon ? (
+          <Svg name={card.icon} size={24} className="mo-block-cards__card-icon" iconColor={card.iconColor} />
+        ) : undefined,
+      headline: card.title,
+      subhead: card.subhead || undefined,
+      supporting: card.text || card.caption || undefined,
+    };
+    if (card.imageOnly && card.image) {
+      const label = card.image.alt || card.title ? undefined : card.caption || say.imageName;
+      if (card.href) return <Card {...parts} href={card.href} aria-label={label} />;
+      if (opens === 'lightbox')
+        return <Card {...parts} href={card.image.src} aria-label={label} data-lightbox-image="" data-caption={card.caption || undefined} />;
+      return <Card {...parts} />;
+    }
+    if (card.href && !more) return <Card {...parts} href={card.href} />;
+    const actions = card.href ? (
+      <Button kind="text" href={card.href}>
+        {more}
+      </Button>
+    ) : (
+      card.buttons.length > 0 && <Buttons buttons={card.buttons} />
+    );
+    return <Card {...parts} actions={actions} divider={card.divider} />;
+  };
+  const span = columnSpanStyle(columnSpan);
+  return (
+    <ul
+      className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}
+      aria-labelledby={headingId}
+      data-filter-items={filter ? '' : undefined}
+    >
+      {items.map((card, i) => (
+        <li key={i} style={span} data-keywords={card.keywords && JSON.stringify(card.keywords)}>
+          {cardOf(card)}
+        </li>
+      ))}
+    </ul>
+  );
+}
