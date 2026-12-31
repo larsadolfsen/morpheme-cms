@@ -244,11 +244,10 @@ export function filesOf(env, token, ctx) {
     return read.get(oid);
   }
 
-  async function readTogether(name, oids) {
+  async function readTogether(name) {
     const found = await stored('texts', name);
     try {
-      const held = new Map(found ? JSON.parse(textOf(found)) : []);
-      for (const oid of oids) if (held.has(oid)) read.set(oid, held.get(oid));
+      for (const [oid, text] of found ? JSON.parse(textOf(found)) : []) read.set(oid, text);
     } catch {}
   }
 
@@ -265,7 +264,7 @@ export function filesOf(env, token, ctx) {
   async function texts(oids, { leaveLong = false, together } = {}) {
     const isNew = (oid) => !read.has(oid);
     const wanted = [...new Set(oids)].filter(isNew);
-    if (together && wanted.length > BATCH) await readTogether(together, wanted);
+    if (together && wanted.length > BATCH) await readTogether(together);
     const single = wanted.filter(isNew);
     const isMany = together && single.length > BATCH;
     const found = isMany ? [] : await Promise.all(single.map((oid) => stored('blob', oid)));
