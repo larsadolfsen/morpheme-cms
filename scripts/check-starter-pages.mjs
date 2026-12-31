@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
@@ -14,6 +14,13 @@ const documents = [
     url: '/from-database/',
     name: 'Live page',
     text: 'Text of Live page\n\n::block{#b1}',
+    creativeWorkStatus: 'Published',
+  },
+  {
+    '@type': 'ItemList',
+    '@id': 'b1',
+    componentType: 'FilledCard',
+    itemListElement: [{ '@type': 'ListItem', '@id': 'e1', item: { '@type': 'Thing', name: 'Card of Live page' } }],
     creativeWorkStatus: 'Published',
   },
   {
@@ -48,6 +55,7 @@ export async function checkStarterPages(site, directory) {
     await expect('/editor/', 200);
     await expect('/api/consent', 403);
     await expect('/from-database/', 200, 'Text of Live page');
+    await expect('/from-database/', 200, 'Card of Live page');
     await expect('/from-database/', 200, '<title>Live page | Harbor Cafe</title>');
     await expect('/from-database/', 200, '<html lang="nb" ');
     await expect('/draft-in-database/', 404, 'Page not found');
@@ -119,6 +127,7 @@ export async function checkDevServer(site, editor) {
   for (const { ok, error } of [await gateway.save(person, [{ document: page, base: null }]), await gateway.publish(person, page['@id'])])
     if (!ok) throw new Error(`The page was not put in the SQLite file: ${error.message}`);
   storage.close();
+  writeFileSync(join(site, '.dev.vars'), 'SECRET=example\n');
   const args = [join(site, 'node_modules/@morphemecms/cms/bin/morpheme.mjs'), 'dev'];
   const server = await startServer(site, args, 'morpheme dev');
   try {
@@ -133,6 +142,10 @@ export async function checkDevServer(site, editor) {
       if (response.status !== 200) problems.push(`${path} answered ${response.status}, not 200`);
       if (!body.includes(text)) problems.push(`${path} lacks "${text}"`);
       if (body.includes('data-icon-missing=')) problems.push(`${path} lacks an icon`);
+    }
+    for (const path of ['/.morpheme/site.sqlite', '/.dev.vars'].flatMap((file) => [file, `/@fs${site}${file}`])) {
+      const response = await fetch(`${server.base}${path}`);
+      if (response.status !== 403) problems.push(`${path} answered ${response.status}, not 403`);
     }
     if (editor) problems.push(...(await editorProblems(server.base)));
     if (problems.length) throw new Error(`morpheme dev answered wrongly:\n${problems.join('\n')}\n${server.log()}`);

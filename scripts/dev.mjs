@@ -1,22 +1,24 @@
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { dev } from 'astro';
-import './setup.mjs';
 
-const { port } = parseArgs({ options: { port: { type: 'string' } } }).values;
-const { adapter, ...site } = (await import(pathToFileURL(join(process.cwd(), 'astro.config.mjs')).href)).default;
-const localEnv = fileURLToPath(new URL('../lib/storage/localEnv.mjs', import.meta.url));
+const options = { port: { type: 'string' }, open: { type: 'boolean' }, force: { type: 'boolean' } };
 
+/** @returns {{ port?: string, open?: boolean, force?: boolean }} */
+function flags() {
+  try {
+    return parseArgs({ options }).values;
+  } catch {
+    console.error('morpheme dev takes --port <number>, --open and --force. It answers on this computer only, so there is no --host.');
+    process.exit(1);
+  }
+}
+
+const { port, open, force } = flags();
+await import('./setup.mjs');
 await dev({
-  ...site,
-  configFile: false,
-  server: { ...site.server, host: '127.0.0.1', ...(port ? { port: Number(port) } : {}) },
-  vite: {
-    ...site.vite,
-    plugins: [
-      { name: 'morpheme-local-env', enforce: 'pre', resolveId: (id) => (id === 'cloudflare:workers' ? localEnv : null) },
-      ...site.vite.plugins,
-    ],
-  },
+  configFile: relative(process.cwd(), fileURLToPath(new URL('devConfig.mjs', import.meta.url))),
+  force,
+  server: { host: '127.0.0.1', open, port: port && Number(port) },
 });

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 
 const COMMANDS = {
@@ -45,6 +46,10 @@ if (!COMMANDS[command]) {
 }
 for (const script of COMMANDS[command]) {
   const file = fileURLToPath(new URL(`../scripts/${script}.mjs`, import.meta.url));
-  const { status } = spawnSync(process.execPath, [...(QUIET.has(script) ? ['--no-warnings'] : []), file, ...args], { stdio: 'inherit' });
+  const child = spawn(process.execPath, [...(QUIET.has(script) ? ['--no-warnings'] : []), file, ...args], { stdio: 'inherit' });
+  const stop = (signal) => child.kill(signal);
+  process.on('SIGINT', stop).on('SIGTERM', stop);
+  const [status] = await once(child, 'exit');
+  process.off('SIGINT', stop).off('SIGTERM', stop);
   if (status !== 0) process.exit(status ?? 1);
 }
