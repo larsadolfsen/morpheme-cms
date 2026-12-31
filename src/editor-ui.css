@@ -477,22 +477,6 @@
     padding-inline: var(--mo-ref-space-250);
     padding-block: var(--mo-ref-space-150);
   }
-  /* Material 3, bottom sheets, Specs: "Drag handle padding top/bottom 22dp". */
-  .mo-editor-sheet-handle button.mo-sheet__drag-handle {
-    padding-block: 1.375rem;
-  }
-  .mo-editor-sheet-handle {
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  @media (width >= 37.5rem) {
-    .mo-editor-sheet-handle {
-      touch-action: auto;
-      -webkit-user-select: auto;
-      user-select: auto;
-    }
-  }
   @media (width < 37.5rem) {
     .mo-editor-sheet-phone {
       margin-block: 0;

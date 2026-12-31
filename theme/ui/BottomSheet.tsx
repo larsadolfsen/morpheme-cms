@@ -46,7 +46,6 @@ export function BottomSheetHeader({
   raised,
   standard,
   dragHandle = true,
-  onHandle,
   onClose,
 }: {
   headline?: ReactNode;
@@ -60,7 +59,6 @@ export function BottomSheetHeader({
   raised?: boolean;
   standard?: boolean;
   dragHandle?: boolean;
-  onHandle?: () => void;
   onClose?: () => void;
 }) {
   return (
@@ -72,7 +70,6 @@ export function BottomSheetHeader({
           aria-label={handleLabel}
           aria-expanded={standard ? expanded : undefined}
           data-bottom-sheet-handle=""
-          onClick={onHandle}
         ></button>
       ) : (
         <div className="mo-sheet__drag-handle" data-bottom-sheet-handle=""></div>

@@ -3,31 +3,56 @@ import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { modalRestAfterDrag, modalRestOnTap, modalStartHeight } from '@morphemecms/cms/lib/sheet-stops.mjs';
 
+type Rest = 'start' | 'full';
+
+const handlePart = '[data-bottom-sheet-handle]';
+const barPart = `${handlePart}, .mo-sheet__header`;
+const contentPart = '.mo-sheet__container > .mo-sheet__content';
+
 export type ModalSheetSize = {
   managed: () => boolean;
   open: () => void;
   reset: () => void;
+  stop: () => void;
 };
 
 export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, close: () => void): ModalSheetSize {
-  const content = panel.querySelector<HTMLElement>('.mo-is-bottom .mo-sheet__content');
-  const handle = panel.querySelector<HTMLElement>('[data-bottom-sheet-handle]');
-  const header = panel.querySelector<HTMLElement>('.mo-is-bottom .mo-sheet__header');
+  const handle = () => panel.querySelector<HTMLElement>(handlePart);
+  const fits = dialog.matches('.mo-sheet__fit, .mo-sheet__full');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = matchMedia(atLeast('medium'));
   const managed = () => !wide.matches;
 
   let sizes: { start: number; full: number } | undefined;
-  let rests: number | undefined;
+  let rests: Rest = 'start';
   let draggedAt = -Infinity;
   let anim: { stop: () => void } | undefined;
   let run = 0;
 
+  const partAt = (e: Event, part: string) => {
+    const el = e.target as Element;
+    return el.closest('dialog') === dialog ? el.closest<HTMLElement>(part) : null;
+  };
+
   function measure() {
     const was = { height: dialog.style.height, maxHeight: dialog.style.maxHeight };
+    if (fits) {
+      const full = panel.hasAttribute('data-full');
+      const content = panel.querySelector(':scope > .mo-sheet__content');
+      const scrolled = content?.scrollTop ?? 0;
+      dialog.style.height = dialog.style.maxHeight = '';
+      panel.toggleAttribute('data-full', false);
+      const start = dialog.offsetHeight;
+      panel.toggleAttribute('data-full', true);
+      const measured = { start, full: dialog.offsetHeight };
+      panel.toggleAttribute('data-full', full);
+      Object.assign(dialog.style, was);
+      if (content) content.scrollTop = scrolled;
+      return measured;
+    }
     dialog.style.height = 'auto';
     dialog.style.maxHeight = 'none';
-    const natural = content?.querySelector('iframe') ? Infinity : panel.offsetHeight;
+    const natural = panel.querySelector('.mo-sheet__content iframe') ? Infinity : panel.offsetHeight;
     dialog.style.height = was.height;
     dialog.style.maxHeight = was.maxHeight;
     const probe = document.createElement('div');
@@ -40,21 +65,26 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     return { start: Math.min(full, modalStartHeight(natural, innerHeight, startAt, topGap)), full };
   }
 
-  function settle(px: number) {
-    rests = px;
-    const full = !!sizes && px >= sizes.full - 1;
-    dialog.style.height = `${px}px`;
-    panel.toggleAttribute('data-full', full);
-    handle?.setAttribute('aria-expanded', String(full));
+  function settle(rest: Rest) {
+    if (!sizes) return;
+    rests = rest;
+    const full = rest === 'full' || sizes.start >= sizes.full - 1;
+    dialog.style.height = fits ? '' : `${sizes[rest]}px`;
+    dialog.style.maxHeight = fits ? '' : 'var(--mo-comp-bottom-sheet-visual-height, none)';
+    panel.toggleAttribute('data-full', fits ? rest === 'full' : full);
+    handle()?.setAttribute('aria-expanded', String(full));
     delete panel.dataset.moving;
   }
 
-  async function go(px: number) {
+  async function go(rest: Rest) {
+    if (!sizes) return;
     const id = ++run;
-    rests = px;
+    rests = rest;
     anim?.stop();
+    const px = sizes[rest];
     const from = dialog.offsetHeight;
-    if (reduce || from === px) return settle(px);
+    if (reduce || from === px) return settle(rest);
+    if (fits) Object.assign(dialog.style, { height: `${from}px`, maxHeight: 'none' });
     panel.dataset.moving = '';
     const animation = animate(dialog, { height: [from, px] }, motionSpring('spatial'));
     anim = animation;
@@ -63,39 +93,45 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     } catch {
       return;
     }
-    if (id === run) settle(px);
+    if (id === run) settle(rest);
   }
 
   function open() {
-    handle?.toggleAttribute('inert', !managed());
+    handle()?.toggleAttribute('inert', !managed());
     if (!managed()) return;
     sizes = measure();
     panel.setAttribute('data-sized', '');
-    dialog.style.maxHeight = 'var(--mo-comp-bottom-sheet-visual-height, none)';
     run++;
-    settle(sizes.start);
+    panel.style.transform = '';
+    settle('start');
   }
 
   function reset() {
     run++;
     anim?.stop();
     drag = pending = undefined;
-    sizes = rests = undefined;
-    handle?.toggleAttribute('inert', true);
+    sizes = undefined;
+    handle()?.toggleAttribute('inert', !managed());
     for (const name of ['data-sized', 'data-full', 'data-moving']) panel.removeAttribute(name);
     dialog.style.height = '';
     dialog.style.maxHeight = '';
-    handle?.removeAttribute('aria-expanded');
+    handle()?.removeAttribute('aria-expanded');
     panel.style.transform = '';
   }
 
-  let pending: { y: number } | undefined;
-  let drag: { y: number; h: number; raw: number; last: { y: number; t: number }; v: number } | undefined;
+  let pending: { x: number; y: number } | undefined;
+  let drag: { y: number; h: number; low: number; raw: number; last: { y: number; t: number }; v: number } | undefined;
 
   function begin(y: number, t: number) {
+    if (!sizes) return;
     run++;
     anim?.stop();
-    drag = { y, h: dialog.offsetHeight, raw: dialog.offsetHeight, last: { y, t }, v: 0 };
+    const h = dialog.offsetHeight;
+    if (fits) {
+      sizes = measure();
+      Object.assign(dialog.style, { height: `${h}px`, maxHeight: 'none' });
+    }
+    drag = { y, h, low: Math.min(sizes.start, h), raw: h, last: { y, t }, v: 0 };
     pending = undefined;
     panel.removeAttribute('data-full');
     panel.dataset.moving = '';
@@ -104,7 +140,7 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
   function move(y: number, t: number) {
     if (!drag || !sizes) return;
     drag.raw = Math.min(sizes.full, drag.h - (y - drag.y));
-    const low = Math.min(sizes.start, drag.h);
+    const { low } = drag;
     dialog.style.height = `${Math.max(low, drag.raw)}px`;
     panel.style.transform = drag.raw < low ? `translateY(${low - drag.raw}px)` : '';
     const dt = t - drag.last.t;
@@ -112,64 +148,93 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     drag.last = { y, t };
   }
 
-  function end() {
+  function end(t: number) {
     pending = undefined;
     if (!drag || !sizes) return;
     draggedAt = performance.now();
-    const { raw, v } = drag;
+    const { raw, low } = drag;
+    const v = t - drag.last.t < 100 ? drag.v : 0;
+    const below = Math.max(0, low - raw);
     drag = undefined;
     const rest = modalRestAfterDrag(sizes.start, sizes.full, raw, v);
     if (rest === 'close') {
       delete panel.dataset.moving;
       close();
-      return;
+      if (!dialog.open) return;
     }
     if (reduce) panel.style.transform = '';
-    else animate(panel, { y: 0 }, motionSpring('spatial'));
-    go(rest === 'full' ? sizes.full : sizes.start);
+    else animate(panel, { y: [below, 0] }, motionSpring('spatial'));
+    void go(rest === 'full' ? 'full' : 'start');
   }
 
-  for (const el of [handle, header]) {
-    el?.addEventListener('pointerdown', (e) => {
-      const target = e.target as Element;
-      if (!managed() || !sizes || e.button !== 0 || (target.closest('button, a') && !target.closest('[data-bottom-sheet-handle]'))) return;
-      pending = { y: e.clientY };
-      el.setPointerCapture(e.pointerId);
+  panel.addEventListener('pointerdown', (e) => {
+    const bar = partAt(e, barPart);
+    if (!bar || !managed() || !sizes || e.button !== 0) return;
+    if ((e.target as Element).closest('button, a') && !bar.matches(handlePart)) return;
+    pending = { x: e.clientX, y: e.clientY };
+    bar.setPointerCapture(e.pointerId);
+  });
+  panel.addEventListener('pointermove', (e) => {
+    if ((!pending && !drag) || !partAt(e, barPart)) return;
+    if (!drag) {
+      if (Math.abs(e.clientY - pending!.y) < 4) return;
+      begin(e.clientY, e.timeStamp);
+    }
+    move(e.clientY, e.timeStamp);
+  });
+  for (const type of ['pointerup', 'pointercancel'])
+    panel.addEventListener(type, (e) => {
+      if (partAt(e, barPart)) end(e.timeStamp);
     });
-    el?.addEventListener('pointermove', (e) => {
-      if (!pending && !drag) return;
-      if (!drag) {
-        if (Math.abs(e.clientY - pending!.y) < 4) return;
-        begin(e.clientY, e.timeStamp);
-      }
-      move(e.clientY, e.timeStamp);
-    });
-    el?.addEventListener('pointerup', end);
-    el?.addEventListener('pointercancel', end);
-  }
 
-  handle?.addEventListener('click', (e) => {
-    if (e.timeStamp - draggedAt < 300 || !managed() || !sizes || rests === undefined) return;
-    go(modalRestOnTap(sizes.start, sizes.full, rests) === 'full' ? sizes.full : sizes.start);
+  panel.addEventListener('click', (e) => {
+    if (!partAt(e, handlePart) || e.timeStamp - draggedAt < 300 || !managed() || !sizes) return;
+    if (fits) sizes = measure();
+    void go(modalRestOnTap(sizes.start, sizes.full, sizes[rests]) === 'full' ? 'full' : 'start');
   });
 
-  content?.addEventListener('touchstart', (e) => {
-    if (managed() && sizes && e.touches.length === 1) pending = { y: e.touches[0].clientY };
-  });
-  content?.addEventListener(
+  const movesItself = (el: Element, content: Element, dy: number) => {
+    for (let at: Element | null = el; at && at !== content; at = at.parentElement) {
+      const { touchAction, overflowY } = getComputedStyle(at);
+      if (touchAction === 'none') return true;
+      const room = dy > 0 ? at.scrollTop : at.scrollHeight - at.clientHeight - at.scrollTop;
+      if (/auto|scroll/.test(overflowY) && room > 1) return true;
+    }
+    return false;
+  };
+  panel.addEventListener(
+    'touchstart',
+    (e) => {
+      const content = partAt(e, contentPart);
+      if (content && managed() && sizes && e.touches.length === 1) pending = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    },
+    { passive: true },
+  );
+  panel.addEventListener(
     'touchmove',
     (e) => {
       if (!pending && !drag) return;
-      const y = e.touches[0].clientY;
+      const content = partAt(e, contentPart);
+      if (!content) return;
+      const { clientX: x, clientY: y } = e.touches[0];
       if (!drag) {
         const dy = y - pending!.y;
-        if (panel.hasAttribute('data-full')) {
-          if (Math.abs(dy) < 4) return;
-          if (dy < 0 || content.scrollTop > 0) {
-            pending = undefined;
-            return;
-          }
-        } else if (Math.abs(dy) < 4) return;
+        if (e.defaultPrevented || Math.abs(x - pending!.x) > Math.max(4, Math.abs(dy))) {
+          pending = undefined;
+          return;
+        }
+        if (Math.abs(dy) < 4) return;
+        const scrolls = panel.hasAttribute('data-full') || dialog.hasAttribute('data-keyboard');
+        if (movesItself(e.target as Element, content, dy) || (scrolls && (dy < 0 || content.scrollTop > 0))) {
+          pending = undefined;
+          return;
+        }
+        if (dy > 0 && content.scrollTop > 0) {
+          content.scrollTop -= dy;
+          pending = { x, y };
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
         begin(y, e.timeStamp);
       }
       if (e.cancelable) e.preventDefault();
@@ -177,8 +242,10 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     },
     { passive: false },
   );
-  content?.addEventListener('touchend', end);
-  content?.addEventListener('touchcancel', end);
+  for (const type of ['touchend', 'touchcancel'])
+    panel.addEventListener(type, (e) => {
+      if (partAt(e, contentPart)) end(e.timeStamp);
+    });
 
   const onWide = () => {
     if (!dialog.isConnected) return gone();
@@ -190,14 +257,17 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     if (!dialog.open || !managed() || !sizes || drag) return;
     const full = panel.hasAttribute('data-full');
     sizes = measure();
-    settle(full ? sizes.full : sizes.start);
+    settle(full ? 'full' : 'start');
   };
   function gone() {
     wide.removeEventListener('change', onWide);
     removeEventListener('resize', onResize);
+    grown.disconnect();
   }
   wide.addEventListener('change', onWide);
   addEventListener('resize', onResize);
+  const grown = new ResizeObserver(() => 'moving' in panel.dataset || onResize());
+  if (fits) grown.observe(panel);
 
-  return { managed, open, reset };
+  return { managed, open, reset, stop: gone };
 }

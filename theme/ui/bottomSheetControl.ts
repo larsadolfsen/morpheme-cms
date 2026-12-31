@@ -97,7 +97,7 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
     const dy = Math.max(0, e.clientY - startY);
     if (dy > 120) close();
     else if (reduce) panel.style.transform = '';
-    else animate(panel, { y: 0 }, motionSpring('spatial'));
+    else animate(panel, { y: [dy, 0] }, motionSpring('spatial'));
   };
   handle?.addEventListener('pointerup', endDrag);
   handle?.addEventListener('pointercancel', endDrag);
