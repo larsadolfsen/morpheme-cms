@@ -435,7 +435,10 @@ describe('/api/content', () => {
     const about = pages.find((page) => page.name === 'About');
     const popup = {
       ...{ componentType: 'BasicDialog', name: 'Sale', isPartOf: [{ '@id': about.id }], openOn: 'time', openAt: 5 },
-      ...{ image: { contentUrl: '/images/sale.webp' }, potentialAction: [{ name: 'Shop', target: '/shop/', componentType: 'FilledButton' }] },
+      ...{
+        image: { contentUrl: '/images/sale.webp' },
+        potentialAction: [{ name: 'Shop', target: '/shop/', componentType: 'FilledButton' }],
+      },
     };
     for (const wrong of [
       { isPartOf: undefined },
