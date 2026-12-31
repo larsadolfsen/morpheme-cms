@@ -28,7 +28,7 @@ export type InlineViewProps = {
   onProps: (patch: BlockProps) => void;
   onPick?: (field: Field, value: string, title: string) => Promise<string | null>;
   onEdit?: () => void;
-  onRow?: (spec: RowSpec | null) => void;
+  onRow?: (spec: RowSpec) => void;
 };
 
 export const inlineViews: Record<string, ComponentType<InlineViewProps>> = {

@@ -116,7 +116,7 @@ export const buttonList: Field = {
 
 export const textOf = (b: Button, data: BlockData) => {
   const own = b.label?.trim();
-  if (b.to === 'copy') return own || b.copyText || '';
+  if (b.to === 'copy') return copyViewOf(b).text;
   if (b.to === 'page') return own || data.site.pages.find((p) => p.path === b.href)?.title || b.href || '';
   const pick = targets.find((o) => o.value === b.to)?.pick;
   if (pick) {
@@ -130,9 +130,12 @@ export const textOf = (b: Button, data: BlockData) => {
 export const kindOf = (b: Button): BlockButtonKind =>
   b.kind === 'elevated' ? 'tonal' : (blockButtonKinds.find((k) => k === b.kind) ?? 'filled');
 
-export const buttonViewOf = (b: Button, data: BlockData): ButtonView => ({
-  ...(b.to === 'copy' ? { copyText: b.copyText ?? '' } : { href: b.href ?? '' }),
-  text: textOf(b, data),
+export const copyViewOf = ({ label, copyText = '', ...b }: Button): ButtonView => ({
+  copyText,
+  text: label?.trim() || copyText,
   kind: kindOf(b),
   icon: b.icon,
 });
+
+export const buttonViewOf = (b: Button, data: BlockData): ButtonView =>
+  b.to === 'copy' ? copyViewOf(b) : { href: b.href ?? '', text: textOf(b, data), kind: kindOf(b), icon: b.icon };

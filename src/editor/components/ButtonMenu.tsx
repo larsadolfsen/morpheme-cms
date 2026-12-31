@@ -39,13 +39,12 @@ export default function ButtonMenu({
   };
   const copy = () => {
     onClose();
+    const before = { to: button.to, copyText: button.copyText };
     onRow?.({
       headline: t.blocks.buttons.copy,
       fields: [field('copyText')],
       value: { to: 'copy', copyText: button.copyText ?? '' },
-      onChange: (v) => {
-        if (v.copyText) onChange({ to: 'copy', copyText: String(v.copyText) });
-      },
+      onChange: (v) => onChange(v.copyText ? { to: 'copy', copyText: String(v.copyText) } : before),
     });
   };
   const target = async (value: string) => {

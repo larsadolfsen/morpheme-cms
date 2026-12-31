@@ -850,6 +850,11 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
     if (await page.getByText('Row settings').filter({ visible: true }).count()) problems.push(`${label}: a "Row settings" sheet shows`);
   }
   if (name === 'cards') {
+    await page.locator('.mo-editor-inline-list-row[data-row="0"] .mo-button').first().click({ timeout: 4000 });
+    await page
+      .locator('.mo-editor-inline-list-row-active[data-row="0"] [data-field^="button-"]:focus')
+      .waitFor({ timeout: 2000 })
+      .catch(() => problems.push(`${label}: a click on the button of a card that is not selected does not select it`));
     await page.locator('.mo-editor-inline-list-row [data-field="title"]').first().click();
     await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Icon"]').click();
     await chooseKind(page, 'Icon');
@@ -1251,7 +1256,8 @@ async function checkCopyText(page, label, openMenu, menu) {
     await copy.click();
     const kept = await field.inputValue({ timeout: 4000 });
     if (kept !== 'WINTER10') problems.push(`${label}: the button copies "${kept}", not the typed WINTER10`);
-    await field.fill('');
+    await field.press('End');
+    for (const _ of 'WINTER10') await field.press('Backspace');
     await close();
     await openMenu();
     await copy.click();

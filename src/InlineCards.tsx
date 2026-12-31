@@ -1,9 +1,9 @@
 import { buttonClass } from '@theme/ui/Button';
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon, materialIcon } from './icon';
 import { t } from './i18n';
 import { SiteButton, SiteCard } from './themeUi';
-import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
+import InlineItems, { editButton, InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
 import { buttonList, kindOf, type Button } from './buttons';
@@ -84,11 +84,9 @@ function InlineCardItems({
   onMediaKind: (item: number, kind: string) => void;
 }) {
   const [menu, setMenu] = useState<{ card: number; row: number; at: HTMLElement } | null>(null);
-  const latest = useRef(items);
-  latest.current = items;
   const change = (card: number, row: number, patch: ButtonPatch) =>
     onChange({
-      items: latest.current.map((r, j) =>
+      items: items.map((r, j) =>
         j === card ? { ...r, buttons: ((r.buttons ?? []) as Button[]).map((x, m) => (m === row ? { ...x, ...patch } : x)) } : r,
       ),
       active: card,
@@ -277,7 +275,7 @@ function InlineCardItems({
                 ),
               };
           return (
-            <li key={i} style={span}>
+            <li key={i} style={span} onClick={here ? undefined : editButton(i, onChange)}>
               <SiteCard
                 kind={type}
                 media={shown && over(shown, i)}

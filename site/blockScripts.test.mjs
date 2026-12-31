@@ -22,17 +22,21 @@ test("each of Morpheme's scripts says which element it needs, so a page without 
   assert.deepEqual(listed.sort(), scripts.sort());
 });
 
+function setGlobals(globals) {
+  const before = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true });
+  return () => {
+    for (const [name, was] of before) was ? Object.defineProperty(globalThis, name, was) : delete globalThis[name];
+  };
+}
+
 test('a table with a source shows the rows it has now, as text, and keeps its own when it cannot be read', async (t) => {
   const table = (source) => `<div data-table-source="${source}"><table><tbody><tr><td>built</td></tr></tbody></table>
     <template data-table-template><tr><td><code data-table-value="name"></code></td></tr></template></div>`;
   const { window } = new JSDOM(['/now.json', '/down.json', '/offline.json'].map(table).join(''));
   const answers = { '/now.json': Response.json([{ name: '<b>new</b>' }]), '/down.json': new Response('', { status: 500 }) };
   const globals = { document: window.document, fetch: async (url) => answers[url] ?? Promise.reject(new TypeError('offline')) };
-  const before = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
-  for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true });
-  t.after(() => {
-    for (const [name, was] of before) was ? Object.defineProperty(globalThis, name, was) : delete globalThis[name];
-  });
+  t.after(setGlobals(globals));
 
   dataTables();
   await new Promise((done) => setTimeout(done));
@@ -60,13 +64,12 @@ function visit(t, html, clipboard) {
   };
   const globals = { document, Element, MutationObserver, requestAnimationFrame, cancelAnimationFrame, navigator: { clipboard } };
   globals.addEventListener = () => {};
-  const before = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
-  for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true });
+  const restore = setGlobals(globals);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   t.after(async () => {
     (await import('../lib/announce.ts')).resetAnnouncer();
     window.close();
-    for (const [name, was] of before) was ? Object.defineProperty(globalThis, name, was) : delete globalThis[name];
+    restore();
   });
   return document;
 }
@@ -76,7 +79,7 @@ const snackbars = (document) => [...document.querySelectorAll('.mo-snackbar')].m
 test('a button copies its text and says so, and says so too when the browser refuses', async (t) => {
   const copied = [];
   const clipboard = { writeText: async (text) => void copied.push(text) };
-  const button = '<button data-copy-text="WINTER10" data-copied="Copied" data-not-copied="Couldn’t copy the text"></button>';
+  const button = '<body data-copied="Copied" data-not-copied="Couldn’t copy the text"><button data-copy-text="WINTER10"></button>';
   const document = visit(t, button, clipboard);
   const { default: copyTexts } = await import('../theme/ui/copyText.script.ts');
   copyTexts();

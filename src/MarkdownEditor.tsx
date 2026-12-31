@@ -1663,8 +1663,8 @@ function blockCard(
   let iconOf: number | null = null;
   let typeOf: number | null = null;
   let rowProps: BlockProps | null = null;
-  const openRow = (spec: RowSpec, open: boolean) => {
-    rowProps = null;
+  const openRow = (spec: RowSpec, open: boolean, closesOnChange = false) => {
+    rowProps = closesOnChange ? node.attrs.props : null;
     asker()?.row(spec, open);
   };
   let mediaMode: 'panel' | 'kinds' | 'pick' | 'alt' = 'panel';
@@ -1789,14 +1789,12 @@ function blockCard(
             onRow={(spec) => {
               iconOf = null;
               typeOf = null;
-              if (!spec) return asker()?.row(null);
               const onChange = (value: BlockProps) => {
                 rowProps = null;
                 spec.onChange(value);
                 rowProps = node.attrs.props;
               };
-              openRow({ ...spec, onChange }, true);
-              rowProps = node.attrs.props;
+              openRow({ ...spec, onChange }, true, true);
             }}
             onPick={(field, value, title) => asker()?.page(field, value, title) ?? Promise.resolve(null)}
             onProps={(patch) => {
