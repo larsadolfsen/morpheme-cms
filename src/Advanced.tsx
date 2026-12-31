@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import Screen from './editor/shell/Screen';
 import { ArrowLink } from './editor/components/ArrowLink';
-import { EmptyNote, Group, Notice, ProblemNote, SupportingText } from './ui';
+import { EmptyNote, Group, Notice, ProblemNote } from './ui';
 import { MenuRow } from './editor/components/MenuRow';
 import Switch from '@theme/ui/Switch';
 import { DRAFTS } from '../lib/versions.mjs';
@@ -219,16 +219,13 @@ export default function Advanced({ env }: { env: Env }) {
                 <Switch
                   key={key}
                   label={label}
-                  supporting={hint}
+                  supporting={paid && paid !== 'yes' && paidLocked(key, settings[key]) ? t.advanced.plan[paid] : hint}
                   icons="both"
                   checked={settings[key]}
                   disabled={saving || build === undefined || paidLocked(key, settings[key])}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => turnBuild(key, e.target.checked, commit, change)}
                 />
               ))}
-              {paid && !settings.paidBuilds && paid !== 'yes' && (
-                <SupportingText className="mo-editor-supporting">{t.advanced.plan[paid]}</SupportingText>
-              )}
               <ArrowLink href={BILLING_URL} target="_blank" rel="noopener">
                 {t.advanced.billing}
               </ArrowLink>

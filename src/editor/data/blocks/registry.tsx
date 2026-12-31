@@ -26,9 +26,9 @@ const fromApps = appBlocks;
 
 function drawn(View: View<unknown> | undefined, viewOf: ViewOf<unknown> | undefined): SiteBlock['draw'] {
   if (!View || !viewOf) return undefined;
-  return (props, data) => {
+  return (props, data, headingId) => {
     const view = viewOf(props, data);
-    return view === null ? null : <View view={view} />;
+    return view === null ? null : <View view={view} headingId={headingId} />;
   };
 }
 
@@ -131,31 +131,22 @@ export function blockProblems(text: string, template?: Template, leads?: Record<
   return [...own, ...rules];
 }
 
-export function preview(type: string, props: BlockProps, data: BlockData, onSite = false) {
+export function preview(type: string, props: BlockProps, data: BlockData, onSite = false, headingId?: string) {
   const file = data.page?.file;
   const drawOf = (t: string) => siteBlocks.find((b) => b.type === t)?.draw;
   const block: DrawBlock = (t, p) => drawOf(t)?.(p, data) ?? null;
-  const draw = file ? (fixedPages[file]?.[type] ?? everyFixedPage[type] ?? drawOf(type)) : drawOf(type);
+  const fixed = file ? (fixedPages[file]?.[type] ?? everyFixedPage[type]) : undefined;
+  const own = drawOf(type);
   const Where = onSite ? OnSite : InEditor;
-  return draw ? (
+  return fixed || own ? (
     <Where>
       <Texts.Provider value={data.site}>
-        <Drawn draw={draw} props={props as Props} data={data} block={block} />
+        <Drawn draw={() => (fixed ? fixed(props as Props, data, block) : own!(props, data, headingId))} />
       </Texts.Provider>
     </Where>
   ) : null;
 }
 
-function Drawn({
-  draw,
-  props,
-  data,
-  block,
-}: {
-  draw: (props: Props, data: BlockData, block: DrawBlock) => ReactNode;
-  props: Props;
-  data: BlockData;
-  block: DrawBlock;
-}) {
-  return draw(props, data, block);
+function Drawn({ draw }: { draw: () => ReactNode }) {
+  return draw();
 }

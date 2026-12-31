@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { SupportingText } from './ui';
 import Screen from './editor/shell/Screen';
 import { PartGroup, Part, PartsShown } from './editor/components/PartsShown';
 import { CoverageSummary } from './CoverageSummary';
@@ -69,7 +70,7 @@ const standardBlocks = siteBlocks.filter((b) => standardTypes.has(b.type));
 export function ComponentParts() {
   return (
     <Screen title={screens.components} back={back}>
-      <p className="mo-editor-parts-intro-text">{screens.componentsIntro}</p>
+      <SupportingText medium>{screens.componentsIntro}</SupportingText>
       <CoverageSummary />
       <PartsShown groups={galleryGroups(true)} keep="parts-components" search={screens.search} none={screens.none} styleFilter>
         <ComponentGallery editor />
@@ -83,7 +84,7 @@ export function BlocksParts() {
   const blocks = [...standardBlocks, ...apps.flatMap((app) => siteBlocks.filter((b) => b.app === app.id))];
   return (
     <Screen title={screens.blocks} back={back}>
-      <p className="mo-editor-parts-intro-text">{screens.blocksIntro}</p>
+      <SupportingText medium>{screens.blocksIntro}</SupportingText>
       <PartsShown
         groups={blocks.map((b) => ({ id: b.type, title: b.label }))}
         keep="parts-blocks"
@@ -121,7 +122,7 @@ export function KindParts({ id }: { id: string }) {
   const kinds = [...own, ...added];
   return (
     <Screen title={list.label} back={back}>
-      <p className="mo-editor-parts-intro-text">{screens.kindsIntro(list.singular)}</p>
+      <SupportingText medium>{screens.kindsIntro(list.singular)}</SupportingText>
       <PartsShown
         groups={kinds.map((k) => ({ id: k.id, title: k.label }))}
         keep={`parts-list-${list.id}`}

@@ -8,10 +8,6 @@
     flex: 1 1 0%;
   }
 
-  .mo-editor-hint-space {
-    margin-block-start: var(--mo-ref-space-100);
-  }
-
   .mo-editor-image-results {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -33,10 +29,6 @@
 
   .mo-editor-inline-icon {
     display: inline-flex;
-  }
-
-  .mo-editor-intro {
-    color: var(--mo-sys-color-on-surface-variant);
   }
 
   .mo-editor-license-paragraph {
@@ -87,21 +79,16 @@
     > :not(
       :last-child,
       :has(+ [data-fold-section]),
-      .mo-editor-block-label,
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
       .mo-editor-first-run,
       .mo-editor-group-title,
-      .mo-editor-intro,
       .mo-editor-library-empty,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-own-field,
-      .mo-editor-own-field-held,
       .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
@@ -116,10 +103,8 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-subtitle-tight,
       .mo-editor-swatches-title,
       .mo-editor-updates-notice,
-      .mo-editor-used-title,
       .mo-editor-version-nav
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
@@ -144,21 +129,16 @@
     > :not(
       :last-child,
       :has(+ [data-fold-section]),
-      .mo-editor-block-label,
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
       .mo-editor-first-run,
       .mo-editor-group-title,
-      .mo-editor-intro,
       .mo-editor-library-empty,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-own-field,
-      .mo-editor-own-field-held,
       .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
@@ -173,10 +153,8 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-subtitle-tight,
       .mo-editor-swatches-title,
       .mo-editor-updates-notice,
-      .mo-editor-used-title,
       .mo-editor-version-nav
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
@@ -194,21 +172,16 @@
     > :not(
       :last-child,
       :has(+ [data-fold-section]),
-      .mo-editor-block-label,
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
       .mo-editor-first-run,
       .mo-editor-group-title,
-      .mo-editor-intro,
       .mo-editor-library-empty,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
-      .mo-editor-own-field,
-      .mo-editor-own-field-held,
       .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
@@ -223,10 +196,8 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-subtitle-tight,
       .mo-editor-swatches-title,
       .mo-editor-updates-notice,
-      .mo-editor-used-title,
       .mo-editor-version-nav
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-150);
