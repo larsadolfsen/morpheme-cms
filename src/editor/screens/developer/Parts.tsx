@@ -66,6 +66,7 @@ import Checkbox from '@theme/ui/Checkbox';
 import { PageFrame } from '../../components/PageFrame';
 import { FormColumns } from '../../components/FormColumns';
 import { ListDetail } from '../../components/ListDetail';
+import { useAtLeast } from '../../hooks/useAtLeast';
 import { MainDrawerSample } from '../../shell/MainDrawerParts';
 import { NavigationSidebarSample } from './NavigationSidebarSample';
 import EditorFooter from '../../shell/EditorFooter';
@@ -96,6 +97,7 @@ function sampleFrameStyle() {
 }
 
 export default function Parts({ env }: { env: Env }) {
+  const beside = useAtLeast('medium');
   const [sort, setSort] = useState('newest');
   const [filter, setFilter] = useState('');
   const [content, setContent] = useState('');
@@ -663,7 +665,7 @@ export default function Parts({ env }: { env: Env }) {
                   <SiteListItem headline={sample.name} />
                 </SiteList>
               }
-              detail={<SupportingText medium>{sample.status}</SupportingText>}
+              detail={beside && <SupportingText medium>{sample.status}</SupportingText>}
             />
           </Part>
 
