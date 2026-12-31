@@ -13,7 +13,7 @@ A global shows across the site, not in one page's blocks. Each global's data has
 | FAB | `WebPageElement` | `fab` | [Extended FAB](../components/extended-fab/overview.md) or [FAB menu](../components/fab-menu/overview.md) |
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
 | Cookie list | `ItemList` | `cookieList` | [Cookie list block](../develop/blocks/cookie-list/overview.md) and the [cookie banner](../apps/preinstalled/cookie-banner.md) |
-| Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
+| Promotions | `WebPageElement` | A short ID each, like `g6p1` | The component its block names. See [Morpheme's promotions](#morphemes-promotions) |
 
 ### How globals are stored
 
@@ -58,7 +58,7 @@ Morpheme and [apps](../apps/promotions.md) provide the blocks. You pick one, fil
 | Field | Required | Holds |
 | :--- | :--- | :--- |
 | `blockType` | On an app's promotion | The block's name, like `newsletter/signup`. See [Name your block](../develop/blocks.md#name-your-block) |
-| `componentType` | Yes | The component that shows it: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. The block sets it |
+| `componentType` | Yes | The component that shows it, like `BasicDialog`. The block sets it. See [Morpheme's promotions](#morphemes-promotions) |
 | `isPartOf` | Without a `filter` | Where it shows: `{ "@id": "site" }` for every page, or a list of references to pages |
 | `filter` | Without `isPartOf` | Shows it on the posts with a tag. Each rule is on `keywords`, with the comparison `contains`. See [Collections, categories, and tags](pages-and-posts.md#collections-categories-and-tags) |
 | `containerColor` | No | The background, when the block has that setting: a container color from [Color pairs](entries-and-item-types.md#color-pairs). The color of the text and icons follows from it. Without it, the component's own color |
@@ -77,6 +77,21 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **While scrolling:** a promotion that stays on the page, like a bar along the bottom, moves out of sight as the visitor scrolls down and comes back as they scroll up. It stays while they're using one of its fields or buttons
 - **A special look:** it's a block of its own, like a Black Friday promotion from an app. A [theme](../develop/themes.md) adds no promotions, and changes how all of them look through its design tokens
 - **Not an ad:** schema.org's `WPAdBlock` isn't used, because a promotion can be a booking
+
+#### Morpheme's promotions
+
+Morpheme has five promotion blocks, and apps add more:
+
+| Block | Where it sits | `componentType` |
+| :--- | :--- | :--- |
+| Popup | In the middle, over the page | `BasicDialog`, a [dialog](../components/dialog/overview.md) |
+| Bottom sheet | Up from the bottom, over the page | `ModalBottomSheet`, a [bottom sheet](../components/bottom-sheet/overview.md) |
+| Top bar | Along the top of the page | `Banner`, a [banner](../components/banner/overview.md) |
+| Bottom bar | Along the bottom of the page | `StandardBottomSheet`, a [bottom sheet](../components/bottom-sheet/overview.md) |
+| Action button | In the bottom corner | With one action, `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`, an [extended FAB](../components/extended-fab/overview.md). With 2 to 6, `FabMenu`, a [FAB menu](../components/fab-menu/overview.md) |
+
+- **Opens:** a popup and a bottom sheet open over the page, so they have `openOn`
+- **Stays:** a top bar, a bottom bar, and an action button are on the page from the start, so they have no `openOn` and no `reopenLabel`
 
 ## The site and the business
 
@@ -159,7 +174,7 @@ The site writes `/manifest.webmanifest`, so a browser offers to install it. It h
 
 ## What's missing
 
-- The `componentType` of a promotion that's neither a dialog nor a bottom sheet, like a banner at the top or a button in the corner of the page
+None.
 
 ## Open questions
 

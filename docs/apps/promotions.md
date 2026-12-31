@@ -29,7 +29,7 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
 
 1. Add a block to your app, with the same files as any other. See [Add the files](../develop/blocks.md#add-the-files)
 2. Set `promotion` to `true`, so the block is offered as a new promotion and never in the insert menu
-3. Name the component that shows it in `componentType`: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`
+3. Name the component that shows it in `componentType`, like `BasicDialog`. [Morpheme's promotions](../data/globals.md#morphemes-promotions) lists them
 4. List the blocks a person may put inside it in `allowedBlocks`, and the ones it can't be without in `requiredBlocks`. Leave both out to lock it
 5. Add a field for each piece of content, with schema.org's names
 6. In `View.tsx`, draw the box and what's inside it, from [components](../develop/blocks.md#build-from-components)
