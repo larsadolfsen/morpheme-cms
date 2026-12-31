@@ -1,6 +1,13 @@
 import { motionTiming } from '@morphemecms/cms/lib/motion';
+import { cutList, showMore } from '@theme/ui/listMoreControl';
 
-export default function accordion() {
+export default function list() {
+  document.querySelectorAll<HTMLElement>('[data-list-more]').forEach(cutList);
+  document.addEventListener('click', (e) => {
+    const root = (e.target as Element | null)?.closest('.mo-list__more-button [aria-controls]')?.closest<HTMLElement>('[data-list-more]');
+    if (root) showMore(root);
+  });
+
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bodyOf = (d: HTMLDetailsElement) => d.querySelector<HTMLElement>('.mo-list__item-expand-body')!;
 

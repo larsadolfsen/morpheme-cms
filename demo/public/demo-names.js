@@ -56,7 +56,7 @@
   };
 
   // What a block draws beside itself in the text (its "more" button): it has the block's space, but it is not a block of its own.
-  const EXTRA = '.mo-block-list__button, .mo-block-more__button, .mo-block-buttons__row';
+  const EXTRA = '.mo-block-list__button, .mo-list__more-actions';
 
   const read = () => {
     const q = new URLSearchParams(location.search);

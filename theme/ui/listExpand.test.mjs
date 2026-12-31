@@ -9,7 +9,7 @@ const blocks = readdirSync(new URL('../styles/blocks/', import.meta.url))
   .map((f) => read(`../styles/blocks/${f}`))
   .join('\n');
 const accordion = read('../blocks/expand/View.tsx');
-const script = read('../blocks/expand/script.ts');
+const script = read('./list.script.ts');
 
 test('every class of a folding item has a rule in list.css', () => {
   const classes = new Set(list.match(/\bmo-(?:is-expand|list__item-expand[a-z-]*)/g));
