@@ -1,7 +1,7 @@
 import { config } from '@site/config';
 import { langOf, say } from './say.js';
 import { handleMcpCallback, STATE_PREFIX } from './mcp-oauth.js';
-import { sessionCookie } from './session.js';
+import { hasExampleRepository, sessionCookie } from './session.js';
 
 const t = (text, values) => say(config.locale, text, values);
 
@@ -10,6 +10,8 @@ const SCOPES = new Set(['repo', 'public_repo', 'user', 'read:user', 'user:email'
 
 export async function handleOAuth(request, env) {
   const url = new URL(request.url);
+  if (hasExampleRepository())
+    return finish({ error: t('Nobody can sign in yet. In src/site/config.ts, change repo to the site’s own GitHub repository.') });
   if (url.pathname === '/oauth/auth') return authorize(url, env);
   if (url.pathname === '/oauth/callback') return callback(request, url, env);
   return null;

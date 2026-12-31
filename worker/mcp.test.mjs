@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, test } from 'node:test';
@@ -7,43 +7,46 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { d1 } from './fixtures/d1.mjs';
 
-const outfile = join(mkdtempSync(join(tmpdir(), 'mcp-')), 'worker.mjs');
-await build({
-  stdin: {
-    contents: ['mcp-oauth.js', 'mcp.js', 'mcp-connections.js', 'mcp-store.js', 'editor-host.js', 'session.js']
-      .map((f, i) => `export * as m${i} from ${JSON.stringify(fileURLToPath(new URL(`./${f}`, import.meta.url)))};`)
-      .join('\n'),
-    resolveDir: fileURLToPath(new URL('..', import.meta.url)),
-    loader: 'js',
-  },
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
-  outfile,
-  logLevel: 'silent',
-  plugins: [
-    {
-      name: 'site-config-stand-in',
-      setup(b) {
-        b.onResolve({ filter: /^@site\/config$/ }, () => ({ path: 'config', namespace: 'stand-in' }));
-        b.onLoad({ filter: /.*/, namespace: 'stand-in' }, () => ({
-          contents: `export const config = ${JSON.stringify({
-            name: 'Demo',
-            locale: 'en-US',
-            domain: 'demo.example',
-            repo: { owner: 'owner', name: 'site', branch: 'main' },
-            folders: { pages: 'src/content/pages', blog: 'src/content/blog' },
-            apps: { installed: 'src/data/apps.json', settings: 'src/data/apps', folder: 'src/apps' },
-            theme: 'src/data/theme.json',
-          })};`,
-          loader: 'js',
-        }));
-      },
+async function workerFor(repo) {
+  const outfile = join(mkdtempSync(join(tmpdir(), 'mcp-')), 'worker.mjs');
+  await build({
+    stdin: {
+      contents: ['mcp-oauth.js', 'mcp.js', 'mcp-connections.js', 'mcp-store.js', 'editor-host.js', 'session.js', 'oauth.js']
+        .map((f, i) => `export * as m${i} from ${JSON.stringify(fileURLToPath(new URL(`./${f}`, import.meta.url)))};`)
+        .join('\n'),
+      resolveDir: fileURLToPath(new URL('..', import.meta.url)),
+      loader: 'js',
     },
-  ],
-});
-const { m0: oauth, m1: mcp, m2: connections, m3: storage, m4: host, m5: session } = await import(pathToFileURL(outfile).href);
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+    outfile,
+    logLevel: 'silent',
+    plugins: [
+      {
+        name: 'site-config-stand-in',
+        setup(b) {
+          b.onResolve({ filter: /^@site\/config$/ }, () => ({ path: 'config', namespace: 'stand-in' }));
+          b.onLoad({ filter: /.*/, namespace: 'stand-in' }, () => ({
+            contents: `export const config = ${JSON.stringify({
+              name: 'Demo',
+              locale: 'en-US',
+              domain: 'demo.example',
+              repo: { ...repo, branch: 'main' },
+              folders: { pages: 'src/content/pages', blog: 'src/content/blog' },
+              apps: { installed: 'src/data/apps.json', settings: 'src/data/apps', folder: 'src/apps' },
+              theme: 'src/data/theme.json',
+            })};`,
+            loader: 'js',
+          }));
+        },
+      },
+    ],
+  });
+  return import(pathToFileURL(outfile).href);
+}
+const { m0: oauth, m1: mcp, m2: connections, m3: storage, m4: host, m5: session } = await workerFor({ owner: 'owner', name: 'site' });
 
 const ORIGIN = 'https://editor.example';
 const REDIRECT = 'https://assistant.example/callback';
@@ -882,4 +885,29 @@ test('the editor’s own address keeps /mcp, the discovery documents and the ass
     'https://editor.example/.well-known/oauth-authorization-server',
   );
   assert.equal(at('site.example', '/about/'), undefined);
+});
+
+test('nobody signs in while the site has the starter’s example repository', async () => {
+  const starter = readFileSync(new URL('../starter/src/site/config.ts', import.meta.url), 'utf8');
+  const [, owner, name] = /repo: \{ owner: '([^']+)', name: '([^']+)'/.exec(starter);
+  const { m0: assistants, m5: people, m6: editor } = await workerFor({ owner, name });
+  const env = fresh();
+  const mayDoAll = async () => Response.json({ login: 'anna', permissions: { pull: true, push: true } });
+  const may = await people.accessOf('gho_anna', mayDoAll);
+  assert.deepEqual([may.read, may.push], [false, false]);
+
+  const signIn = await editor.handleOAuth(new Request(`${ORIGIN}/oauth/auth?provider=github`), env);
+  const connect = await assistants.handleMcpOAuth(new Request(authorizeUrl('any')), env, ask);
+  const back = await editor.handleOAuth(
+    new Request(`${ORIGIN}/oauth/callback?code=anna&state=s1`, { headers: { cookie: 'cms_oauth_state=s1' } }),
+    env,
+  );
+  for (const res of [signIn, connect, back]) {
+    assert.equal(res.headers.get('location'), null);
+    assert.equal(cookies(res).editor_session, undefined);
+    assert.match(await res.text(), /src\/site\/config\.ts/);
+  }
+  const { m5: ownPeople, m6: ownEditor } = await workerFor({ owner: 'anna', name });
+  assert.equal((await ownPeople.accessOf('gho_anna', mayDoAll)).push, true);
+  assert.equal((await ownEditor.handleOAuth(new Request(`${ORIGIN}/oauth/auth?provider=github`), env)).status, 302);
 });

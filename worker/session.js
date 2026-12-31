@@ -29,7 +29,10 @@ async function loginOf(headers, ask) {
   }
 }
 
+export const hasExampleRepository = () => config.repo.owner === 'me';
+
 export async function accessOf(token, ask = fetch) {
+  if (hasExampleRepository()) return { token, read: false, push: false };
   const id = await keyOf(token);
   const was = known.get(id);
   if (was && was.until > Date.now()) return { token, ...was.may };
