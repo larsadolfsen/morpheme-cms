@@ -27,7 +27,6 @@
   --mo-comp-card-action-gap: 1rem;
   --mo-comp-outlined-card-outline-width: 1px;
 }
-/* The colors, which a card in a section on a color takes from the page (../sys.css), so this rule leaves those sections out. */
 :root,
 :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section):is(.mo-is-surface, .mo-is-colored)) > *,
 :is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
