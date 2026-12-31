@@ -12,7 +12,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- | :--- |
 | `@id` | ID | Yes | A short ID from the editor, like `a1k3`. It never changes |
 | `name` | Text | Yes | The label, as plain text, like `Buy Pro` |
-| `target` | Path or URL | No | A path, like `/buy/pro/`, or a full address. With it, the button is a link |
+| `target` | Path or URL | No | A path, like `/buy/pro/`, or a full address, which makes the button a link. Or `#` and the `@id` of a popup or bottom sheet, like `#g1h2`, to open it |
 | `componentType` | Text | Yes | `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` |
 
 The action sits in the `potentialAction` list of an `item`. See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
@@ -49,7 +49,7 @@ A button reads these fields of its action:
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `name` | An action in `potentialAction` | The label |
-| `target` | An action in `potentialAction` | The button is a link to it |
+| `target` | An action in `potentialAction` | The button is a link to it, or opens the promotion |
 | `componentType` | An action in `potentialAction` | The variant |
 
 A button with only one entry is a block of its own. See [Button group](../button-group/data.md).

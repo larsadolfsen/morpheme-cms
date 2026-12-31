@@ -56,8 +56,8 @@ Morpheme and [apps](../apps/promotions.md) provide the blocks. A sign-up from an
 | :--- | :--- | :--- |
 | `blockType` | On an app's promotion | The block's name, like `newsletter/signup`. See [Name your block](../develop/blocks.md#name-your-block) |
 | `componentType` | Yes | The component that shows it, like `BasicDialog`. The block sets it. See [Morpheme's promotions](#morphemes-promotions) |
-| `isPartOf` | Without a `filter` | Where it shows: `{ "@id": "site" }` for every page, or a list of references to pages |
-| `filter` | Without `isPartOf` | Shows it on the posts with a tag. Each rule is on `keywords`, with the comparison `contains`. See [Collections, categories, and tags](pages-and-posts.md#collections-categories-and-tags) |
+| `isPartOf` | Without a `filter`, unless only a button opens it | Where it shows: `{ "@id": "site" }` for every page, or a list of references to pages |
+| `filter` | Without `isPartOf`, unless only a button opens it | Shows it on the posts with a tag. Each rule is on `keywords`, with the comparison `contains`. See [Collections, categories, and tags](pages-and-posts.md#collections-categories-and-tags) |
 | `containerColor` | No | The background, when the block has that setting: a container color from [Color pairs](entries-and-item-types.md#color-pairs). The color of the text and icons follows from it. Without it, the component's own color |
 | `reopenLabel` | No | On a popup: the text of a button that opens it again after a visitor closes it, like `Get 10% off`. Without it, no button shows |
 | `showOnTarget` | No | `true` shows it on the page its own button opens too. Without it, `false` |
@@ -92,6 +92,7 @@ Morpheme has five promotion blocks, and apps add more:
 | Action button | In the bottom corner | With one action, `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`, an [extended FAB](../components/extended-fab/overview.md). With 2 to 6, `FabMenu`, a [FAB menu](../components/fab-menu/overview.md) |
 
 - **Opens:** a popup and a bottom sheet open over the page. A popup has `openOn`, where the person who makes it chooses whether it opens by itself or from a button. A bottom sheet opens only from a button, so it has no `openOn` and no `reopenLabel`
+- **Any button opens it:** every button on the site can open a popup or a bottom sheet, like one in a page's text, an action bar, or an action button. Its address is `#` and the promotion's `@id`, like `#g1h2`, stored in the button's `target`, or in `url` in a [button group](../components/button-group/data.md). It works on every page the button is on, because the promotion's own pages decide only where it opens by itself. A button whose promotion isn't live doesn't show
 - **Stays:** a notification, an action bar, and an action button are on the page from the start, so they have no `openOn` and no `reopenLabel`
 - **Acts by itself:** an action button does its action as soon as a visitor selects it, with no popup in between. A `Call me` button whose `target` is `tel:+4512345678` opens the phone, and a `Book a table` button whose `target` is `/book/` opens that page
 

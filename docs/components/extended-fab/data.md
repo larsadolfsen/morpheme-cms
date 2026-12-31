@@ -22,7 +22,7 @@ A promotion also has the names every promotion shares, like `isPartOf` for its p
 | :--- | :--- | :--- | :--- |
 | `@id` | ID | Yes | A short ID, like `a9f3` |
 | `name` | Text | Yes | The label |
-| `target` | Path or URL | Yes | A path, like `/book/`, a full address, or a `tel:` or `mailto:` address |
+| `target` | Path or URL | Yes | A path, like `/book/`, a full address, a `tel:` or `mailto:` address, or `#` and the `@id` of a popup or bottom sheet, like `#g1h2`, to open it |
 | `icon` | Text | Yes | The name of a Material Symbols icon, like `calendar_today` |
 
 See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).

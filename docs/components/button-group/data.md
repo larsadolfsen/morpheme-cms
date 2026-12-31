@@ -29,7 +29,7 @@ Every entry is a `ListItem` with an `item`.
 | `icon` | `ListItem` | Text | For an icon button | The name of a Material Symbols icon, like `arrow_forward` |
 | `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
 | `name` | `item` | Text | Yes | The button's label, as plain text |
-| `url` | `item` | Path or URL | No | A path, like `/pricing/`, or a `tel:` or `mailto:` address |
+| `url` | `item` | Path or URL | No | A path, like `/pricing/`, a `tel:` or `mailto:` address, or `#` and the `@id` of a popup or bottom sheet, like `#g1h2`, to open it |
 
 See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg) for `componentType`, `icon`, and `source`.
 

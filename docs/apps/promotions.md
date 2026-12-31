@@ -38,11 +38,11 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
 
 - **The hook:** Morpheme gives your view an empty place to draw in, and opens and closes it. A `BasicDialog` or a `ModalBottomSheet` opens over the page, which Morpheme dims. Your block makes no `dialog` element of its own
 - **The common rules:** every promotion block, Morpheme's and yours, follows the same rules. Morpheme's code for them draws nothing, so don't build them again or add fields for them:
-  - **Pages:** it shows only on the pages the person chose
+  - **Pages:** it shows by itself only on the pages the person chose
   - **Same place:** when two promotions want the same place, the one chosen for the page wins, then the one chosen by tag, then the one for every page. Between two chosen the same way, the one published last wins.
   - **The page its button opens:** it isn't there, unless the person turns on `showOnTarget`
   - **Start and end:** before its publish time and after its unpublish time, it isn't in the page a visitor gets
-  - **Opening:** a `BasicDialog` has `openOn` and `openAt`, where the person chooses whether it opens by itself or from a button. It waits while the cookie banner or another dialog is open, and doesn't open by itself again for a visitor who closed it. A `ModalBottomSheet` opens only from a button
+  - **Opening:** a `BasicDialog` has `openOn` and `openAt`, where the person chooses whether it opens by itself or from a button. It waits while the cookie banner or another dialog is open, and doesn't open by itself again for a visitor who closed it. A `ModalBottomSheet` opens only from a button. Any button on the site can open either one, with `#` and the promotion's `@id` as its `target`, like `#g1h2`
   - **Closing:** a `BasicDialog` or a `Banner` that a visitor closes on one page is closed on every page of the site. A `StandardBottomSheet` and an action button can't be closed. A `ModalBottomSheet` closes when the visitor is done, and its button opens it again
   - **After closing:** a `BasicDialog` has `reopenLabel`, the text of a button that opens it again. It's off until the person turns it on
   - **Scrolling:** a promotion that stays on the page moves out of sight as the visitor scrolls down, and comes back as they scroll up
