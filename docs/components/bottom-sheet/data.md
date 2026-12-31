@@ -54,6 +54,7 @@ A promotion in a bottom sheet has the same fields as one in a [dialog](../dialog
 
 - **Only buttons:** a promotion in a standard bottom sheet can hold only its buttons, like **Book a table** and **Call** along the bottom of a phone's screen
 - **When it opens:** a modal bottom sheet opens only when a visitor selects a button, and a standard one is on the page from the start, so neither has `openOn` or `reopenLabel`
+- **Larger windows:** a promotion's sheet stays a bottom sheet in every window, at most 640dp wide and centered
 - **A locked sheet:** a promotion's block can allow no blocks inside it, like a booking sheet, where only its own settings change
 
 ## Read more
@@ -66,4 +67,4 @@ None.
 
 ## Open questions
 
-- How does a booking sheet show on larger windows than a phone's?
+None.
