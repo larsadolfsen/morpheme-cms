@@ -76,6 +76,15 @@ export async function workerModules(...names) {
         },
       },
       {
+        name: 'promotion-blocks',
+        setup(b) {
+          b.onLoad({ filter: /[\\/]src[\\/]standard[\\/]promotionBlock\.ts$/ }, () => ({
+            contents: 'export const promotionBlock = async () => undefined;',
+            loader: 'js',
+          }));
+        },
+      },
+      {
         name: 'cloudflare-workers-stub',
         setup(b) {
           b.onResolve({ filter: /^cloudflare:workers$/ }, () => ({ path: 'cloudflare:workers', namespace: 'stub' }));

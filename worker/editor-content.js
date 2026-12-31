@@ -21,6 +21,7 @@ import { mediaFiles } from '../lib/storage/mediaFiles.mjs';
 import { lookupBy } from '../lib/storage/liveLoader.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
+import { promotionList } from '../lib/storage/promotionList.mjs';
 import { connectionTo } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, isUploadPath, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
@@ -134,7 +135,7 @@ const GLOBALS = {
   [FOOTER]: { file: footerFile, bundled: bundledFooter, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
 };
 
-const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList, WebPage: pageList };
+const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList, WebPage: pageList, WebPageElement: promotionList };
 
 const isCookiePath = (path) => isJsonIn(path, config.cookieList);
 const isMediaPath = (path) => isUploadPath(path) || isJsonIn(path, config.fileRecords);
@@ -502,7 +503,7 @@ const READS = ['list', 'open', 'links'];
 async function repositoryDocuments(input, repository, options) {
   if (!READS.includes(input.action)) await repository.repairCopies();
   const files = batched(repository);
-  const answer = await documents(input, withTimes(githubProvider(files, { colors: config.colors })), options);
+  const answer = await documents(input, withTimes(githubProvider(files, { colors: config.colors })), { ...options, timed: false });
   await files.flush(`Save ${input.type} (${input.action})`);
   return answer;
 }

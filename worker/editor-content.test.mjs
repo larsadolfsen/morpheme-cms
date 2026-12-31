@@ -424,6 +424,61 @@ describe('/api/content', () => {
     assert.equal((await act('archive', { id })).status, 422);
   });
 
+  test('a promotion is made by its first save, reaches the site when it is published, and is refused without the pages it needs', async () => {
+    const { gateway, ask } = await site();
+    const act = async (action, input) => {
+      const answer = await ask('documents', { type: 'WebPageElement', action, ...input });
+      return { status: answer.status, ...(await answer.json()) };
+    };
+    const { pages, promotions, timed } = await act('list');
+    assert.deepEqual([promotions, timed], [[], true]);
+    const about = pages.find((page) => page.name === 'About');
+    const popup = {
+      ...{ componentType: 'BasicDialog', name: 'Sale', isPartOf: [{ '@id': about.id }], openOn: 'time', openAt: 5 },
+      ...{ image: { contentUrl: '/images/sale.webp' }, potentialAction: [{ name: 'Shop', target: '/shop/', componentType: 'FilledButton' }] },
+    };
+    for (const wrong of [
+      { isPartOf: undefined },
+      { isPartOf: [] },
+      { openOn: undefined },
+      { openOn: 'later' },
+      { openAt: undefined },
+      { componentType: 'Card' },
+      { potentialAction: [{ name: 'Run', target: 'javascript:alert(1)' }] },
+      { potentialAction: [{ name: 'Both', target: '/shop/', copyText: 'SALE' }] },
+    ])
+      assert.equal((await act('save', { promotion: { ...popup, ...wrong }, openedAt: null })).status, 422, JSON.stringify(wrong));
+    assert.deepEqual((await act('list')).promotions, []);
+
+    const live = async (id) => (await gateway.get({ kind: 'visitor' }, { id })).value;
+    const made = await act('save', { promotion: popup, openedAt: null });
+    const at = (answer) => answer.promotions.find(({ promotion }) => promotion['@id'] === made.id);
+    assert.deepEqual([at(made).state, await live(made.id)], ['draft', null]);
+    const { promotion } = at(made);
+    assert.ok(promotion.potentialAction[0]['@id']);
+    assert.equal(promotion.image.contentUrl, '/images/sale.webp');
+    assert.equal((await act('publish', { promotion, openedAt: null })).status, 409);
+    const published = await act('publish', { promotion, openedAt: promotion.dateModified });
+    assert.equal(at(published).state, 'published');
+    assert.deepEqual((await live(made.id)).image, { '@id': promotion.image['@id'] });
+    const changed = await act('save', { promotion: { ...promotion, name: 'Big sale' }, openedAt: at(published).promotion.dateModified });
+    assert.deepEqual([at(changed).state, (await live(made.id)).name], ['waiting', 'Sale']);
+    const second = await act('save', { promotion: { ...popup, name: 'Other' }, openedAt: null });
+    assert.equal(second.promotions.find((each) => each.promotion['@id'] === second.id).promotion.image['@id'], promotion.image['@id']);
+
+    const unpublished = await act('unpublish', { id: made.id });
+    assert.deepEqual([at(unpublished).state, await live(made.id)], ['draft', null]);
+    const [publishTime, unpublishTime] = ['2099-01-01T08:00:00.000Z', '2099-02-01T08:00:00.000Z'];
+    const waiting = at(unpublished).promotion;
+    const set = await act('schedule', { promotion: waiting, openedAt: waiting.dateModified, times: { publishTime, unpublishTime } });
+    assert.deepEqual([at(set).publishTime, at(set).unpublishTime, await live(made.id)], [publishTime, unpublishTime, null]);
+
+    assert.equal(at(await act('archive', { id: made.id })).archived, true);
+    assert.equal((await act('publish', { promotion: waiting, openedAt: waiting.dateModified })).status, 422);
+    assert.equal(at(await act('restore', { id: made.id })).archived, false);
+    assert.equal((await act('unpublish', { id: about.id })).status, 422);
+  });
+
   test('the header list creates, copies, picks and archives headers, goes back to the files, and never archives the default', async () => {
     const { gateway, ask } = await site();
     const act = async (action, input) => {
@@ -579,6 +634,16 @@ describe('/api/content', () => {
     const { id } = await menus('create', { name: 'Footer' });
     assert.ok(files.store.has(`src/drafts/data/menus/${id}.json`));
     assert.equal((await menus('archive', { id })).menus.find((each) => each.id === id).archived, true);
+
+    const promotions = (action, input) => ask('documents', { type: 'WebPageElement', action, ...input });
+    const bar = {
+      ...{ componentType: 'StandardBottomSheet', isPartOf: { '@id': 'site' }, image: { contentUrl: '/images/bar.webp' } },
+      potentialAction: [{ name: 'Call', target: 'tel:1' }],
+    };
+    const first = await promotions('publish', { promotion: bar, openedAt: null });
+    assert.deepEqual([first.timed, first.promotions[0].state], [false, 'published']);
+    assert.equal(first.promotions[0].promotion.image.contentUrl, '/images/bar.webp');
+    assert.equal(JSON.parse(files.store.get(`src/data/promotions/${first.id}.json`))['@graph'][0].potentialAction[0].name, 'Call');
 
     const [plans, copied] = ['src/content/pages/z-plans.md', 'src/content/pages/copy.md'];
     const text = '---\nid: plans\ntitle: Plans\n---\n\nHello\n';
