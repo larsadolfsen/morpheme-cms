@@ -2,6 +2,7 @@ import { config } from '@site/config';
 import { siteText, t } from './i18n';
 import { iconOptions } from './icon';
 import type { Field } from './schema';
+import type { Option } from './editor/blocks/fields/context';
 import type { BlockData } from './blocks';
 import type { ButtonTargetName } from './standard/site';
 import { blockButtonKinds, type BlockButtonKind, type ButtonKind } from './standard/view';
@@ -141,11 +142,15 @@ export const actionList: Field = {
   ],
 };
 
+export const promotionOf = (b: Button, promotions: Option[] = []) =>
+  b.to === 'promotion' ? b.promotion : promotions.find((o) => b.href === `#${o.value}`)?.value;
+
 export const textOf = (b: Button, data: BlockData) => {
   const own = b.label?.trim();
   if (b.to === 'copy') return copyViewOf(b).text;
+  const opens = promotionOf(b, data.relations.promotions);
+  if (opens) return own || data.relations.promotions?.find((o) => o.value === opens)?.label || '';
   if (b.to === 'page') return own || data.site.pages.find((p) => p.path === b.href)?.title || b.href || '';
-  if (b.to === 'promotion') return own || data.relations.promotions?.find((o) => o.value === b.promotion)?.label || '';
   const target = data.site.buttons[b.to ?? ''];
   return [own || target?.text, target?.after].filter(Boolean).join(' ');
 };
@@ -162,6 +167,7 @@ export const copyViewOf = ({ label, copyText = '', ...b }: Button): ButtonView =
 
 export const buttonViewOf = (b: Button, data: BlockData): ButtonView => {
   if (b.to === 'copy') return copyViewOf(b);
-  const leads = b.to === 'promotion' ? { opens: b.promotion } : { href: b.href ?? '' };
+  const opens = promotionOf(b, data.relations.promotions);
+  const leads = opens ? { opens } : { href: b.href ?? '' };
   return { ...leads, text: textOf(b, data), kind: kindOf(b), icon: b.icon };
 };

@@ -24,6 +24,7 @@ await build({
   stdin: {
     contents: `export { buttonList, buttonViewOf } from './src/buttons.ts';
 export { loadButtons } from './src/buttonsLoad.ts';
+export { load as loadExpand } from './src/standard/expand/load.ts';
 export { check, clean } from './src/editor/data/save/check.ts';`,
     resolveDir: fileURLToPath(new URL('..', import.meta.url)),
   },
@@ -38,17 +39,20 @@ export { check, clean } from './src/editor/data/save/check.ts';`,
     {
       name: 'virtual',
       setup(b) {
-        b.onResolve({ filter: /^virtual:|\?raw$/ }, (a) => ({ path: a.path, namespace: 'virtual' }));
+        b.onResolve({ filter: /^virtual:|\?raw$|lib\/inline$/ }, (a) => ({ path: a.path, namespace: 'virtual' }));
         b.onLoad({ filter: /.*/, namespace: 'virtual' }, () => ({
-          contents: 'export default {}; export const themeIcons = {}; export const iconReplacements = {};',
+          contents:
+            'export default {}; export const themeIcons = {}; export const iconReplacements = {}; export const markdownHtml = async (text) => text;',
           loader: 'js',
         }));
       },
     },
   ],
 });
-const { buttonList, buttonViewOf, check, clean, loadButtons } = await import(pathToFileURL(out).href);
+const { buttonList, buttonViewOf, check, clean, loadButtons, loadExpand } = await import(pathToFileURL(out).href);
 const { fields } = buttonList;
+const relations = { promotions: [{ value: 'g1h2', label: 'Summer sale' }] };
+const plain = (value) => JSON.parse(JSON.stringify(value));
 
 test('a button on a page opens the promotion a person picks for it, with the promotion’s name when it has no text', async () => {
   const typed = { label: '', to: 'promotion', promotion: 'g1h2', href: '/menu/', kind: 'tonal' };
@@ -63,14 +67,35 @@ test('a button on a page opens the promotion a person picks for it, with the pro
     assert.doesNotMatch(html, /menu|&quot;promotion&quot;/);
     const [first] = parseBlock(html).props.items;
     const read = first.buttons ?? [first];
-    assert.deepEqual(JSON.parse(JSON.stringify(read)), items);
+    assert.deepEqual(plain(read), [plain({ ...items[0], to: 'page', promotion: undefined, href: '#g1h2' })]);
+    assert.equal(check(fields, read[0]), null);
+    assert.equal(buttonViewOf(read[0], { relations }).opens, 'g1h2');
     assert.deepEqual(await loadButtons(read), [{ opens: 'g1h2', text: 'Summer sale', kind: 'tonal', icon: undefined }]);
   }
-  const relations = { promotions: [{ value: 'g1h2', label: 'Summer sale' }] };
   assert.equal(buttonViewOf(items[0], { relations }).text, 'Summer sale');
 });
 
 test('a button that opens a promotion needs one, and is not on the site while the promotion is off', async () => {
   assert.notEqual(check(fields, { to: 'promotion', kind: 'filled' }), null);
   assert.deepEqual(await loadButtons([{ to: 'promotion' }, { to: 'promotion', promotion: 'off' }]), []);
+});
+
+test('a button that leads to a block on its page stays a link, in the editor and on the site', async () => {
+  const [button] = parseBlock(blockHtml('buttons', { items: [{ label: 'Prices', href: '#b4m9', kind: 'filled' }] })).props.items;
+  assert.equal(check(fields, button), null);
+  const link = { href: '#b4m9', text: 'Prices', kind: 'filled' };
+  assert.deepEqual(plain(buttonViewOf(button, { relations, site: { buttons: {} } })), link);
+  assert.deepEqual(
+    plain(await loadButtons([button])).map(({ icon: _, ...rest }) => rest),
+    [link],
+  );
+});
+
+test('a button in an expandable list opens a promotion too, and a link there stays', async () => {
+  const buttons = ['#g1h2', '#b4m9', '#off'].map((href) => ({ label: 'More', href }));
+  const { rows } = await loadExpand({ items: buttons.map((b) => ({ title: 'A', text: 'B', buttons: [b] })) }, { index: 0, texts: {} });
+  assert.deepEqual(
+    rows.map((row) => plain(row.buttons).map(({ opens, href }) => opens ?? href)),
+    [['g1h2'], ['#b4m9'], []],
+  );
 });

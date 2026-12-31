@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { t } from '../../i18n';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
-import { buttonList, type Button } from '../../buttons';
+import { buttonList, promotionOf, type Button } from '../../buttons';
 import type { Field } from '../../schema';
+import type { Option } from '../blocks/fields/context';
 import type { InlineViewProps } from '../../inlineViews';
 
 const field = (name: string) => buttonList.fields!.find((f) => f.name === name)!;
@@ -12,6 +13,7 @@ export type ButtonPatch = Partial<Pick<Button, 'to' | 'href' | 'promotion' | 'co
 export default function ButtonMenu({
   anchor,
   button,
+  promotions,
   onChange,
   onRemove,
   onPick,
@@ -21,6 +23,7 @@ export default function ButtonMenu({
 }: {
   anchor: HTMLElement | null;
   button: Button;
+  promotions: Option[] | undefined;
   onChange: (patch: ButtonPatch) => void;
   onRemove: () => void;
   onPick: (field: Field, value: string, title: string) => Promise<string | null>;
@@ -28,7 +31,8 @@ export default function ButtonMenu({
   onRow: InlineViewProps['onRow'];
   onClose: () => void;
 }) {
-  const to = button.to ?? (field('to').default as string) ?? 'page';
+  const promotion = promotionOf(button, promotions);
+  const to = promotion ? 'promotion' : (button.to ?? (field('to').default as string) ?? 'page');
   const targets = useMemo(() => (field('to').options ?? []).filter((o) => !['page', 'promotion', 'copy'].includes(o.value)), []);
   const kinds = field('kind').options ?? [];
   const kind = kinds.some((k) => k.value === button.kind) ? button.kind : button.kind ? 'tonal' : 'filled';
@@ -37,13 +41,13 @@ export default function ButtonMenu({
     const picked = await onPick(field('href'), button.href ?? '', t.blocks.buttons.href);
     if (picked !== null) onChange({ to: 'page', href: picked });
   };
-  const fill = (value: 'copy' | 'promotion', name: 'copyText' | 'promotion') => {
+  const fill = (value: 'copy' | 'promotion', name: 'copyText' | 'promotion', filled = '') => {
     onClose();
     const before = { to: button.to, [name]: button[name] };
     onRow?.({
       headline: t.blocks.buttons[value],
       fields: [field(name)],
-      value: { to: value, [name]: button[name] ?? '' },
+      value: { to: value, [name]: filled },
       onChange: (v) => onChange(v[name] ? { to: value, [name]: String(v[name]) } : before),
     });
   };
@@ -65,10 +69,10 @@ export default function ButtonMenu({
           {o.label}
         </MenuItem>
       ))}
-      <MenuItem icon="web_asset" selected={to === 'promotion'} onClick={() => fill('promotion', 'promotion')}>
+      <MenuItem icon="web_asset" selected={to === 'promotion'} onClick={() => fill('promotion', 'promotion', promotion)}>
         {t.blocks.buttons.promotion}
       </MenuItem>
-      <MenuItem icon="content_copy" selected={to === 'copy'} onClick={() => fill('copy', 'copyText')}>
+      <MenuItem icon="content_copy" selected={to === 'copy'} onClick={() => fill('copy', 'copyText', button.copyText)}>
         {t.blocks.buttons.copy}
       </MenuItem>
       <MenuDivider />

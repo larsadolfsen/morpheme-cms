@@ -36,10 +36,8 @@ export const nameOf = (promotion: Record<string, any>): string =>
   (blockOf(promotion)?.label ?? '');
 
 /** The promotions a button can open. */
-export const openedOptions = (promotions: PromotionEntry[]) =>
-  promotions
-    .filter(({ promotion, archived }) => isOpened(promotion) && !archived)
-    .map(({ promotion }) => ({ value: promotion['@id'] as string, label: nameOf(promotion) }));
+export const openedOptions = (promotions: Record<string, any>[] = []) =>
+  promotions.filter(isOpened).map((promotion) => ({ value: promotion['@id'] as string, label: nameOf(promotion) }));
 
 export const timesText = ({ publishTime, unpublishTime }: Pick<PromotionEntry, 'publishTime' | 'unpublishTime'>) => [
   ...(publishTime ? [t.forms.versions.scheduledLine(when(new Date(publishTime)))] : []),

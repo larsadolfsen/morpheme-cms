@@ -421,6 +421,7 @@ export default function InlineCarousel({
         <ButtonMenu
           anchor={menu.at}
           button={((items[menu.card]?.buttons ?? []) as Button[])[menu.row] ?? {}}
+          promotions={data.relations.promotions}
           onChange={(p) => change(menu.card, menu.row, p)}
           onRemove={() => {
             const left = ((items[menu.card]?.buttons ?? []) as Button[]).filter((_, m) => m !== menu.row);

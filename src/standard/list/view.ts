@@ -1,6 +1,7 @@
 import { factsOf } from '../../../lib/itemFacts.mjs';
 import { siteLocale } from '../../i18n';
 import { shownAt } from '../../images';
+import type { Button } from '../../buttons';
 import { libraryAltPart } from '../../imageAlt.mjs';
 import { sharedIn } from '../../shared';
 import type { ViewOf } from '../view';
@@ -21,7 +22,7 @@ export type ListRow = {
   title: string;
   text?: string;
   href?: string;
-  buttons?: { label: string; href: string }[];
+  buttons?: Button[];
 };
 export type ListView = ColumnSpanView & {
   items: ListRow[];

@@ -22,7 +22,7 @@ import {
   loadBytes,
   ConflictError,
   login,
-  loadPromotions,
+  promotionLinks,
   menuList,
   type MenuLinks,
 } from '../data/save/github';
@@ -300,7 +300,7 @@ export function Editor() {
   const onPromotions = route.startsWith('promotions');
   useEffect(() => {
     if (!user) return;
-    loadPromotions().then(
+    promotionLinks().then(
       (list) => setPromotions(openedOptions(list.promotions)),
       (e) => notify({ text: (e as Error).message, error: true }),
     );

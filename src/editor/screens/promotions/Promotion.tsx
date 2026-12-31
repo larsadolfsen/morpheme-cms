@@ -95,7 +95,7 @@ function Form({ block, opened, first, env }: FormProps) {
   const context: FieldContext = {
     relations: {
       ...env.relations,
-      promotions: openedOptions(list.promotions).filter((other) => other.value !== id),
+      promotions: openedOptions(list.promotions.flatMap((other) => (other.archived || other === entry ? [] : other.promotion))),
     },
     lists: env.lists,
     testimonials: env.testimonials,
