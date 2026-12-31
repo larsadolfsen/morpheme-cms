@@ -27,7 +27,9 @@ export function transitionDocument(type: TransitionType, update: () => void | Pr
     void update();
     return null;
   }
-  return document.startViewTransition({ update, types: [type] });
+  const transition = document.startViewTransition({ update, types: [type] });
+  transition.ready.catch(() => {});
+  return transition;
 }
 
 export function heroShown(element: HTMLElement | null | undefined): element is HTMLElement {
