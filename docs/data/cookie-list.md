@@ -44,6 +44,7 @@ The list, as JSON in the `data` column of its row:
 
 - **Installing an app:** adds the cookies it lists. Removing the app takes them out again
 - **Updating an app:** changes its cookies in the list to match what the app lists now: the purpose, the duration, and the category too. What you changed in one of them yourself is replaced. Cookies you or a scanner added stay as they are
+- **Reading it from an app:** every app's server code reads the published list with [`gateway.storage.get({ id: 'cookieList' })`](reading-and-saving.md#reading-from-an-app), without listing it in `permissions`, because every visitor can see it. An app that lists `get` for `ItemList` also gets changes that aren't published yet. No app can save the list
 - **On GitHub:** each cookie is a file in `src/data/cookie-list/`. The file's name is the cookie's `@id`, and its keys are `name` and the names in the table
 
 ## Read more
