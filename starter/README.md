@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-This shows the site on your own computer, with its content in the file `.morpheme/site.sqlite`. It never reads or changes the live site's database.
+This shows the site on your own computer. What the live site keeps in its database is in the file `.morpheme/site.sqlite` here, and the live site's database is never read or changed.
 
 `npm run check` runs the checks (formatting, types, the content by the editor's rules, the editor and the Worker) before
 every push. Cloudflare builds with `npx morpheme ci-build` (the Build command in the Worker's settings under Workers & Pages,

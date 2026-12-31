@@ -2,5 +2,5 @@
   "id": "morpheme-dev",
   "kind": "line",
   "mark": "feature",
-  "text": "Run your site on your own computer with npm run dev. Its pages are kept in a file there, and you need no account at a host"
+  "text": "Run your site on your own computer with npm run dev. Its database is a file there, and you need no account at a host"
 }
