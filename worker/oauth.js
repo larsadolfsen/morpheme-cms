@@ -10,14 +10,14 @@ const SCOPES = new Set(['repo', 'public_repo', 'user', 'read:user', 'user:email'
 
 export async function handleOAuth(request, env) {
   const url = new URL(request.url);
+  if (hasExampleRepository())
+    return finish({ error: t('Nobody can sign in yet. In src/site/config.ts, change repo to the site’s own GitHub repository.') });
   if (url.pathname === '/oauth/auth') return authorize(url, env);
   if (url.pathname === '/oauth/callback') return callback(request, url, env);
   return null;
 }
 
 function authorize(url, env) {
-  if (hasExampleRepository())
-    return finish({ error: t('Nobody can sign in yet. In src/site/config.ts, change repo to the site’s own GitHub repository.') });
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
     return finish({ error: t('GitHub login is not set up yet (GITHUB_CLIENT_ID/SECRET are missing).') });
   }

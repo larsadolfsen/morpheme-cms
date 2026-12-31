@@ -21,7 +21,7 @@ export async function workerModules(...names) {
     config,
     own
       ? `import { config as own } from ${JSON.stringify(join(ROOT, alias['@site/config']))}; export const config = { ...own, repo: { ...own.repo, ...${JSON.stringify(CHECK_REPOSITORY)} } };`
-      : "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' }, colors: 'src/data/colors.json', reserved: [], redirects: 'src/data/redirects.json', siteRedirects: { rules: 'public/_redirects', map: 'src/data/old-addresses.json' }, cookieList: 'src/data/cookie-list', fileRecords: 'src/data/files', deploy: { provider: 'cloudflare' } };",
+      : `export const config = { locale: 'en', repo: { ...${JSON.stringify(CHECK_REPOSITORY)}, branch: 'main' }, colors: 'src/data/colors.json', reserved: [], redirects: 'src/data/redirects.json', siteRedirects: { rules: 'public/_redirects', map: 'src/data/old-addresses.json' }, cookieList: 'src/data/cookie-list', fileRecords: 'src/data/files', deploy: { provider: 'cloudflare' } };`,
   );
   const data = existsSync(join(ROOT, 'src/data/colors.json'))
     ? join(ROOT, 'src/data')

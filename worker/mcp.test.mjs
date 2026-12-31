@@ -898,8 +898,13 @@ test('nobody signs in while the site has the starter’s example repository', as
 
   const signIn = await editor.handleOAuth(new Request(`${ORIGIN}/oauth/auth?provider=github`), env);
   const connect = await assistants.handleMcpOAuth(new Request(authorizeUrl('any')), env, ask);
-  for (const res of [signIn, connect]) {
+  const back = await editor.handleOAuth(
+    new Request(`${ORIGIN}/oauth/callback?code=anna&state=s1`, { headers: { cookie: 'cms_oauth_state=s1' } }),
+    env,
+  );
+  for (const res of [signIn, connect, back]) {
     assert.equal(res.headers.get('location'), null);
+    assert.equal(cookies(res).editor_session, undefined);
     assert.match(await res.text(), /src\/site\/config\.ts/);
   }
   const { m5: ownPeople, m6: ownEditor } = await workerFor({ owner: 'anna', name });
