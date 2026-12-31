@@ -57,8 +57,12 @@ export default worker;
   return file;
 }
 
-/** What goes wrong when a picture is opened. @param {string} base the site's address @param {string} path */
-async function pictureProblems(base, path) {
+/**
+ * What goes wrong when a picture is opened.
+ * @param {string} base the site's address @param {string} path @param {string} [folder] the folder on this computer that keeps it
+ */
+async function pictureProblems(base, path, folder) {
+  if (folder && !existsSync(join(folder, path))) return [`the picture ${path} is not in ${folder}`];
   const opened = await fetch(new URL(path, base));
   const type = opened.headers.get('content-type');
   return opened.status === 200 && type?.startsWith('image/') ? [] : [`the picture at ${path} answered ${opened.status} (${type})`];
@@ -74,8 +78,7 @@ async function uploadProblems(base, folder) {
   const saved = await fetch(`${base}/api/content/upload`, { method: 'POST', headers: { cookie: 'editor_session=token' }, body: form });
   const { file, error } = await saved.json();
   if (!file) return [`the upload of a picture answered ${saved.status}: ${error}`];
-  if (folder && !existsSync(join(folder, file.contentUrl))) return [`the uploaded picture ${file.contentUrl} is not in ${folder}`];
-  return pictureProblems(base, file.contentUrl);
+  return pictureProblems(base, file.contentUrl, folder);
 }
 
 /**
@@ -145,9 +148,7 @@ export async function checkStarterPages(site, directory) {
 async function addedPictureProblems(site, base) {
   const html = await (await fetch(`${base}/contact/`)).text();
   const address = /<img src="([^"]+)" alt="A harbor"/.exec(html)?.[1];
-  if (!address) return ['a picture added in the editor is not on the page'];
-  if (!existsSync(join(site, 'public', address))) return [`a picture added to a page of the repository is not in it: ${address}`];
-  return pictureProblems(base, address);
+  return address ? pictureProblems(base, address, join(site, 'public')) : ['a picture added in the editor is not on the page'];
 }
 
 /**
@@ -173,12 +174,11 @@ async function editorProblems(site, base) {
     await page.getByLabel('Alt text').first().fill('A harbor');
     await page.getByRole('button', { name: 'Close' }).last().click();
     await page.getByRole('button', { name: 'Publish', exact: true }).click();
-    let problems = await addedPictureProblems(site, base);
-    for (let left = 30; problems.length && left > 0; left--) {
+    for (let left = 30; ; left--) {
+      const problems = await addedPictureProblems(site, base);
+      if (!problems.length || !left) return problems;
       await wait(1000);
-      problems = await addedPictureProblems(site, base);
     }
-    return problems;
   } catch (error) {
     return [`the editor could not add a picture to a page: ${error.message}`];
   } finally {
