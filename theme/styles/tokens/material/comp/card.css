@@ -26,6 +26,10 @@
   --mo-comp-card-media-gap: 1rem;
   --mo-comp-card-action-gap: 1rem;
   --mo-comp-outlined-card-outline-width: 1px;
+  --mo-comp-plain-card-headline-color: var(--mo-sys-color-on-surface);
+  --mo-comp-plain-card-supporting-text-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-plain-card-hover-headline-color: var(--mo-sys-color-primary);
+  --mo-comp-plain-card-focus-indicator-color: var(--mo-sys-state-focus-indicator-color);
 }
 :root,
 :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section):is(.mo-is-surface, .mo-is-colored)) > *,
@@ -36,6 +40,11 @@
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-highest);
   --mo-comp-outlined-card-container-color: var(--mo-sys-color-surface);
   --mo-comp-outlined-card-outline-color: var(--mo-sys-color-outline-variant);
+}
+:root {
+  --mo-comp-plain-card-media-shape: var(--mo-sys-shape-corner-extra-large);
+  --mo-comp-plain-card-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+  --mo-comp-plain-card-focus-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
 }
 /* An invitation: a filled card with extra-large corners, its image with large corners (where it stands is the
      block's, so it takes no optical roundness from the card). */
