@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
 import FormFrame from './editor/shell/FormFrame';
-import { SupportingText } from './ui';
+import { Group, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
 import { SiteCard, SiteLoadingIndicator } from './themeUi';
@@ -119,44 +119,40 @@ export default function BrandForm({ env }: { env: Env }) {
       saving={saving || drawing}
       onSave={save}
     >
-      <section>
-        <h2 className="mo-typescale-title-medium mo-editor-brand-heading">{t.company.brand.logo}</h2>
-        <SupportingText medium className="mo-editor-brand-hint">
-          {t.company.brand.logoHint}
-        </SupportingText>
-        <div className="mo-editor-brand-column">
-          <SiteCard kind="outlined" data-logo-preview="" className="mo-editor-brand-logo-preview">
-            <span aria-hidden="true" className="mo-keep mo-editor-brand-logo-mark" style={mask} />
-            <span className="mo-typescale-title-medium">{siteName}</span>
+      <Group title={t.company.brand.logo} text>
+        <SupportingText medium>{t.company.brand.logoHint}</SupportingText>
+        <div className="mo-row">
+          <SiteCard kind="outlined" data-logo-preview="">
+            <div className="mo-row">
+              <span aria-hidden="true" className="mo-logo-mark mo-logo-mark-primary mo-editor-brand-logo-mark" style={mask} />
+              <span className="mo-typescale-title-medium">{siteName}</span>
+            </div>
           </SiteCard>
+        </div>
+        <div className="mo-row">
           <Button kind="outlined" disabled={saving} onClick={newLogo}>
             {t.company.brand.newLogo}
           </Button>
         </div>
-      </section>
-      <section>
-        <h2 className="mo-typescale-title-medium mo-editor-brand-heading">{t.company.brand.icon}</h2>
-        <SupportingText medium className="mo-editor-brand-hint">
-          {t.company.brand.iconHint}
-        </SupportingText>
-        <div className="mo-editor-brand-column">
-          <span className="mo-editor-brand-icon-box">
-            {drawing ? (
-              <SiteLoadingIndicator label="" aria-hidden />
-            ) : (
-              <img data-icon-preview src={icon} alt="" className="mo-keep mo-editor-brand-icon" />
-            )}
-          </span>
-          <ButtonGroup label={t.company.brand.icon}>
-            <Button kind="outlined" disabled={saving || drawing} onClick={async () => newIcon(await pick(), false)}>
-              {t.company.brand.newIcon}
-            </Button>
-            <Button kind="outlined" disabled={saving || drawing || !loaded} onClick={iconFromLogo}>
-              {t.company.brand.iconFromLogo}
-            </Button>
-          </ButtonGroup>
-        </div>
-      </section>
+      </Group>
+      <Group title={t.company.brand.icon} text>
+        <SupportingText medium>{t.company.brand.iconHint}</SupportingText>
+        <span className="mo-editor-brand-icon-box">
+          {drawing ? (
+            <SiteLoadingIndicator label="" aria-hidden />
+          ) : (
+            <img data-icon-preview src={icon} alt="" className="mo-keep mo-editor-brand-icon" />
+          )}
+        </span>
+        <ButtonGroup label={t.company.brand.icon}>
+          <Button kind="outlined" disabled={saving || drawing} onClick={async () => newIcon(await pick(), false)}>
+            {t.company.brand.newIcon}
+          </Button>
+          <Button kind="outlined" disabled={saving || drawing || !loaded} onClick={iconFromLogo}>
+            {t.company.brand.iconFromLogo}
+          </Button>
+        </ButtonGroup>
+      </Group>
     </FormFrame>
   );
 }
