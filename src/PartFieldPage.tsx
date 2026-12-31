@@ -1,4 +1,5 @@
 import FormFrame from './editor/shell/FormFrame';
+import { SupportingText } from './ui';
 import type { Field, Part } from './schema';
 import { problemAt } from './editor/data/save/check';
 import { up } from './editor/shell/nav';
@@ -33,7 +34,7 @@ export default function PartFieldPage({
       }}
       wide
     >
-      {field.hint && <p className="mo-editor-muted">{field.hint}</p>}
+      {field.hint && <SupportingText medium>{field.hint}</SupportingText>}
       <Page
         field={field}
         value={String(values[field.name] ?? '')}

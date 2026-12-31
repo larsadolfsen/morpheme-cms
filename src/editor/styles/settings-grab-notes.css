@@ -35,10 +35,6 @@
     display: inline-flex;
   }
 
-  .mo-editor-intro {
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-
   .mo-editor-license-paragraph {
     margin-block-end: var(--mo-ref-space-150);
     padding-inline: var(--mo-ref-space-200);
@@ -93,11 +89,9 @@
       .mo-editor-field-title,
       .mo-editor-first-run,
       .mo-editor-group-title,
-      .mo-editor-intro,
       .mo-editor-library-empty,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
       .mo-editor-own-field,
@@ -150,11 +144,9 @@
       .mo-editor-field-title,
       .mo-editor-first-run,
       .mo-editor-group-title,
-      .mo-editor-intro,
       .mo-editor-library-empty,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
       .mo-editor-own-field,
@@ -200,11 +192,9 @@
       .mo-editor-field-title,
       .mo-editor-first-run,
       .mo-editor-group-title,
-      .mo-editor-intro,
       .mo-editor-library-empty,
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
-      .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
       .mo-editor-own-field,

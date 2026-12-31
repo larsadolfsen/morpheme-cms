@@ -46,19 +46,6 @@
   .mo-editor-placeholder {
     color: var(--mo-sys-color-on-surface-variant);
   }
-  /* A short text under or beside something: 14/20, in the muted colour. */
-  .mo-editor-caption {
-    color: var(--mo-sys-color-on-surface-variant);
-    font-family: var(--mo-sys-typescale-body-medium-font);
-    font-size: var(--mo-sys-typescale-body-medium-size);
-    font-weight: var(--mo-sys-typescale-body-medium-weight);
-    line-height: var(--mo-sys-typescale-body-medium-line-height);
-    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-  }
-  /* The intro of a screen: a muted line above the list. */
-  .mo-editor-note {
-    color: var(--mo-sys-color-on-surface-variant);
-  }
   /* The small title of a part (Fields, Tags): medium weight, the space before what it names. */
   .mo-editor-subtitle-tight {
     margin-block-end: var(--mo-ref-space-50);

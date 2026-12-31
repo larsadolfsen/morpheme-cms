@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { colorFields } from './editor/data/settings/site';
 import Screen from './editor/shell/Screen';
-import { Group } from './ui';
+import { Group, SupportingText } from './ui';
 import { LeadingToken, type TokenKind } from './editor/components/LeadingToken';
 import { locale, t } from './i18n';
 import { ListItem } from '@theme/ui/List';
@@ -300,7 +300,7 @@ export function StylePage({ page }: { page: StyleKind }) {
   }[page];
   return (
     <Screen title={title}>
-      <p className="mo-editor-muted">{say.intro}</p>
+      <SupportingText medium>{say.intro}</SupportingText>
       {page === 'shape' && (
         <Group title={say.groups.shape}>
           {corners(style, rootSize).map((c) => (
