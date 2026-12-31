@@ -46,10 +46,11 @@ test('a table with a source shows the rows it has now, as text, and keeps its ow
   );
 });
 
-const PACKAGE = '@morphemecms/cms/';
+const FOLDERS = { '@morphemecms/cms/': '../', '@theme/': '../theme/' };
 registerHooks({
   resolve: (specifier, context, next) => {
-    const at = specifier.startsWith(PACKAGE) ? new URL(specifier.slice(PACKAGE.length), new URL('../', import.meta.url)).href : specifier;
+    const alias = Object.keys(FOLDERS).find((name) => specifier.startsWith(name));
+    const at = alias ? new URL(specifier.slice(alias.length), new URL(FOLDERS[alias], import.meta.url)).href : specifier;
     const file = /^(\.|file:)/.test(at) ? `${new URL(at, context.parentURL).href}.ts` : '';
     return next(file && existsSync(fileURLToPath(file)) ? file : at, context);
   },
@@ -112,7 +113,7 @@ test('a snackbar shows over an open modal dialog, and one with an action waits u
   assert.deepEqual(snackbars(document), ['Copied', 'RemovedUndo']);
 });
 
-async function visitWithPopups(t, stored = {}, cookies = '') {
+async function visitWithPopups(t, stored = {}, cookies = '', setUp = () => {}, appScript = () => {}) {
   const document = visit(
     t,
     `${cookies}<button command="show-modal" commandfor="hours"></button>
@@ -130,8 +131,10 @@ async function visitWithPopups(t, stored = {}, cookies = '') {
   Object.assign(HTMLDialogElement.prototype, { showModal: show, close });
   const localStorage = { getItem: (key) => stored[key] ?? null, setItem: (key, value) => (stored[key] = value) };
   t.after(setGlobals({ HTMLButtonElement, Event, localStorage }));
+  setUp(document);
   const { default: promotions } = await import('../theme/components/promotions.script.ts');
   promotions();
+  appScript(document);
   return { document, stored, open: () => [...document.querySelectorAll('dialog[open]')].map((dialog) => dialog.id) };
 }
 
@@ -162,4 +165,15 @@ test('a popup waits until the visitor has answered the cookie banner', async (t)
   document.getElementById('cookie-consent').hidden = true;
   t.mock.timers.tick(1000);
   assert.deepEqual(open(), ['offer']);
+});
+
+test('what is in a popup hears each time it opens, also when a button opened it before the page was ready', async (t) => {
+  const heard = [];
+  const openHours = (page) => page.getElementById('hours').showModal();
+  const listen = (page) => page.addEventListener('promotion:open', ({ target }) => heard.push(target.id), true);
+  const { document, open } = await visitWithPopups(t, {}, '', openHours, listen);
+  assert.deepEqual([open(), heard], [['hours'], ['hours']]);
+  document.querySelector('#hours button').click();
+  document.querySelector('button').click();
+  assert.deepEqual(heard, ['hours', 'hours']);
 });

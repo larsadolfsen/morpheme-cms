@@ -1,15 +1,15 @@
 ---
 id: lphrz
 title: "Promotions"
-description: "A pop-up and an action bar, shown live."
+description: "A pop-up, a bottom sheet, an action bar and an app’s promotion, shown live."
 path: "/blocks/promotions/"
 seoTitle: "Promotions | Morpheme"
-seoDescription: "A pop-up and an action bar, shown live."
+seoDescription: "A pop-up, a bottom sheet, an action bar and an app’s promotion, shown live."
 ---
 
 # Promotions
 
-A pop-up that opens as you scroll down, one that only a button opens, and an action bar along the bottom.
+A pop-up that opens as you scroll down, one that only a button opens, a bottom sheet, one from an app, and an action bar along the bottom.
 
 [All blocks](/blocks/)
 
@@ -41,6 +41,52 @@ A pop-up that opens as you scroll down, one that only a button opens, and an act
         "@type": "Thing",
         "name": "10% off",
         "url": "#pw3kz"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
+
+## Bottom sheet
+
+:::block{#nu3ug}
+{
+  "@type": "ItemList",
+  "componentType": "FilledButton",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "pc3mv",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Pick up",
+        "url": "#ps6dk"
+      },
+      "to": "page"
+    }
+  ]
+}
+:::
+
+## From an app
+
+:::block{#tb1jd}
+{
+  "@type": "ItemList",
+  "componentType": "FilledButton",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "pc4mv",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Open house",
+        "url": "#pn7vt"
       },
       "to": "page"
     }

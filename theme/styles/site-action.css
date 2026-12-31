@@ -9,6 +9,36 @@
       transform var(--mo-sys-motion-spring-slow-spatial),
       opacity var(--mo-sys-motion-spring-fast-effects);
   }
+  div.mo-action-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+  div.mo-action-bar > * {
+    pointer-events: auto;
+  }
+  .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-wide] {
+    position: relative;
+    inset: auto;
+    max-width: var(--mo-comp-bottom-sheet-max-width, 40rem);
+    max-height: calc(100dvh - var(--mo-comp-bottom-sheet-top-gap, 4.5rem));
+    margin-inline: auto;
+    border: 0;
+    border-radius: var(--mo-comp-sheet-bottom-docked-container-shape, var(--mo-comp-block-radius))
+      var(--mo-comp-sheet-bottom-docked-container-shape, var(--mo-comp-block-radius)) 0 0;
+    background: var(--mo-comp-bottom-sheet-surface, var(--mo-sys-elevation-level1-color));
+    box-shadow: var(--mo-comp-bottom-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
+  }
+  .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-state='half-expanded'] {
+    max-height: var(--mo-comp-bottom-sheet-start-max-height, 50dvh);
+  }
+  @media (width >= 37.5rem) {
+    .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'] {
+      width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
+      max-height: var(--mo-comp-bottom-sheet-start-max-height, 50dvh);
+    }
+  }
   .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
     transform: translateY(100%);
   }
@@ -24,6 +54,9 @@
         .mo-action-bar:not(:has(:focus-visible)) {
           transform: none;
           opacity: 0;
+        }
+        .mo-action-bar:not(:has(:focus-visible)),
+        .mo-action-bar:not(:has(:focus-visible)) > * {
           pointer-events: none;
         }
       }
@@ -33,10 +66,13 @@
     .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
       transform: none;
       opacity: 0;
+    }
+    .mo-action-bar[data-hidden]:not(:has(:focus-visible)),
+    .mo-action-bar[data-hidden]:not(:has(:focus-visible)) > * {
       pointer-events: none;
     }
   }
-  :where(.mo-sheet__standard).mo-is-bottom.mo-action-bar ~ :where(.mo-sheet__standard).mo-is-bottom.mo-action-bar {
+  .mo-action-bar ~ .mo-action-bar {
     display: none;
   }
   body:has(.mo-action-bar) {
@@ -44,10 +80,11 @@
   }
   /* The sheet's room round what is in it is the row's (the toolbar's), which has no surface of its own (the sheet's shows),
      no line over it and no blur behind it. */
-  :where(.mo-sheet__standard).mo-is-bottom:is(.mo-action-bar, :where(.mo-action-bar).mo-is-drawn) {
+  :where(.mo-sheet__standard).mo-is-bottom:is(.mo-action-bar, .mo-action-bar__sheet, :where(.mo-action-bar).mo-is-drawn) {
     padding-bottom: 0;
   }
-  :where(.mo-sheet__standard).mo-is-bottom:is(.mo-action-bar, :where(.mo-action-bar).mo-is-drawn) > .mo-sheet__content {
+  :where(.mo-sheet__standard).mo-is-bottom:is(.mo-action-bar, .mo-action-bar__sheet, :where(.mo-action-bar).mo-is-drawn)
+    > .mo-sheet__content {
     overflow: visible;
     padding: 0;
   }

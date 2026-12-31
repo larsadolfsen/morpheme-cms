@@ -1,0 +1,13 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pn7vt",
+      "componentType": "BasicDialog",
+      "blockType": "event-notes/note",
+      "openOn": "button",
+      "name": "Open house",
+      "description": "Come and see the demo on 5 December."
+    }
+  ]
+}

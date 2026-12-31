@@ -61,8 +61,15 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
     if (sheet.open) return;
     settle();
     sheet.showModal();
-    document.documentElement.style.overflow = 'hidden';
+    shown();
+  }
+
+  function shown() {
+    const onHandle = handle && handle === document.activeElement;
     size.open();
+    if (!onHandle || !handle.inert) return;
+    sheet.tabIndex = -1;
+    sheet.focus();
   }
 
   function close() {
@@ -70,7 +77,6 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
   }
 
   sheet.addEventListener('close', () => {
-    document.documentElement.style.overflow = '';
     void left(sheet).then(() => {
       if (!sheet.open) settle();
     });
@@ -101,6 +107,7 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
   };
   handle?.addEventListener('pointerup', endDrag);
   handle?.addEventListener('pointercancel', endDrag);
+  if (sheet.open) shown();
 
   return { open, close };
 }

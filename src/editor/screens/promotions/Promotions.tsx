@@ -8,13 +8,12 @@ import { ask } from '../../../ask';
 import { t } from '../../../i18n';
 import { materialIcon } from '../../../icon';
 import { Group, LoadingIndicator, ProblemNote } from '../../../ui';
-import { notOffered, siteBlocks } from '../../data/blocks/registry';
 import { changePromotions, loadPromotions, type PromotionList } from '../../data/save/github';
 import { backFrom } from '../../data/settings/site';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
 import { ScreenFab } from '../../shell/ScreenFab';
-import { conflictTexts, isMade, lineOf, nameOf } from './promotionTexts';
+import { conflictTexts, lineOf, nameOf, promotionBlocks } from './promotionTexts';
 
 const back = backFrom('promotions');
 
@@ -44,9 +43,9 @@ export default function Promotions({ env }: { env: Env }) {
   const tagName = (tag: string) => env.relations.categories.find((option) => option.value === tag)?.label ?? tag;
 
   const conflicts = useMemo(() => {
-    const { promotions = [], pages = [] } = list ?? {};
-    return new Map(promotions.filter(({ archived }) => !archived).map((entry) => [entry, conflictTexts(entry, promotions, pages)]));
-  }, [list]);
+    const active = list?.promotions.filter(({ archived }) => !archived) ?? [];
+    return new Map(active.map((entry) => [entry, conflictTexts(entry, list!, env.files)]));
+  }, [list, env.files]);
 
   const row = (entry: PromotionEntry) => {
     const { promotion, archived } = entry;
@@ -80,8 +79,7 @@ export default function Promotions({ env }: { env: Env }) {
       </Screen>
     );
 
-  const off = notOffered(env.files);
-  const blocks = siteBlocks.filter((block) => isMade(block) && !off.includes(block.type));
+  const blocks = promotionBlocks(env.files);
   const active = list.promotions.filter((entry) => !entry.archived);
   const archived = list.promotions.filter((entry) => entry.archived);
   const chosen = actions?.entry;

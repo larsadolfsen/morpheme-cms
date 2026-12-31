@@ -1,7 +1,7 @@
 import { defineBlock } from '../../blocks';
-import { actionList } from '../../buttons';
 import { t } from '../../i18n';
 import { materialIcon } from '../../icon';
+import { messageFields } from '../../promotionFields';
 
 export default defineBlock({
   promotion: true,
@@ -10,10 +10,5 @@ export default defineBlock({
   label: t.blocks.popup.label,
   icon: materialIcon('web_asset'),
   hint: t.blocks.popup.hint,
-  fields: [
-    { name: 'name', label: t.blocks.popup.name, type: 'string', required: true },
-    { name: 'description', label: t.blocks.popup.description, type: 'text' },
-    { name: 'image', label: t.blocks.popup.image, type: 'image' },
-    { ...actionList, maxItems: 2 },
-  ],
+  fields: messageFields,
 });

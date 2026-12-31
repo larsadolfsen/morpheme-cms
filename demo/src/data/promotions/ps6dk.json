@@ -1,0 +1,25 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "ps6dk",
+      "componentType": "ModalBottomSheet",
+      "name": "Pick up your order",
+      "description": "Order before noon, and pick it up the same day. Bring the number from your confirmation.",
+      "potentialAction": [
+        {
+          "@id": "pa6mv",
+          "name": "Get started",
+          "target": "/get-started/",
+          "componentType": "FilledButton"
+        },
+        {
+          "@id": "pa7mv",
+          "name": "Opening hours",
+          "target": "#pw8rt",
+          "componentType": "OutlinedButton"
+        }
+      ]
+    }
+  ]
+}

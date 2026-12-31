@@ -23,6 +23,7 @@ import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
 import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
 import type { GatewayResult } from '@morphemecms/cms/lib/gateway/storage.mjs';
 import {
+  drawnPromotions,
   isOpened,
   LAST_PUBLISHED,
   promotionBlockName,
@@ -31,6 +32,8 @@ import {
   promotionsIn,
   withoutDeadButtons,
 } from '@morphemecms/cms/lib/promotions.mjs';
+import { appIdOf, blockNameOf } from '@morphemecms/cms/lib/appId.mjs';
+import { active } from './apps';
 import { config } from './siteConfig.mjs';
 
 export { displayTitle, openingText } from './text';
@@ -259,13 +262,17 @@ const filePromotions = () =>
   })));
 const rowPromotionIds = () => once('promotionIds', async () => (database ? idsOf(await listed(database, EDITOR)) : new Set<string>()));
 
-/** The promotions a visitor may see that a block of Morpheme's own draws, the one published last first. */
+const appBlocks = Object.keys(import.meta.glob('/src/apps/*/blocks/*/View.tsx'))
+  .filter((file) => active.includes(appIdOf(file)))
+  .map(blockNameOf);
+
+/** The promotions a visitor may see that have a block to draw them, the one published last first. */
 export const livePromotions = () =>
   once('promotions', async (): Promise<Promotion[]> => {
     const [{ live: files }, rows] = await Promise.all([filePromotions(), database ? listed(database, VISITOR, LAST_PUBLISHED) : []]);
     const held = files.length ? await rowPromotionIds() : new Set<string>();
     const live = [...rows, ...files.filter((file) => !held.has(file['@id']))];
-    return selected(live, { sort: LAST_PUBLISHED }).filter((promotion: Promotion) => !promotion.blockType && promotionBlockName(promotion));
+    return drawnPromotions(selected(live, { sort: LAST_PUBLISHED }), appBlocks);
   });
 
 const withImages = async (promotions: Promotion[]): Promise<Promotion[]> => {
