@@ -65,7 +65,7 @@ These are in data files:
 - **What a header's, a menu's, or a promotion's file holds:** a JSON-LD `@graph` of the document, its blocks, and their images
 - **What an app's document's file holds:** the same `@graph`, with the blocks the document places and the media it uses
 - **Drafts:** a change that isn't published waits under `src/drafts/data/`, so a visitor sees an app's document only once a person publishes it
-- **Archived:** an archived header or menu stays in its file with `creativeWorkStatus` `Archived`
+- **Archived:** an archived header, menu, or promotion stays in its file with `creativeWorkStatus` `Archived`
 - **History:** the file's history in git is the document's
 - **No schedule:** what a data file holds can't be scheduled
 
