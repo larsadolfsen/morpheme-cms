@@ -33,7 +33,7 @@ const runs = sectionsOf(html).map((run) => ({
   alt: run.alt,
   width: run.width,
   parts: splitBlocks(run.html, null)
-    .filter((p) => p.html !== undefined || (blocks && blockSites[p.type]))
+    .filter((p) => p.html !== undefined || (blocks && Object.hasOwn(blockSites, p.type)))
     .map((p) => ({ ...p, index: n++ })),
 }));
 ---

@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { activeApps, appIdOf } from '../../../apps';
 import { blockNameOf } from '../../../../lib/appId.mjs';
-import { appShapes } from '../../../../lib/blocks.mjs';
+import { appShapes, isUnknownType } from '../../../../lib/blocks.mjs';
 import { htmlBlock, type BlockData, type BlockDefinition, type BlockProps, type DrawBlock, type SiteBlock } from '../../../blocks';
 import { check, templateProblems } from '../save/check';
 import { slugOf, type Field, type Lead, type Template } from '../../../schema';
@@ -131,7 +131,7 @@ export function blockProblems(text: string, template?: Template, leads?: Record<
   const own = parts.flatMap((part) => {
     if (!('type' in part)) return [];
     const block = siteBlocks.find((b) => b.type === part.type);
-    if (!block) return hasStoredForm(part.type) ? [] : [t.blocks.gone(part.type)];
+    if (!block) return isUnknownType(part.type) ? [] : [t.blocks.gone(part.type)];
     const problem = check(block.fields, part.props, block.label);
     return problem ? [problem] : [];
   });
