@@ -850,17 +850,19 @@ async function checkPlainCard(width, height) {
 async function checkPlainCardThemed(scheme) {
   const label = `${scheme} plain card in a theme that sets its tokens`;
   const docs = readFileSync(new URL('../../docs/components/card/plain.md', import.meta.url), 'utf8');
-  const theme = /```css\n([\s\S]*?)```/.exec(docs)[1];
+  const own = ':root { --mo-comp-plain-card-media-shape: 5px; --mo-comp-plain-card-focus-indicator-thickness: 7px }';
+  const theme = /```css\n([\s\S]*?)```/.exec(docs)[1] + own;
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: scheme, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
   await page.evaluate((css) => {
     const style = document.createElement('style');
     style.textContent = css;
-    document.head.prepend(style);
+    document.head.append(style);
     const card =
-      '<a class="mo-card mo-card--plain" href="#"><div class="mo-card__body"><div class="mo-card__headline">Headline</div><div class="mo-card__supporting">Text</div></div></a>';
-    const html = ['primary', 'secondary', 'tertiary', 'primary-container', 'secondary-container', 'tertiary-container']
+      '<a class="mo-card mo-card--plain" href="#"><div class="mo-card__media"></div><div class="mo-card__body"><div class="mo-card__headline">Headline</div><div class="mo-card__supporting">Text</div></div></a>';
+    const roles = ['primary', 'secondary', 'tertiary', 'error'];
+    const html = [...roles, ...roles.map((role) => `${role}-container`)]
       .map((color) => `<div class="mo-text-section mo-is-colored mo-is-${color}" data-plain="${color}"><div>${card}</div></div>`)
       .join('');
     document.body.insertAdjacentHTML('afterbegin', html);
@@ -868,7 +870,7 @@ async function checkPlainCardThemed(scheme) {
   for (const box of await page.locator('[data-plain]').all()) {
     await box.locator('a').hover();
     await page.waitForTimeout(500);
-    const { color, ratios } = await box.evaluate((section) => {
+    const { color, ratios, shape, ring } = await box.evaluate((section) => {
       const rgb = (css) => {
         const c = document.createElement('canvas').getContext('2d');
         c.fillStyle = css;
@@ -882,12 +884,16 @@ async function checkPlainCardThemed(scheme) {
       const under = lum(getComputedStyle(section).backgroundColor);
       return {
         color: section.dataset.plain,
+        shape: getComputedStyle(section.querySelector('.mo-card__media')).borderTopLeftRadius,
+        ring: getComputedStyle(section.querySelector('a')).getPropertyValue('--mo-comp-plain-card-focus-indicator-thickness'),
         ratios: ['headline', 'supporting'].map((part) => {
           const text = lum(getComputedStyle(section.querySelector(`.mo-card__${part}`)).color);
           return [part, (Math.max(text, under) + 0.05) / (Math.min(text, under) + 0.05)];
         }),
       };
     });
+    if (shape !== '5px' || ring !== '7px')
+      problems.push(`${label}: a ${color} section ignores the theme's image corners or focus ring (${shape}, ${ring})`);
     for (const [part, ratio] of ratios)
       if (ratio < 4.5) problems.push(`${label}: the ${part} in a ${color} section has a contrast of ${ratio.toFixed(2)}, not 4.5`);
   }
