@@ -42,8 +42,8 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
   - **Same place:** when two promotions want the same place, the one chosen for the page wins, then the one chosen by tag, then the one for every page. Between two chosen the same way, the one published last wins.
   - **The page its button opens:** it isn't there, unless the person turns on `showOnTarget`
   - **Start and end:** before its publish time and after its unpublish time, it isn't in the page a visitor gets
-  - **Opening:** a promotion that opens has `openOn` and `openAt`, where the person chooses whether it opens by itself or from a button. It waits while the cookie banner or another dialog is open, and doesn't open by itself again for a visitor who closed it
-  - **Closing:** a `BasicDialog`, a `Banner`, or a `StandardBottomSheet` that a visitor closes on one page is closed on every page of the site. A `ModalBottomSheet` and an action button stay available on every page, and a button still opens a sheet that a visitor closed
+  - **Opening:** a promotion that opens has `openOn` and `openAt`, where the person chooses whether it opens by itself or from a button. It waits while the cookie banner or another dialog is open, and a `BasicDialog` doesn't open by itself again for a visitor who closed it
+  - **Closing:** a `BasicDialog`, a `Banner`, or a `StandardBottomSheet` that a visitor closes on one page is closed on every page of the site. A `ModalBottomSheet` and an action button are the same on every page: closing the sheet closes it on that page only
   - **After closing:** a promotion that opens has `reopenLabel`, the text of a button that opens it again. It's off until the person turns it on
   - **Scrolling:** a promotion that stays on the page moves out of sight as the visitor scrolls down, and comes back as they scroll up
 - **The checks:** a save refuses a block that isn't in `allowedBlocks`
