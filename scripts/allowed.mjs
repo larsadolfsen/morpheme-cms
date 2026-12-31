@@ -259,6 +259,41 @@ export const customTokens = [
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
   },
   {
+    token: '--mo-comp-plain-card-focus-indicator-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-outline-offset',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-thickness',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-hover-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-media-shape',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-supporting-text-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
     token: '--mo-comp-sheet-bottom-scrim',
     reason: 'The scrim of this part; M3 holds one scrim role (md.sys.color.scrim) and prints no token per part.',
   },
@@ -1054,6 +1089,41 @@ export const customTokens = [
 ];
 
 export const customCompTokens = [
+  {
+    token: '--mo-comp-plain-card-focus-indicator-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-outline-offset',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-focus-indicator-thickness',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-hover-headline-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-media-shape',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
+  {
+    token: '--mo-comp-plain-card-supporting-text-color',
+    reason:
+      "Morpheme's own card without a surface (docs/components/card/plain.md); M3 has only the elevated, filled and outlined card, so it prints no token for it.",
+  },
   {
     token: '--mo-comp-skeleton-*',
     reason:

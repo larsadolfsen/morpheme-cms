@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, has, problems, shots, site } from './support/context.mjs';
@@ -802,6 +802,140 @@ async function checkCardsElevation(width, height) {
   await inEditor.close();
 }
 
+async function checkPlainCard(width, height) {
+  const label = `${width}px plain card`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/ui'));
+  const link = page.locator('[data-part="Card"] a.mo-card--plain').first();
+  await link.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: no plain card in the Card part`));
+  if (!(await link.count())) return page.close();
+  await link.scrollIntoViewIfNeeded();
+  const read = () =>
+    link.evaluate((card) => {
+      const look = getComputedStyle(card);
+      const media = card.querySelector('.mo-card__media');
+      const headline = card.querySelector('.mo-card__headline');
+      return {
+        frame: [look.backgroundColor, look.borderTopWidth, look.boxShadow].join(' '),
+        below: headline.getBoundingClientRect().top - media.getBoundingClientRect().bottom,
+        aligned: headline.getBoundingClientRect().left - media.getBoundingClientRect().left,
+        round: parseFloat(getComputedStyle(media).borderTopLeftRadius),
+        color: getComputedStyle(headline).color,
+        scale: getComputedStyle(media.querySelector('img')).scale,
+        ring: look.outlineStyle === 'none' ? 0 : parseFloat(look.outlineWidth),
+      };
+    });
+  const rest = await read();
+  if (rest.frame !== 'rgba(0, 0, 0, 0) 0px none') problems.push(`${label}: it has a background, a border or a shadow (${rest.frame})`);
+  if (rest.below <= 0) problems.push(`${label}: the text is not below the image`);
+  if (Math.abs(rest.aligned) > 1) problems.push(`${label}: the text does not line up with the edge of the image (${rest.aligned}px)`);
+  if (!rest.round) problems.push(`${label}: the image has no rounded corners`);
+  if (rest.ring) problems.push(`${label}: it has a focus ring without focus`);
+  await link.hover();
+  await page.waitForTimeout(900);
+  const hovered = await read();
+  if (hovered.color === rest.color) problems.push(`${label}: the headline keeps its color when the link is pointed at`);
+  if (!(parseFloat(hovered.scale) > 1)) problems.push(`${label}: the image does not grow when the link is pointed at (${hovered.scale})`);
+  await page.mouse.down();
+  const inside = await link.evaluate((card) => {
+    const [ripple, box] = [card.querySelector('.mo-ripple'), card].map((el) => el?.getBoundingClientRect());
+    return (
+      Boolean(ripple) && ripple.top === box.top && ripple.left === box.left && ripple.width === box.width && ripple.height === box.height
+    );
+  });
+  if (!inside) problems.push(`${label}: a press on the link draws no ripple over the card`);
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await page.keyboard.press('Shift');
+  await link.focus();
+  if (!(await read()).ring) problems.push(`${label}: a link with keyboard focus has no focus ring`);
+  await link.evaluate((card) => card.style.setProperty('--mo-comp-plain-card-focus-indicator-thickness', '7px'));
+  if ((await read()).ring !== 7) problems.push(`${label}: its focus ring does not follow its own token`);
+  await page.close();
+}
+
+async function checkPlainCardThemed(scheme) {
+  const label = `${scheme} plain card in a theme that sets its tokens`;
+  const docs = readFileSync(new URL('../../docs/components/card/plain.md', import.meta.url), 'utf8');
+  const own = ':root { --mo-comp-plain-card-media-shape: 5px; --mo-comp-plain-card-focus-indicator-thickness: 7px }';
+  const theme = /```css\n([\s\S]*?)```/.exec(docs)[1] + own;
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: scheme, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.evaluate((css) => {
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.append(style);
+    const card =
+      '<a class="mo-card mo-card--plain" href="#"><div class="mo-card__media"></div><div class="mo-card__body"><div class="mo-card__headline">Headline</div><div class="mo-card__supporting">Text</div></div></a>';
+    const roles = ['primary', 'secondary', 'tertiary', 'error'];
+    const html = [...roles, ...roles.map((role) => `${role}-container`)]
+      .map((color) => `<div class="mo-text-section mo-is-colored mo-is-${color}" data-plain="${color}"><div>${card}</div></div>`)
+      .join('');
+    document.body.insertAdjacentHTML('afterbegin', html);
+  }, theme);
+  for (const box of await page.locator('[data-plain]').all()) {
+    await box.locator('a').hover();
+    await page.waitForTimeout(500);
+    const { color, ratios, shape, ring } = await box.evaluate((section) => {
+      const rgb = (css) => {
+        const c = document.createElement('canvas').getContext('2d');
+        c.fillStyle = css;
+        c.fillRect(0, 0, 1, 1);
+        return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const lum = (css) => {
+        const [r, g, b] = rgb(css).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const under = lum(getComputedStyle(section).backgroundColor);
+      return {
+        color: section.dataset.plain,
+        shape: getComputedStyle(section.querySelector('.mo-card__media')).borderTopLeftRadius,
+        ring: getComputedStyle(section.querySelector('a')).getPropertyValue('--mo-comp-plain-card-focus-indicator-thickness'),
+        ratios: ['headline', 'supporting'].map((part) => {
+          const text = lum(getComputedStyle(section.querySelector(`.mo-card__${part}`)).color);
+          return [part, (Math.max(text, under) + 0.05) / (Math.min(text, under) + 0.05)];
+        }),
+      };
+    });
+    if (shape !== '5px' || ring !== '7px')
+      problems.push(`${label}: a ${color} section ignores the theme's image corners or focus ring (${shape}, ${ring})`);
+    for (const [part, ratio] of ratios)
+      if (ratio < 4.5) problems.push(`${label}: the ${part} in a ${color} section has a contrast of ${ratio.toFixed(2)}, not 4.5`);
+  }
+  await page.close();
+}
+
+async function checkCardDesigns(width, height) {
+  const label = `${width}px card designs`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.waitForSelector('.ProseMirror');
+  await page.click('.ProseMirror');
+  await page.keyboard.type('Hello');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await pressInsert(page, 'click');
+  await page.locator('dialog[open] button', { hasText: 'Show content and actions in cards.' }).first().click();
+  await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
+  await toBlock(page);
+  await page.getByRole('button', { name: 'Block settings' }).first().click();
+  const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
+  const outlined = settings.getByRole('radio', { name: 'Outlined', exact: true });
+  await outlined.waitFor({ state: 'attached', timeout: 10_000 }).catch(() => {});
+  const designs = await outlined
+    .evaluate((radio) => [...document.getElementsByName(radio.name)].map((r) => [...r.labels].map((l) => l.textContent.trim()).join('')))
+    .catch(() => []);
+  if (designs.join() !== 'Outlined,Filled,Elevated')
+    problems.push(`${label}: a Cards block offers "${designs}", not "Outlined,Filled,Elevated"`);
+  await page.close();
+}
+
 async function checkCardDivider(width, height) {
   const label = `${width}px card divider`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
@@ -1216,6 +1350,9 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkCardDivider ${width}`, () => checkCardDivider(width, height));
+  unit('checkPlainCard 1280', () => checkPlainCard(1280, 900));
+  for (const scheme of ['light', 'dark']) unit(`checkPlainCardThemed ${scheme}`, () => checkPlainCardThemed(scheme));
+  unit('checkCardDesigns 1280', () => checkCardDesigns(1280, 900));
   unit('checkCardsElevation 768', () => checkCardsElevation(768, 1024));
   for (const [width, height] of [
     [375, 740],

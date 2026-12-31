@@ -17,14 +17,11 @@
     "mo-button-group--connected",
     "mo-button-group--standard",
     "mo-button__label",
-    "mo-card",
     "mo-card--elevated",
     "mo-card--filled",
+    "mo-card--media-leading",
+    "mo-card--media-trailing",
     "mo-card--outlined",
-    "mo-card__actions",
-    "mo-card__body",
-    "mo-card__headline",
-    "mo-card__supporting",
     "mo-carousel--contained",
     "mo-carousel--full-screen",
     "mo-carousel--hero",
@@ -2309,6 +2306,7 @@
   ],
   "docs-setting": [
     "docs/components/card/data.md: cardMedia",
+    "docs/components/card/data.md: mediaPlacement",
     "docs/components/card/data.md: supportingTextLines",
     "docs/components/dialog/data.md: openAt",
     "docs/components/expandable-list/data.md: singleOpen",
@@ -2322,8 +2320,11 @@
     "docs/components/radio-button/data.md: valueName",
     "docs/components/radio-button/data.md: valueOptions",
     "docs/develop/blocks/cards/data.md: cardMedia",
+    "docs/develop/blocks/cards/data.md: mediaPlacement",
     "docs/develop/blocks/cards/data.md: supportingTextLines",
     "docs/develop/blocks/expandable-list/data.md: singleOpen",
+    "docs/develop/blocks/image-and-text/data.md: mediaPlacement",
+    "docs/develop/blocks/image-and-text/data.md: supportingTextLines",
     "docs/develop/blocks/list/data.md: supportingTextLines"
   ]
 }

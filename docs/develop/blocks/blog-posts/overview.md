@@ -14,7 +14,7 @@ The Blog posts block shows the posts of the Blog app as a list or with the newes
 | :--- | :--- |
 | Kind | Special. See [Kinds of blocks](../../blocks.md#kinds-of-blocks) |
 | Insert menu | **Blog posts**, in the Content group |
-| Component | None of its own |
+| Component | [Plain card](../../../components/card/plain.md) for the newest post when it's shown large, and [List](../../../components/list/overview.md) for the others |
 | Layouts | `list`, `featured` |
 | Dynamic | No. It always reads the blog's posts |
 

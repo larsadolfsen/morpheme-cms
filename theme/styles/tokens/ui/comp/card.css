@@ -73,3 +73,17 @@
     --mo-comp-outlined-card-outline-color: var(--mo-comp-outlined-card-focus-outline-color, var(--mo-sys-color-on-surface));
   }
 }
+@layer components {
+  .mo-card--plain {
+    --mo-comp-card-padding: 0px;
+    --mo-comp-card-headline-color: var(--mo-comp-plain-card-headline-color, var(--mo-sys-color-on-surface));
+    --mo-comp-card-subhead-color: var(--mo-comp-plain-card-supporting-text-color, var(--mo-sys-color-on-surface-variant));
+    --mo-comp-card-supporting-color: var(--mo-comp-plain-card-supporting-text-color, var(--mo-sys-color-on-surface-variant));
+    --mo-comp-card-icon-color: var(--mo-sys-color-primary);
+  }
+  @media (hover: hover) {
+    a.mo-card--plain:hover {
+      --mo-comp-card-headline-color: var(--mo-comp-plain-card-hover-headline-color, var(--mo-sys-color-primary));
+    }
+  }
+}
