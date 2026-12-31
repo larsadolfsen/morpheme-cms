@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Screen from './editor/shell/Screen';
 import { MorphemeConnection } from './MorphemeConnection';
 import { ReleaseNotes, type VersionNotes } from './editor/components/ReleaseNotes';
 import { ArrowLink } from './editor/components/ArrowLink';
-import { EmptyNote, segmentedListClass, ProblemNote, SupportingText } from './ui';
+import { EmptyNote, Group, segmentedListClass, ProblemNote, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import { backFrom } from './editor/data/settings/site';
 import { cmsView } from './editor/data/save/cmsView.mjs';
@@ -14,7 +14,6 @@ import { snackbar } from '../lib/snackbar';
 import { t } from './i18n';
 import { blockedText, type Blocked } from './editor/data/save/blockedText';
 import { when } from './when';
-import { materialIcon, type IconComponent as Icon } from './icon';
 import { ListItem } from '@theme/ui/List';
 
 export const CMS_ROUTE = 'morpheme';
@@ -62,21 +61,11 @@ const BuildLink = ({ href, version }: { href: string | null; version: string }) 
     </ArrowLink>
   ) : null;
 
-function StatusLine({ icon: Glyph, error, children }: { icon?: Icon; error?: boolean; children: ReactNode }) {
-  return (
-    <ul className={`${segmentedListClass} mo-editor-status-line`} data-error={error || undefined}>
-      <ListItem leadingIcon={Glyph && <Glyph />} headline={children} lines={3} />
-    </ul>
-  );
-}
-
 function UpdateStatus({ update }: { update: NonNullable<View['update']> }) {
   const bad = update.state === 'undone' || update.state === 'stuck';
   return (
     <div>
-      <StatusLine icon={bad ? materialIcon('error') : undefined} error={bad}>
-        {t.cms[update.state](update.to)}
-      </StatusLine>
+      {bad ? <ProblemNote>{t.cms[update.state](update.to)}</ProblemNote> : <p>{t.cms[update.state](update.to)}</p>}
       <SupportingText medium>{when(new Date(update.at))}</SupportingText>
       {update.state === 'stuck' && <BuildLink href={update.buildUrl} version={update.to} />}
     </div>
@@ -133,7 +122,7 @@ export default function CmsPage() {
               <LineNav line={runningLine} />
             </>
           )}
-          <section className="mo-editor-notes mo-typescale-body-large">
+          <Group text>
             <div>
               <p>{t.cms.running(view.running)}</p>
               {!view.latest && <SupportingText medium>{t.cms.upToDate}</SupportingText>}
@@ -142,12 +131,10 @@ export default function CmsPage() {
             {view.update && <UpdateStatus update={view.update} />}
             {view.latest && (
               <div>
-                <StatusLine icon={materialIcon('stars')}>{t.cms.available(view.latest)}</StatusLine>
+                <p>{t.cms.available(view.latest)}</p>
                 {view.failed && (
                   <>
-                    <StatusLine icon={materialIcon('error')} error>
-                      {failedText(view.failed)}
-                    </StatusLine>
+                    <ProblemNote>{failedText(view.failed)}</ProblemNote>
                     {view.failed.retryAt !== null && (
                       <SupportingText medium>{t.cms.nextTry(when(new Date(view.failed.retryAt)))}</SupportingText>
                     )}
@@ -164,17 +151,11 @@ export default function CmsPage() {
                 </ul>
               </div>
             )}
-            {view.blocked?.kind === 'contract' && (
-              <StatusLine icon={materialIcon('error')} error>
-                {blockedText(view.blocked)}
-              </StatusLine>
-            )}
+            {view.blocked?.kind === 'contract' && <ProblemNote>{blockedText(view.blocked)}</ProblemNote>}
             {view.problems.map((kind) => (
-              <StatusLine key={kind} icon={materialIcon('error')} error>
-                {t.cms[kindText[kind]]}
-              </StatusLine>
+              <ProblemNote key={kind}>{t.cms[kindText[kind]]}</ProblemNote>
             ))}
-          </section>
+          </Group>
           {view.action && view.latest && (
             <Button kind="filled" disabled={busy} onClick={() => void update(view.latest!)}>
               {t.cms.tryAgain}

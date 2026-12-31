@@ -1232,7 +1232,6 @@ async function checkMorpheme(page, state) {
   const bare = await page.evaluate(
     (connected) =>
       [...document.querySelectorAll('main .mo-list__item-container')]
-        .filter((row) => !row.closest('.mo-editor-status-line'))
         .filter((row) => !row.matches('a[href], button') && !row.closest('li')?.querySelector('a[href], button'))
         .filter((row) => !row.innerText.startsWith(connected))
         .map((row) => row.innerText.trim().split('\n')[0]),
