@@ -12,11 +12,12 @@ storage: { content: 'd1', media: 'r2' },
 
 A media provider is the place a site's files are kept, like R2 on Cloudflare or a folder on the disk. It's built into Morpheme and isn't an app. You choose it when you install the site: `media` is `'r2'`, or `'folder'` for a folder on the disk.
 
-The gateway asks a media provider for five things:
+The gateway asks a media provider for six things:
 
 | Operation | Does |
 | :--- | :--- |
 | `put` | Saves a file under a path |
+| `read` | Opens the file at a path, or a part of it, when the site serves it |
 | `delete` | Removes the file at a path |
 | `list` | Lists the files under a path, with their sizes |
 | `address` | The address the browser fetches a file from, like a CDN's, for a path. Without one, the site serves the file |

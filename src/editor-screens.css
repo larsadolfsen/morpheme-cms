@@ -332,54 +332,8 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
 
-  .mo-editor-media-file-tile {
-    --mo-comp-stack-gap: var(--mo-ref-space-100);
-    align-items: center;
-    justify-content: center;
-    padding: var(--mo-ref-space-100);
-    text-align: center;
-  }
-  .mo-editor-media-file-name {
-    word-break: break-all;
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  .mo-editor-media-muted {
-    color: var(--mo-sys-color-on-surface-variant);
-  }
   :is(.mo-editor-search-row, .mo-chip__set):has(+ .mo-editor-section) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
-  }
-  .mo-editor-media-tile {
-    position: relative;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-  }
-  /* The theme's Checkbox at a tile's top-left corner: always while selecting, else on hover and focus. */
-  .mo-editor-media-tile-mark {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    display: grid;
-    place-items: center;
-    inline-size: 3rem;
-    block-size: 3rem;
-  }
-  .mo-editor-media-tile-mark-on {
-    opacity: 1;
-  }
-  .mo-editor-media-tile-mark-hover {
-    pointer-events: none;
-    opacity: 0;
-  }
-  .mo-editor-media-tile:focus-within .mo-editor-media-tile-mark-hover {
-    opacity: 1;
-  }
-  @media (hover: hover) {
-    .mo-editor-media-tile:hover .mo-editor-media-tile-mark-hover {
-      pointer-events: auto;
-      opacity: 1;
-    }
   }
 }
 
