@@ -6,6 +6,7 @@ import type { SiteData } from '@site/editor';
 import type { StandardSiteData } from './standard/site';
 import { HTML } from './markdown.mjs';
 import { withoutColors } from '../lib/text-colors.mjs';
+import { hasStoredForm } from '../lib/storage/pageFileBlocks.mjs';
 import { t } from './i18n';
 import { materialIcon, type IconComponent as Icon } from './icon';
 
@@ -180,6 +181,12 @@ export function describe(block: SiteBlock, props: BlockProps, data: BlockData): 
     ? block.detail(props, data)
     : block.fields.map((f) => valueText(f, props[f.name], data)).filter((line) => line && line !== block.label);
   return lines.filter(Boolean).slice(0, 8);
+}
+
+/** What the editor says in the place of a block it can't draw: one of an app the site doesn't have, or of a kind the editor doesn't know. */
+export function aboutUnknown(type: string): string {
+  if (!hasStoredForm(type)) return t.blocks.gone(type);
+  return type.includes('/') ? t.blocks.unknown.app(type.split('/')[0]) : t.blocks.unknown.kind;
 }
 
 export const sectionBlocks = (blocks: Block[], leads: Record<string, Lead> = {}): SiteBlock[] =>

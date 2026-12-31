@@ -13,6 +13,7 @@ import { InEditor, OnSite, type View, type ViewOf } from '../../../standard/view
 import { appBlocks, appInlines, appViewOfs, appViews } from '../files/appFiles';
 import { inlineViews } from '../../../inlineViews';
 import { blocksIn, splitBlocks } from '../../../../lib/blocks.mjs';
+import { hasStoredForm } from '../../../../lib/storage/pageFileBlocks.mjs';
 import { t } from '../../../i18n';
 import { localSiteBlock } from '../settings/site';
 import { scoped } from '../../../standard/appScope';
@@ -124,7 +125,7 @@ export function blockProblems(text: string, template?: Template, leads?: Record<
   const own = parts.flatMap((part) => {
     if (!('type' in part)) return [];
     const block = siteBlocks.find((b) => b.type === part.type);
-    if (!block) return [t.blocks.gone(part.type)];
+    if (!block) return hasStoredForm(part.type) ? [] : [t.blocks.gone(part.type)];
     const problem = check(block.fields, part.props, block.label);
     return problem ? [problem] : [];
   });
