@@ -68,6 +68,7 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **Never on a page:** no page's `text` places a promotion
 - **The block decides the design:** how the promotion looks and where it sits on the screen. The row holds only content and the block's few settings
 - **Blocks inside:** a promotion takes only the blocks its own block lists, or none, and a save refuses any other. There's only one level: those blocks place no blocks of their own. See [Promotion blocks](../develop/blocks.md#promotion-blocks)
+- **The theme's look inside:** a block inside a promotion has no design settings there, like a card's color or its layout, so a person fills in only its content
 - **Owner:** the blocks inside belong to the promotion. They are saved, published, and archived with it
 - **Start and end:** optional, with a publish time and an unpublish time, like a page. See [Schedule](status-and-history.md#schedule). A promotion kept as a file on GitHub has neither, because what a [data file](../gateway/storage-providers.md) holds can't be scheduled
 - **Translations:** a promotion chosen for a page shows on the page's translations too, in the translation's language when the promotion has a copy in it. See [Globals](../develop/languages.md#globals)
@@ -183,4 +184,4 @@ None.
 
 ## Open questions
 
-- Do the blocks inside a promotion keep their own design settings, like a card's color?
+None.
