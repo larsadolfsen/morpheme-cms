@@ -2,9 +2,9 @@
 
 What a banner stores and reads: its names, values, and fields
 
-## Top bar
+## Notification
 
-On the site, a banner shows a [top bar](../../data/globals.md#morphemes-promotions), which is a promotion. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+On the site, a banner shows a [notification](../../data/globals.md#morphemes-promotions), which is a promotion. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
@@ -21,7 +21,7 @@ See [WebPageElement](https://schema.org/WebPageElement) on schema.org.
 
 ## Example
 
-A top bar on every page, as JSON in the `data` column of its row:
+A notification on every page, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -33,7 +33,7 @@ A top bar on every page, as JSON in the `data` column of its row:
 }
 ```
 
-A top bar with a button, on one page:
+A notification with a button, on one page:
 
 ```json
 {
@@ -48,7 +48,7 @@ A top bar with a button, on one page:
 
 ## Fields
 
-What the banner shows from the top bar's row:
+What the banner shows from the notification's row:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |

@@ -59,7 +59,7 @@ Morpheme and [apps](../apps/promotions.md) provide the blocks. A sign-up from an
 | `isPartOf` | Without a `filter` | Where it shows: `{ "@id": "site" }` for every page, or a list of references to pages |
 | `filter` | Without `isPartOf` | Shows it on the posts with a tag. Each rule is on `keywords`, with the comparison `contains`. See [Collections, categories, and tags](pages-and-posts.md#collections-categories-and-tags) |
 | `containerColor` | No | The background, when the block has that setting: a container color from [Color pairs](entries-and-item-types.md#color-pairs). The color of the text and icons follows from it. Without it, the component's own color |
-| `reopenLabel` | No | On a promotion that opens: the text of a button that opens it again after a visitor closes it, like `Get 10% off`. Without it, no button shows |
+| `reopenLabel` | No | On a popup: the text of a button that opens it again after a visitor closes it, like `Get 10% off`. Without it, no button shows |
 | `showOnTarget` | No | `true` shows it on the page its own button opens too. Without it, `false` |
 | `text` | When the block requires a block inside | The blocks inside the promotion, each on a line of its own as `::block{#f6k2}` |
 
@@ -72,7 +72,8 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **Start and end:** optional, with a publish time and an unpublish time, like a page. See [Schedule](status-and-history.md#schedule). A promotion kept as a file on GitHub has neither, because what a [data file](../gateway/storage-providers.md) holds can't be scheduled
 - **Two in the same place:** only one shows. A promotion chosen for the page itself wins over one chosen by tag, and one chosen by tag wins over one for every page. When both are chosen the same way, the one [published](status-and-history.md#publish-history) last wins, and a scheduled one counts from the time it goes live
 - **On the page its button opens:** a promotion doesn't show on a page that one of its own actions has as its `target`, so a `Book a table` button isn't on `/book/`. With `showOnTarget` set to `true`, it shows there too
-- **Closed for the site:** a popup, a top bar, and a bottom bar have a close button. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit. A bottom sheet and an action button are the same on every page: a visitor who closes a bottom sheet closes it on that page only
+- **Closed for the site:** a popup and a notification have a close button. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit
+- **Always there:** an action bar and an action button can't be closed. A bottom sheet closes when the visitor is done with it, and its button opens it again as often as they want
 - **After closing:** a promotion with a `reopenLabel` leaves an [extended FAB](../components/extended-fab/overview.md) in the corner when a visitor closes it. The button opens the promotion again, with what they typed in its form still there, until they send the form or close the tab. It takes the place of the page's action button while it shows
 - **While scrolling:** a promotion that stays on the page, like a bar along the bottom, moves out of sight as the visitor scrolls down and comes back as they scroll up. It stays while they're using one of its fields or buttons
 - **Themes:** a [theme](../develop/themes.md) adds no promotions, and changes how all of them look through its design tokens
@@ -85,13 +86,13 @@ Morpheme has five promotion blocks, and apps add more:
 | Block | Where it sits | `componentType` |
 | :--- | :--- | :--- |
 | Popup | In the middle, over the page | `BasicDialog`, a [dialog](../components/dialog/overview.md) |
-| Bottom sheet | Up from the bottom, over the page | `ModalBottomSheet`, a [bottom sheet](../components/bottom-sheet/overview.md) |
-| Top bar | Along the top of the page | `Banner`, a [banner](../components/banner/overview.md) |
-| Bottom bar | Along the bottom of the page | `StandardBottomSheet`, a [bottom sheet](../components/bottom-sheet/overview.md) |
+| Bottom sheet | Up from the bottom, over the page, when a visitor selects a button | `ModalBottomSheet`, a [bottom sheet](../components/bottom-sheet/overview.md) |
+| Notification | Along the top of the page | `Banner`, a [banner](../components/banner/overview.md) |
+| Action bar | Along the bottom of the page | `StandardBottomSheet`, a [bottom sheet](../components/bottom-sheet/overview.md) |
 | Action button | In the bottom corner | With one action, `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`, an [extended FAB](../components/extended-fab/overview.md). With 2 to 6, `FabMenu`, a [FAB menu](../components/fab-menu/overview.md) |
 
-- **Opens:** a popup and a bottom sheet open over the page, so they have `openOn`. The person who makes the promotion chooses whether it opens by itself or from a button
-- **Stays:** a top bar, a bottom bar, and an action button are on the page from the start, so they have no `openOn` and no `reopenLabel`
+- **Opens:** a popup and a bottom sheet open over the page. A popup has `openOn`, where the person who makes it chooses whether it opens by itself or from a button. A bottom sheet opens only from a button, so it has no `openOn` and no `reopenLabel`
+- **Stays:** a notification, an action bar, and an action button are on the page from the start, so they have no `openOn` and no `reopenLabel`
 - **Acts by itself:** an action button does its action as soon as a visitor selects it, with no popup in between. A `Call me` button whose `target` is `tel:+4512345678` opens the phone, and a `Book a table` button whose `target` is `/book/` opens that page
 
 ## The site and the business

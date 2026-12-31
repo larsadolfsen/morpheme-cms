@@ -89,9 +89,9 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `centerAlignment` | On an app bar: where the center's blocks sit, `Leading`, `Center`, or `Trailing` | schema.org has no field for alignment |
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On an app bar: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
-| `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
+| `openOn` | On a popup: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
 | `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
-| `reopenLabel` | On a promotion that opens: the text of the button that opens it again after a visitor closes it | schema.org has no field for how an element opens again |
+| `reopenLabel` | On a popup: the text of the button that opens it again after a visitor closes it | schema.org has no field for how an element opens again |
 | `showOnTarget` | On a promotion: `true` shows it on the page its own button opens too | schema.org has no field for where an element is left out |
 
 ### Fields on a page, a post, an item, or a layout

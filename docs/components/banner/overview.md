@@ -3,7 +3,7 @@
 A banner shows a short message along the top of the page, like a day you're closed
 
 - Use a banner for a message at the top of the page, such as opening hours on a holiday
-- On the site, a banner shows a [top bar](../../data/globals.md#morphemes-promotions), which is a promotion
+- On the site, a banner shows a [notification](../../data/globals.md#morphemes-promotions), which is a promotion
 - Like every promotion, it shows on the pages chosen for it, and can have a start and an end
 - The banner uses only Material 3 parts and their tokens
 
@@ -26,7 +26,7 @@ A banner shows a short message along the top of the page, like a day you're clos
 
 ## Example
 
-A top bar on every page, as JSON in the `data` column of its row:
+A notification on every page, as JSON in the `data` column of its row:
 
 ```json
 {
