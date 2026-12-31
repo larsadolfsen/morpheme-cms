@@ -403,8 +403,8 @@ async function checkCardLinks() {
     await opens('the text button', more);
   }
   await page.goto(new URL('/blocks/blog-posts/', site).href);
-  const featured = page.locator('main a.mo-blog-featured').first();
-  if (!(await featured.count())) problems.push('Card links: the newest post is not a link');
+  const featured = page.locator('main a.mo-card--plain.mo-blog-featured').first();
+  if (!(await featured.count())) problems.push('Card links: the newest post is not a plain card that is a link');
   else await opens('the newest post', featured);
   await page.close();
 }
