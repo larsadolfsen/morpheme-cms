@@ -94,7 +94,7 @@ Its promotions stop showing, and so do the buttons that open them. They leave no
 
 - How `View.tsx` places the blocks inside the promotion
 - How an app's action button chooses its size, and changes to a FAB menu with more actions
-- Whether a sent form closes the promotion, or stays and shows its confirmation text
+- Whether a sent form or `promotion:done` closes the promotion, or it stays and shows a confirmation text
 - What the form in a new promotion starts with
 - How the app's `check-page.md` draws a promotion
 

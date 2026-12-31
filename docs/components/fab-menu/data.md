@@ -18,7 +18,7 @@ Each action is one item of the menu. See [Extended FAB data](../extended-fab/dat
 
 ## What's missing
 
-None.
+- Where the label and the icon of the FAB itself come from, when it opens a menu
 
 ## Open questions
 

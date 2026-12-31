@@ -82,7 +82,7 @@ A button group reads the entry's `ListItem` and its `item`, as [Data model](../.
 | :--- | :--- | :--- |
 | `name` | `item` | The button's label |
 | `url` | `item` | The button is a link to it, or opens the promotion |
-| `copyText` | `item` | The button copies it, and a [snackbar](../snackbar/overview.md) says "Copied" |
+| `copyText` | `ListItem` | The button copies it, and a [snackbar](../snackbar/overview.md) says "Copied" |
 | `icon` | `ListItem` | An icon before the label, or after it when it's `arrow_forward` |
 | `componentType` | `ListItem` | The button's kind: `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton`. An icon button shows only its `icon`, and its `name` is its accessible name |
 
