@@ -37,23 +37,11 @@
   .mo-editor-muted {
     color: var(--mo-sys-color-on-surface-variant);
   }
-  .mo-editor-block {
-    display: block;
-  }
   .mo-editor-wrap-anywhere {
     overflow-wrap: anywhere;
   }
   .mo-editor-placeholder {
     color: var(--mo-sys-color-on-surface-variant);
-  }
-  /* The small title of a part (Fields, Tags): medium weight, the space before what it names. */
-  .mo-editor-subtitle-tight {
-    margin-block-end: var(--mo-ref-space-50);
-    font-family: var(--mo-sys-typescale-title-small-font);
-    font-size: var(--mo-sys-typescale-title-small-size);
-    font-weight: var(--mo-sys-typescale-title-small-weight);
-    line-height: var(--mo-sys-typescale-title-small-line-height);
-    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
   }
   .mo-editor-shortcut-key {
     color: var(--mo-sys-color-on-surface-variant);
@@ -73,9 +61,6 @@
   /* The supporting text of a control and the space before it. */
   .mo-editor-supporting-tight {
     margin-block-start: var(--mo-ref-space-50);
-  }
-  .mo-editor-inline-block {
-    display: inline-block;
   }
   /* The button that adds a field under a list. */
   .mo-editor-add-button {
@@ -303,12 +288,6 @@
     justify-content: space-between;
     gap: var(--mo-ref-space-100);
     padding-inline: var(--mo-ref-space-200);
-  }
-  .mo-editor-own-field {
-    margin-block-end: var(--mo-comp-editor-rhythm-150);
-  }
-  .mo-editor-own-field-held {
-    margin-block-end: var(--mo-ref-space-100);
   }
   .mo-editor-sample-text {
     margin-block-end: var(--mo-comp-editor-rhythm-150);

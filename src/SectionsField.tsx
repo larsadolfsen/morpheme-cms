@@ -3,6 +3,7 @@ import type { Field } from './schema';
 import { sectionBlocks } from './blocks';
 import { useBlockDialog } from './BlockDialog';
 import MarkdownEditor, { type MarkdownHandle } from './MarkdownEditor';
+import { FormField } from './editor/components/FormField';
 import { Fields } from './editor/blocks/fields/context';
 import { introOf, leadsOfField, looksOf, sectionsFromParts, sectionsToMarkdown } from './sections.mjs';
 import { headingLooks, sectionLooks } from '@site/editor';
@@ -31,8 +32,7 @@ export default function SectionsField({ field, value, intro, page, off = [], onC
   const editor = useRef<MarkdownHandle>(null);
   const markdown = useMemo(() => sectionsToMarkdown(value, leads, field.intro ? intro : undefined), []);
   return (
-    <div>
-      <span className="mo-editor-block mo-editor-subtitle-tight">{field.label}</span>
+    <FormField label={field.label}>
       <MarkdownEditor
         ref={editor}
         value={markdown}
@@ -49,6 +49,6 @@ export default function SectionsField({ field, value, intro, page, off = [], onC
         }}
       />
       {dialog}
-    </div>
+    </FormField>
   );
 }
