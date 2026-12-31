@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { DataFile, FilesCollection } from '../../../schema';
+import type { DataFile } from '../../../schema';
 import { ConflictError, type RepoFile } from '../save/github';
 import { clean, problemAt } from '../save/check';
 import { useWrongField, type Wrong } from '../../blocks/fields/wrongField';
@@ -9,16 +9,14 @@ import { changesText, lower, savedText } from '../save/deploy';
 import type { Env } from '../../shell/App';
 import { siteT, t } from '../../../i18n';
 
-export type DataFilePart = { collection: FilesCollection; dataFile: DataFile };
-
 type Values = Record<string, unknown>;
 
-export function useDataFiles(env: Env, parts: DataFilePart[], onWrong?: (i: number, path: string) => void) {
+export function useDataFiles(env: Env, dataFiles: DataFile[], onWrong?: (i: number, path: string) => void) {
   const { notify } = env;
   const [bases, setBases] = useState<RepoFile[]>(() =>
-    parts.map((p) => dataFileIn(env.files, p.dataFile) ?? { path: p.dataFile.file, oid: '', text: '{}\n' }),
+    dataFiles.map((d) => dataFileIn(env.files, d) ?? { path: d.file, oid: '', text: '{}\n' }),
   );
-  const read = (i: number, text: string) => valuesOf(text, fieldsOf(parts[i].dataFile));
+  const read = (i: number, text: string) => valuesOf(text, fieldsOf(dataFiles[i]));
   const initial = useMemo(() => bases.map((b, i) => read(i, b.text)), [bases]);
   const [values, setValues] = useState<Values[]>(initial);
   const [saving, setSaving] = useState(false);
@@ -28,7 +26,7 @@ export function useDataFiles(env: Env, parts: DataFilePart[], onWrong?: (i: numb
 
   async function save() {
     for (const i of changed) {
-      const problem = problemAt(fieldsOf(parts[i].dataFile), values[i]);
+      const problem = problemAt(fieldsOf(dataFiles[i]), values[i]);
       if (problem) {
         setWrongIn(i);
         onWrong?.(i, problem.path);
@@ -37,7 +35,7 @@ export function useDataFiles(env: Env, parts: DataFilePart[], onWrong?: (i: numb
       }
     }
     const texts = changed
-      .map((i) => ({ i, text: `${JSON.stringify(clean(fieldsOf(parts[i].dataFile), values[i]), null, 2)}\n` }))
+      .map((i) => ({ i, text: `${JSON.stringify(clean(fieldsOf(dataFiles[i]), values[i]), null, 2)}\n` }))
       .filter(({ i, text }) => text !== bases[i].text);
     if (!texts.length) {
       notify({ text: t.forms.nothingToSave });
@@ -48,7 +46,7 @@ export function useDataFiles(env: Env, parts: DataFilePart[], onWrong?: (i: numb
     const done: string[] = [];
     try {
       for (const { i, text } of texts) {
-        const { dataFile } = parts[i];
+        const dataFile = dataFiles[i];
         const path = bases[i].path;
         const change = t.app.changes.edited(lower(dataFile.label));
         const message = siteT.forms.commit.edit(asWritten(dataFile).label.toLowerCase());

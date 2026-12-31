@@ -116,10 +116,11 @@ export function appPartsIn(screen: { apps?: AppCategory[] }, files: RepoFile[]):
 }
 
 export function usesOf(app: SiteApp, files: RepoFile[]): { href: string; title: string; icon: Icon }[] {
-  const pages = new Map<string, { title: string; icon: Icon }>();
+  const pages = new Map<string, { href: string; title: string; icon: Icon }>();
   for (const b of siteBlocks.filter((x) => x.app === app.id))
-    for (const p of pagesWith(b.type, files)) if (!pages.has(p.path)) pages.set(p.path, { title: p.title, icon: b.icon });
-  return [...pages].map(([path, p]) => ({ href: `#${path}`, ...p }));
+    for (const p of pagesWith(b.type, files))
+      if (!pages.has(p.path)) pages.set(p.path, { href: `#${p.path}`, title: p.title, icon: b.icon });
+  return [...pages.values()];
 }
 
 const isInstalled = (files: { path: string; text: string }[], id: string) =>

@@ -75,17 +75,8 @@ function Looks({ children, note }: { children: ReactNode; note: (blank: boolean)
   );
 }
 
-export type SwitchTexts = {
-  label: string;
-  stuck: string;
-  stillOn: string;
-  onHint: string;
-  offHint: string;
-  commit: (on: boolean) => string;
-  change: (on: boolean) => string;
-};
-
-export function useOnOff(id: string, count: number, texts: SwitchTexts, env: Env, files: RepoFile[]) {
+export function useOnOff(block: SiteBlock, count: number, env: Env, files: RepoFile[]) {
+  const id = block.type;
   const notify = env.notify;
   const [saving, setSaving] = useState(false);
   const off = offBlocks(files);
@@ -93,18 +84,23 @@ export function useOnOff(id: string, count: number, texts: SwitchTexts, env: Env
   const stuck = on && count > 0;
 
   async function turn(on: boolean) {
-    if (!on && count) return notify({ text: texts.stillOn, error: true });
+    if (!on && count) return notify({ text: t.blockSettings.stillOn(count), error: true });
     const file = files.find((f) => f.path === config.blockSettings);
     const next = off.filter((t) => t !== id).concat(on ? [] : [id]);
     const text = `${JSON.stringify({ off: siteBlocks.map((b) => b.type).filter((t) => next.includes(t)) }, null, 2)}\n`;
     if (text === file?.text) return;
+    const change = t.app.changes[on ? 'turnedOn' : 'turnedOff'](kindAndName(t.app.changes.block, block.label));
     setSaving(true);
     notify({ text: t.common.saving });
     try {
       const path = config.blockSettings;
-      const oids = await env.commit(texts.commit(on), [{ path, content: text, oid: file?.oid || null }], texts.change(on));
+      const oids = await env.commit(
+        siteT.blockSettings.commit[on ? 'on' : 'off'](siteLabel(block)),
+        [{ path, content: text, oid: file?.oid || null }],
+        change,
+      );
       env.onSaved({ path, oid: oids[path], text });
-      notify({ text: savedText(texts.change(on)), kind: 'saved' });
+      notify({ text: savedText(change), kind: 'saved' });
     } catch (e) {
       notify({ text: e instanceof ConflictError ? e.message : t.common.notSaved((e as Error).message), error: true, kind: 'failed' });
     } finally {
@@ -115,33 +111,18 @@ export function useOnOff(id: string, count: number, texts: SwitchTexts, env: Env
   return { on, stuck, saving, turn };
 }
 
-function OnOffSwitch({ id, count, texts, env, files }: { id: string; count: number; texts: SwitchTexts; env: Env; files: RepoFile[] }) {
-  const { on, stuck, saving, turn } = useOnOff(id, count, texts, env, files);
+export function BlockSwitch({ block, count, env, files }: { block: SiteBlock; count: number; env: Env; files: RepoFile[] }) {
+  const { on, stuck, saving, turn } = useOnOff(block, count, env, files);
   return (
     <Switch
-      label={texts.label}
-      supporting={stuck ? texts.stuck : on ? texts.onHint : texts.offHint}
+      label={t.blockSettings.active}
+      supporting={stuck ? t.blockSettings.stuck : on ? t.blockSettings.onHint : t.blockSettings.offHint}
       icons="both"
       checked={on}
       disabled={stuck || saving}
       onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
     />
   );
-}
-
-export const blockSwitchTexts = (block: SiteBlock, count: number): SwitchTexts => ({
-  label: t.blockSettings.active,
-  stuck: t.blockSettings.stuck,
-  stillOn: t.blockSettings.stillOn(count),
-  onHint: t.blockSettings.onHint,
-  offHint: t.blockSettings.offHint,
-  commit: (on) => siteT.blockSettings.commit[on ? 'on' : 'off'](siteLabel(block)),
-  change: (on) => t.app.changes[on ? 'turnedOn' : 'turnedOff'](kindAndName(t.app.changes.block, block.label)),
-});
-
-export function BlockSwitch({ block, env, files }: { block: SiteBlock; env: Env; files: RepoFile[] }) {
-  const count = useMemo(() => pagesWith(block.type, files).length, [block.type, files]);
-  return <OnOffSwitch id={block.type} count={count} texts={blockSwitchTexts(block, count)} env={env} files={files} />;
 }
 
 type Sort = 'group' | 'az' | 'za';
@@ -273,43 +254,34 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     shownUse && { key: 'use', label: useLabel(shownUse), clear: () => setUse('') },
   ].filter((c) => !!c);
   const data: BlockData = { lists: env.lists, testimonials: env.testimonials, relations: env.relations, site: env.site };
-  const sheetOf = (b: SiteBlock) => {
+  const sheetBody = (b: SiteBlock) => {
     const shown = b.draw ? example(b, pages[b.type], files, data) : null;
-    const app = apps.find((a) => a.id === b.app);
-    return {
-      label: b.label,
-      icon: b.icon,
-      about: `${b.hint ?? b.label} ${b.app ? t.blockSettings.isApp(app?.label ?? b.app) : t.blockSettings.isStandard}`,
-      looks: shown && (
-        <Looks
-          key={b.type}
-          note={(blank) => (shown.on ? t.blockSettings.asOn(shown.on) : blank ? t.blockSettings.nothing : t.blockSettings.empty)}
-        >
-          {preview(b.type, shown.props, data)}
-        </Looks>
-      ),
-      toggle: <BlockSwitch block={b} env={env} files={files} />,
-      used: pages[b.type].map((p) => ({ href: `#${p.path}`, title: p.title })),
-    };
-  };
-  const sheet = open && sheetOf(open);
-
-  const sheetBody = (shown: NonNullable<typeof sheet>) => (
-    <>
-      <ul className={segmentedListClass}>
-        <ListItem leadingIcon={<shown.icon />} headline={shown.about} lines={3} />
-      </ul>
-      {shown.looks}
-      {shown.toggle}
-      <Group title={t.blockSettings.pages} text={!shown.used.length}>
-        {shown.used.length ? (
-          shown.used.map((u) => <ListItem key={u.href} href={u.href} onClick={() => dialog.current?.close()} headline={u.title} />)
-        ) : (
-          <EmptyNote>{t.blockSettings.noPages}</EmptyNote>
+    const from = b.app ? t.blockSettings.isApp(apps.find((a) => a.id === b.app)?.label ?? b.app) : t.blockSettings.isStandard;
+    const used = pages[b.type];
+    return (
+      <>
+        <ul className={segmentedListClass}>
+          <ListItem leadingIcon={<b.icon />} headline={`${b.hint ?? b.label} ${from}`} lines={3} />
+        </ul>
+        {shown && (
+          <Looks
+            key={b.type}
+            note={(blank) => (shown.on ? t.blockSettings.asOn(shown.on) : blank ? t.blockSettings.nothing : t.blockSettings.empty)}
+          >
+            {preview(b.type, shown.props, data)}
+          </Looks>
         )}
-      </Group>
-    </>
-  );
+        <BlockSwitch block={b} count={used.length} env={env} files={files} />
+        <Group title={t.blockSettings.pages} text={!used.length}>
+          {used.length ? (
+            used.map((p) => <ListItem key={p.path} href={`#${p.path}`} onClick={() => dialog.current?.close()} headline={p.title} />)
+          ) : (
+            <EmptyNote>{t.blockSettings.noPages}</EmptyNote>
+          )}
+        </Group>
+      </>
+    );
+  };
 
   return (
     <Screen title={t.common.parts.blockSettings} wide back={backFrom('block-settings')}>
@@ -357,22 +329,22 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           )
         }
         twoPanes={twoPanes}
-        headline={sheet?.label}
+        headline={open?.label}
         empty={t.blockSettings.choose}
         onClose={() => setOpen(null)}
       >
-        {sheet && sheetBody(sheet)}
+        {open && sheetBody(open)}
       </ListDetail>
       {!twoPanes && (
         <BottomSheet
           ref={dialog}
           panel
-          aria-label={sheet?.label}
+          aria-label={open?.label}
           onClose={(e) => e.target === e.currentTarget && setOpen(null)}
           onClick={(e) => e.target === dialog.current && dialog.current?.close()}
         >
-          <SheetTitle title={sheet?.label ?? ''} onClose={() => dialog.current?.close()} />
-          {sheet && <SheetBody>{sheetBody(sheet)}</SheetBody>}
+          <SheetTitle title={open?.label ?? ''} onClose={() => dialog.current?.close()} />
+          {open && <SheetBody>{sheetBody(open)}</SheetBody>}
         </BottomSheet>
       )}
     </Screen>

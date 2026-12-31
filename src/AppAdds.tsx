@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
-import { BlockSwitch, blockSwitchTexts, pagesWith, useOnOff } from './BlockSettings';
+import { BlockSwitch, pagesWith, useOnOff } from './BlockSettings';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { Group, listClass, SupportingText } from './ui';
 import { SheetBody } from './editor/components/SheetBody';
@@ -10,33 +10,27 @@ import { usePane } from './editor/shell/PaneHost';
 import type { RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import type { SiteApp } from './apps';
+import type { SiteBlock } from './blocks';
 import { siteBlocks } from './editor/data/blocks/registry';
 import { t } from './i18n';
 import { ListItem } from '@theme/ui/List';
 
-const addsOf = (app: SiteApp, files: RepoFile[]) =>
-  siteBlocks
-    .filter((b) => b.app === app.id)
-    .map((block) => ({ block, uses: pagesWith(block.type, files).map((p) => ({ href: `#${p.path}`, title: p.title })) }));
-
-type Add = ReturnType<typeof addsOf>[number];
-
 function SwitchedRow({
-  add: { block, uses },
+  block,
   env,
   files,
   busy,
   onBusy,
   onOpen,
 }: {
-  add: Add;
+  block: SiteBlock;
   env: Env;
   files: RepoFile[];
   busy: boolean;
   onBusy: (busy: boolean) => void;
   onOpen: () => void;
 }) {
-  const { on, saving, turn } = useOnOff(block.type, uses.length, blockSwitchTexts(block, uses.length), env, files);
+  const { on, saving, turn } = useOnOff(block, pagesWith(block.type, files).length, env, files);
   return (
     <ListItem
       aria-haspopup="dialog"
@@ -72,8 +66,9 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
   const [switching, setSwitching] = useState(false);
-  const adds = addsOf(app, files);
-  const open = adds.find((a) => a.block.type === openKey);
+  const blocks = siteBlocks.filter((b) => b.app === app.id);
+  const open = blocks.find((b) => b.type === openKey);
+  const uses = open ? pagesWith(open.type, files) : [];
 
   const closeIt = () => {
     if (inPane) {
@@ -85,15 +80,15 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
   const details = open && (
     <>
       <ul className={listClass}>
-        <ListItem leadingIcon={<open.block.icon />} headline={open.block.label} supporting={open.block.hint} />
+        <ListItem leadingIcon={<open.icon />} headline={open.label} supporting={open.hint} />
       </ul>
-      <BlockSwitch block={open.block} env={env} files={files} />
+      <BlockSwitch block={open} count={uses.length} env={env} files={files} />
       <div>
         <p className="mo-typescale-title-small">{t.apps.used}</p>
-        {open.uses.length ? (
+        {uses.length ? (
           <ul className={listClass}>
-            {open.uses.map((u) => (
-              <ListItem key={u.href} href={u.href} onClick={() => closeIt()} headline={u.title} />
+            {uses.map((p) => (
+              <ListItem key={p.path} href={`#${p.path}`} onClick={() => closeIt()} headline={p.title} />
             ))}
           </ul>
         ) : (
@@ -105,7 +100,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
   const pane = usePane(
     inPane && open
       ? {
-          headline: open.block.label,
+          headline: open.label,
           headlineId: headingId,
           beforeClose: async () => {
             closeIt();
@@ -121,19 +116,19 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
 
   return (
     <>
-      {adds.length > 0 && (
+      {blocks.length > 0 && (
         <Group title={t.apps.blocks}>
-          {adds.map((a) =>
+          {blocks.map((b) =>
             on ? (
               <SwitchedRow
-                key={a.block.type}
-                add={a}
+                key={b.type}
+                block={b}
                 env={env}
                 files={files}
                 busy={switching}
                 onBusy={setSwitching}
                 onOpen={() => {
-                  setOpenKey(a.block.type);
+                  setOpenKey(b.type);
                   opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
                   const wide = atLeastNow('medium');
                   setInPane(wide);
@@ -141,18 +136,18 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
                 }}
               />
             ) : (
-              <ListItem key={a.block.type} leadingIcon={<a.block.icon />} headline={a.block.label} supporting={a.block.hint} />
+              <ListItem key={b.type} leadingIcon={<b.icon />} headline={b.label} supporting={b.hint} />
             ),
           )}
         </Group>
       )}
       <BottomSheet
         ref={dialog}
-        aria-label={open?.block.label}
+        aria-label={open?.label}
         onClose={(e) => e.target === e.currentTarget && setOpenKey(null)}
         onClick={(e) => e.target === dialog.current && closeIt()}
       >
-        <SheetTitle title={open?.block.label ?? ''} onClose={() => closeIt()} />
+        <SheetTitle title={open?.label ?? ''} onClose={() => closeIt()} />
         {open && !inPane && <SheetBody>{details}</SheetBody>}
       </BottomSheet>
       {pane.portal}

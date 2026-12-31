@@ -197,11 +197,11 @@ export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) 
     return <OwnList key={listId} id={listId} files={shownFiles} saved={files} env={env} />;
   if (listed) return <List key={listed.id} collection={listed} tab={listTab} files={files} env={env} />;
 
-  const [, newIn, newKind] = route.split('/');
+  const [, newIn, newView] = route.split('/');
   const creating = route.startsWith('new/') && collectionsFor(shownFiles).find((c) => c.id === newIn && c.create);
   if (creating) {
     if (creating.kind === 'markdown')
-      return <EntryForm collection={creating} file={newMarkdown(creating, notOffered(files))} env={env} preview={newKind === 'preview'} />;
+      return <EntryForm collection={creating} file={newMarkdown(creating, notOffered(files))} env={env} preview={newView === 'preview'} />;
     if (creating.kind === 'folder')
       return <DataForm key={route} collection={creating} file={{ path: '', oid: '', text: '' }} env={ownEnv(creating.id)} />;
   }

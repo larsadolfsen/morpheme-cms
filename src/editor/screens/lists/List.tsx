@@ -29,7 +29,7 @@ import { restorable } from '../../../Deleted';
 import { materialIcon, Icon as MaterialIcon } from '../../../icon';
 import ChipSet from '@theme/ui/ChipSet';
 import Chip from '@theme/ui/Chip';
-import { ListFab } from '../../components/ListFab';
+import { CreateFab } from '../../components/CreateFab';
 
 export type OwnParts = { pageActions: ReactNode; status?: ReactNode; after: ReactNode };
 
@@ -429,7 +429,7 @@ export function List({
       ) : (
         <p className="mo-editor-library-empty">{t.common.noMatch}</p>
       )}
-      <ListFab collection={collection} />
+      {collection.create && <CreateFab label={collection.create} href={`#new/${collection.id}`} />}
       {own?.after}
     </Screen>
   );
