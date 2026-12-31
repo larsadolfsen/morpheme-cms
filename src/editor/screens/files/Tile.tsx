@@ -5,24 +5,32 @@ import { nameOfSrc } from './files';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import { type Small, ratioOf, Thumb } from './Thumb';
 import { useLongPress } from '@theme/behaviors/long-press/longPress';
-import Checkbox from '@theme/ui/Checkbox';
+import type { CardSelection } from '@theme/ui/Card';
 
-function FileTile({ src, selected, ...rest }: { src: string; selected?: boolean; [prop: string]: unknown }) {
+function FileTile({
+  src,
+  label,
+  selected,
+  ...rest
+}: {
+  src: string;
+  label: string;
+  selected?: boolean;
+  selection?: CardSelection;
+  [prop: string]: unknown;
+}) {
   const Icon = fileIcons[fileKindOf(src)!];
   return (
     <SiteCard
       as="button"
       kind="filled"
+      icon={<Icon className="mo-center" />}
+      supporting={<span className="mo-clamp-2">{nameOfSrc(src)}</span>}
       selected={selected}
-      aria-label={fileLabel(kindOf(src), nameOfSrc(src))}
+      aria-label={label}
       aria-pressed={selected}
       {...rest}
-    >
-      <span className="mo-stack mo-editor-media-file-tile">
-        <Icon size={40} className="mo-keep mo-editor-media-muted" />
-        <span className="mo-typescale-body-small mo-clamp-2 mo-editor-media-file-name">{nameOfSrc(src)}</span>
-      </span>
-    </SiteCard>
+    />
   );
 }
 
@@ -44,35 +52,30 @@ export function Tile({
   const made = selection?.row(src);
   const row = made && 'selectable' in made ? made : undefined;
   const selecting = !!selection?.selecting;
-  const selected = !!row?.selected;
   const press = useLongPress(row ? () => row.onSelectedChange?.() : undefined, selecting, row?.onSelectDrag);
+  const label = fileLabel(kindOf(src), nameOfSrc(src));
   const tile = {
+    label,
+    selection: row && {
+      label,
+      checked: !!row.selected,
+      selecting,
+      onChange: () => row.onSelectedChange?.(),
+    },
     'data-media-tile': '',
     selected: selecting || picked === undefined ? undefined : src === picked,
-    ...(selecting ? { role: 'checkbox', 'aria-checked': selected } : {}),
     onClick: () => onPick(src),
     ...press,
     ...(row ? { 'data-selection': row['data-selection'], 'data-selection-key': row['data-selection-key'] } : {}),
   };
   return (
-    <li className="mo-editor-media-tile">
+    <li>
       {fileKindOf(src) ? (
         <FileTile src={src} {...tile} />
       ) : (
-        <SiteImageTile label={fileLabel('image', nameOfSrc(src))} ratio={ratioOf(thumbs?.[shownAt(src)])} {...tile}>
+        <SiteImageTile ratio={ratioOf(thumbs?.[shownAt(src)])} {...tile}>
           <Thumb src={src} thumbs={thumbs} />
         </SiteImageTile>
-      )}
-      {row && (
-        <span className={`mo-editor-media-tile-mark ${selecting ? 'mo-editor-media-tile-mark-on' : 'mo-editor-media-tile-mark-hover'}`}>
-          <Checkbox
-            label={fileLabel('image', nameOfSrc(src))}
-            hideLabel
-            tabIndex={-1}
-            checked={selected}
-            onChange={() => row.onSelectedChange?.()}
-          />
-        </span>
       )}
     </li>
   );
