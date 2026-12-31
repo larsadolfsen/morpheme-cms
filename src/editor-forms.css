@@ -169,10 +169,6 @@
   .mo-editor-brand-logo-mark {
     block-size: var(--mo-ref-space-500);
     inline-size: var(--mo-ref-space-450);
-    background-color: var(--mo-sys-color-primary);
-    mask-size: contain;
-    mask-position: center;
-    mask-repeat: no-repeat;
   }
   .mo-editor-brand-icon-box {
     display: grid;

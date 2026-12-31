@@ -124,7 +124,7 @@ export default function BrandForm({ env }: { env: Env }) {
         <div className="mo-row">
           <SiteCard kind="outlined" data-logo-preview="">
             <div className="mo-row">
-              <span aria-hidden="true" className="mo-keep mo-editor-brand-logo-mark" style={mask} />
+              <span aria-hidden="true" className="mo-logo-mark mo-logo-mark-primary mo-editor-brand-logo-mark" style={mask} />
               <span className="mo-typescale-title-medium">{siteName}</span>
             </div>
           </SiteCard>
