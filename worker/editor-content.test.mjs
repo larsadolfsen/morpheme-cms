@@ -480,6 +480,8 @@ describe('/api/content', () => {
     assert.equal((await act('publish', { promotion: waiting, openedAt: waiting.dateModified })).status, 422);
     assert.equal(at(await act('restore', { id: made.id })).archived, false);
     assert.equal((await act('unpublish', { id: about.id })).status, 422);
+    assert.equal((await act('schedule', { promotion: popup, openedAt: null, times: { publishTime } })).status, 422);
+    assert.equal((await act('save', { promotion: { componentType: 'ModalBottomSheet', blockType: 'sheet' }, openedAt: null })).status, 200);
   });
 
   test('the header list creates, copies, picks and archives headers, goes back to the files, and never archives the default', async () => {

@@ -20,10 +20,19 @@ test('a stored promotion comes back unchanged from its form', () => {
     { ...popup, isPartOf: { '@id': 'site' }, openOn: 'time', openAt: 0, potentialAction: actions },
     { ...popup, isPartOf: [{ '@id': 'p1' }, { '@id': 'p2' }], openOn: 'scroll', openAt: 60, showOnTarget: true },
     { ...popup, filter: keywords, openOn: 'exit', image: { '@id': 'i1', contentUrl: '/images/a.webp' } },
+    { ...popup, isPartOf: [{ '@id': 'p1' }], filter: keywords, openOn: 'exit' },
     { ...popup, openOn: 'button' },
+    { ...popup, componentType: 'ModalBottomSheet' },
     { ...popup, componentType: 'StandardBottomSheet', isPartOf: { '@id': 'site' }, name: 'Visit us', potentialAction: actions },
   ])
     assert.deepEqual(again(row), row.image ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
+});
+
+test('a button can lead somewhere else before its new address is typed', () => {
+  const action = { '@id': 'a1', name: 'Menu', target: '/menu/', componentType: 'FilledButton' };
+  const own = ownValuesOf({ potentialAction: [action] }, fields, isPage);
+  own.potentialAction[0].to = 'address';
+  assert.equal(rowOf({}, fields, own, { where: 'all' }, addressOf).potentialAction[0].target, '');
 });
 
 test('a button keeps only what its choice needs, and a typed phone number becomes an address', () => {

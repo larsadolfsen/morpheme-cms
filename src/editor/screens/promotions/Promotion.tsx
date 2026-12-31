@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { isOpened } from '../../../../lib/promotions.mjs';
+import { isOpened, showsByItself } from '../../../../lib/promotions.mjs';
 import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { ask } from '../../../ask';
 import type { SiteBlock } from '../../../blocks';
@@ -20,15 +20,15 @@ import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import Screen from '../../shell/Screen';
 import { useMediaPicker } from '../files/useMediaPicker';
 import { stateLine } from '../menus/Menu';
-import { blockOf, conflictTexts, nameOf, timesText } from './promotionTexts';
+import { blockOf, conflictTexts, isMade, nameOf, timesText } from './promotionTexts';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
 import { shownFields } from './shownFields';
 
 const back = { href: '#promotions', label: t.common.parts.promotions };
 const say = t.promotions;
 
-const newOf = ({ type, app, componentType }: SiteBlock): PromotionEntry => ({
-  promotion: { '@type': 'WebPageElement', componentType, ...(app ? { blockType: type } : {}) },
+const newOf = ({ componentType }: SiteBlock): PromotionEntry => ({
+  promotion: { '@type': 'WebPageElement', componentType },
   state: 'draft',
   archived: false,
 });
@@ -41,7 +41,7 @@ export default function Promotion({ id, type, env }: { id?: string; type?: strin
     promotionList('list').then(setList, (e: Error) => setProblem(e.message));
   }, []);
 
-  const made = type && siteBlocks.find((block) => block.type === type && block.promotion);
+  const made = type && siteBlocks.find((block) => block.type === type && isMade(block));
   const opened = made ? newOf(made) : list?.promotions.find((entry) => entry.promotion['@id'] === id && !entry.archived);
   const block = opened && blockOf(opened.promotion);
   if (list && opened && block) return <Form block={block} opened={opened} first={list} env={env} />;
@@ -68,7 +68,7 @@ function Form({ block, opened, first, env }: FormProps) {
   const isPage = (address: string) => [...env.relations.pages, ...env.relations.fixed].some((page) => page.value === address);
   const valuesOf = (row: Record<string, any>) => {
     const shown = shownValuesOf(row);
-    const fields = shownFields(block.componentType === 'BasicDialog', shown);
+    const fields = showsByItself(row) ? shownFields(row.componentType === 'BasicDialog', shown) : [];
     return {
       fields,
       own: { ...newValue(block.fields), ...ownValuesOf(row, block.fields, isPage) },
@@ -104,8 +104,13 @@ function Form({ block, opened, first, env }: FormProps) {
     relations: { ...env.relations, pages: list.pages.map((page) => ({ value: page.id, label: page.name })) },
   };
 
+  const live = entry.state !== 'draft';
   const row = rowOf(promotion, block.fields, clean(block.fields, own), shown, hrefOf);
-  const conflicts = conflictTexts({ ...entry, promotion: row }, list.promotions, list.pages);
+  const conflicts = conflictTexts(
+    { ...entry, promotion: row, state: live && dirty ? 'waiting' : entry.state },
+    list.promotions,
+    list.pages,
+  );
 
   const show = (answer: PromotionList) => {
     const saved = answer.promotions.find((other) => other.promotion['@id'] === answer.id)!;
@@ -115,6 +120,7 @@ function Form({ block, opened, first, env }: FormProps) {
     setOwn(values.own);
     setShown(values.shown);
     if (!id) history.replaceState(history.state, '', `#promotions/${answer.id}`);
+    return saved.promotion;
   };
 
   async function run(action: string, input: () => object | Promise<object>) {
@@ -138,7 +144,10 @@ function Form({ block, opened, first, env }: FormProps) {
         await env.commit(siteT.promotions.commitImage, changes, say.addedImage);
         images.markSaved(used);
       }
-      return { promotion: row, openedAt: promotion.dateModified ?? null, ...input };
+      const change = { promotion: row, openedAt: promotion.dateModified ?? null };
+      if (id || action !== 'schedule') return { ...change, ...input };
+      const saved = show(await promotionList('save', change));
+      return { promotion: saved, openedAt: saved.dateModified, ...input };
     });
   };
   const remove = async () => {
@@ -149,7 +158,6 @@ function Form({ block, opened, first, env }: FormProps) {
   };
 
   const save = () => send('save');
-  const live = entry.state !== 'draft';
   const status = saving
     ? savedStatus({ saving, deleting })
     : [id ? stateLine[entry.state] : t.app.notSavedYet, ...timesText(entry)].join(' · ');
@@ -181,7 +189,7 @@ function Form({ block, opened, first, env }: FormProps) {
         <Fields.Provider value={context}>
           <FieldList fields={block.fields} value={own} onChange={(value) => setOwn(value as Record<string, unknown>)} />
         </Fields.Provider>
-        <h2 className="mo-typescale-title-large">{say.shownWhen}</h2>
+        {before.fields.length > 0 && <h2 className="mo-typescale-title-large">{say.shownWhen}</h2>}
         <Fields.Provider value={placing}>
           <FieldList fields={before.fields} value={shown} onChange={(value) => setShown(value as Record<string, unknown>)} />
         </Fields.Provider>

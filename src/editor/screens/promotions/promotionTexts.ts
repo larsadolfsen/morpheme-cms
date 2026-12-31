@@ -15,6 +15,9 @@ const joined = (names: string[]) => new Intl.ListFormat(locale, { type: 'conjunc
 export const blockOf = (promotion: Record<string, any>): SiteBlock | undefined =>
   siteBlocks.find((block) => block.type === promotionBlockName(promotion));
 
+/** Whether the editor can make a promotion with this block. The site doesn't draw those of apps yet. */
+export const isMade = ({ promotion, app }: SiteBlock) => !!promotion && !app;
+
 export const nameOf = (promotion: Record<string, any>): string =>
   promotion.name ||
   (promotion.potentialAction ?? []).flatMap((action: { name?: string }) => action.name ?? []).join(', ') ||

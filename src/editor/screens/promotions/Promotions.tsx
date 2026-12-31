@@ -13,7 +13,7 @@ import { backFrom } from '../../data/settings/site';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
 import { ScreenFab } from '../../shell/ScreenFab';
-import { conflictTexts, lineOf, nameOf } from './promotionTexts';
+import { conflictTexts, isMade, lineOf, nameOf } from './promotionTexts';
 
 const back = backFrom('promotions');
 
@@ -75,7 +75,7 @@ export default function Promotions({ env }: { env: Env }) {
     );
 
   const off = notOffered(env.files);
-  const blocks = siteBlocks.filter((block) => block.promotion && !off.includes(block.type));
+  const blocks = siteBlocks.filter((block) => isMade(block) && !off.includes(block.type));
   const active = list.promotions.filter((entry) => !entry.archived);
   const archived = list.promotions.filter((entry) => entry.archived);
   const chosen = actions?.entry;

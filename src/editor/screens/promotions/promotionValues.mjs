@@ -13,7 +13,7 @@ const linkOf = ({ to, href }, isPage) => {
   return isPage(href) ? { to: 'page', href } : { to: 'address', address: href };
 };
 
-const targetOf = ({ to, href, address, promotion }, addressOf) => {
+const targetOf = ({ to, href = '', address = '', promotion = '' }, addressOf) => {
   if (to === 'copy') return undefined;
   if (to === 'promotion') return `#${promotion}`;
   return to === 'page' ? href : addressOf(address);
@@ -59,7 +59,7 @@ export function shownValuesOf({ isPartOf, filter, openOn, openAt, showOnTarget }
 }
 
 const placeOf = ({ where, pages, tags, openOn }, match = 'any') => {
-  if (openOn === 'button') return {};
+  if (!where || openOn === 'button') return {};
   if (where === 'all') return { isPartOf: { '@id': EVERY_PAGE } };
   if (where === 'some') return { isPartOf: pages.map((id) => ({ '@id': id })) };
   return { filter: { match, rules: tags.map((value) => ({ field: 'keywords', comparison: 'contains', value })) } };
@@ -76,7 +76,8 @@ const placeOf = ({ where, pages, tags, openOn }, match = 'any') => {
  * @returns {Row}
  */
 export function rowOf(promotion, fields, own, shown, addressOf) {
-  const { isPartOf: _isPartOf, filter, openOn: _openOn, openAt: _openAt, showOnTarget: _showOnTarget, ...rest } = promotion;
+  const { isPartOf, filter, openOn: _openOn, openAt: _openAt, showOnTarget: _showOnTarget, ...rest } = promotion;
+  const alsoOn = isPartOf && filter && shown.where === shownValuesOf(promotion).where && shown.openOn !== 'button' ? { isPartOf } : {};
   const kept = Object.fromEntries(Object.entries(rest).filter(([name]) => !fields.some((field) => field.name === name)));
   const content = Object.fromEntries(
     fields
@@ -90,6 +91,7 @@ export function rowOf(promotion, fields, own, shown, addressOf) {
   return {
     ...kept,
     ...content,
+    ...alsoOn,
     ...placeOf(/** @type {Shown} */ (shown), filter?.match),
     ...(shown.openOn ? { openOn: shown.openOn } : {}),
     ...(OPENED_ON[shown.openOn]?.at ? { openAt: Number(shown[AT[shown.openOn]]) } : {}),
