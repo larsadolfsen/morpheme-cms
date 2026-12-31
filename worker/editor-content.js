@@ -21,6 +21,7 @@ import { mediaFiles } from '../lib/storage/mediaFiles.mjs';
 import { lookupBy } from '../lib/storage/liveLoader.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
+import { promotionList } from '../lib/storage/promotionList.mjs';
 import { connectionTo } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, isUploadPath, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
@@ -77,15 +78,17 @@ const openedOn = (env, onLiveChange) => {
       const answer = await deploy.update(ids);
       if (!answer.ok) throw new Error(answer.error.message);
     };
+    const host = {
+      onLiveChange: onLiveChange ?? update,
+      onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
+    };
     opened.set(env.CONTENT, {
       storage,
       deploy,
+      host,
       tasks: gatewayTasks(connection),
       failures: gatewayFailures(connection),
-      gateway: withTimes(storage, {
-        onLiveChange: onLiveChange ?? update,
-        onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
-      }),
+      gateway: withTimes(storage, host),
     });
   }
   return opened.get(env.CONTENT);
@@ -134,7 +137,8 @@ const GLOBALS = {
   [FOOTER]: { file: footerFile, bundled: bundledFooter, parse: footerOf, incomplete: 'This footer is not complete, so it was not saved.' },
 };
 
-const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList, WebPage: pageList };
+const ROUTED = ['WebPage', 'WebPageElement'];
+const LISTS = { WPHeader: headerList, SiteNavigationElement: menuList, WebPage: pageList, WebPageElement: promotionList };
 
 const isCookiePath = (path) => isJsonIn(path, config.cookieList);
 const isMediaPath = (path) => isUploadPath(path) || isJsonIn(path, config.fileRecords);
@@ -251,7 +255,7 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * footer and the cookie list are saved in the database on a site with one, and by the GitHub provider, as they were sent, on a site
  * without. `schedule` sets when a page of the database is published and unpublished, and `unpublish` takes it off the site now, each with
  * the page its visitors are sent to. `documents` lists a type of `LISTS` and runs one of its actions, as one commit on a site without a database; without a
- * database or a GitHub session it answers nothing. A page is read from the database and its GitHub fallback alike. `upload` takes a
+ * database or a GitHub session it answers nothing. A page or a promotion is read and saved in the database and its GitHub fallback alike. `upload` takes a
  * form with one `file`, and an image's smaller copies as `sizes`, and answers its media record and
  * the files the editor reads it as. `head` says whether the site takes one.
  *
@@ -335,7 +339,11 @@ export async function handleContent(
     if (route === 'save') return await save(body, pages, router, globals, { cookies, media, env });
     if (route === 'schedule' || route === 'unpublish') return await pageStatus(route, body, pages);
     if (route === 'history') return await history(body, isCookiePath(body.path) ? cookies : pages);
-    if (route === 'documents') return await documents(body, body.type === 'WebPage' && router ? withTimes(router) : gateway, options);
+    if (route === 'documents') {
+      if (!router || !ROUTED.includes(body.type)) return await documents(body, gateway, options);
+      if (!READS.includes(body.action)) await repository.repairCopies();
+      return await documents(body, withTimes(router, databaseOf(env) ? openedOn(env).host : undefined), options);
+    }
     return json({ error: 'not found' }, 404);
   } catch (e) {
     return failure(e);
@@ -503,7 +511,7 @@ const READS = ['list', 'open', 'links'];
 async function repositoryDocuments(input, repository, options) {
   if (!READS.includes(input.action)) await repository.repairCopies();
   const files = batched(repository);
-  const answer = await documents(input, withTimes(githubProvider(files, { colors: config.colors })), options);
+  const answer = await documents(input, withTimes(githubProvider(files, { colors: config.colors })), { ...options, timed: false });
   await files.flush(`Save ${input.type} (${input.action})`);
   return answer;
 }

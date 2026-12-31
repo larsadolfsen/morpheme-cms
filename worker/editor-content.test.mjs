@@ -47,8 +47,11 @@ describe('/api/content', () => {
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
     const gateway = {
-      ...gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) }),
-      schedule: gatewaySchedule(storage),
+      ...gatewayStorage(storage, {
+        promotionBlock: async ({ blockType }) => ({ promotion: blockType === 'sheet' }),
+        onLiveChange: async (ids) => void published.push(...ids),
+      }),
+      schedule: gatewaySchedule(storage, { promotionBlock: async ({ blockType }) => ({ promotion: blockType === 'sheet' }) }),
     };
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-content-'));
     await mkdir(join(folder, 'pages'));
@@ -428,6 +431,78 @@ describe('/api/content', () => {
     assert.equal((await act('archive', { id })).status, 422);
   });
 
+  test('a promotion is made by its first save, reaches the site when it is published, and is refused without the pages it needs', async () => {
+    const { gateway, ask } = await site();
+    const act = async (action, input) => {
+      const answer = await ask('documents', { type: 'WebPageElement', action, ...input });
+      return { status: answer.status, ...(await answer.json()) };
+    };
+    const { pages, promotions, timed } = await act('list');
+    assert.deepEqual([promotions, timed], [[], true]);
+    const about = pages.find((page) => page.name === 'About');
+    const popup = {
+      ...{ componentType: 'BasicDialog', name: 'Sale', isPartOf: [{ '@id': about.id }], openOn: 'time', openAt: 5 },
+      ...{
+        image: { contentUrl: '/images/sale.webp' },
+        potentialAction: [{ name: 'Shop', target: '/shop/', componentType: 'FilledButton' }],
+      },
+    };
+    for (const wrong of [
+      { isPartOf: undefined },
+      { isPartOf: [] },
+      { openOn: undefined },
+      { openOn: 'later' },
+      { openAt: undefined },
+      { componentType: 'Card' },
+      { potentialAction: [{ name: 'Run', target: 'javascript:alert(1)' }] },
+      { potentialAction: [{ name: 'Both', target: '/shop/', copyText: 'SALE' }] },
+    ])
+      assert.equal((await act('save', { promotion: { ...popup, ...wrong }, openedAt: null })).status, 422, JSON.stringify(wrong));
+    assert.deepEqual((await act('list')).promotions, []);
+
+    const live = async (id) => (await gateway.get({ kind: 'visitor' }, { id })).value;
+    const made = await act('save', { promotion: popup, openedAt: null });
+    const at = (answer) => answer.promotions.find(({ promotion }) => promotion['@id'] === made.id);
+    assert.deepEqual([at(made).state, await live(made.id)], ['draft', null]);
+    const { promotion } = at(made);
+    assert.ok(promotion.potentialAction[0]['@id']);
+    assert.equal(promotion.image.contentUrl, '/images/sale.webp');
+    assert.equal((await act('publish', { promotion, openedAt: null })).status, 409);
+    const published = await act('publish', { promotion, openedAt: promotion.dateModified });
+    assert.equal(at(published).state, 'published');
+    assert.deepEqual((await live(made.id)).image, { '@id': promotion.image['@id'] });
+    const changed = await act('save', { promotion: { ...promotion, name: 'Big sale' }, openedAt: at(published).promotion.dateModified });
+    assert.deepEqual([at(changed).state, (await live(made.id)).name], ['waiting', 'Sale']);
+    const second = await act('save', { promotion: { ...popup, name: 'Other' }, openedAt: null });
+    assert.equal(second.promotions.find((each) => each.promotion['@id'] === second.id).promotion.image['@id'], promotion.image['@id']);
+
+    const twin = { '@type': 'ImageObject', '@id': 'i2abc', contentUrl: '/images/sale.webp', description: 'Two' };
+    await gateway.save(writer, [{ document: twin, openedAt: null }]);
+    const other = second.promotions.find((each) => each.promotion['@id'] === second.id).promotion;
+    const { dateModified: openedAt, ...row } = { ...other, image: { '@id': 'i2abc' } };
+    await gateway.save(writer, [{ document: row, openedAt }]);
+    const [same] = (await act('list')).promotions.filter((each) => each.promotion['@id'] === second.id);
+    const resaved = await act('save', { promotion: { ...same.promotion, name: 'Same image' }, openedAt: same.promotion.dateModified });
+    assert.equal(resaved.promotions.find((each) => each.promotion['@id'] === second.id).promotion.image['@id'], 'i2abc');
+
+    const unpublished = await act('unpublish', { id: made.id });
+    assert.deepEqual([at(unpublished).state, await live(made.id)], ['draft', null]);
+    const [publishTime, unpublishTime] = ['2099-01-01T08:00:00.000Z', '2099-02-01T08:00:00.000Z'];
+    const waiting = at(unpublished).promotion;
+    const set = await act('schedule', { promotion: waiting, openedAt: waiting.dateModified, times: { publishTime, unpublishTime } });
+    assert.deepEqual([at(set).publishTime, at(set).unpublishTime, await live(made.id)], [publishTime, unpublishTime, null]);
+
+    assert.equal(at(await act('archive', { id: made.id })).archived, true);
+    assert.equal((await act('publish', { promotion: waiting, openedAt: waiting.dateModified })).status, 422);
+    assert.equal(at(await act('restore', { id: made.id })).archived, false);
+    assert.equal((await act('unpublish', { id: about.id })).status, 422);
+    assert.equal((await act('schedule', { promotion: popup, openedAt: null, times: { publishTime } })).status, 422);
+    assert.equal(
+      (await act('save', { promotion: { componentType: 'ModalBottomSheet', blockType: 'sheet', name: 'Sign up' }, openedAt: null })).status,
+      200,
+    );
+  });
+
   test('the header list creates, copies, picks and archives headers, goes back to the files, and never archives the default', async () => {
     const { gateway, ask } = await site();
     const act = async (action, input) => {
@@ -584,6 +659,16 @@ describe('/api/content', () => {
     assert.ok(files.store.has(`src/drafts/data/menus/${id}.json`));
     assert.equal((await menus('archive', { id })).menus.find((each) => each.id === id).archived, true);
 
+    const promotions = (action, input) => ask('documents', { type: 'WebPageElement', action, ...input });
+    const bar = {
+      ...{ componentType: 'StandardBottomSheet', isPartOf: { '@id': 'site' }, image: { contentUrl: '/images/bar.webp' } },
+      potentialAction: [{ name: 'Call', target: 'tel:1' }],
+    };
+    const first = await promotions('publish', { promotion: bar, openedAt: null });
+    assert.deepEqual([first.timed, first.promotions[0].state], [false, 'published']);
+    assert.equal(first.promotions[0].promotion.image.contentUrl, '/images/bar.webp');
+    assert.equal(JSON.parse(files.store.get(`src/data/promotions/${first.id}.json`))['@graph'][0].potentialAction[0].name, 'Call');
+
     const [plans, copied] = ['src/content/pages/z-plans.md', 'src/content/pages/copy.md'];
     const text = '---\nid: plans\ntitle: Plans\n---\n\nHello\n';
     await files.commit('Add', [{ path: plans, text }]);
@@ -598,6 +683,56 @@ describe('/api/content', () => {
     const stale = await ask('save', { changes: [{ path: 'src/data/footer.json', content: footer, oid: STALE }] });
     assert.equal(stale.status, 409);
     assert.equal(files.store.get('src/data/colors.json'), red);
+  });
+
+  test('on a site with a database and files, a promotion takes the pages of both and is saved where it lives', async () => {
+    const { storage, gateway } = await site();
+    const kept = { '@type': 'WebPageElement', '@id': 'k1', componentType: 'BasicDialog', name: 'Kept', openOn: 'button' };
+    const files = repository({
+      'src/content/pages/news.md': '---\nid: news1\ntitle: News\n---\n\nHello\n',
+      'src/data/promotions/k1.json': JSON.stringify({ '@graph': [kept] }),
+    });
+    const act = async (action, input) => {
+      const body = JSON.stringify({ type: 'WebPageElement', action, ...input });
+      const options = {
+        mayEdit: async () => ({ push: true }),
+        gateway,
+        repository: files,
+        router: withFallback(storage, githubProvider(files)),
+      };
+      const answer = await handleContent(new Request('https://site.test/api/content/documents', { method: 'POST', body }), {}, {}, options);
+      return { status: answer.status, ...(await answer.json()) };
+    };
+    const { pages, promotions } = await act('list');
+    assert.deepEqual([pages.map(({ name }) => name), promotions.map(({ promotion }) => promotion.name)], [['About', 'News'], ['Kept']]);
+    const { dateModified: openedAt, ...stored } = promotions[0].promotion;
+    assert.equal((await act('publish', { promotion: { ...stored, name: 'Changed' }, openedAt })).status, 200);
+    assert.equal(JSON.parse(files.store.get('src/data/promotions/k1.json'))['@graph'][0].name, 'Changed');
+    const made = await act('publish', {
+      promotion: { ...kept, '@id': undefined, isPartOf: [{ '@id': 'news1' }], openOn: 'exit' },
+      openedAt: null,
+    });
+    assert.deepEqual([made.promotions.map(({ promotion }) => promotion['@id']), made.promotions[0].state], [[made.id, 'k1'], 'published']);
+    assert.ok((await gateway.get({ kind: 'visitor' }, { id: made.id })).value);
+    const timed = await act('schedule', {
+      promotion: made.promotions[1].promotion,
+      openedAt: made.promotions[1].promotion.dateModified,
+      times: { publishTime: '2099-01-01T08:00:00.000Z' },
+    });
+    assert.equal(timed.status, 502);
+
+    const upload = { '@type': 'ImageObject', '@id': 'u1abc', creativeWorkStatus: 'Draft', contentUrl: '/media/2026/12/sale-u1abc.webp' };
+    await gateway.save(writer, [{ document: upload, openedAt: null }]);
+    const last = async (image) => {
+      const promotion = (await act('list')).promotions.find((each) => each.promotion['@id'] === 'k1').promotion;
+      return act('publish', { promotion: { ...promotion, image }, openedAt: promotion.dateModified });
+    };
+    const pictured = await last({ contentUrl: '/images/new.webp' });
+    assert.deepEqual([pictured.promotions[0].promotion['@id'], pictured.promotions[0].state], ['k1', 'published'], 'published last');
+    const held = JSON.parse(files.store.get('src/data/promotions/k1.json'))['@graph'];
+    assert.equal(held.find((each) => each['@type'] === 'ImageObject')?.contentUrl, '/images/new.webp');
+    await last({ contentUrl: upload.contentUrl });
+    assert.ok((await gateway.get({ kind: 'visitor' }, { id: 'u1abc' })).value, 'an uploaded image goes live with it');
   });
 
   test('a page opens as a document with its status, from the database or from a file with a block that has no data form', async () => {

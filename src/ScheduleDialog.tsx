@@ -27,18 +27,17 @@ export const redirectGroups = (files: RepoFile[], path: string): Group[] =>
     }))
     .filter((group) => group.options.length);
 
-const zoneName = timeZone.split('/').at(-1)!.replaceAll('_', ' ');
-
 /**
- * When a page is published and unpublished. Without `groups`, the page is a file, which has only a time to publish. `typed` is what was
- * filled in before and could not be saved.
+ * When a page is published and unpublished. With `publishOnly`, it has only a time to publish, like a page that is a file.
+ * `groups` are the pages its visitors can be sent to afterwards. `typed` is what was filled in before and could not be saved.
  */
 export function ScheduleDialog({
   times,
   typed,
   live,
-  post,
+  text,
   standard,
+  publishOnly,
   groups,
   onSave,
   onClose,
@@ -46,8 +45,9 @@ export function ScheduleDialog({
   times: Times;
   typed?: Draft;
   live: boolean;
-  post: boolean;
-  standard: boolean;
+  text: string;
+  standard?: boolean;
+  publishOnly?: boolean;
   groups?: Group[];
   onSave: (changed: ChangedTimes, draft: Draft) => void;
   onClose: () => void;
@@ -97,7 +97,7 @@ export function ScheduleDialog({
         problem={problems.publish}
         onChange={(publish) => set({ publish })}
       />
-      {groups && (
+      {!publishOnly && (
         <DateTimeField
           id={`${id}-unpublish`}
           label={v.unpublishDate}
@@ -106,7 +106,7 @@ export function ScheduleDialog({
           onChange={(unpublish) => set({ unpublish })}
         />
       )}
-      {groups && draft.unpublish && (
+      {!!groups?.length && draft.unpublish && (
         <PagePicker
           id={`${id}-redirect`}
           title={v.redirectTo}
@@ -139,7 +139,7 @@ export function ScheduleDialog({
         kind="full-screen"
         headline={v.schedule}
         headlineId={`${id}-headline`}
-        supportingText={<p>{groups ? v.scheduleText(post, zoneName) : v.scheduleFileText(post, zoneName)}</p>}
+        supportingText={<p>{text}</p>}
         closeLabel={t.common.cancel}
         dismiss={
           <Button kind="text" data-dialog-close>

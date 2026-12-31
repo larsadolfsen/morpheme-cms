@@ -161,6 +161,7 @@ export const common = {
     company: 'Business',
     header: 'Header',
     menu: 'Menu',
+    promotions: 'Promotion',
     footer: 'Footer',
     lists: 'Lists',
     blocks: 'Block templates',

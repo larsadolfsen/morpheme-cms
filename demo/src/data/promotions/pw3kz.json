@@ -18,16 +18,16 @@
       },
       "potentialAction": [
         {
-          "@id": "pa1mv",
-          "name": "Opening hours",
-          "target": "#pw8rt",
-          "componentType": "OutlinedButton"
-        },
-        {
           "@id": "pa2mv",
           "name": "Get started",
           "target": "/get-started/",
           "componentType": "FilledButton"
+        },
+        {
+          "@id": "pa1mv",
+          "name": "Opening hours",
+          "target": "#pw8rt",
+          "componentType": "OutlinedButton"
         }
       ]
     },

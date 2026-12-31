@@ -1,5 +1,5 @@
 import { defineBlock } from '../../blocks';
-import { buttonList } from '../../buttons';
+import { actionList } from '../../buttons';
 import { t } from '../../i18n';
 import { materialIcon } from '../../icon';
 
@@ -14,6 +14,6 @@ export default defineBlock({
     { name: 'name', label: t.blocks.popup.name, type: 'string', required: true },
     { name: 'description', label: t.blocks.popup.description, type: 'text' },
     { name: 'image', label: t.blocks.popup.image, type: 'image' },
-    { ...buttonList, name: 'potentialAction' },
+    { ...actionList, maxItems: 2 },
   ],
 });

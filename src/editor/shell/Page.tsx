@@ -28,6 +28,8 @@ import SideColumn from '../../SideColumn';
 import HeaderList from '../../HeaderList';
 import Menu from '../screens/menus/Menu';
 import Menus from '../screens/menus/Menus';
+import Promotion from '../screens/promotions/Promotion';
+import Promotions from '../screens/promotions/Promotions';
 import HeaderSettings from '../../HeaderSettings';
 import FooterSettings from '../../FooterSettings';
 import { themes } from '../data/store/themes';
@@ -127,6 +129,9 @@ export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) 
   if (route === 'global/header/file') return <HeaderSettings env={env} from={{ href: '#global/header', label: t.common.parts.header }} />;
   if (route === 'global/menu') return <Menus env={env} />;
   if (route.startsWith('global/menu/')) return <Menu key={route} id={route.slice('global/menu/'.length)} env={env} />;
+  if (route === 'promotions') return <Promotions env={env} />;
+  if (route.startsWith('promotions/new/')) return <Promotion key={route} type={route.slice('promotions/new/'.length)} env={env} />;
+  if (route.startsWith('promotions/')) return <Promotion key={route} id={route.slice('promotions/'.length)} env={env} />;
   if (route === 'global/footer') return <FooterSettings env={env} />;
   const themeShown = route.startsWith('appearance/themes/') && themes.find((x) => x.id === route.slice('appearance/themes/'.length));
   if (themeShown) return <ThemePage key={themeShown.id} of={themeShown} env={env} files={files} />;

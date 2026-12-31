@@ -262,7 +262,7 @@ export default function FormFrame<T extends string>({
       }
     >
       <div className="mo-editor-stack-300">{children}</div>
-      {(onDelete || publish?.actions?.length) && (
+      {(onDelete || !!publish?.actions?.length) && (
         <div className="mo-editor-stack-200">
           {!!publish?.actions?.length && (
             <Group>

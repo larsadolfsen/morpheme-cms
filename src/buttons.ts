@@ -115,6 +115,45 @@ export const buttonList: Field = {
   ],
 };
 
+const fieldOf = (name: string) => buttonList.fields!.find((field) => field.name === name)!;
+
+/** The buttons of a promotion: each is stored with a plain address or a text to copy. */
+export const actionList: Field = {
+  ...buttonList,
+  name: 'potentialAction',
+  fields: [
+    { ...fieldOf('label'), hint: undefined, required: true },
+    {
+      ...fieldOf('to'),
+      default: 'page',
+      options: [
+        { label: t.blocks.buttons.page, value: 'page' },
+        { label: t.blocks.buttons.address, value: 'address' },
+        { label: t.blocks.buttons.promotion, value: 'promotion' },
+        { label: t.blocks.buttons.copy, value: 'copy' },
+      ],
+    },
+    { ...fieldOf('href'), hint: undefined, required: true, only: { field: 'to', is: ['page'] } },
+    {
+      name: 'address',
+      label: t.blocks.buttons.addressLabel,
+      type: 'string',
+      required: true,
+      hint: t.text.linkAddressHint,
+      only: { field: 'to', is: ['address'] },
+    },
+    {
+      name: 'promotion',
+      label: t.blocks.buttons.promotionLabel,
+      type: 'relation',
+      to: 'promotions',
+      required: true,
+      only: { field: 'to', is: ['promotion'] },
+    },
+    fieldOf('copyText'),
+  ],
+};
+
 export const textOf = (b: Button, data: BlockData) => {
   const own = b.label?.trim();
   if (b.to === 'copy') return copyViewOf(b).text;

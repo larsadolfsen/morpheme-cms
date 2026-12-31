@@ -80,7 +80,7 @@ import { redirectGroups, ScheduleDialog } from './ScheduleDialog';
 import type { ChangedTimes, Draft as DraftTimes } from './scheduleTimes.mjs';
 import { ScreenHidden } from './editor/shell/screenHidden';
 import { migrateStatus } from '../lib/status.mjs';
-import { timeZone, when } from './when';
+import { timeZone, when, zoneName } from './when';
 import { savedOn, VersionList, VersionNotice, WithVersions, type ShownVersion } from './editor/blocks/versions/Versions';
 import type { Env } from './editor/shell/App';
 import { kindAndName, savedText } from './editor/data/save/deploy';
@@ -1380,9 +1380,10 @@ function Form({
           <ScheduleDialog
             times={live.times ?? { publishTime: scheduledAt }}
             live={livePublished}
-            post={post}
+            text={(inDatabase ? t.forms.versions.scheduleText : t.forms.versions.scheduleFileText)(post, zoneName)}
             standard={!!standard}
-            groups={inDatabase ? redirectPages : undefined}
+            publishOnly={!inDatabase}
+            groups={redirectPages}
             typed={typedTimes}
             onSave={async (changed, typed) => {
               setTypedTimes(typed);
