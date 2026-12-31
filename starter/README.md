@@ -26,6 +26,8 @@ npm install
 npm run dev
 ```
 
+This shows the site on your own computer, with a database of its own in the file `.morpheme/site.sqlite`. It starts empty, and the live site's database is never read or changed. You can't save in the editor there yet.
+
 `npm run check` runs the checks (formatting, types, the content by the editor's rules, the editor and the Worker) before
 every push. Cloudflare builds with `npx morpheme ci-build` (the Build command in the Worker's settings under Workers & Pages,
 Settings, Build; its Deploy command stays `npx wrangler deploy`): all the checks, or only the editor's own when only content has

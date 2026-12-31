@@ -54,6 +54,20 @@ const workersModule = () => ({
   resolveId: (id) => (id === 'cloudflare:workers' ? { id, external: true } : null),
 });
 
+const PRIVATE_FILES = [
+  '.env',
+  '.env.*',
+  '.dev.vars',
+  '.dev.vars.*',
+  '.npmrc',
+  '.yarnrc',
+  '.yarnrc.yml',
+  '*.{crt,pem,key,p12,pfx,cer,der,p8,jks}',
+  '**/.git/**',
+  '**/.wrangler/**',
+  '**/.morpheme/**',
+];
+
 /** @returns {import('astro').AstroIntegration} */
 const pagesIntegration = () => ({
   name: 'morpheme-pages',
@@ -156,6 +170,7 @@ export async function siteConfig() {
     ],
     vite: {
       build: { cssTarget: CSS_TARGET },
+      server: { fs: { deny: PRIVATE_FILES } },
       plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss(), workersModule()],
       resolve: { alias: aliases(), noExternal: ssr.noExternal },
       ssr,
