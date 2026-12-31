@@ -455,7 +455,6 @@
 ) {
   color: var(--mo-comp-block-page-on-primary);
   --mo-comp-filled-card-container-color: var(--mo-comp-block-page-primary);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-primary);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-primary);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-primary);
@@ -473,7 +472,6 @@
 ) {
   color: var(--mo-sys-color-on-secondary);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary);
@@ -491,7 +489,6 @@
 ) {
   color: var(--mo-sys-color-on-tertiary);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary);
@@ -509,7 +506,6 @@
 ) {
   color: var(--mo-sys-color-on-error);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-error);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-error);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-error);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-error);
@@ -527,7 +523,6 @@
 ) {
   color: var(--mo-sys-color-on-primary-container);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-primary-container);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-primary-container);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-primary-container);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-primary-container);
@@ -545,7 +540,6 @@
 ) {
   color: var(--mo-sys-color-on-secondary-container);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary-container);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary-container);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary-container);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary-container);
@@ -563,7 +557,6 @@
 ) {
   color: var(--mo-sys-color-on-tertiary-container);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-container);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary-container);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary-container);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary-container);
@@ -581,7 +574,6 @@
 ) {
   color: var(--mo-sys-color-on-error-container);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-error-container);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-error-container);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-error-container);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-error-container);
@@ -599,7 +591,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-dim);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -617,7 +608,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-comp-block-page-surface);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -634,7 +624,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-bright);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -652,7 +641,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-lowest);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -670,7 +658,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-low);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -688,7 +675,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -706,7 +692,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-high);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -724,7 +709,6 @@
 ) {
   color: var(--mo-comp-block-page-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-highest);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
   --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
   --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
@@ -742,7 +726,6 @@
 ) {
   color: var(--mo-sys-color-inverse-on-surface);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-inverse-surface);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-inverse-on-surface);
   --mo-comp-card-subhead-color: var(--mo-sys-color-inverse-on-surface);
   --mo-comp-card-supporting-color: var(--mo-sys-color-inverse-on-surface);
@@ -760,7 +743,6 @@
 ) {
   color: var(--mo-sys-color-on-primary-fixed);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-primary-fixed);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-primary-fixed);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-primary-fixed-variant);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-primary-fixed-variant);
@@ -778,7 +760,6 @@
 ) {
   color: var(--mo-sys-color-on-primary-fixed);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-primary-fixed-dim);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-primary-fixed);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-primary-fixed-variant);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-primary-fixed-variant);
@@ -796,7 +777,6 @@
 ) {
   color: var(--mo-sys-color-on-secondary-fixed);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary-fixed);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary-fixed);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary-fixed-variant);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary-fixed-variant);
@@ -814,7 +794,6 @@
 ) {
   color: var(--mo-sys-color-on-secondary-fixed);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary-fixed-dim);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary-fixed);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary-fixed-variant);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary-fixed-variant);
@@ -832,7 +811,6 @@
 ) {
   color: var(--mo-sys-color-on-tertiary-fixed);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-fixed);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary-fixed);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary-fixed-variant);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary-fixed-variant);
@@ -850,7 +828,6 @@
 ) {
   color: var(--mo-sys-color-on-tertiary-fixed);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-fixed-dim);
-  --mo-comp-card-filled-line: transparent;
   --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary-fixed);
   --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary-fixed-variant);
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary-fixed-variant);

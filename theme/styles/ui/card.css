@@ -19,7 +19,14 @@
 @layer components {
   :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) {
     display: block;
+    border: var(--mo-comp-outlined-card-outline-width, 1px) solid transparent;
     padding: var(--mo-comp-card-padding, var(--mo-ref-space-200));
+  }
+  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):has(
+    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+  ) {
+    display: flex;
+    flex-direction: column;
   }
   .mo-elevated-card {
     border-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
@@ -28,6 +35,7 @@
     border-radius: var(--mo-comp-filled-card-container-shape, var(--mo-comp-block-radius));
   }
   .mo-outlined-card {
+    border-color: var(--mo-comp-outlined-card-outline-color, var(--mo-comp-block-line));
     border-radius: var(--mo-comp-outlined-card-container-shape, var(--mo-comp-block-radius));
   }
   :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)[hidden] {
@@ -40,11 +48,12 @@
   /* Each kind at its level (M3's, tokens/ui/comp/card.css): at rest, also while pressed or with focus; a link pointed at, one level higher;
      and dragged. */
   :where(:is(a, button):is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)) {
-    transition: box-shadow 0.3s var(--mo-comp-block-ease-quick);
+    transition:
+      border-color var(--mo-sys-motion-spring-default-effects),
+      box-shadow var(--mo-sys-motion-spring-default-effects);
   }
   button:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) {
     width: 100%;
-    border: 0;
     font: inherit;
     color: inherit;
     text-align: start;
@@ -85,15 +94,11 @@
   }
   :where(.mo-filled-card) {
     background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));
-    box-shadow:
-      inset 0 0 0 1px var(--mo-comp-card-filled-line, transparent),
-      var(--mo-comp-card-shadow);
+    box-shadow: var(--mo-comp-card-shadow);
   }
   :where(.mo-outlined-card) {
     background: var(--mo-comp-outlined-card-container-color, var(--mo-sys-elevation-level0-color));
-    box-shadow:
-      inset 0 0 0 var(--mo-comp-outlined-card-outline-width, 1px) var(--mo-comp-outlined-card-outline-color, var(--mo-comp-block-line)),
-      var(--mo-comp-card-shadow);
+    box-shadow: var(--mo-comp-card-shadow);
   }
   /* A card with media (CardMedia, or the `media` prop): the image to the card's edge, no padding, in the card's corners. */
   :where(:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)).mo-has-media {
@@ -131,6 +136,7 @@
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media) > .mo-image-frame {
     inline-size: 100%;
     block-size: 100%;
+    object-fit: cover;
   }
   :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img,
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media) img,
@@ -139,11 +145,20 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: scale var(--mo-sys-motion-spring-slow-spatial);
+  }
+  @media (hover: hover) {
+    a:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):hover
+      :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)
+      img {
+      scale: 1.03;
+    }
   }
   /* What is on a card, in M3's order (Guidelines, Anatomy). Under media the text has the card's padding (the media is the card's edge to edge);
      without it the card's own padding is the text's. Each part after the first has its gap above it. */
   :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body) {
     display: flex;
+    flex: 1;
     flex-direction: column;
   }
   :where(:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)).mo-has-media

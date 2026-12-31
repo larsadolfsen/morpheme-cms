@@ -127,16 +127,15 @@ function LinkCards({
         return <Card {...parts} href={card.image.src} aria-label={label} data-lightbox-image="" data-caption={card.caption || undefined} />;
       return <Card {...parts} />;
     }
-    return card.href ? (
-      <Card {...parts} href={card.href}>
-        <span className="mo-block-cards__card-more">
-          {more}
-          <Svg name="arrow_forward" size={18} className="mo-block-cards__card-arrow" />
-        </span>
-      </Card>
+    if (card.href && !more) return <Card {...parts} href={card.href} />;
+    const actions = card.href ? (
+      <Button kind="text" href={card.href}>
+        {more}
+      </Button>
     ) : (
-      <Card {...parts} actions={card.buttons.length > 0 ? <Buttons buttons={card.buttons} /> : undefined} divider={card.divider} />
+      card.buttons.length > 0 && <Buttons buttons={card.buttons} />
     );
+    return <Card {...parts} actions={actions} divider={card.divider} />;
   };
   const span = columnSpanStyle(columnSpan);
   return (

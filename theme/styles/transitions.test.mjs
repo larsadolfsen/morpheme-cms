@@ -232,16 +232,21 @@ function pageOf({ cards = [], hero, store = new Map(), motion = false, storage =
     getBoundingClientRect: () => ({ left: 0, right: 400 }),
     parentElement: null,
   };
-  const images = cards.map(({ src, href, hidden = false, clipped = false }) => {
+  const images = cards.map(({ src, href, hidden = false, clipped = false, button = false }) => {
     const link = {
       href: new URL(href, 'https://site.test').href,
       getBoundingClientRect: () => (clipped ? { left: 300, right: 500 } : { left: 10, right: 200 }),
       parentElement: row || null,
     };
+    const card = { ...link, href: undefined, querySelector: () => link };
     const image = {
       style: { viewTransitionName: '' },
       getAttribute: (name) => (name === 'src' ? src : null),
-      closest: (selector) => (selector === 'a' ? link : selector === '[hidden]' && hidden ? link : null),
+      closest: (selector) => {
+        if (selector === 'a') return button ? null : link;
+        if (selector === '[hidden]') return hidden ? link : null;
+        return button ? card : null;
+      },
     };
     link.closest = () => link;
     return Object.assign(image, { link });
@@ -547,6 +552,15 @@ test('with two cards to the same page the one clicked moves, else the first', ()
   const fresh = visit({ extra: [{ src: '/images/a.webp', href: '/blog/a' }] });
   const first = load({ here: 'https://site.test/blog/', page: fresh.list });
   assert.deepEqual(swap(first, fresh.list, { to: '/blog/a' }), [fresh.list.images[1]]);
+});
+
+test('a card whose link is a button in it moves like a card that is a link', () => {
+  const { store, list } = visit({ extra: [{ src: '/images/a.webp', href: '/blog/a', button: true }] });
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  const card = list.images[2];
+  left.click({ target: { closest: () => card.link } });
+  assert.deepEqual(swap(left, list, { to: '/blog/a' }), [card]);
+  assert.equal(JSON.parse(store.get(HERO_KEY)).n, 2);
 });
 
 test('where the page does not show the same image first the move stays forward, and Back backward', () => {
