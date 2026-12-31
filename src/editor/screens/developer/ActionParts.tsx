@@ -14,14 +14,14 @@ import {
   fabMenuKinds,
   splitButtonKinds,
 } from '../../../themeUi';
-import { Example, named, Part, PartSub } from '../../components/PartsShown';
+import { Example, Part, PartSub } from '../../components/PartsShown';
 import { Preview } from '../../components/Preview';
 import { useState } from 'react';
 import { t } from '../../../i18n';
 
 const { sizes, shapes } = t.parts.screens;
 const say = t.parts.screens.actions;
-const row = 'mo-editor-sample-row';
+const pairs = 'mo-grid mo-grid-2';
 const eg = t.parts.screens.example;
 const channelIcons = ['call', 'mail', 'forum'];
 const modeIcons = ['light_mode', 'dark_mode'];
@@ -62,9 +62,9 @@ export default function ActionParts() {
     <>
       <Part name="ButtonGroup" m3="md.comp.button-group" use={say.buttonGroup}>
         <Preview>
-          <div className="mo-editor-sample-stack-4">
+          <div className="mo-stack">
             {buttonGroupKinds.map((kind) => (
-              <div key={kind} className={row}>
+              <div key={kind} className="mo-stack">
                 <SiteButtonGroup kind={kind} label={say.group}>
                   {say.views.map((view, i) => (
                     <SiteButton key={view} selected={i === 1}>
@@ -80,7 +80,7 @@ export default function ActionParts() {
               </div>
             ))}
             {buttonGroupSelections.map((selection) => (
-              <div key={selection} className={row} role="group" aria-label={say.selections[selection]}>
+              <div key={selection} className="mo-stack" role="group" aria-label={say.selections[selection]}>
                 {buttonGroupKinds.map((kind) => (
                   <SiteButtonGroup
                     key={kind}
@@ -99,7 +99,7 @@ export default function ActionParts() {
               </div>
             ))}
             {iconButtonSizes.map((size) => (
-              <div key={size} className={row} role="group" aria-label={sizes[size]}>
+              <div key={size} className="mo-stack" role="group" aria-label={sizes[size]}>
                 <SiteButtonGroup kind="connected" label={say.mode}>
                   {say.modes.map((mode, i) => (
                     <SiteIconButton key={mode} kind="tonal" size={size} icon={modeIcons[i]} label={mode} title={mode} selected={i === 0} />
@@ -115,7 +115,7 @@ export default function ActionParts() {
               </div>
             ))}
             {buttonShapes.map((shape) => (
-              <div key={shape} className={row} role="group" aria-label={shapes[shape]}>
+              <div key={shape} className="mo-stack" role="group" aria-label={shapes[shape]}>
                 {buttonGroupKinds.map((kind) => (
                   <SiteButtonGroup key={kind} kind={kind} label={say.group}>
                     {say.views.map((view, i) => (
@@ -152,12 +152,14 @@ export default function ActionParts() {
       </Part>
       <Part name="ChoiceGroup" m3="md.comp.button-group" use={say.choiceGroup}>
         <Preview>
-          <div className="mo-editor-sample-stack-6">
+          <div className="mo-stack">
             <StyleChoice styles={['filled', 'tonal', 'outlined']} />
             <StyleChoice styles={['filled', 'tonal', 'outlined']} form="list" />
             <PartSub name={say.narrow}>
-              <div className="mo-editor-narrow-sample" data-choice-narrow>
-                <StyleChoice styles={buttonStyles} />
+              <div className="mo-grid mo-grid-2">
+                <div data-choice-narrow>
+                  <StyleChoice styles={buttonStyles} />
+                </div>
               </div>
             </PartSub>
           </div>
@@ -165,77 +167,75 @@ export default function ActionParts() {
       </Part>
       <Part name="SplitButton" m3="md.comp.split-button" use={say.splitButton}>
         <Preview>
-          <div className="mo-editor-sample-stack-4">
-            <div className={row}>
-              {splitButtonKinds.map((kind) => (
-                <Example key={kind} label={say.kinds[kind]} flat>
-                  <SiteSplitButton kind={kind} label={say.kinds[kind]} menuLabel={say.more}>
-                    {ways()}
-                  </SiteSplitButton>
-                </Example>
-              ))}
-            </div>
-            <div className={row}>
-              {buttonSizes.map((size) => (
-                <Example key={size} label={sizes[size]} flat>
-                  <SiteSplitButton kind="tonal" size={size} label={sizes[size]} menuLabel={say.more}>
-                    {ways()}
-                  </SiteSplitButton>
-                </Example>
-              ))}
-            </div>
-            <div className={row}>
-              <Example label={say.disabled} flat>
-                <SiteSplitButton disabled label={say.disabled} menuLabel={say.more}>
+          <div className={pairs}>
+            {splitButtonKinds.map((kind) => (
+              <Example key={kind} label={say.kinds[kind]} flat>
+                <SiteSplitButton kind={kind} label={say.kinds[kind]} menuLabel={say.more}>
                   {ways()}
                 </SiteSplitButton>
               </Example>
-            </div>
-            <div className="mo-editor-menu-sample">
-              <Example label={say.book} flat>
-                <SiteSplitButton icon="calendar_today" label={say.book} menuLabel={say.more} open>
-                  {ways()}
-                </SiteSplitButton>
-              </Example>
-            </div>
+            ))}
+            <Example label={say.disabled} flat>
+              <SiteSplitButton disabled label={say.disabled} menuLabel={say.more}>
+                {ways()}
+              </SiteSplitButton>
+            </Example>
           </div>
+        </Preview>
+        <Preview wide>
+          <div className={pairs}>
+            {buttonSizes.map((size) => (
+              <Example key={size} label={sizes[size]} flat>
+                <SiteSplitButton kind="tonal" size={size} label={sizes[size]} menuLabel={say.more}>
+                  {ways()}
+                </SiteSplitButton>
+              </Example>
+            ))}
+          </div>
+        </Preview>
+        <Preview>
+          <Example label={say.book} room="below">
+            <SiteSplitButton icon="calendar_today" label={say.book} menuLabel={say.more} open>
+              {ways()}
+            </SiteSplitButton>
+          </Example>
         </Preview>
       </Part>
       <Part name="FabMenu" m3="md.comp.fab-menu" use={say.fabMenu}>
         <Preview>
-          <div className="mo-editor-sample-stack-6">
-            <div className={`${row} mo-row-end`}>
-              {fabMenuKinds.map((kind) => (
-                <Example key={kind} label={say.fabKinds[kind]} flat>
-                  <SiteFabMenu
-                    kind={kind}
-                    icon="forum"
-                    label={say.contact}
-                    closeLabel={say.close}
-                    items={fabItems}
-                    title={say.fabKinds[kind]}
-                  />
-                </Example>
-              ))}
-              <Example label={eg(1)} flat>
-                <SiteFabMenu fabKind="primary-container" icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} />
+          <div className={pairs}>
+            {fabMenuKinds.map((kind) => (
+              <Example key={kind} label={say.fabKinds[kind]} flat>
+                <SiteFabMenu
+                  kind={kind}
+                  icon="forum"
+                  label={say.contact}
+                  closeLabel={say.close}
+                  items={fabItems}
+                  title={say.fabKinds[kind]}
+                />
               </Example>
-              {(['medium', 'large'] as const).map((size) => (
-                <Example key={size} label={`${eg(2)}, ${size}`} flat>
-                  <SiteFabMenu size={size} icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} />
-                </Example>
-              ))}
-            </div>
-            <div className="mo-editor-two-columns">
-              {fabMenuKinds.map((kind) => (
-                <div key={kind} className="mo-editor-menu-sample-top" {...named(say.fabKinds[kind])}>
-                  <SiteFabMenu kind={kind} icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} open />
-                </div>
-              ))}
-              <div className="mo-editor-menu-sample-top" {...named(eg(3))}>
-                <SiteFabMenu size="large" icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} open />
-              </div>
-            </div>
+            ))}
+            <Example label={eg(1)} flat>
+              <SiteFabMenu fabKind="primary-container" icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} />
+            </Example>
+            {(['medium', 'large'] as const).map((size) => (
+              <Example key={size} label={`${eg(2)}, ${size}`} flat>
+                <SiteFabMenu size={size} icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} />
+              </Example>
+            ))}
+          </div>
+        </Preview>
+        <Preview>
+          <div className="mo-grid mo-grid-2">
+            {fabMenuKinds.map((kind) => (
+              <Example key={kind} label={say.fabKinds[kind]} room="above">
+                <SiteFabMenu kind={kind} icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} open />
+              </Example>
+            ))}
+            <Example label={eg(3)} room="above">
+              <SiteFabMenu size="large" icon="forum" label={say.contact} closeLabel={say.close} items={fabItems} open />
+            </Example>
           </div>
         </Preview>
       </Part>

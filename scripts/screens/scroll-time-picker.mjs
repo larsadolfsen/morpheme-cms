@@ -57,6 +57,15 @@ async function checkScrollTimePicker(width, height, theme) {
     });
     if (s.wide) problems.push(`${label} #${i}: the picker is wider than its room`);
   });
+  const drawn = await page.locator('[data-part="DatePicker"] .mo-date-picker').evaluateAll((all) =>
+    all.map((el) => {
+      const room = el.closest('[role="img"]').clientWidth;
+      return { view: el.dataset.view, width: el.offsetWidth, asked: Math.min(room, el.dataset.view === 'input' ? 328 : 360) };
+    }),
+  );
+  if (!drawn.length) problems.push(`${label}: no date picker in the DatePicker part`);
+  for (const { view, width: is, asked } of drawn)
+    if (Math.abs(is - asked) > 1) problems.push(`${label}: the date picker (${view}) is ${is}px wide, not ${asked}`);
   const hour = samples.last().locator('[role="spinbutton"]').first();
   const value = samples.last().locator('xpath=ancestor::*[@data-time-picker]//input[@data-time-picker-value]');
   if ((await value.inputValue()) !== '') problems.push(`${label}: the inline picker wrote a time before anyone changed it`);
