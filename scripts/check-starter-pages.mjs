@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
@@ -56,13 +56,21 @@ export default worker;
   return file;
 }
 
-/** What goes wrong when a picture is uploaded to the site's file storage and opened. @param {string} base the site's address */
-async function uploadProblems(base) {
+/**
+ * What goes wrong when a picture is uploaded to the site's file storage and opened.
+ * @param {string} base the site's address @param {string} [folder] the folder on this computer that keeps the site's files
+ */
+async function uploadProblems(base, folder) {
   const form = new FormData();
   form.append('file', new File([IMAGE], 'harbor.png', { type: 'image/png' }));
-  const saved = await fetch(`${base}/api/content/upload`, { method: 'POST', headers: { cookie: 'editor_session=token' }, body: form });
+  const saved = await fetch(`${base}/api/content/upload`, {
+    method: 'POST',
+    headers: { cookie: 'editor_session=token', 'sec-fetch-site': 'same-origin' },
+    body: form,
+  });
   const { file, error } = await saved.json();
   if (!file) return [`the upload of a picture answered ${saved.status}: ${error}`];
+  if (folder && !existsSync(join(folder, file.contentUrl))) return [`the uploaded picture ${file.contentUrl} is not in ${folder}`];
   const opened = await fetch(new URL(file.contentUrl, base));
   const isImage = opened.status === 200 && opened.headers.get('content-type') === 'image/png';
   return isImage ? [] : [`the uploaded picture at ${file.contentUrl} answered ${opened.status} (${opened.headers.get('content-type')})`];
@@ -131,20 +139,37 @@ export async function checkStarterPages(site, directory) {
   }
 }
 
-/** What keeps the editor from starting in the dev server. @param {string} base the server's address */
-async function editorProblems(base) {
+/**
+ * What goes wrong when a person opens the editor of `morpheme dev`, adds a picture to a page of the repository and saves it.
+ * @param {string} site @param {string} base the server's address
+ */
+async function editorProblems(site, base) {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage();
-    await page.goto(`${base}/editor/`);
-    const started = page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached', timeout: 60_000 });
-    const problems = await started.then(
-      () => [],
-      () => ['the editor did not start'],
-    );
-    if (await page.locator('vite-error-overlay').count()) problems.push('the dev server shows an error over the editor');
-    return problems;
+    const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+    await page.goto(`${base}/editor/#src/content/pages/contact.md`);
+    await page.locator('.ProseMirror').first().click({ timeout: 60_000 });
+    await page.keyboard.press('Control+End');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Insert block' }).first().click();
+    await page.getByText('Select or upload an image.').first().click();
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', { name: 'Upload a new image' }).click(),
+    ]);
+    await chooser.setFiles({ name: 'harbor.png', mimeType: 'image/png', buffer: IMAGE });
+    await page.getByLabel('Alt text').first().fill('A harbor');
+    await page.getByRole('button', { name: 'Close' }).last().click();
+    const save = page.getByRole('button', { name: /^(Publish|Save)/ }).last();
+    await Promise.all([page.waitForResponse((response) => response.url().endsWith('/api/github/commit')), save.click()]);
+    await page.goto(`${base}/contact/`);
+    const address = await page.getByAltText('A harbor').getAttribute('src');
+    return address && existsSync(join(site, 'public', address))
+      ? []
+      : [`a picture added to a page of the repository is not in it: ${address}`];
+  } catch (error) {
+    return [`the editor could not add a picture to a page: ${error.message}`];
   } finally {
     await browser.close();
   }
@@ -185,7 +210,7 @@ async function savingProblems(site, base) {
 
 /**
  * Runs `morpheme dev` on the installed starter, with a page in its SQLite file already, and checks that the page and the starter's
- * own pages open, with their icons, and that the editor saves.
+ * own pages open, with their icons, and that the editor saves pages and pictures.
  * @param {string} site the installed starter @param {boolean} editor whether it opens the editor too, which needs a browser
  */
 export async function checkDevServer(site, editor) {
@@ -217,7 +242,8 @@ export async function checkDevServer(site, editor) {
       if (response.status !== 403) problems.push(`${path} answered ${response.status}, not 403`);
     }
     problems.push(...(await savingProblems(site, server.base)));
-    if (editor) problems.push(...(await editorProblems(server.base)));
+    problems.push(...(await uploadProblems(server.base, join(site, '.morpheme'))));
+    if (editor) problems.push(...(await editorProblems(site, server.base)));
     if (problems.length) throw new Error(`morpheme dev answered wrongly:\n${problems.join('\n')}\n${server.log()}`);
   } finally {
     await server.stop();
