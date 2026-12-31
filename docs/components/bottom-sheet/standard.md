@@ -17,10 +17,11 @@ The HTML of a standard bottom sheet:
 <div class="mo-sheet mo-sheet--bottom mo-sheet--standard" role="region" aria-label="Book">
   <a class="mo-button mo-button--filled" href="/book/">Book a table</a>
   <a class="mo-button mo-button--outlined" href="tel:+4512345678">Call</a>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close"><svg aria-hidden="true">…</svg></button>
 </div>
 ```
 
-- **Only buttons:** this example is a promotion with only its buttons, `componentType: StandardBottomSheet`, along the bottom of a phone's screen
+- **Only buttons:** this example is a promotion with only its buttons and a close button, `componentType: StandardBottomSheet`, along the bottom of a phone's screen
 
 ## Tokens
 

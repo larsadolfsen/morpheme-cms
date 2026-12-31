@@ -22,6 +22,7 @@ A banner shows a short message along the top of the page, like a day you're clos
 | Icon | None | A decorative icon |
 | Text | `description` | The message |
 | Button | `potentialAction` | Optional: one text button, after the text |
+| Close button | None | An [icon button](../icon-button/overview.md) that closes the banner on every page |
 
 ## Example
 

@@ -18,6 +18,7 @@ The banner is a `section` named "Notice":
 <section class="mo-banner" aria-label="Notice">
   <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">We're closed on 24 December.</p>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close"><svg aria-hidden="true">…</svg></button>
 </section>
 ```
 
@@ -30,6 +31,7 @@ With a button, a [text button](../button/text.md) comes after the text. Its labe
   <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">20% off everything until Sunday.</p>
   <a class="mo-button mo-button--text" href="/shop/">Shop now</a>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close"><svg aria-hidden="true">…</svg></button>
 </section>
 ```
 
@@ -41,7 +43,7 @@ For a promotion, make a promotion block that names `Banner`. Morpheme decides wh
 
 1. Render a `section` with `mo-banner` and `aria-label="Notice"`
 2. Put the text in a `p` with `mo-banner__text`, after a decorative icon
-3. Put the button last, when there is one
+3. Put the button after the text, when there is one, and the close button last
 
 ## Use the banner in a theme
 

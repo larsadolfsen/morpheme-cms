@@ -43,6 +43,7 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
   - **The page its button opens:** it isn't there, unless the person turns on `showOnTarget`
   - **Start and end:** before its publish time and after its unpublish time, it isn't in the page a visitor gets
   - **Opening:** a promotion that opens has `openOn` and `openAt`. It waits while the cookie banner or another dialog is open, and doesn't open by itself again for a visitor who closed it
+  - **Closing:** a `BasicDialog`, a `Banner`, or a `StandardBottomSheet` that a visitor closes on one page is closed on every page of the site. A `ModalBottomSheet` and an action button stay available on every page
   - **After closing:** a promotion that opens has `reopenLabel`, the text of a button that opens it again. It's off until the person turns it on
   - **Scrolling:** a promotion that stays on the page moves out of sight as the visitor scrolls down, and comes back as they scroll up
 - **The checks:** a save refuses a block that isn't in `allowedBlocks`

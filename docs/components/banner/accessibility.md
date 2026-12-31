@@ -5,6 +5,7 @@ What a banner's markup and keys do for people who use a screen reader, a keyboar
 ## Guarantees
 
 - **Landmark:** the banner is a `region` landmark named "Notice". It's never a live region, because it doesn't change while the page is open
+- **Closing:** the close button is a `button` named "Close", after the text and any other button
 - **Its end:** a banner past its unpublish time isn't written to the page at all
 
 ## Keep it when you extend it
@@ -19,6 +20,7 @@ A block or part built on the banner keeps these guarantees when it follows these
 <section class="mo-banner" aria-label="Notice">
   <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">We're closed on 24 December.</p>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close"><svg aria-hidden="true">…</svg></button>
 </section>
 ```
 
