@@ -48,7 +48,9 @@
 }
 @layer fallback {
   @media (prefers-reduced-motion: reduce) {
-    :is(a, button):is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)::before {
+    :is(a, button):is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card),
+    :is(a, button):is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)::before,
+    :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) img {
       transition: none;
     }
     .mo-ripple__wave {

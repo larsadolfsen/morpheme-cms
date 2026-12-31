@@ -374,6 +374,46 @@ async function checkChipFilter() {
   await page.close();
 }
 
+async function checkCardLinks() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Card links: ${e.message}`));
+  const opens = async (what, link) => {
+    const href = await link.getAttribute('href');
+    await link.click();
+    await page
+      .waitForURL((url) => url.pathname === href, { timeout: 5000 })
+      .catch(() => problems.push(`Card links: ${what} opens ${page.url()}, not ${href}`));
+  };
+  await page.goto(site);
+  const more = page.locator('main .mo-block-cards__card a.mo-button.mo-is-text[href^="/"]').first();
+  if (!(await more.count())) problems.push('Card links: no card has a text button that opens its page');
+  else {
+    if (await more.evaluate((link) => Boolean(link.parentElement.closest('a'))))
+      problems.push('Card links: a card with a text button is a link too');
+    await opens('the text button', more);
+  }
+  await page.goto(new URL('/blocks/blog-posts/', site).href);
+  const featured = page.locator('main a.mo-blog-featured').first();
+  if (!(await featured.count())) problems.push('Card links: the newest post is not a link');
+  else await opens('the newest post', featured);
+  await page.close();
+}
+
+async function checkCardImages() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Card images: ${e.message}`));
+  for (const path of ['/blocks/cards/', '/build-a-page-from-blocks/']) {
+    await page.goto(new URL(path, site).href);
+    const fits = await page
+      .locator('main :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) .mo-image-frame img')
+      .evaluateAll((images) => images.map((image) => getComputedStyle(image).objectFit));
+    if (!fits.length) problems.push(`Card images: ${path} shows no card with an image`);
+    const stretched = fits.filter((fit) => fit !== 'cover').length;
+    if (stretched) problems.push(`Card images: ${path} stretches ${stretched} of ${fits.length} images instead of cropping them`);
+  }
+  await page.close();
+}
+
 async function checkMenuDrawerWidth(width) {
   const label = `${width}px menu drawer`;
   const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -651,6 +691,8 @@ export function register(unit) {
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
   unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
   unit('checkSvgImage', () => checkSvgImage());
+  unit('checkCardLinks', () => checkCardLinks());
+  unit('checkCardImages', () => checkCardImages());
   unit('checkHeaderScrollBehavior 390', () => checkHeaderScrollBehavior(390, 800));
   unit('checkHeaderScrollBehavior 1280', () => checkHeaderScrollBehavior(1280, 800));
   for (const [width, from] of [

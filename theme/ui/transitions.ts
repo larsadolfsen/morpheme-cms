@@ -144,13 +144,19 @@ export const TRANSITION_TYPE_SCRIPT = `(function (hrefs) {
   var hero = function () {
     return document.getElementById(${JSON.stringify(HERO_ID)});
   };
+  var cardOf = function (image) {
+    return image.closest('a') || image.closest('.mo-elevated-card, .mo-filled-card, .mo-outlined-card') || image;
+  };
+  var linkOf = function (image) {
+    return image.closest('a') || cardOf(image).querySelector('a[href]');
+  };
   // A card is shown when it is not in a hidden item and, in a row that scrolls sideways (the Carousel's), lies whole inside what the row shows: the name of a card the row has cut off or scrolled away
   // would move an image from where the visitor cannot see it.
   var shown = function (image) {
     if (image.closest('[hidden]')) return false;
-    var link = image.closest('a') || image;
-    var box = link.getBoundingClientRect();
-    for (var row = link.parentElement; row; row = row.parentElement) {
+    var card = cardOf(image);
+    var box = card.getBoundingClientRect();
+    for (var row = card.parentElement; row; row = row.parentElement) {
       var overflow = getComputedStyle(row).overflowX;
       if ((overflow !== 'auto' && overflow !== 'scroll') || row.scrollWidth <= row.clientWidth) continue;
       var edge = row.getBoundingClientRect();
@@ -159,7 +165,7 @@ export const TRANSITION_TYPE_SCRIPT = `(function (hrefs) {
     return true;
   };
   var cardLink = function (image) {
-    var link = image.closest('a');
+    var link = linkOf(image);
     return link ? pathOf(link.href) : '';
   };
   var clicked = null;
@@ -185,10 +191,10 @@ export const TRANSITION_TYPE_SCRIPT = `(function (hrefs) {
       return cardLink(card) === to && shown(card);
     });
     var card = own.find(function (c) {
-      return c.closest('a') === clicked;
+      return linkOf(c) === clicked;
     });
     // The card clicked is the one that moves; where it is not shown (cut off by its row) none does, whatever other card goes to the same page. A move with no click (a keyboard or script) takes the first shown.
-    if (!card && !all.some(function (c) { return clicked && c.closest('a') === clicked; })) card = own[0];
+    if (!card && !all.some(function (c) { return clicked && linkOf(c) === clicked; })) card = own[0];
     // A move that names nothing deletes the note too: one left by a finished move and Back would still match this move's pages and name the page's image.
     if (!card) return write(null);
     write({ src: card.getAttribute('src'), list: here, page: to, n: all.indexOf(card) });

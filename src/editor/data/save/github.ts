@@ -178,6 +178,12 @@ export async function head(): Promise<Head> {
   return token ? { ...git, commit: `${git.commit}+${token}` } : git;
 }
 
+/** Gives copied page files IDs of their own. @returns whether a file changed */
+export async function repairCopies(): Promise<boolean> {
+  const { repaired } = await api<{ repaired: string[] }>('copies', {});
+  return repaired.length > 0;
+}
+
 export async function loadFolders<K extends string>(
   folders: Record<K, string>,
   depth = 3,
