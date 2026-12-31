@@ -14,16 +14,20 @@ const isPath = (s) => typeof s === 'string' && s.length > 0 && s.length <= 1000 
 /** @param {GitHubError} e */
 export const githubFailure = (e) => json({ error: e.message || undefined, status: e.status }, e.status === 401 ? 401 : 502);
 
-export async function handleGitHub(request, env, ctx) {
+/**
+ * `/api/github/*`: the editor's way to the files of the site's repository, for the person signed in, or for the token, files and
+ * permissions it is given.
+ * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil: Function }} ctx
+ * @param {{ token?: string | null, files?: Record<string, any>, may?: { read: boolean, push: boolean } }} [options]
+ */
+export async function handleGitHub(request, env, ctx, { token = sessionToken(request), files = filesOf(env, token, ctx), may } = {}) {
   const route = new URL(request.url).pathname.slice('/api/github/'.length);
   const method = request.method;
   if (route === 'logout' && method === 'POST') return logout(request, env, ctx);
-  const token = sessionToken(request);
   if (!token) return json({ error: 'signed out' }, 401);
-  const files = filesOf(env, token, ctx);
   try {
     if (route === 'graphql' && method === 'POST') return await question(request, files);
-    const may = await access(request, files.ask);
+    may ??= await access(request, files.ask);
     if (!may) return json({ error: 'signed out' }, 401);
     if (!may.read) return json({ error: 'forbidden' }, 403);
     if (route === 'head' && method === 'GET') return json(await files.head());
@@ -57,7 +61,7 @@ async function question(request, files) {
     ({ query } = JSON.parse(body));
   } catch {}
   if (typeof query !== 'string' || /\b(mutation|subscription)\b/.test(withoutStrings(query))) return json({ error: 'only questions' }, 400);
-  const res = await files.ask('https://api.github.com/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+  const res = await files.question(body);
   return new Response(res.body, { status: res.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 }
 

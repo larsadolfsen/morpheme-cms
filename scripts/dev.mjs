@@ -20,5 +20,5 @@ await import('./setup.mjs');
 await dev({
   configFile: relative(process.cwd(), fileURLToPath(new URL('devConfig.mjs', import.meta.url))),
   force,
-  server: { host: '127.0.0.1', open, port: port && Number(port) },
+  server: { host: '127.0.0.1', open, port: port && Number(port), headers: { 'X-Frame-Options': 'SAMEORIGIN' } },
 });

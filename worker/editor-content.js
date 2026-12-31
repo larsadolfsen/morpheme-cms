@@ -21,7 +21,7 @@ import { mediaFiles } from '../lib/storage/mediaFiles.mjs';
 import { lookupBy } from '../lib/storage/liveLoader.mjs';
 import { menuList } from '../lib/storage/menuList.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
-import { d1Connection } from '../lib/storage/connection.mjs';
+import { connectionTo } from '../lib/storage/connection.mjs';
 import { batched, githubProvider } from '../lib/storage/githubProvider.mjs';
 import { FOOTER, isJsonIn, isUploadPath, PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { WRITER as EDITOR, isPageFilePath, isUpload, must, PageFileError, pageFiles } from '../lib/storage/pageFiles.mjs';
@@ -62,7 +62,7 @@ export const mediaUses = (env, storage, fallback = config.storage?.fallback) => 
 
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
-    const connection = d1Connection(env.CONTENT);
+    const connection = connectionTo(env.CONTENT);
     const storage = openStorage(connection);
     const files = mediaFilesOf(env);
     const deploy = gatewayDeploy(config.deploy, { connection, storage });

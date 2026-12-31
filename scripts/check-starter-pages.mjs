@@ -114,9 +114,40 @@ async function editorProblems(base) {
   }
 }
 
+/** What the editor of `morpheme dev` can't save, or lets another website save. @param {string} site @param {string} base the server's address */
+async function savingProblems(site, base) {
+  const problems = [];
+  const ask = async (path, body, headers) => {
+    const init = body && { method: 'POST', body: JSON.stringify(body) };
+    const response = await fetch(`${base}/api/${path}`, { ...init, headers: { 'sec-fetch-site': 'same-origin', ...headers } });
+    return { status: response.status, ...(await response.json()) };
+  };
+  const path = 'src/content/pages/saved-here.md';
+  const content = '---\ntitle: Saved here\nstatus: published\n---\n\nText saved in the editor\n';
+  const saved = await ask('content/save', { changes: [{ path, content, oid: null }] });
+  if (saved.status !== 200) problems.push(`a new page was not saved: ${JSON.stringify(saved)}`);
+  const page = await fetch(`${base}/saved-here/`);
+  if (!(await page.text()).includes('Text saved in the editor'))
+    problems.push(`a page published in the editor is not on the site (${page.status})`);
+
+  const file = 'src/content/pages/contact.md';
+  const text = readFileSync(join(site, file), 'utf8');
+  const { paths } = await ask('github/files', { folders: [], paths: [file] });
+  const change = { path: file, content: `${text}\nText saved in the file\n`, oid: paths?.[0]?.oid };
+  for (const headers of [{ 'sec-fetch-site': 'cross-site' }, { 'sec-fetch-site': '', origin: 'https://other.example' }]) {
+    const { status } = await ask('content/save', { changes: [change] }, headers);
+    if (status !== 403) problems.push(`another website could save: ${status}`);
+  }
+  if (readFileSync(join(site, file), 'utf8') !== text) problems.push('another website changed a page');
+  const kept = await ask('content/save', { changes: [change] });
+  if (!readFileSync(join(site, file), 'utf8').includes('Text saved in the file'))
+    problems.push(`a page that is a file was not saved in it: ${JSON.stringify(kept)}`);
+  return problems;
+}
+
 /**
  * Runs `morpheme dev` on the installed starter, with a page in its SQLite file already, and checks that the page and the starter's
- * own pages open, with their icons.
+ * own pages open, with their icons, and that the editor saves.
  * @param {string} site the installed starter @param {boolean} editor whether it opens the editor too, which needs a browser
  */
 export async function checkDevServer(site, editor) {
@@ -147,6 +178,7 @@ export async function checkDevServer(site, editor) {
       const response = await fetch(`${server.base}${path}`);
       if (response.status !== 403) problems.push(`${path} answered ${response.status}, not 403`);
     }
+    problems.push(...(await savingProblems(site, server.base)));
     if (editor) problems.push(...(await editorProblems(server.base)));
     if (problems.length) throw new Error(`morpheme dev answered wrongly:\n${problems.join('\n')}\n${server.log()}`);
   } finally {
