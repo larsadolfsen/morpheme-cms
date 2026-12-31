@@ -166,24 +166,6 @@
     margin-block-start: var(--mo-ref-space-50);
   }
   /* BrandForm.tsx */
-  .mo-editor-brand-heading {
-    margin-block-end: var(--mo-ref-space-50);
-  }
-  .mo-editor-brand-hint {
-    margin-block-end: var(--mo-ref-space-150);
-  }
-  .mo-editor-brand-column {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--mo-ref-space-200);
-  }
-  /* The outlined Card part gives the corner, border, surface and padding. */
-  .mo-editor-brand-logo-preview {
-    display: flex;
-    align-items: center;
-    gap: var(--mo-ref-space-150);
-  }
   .mo-editor-brand-logo-mark {
     block-size: var(--mo-ref-space-500);
     inline-size: var(--mo-ref-space-450);
