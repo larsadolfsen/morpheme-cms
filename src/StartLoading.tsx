@@ -6,7 +6,7 @@ import { WidgetGrid, WidgetSlot } from './editor/components/WidgetGrid';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { useSkeletonLeave } from './editor/hooks/useSkeletonLeave';
 
-const FULL_HEIGHT: Record<string, string> = { 'cms:continue': 'calc(6.25rem + 2 * var(--mo-comp-outlined-card-outline-width, 1px))' };
+const FULL_HEIGHT: Record<string, string> = { 'cms:continue': 'calc(8.75rem + 2 * var(--mo-comp-outlined-card-outline-width, 1px))' };
 
 const sizeOf = (widget: string) => (widget.startsWith('cms:') ? cmsWidgets[widget.slice(4)]?.size : undefined);
 

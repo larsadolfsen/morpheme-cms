@@ -876,7 +876,7 @@ async function checkStartLoading(width, height) {
     open();
     await opening;
     await page
-      .waitForSelector('main#main-content .mo-editor-widgets > *', { timeout: 30_000 })
+      .waitForSelector('main#main-content .mo-editor-widget', { timeout: 30_000 })
       .catch(() => problems.push(`${label}: no dashboard once loaded`));
     await page.waitForTimeout(700);
     const real = await firsts(page, false);
@@ -961,7 +961,7 @@ async function checkStartLoadingBoth(width, height) {
         const tick = () => {
           const live = document.querySelector('.mo-editor-start-loading');
           const shown = (live && getComputedStyle(live).visibility === 'visible') || !!document.querySelector('.mo-editor-list-leaving');
-          const widgets = !!document.querySelector('main#main-content .mo-editor-widgets > *');
+          const widgets = !!document.querySelector('main#main-content .mo-editor-widget');
           window.__frames.push({ t: performance.now(), shown, widgets });
           requestAnimationFrame(tick);
         };
@@ -971,7 +971,7 @@ async function checkStartLoadingBoth(width, height) {
     );
     await openEditor(proxy, site).catch(() => {});
     await page
-      .waitForSelector('main#main-content .mo-editor-widgets > *', { timeout: 30_000 })
+      .waitForSelector('main#main-content .mo-editor-widget', { timeout: 30_000 })
       .catch(() => problems.push(`${label}: no dashboard once loaded`));
     await page.waitForTimeout(600);
     const frames = await page.evaluate(() => window.__frames);
@@ -1042,7 +1042,7 @@ async function checkStartLoadingNotice(width, height) {
   open();
   await opening;
   await page
-    .waitForSelector('main#main-content .mo-editor-widgets > *', { timeout: 30_000 })
+    .waitForSelector('main#main-content .mo-editor-widget', { timeout: 30_000 })
     .catch(() => problems.push(`${label}: no dashboard once loaded`));
   await page.waitForTimeout(700);
   const after = await tops(false);

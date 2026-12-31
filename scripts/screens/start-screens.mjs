@@ -132,7 +132,7 @@ async function checkUpdatesCard(width, height) {
   const box = await page.evaluate(() => {
     const card = document.querySelector('#updates-title').closest('section');
     const r = (e) => e && e.getBoundingClientRect().toJSON();
-    const cells = [...document.querySelectorAll('.mo-editor-widgets > *')].map(r).filter((b) => b.height > 0);
+    const cells = [...document.querySelectorAll('.mo-editor-widget')].map(r).filter((b) => b.height > 0);
     return {
       card: r(card),
       img: r(card.querySelector('img')),
@@ -155,17 +155,10 @@ async function checkStartGaps(width, height) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
-  await page.waitForSelector('.mo-editor-start-cards');
+  await page.waitForSelector('.mo-editor-widget');
   await page.waitForTimeout(500);
   const gaps = await page.evaluate(() => {
-    const boxes = [
-      ...document.querySelectorAll('.mo-editor-start-cards > *:not(.mo-editor-stack-200, .mo-editor-start-cards), .mo-editor-widgets > *'),
-    ]
-      .filter(
-        (e) =>
-          !e.parentElement.parentElement?.classList.contains('mo-editor-start-cards') ||
-          e.parentElement.classList.contains('mo-editor-widgets'),
-      )
+    const boxes = [...document.querySelectorAll('.mo-editor-widgets > *')]
       .map((e) => e.getBoundingClientRect())
       .filter((b) => b.height > 0)
       .sort((a, b) => a.top - b.top);
@@ -403,7 +396,7 @@ async function checkBlockedNotice(width, height) {
       const card = [...document.querySelectorAll('main [role=status]')].find((e) => e.textContent.includes(title));
       if (!card) return null;
       const r = card.getBoundingClientRect();
-      const next = [...document.querySelectorAll('main .mo-editor-widgets > *')]
+      const next = [...document.querySelectorAll('main .mo-editor-widget')]
         .map((e) => e.getBoundingClientRect())
         .filter((b) => b.height > 0)
         .map((b) => b.top);
@@ -878,7 +871,7 @@ async function checkDashboardEdit(width, height) {
   );
   await openEditor(page, site, {}, 'button', dashboard);
   await page.evaluate(() => (location.hash = ''));
-  const failing = page.locator('.mo-editor-start-cards > :first-child', { hasText: enDashboard.failingTitle });
+  const failing = page.locator('.mo-editor-widgets > :first-child', { hasText: enDashboard.failingTitle });
   await failing.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the failing tasks are not above the widgets`));
   if (!(await failing.locator(`a[href="#apps/${app}"]`, { hasText: 'sync' }).count()))
     problems.push(`${label}: the failing task is not named with a link to its app`);
