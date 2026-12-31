@@ -1355,7 +1355,7 @@ function Form({
               pane={
                 <SectionPane title={formTitle}>
                   <nav aria-label={t.forms.sections.title}>
-                    <SheetList>
+                    <SheetList inPane>
                       {sections.map(({ id, label, badge }) => (
                         <ListItem
                           key={id}

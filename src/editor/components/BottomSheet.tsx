@@ -17,7 +17,10 @@ function sized(sheet: HTMLDialogElement) {
     void siteSheetLeft(sheet).then(() => !sheet.open && size.reset());
   });
   openChanged.observe(sheet, { attributeFilter: ['open'] });
-  return () => openChanged.disconnect();
+  return () => {
+    openChanged.disconnect();
+    size.stop();
+  };
 }
 
 export function BottomSheet({

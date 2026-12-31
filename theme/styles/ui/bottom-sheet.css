@@ -51,7 +51,6 @@
     max-width: none;
     height: min(var(--mo-comp-bottom-sheet-start-max-height, 50dvh), var(--mo-comp-bottom-sheet-visual-height, 100dvh));
   }
-  /* Pulled up to full height: --mo-comp-bottom-sheet-top-gap from the top, or as high as what is in it, if that is less. */
   @media (width < 37.5rem) {
     :where(.mo-sheet__fit, .mo-sheet__full):has(> [data-full]) {
       max-height: min(

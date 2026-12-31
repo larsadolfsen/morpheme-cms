@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react';
 
-export function SheetList({ div, title, children }: { div?: boolean; title?: string; children: ReactNode }) {
+export function SheetList({
+  div,
+  title,
+  inPane = false,
+  children,
+}: {
+  div?: boolean;
+  title?: string;
+  inPane?: boolean;
+  children: ReactNode;
+}) {
   if (title !== undefined)
     return (
       <section>
@@ -8,6 +18,6 @@ export function SheetList({ div, title, children }: { div?: boolean; title?: str
         <ul>{children}</ul>
       </section>
     );
-  const className = 'mo-sheet__content mo-editor-sheet-list';
+  const className = inPane ? 'mo-editor-sheet-list' : 'mo-sheet__content mo-editor-sheet-list';
   return div ? <div className={className}>{children}</div> : <ul className={className}>{children}</ul>;
 }

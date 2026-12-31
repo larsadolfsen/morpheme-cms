@@ -12,7 +12,7 @@ export function useLongPress(action: (() => void) | undefined, tapToo = false, o
   const holding = useRef<{ x: number; y: number; frame: number; end: () => void } | null>(null);
   const block = useRef<((e: TouchEvent) => void) | null>(null);
   const unblock = () => {
-    if (block.current) document.removeEventListener('touchmove', block.current);
+    if (block.current) document.removeEventListener('touchmove', block.current, true);
     block.current = null;
   };
   const endDrag = () => {
@@ -56,7 +56,7 @@ export function useLongPress(action: (() => void) | undefined, tapToo = false, o
         block.current = (t: TouchEvent) => {
           if (holding.current && t.cancelable) t.preventDefault();
         };
-        document.addEventListener('touchmove', block.current, { passive: false });
+        document.addEventListener('touchmove', block.current, { passive: false, capture: true });
       }
       const id = e.pointerId;
       timer.current = setTimeout(() => {
