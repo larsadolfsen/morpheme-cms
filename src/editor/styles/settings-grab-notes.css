@@ -38,10 +38,6 @@
     border-radius: var(--mo-sys-shape-corner-medium);
   }
 
-  .mo-editor-narrow-xs {
-    max-inline-size: 20rem;
-  }
-
   .mo-editor-note-article {
     max-inline-size: 65ch;
     padding-inline: var(--mo-ref-space-200);

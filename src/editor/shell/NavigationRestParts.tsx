@@ -175,7 +175,7 @@ export default function NavigationRestParts() {
       <Part name="NavigationRail" m3="md.comp.navigation-rail" use={say.navigationRail}>
         <Preview>
           <div className="mo-editor-nav-demo">
-            <div className="mo-editor-nav-demo-row">
+            <div className="mo-row mo-row-wrap mo-row-start">
               {[false, true].map((expanded) => (
                 <Example label={eg(1)} flat>
                   <SiteNavigationRail
@@ -190,7 +190,7 @@ export default function NavigationRestParts() {
                 </Example>
               ))}
             </div>
-            <div className="mo-editor-nav-demo-row">
+            <div className="mo-row mo-row-wrap mo-row-start">
               {[false, true].map((expanded) => (
                 <Example label={eg(2)} flat>
                   <SiteNavigationRail key={String(expanded)} label={say.name} menuLabel={say.menu} expanded={expanded}>
@@ -212,7 +212,7 @@ export default function NavigationRestParts() {
                 </Example>
               ))}
             </div>
-            <div className="mo-editor-nav-demo-row">
+            <div className="mo-row mo-row-wrap mo-row-start">
               <Example label={eg(6)} flat>
                 <SiteNavigationRail label={say.name} menuLabel={say.menu} expanded header={<span>{say.name}</span>}>
                   <SiteNavigationRailItem href="" icon={icons[0]} label={say.destinations[0]} selected />

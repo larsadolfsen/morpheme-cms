@@ -3,15 +3,6 @@
     color: var(--mo-sys-color-on-surface);
   }
 
-  .mo-editor-pair-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--mo-ref-space-150);
-    & > * {
-      min-inline-size: 0;
-    }
-  }
-
   .mo-editor-part-name {
     color: var(--mo-sys-color-on-surface);
   }

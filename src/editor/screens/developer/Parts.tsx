@@ -131,7 +131,7 @@ export default function Parts({ env }: { env: Env }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const fieldsDialog = useRef<HTMLDialogElement>(null);
   const pageDialog = useRef<HTMLDialogElement>(null);
-  const row = 'mo-editor-settings-parts-row';
+  const row = 'mo-row mo-row-wrap';
   const page = useMemo(() => exampleData().relations.pages[1].value, []);
 
   return (
@@ -465,7 +465,7 @@ export default function Parts({ env }: { env: Env }) {
                 }
               />
               {unfolded && (
-                <li className="mo-editor-below">
+                <li>
                   <ul className={subListClass}>
                     {[1, 2, 3].map((n) => (
                       <ListItem key={n} href="#developer/parts/editor" headline={sample.subpage(n)} />
@@ -703,7 +703,7 @@ export default function Parts({ env }: { env: Env }) {
           </Part>
 
           <Part name="SectionPane" use={use.sectionList}>
-            <div className="mo-editor-narrow-xs">
+            <div className="mo-grid mo-grid-3">
               <SectionPane title={examples.pages[0]}>
                 <nav aria-label={t.forms.sections.title}>
                   <SheetList>
@@ -741,7 +741,7 @@ export default function Parts({ env }: { env: Env }) {
           </Part>
 
           <Part name="ColorsPreview" use={use.colorsPreview}>
-            <div className="mo-editor-pair-grid">
+            <div className="mo-grid mo-grid-2">
               {(['light', 'dark'] as const).map((m) => (
                 <ColorsPreview key={m} colors={defaultColors[m]} title={t.colors.preview.title(t.colors[m])} />
               ))}
