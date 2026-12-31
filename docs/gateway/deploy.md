@@ -93,7 +93,7 @@ On a site with a database, these are drawn when they're asked for: the front pag
 - **No page at an address:** it answers 404, or redirects when a page has moved from it
 - **The text:** a page's `text` is drawn as sanitised Markdown with its blocks
 - **Title and language:** a `WebPage` row drawn at its own address takes the site's name for its title and `inLanguage` for its `lang`. Both come from the `site` row, read through its own live collection
-- **A site's own pages:** a page in the site's `src/pages` is built as HTML. When a visitor opens it, it reads the current [cookie list](../data/cookie-list.md) from `/cookie-list.json`, so its Cookie list block shows the current cookies, and the ones a visitor has declined are removed, without a new build. When it can't be read, the page uses the list from the build
+- **A site's own pages:** a page in the site's `src/pages` is built as HTML. When a visitor opens it, it reads the current [cookie list](../data/cookie-list.md) from `/cookie-list.json`, so its Cookie list block shows the current cookies, and the ones a visitor has declined are removed, without a new build. When it can't be read, the page uses the list from the build. The rest of the page, the consent banner's own text included, is from the build
 
 #### The cache
 

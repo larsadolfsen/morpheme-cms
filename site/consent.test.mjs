@@ -121,6 +121,12 @@ test('a built page removes the declined cookies of the current list, and of its 
     assert.equal(document.cookie, 'now_necessary=1; allowed=1');
   });
 
+  await t.test('no request when there is nothing to remove', async (t) => {
+    const asked = [];
+    await trackingPage(t, { ...page, cookies: [], fetch: async (url) => (asked.push(url), Response.json(current)) });
+    assert.deepEqual(asked, []);
+  });
+
   await t.test('its own list', async (t) => {
     await trackingPage(t, { ...page, fetch: async () => Response.json({ error: 'down' }, { status: 500 }) });
     await new Promise((done) => setTimeout(done));

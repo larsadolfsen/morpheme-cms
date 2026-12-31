@@ -91,13 +91,27 @@ const COOKIES: Record<ConsentCategory, RegExp[]> = {
 type Listed = [name: string, category: ConsentCategory][];
 const banner = document.getElementById('cookie-consent')?.dataset;
 const own: Listed = JSON.parse(banner?.cookies ?? '[]');
-let listed = banner?.cookiesSource ? [] : own;
+let listed = banner?.cookiesSource ? undefined : own;
+
+async function readList(source: string) {
+  listed = [];
+  let current = own;
+  try {
+    const response = await fetch(source, { priority: 'low', signal: AbortSignal.timeout(5000) });
+    if (response.ok)
+      current = (await response.json()).map(({ name, category }: { name: string; category: ConsentCategory }) => [name, category]);
+  } catch {}
+  listed = current;
+  removeDeclined();
+}
 
 function removeDeclined() {
   const categories = CONSENT_CATEGORIES.filter((category) => !granted(category));
+  if (!categories.length || !document.cookie) return;
+  if (!listed) void readList(banner!.cookiesSource!);
   const patterns = [
     ...categories.flatMap((category) => COOKIES[category]),
-    ...listed.filter(([, category]) => categories.includes(category)).map(([name]) => pattern(name)),
+    ...(listed ?? []).filter(([, category]) => categories.includes(category)).map(([name]) => pattern(name)),
   ];
   const names = document.cookie
     .split(';')
@@ -170,23 +184,7 @@ export function afterConsent(categories: ConsentCategory[], run: () => void) {
   else waiting.push({ categories, run });
 }
 
-async function currentList(source: string): Promise<Listed> {
-  try {
-    const response = await fetch(source, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) return own;
-    const cookies: { name: string; category: ConsentCategory }[] = await response.json();
-    return cookies.map(({ name, category }) => [name, category]);
-  } catch {
-    return own;
-  }
-}
-
 removeDeclined();
-if (banner?.cookiesSource)
-  currentList(banner.cookiesSource).then((cookies) => {
-    listed = cookies;
-    removeDeclined();
-  });
 
 addEventListener('booking:done', (e) => track('book_appointment', { method: (e as CustomEvent).detail?.method }));
 
