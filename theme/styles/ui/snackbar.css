@@ -14,7 +14,7 @@
 */
 @layer components {
   /* Snackbars: where they stand (lib/snackbar.ts puts them there), above an app's bar at the bottom of a phone's screen
-     (data-action-bar) and the save bar in the editor (editor.css). */
+     (data-action-bar), the page's docked toolbar (data-page-toolbar) and the save bar in the editor (editor.css). */
   .mo-snackbar__stack {
     pointer-events: none;
     position: fixed;
@@ -33,7 +33,15 @@
     background-color: transparent;
     padding: 0 1rem;
   }
+  @media (width >= 37.5rem) {
+    body:has([data-page-toolbar][data-all-sizes]) .mo-snackbar__stack {
+      bottom: calc(var(--mo-ref-space-800) + var(--mo-ref-space-200) + env(safe-area-inset-bottom));
+    }
+  }
   @media (width < 37.5rem) {
+    body:has([data-page-toolbar]) .mo-snackbar__stack {
+      bottom: calc(var(--mo-ref-space-800) + var(--mo-ref-space-200) + env(safe-area-inset-bottom));
+    }
     body:has([data-action-bar]) .mo-snackbar__stack {
       bottom: calc(6.5rem + env(safe-area-inset-bottom));
     }
