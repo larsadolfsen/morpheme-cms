@@ -89,14 +89,6 @@ const GROUPS = (['buttons', 'fields', 'lists', 'sheets', 'messages', 'layout', '
   title: t.parts.filter.group[id],
 }));
 
-function sampleFrameStyle() {
-  const probe = document.body.appendChild(document.createElement('span'));
-  probe.className = 'mo-typescale-body-large';
-  const { fontFamily, fontSize, lineHeight, fontWeight } = getComputedStyle(probe);
-  probe.remove();
-  return `font: ${fontWeight} ${fontSize}/${lineHeight} ${fontFamily}; padding: 1.5rem`.replaceAll('"', "'");
-}
-
 export default function Parts({ env }: { env: Env }) {
   const twoPanes = useAtLeast('expanded');
   const [listDetail, setListDetail] = useState(false);
@@ -626,7 +618,7 @@ export default function Parts({ env }: { env: Env }) {
               <PageFrame
                 title={sample.aPage}
                 width={390}
-                html={`<!doctype html><html><body style="${sampleFrameStyle()}"><h1>${sample.aPage}</h1><p>${sample.pageText}</p></body></html>`}
+                html={`<!doctype html><html><body><h1>${sample.aPage}</h1><p>${sample.pageText}</p></body></html>`}
               />
             </BottomSheet>
           </Part>

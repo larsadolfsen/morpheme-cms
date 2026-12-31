@@ -48,10 +48,7 @@ function choiceGroupsIn(root) {
       const sampleOff = lis.flatMap((li) => {
         const slot = li.querySelector('.mo-choice-group__sample');
         const b =
-          slot &&
-          [...slot.querySelectorAll('.mo-button')].find(
-            (x) => x.getClientRects().length && !x.closest('[aria-hidden="true"][style*="hidden"]'),
-          );
+          slot && [...slot.querySelectorAll('.mo-button')].find((x) => x.getClientRects().length && !x.closest('.mo-visually-hidden'));
         if (!b) return [];
         const pad = b.classList.contains('mo-is-text') ? parseFloat(getComputedStyle(b).paddingRight) : 0;
         return [b.getBoundingClientRect().right - pad - gr.right];
@@ -250,9 +247,7 @@ async function checkButtonStyleSamples(width, locale) {
           .filter((slot) => slot.getClientRects().length)
           .map((slot) => {
             const button = slot.querySelector('.mo-button:not([aria-hidden] .mo-button)') ?? slot.querySelector('.mo-button');
-            const visible = [...slot.querySelectorAll('.mo-button')]
-              .filter((b) => !b.closest('[aria-hidden="true"][style*="hidden"]'))
-              .at(0);
+            const visible = [...slot.querySelectorAll('.mo-button')].filter((b) => !b.closest('.mo-visually-hidden')).at(0);
             const b = (visible ?? button).getBoundingClientRect();
             const r = slot.getBoundingClientRect();
             const pad = (visible ?? button).classList.contains('mo-is-text')
