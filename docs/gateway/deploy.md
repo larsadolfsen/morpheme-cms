@@ -86,13 +86,14 @@ With `pages: 'cached'`, a page is drawn when it's first asked for, so the host a
 
 #### Pages from the database
 
-On a site with a database, these are drawn when they're asked for: the front page, the blog and its tag pages, every page and post, the 404 page, the RSS feed, the search index, and the content sitemap.
+On a site with a database, these are drawn when they're asked for: the front page, the blog and its tag pages, every page and post, the 404 page, the RSS feed, the search index, the cookie list, and the content sitemap.
 
 - **Published only:** each reads the published rows. A draft, an unpublished edit, and a private document never show
 - **A content file:** it fills any address that no page or post row holds. A row that isn't published shows nothing at its address, but the front page, the blog page, and the 404 page keep their file
 - **No page at an address:** it answers 404, or redirects when a page has moved from it
 - **The text:** a page's `text` is drawn as sanitised Markdown with its blocks
 - **Title and language:** a `WebPage` row drawn at its own address takes the site's name for its title and `inLanguage` for its `lang`. Both come from the `site` row, read through its own live collection
+- **A site's own pages:** a page in the site's `src/pages` is built as HTML. When a visitor opens it, it reads the current [cookie list](../data/cookie-list.md) from `/cookie-list.json`, so its Cookie list block shows the current cookies, and the ones a visitor has declined are removed, without a new build. When it can't be read, the page uses the list from the build
 
 #### The cache
 

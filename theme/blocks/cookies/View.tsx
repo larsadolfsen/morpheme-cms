@@ -11,6 +11,14 @@ export default function Cookies({ view, headingId }: { view: CookiesView; headin
       rowHeader={1}
       label={view.label}
       labelledBy={headingId}
+      source={view.source}
+      template={[
+        <span data-table-value="provider" />,
+        <code data-table-value="name" />,
+        <span data-table-value="purpose" />,
+        <span data-table-value="duration" />,
+        <span data-table-value="categoryName" />,
+      ]}
       className={useInText()}
     />
   );

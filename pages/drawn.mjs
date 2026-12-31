@@ -7,6 +7,7 @@ export const DRAWN = {
   '/404': '404.astro',
   '/blog': 'blog/index.astro',
   '/blog/tags/[category]': 'blog/tags/[category].astro',
+  '/cookie-list.json': 'cookie-list.json.js',
   '/rss.xml': 'rss.xml.js',
   '/search.json': 'search.json.js',
   '/sitemap-content.xml': 'sitemap.xml.js',

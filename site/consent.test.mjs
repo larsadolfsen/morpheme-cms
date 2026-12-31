@@ -39,8 +39,8 @@ test('the banner asks about every cookie an installed app lists, also one that i
   assert.deepEqual(consentCategories, ['preferences', 'statistics', 'marketing']);
 });
 
-test('a declined cookie is not set, and one from before is removed, until the visitor says yes', async (t) => {
-  const jar = new Map([['_ga', '1']]);
+async function trackingPage(t, { cookies, dataset, fetch = async () => new Response() }) {
+  const jar = new Map(cookies.map((name) => [name, '1']));
   const stored = new Map();
   const storage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) };
   const globals = {
@@ -48,10 +48,10 @@ test('a declined cookie is not set, and one from before is removed, until the vi
     localStorage: storage,
     sessionStorage: storage,
     addEventListener() {},
-    fetch: async () => new Response(),
+    fetch,
     document: {
       addEventListener() {},
-      getElementById: () => ({ dataset: { cookies: '[["test_id","statistics"]]' } }),
+      getElementById: () => ({ dataset }),
       get cookie() {
         return [...jar].map((pair) => pair.join('=')).join('; ');
       },
@@ -86,7 +86,11 @@ test('a declined cookie is not set, and one from before is removed, until the vi
     ],
   });
   t.after(() => server.close());
-  const { afterConsent, choose } = await server.ssrLoadModule(file);
+  return { jar, ...(await server.ssrLoadModule(file)) };
+}
+
+test('a declined cookie is not set, and one from before is removed, until the visitor says yes', async (t) => {
+  const { jar, afterConsent, choose } = await trackingPage(t, { cookies: ['_ga'], dataset: { cookies: '[["test_id","statistics"]]' } });
 
   afterConsent(['statistics'], () => (document.cookie = 'test_id=1'));
   jar.set('_ga', '1');
@@ -94,4 +98,38 @@ test('a declined cookie is not set, and one from before is removed, until the vi
   assert.equal(document.cookie, '');
   choose({ statistics: true });
   assert.equal(document.cookie, 'test_id=1');
+});
+
+test('a built page removes the declined cookies of the current list, and of its own when that cannot be read', async (t) => {
+  const page = {
+    cookies: ['added', 'now_necessary', 'allowed'],
+    dataset: { cookies: '[["now_necessary","statistics"]]', cookiesSource: '/cookie-list.json' },
+  };
+  const current = [
+    { name: 'added', category: 'statistics' },
+    { name: 'now_necessary', category: 'necessary' },
+    { name: 'allowed', category: 'marketing' },
+  ];
+
+  await t.test('the current list', async (t) => {
+    let answer;
+    const fetch = (url) => (url === '/cookie-list.json' ? new Promise((done) => (answer = done)) : Promise.resolve(new Response()));
+    const { choose } = await trackingPage(t, { ...page, fetch });
+    choose({ statistics: false, marketing: true });
+    answer(Response.json(current));
+    await new Promise((done) => setTimeout(done));
+    assert.equal(document.cookie, 'now_necessary=1; allowed=1');
+  });
+
+  await t.test('no request when there is nothing to remove', async (t) => {
+    const asked = [];
+    await trackingPage(t, { ...page, cookies: [], fetch: async (url) => (asked.push(url), Response.json(current)) });
+    assert.deepEqual(asked, []);
+  });
+
+  await t.test('its own list', async (t) => {
+    await trackingPage(t, { ...page, fetch: async () => Response.json({ error: 'down' }, { status: 500 }) });
+    await new Promise((done) => setTimeout(done));
+    assert.equal(document.cookie, 'added=1; allowed=1');
+  });
 });
