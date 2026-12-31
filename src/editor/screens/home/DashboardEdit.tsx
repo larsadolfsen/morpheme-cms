@@ -1,19 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { useAnnounce } from '../../hooks/useAnnounce';
 import { apps } from '../../data/settings/site';
 import { activeApps } from '../../../apps';
-import { allWidgets, sizeClass, type WidgetDefinition } from '../../data/dashboard/widgets';
+import { allWidgets, type WidgetDefinition } from '../../data/dashboard/widgets';
 import { cmsWidgets } from './cmsWidgets';
 import { DashboardSaveError, loadDashboard, placementsOf, saveDashboard } from '../../data/dashboard/dashboardStore';
 import { addWidget, removeWidget, setSettings as setPlacementSettings, withoutMissing } from '../../data/dashboard/dashboard.mjs';
 import type { Placement, StoredDashboard } from '../../data/dashboard/dashboard.mjs';
 import { cardAt, moveBy, moveOnto } from '../../data/dashboard/dashboardMoves.mjs';
 import type { RepoFile } from '../../data/save/github';
-import { SiteCard, siteCardClass } from '../../../themeUi';
+import { WidgetFrame, WidgetGrid } from '../../components/WidgetGrid';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
-import IconButton from '@theme/ui/IconButton';
-import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
 import { materialIcon } from '../../../icon';
 
@@ -139,17 +137,6 @@ export const saveErrorText = {
   failed: t.dashboard.notSavedFailed,
 } satisfies Record<DashboardSaveError['kind'], string>;
 
-export function WidgetTile({ definition, children }: { definition: WidgetDefinition; children: ReactNode }) {
-  return (
-    <section
-      aria-label={definition.label}
-      className={`${siteCardClass('outlined')} mo-editor-widget mo-editor-widget-slot ${sizeClass(definition.size)}`}
-    >
-      {children}
-    </section>
-  );
-}
-
 type Drag = { id: string; dx: number; dy: number; over: string | null };
 
 export function EditableCards({
@@ -214,51 +201,23 @@ export function EditableCards({
   const open = at === -1 ? null : shown[at];
   return (
     <>
-      <div ref={grid} className="mo-editor-widgets mo-editor-settings-dashboard-grid">
-        {shown.map(({ placement, definition }) => {
-          const dragging = drag?.id === placement.id;
-          return (
-            <SiteCard
-              key={placement.id}
-              kind="elevated"
-              dragged={dragging}
-              role="group"
-              aria-label={definition.label}
-              data-card={placement.id}
-              style={dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
-              className={`${sizeClass(definition.size)} mo-editor-widget-card ${
-                drag?.over === placement.id ? 'mo-editor-widget-target' : ''
-              }`}
-            >
-              <div className="mo-editor-widget-bar">
-                <Tooltip text={t.dashboard.dragCard(definition.label)}>
-                  <IconButton
-                    icon="drag_indicator"
-                    label={t.dashboard.dragCard(definition.label)}
-                    className="mo-editor-grab"
-                    {...handle(placement.id)}
-                  />
-                </Tooltip>
-                <Tooltip text={t.dashboard.cardMenu(definition.label)}>
-                  <IconButton
-                    icon="more_vert"
-                    label={t.dashboard.cardMenu(definition.label)}
-                    aria-haspopup="menu"
-                    aria-expanded={menu?.id === placement.id}
-                    data-card-menu={placement.id}
-                    onClick={(e: MouseEvent<HTMLButtonElement>) =>
-                      setMenu(menu?.id === placement.id ? null : { id: placement.id, anchor: e.currentTarget })
-                    }
-                  />
-                </Tooltip>
-              </div>
-              <div className="mo-editor-widget-body">
-                <WidgetTile definition={definition}>{draw(placement, definition)}</WidgetTile>
-              </div>
-            </SiteCard>
-          );
-        })}
-      </div>
+      <WidgetGrid ref={grid}>
+        {shown.map(({ placement, definition }) => (
+          <WidgetFrame
+            key={placement.id}
+            id={placement.id}
+            size={definition.size}
+            label={definition.label}
+            moved={drag?.id === placement.id ? drag : undefined}
+            dropTarget={drag?.over === placement.id}
+            handle={handle(placement.id)}
+            menuOpen={menu?.id === placement.id}
+            onMenu={(anchor) => setMenu(menu?.id === placement.id ? null : { id: placement.id, anchor })}
+          >
+            {draw(placement, definition)}
+          </WidgetFrame>
+        ))}
+      </WidgetGrid>
       <Menu
         anchor={menu?.anchor ?? null}
         label={open ? t.dashboard.cardMenu(open.definition.label) : t.dashboard.edit}

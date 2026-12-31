@@ -7,7 +7,8 @@ import { valuesOf } from '../../data/dashboard/widgetValues.mjs';
 import type { Placement } from '../../data/dashboard/dashboard.mjs';
 import type { Env } from '../../shell/App';
 import type { RepoFile } from '../../data/save/github';
-import { EditableCards, saveErrorText, WidgetTile, type DashboardEditing } from './DashboardEdit';
+import { EditableCards, saveErrorText, type DashboardEditing } from './DashboardEdit';
+import { WidgetGrid, WidgetTile } from '../../components/WidgetGrid';
 import { AddWidget } from './AddWidget';
 import { WidgetSettings } from './WidgetSettings';
 import { widgetGroups, type WidgetDefinition } from '../../data/dashboard/widgets';
@@ -94,13 +95,13 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
           )}
         </>
       ) : (
-        <div className="mo-editor-widgets mo-editor-dashboard-grid">
+        <WidgetGrid>
           {dash.shown.map(({ placement, definition }) => (
-            <WidgetTile key={placement.id} definition={definition}>
+            <WidgetTile key={placement.id} size={definition.size} label={definition.label}>
               {draw(placement, definition)}
             </WidgetTile>
           ))}
-        </div>
+        </WidgetGrid>
       )}
       {!dash.editing && (
         <div>

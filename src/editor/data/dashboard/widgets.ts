@@ -19,8 +19,6 @@ export type WidgetDefinition = {
 
 export type WidgetSize = 'small' | 'full';
 
-export const sizeClass = (size?: WidgetSize) => (size === 'small' ? 'mo-is-small' : 'mo-is-full');
-
 export function allWidgets(
   apps: Pick<SiteApp, 'id' | 'widgets'>[],
   installed: string[],

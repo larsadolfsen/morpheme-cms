@@ -104,7 +104,7 @@ async function checkFilesSelection() {
   const marks = (page) =>
     page.evaluate(
       () =>
-        [...document.querySelectorAll('main .mo-editor-media-tile-mark')].filter((m) => {
+        [...document.querySelectorAll('main .mo-card--selectable > .mo-checkbox')].filter((m) => {
           const r = m.getBoundingClientRect();
           return getComputedStyle(m).opacity === '1' && r.width > 0;
         }).length,
@@ -143,6 +143,8 @@ async function checkFilesSelection() {
     const chip = page.getByRole('button', { name: /^Clear selection, \d+ selected$/ });
     if (await marks(page)) problems.push(`${label}: a tile's mark shows before anything is pointed at or selected`);
     if (touch) {
+      await tiles.nth(0).focus();
+      if (await marks(page)) problems.push(`${label}: a tile that has focus shows its mark on touch before one is selected`);
       const cdp = await page.context().newCDPSession(page);
       const hold = async (x, y, move = 0) => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
@@ -177,13 +179,16 @@ async function checkFilesSelection() {
       await page.mouse.move(x0, y0);
       await page.waitForTimeout(400);
       if ((await marks(page)) !== 1) problems.push(`${label}: pointing at a tile does not show exactly one mark (${await marks(page)})`);
-      const mark = page.locator('main .mo-editor-media-tile-mark').first();
+      const mark = page.locator('main .mo-card--selectable > .mo-checkbox').first();
       const b = await mark.boundingBox();
       if (!b || b.width < 48 || b.height < 48)
         problems.push(`${label}: the mark's target is smaller than 48 x 48 (${b?.width}x${b?.height})`);
       const t0 = await tiles.nth(0).boundingBox();
       if (b && (Math.abs(b.x - t0.x) > 2 || Math.abs(b.y - t0.y) > 2))
         problems.push(`${label}: the mark is not at the tile's top-left corner`);
+      const box = await mark.locator('.mo-checkbox__input').boundingBox();
+      if (!box || Math.abs(box.x - t0.x - (box.y - t0.y)) > 1)
+        problems.push(`${label}: the mark's box is not as far from the tile's top as from its side (${box?.x - t0.x}, ${box?.y - t0.y})`);
       await mark.click();
       await page.waitForTimeout(400);
       if ((await on(page)) !== 1 || (await sheetOpen())) problems.push(`${label}: a click on the mark does not select the tile`);

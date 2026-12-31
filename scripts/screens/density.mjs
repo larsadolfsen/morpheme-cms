@@ -725,7 +725,7 @@ async function checkListLoading(width, height) {
     if (drawn.headings !== 1) problems.push(`${label}: the skeleton has ${drawn.headings} group headings, not 1`);
     g.open();
     await opening;
-    await page.waitForSelector(tiles ? 'main#main-content .mo-editor-media-tile' : 'main#main-content a.mo-list__item-container', {
+    await page.waitForSelector(tiles ? 'main#main-content [data-media-tile]' : 'main#main-content a.mo-list__item-container', {
       timeout: 30_000,
     });
     await page.waitForTimeout(700);
@@ -830,7 +830,7 @@ async function checkStartLoading(width, height) {
     const firsts = (page, skeleton) =>
       page.evaluate((skeleton) => {
         const grid = document.querySelector(
-          skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
+          skeleton ? '.mo-editor-start-loading .mo-editor-widgets' : 'main#main-content .mo-editor-widgets',
         );
         const cards = [...(grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? [])]
           .map((e) => [e, e.getBoundingClientRect()])
@@ -876,7 +876,7 @@ async function checkStartLoading(width, height) {
     open();
     await opening;
     await page
-      .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+      .waitForSelector('main#main-content .mo-editor-widgets > *', { timeout: 30_000 })
       .catch(() => problems.push(`${label}: no dashboard once loaded`));
     await page.waitForTimeout(700);
     const real = await firsts(page, false);
@@ -961,7 +961,7 @@ async function checkStartLoadingBoth(width, height) {
         const tick = () => {
           const live = document.querySelector('.mo-editor-start-loading');
           const shown = (live && getComputedStyle(live).visibility === 'visible') || !!document.querySelector('.mo-editor-list-leaving');
-          const widgets = !!document.querySelector('main#main-content .mo-editor-dashboard-grid > *');
+          const widgets = !!document.querySelector('main#main-content .mo-editor-widgets > *');
           window.__frames.push({ t: performance.now(), shown, widgets });
           requestAnimationFrame(tick);
         };
@@ -971,7 +971,7 @@ async function checkStartLoadingBoth(width, height) {
     );
     await openEditor(proxy, site).catch(() => {});
     await page
-      .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+      .waitForSelector('main#main-content .mo-editor-widgets > *', { timeout: 30_000 })
       .catch(() => problems.push(`${label}: no dashboard once loaded`));
     await page.waitForTimeout(600);
     const frames = await page.evaluate(() => window.__frames);
@@ -1026,7 +1026,7 @@ async function checkStartLoadingNotice(width, height) {
   const tops = (skeleton) =>
     page.evaluate((skeleton) => {
       const grid = document.querySelector(
-        skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
+        skeleton ? '.mo-editor-start-loading .mo-editor-widgets' : 'main#main-content .mo-editor-widgets',
       );
       const lefts = new Map();
       for (const e of grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? []) {
@@ -1042,7 +1042,7 @@ async function checkStartLoadingNotice(width, height) {
   open();
   await opening;
   await page
-    .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+    .waitForSelector('main#main-content .mo-editor-widgets > *', { timeout: 30_000 })
     .catch(() => problems.push(`${label}: no dashboard once loaded`));
   await page.waitForTimeout(700);
   const after = await tops(false);
