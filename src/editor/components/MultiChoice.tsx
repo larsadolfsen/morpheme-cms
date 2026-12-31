@@ -63,14 +63,7 @@ export function MultiChoice({
         <SheetTitle title={label} onClose={() => dialog.current?.close()} />
         {many && (
           <>
-            <SearchRow
-              value={query}
-              onChange={setQuery}
-              label={t.common.searchIn(label)}
-              sort={tools.sort}
-              filter={tools.filter}
-              className="mo-keep mo-editor-sheet-search"
-            />
+            <SearchRow value={query} onChange={setQuery} label={t.common.searchIn(label)} sort={tools.sort} filter={tools.filter} />
             {tools.chips}
           </>
         )}

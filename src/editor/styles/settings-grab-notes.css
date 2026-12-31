@@ -58,17 +58,13 @@
       .mo-editor-library-empty,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-picker-hint,
-      .mo-editor-picker-search,
       .mo-editor-post-head,
       .mo-editor-score,
       .mo-editor-screen-content,
       .mo-editor-screen-heading,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
-      .mo-editor-sheet-search,
       .mo-editor-swatches-title
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
@@ -101,17 +97,13 @@
       .mo-editor-library-empty,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-picker-hint,
-      .mo-editor-picker-search,
       .mo-editor-post-head,
       .mo-editor-score,
       .mo-editor-screen-content,
       .mo-editor-screen-heading,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
-      .mo-editor-sheet-search,
       .mo-editor-swatches-title
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);

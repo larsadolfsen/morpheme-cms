@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { byText } from '../../schema';
 import { materialIcon } from '../../icon';
 import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 
 const PAGE_STATES: PageState[] = ['published', 'draft', 'scheduled'];
 
@@ -79,11 +80,11 @@ export function usePickTools(all: Pickable[], keep: string) {
     ),
     filter: filters.length > 0 && <Filters title={t.library.filter} selected={chosen.length > 0} groups={filters} />,
     chips: chosen.length > 0 && (
-      <div className="mo-keep mo-editor-sheet-chips">
+      <ChipSet label={t.library.filter}>
         {chosen.map((c) => (
           <Chip kind="input" key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear} label={c.label} />
         ))}
-      </div>
+      </ChipSet>
     ),
     arrange: <T extends Pickable>(options: T[]) =>
       options

@@ -2,10 +2,8 @@
   "screen": [
     "src/BlockDialog.tsx: mo-editor-block-dialog-bar",
     "src/BlockDialog.tsx: mo-editor-block-dialog-fields",
-    "src/BlockDialog.tsx: mo-editor-block-dialog-filters",
     "src/BlockDialog.tsx: mo-editor-block-dialog-image",
     "src/BlockDialog.tsx: mo-editor-block-dialog-note",
-    "src/BlockDialog.tsx: mo-editor-block-dialog-search",
     "src/BlockDialog.tsx: mo-editor-block-dialog-title",
     "src/BlockDialog.tsx: mo-editor-block-page",
     "src/BlockDialog.tsx: mo-editor-block-page-main",
@@ -186,7 +184,6 @@
     "src/blockRow.ts: mo-site-block-row-hover",
     "src/blockRow.ts: mo-site-block-row-inner",
     "src/choiceSamples.tsx: has a style of its own",
-    "src/editor/hooks/usePickTools.tsx: mo-editor-sheet-chips",
     "src/editor/hooks/useSkeletonLeave.ts: mo-editor-content",
     "src/editor/hooks/useSkeletonLeave.ts: mo-editor-list-leaving",
     "src/editor/screens/developer/Parts.tsx: has a style of its own",

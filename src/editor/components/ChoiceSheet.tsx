@@ -36,7 +36,7 @@ export function ChoiceSheet<T extends string>({
       onClose={() => dialog.current && void siteSheetLeft(dialog.current).then(() => setQuery(''))}
     >
       <SheetTitle title={title} onClose={close} />
-      {search && <SearchBar value={query} onChange={setQuery} label={search} className="mo-keep mo-editor-sheet-search" />}
+      {search && <SearchBar value={query} onChange={setQuery} label={search} />}
       <SheetList>
         {!shown.length && <EmptyNote item>{t.common.noMatch}</EmptyNote>}
         {shown.map((o, i) => (
