@@ -1,0 +1,6 @@
+{
+  "id": "restored-pages",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A page you restore comes back as it was, and a page can only be saved with its own blocks"
+}
