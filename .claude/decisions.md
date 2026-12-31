@@ -41,7 +41,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Each page ends with What's missing, what the page doesn't specify yet, and Open questions, what isn't decided yet.
 - Only features that Material 3 or Morpheme has, and nothing invented. There's no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
 - Price cards and testimonials aren't Material 3 components. Each becomes an app, so the CMS has no pages for them.
-- The notice isn't a block. It shows across the site, so it's its own page under Globals in the editor, beside the header and the footer. A [banner](../docs/components/banner/overview.md) shows it.
+- There's no notice of its own. A message at the top, like a day you're closed, is a Top bar, a promotion block that a [banner](../docs/components/banner/overview.md) shows.
 - Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts.
 - Material 3 has no expandable list, data table, or steps. `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` are Morpheme's own names.
 - Every Material 3 component that the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group instead.

@@ -185,7 +185,7 @@
 - [Badge: Accessibility](components/badge/accessibility.md): What a badge's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Large badge](components/badge/large.md): A large badge holds a count or a short label of up to four characters, like 999+
 - [Small badge](components/badge/small.md): A small badge is a dot that says there's something new, without a count
-- [Banner](components/banner/overview.md): A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday
+- [Banner](components/banner/overview.md): A banner shows a short message along the top of the page, like a day you're closed
 - [Banner: Data](components/banner/data.md): What a banner stores and reads: its names, values, and fields
 - [Banner: Code](components/banner/code.md): The markup, classes, and tokens of a banner, and how to use and extend them in an app or a theme
 - [Banner: Accessibility](components/banner/accessibility.md): What a banner's markup and keys do for people who use a screen reader, a keyboard, or larger text

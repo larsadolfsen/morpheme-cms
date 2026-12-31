@@ -27,10 +27,10 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
-1. Read the `notice` global. See [Data](data.md)
-2. Skip the banner when `expires` is in the past, so it is not written to the page
-3. Render a `section` with `mo-banner` and `aria-label="Notice"` at the top of every page
-4. Put the text in a `p` with `mo-banner__text`, after a decorative icon
+For a promotion, make a promotion block that names `Banner`. Morpheme decides when and where it shows, and your block draws the banner. See [Promotions from an app](../../apps/promotions.md).
+
+1. Render a `section` with `mo-banner` and `aria-label="Notice"`
+2. Put the text in a `p` with `mo-banner__text`, after a decorative icon
 
 ## Use the banner in a theme
 

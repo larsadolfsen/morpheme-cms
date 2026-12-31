@@ -10,7 +10,6 @@ A global shows across the site, not in one page's blocks. Each global's data has
 | Menu | `SiteNavigationElement` | A short ID each, like `k7d2` | [Tabs block](../develop/blocks/tabs/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
 | Supporting pane | `WPSideBar` | `supportingPane` | [Side sheet](../components/side-sheet/overview.md) |
-| Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
 | Cookie list | `ItemList` | `cookieList` | [Cookie list block](../develop/blocks/cookie-list/overview.md) and the [cookie banner](../apps/preinstalled/cookie-banner.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | The component its block names. See [Morpheme's promotions](#morphemes-promotions) |
 
@@ -24,17 +23,16 @@ A global shows across the site, not in one page's blocks. Each global's data has
 - **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
 - **Component pages:** each one has the global's fields, its stored JSON, and the markup the site writes
 
-### Headers, menus, notices, and promotions
+### Headers, menus, and promotions
 
 - **Several headers:** one is the default, and a page or layout can pick another. See [Which header a page shows](../components/app-bar/data.md#which-header-a-page-shows)
 - **As many menus as you like:** you add, name, rename, and delete menus in the editor's list of menus. Each is a row of its own, a `SiteNavigationElement` with a `name` and its items. A new site starts with one, named `Main menu`, a menu like any other
 - **Where a menu shows:** a [Tabs](../develop/blocks/tabs/overview.md), [navigation rail](../components/navigation-rail/collapsed.md#as-a-block), or [navigation sidebar](../components/navigation-rail/expanded.md#as-a-block) block picks the menu it shows
-- **Notice:** its text is in `description`, and the time it stops showing is in `expires`
 - **Promotion:** a ready-made block that asks visitors to act. See [Promotions](#promotions)
 
 ### Promotions
 
-A promotion is a ready-made block that asks visitors to do something, like sign up, book a table, or use a discount code. It shows on one page, some pages, or every page.
+A promotion is a ready-made block that asks visitors to do something, like sign up, book a table, or use a discount code, or tells them something, like a day you're closed. It shows on one page, some pages, or every page.
 
 Morpheme and [apps](../apps/promotions.md) provide the blocks. A sign-up from an app that shows on two pages, as JSON in the `data` column of its row:
 
@@ -180,7 +178,6 @@ None.
 
 ## Open questions
 
-- Does the notice stay a global of its own beside promotions?
 - How often may a promotion interrupt a visitor?
 - Does the button that opens a closed promotion again also show on the visitor's next visit?
 - How does a visitor copy a discount code from a promotion?
