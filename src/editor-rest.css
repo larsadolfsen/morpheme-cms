@@ -257,7 +257,11 @@
   }
   .mo-editor-footer-spacing {
     margin-block-start: 0;
-    padding: var(--mo-ref-space-300) var(--mo-sys-grid-margin) calc(var(--mo-ref-space-300) + env(safe-area-inset-bottom));
+    padding-block-start: var(--mo-ref-space-300);
+    padding-inline: var(--mo-sys-grid-margin);
+  }
+  body:not(:has([data-page-toolbar])) .mo-editor-footer-spacing {
+    padding-block-end: calc(var(--mo-ref-space-300) + env(safe-area-inset-bottom));
   }
   .mo-editor-logo-link {
     display: flex;
