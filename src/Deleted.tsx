@@ -117,10 +117,14 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     return { changes };
   }
 
-  async function restoredFiles(changes: Restoring[], oids: Record<string, string>): Promise<RepoFile[]> {
-    if (collection?.kind === 'markdown' && env.pages.inDatabase())
-      return env.load(Object.keys(oids).flatMap((path) => [path, draftPath(path)]));
-    return changes.map(({ path, content }) => ({ path, oid: oids[path], text: typeof content === 'string' ? content : '' }));
+  async function showRestored(changes: Restoring[], oids: Record<string, string>): Promise<RepoFile> {
+    const sent = changes.map(({ path, content }) => ({ path, oid: oids[path], text: typeof content === 'string' ? content : '' }));
+    const [saved, ...more] =
+      collection?.kind === 'markdown' && env.pages.inDatabase()
+        ? await env.load(Object.keys(oids).flatMap((path) => [path, draftPath(path)])).catch(() => sent)
+        : sent;
+    env.onSaved(saved, { files: more, removed: [] });
+    return saved;
   }
 
   async function restore(file: DeletedFile, bytes?: Uint8Array) {
@@ -140,8 +144,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         changes,
         change,
       );
-      const [saved, ...more] = await restoredFiles(changes, oids);
-      env.onSaved(saved, { files: more, removed: [] });
+      const saved = await showRestored(changes, oids);
       setDeleted((all) => all?.filter((f) => f !== file) ?? null);
       dialog.current?.close();
       env.notify({ text: savedText(change), kind: 'saved', edit: images ? undefined : { to: saved.path, text: t.history.open } });
@@ -190,8 +193,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         changes,
         change,
       );
-      const [saved, ...more] = await restoredFiles(changes, oids);
-      env.onSaved(saved, { files: more, removed: [] });
+      await showRestored(changes, oids);
       setDeleted((all) => all?.filter((f) => !first.includes(f)) ?? null);
       env.notify({ text: t.history.restoredMany(first.length, what), kind: 'saved' });
       if (!left.length) selection.removed();
