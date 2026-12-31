@@ -297,6 +297,29 @@ async function checkFilesPane(width) {
   await page.close();
 }
 
+async function checkMessageOverToolbar() {
+  const page = await browser.newPage({ viewport: { width: 375, height: 800 }, locale: 'en-US' });
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#assistants'));
+  await page.locator('[data-fab]').waitFor({ state: 'detached' });
+  const at = await page.evaluate(async () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="mo-toolbar mo-is-docked mo-is-standard" data-page-toolbar></div><div class="mo-snackbar__stack"><div class="mo-snackbar">Saved</div></div>',
+    );
+    await Promise.all(
+      [...document.querySelectorAll('.mo-snackbar')]
+        .at(-1)
+        .getAnimations()
+        .map((animation) => animation.finished),
+    );
+    const box = (selector) => [...document.querySelectorAll(selector)].at(-1).getBoundingClientRect();
+    return { message: box('.mo-snackbar').bottom, toolbar: box('[data-page-toolbar]').top };
+  });
+  if (!(at.message <= at.toolbar)) problems.push(`message over the page's toolbar: it covers the toolbar (${JSON.stringify(at)})`);
+  await page.close();
+}
+
 async function checkLibraryAlt() {
   const label = 'library alt text';
   const page = await browser.newPage({ locale: 'en-US' });
@@ -404,5 +427,6 @@ export function register(unit) {
   unit('checkRedirectsSelection', () => checkRedirectsSelection());
   unit('checkUpload', () => checkUpload());
   unit('checkUnlistedPost', () => checkUnlistedPost());
+  unit('checkMessageOverToolbar', () => checkMessageOverToolbar());
   unit('checkLibraryAlt', () => checkLibraryAlt());
 }
