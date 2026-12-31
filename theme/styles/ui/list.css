@@ -285,6 +285,9 @@
     min-width: 0;
     border-radius: inherit;
   }
+  .mo-list__item-multi-action > .mo-switch {
+    margin-inline-end: var(--mo-comp-list-list-item-trailing-space, 0);
+  }
   .mo-list__item-multi-action > :is(a, button:enabled).mo-list__item-container:is(:hover, :active, :focus-visible) {
     background: transparent;
   }
@@ -726,6 +729,9 @@
   .mo-is-segmented > li > .mo-list__item-container {
     border-radius: inherit;
     padding-inline: var(--mo-comp-list-segmented-padding-inline, 1rem);
+  }
+  .mo-is-segmented .mo-list__item-multi-action > .mo-switch {
+    margin-inline-end: var(--mo-comp-list-segmented-padding-inline, 1rem);
   }
   .mo-is-segmented > li > :is(a, button:enabled).mo-list__item-container:hover,
   .mo-is-segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):hover {

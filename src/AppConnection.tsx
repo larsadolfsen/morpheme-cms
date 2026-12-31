@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
-import { Group, segmentedListClass, SupportingText } from './ui';
+import { Group, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import type { SiteApp } from './apps';
 import { t } from './i18n';
-import { ListItem } from '@theme/ui/List';
 
 type State = { host: string; tools: string[]; auth: 'oauth' | 'token' | 'none'; connected: boolean; needsSignIn: boolean };
 
@@ -45,46 +44,42 @@ export default function AppConnection({ app }: { app: SiteApp }) {
   }
 
   const ready = state.connected && !state.needsSignIn;
+  const status = ready ? t.apps.mcpConnected : state.needsSignIn && t.apps.mcpNeedsSignIn;
   return (
-    <Group title={t.apps.mcpConnectsTo(state.host)} plain>
-      <ul className={segmentedListClass}>
-        <ListItem
-          headline={ready ? t.apps.mcpConnected : state.needsSignIn ? t.apps.mcpNeedsSignIn : t.apps.mcpConnectsTo(state.host)}
-          supporting={t.apps.mcpUses(state.tools.join(', '))}
+    <Group title={t.apps.mcpConnectsTo(state.host)} text>
+      <SupportingText>{[status, t.apps.mcpUses(state.tools.join(', '))].filter(Boolean).join(' · ')}</SupportingText>
+      {state.auth === 'token' && !ready && (
+        <TextField
+          label={t.apps.mcpToken}
+          supporting={t.apps.mcpTokenHint}
+          type="password"
+          autoComplete="off"
+          value={token}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setToken(e.target.value)}
         />
-      </ul>
-      <div className="mo-editor-inset">
-        {state.auth === 'token' && !ready && (
-          <TextField
-            label={t.apps.mcpToken}
-            supporting={t.apps.mcpTokenHint}
-            type="password"
-            autoComplete="off"
-            value={token}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => setToken(e.target.value)}
-          />
-        )}
-        {state.auth === 'none' ? (
-          <SupportingText>{t.apps.mcpConnected}</SupportingText>
-        ) : ready ? (
-          <Button kind="text" disabled={busy} onClick={disconnect}>
-            {t.apps.mcpDisconnect}
-          </Button>
-        ) : (
-          <Button
-            kind="text"
-            disabled={busy || (state.auth === 'token' && !token.trim())}
-            onClick={() =>
-              call({
-                method: 'POST',
-                ...(state.auth === 'token' ? { body: JSON.stringify({ token }), headers: { 'content-type': 'application/json' } } : {}),
-              })
-            }
-          >
-            {t.apps.mcpConnect}
-          </Button>
-        )}
-      </div>
+      )}
+      {state.auth !== 'none' && (
+        <div className="mo-row mo-row-end">
+          {ready ? (
+            <Button kind="text" disabled={busy} onClick={disconnect}>
+              {t.apps.mcpDisconnect}
+            </Button>
+          ) : (
+            <Button
+              kind="text"
+              disabled={busy || (state.auth === 'token' && !token.trim())}
+              onClick={() =>
+                call({
+                  method: 'POST',
+                  ...(state.auth === 'token' ? { body: JSON.stringify({ token }), headers: { 'content-type': 'application/json' } } : {}),
+                })
+              }
+            >
+              {t.apps.mcpConnect}
+            </Button>
+          )}
+        </div>
+      )}
     </Group>
   );
 }

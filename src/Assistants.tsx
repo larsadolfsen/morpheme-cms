@@ -53,7 +53,7 @@ export default function Assistants() {
   return (
     <Screen title={t.common.parts.assistants} back={backFrom(ASSISTANTS_ROUTE)}>
       <Group text>
-        <SupportingText>{t.assistants.intro}</SupportingText>
+        <SupportingText medium>{t.assistants.intro}</SupportingText>
         {problem && !state && <ProblemNote alert>{problem}</ProblemNote>}
         {state && !state.ready && <ProblemNote>{t.assistants.notReady}</ProblemNote>}
       </Group>

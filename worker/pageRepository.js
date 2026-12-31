@@ -45,7 +45,13 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     const { tree } = await headOf();
     const entries = await files.entriesAt(tree, paths);
     const there = paths.flatMap((path, i) => (entries[i]?.type === 'blob' ? [{ path, oid: entries[i].oid }] : []));
-    return textsByPath(there, await files.texts(there.map(({ oid }) => oid)));
+    return textsByPath(
+      there,
+      await files.texts(
+        there.map(({ oid }) => oid),
+        { together: paths.every(isPageFilePath) && 'pages' },
+      ),
+    );
   }
 
   async function historyOf(paths, from, after = null) {
@@ -226,7 +232,10 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
           .flat()
           .filter(({ path, binary }) => isPageFilePath(path) && !binary),
       );
-      const texts = await files.texts(pages.flat().map(({ oid }) => oid));
+      const texts = await files.texts(
+        pages.flat().map(({ oid }) => oid),
+        { together: commits.join('-') },
+      );
       return pages.map((entries) => textsByPath(entries, texts));
     },
 

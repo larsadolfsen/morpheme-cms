@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { parseBlock, splitBlocks } from '../lib/blocks.mjs';
+import { headingIdOf, parseBlock, splitBlocks } from '../lib/blocks.mjs';
 import { introOf, sectionClass, sectionsOf } from '../lib/text-sections.mjs';
 import { h1Section, withoutH1 } from '../lib/without-h1.mjs';
 import { BREAKPOINTS, type Breakpoint } from '../lib/breakpoints.mjs';
 import { processor } from '../lib/markdown';
+import { rehypeHeadingIds } from '../lib/rehype-heading-ids.mjs';
 import { autoLinkTree, linkPattern } from '../lib/autolink-tree.mjs';
 import { decorativeOf, splitPicture } from '../lib/crop.mjs';
 import { resolveAlt } from './imageAlt.mjs';
@@ -34,8 +35,6 @@ export type PageDraft = {
   data: BlockData;
 };
 
-const markdownHtml = async (markdown: string) => String(await processor.process(markdown));
-
 type Links = { enabled: boolean; maxPerPage: number; words: Map<string, string>; pattern: RegExp };
 let linkWords: Promise<Links | null> | undefined;
 const siteLinks = () =>
@@ -51,9 +50,9 @@ const siteLinks = () =>
 
 async function pageHtml(markdown: string, self: string) {
   const links = await siteLinks();
-  if (!links?.enabled) return markdownHtml(markdown);
-  const linked = processor().use(() => (tree: unknown) => autoLinkTree(tree, self, links));
-  return String(await linked.process(markdown));
+  const page = processor().use(rehypeHeadingIds);
+  if (links?.enabled) page.use(() => (tree: unknown) => autoLinkTree(tree, self, links));
+  return String(await page.process(markdown));
 }
 
 function withLibraryAlt(html: string, lookup: BlockData['libraryAlt']) {
@@ -78,7 +77,8 @@ export function htmlOf(drawn: ReactNode) {
   return html;
 }
 
-const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData) => htmlOf(drawBlock(type, props, data, true));
+const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData, headingId?: string) =>
+  htmlOf(drawBlock(type, props, data, true, headingId));
 
 async function inline(src: string) {
   const here = shownAt(src);
@@ -186,7 +186,11 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
       sectionsOf(part)
         .map((run) => {
           const inner = splitBlocks(run.html, types)
-            .map((p) => ('html' in p ? withLibraryAlt(p.html, draft.data.libraryAlt) : blockHtml(p.type, p.props, draft.data)))
+            .map((p, i, parts) => {
+              if ('html' in p) return withLibraryAlt(p.html, draft.data.libraryAlt);
+              const above = parts[i - 1];
+              return blockHtml(p.type, p.props, draft.data, headingIdOf(above && 'html' in above ? above.html : ''));
+            })
             .join('');
           if (run.color === null) return inner;
           const image = run.image

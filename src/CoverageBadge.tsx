@@ -1,3 +1,4 @@
+import { SupportingText } from './ui';
 import { themeCoverage } from './editor/data/lists/coverage';
 import { t } from './i18n';
 
@@ -7,7 +8,7 @@ const { coverage } = t.parts.screens;
 
 export function CoverageBadge({ coverage: part }: { coverage: PartCoverage }) {
   return (
-    <span className="mo-editor-block mo-editor-caption">
+    <SupportingText medium>
       {coverage.status[part.status]}
       {part.status === 'partly' && part.missing.length > 0 && (
         <>
@@ -15,6 +16,6 @@ export function CoverageBadge({ coverage: part }: { coverage: PartCoverage }) {
           {coverage.missing} <span>{part.missing.join(', ')}</span>
         </>
       )}
-    </span>
+    </SupportingText>
   );
 }

@@ -116,7 +116,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
   const selection = useSelection({ order, enabled: !!code, spaceStarts: true });
   const at = src ? order.indexOf(src) : -1;
   const total = at < 0 ? 0 : order.length;
-  useScrollClearance('bottom', '.mo-editor-media-file-tools', !!detail && !!src && total > 1);
+  useScrollClearance('bottom', '[data-page-toolbar]', !!detail && !!src && total > 1);
   const step = (delta: number) => {
     const next = order[at + delta];
     if (!next) return;
@@ -341,7 +341,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           }
         />
         {editing && name !== stemOf(src) && slugify(name) && slugify(name) !== name && (
-          <SupportingText className="mo-editor-media-saved-as">{t.media.savedAs(`${slugify(name)}${endingOf(src)}`)}</SupportingText>
+          <SupportingText>{t.media.savedAs(`${slugify(name)}${endingOf(src)}`)}</SupportingText>
         )}
       </form>
       {!fileFirst && <FileView src={shownAt(src)} name={fileName(src)} />}
@@ -353,8 +353,8 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           {code?.includes(src) && <ListItem disabled headline={t.media.siteDesign} />}
         </Group>
       ) : (
-        <Group title={t.media.usedOn} plain>
-          <p className="mo-typescale-body-medium mo-editor-media-muted">{t.media.noPages}</p>
+        <Group title={t.media.usedOn} text>
+          <SupportingText medium>{t.media.noPages}</SupportingText>
         </Group>
       )}
       <RecordFields key={src} src={src} files={files} env={env} />
@@ -423,14 +423,14 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
       </div>
       {detail && src && (
         <>
-          <div className="mo-editor-media-details">{details(src, true)}</div>
+          <SheetBody inPane>{details(src, true)}</SheetBody>
           {total > 1 && (
-            <SiteToolbar label={t.media.fileTools} kind="docked" className="mo-editor-media-file-tools">
+            <SiteToolbar label={t.media.fileTools} kind="docked" page hideOnScroll={false}>
               <Tooltip text={t.media.previous}>
                 <IconButton icon="keyboard_arrow_left" label={t.media.previous} disabled={at <= 0} onClick={() => step(-1)} />
               </Tooltip>
-              <span className="mo-editor-media-muted" aria-live="polite">
-                {t.media.position(at + 1, total)}
+              <span aria-live="polite">
+                <SupportingText medium>{t.media.position(at + 1, total)}</SupportingText>
               </span>
               <Tooltip text={t.media.next}>
                 <IconButton icon="keyboard_arrow_right" label={t.media.next} disabled={at >= total - 1} onClick={() => step(1)} />
