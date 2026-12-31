@@ -20,6 +20,7 @@ export class GitHubError extends Error {
 const roots = new Map();
 
 export function filesOf(env, token, ctx) {
+  if (env.SITE_FILES) return env.SITE_FILES;
   const bucket = env.FILES;
   const count = { github: 0, read: 0, written: 0 };
   const pending = [];

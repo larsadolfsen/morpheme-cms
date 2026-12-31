@@ -18,15 +18,15 @@ export const githubFailure = (e) => json({ error: e.message || undefined, status
  * `/api/github/*`: the editor's way to the files of the site's repository, for the person signed in, or for the files and
  * permissions it is given.
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil: Function }} ctx
- * @param {{ files?: Record<string, any>, may?: { read: boolean, push: boolean } }} [options]
+ * @param {{ may?: { read: boolean, push: boolean } }} [options]
  */
-export async function handleGitHub(request, env, ctx, { files, may } = {}) {
+export async function handleGitHub(request, env, ctx, { may } = {}) {
   const route = new URL(request.url).pathname.slice('/api/github/'.length);
   const method = request.method;
   if (route === 'logout' && method === 'POST') return logout(request, env, ctx);
   const token = sessionToken(request);
   if (!may && !token) return json({ error: 'signed out' }, 401);
-  files ??= filesOf(env, token, ctx);
+  const files = filesOf(env, token, ctx);
   try {
     if (route === 'graphql' && method === 'POST') return await question(request, files);
     may ??= await access(request, files.ask);
