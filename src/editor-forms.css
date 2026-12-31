@@ -1,5 +1,5 @@
 /* The editor's forms, navigation parts and block parts (batch T07 of the move away from Tailwind): the rules that were utility classes in
-   NavigationRestParts, fields, AppList, BrandForm, BlockParts, SearchPreview, ContainmentParts, NavigationParts and
+   NavigationRestParts, fields, AppList, BrandForm, PartsShown, SearchPreview, ContainmentParts, NavigationParts and
    BlockDialog. Each is named after the element it styles (mo-editor-<area>-<part>); the layout vocabulary (mo-row, mo-fill, mo-keep …) is
    in theme/styles/layout.css. They sit in @layer utilities, where the utilities sat, so the cascade is the same. */
 @layer utilities {
@@ -168,71 +168,6 @@
     inline-size: var(--mo-ref-space-800);
     block-size: var(--mo-ref-space-800);
     border-radius: var(--mo-sys-shape-corner-large);
-  }
-  /* BlockParts.tsx */
-  :where(.mo-editor-parts-chips > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-200);
-  }
-  .mo-editor-parts-chips {
-    padding: var(--mo-ref-space-200);
-  }
-  .mo-editor-parts-chips > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-200);
-  }
-  .mo-editor-parts-chip-image {
-    border-radius: var(--mo-sys-shape-corner-medium);
-    background-size: cover;
-    background-position: center;
-    padding: var(--mo-ref-space-200);
-  }
-  .mo-editor-parts-chip-sets {
-    max-inline-size: 24rem;
-    padding: var(--mo-ref-space-200);
-  }
-  :where(.mo-editor-parts-chip-sets > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-200);
-  }
-  .mo-editor-parts-chip-sets > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-200);
-  }
-  :where(.mo-editor-parts-fields > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-300);
-  }
-  .mo-editor-parts-fields {
-    padding: var(--mo-ref-space-200);
-  }
-  .mo-editor-parts-fields > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-300);
-  }
-  .mo-editor-parts-checkboxes {
-    padding: var(--mo-ref-space-200);
-  }
-  .mo-editor-parts-cards {
-    display: grid;
-    gap: var(--mo-ref-space-200);
-    padding: var(--mo-ref-space-200);
-  }
-  @media (width >= 37.5rem) {
-    .mo-editor-parts-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .mo-editor-parts-list-row {
-    display: flex;
-    align-items: center;
-    gap: var(--mo-ref-space-200);
-    padding: var(--mo-ref-space-200);
-  }
-  .mo-editor-parts-lists {
-    display: grid;
-    align-items: flex-start;
-    gap: var(--mo-ref-space-200);
-    padding: var(--mo-ref-space-200);
-  }
-  @media (width >= 52.5rem) {
-    .mo-editor-parts-lists {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
   /* SearchPreview.tsx. Its tab row's divider runs the width of this container (the theme's fixed tabs, tabs.css). */
   .mo-editor-search-preview {
@@ -446,7 +381,7 @@
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);
     font-weight: var(--mo-sys-typescale-title-large-weight);
   }
-  /* BlockParts.tsx (a constant) */
+  /* PartsShown.tsx */
   .mo-editor-parts-row {
     display: flex;
     flex-wrap: wrap;
@@ -457,18 +392,6 @@
   .mo-editor-parts-row > *,
   .mo-editor-parts-row > [role='group'] > * {
     --mo-sys-target-gap: var(--mo-ref-space-150);
-  }
-  /* BlockParts.tsx (a constant) */
-  .mo-editor-parts-field-grid {
-    display: grid;
-    gap: var(--mo-ref-space-300);
-    /* A field keeps its own height: the grid does not stretch it to the tallest in its row (one with supporting text). */
-    align-items: start;
-  }
-  @media (width >= 37.5rem) {
-    .mo-editor-parts-field-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
   /* NavigationParts.tsx (a constant) */
   .mo-editor-nav-row {
@@ -481,14 +404,9 @@
 
 /* The base layer gives every child of a .grid min-width: 0 (theme/styles/base.css); a part that draws a grid keeps it. */
 @layer base {
-  .mo-editor-parts-cards > *,
-  .mo-editor-parts-lists > *,
   .mo-editor-nav-field-pair > *,
-  .mo-editor-parts-field-grid > *,
   /* An example's own group (Example in PartsShown.tsx) takes no box: what is in it is the grid's child. */
-  .mo-editor-parts-cards > [role='group'] > *,
-  .mo-editor-nav-field-pair > [role='group'] > *,
-  .mo-editor-parts-field-grid > [role='group'] > * {
+  .mo-editor-nav-field-pair > [role='group'] > * {
     min-inline-size: 0;
   }
 }
