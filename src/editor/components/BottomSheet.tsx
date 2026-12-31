@@ -9,17 +9,16 @@ import {
 } from '../../themeUi';
 
 function sized(sheet: HTMLDialogElement) {
-  const size = siteModalSheetSize(sheet, sheet.firstElementChild as HTMLElement, () =>
-    sheet.querySelector<HTMLElement>('[data-bottom-sheet-close]')?.click(),
-  );
+  let size: ReturnType<typeof siteModalSheetSize> | undefined;
+  const close = () => sheet.querySelector<HTMLElement>('[data-bottom-sheet-close]')?.click();
   const openChanged = new MutationObserver(() => {
-    if (sheet.open) return size.open();
-    void siteSheetLeft(sheet).then(() => !sheet.open && size.reset());
+    if (sheet.open) return (size ??= siteModalSheetSize(sheet, sheet.firstElementChild as HTMLElement, close)).open();
+    void siteSheetLeft(sheet).then(() => !sheet.open && size?.reset());
   });
   openChanged.observe(sheet, { attributeFilter: ['open'] });
   return () => {
     openChanged.disconnect();
-    size.stop();
+    size?.stop();
   };
 }
 
