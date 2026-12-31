@@ -21,7 +21,7 @@ import { t } from '../../../i18n';
 
 const { sizes, shapes } = t.parts.screens;
 const say = t.parts.screens.actions;
-const row = 'mo-row mo-row-wrap';
+const pairs = 'mo-grid mo-grid-2';
 const eg = t.parts.screens.example;
 const channelIcons = ['call', 'mail', 'forum'];
 const modeIcons = ['light_mode', 'dark_mode'];
@@ -64,7 +64,7 @@ export default function ActionParts() {
         <Preview>
           <div className="mo-stack">
             {buttonGroupKinds.map((kind) => (
-              <div key={kind} className={row}>
+              <div key={kind} className="mo-stack">
                 <SiteButtonGroup kind={kind} label={say.group}>
                   {say.views.map((view, i) => (
                     <SiteButton key={view} selected={i === 1}>
@@ -80,7 +80,7 @@ export default function ActionParts() {
               </div>
             ))}
             {buttonGroupSelections.map((selection) => (
-              <div key={selection} className={row} role="group" aria-label={say.selections[selection]}>
+              <div key={selection} className="mo-stack" role="group" aria-label={say.selections[selection]}>
                 {buttonGroupKinds.map((kind) => (
                   <SiteButtonGroup
                     key={kind}
@@ -99,7 +99,7 @@ export default function ActionParts() {
               </div>
             ))}
             {iconButtonSizes.map((size) => (
-              <div key={size} className={row} role="group" aria-label={sizes[size]}>
+              <div key={size} className="mo-stack" role="group" aria-label={sizes[size]}>
                 <SiteButtonGroup kind="connected" label={say.mode}>
                   {say.modes.map((mode, i) => (
                     <SiteIconButton key={mode} kind="tonal" size={size} icon={modeIcons[i]} label={mode} title={mode} selected={i === 0} />
@@ -115,7 +115,7 @@ export default function ActionParts() {
               </div>
             ))}
             {buttonShapes.map((shape) => (
-              <div key={shape} className={row} role="group" aria-label={shapes[shape]}>
+              <div key={shape} className="mo-stack" role="group" aria-label={shapes[shape]}>
                 {buttonGroupKinds.map((kind) => (
                   <SiteButtonGroup key={kind} kind={kind} label={say.group}>
                     {say.views.map((view, i) => (
@@ -167,7 +167,7 @@ export default function ActionParts() {
       </Part>
       <Part name="SplitButton" m3="md.comp.split-button" use={say.splitButton}>
         <Preview>
-          <div className={row}>
+          <div className={pairs}>
             {splitButtonKinds.map((kind) => (
               <Example key={kind} label={say.kinds[kind]} flat>
                 <SiteSplitButton kind={kind} label={say.kinds[kind]} menuLabel={say.more}>
@@ -183,7 +183,7 @@ export default function ActionParts() {
           </div>
         </Preview>
         <Preview wide>
-          <div className={row}>
+          <div className={pairs}>
             {buttonSizes.map((size) => (
               <Example key={size} label={sizes[size]} flat>
                 <SiteSplitButton kind="tonal" size={size} label={sizes[size]} menuLabel={say.more}>
@@ -203,7 +203,7 @@ export default function ActionParts() {
       </Part>
       <Part name="FabMenu" m3="md.comp.fab-menu" use={say.fabMenu}>
         <Preview>
-          <div className={`${row} mo-row-end`}>
+          <div className={pairs}>
             {fabMenuKinds.map((kind) => (
               <Example key={kind} label={say.fabKinds[kind]} flat>
                 <SiteFabMenu

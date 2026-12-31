@@ -48,12 +48,6 @@
   .mo-split-button > :is(.mo-button, .mo-icon-button) {
     --mo-sys-target-gap-inline: var(--mo-comp-split-button-gap, 0.125rem);
   }
-  .mo-row-wrap > :is(.mo-button, .mo-icon-button) {
-    --mo-sys-target-gap: var(--mo-comp-row-gap);
-  }
-  .mo-row-wrap :is(.mo-button-group, .mo-split-button) > :is(.mo-button, .mo-icon-button) {
-    --mo-sys-target-gap-block: var(--mo-comp-row-gap);
-  }
   /* A button that opens a menu under it: the area ends where the menu starts (the gap to the menu, 0.25rem, on each side). */
   .mo-dropdown-menu > :is(.mo-button, .mo-icon-button) {
     --mo-sys-target-gap-block: calc(2 * var(--mo-comp-dropdown-menu-gap, 0.25rem));
