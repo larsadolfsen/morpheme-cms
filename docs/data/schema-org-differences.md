@@ -60,7 +60,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `imageOpensIn` | On the `ItemList`: how an entry's image opens when a visitor chooses it, `none`, `lightbox`, `gallery`, a page of schema.org's `ImageGallery`, or `link`, the entry's `url`. Without it, the theme's default applies, and a way the theme doesn't provide falls back to `gallery` | schema.org has no field for how a list opens its images |
 | `entryMode` | On the `ItemList`: which items it reads, `static` or `dynamic` | schema.org has no field for where a list gets its items from |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/`, or one document's `@id` | schema.org has no field for filling a list from other content |
-| `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
+| `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match. On a promotion: the rules that choose the posts it shows on | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
 | `nesting` | On the navigation sidebar block: how a page's sub-pages show, `DrillDown` or `FoldOut` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the navigation sidebar block: `Rail`, its top-level items show as tabs at the top of the rail | schema.org has no field for how a menu groups its items |
@@ -74,10 +74,11 @@ None of them is published, except `additionalProperty` on a type where schema.or
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
-| `containerColor` | On a `ListItem` or an app bar: the background's container color from [Color pairs](entries-and-item-types.md#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
+| `containerColor` | On a `ListItem`, an app bar, or a promotion: the background's container color from [Color pairs](entries-and-item-types.md#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
+| `copyText` | On an action or a `ListItem`: the text its button copies | schema.org has no field for text to copy |
 | `opensInNewTab` | On a menu item: `true` opens its page or address in a new tab | schema.org has no field for how a link opens |
 | `valueOptions` | On a form field: a radio button field's choices, each with its own `@id` and its label in `name` | schema.org's `PropertyValueSpecification` has no field for a list of choices |
 
@@ -89,8 +90,10 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `centerAlignment` | On an app bar: where the center's blocks sit, `Leading`, `Center`, or `Trailing` | schema.org has no field for alignment |
 | `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On an app bar: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
-| `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
-| `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
+| `openOn` | On a popup: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
+| `openAt` | On a popup: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
+| `reopenLabel` | On a popup: the text of the button that opens it again after a visitor closes it | schema.org has no field for how an element opens again |
+| `showOnTarget` | On a promotion: `true` shows it on the page its own button opens too | schema.org has no field for where an element is left out |
 
 ### Fields on a page, a post, an item, or a layout
 

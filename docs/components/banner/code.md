@@ -18,19 +18,34 @@ The banner is a `section` named "Notice":
 <section class="mo-banner" aria-label="Notice">
   <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">We're closed on 24 December.</p>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close" command="--close" commandfor="n4c8"><svg aria-hidden="true">…</svg></button>
 </section>
 ```
 
+The close button's `commandfor` is the promotion's `@id`, which is the `id` of the element Morpheme puts around the banner. Morpheme closes the banner on `--close`, so your block needs no script.
+
 The banner is built from Material 3 parts: a surface in the secondary container color, its text in on-secondary-container, body-medium type, and an icon.
+
+With a button, a [text button](../button/text.md) comes after the text. Its label is in on-secondary-container too:
+
+```html
+<section class="mo-banner" aria-label="Notice">
+  <svg aria-hidden="true">…</svg>
+  <p class="mo-banner__text">20% off everything until Sunday.</p>
+  <a class="mo-button mo-button--text" href="/shop/">Shop now</a>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close" command="--close" commandfor="n7d3"><svg aria-hidden="true">…</svg></button>
+</section>
+```
 
 ## Use the banner in an app
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
-1. Read the `notice` global. See [Data](data.md)
-2. Skip the banner when `expires` is in the past, so it is not written to the page
-3. Render a `section` with `mo-banner` and `aria-label="Notice"` at the top of every page
-4. Put the text in a `p` with `mo-banner__text`, after a decorative icon
+For a promotion, make a promotion block that names `Banner`. Morpheme decides when and where it shows, and your block draws the banner. See [Promotions from an app](../../apps/promotions.md).
+
+1. Render a `section` with `mo-banner` and `aria-label="Notice"`
+2. Put the text in a `p` with `mo-banner__text`, after a decorative icon
+3. Put the button after the text, when there is one, and the close button last
 
 ## Use the banner in a theme
 

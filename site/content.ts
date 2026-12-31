@@ -74,6 +74,8 @@ export const cookieItems = (): Promise<CookieItem[]> =>
     return entries ? entries.map((entry) => cookieItem(cookieFields(entry))) : cookieList;
   });
 
+export const cookieListSource = (built?: boolean) => (built && database ? '/cookie-list.json' : undefined);
+
 const dataFiles = bundledGateway(
   import.meta.glob<string>(['/src/data/site.json', '/src/data/headers/*.json', '/src/data/menus/*.json'], {
     query: '?raw',

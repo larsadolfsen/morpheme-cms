@@ -5,7 +5,8 @@ What a button group's markup and keys do for people who use a screen reader, a k
 ## Guarantees
 
 - **Group:** the group has the `group` role and is named by the heading right above the block, with `aria-labelledby`. It isn't a tab stop
-- **Buttons:** each button is a native link and its own tab stop. Enter follows it, and Space scrolls the page: a native link keeps the browser's and the screen reader's own behavior
+- **Link:** a button that opens an address is a native link and its own tab stop. Enter follows it, and Space scrolls the page: a native link keeps the browser's and the screen reader's own behavior
+- **Action:** a button that opens a promotion or copies a text is a `button` element and its own tab stop. Space or Enter activates it
 - **Name:** a button's name is its label, from the `item`'s `name`
 - **Target size:** a button's target grows to 48 by 48 CSS pixels where there's room, and never overlaps the next button's target
 

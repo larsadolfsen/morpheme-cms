@@ -14,7 +14,7 @@ Its names in the markup and the theme:
 
 ## Markup
 
-The group is a `div` with the `group` role, named by the heading right above the block. Each button is an `a`:
+The group is a `div` with the `group` role, named by the heading right above the block. Each button is an `a`, or a `button` when it opens a promotion or copies a text, as a [button](../button/code.md#markup) does:
 
 ```html
 <h2 id="next-steps">Next steps</h2>
@@ -30,7 +30,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
-1. Read the block's `componentType` and each entry's `name`, `url`, `icon`, and `componentType`. See [Data](data.md)
+1. Read the block's `componentType` and each entry's `name`, `url`, `copyText`, `icon`, and `componentType`. See [Data](data.md)
 2. Render a `div` with the `group` role and `aria-labelledby` set to the heading right above the block
 3. Add `mo-button-group` and the variant class that matches `componentType`
 4. Render each entry as a [button](../button/code.md) or an [icon button](../icon-button/code.md)

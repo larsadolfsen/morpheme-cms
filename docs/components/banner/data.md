@@ -2,46 +2,63 @@
 
 What a banner stores and reads: its names, values, and fields
 
-## Global
+## Notification
 
-The notice is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
+On the site, a banner shows a [notification](../../data/globals.md#morphemes-promotions), which is a promotion. Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `SpecialAnnouncement`. See [Rows](../../data/documents-and-ids.md#rows) |
-| `@type` | Text | Yes | `SpecialAnnouncement` |
-| `@id` | ID | Yes | Always `notice`, because a site has one. It's also the `id` column |
-| `description` | Text | Yes | The notice, as plain text |
-| `expires` | Date and time | No | An ISO 8601 date and time, like `2026-12-25T00:00:00+01:00` |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../data/documents-and-ids.md#rows) |
+| `@type` | Text | Yes | `WebPageElement` |
+| `@id` | ID | Yes | A short ID, like `n4c8`. It's also the `id` column |
+| `componentType` | Text | Yes | `Banner` |
+| `description` | Text | Yes | The message, as plain text |
+| `potentialAction` | List of actions | No | One button, with `name`, a `target` or a `copyText`, and the `componentType` `TextButton`, as in a [dialog](../dialog/data.md#promotion) |
 
-See [SpecialAnnouncement](https://schema.org/SpecialAnnouncement) on schema.org.
+A promotion also has the names every promotion shares, like `isPartOf` for its pages. See [Promotions](../../data/globals.md#promotions). When it starts and ends is its [schedule](../../data/status-and-history.md#schedule), not a field.
+
+See [WebPageElement](https://schema.org/WebPageElement) on schema.org.
 
 ## Example
 
-The notice, as JSON in the `data` column of its row:
+A notification on every page, as JSON in the `data` column of its row:
 
 ```json
 {
-  "@type": "SpecialAnnouncement",
-  "@id": "notice",
-  "description": "We're closed on 24 December.",
-  "expires": "2026-12-25T00:00:00+01:00"
+  "@type": "WebPageElement",
+  "@id": "n4c8",
+  "componentType": "Banner",
+  "isPartOf": { "@id": "site" },
+  "description": "We're closed on 24 December."
+}
+```
+
+A notification with a button, on one page:
+
+```json
+{
+  "@type": "WebPageElement",
+  "@id": "n7d3",
+  "componentType": "Banner",
+  "isPartOf": [{ "@id": "p3k9w" }],
+  "description": "20% off everything until Sunday.",
+  "potentialAction": [{ "@id": "a5s2", "name": "Shop now", "target": "/shop/", "componentType": "TextButton" }]
 }
 ```
 
 ## Fields
 
-The notice is a `SpecialAnnouncement` global. [Content types](../../data/globals.md) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
+What the banner shows from the notification's row:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `description` | `SpecialAnnouncement` | The text |
-| `expires` | `SpecialAnnouncement` | When the banner stops showing, as an ISO 8601 date and time. Without it, the banner shows until it's turned off |
+| `description` | `WebPageElement` | The text |
+| `potentialAction` | `WebPageElement` | The [text button](../button/text.md), after the text |
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../data/globals.md), for the globals
+- [Promotions](../../data/globals.md#promotions), for what a promotion is and where it shows
 
 ## What's missing
 

@@ -105,6 +105,7 @@ A block that isn't a Material 3 component, and that most sites don't need, is an
 - [Content types from apps](content-types.md), for how your app adds a type of content
 - [Components and styles from an app](components.md), for your app's own components, and how its CSS uses tokens
 - [Templates from an app](templates.md), for blocks saved to reuse
+- [Promotions from an app](promotions.md), for a block that promotes the site across its pages
 - [Side sheets from an app](side-sheets.md), for a side sheet of your own
 - [Widgets from an app](widgets.md), for what your app shows on the start screen
 - [Data](../data/overview.md), for how the content a block shows is stored and saved
