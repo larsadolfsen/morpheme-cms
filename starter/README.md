@@ -7,7 +7,8 @@ Cloudflare builds and publishes the site by itself afterwards.
 The editor, the standard theme *Material* and the site's Worker are the package [`@morphemecms/cms`](https://www.npmjs.com/package/@morphemecms/cms)
 (MIT). What belongs to the site itself is here:
 
-- `src/site/config.ts`: the site's name, domain, language, GitHub repository, where its content is kept (`storage`) and its host (`deploy`); the rest is the package's standard (`defineSite`). Change `repo` to your own repository first: nobody can sign in to the editor before that.
+- `src/site/config.ts`: the site's name, domain, language, GitHub repository, where its content and its uploaded files are kept (`storage`) and its host (`deploy`); the rest is the package's standard (`defineSite`). Change `repo` to your own repository first: nobody can sign in to the editor before that.
+- `wrangler.jsonc`: what the site uses on Cloudflare. The first deploy creates its databases and its file storage. Add [R2](https://developers.cloudflare.com/r2/get-started/), Cloudflare's file storage, to your Cloudflare account before that.
 - `src/site/worker.js`: what the Worker gets from the site.
 - The secret `GITHUB_PUBLISH_TOKEN` (`npx wrangler secret put GITHUB_PUBLISH_TOKEN`) lets the Worker write to the site's GitHub repository, also when it updates the CMS. The token needs **Contents: Read and write** and **Checks: Read**.
 - The secret `MORPHEME_STORE_KEY` (`npx wrangler secret put MORPHEME_STORE_KEY`) connects the site to the Morpheme store; without it, the *Appstore* only has the site's own apps and themes.

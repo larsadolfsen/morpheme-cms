@@ -12,6 +12,7 @@ import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 import { withPageId, writtenIds } from '../lib/storage/pageFileIds.mjs';
 import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { d1Connection } from '../lib/storage/connection.mjs';
+import { bucketProblems } from '../lib/storage/providers.mjs';
 import { openStorage } from '../lib/storage/storage.mjs';
 import { d1 } from '../worker/fixtures/d1.mjs';
 import { ownRepoEnv } from './git-env.mjs';
@@ -769,7 +770,18 @@ try {
 
   {
     const { experimental_readRawConfig } = await import('wrangler');
+    const file = join(WORK, 'wrangler.jsonc');
+    const bucketsIn = (settings) => {
+      writeFileSync(file, settings);
+      const { r2_buckets: buckets = [] } = experimental_readRawConfig({ config: file }).rawConfig;
+      return {
+        caching: buckets.filter(({ binding }) => binding === 'FILES'),
+        others: buckets.filter(({ binding }) => binding !== 'FILES'),
+      };
+    };
     const text = readFileSync(join(ROOT, config.wrangler), 'utf8');
+    const { others } = bucketsIn(text);
+    problems.push(...bucketProblems(config.storage, others));
     const was = r2CachingOn(text);
     expect(was !== null, `${config.wrangler} has no line for R2 caching`);
     if (was !== null) {
@@ -783,18 +795,19 @@ try {
         );
         for (const on of [true, false]) {
           const changed = withR2Caching(placed, on);
-          const file = join(WORK, 'wrangler.jsonc');
-          writeFileSync(file, changed);
-          const buckets = experimental_readRawConfig({ config: file }).rawConfig.r2_buckets ?? [];
+          const buckets = bucketsIn(changed);
           expect(r2CachingOn(changed) === on, `R2 caching cannot be turned ${on ? 'on' : 'off'}`);
           expect(
             on
-              ? buckets.length === 1 &&
-                  buckets[0].binding === 'FILES' &&
-                  buckets[0].bucket_name === bucketOf(changed) &&
-                  (buckets[0].jurisdiction ?? null) === place
-              : !buckets.length,
+              ? buckets.caching.length === 1 &&
+                  buckets.caching[0].bucket_name === bucketOf(changed) &&
+                  (buckets.caching[0].jurisdiction ?? null) === place
+              : !buckets.caching.length,
             `wrangler reads R2 caching wrongly when it is turned ${on ? 'on' : 'off'} (${place ?? 'automatic'})`,
+          );
+          expect(
+            JSON.stringify(buckets.others) === JSON.stringify(others),
+            `R2 caching turned ${on ? 'on' : 'off'} changes the site's other buckets`,
           );
           expect(
             withR2Caching(withR2Caching(placed, on), was) === placed,

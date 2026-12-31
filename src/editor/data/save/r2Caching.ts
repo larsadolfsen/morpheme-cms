@@ -1,4 +1,4 @@
-const LINE = /^([ \t]*)(\/\/[ \t]*)?("r2_buckets"[ \t]*:.*)$/m;
+const LINE = /^([ \t]*)(\/\/[ \t]*)?((?:"r2_buckets"[ \t]*:[ \t]*\[)?\{[ \t]*"binding"[ \t]*:[ \t]*"FILES"[^{}\n]*\}[^{}\n]*)$/m;
 
 export function r2CachingOn(text: string): boolean | null {
   const line = LINE.exec(text);
