@@ -108,6 +108,12 @@ export const asStandardTemplate = (template: Template | undefined, standard: Sta
   };
 };
 
+export function aboutUnknown(type: string): string {
+  if (!hasStoredForm(type)) return t.blocks.gone(type);
+  const app = type.includes('/') && type.split('/')[0];
+  return app && !siteBlocks.some((b) => b.app === app) ? t.blocks.unknown.app(app) : t.blocks.unknown.kind;
+}
+
 export function blockProblems(text: string, template?: Template, leads?: Record<string, Lead>): string[] {
   const name = (type: string) => siteBlocks.find((b) => b.type === type)?.label ?? type;
   const rules = template

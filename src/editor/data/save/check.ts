@@ -1,7 +1,7 @@
 import type { Field, Only, Template } from '../../../schema';
 import { addressOf } from '../lists/addresses';
 import { codeAt, regionOf } from '../lists/countries';
-import { blocksIn } from '../../../../lib/blocks.mjs';
+import { appShapes, blocksIn, UNKNOWN_BLOCK } from '../../../../lib/blocks.mjs';
 import { t } from '../../../i18n';
 
 type Item = Record<string, unknown>;
@@ -264,11 +264,13 @@ const IMAGES = /!\[(?:\\.|[^\\\]])*\]\([^)\s]+/g;
 const nameOf = (type: string) =>
   type === 'image' ? t.blocks.picture.label : ((t.blocks as unknown as Record<string, { label?: string }>)[type]?.label ?? type);
 
+const isUnknown = (type: string) => type === UNKNOWN_BLOCK || (type.includes('/') && !appShapes.has(type));
+
 export function textProblems(template: Template, markdown: string): string[] {
   const types = [...blocksIn(markdown).map((b) => b.type), ...[...markdown.matchAll(IMAGES)].map(() => 'image')];
   const problems: string[] = [];
   for (const type of new Set(types)) {
-    if (template.blocks && !template.blocks.includes(type)) problems.push(t.check.cannotBeInText(nameOf(type)));
+    if (template.blocks && !template.blocks.includes(type) && !isUnknown(type)) problems.push(t.check.cannotBeInText(nameOf(type)));
     const max = template.max?.[type];
     if (max !== undefined && types.filter((x) => x === type).length > max) problems.push(t.check.atMostInText(nameOf(type), max));
   }
@@ -279,7 +281,7 @@ export function templateProblems(template: Template, blocks: Item[], name: (type
   const problems: string[] = [];
   const count = (type: string, shown = false) => blocks.filter((b) => b.type === type && !(shown && b.hidden)).length;
   for (const type of new Set(blocks.map((b) => String(b.type)))) {
-    if (template.blocks && !template.blocks.includes(type)) problems.push(t.check.cannotBeHere(name(type)));
+    if (template.blocks && !template.blocks.includes(type) && !isUnknown(type)) problems.push(t.check.cannotBeHere(name(type)));
     const max = template.max?.[type];
     if (max !== undefined && count(type) > max) problems.push(t.check.atMost(name(type), max));
   }
