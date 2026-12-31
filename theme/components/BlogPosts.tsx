@@ -1,3 +1,4 @@
+import Card from '@theme/ui/Card';
 import Image from '@theme/ui/Image';
 import PostList from '@theme/components/PostList';
 import PostMeta from '@theme/components/PostMeta';
@@ -19,25 +20,28 @@ export default function BlogPosts({ posts, headingId }: { posts: PostView[]; hea
     );
   return (
     <>
-      <Link href={featured.href} className="mo-blog-featured">
-        {featured.image && (
-          <div className="mo-blog-featured__picture">
+      <Card
+        kind="plain"
+        href={featured.href}
+        className="mo-blog-featured"
+        mediaPlacement="Leading"
+        media={
+          featured.image && (
             <Image
               image={featured.image}
               alt={featured.imageAlt ?? ''}
               fetchPriority="high"
               hero={Boolean(featured.href)}
-              className="mo-blog-featured__image"
+              ratio="16 / 10"
               sizes={`(min-width: ${BREAKPOINTS.expanded}px) 55vw, calc(100vw - 40px)`}
             />
-          </div>
-        )}
-        <div className="mo-blog-featured__text">
-          <PostMeta post={featured} />
-          <h2 className="mo-typescale-headline-medium mo-blog-featured__title">{featured.title}</h2>
-          <p className="mo-blog-featured__description">{featured.description}</p>
-        </div>
-      </Link>
+          )
+        }
+      >
+        <PostMeta post={featured} />
+        <h2 className="mo-card__headline mo-typescale-headline-medium mo-blog-featured__title">{featured.title}</h2>
+        <p className="mo-blog-featured__description">{featured.description}</p>
+      </Card>
       {rest.length > 0 && <PostList posts={rest} className="mo-blog-featured__rest" headingId={headingId} />}
     </>
   );
