@@ -531,7 +531,7 @@ export const blocks = {
   },
   bottomSheet: {
     label: 'Bottom sheet',
-    hint: 'A sheet that a button opens from the bottom of the page.',
+    hint: 'A sheet that a button opens.',
   },
   actionBar: {
     label: 'Action bar',

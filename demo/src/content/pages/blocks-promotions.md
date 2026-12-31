@@ -50,7 +50,7 @@ A pop-up that opens as you scroll down, one that only a button opens, a bottom s
 
 ## Bottom sheet
 
-:::block{#d8xuw}
+:::block{#nu3ug}
 {
   "@type": "ItemList",
   "componentType": "FilledButton",
@@ -73,7 +73,7 @@ A pop-up that opens as you scroll down, one that only a button opens, a bottom s
 
 ## From an app
 
-:::block{#d9xuw}
+:::block{#tb1jd}
 {
   "@type": "ItemList",
   "componentType": "FilledButton",
