@@ -172,8 +172,10 @@ export function afterConsent(categories: ConsentCategory[], run: () => void) {
 
 async function currentList(source: string): Promise<Listed> {
   try {
-    const response = await fetch(source, { priority: 'low' });
-    return response.ok ? (await response.json()).cookies : own;
+    const response = await fetch(source, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return own;
+    const cookies: { name: string; category: ConsentCategory }[] = await response.json();
+    return cookies.map(({ name, category }) => [name, category]);
   } catch {
     return own;
   }

@@ -21,14 +21,12 @@ test("each of Morpheme's scripts says which element it needs, so a page without 
   assert.deepEqual(listed.sort(), scripts.sort());
 });
 
-const table = (...rows) => `<table><tbody>${rows.map((row) => `<tr><td>${row}</td></tr>`).join('')}</tbody></table>`;
-
-test('a table with a source shows the rows it has now, and keeps its own when it cannot be read', async (t) => {
-  const { window } = new JSDOM(
-    `<div data-table-source="/now.json">${table('built')}</div><div data-table-source="/down.json">${table('kept')}</div>`,
-  );
-  const answers = { '/now.json': Response.json({ table: table('built', 'added') }), '/down.json': new Response('', { status: 500 }) };
-  const globals = { document: window.document, DOMParser: window.DOMParser, fetch: async (url) => answers[url] };
+test('a table with a source shows the rows it has now, as text, and keeps its own when it cannot be read', async (t) => {
+  const table = (source) => `<div data-table-source="${source}"><table><tbody><tr><td>built</td></tr></tbody></table>
+    <template data-table-template><tr><td><code data-table-value="name"></code></td></tr></template></div>`;
+  const { window } = new JSDOM(['/now.json', '/down.json', '/offline.json'].map(table).join(''));
+  const answers = { '/now.json': Response.json([{ name: '<b>new</b>' }]), '/down.json': new Response('', { status: 500 }) };
+  const globals = { document: window.document, fetch: async (url) => answers[url] ?? Promise.reject(new TypeError('offline')) };
   const before = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true });
   t.after(() => {
@@ -39,6 +37,6 @@ test('a table with a source shows the rows it has now, and keeps its own when it
   await new Promise((done) => setTimeout(done));
   assert.deepEqual(
     [...window.document.querySelectorAll('td')].map((cell) => cell.textContent),
-    ['built', 'added', 'kept'],
+    ['<b>new</b>', 'built', 'built'],
   );
 });

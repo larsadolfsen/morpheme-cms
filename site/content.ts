@@ -74,7 +74,6 @@ export const cookieItems = (): Promise<CookieItem[]> =>
     return entries ? entries.map((entry) => cookieItem(cookieFields(entry))) : cookieList;
   });
 
-/** Where a built page reads the current cookie list, on a site that keeps the list in its database. */
 export const cookieListSource = (built?: boolean) => (built && database ? '/cookie-list.json' : undefined);
 
 const dataFiles = bundledGateway(

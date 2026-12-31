@@ -105,13 +105,11 @@ test('a built page removes the declined cookies of the current list, and of its 
     cookies: ['added', 'now_necessary', 'allowed'],
     dataset: { cookies: '[["now_necessary","statistics"]]', cookiesSource: '/cookie-list.json' },
   };
-  const current = {
-    cookies: [
-      ['added', 'statistics'],
-      ['now_necessary', 'necessary'],
-      ['allowed', 'marketing'],
-    ],
-  };
+  const current = [
+    { name: 'added', category: 'statistics' },
+    { name: 'now_necessary', category: 'necessary' },
+    { name: 'allowed', category: 'marketing' },
+  ];
 
   await t.test('the current list', async (t) => {
     let answer;
