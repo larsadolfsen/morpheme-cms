@@ -24,8 +24,7 @@ const ctx = { waitUntil: (promise) => void promise.catch(console.error) };
  * @returns {{ answer: (request: Request) => Promise<Response | null>, publishScheduled: () => Promise<void> }}
  */
 export function localEditor(root, bindings = env) {
-  const files = folderFiles(root, PERSON);
-  const site = { ...bindings, SITE_FILES: files, MEDIA_FILES: mediaFolder(join(root, '.morpheme/media')) };
+  const site = { ...bindings, SITE_FILES: folderFiles(root, PERSON), MEDIA_FILES: mediaFolder(join(root, '.morpheme/media')) };
   return {
     async answer(request) {
       const { pathname } = new URL(request.url);
@@ -35,11 +34,11 @@ export function localEditor(root, bindings = env) {
       const isHere = THIS_COMPUTER.test(request.headers.get('host') ?? '');
       if (!isHere || !(isMedia || isOwnRequest(request))) return json({ error: 'forbidden' }, 403);
       if (isMedia) return handleMedia(request, site);
-      if (area === 'github') return handleGitHub(request, site, ctx, { files, may });
+      if (area === 'github') return handleGitHub(request, site, ctx, { may });
       if (area === 'content')
         return handleContent(request, site, ctx, {
           mayEdit: async () => may,
-          repository: pageRepository(site, ctx, null, files),
+          repository: pageRepository(site, ctx),
           writer: { kind: 'account', id: PERSON },
         });
       return area === 'autosave' ? json({ error: 'off' }, 409) : json({ error: 'no-storage' }, 503);

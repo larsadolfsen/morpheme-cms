@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { slugify, slugOf, type Field, type MarkdownCollection } from './schema';
-import { livePathOf } from '../lib/storage/pagePaths.mjs';
+import { isUploadPath, livePathOf } from '../lib/storage/pagePaths.mjs';
 import { config, frontLeads, headingLooks, sectionLooks, sharing, standardPages, standardPaths } from '@site/editor';
 import { apps, asWritten, placeOf, standardPageAt } from './editor/data/settings/site';
 import { ConflictError, isLocal, type Change, type RepoFile } from './editor/data/save/github';
@@ -538,8 +538,10 @@ function Form({
     : addressOf(String(values.path ?? ''), post ? 'post' : 'page') || (isNew ? `/${slugify(String(values.title ?? ''))}/` : url);
 
   const tagged = collection.fields.some((f) => f.name === 'categories' && f.type === 'relation' && f.to === 'categories');
-  const images = useUploads(env, { inGit: !inDatabase && isLocal() });
-  const [pickImage, picker, askImages] = useMediaPicker(env.media, images, env.files);
+  const inGit = !inDatabase && isLocal();
+  const images = useUploads(env, { inGit });
+  const media = inGit ? env.media.filter(({ path }) => !isUploadPath(path)) : env.media;
+  const [pickImage, picker, askImages] = useMediaPicker(media, images, env.files);
   pickMany.current = askImages;
 
   const fields: FieldContext = {

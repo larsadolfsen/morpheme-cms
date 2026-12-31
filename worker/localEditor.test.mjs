@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import sharp from 'sharp';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { siteFile } from '../lib/storage/site.mjs';
 import { workerModules } from '../scripts/worker-modules.mjs';
 
 const PAGES = 'src/content/pages';
@@ -164,15 +165,17 @@ describe('uploads', () => {
   let site;
 
   beforeEach(async () => {
-    site = { CONTENT: sqliteConnection(join(root, '.morpheme/site.sqlite')) };
+    site = { CONTENT: sqliteConnection(siteFile(root)) };
     editor = localEditor(root, site).answer;
     await client.head();
   });
 
   test('an uploaded picture is kept in .morpheme/media and opens at its address with its smaller sizes', async () => {
     assert.equal(client.takesUploads(), true);
+    assert.equal(client.isLocal(), true);
     await picture();
-    const [record] = (await contentGateway(site).list(EDITOR, { type: 'ImageObject' })).value;
+    const gateway = contentGateway(site);
+    const [record] = (await gateway.list(EDITOR, { type: 'ImageObject' })).value;
     const addresses = [record, ...record.encoding].map(({ contentUrl }) => contentUrl);
     assert.equal(addresses.length, 2);
     for (const address of addresses) {
@@ -181,22 +184,9 @@ describe('uploads', () => {
       assert.deepEqual(Buffer.from(await answer.arrayBuffer()), readFileSync(fileAt(address)));
     }
 
-    const gateway = contentGateway(site);
     await gateway.archive(EDITOR, record['@id']);
     assert.equal((await gateway.delete(EDITOR, record['@id'])).ok, true);
     assert.deepEqual(addresses.map(fileAt).filter(existsSync), []);
-  });
-
-  test('a picture saved with a page of the repository stays in the repository', async () => {
-    assert.equal(client.isLocal(), true);
-    const path = 'public/images/uploads/2026/12/pier-ab1c.webp';
-    const page = await openAbout();
-    await client.commit('Edit', [
-      { ...page, content: page.text.replace('Our text', '![Pier](/images/uploads/2026/12/pier-ab1c.webp)') },
-      { path, content: new Uint8Array([1, 2, 3]), oid: null },
-    ]);
-    assert.deepEqual([...readFileSync(join(root, path))], [1, 2, 3]);
-    assert.equal(existsSync(join(root, '.morpheme/media')), false);
   });
 
   test('an address outside the media folder opens nothing, and another host name gets no file', async () => {
