@@ -1251,7 +1251,23 @@ async function checkCopyText(page, label, openMenu, menu) {
     await copy.click();
     const kept = await field.inputValue({ timeout: 4000 });
     if (kept !== 'WINTER10') problems.push(`${label}: the button copies "${kept}", not the typed WINTER10`);
+    await field.fill('');
     await close();
+    await openMenu();
+    await copy.click();
+    if ((await field.inputValue({ timeout: 4000 })) !== 'WINTER10')
+      problems.push(`${label}: a button that copies a text is left without one`);
+    const own = page.locator('.mo-editor-inline-list-row-active [data-field="label"]').first();
+    if (page.viewportSize().width >= 1200 && (await own.count())) {
+      const before = await own.inputValue();
+      await own.click();
+      await page.keyboard.press('End');
+      await page.keyboard.type(' now');
+      if ((await own.inputValue()) !== `${before} now`)
+        problems.push(`${label}: typing a button's label loses letters while its sheet is open`);
+      await field.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
+      if (await field.isVisible()) problems.push(`${label}: the sheet "Copy a text" stays open while the block changes under it`);
+    } else await close();
   } catch (e) {
     problems.push(`${label}: a button cannot be set to copy a text: ${e.message.split('\n')[0]}`);
   }

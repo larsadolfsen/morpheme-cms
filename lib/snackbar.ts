@@ -26,7 +26,11 @@ function whenModalsClose(run: () => void) {
 }
 
 export function snackbar(next: SnackbarMessage | null): void {
-  if (hasAction(next) && openModals().length) return whenModalsClose(() => snackbar(next));
+  if (hasAction(next) && openModals().length) {
+    const waiting = next;
+    whenModalsClose(() => snackbar(waiting));
+    next = null;
+  }
   stack ??= Object.assign(document.createElement('div'), { className: 'mo-snackbar__stack' });
   stack.popover = 'manual';
   if (!stack.isConnected) document.body.append(stack);

@@ -1662,6 +1662,11 @@ function blockCard(
   let linkTo: ((row: number) => void) | null = null;
   let iconOf: number | null = null;
   let typeOf: number | null = null;
+  let rowProps: BlockProps | null = null;
+  const openRow = (spec: RowSpec, open: boolean) => {
+    rowProps = null;
+    asker()?.row(spec, open);
+  };
   let mediaMode: 'panel' | 'kinds' | 'pick' | 'alt' = 'panel';
   const settings = () => {
     iconOf = null;
@@ -1784,7 +1789,14 @@ function blockCard(
             onRow={(spec) => {
               iconOf = null;
               typeOf = null;
-              asker()?.row(spec, true);
+              if (!spec) return asker()?.row(null);
+              const onChange = (value: BlockProps) => {
+                rowProps = null;
+                spec.onChange(value);
+                rowProps = node.attrs.props;
+              };
+              openRow({ ...spec, onChange }, true);
+              rowProps = node.attrs.props;
             }}
             onPick={(field, value, title) => asker()?.page(field, value, title) ?? Promise.resolve(null)}
             onProps={(patch) => {
@@ -1804,6 +1816,10 @@ function blockCard(
           />,
         ),
       );
+      if (rowProps && rowProps !== node.attrs.props) {
+        rowProps = null;
+        asker()?.row(null);
+      }
       syncRow(false);
       bar?.refresh(active !== null || dynSelected);
       return;
@@ -2176,7 +2192,7 @@ function blockCard(
       };
     };
     syncDynamic = () => {
-      if (dynOpen) asker()?.row(dynamicSpec(), false);
+      if (dynOpen) openRow(dynamicSpec(), false);
     };
     const openDynamic = () => {
       iconOf = null;
@@ -2185,7 +2201,7 @@ function blockCard(
       focus = null;
       dynSelected = true;
       dynOpen = true;
-      asker()?.row(dynamicSpec(), true);
+      openRow(dynamicSpec(), true);
       draw();
     };
     undoDynamic = () => {
@@ -2202,7 +2218,7 @@ function blockCard(
       typeOf = null;
       dynSelected = true;
       dynOpen = false;
-      asker()?.row(
+      openRow(
         {
           headline: t.blocks.rows.parts[part as keyof typeof t.blocks.rows.parts],
           fields: [
@@ -2270,9 +2286,8 @@ function blockCard(
     (dom as CardHost).activeRow = () => active;
     (dom as CardHost).blockSelected = () => dynSelected && active === null && level === 'block';
     syncRow = (open) => {
-      const sheet = asker();
-      if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null) || typeOf === active))
-        sheet.row(specOf(active), open || !compact());
+      if (active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null) || typeOf === active))
+        openRow(specOf(active), open || !compact());
     };
     const kindField = spec!.itemMedia ? rowFieldsOf([spec!.itemMedia])[0] : blockFields[0];
     const imageByDefault = !!kindField?.options?.some((o) => o.value === '');

@@ -96,7 +96,11 @@ test('a snackbar shows over an open modal dialog, and one with an action waits u
   const element = document.createElement('div');
   element.className = 'mo-snackbar';
   element.innerHTML = '<p>Removed</p><button class="mo-snackbar__action">Undo</button>';
+  document.defaultView.HTMLElement.prototype.getAnimations = () => [];
+  snackbar({ text: 'Removing…' });
   snackbar({ text: 'Removed', element });
+  await settled();
+  assert.deepEqual(snackbars(document), []);
   snackbar({ text: 'Copied' });
   assert.deepEqual(snackbars(document), ['Copied']);
 

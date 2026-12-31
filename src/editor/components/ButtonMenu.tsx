@@ -43,7 +43,9 @@ export default function ButtonMenu({
       headline: t.blocks.buttons.copy,
       fields: [field('copyText')],
       value: { to: 'copy', copyText: button.copyText ?? '' },
-      onChange: (v) => onChange({ to: 'copy', copyText: String(v.copyText ?? '') }),
+      onChange: (v) => {
+        if (v.copyText) onChange({ to: 'copy', copyText: String(v.copyText) });
+      },
     });
   };
   const target = async (value: string) => {
