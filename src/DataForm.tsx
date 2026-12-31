@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { entryName, slugify, slugOf, type DataFile, type FilesCollection, type FolderCollection } from './schema';
 import { config, header, sharing, siteName, usesOf } from '@site/editor';
-import { apps, asWritten, collections } from './editor/data/settings/site';
-import { kindDraw } from './apps';
+import { asWritten } from './editor/data/settings/site';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
 import { clean, newItem, newValue, problemAt } from './editor/data/save/check';
 import { FieldInput } from './editor/blocks/fields/FieldInput';
@@ -27,7 +26,6 @@ import { CheckList } from './editor/components/CheckList';
 import { FoldSection } from './editor/components/FoldSection';
 import { FormColumns } from './editor/components/FormColumns';
 import { Group, Notice } from './ui';
-import { Preview } from './editor/components/Preview';
 import { SharePreview } from './editor/components/SharePreview';
 import Button from '@theme/ui/Button';
 import { SearchPreview } from './editor/components/SearchPreview';
@@ -44,7 +42,6 @@ type Props = {
   dataFile?: DataFile;
   file: RepoFile;
   env: Env;
-  kind?: string;
 };
 
 export default function DataForm(props: Props) {
@@ -60,7 +57,6 @@ function Form({
   dataFile,
   file,
   env,
-  kind,
   version,
   onVersion,
 }: Props & { version: ShownVersion | null; onVersion: (v: ShownVersion | null) => void }) {
@@ -71,17 +67,8 @@ function Form({
   );
   const [base, setBase] = useState(file);
   const isNew = !base.path;
-  const kinds = collection.kind === 'folder' ? collection.kinds : undefined;
-  const initial = useMemo(
-    () =>
-      isNew
-        ? { ...newValue(fields), ...(kinds && kind ? { [kinds]: kind } : {}) }
-        : valuesOf(base.text, fields, dataFile, collection, env.files),
-    [base],
-  );
-  const [values, setValues] = useState<Record<string, unknown>>(() =>
-    version ? valuesOf(version.text, fields, dataFile, collection, env.files) : initial,
-  );
+  const initial = useMemo(() => (isNew ? newValue(fields) : valuesOf(base.text, fields)), [base]);
+  const [values, setValues] = useState<Record<string, unknown>>(() => (version ? valuesOf(version.text, fields) : initial));
   const notify = env.notify;
   const wrongField = useWrongField(
     (text) => notify({ text, error: true }),
@@ -128,10 +115,7 @@ function Form({
       const folder = collection as FolderCollection;
       const named = data as Record<string, unknown>;
       const from = [folder.slugFrom].flat().find((name) => String(named[name] ?? '').trim());
-      const writtenKind = asWritten(folder)
-        .fields.find((f) => f.name === folder.kinds)
-        ?.options?.find((o) => o.value === kindNow)?.label;
-      const slug = slugify(String((from && named[from]) || writtenKind || ''));
+      const slug = slugify(String((from && named[from]) || ''));
       if (!slug) return notify({ text: t.forms.nameNeedsLetters, error: true });
       path = `${folder.folder}/${slug}.json`;
       for (let n = 2; env.files.some((f) => f.path === path); n++) path = `${folder.folder}/${slug}-${n}.json`;
@@ -269,26 +253,6 @@ function Form({
   );
 
   const folder = collection.kind === 'folder' ? collection : null;
-  const kindField = folder?.kinds ? folder.fields.find((f) => f.name === folder.kinds) : undefined;
-  const kindNow = kindField ? String(values[kindField.name] ?? kindField.default ?? '') : '';
-  const kindLabel = kindField?.options?.find((o) => o.value === kindNow)?.label ?? '';
-  const appKind = apps.find((a) => a.id === kindNow)?.kinds?.[collection.id];
-  const draw = (appKind && kindDraw(appKind, folder ?? undefined)) ?? folder?.draws?.[kindNow];
-  const drawn =
-    draw &&
-    (appKind?.variants ?? [{ label: '', props: {} }]).map((v) => ({
-      label: v.label,
-      node: draw(
-        { ...values, ...v.props },
-        {
-          lists: env.lists,
-          testimonials: env.testimonials,
-          relations: env.relations,
-          site: env.site,
-          libraryAlt: context.libraryAlt,
-        },
-      ),
-    }));
   const root = dataFile?.root;
   const uses = useMemo(() => (folder && !isNew ? usesOf(folder, env.files)(base) : []), [folder, isNew, env.files, base]);
   const items = root ? ((values[root.name] ?? []) as unknown[]) : [];
@@ -298,7 +262,7 @@ function Form({
     <Fields.Provider value={context}>
       <WrongField.Provider value={wrongField.field}>
         <FormFrame
-          title={dataFile ? dataFile.label : isNew ? collection.create! : entryName(folder!, clean(fields, initial)) || kindLabel}
+          title={dataFile ? dataFile.label : isNew ? collection.create! : entryName(folder!, clean(fields, initial))}
           back={
             header.includes(collection.id)
               ? { href: '#global/header', label: t.common.parts.header }
@@ -317,7 +281,7 @@ function Form({
           onSave={save}
           onDelete={folder?.deletable && !isNew ? () => env.remove(folder, base, setDeleting) : undefined}
           deleteLabel={t.forms.deleteOne(collection.singular)}
-          panel={!!text || !!drawn}
+          panel={!!text}
           wide={!!root}
         >
           {version && <VersionNotice version={version} onCurrent={() => onVersion(null)} />}
@@ -366,15 +330,6 @@ function Form({
             />
           ) : root ? (
             <DataFileFields dataFile={dataFile!} value={values} onChange={setValues} />
-          ) : drawn ? (
-            <FormColumns
-              first={<FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />}
-              main={drawn.map((d) => (
-                <Group key={d.label} title={d.label || t.company.preview} plain>
-                  <Preview>{d.node}</Preview>
-                </Group>
-              ))}
-            />
           ) : seoFields.length ? (
             <>
               <FieldList fields={rest} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />

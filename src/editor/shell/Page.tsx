@@ -53,7 +53,7 @@ import { appRouteOf } from '../../../lib/appRoute.mjs';
 import { installedApps, activeApps } from '../../apps';
 import { PartsHome } from '../screens/settings/PartsHome';
 import Parts from '../screens/developer/Parts';
-import { ComponentParts, BlocksParts, KindParts } from '../../BlockParts';
+import { ComponentParts, BlocksParts } from '../../BlockParts';
 import Deleted from '../../Deleted';
 import CompanyForm from '../../CompanyForm';
 import { withListDrafts, listDraftOf, pendingOf } from '../data/lists/listDraft';
@@ -172,7 +172,6 @@ export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) 
   if (route === 'developer/parts/editor') return <Parts env={env} />;
   if (route === 'developer/parts/ui') return <ComponentParts />;
   if (route === 'developer/parts/blocks') return <BlocksParts />;
-  if (route.startsWith('developer/parts/list/')) return <KindParts key={route} id={route.slice('developer/parts/list/'.length)} />;
   if (route.startsWith('deleted/')) return <Deleted id={route.slice('deleted/'.length)} files={files} env={env} />;
   const [, companyId, ownId, ...more] = route.split('/');
   const company = route.startsWith('company/') && !more.length && companyParts.find((p) => p.id === companyId);
@@ -204,7 +203,7 @@ export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) 
     if (creating.kind === 'markdown')
       return <EntryForm collection={creating} file={newMarkdown(creating, notOffered(files))} env={env} preview={newKind === 'preview'} />;
     if (creating.kind === 'folder')
-      return <DataForm key={route} collection={creating} kind={newKind} file={{ path: '', oid: '', text: '' }} env={ownEnv(creating.id)} />;
+      return <DataForm key={route} collection={creating} file={{ path: '', oid: '', text: '' }} env={ownEnv(creating.id)} />;
   }
 
   const previewing = route.endsWith('/preview') && files.some((f) => f.path === route.slice(0, -'/preview'.length));

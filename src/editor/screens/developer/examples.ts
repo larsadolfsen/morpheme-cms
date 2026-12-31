@@ -3,8 +3,6 @@ import type { BlockData } from '../../../blocks';
 import { siteOf } from '@site/editor';
 import { t } from '../../../i18n';
 import { apps } from '../../data/settings/site';
-import { withDefaults } from '../../data/save/check';
-import type { FolderCollection } from '../../../schema';
 
 export const exampleImage = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="#e6e3df"/><circle cx="470" cy="120" r="48" fill="#cfc9c2"/><path d="M0 330 170 190l140 120 90-70 240 160H0z" fill="#b9b2aa"/></svg>',
@@ -66,10 +64,4 @@ export function exampleData(): BlockData {
     },
     site,
   };
-}
-
-export function kindExample(list: FolderCollection, kind: string): Record<string, unknown> {
-  const name = list.kinds!;
-  const fields = list.fields.filter((f) => f.only?.field !== name || f.only.is.includes(kind));
-  return withDefaults(fields, { ...t.parts.examples.entry, image: exampleImage, [name]: kind });
 }

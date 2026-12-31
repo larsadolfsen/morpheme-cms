@@ -2,9 +2,8 @@ import { type ReactNode, useState, useMemo, useEffect } from 'react';
 import { type Collection, byText } from '../../../schema';
 import type { RepoFile } from '../../data/save/github';
 import type { Env } from '../../shell/App';
-import { kindsOffered, activeApps, tabsOf } from '../../../apps';
+import { activeApps, tabsOf } from '../../../apps';
 import { apps, partScreens, lists } from '../../data/settings/site';
-import { offBlocks } from '../../data/blocks/registry';
 import { useKept, scoreOf, SearchRow, Choice, Filters, Group } from '../../../ui';
 import { itemsOf, type State, STATES, type Sort, type Item, compare, menuOf, sortLabel } from './listItems';
 import { useAtLeast } from '../../hooks/useAtLeast';
@@ -47,7 +46,6 @@ export function List({
   env: Env;
   own?: OwnParts;
 }) {
-  const kinds = collection.kind === 'folder' ? kindsOffered(collection, apps, activeApps(files), offBlocks(files)) : [];
   const appTabs = tabsOf(collection.id, apps, activeApps(files));
   const appTab = appTabs.find((a) => a.app.id === tab);
   const [query, setQuery] = useKept(`${collection.id}-search`, '');
@@ -68,9 +66,7 @@ export function List({
       ? []
       : collection.id === 'blog' || pages
         ? ['newest', 'oldest', 'az', 'za']
-        : collection.kind === 'folder' && collection.kinds
-          ? ['az', 'za', 'type']
-          : ['az', 'za'];
+        : ['az', 'za'];
   const [sort, setSort] = useState(() => savedSort(collection, sorts, pages ? 'az' : sorts[0]));
   const rated = isRated(collection);
   const [seo, setSeo] = useState(() => rated && savedSeo(collection));
@@ -100,25 +96,6 @@ export function List({
       () => {},
     );
   }, [items]);
-  const [onPage, setOnPage] = useKept(`${collection.id}-page`, '');
-  const pageNames = useMemo(() => {
-    if (!items.some((i) => i.shownOn)) return [];
-    const { pages: all, fixed, categories } = relationsOf(files);
-    const pages = new Set(items.flatMap((i) => i.shownOn?.pages ?? []));
-    const tags = new Set(items.flatMap((i) => i.shownOn?.tags ?? []));
-    const onTags = categories.filter((c) => tags.has(c.value));
-    return [
-      ...[...fixed, ...all]
-        .filter((p) => pages.has(p.value))
-        .map((p) => ({ ...p, group: onTags.length ? t.library.pagesGroup : undefined })),
-      ...onTags.map((c) => ({ value: `tag:${c.value}`, label: c.label, group: t.library.tagsGroup })),
-    ];
-  }, [items, files]);
-  const page = pageNames.some((p) => p.value === onPage) ? onPage : '';
-  const [kind, setKind] = useKept(`${collection.id}-type`, '');
-  const kindNames = [...new Set(items.flatMap((i) => (i.kind ? [i.kind] : [])))].sort(byText);
-  const shownKind = kindNames.length > 1 && kindNames.includes(kind) ? kind : '';
-  const [onOff, setOnOff] = useKept<'' | 'on' | 'off'>(`${collection.id}-til`, '');
   const [picks, setPicks] = useKept<Record<string, string>>(`${collection.id}-valgt`, {});
   const pickFilters = useMemo(() => {
     if (collection.kind === 'folder')
@@ -143,10 +120,6 @@ export function List({
     });
   }, [collection, items, files, picks]);
   const pick = (name: string, value: string) => setPicks({ ...picks, [name]: value });
-  const onOffField = collection.kind === 'folder' ? collection.fields.find((f) => f.name === collection.onOff) : undefined;
-  const onOffLabels = onOffField?.toggle;
-  const bothOnOff = items.some((i) => i.on) && items.some((i) => i.on === false);
-  const shownOnOff = onOffLabels && bothOnOff ? onOff : '';
   const filters = [
     (states.length > 1 || hasUnfinished) && {
       title: t.library.statusFilter,
@@ -164,29 +137,6 @@ export function List({
       options: [{ value: '', label: p.all || t.library.allOf(p.field.label) }, ...p.options],
       onChange: (v: string) => pick(p.field.name, v),
     })),
-    pageNames.length > 0 && {
-      title: t.library.pageFilter,
-      value: page,
-      options: [{ value: '', label: t.library.allPages }, ...pageNames],
-      onChange: setOnPage,
-    },
-    kindNames.length > 1 && {
-      title: t.library.kindFilter,
-      value: shownKind,
-      options: [{ value: '', label: t.library.allKinds }, ...kindNames.map((k) => ({ value: k, label: k }))],
-      onChange: setKind,
-    },
-    onOffLabels &&
-      bothOnOff && {
-        title: t.library.onOffFilter,
-        value: shownOnOff,
-        options: [
-          { value: '', label: t.library.allOnOff },
-          { value: 'on', label: onOffLabels[0] },
-          { value: 'off', label: onOffLabels[1] },
-        ],
-        onChange: (v: string) => setOnOff(v as typeof onOff),
-      },
   ].filter((g) => !!g);
   const chips = [
     state && { key: 'state', label: t.library.statusShown[state], clear: () => setState('') },
@@ -195,9 +145,6 @@ export function List({
         ? [{ key: p.field.name, label: p.options.find((o) => o.value === p.value)?.label ?? p.value, clear: () => pick(p.field.name, '') }]
         : [],
     ),
-    page && { key: 'page', label: pageNames.find((p) => p.value === page)?.label ?? page, clear: () => setOnPage('') },
-    shownKind && { key: 'kind', label: shownKind, clear: () => setKind('') },
-    shownOnOff && onOffLabels && { key: 'onOff', label: onOffLabels[shownOnOff === 'on' ? 0 : 1], clear: () => setOnOff('') },
   ].filter((c) => !!c);
   const q = query.trim().toLowerCase();
   const dated = pages
@@ -210,12 +157,7 @@ export function List({
     (i) =>
       `${i.title}${collection.kind === 'folder' && collection.detail ? ` ${i.detail}` : ''}`.toLowerCase().includes(q) &&
       (!state || (state === 'unfinished' ? !!i.unfinished : i.state === state)) &&
-      pickFilters.every((p) => !p.value || !!i.picks?.[p.field.name]?.includes(p.value)) &&
-      (!page ||
-        !!i.shownOn?.everywhere ||
-        (page.startsWith('tag:') ? !!i.shownOn?.tags.includes(page.slice(4)) : !!i.shownOn?.pages.includes(page))) &&
-      (!shownKind || i.kind === shownKind) &&
-      (!shownOnOff || i.on === (shownOnOff === 'on')),
+      pickFilters.every((p) => !p.value || !!i.picks?.[p.field.name]?.includes(p.value)),
   );
   const shown = sorts.length ? [...found].sort(compare[sort]) : found;
   const [view, setView] = useState(() => savedView(collection));
@@ -269,13 +211,7 @@ export function List({
 
   const fresh = collection.kind === 'folder' && collection.fresh ? shown.filter((i) => i.fresh) : [];
   const groups = headed(fresh.length ? shown.filter((i) => !i.fresh) : shown, (item) =>
-    !sorts.length
-      ? ''
-      : sort === 'type'
-        ? (item.kind ?? '')
-        : sort === 'az' || sort === 'za'
-          ? letterOf(item.title)
-          : (item.date ?? '').slice(0, 7),
+    !sorts.length ? '' : sort === 'az' || sort === 'za' ? letterOf(item.title) : (item.date ?? '').slice(0, 7),
   );
   const canSelect = (collection.kind === 'markdown' || collection.kind === 'folder') && !!collection.deletable;
   const selection = useSelection({
@@ -486,17 +422,14 @@ export function List({
       )}
       {appTab || tree ? null : shown.length ? (
         groups.map((g) => (
-          <Group
-            key={g.key || 'all'}
-            title={g.key ? (sort === 'type' || sort === 'az' || sort === 'za' ? g.key : dateName(g.key)) : undefined}
-          >
+          <Group key={g.key || 'all'} title={g.key ? (sort === 'az' || sort === 'za' ? g.key : dateName(g.key)) : undefined}>
             {g.items.map(listRow)}
           </Group>
         ))
       ) : (
         <p className="mo-editor-library-empty">{t.common.noMatch}</p>
       )}
-      <ListFab collection={collection} kinds={kinds} />
+      <ListFab collection={collection} />
       {own?.after}
     </Screen>
   );

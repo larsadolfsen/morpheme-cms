@@ -1,6 +1,5 @@
-import { createElement, type ComponentType, type ReactNode } from 'react';
-import type { BlockData } from './blocks';
-import type { Field, FolderCollection, KindPart, PreviewVariant } from './schema';
+import { createElement, type ComponentType } from 'react';
+import type { Field } from './schema';
 import type { LegacyCategory, Role } from '../lib/storeCategories.mjs';
 import type { AppCategory, AppCookie, AppNeeds, AppShot, StoreRecord } from './store';
 import type { ThirdParty } from './editor/data/store/licenseData';
@@ -10,7 +9,6 @@ import { config } from '@site/config';
 import { activeOf, readAppsFile } from '../lib/appsFile.mjs';
 import { definitionOf, type AppDefinitionData } from '../lib/appDefinition.mjs';
 import type { AppManifest } from '../lib/appManifest.mjs';
-import { scoped, scopedNode } from './standard/appScope';
 import { AnyIcon, type IconComponent as Icon } from './icon';
 import { materialNameOf } from '../lib/materialIconMap.mjs';
 
@@ -21,38 +19,6 @@ export type AppSettings = {
   changedTo?: (values: Record<string, unknown>, props: AppPageProps) => Promise<string | undefined>;
 };
 export const defineSettings = (settings: AppSettings) => settings;
-
-export type AppKind = {
-  label: string;
-  hint?: string;
-  icon: Icon;
-  fields?: Field[];
-  omit?: string[];
-  draw?: (props: Record<string, any>, data: BlockData) => ReactNode;
-  part?: KindPart;
-  variants?: PreviewVariant[];
-};
-
-export function scopedKinds<K extends Record<string, AppKind> | undefined>(id: string, kinds: K): K {
-  if (!kinds) return kinds;
-  return Object.fromEntries(
-    Object.entries(kinds).map(([list, k]) => [
-      list,
-      {
-        ...k,
-        ...(k.draw ? { draw: (props: Record<string, any>, data: BlockData) => scopedNode(id, k.draw!(props, data)) } : {}),
-        ...(k.part ? { part: { ...k.part, View: scoped(id, k.part.View) } } : {}),
-      },
-    ]),
-  ) as K;
-}
-
-export function kindDraw(kind: AppKind, collection?: { drawPart?: FolderCollection['drawPart'] }): AppKind['draw'] {
-  if (kind.draw) return kind.draw;
-  const { part } = kind;
-  const drawPart = collection?.drawPart;
-  return part && drawPart ? (props, data) => drawPart(props, data, part) : undefined;
-}
 
 export type AppPageProps = { api: (path?: string, init?: RequestInit) => Promise<Response> };
 
@@ -78,7 +44,6 @@ export type AppDefinition = {
   screenshots?: AppShot[];
   cookieList?: AppCookie[];
   settings?: AppSettings;
-  kinds?: Record<string, AppKind>;
   version?: string;
   defaultLanguage?: string;
   releaseNotes?: Record<string, string>;
@@ -97,7 +62,6 @@ export const defineApp = (app: AppDefinition) => app;
 
 export type AppDefinitionCode = Pick<AppDefinition, 'page' | 'screens' | 'tabs' | 'slots' | 'notifications'> & {
   settings?: Pick<AppSettings, 'changedTo'>;
-  kinds?: Record<string, Pick<AppKind, 'draw'>>;
 };
 export const defineEditor = (editor: Partial<AppDefinitionCode>) => editor;
 
@@ -131,15 +95,12 @@ export function appFromManifest(
   texts?: Record<string, unknown>,
   id?: string,
 ): AppDefinition {
-  const { icon, kinds, settings, mediaProviders, texts: _texts, ...rest } = definitionOf(manifest, editor, texts) as AppDefinitionData;
+  const { icon, settings, mediaProviders, texts: _texts, ...rest } = definitionOf(manifest, editor, texts) as AppDefinitionData;
   return {
     ...rest,
     ...(mediaProviders ? { mediaProviders: mediaProviders.map((p) => ({ ...p, icon: iconOf(p.icon) })) } : {}),
     ...(settings ? { settings: { ...settings, fields: fieldsFromTools(settings.fields, manifest.mcp && id) } } : {}),
     icon: iconOf(icon),
-    ...(kinds
-      ? { kinds: Object.fromEntries(Object.entries(kinds).map(([list, k]) => [list, { ...k, icon: iconOf(String(k.icon)) }])) }
-      : {}),
   } as unknown as AppDefinition;
 }
 
@@ -152,51 +113,6 @@ export type SiteApp = AppDefinition & {
   images: { src: string; label: string }[];
   store?: StoreRecord;
 };
-
-export function withKinds<C extends { id: string; kind: string; fields?: Field[]; kinds?: string; omit?: Record<string, string[]> }>(
-  collection: C,
-  apps: SiteApp[],
-): C {
-  const name = collection.kinds;
-  const added = apps.flatMap((a) => (a.kinds?.[collection.id] ? [{ app: a, kind: a.kinds[collection.id] }] : []));
-  if (!name || !collection.fields || (!added.length && !collection.omit)) return collection;
-  const all = [...(collection.fields.find((f) => f.name === name)?.options ?? []).map((o) => o.value), ...added.map(({ app }) => app.id)];
-  const omitted = (k: string) => [...(collection.omit?.[k] ?? []), ...(added.find(({ app }) => app.id === k)?.kind.omit ?? [])];
-  const having = (field: string) => all.filter((k) => !omitted(k).includes(field));
-  return {
-    ...collection,
-    fields: [
-      ...collection.fields.map((f) =>
-        f.name === name
-          ? {
-              ...f,
-              options: [
-                ...(f.options ?? []),
-                ...added.map(({ app, kind }) => ({ value: app.id, label: kind.label, hint: kind.hint, icon: kind.icon })),
-              ],
-            }
-          : having(f.name).length < all.length
-            ? { ...f, only: { field: name, is: having(f.name) } }
-            : f,
-      ),
-      ...added.flatMap(({ app, kind }) => (kind.fields ?? []).map((f) => ({ ...f, only: { field: name, is: [app.id] } }))),
-    ],
-  };
-}
-
-export const kindKey = (list: string, app: string) => `${list}/${app}`;
-
-export function kindsOffered(
-  collection: { id: string; fields?: Field[]; kinds?: string },
-  apps: SiteApp[],
-  installed: string[],
-  off: string[],
-) {
-  const field = collection.fields?.find((f) => f.name === collection.kinds);
-  return (field?.options ?? []).filter(
-    (o) => !apps.some((a) => a.id === o.value) || (installed.includes(o.value) && !off.includes(kindKey(collection.id, o.value))),
-  );
-}
 
 export const versionSwitchOf = (apps: SiteApp[], installed: string[]) =>
   apps.find((app) => installed.includes(app.id) && app.slots?.versionSwitch)?.slots?.versionSwitch;

@@ -217,7 +217,7 @@ test('an installed app with a Worker part is written into worker/apps.js', async
       publisher: 'P',
       icon: 'mail',
       hint: 'h',
-      adds: { blocks: [], lists: [], kinds: [] },
+      adds: { blocks: [], lists: [] },
       files: [
         { path: 'index.ts', oid: await blobId(enc('y')) },
         { path: 'worker.js', oid: await blobId(enc(code)) },
@@ -245,7 +245,7 @@ test('an app whose newest accepted release is at an older contract the target st
       publisher: 'P',
       icon: 'mail',
       hint: 'h',
-      adds: { blocks: [], lists: [], kinds: [] },
+      adds: { blocks: [], lists: [] },
       files: [{ path: 'index.ts', oid: await blobId(enc('y')) }],
     };
     const s = await store({ releases: { [`${A}/1.0.0`]: { api: 6 } }, files: { a: 'y' } });
@@ -283,7 +283,7 @@ test('an app version that asks for more stops the update and leaves the old one,
         publisher: 'P',
         icon: 'mail',
         hint: 'h',
-        adds: { blocks: [], lists: [], kinds: [] },
+        adds: { blocks: [], lists: [] },
         files: await Promise.all(
           Object.entries({ 'app.json': next, ...code }).map(async ([path, text]) => ({ path, oid: await blobId(enc(text)) })),
         ),

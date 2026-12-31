@@ -18,7 +18,7 @@ export function useDataFiles(env: Env, parts: DataFilePart[], onWrong?: (i: numb
   const [bases, setBases] = useState<RepoFile[]>(() =>
     parts.map((p) => dataFileIn(env.files, p.dataFile) ?? { path: p.dataFile.file, oid: '', text: '{}\n' }),
   );
-  const read = (i: number, text: string) => valuesOf(text, fieldsOf(parts[i].dataFile), parts[i].dataFile, parts[i].collection, env.files);
+  const read = (i: number, text: string) => valuesOf(text, fieldsOf(parts[i].dataFile));
   const initial = useMemo(() => bases.map((b, i) => read(i, b.text)), [bases]);
   const [values, setValues] = useState<Values[]>(initial);
   const [saving, setSaving] = useState(false);

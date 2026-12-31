@@ -10,19 +10,16 @@ import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
-import type { FolderCollection } from './schema';
 import type { Env } from './editor/shell/App';
-import { kindAndName, lower, savedText } from './editor/data/save/deploy';
+import { kindAndName, savedText } from './editor/data/save/deploy';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { HTML } from './markdown.mjs';
 import { byText } from './schema';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { blocksIn } from '../lib/blocks.mjs';
 import { apps, offBlocks, preview, siteBlocks } from './editor/data/blocks/registry';
-import { activeApps, kindDraw, kindKey, type SiteApp } from './apps';
-import { entriesOf, kindsOf } from './AppList';
-import { asWritten, backFrom, collections } from './editor/data/settings/site';
-import { exampleImage, kindExample as newOfKind } from './editor/screens/developer/examples';
+import { activeApps } from './apps';
+import { asWritten, backFrom } from './editor/data/settings/site';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
@@ -61,24 +58,6 @@ function example(
   return copies.find((c) => !c.props.hidden) ?? copies[0] ?? { props: exampleOf(block, data) };
 }
 
-function kindExample(app: SiteApp, list: string, files: RepoFile[], data: BlockData): { node: ReactNode; on?: string } | null {
-  const kind = app.kinds![list];
-  const collection = collections.find((c) => c.id === list && c.kind === 'folder') as FolderCollection | undefined;
-  const draw = kindDraw(kind, collection);
-  if (!draw) return null;
-  const copies = entriesOf(app, list, files).flatMap((e) => {
-    try {
-      return [{ props: JSON.parse(files.find((f) => `#${f.path}` === e.href)?.text ?? '') as Record<string, unknown>, on: e.title }];
-    } catch {
-      return [];
-    }
-  });
-  const onOff = collection?.onOff;
-  const copy = copies.find((c) => !onOff || c.props[onOff] !== false) ?? copies[0];
-  const props = copy?.props ?? (collection ? newOfKind(collection, app.id) : { ...t.parts.examples.entry, image: exampleImage });
-  return { node: draw({ ...props, ...kind.variants?.[0]?.props }, data), on: copy?.on };
-}
-
 function Looks({ children, note }: { children: ReactNode; note: (blank: boolean) => string }) {
   const box = useRef<HTMLDivElement>(null);
   const [blank, setBlank] = useState(false);
@@ -95,11 +74,6 @@ function Looks({ children, note }: { children: ReactNode; note: (blank: boolean)
     </Group>
   );
 }
-
-const switchable = () => [
-  ...siteBlocks.map((b) => b.type),
-  ...apps.flatMap((a) => Object.keys(a.kinds ?? {}).map((list) => kindKey(list, a.id))),
-];
 
 export type SwitchTexts = {
   label: string;
@@ -122,7 +96,7 @@ export function useOnOff(id: string, count: number, texts: SwitchTexts, env: Env
     if (!on && count) return notify({ text: texts.stillOn, error: true });
     const file = files.find((f) => f.path === config.blockSettings);
     const next = off.filter((t) => t !== id).concat(on ? [] : [id]);
-    const text = `${JSON.stringify({ off: switchable().filter((t) => next.includes(t)) }, null, 2)}\n`;
+    const text = `${JSON.stringify({ off: siteBlocks.map((b) => b.type).filter((t) => next.includes(t)) }, null, 2)}\n`;
     if (text === file?.text) return;
     setSaving(true);
     notify({ text: t.common.saving });
@@ -165,29 +139,9 @@ export const blockSwitchTexts = (block: SiteBlock, count: number): SwitchTexts =
   change: (on) => t.app.changes[on ? 'turnedOn' : 'turnedOff'](kindAndName(t.app.changes.block, block.label)),
 });
 
-export function kindSwitchTexts(app: SiteApp, list: string, count: number): SwitchTexts {
-  const c = collections.find((x) => x.id === list)!;
-  const create = c.create ?? c.label;
-  const written = asWritten(app).kinds?.[list]?.label ?? app.kinds![list].label;
-  return {
-    label: t.blockSettings.active,
-    stuck: t.blockSettings.kindStuck(c.label),
-    stillOn: t.blockSettings.kindStillOn(count, count === 1 ? c.singular : c.label.toLocaleLowerCase()),
-    onHint: t.blockSettings.kindOnHint(create),
-    offHint: t.blockSettings.kindOffHint(create),
-    commit: (on) => siteT.blockSettings.commit[on ? 'kindOn' : 'kindOff'](written),
-    change: (on) => t.app.changes[on ? 'turnedOn' : 'turnedOff'](lower(app.kinds![list].label)),
-  };
-}
-
 export function BlockSwitch({ block, env, files }: { block: SiteBlock; env: Env; files: RepoFile[] }) {
   const count = useMemo(() => pagesWith(block.type, files).length, [block.type, files]);
   return <OnOffSwitch id={block.type} count={count} texts={blockSwitchTexts(block, count)} env={env} files={files} />;
-}
-
-export function KindSwitch({ app, list, env, files }: { app: SiteApp; list: string; env: Env; files: RepoFile[] }) {
-  const count = useMemo(() => entriesOf(app, list, files).length, [app, list, files]);
-  return <OnOffSwitch id={kindKey(list, app.id)} count={count} texts={kindSwitchTexts(app, list, count)} env={env} files={files} />;
 }
 
 type Sort = 'group' | 'az' | 'za';
@@ -198,12 +152,10 @@ type Use = '' | 'used' | 'unused';
 
 type Row = { key: string; label: string; group: string; used: boolean; on: boolean; node: ReactNode };
 
-type Open = { block: SiteBlock } | { app: SiteApp; list: string };
-
 export default function BlockSettings({ env, files }: { env: Env; files: RepoFile[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const twoPanes = useTwoPanes();
-  const [open, setOpen] = useState<Open | null>(null);
+  const [open, setOpen] = useState<SiteBlock | null>(null);
   useEffect(() => {
     if (!twoPanes && open) dialog.current?.showModal();
   }, [twoPanes]);
@@ -238,10 +190,10 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     node: (
       <ListItem
         key={b.type}
-        selected={twoPanes && !!open && 'block' in open && open.block.type === b.type}
+        selected={twoPanes && open?.type === b.type}
         aria-haspopup="dialog"
         onClick={() => {
-          setOpen({ block: b });
+          setOpen(b);
           if (!twoPanes) dialog.current?.showModal();
         }}
         leadingIcon={<b.icon />}
@@ -257,36 +209,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     .sort((a, b) => byText(a.label, b.label))
     .map((a) => ({
       title: a.label,
-      rows: [
-        ...blocks.filter((b) => b.app === a.id).map((b) => blockRow(b, a.label)),
-        ...kindsOf(a).map((k): Row => {
-          const n = entriesOf(a, k.key, files).length;
-          const key = kindKey(k.key, a.id);
-          const on = !off.includes(key);
-          return {
-            key,
-            label: k.label,
-            group: a.label,
-            used: n > 0,
-            on,
-            node: (
-              <ListItem
-                key={key}
-                selected={twoPanes && !!open && 'app' in open && open.app.id === a.id && open.list === k.key}
-                aria-haspopup="dialog"
-                onClick={() => {
-                  setOpen({ app: a, list: k.key });
-                  if (!twoPanes) dialog.current?.showModal();
-                }}
-                leadingIcon={<k.icon />}
-                headline={k.label}
-                trailingSupporting={on ? n : t.blockSettings.inactive}
-                trailingIcon="keyboard_arrow_right"
-              />
-            ),
-          };
-        }),
-      ],
+      rows: blocks.filter((b) => b.app === a.id).map((b) => blockRow(b, a.label)),
     }));
   const groups = [
     { title: t.blockSettings.standard, rows: blocks.filter((b) => b.standard).map((b) => blockRow(b, t.blockSettings.standard)) },
@@ -350,53 +273,26 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     shownUse && { key: 'use', label: useLabel(shownUse), clear: () => setUse('') },
   ].filter((c) => !!c);
   const data: BlockData = { lists: env.lists, testimonials: env.testimonials, relations: env.relations, site: env.site };
-  const sheet = (() => {
-    if (!open) return null;
-    if ('block' in open) {
-      const b = open.block;
-      const here = pages[b.type];
-      const shown = b.draw ? example(b, here, files, data) : null;
-      const app = apps.find((a) => a.id === b.app);
-      return {
-        label: b.label,
-        icon: b.icon,
-        about: `${b.hint ?? b.label} ${b.app ? t.blockSettings.isApp(app?.label ?? b.app) : t.blockSettings.isStandard}`,
-        looks: shown && (
-          <Looks
-            key={b.type}
-            note={(blank) => (shown.on ? t.blockSettings.asOn(shown.on) : blank ? t.blockSettings.nothing : t.blockSettings.empty)}
-          >
-            {preview(b.type, shown.props, data)}
-          </Looks>
-        ),
-        toggle: <BlockSwitch block={b} env={env} files={files} />,
-        usedTitle: t.blockSettings.pages,
-        used: here.map((p) => ({ href: `#${p.path}`, title: p.title })),
-        none: t.blockSettings.noPages,
-      };
-    }
-    const { app, list } = open;
-    const kind = app.kinds![list];
-    const c = collections.find((x) => x.id === list)!;
-    const shown = kindExample(app, list, files, data);
+  const sheetOf = (b: SiteBlock) => {
+    const shown = b.draw ? example(b, pages[b.type], files, data) : null;
+    const app = apps.find((a) => a.id === b.app);
     return {
-      label: kind.label,
-      icon: kind.icon,
-      about: `${kind.hint ?? kind.label} ${t.blockSettings.isKind(c.singular, app.label)}`,
+      label: b.label,
+      icon: b.icon,
+      about: `${b.hint ?? b.label} ${b.app ? t.blockSettings.isApp(app?.label ?? b.app) : t.blockSettings.isStandard}`,
       looks: shown && (
         <Looks
-          key={kindKey(list, app.id)}
-          note={(blank) => (shown.on ? t.blockSettings.asIn(shown.on) : blank ? t.blockSettings.kindNothing : t.blockSettings.kindEmpty)}
+          key={b.type}
+          note={(blank) => (shown.on ? t.blockSettings.asOn(shown.on) : blank ? t.blockSettings.nothing : t.blockSettings.empty)}
         >
-          {shown.node}
+          {preview(b.type, shown.props, data)}
         </Looks>
       ),
-      toggle: <KindSwitch app={app} list={list} env={env} files={files} />,
-      usedTitle: t.blockSettings.usedIn,
-      used: entriesOf(app, list, files),
-      none: t.blockSettings.noEntries(c.label.toLocaleLowerCase()),
+      toggle: <BlockSwitch block={b} env={env} files={files} />,
+      used: pages[b.type].map((p) => ({ href: `#${p.path}`, title: p.title })),
     };
-  })();
+  };
+  const sheet = open && sheetOf(open);
 
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
@@ -405,11 +301,11 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       </ul>
       {shown.looks}
       {shown.toggle}
-      <Group title={shown.usedTitle} text={!shown.used.length}>
+      <Group title={t.blockSettings.pages} text={!shown.used.length}>
         {shown.used.length ? (
           shown.used.map((u) => <ListItem key={u.href} href={u.href} onClick={() => dialog.current?.close()} headline={u.title} />)
         ) : (
-          <EmptyNote>{shown.none}</EmptyNote>
+          <EmptyNote>{t.blockSettings.noPages}</EmptyNote>
         )}
       </Group>
     </>

@@ -46,7 +46,6 @@ export const RENAMED = /** @type {Record<string, string>} */ ({
   'appearance/parts': 'developer/parts',
   'udseende/dele': 'developer/parts',
   'udseende/dele/blokke': 'developer/parts/blocks',
-  'udseende/dele/liste': 'developer/parts/list',
   'udseende/dele/vaerdier': 'style/color',
   'udseende/standardsider': 'appearance/default-pages',
   maaling: 'analytics',

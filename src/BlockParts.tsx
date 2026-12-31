@@ -7,11 +7,9 @@ import { ComponentGallery, galleryGroups } from './ComponentGallery';
 import { Preview } from './editor/components/Preview';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { apps, preview, siteBlocks, standardTypes } from './editor/data/blocks/registry';
-import { exampleImage, exampleData, kindExample } from './editor/screens/developer/examples';
-import type { Field, FolderCollection, PreviewVariant } from './schema';
-import { kindDraw } from './apps';
+import { exampleImage, exampleData } from './editor/screens/developer/examples';
+import type { Field, PreviewVariant } from './schema';
 import { defaultOf } from './editor/blocks/fields/defaultOf';
-import { collections } from './editor/data/settings/site';
 import { t } from './i18n';
 
 const { screens } = t.parts;
@@ -94,48 +92,6 @@ export function BlocksParts() {
         {blocks.map((b) => (
           <PartGroup key={b.type} group={b.type}>
             <BlockShown block={b} data={data} />
-          </PartGroup>
-        ))}
-      </PartsShown>
-    </Screen>
-  );
-}
-
-export const kindLists = () => collections.filter((c): c is FolderCollection => c.kind === 'folder' && !!c.kinds && !!c.fields?.length);
-
-export function KindParts({ id }: { id: string }) {
-  const data = useMemo(exampleData, []);
-  const list = kindLists().find((c) => c.id === id);
-  const kindField = list?.fields.find((f) => f.name === list.kinds);
-  if (!list || !kindField) return null;
-  const own = (kindField.options ?? []).flatMap((o) => {
-    const draw = list.draws?.[o.value];
-    return draw ? [{ id: o.value, label: o.label, hint: o.hint, variants: [{ label: '', props: {} }], draw }] : [];
-  });
-  const added = apps.flatMap((app) => {
-    const kind = app.kinds?.[list.id];
-    const draw = kind && kindDraw(kind, list);
-    return kind && draw
-      ? [{ id: app.id, label: kind.label, hint: kind.hint, variants: kind.variants ?? [{ label: '', props: {} }], draw }]
-      : [];
-  });
-  const kinds = [...own, ...added];
-  return (
-    <Screen title={list.label} back={back}>
-      <SupportingText medium>{screens.kindsIntro(list.singular)}</SupportingText>
-      <PartsShown
-        groups={kinds.map((k) => ({ id: k.id, title: k.label }))}
-        keep={`parts-list-${list.id}`}
-        search={screens.search}
-        none={screens.none}
-      >
-        {kinds.map((k) => (
-          <PartGroup key={k.id} group={k.id}>
-            {k.variants.map((v) => (
-              <Part key={v.label} name={v.label ? `${k.label} · ${v.label}` : k.label} use={k.hint}>
-                <Preview>{k.draw({ ...kindExample(list, k.id), ...v.props }, data)}</Preview>
-              </Part>
-            ))}
           </PartGroup>
         ))}
       </PartsShown>

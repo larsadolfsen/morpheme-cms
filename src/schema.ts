@@ -1,5 +1,4 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { BlockData } from './blocks';
 import type { AppCategory } from './store';
 import type { AppPageProps } from './apps';
 import type { SiteData } from '@site/editor';
@@ -151,32 +150,14 @@ export type FolderCollection = Base & {
   deletable?: boolean;
   orderable?: boolean;
   slugFrom: string | string[];
-  kinds?: string;
   summary: (data: Record<string, unknown>) => string;
   detail?: (data: Record<string, unknown>) => string;
   filters?: { field: string; all: string }[];
-  shownOn?: { pages: string; tags?: string; everywhere?: { field: string; is: string } };
-  onOff?: string;
-  omit?: Record<string, string[]>;
-  draws?: Record<string, (values: Record<string, any>, data: BlockData) => ReactNode>;
-  drawPart?: (values: Record<string, any>, data: BlockData, part: KindPart) => ReactNode;
   fresh?: { field: string; heading: string; label: (data: Record<string, unknown>) => string; notice: string; approve: string };
-  upgrade?: (data: Record<string, unknown>, files: { path: string; text: string }[]) => Record<string, unknown>;
-};
-
-export const entryData = (collection: FolderCollection, text: string, files: { path: string; text: string }[]) => {
-  const data = JSON.parse(text) as Record<string, unknown>;
-  return collection.upgrade ? collection.upgrade(data, files) : data;
 };
 
 export const entryName = (collection: FolderCollection, data: Record<string, unknown>) =>
   [collection.summary(data), collection.detail?.(data)].filter(Boolean).join(' · ');
-
-export type KindPart = {
-  View: ComponentType<{ view: any; button: ReactNode }>;
-  viewOf: (values: Record<string, any>, data: BlockData) => unknown;
-  surface?: 'dialog' | 'bottom-sheet';
-};
 
 export type OwnedList = FolderCollection & {
   icon: Icon;
