@@ -44,7 +44,7 @@ export default function AppConnection({ app }: { app: SiteApp }) {
   }
 
   const ready = state.connected && !state.needsSignIn;
-  const status = ready || state.auth === 'none' ? t.apps.mcpConnected : state.needsSignIn && t.apps.mcpNeedsSignIn;
+  const status = ready ? t.apps.mcpConnected : state.needsSignIn && t.apps.mcpNeedsSignIn;
   return (
     <Group title={t.apps.mcpConnectsTo(state.host)} text>
       <SupportingText>{[status, t.apps.mcpUses(state.tools.join(', '))].filter(Boolean).join(' · ')}</SupportingText>
