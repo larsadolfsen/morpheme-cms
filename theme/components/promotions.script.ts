@@ -1,13 +1,18 @@
+import type { BottomSheetControls } from '@theme/ui/bottomSheetControl';
 import { closedIn, openItself } from './openItself';
 
 export default function promotions() {
   const closed = closedIn('promotions-closed');
   const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-promotion]')];
+  const sheets = new Map<HTMLDialogElement, BottomSheetControls>();
+  const opened = (dialog: HTMLDialogElement) => dialog.dispatchEvent(new Event('promotion:open'));
   const open = (dialog: HTMLDialogElement) => {
     if (dialog.open) return;
     for (const other of dialogs) if (other.open) other.close();
-    dialog.showModal();
-    dialog.dispatchEvent(new Event('promotion:open'));
+    const sheet = sheets.get(dialog);
+    if (sheet) sheet.open();
+    else dialog.showModal();
+    opened(dialog);
   };
 
   for (const dialog of dialogs) {
@@ -20,6 +25,11 @@ export default function promotions() {
       event.preventDefault();
       open(dialog);
     });
+    if (dialog.open) opened(dialog);
+    if (dialog.querySelector('[data-bottom-sheet-container]'))
+      void import('@theme/ui/bottomSheetControl').then(({ bottomSheet }) => sheets.set(dialog, bottomSheet(dialog)));
+    else if (dialog.hasAttribute('closedby'))
+      void import('@theme/ui/lightDismiss').then(({ lightDismiss }) => lightDismiss(dialog, () => dialog.close()));
     const { promotion, openAt } = dialog.dataset;
     if (promotion !== 'button' && !closed.has(dialog.id))
       openItself(dialog, promotion, Number(openAt ?? 0), () => closed.has(dialog.id) || open(dialog));

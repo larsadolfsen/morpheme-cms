@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   SiteBottomSheet,
+  SiteBottomSheetHeading,
   SiteButton,
   SiteCard,
   SiteCarousel,
@@ -127,6 +128,24 @@ function BottomSheets() {
           say.sheetKinds.fixed,
           <SiteBottomSheet kind="standard" states={['expanded']} dragHandle={false} label={say.sheetLabel}>
             <p>{say.text}</p>
+          </SiteBottomSheet>,
+        )}
+        {frame(
+          say.sheetKinds.actions,
+          <SiteBottomSheet
+            kind="standard"
+            state="expanded"
+            label={say.sheetLabel}
+            dragHandleLabel={say.dragHandle}
+            actions={
+              <>
+                <SiteButton kind="text">{say.cancel}</SiteButton>
+                <SiteButton>{say.accept}</SiteButton>
+              </>
+            }
+          >
+            <SiteImage image={{ src: exampleImage }} ratio="16 / 9" sizes="40rem" />
+            <SiteBottomSheetHeading headline={say.heading} supportingText={say.text} />
           </SiteBottomSheet>,
         )}
         {frame(

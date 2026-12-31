@@ -1,18 +1,23 @@
 ---
-import { ModalDialog } from '@theme/ui/Dialog';
+import { bottomSheetFitClass } from '@theme/ui/BottomSheet';
+import { dialogModalClass, ModalDialog } from '@theme/ui/Dialog';
 import { livePromotions, withPromotions } from '@morphemecms/cms/site/content';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
 
 const [drawn] = await Promise.all([Astro.slots.render('default'), livePromotions()]);
 const { html, promotions } = await withPromotions(Astro.url, drawn);
+const frameOf = ({ componentType }: Record<string, any>) =>
+  componentType === 'ModalBottomSheet'
+    ? { className: bottomSheetFitClass, closedby: 'any' }
+    : { className: dialogModalClass, role: 'alertdialog' };
 ---
 
 <Fragment set:html={html} />
 {promotions.map(({ promotion, block, opens, byItself }) =>
   opens ? (
     <ModalDialog
+      {...frameOf(promotion)}
       id={promotion['@id']}
-      role="alertdialog"
       aria-label={promotion.name}
       aria-description={promotion.description}
       data-promotion={byItself ? promotion.openOn : 'button'}

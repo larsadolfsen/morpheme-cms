@@ -488,6 +488,7 @@ export const parts = {
         fixed: 'Standard, fixed, no handle or headline',
         resizeButton: 'Standard, resize button instead of the handle',
         collapseButton: 'Standard, collapse button at full height',
+        actions: 'With an image and buttons, which stay in view as the rest scrolls',
         wideSheet: 'Standard, stays a sheet on a computer, while the others become a side sheet there',
       },
       layouts: {

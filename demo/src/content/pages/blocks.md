@@ -194,7 +194,7 @@ Blocks with their own content or logic, a page each.
       "item": {
         "@type": "Thing",
         "name": "Promotions",
-        "description": "A pop-up and an action bar: blocks that have pages of their own to show on, and no place in a page's text.",
+        "description": "A pop-up, a bottom sheet and an action bar: blocks that have pages of their own to show on, and no place in a page's text.",
         "url": "/blocks/promotions/"
       }
     }

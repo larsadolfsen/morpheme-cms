@@ -61,6 +61,10 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
     if (sheet.open) return;
     settle();
     sheet.showModal();
+    shown();
+  }
+
+  function shown() {
     document.documentElement.style.overflow = 'hidden';
     size.open();
   }
@@ -101,6 +105,7 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
   };
   handle?.addEventListener('pointerup', endDrag);
   handle?.addEventListener('pointercancel', endDrag);
+  if (sheet.open) shown();
 
   return { open, close };
 }

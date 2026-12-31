@@ -34,6 +34,28 @@ export type BottomSheetResize =
 const startState = (states?: BottomSheetState[]): BottomSheetState =>
   (['collapsed', 'half-expanded', 'expanded'] as const).find((s) => !states || states.includes(s)) ?? 'collapsed';
 
+/** The headline and the text of a sheet that scrolls as a whole: the first thing in its content. */
+export function BottomSheetHeading({
+  headline,
+  headlineId,
+  supportingText,
+}: {
+  headline?: ReactNode;
+  headlineId?: string;
+  supportingText?: ReactNode;
+}) {
+  return (
+    <div className="mo-sheet__heading">
+      {headline !== undefined && (
+        <h2 id={headlineId} className="mo-sheet__headline">
+          {headline}
+        </h2>
+      )}
+      {supportingText && <p className="mo-sheet__supporting-text">{supportingText}</p>}
+    </div>
+  );
+}
+
 export function BottomSheetHeader({
   headline,
   headlineId,
@@ -79,14 +101,7 @@ export function BottomSheetHeader({
       )}
       {hasHeader(headline, closeLabel, resizeLabel, collapseLabel) && (
         <div className="mo-sheet__header" data-bottom-sheet-header={standard ? '' : undefined}>
-          <div className="mo-sheet__heading">
-            {headline !== undefined && (
-              <h2 id={headlineId} className="mo-sheet__headline">
-                {headline}
-              </h2>
-            )}
-            {supportingText && <p className="mo-sheet__supporting-text">{supportingText}</p>}
-          </div>
+          <BottomSheetHeading headline={headline} headlineId={headlineId} supportingText={supportingText} />
           {(resizeLabel || collapseLabel || closeLabel) && (
             <div className="mo-sheet__actions">
               {resizeLabel && (
@@ -119,6 +134,7 @@ export default function BottomSheet({
   dragHandleLabel,
   peek,
   footer,
+  actions,
   height,
   liftAboveKeyboard,
   className,
@@ -134,6 +150,7 @@ export default function BottomSheet({
   dragHandleLabel?: string;
   peek?: ReactNode;
   footer?: ReactNode;
+  actions?: ReactNode;
   height?: string;
   className?: string;
   children: ReactNode;
@@ -194,6 +211,7 @@ export default function BottomSheet({
       >
         {children}
       </div>
+      {actions && <div className="mo-sheet__actions">{actions}</div>}
       {footer && <p className="mo-sheet__footer">{footer}</p>}
     </Container>
   );

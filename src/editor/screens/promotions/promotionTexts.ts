@@ -1,8 +1,8 @@
-import { conflictsOf, promotionBlockName, type PromotionEntry } from '../../../../lib/promotions.mjs';
+import { conflictsOf, promotionBlockName, showsByItself, type PromotionEntry } from '../../../../lib/promotions.mjs';
 import { locale, t } from '../../../i18n';
 import type { SiteBlock } from '../../../blocks';
 import { when } from '../../../when';
-import { siteBlocks } from '../../data/blocks/registry';
+import { notOffered, siteBlocks } from '../../data/blocks/registry';
 import type { PromotionPage } from '../../data/save/github';
 import { stateLine } from '../menus/Menu';
 import { shownValuesOf } from './promotionValues.mjs';
@@ -15,8 +15,11 @@ const joined = (names: string[]) => new Intl.ListFormat(locale, { type: 'conjunc
 export const blockOf = (promotion: Record<string, any>): SiteBlock | undefined =>
   siteBlocks.find((block) => block.type === promotionBlockName(promotion));
 
-/** Whether the editor can make a promotion with this block. */
-export const isMade = ({ promotion, app }: SiteBlock) => !!promotion && !app;
+/** The blocks a new promotion can be made with: Morpheme's, and those of the apps that are on. */
+export function promotionBlocks(files: Parameters<typeof notOffered>[0]) {
+  const off = notOffered(files);
+  return siteBlocks.filter(({ type, promotion }) => promotion && !off.includes(type));
+}
 
 export const nameOf = (promotion: Record<string, any>): string =>
   promotion.name ||
@@ -30,7 +33,7 @@ export const timesText = ({ publishTime, unpublishTime }: Pick<PromotionEntry, '
 
 function placeText(promotion: Record<string, any>, tagName: (tag: string) => string) {
   const { where, pages = [], tags = [], openOn } = shownValuesOf(promotion);
-  if (openOn === 'button') return say.byButton;
+  if (openOn === 'button' || !showsByItself(promotion)) return say.byButton;
   if (where === 'all') return say.everywhere;
   return where === 'tags' ? say.onTags(joined(tags.map(tagName))) : say.onPages(pages.length);
 }

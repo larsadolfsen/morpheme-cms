@@ -16,6 +16,7 @@ export { dialog as siteDialogControl } from '@theme/ui/dialogControl';
 export {
   default as SiteBottomSheet,
   BottomSheetHeader as SiteBottomSheetHeader,
+  BottomSheetHeading as SiteBottomSheetHeading,
   bottomSheetCoverClass,
   bottomSheetClass as siteBottomSheetClass,
   bottomSheetContainerClass as siteBottomSheetContainerClass,

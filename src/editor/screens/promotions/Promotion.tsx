@@ -14,7 +14,6 @@ import { Fields, type FieldContext } from '../../blocks/fields/context';
 import { FieldList } from '../../blocks/fields/FieldList';
 import { hrefOf } from '../../blocks/fields/LinkSheet';
 import { useWrongField, WrongField } from '../../blocks/fields/wrongField';
-import { siteBlocks } from '../../data/blocks/registry';
 import { creditedIn, useUploads } from '../../data/files/uploads';
 import { clean, newValue, problemAt } from '../../data/save/check';
 import { changePromotions, loadPromotions, takesUploads, type PromotionList } from '../../data/save/github';
@@ -23,15 +22,15 @@ import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import Screen from '../../shell/Screen';
 import { useMediaPicker } from '../files/useMediaPicker';
 import { stateLine } from '../menus/Menu';
-import { blockOf, conflictTexts, isMade, nameOf, timesText } from './promotionTexts';
+import { blockOf, conflictTexts, nameOf, promotionBlocks, timesText } from './promotionTexts';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
 import { shownFields } from './shownFields';
 
 const back = { href: '#promotions', label: t.common.parts.promotions };
 const say = t.promotions;
 
-const newOf = ({ componentType }: SiteBlock): PromotionEntry => ({
-  promotion: { '@type': 'WebPageElement', componentType },
+const newOf = ({ type, app, componentType }: SiteBlock): PromotionEntry => ({
+  promotion: { '@type': 'WebPageElement', componentType, ...(app && { blockType: type }) },
   state: 'draft',
   archived: false,
 });
@@ -44,7 +43,7 @@ export default function Promotion({ id, type, env }: { id?: string; type?: strin
     loadPromotions().then(setList, (e: Error) => setProblem(e.message));
   }, []);
 
-  const made = type && siteBlocks.find((block) => block.type === type && isMade(block));
+  const made = type && promotionBlocks(env.files).find((block) => block.type === type);
   const opened = made ? newOf(made) : list?.promotions.find((entry) => entry.promotion['@id'] === id && !entry.archived);
   const block = opened && blockOf(opened.promotion);
   if (list && opened && block) return <Form block={block} opened={opened} first={list} env={env} />;

@@ -8,13 +8,12 @@ import { ask } from '../../../ask';
 import { t } from '../../../i18n';
 import { materialIcon } from '../../../icon';
 import { Group, LoadingIndicator, ProblemNote } from '../../../ui';
-import { notOffered, siteBlocks } from '../../data/blocks/registry';
 import { changePromotions, loadPromotions, type PromotionList } from '../../data/save/github';
 import { backFrom } from '../../data/settings/site';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
 import { ScreenFab } from '../../shell/ScreenFab';
-import { conflictTexts, isMade, lineOf, nameOf } from './promotionTexts';
+import { conflictTexts, lineOf, nameOf, promotionBlocks } from './promotionTexts';
 
 const back = backFrom('promotions');
 
@@ -80,8 +79,7 @@ export default function Promotions({ env }: { env: Env }) {
       </Screen>
     );
 
-  const off = notOffered(env.files);
-  const blocks = siteBlocks.filter((block) => isMade(block) && !off.includes(block.type));
+  const blocks = promotionBlocks(env.files);
   const active = list.promotions.filter((entry) => !entry.archived);
   const archived = list.promotions.filter((entry) => entry.archived);
   const chosen = actions?.entry;

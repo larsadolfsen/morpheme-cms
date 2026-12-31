@@ -529,6 +529,10 @@ export const blocks = {
     description: 'Text',
     image: 'Image',
   },
+  bottomSheet: {
+    label: 'Bottom sheet',
+    hint: 'A sheet that a button opens from the bottom of the page.',
+  },
   actionBar: {
     label: 'Action bar',
     hint: 'Buttons along the bottom of the page.',
