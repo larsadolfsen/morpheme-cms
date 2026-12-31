@@ -1,11 +1,5 @@
 {
-  "script": [
-    "theme/blocks/MoreRows.tsx: listens for click",
-    "theme/blocks/expand/script.ts: has a script",
-    "theme/blocks/expand/script.ts: listens for click",
-    "theme/blocks/list/script.ts: has a script",
-    "theme/blocks/list/script.ts: listens for click"
-  ],
+  "script": [],
   "control": [
     "src/editor/blocks/fields/CropView.tsx: <dialog>",
     "src/editor/blocks/fields/HeadImage.tsx: <button>",

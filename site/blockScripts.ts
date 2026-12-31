@@ -4,8 +4,6 @@ type Script = () => void;
 type Load = () => Promise<Script>;
 
 const USED_BY: Record<string, string> = {
-  expand: 'details.mo-list__item-expand',
-  list: '.mo-block-more',
   'filterable/filterable': '[data-filterable]',
   'components/popup': 'dialog[data-popup]',
   'ui/bottomSheet': '[data-bottom-sheet-standard]',
@@ -16,6 +14,7 @@ const USED_BY: Record<string, string> = {
   'ui/dropdownMenu': '[data-dropdown-menu]',
   'ui/fabMenu': '[data-fab-menu]',
   'ui/lightbox': 'dialog[data-lightbox]',
+  'ui/list': 'details.mo-list__item-expand, [data-list-more]',
   'ui/navigationRail': '[data-navigation-rail]',
   'ui/scrollField': '[data-scroll-field]',
   'ui/search': '[data-search]',

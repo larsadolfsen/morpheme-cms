@@ -1,6 +1,6 @@
 /*
   List - Expand and its rows (its classes keep the name `block-accordion` from when it was the Accordion; a theme such as Venus styles them): .mo-block-accordion__lead and .mo-block-accordion__answer (the answer as it was written), the text button under the last row
-  (.mo-block-list__button), "Max rows" (.mo-block-more and its parts), the page rows' text and links (.mo-block-accordion__row-text, .mo-block-accordion__row-links). Moved here from
+  (.mo-block-list__button), the page rows' text and links (.mo-block-accordion__row-text, .mo-block-accordion__row-links). Moved here from
   blocks.css with the rules unchanged and in the order they had (docs/superpowers/plans/2026-11-16-css-split.md); the @media (width >= medium) block
   that mixed the row text and the answer with other blocks' rules was split, and the one rule of the fallback layer (the last paragraph of an
   answer) moved with them into this file's own fallback layer. The list columns List - Expand shares with other blocks and the icon colour shared with
@@ -23,25 +23,6 @@
     margin-top: 0.5rem;
     /* A text button has no container at rest, so its label stands in from its edge by the button's side padding: the button moves out by that much and its label lines up with the list's edge. */
     margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
-  }
-  /* `Max rows` of "Segmented list" (MoreRows.tsx, cutRows.ts): without script all rows show and the button is hidden; with
-     script (data-cut) the rows after the first ones are hidden until the button shows them. The last row left has no line under it. */
-  .mo-block-more:not([data-cut]) .mo-block-more__button {
-    display: none;
-  }
-  /* `Show more` and the text button under the last row (`button`) stand on one row (.mo-block-buttons__row: flex, wrapping): the row carries the spacing above and the
-     pull out by a text button's side padding, so the buttons themselves have none. */
-  .mo-block-more > .mo-block-buttons__row {
-    margin-top: 0.5rem;
-    margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
-    gap: 0;
-  }
-  .mo-block-more > .mo-block-buttons__row > .mo-block-list__button {
-    margin: 0;
-  }
-  .mo-block-more[data-cut] [data-extra],
-  .mo-block-more[data-cut] li:has(> [data-extra]) {
-    display: none;
   }
   /* An answer as it was written: paragraphs and lists apart, links in the accent. */
   .mo-block-accordion__answer {

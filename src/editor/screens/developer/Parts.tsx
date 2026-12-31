@@ -564,14 +564,13 @@ export default function Parts({ env }: { env: Env }) {
             <BottomSheet ref={dialog} aria-label={sample.aSheet} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
               <SheetTitle title={sample.aSheet} onClose={() => dialog.current?.close()} />
               <SheetList div>
-                <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{sample.group}</h3>
-                <ul className={listClass}>
+                <SheetList title={sample.group}>
                   {['a', 'b', 'c'].map((v) => (
                     <Option key={v} selected={picked === v} onClick={() => setPicked(v)}>
                       {sample.option(v.toUpperCase())}
                     </Option>
                   ))}
-                </ul>
+                </SheetList>
               </SheetList>
               <SheetActions
                 onCancel={() => dialog.current?.close()}

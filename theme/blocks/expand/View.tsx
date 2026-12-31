@@ -1,5 +1,4 @@
 import ListButton from '@theme/blocks/ListButton';
-import MoreRows from '@theme/blocks/MoreRows';
 import { type ExpandView, cutAt, type AccordionRow, type PageRowView } from '@morphemecms/cms/src/standard/expand/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
 import { useId } from 'react';
@@ -8,6 +7,7 @@ import { Svg } from '@morphemecms/cms/src/icon';
 import Button from '@theme/ui/Button';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
 import List, { ListItem } from '@theme/ui/List';
+import ListMore, { extraItem } from '@theme/ui/ListMore';
 import Chip from '@theme/ui/Chip';
 
 export default function Expand({ view, headingId }: { view: ExpandView; headingId?: string }) {
@@ -15,7 +15,7 @@ export default function Expand({ view, headingId }: { view: ExpandView; headingI
   const cut = cutAt(view.max, view.rows.length);
   return (
     <>
-      <MoreRows cut={cut} label={view.showMore} className={inText} after={<ListButton button={view.button} className={inText} />}>
+      <ListMore cut={cut} label={view.showMore} className={inText} after={<ListButton button={view.button} className={inText} />}>
         <div className={inText}>
           <Accordion
             rows={view.rows}
@@ -27,7 +27,7 @@ export default function Expand({ view, headingId }: { view: ExpandView; headingI
             headingId={headingId}
           />
         </div>
-      </MoreRows>
+      </ListMore>
     </>
   );
 }
@@ -55,13 +55,9 @@ function Accordion({
       {rows.map((row, i) => (
         <ListItem
           key={i}
-          li={{ style: columnSpanStyle(columnSpan) }}
+          li={{ style: columnSpanStyle(columnSpan), ...extraItem(i, cut) }}
           expand
           expandName={several ? undefined : (group ?? own)}
-          expandProps={{
-            ...(cut !== undefined && i >= cut ? { 'data-extra': '' } : {}),
-            ...(cut !== undefined && i === cut - 1 ? { 'data-edge': '' } : {}),
-          }}
           leading={
             'icon' in row && row.icon ? (
               <Svg

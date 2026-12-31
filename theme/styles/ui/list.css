@@ -793,4 +793,18 @@
     background: transparent;
     color: inherit;
   }
+
+  .mo-list__more:not([data-cut]) .mo-list__more-button,
+  .mo-list__more[data-cut] [data-list-extra] {
+    display: none;
+  }
+  .mo-list__more > .mo-list__more-actions {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+    margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
+  }
+  .mo-list__more > .mo-list__more-actions > * {
+    margin: 0;
+  }
 }
