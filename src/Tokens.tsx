@@ -357,15 +357,15 @@ export function StylePage({ page }: { page: StyleKind }) {
           ))}
         </Group>
       )}
-      {page === 'spacing' && <Spacing style={style} rootSize={rootSize} />}
+      {page === 'spacing' && <Spacing root={style} rootSize={rootSize} />}
     </Screen>
   );
 }
 
-function Spacing({ style, rootSize }: { style: CSSStyleDeclaration; rootSize: number }) {
-  const read = (name: string) => pixels(style.getPropertyValue(name).trim(), rootSize);
+function Spacing({ root, rootSize }: { root: CSSStyleDeclaration; rootSize: number }) {
+  const read = (name: string) => pixels(root.getPropertyValue(name).trim(), rootSize);
   const step = read('--mo-sys-density-step') ?? 4;
-  const inUse = parseFloat(style.getPropertyValue('--mo-sys-density').trim()) || 0;
+  const inUse = parseFloat(root.getPropertyValue('--mo-sys-density').trim()) || 0;
   return (
     <>
       <Group title={say.groups.spacing}>

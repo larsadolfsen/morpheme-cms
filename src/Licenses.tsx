@@ -23,6 +23,7 @@ import {
 } from './editor/data/store/licenseData';
 import type { IconRef } from './icon';
 import { ListItem } from '@theme/ui/List';
+import { SiteCard } from './themeUi';
 
 export const LICENSES_ROUTE = 'licenses';
 
@@ -240,7 +241,7 @@ export function LicensePage({ id }: { id: string }) {
               <OwnRow owner={(work ?? owner)!} name={isCms ? CMS_NAME : ownerName(owner!)} open={false} />
             )}
           </Group>
-          {photo && <img src={photo} alt={work!.name} className="mo-editor-license-photo" />}
+          {photo && <SiteCard kind="filled" media={<img src={photo} alt={work!.name} />} />}
           <Group title={t.licenses.text} text>
             {work?.standard && <SupportingText>{t.licenses.standardText(work.license)}</SupportingText>}
             {text ? paragraphsOf(text).map((p, i) => <p key={i}>{p}</p>) : <EmptyNote>{t.licenses.noText}</EmptyNote>}

@@ -4,7 +4,7 @@ import ButtonGroup from '@theme/ui/ButtonGroup';
 import { closeChanged } from '../../../ask';
 import { t } from '../../../i18n';
 import { iconOptions } from '../../../icon';
-import { usePane } from '../../../PaneHost';
+import { usePane } from '../../shell/PaneHost';
 import { SheetBody } from '../../components/SheetBody';
 import { SiteDialog, siteDialogModalClass } from '../../../themeUi';
 import { ProblemNote } from '../../../ui';

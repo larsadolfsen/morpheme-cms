@@ -13,11 +13,11 @@ function ButtonSample({ kind, label }: { kind: ButtonKind; label?: string }) {
   const probe = useRef<HTMLSpanElement>(null);
   const [fits, setFits] = useState(true);
   useLayoutEffect(() => {
-    const unseen = probe.current;
+    const unseen = probe.current?.firstElementChild;
     const slot = unseen?.closest<HTMLElement>('.mo-choice-group__sample');
     if (!own || !unseen || !slot) return;
     const measure = () => {
-      const width = unseen.getBoundingClientRect().width;
+      const width = unseen.getBoundingClientRect().width + parseFloat(getComputedStyle(unseen).marginInlineEnd);
       const room = parseFloat(getComputedStyle(slot).maxWidth);
       if (width > 0 && room > 0) setFits(width <= room + 0.5);
     };
@@ -29,7 +29,7 @@ function ButtonSample({ kind, label }: { kind: ButtonKind; label?: string }) {
   return (
     <>
       {own && (
-        <span ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', width: 'max-content' }}>
+        <span ref={probe} aria-hidden="true" className="mo-visually-hidden">
           <SiteButton kind={kind} size="xsmall" tabIndex={-1}>
             {own}
           </SiteButton>

@@ -11,7 +11,7 @@ import { movedList } from '@theme/behaviors/sortable/moveItem.mjs';
 import { PathHere } from './context';
 import { FieldList } from './FieldList';
 import { ProblemNote, listClass } from '../../../ui';
-import { usePane } from '../../../PaneHost';
+import { usePane } from '../../shell/PaneHost';
 import Button from '@theme/ui/Button';
 import { subListClass } from '../../components/subListClass';
 import { ListItem } from '@theme/ui/List';

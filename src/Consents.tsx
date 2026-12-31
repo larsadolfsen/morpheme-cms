@@ -9,7 +9,7 @@ import { atLeastNow } from './editor/components/atLeastNow';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import Button from '@theme/ui/Button';
-import { usePane } from './PaneHost';
+import { usePane } from './editor/shell/PaneHost';
 import type { Env } from './editor/shell/App';
 import { CONSENT_API, deleteConsents, loadConsents, type ConsentAnswer } from './editor/data/lists/consentData';
 import { CONSENT_CATEGORIES } from '../lib/cookieCategories.mjs';

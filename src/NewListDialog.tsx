@@ -4,7 +4,7 @@ import { atLeastNow } from './editor/components/atLeastNow';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
-import { usePane } from './PaneHost';
+import { usePane } from './editor/shell/PaneHost';
 import type { RepoFile } from './editor/data/save/github';
 import { t } from './i18n';
 import { collectionsFor } from './editor/data/settings/site';

@@ -14,7 +14,7 @@ import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
-import { usePane } from './PaneHost';
+import { usePane } from './editor/shell/PaneHost';
 import type { Env } from './editor/shell/App';
 import type { RepoFile } from './editor/data/save/github';
 import {
