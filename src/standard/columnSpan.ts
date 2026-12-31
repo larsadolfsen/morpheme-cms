@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import type { Field } from '../schema';
+import { FULL_WIDTH } from './cardItems/logic.mjs';
 
 export const columnSpanField = (defaultToken?: string, ...wider: NonNullable<Field['options']>): Field => ({
   name: 'columnSpan',
@@ -11,7 +12,7 @@ export const columnSpanField = (defaultToken?: string, ...wider: NonNullable<Fie
   options: [...wider, { label: '1', value: '4' }, { label: '2', value: '2' }],
 });
 
-export const fullWidth = { label: t.blocks.columnSpan.full, value: '12' };
+export const fullWidth = { label: t.blocks.columnSpan.full, value: FULL_WIDTH };
 
 export type ColumnSpanView = { columnSpan?: number };
 

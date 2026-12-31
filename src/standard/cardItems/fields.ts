@@ -1,7 +1,10 @@
+import type { BlockDefinition } from '../../blocks';
 import { t } from '../../i18n';
 import type { Field } from '../../schema';
 import { buttonList } from '../buttons/fields';
 import { itemTypeFields } from '../itemTypeFields';
+import { fromLine } from '../rows/fields';
+import { listOfAddress } from '../rows/rows.mjs';
 
 export const mediaPlacementField: Field = {
   name: 'mediaPlacement',
@@ -83,3 +86,8 @@ export const entryFields: Field[] = kept([
     only: { field: 'buttons', is: [''], not: true },
   },
 ]);
+
+export const entriesDetail: BlockDefinition['detail'] = (props, data) =>
+  props.entryMode === 'dynamic'
+    ? fromLine({ ...props, from: listOfAddress(props.from) }, data)
+    : [((props.items ?? []) as { title?: string }[]).map((item) => item.title).join(' · ')];

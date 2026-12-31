@@ -1,12 +1,10 @@
 import { defineBlock } from '../../blocks';
 import { materialIcon } from '../../icon';
 import { siteT, t } from '../../i18n';
-import { entryFields, entryMediaFields, mediaPlacementField } from '../cardItems/fields';
+import { entriesDetail, entryFields, entryMediaFields, mediaPlacementField } from '../cardItems/fields';
 import { columnSpanField, fullWidth } from '../columnSpan';
 import { dynamicFields, whenStatic } from '../dynamicFields';
 import { itemTypeNames } from '../itemTypeFields';
-import { fromLine } from '../rows/fields';
-import { listOfAddress } from '../rows/rows.mjs';
 
 const imageInUse = { field: 'media', is: ['video'], not: true, or: { field: 'itemType', is: ['ImageObject'] } };
 
@@ -71,8 +69,5 @@ export default defineBlock({
     },
   ],
   example: { mediaPlacement: 'Leading', items: siteT.blocks.imageAndText.example },
-  detail: (props, data) =>
-    props.entryMode === 'dynamic'
-      ? fromLine({ ...props, from: listOfAddress(props.from) }, data)
-      : [((props.items ?? []) as { title?: string }[]).map((item) => item.title).join(' · ')],
+  detail: entriesDetail,
 });

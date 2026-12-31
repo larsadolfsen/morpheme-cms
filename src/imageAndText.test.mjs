@@ -85,6 +85,7 @@ test('a full-width list can be saved as Image and text', () => {
   const props = changeTo('list', 'imageandtext', { columnSpan: '12', items: [{ title: 'Bread' }] });
   assert.equal(check(block.fields, props), null);
   assert.equal(check(cards.fields, changeTo('imageandtext', 'cards', props)), null);
+  assert.equal(check(cards.fields, changeTo('list', 'cards', changeTo('imageandtext', 'list', props))), null);
 });
 
 test('a change to Cards and back shows the media each entry had, and Cards keep the kind of media they had', () => {
@@ -95,6 +96,14 @@ test('a change to Cards and back shows the media each entry had, and Cards keep 
   const icons = { media: 'icon', items: [bread] };
   assert.deepEqual(changeTo('imageandtext', 'cards', changeTo('cards', 'imageandtext', icons)), icons);
   assert.equal(changeTo('imageandtext', 'cards', { media: 'icon', items: [{ ...bread, media: 'image' }] }).media, 'image');
+});
+
+test('a video put in place of an image while the block is Cards shows when it is Image and text again', () => {
+  const props = { media: 'video', items: [{ title: 'Film', media: 'image', video: 'https://youtu.be/dQw4w9WgXcQ' }] };
+  assert.deepEqual(
+    viewOf(changeTo('cards', 'imageandtext', props), data).items.map((card) => card.media),
+    ['video'],
+  );
 });
 
 test('filled cards with a color show neither as Image and text, and a video stays the media shown', () => {

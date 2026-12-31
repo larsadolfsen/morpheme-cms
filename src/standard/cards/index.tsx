@@ -5,11 +5,9 @@ import { iconColorField } from '../../iconColor';
 import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { FORMATS } from '../../../lib/crop.mjs';
-import { entryFields, entryMediaFields, mediaPlacementField } from '../cardItems/fields';
+import { entriesDetail, entryFields, entryMediaFields, mediaPlacementField } from '../cardItems/fields';
 import { columnSpanField } from '../columnSpan';
 import { dynamicFields, whenStatic } from '../dynamicFields';
-import { fromLine } from '../rows/fields';
-import { listOfAddress } from '../rows/rows.mjs';
 import { example } from './shared';
 
 const imageInUse = { field: 'media', is: ['image'], or: { field: 'itemType', is: ['ImageObject'] } };
@@ -103,8 +101,5 @@ export default defineBlock({
     },
   ],
   example,
-  detail: (p, data) =>
-    p.entryMode === 'dynamic'
-      ? fromLine({ ...p, from: listOfAddress(p.from) }, data)
-      : [((p.items ?? []) as { title?: string }[]).map((c) => c.title).join(' · ')],
+  detail: entriesDetail,
 });

@@ -645,7 +645,7 @@ async function checkImageTools(width, height = 800) {
   await page.waitForTimeout(300);
   await pressInsert(page, 'click');
   await page
-    .locator('dialog[open] button', { hasText: /^Image/ })
+    .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
@@ -748,7 +748,7 @@ async function checkCropView(width, height = 800) {
   await page.waitForTimeout(300);
   await pressInsert(page, 'click');
   await page
-    .locator('dialog[open] button', { hasText: /^Image/ })
+    .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
@@ -1112,7 +1112,7 @@ async function checkAltLive(width, height = 800) {
   };
   await pressInsert(page, 'click');
   await page
-    .locator('dialog[open] button', { hasText: /^Image/ })
+    .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
     .first()
     .click();
   await pickTile();
@@ -1160,7 +1160,7 @@ async function checkAltSheet(width, height = 800) {
   const insert = async () => {
     await pressInsert(page, 'click');
     await page
-      .locator('dialog[open] button', { hasText: /^Image/ })
+      .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
       .first()
       .click();
     await pick();

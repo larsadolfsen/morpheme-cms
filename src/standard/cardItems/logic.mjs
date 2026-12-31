@@ -43,6 +43,8 @@ const MEDIA = /** @type {const} */ (['none', 'icon', 'image', 'video']);
  */
 export const blockMediaOf = (media) => MEDIA.find((kind) => kind === media) ?? 'icon';
 
+export const FULL_WIDTH = '12';
+
 /**
  * @param {MediaEntry} entry
  * @param {unknown} [blockMedia]

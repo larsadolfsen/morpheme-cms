@@ -18,6 +18,7 @@ test('a row is empty only with no icon, link, heading and text', () => {
   assert.equal(isEmptyRow({ title: '  ', text: '' }), true);
   assert.equal(isEmptyRow({ title: '', buttons: [] }), true);
   assert.equal(isEmptyRow({ title: '', media: 'video' }), true);
+  assert.equal(isEmptyRow({ title: '', media: { '@id': 'm1' } }), false);
   assert.equal(isEmptyRow({ title: '', buttons: [{ label: 'Go' }] }), false);
   assert.equal(isEmptyRow(undefined), true);
   assert.equal(isEmptyRow({ title: '', icon: 'clock' }), false);
