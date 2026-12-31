@@ -1,0 +1,26 @@
+---
+import { ModalDialog } from '@theme/ui/Dialog';
+import { promotionsAt } from '@morphemecms/cms/site/content';
+import Block from '@morphemecms/cms/src/standard/Block.astro';
+
+const html = await Astro.slots.render('default');
+const promotions = await promotionsAt(Astro.url.pathname, html);
+---
+
+<Fragment set:html={html} />
+{promotions.map(({ promotion, block, byItself }) =>
+  promotion.componentType === 'BasicDialog' ? (
+    <ModalDialog
+      id={promotion['@id']}
+      role="alertdialog"
+      aria-label={promotion.name}
+      aria-description={promotion.description}
+      data-promotion={byItself ? promotion.openOn : 'button'}
+      data-open-at={byItself ? promotion.openAt : undefined}
+    >
+      <Block type={block} props={promotion} />
+    </ModalDialog>
+  ) : (
+    <Block type={block} props={promotion} />
+  ),
+)}

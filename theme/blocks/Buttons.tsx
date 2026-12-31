@@ -13,6 +13,8 @@ export default function Buttons({ buttons, className }: { buttons: ButtonView[];
           icon={b.icon !== 'arrow_forward' ? b.icon : undefined}
           trailingIcon={b.icon === 'arrow_forward' ? 'arrow_forward' : undefined}
           data-open={b.open}
+          command={b.opens && 'show-modal'}
+          commandfor={b.opens}
           className={className}
           aria-label={b.label}
         >

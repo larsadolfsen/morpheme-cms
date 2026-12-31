@@ -6,6 +6,7 @@ type Load = () => Promise<Script>;
 const USED_BY: Record<string, string> = {
   'filterable/filterable': '[data-filterable]',
   'components/popup': 'dialog[data-popup]',
+  'components/promotions': 'dialog[data-promotion], .mo-action-bar',
   'ui/bottomSheet': '[data-bottom-sheet-standard]',
   'ui/carousel': '[data-carousel]',
   'ui/checkbox': '[data-indeterminate]',

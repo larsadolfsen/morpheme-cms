@@ -9,11 +9,21 @@ export const dialogClassOf = (parts = false, kind: DialogKind = 'basic') =>
 export type DialogKind = 'basic' | 'full-screen';
 export const dialogModalClass = 'mo-is-modal';
 
+export function ModalDialog({ children, ...rest }: { children?: ReactNode } & Record<string, unknown>) {
+  return (
+    <dialog className={dialogModalClass} {...rest}>
+      {children}
+    </dialog>
+  );
+}
+
 export default function Dialog({
   kind = 'basic',
   closeLabel,
   action,
   dismiss,
+  close,
+  image,
   icon,
   headline,
   headlineId,
@@ -28,6 +38,8 @@ export default function Dialog({
   closeLabel?: string;
   action?: ReactNode;
   dismiss?: ReactNode;
+  close?: ReactNode;
+  image?: ReactNode;
   icon?: string;
   headline?: ReactNode;
   headlineId?: string;
@@ -73,6 +85,8 @@ export default function Dialog({
 
   return (
     <div className={classes} {...rest}>
+      {close}
+      {image}
       {icon && <Svg name={icon} size={24} className="mo-dialog__icon" />}
       {title}
       {supporting}

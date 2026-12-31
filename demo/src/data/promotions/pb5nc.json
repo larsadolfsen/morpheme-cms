@@ -1,0 +1,29 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pb5nc",
+      "componentType": "StandardBottomSheet",
+      "isPartOf": [
+        {
+          "@id": "lphrz"
+        }
+      ],
+      "name": "Visit us",
+      "potentialAction": [
+        {
+          "@id": "pa4mv",
+          "name": "Get started",
+          "target": "/get-started/",
+          "componentType": "FilledButton"
+        },
+        {
+          "@id": "pa5mv",
+          "name": "Opening hours",
+          "target": "#pw8rt",
+          "componentType": "OutlinedButton"
+        }
+      ]
+    }
+  ]
+}

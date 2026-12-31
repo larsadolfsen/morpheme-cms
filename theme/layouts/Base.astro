@@ -5,6 +5,7 @@ import Footer from '@theme/components/Footer.astro';
 import CookieConsent from '@theme/components/CookieConsent.astro';
 import Popup from '@theme/components/Popup.astro';
 import ActionBar from '@theme/components/ActionBar.astro';
+import Promotions from '@theme/components/Promotions.astro';
 import AppSlot from '@theme/components/AppSlot.astro';
 // The theme's own font files, loaded before the CSS asks for them (FontPreload.astro).
 import FontPreload from '@theme/components/FontPreload.astro';
@@ -192,30 +193,32 @@ const jsonLd = {
     <AppSlot name="head" />
   </head>
   <body class="mo-body" data-copied={siteT.theme.copied} data-not-copied={siteT.theme.notCopied}>
-    <a href="#main-content" class="mo-skip-link">
-      {siteT.theme.skipToContent}
-    </a>
+    <Promotions>
+      <a href="#main-content" class="mo-skip-link">
+        {siteT.theme.skipToContent}
+      </a>
 
-    <Header header={Astro.props.header} />
+      <Header header={Astro.props.header} />
 
-    <main id="main-content" tabindex="-1" class="mo-main">
-      <slot />
-    </main>
+      <main id="main-content" tabindex="-1" class="mo-main">
+        <slot />
+      </main>
 
-    {banner && <CookieConsent />}
-    {/* The pop-ups for this page ("Promotion" in the editor). */}
-    <Popup />
+      {banner && <CookieConsent />}
+      {/* The pop-ups for this page ("Promotion" in the editor). */}
+      <Popup />
 
-    {
-      /* A blog post's related posts, in the footer instead of the practical links. */
-      Astro.slots.has('footer-column') ? (
-        <Footer>
-          <slot name="footer-column" slot="footer-column" />
-        </Footer>
-      ) : (
-        <Footer />
-      )
-    }
+      {
+        /* A blog post's related posts, in the footer instead of the practical links. */
+        Astro.slots.has('footer-column') ? (
+          <Footer>
+            <slot name="footer-column" slot="footer-column" />
+          </Footer>
+        ) : (
+          <Footer />
+        )
+      }
+    </Promotions>
 
     <script>
       import { runPageScripts } from '../../site/blockScripts';
@@ -274,17 +277,6 @@ const jsonLd = {
         scheme.setColorScheme(localStorage.getItem('theme'));
         showChoice();
       });
-
-      // The bar at the bottom of a phone's screen (a promotion, ActionBar.astro, or an app's): on pages with
-      // buttons at the top, hide it only while those are (almost) fully on screen. A sliver of them
-      // peeking in at the bottom still shows the bar.
-      const bar = document.querySelector<HTMLElement>('[data-action-bar]');
-      const heroCta = document.querySelector('[data-hero-cta]');
-      if (bar && heroCta && 'IntersectionObserver' in window) {
-        new IntersectionObserver(([e]) => bar.toggleAttribute('data-hidden', e.intersectionRatio >= 0.95), {
-          threshold: [0, 0.95],
-        }).observe(heroCta);
-      }
     </script>
     {/* The bars at the bottom of a phone's screen, before the apps' (only the first one is shown). */}
     <ActionBar />

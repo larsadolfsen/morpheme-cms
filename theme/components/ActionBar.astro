@@ -9,7 +9,7 @@
 // sheet (ui/BottomSheet.tsx: fixed at the bottom, its surface, top corners and shadow, without handle, one state,
 // .mo-action-bar in styles/site-action.css) with the theme's docked toolbar in it (toolbarClass, ui/Toolbar.tsx, the
 // row .mo-action-bar__row, without a surface of its own) and its buttons (ui/Button.tsx); only the first bar on a page is
-// shown, and it moves away while the buttons at the top of the front page are on screen (data-action-bar, the script in Base.astro). Not on a page one of its buttons goes to (the booking
+// shown. Not on a page one of its buttons goes to (the booking
 // page for "Book an appointment") or the thank-you page.
 import Buttons from '@theme/blocks/Buttons';
 import BottomSheet from '@theme/ui/BottomSheet';
@@ -57,7 +57,6 @@ const shown = await Promise.all(
     states={['expanded']}
     label={siteT.theme.actions}
     className="mo-action-bar"
-    data-action-bar=""
   >
     <div class={`${toolbarClass()} mo-action-bar__row`} role="toolbar" aria-label={siteT.theme.actions}>
       {shown.map((s) =>

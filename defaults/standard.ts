@@ -16,6 +16,7 @@ import {
   pageHeading,
   postPath,
   postsFor,
+  promotionOpened,
   testimonialId,
   type Post,
 } from '../site/content';
@@ -99,6 +100,7 @@ export const standard: StandardSite = {
     if (opens.as) return this.buttons[opens.as];
     return { href: `#${value}`, text: promotion.heading, open: `promotion:${value}` };
   },
+  promotion: promotionOpened,
   cookies: cookieItems,
   cookiesSource: cookieListSource,
   testimonials: {

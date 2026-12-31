@@ -81,6 +81,7 @@ export type StandardSite = {
   pageTitle(href: string): Promise<string | undefined>;
   buttons: Record<string, ButtonText & { href: string }>;
   picked(target: string, value: string): (ButtonText & { href: string }) | undefined;
+  promotion(href?: string): Promise<{ id: string; name: string } | null | undefined>;
   cookies: () => Promise<CookieItem[]>;
   cookiesSource: (built?: boolean) => string | undefined;
   testimonials: {

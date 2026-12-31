@@ -111,3 +111,55 @@ test('a snackbar shows over an open modal dialog, and one with an action waits u
   await settled();
   assert.deepEqual(snackbars(document), ['Copied', 'RemovedUndo']);
 });
+
+async function visitWithPopups(t, stored = {}, cookies = '') {
+  const document = visit(
+    t,
+    `${cookies}<button command="show-modal" commandfor="hours"></button>
+    <dialog id="offer" data-promotion="time" data-open-at="5"><button command="show-modal" commandfor="hours"></button></dialog>
+    <dialog id="hours" data-promotion="button"><button command="close" commandfor="hours"></button></dialog>`,
+  );
+  const { HTMLButtonElement, HTMLDialogElement, Event } = document.defaultView;
+  const show = function () {
+    this.setAttribute('open', '');
+  };
+  const close = function () {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+  Object.assign(HTMLDialogElement.prototype, { showModal: show, close });
+  const localStorage = { getItem: (key) => stored[key] ?? null, setItem: (key, value) => (stored[key] = value) };
+  t.after(setGlobals({ HTMLButtonElement, Event, localStorage }));
+  const { default: promotions } = await import('../theme/components/promotions.script.ts');
+  promotions();
+  return { document, stored, open: () => [...document.querySelectorAll('dialog[open]')].map((dialog) => dialog.id) };
+}
+
+test('a popup opens by itself, a button in it opens another instead, and one a visitor closed stays closed', async (t) => {
+  const { document, stored, open } = await visitWithPopups(t);
+  t.mock.timers.tick(4999);
+  assert.deepEqual(open(), []);
+  t.mock.timers.tick(1);
+  assert.deepEqual(open(), ['offer']);
+  document.querySelector('#offer button').click();
+  assert.deepEqual(open(), ['hours']);
+  document.querySelector('#hours button').click();
+  assert.deepEqual([open(), JSON.parse(stored['promotions-closed'])], [[], ['offer', 'hours']]);
+});
+
+test('a popup closed on an earlier visit opens from its button only', async (t) => {
+  const { document, open } = await visitWithPopups(t, { 'promotions-closed': '["offer","hours"]' });
+  t.mock.timers.tick(60_000);
+  assert.deepEqual(open(), []);
+  document.querySelector('button').click();
+  assert.deepEqual(open(), ['hours']);
+});
+
+test('a popup waits until the visitor has answered the cookie banner', async (t) => {
+  const { document, open } = await visitWithPopups(t, {}, '<div id="cookie-consent"></div>');
+  t.mock.timers.tick(10_000);
+  assert.deepEqual(open(), []);
+  document.getElementById('cookie-consent').hidden = true;
+  t.mock.timers.tick(1000);
+  assert.deepEqual(open(), ['offer']);
+});

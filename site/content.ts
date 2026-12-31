@@ -21,6 +21,15 @@ import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
 import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
 import type { GatewayResult } from '@morphemecms/cms/lib/gateway/storage.mjs';
+import {
+  isOpened,
+  isPromotion,
+  LAST_PUBLISHED,
+  promotionBlockName,
+  PROMOTIONS,
+  promotionsFor,
+  promotionsIn,
+} from '@morphemecms/cms/lib/promotions.mjs';
 import { config } from './siteConfig.mjs';
 
 export { displayTitle, openingText } from './text';
@@ -77,10 +86,16 @@ export const cookieItems = (): Promise<CookieItem[]> =>
 export const cookieListSource = (built?: boolean) => (built && database ? '/cookie-list.json' : undefined);
 
 const dataFiles = bundledGateway(
-  import.meta.glob<string>(['/src/data/site.json', '/src/data/headers/*.json', '/src/data/menus/*.json'], {
-    query: '?raw',
-    import: 'default',
-  }),
+  import.meta.glob<string>(
+    [
+      '/src/data/site.json',
+      '/src/data/headers/*.json',
+      '/src/data/menus/*.json',
+      '/src/data/promotions/*.json',
+      '/src/drafts/data/promotions/*.json',
+    ],
+    { query: '?raw', import: 'default' },
+  ),
 );
 const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
 type Held = NonNullable<Awaited<ReturnType<typeof headerRows>>>;
@@ -119,6 +134,8 @@ const fileIds = () =>
     return new Map(files.map(({ path, ids }) => [path, pageIdOf(path, ids, owners)]));
   });
 
+const idOf = async (entry: { rowIds?: string[]; filePath?: string }) => entry.rowIds?.[0] ?? (await fileIds()).get(entry.filePath!)!;
+
 /** A published menu's name and its items as they are drawn, from the database, else the data files; no items when neither has it. */
 export const siteMenu = (id: string) =>
   once(`menu:${id}`, async (): Promise<SiteMenu> => {
@@ -127,9 +144,6 @@ export const siteMenu = (id: string) =>
     if (!menu) return { items: [] };
     const wanted = [...referencesIn(menu.hasPart)];
     readTags(...wanted);
-    let ids: ReturnType<typeof fileIds> | undefined;
-    const idOf = async (entry: { rowIds?: string[]; filePath?: string }) =>
-      entry.rowIds?.[0] ?? (await (ids ??= fileIds())).get(entry.filePath!)!;
     const targets = new Map<string, { name: string; url: string }>();
     for (const page of await allPages()) targets.set(await idOf(page), { name: displayTitle(page.data.title), url: page.data.path });
     if (wanted.some((ref) => !targets.has(ref)))
@@ -225,6 +239,70 @@ export async function getPages({ previews = true } = {}): Promise<Page[]> {
   readTags(LISTS_TAG);
   return (await allPages()).filter((p) => previews || !isPreview(p.data.path));
 }
+
+type Promotion = Record<string, any>;
+
+const listed = async (source: typeof dataFiles, query: object): Promise<Promotion[]> => {
+  const found = (await source.list(VISITOR, { type: 'WebPageElement', filter: PROMOTIONS, ...query })) as GatewayResult;
+  if (!found.ok) throw new Error(found.error.message);
+  return found.value;
+};
+
+/** The documents with these IDs, from the database, else the data files. */
+const heldBy = async (reader: { kind: string }, ids: string[]): Promise<Map<string, Promotion>> => {
+  const [files, rows] = await Promise.all([dataFiles, database].map((source) => (source ? lookupBy(source, reader)(ids) : new Map())));
+  return new Map([...files, ...rows]);
+};
+
+const livePromotions = () =>
+  once('promotions', async (): Promise<Promotion[]> => {
+    const files = await listed(dataFiles, {});
+    const rows = database ? await listed(database, { sort: LAST_PUBLISHED }) : [];
+    const held = files.length && database ? await lookupBy(database, { kind: 'account' })(files.map((file) => file['@id'])) : new Map();
+    return [...rows, ...files.filter((file) => !held.has(file['@id']))].filter(
+      (promotion) => !promotion.blockType && promotionBlockName(promotion),
+    );
+  });
+
+const withImage = async (promotion: Promotion): Promise<Promotion> => {
+  const id = promotion.image?.['@id'];
+  if (!id) return promotion;
+  readTags(id);
+  return { ...promotion, image: (await heldBy(VISITOR, [id])).get(id) ?? promotion.image };
+};
+
+/** The promotions a page holds: those it shows by itself, and those a button in its HTML opens, each with whether it shows by itself. */
+export const promotionsAt = async (address: string, html: string) => {
+  const live = await livePromotions();
+  if (!live.length) return [];
+  const path = address.endsWith('/') ? address : `${address}/`;
+  const tag = path.match(/^\/blog\/tags\/([^/]+)\/$/)?.[1];
+  const page = (await pagesByPath()).get(path);
+  const post = page ? undefined : (await allPosts()).find((p) => postPath(p) === path);
+  const entry = page ?? post;
+  const shown = promotionsFor(live, {
+    id: entry && (await idOf(entry)),
+    path,
+    tags: tag ? [tag] : (post?.data.categories ?? []),
+  });
+  return Promise.all(
+    promotionsIn(live, shown, html).map(async (promotion) => ({
+      promotion: await withImage(promotion),
+      block: promotionBlockName(promotion)!,
+      byItself: shown.includes(promotion),
+    })),
+  );
+};
+
+/** The promotion an address like `#g1h2` opens, `null` when it can't open now, or nothing when the address isn't a promotion's. */
+export const promotionOpened = async (href = ''): Promise<{ id: string; name: string } | null | undefined> => {
+  if (!/^#./.test(href)) return undefined;
+  const id = href.slice(1);
+  const live = (await livePromotions()).find((promotion) => promotion['@id'] === id);
+  if (live) return isOpened(live) ? { id, name: live.name } : null;
+  const held = (await heldBy({ kind: 'account' }, [id])).get(id);
+  return held && isPromotion(held) ? null : undefined;
+};
 
 const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
 export const categoryName = (slug: string) => categoryNames.get(slug) ?? slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());

@@ -2305,7 +2305,6 @@
   "docs-setting": [
     "docs/components/card/data.md: cardMedia",
     "docs/components/card/data.md: supportingTextLines",
-    "docs/components/dialog/data.md: openAt",
     "docs/components/dialog/data.md: reopenLabel",
     "docs/components/expandable-list/data.md: singleOpen",
     "docs/components/form/data.md: dateSent",
