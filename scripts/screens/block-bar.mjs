@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, block, browser, problems, site } from './support/context.mjs';
 import {
+  animationsSettled,
   barOrMore,
   barSmallTargets,
   barTools,
@@ -48,13 +49,13 @@ async function checkCardBar(width, height = 800) {
     groups: [...document.querySelectorAll('.mo-editor-tools [role=group]')].map((g) => g.getAttribute('aria-label')),
   }));
   if (selected.pressed !== 1) problems.push(`${label}: a tap on the card did not select it (${selected.pressed} selected)`);
-  const layer = () =>
-    page
+  const layer = async () => {
+    await animationsSettled(page);
+    return page
       .locator('.ProseMirror .mo-site-block-card')
       .first()
       .evaluate((el) => Number(/\/ ([\d.]+)\)$/.exec(getComputedStyle(el).backgroundColor)?.[1] ?? 1));
-  await page.mouse.move(0, 0);
-  await page.waitForTimeout(600);
+  };
   const picked = await layer();
   if (picked !== 0.1) problems.push(`${label}: the selected card has no 10 % state layer, so its text can be hidden (${picked})`);
   if (selected.popup || selected.haspopup) problems.push(`${label}: the card still has a pop-up menu of its own`);
@@ -105,7 +106,6 @@ async function checkCardBar(width, height = 800) {
   await page.waitForTimeout(500);
   if (!phone) {
     await page.locator('.ProseMirror .mo-site-block-card').first().hover();
-    await page.waitForTimeout(600);
     const pointed = await layer();
     if (pointed !== 0.08) problems.push(`${label}: the card pointed at has no 8 % state layer, so its text can be hidden (${pointed})`);
   }
