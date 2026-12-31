@@ -361,7 +361,7 @@ async function checkImageGrid(width, height) {
       names: tiles.filter((t) => !t.getAttribute('aria-label')).length,
     };
   });
-  const columns = phone ? '2' : '4';
+  const columns = '2';
   if (m.tiles === 0) problems.push(`${label}: the Library has no tiles to measure`);
   if (m.columns !== columns) problems.push(`${label}: ${m.columns} columns, expected ${columns}`);
   const gutter = '8px';

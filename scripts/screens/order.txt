@@ -101,7 +101,7 @@ checkDraftsCard 375
 checkDraftsCard 1280
 checkFilesPane 375
 checkFilesPane 768
-checkFilesPane 1000
+checkFilesPane 840
 checkFilesPane 1280
 checkListAndRedirectPanes 375
 checkListAndRedirectPanes 768
@@ -111,6 +111,7 @@ checkLinkAndItemPanes 768
 checkLinkAndItemPanes 1280
 checkBlockSettingsPane 375
 checkBlockSettingsPane 768
+checkBlockSettingsPane 840
 checkBlockSettingsPane 1280
 checkEmptyHint
 checkLongPressDelete

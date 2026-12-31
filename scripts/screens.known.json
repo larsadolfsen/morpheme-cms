@@ -216,7 +216,6 @@
     "src/editor/hooks/usePickTools.tsx: mo-editor-sheet-chips",
     "src/editor/hooks/useSkeletonLeave.ts: mo-editor-content",
     "src/editor/hooks/useSkeletonLeave.ts: mo-editor-list-leaving",
-    "src/editor/hooks/useStandardSideSheet.ts: mo-editor-selection-pane",
     "src/editor/screens/developer/ActionParts.tsx: mo-editor-menu-sample",
     "src/editor/screens/developer/ActionParts.tsx: mo-editor-menu-sample-top",
     "src/editor/screens/developer/ActionParts.tsx: mo-editor-narrow-sample",
