@@ -38,7 +38,8 @@ function leave(node: HTMLElement) {
   if (getComputedStyle(node.firstElementChild!).visibility !== 'visible') return;
   const rect = node.getBoundingClientRect();
   const copy = node.cloneNode(true) as HTMLElement;
-  copy.classList.replace('mo-skeleton-region--delayed', 'mo-skeleton-region--leaving');
+  copy.classList.remove('mo-skeleton-region--delayed');
+  copy.setAttribute('data-leaving', '');
   copy.setAttribute('aria-hidden', 'true');
   copy.style.cssText = `top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px`;
   const page = document.documentElement;
@@ -47,6 +48,7 @@ function leave(node: HTMLElement) {
     page.removeAttribute('data-skeleton-leaving');
   });
   document.body.append(copy);
+  inPhase(copy);
   page.setAttribute('data-skeleton-leaving', '');
 }
 

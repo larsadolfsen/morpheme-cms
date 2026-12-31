@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { ListDetail, useTwoPanes } from './editor/components/ListDetail';
 import { t } from './i18n';
-import { Group, SearchRowLoading } from './ui';
+import { Group, SearchRow } from './ui';
 
 const PROBE_ROWS = 2;
 const PROBE_TILES = 8;
@@ -48,7 +48,7 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
       delayed
       skeleton={
         <div ref={root}>
-          <SearchRowLoading />
+          <SearchRow loading />
           <Group
             plain={tiles}
             title={<SkeletonLoader shape="text" width="2rem" height="var(--mo-sys-typescale-title-small-line-height)" />}

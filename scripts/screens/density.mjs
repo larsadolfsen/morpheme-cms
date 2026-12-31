@@ -752,7 +752,7 @@ async function checkListLoading(width, height) {
     }
     const left = await page.evaluate(() => ({
       busy: document.querySelectorAll('[aria-busy="true"]').length,
-      skeletons: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region--leaving').length,
+      skeletons: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region[data-leaving]').length,
     }));
     if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
     if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
@@ -852,7 +852,7 @@ async function checkStartLoading(width, height) {
     if (held === 'files') {
       await page.waitForTimeout(900);
       const early = await page.evaluate(() => ({
-        skeleton: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region--leaving').length,
+        skeleton: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region[data-leaving]').length,
       }));
       if (early.skeleton) problems.push(`${label}: a skeleton shows while the files load`);
       open();
@@ -903,7 +903,7 @@ async function checkStartLoading(width, height) {
       problems.push(`${label}: the skeleton has ${skeleton.columns} columns and the loaded dashboard ${real.columns}`);
     const left = await page.evaluate(() => ({
       busy: document.querySelectorAll('[aria-busy="true"]').length,
-      skeletons: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region--leaving').length,
+      skeletons: document.querySelectorAll('.mo-skeleton-region--delayed, .mo-skeleton-region[data-leaving]').length,
     }));
     if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
     if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
@@ -966,7 +966,7 @@ async function checkStartLoadingBoth(width, height) {
           const live = document.querySelector('.mo-skeleton-region--delayed');
           const shown =
             (live && getComputedStyle(live.firstElementChild).visibility === 'visible') ||
-            !!document.querySelector('.mo-skeleton-region--leaving');
+            !!document.querySelector('.mo-skeleton-region[data-leaving]');
           const widgets = !!document.querySelector('main#main-content .mo-editor-widget');
           window.__frames.push({ t: performance.now(), shown, widgets });
           requestAnimationFrame(tick);

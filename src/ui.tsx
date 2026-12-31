@@ -79,29 +79,36 @@ export function Notice({
   );
 }
 
-export function SearchRow({
-  sort,
-  filter,
-  date,
-  seo,
-  view,
-  collapse = true,
-  ...search
-}: Omit<Parameters<typeof SearchBar>[0], 'className' | 'leading'> & {
+type SearchRowProps = Omit<Parameters<typeof SearchBar>[0], 'className' | 'leading'> & {
   sort?: ReactNode;
   filter?: ReactNode;
   date?: ReactNode;
   seo?: ReactNode;
   view?: ReactNode;
   collapse?: boolean;
-}) {
+};
+
+export function SearchRow(props: SearchRowProps | { loading: true }) {
   const compact = !useAtLeast('medium');
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);
-  const icon = collapse && compact && !open && !search.value;
   useEffect(() => {
     if (open) field.current?.focus();
   }, [open]);
+  if ('loading' in props) {
+    const size = 'var(--mo-comp-icon-button-small-container-height)';
+    return (
+      <div className="mo-editor-search-row">
+        {compact ? (
+          <SkeletonLoader shape="circle" width={size} height={size} />
+        ) : (
+          <SkeletonLoader shape="rectangle" height="var(--mo-comp-search-bar-container-height)" />
+        )}
+      </div>
+    );
+  }
+  const { sort, filter, date, seo, view, collapse = true, ...search } = props;
+  const icon = collapse && compact && !open && !search.value;
   const inBar = [filter, sort].filter(Boolean);
   const beside = [date, seo, view];
   const tools = (list: ReactNode[]) =>
@@ -271,19 +278,6 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
     <div className="mo-typescale-body-medium mo-editor-problem-note">
       {alert && <Announce text={nodeText(children)} urgent />}
       {children}
-    </div>
-  );
-}
-
-export function SearchRowLoading() {
-  const size = 'var(--mo-comp-icon-button-small-container-height)';
-  return (
-    <div className="mo-editor-search-row">
-      {useAtLeast('medium') ? (
-        <SkeletonLoader shape="rectangle" height="var(--mo-comp-search-bar-container-height)" />
-      ) : (
-        <SkeletonLoader shape="circle" width={size} height={size} />
-      )}
     </div>
   );
 }
