@@ -23,6 +23,16 @@ The banner is a `section` named "Notice":
 
 The banner is built from Material 3 parts: a surface in the secondary container color, its text in on-secondary-container, body-medium type, and an icon.
 
+With a button, a [text button](../button/text.md) comes after the text. Its label is in on-secondary-container too:
+
+```html
+<section class="mo-banner" aria-label="Notice">
+  <svg aria-hidden="true">…</svg>
+  <p class="mo-banner__text">20% off everything until Sunday.</p>
+  <a class="mo-button mo-button--text" href="/shop/">Shop now</a>
+</section>
+```
+
 ## Use the banner in an app
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
@@ -31,6 +41,7 @@ For a promotion, make a promotion block that names `Banner`. Morpheme decides wh
 
 1. Render a `section` with `mo-banner` and `aria-label="Notice"`
 2. Put the text in a `p` with `mo-banner__text`, after a decorative icon
+3. Put the button last, when there is one
 
 ## Use the banner in a theme
 

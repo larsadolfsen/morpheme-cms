@@ -13,6 +13,7 @@ On the site, a banner shows a [top bar](../../data/globals.md#morphemes-promotio
 | `@id` | ID | Yes | A short ID, like `n4c8`. It's also the `id` column |
 | `componentType` | Text | Yes | `Banner` |
 | `description` | Text | Yes | The message, as plain text |
+| `potentialAction` | List of actions | No | One button, with `name`, `target`, and the `componentType` `TextButton`, as in a [dialog](../dialog/data.md#promotion) |
 
 A promotion also has the names every promotion shares, like `isPartOf` for its pages. See [Promotions](../../data/globals.md#promotions). When it starts and ends is its [schedule](../../data/status-and-history.md#schedule), not a field.
 
@@ -32,6 +33,19 @@ A top bar on every page, as JSON in the `data` column of its row:
 }
 ```
 
+A top bar with a button, on one page:
+
+```json
+{
+  "@type": "WebPageElement",
+  "@id": "n7d3",
+  "componentType": "Banner",
+  "isPartOf": { "@id": "p3k9w" },
+  "description": "20% off everything until Sunday.",
+  "potentialAction": [{ "@id": "a5s2", "name": "Shop now", "target": "/shop/", "componentType": "TextButton" }]
+}
+```
+
 ## Fields
 
 What the banner shows from the top bar's row:
@@ -39,6 +53,7 @@ What the banner shows from the top bar's row:
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `description` | `WebPageElement` | The text |
+| `potentialAction` | `WebPageElement` | The [text button](../button/text.md), after the text |
 
 ## Read more
 
@@ -51,4 +66,4 @@ None.
 
 ## Open questions
 
-- Does a top bar have a button?
+None.

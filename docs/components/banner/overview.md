@@ -21,6 +21,7 @@ A banner shows a short message along the top of the page, like a day you're clos
 | Container | None | A surface in the secondary container color |
 | Icon | None | A decorative icon |
 | Text | `description` | The message |
+| Button | `potentialAction` | Optional: one text button, after the text |
 
 ## Example
 
