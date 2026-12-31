@@ -4,7 +4,7 @@ A bottom sheet rises from the bottom of the screen with a promotion or a booking
 
 - Use a bottom sheet for content that rises from the bottom of a phone's screen
 - Two variants: standard, modal
-- On the site, a bottom sheet shows a promotion or an app's booking sheet
+- On the site, a bottom sheet shows a [promotion](../../data/globals.md#promotions) whose block opens in one, like an app's booking sheet
 - A standard bottom sheet with only buttons stays along the bottom edge
 
 ## Variants
@@ -41,6 +41,7 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 {
   "@type": "WebPageElement",
   "@id": "g6p1",
+  "blockType": "newsletter/signup-sheet",
   "componentType": "ModalBottomSheet",
   "name": "10% off your first order",
   "description": "Sign up and save on your first order.",

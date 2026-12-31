@@ -163,6 +163,7 @@ async function draw(site, out, dist, sql) {
     await save('/404/', 404, '/404.html');
     await save('/rss.xml');
     await save('/search.json');
+    await save('/cookie-list.json');
   } finally {
     if (problems.length) console.error(worker.log());
     await worker.stop();

@@ -5,7 +5,7 @@ What an extended FAB's markup and keys do for people who use a screen reader, a 
 ## Guarantees
 
 - **Name:** the icon and the label are one tab stop, named by the label. It needs no tooltip
-- **Collapsed:** while it shows only its icon, it keeps its name, so a screen reader still reads the label
+- **Out of sight:** when the keyboard focus reaches it while it's out of sight, it comes back
 - **Order:** it comes after the page's content and before the footer in the source, so the keyboard reaches it after the content
 
 ## Keep it when you extend it
@@ -13,7 +13,7 @@ What an extended FAB's markup and keys do for people who use a screen reader, a 
 An extended FAB you build or place keeps these guarantees when it follows these rules:
 
 1. Use the extended FAB's classes and elements, so the roles and tab stops come with them
-2. Keep the label in the element, even when it is hidden visually, so the name stays
+2. Keep the label in the element, so the name stays
 3. Put the extended FAB after the content and before the footer
 
 ```html

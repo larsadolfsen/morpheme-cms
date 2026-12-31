@@ -45,7 +45,7 @@ A role is a set of permissions. Morpheme checks the permissions, not the role's 
 | `publish` | Publish, unpublish, and schedule content, and change a draft that has a publish time |
 | `archive` | Archive and restore content |
 | `delete` | Delete archived content for good |
-| `globals` | Edit the header, menus, footer, notice, promotions, layouts, and [templates](../develop/templates.md) |
+| `globals` | Edit the header, menus, footer, promotions, layouts, and [templates](../develop/templates.md) |
 | `messages` | Read and delete messages from forms |
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |

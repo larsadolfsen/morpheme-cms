@@ -10,6 +10,7 @@ const USED_BY: Record<string, string> = {
   'ui/carousel': '[data-carousel]',
   'ui/checkbox': '[data-indeterminate]',
   'ui/copyLink': '[data-copy-link]',
+  'ui/dataTable': '[data-table-source]',
   'ui/datePicker': '[data-date-picker]',
   'ui/dropdownMenu': '[data-dropdown-menu]',
   'ui/fabMenu': '[data-fab-menu]',

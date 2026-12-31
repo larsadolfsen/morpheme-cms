@@ -2303,9 +2303,12 @@
     "--mo-sys-typescale-emphasized-display-large"
   ],
   "docs-setting": [
+    "docs/components/button-group/data.md: copyText",
+    "docs/components/button/data.md: copyText",
     "docs/components/card/data.md: cardMedia",
     "docs/components/card/data.md: supportingTextLines",
     "docs/components/dialog/data.md: openAt",
+    "docs/components/dialog/data.md: reopenLabel",
     "docs/components/expandable-list/data.md: singleOpen",
     "docs/components/form/data.md: dateSent",
     "docs/components/form/data.md: one-time-code",

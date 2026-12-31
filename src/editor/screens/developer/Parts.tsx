@@ -65,6 +65,8 @@ import { SheetBody } from '../../components/SheetBody';
 import Checkbox from '@theme/ui/Checkbox';
 import { PageFrame } from '../../components/PageFrame';
 import { FormColumns } from '../../components/FormColumns';
+import { ListDetail } from '../../components/ListDetail';
+import { useAtLeast } from '../../hooks/useAtLeast';
 import { MainDrawerSample } from '../../shell/MainDrawerParts';
 import { NavigationSidebarSample } from './NavigationSidebarSample';
 import EditorFooter from '../../shell/EditorFooter';
@@ -95,6 +97,7 @@ function sampleFrameStyle() {
 }
 
 export default function Parts({ env }: { env: Env }) {
+  const beside = useAtLeast('medium');
   const [sort, setSort] = useState('newest');
   const [filter, setFilter] = useState('');
   const [content, setContent] = useState('');
@@ -652,6 +655,17 @@ export default function Parts({ env }: { env: Env }) {
               first={<Label>{sample.status}</Label>}
               main={<TextField multiline id="parts-columns" label={t.forms.text} rows={4} />}
               side={<h2 className="mo-typescale-title-large mo-editor-form-heading mo-editor-form-heading-first">{t.forms.otherFields}</h2>}
+            />
+          </Part>
+
+          <Part name="ListDetail" use={use.listDetail}>
+            <ListDetail
+              list={
+                <SiteList kind="segmented">
+                  <SiteListItem headline={sample.name} />
+                </SiteList>
+              }
+              detail={beside && <SupportingText medium>{sample.status}</SupportingText>}
             />
           </Part>
 

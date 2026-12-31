@@ -1,6 +1,6 @@
 # Button group
 
-A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
+A button group block shows each entry of an `ItemList` as a button that opens a page or a promotion, in one of two variants: standard or connected
 
 - Use a button group for a row of related actions
 - Two variants: standard, connected
@@ -33,7 +33,7 @@ A button group has a container and its buttons. Every button reads one entry.
 | Button | `componentType` on each `ListItem` | A [button](../button/overview.md) or an [icon button](../icon-button/overview.md) |
 | Label | `name` | The text of a button, or the name of an icon button |
 | Icon | `icon` | An icon before the label, or the only part of an icon button |
-| Target | `url` | The address the button opens |
+| Target | `url` | The address or the promotion the button opens |
 
 ## Example
 

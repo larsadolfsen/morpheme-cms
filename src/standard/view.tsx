@@ -69,6 +69,7 @@ export type LoadContext = {
   path?: string;
   preview?: boolean;
   html?: string;
+  built?: boolean;
   reading?: Reading;
   area?: 'leading' | 'center' | 'trailing';
 };

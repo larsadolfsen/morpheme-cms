@@ -179,7 +179,6 @@ export const apps = {
   readScopes: {
     pages: 'Pages',
     'pages.text': 'Page texts',
-    cookies: 'Cookies',
     apps: 'Installed apps',
     'csp.allowed': 'Allowed URLs',
   } as Record<string, string>,

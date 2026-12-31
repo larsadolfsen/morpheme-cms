@@ -19,7 +19,7 @@ import cookies from '@data/cookies.json';
 import { cookiesHref } from '@morphemecms/cms/site/standardPages';
 import { consentCategories } from '../../site/consent';
 import { siteT } from '@morphemecms/cms/src/i18n';
-import { cookieItems } from '../../site/content';
+import { cookieItems, cookieListSource } from '../../site/content';
 
 const [items, more] = await Promise.all([cookieItems(), cookiesHref()]);
 const listed = JSON.stringify(items.filter((c) => isConsentCategory(c.category)).map((c) => [c.name, c.category]));
@@ -32,6 +32,7 @@ const necessary = category('necessary');
 <Dialog
   id="cookie-consent"
   data-cookies={listed}
+  data-cookies-source={cookieListSource(Astro.isPrerendered)}
   role="region"
   aria-label={siteT.theme.cookies}
   hidden

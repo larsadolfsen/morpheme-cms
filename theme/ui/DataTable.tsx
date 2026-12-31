@@ -17,6 +17,8 @@ export default function DataTable({
   striped,
   label,
   labelledBy,
+  source,
+  template,
   className,
 }: {
   header?: ReactNode[];
@@ -26,8 +28,19 @@ export default function DataTable({
   striped?: boolean;
   label: string;
   labelledBy?: string;
+  source?: string;
+  template?: ReactNode[];
   className?: string;
 }) {
+  const cellsOf = (row: ReactNode[]) =>
+    row.map((cell, column) => {
+      const Cell = column === rowHeader ? 'th' : 'td';
+      return (
+        <Cell key={column} scope={column === rowHeader ? 'row' : undefined} className={dataTableCellClass('cell', align[column])}>
+          {cell}
+        </Cell>
+      );
+    });
   return (
     <div
       className={[dataTableClass(striped), className].filter(Boolean).join(' ')}
@@ -35,6 +48,7 @@ export default function DataTable({
       aria-labelledby={labelledBy}
       aria-label={label}
       tabIndex={0}
+      data-table-source={source}
     >
       <table>
         {header && (
@@ -51,18 +65,16 @@ export default function DataTable({
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} className="mo-data-table__row">
-              {row.map((cell, column) => {
-                const Cell = column === rowHeader ? 'th' : 'td';
-                return (
-                  <Cell key={column} scope={column === rowHeader ? 'row' : undefined} className={dataTableCellClass('cell', align[column])}>
-                    {cell}
-                  </Cell>
-                );
-              })}
+              {cellsOf(row)}
             </tr>
           ))}
         </tbody>
       </table>
+      {source && template && (
+        <template data-table-template="">
+          <tr className="mo-data-table__row">{cellsOf(template)}</tr>
+        </template>
+      )}
     </div>
   );
 }
