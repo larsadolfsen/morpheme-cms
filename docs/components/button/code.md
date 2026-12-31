@@ -27,7 +27,7 @@ A button whose `target` is a [promotion](../../data/globals.md#morphemes-promoti
 <button type="button" class="mo-button mo-button--filled" command="show-modal" commandfor="g1h2">Get 10% off</button>
 ```
 
-The button component, `Button` from `@theme/ui/Button`, draws the right one from the `target`.
+The button component, `Button` from `@theme/ui/Button`, draws the right one from the `target`. Morpheme looks up what the `@id` is when it makes the page.
 
 A button with a `copyText` is a `button` element too. Morpheme copies the text and shows the message, so your block needs no script. When the browser refuses to copy, the message says so.
 
@@ -39,7 +39,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the action's `name`, `target`, `copyText`, and `componentType` from the entry. See [Data](data.md)
 2. Draw it with `Button` from `@theme/ui/Button`, which makes it a link or a `button` element, as [Markup](#markup) shows
-3. Add `mo-button` and the variant class that matches `componentType`
+3. Give it the variant that matches `componentType`
 
 ## Use a button in a theme
 

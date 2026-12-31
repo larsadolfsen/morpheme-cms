@@ -12,13 +12,13 @@ A [promotion](../../data/globals.md#promotions) is a ready-made block, stored as
 | `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | A short ID from the editor, like `g1h2`. It never changes, and it's also the `id` column |
 | `componentType` | Text | Yes | `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. The promotion's block sets it, and a person doesn't choose it |
-| `name` | Text | No | The headline, as plain text |
+| `name` | Text | With `BasicDialog` or `ModalBottomSheet` | The headline, as plain text. It names the dialog for a screen reader too |
 | `description` | Text | No | The supporting text, as plain text |
 | `image` | Reference | No | A reference to a media record: `{ "@id": "m3q7z" }` |
 | `potentialAction` | List of actions | When the block asks for buttons | The buttons, each with `name`, `target` or `copyText`, and a button `componentType`, which the block sets |
 | `openOn` | Text | With `BasicDialog` | When it opens: `time`, `scroll`, `exit` as the visitor is about to leave, or `button` only when a button opens it |
 | `openAt` | Number | With `time` or `scroll` | With `time`, the seconds after the page opens. With `scroll`, how far down the page is scrolled, in percent |
-| `reopenLabel` | Text | No | The text of the button that opens it again after a visitor closes it. Without it, no button shows. See [Promotions](../../data/globals.md#promotions) |
+| `reopenLabel` | Text | No | With `BasicDialog`: the text of the button that opens it again after a visitor closes it. Without it, no button shows. See [Promotions](../../data/globals.md#promotions) |
 
 See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg) and [WebPageElement](https://schema.org/WebPageElement).
 

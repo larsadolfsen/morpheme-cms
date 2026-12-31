@@ -22,6 +22,7 @@ The HTML of a modal bottom sheet:
 </dialog>
 ```
 
+- **Promotion:** Morpheme makes the `dialog`, and the sheet's classes are on a `div` inside it. See [What the visitor gets](../../apps/promotions.md#what-the-visitor-gets)
 - **Opening:** the sheet opens with `showModal()`, or from a button with `command="show-modal"` and `commandfor`, so the page behind it is inert
 - **Closing:** `closedby="any"` lets Escape and a tap on the scrim close it. `overscroll-behavior: contain` on the sheet and its `::backdrop` keeps the page behind from scrolling
 

@@ -45,7 +45,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts.
 - Material 3 has no expandable list, data table, or steps. `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` are Morpheme's own names.
 - Every Material 3 component that the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group instead.
-- Promotions show across the site too, so they move from Content to Globals.
+- Promotions show across the site too, so they're stored as globals. The editor lists them under Content.
 - The base theme shows a site's main menu on a narrow screen as a modal expanded navigation rail, as Material 3 Expressive recommends instead of the navigation drawer.
 - The editor uses the navigation rail on medium and wide screens, and the modal expanded rail on a narrow one. The base theme and the editor don't use the navigation bar, and any other theme can.
 - Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it. Two blocks are built on the one Nav Rail component: the navigation rail (`NavigationRail`, collapsed) and the navigation sidebar (`NavigationSidebar`, expanded). Either can go anywhere a block goes. The site's main menu uses the navigation sidebar. The editor's main menu uses the navigation rail.

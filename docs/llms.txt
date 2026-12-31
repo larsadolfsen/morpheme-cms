@@ -204,7 +204,7 @@
 - [Outlined button](components/button/outlined.md): An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action
 - [Text button](components/button/text.md): A text button, with `componentType: TextButton`, is a button with only its label, for the least important action
 - [Tonal button](components/button/tonal.md): A tonal button, with `componentType: FilledTonalButton`, is a button on a container in the secondary container color
-- [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
+- [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that opens a page or a promotion, in one of two variants: standard or connected
 - [Button group: Data](components/button-group/data.md): What a button group stores and reads: its names, values, and fields
 - [Button group: Code](components/button-group/code.md): The markup, classes, and tokens of a button group, and how to use and extend them in an app or a theme
 - [Button group: Accessibility](components/button-group/accessibility.md): What a button group's markup and keys do for people who use a screen reader, a keyboard, or larger text

@@ -60,7 +60,7 @@ Morpheme and [apps](../apps/promotions.md) provide the blocks. A sign-up from an
 | `containerColor` | No | The background, when the block has that setting: a container color from [Color pairs](entries-and-item-types.md#color-pairs). The color of the text and icons follows from it. Without it, the component's own color |
 | `reopenLabel` | No | On a popup: the text of a button that opens it again after a visitor closes it, like `Get 10% off`. Without it, no button shows |
 | `showOnTarget` | No | `true` shows it on the page its own button opens too. Without it, `false` |
-| `text` | When the block requires a block inside | The blocks inside the promotion, each on a line of its own as `::block{#f6k2}` |
+| `text` | When the block requires a block inside | The Markdown text, when the block allows it, and the blocks inside the promotion, each on a line of its own as `::block{#f6k2}` |
 
 The rest is content the block asks for, like `name`, `description`, `image`, and `potentialAction`. See the fields of a [dialog](../components/dialog/data.md#promotion) and a [bottom sheet](../components/bottom-sheet/data.md#promotion).
 
@@ -73,7 +73,7 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **Translations:** a promotion chosen for a page shows on the page's translations too, in the translation's language when the promotion has a copy in it. A button there opens that copy, and closing the promotion in one language closes it in all of them. See [Globals](../develop/languages.md#globals)
 - **Two in the same place:** only one shows. A promotion chosen for the page itself wins over one chosen by tag, and one chosen by tag wins over one for every page. When both are chosen the same way, the one [published](status-and-history.md#publish-history) last wins, and a scheduled one counts from the time it goes live. The place follows from `componentType`, as the table of [Morpheme's promotions](#morphemes-promotions) shows. For popups it's about which one opens by itself: a button still opens the other one
 - **On the page its button opens:** a promotion doesn't show on a page that one of its own actions has as its `target`, so a `Book a table` button isn't on `/book/`. With `showOnTarget` set to `true`, it shows there too
-- **Closed for the site:** a popup and a notification have a close button. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit. The visitor's browser remembers it by the promotion's `@id`, so a promotion you change stays closed, and a new one shows
+- **Closed for the site:** Morpheme's popup and notification have a close button, and an app decides whether its own do. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit. The visitor's browser remembers it by the promotion's `@id`, or its original's when it's a translation, so a promotion you change stays closed, and a new one shows
 - **Always there:** an action bar and an action button can't be closed. A bottom sheet closes when the visitor is done with it, and its button opens it again as often as they want
 - **After closing:** a promotion with a `reopenLabel` leaves an [extended FAB](../components/extended-fab/overview.md) in the corner when a visitor closes it. The button opens the promotion again, with what they typed in its form still there, until they send the form or close the tab. The text stays in the visitor's browser, and a password or a one-time code isn't kept. The button stays on later visits too, until they've sent the form or the promotion ends. It wants the same place as the page's action button, so the rule for two in the same place decides which one shows
 - **While scrolling:** a promotion that stays on the page, like a bar along the bottom, moves out of sight as the visitor scrolls down and comes back as they scroll up. It stays while they're using one of its fields or buttons
@@ -180,6 +180,8 @@ The site writes `/manifest.webmanifest`, so a browser offers to install it. It h
 ## What's missing
 
 - Which of Morpheme's own promotions have a background color to choose
+- Whether another promotion takes the place of one a visitor closed
+- Whether a popup whose button opened another one counts as closed
 
 ## Open questions
 

@@ -37,7 +37,7 @@ A button has a container and a label. The icon is optional.
 | Container | `componentType` | The variant's surface: filled, tonal, elevated, outlined, or none |
 | Label | `name` | The text inside the button |
 | Icon | `icon` | An icon before the label |
-| Target | `target` | The address the button opens |
+| Target | `target` | The address or the promotion the button opens |
 | Copied text | `copyText` | Not shown. The button copies it |
 
 ## Example

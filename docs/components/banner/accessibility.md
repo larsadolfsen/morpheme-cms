@@ -20,7 +20,7 @@ A block or part built on the banner keeps these guarantees when it follows these
 <section class="mo-banner" aria-label="Notice">
   <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">We're closed on 24 December.</p>
-  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close"><svg aria-hidden="true">…</svg></button>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close" command="--close" commandfor="n4c8"><svg aria-hidden="true">…</svg></button>
 </section>
 ```
 

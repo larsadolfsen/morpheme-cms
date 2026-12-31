@@ -9,7 +9,7 @@ A banner shows a short message along the top of the page, like a day you're clos
 
 ## When to use a banner
 
-1. Use a banner for a message that stays at the top until its time is over
+1. Use a banner for a message at the top that stays until its time is over or a visitor closes it
 2. Use a [snackbar](../snackbar/overview.md) for a short message about something that just happened
 3. Use a [dialog](../dialog/overview.md) when the message needs an answer
 4. Use text in a page for information that belongs to that page and has no end

@@ -113,7 +113,7 @@ A theme draws one thing without a block: the page frame, which is the [scaffold]
 | The header | App bars, and in their areas the blocks that name the header, like Site title, Tabs, Buttons, and Search. See [Where a block may go](blocks.md#where-a-block-may-go) |
 | The footer | Blocks in the footer's `text` |
 | The supporting pane | Blocks |
-| Anything else a site shows, like an action button, a banner, or a dialog | A [promotion block](blocks.md#promotion-blocks), which a person adds and chooses the pages for |
+| Anything else a site shows, like an action button, a banner, or a dialog | A [promotion block](blocks.md#promotion-blocks), which a person adds and chooses the pages for, or a part an app draws itself, like the cookie banner |
 
 The frame isn't a block. A theme can arrange its areas differently at each breakpoint, and it adds no component to them that a block doesn't hold.
 

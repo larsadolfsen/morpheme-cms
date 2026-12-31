@@ -380,8 +380,8 @@ A [promotion](../data/globals.md#promotions) is a block too, but nobody places i
 | `promotion` | `true` makes the block a promotion. Only these blocks are offered as a new promotion, and the insert menu never offers them |
 | `allowedBlocks` | The blocks a person may put inside it, like `['form', 'text', 'media']`. An app's block has its full name, like `events/signup`, and `text` is Markdown text. Without it, none |
 | `requiredBlocks` | The blocks in `allowedBlocks` it can't be without, like `['form']` |
-| `allowedFormFields` | The only fields a person may have in its form, each by its [`valueName`](../components/form/data.md#block-and-fields), like `['email', 'name']`. With the same fields as `requiredFormFields`, nobody can add one. Without it, any field |
-| `requiredFormFields` | The fields its form can't be without, each by its `valueName`, like `['email']` |
+| `allowedFormFields` | The only fields a person may have in its form, each by its [`valueName`](../components/form/data.md#block-and-fields), like `['email', 'consent', 'name']`. With the same fields as `requiredFormFields`, nobody can add one. Without it, any field |
+| `requiredFormFields` | The fields its form can't be without, each by its `valueName`, like `['email', 'consent']` |
 
 - **The promotion decides:** elsewhere a block names where it may go. Here the promotion names the blocks it takes, so a new block goes in only when the promotion's developer adds it to the list
 - **Locked:** a promotion without `allowedBlocks`, like a booking sheet, takes no blocks. Only its own settings change

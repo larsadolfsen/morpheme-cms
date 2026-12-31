@@ -22,7 +22,7 @@ The banner is a `section` named "Notice":
 </section>
 ```
 
-The close button's `commandfor` is the promotion's `@id`. Morpheme closes the banner on `--close`, so your block needs no script.
+The close button's `commandfor` is the promotion's `@id`, which is the `id` of the element Morpheme puts around the banner. Morpheme closes the banner on `--close`, so your block needs no script.
 
 The banner is built from Material 3 parts: a surface in the secondary container color, its text in on-secondary-container, body-medium type, and an icon.
 

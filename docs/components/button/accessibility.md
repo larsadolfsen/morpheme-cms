@@ -16,7 +16,7 @@ A block built on the button keeps these guarantees when it follows these rules:
 
 1. Use the button's classes and elements, so the roles and tab stops come with them
 2. Give every button a visible label, or use an [icon button](../icon-button/accessibility.md) with a name
-3. Use an `a` element for a `target` and a `button` element for an action, never a `div`
+3. Use an `a` element for an address, and a `button` element to open a promotion or do something on the page, never a `div`
 4. Keep the gap between buttons, so their targets don't overlap
 
 ```html
