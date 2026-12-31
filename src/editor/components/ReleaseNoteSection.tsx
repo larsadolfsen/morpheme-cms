@@ -1,4 +1,4 @@
-import type { ReleaseNote } from '../lib/releaseNotes.mjs';
+import type { ReleaseNote } from '../../../lib/releaseNotes.mjs';
 
 export function ReleaseNoteSection({ note }: { note: Extract<ReleaseNote, { kind: 'paragraph' }> }) {
   return (

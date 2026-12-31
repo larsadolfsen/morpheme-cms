@@ -1,10 +1,10 @@
-import { locale, t } from './i18n';
-import { isParagraph, notesFor } from '../lib/releaseNotes.mjs';
-import type { Edition, ReleaseNote } from '../lib/releaseNotes.mjs';
+import { locale, t } from '../../i18n';
+import { isParagraph, notesFor } from '../../../lib/releaseNotes.mjs';
+import type { Edition, ReleaseNote } from '../../../lib/releaseNotes.mjs';
 import { ReleaseNoteSection } from './ReleaseNoteSection';
 import { ReleaseNoteLines } from './ReleaseNoteLines';
-import { SupportingText } from './ui';
-import { SiteDivider } from './themeUi';
+import { SupportingText } from '../../ui';
+import { SiteDivider } from '../../themeUi';
 
 export type VersionNotes = {
   version: string;

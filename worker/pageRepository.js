@@ -1,15 +1,31 @@
 import { config } from '@site/config';
+import { HistoryLimit, repairCopies } from '../lib/storage/copiedPages.mjs';
+import { isPageFilePath } from '../lib/storage/pagePaths.mjs';
 import { filesOf, toBase64 } from './files.js';
 
 const FOLDERS = ['src/content/pages', 'src/content/blog', 'src/drafts', 'src/data'];
 const ARCHIVED = FOLDERS.slice(0, 2);
 const LATEST = 40;
+/** After this many requests to GitHub, a repair of copied pages reads no more of the history, because a host can stop a save that makes over 50. */
+const HISTORY_REQUESTS = 28;
+/** How many it may always make for the history, also when it took more than that to read the pages of a large site. */
+const LEAST_HISTORY = 6;
+/** How many files' histories one request reads. */
+const HISTORIES = 10;
 /** How the message of a commit with an app's save starts. Such a commit never removes a file. */
 export const APP_SAVE = 'Save from the app ';
 const NODE = 'oid tree { oid } committedDate author { name user { name login } }';
 
 const encoder = new TextEncoder();
 const isMarkdown = (path) => path.endsWith('.md');
+const PAGE_FOLDERS = FOLDERS.slice(0, 3);
+/**
+ * What the last repair with nothing to change found: the page folders then, the pages that share an ID, and those a person has to choose
+ * between. A repair that was stopped isn't kept on a site with R2, which holds what it read, so the next one gets further.
+ */
+let checked = { folders: '', shared: '', unclear: [] };
+const textsByPath = (entries, texts) =>
+  new Map(entries.flatMap(({ path, oid }) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
 const byOf = (author) => author.user?.name || author.name || author.user?.login || '';
 
 /**
@@ -18,30 +34,48 @@ const byOf = (author) => author.user?.name || author.name || author.user?.login 
  * branch that moved in between is refused by GitHub and the provider's conflict check never sees a half-saved set.
  *
  * @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx @param {string} token
- * @param {ReturnType<typeof filesOf>} files @param {{ commit: string, tree: string } | null} at the head to read and commit on, when it's known
+ * @param {ReturnType<typeof filesOf>} files
  */
-export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx), at = null) {
+export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files = filesOf(env, token, ctx)) {
+  let at = null;
+  let most;
   const headOf = async () => (at ??= await files.head());
 
   async function textsOf(paths) {
     const { tree } = await headOf();
     const entries = await files.entriesAt(tree, paths);
-    const texts = await files.texts(entries.flatMap((entry) => (entry?.type === 'blob' ? [entry.oid] : [])));
-    return new Map(
-      paths.flatMap((path, i) =>
-        entries[i]?.type === 'blob' && typeof texts.get(entries[i].oid) === 'string' ? [[path, texts.get(entries[i].oid)]] : [],
-      ),
+    const there = paths.flatMap((path, i) => (entries[i]?.type === 'blob' ? [{ path, oid: entries[i].oid }] : []));
+    return textsByPath(there, await files.texts(there.map(({ oid }) => oid)));
+  }
+
+  async function historyOf(paths, from, after = null) {
+    const { repository } = await files.graphql(
+      `query($owner: String!, $name: String!, $from: GitObjectID!, $after: String) { repository(owner: $owner, name: $name) {
+        object(oid: $from) { ... on Commit { ${paths
+          .map(
+            (path, i) => `h${i}: history(first: 50, path: ${JSON.stringify(path)}, after: $after) {
+              nodes { oid committedDate parents(first: 10) { nodes { oid } } file(path: ${JSON.stringify(path)}) { oid } }
+              pageInfo { hasNextPage endCursor }
+            }`,
+          )
+          .join('\n')} } }
+      } }`,
+      { owner: config.repo.owner, name: config.repo.name, from: from ?? (await headOf()).commit, after },
     );
+    const pages = paths.map((_, i) => repository.object[`h${i}`]);
+    await files.texts(
+      pages.flatMap(({ nodes }) => nodes.flatMap(({ file }) => (file ? [file.oid] : []))),
+      { leaveLong: true },
+    );
+    return pages.map((page) => ({ nodes: page.nodes, next: page.pageInfo.hasNextPage && page.pageInfo.endCursor }));
   }
 
   async function removed() {
     const { tree } = await headOf();
     const found = [];
     for (const folder of ARCHIVED) found.push(...(await removedIn(folder, tree)));
-    const oids = new Map();
-    for (const file of found) if (!oids.has(file.path)) oids.set(file.path, file.oid);
-    const texts = await files.texts([...oids.values()]);
-    return new Map([...oids].flatMap(([path, oid]) => (typeof texts.get(oid) === 'string' ? [[path, texts.get(oid)]] : [])));
+    const latest = found.filter(({ path }, i) => found.findIndex((file) => file.path === path) === i);
+    return textsByPath(latest, await files.texts(latest.map(({ oid }) => oid)));
   }
 
   async function latestCommits(folder) {
@@ -115,6 +149,8 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
   }
 
   return {
+    head: headOf,
+
     async list() {
       const { tree } = await headOf();
       const lists = await files.filesIn(tree, FOLDERS, 6);
@@ -127,6 +163,7 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     read: (paths) => textsOf(paths),
 
     async commit(message, changes) {
+      files.stopAt(Infinity);
       const head = await headOf();
       at = null;
       const { commit } = await files.save(
@@ -159,6 +196,59 @@ export function pageRepository(env, ctx, token = env.GITHUB_PUBLISH_TOKEN, files
     },
 
     removed,
+
+    changesOf(paths, from) {
+      most ??= Math.max(HISTORY_REQUESTS, files.asked() + LEAST_HISTORY);
+      files.stopAt(most, new HistoryLimit());
+      const firsts = new Map();
+      const firstOf = async (i) => {
+        const start = i - (i % HISTORIES);
+        if (!firsts.has(start)) firsts.set(start, historyOf(paths.slice(start, start + HISTORIES), from));
+        return (await firsts.get(start))[i - start];
+      };
+      return paths.map(async function* (path, i) {
+        for (let page = await firstOf(i); page; [page] = page.next ? await historyOf([path], from, page.next) : [])
+          for (const { oid, committedDate, parents, file } of page.nodes)
+            yield {
+              id: oid,
+              savedAt: committedDate,
+              parents: parents.nodes.map((parent) => parent.oid),
+              text: file ? await files.wholeText(file.oid) : null,
+            };
+      });
+    },
+
+    async pagesAt(commits) {
+      const lists = await files.filesUnder((await files.foldersOf(commits, PAGE_FOLDERS)).flat(), 6);
+      const pages = commits.map((_, i) =>
+        lists
+          .slice(i * PAGE_FOLDERS.length, (i + 1) * PAGE_FOLDERS.length)
+          .flat()
+          .filter(({ path, binary }) => isPageFilePath(path) && !binary),
+      );
+      const texts = await files.texts(pages.flat().map(({ oid }) => oid));
+      return pages.map((entries) => textsByPath(entries, texts));
+    },
+
+    textOf: files.wholeText,
+
+    async repairCopies(answer) {
+      try {
+        const { tree } = await headOf();
+        const folders = (await files.foldersAt(PAGE_FOLDERS.map((path) => ({ root: tree, path })))).join();
+        if (!answer && folders === checked.folders) return { repaired: [], unclear: checked.unclear };
+        most = undefined;
+        const { repaired, shared, unclear, isDone } = await repairCopies(this, { ...answer, known: checked });
+        if (!repaired.length && (isDone || !env.FILES)) checked = { folders, shared, unclear };
+        return { repaired, unclear };
+      } catch (error) {
+        console.error(`Copied pages could not get IDs of their own: ${error.message}`);
+        at = null;
+        return { repaired: [], unclear: [] };
+      } finally {
+        files.stopAt(Infinity);
+      }
+    },
 
     finish: () => files.finish('Worker page files'),
   };
