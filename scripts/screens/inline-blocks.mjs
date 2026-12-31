@@ -1023,6 +1023,7 @@ const pasteBlocks = [
   { name: 'list', hint: 'Show text and images in a list.', first: 'title', second: 'text', last: 'text' },
   { name: 'expand', hint: 'Show list items that expand and collapse.', first: 'title', second: 'text', last: 'text' },
   { name: 'cards', hint: 'Show content and actions in cards.', first: 'title', second: 'text', last: 'text' },
+  { name: 'imageandtext', hint: 'Show an image beside its text.', first: 'title', second: 'text', last: 'text' },
   { name: 'steps', hint: 'Show the steps in order.', first: 'title', second: 'text', last: 'text' },
 ];
 async function checkInlinePaste(width, height, block) {

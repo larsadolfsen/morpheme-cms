@@ -38,7 +38,7 @@ import { FieldInput } from './editor/blocks/fields/FieldInput';
 import { HeadImage } from './editor/blocks/fields/HeadImage';
 import { HeadTitle } from './editor/blocks/fields/HeadTitle';
 import { useWrongField, WrongField } from './editor/blocks/fields/wrongField';
-import { SearchPreview } from './SearchPreview';
+import { SearchPreview } from './editor/components/SearchPreview';
 import { searchedAs } from './editor/data/lists/googleResult.mjs';
 import { CheckList } from './editor/components/CheckList';
 import { FoldSection } from './editor/components/FoldSection';

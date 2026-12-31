@@ -647,7 +647,7 @@ test('a name left on a page that comes back from the cache is taken off before t
 });
 
 test("the match is written down where it is made: the card has data-mo-hero, the page's first image the id mo-hero, and the page waits for it", () => {
-  const cards = read('../blocks/cards/View.tsx');
+  const cards = read('../blocks/CardMedia.tsx');
   assert.match(cards, /hero=\{Boolean\(card\.href\)\}/, 'only the image of a card that is a link');
   assert.equal(cards.match(/hero=/g).length, 1, 'once in the code');
   assert.equal(HERO_ID, 'mo-hero');

@@ -144,7 +144,7 @@ async function checkTopBarActions(width, height) {
 
 async function checkPhoneSheet(width = 375, height = 740) {
   const label = `${width}px block sheet on a phone`;
-  const path = BUILT_PAGE;
+  const path = 'src/content/pages/about.md';
   const lines = Array.from({ length: 16 }, (_, i) => `Line ${i + 1} of the page.`).join('\n\n');
   const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n${lines}\n\n![The Moon](/images/uploads/2026/10/moon.webp)\n\nMore text.\n`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -645,7 +645,7 @@ async function checkImageTools(width, height = 800) {
   await page.waitForTimeout(300);
   await pressInsert(page, 'click');
   await page
-    .locator('dialog[open] button', { hasText: /^Image/ })
+    .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
@@ -748,7 +748,7 @@ async function checkCropView(width, height = 800) {
   await page.waitForTimeout(300);
   await pressInsert(page, 'click');
   await page
-    .locator('dialog[open] button', { hasText: /^Image/ })
+    .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
@@ -1112,7 +1112,7 @@ async function checkAltLive(width, height = 800) {
   };
   await pressInsert(page, 'click');
   await page
-    .locator('dialog[open] button', { hasText: /^Image/ })
+    .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
     .first()
     .click();
   await pickTile();
@@ -1160,7 +1160,7 @@ async function checkAltSheet(width, height = 800) {
   const insert = async () => {
     await pressInsert(page, 'click');
     await page
-      .locator('dialog[open] button', { hasText: /^Image/ })
+      .locator('dialog[open] button', { hasText: /^Image(?! and text)/ })
       .first()
       .click();
     await pick();

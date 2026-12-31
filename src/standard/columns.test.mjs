@@ -45,8 +45,8 @@ test('a component states its default width once, as a token, and its block place
   }
 });
 
-test('the setting Items per row (columnSpan) is on Cards, List and Expandable list, and the grid is the columns the pane covers', () => {
-  for (const f of ['cards/view.ts', 'cards/load.ts', 'list/view.ts', 'expand/view.ts'])
+test('the setting Items per row (columnSpan) is on Cards, Image and text, List and Expandable list, and the grid is the columns the pane covers', () => {
+  for (const f of ['cards/view.ts', 'cards/load.ts', 'imageandtext/view.ts', 'list/view.ts', 'expand/view.ts'])
     assert.match(read(`./${f}`), /\.\.\.columnSpanOf\(props\)/, f);
   const theme = '../../theme';
   assert.match(

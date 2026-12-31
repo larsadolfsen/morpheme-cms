@@ -33,7 +33,7 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
                 className={icon ? 'mo-editor-list-loading-search-icon' : 'mo-editor-list-loading-search'}
               />
             </div>
-            <section className={tiles ? 'mo-editor-media-group' : 'mo-editor-section'}>
+            <section className="mo-editor-section">
               <h2 className="mo-typescale-label-large mo-editor-group-title">
                 <SkeletonLoader shape="text" width="2rem" className="mo-editor-list-loading-group" />
               </h2>

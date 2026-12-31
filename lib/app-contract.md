@@ -150,9 +150,11 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/inline`
 - `@morphemecms/cms/src/standard/buttons/view`
 - `@morphemecms/cms/src/standard/buttons/load`
+- `@morphemecms/cms/src/standard/cardItems/view`
+- `@morphemecms/cms/src/standard/cardItems/load`
+- `@morphemecms/cms/src/standard/cardItems/logic.mjs`
 - `@morphemecms/cms/src/standard/cards/view`
 - `@morphemecms/cms/src/standard/cards/load`
-- `@morphemecms/cms/src/standard/cards/logic.mjs`
 - `@morphemecms/cms/src/standard/carousel/view`
 - `@morphemecms/cms/src/standard/carousel/load`
 - `@morphemecms/cms/src/standard/checklist/view`

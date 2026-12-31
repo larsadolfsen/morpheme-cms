@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Screen from './editor/shell/Screen';
 import { MorphemeConnection } from './MorphemeConnection';
-import { ReleaseNotes, type VersionNotes } from './ReleaseNotes';
+import { ReleaseNotes, type VersionNotes } from './editor/components/ReleaseNotes';
 import { ArrowLink } from './editor/components/ArrowLink';
 import { EmptyNote, segmentedListClass, ProblemNote, SupportingText } from './ui';
 import Button from '@theme/ui/Button';

@@ -7,7 +7,7 @@ The markup, classes, and tokens of the blog posts block, and how to use and exte
 | Name | Value |
 | :--- | :--- |
 | Block row | A `Blog` |
-| Markup, classes, and tokens | The theme's components'. The newest post of the `featured` layout is a [horizontal card](../../../components/card/code.md#horizontal-card) |
+| Markup, classes, and tokens | The components'. With `design` `featured`, the newest post is a [plain card](../../../components/card/plain.md) with its image on the left, and the others are a [list](../../../components/list/code.md) |
 | Blocks folder | `blocks/<type>/` of an app. See [What an app adds](../../../apps/overview.md#what-an-app-adds) |
 
 ## Use it in an app

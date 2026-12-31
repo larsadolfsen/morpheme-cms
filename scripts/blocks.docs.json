@@ -20,11 +20,6 @@
     "mo-card--elevated",
     "mo-card--filled",
     "mo-card--outlined",
-    "mo-card__actions",
-    "mo-card__body",
-    "mo-card__headline",
-    "mo-card__media",
-    "mo-card__supporting",
     "mo-carousel--contained",
     "mo-carousel--full-screen",
     "mo-carousel--hero",
@@ -2324,6 +2319,7 @@
     "docs/develop/blocks/cards/data.md: cardMedia",
     "docs/develop/blocks/cards/data.md: supportingTextLines",
     "docs/develop/blocks/expandable-list/data.md: singleOpen",
+    "docs/develop/blocks/image-and-text/data.md: supportingTextLines",
     "docs/develop/blocks/list/data.md: supportingTextLines"
   ]
 }

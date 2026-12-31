@@ -2,7 +2,7 @@ import { type TileSelection, Tile } from './Tile';
 import { useState, useEffect } from 'react';
 import { type Small, thumbnails } from './Thumb';
 import type { Pickable } from '../../components/Pickable';
-import { useKept, Choice, SearchRow, Filters, EmptyNote } from '../../../ui';
+import { useKept, Choice, SearchRow, Filters, EmptyNote, Group } from '../../../ui';
 import { type Kind, KINDS, kindOf } from '../../blocks/preview/FileView';
 import { tagFilterOptions, withTag } from '../../blocks/filter-search/fileTagFilter.mjs';
 import { nameOfSrc } from './files';
@@ -215,12 +215,9 @@ export function Gallery({
         </ChipSet>
       )}
       {groups.map((g) => (
-        <section key={g.key ?? 'all'} className="mo-editor-media-group">
-          {g.key !== null && (
-            <h2 className="mo-typescale-label-large mo-editor-group-title">{sort === 'name' ? g.key : dateName(g.key)}</h2>
-          )}
+        <Group key={g.key ?? 'all'} title={g.key === null ? undefined : sort === 'name' ? g.key : dateName(g.key)} plain>
           <Grid srcs={g.items} picked={picked} onPick={onPick} selection={selection} />
-        </section>
+        </Group>
       ))}
       {!shown.length && <EmptyNote>{all ? t.media.noFiles : t.media.noImages}</EmptyNote>}
     </div>

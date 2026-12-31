@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { ROOT, browser, has, problems, shots, site } from './support/context.mjs';
@@ -45,7 +45,7 @@ async function checkCardImage(width, height = 800) {
   const picture = () =>
     page.evaluate(() => {
       const box = document.querySelector(
-        '.mo-block-cards__card-picture, .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)',
+        '.mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)',
       );
       const r = box?.getBoundingClientRect();
       return box ? { ratio: Math.round((r.width / r.height) * 100) / 100, img: !!box.querySelector('img') } : null;
@@ -94,9 +94,7 @@ async function checkCardImage(width, height = 800) {
   const cut = await page.evaluate(
     () =>
       document
-        .querySelector(
-          '.mo-block-cards__card-picture img, .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img',
-        )
+        .querySelector('.mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img')
         ?.getAttribute('style') ?? '',
   );
   if (!/transform/.test(cut)) problems.push(`${label}: the saved crop is not drawn on the card (style "${cut}")`);
@@ -587,7 +585,7 @@ async function checkCardMediaCorners(width, height) {
   const media = await page.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.mo-block-cards__card-picture, .mo-block-cards__card-video, .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)',
+        '.mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)',
       ),
     ].map((m) => {
       const card = m.closest('.mo-block-cards__card');
@@ -595,18 +593,18 @@ async function checkCardMediaCorners(width, height) {
       const s = getComputedStyle(m);
       const px = (v) => Math.round(parseFloat(v) * 10) / 10;
       const border = px(c.borderTopWidth);
+      const left = Math.round(m.getBoundingClientRect().left - card.getBoundingClientRect().left) === border;
+      const right = Math.round(card.getBoundingClientRect().right - m.getBoundingClientRect().right) === border;
       return {
-        kind: m.className.includes('video') ? 'video' : 'picture',
-        card: card.className.match(/mo-is-(outlined|filled|elevated)/)?.[1],
+        kind: m.querySelector('.mo-video') ? 'video' : 'picture',
+        card: card.className.match(/mo-(outlined|filled|elevated)-card/)?.[1],
         cardRadius: px(c.borderTopLeftRadius),
         border,
         tl: px(s.borderTopLeftRadius),
         tr: px(s.borderTopRightRadius),
         bl: px(s.borderBottomLeftRadius),
         br: px(s.borderBottomRightRadius),
-        flush:
-          Math.round(m.getBoundingClientRect().left - card.getBoundingClientRect().left) === border &&
-          Math.round(card.getBoundingClientRect().right - m.getBoundingClientRect().right) === border,
+        flush: c.display === 'grid' ? left !== right : left && right,
       };
     }),
   );
@@ -812,6 +810,308 @@ async function checkCardsElevation(width, height) {
   await inEditor.close();
 }
 
+async function checkPlainCard(width, height) {
+  const label = `${width}px plain card`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/ui'));
+  const link = page.locator('[data-part="Card"] a.mo-card--plain').first();
+  await link.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: no plain card in the Card part`));
+  if (!(await link.count())) return page.close();
+  await link.scrollIntoViewIfNeeded();
+  const read = () =>
+    link.evaluate((card) => {
+      const look = getComputedStyle(card);
+      const media = card.querySelector('.mo-card__media');
+      const headline = card.querySelector('.mo-card__headline');
+      return {
+        frame: [look.backgroundColor, look.borderTopWidth, look.boxShadow].join(' '),
+        below: headline.getBoundingClientRect().top - media.getBoundingClientRect().bottom,
+        aligned: headline.getBoundingClientRect().left - media.getBoundingClientRect().left,
+        round: parseFloat(getComputedStyle(media).borderTopLeftRadius),
+        color: getComputedStyle(headline).color,
+        scale: getComputedStyle(media.querySelector('img')).scale,
+        ring: look.outlineStyle === 'none' ? 0 : parseFloat(look.outlineWidth),
+      };
+    });
+  const rest = await read();
+  if (rest.frame !== 'rgba(0, 0, 0, 0) 0px none') problems.push(`${label}: it has a background, a border or a shadow (${rest.frame})`);
+  if (rest.below <= 0) problems.push(`${label}: the text is not below the image`);
+  if (Math.abs(rest.aligned) > 1) problems.push(`${label}: the text does not line up with the edge of the image (${rest.aligned}px)`);
+  if (!rest.round) problems.push(`${label}: the image has no rounded corners`);
+  if (rest.ring) problems.push(`${label}: it has a focus ring without focus`);
+  await link.hover();
+  await page.waitForTimeout(900);
+  const hovered = await read();
+  if (hovered.color === rest.color) problems.push(`${label}: the headline keeps its color when the link is pointed at`);
+  if (!(parseFloat(hovered.scale) > 1)) problems.push(`${label}: the image does not grow when the link is pointed at (${hovered.scale})`);
+  await page.mouse.down();
+  const inside = await link.evaluate((card) => {
+    const [ripple, box] = [card.querySelector('.mo-ripple'), card].map((el) => el?.getBoundingClientRect());
+    return (
+      Boolean(ripple) && ripple.top === box.top && ripple.left === box.left && ripple.width === box.width && ripple.height === box.height
+    );
+  });
+  if (!inside) problems.push(`${label}: a press on the link draws no ripple over the card`);
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await page.keyboard.press('Shift');
+  await link.focus();
+  if (!(await read()).ring) problems.push(`${label}: a link with keyboard focus has no focus ring`);
+  await link.evaluate((card) => card.style.setProperty('--mo-comp-plain-card-focus-indicator-thickness', '7px'));
+  if ((await read()).ring !== 7) problems.push(`${label}: its focus ring does not follow its own token`);
+  await page.close();
+}
+
+async function checkPlainCardThemed(scheme) {
+  const label = `${scheme} plain card in a theme that sets its tokens`;
+  const docs = readFileSync(new URL('../../docs/components/card/plain.md', import.meta.url), 'utf8');
+  const own = ':root { --mo-comp-plain-card-media-shape: 5px; --mo-comp-plain-card-focus-indicator-thickness: 7px }';
+  const theme = /```css\n([\s\S]*?)```/.exec(docs)[1] + own;
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: scheme, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.evaluate((css) => {
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.append(style);
+    const card =
+      '<a class="mo-card mo-card--plain" href="#"><div class="mo-card__media"></div><div class="mo-card__body"><div class="mo-card__headline">Headline</div><div class="mo-card__supporting">Text</div></div></a>';
+    const roles = ['primary', 'secondary', 'tertiary', 'error'];
+    const html = [...roles, ...roles.map((role) => `${role}-container`)]
+      .map((color) => `<div class="mo-text-section mo-is-colored mo-is-${color}" data-plain="${color}"><div>${card}</div></div>`)
+      .join('');
+    document.body.insertAdjacentHTML('afterbegin', html);
+  }, theme);
+  for (const box of await page.locator('[data-plain]').all()) {
+    await box.locator('a').hover();
+    await page.waitForTimeout(500);
+    const { color, ratios, shape, ring } = await box.evaluate((section) => {
+      const rgb = (css) => {
+        const c = document.createElement('canvas').getContext('2d');
+        c.fillStyle = css;
+        c.fillRect(0, 0, 1, 1);
+        return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const lum = (css) => {
+        const [r, g, b] = rgb(css).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const under = lum(getComputedStyle(section).backgroundColor);
+      return {
+        color: section.dataset.plain,
+        shape: getComputedStyle(section.querySelector('.mo-card__media')).borderTopLeftRadius,
+        ring: getComputedStyle(section.querySelector('a')).getPropertyValue('--mo-comp-plain-card-focus-indicator-thickness'),
+        ratios: ['headline', 'supporting'].map((part) => {
+          const text = lum(getComputedStyle(section.querySelector(`.mo-card__${part}`)).color);
+          return [part, (Math.max(text, under) + 0.05) / (Math.min(text, under) + 0.05)];
+        }),
+      };
+    });
+    if (shape !== '5px' || ring !== '7px')
+      problems.push(`${label}: a ${color} section ignores the theme's image corners or focus ring (${shape}, ${ring})`);
+    for (const [part, ratio] of ratios)
+      if (ratio < 4.5) problems.push(`${label}: the ${part} in a ${color} section has a contrast of ${ratio.toFixed(2)}, not 4.5`);
+  }
+  await page.close();
+}
+
+async function checkCardMediaPlacement() {
+  const label = 'card media at the side';
+  if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
+    return void console.log(`${label}: skipped, the site has no Cards page, which the demo has.`);
+  const page = await browser.newPage({ locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  const read = () =>
+    [...document.querySelectorAll('.mo-card--media-leading, .mo-card--media-trailing')].map((card) => {
+      const r = (e) => e.getBoundingClientRect();
+      const [c, m, t] = [card, card.querySelector('[class*="__media-slot"], .mo-card__media'), card.querySelector('[class*="__body"]')].map(
+        r,
+      );
+      const plain = card.matches('.mo-card--plain');
+      const shown = r(card.querySelector('[class*="__media-slot"] :is(img, .mo-video__link), .mo-card__media img'));
+      const edge = plain ? 0 : 1;
+      const line = card.querySelector('.mo-divider');
+      return {
+        name: card.textContent.trim().slice(0, 40),
+        plain,
+        side: card.matches('.mo-card--media-leading') ? 'left' : 'right',
+        moves: card.matches('.mo-card--media-top-from-large'),
+        at: m.right <= t.left ? 'left' : t.right <= m.left ? 'right' : m.bottom <= t.top ? 'top' : 'over the text',
+        high: m.height / m.width,
+        share: m.width / (m.width + t.width),
+        gap: plain ? Math.abs((m.top + m.bottom - t.top - t.bottom) / 2) : c.height - 2 * edge - m.height,
+        empty: Math.max(shown.top - m.top, m.bottom - shown.bottom, shown.left - m.left, m.right - shown.right),
+        line: line && r(line).top - r(line.previousElementSibling).bottom,
+      };
+    });
+  const check = async (screen, width) => {
+    await page.setViewportSize({ width, height: 900 });
+    const where = `${screen} at ${width}px`;
+    const cards = await page.evaluate(read);
+    if (!cards.length) problems.push(`${label}: no card with its media at the side ${where}`);
+    for (const card of cards) {
+      const want = width < 840 || (card.moves && width >= 1200) ? 'top' : card.side;
+      const what = `the media of "${card.name}" ${where}`;
+      if (card.at !== want) problems.push(`${label}: ${what} is at the ${card.at}, not the ${want}`);
+      if (card.line !== null && card.line < 16)
+        problems.push(`${label}: "${card.name}" ${where} has ${card.line}px above its line, not 16px`);
+      if (want === 'top' || card.at !== want) continue;
+      if (card.high > 3) problems.push(`${label}: ${what} is ${card.high.toFixed(1)} times as high as it is wide`);
+      if (Math.abs(card.share - 7 / 12) > 0.03) problems.push(`${label}: ${what} takes ${card.share.toFixed(2)} of the width, not 7 of 12`);
+      if (card.gap > 1)
+        problems.push(`${label}: ${what} ${card.plain ? 'is not centered beside the text' : `leaves ${card.gap}px of the side empty`}`);
+      if (card.empty > 1) problems.push(`${label}: ${what} leaves ${card.empty}px of its own box empty`);
+    }
+  };
+  for (const name of ['cards', 'image-and-text']) {
+    await page.goto(new URL(`/blocks/${name}/`, site).href);
+    for (const width of [839, 840, 1280]) await check(`on the site's ${name} page`, width);
+  }
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/ui'));
+  await page.waitForSelector('[data-part="Card"] .mo-card--plain');
+  for (const width of [839, 840, 1280]) await check('in the Card part', width);
+  for (const name of ['cards', 'image-and-text']) {
+    await page.evaluate((file) => (location.hash = file), `#src/content/pages/blocks-${name}.md`);
+    await page.waitForSelector(
+      name === 'cards' ? 'ul.mo-editor-inline-cards .mo-outlined-card' : 'ul.mo-editor-inline-cards .mo-card--plain',
+    );
+    for (const width of [839, 840, 1280]) await check(`in the editor's ${name} page`, width);
+  }
+  await page.close();
+}
+
+async function checkImageAndText(width, height) {
+  const label = `${width}px Image and text`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.waitForSelector('.ProseMirror');
+  await page.click('.ProseMirror');
+  await page.keyboard.type('Hello');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await pressInsert(page, 'click');
+  await page.locator('dialog[open] button', { hasText: 'Show an image beside its text.' }).first().click();
+  await page.waitForSelector('.mo-card--plain [data-field="title"]');
+  await page.locator('.mo-card--plain [data-field="title"]').first().click();
+  await page.keyboard.type('Baked every morning');
+  const entries = await page.locator('.mo-block-cards__card').count();
+  if (entries !== 1) problems.push(`${label}: a new block has ${entries} entries, not 1`);
+  const slots = await page.locator('.mo-editor-inline-list-slot').evaluateAll((all) => all.map((slot) => slot.getAttribute('aria-label')));
+  if (slots.includes('Icon') || !slots.includes('Image') || !slots.includes('Video'))
+    problems.push(`${label}: an entry offers ${slots.join(', ')}, not Image and Video`);
+  await page.locator('.mo-editor-inline-list-slot[aria-label="Image"]').click();
+  await page.waitForTimeout(800);
+  await chooseKind(page, 'Image');
+  await page
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
+    .first()
+    .click();
+  await page.locator('dialog[open] [data-media-tile]').first().click();
+  await page.waitForSelector('.mo-card__media img');
+  await page
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
+    .first()
+    .click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(shots, `image-and-text-${width}.png`) });
+  await page.locator('button', { hasText: /^Add item$/ }).click();
+  await page.locator('.mo-editor-inline-list-slot[aria-label="Video"]').last().click();
+  await page.waitForTimeout(500);
+  await chooseKind(page, 'Video');
+  await page.waitForTimeout(500);
+  const asked = await page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last().innerText();
+  if (!asked.includes('Video link')) problems.push(`${label}: Video on an empty entry asks for ${JSON.stringify(asked)}, not a video`);
+  await page
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
+    .first()
+    .click();
+  await page.locator('.ProseMirror p', { hasText: 'Hello' }).click();
+  await page.waitForTimeout(500);
+  const left = await page.locator('.mo-block-cards__card').count();
+  if (left !== 1) problems.push(`${label}: an entry with Video pressed and nothing chosen is kept (${left} entries)`);
+  await page.locator('.mo-card--plain [data-field="title"]').first().click();
+  const drawn = () =>
+    page.locator('.mo-block-cards__card').evaluate((card) => {
+      const box = (e) => e.getBoundingClientRect();
+      const list = card.closest('ul');
+      const { backgroundColor, borderTopWidth, boxShadow } = getComputedStyle(card);
+      return {
+        look: [...card.classList].find((name) => /^mo-(card--plain|\w+-card)$/.test(name)),
+        full: Math.abs(box(list).width - box(card).width) < 1,
+        left: box(card.querySelector('img')).right <= box(card.querySelector('[data-field="title"]')).left,
+        bare: backgroundColor === 'rgba(0, 0, 0, 0)' && borderTopWidth === '0px' && boxShadow === 'none',
+        image: card.querySelector('img').currentSrc || card.querySelector('img').src,
+        title: card.querySelector('[data-field="title"]').value,
+      };
+    });
+  const made = await drawn();
+  if (made.look !== 'mo-card--plain' || !made.full || !made.left || !made.bare)
+    problems.push(`${label}: a new block is not plain, as wide as the page and with its image on the left (${JSON.stringify(made)})`);
+  await toBlock(page);
+  await page.getByRole('button', { name: 'Block settings' }).first().click();
+  const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
+  await settings.getByText('Items per row').first().waitFor();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(shots, `image-and-text-settings-${width}.png`) });
+  const chosen = await settings.locator('input:checked').evaluateAll((all) => all.map((one) => one.value));
+  if (!chosen.includes('Leading') || !chosen.includes('12'))
+    problems.push(`${label}: its settings show ${chosen.join(', ')} as chosen, not Leading and 12`);
+  const text = await settings.innerText();
+  for (const absent of ['Container color', 'Outlined', 'Elevated', 'Ratio'])
+    if (text.includes(absent)) problems.push(`${label}: its settings offer ${absent}`);
+  const changeTo = async (name) => {
+    await page.locator('.mo-editor-tools [aria-label="More"]:visible').first().click();
+    for (const row of ['Change type', name])
+      await page
+        .locator('[role=menu] [role^=menuitem]', { hasText: new RegExp(`^${row}$`) })
+        .filter({ visible: true })
+        .first()
+        .click();
+    await page.waitForTimeout(500);
+  };
+  await changeTo('Cards');
+  const framed = await drawn();
+  if (framed.look !== 'mo-outlined-card' || framed.title !== made.title || framed.image !== made.image)
+    problems.push(`${label}: changed to Cards it is not an outlined card with the same image and title (${JSON.stringify(framed)})`);
+  await changeTo('Image and text');
+  const back = await drawn();
+  if (JSON.stringify(back) !== JSON.stringify(made))
+    problems.push(`${label}: changed to Cards and back, it is ${JSON.stringify(back)}, not ${JSON.stringify(made)}`);
+  await page.close();
+}
+
+async function checkCardDesigns(width, height) {
+  const label = `${width}px card designs`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.waitForSelector('.ProseMirror');
+  await page.click('.ProseMirror');
+  await page.keyboard.type('Hello');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await pressInsert(page, 'click');
+  await page.locator('dialog[open] button', { hasText: 'Show content and actions in cards.' }).first().click();
+  await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
+  await toBlock(page);
+  await page.getByRole('button', { name: 'Block settings' }).first().click();
+  const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
+  const outlined = settings.getByRole('radio', { name: 'Outlined', exact: true });
+  await outlined.waitFor({ state: 'attached', timeout: 10_000 }).catch(() => {});
+  const designs = await outlined
+    .evaluate((radio) => [...document.getElementsByName(radio.name)].map((r) => [...r.labels].map((l) => l.textContent.trim()).join('')))
+    .catch(() => []);
+  if (designs.join() !== 'Outlined,Filled,Elevated')
+    problems.push(`${label}: a Cards block offers "${designs}", not "Outlined,Filled,Elevated"`);
+  await page.close();
+}
+
 async function checkCardDivider(width, height) {
   const label = `${width}px card divider`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
@@ -824,20 +1124,22 @@ async function checkCardDivider(width, height) {
         ':is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions), .mo-block-cards__card-actions',
       );
       const box = card.getBoundingClientRect();
+      const slot = card.querySelector('.mo-card--media-trailing [class$="__media-slot"]')?.getBoundingClientRect();
+      const end = slot && slot.left > box.left + 2 ? slot.left : box.right;
       const l = line?.getBoundingClientRect();
       return {
         title: card.textContent.trim().slice(0, 14),
         lines: card.querySelectorAll('.mo-divider').length,
         buttons: !!actions,
-        full: l ? Math.abs(l.left - box.left - 1) <= 2 && Math.abs(box.right - l.right - 1) <= 2 : null,
+        full: l ? Math.abs(l.left - box.left - 1) <= 2 && Math.abs(end - l.right - 1) <= 2 : null,
         above: l && actions ? l.bottom <= actions.getBoundingClientRect().top + 1 : null,
         tag: line?.tagName,
       };
     });
   const judge = (where, cards) => {
     const withLine = cards.filter((c) => c.lines);
-    if (withLine.length !== 1)
-      problems.push(`${label} (${where}): ${withLine.length} cards have a divider, not 1 (${JSON.stringify(cards)})`);
+    if (withLine.length !== 2)
+      problems.push(`${label} (${where}): ${withLine.length} cards have a divider, not 2 (${JSON.stringify(cards)})`);
     for (const c of withLine) {
       if (c.tag !== 'HR') problems.push(`${label} (${where}): the divider is not the theme's <hr>`);
       if (!c.buttons) problems.push(`${label} (${where}): "${c.title}" has a divider and no buttons`);
@@ -1167,6 +1469,8 @@ async function checkCanvasButtons(width, height) {
 }
 async function checkCardsLightbox(width, height) {
   const label = `${width}px card lightbox`;
+  if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
+    return void console.log(`${label}: skipped, the site has no Cards page, which the demo has.`);
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await page.goto(new URL('/blocks/cards/', site).href);
@@ -1226,6 +1530,11 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkCardDivider ${width}`, () => checkCardDivider(width, height));
+  unit('checkPlainCard 1280', () => checkPlainCard(1280, 900));
+  for (const scheme of ['light', 'dark']) unit(`checkPlainCardThemed ${scheme}`, () => checkPlainCardThemed(scheme));
+  unit('checkCardMediaPlacement', checkCardMediaPlacement);
+  unit('checkImageAndText 1280', () => checkImageAndText(1280, 900));
+  unit('checkCardDesigns 1280', () => checkCardDesigns(1280, 900));
   unit('checkCardsElevation 768', () => checkCardsElevation(768, 1024));
   for (const [width, height] of [
     [375, 740],

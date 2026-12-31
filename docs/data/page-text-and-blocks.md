@@ -47,6 +47,7 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `columnSpan` | How many grid columns each item is wide |
 | `breakpoints` | Changes from a breakpoint upward |
 | `cardMedia` | How a card shows its entry's `image`: `Thumbnail`, a small avatar, or `Image`, the full image |
+| `mediaPlacement` | Where a card's image or video sits: `Top`, `Leading`, before the text, or `Trailing`, after it |
 | `listMedia` | How a list row shows its entry's `image`: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `numberOfItemsShown` | How many entries a list or an expandable list shows before its **Show more** button |
 | `supportingTextLines` | How many lines of supporting text a card or a list row shows, from `1` to `3`. The text is cut off at that line, and the data keeps all of it |
@@ -76,7 +77,7 @@ More about these fields:
 
 | Component | `componentType` |
 | :--- | :--- |
-| [Card](../components/card/overview.md) | `ElevatedCard`, `FilledCard`, `OutlinedCard` |
+| [Card](../components/card/overview.md) | `ElevatedCard`, `FilledCard`, `OutlinedCard`, `PlainCard` |
 | [Carousel](../components/carousel/overview.md) | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
 | [List](../components/list/overview.md) | `StandardList`, `SegmentedList` |
 | [Button group](../components/button-group/overview.md), or one [button](../components/button/overview.md) or [icon button](../components/icon-button/overview.md) | `StandardButtonGroup`, `ConnectedButtonGroup`, or with one entry the entry's own, like `FilledButton` or `StandardIconButton` |

@@ -39,7 +39,7 @@ export type SiteBlock = {
   preview?: boolean;
   example?: BlockProps;
   icon: Icon;
-  draw?: (props: Record<string, any>, data: BlockData) => ReactNode;
+  draw?: (props: Record<string, any>, data: BlockData, headingId?: string) => ReactNode;
   inlineView?: ComponentType<InlineViewProps>;
   over?: (props: BlockProps) => boolean;
   standard?: boolean;

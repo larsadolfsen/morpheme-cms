@@ -27,7 +27,7 @@ import SelectionParts from './editor/screens/developer/SelectionParts';
 import CommunicationParts from './editor/screens/developer/CommunicationParts';
 import NavigationRestParts from './editor/shell/NavigationRestParts';
 import PickerParts from './editor/screens/developer/PickerParts';
-import { buttonKinds, iconButtonKinds } from './standard/view';
+import { OnSite, buttonKinds, iconButtonKinds } from './standard/view';
 import { exampleImage } from './editor/screens/developer/examples';
 import { t } from './i18n';
 import { Svg } from './icon';
@@ -453,6 +453,25 @@ function CardParts() {
                 />
               </Example>
             ))}
+            <Example label={say.plain} flat>
+              <SiteCard
+                kind="plain"
+                media={<img src={exampleImage} alt="" />}
+                headline={say.anatomy.headline}
+                supporting={say.anatomy.supporting}
+              />
+            </Example>
+            <Example label={say.plainLink} flat>
+              <OnSite>
+                <SiteCard
+                  kind="plain"
+                  href="#developer/parts/ui"
+                  media={<img src={exampleImage} alt="" />}
+                  headline={say.anatomy.headline}
+                  supporting={say.anatomy.supporting}
+                />
+              </OnSite>
+            </Example>
             <SiteCard
               kind="outlined"
               icon={<Svg name="favorite" size={24} />}
@@ -464,6 +483,21 @@ function CardParts() {
             {cardKinds.map((k) => (
               <SiteCard key={k} kind={k} dragged headline={`${say.kinds[k]} · ${screens.dragged}`} supporting={say.text} />
             ))}
+          </div>
+          <div className="mo-editor-parts-fields">
+            {(['Leading', 'Trailing'] as const).map((side) =>
+              (['plain', 'outlined'] as const).map((k) => (
+                <PartSub key={`${side}-${k}`} name={say.mediaAtSide[side][k]}>
+                  <SiteCard
+                    kind={k}
+                    media={<img src={exampleImage} alt="" />}
+                    mediaPlacement={side}
+                    headline={say.anatomy.headline}
+                    supporting={say.anatomy.supporting}
+                  />
+                </PartSub>
+              )),
+            )}
           </div>
         </Preview>
       </Part>

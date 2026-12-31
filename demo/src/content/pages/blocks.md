@@ -44,8 +44,19 @@ Plain arrangements of your own rows, cells, buttons and media, grouped by the co
     },
     {
       "@type": "ListItem",
-      "@id": "k3dmm",
+      "@id": "i7t3x",
       "position": 3,
+      "item": {
+        "@type": "Thing",
+        "name": "Image and text",
+        "description": "Drawn by the Card component as a plain card: the Image and text block.",
+        "url": "/blocks/image-and-text/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "k3dmm",
+      "position": 4,
       "item": {
         "@type": "Thing",
         "name": "Carousel",
@@ -56,7 +67,7 @@ Plain arrangements of your own rows, cells, buttons and media, grouped by the co
     {
       "@type": "ListItem",
       "@id": "plk2b",
-      "position": 4,
+      "position": 5,
       "item": {
         "@type": "Thing",
         "name": "Lists",
@@ -67,7 +78,7 @@ Plain arrangements of your own rows, cells, buttons and media, grouped by the co
     {
       "@type": "ListItem",
       "@id": "pp4lo",
-      "position": 5,
+      "position": 6,
       "item": {
         "@type": "Thing",
         "name": "Steps",
@@ -78,7 +89,7 @@ Plain arrangements of your own rows, cells, buttons and media, grouped by the co
     {
       "@type": "ListItem",
       "@id": "yyipf",
-      "position": 6,
+      "position": 7,
       "item": {
         "@type": "Thing",
         "name": "Tabs",
@@ -89,7 +100,7 @@ Plain arrangements of your own rows, cells, buttons and media, grouped by the co
     {
       "@type": "ListItem",
       "@id": "znlc3",
-      "position": 7,
+      "position": 8,
       "item": {
         "@type": "Thing",
         "name": "Tables",

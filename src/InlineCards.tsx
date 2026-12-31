@@ -1,37 +1,88 @@
 import { buttonClass } from '@theme/ui/Button';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon, materialIcon } from './icon';
 import { t } from './i18n';
 import { SiteButton, SiteCard } from './themeUi';
 import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
-import { sharedIn } from './shared';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
 import { buttonList, kindOf, type Button } from './buttons';
-import shared from './standard/cards/shared';
-import { columnSpanOf } from './standard/columnSpan';
-import { ratioProp, shownCards, type LinkCard, type LinkCardProps } from './standard/cards/view';
+import type { CardsView } from './standard/cardItems/view';
+import { viewOf as cardsViewOf } from './standard/cards/view';
+import { viewOf as imageAndTextViewOf } from './standard/imageandtext/view';
 import { cardKinds, type CardKind } from '@theme/ui/Card';
 import Buttons from '@theme/blocks/Buttons';
 import Divider from '@theme/ui/Divider';
-import { CardMedia } from '@theme/blocks/CardMedia';
+import { mediaOf } from '@theme/blocks/CardMedia';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
 
-const hasMedia = (card: LinkCard) => !!(card.icon || card.image || card.video);
+const kinds = [
+  { kind: 'icon', label: t.blocks.cards.mediaIcon, Icon: materialIcon('shapes') },
+  { kind: 'image', label: t.blocks.cards.mediaImage, Icon: materialIcon('image') },
+  { kind: 'video', label: t.blocks.cards.mediaVideo, Icon: materialIcon('videocam') },
+] as const;
 
-export default function InlineCards({
+export default function InlineCards(block: InlineViewProps) {
+  const view = cardsViewOf({ ...block.props, items: block.items }, block.data)!;
+  return (
+    <InlineCardItems
+      {...block}
+      view={view}
+      kind={cardKinds.find((kind) => kind === view.design) ?? 'outlined'}
+      start={3}
+      say={{ add: t.blocks.cards.addCard, fresh: t.blocks.cards.newCard, of: t.blocks.cards.cardOf }}
+      mediaKinds={kinds}
+      onMediaKind={(i, media) => {
+        block.onProps({ media });
+        block.onIcon(i);
+      }}
+    />
+  );
+}
+
+export function InlineImageAndText(block: InlineViewProps) {
+  const { items } = block;
+  return (
+    <InlineCardItems
+      {...block}
+      view={imageAndTextViewOf({ ...block.props, items }, block.data)!}
+      kind="plain"
+      start={1}
+      say={{ add: t.blocks.carousel.addItem, fresh: t.blocks.carousel.newItem, of: t.blocks.carousel.itemOf }}
+      mediaKinds={kinds.filter(({ kind }) => kind !== 'icon')}
+      onMediaKind={(i, media) => {
+        const rows = i < items.length ? items : [...items, { title: '' }];
+        block.onChange({ items: rows.map((item, j) => (j === i ? { ...item, media } : item)), active: i, focus: null });
+        block.onIcon(i);
+      }}
+    />
+  );
+}
+
+function InlineCardItems({
   items,
-  props,
   data,
   active,
   focus,
   onChange,
   onSettings,
   onIcon,
-  onProps,
   onRow,
   onPick,
-}: InlineViewProps) {
+  view,
+  kind: type,
+  start,
+  say,
+  mediaKinds,
+  onMediaKind,
+}: InlineViewProps & {
+  view: CardsView;
+  kind: CardKind | 'plain';
+  start: number;
+  say: { add: string; fresh: string; of: (n: number, total: number) => string };
+  mediaKinds: readonly (typeof kinds)[number][];
+  onMediaKind: (item: number, kind: string) => void;
+}) {
   const [menu, setMenu] = useState<{ card: number; row: number; at: HTMLElement } | null>(null);
   const change = (card: number, row: number, patch: ButtonPatch) =>
     onChange({
@@ -52,17 +103,27 @@ export default function InlineCards({
       onChange: (v) => change(card, row, { icon: v.icon as string }),
     });
   };
-  const cards = shownCards(items as LinkCardProps[], data, props.media, ratioProp(props));
-  const type: CardKind = cardKinds.find((k) => k === props.design) ?? 'outlined';
-  const colored = type === 'filled' && props.color ? `mo-block-cards__${props.color} mo-is-colored` : undefined;
-  const span = columnSpanStyle(columnSpanOf(props).columnSpan);
-  const media = cards[0]?.media ?? 'icon';
-  const kinds = [
-    { kind: 'icon', label: t.blocks.cards.mediaIcon, Icon: materialIcon('shapes') },
-    { kind: 'image', label: t.blocks.cards.mediaImage, Icon: materialIcon('image') },
-    { kind: 'video', label: t.blocks.cards.mediaVideo, Icon: materialIcon('videocam') },
-  ] as const;
-  const more = String(sharedIn(data.site, 'cards', shared.values).more);
+  const { items: cards, more, mediaPlacement, mediaPlacementFrom } = view;
+  const plain = type === 'plain';
+  const actionsClass = `mo-block-cards__card-actions mo-${type}-card__actions`;
+  const colored = view.color ? `mo-block-cards__${view.color} mo-is-colored` : undefined;
+  const span = columnSpanStyle(view.columnSpan);
+  const over = (shown: ReactNode, i: number) => (
+    <div className="mo-editor-inline-card-media-box">
+      <div className="mo-editor-inline-card-media-view" inert>
+        {shown}
+      </div>
+      <button
+        type="button"
+        className="mo-editor-inline-card-media"
+        aria-label={t.blocks.cards.media}
+        onClick={(e) => {
+          e.currentTarget.focus();
+          onIcon(i);
+        }}
+      />
+    </div>
+  );
   const buttonsOf = (i: number, row: Item) => {
     const list = (Array.isArray(row.buttons) ? row.buttons : []) as Button[];
     const page = typeof row.href === 'string' && row.href !== '';
@@ -74,7 +135,7 @@ export default function InlineCards({
       });
     const made = () => ({ label: '', to: 'page', kind: 'filled' });
     return (
-      <span className="mo-block-cards__card-actions mo-editor-inline-card-buttons">
+      <>
         {list.map((b, n) => (
           <span
             key={n}
@@ -137,7 +198,7 @@ export default function InlineCards({
             <Icon name="horizontal_rule" size={24} />
           </InlineSlot>
         )}
-      </span>
+      </>
     );
   };
   return (
@@ -147,21 +208,84 @@ export default function InlineCards({
         active={active}
         focus={focus}
         fields={['title', 'subhead', 'text']}
-        start={3}
-        add={t.blocks.cards.addCard}
+        start={start}
+        add={say.add}
         onChange={onChange}
         paste="text"
         wrap={(list) => <ul className={['mo-block-cards', 'mo-editor-inline-cards', colored].filter(Boolean).join(' ')}>{list}</ul>}
         renderItem={({ item, index: i, here, next, field }) => {
           const card = cards[i];
+          const shown = card && mediaOf(card, type, view);
+          const icon = card?.icon && <Icon name={card.icon} size={24} className="mo-block-cards__card-icon" iconColor={card.iconColor} />;
+          const slots = !shown && !icon && here && (
+            <span className="mo-editor-inline-card-slots">
+              {mediaKinds.map(({ kind, label, Icon }) => (
+                <InlineSlot
+                  key={kind}
+                  label={label}
+                  pressed={(card?.media ?? cards[0]?.media ?? 'icon') === kind}
+                  onClick={() => onMediaKind(i, kind)}
+                >
+                  <Icon size={24} />
+                </InlineSlot>
+              ))}
+            </span>
+          );
+          const typed = (value: unknown) => here || next || String(value ?? '').trim() !== '';
+          const title = field('title', t.blocks.cards.title, next ? say.fresh : t.blocks.cards.title);
+          const subhead = typed(item.subhead) && field('subhead', t.blocks.cards.subhead, t.blocks.cards.subhead);
+          const text = typed(item.text) && field('text', t.blocks.cards.text, t.blocks.cards.text);
+          const moreButton = card?.href && !card.imageOnly && more && <span className={buttonClass('text')}>{more}</span>;
+          const madeButtons = card?.href ? [] : (card?.buttons ?? []);
+          const divider =
+            !card?.href &&
+            item.divider === true &&
+            (madeButtons.length > 0 || (here && Array.isArray(item.buttons) && item.buttons.length > 0));
+          const parts = plain
+            ? {
+                icon: slots,
+                headline: title,
+                subhead,
+                supporting: text,
+                divider,
+                actions: (moreButton || here || madeButtons.length > 0) && (
+                  <>
+                    {moreButton}
+                    {here ? buttonsOf(i, item) : <Buttons buttons={madeButtons} />}
+                  </>
+                ),
+              }
+            : {
+                children: (
+                  <>
+                    {icon && over(icon, i)}
+                    {slots}
+                    <span className="mo-block-cards__card-title">{title}</span>
+                    {subhead && <span className="mo-block-cards__card-subhead">{subhead}</span>}
+                    {text && <span className="mo-block-cards__card-text">{text}</span>}
+                    {moreButton && <span className={actionsClass}>{moreButton}</span>}
+                    {divider && <Divider className="mo-block-cards__card-divider" />}
+                    {here && <span className={`${actionsClass} mo-editor-inline-card-buttons`}>{buttonsOf(i, item)}</span>}
+                    {!here && madeButtons.length > 0 && (
+                      <span className={actionsClass}>
+                        <Buttons buttons={madeButtons} />
+                      </span>
+                    )}
+                  </>
+                ),
+              };
           return (
             <li key={i} style={span}>
               <SiteCard
                 kind={type}
+                media={shown && over(shown, i)}
+                mediaPlacement={mediaPlacement}
+                mediaPlacementFrom={mediaPlacementFrom}
+                {...parts}
                 data-row={i}
                 role="group"
                 aria-current={here ? 'true' : undefined}
-                aria-label={next ? t.blocks.cards.newCard : t.blocks.cards.cardOf(i + 1, items.length)}
+                aria-label={next ? say.fresh : say.of(i + 1, items.length)}
                 className={[
                   'mo-block-cards__card',
                   'mo-editor-inline-list-row',
@@ -170,70 +294,7 @@ export default function InlineCards({
                 ]
                   .filter(Boolean)
                   .join(' ')}
-              >
-                {card && hasMedia(card) ? (
-                  <div className="mo-editor-inline-card-media-box">
-                    <div className="mo-editor-inline-card-media-view" inert>
-                      <CardMedia card={card} />
-                    </div>
-                    <button
-                      type="button"
-                      className="mo-editor-inline-card-media"
-                      aria-label={t.blocks.cards.media}
-                      onClick={(e) => {
-                        e.currentTarget.focus();
-                        onIcon(i);
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <>
-                    {card && <CardMedia card={card} />}
-                    {here && (
-                      <span className="mo-editor-inline-card-slots">
-                        {kinds.map(({ kind, label, Icon }) => (
-                          <InlineSlot
-                            key={kind}
-                            label={label}
-                            pressed={media === kind}
-                            onClick={() => {
-                              onProps({ media: kind });
-                              onIcon(i);
-                            }}
-                          >
-                            <Icon size={24} />
-                          </InlineSlot>
-                        ))}
-                      </span>
-                    )}
-                  </>
-                )}
-                <span className="mo-block-cards__card-title">
-                  {field('title', t.blocks.cards.title, next ? t.blocks.cards.newCard : t.blocks.cards.title)}
-                </span>
-                {(here || next || String(item.subhead ?? '').trim() !== '') && (
-                  <span className="mo-block-cards__card-subhead">{field('subhead', t.blocks.cards.subhead, t.blocks.cards.subhead)}</span>
-                )}
-                {(here || next || String(item.text ?? '').trim() !== '') && (
-                  <span className="mo-block-cards__card-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
-                )}
-                {card?.href && !card.imageOnly && more && (
-                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
-                    <span className={buttonClass('text')}>{more}</span>
-                  </span>
-                )}
-                {!card?.href &&
-                  item.divider === true &&
-                  ((card?.buttons.length ?? 0) > 0 || (here && Array.isArray(item.buttons) && item.buttons.length > 0)) && (
-                    <Divider className="mo-block-cards__card-divider" />
-                  )}
-                {here && buttonsOf(i, item)}
-                {!card?.href && !here && (card?.buttons.length ?? 0) > 0 && (
-                  <span className={`mo-block-cards__card-actions mo-${type}-card__actions`}>
-                    <Buttons buttons={card!.buttons} />
-                  </span>
-                )}
-              </SiteCard>
+              />
             </li>
           );
         }}

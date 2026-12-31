@@ -35,10 +35,14 @@ test('an image in the text of a block counts, also in a block in a block', () =>
   assert.equal(without(blockHtml('hero', { text: `x\n${inner}` })), 1);
 });
 
-test('a Cards block has no description field for its images, so each counts as missing', () => {
+test('the images of Cards and of Image and text count, each with its own description', () => {
   assert.equal(without(blockHtml('cards', { media: 'image', items: [{ title: 'A', image: '/a.jpg' }, { title: 'B' }] })), 1);
   assert.equal(without(blockHtml('cards', { media: 'icon', items: [{ title: 'A', image: '/a.jpg' }] })), 0);
   assert.equal(without(blockHtml('cards', { entryMode: 'dynamic', media: 'image', items: [{ title: 'A', image: '/a.jpg' }] })), 0);
+  const entry = { title: 'A', image: '/a.jpg' };
+  assert.equal(without(blockHtml('imageandtext', { items: [entry, { title: 'B' }] })), 1);
+  assert.equal(without(blockHtml('imageandtext', { items: [{ ...entry, alt: 'A dog' }] })), 0);
+  assert.equal(without(blockHtml('imageandtext', { items: [{ ...entry, media: 'video', video: 'https://youtu.be/dQw4w9WgXcQ' }] })), 0);
 });
 
 test('an image is counted once, also when its block sits among the text', () => {

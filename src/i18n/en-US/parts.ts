@@ -52,6 +52,7 @@ export const parts = {
       'The sheet with a whole page in it (the preview), as tall as the screen. The page is in a frame, as wide as a phone or a computer, and nothing in it runs.',
     foldSection:
       'A section of a long form (a page, a blog post) that expands and collapses by its heading. Only the first is open from the start.',
+    searchPreview: 'A page as a search result, on a phone and on a computer: the site, the address, the title, and the description.',
     sharePreview: "A link to a page as it looks when it is shared: the image, the website's domain, the title, and the description.",
     formColumns:
       'A form on a wide screen: the text at the left, the status and the other fields on cards at the right. On a smaller screen below each other. The heading over the fields is always the same.',
@@ -781,7 +782,7 @@ export const parts = {
     },
     cardsAndLists: {
       title: 'Cards and lists',
-      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
+      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. A plain card has no surface. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
       anatomy: {
         headline: 'Headline',
         subhead: 'Subhead',
@@ -793,6 +794,12 @@ export const parts = {
       list: 'Items under each other on 1, 2, or 3 lines, with an icon, an avatar, an image, a video, a choice, text, and an arrow, with or without lines between them, or each on its own surface. An item can do something when tapped, have actions beside it, and have its text side by side on a wide screen.',
       kinds: { elevated: 'Elevated', filled: 'Filled', outlined: 'Outlined' },
       link: 'Outlined, a link',
+      plain: 'Plain',
+      plainLink: 'Plain, a link',
+      mediaAtSide: {
+        Leading: { plain: 'Plain, media at the left', outlined: 'Outlined, media at the left' },
+        Trailing: { plain: 'Plain, media at the right', outlined: 'Outlined, media at the right' },
+      },
       text: 'What is on the card.',
       items: ['An item', 'An item that is a link', 'An item with an icon'],
       supporting: 'Text under the item',

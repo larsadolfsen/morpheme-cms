@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Screen from './editor/shell/Screen';
-import { listClass, EmptyNote, ProblemNote } from './ui';
+import { listClass, EmptyNote, ProblemNote, SupportingText } from './ui';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { SheetTitle } from './editor/components/SheetTitle';
 import { SheetBody } from './editor/components/SheetBody';
@@ -240,7 +240,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         ) : undefined
       }
     >
-      <p className="mo-typescale-body-medium mo-editor-note">{t.history.deletedNote}</p>
+      <SupportingText medium>{t.history.deletedNote}</SupportingText>
       {problem && <ProblemNote>{problem}</ProblemNote>}
       {!deleted && !problem && <EmptyNote busy>{t.history.loadingDeleted}</EmptyNote>}
       {deleted && (
@@ -271,7 +271,7 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
         {shown && (
           <SheetBody>
             <FileView src={shown.src} name={fileName(shown.file.path)} />
-            <p className="mo-typescale-body-medium mo-editor-caption">{capital(t.history.deletedAt(when(shown.file.at), shown.file.by))}</p>
+            <SupportingText medium>{capital(t.history.deletedAt(when(shown.file.at), shown.file.by))}</SupportingText>
             <Button busy={restoring} disabled={busy} onClick={() => restore(shown.file, shown.bytes)}>
               {t.history.restore}
             </Button>

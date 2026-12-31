@@ -30,14 +30,14 @@ export function CardMedia({
   );
 }
 
+export type MediaPlacement = 'Top' | 'Leading' | 'Trailing';
+
 type Element = 'div' | 'section' | 'article' | 'aside' | 'figure' | 'li';
 
 type Common = Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> & {
-  kind?: CardKind;
-  dragged?: boolean;
-  selected?: boolean;
-  horizontal?: boolean;
   media?: ReactNode;
+  mediaPlacement?: MediaPlacement;
+  mediaPlacementFrom?: { large?: MediaPlacement; extraLarge?: MediaPlacement };
   icon?: ReactNode;
   headline?: ReactNode;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
@@ -48,7 +48,10 @@ type Common = Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> & {
   [data: `data-${string}`]: string | undefined;
 };
 
+type Look = { kind?: CardKind; dragged?: boolean; selected?: boolean } | { kind: 'plain'; as?: Element; dragged?: never; selected?: never };
+
 export type CardProps = Common &
+  Look &
   (
     | { href?: string; as?: Element | 'button'; actions?: never; divider?: never }
     | { href?: undefined; as?: Element; actions?: ReactNode; divider?: boolean }
@@ -58,6 +61,8 @@ export default function Card({
   kind = 'outlined',
   dragged,
   media,
+  mediaPlacement = 'Top',
+  mediaPlacementFrom,
   icon,
   headline,
   headingLevel,
@@ -66,7 +71,6 @@ export default function Card({
   actions,
   divider,
   selected,
-  horizontal,
   as: Box = 'div',
   href,
   className,
@@ -74,20 +78,25 @@ export default function Card({
   ...rest
 }: CardProps) {
   const slotMedia = media !== undefined && media !== null && media !== false && media !== true;
-  const parts = slotMedia || icon || headline || subhead || supporting || actions;
-  const classes = [
-    cardClass(kind, { dragged, media: media === true || slotMedia, selected }),
-    horizontal && 'mo-card mo-card--horizontal',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-  const part = `mo-${kind}-card`;
+  const plain = kind === 'plain';
+  const parts = plain || slotMedia || icon || headline || subhead || supporting || actions;
+  const look = plain ? 'mo-card mo-card--plain' : cardClass(kind, { dragged, media: media === true || slotMedia, selected });
+  const part = plain ? 'mo-card' : `mo-${kind}-card`;
   const Headline = headingLevel ? (`h${headingLevel}` as const) : 'div';
   const body = icon || headline || subhead || supporting || children || actions;
+  const sided = slotMedia && body;
+  const { large, extraLarge } = mediaPlacementFrom ?? {};
+  const placements = sided
+    ? [
+        mediaPlacement !== 'Top' && `mo-card--media-${mediaPlacement.toLowerCase()}`,
+        large && `mo-card--media-${large.toLowerCase()}-from-large`,
+        extraLarge && `mo-card--media-${extraLarge.toLowerCase()}-from-extra-large`,
+      ]
+    : [];
+  const classes = [look, ...placements, className].filter(Boolean).join(' ');
   const content = parts ? (
     <>
-      {slotMedia && <div className={`${part}__media-slot`}>{media}</div>}
+      {slotMedia && <div className={plain ? 'mo-card__media' : `${part}__media-slot`}>{media}</div>}
       {body && (
         <div className={`${part}__body`}>
           {icon && <div className={`${part}__icon`}>{icon}</div>}

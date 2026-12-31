@@ -54,6 +54,12 @@ export const app = {
   deleteEntries: (count: number, what: string) => `Delete ${count} ${what}? They can be restored under Deleted.`,
   deletedEntries: (count: number, what: string) => `${count} ${what} deleted`,
   notDeletedSome: (count: number, what: string, why: string) => `${count} ${what} weren’t deleted: ${why}`,
+  original: {
+    title: 'Which page is the original?',
+    text: 'One of these pages is a copy, so they have the same ID. The original keeps the ID and the links to it, and the copy gets a new one.',
+    pages: 'Pages',
+    confirm: 'Set as original',
+  },
   busy: { saving: 'Saving', deleting: 'Deleting' },
   lastSaved: (when: string) => `Last changed ${when}`,
   notSavedYet: 'Not saved yet',

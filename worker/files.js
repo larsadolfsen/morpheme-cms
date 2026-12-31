@@ -7,7 +7,9 @@ const API = 'https://api.github.com';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const BATCH = 100;
+const MOST_BATCHES = 25;
 const FILE_MODE = 0o100644;
+const TREE = '... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } }';
 
 export class GitHubError extends Error {
   constructor(message, status) {
@@ -25,8 +27,10 @@ export function filesOf(env, token, ctx) {
   const trees = new Map();
   const read = new Map();
   const started = new Set();
+  let limit = { requests: Infinity };
 
-  function ask(url, init = {}) {
+  async function ask(url, init = {}) {
+    if (count.github >= limit.requests) throw limit.error;
     count.github++;
     return fetch(url, {
       ...init,
@@ -140,30 +144,51 @@ export function filesOf(env, token, ctx) {
       const some = missing.slice(at, at + BATCH);
       const data = await graphql(
         `query ($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
-          ${some.map((oid, i) => `t${i}: object(oid: ${JSON.stringify(oid)}) { ... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } } }`).join('\n')}
+          ${some.map((oid, i) => `t${i}: object(oid: ${JSON.stringify(oid)}) { ${TREE} }`).join('\n')}
         } }`,
         { owner, name },
       );
-      await Promise.all(
-        some.map(async (oid, i) => {
-          const got = data.repository[`t${i}`]?.entries;
-          const entries = got
-            ? sortTree(
-                got.map((e) => ({
-                  name: e.name,
-                  oid: e.oid,
-                  mode: e.mode,
-                  type: e.type,
-                  ...(e.type === 'blob' ? { binary: e.object?.isBinary === true } : {}),
-                })),
-              )
-            : null;
-          trees.set(oid, entries);
-          if (entries && (await treeId(entries)) === oid) keep('tree', oid, JSON.stringify({ entries }));
-        }),
-      );
+      await Promise.all(some.map((oid, i) => keepTree(oid, data.repository[`t${i}`]?.entries)));
     }
     return new Map(oids.map((oid) => [oid, trees.get(oid) ?? null]));
+  }
+
+  async function keepTree(oid, got) {
+    const entries = got
+      ? sortTree(
+          got.map((e) => ({
+            name: e.name,
+            oid: e.oid,
+            mode: e.mode,
+            type: e.type,
+            ...(e.type === 'blob' ? { binary: e.object?.isBinary === true } : {}),
+          })),
+        )
+      : null;
+    trees.set(oid, entries);
+    if (entries && (await treeId(entries)) === oid) keep('tree', oid, JSON.stringify({ entries }));
+  }
+
+  async function foldersOf(commits, paths) {
+    const found = await Promise.all(commits.map((commit) => stored('folders', commit)));
+    const folders = new Map(commits.flatMap((commit, i) => (found[i] ? [[commit, JSON.parse(textOf(found[i]))]] : [])));
+    const missing = commits.filter((commit) => !folders.has(commit));
+    if (missing.length) {
+      const places = missing.flatMap((commit) => paths.map((path) => ({ commit, path })));
+      const { repository } = await graphql(
+        `query ($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
+          ${places.map(({ commit, path }, i) => `t${i}: object(expression: ${JSON.stringify(`${commit}:${path}`)}) { oid ${TREE} }`).join('\n')}
+        } }`,
+        { owner, name },
+      );
+      await Promise.all(Object.values(repository).map((tree) => tree && keepTree(tree.oid, tree.entries)));
+      missing.forEach((commit, at) => {
+        const oids = Object.fromEntries(paths.map((path, i) => [path, repository[`t${at * paths.length + i}`]?.oid ?? null]));
+        folders.set(commit, oids);
+        keep('folders', commit, JSON.stringify(oids));
+      });
+    }
+    return commits.map((commit) => paths.map((path) => ({ path, oid: folders.get(commit)[path] })));
   }
 
   async function foldersAt(places) {
@@ -188,8 +213,15 @@ export function filesOf(env, token, ctx) {
 
   async function filesIn(root, folders, depth) {
     const starts = await foldersAt(folders.map((path) => ({ root, path })));
+    return filesUnder(
+      starts.map((oid, i) => ({ oid, path: folders[i] })),
+      depth,
+    );
+  }
+
+  async function filesUnder(folders, depth) {
     const lists = folders.map(() => []);
-    let level = starts.flatMap((oid, i) => (oid ? [{ oid, path: folders[i], list: lists[i] }] : []));
+    let level = folders.flatMap(({ oid, path }, i) => (oid ? [{ oid, path, list: lists[i] }] : []));
     for (let d = 1; d <= depth && level.length; d++) {
       const got = await treesOf(level.map((l) => l.oid));
       const next = [];
@@ -204,17 +236,47 @@ export function filesOf(env, token, ctx) {
     return lists;
   }
 
-  async function texts(oids) {
-    const wanted = [...new Set(oids)].filter((oid) => !read.has(oid));
-    const found = await Promise.all(wanted.map((oid) => stored('blob', oid)));
+  async function wholeText(oid) {
+    if (!read.has(oid)) {
+      const whole = await bytes(oid);
+      read.set(oid, whole && new TextDecoder().decode(whole));
+    }
+    return read.get(oid);
+  }
+
+  async function readTogether(name) {
+    const found = await stored('texts', name);
+    try {
+      for (const [oid, text] of found ? JSON.parse(textOf(found)) : []) read.set(oid, text);
+    } catch {}
+  }
+
+  function keepTogether(name, oids) {
+    if (!bucket) return;
+    const own = async (oid) => typeof read.get(oid) === 'string' && (await blobId(encoder.encode(read.get(oid)))) === oid;
+    later(
+      Promise.all(oids.map(async (oid) => ((await own(oid)) ? [[oid, read.get(oid)]] : [])))
+        .then((found) => keep('texts', name, JSON.stringify(found.flat())))
+        .catch(() => {}),
+    );
+  }
+
+  async function texts(oids, { leaveLong = false, together } = {}) {
+    const isNew = (oid) => !read.has(oid);
+    const wanted = [...new Set(oids)].filter(isNew);
+    if (together && wanted.length > BATCH) await readTogether(together);
+    const single = wanted.filter(isNew);
+    const isMany = together && single.length > BATCH;
+    const found = isMany ? [] : await Promise.all(single.map((oid) => stored('blob', oid)));
     const missing = [];
-    wanted.forEach((oid, i) => {
+    single.forEach((oid, i) => {
       const text = found[i] && textOf(found[i]);
       if (text === null || text === undefined) missing.push(oid);
       else read.set(oid, text);
     });
-    for (let at = 0; at < missing.length; at += BATCH) {
-      const some = missing.slice(at, at + BATCH);
+    const size = Math.max(BATCH, Math.ceil(missing.length / MOST_BATCHES));
+    const batches = Array.from({ length: Math.ceil(missing.length / size) }, (_, i) => missing.slice(i * size, (i + 1) * size));
+    const readBatch = async (some) => {
       const data = await graphql(
         `query ($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
           ${some.map((oid, i) => `b${i}: object(oid: ${JSON.stringify(oid)}) { ... on Blob { text isBinary isTruncated } }`).join('\n')}
@@ -226,12 +288,21 @@ export function filesOf(env, token, ctx) {
           const blob = data.repository[`b${i}`];
           if (!blob) return;
           if (blob.isBinary || blob.text == null) return read.set(oid, null);
+          if (blob.isTruncated) return leaveLong ? undefined : wholeText(oid);
           read.set(oid, blob.text);
-          const bytes = encoder.encode(blob.text);
-          if (!blob.isTruncated && (await blobId(bytes)) === oid) keep('blob', oid, bytes);
+          if (isMany) return;
+          const encoded = encoder.encode(blob.text);
+          if ((await blobId(encoded)) === oid) keep('blob', oid, encoded);
         }),
       );
+    };
+    const now = batches.slice(0, limit.requests - count.github);
+    try {
+      await Promise.all(now.map(readBatch));
+    } finally {
+      if (isMany) keepTogether(together, wanted);
     }
+    if (now.length < batches.length) throw limit.error;
     return new Map(oids.map((oid) => [oid, read.get(oid)]));
   }
 
@@ -272,7 +343,11 @@ export function filesOf(env, token, ctx) {
     const done = data.createCommitOnBranch.commit;
     roots.set(done.oid, done.tree.oid);
     const saved = new Map(kept.map((c, i) => [c.path, { oid: done[`f${i}`].oid, binary: done[`f${i}`].object?.isBinary === true }]));
-    if (bucket) later(keepSaved(at.tree, done.tree.oid, changes, saved).catch(() => {}));
+    if (bucket || trees.has(at.tree)) {
+      const kept = keepSaved(at.tree, done.tree.oid, changes, saved).catch(() => {});
+      if (trees.has(at.tree)) await kept;
+      else later(kept);
+    }
     return { commit: done.oid, blobs: Object.fromEntries([...saved].map(([path, f]) => [path, f.oid])) };
   }
 
@@ -304,11 +379,18 @@ export function filesOf(env, token, ctx) {
       if (oid) above.set(baseOf(dir), { name: baseOf(dir), oid, mode: TREE_MODE, type: 'tree' });
       else above.delete(baseOf(dir));
     }
-    for (const { oid, entries } of made) keep('tree', oid, JSON.stringify({ entries }), true);
+    for (const { oid, entries } of made) {
+      trees.set(oid, entries);
+      keep('tree', oid, JSON.stringify({ entries }), true);
+    }
     for (const c of changes) {
       if (c.contents === null) continue;
       const contents = fromBase64(c.contents);
-      if ((await blobId(contents)) === saved.get(c.path).oid) keep('blob', saved.get(c.path).oid, contents, true);
+      const { oid, binary } = saved.get(c.path);
+      if ((await blobId(contents)) !== oid) continue;
+      const text = binary ? null : textOf(contents);
+      if (text !== undefined) read.set(oid, text);
+      keep('blob', oid, contents, true);
     }
   }
 
@@ -323,7 +405,28 @@ export function filesOf(env, token, ctx) {
     return ctx ? Promise.resolve() : all;
   }
 
-  return { ask, graphql, head, rootOf, treesOf, foldersAt, entriesAt, filesIn, texts, bytes, save, finish };
+  return {
+    asked: () => count.github,
+    /** Throws the error instead of making more than this many requests to GitHub. @param {number} requests @param {Error} [error] */
+    stopAt: (requests, error) => {
+      limit = { requests, error };
+    },
+    ask,
+    graphql,
+    head,
+    rootOf,
+    treesOf,
+    foldersAt,
+    foldersOf,
+    entriesAt,
+    filesIn,
+    filesUnder,
+    texts,
+    wholeText,
+    bytes,
+    save,
+    finish,
+  };
 }
 
 function textOf(bytes) {
