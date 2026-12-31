@@ -128,7 +128,7 @@
     flex-direction: column;
     padding: var(--mo-comp-dialog-padding, 1.5rem);
   }
-  :where(dialog).mo-is-modal > :where(.mo-dialog).mo-is-basic {
+  :where(dialog).mo-is-modal :where(.mo-dialog).mo-is-basic {
     max-height: calc(100dvh - 3rem);
   }
   .mo-dialog__icon {
@@ -160,6 +160,11 @@
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
     color: var(--mo-comp-dialog-supporting-text-color, var(--mo-comp-block-muted));
+  }
+  :where(.mo-dialog).mo-is-basic > .mo-dialog__supporting-text:not(:has(+ .mo-dialog__content)) {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
   .mo-dialog__supporting-text > * + * {
     margin-top: 0.75rem;

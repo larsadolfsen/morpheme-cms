@@ -99,13 +99,7 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
 
   return (
     <>
-      <dialog
-        ref={dialog}
-        tabIndex={-1}
-        aria-label={t.ownList.new}
-        onClose={onClose}
-        className={`${siteDialogModalClass} mo-editor-quiet-focus`}
-      >
+      <dialog ref={dialog} tabIndex={-1} aria-label={t.ownList.new} onClose={onClose} className={siteDialogModalClass}>
         {!inPane && (
           <form
             method="dialog"

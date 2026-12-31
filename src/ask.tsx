@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import PagePicker, { type Group } from './editor/blocks/fields/PagePicker';
+import PagePicker, { type Group as PageGroup } from './editor/blocks/fields/PagePicker';
 import Button from '@theme/ui/Button';
-import { segmentedListClass } from '@theme/ui/List';
 import ChoiceGroup from '@theme/ui/ChoiceGroup';
 import TextField from '@theme/ui/TextField';
 import type { Warning } from './blocks';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
+import { Group, SupportingText } from './ui';
 import { t } from './i18n';
 
 type Choice = { value: string; label: string };
@@ -14,7 +14,7 @@ type Question = {
   notes?: { title: string; text?: string; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
-  input?: { label: string; value: string; hint?: string; pages?: Group[]; options?: Choice[] };
+  input?: { label: string; value: string; hint?: string; pages?: PageGroup[]; options?: Choice[] };
   cancel?: boolean;
   confirmLast?: boolean;
   danger?: boolean;
@@ -97,7 +97,7 @@ export function Ask() {
       aria-labelledby={question?.title ? titleId : question?.text ? textId : undefined}
       aria-describedby={question?.title && question.text ? textId : undefined}
       onCancel={(e) => e.target === e.currentTarget && answer(null)}
-      className={`${siteDialogModalClass} mo-editor-quiet-focus`}
+      className={siteDialogModalClass}
     >
       <form
         method="dialog"
@@ -134,20 +134,20 @@ export function Ask() {
         >
           {(!!question?.notes?.length || !!question?.input) && (
             <>
-              {!!question?.notes?.length && (
-                <div className="mo-editor-ask-notes">
-                  {question.notes.map((n) => (
-                    <section key={n.title}>
-                      <h3 className="mo-editor-settings-strong">{n.title}</h3>
-                      {n.rows && <ul className={segmentedListClass}>{n.rows}</ul>}
-                      {n.text?.split(/\n\s*\n/).map((p, i) => (
-                        <p key={i} className="mo-editor-ask-note">
-                          {p}
-                        </p>
-                      ))}
-                    </section>
-                  ))}
-                </div>
+              {question?.notes?.map((n) =>
+                n.rows ? (
+                  <Group key={n.title} title={n.title}>
+                    {n.rows}
+                  </Group>
+                ) : (
+                  <Group key={n.title} title={n.title} text>
+                    {n.text?.split(/\n\s*\n/).map((p, i) => (
+                      <SupportingText key={i} medium>
+                        {p}
+                      </SupportingText>
+                    ))}
+                  </Group>
+                ),
               )}
               {question?.input &&
                 (question.input.options ? (
