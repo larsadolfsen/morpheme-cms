@@ -1,0 +1,34 @@
+---
+import { bottomSheetFitClass } from '@theme/ui/BottomSheet';
+import { dialogModalClass, ModalDialog } from '@theme/ui/Dialog';
+
+interface Props {
+  promotion: Record<string, any>;
+  opens: boolean;
+  byItself: boolean;
+}
+const { promotion, opens, byItself } = Astro.props;
+const html = (await Astro.slots.render('default')).trim();
+const frame =
+  promotion.componentType === 'ModalBottomSheet'
+    ? { className: bottomSheetFitClass, closedby: 'any' }
+    : { className: dialogModalClass, role: 'alertdialog' };
+---
+
+{html &&
+  (opens ? (
+    <ModalDialog
+      {...frame}
+      id={promotion['@id']}
+      aria-label={promotion.name}
+      aria-description={promotion.description}
+      data-promotion={byItself ? promotion.openOn : 'button'}
+      data-open-at={byItself ? promotion.openAt : undefined}
+    >
+      <Fragment set:html={html} />
+    </ModalDialog>
+  ) : (
+    <div id={promotion['@id']} class="mo-action-bar">
+      <Fragment set:html={html} />
+    </div>
+  ))}

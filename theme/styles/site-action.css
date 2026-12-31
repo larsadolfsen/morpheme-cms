@@ -13,20 +13,14 @@
     position: fixed;
     inset: auto 0 0;
     z-index: 30;
-    width: fit-content;
-    min-width: min(100%, var(--mo-comp-bottom-sheet-max-width, 40rem));
-    max-width: 100%;
-    margin-inline: auto;
+    pointer-events: none;
   }
-  @media (width >= 37.5rem) {
-    div.mo-action-bar {
-      min-width: min(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide, 3.5rem), var(--mo-comp-bottom-sheet-max-width, 40rem));
-    }
+  div.mo-action-bar > * {
+    pointer-events: auto;
   }
   .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-wide] {
     position: relative;
     inset: auto;
-    width: 100%;
     max-width: var(--mo-comp-bottom-sheet-max-width, 40rem);
     max-height: calc(100dvh - var(--mo-comp-bottom-sheet-top-gap, 4.5rem));
     margin-inline: auto;
@@ -35,6 +29,15 @@
       var(--mo-comp-sheet-bottom-docked-container-shape, var(--mo-comp-block-radius)) 0 0;
     background: var(--mo-comp-bottom-sheet-surface, var(--mo-sys-elevation-level1-color));
     box-shadow: var(--mo-comp-bottom-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
+  }
+  .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-state='half-expanded'] {
+    max-height: 50dvh;
+  }
+  @media (width >= 37.5rem) {
+    .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'] {
+      width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
+      max-height: 50dvh;
+    }
   }
   .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
     transform: translateY(100%);
@@ -51,6 +54,9 @@
         .mo-action-bar:not(:has(:focus-visible)) {
           transform: none;
           opacity: 0;
+        }
+        .mo-action-bar:not(:has(:focus-visible)),
+        .mo-action-bar:not(:has(:focus-visible)) > * {
           pointer-events: none;
         }
       }
@@ -60,6 +66,9 @@
     .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
       transform: none;
       opacity: 0;
+    }
+    .mo-action-bar[data-hidden]:not(:has(:focus-visible)),
+    .mo-action-bar[data-hidden]:not(:has(:focus-visible)) > * {
       pointer-events: none;
     }
   }
