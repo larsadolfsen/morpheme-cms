@@ -17,6 +17,7 @@ let undoing: number | null = null;
 if (!step()) history.replaceState({ at, prev: null } satisfies Step, '');
 
 export function arrived(from: string): { undo: () => void; redo: () => void; back: boolean; scroll: number } | null {
+  stopRestore?.();
   const now = step();
   if (undoing !== null && now?.at === undoing) {
     at = undoing;
