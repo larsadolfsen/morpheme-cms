@@ -127,12 +127,4 @@
     align-items: center;
     gap: var(--mo-ref-space-150);
   }
-
-  .mo-editor-settings-strong {
-    font-family: var(--mo-sys-typescale-title-medium-font);
-    font-size: var(--mo-sys-typescale-title-medium-size);
-    line-height: var(--mo-sys-typescale-title-medium-line-height);
-    font-weight: var(--mo-sys-typescale-title-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
-  }
 }

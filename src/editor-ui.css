@@ -536,6 +536,12 @@
     --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-200);
     margin-block-end: var(--mo-ref-space-400);
   }
+  .mo-dialog__content > .mo-editor-section:last-child {
+    margin-block-end: 0;
+  }
+  .mo-dialog__content > .mo-editor-section:has(> .mo-editor-inset) > * {
+    padding-inline: 0;
+  }
   .mo-editor-inset > .mo-stack {
     --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-150);
   }

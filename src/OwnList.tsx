@@ -146,13 +146,15 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
   if (definition.fields.length === 0)
     return (
       <Screen title={definition.label} back={{ href: '#lists', label: t.common.parts.lists }} status={status} pageActions={menuButton}>
-        <div className="mo-editor-text">
+        <div className="mo-stack">
           <SupportingText>{t.ownList.noFields}</SupportingText>
-          <span ref={addButton} className="mo-editor-add-button">
-            <Button kind="filled" aria-haspopup="menu" aria-expanded={adding} onClick={() => setAdding(!adding)}>
-              {t.ownList.addField}
-            </Button>
-          </span>
+          <div className="mo-row">
+            <span ref={addButton}>
+              <Button kind="filled" aria-haspopup="menu" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+                {t.ownList.addField}
+              </Button>
+            </span>
+          </div>
           <AddFieldMenu
             anchor={adding ? addButton.current : null}
             onPick={(kind) => sheet.current?.add(kind)}
