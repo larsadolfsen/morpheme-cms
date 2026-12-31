@@ -1,14 +1,15 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import IconButton from '@theme/ui/IconButton';
 import List, { ListItem } from '@theme/ui/List';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import Tooltip from '@theme/ui/Tooltip';
+import type { PromotionEntry } from '../../../../lib/promotions.mjs';
 import { ask } from '../../../ask';
 import { t } from '../../../i18n';
 import { materialIcon } from '../../../icon';
 import { Group, LoadingIndicator, ProblemNote } from '../../../ui';
 import { notOffered, siteBlocks } from '../../data/blocks/registry';
-import { promotionList, type PromotionEntry, type PromotionList } from '../../data/save/github';
+import { changePromotions, loadPromotions, type PromotionList } from '../../data/save/github';
 import { backFrom } from '../../data/settings/site';
 import type { Env } from '../../shell/App';
 import Screen from '../../shell/Screen';
@@ -23,16 +24,17 @@ export default function Promotions({ env }: { env: Env }) {
   const [actions, setActions] = useState<{ anchor: HTMLElement; entry: PromotionEntry } | null>(null);
   const say = t.promotions;
 
-  async function run(action: string, input?: object) {
+  async function run(action?: string, input: object = {}) {
     setActions(null);
     try {
-      setList(await promotionList(action, input));
+      const answer = action ? { ...list!, ...(await changePromotions(action, input)) } : await loadPromotions();
+      setList(answer);
     } catch (e) {
       setProblem((e as Error).message);
       env.notify({ text: (e as Error).message, error: true, kind: 'failed' });
     }
   }
-  useEffect(() => void run('list'), []);
+  useEffect(() => void run(), []);
 
   const remove = async ({ promotion }: PromotionEntry) => {
     setActions(null);
@@ -41,15 +43,19 @@ export default function Promotions({ env }: { env: Env }) {
 
   const tagName = (tag: string) => env.relations.categories.find((option) => option.value === tag)?.label ?? tag;
 
+  const conflicts = useMemo(() => {
+    const { promotions = [], pages = [] } = list ?? {};
+    return new Map(promotions.filter(({ archived }) => !archived).map((entry) => [entry, conflictTexts(entry, promotions, pages)]));
+  }, [list]);
+
   const row = (entry: PromotionEntry) => {
     const { promotion, archived } = entry;
     const name = nameOf(promotion);
-    const conflicts = archived ? [] : conflictTexts(entry, list!.promotions, list!.pages);
     return (
       <ListItem
         key={promotion['@id']}
         headline={name}
-        supporting={[lineOf(entry, tagName), ...conflicts.map(({ title, text }) => `${title}. ${text}`)].map((line) => (
+        supporting={[lineOf(entry, tagName), ...(conflicts.get(entry) ?? []).map(({ title, text }) => `${title}. ${text}`)].map((line) => (
           <div key={line}>{line}</div>
         ))}
         href={archived ? undefined : `#promotions/${promotion['@id']}`}

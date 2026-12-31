@@ -35,10 +35,13 @@ export const promotions = {
   scheduleText: (zone: string) => `Set a time to publish the promotion, a time to unpublish it, or both. Times are in ${zone} time.`,
   samePlace: (name: string) => `Same place as ${name}`,
   shared: (pages: string) => `Both are set to show on ${pages}.`,
+  sharedLive: (pages: string) => `Their published versions are both set to show on ${pages}.`,
   morePages: (n: number) => (n === 1 ? '1 more page' : `${n} more pages`),
   shows: {
     this: () => 'This one shows there.',
     other: (name: string) => `${name} shows there.`,
+    thisNext: () => 'This one shows there once you publish it.',
+    otherNext: (name: string) => `${name} shows there once it’s published.`,
     last: () => 'The one published last shows there.',
   },
   commitImage: 'Editor: add an image to a promotion',

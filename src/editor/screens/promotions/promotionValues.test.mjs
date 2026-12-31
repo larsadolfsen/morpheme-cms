@@ -3,17 +3,18 @@ import assert from 'node:assert/strict';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
 
 const fields = ['name', 'description', 'image', 'potentialAction'].map((name) => ({ name, type: name === 'image' ? 'image' : 'string' }));
-const isPage = (address) => address === '/menu/';
+const kindOf = (address) => ({ '/menu/': 'page', '#g2': 'promotion' })[address] ?? 'address';
 const addressOf = (typed) => (typed.startsWith('+') ? `tel:${typed}` : typed);
-const again = (row) => rowOf(row, fields, ownValuesOf(row, fields, isPage), shownValuesOf(row), addressOf);
+const again = (row) => rowOf(row, fields, ownValuesOf(row, fields, kindOf), shownValuesOf(row), addressOf);
 
 test('a stored promotion comes back unchanged from its form', () => {
   const popup = { '@type': 'WebPageElement', '@id': 'g1', componentType: 'BasicDialog', name: 'Summer sale' };
   const actions = [
     { '@id': 'a1', name: 'Menu', target: '/menu/', componentType: 'FilledButton' },
-    { '@id': 'a2', name: 'Call', target: 'tel:+4512345678', componentType: 'TextButton', icon: 'call' },
+    { '@id': 'a2', name: 'Call', target: 'tel:+4512345678', componentType: 'OutlinedButton', icon: 'call' },
+    { '@id': 'a5', name: 'Prices', target: '#prices', componentType: 'OutlinedButton' },
     { '@id': 'a3', name: 'Hours', target: '#g2', componentType: 'OutlinedButton' },
-    { '@id': 'a4', name: 'Copy the code', copyText: 'SUMMER', componentType: 'FilledTonalButton' },
+    { '@id': 'a4', name: 'Copy the code', copyText: 'SUMMER', componentType: 'OutlinedButton' },
   ];
   const keywords = { match: 'any', rules: [{ field: 'keywords', comparison: 'contains', value: 'food' }] };
   for (const row of [
@@ -21,22 +22,22 @@ test('a stored promotion comes back unchanged from its form', () => {
     { ...popup, isPartOf: [{ '@id': 'p1' }, { '@id': 'p2' }], openOn: 'scroll', openAt: 60, showOnTarget: true },
     { ...popup, filter: keywords, openOn: 'exit', image: { '@id': 'i1', contentUrl: '/images/a.webp' } },
     { ...popup, isPartOf: [{ '@id': 'p1' }], filter: keywords, openOn: 'exit' },
-    { ...popup, openOn: 'button' },
+    { ...popup, openOn: 'button', image: { '@id': 'gone' } },
     { ...popup, componentType: 'ModalBottomSheet' },
     { ...popup, componentType: 'StandardBottomSheet', isPartOf: { '@id': 'site' }, name: 'Visit us', potentialAction: actions },
   ])
-    assert.deepEqual(again(row), row.image ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
+    assert.deepEqual(again(row), row.image?.contentUrl ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
 });
 
 test('a button can lead somewhere else before its new address is typed', () => {
   const action = { '@id': 'a1', name: 'Menu', target: '/menu/', componentType: 'FilledButton' };
-  const own = ownValuesOf({ potentialAction: [action] }, fields, isPage);
+  const own = ownValuesOf({ potentialAction: [action] }, fields, kindOf);
   own.potentialAction[0].to = 'address';
   assert.equal(rowOf({}, fields, own, { where: 'all' }, addressOf).potentialAction[0].target, '');
 });
 
 test('a button keeps only what its choice needs, and a typed phone number becomes an address', () => {
-  const button = { label: 'Call', kind: 'filled', href: '/menu/', address: '+4512345678', promotion: 'g2', copyText: 'SUMMER' };
+  const button = { label: 'Call', href: '/menu/', address: '+4512345678', promotion: 'g2', copyText: 'SUMMER' };
   const stored = (to) => rowOf({}, fields, { potentialAction: [{ ...button, to }] }, { where: 'all' }, addressOf).potentialAction[0];
   const all = { name: 'Call', componentType: 'FilledButton' };
   assert.deepEqual(stored('page'), { ...all, target: '/menu/' });

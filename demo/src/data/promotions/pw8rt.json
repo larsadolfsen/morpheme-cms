@@ -12,7 +12,7 @@
           "@id": "pa3mv",
           "name": "Copy the address",
           "copyText": "1 Harbor Street",
-          "componentType": "FilledTonalButton"
+          "componentType": "FilledButton"
         }
       ]
     }

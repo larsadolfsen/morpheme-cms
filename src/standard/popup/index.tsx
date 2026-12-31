@@ -14,6 +14,6 @@ export default defineBlock({
     { name: 'name', label: t.blocks.popup.name, type: 'string', required: true },
     { name: 'description', label: t.blocks.popup.description, type: 'text' },
     { name: 'image', label: t.blocks.popup.image, type: 'image' },
-    actionList,
+    { ...actionList, maxItems: 2 },
   ],
 });

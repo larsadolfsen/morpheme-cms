@@ -4,6 +4,7 @@ import { locale, t } from './i18n';
 import { whenParts } from './whenView.mjs';
 
 export const timeZone = siteZone(config);
+export const zoneName = timeZone.split('/').at(-1)!.replaceAll('_', ' ');
 
 export function when(date: Date, { short = false } = {}) {
   const parts = whenParts(date, locale, t.common, timeZone);

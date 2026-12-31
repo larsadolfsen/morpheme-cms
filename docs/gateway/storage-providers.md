@@ -63,6 +63,7 @@ These are in data files:
 
 - **`<types>`:** the `@type` in lowercase and plural, with a hyphen between words. An `Event` is in `src/data/events/`, and a `LocalBusiness` in `src/data/local-businesses/`
 - **What a header's, a menu's, or a promotion's file holds:** a JSON-LD `@graph` of the document, its blocks, and their images
+- **When a promotion was published:** its file has a `publication` with a `startTime`, like `{ "@type": "PublicationEvent", "startTime": "2026-10-01T08:00:00.000Z" }`, because the one published last wins the same place on a page. See [PublicationEvent](https://schema.org/PublicationEvent)
 - **What an app's document's file holds:** the same `@graph`, with the blocks the document places and the media it uses
 - **Drafts:** a change that isn't published waits under `src/drafts/data/`, so a visitor sees an app's document only once a person publishes it
 - **Archived:** an archived header, menu, or promotion stays in its file with `creativeWorkStatus` `Archived`

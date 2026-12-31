@@ -43,8 +43,11 @@ describe('/api/content', () => {
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
     const gateway = {
-      ...gatewayStorage(storage, { onLiveChange: async (ids) => void published.push(...ids) }),
-      schedule: gatewaySchedule(storage),
+      ...gatewayStorage(storage, {
+        promotionBlock: async ({ blockType }) => ({ promotion: blockType === 'sheet' }),
+        onLiveChange: async (ids) => void published.push(...ids),
+      }),
+      schedule: gatewaySchedule(storage, { promotionBlock: async ({ blockType }) => ({ promotion: blockType === 'sheet' }) }),
     };
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-content-'));
     await mkdir(join(folder, 'pages'));
@@ -481,7 +484,10 @@ describe('/api/content', () => {
     assert.equal(at(await act('restore', { id: made.id })).archived, false);
     assert.equal((await act('unpublish', { id: about.id })).status, 422);
     assert.equal((await act('schedule', { promotion: popup, openedAt: null, times: { publishTime } })).status, 422);
-    assert.equal((await act('save', { promotion: { componentType: 'ModalBottomSheet', blockType: 'sheet' }, openedAt: null })).status, 200);
+    assert.equal(
+      (await act('save', { promotion: { componentType: 'ModalBottomSheet', blockType: 'sheet', name: 'Sign up' }, openedAt: null })).status,
+      200,
+    );
   });
 
   test('the header list creates, copies, picks and archives headers, goes back to the files, and never archives the default', async () => {
@@ -664,6 +670,43 @@ describe('/api/content', () => {
     const stale = await ask('save', { changes: [{ path: 'src/data/footer.json', content: footer, oid: STALE }] });
     assert.equal(stale.status, 409);
     assert.equal(files.store.get('src/data/colors.json'), red);
+  });
+
+  test('on a site with a database and files, a promotion takes the pages of both and is saved where it lives', async () => {
+    const { storage, gateway } = await site();
+    const kept = { '@type': 'WebPageElement', '@id': 'k1', componentType: 'BasicDialog', name: 'Kept', openOn: 'button' };
+    const files = repository({
+      'src/content/pages/news.md': '---\nid: news1\ntitle: News\n---\n\nHello\n',
+      'src/data/promotions/k1.json': JSON.stringify({ '@graph': [kept] }),
+    });
+    const act = async (action, input) => {
+      const body = JSON.stringify({ type: 'WebPageElement', action, ...input });
+      const options = {
+        mayEdit: async () => ({ push: true }),
+        gateway,
+        repository: files,
+        router: withFallback(storage, githubProvider(files)),
+      };
+      const answer = await handleContent(new Request('https://site.test/api/content/documents', { method: 'POST', body }), {}, {}, options);
+      return { status: answer.status, ...(await answer.json()) };
+    };
+    const { pages, promotions } = await act('list');
+    assert.deepEqual([pages.map(({ name }) => name), promotions.map(({ promotion }) => promotion.name)], [['About', 'News'], ['Kept']]);
+    const { dateModified: openedAt, ...stored } = promotions[0].promotion;
+    assert.equal((await act('publish', { promotion: { ...stored, name: 'Changed' }, openedAt })).status, 200);
+    assert.equal(JSON.parse(files.store.get('src/data/promotions/k1.json'))['@graph'][0].name, 'Changed');
+    const made = await act('publish', {
+      promotion: { ...kept, '@id': undefined, isPartOf: [{ '@id': 'news1' }], openOn: 'exit' },
+      openedAt: null,
+    });
+    assert.deepEqual([made.promotions.map(({ promotion }) => promotion['@id']), made.promotions[0].state], [[made.id, 'k1'], 'published']);
+    assert.ok((await gateway.get({ kind: 'visitor' }, { id: made.id })).value);
+    const timed = await act('schedule', {
+      promotion: made.promotions[1].promotion,
+      openedAt: made.promotions[1].promotion.dateModified,
+      times: { publishTime: '2099-01-01T08:00:00.000Z' },
+    });
+    assert.equal(timed.status, 502);
   });
 
   test('a page opens as a document with its status, from the database or from a file with a block that has no data form', async () => {

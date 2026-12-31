@@ -1,20 +1,23 @@
+import { config } from '@site/config';
 import { useEffect, useMemo, useState } from 'react';
-import { isOpened, showsByItself } from '../../../../lib/promotions.mjs';
+import { hasMoment, isOpened, showsByItself, type PromotionEntry } from '../../../../lib/promotions.mjs';
 import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { ask } from '../../../ask';
 import type { SiteBlock } from '../../../blocks';
+import { creditChanges, recordsIn } from '../../../fileRecords.mjs';
 import { siteT, t } from '../../../i18n';
 import { ScheduleDialog } from '../../../ScheduleDialog';
 import type { ChangedTimes, Draft } from '../../../scheduleTimes.mjs';
 import { LoadingIndicator, Notice, ProblemNote } from '../../../ui';
+import { zoneName } from '../../../when';
 import { Fields, type FieldContext } from '../../blocks/fields/context';
 import { FieldList } from '../../blocks/fields/FieldList';
 import { hrefOf } from '../../blocks/fields/LinkSheet';
 import { useWrongField, WrongField } from '../../blocks/fields/wrongField';
 import { siteBlocks } from '../../data/blocks/registry';
-import { useUploads } from '../../data/files/uploads';
+import { creditedIn, useUploads } from '../../data/files/uploads';
 import { clean, newValue, problemAt } from '../../data/save/check';
-import { promotionList, takesUploads, type PromotionEntry, type PromotionList } from '../../data/save/github';
+import { changePromotions, loadPromotions, takesUploads, type PromotionList } from '../../data/save/github';
 import type { Env } from '../../shell/App';
 import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import Screen from '../../shell/Screen';
@@ -38,7 +41,7 @@ export default function Promotion({ id, type, env }: { id?: string; type?: strin
   const [list, setList] = useState<PromotionList>();
   const [problem, setProblem] = useState('');
   useEffect(() => {
-    promotionList('list').then(setList, (e: Error) => setProblem(e.message));
+    loadPromotions().then(setList, (e: Error) => setProblem(e.message));
   }, []);
 
   const made = type && siteBlocks.find((block) => block.type === type && isMade(block));
@@ -57,27 +60,30 @@ type FormProps = { block: SiteBlock; opened: PromotionEntry; first: PromotionLis
 
 function Form({ block, opened, first, env }: FormProps) {
   const [list, setList] = useState(first);
-  const [entry, setEntry] = useState(opened);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [scheduling, setScheduling] = useState(false);
   const [typedTimes, setTypedTimes] = useState<Draft>();
+  const entry = list.promotions.find(({ promotion }) => promotion['@id'] === list.id) ?? opened;
   const { promotion } = entry;
   const id = promotion['@id'];
 
-  const isPage = (address: string) => [...env.relations.pages, ...env.relations.fixed].some((page) => page.value === address);
+  const kindOf = (address: string) => {
+    if ([...env.relations.pages, ...env.relations.fixed].some((page) => page.value === address)) return 'page';
+    return list.promotions.some((other) => `#${other.promotion['@id']}` === address) ? 'promotion' : 'address';
+  };
   const valuesOf = (row: Record<string, any>) => {
     const shown = shownValuesOf(row);
-    const fields = showsByItself(row) ? shownFields(row.componentType === 'BasicDialog', shown) : [];
+    const fields = showsByItself(row) ? shownFields(hasMoment(row), shown) : [];
     return {
       fields,
-      own: { ...newValue(block.fields), ...ownValuesOf(row, block.fields, isPage) },
+      own: { ...newValue(block.fields), ...ownValuesOf(row, block.fields, kindOf) },
       shown: { ...newValue(fields), ...shown } as Record<string, unknown>,
     };
   };
   const before = useMemo(() => valuesOf(promotion), [promotion]);
-  const [own, setOwn] = useState<Record<string, unknown>>(before.own);
-  const [shown, setShown] = useState(before.shown);
+  const [values, setValues] = useState(before);
+  const { fields, own, shown } = values;
   const dirty = JSON.stringify([own, shown]) !== JSON.stringify([before.own, before.shown]);
 
   const wrongField = useWrongField((text) => env.notify({ text, error: true }));
@@ -105,20 +111,17 @@ function Form({ block, opened, first, env }: FormProps) {
   };
 
   const live = entry.state !== 'draft';
-  const row = rowOf(promotion, block.fields, clean(block.fields, own), shown, hrefOf);
+  const row = rowOf(promotion, block.fields, clean(block.fields, own), clean(fields, shown), hrefOf);
   const conflicts = conflictTexts(
-    { ...entry, promotion: row, state: live && dirty ? 'waiting' : entry.state },
+    { ...entry, promotion: row, ...(entry.state === 'published' && dirty ? { state: 'waiting', live: promotion } : {}) },
     list.promotions,
     list.pages,
   );
 
-  const show = (answer: PromotionList) => {
+  const show = (answer: Omit<PromotionList, 'pages'>) => {
     const saved = answer.promotions.find((other) => other.promotion['@id'] === answer.id)!;
-    const values = valuesOf(saved.promotion);
-    setList(answer);
-    setEntry(saved);
-    setOwn(values.own);
-    setShown(values.shown);
+    setList((held) => ({ ...held, ...answer }));
+    setValues(valuesOf(saved.promotion));
     if (!id) history.replaceState(history.state, '', `#promotions/${answer.id}`);
     return saved.promotion;
   };
@@ -126,7 +129,7 @@ function Form({ block, opened, first, env }: FormProps) {
   async function run(action: string, input: () => object | Promise<object>) {
     setSaving(true);
     try {
-      show(await promotionList(action, await input()));
+      show(await changePromotions(action, await input()));
       return true;
     } catch (e) {
       env.notify({ text: (e as Error).message, error: true, kind: 'failed' });
@@ -136,17 +139,19 @@ function Form({ block, opened, first, env }: FormProps) {
     }
   }
   const send = async (action: string, input: object = {}) => {
-    if (wrongField.stop(problemAt(block.fields, own) ?? problemAt(before.fields, shown))) return false;
+    if (wrongField.stop(problemAt(block.fields, own) ?? problemAt(fields, shown))) return false;
     return run(action, async () => {
       const used = images.usedIn(JSON.stringify(row));
       if (used.length) {
-        const changes = used.map(({ path, bytes }) => ({ path, content: bytes, oid: null }));
-        await env.commit(siteT.promotions.commitImage, changes, say.addedImage);
+        const records = creditChanges([], recordsIn(env.files, config.fileRecords), config.fileRecords, creditedIn(used));
+        const changes = [...used.map(({ path, bytes }) => ({ path, content: bytes, oid: null })), ...records];
+        const oids = await env.commit(siteT.promotions.commitImage, changes, say.addedImage);
+        for (const { path, content } of records) if (typeof content === 'string') env.onSaved({ path, oid: oids[path], text: content });
         images.markSaved(used);
       }
       const change = { promotion: row, openedAt: promotion.dateModified ?? null };
       if (id || action !== 'schedule') return { ...change, ...input };
-      const saved = show(await promotionList('save', change));
+      const saved = show(await changePromotions('save', change));
       return { promotion: saved, openedAt: saved.dateModified, ...input };
     });
   };
@@ -187,11 +192,19 @@ function Form({ block, opened, first, env }: FormProps) {
           </Notice>
         ))}
         <Fields.Provider value={context}>
-          <FieldList fields={block.fields} value={own} onChange={(value) => setOwn(value as Record<string, unknown>)} />
+          <FieldList
+            fields={block.fields}
+            value={own}
+            onChange={(value) => setValues({ ...values, own: value as Record<string, unknown> })}
+          />
         </Fields.Provider>
-        {before.fields.length > 0 && <h2 className="mo-typescale-title-large">{say.shownWhen}</h2>}
+        {fields.length > 0 && <h2 className="mo-typescale-title-large">{say.shownWhen}</h2>}
         <Fields.Provider value={placing}>
-          <FieldList fields={before.fields} value={shown} onChange={(value) => setShown(value as Record<string, unknown>)} />
+          <FieldList
+            fields={fields}
+            value={shown}
+            onChange={(value) => setValues({ ...values, shown: value as Record<string, unknown> })}
+          />
         </Fields.Provider>
       </FormFrame>
       {picker}
@@ -200,9 +213,7 @@ function Form({ block, opened, first, env }: FormProps) {
           times={entry}
           typed={typedTimes}
           live={live}
-          text={say.scheduleText}
-          standard={false}
-          groups={[]}
+          text={say.scheduleText(zoneName)}
           onSave={async (times: ChangedTimes, typed) => {
             setTypedTimes(typed);
             if (await send('schedule', { times })) setTypedTimes(undefined);

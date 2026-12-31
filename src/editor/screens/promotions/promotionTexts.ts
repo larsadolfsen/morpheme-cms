@@ -1,9 +1,9 @@
-import { conflictsOf, promotionBlockName } from '../../../../lib/promotions.mjs';
+import { conflictsOf, promotionBlockName, type PromotionEntry } from '../../../../lib/promotions.mjs';
 import { locale, t } from '../../../i18n';
 import type { SiteBlock } from '../../../blocks';
 import { when } from '../../../when';
 import { siteBlocks } from '../../data/blocks/registry';
-import type { PromotionEntry, PromotionPage } from '../../data/save/github';
+import type { PromotionPage } from '../../data/save/github';
 import { stateLine } from '../menus/Menu';
 import { shownValuesOf } from './promotionValues.mjs';
 
@@ -15,7 +15,7 @@ const joined = (names: string[]) => new Intl.ListFormat(locale, { type: 'conjunc
 export const blockOf = (promotion: Record<string, any>): SiteBlock | undefined =>
   siteBlocks.find((block) => block.type === promotionBlockName(promotion));
 
-/** Whether the editor can make a promotion with this block. The site doesn't draw those of apps yet. */
+/** Whether the editor can make a promotion with this block. */
 export const isMade = ({ promotion, app }: SiteBlock) => !!promotion && !app;
 
 export const nameOf = (promotion: Record<string, any>): string =>
@@ -40,19 +40,22 @@ export const lineOf = (entry: PromotionEntry, tagName: (tag: string) => string) 
     blockOf(entry.promotion)?.label,
     ...(entry.archived ? [] : [stateLine[entry.state], ...timesText(entry)]),
     placeText(entry.promotion, tagName),
-  ].join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 /** What to tell about the promotions that want the same place on the same page as `entry`. */
 export function conflictTexts(entry: PromotionEntry, promotions: PromotionEntry[], pages: PromotionPage[]) {
   const onSite = pages.map((page) => ({ ...page, url: new URL(page.url, location.origin) }));
-  return conflictsOf(entry, promotions, onSite).map(({ other, shows, pages: shared }) => {
+  return conflictsOf(entry, promotions, onSite).map(({ other, shows, live, pages: shared }) => {
     const name = nameOf(other.promotion);
     const shown = shared.slice(0, namesShown).map((page) => page.name);
     const rest = shared.length - shown.length;
+    const on = joined(rest ? [...shown, say.morePages(rest)] : shown);
     return {
-      id: `${other.promotion['@id']} ${shows}`,
+      id: `${other.promotion['@id']} ${shows} ${live}`,
       title: say.samePlace(name),
-      text: `${say.shared(joined(rest ? [...shown, say.morePages(rest)] : shown))} ${say.shows[shows](name)}`,
+      text: `${live ? say.sharedLive(on) : say.shared(on)} ${say.shows[shows](name)}`,
     };
   });
 }

@@ -1,5 +1,6 @@
 import { config } from '@site/config';
 import { blobId } from '../../../../lib/git.mjs';
+import type { PromotionEntry } from '../../../../lib/promotions.mjs';
 import { editorTextOf } from '../../../../lib/storage/pageFileBlocks.mjs';
 import { FOOTER, isJsonIn, isPageFilePath, isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { t } from '../../../i18n';
@@ -82,17 +83,19 @@ export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: strin
   content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
 
 export type PromotionPage = { id: string; name: string; url: string; tags: string[] };
-export type PromotionEntry = {
-  promotion: Record<string, any>;
-  state: MenuState;
-  archived: boolean;
-  publishTime?: string;
-  unpublishTime?: string;
-};
 export type PromotionList = { id?: string; timed: boolean; pages: PromotionPage[]; promotions: PromotionEntry[] };
 
-export const promotionList = (action: string, input: object = {}): Promise<PromotionList> =>
+export const changePromotions = (action: string, input: object): Promise<Omit<PromotionList, 'pages'>> =>
   content('documents', { type: 'WebPageElement', action, ...input });
+
+export async function loadPromotions(): Promise<PromotionList> {
+  const {
+    timed = false,
+    pages = [],
+    promotions = [],
+  } = await content<Partial<PromotionList>>('documents', { type: 'WebPageElement', action: 'list' });
+  return { timed, pages, promotions };
+}
 
 export type OpenedPage = {
   page: Record<string, any> | null;
