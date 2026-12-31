@@ -5,11 +5,9 @@ import Lightbox from '@theme/ui/Lightbox';
 import { siteT } from '@morphemecms/cms/src/i18n';
 import type { CardsView, LinkCard } from '@morphemecms/cms/src/standard/cards/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
-import Card, { type CardKind, CardMedia as MediaBox, cardKinds } from '@theme/ui/Card';
-import Image from '@theme/ui/Image';
-import { sizes } from '@theme/blocks/CardMedia';
+import Card, { type CardKind, cardKinds } from '@theme/ui/Card';
+import { mediaOf } from '@theme/blocks/CardMedia';
 import { columnSpanStyle } from '@theme/blocks/columnSpan';
-import Video from '@theme/ui/Video';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Buttons from '@theme/blocks/Buttons';
 
@@ -26,6 +24,8 @@ export default function Cards({ view, headingId }: { view: CardsView; headingId?
       color={view.color}
       more={view.more}
       columnSpan={view.columnSpan}
+      mediaPlacement={view.mediaPlacement}
+      mediaPlacementFrom={view.mediaPlacementFrom}
       className={wrapped ? undefined : inText}
       headingId={headingId}
       filterable={Boolean(view.filter)}
@@ -70,19 +70,6 @@ export default function Cards({ view, headingId }: { view: CardsView; headingId?
   );
 }
 
-function mediaOf(card: LinkCard, kind: CardKind) {
-  if (card.media === 'image' && card.image) {
-    const [w, h] = card.ratio ? card.ratio.split(':').map(Number) : [3, 2];
-    return (
-      <MediaBox kind={kind} ratio={w && h ? w / h : 3 / 2}>
-        <Image image={card.image} sizes={sizes} hero={Boolean(card.href)} />
-      </MediaBox>
-    );
-  }
-  if (card.media === 'video' && card.video) return <Video {...card.video} />;
-  return undefined;
-}
-
 function LinkCards({
   items,
   more,
@@ -90,6 +77,8 @@ function LinkCards({
   design,
   color,
   columnSpan,
+  mediaPlacement,
+  mediaPlacementFrom,
   className,
   headingId,
   filterable,
@@ -100,6 +89,8 @@ function LinkCards({
   design?: string;
   color?: string;
   columnSpan?: number;
+  mediaPlacement?: CardsView['mediaPlacement'];
+  mediaPlacementFrom?: CardsView['mediaPlacementFrom'];
   className?: string;
   headingId?: string;
   filterable?: boolean;
@@ -112,6 +103,8 @@ function LinkCards({
       kind: type,
       className: 'mo-block-cards__card',
       media: mediaOf(card, type),
+      mediaPlacement,
+      mediaPlacementFrom,
       icon:
         card.media === 'icon' && card.icon ? (
           <Svg name={card.icon} size={24} className="mo-block-cards__card-icon" iconColor={card.iconColor} />

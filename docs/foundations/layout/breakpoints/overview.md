@@ -29,6 +29,7 @@ The five widths are the same everywhere, and what they measure depends on what c
 | The page frame: its panes, bars, and rails | The width of the window | `@media (width ...)` |
 | Navigation: the navigation bar, the navigation rail, and a Tabs block that shows a menu | The width of the window | `@media (width ...)` |
 | A block's options (`breakpoints`) and its items (`columnSpan`) | The grid columns the block covers | The block's column count, never a width |
+| The side a card's image or video sits on (`mediaPlacement`) | The width of the window | `@media (width ...)` |
 
 A block counts the grid columns it covers: 4, 8, or 12. That is the pane's count, unless the block covers fewer, like a block of 4 columns in a pane of 8. It doesn't read a pixel width and doesn't use container queries. A block's `breakpoints` use the same count: 4 columns behave as compact, 8 as medium, and 12 as large. A supporting pane covers 4 columns, so a card block there behaves as compact, even on a large window, and shows one or two cards per row as on a phone. See [Grids](../grids-spacing/grids.md#column-span) for the columns each pane covers.
 
@@ -64,6 +65,8 @@ Design compact first, then ask five questions at each larger breakpoint:
 ## Block breakpoints
 
 A block's breakpoints are its [column counts](#window-and-columns), not the window's widths. A block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, `scrollEffect`, and `numberOfItemsShown` set what a block of 4 columns shows, and `breakpoints` holds only the changes, under `medium` and `large`. A change starts at its breakpoint and holds for every larger one until a later change replaces it. A change to a smaller step therefore reaches every larger one that has not changed the same field.
+
+[`mediaPlacement`](../../../components/card/data.md#media-at-the-side) is the one option that follows the window's width. The media of a card can sit at the side only from expanded, 840px and up, so its changes are held under `expanded`, `large`, and `extraLarge`.
 
 A block that shows a list at compact, filled cards from medium, and a data table from large, as JSON in the `data` column of its row. Its entries are left out:
 

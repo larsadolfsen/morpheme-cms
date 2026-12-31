@@ -80,6 +80,20 @@ export default defineBlock({
       only: { field: 'media', is: ['image'] },
       options: FORMATS.map((f) => ({ label: f, value: f })),
     },
+    {
+      name: 'mediaPlacement',
+      label: t.blocks.cards.mediaPlacement,
+      type: 'select',
+      segments: true,
+      default: 'Top',
+      hint: t.blocks.cards.mediaPlacementHint,
+      only: { field: 'media', is: ['image', 'video'] },
+      options: [
+        { label: t.blocks.cards.mediaTop, value: 'Top' },
+        { label: t.blocks.cards.mediaLeading, value: 'Leading' },
+        { label: t.blocks.cards.mediaTrailing, value: 'Trailing' },
+      ],
+    },
     ...dynamicFields,
     {
       name: 'items',

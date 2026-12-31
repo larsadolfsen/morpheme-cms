@@ -45,7 +45,7 @@ async function checkCardImage(width, height = 800) {
   const picture = () =>
     page.evaluate(() => {
       const box = document.querySelector(
-        '.mo-block-cards__card-picture, .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)',
+        '.mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media)',
       );
       const r = box?.getBoundingClientRect();
       return box ? { ratio: Math.round((r.width / r.height) * 100) / 100, img: !!box.querySelector('img') } : null;
@@ -94,9 +94,7 @@ async function checkCardImage(width, height = 800) {
   const cut = await page.evaluate(
     () =>
       document
-        .querySelector(
-          '.mo-block-cards__card-picture img, .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img',
-        )
+        .querySelector('.mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img')
         ?.getAttribute('style') ?? '',
   );
   if (!/transform/.test(cut)) problems.push(`${label}: the saved crop is not drawn on the card (style "${cut}")`);
@@ -587,7 +585,7 @@ async function checkCardMediaCorners(width, height) {
   const media = await page.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.mo-block-cards__card-picture, .mo-block-cards__card-video, .mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)',
+        '.mo-block-cards__card :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)',
       ),
     ].map((m) => {
       const card = m.closest('.mo-block-cards__card');
@@ -595,18 +593,18 @@ async function checkCardMediaCorners(width, height) {
       const s = getComputedStyle(m);
       const px = (v) => Math.round(parseFloat(v) * 10) / 10;
       const border = px(c.borderTopWidth);
+      const left = Math.round(m.getBoundingClientRect().left - card.getBoundingClientRect().left) === border;
+      const right = Math.round(card.getBoundingClientRect().right - m.getBoundingClientRect().right) === border;
       return {
-        kind: m.className.includes('video') ? 'video' : 'picture',
-        card: card.className.match(/mo-is-(outlined|filled|elevated)/)?.[1],
+        kind: m.querySelector('.mo-video') ? 'video' : 'picture',
+        card: card.className.match(/mo-(outlined|filled|elevated)-card/)?.[1],
         cardRadius: px(c.borderTopLeftRadius),
         border,
         tl: px(s.borderTopLeftRadius),
         tr: px(s.borderTopRightRadius),
         bl: px(s.borderBottomLeftRadius),
         br: px(s.borderBottomRightRadius),
-        flush:
-          Math.round(m.getBoundingClientRect().left - card.getBoundingClientRect().left) === border &&
-          Math.round(card.getBoundingClientRect().right - m.getBoundingClientRect().right) === border,
+        flush: c.display === 'grid' ? left !== right : left && right,
       };
     }),
   );
@@ -916,6 +914,58 @@ async function checkPlainCardThemed(scheme) {
     for (const [part, ratio] of ratios)
       if (ratio < 4.5) problems.push(`${label}: the ${part} in a ${color} section has a contrast of ${ratio.toFixed(2)}, not 4.5`);
   }
+  await page.close();
+}
+
+async function checkCardMediaPlacement(width, height) {
+  const label = `${width}px card media at the side`;
+  if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
+    return void console.log(`${label}: skipped, the site has no Cards page, which the demo has.`);
+  const wide = width >= 840;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  const read = () =>
+    [...document.querySelectorAll('.mo-card--media-leading, .mo-card--media-trailing')].map((card) => {
+      const r = (e) => e.getBoundingClientRect();
+      const [c, m, t] = [card, card.querySelector('[class*="__media-slot"], .mo-card__media'), card.querySelector('[class*="__body"]')].map(
+        r,
+      );
+      const plain = card.matches('.mo-card--plain');
+      const shown = r(card.querySelector('[class*="__media-slot"] :is(img, .mo-video__link), .mo-card__media img'));
+      const line = plain ? 0 : 1;
+      return {
+        name: `${card.closest('.mo-editor-parts-example, li')?.textContent.trim().slice(0, 40)}`,
+        plain,
+        side: card.matches('.mo-card--media-leading') ? 'left' : 'right',
+        moves: card.dataset.mediaPlacementLarge === 'top',
+        at: m.right <= t.left ? 'left' : t.right <= m.left ? 'right' : m.bottom <= t.top ? 'top' : 'over the text',
+        share: m.width / (m.width + t.width),
+        gap: plain ? Math.abs((m.top + m.bottom - t.top - t.bottom) / 2) : c.height - 2 * line - m.height,
+        full: Math.abs(shown.height - m.height),
+      };
+    });
+  const check = (where, cards) => {
+    if (!cards.length) problems.push(`${label}: no card with its media at the side ${where}`);
+    for (const card of cards) {
+      const want = !wide || (card.moves && width >= 1200) ? 'top' : card.side;
+      const what = `the media of "${card.name}" ${where}`;
+      if (card.at !== want) problems.push(`${label}: ${what} is at the ${card.at}, not the ${want}`);
+      if (want === 'top' || card.at !== want) continue;
+      if (Math.abs(card.share - 7 / 12) > 0.03) problems.push(`${label}: ${what} takes ${card.share.toFixed(2)} of the width, not 7 of 12`);
+      if (card.gap > 1)
+        problems.push(`${label}: ${what} ${card.plain ? 'is not centered beside the text' : `leaves ${card.gap}px of the side empty`}`);
+      if (card.full > 1) problems.push(`${label}: ${what} is ${card.full}px off its own box`);
+    }
+  };
+  await page.goto(new URL('/blocks/cards/', site).href);
+  check('on the site', await page.evaluate(read));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/ui'));
+  await page.waitForSelector('[data-part="Card"] .mo-card--plain');
+  check('in the Card part', await page.evaluate(read));
+  await page.evaluate(() => (location.hash = '#src/content/pages/blocks-cards.md'));
+  await page.waitForSelector('ul.mo-editor-inline-cards');
+  check('in the editor', await page.evaluate(read));
   await page.close();
 }
 
@@ -1362,6 +1412,12 @@ export function register(unit) {
     unit(`checkCardDivider ${width}`, () => checkCardDivider(width, height));
   unit('checkPlainCard 1280', () => checkPlainCard(1280, 900));
   for (const scheme of ['light', 'dark']) unit(`checkPlainCardThemed ${scheme}`, () => checkPlainCardThemed(scheme));
+  for (const [width, height] of [
+    [839, 900],
+    [840, 900],
+    [1280, 900],
+  ])
+    unit(`checkCardMediaPlacement ${width}`, () => checkCardMediaPlacement(width, height));
   unit('checkCardDesigns 1280', () => checkCardDesigns(1280, 900));
   unit('checkCardsElevation 768', () => checkCardsElevation(768, 1024));
   for (const [width, height] of [

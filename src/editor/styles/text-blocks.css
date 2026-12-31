@@ -398,8 +398,10 @@
   min-inline-size: 0;
 }
 
-.mo-editor-text .mo-block-cards__card {
+.mo-editor-text .mo-block-cards__card:not(:has(> :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body))),
+.mo-editor-text .mo-block-cards__card :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) {
   display: flex;
+  flex: 1;
   flex-direction: column;
 }
 
@@ -432,6 +434,18 @@
 /* A card's media that is set: the media, and a button laid over it (its sibling, as a control may not hold another); a tap changes it (Cards, InlineCards.tsx). */
 .mo-editor-text .mo-editor-inline-card-media-box {
   position: relative;
+}
+.mo-editor-text
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)
+  :is(
+    .mo-editor-inline-card-media-box,
+    .mo-editor-inline-card-media-view,
+    .mo-elevated-card__media,
+    .mo-filled-card__media,
+    .mo-outlined-card__media,
+    .mo-video
+  ) {
+  block-size: 100%;
 }
 .mo-editor-text .mo-editor-inline-card-media {
   position: absolute;

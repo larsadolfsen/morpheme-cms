@@ -1,3 +1,4 @@
+import { SIZES } from '../../../lib/breakpoints.mjs';
 import { ratioOf, splitPicture } from '../../../lib/crop.mjs';
 
 export const DEFAULT_RATIO = '3:2';
@@ -27,6 +28,30 @@ const THEME_DEFAULT = 'lightbox';
 export function opensOf(setting) {
   const way = OPENS.find((o) => o === setting) ?? THEME_DEFAULT;
   return way === 'gallery' ? 'lightbox' : way;
+}
+
+/** @typedef {'Top' | 'Leading' | 'Trailing'} MediaPlacement */
+
+const PLACEMENTS = /** @type {const} */ (['Top', 'Leading', 'Trailing']);
+
+/**
+ * @param {Record<string, any>} props
+ * @returns {{ mediaPlacement?: MediaPlacement, mediaPlacementFrom?: { large?: MediaPlacement, extraLarge?: MediaPlacement } }}
+ */
+export function mediaPlacementOf(props) {
+  /** @param {import('../../../lib/breakpoints.mjs').Breakpoint} size */
+  const at = (size) =>
+    SIZES.slice(0, SIZES.indexOf(size) + 1)
+      .map((name) => props.breakpoints?.[name]?.mediaPlacement)
+      .findLast((placement) => PLACEMENTS.includes(placement)) ??
+    PLACEMENTS.find((placement) => placement === props.mediaPlacement) ??
+    'Top';
+  const [expanded, large, extraLarge] = [at('expanded'), at('large'), at('extraLarge')];
+  const from = { ...(large === expanded ? {} : { large }), ...(extraLarge === large ? {} : { extraLarge }) };
+  return {
+    ...(expanded === 'Top' ? {} : { mediaPlacement: expanded }),
+    ...(Object.keys(from).length ? { mediaPlacementFrom: from } : {}),
+  };
 }
 
 /**
