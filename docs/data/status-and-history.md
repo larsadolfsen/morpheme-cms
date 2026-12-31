@@ -54,7 +54,7 @@ The site setting `revisionsKept`, on the [`WebSite`](globals.md#the-site-and-the
 
 ### Publish history
 
-Every time you publish or unpublish a page, a post, or an item with a page, a row in the `publications` table says when it happened and who did it. For example, you can see that a page was first published on 3 March, taken down in June, and published again in August.
+Every time you publish or unpublish a page, a post, an item with a page, or a promotion, a row in the `publications` table says when it happened and who did it. For example, you can see that a page was first published on 3 March, taken down in June, and published again in August.
 
 | Column | Holds |
 | :--- | :--- |

@@ -54,6 +54,7 @@ These are in data files:
 | :--- | :--- |
 | A header | `src/data/headers/<id>.json` |
 | A menu | `src/data/menus/<id>.json` |
+| A promotion | `src/data/promotions/<id>.json` |
 | The footer | `src/data/footer.json` |
 | The colors | `src/data/colors.json` |
 | The [cookie list](../data/cookie-list.md) | One file per cookie in `src/data/cookie-list/` |
@@ -61,7 +62,7 @@ These are in data files:
 | A document of any other type that an app [saves](../data/reading-and-saving.md#saving-from-an-app) | `src/data/<types>/<id>.json` |
 
 - **`<types>`:** the `@type` in lowercase and plural, with a hyphen between words. An `Event` is in `src/data/events/`, and a `LocalBusiness` in `src/data/local-businesses/`
-- **What a header's or a menu's file holds:** a JSON-LD `@graph` of the document, its blocks, and their images
+- **What a header's, a menu's, or a promotion's file holds:** a JSON-LD `@graph` of the document, its blocks, and their images
 - **What an app's document's file holds:** the same `@graph`, with the blocks the document places and the media it uses
 - **Drafts:** a change that isn't published waits under `src/drafts/data/`, so a visitor sees an app's document only once a person publishes it
 - **Archived:** an archived header or menu stays in its file with `creativeWorkStatus` `Archived`
