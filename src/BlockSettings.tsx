@@ -1,12 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './editor/shell/Screen';
 import { Choice, Filters, Group, segmentedListClass, SupportingText, SearchRow, EmptyNote } from './ui';
 import { Preview } from './editor/components/Preview';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { SheetTitle } from './editor/components/SheetTitle';
 import { SheetBody } from './editor/components/SheetBody';
-import { ListDetail } from './editor/components/ListDetail';
-import { useAtLeast } from './editor/hooks/useAtLeast';
+import { ListDetail, useTwoPanes } from './editor/components/ListDetail';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Switch from '@theme/ui/Switch';
@@ -27,8 +26,6 @@ import { exampleImage, kindExample as newOfKind } from './editor/screens/develop
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
-import { SiteSideSheet } from './themeUi';
-import { useStandardSideSheet } from './editor/hooks/useStandardSideSheet';
 import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 
@@ -205,8 +202,11 @@ type Open = { block: SiteBlock } | { app: SiteApp; list: string };
 
 export default function BlockSettings({ env, files }: { env: Env; files: RepoFile[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const pane = useAtLeast('medium');
+  const twoPanes = useTwoPanes();
   const [open, setOpen] = useState<Open | null>(null);
+  useEffect(() => {
+    if (!twoPanes && open) dialog.current?.showModal();
+  }, [twoPanes]);
   const off = offBlocks(files);
   const pages = useMemo(() => Object.fromEntries(blocks.map((b) => [b.type, pagesWith(b.type, files)])), [files]);
 
@@ -238,10 +238,11 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     node: (
       <ListItem
         key={b.type}
+        selected={twoPanes && !!open && 'block' in open && open.block.type === b.type}
         aria-haspopup="dialog"
         onClick={() => {
           setOpen({ block: b });
-          if (!pane) dialog.current?.showModal();
+          if (!twoPanes) dialog.current?.showModal();
         }}
         leadingIcon={<b.icon />}
         headline={b.label}
@@ -271,10 +272,11 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
             node: (
               <ListItem
                 key={key}
+                selected={twoPanes && !!open && 'app' in open && open.app.id === a.id && open.list === k.key}
                 aria-haspopup="dialog"
                 onClick={() => {
                   setOpen({ app: a, list: k.key });
-                  if (!pane) dialog.current?.showModal();
+                  if (!twoPanes) dialog.current?.showModal();
                 }}
                 leadingIcon={<k.icon />}
                 headline={k.label}
@@ -395,7 +397,6 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       none: t.blockSettings.noEntries(c.label.toLocaleLowerCase()),
     };
   })();
-  const sidePane = useStandardSideSheet(sheet, () => setOpen(null), pane);
 
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
@@ -459,23 +460,25 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
             ))
           )
         }
-        detail={
-          pane && (
-            <SiteSideSheet {...sidePane.sheetProps} headline={sidePane.shown?.label ?? ''}>
-              {sidePane.shown && sheetBody(sidePane.shown)}
-            </SiteSideSheet>
-          )
-        }
-      />
-      <BottomSheet
-        ref={dialog}
-        aria-label={sheet?.label}
-        onClose={(e) => e.target === e.currentTarget && setOpen(null)}
-        onClick={(e) => e.target === dialog.current && dialog.current?.close()}
+        twoPanes={twoPanes}
+        headline={sheet?.label}
+        empty={t.blockSettings.choose}
+        onClose={() => setOpen(null)}
       >
-        <SheetTitle title={sheet?.label ?? ''} onClose={() => dialog.current?.close()} />
-        {sheet && !pane && <SheetBody>{sheetBody(sheet)}</SheetBody>}
-      </BottomSheet>
+        {sheet && sheetBody(sheet)}
+      </ListDetail>
+      {!twoPanes && (
+        <BottomSheet
+          ref={dialog}
+          panel
+          aria-label={sheet?.label}
+          onClose={(e) => e.target === e.currentTarget && setOpen(null)}
+          onClick={(e) => e.target === dialog.current && dialog.current?.close()}
+        >
+          <SheetTitle title={sheet?.label ?? ''} onClose={() => dialog.current?.close()} />
+          {sheet && <SheetBody>{sheetBody(sheet)}</SheetBody>}
+        </BottomSheet>
+      )}
     </Screen>
   );
 }

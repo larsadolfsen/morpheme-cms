@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import { createPortal } from 'react-dom';
 import { SiteSideSheet, siteSheetLeft, siteStandardSideSheet } from './themeUi';
 import { SheetBody } from './editor/components/SheetBody';
-import { setPanelOpen } from './editor/shell/sidePanel';
+import { holdPanelOpen } from './editor/shell/sidePanel';
 import { t } from './i18n';
 
 export type PaneEntry = {
@@ -192,10 +192,10 @@ export default function PaneHost() {
   useEffect(() => {
     if (!shown) return;
     document.documentElement.setAttribute('data-side-panel', '');
-    setPanelOpen(true);
+    const release = holdPanelOpen();
     return () => {
       document.documentElement.removeAttribute('data-side-panel');
-      setPanelOpen(false);
+      release();
     };
   }, [shown]);
   return <div ref={place} className="mo-contents" />;

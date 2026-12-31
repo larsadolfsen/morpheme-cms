@@ -97,7 +97,8 @@ function sampleFrameStyle() {
 }
 
 export default function Parts({ env }: { env: Env }) {
-  const beside = useAtLeast('medium');
+  const twoPanes = useAtLeast('expanded');
+  const [listDetail, setListDetail] = useState(false);
   const [sort, setSort] = useState('newest');
   const [filter, setFilter] = useState('');
   const [content, setContent] = useState('');
@@ -662,11 +663,16 @@ export default function Parts({ env }: { env: Env }) {
             <ListDetail
               list={
                 <SiteList kind="segmented">
-                  <SiteListItem headline={sample.name} />
+                  <SiteListItem headline={sample.name} selected={twoPanes && listDetail} onClick={() => setListDetail(true)} />
                 </SiteList>
               }
-              detail={beside && <SupportingText medium>{sample.status}</SupportingText>}
-            />
+              twoPanes={twoPanes}
+              headline={listDetail ? sample.name : undefined}
+              empty={use.listDetailEmpty}
+              onClose={() => setListDetail(false)}
+            >
+              <SupportingText medium>{sample.status}</SupportingText>
+            </ListDetail>
           </Part>
 
           <Part name="MainDrawer, MainDrawerSection, MainDrawerItem, MenuButton" use={use.mainDrawer}>

@@ -47,8 +47,12 @@ export function arrived(from: string): { undo: () => void; redo: () => void; bac
   };
 }
 
-export function replace(href: string) {
+export function setAddress(href: string) {
   history.replaceState({ at, prev: step()?.prev ?? null } satisfies Step, '', href);
+}
+
+export function replace(href: string) {
+  setAddress(href);
   dispatchEvent(new HashChangeEvent('hashchange'));
 }
 

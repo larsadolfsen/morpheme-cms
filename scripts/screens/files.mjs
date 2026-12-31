@@ -1,6 +1,6 @@
 import { openEditor } from '../built-site.mjs';
 import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
-import { onTestPage } from './support/shared.mjs';
+import { MIN_LIST, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
 
 async function checkUnlistedPost() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, locale: 'en-US' });
@@ -255,6 +255,7 @@ async function checkRedirectsSelection() {
 
 async function checkFilesPane(width) {
   const phone = width < 600;
+  const single = width < 840;
   const label = `${width}px file details`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
@@ -266,22 +267,28 @@ async function checkFilesPane(width) {
     .catch(() => false);
   if (!some) return void (await page.close());
   await page.waitForTimeout(600);
+  const before = await panesOf(page);
+  if (single !== !before.pane) problems.push(`${label}: before a file is chosen, ${before.pane ? 2 : 1} panes show`);
+  if (!single && !/^Choose a file/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
   await page.locator('main [data-media-tile]').first().click();
   await page.waitForTimeout(900);
   const got = await page.evaluate(() => ({
     hash: location.hash,
-    pane: !!document.querySelector('aside.mo-sheet__container.mo-is-side:not([hidden])'),
+    pane: !!document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + aside.mo-sheet__container.mo-is-side'),
     dialogs: document.querySelectorAll('dialog[open]').length,
     tiles: [...document.querySelectorAll('main [data-media-tile]')].filter((t) => t.getBoundingClientRect().width > 0).length,
   }));
-  if (phone) {
+  if (single) {
     if (!got.hash.startsWith('#files/') || got.pane)
-      problems.push(`${label}: on a phone the details are not a subpage of Files (${JSON.stringify(got)})`);
+      problems.push(`${label}: in a single pane the details are not a subpage of Files (${JSON.stringify(got)})`);
   } else {
     if (got.hash !== '#files') problems.push(`${label}: the address changed to ${got.hash} (the details are beside the grid)`);
     if (!got.pane) problems.push(`${label}: the file's details are not the side sheet beside the grid`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over Files`);
     if (!got.tiles) problems.push(`${label}: the grid is not in view beside the details`);
+    const both = await panesOf(page);
+    if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
+    if (both.marked !== 1) problems.push(`${label}: ${both.marked} tiles are marked as the chosen file`);
     const overlap = await page.evaluate(() => {
       const fab = document.querySelector('.mo-editor-fab');
       const sheet = document.querySelector('aside.mo-sheet__container.mo-is-side:not([hidden])');
@@ -293,6 +300,28 @@ async function checkFilesPane(width) {
     });
     if (overlap === 'missing') problems.push(`${label}: no create button or no details sheet to compare`);
     else if (overlap) problems.push(`${label}: the create button is on the details (${overlap})`);
+    await menuOverPanes(page, label);
+    const alt = page.getByRole('textbox', { name: /^Alt text/ });
+    await alt.pressSequentially('typed ');
+    await page.setViewportSize({ width: 700, height: 900 });
+    await page
+      .waitForFunction(() => location.hash.startsWith('#files/'), null, { timeout: 5000 })
+      .catch(() => problems.push(`${label}: a narrower window does not keep the chosen file's details`));
+    if (!/typed /.test(await alt.inputValue()) || !(await alt.evaluate((e) => e === document.activeElement)))
+      problems.push(`${label}: a narrower window drops the alt text being typed`);
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(500);
+    if (!/typed /.test(await alt.inputValue())) problems.push(`${label}: a wider window drops the alt text being typed`);
+    if ((await panesOf(page)).marked !== 1) problems.push(`${label}: a wider window again does not show both the list and the chosen file`);
+    await page.locator('[data-side-sheet-close]:visible').click();
+    await page.waitForTimeout(300);
+    const closed = await panesOf(page);
+    if (!closed.pane || closed.marked || !/^Choose a file/.test(closed.text))
+      problems.push(`${label}: closing the details does not leave an empty side (${JSON.stringify(closed)})`);
+    await page.setViewportSize({ width: 700, height: 900 });
+    await page.waitForTimeout(500);
+    const address = await page.evaluate(() => location.hash);
+    if (address !== '#files') problems.push(`${label}: a narrower window after the details closed has the address ${address}`);
   }
   await page.close();
 }
@@ -421,7 +450,7 @@ async function checkUpload() {
 }
 
 export function register(unit) {
-  for (const width of [375, 768, 1000, 1280]) unit(`checkFilesPane ${width}`, () => checkFilesPane(width));
+  for (const width of [375, 768, 840, 1280]) unit(`checkFilesPane ${width}`, () => checkFilesPane(width));
   unit('checkFilesSelection', () => checkFilesSelection());
   unit('checkFilesDialog', () => checkFilesDialog());
   unit('checkRedirectsSelection', () => checkRedirectsSelection());

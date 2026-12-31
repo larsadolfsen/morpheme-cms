@@ -2,6 +2,7 @@ export const blockSettings = {
   stillOn: (n: number) => `The block is used on ${n} ${n === 1 ? 'page' : 'pages'}. Remove it from there first.`,
   inactive: 'Off',
   standard: 'Standard blocks',
+  choose: 'Choose a block to see its details',
   groups: {
     cards: 'Cards',
     lists: 'Lists',

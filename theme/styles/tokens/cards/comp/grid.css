@@ -19,3 +19,10 @@
     }
   }
 }
+@layer components {
+  @container (width < 37.5rem) {
+    .mo-staggered-grid {
+      --mo-comp-grid-columns: 2;
+    }
+  }
+}
