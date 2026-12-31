@@ -17,6 +17,7 @@ export default function DataTable({
   striped,
   label,
   labelledBy,
+  source,
   className,
 }: {
   header?: ReactNode[];
@@ -26,6 +27,7 @@ export default function DataTable({
   striped?: boolean;
   label: string;
   labelledBy?: string;
+  source?: string;
   className?: string;
 }) {
   return (
@@ -35,6 +37,7 @@ export default function DataTable({
       aria-labelledby={labelledBy}
       aria-label={label}
       tabIndex={0}
+      data-table-source={source}
     >
       <table>
         {header && (

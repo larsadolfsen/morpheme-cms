@@ -88,8 +88,13 @@ const COOKIES: Record<ConsentCategory, RegExp[]> = {
   targeting: [],
 };
 
-function removeCookies(categories: ConsentCategory[]) {
-  const listed: [string, ConsentCategory][] = JSON.parse(document.getElementById('cookie-consent')?.dataset.cookies ?? '[]');
+type Listed = [name: string, category: ConsentCategory][];
+const banner = document.getElementById('cookie-consent')?.dataset;
+const own: Listed = JSON.parse(banner?.cookies ?? '[]');
+let listed = banner?.cookiesSource ? [] : own;
+
+function removeDeclined() {
+  const categories = CONSENT_CATEGORIES.filter((category) => !granted(category));
   const patterns = [
     ...categories.flatMap((category) => COOKIES[category]),
     ...listed.filter(([, category]) => categories.includes(category)).map(([name]) => pattern(name)),
@@ -124,7 +129,7 @@ export function choose(consent: Consent) {
     window.gtag('consent', 'update', googleSignals());
     googleSettings();
   }
-  removeCookies(CONSENT_CATEGORIES.filter((category) => !granted(category)));
+  removeDeclined();
   if (started.some((categories) => !categories.some(granted))) return location.reload();
   for (const wait of waiting.splice(0)) afterConsent(wait.categories, wait.run);
 }
@@ -165,7 +170,21 @@ export function afterConsent(categories: ConsentCategory[], run: () => void) {
   else waiting.push({ categories, run });
 }
 
-removeCookies(CONSENT_CATEGORIES.filter((category) => !granted(category)));
+async function currentList(source: string): Promise<Listed> {
+  try {
+    const response = await fetch(source, { priority: 'low' });
+    return response.ok ? (await response.json()).cookies : own;
+  } catch {
+    return own;
+  }
+}
+
+removeDeclined();
+if (banner?.cookiesSource)
+  currentList(banner.cookiesSource).then((cookies) => {
+    listed = cookies;
+    removeDeclined();
+  });
 
 addEventListener('booking:done', (e) => track('book_appointment', { method: (e as CustomEvent).detail?.method }));
 

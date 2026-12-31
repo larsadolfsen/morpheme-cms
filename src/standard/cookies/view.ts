@@ -7,7 +7,7 @@ import shared from './shared';
 
 export type CookieRow = { name: string; provider: string; purpose: string; duration: string; category: CookieCategory };
 export type CookiesTexts = Record<'name' | 'provider' | 'purpose' | 'lasts' | 'category' | CookieCategory, string>;
-export type CookiesView = { cookies: CookieRow[]; texts: CookiesTexts; label: string };
+export type CookiesView = { cookies: CookieRow[]; texts: CookiesTexts; label: string; source?: string };
 
 const order = (c: CookieRow) => COOKIE_CATEGORIES.indexOf(c.category);
 

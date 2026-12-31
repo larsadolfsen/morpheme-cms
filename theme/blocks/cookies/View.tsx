@@ -11,6 +11,7 @@ export default function Cookies({ view, headingId }: { view: CookiesView; headin
       rowHeader={1}
       label={view.label}
       labelledBy={headingId}
+      source={view.source}
       className={useInText()}
     />
   );
