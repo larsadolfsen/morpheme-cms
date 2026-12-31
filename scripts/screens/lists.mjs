@@ -999,6 +999,11 @@ async function checkOwnList(width, height) {
     await page.evaluate(() => (location.hash = '#lists'));
     await page
       .getByRole('button', { name: 'Discard' })
+      .waitFor({ timeout: 5000 })
+      .catch(() => {});
+    await checkPinned(page, width, height, `${label} discard`);
+    await page
+      .getByRole('button', { name: 'Discard' })
       .click({ timeout: 5000 })
       .catch(() => problems.push(`${label}: leaving with a field removed did not ask`));
     await page.waitForFunction(() => location.hash === '#lists', null, { timeout: 5000 }).catch(() => {});
@@ -1046,6 +1051,18 @@ async function checkOwnList(width, height) {
 
 const decoded = (content) => Buffer.from(content ?? '', 'base64').toString() || '{}';
 
+async function checkPinned(page, width, height, label) {
+  await page.setViewportSize({ width, height: 215 });
+  const at = await page.evaluate(() => {
+    const dialog = document.querySelector('dialog.mo-is-modal[open]');
+    const bottom = (part) => dialog?.querySelector(part)?.getBoundingClientRect().bottom;
+    return { whole: dialog && dialog.scrollHeight > dialog.clientHeight, room: bottom('.mo-dialog') - bottom('.mo-dialog__actions') };
+  });
+  if (at.whole !== false || !(at.room >= 23.5))
+    problems.push(`${label}: a dialog taller than the window does not keep its buttons in view (${JSON.stringify(at)})`);
+  await page.setViewportSize({ width, height });
+}
+
 async function checkNewList(width, height, label) {
   label = `${label} new`;
   const phone = width < 600;
@@ -1091,6 +1108,7 @@ async function checkNewList(width, height, label) {
           () => false,
         );
       if (!inside) problems.push(`${label}: the focus is not in the dialog`);
+      await checkPinned(page, width, height, label);
     } else if (state.focusedInside) problems.push(`${label}: the side sheet puts the focus on a field or button to begin with`);
     if (!state.cancelBg || !state.createBg) problems.push(`${label}: the dialog lacks Cancel or Create`);
     else if (width >= 600 && state.cancelBg === state.createBg) problems.push(`${label}: Cancel and Create look alike (${state.cancelBg})`);

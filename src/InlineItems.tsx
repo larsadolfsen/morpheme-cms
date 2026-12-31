@@ -1,4 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type ClipboardEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { Glyph, Icon } from './icon';
 import { t } from './i18n';
 import { SlotButton } from './editor/components/SlotButton';
@@ -14,6 +23,13 @@ export type Change = {
   col?: number | null;
   props?: Record<string, unknown>;
   step?: boolean;
+};
+
+export const editButton = (row: number, onChange: (change: Change) => void) => (e: MouseEvent) => {
+  const button = (e.target as Element).closest('button.mo-button, a.mo-button');
+  if (!button) return;
+  e.preventDefault();
+  onChange({ active: row, focus: { row, field: `button-${[...button.parentElement!.children].indexOf(button)}` } });
 };
 
 const fits = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');

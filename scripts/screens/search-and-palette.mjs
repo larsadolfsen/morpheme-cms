@@ -658,6 +658,8 @@ async function checkPaletteLast(width) {
       if (missing(rows).length) problems.push(`${label}: the list lacks ${missing(rows)} (${JSON.stringify(rows)})`);
       const on = await page.evaluate(() => document.activeElement?.tagName);
       if (on === 'BUTTON') problems.push(`${label}: the shortcuts dialog opens with a button focused`);
+      const ring = await sheet.evaluate((el) => getComputedStyle(el).outlineColor);
+      if (ring !== 'rgba(0, 0, 0, 0)') problems.push(`${label}: the shortcuts dialog shows a focus ring of its own (outline ${ring})`);
       if (await sheet.locator('.mo-sheet__drag-handle').evaluateAll((els) => els.some((e) => getComputedStyle(e).display !== 'none')))
         problems.push(`${label}: the shortcuts dialog shows a drag handle`);
       await page.keyboard.press('Escape');

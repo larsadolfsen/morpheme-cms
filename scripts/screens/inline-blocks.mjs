@@ -502,6 +502,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
         problems.push(`${label}: the menu does not show that the button leads to a page`);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
+      await checkCopyText(page, label, openMenu, menu);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
       await page.locator('.mo-editor-inline-list-row [data-field="label"]').first().click();
@@ -709,6 +710,11 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       .catch(() => problems.push(`${label}: Enter on the options of a Text card button opens no menu`));
     await noCardSheet('the button menu');
     await page.keyboard.press('Escape');
+    const openMenu = async () => {
+      await row.locator('.mo-editor-inline-card-button [aria-label="Button options"]').first().click();
+      await menu.locator('[role^=menuitem]').first().waitFor({ timeout: 4000 });
+    };
+    await checkCopyText(page, label, openMenu, menu);
     await page
       .locator('dialog[open] button[aria-label="Close"]')
       .click({ timeout: 1000 })
@@ -844,6 +850,11 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
     if (await page.getByText('Row settings').filter({ visible: true }).count()) problems.push(`${label}: a "Row settings" sheet shows`);
   }
   if (name === 'cards') {
+    await page.locator('.mo-editor-inline-list-row[data-row="0"] .mo-button').first().click({ timeout: 4000 });
+    await page
+      .locator('.mo-editor-inline-list-row-active[data-row="0"] [data-field^="button-"]:focus')
+      .waitFor({ timeout: 2000 })
+      .catch(() => problems.push(`${label}: a click on the button of a card that is not selected does not select it`));
     await page.locator('.mo-editor-inline-list-row [data-field="title"]').first().click();
     await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Icon"]').click();
     await chooseKind(page, 'Icon');
@@ -1224,6 +1235,48 @@ async function checkExpandSelect(width, height) {
   for (const found of await edges()) problems.push(`${label} (selected): ${found}`);
   await page.screenshot({ path: join(shots, `expand-select-${width}.png`) });
   await page.close();
+}
+
+async function checkCopyText(page, label, openMenu, menu) {
+  const copy = menu.locator('[role^=menuitem]', { hasText: /^Copy a text$/ });
+  const field = page.getByRole('textbox', { name: 'Text to copy' });
+  const close = async () => {
+    await page.keyboard.press('Escape');
+    await field.waitFor({ state: 'hidden', timeout: 4000 }).catch(() => {});
+  };
+  try {
+    await openMenu();
+    await copy.click({ timeout: 4000 });
+    await field.fill('WINTER', { timeout: 4000 });
+    await field.pressSequentially('10');
+    await close();
+    await openMenu();
+    if ((await copy.getAttribute('aria-checked')) !== 'true')
+      problems.push(`${label}: the menu does not show that the button copies a text`);
+    await copy.click();
+    const kept = await field.inputValue({ timeout: 4000 });
+    if (kept !== 'WINTER10') problems.push(`${label}: the button copies "${kept}", not the typed WINTER10`);
+    await field.press('End');
+    for (const _ of 'WINTER10') await field.press('Backspace');
+    await close();
+    await openMenu();
+    await copy.click();
+    if ((await field.inputValue({ timeout: 4000 })) !== 'WINTER10')
+      problems.push(`${label}: a button that copies a text is left without one`);
+    const own = page.locator('.mo-editor-inline-list-row-active [data-field="label"]').first();
+    if (page.viewportSize().width >= 1200 && (await own.count())) {
+      const before = await own.inputValue();
+      await own.click();
+      await page.keyboard.press('End');
+      await page.keyboard.type(' now');
+      if ((await own.inputValue()) !== `${before} now`)
+        problems.push(`${label}: typing a button's label loses letters while its sheet is open`);
+      await field.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
+      if (await field.isVisible()) problems.push(`${label}: the sheet "Copy a text" stays open while the block changes under it`);
+    } else await close();
+  } catch (e) {
+    problems.push(`${label}: a button cannot be set to copy a text: ${e.message.split('\n')[0]}`);
+  }
 }
 
 export function register(unit) {

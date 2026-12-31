@@ -1,4 +1,4 @@
-/* The editor's large screens (Screen.tsx, Media.tsx, Library.tsx, SelectionParts.tsx, PreviewScreen.tsx, UpdatesNotice.tsx): the rules their
+/* The editor's large screens (Screen.tsx, Media.tsx, Library.tsx, SelectionParts.tsx, PreviewScreen.tsx): the rules their
    markup used to write as utility classes, named after what the element is. Layout with logical properties, gap and the theme's tokens;
    the layout classes (mo-row, mo-stack, mo-fill, mo-keep …) are in theme/styles/layout.css.
    They sit in @layer utilities, where the utility classes were, so the cascade against the theme's parts and editor.css does not change. */
@@ -107,71 +107,6 @@
   .mo-editor-preview-handle:focus-visible .mo-editor-preview-handle-grip {
     outline: var(--mo-sys-state-focus-indicator-thickness, 3px) solid var(--mo-sys-state-focus-indicator-color);
     outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
-  }
-
-  .mo-editor-photo-credit {
-    display: inline-flex;
-  }
-  .mo-editor-updates-notice {
-    margin-block-end: var(--mo-ref-space-300);
-  }
-  .mo-editor-updates-notice-body {
-    display: grid;
-    gap: var(--mo-ref-space-200);
-    @media (width >= 37.5rem) {
-      grid-template-columns: minmax(10rem, 14rem) 1fr;
-    }
-    & > * {
-      min-inline-size: 0;
-    }
-  }
-  .mo-editor-updates-notice-photo {
-    position: relative;
-    aspect-ratio: 3/2;
-    inline-size: 100%;
-    overflow: hidden;
-    @media (width >= 37.5rem) {
-      aspect-ratio: auto;
-      min-block-size: 9rem;
-    }
-  }
-  .mo-editor-updates-notice-image {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    border-radius: var(--mo-sys-shape-corner-medium);
-    object-fit: cover;
-  }
-  .mo-editor-updates-notice-text {
-    display: flex;
-    min-inline-size: 0;
-    flex-direction: column;
-  }
-  .mo-editor-updates-notice-title {
-    overflow-wrap: anywhere;
-  }
-  .mo-editor-updates-notice-place {
-    margin-block-start: var(--mo-ref-space-50);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--mo-ref-space-50);
-  }
-  .mo-editor-updates-notice-counts {
-    margin-block-start: var(--mo-ref-space-100);
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  .mo-editor-updates-notice-actions {
-    /* Under the text at the card's 16 dp text-to-buttons gap (M3 cards, Specs), not pushed to the bottom of a column the photo makes tall. */
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--mo-ref-space-100);
-    padding-block-start: var(--mo-comp-card-action-gap, var(--mo-ref-space-200));
-  }
-  .mo-editor-updates-notice-apps {
-    margin-block-start: var(--mo-ref-space-100);
   }
 
   .mo-editor-selection-columns {

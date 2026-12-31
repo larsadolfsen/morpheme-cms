@@ -92,7 +92,7 @@ function withLead(run, block, lead, blockColor) {
     ...(lead.heading ? { [lead.heading]: heading ?? '' } : {}),
     ...(lead.body && paragraphs.length ? { [lead.body]: lead.list ? paragraphs : paragraphs.join('\n\n') } : {}),
   };
-  return [...textSections(rest), { type: block.type, ...own, ...block.props, ...colorOf(color) }];
+  return [...textSections(rest), { ...own, ...block.props, ...colorOf(color), type: block.type }];
 }
 
 const colorOf = (color) => (color ? { sectionColor: color } : {});
@@ -144,7 +144,7 @@ function sectionsFromPartsOf(parts, leads, options) {
     }
     const lead = leads[part.block.type];
     if (lead) sections.push(...withLead(run, part.block, lead, part.sectionColor));
-    else sections.push(...textSections(run), { type: part.block.type, ...part.block.props, ...colorOf(part.sectionColor) });
+    else sections.push(...textSections(run), { ...part.block.props, ...colorOf(part.sectionColor), type: part.block.type });
     run = [];
   }
   return [...sections, ...textSections(run)];

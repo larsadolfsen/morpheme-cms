@@ -39,6 +39,7 @@ export default function Button({
   icon,
   trailingIcon,
   href,
+  copyText,
   type = 'button',
   className,
   children,
@@ -53,6 +54,7 @@ export default function Button({
   icon?: IconRef;
   trailingIcon?: IconRef;
   href?: string;
+  copyText?: string;
   type?: 'button' | 'submit';
   className?: string;
   children: ReactNode;
@@ -77,6 +79,7 @@ export default function Button({
       type={type}
       className={classes}
       aria-pressed={toggle ? selected : undefined}
+      data-copy-text={copyText}
       {...rest}
       {...(isBusy ? { disabled: true, 'aria-busy': true } : {})}
     >

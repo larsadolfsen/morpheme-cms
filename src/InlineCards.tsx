@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Icon, materialIcon } from './icon';
 import { t } from './i18n';
 import { SiteButton, SiteCard } from './themeUi';
-import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
+import InlineItems, { editButton, InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
 import { buttonList, kindOf, type Button } from './buttons';
@@ -275,7 +275,7 @@ function InlineCardItems({
                 ),
               };
           return (
-            <li key={i} style={span}>
+            <li key={i} style={span} onClick={here ? undefined : editButton(i, onChange)}>
               <SiteCard
                 kind={type}
                 media={shown && over(shown, i)}
@@ -316,6 +316,7 @@ function InlineCardItems({
           }}
           onPick={onPick}
           onIcon={() => pickIcon(menu.card, menu.row)}
+          onRow={onRow}
           onClose={() => setMenu(null)}
         />
       )}

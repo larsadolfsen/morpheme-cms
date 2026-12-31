@@ -1,0 +1,6 @@
+{
+  "id": "copy-button",
+  "kind": "line",
+  "mark": "feature",
+  "text": "A button can copy a text, like a discount code, to the visitor's clipboard"
+}

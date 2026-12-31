@@ -534,17 +534,6 @@ dialog {
   }
 }
 
-/* The Keyboard shortcuts dialog (ShortcutsSheet.tsx) is a dialog in the middle of the screen on a computer, not a sheet from the bottom: no drag handle. */
-.mo-editor-shortcuts-dialog .mo-sheet__drag-handle {
-  display: none;
-}
-.mo-editor-shortcuts-dialog :where(.mo-is-bottom) .mo-sheet__header {
-  padding-top: 1.25rem;
-}
-.mo-editor-shortcuts-dialog:focus {
-  outline: none;
-}
-
 /* Zoomed in by a pinch (:root[data-zoomed], visualViewportBars.ts): the bars follow the visual viewport instead of the layout viewport, so
    they do not leave the screen. The Save bar sits at the visual viewport's bottom and, on a phone, is drawn at the size it has when not zoomed, over the whole
    visible width (counter-scaled from its bottom left corner; `translate` and `scale` are applied outside `transform`, so its rise animation is untouched).

@@ -71,8 +71,10 @@ export function standardSideSheet(sheet: HTMLElement, options?: SideSheetOptions
   function close() {
     if (!opened) return;
     opened = false;
+    const at = document.activeElement;
+    const focused = at === document.body || sheet.contains(at);
     sheet.hidden = true;
-    if (opener?.isConnected) opener.focus();
+    if (focused && opener?.isConnected) opener.focus();
     opener = undefined;
   }
 

@@ -2303,8 +2303,6 @@
     "--mo-sys-typescale-emphasized-display-large"
   ],
   "docs-setting": [
-    "docs/components/button-group/data.md: copyText",
-    "docs/components/button/data.md: copyText",
     "docs/components/card/data.md: cardMedia",
     "docs/components/card/data.md: supportingTextLines",
     "docs/components/dialog/data.md: openAt",

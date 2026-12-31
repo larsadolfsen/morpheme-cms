@@ -191,7 +191,7 @@ const jsonLd = {
     <slot name="head" />
     <AppSlot name="head" />
   </head>
-  <body class="mo-body">
+  <body class="mo-body" data-copied={siteT.theme.copied} data-not-copied={siteT.theme.notCopied}>
     <a href="#main-content" class="mo-skip-link">
       {siteT.theme.skipToContent}
     </a>

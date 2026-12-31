@@ -139,3 +139,27 @@ The same four styles, each with an icon before its text.
   ]
 }
 :::
+
+## A button that copies a text
+
+Press it, and the code is on the clipboard.
+
+:::block{#su37k}
+{
+  "@type": "ItemList",
+  "componentType": "FilledButton",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "c7w2k",
+      "position": 1,
+      "componentType": "FilledButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Copy WINTER10"
+      },
+      "copyText": "WINTER10"
+    }
+  ]
+}
+:::

@@ -51,6 +51,9 @@
     max-width: none;
     height: min(var(--mo-comp-bottom-sheet-start-max-height, 50dvh), var(--mo-comp-bottom-sheet-visual-height, 100dvh));
   }
+  :where(dialog.mo-sheet).mo-is-bottom:focus {
+    outline: 2px solid transparent;
+  }
   :where(.mo-sheet).mo-is-bottom::backdrop {
     background: var(--mo-comp-sheet-bottom-scrim, color-mix(in srgb, var(--mo-comp-block-text) 50%, transparent));
   }
@@ -224,7 +227,7 @@
             [data-wide='sheet']
           )
       )
-      > .mo-sheet__drag-handle {
+      .mo-sheet__drag-handle {
       display: none;
     }
     .mo-sheet__fit {
@@ -375,8 +378,7 @@
       box-shadow: var(--mo-comp-side-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
       padding-bottom: 0;
     }
-    :where(.mo-sheet__container).mo-is-bottom:not(:where(.mo-sheet__standard).mo-is-bottom)[data-wide='side-sheet']
-      > .mo-sheet__drag-handle {
+    :where(.mo-sheet__container).mo-is-bottom:not(:where(.mo-sheet__standard).mo-is-bottom)[data-wide='side-sheet'] .mo-sheet__drag-handle {
       display: none;
     }
     :where(.mo-sheet__container).mo-is-bottom:not(:where(.mo-sheet__standard).mo-is-bottom)[data-wide='side-sheet'] > .mo-sheet__header {

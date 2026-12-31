@@ -4,7 +4,7 @@ import { arrangement, aspectOf, FULL_SCREEN_AS_HERO, lengthOf } from '@theme/ui/
 import { Icon, materialIcon } from './icon';
 import { t } from './i18n';
 import { SiteButton, SiteCard } from './themeUi';
-import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
+import InlineItems, { editButton, InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import { sharedIn } from './shared';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
@@ -344,7 +344,7 @@ export default function InlineCarousel({
                 : undefined;
           if (card)
             return (
-              <li key={i} style={itemFrame}>
+              <li key={i} style={itemFrame} onClick={here ? undefined : editButton(i, onChange)}>
                 <SiteCard
                   kind={type}
                   data-row={i}
@@ -434,6 +434,7 @@ export default function InlineCarousel({
           }}
           onPick={onPick}
           onIcon={() => pickIcon(menu.card, menu.row)}
+          onRow={onRow}
           onClose={() => setMenu(null)}
         />
       )}

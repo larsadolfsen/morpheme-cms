@@ -507,17 +507,6 @@
     padding-inline: var(--mo-ref-space-200);
     color: var(--mo-sys-color-on-surface-variant);
   }
-  .mo-editor-form-heading {
-    padding-block-start: var(--mo-ref-space-200);
-  }
-  .mo-editor-form-heading-first {
-    padding-block-start: var(--mo-ref-space-200);
-  }
-  @media (width >= 75rem) {
-    .mo-editor-form-heading-first {
-      padding-block-start: 0;
-    }
-  }
 
   /* A section of a page (FoldSection) and the checks (CheckList, ScoreRing). */
   /* The line under a section is the theme's Divider (FoldSection); a jump to a section stops under the top bar by the root's scroll-padding
@@ -546,6 +535,12 @@
   .mo-editor-section {
     --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-200);
     margin-block-end: var(--mo-ref-space-400);
+  }
+  .mo-dialog__content > .mo-editor-section:last-child {
+    margin-block-end: 0;
+  }
+  .mo-dialog__content > .mo-editor-section:has(> .mo-editor-inset) > * {
+    padding-inline: 0;
   }
   .mo-editor-inset > .mo-stack {
     --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-150);

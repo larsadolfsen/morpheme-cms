@@ -1,10 +1,11 @@
 import { standard } from '@site/standard';
-import { kindOf, targets, type Button, type ButtonView } from './buttons';
+import { copyViewOf, kindOf, targets, type Button, type ButtonView } from './buttons';
 
 export async function loadButtons(items: Button[] | undefined, shared?: Button[], { bar = false } = {}): Promise<ButtonView[]> {
   const list = items?.length ? items : (shared ?? []);
   const buttons = await Promise.all(
     list.map(async (b): Promise<ButtonView | null> => {
+      if (b.to === 'copy') return b.copyText ? copyViewOf(b) : null;
       const picks = targets.some((o) => o.value === b.to && o.pick);
       const target = b.to && b.to !== 'page' ? (picks ? standard.picked(b.to, b.open ?? '') : standard.buttons[b.to]) : undefined;
       if (picks && !target) return null;

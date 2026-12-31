@@ -54,7 +54,6 @@
       .mo-editor-library-empty,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
       .mo-editor-post-head,
@@ -68,8 +67,7 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-swatches-title,
-      .mo-editor-updates-notice
+      .mo-editor-swatches-title
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-200);
   }
@@ -93,7 +91,6 @@
       .mo-editor-library-empty,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
       .mo-editor-post-head,
@@ -107,8 +104,7 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-swatches-title,
-      .mo-editor-updates-notice
+      .mo-editor-swatches-title
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
@@ -130,13 +126,5 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mo-ref-space-150);
-  }
-
-  .mo-editor-settings-strong {
-    font-family: var(--mo-sys-typescale-title-medium-font);
-    font-size: var(--mo-sys-typescale-title-medium-size);
-    line-height: var(--mo-sys-typescale-title-medium-line-height);
-    font-weight: var(--mo-sys-typescale-title-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
 }

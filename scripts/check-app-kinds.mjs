@@ -13,6 +13,26 @@ const problems = [];
 const { server, site } = await serveBuilt(DIST);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
+async function checkCopy(page, label, inside) {
+  const button = page.locator(`${inside} button[data-copy-text="WINTER10"]`);
+  const says = async (text) => {
+    const box = page.locator('.mo-snackbar', { hasText: text });
+    const shown = await box.waitFor({ timeout: 3000 }).then(
+      () => box.evaluate((el) => !!el.closest(':popover-open')),
+      () => false,
+    );
+    if (!shown) problems.push(`${label}: no message on top that says "${text}"`);
+  };
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await button.click();
+  await says('Copied');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  if (text !== 'WINTER10') problems.push(`${label}: the button copied "${text}", not WINTER10`);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await button.click();
+  await says('Couldn’t copy the text');
+}
+
 for (const [width, height] of [
   [375, 800],
   [1280, 900],
@@ -72,8 +92,13 @@ for (const [width, height] of [
       problems.push(`${label}: the app's own paragraph has no underline, so its p rule did not apply in its scope`);
     if (r.leaks) problems.push(`${label}: the app's p rule reaches ${r.leaks} paragraph(s) outside its scope (of ${r.checked})`);
     if (!r.visible) problems.push(`${label}: the part takes no space`);
+    if (id === 'kind-dialog') await checkCopy(page, label, `dialog[data-popup="${id}"]`);
     await page.close();
   }
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  await page.goto(`${site}/blocks/buttons/`);
+  await checkCopy(page, `${width}px a page`, 'main');
+  await page.close();
 }
 
 await browser.close();

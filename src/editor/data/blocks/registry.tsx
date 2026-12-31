@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { activeApps, appIdOf } from '../../../apps';
 import { blockNameOf } from '../../../../lib/appId.mjs';
-import { appShapes } from '../../../../lib/blocks.mjs';
+import { appShapes, isUnknownType } from '../../../../lib/blocks.mjs';
 import { htmlBlock, type BlockData, type BlockDefinition, type BlockProps, type DrawBlock, type SiteBlock } from '../../../blocks';
 import { check, templateProblems } from '../save/check';
 import { slugOf, type Field, type Lead, type Template } from '../../../schema';
@@ -13,6 +13,7 @@ import { InEditor, OnSite, type View, type ViewOf } from '../../../standard/view
 import { appBlocks, appInlines, appViewOfs, appViews } from '../files/appFiles';
 import { inlineViews } from '../../../inlineViews';
 import { blocksIn, splitBlocks } from '../../../../lib/blocks.mjs';
+import { hasStoredForm } from '../../../../lib/storage/pageFileBlocks.mjs';
 import { t } from '../../../i18n';
 import { localSiteBlock } from '../settings/site';
 import { scoped } from '../../../standard/appScope';
@@ -107,6 +108,12 @@ export const asStandardTemplate = (template: Template | undefined, standard: Sta
   };
 };
 
+export function aboutUnknown(type: string): string {
+  if (!hasStoredForm(type)) return t.blocks.gone(type);
+  const app = type.includes('/') && type.split('/')[0];
+  return app && !siteBlocks.some((b) => b.app === app) ? t.blocks.unknown.app(app) : t.blocks.unknown.kind;
+}
+
 export function blockProblems(text: string, template?: Template, leads?: Record<string, Lead>): string[] {
   const name = (type: string) => siteBlocks.find((b) => b.type === type)?.label ?? type;
   const rules = template
@@ -124,7 +131,7 @@ export function blockProblems(text: string, template?: Template, leads?: Record<
   const own = parts.flatMap((part) => {
     if (!('type' in part)) return [];
     const block = siteBlocks.find((b) => b.type === part.type);
-    if (!block) return [t.blocks.gone(part.type)];
+    if (!block) return isUnknownType(part.type) ? [] : [t.blocks.gone(part.type)];
     const problem = check(block.fields, part.props, block.label);
     return problem ? [problem] : [];
   });
