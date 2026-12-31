@@ -494,13 +494,6 @@
   :is(.mo-editor-search-row, .mo-chip__set):has(+ .mo-editor-section) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
-  .mo-editor-media-files {
-    @media (width >= 37.5rem) {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--mo-ref-space-300);
-    }
-  }
   .mo-editor-media-tile {
     position: relative;
     -webkit-user-select: none;
