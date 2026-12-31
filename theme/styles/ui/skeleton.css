@@ -59,6 +59,21 @@
     }
   }
 
+  .mo-skeleton-region--delayed > .mo-skeleton-region__skeleton {
+    animation: mo-skeleton-show 0s linear var(--mo-comp-skeleton-delay) backwards;
+  }
+  .mo-skeleton-region[data-leaving] {
+    position: fixed;
+    z-index: 1;
+    pointer-events: none;
+    & > .mo-skeleton-region__skeleton {
+      animation: mo-skeleton-leave var(--mo-sys-motion-spring-fast-effects) forwards;
+    }
+  }
+  :root[data-skeleton-leaving] main {
+    animation: mo-skeleton-arrive var(--mo-sys-motion-spring-fast-effects) backwards;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .mo-skeleton-region.mo-is-loading .mo-skeleton,
     .mo-image-frame.mo-is-loading::before {
@@ -76,6 +91,21 @@
     .mo-image-frame.mo-is-loading {
       animation: mo-skeleton-pulse var(--mo-sys-motion-spring-slow-effects) infinite;
     }
+  }
+}
+@keyframes mo-skeleton-show {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes mo-skeleton-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mo-skeleton-arrive {
+  from {
+    opacity: 0;
   }
 }
 @keyframes mo-skeleton-pulse {

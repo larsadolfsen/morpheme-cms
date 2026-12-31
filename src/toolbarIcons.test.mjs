@@ -20,7 +20,7 @@ test('the bar uses no hard-coded colour', () => {
 
 test('a resting tool is the theme icon button, its colours come from the theme (no rule of the bar sets them), and the bar sets no size or token of its own (M3 small icon button, docked toolbar)', () => {
   assert.doesNotMatch(toolbarCss, /\.mo-editor-tools button/);
-  assert.doesNotMatch(ui, /--mo-comp-icon-button-small-container-height/);
+  assert.doesNotMatch(ui, /--mo-comp-icon-button-small-container-height['"`\]]*\s*:/);
   assert.doesNotMatch(ui, /closeToolbar|toolbarSize\b/);
 });
 

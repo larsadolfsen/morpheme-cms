@@ -1,4 +1,5 @@
 import { type ReactNode, useState, useRef, useEffect, isValidElement, Fragment } from 'react';
+import SkeletonLoader from '@theme/ui/SkeletonLoader';
 import { SiteCard, SiteTooltip, SiteIconButton, SiteButton, siteListClasses, SiteLoadingIndicator, SiteDivider } from './themeUi';
 import { Announce, LoadAnnounce } from './editor/hooks/useAnnounce';
 import { CloseButton } from './editor/components/CloseButton';
@@ -78,29 +79,36 @@ export function Notice({
   );
 }
 
-export function SearchRow({
-  sort,
-  filter,
-  date,
-  seo,
-  view,
-  collapse = true,
-  ...search
-}: Omit<Parameters<typeof SearchBar>[0], 'className' | 'leading'> & {
+type SearchRowProps = Omit<Parameters<typeof SearchBar>[0], 'className' | 'leading'> & {
   sort?: ReactNode;
   filter?: ReactNode;
   date?: ReactNode;
   seo?: ReactNode;
   view?: ReactNode;
   collapse?: boolean;
-}) {
+};
+
+export function SearchRow(props: SearchRowProps | { loading: true }) {
   const compact = !useAtLeast('medium');
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);
-  const icon = collapse && compact && !open && !search.value;
   useEffect(() => {
     if (open) field.current?.focus();
   }, [open]);
+  if ('loading' in props) {
+    const size = 'var(--mo-comp-icon-button-small-container-height)';
+    return (
+      <div className="mo-editor-search-row">
+        {compact ? (
+          <SkeletonLoader shape="circle" width={size} height={size} />
+        ) : (
+          <SkeletonLoader shape="rectangle" height="var(--mo-comp-search-bar-container-height)" />
+        )}
+      </div>
+    );
+  }
+  const { sort, filter, date, seo, view, collapse = true, ...search } = props;
+  const icon = collapse && compact && !open && !search.value;
   const inBar = [filter, sort].filter(Boolean);
   const beside = [date, seo, view];
   const tools = (list: ReactNode[]) =>
@@ -274,7 +282,7 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
   );
 }
 
-export function Group({ title, text, plain, children }: { title?: string; text?: boolean; plain?: boolean; children: ReactNode }) {
+export function Group({ title, text, plain, children }: { title?: ReactNode; text?: boolean; plain?: boolean; children: ReactNode }) {
   return (
     <section className="mo-editor-section">
       {title && <h2 className="mo-typescale-label-large mo-editor-group-title">{title}</h2>}
