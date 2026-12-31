@@ -396,7 +396,7 @@ export function Editor() {
     setFiles((all) => withSaved(all ?? [], saved, removed));
   };
 
-  const promotionsFor = async (collection: Collection) => {
+  const promotionsToCheck = async (collection: Collection) => {
     if (collection.id !== 'tags') return [];
     try {
       return (await loadPromotions()).promotions;
@@ -447,7 +447,7 @@ export function Editor() {
       }
     },
     async remove(collection, file, deleting) {
-      const promotions = await promotionsFor(collection);
+      const promotions = await promotionsToCheck(collection);
       if (!promotions) return;
       const reason = usedBy(collection, file, files ?? [], promotions);
       if (reason) return notify(reason);
@@ -471,7 +471,7 @@ export function Editor() {
       }
     },
     async removeMany(collection, picked) {
-      const promotions = await promotionsFor(collection);
+      const promotions = await promotionsToCheck(collection);
       if (!promotions) return false;
       const { changes, kept } = bulkDeletion(picked, (f: RepoFile) => usedBy(collection, f, files ?? [], promotions)?.text);
       const what = lower(collection.label);

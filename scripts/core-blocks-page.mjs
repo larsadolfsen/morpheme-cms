@@ -1,24 +1,15 @@
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { blockHtml } from '../lib/blocks.mjs';
-import { demoBlocksTestBody } from './demo-blocks.mjs';
+import { demoBlocksTestBody, editorBlocks } from './demo-blocks.mjs';
 
 export const CORE_PAGE_ID = 'morpheme-check-page';
 export const CORE_PAGE_FILE = `src/content/pages/${CORE_PAGE_ID}.md`;
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
-const isPageBlock = (type) => {
-  const definition = here(`../src/standard/${type}/index.tsx`);
-  return existsSync(definition) && !/^\s*promotion: true,$/m.test(readFileSync(definition, 'utf8'));
-};
-
-/** The types of the core blocks a page can have: the folders in src/standard/ with an index.tsx, but not the promotion blocks. @returns {string[]} */
-export const coreBlockTypes = () =>
-  readdirSync(here('../src/standard'), { withFileTypes: true })
-    .filter((d) => d.isDirectory() && isPageBlock(d.name))
-    .map((d) => d.name)
-    .sort();
+/** The types of the core blocks a page can have, so not the promotion blocks. @returns {string[]} */
+export const coreBlockTypes = () => Object.values(editorBlocks()).flat().sort();
 
 export const EXTRA_BLOCKS = {
   checklist: { items: ['First point', 'Second point'] },

@@ -1,7 +1,7 @@
 /* The site's action bar: the bottom sheet with a docked toolbar in it (theme/blocks/actionbar/View.tsx). */
 @layer components {
   /* An action bar (a promotion): a standard bottom sheet (.mo-sheet__standard.mo-is-bottom, ui.css) with a docked toolbar in it, in every
-     window. The page gets room under its footer, and only the first bar on a page is shown. */
+     window. The page gets room under its footer. */
   .mo-action-bar {
     transition:
       transform var(--mo-sys-motion-spring-slow-spatial),
@@ -69,9 +69,6 @@
     .mo-action-bar[data-hidden]:not(:has(:focus-visible)) > * {
       pointer-events: none;
     }
-  }
-  .mo-action-bar ~ .mo-action-bar {
-    display: none;
   }
   body:has(.mo-action-bar) {
     padding-bottom: 6rem;
