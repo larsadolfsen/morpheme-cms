@@ -1,4 +1,11 @@
-import { conflictsOf, hasPromotionComponent, placeOf, promotionBlockName, type PromotionEntry } from '../../../../lib/promotions.mjs';
+import {
+  conflictsOf,
+  hasPromotionComponent,
+  isOpened,
+  placeOf,
+  promotionBlockName,
+  type PromotionEntry,
+} from '../../../../lib/promotions.mjs';
 import { locale, t } from '../../../i18n';
 import type { SiteBlock } from '../../../blocks';
 import { when } from '../../../when';
@@ -27,6 +34,10 @@ export const nameOf = (promotion: Record<string, any>): string =>
   promotion.name ||
   (promotion.potentialAction ?? []).flatMap((action: { name?: string }) => action.name ?? []).join(', ') ||
   (blockOf(promotion)?.label ?? '');
+
+/** The promotions a button can open. */
+export const openedOptions = (promotions: Record<string, any>[] = []) =>
+  promotions.filter(isOpened).map((promotion) => ({ value: promotion['@id'] as string, label: nameOf(promotion) }));
 
 export const timesText = ({ publishTime, unpublishTime }: Pick<PromotionEntry, 'publishTime' | 'unpublishTime'>) => [
   ...(publishTime ? [t.forms.versions.scheduledLine(when(new Date(publishTime)))] : []),

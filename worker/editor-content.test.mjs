@@ -465,6 +465,10 @@ describe('/api/content', () => {
     const at = (answer) => answer.promotions.find(({ promotion }) => promotion['@id'] === made.id);
     assert.deepEqual([at(made).state, await live(made.id)], ['draft', null]);
     const { promotion } = at(made);
+    assert.deepEqual(
+      (await act('links')).promotions.map((each) => each['@id']),
+      [made.id],
+    );
     assert.ok(promotion.potentialAction[0]['@id']);
     assert.equal(promotion.image.contentUrl, '/images/sale.webp');
     assert.equal((await act('publish', { promotion, openedAt: null })).status, 409);

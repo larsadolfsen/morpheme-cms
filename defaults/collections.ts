@@ -21,19 +21,8 @@ const barButtonTo: Field = {
   options: [
     { label: 'Book an appointment', value: 'booking' },
     { label: 'Call', value: 'phone' },
-    { label: 'Open promotion', value: 'promotion', onPage: 'promotions' },
     { label: 'A page', value: 'page' },
   ],
-};
-
-const barButtonOpen: Field = {
-  name: 'open',
-  label: 'Promotion',
-  type: 'relation',
-  to: 'promotions',
-  onPage: true,
-  required: true,
-  only: { field: 'to', is: ['promotion'] },
 };
 
 const barButtonHref: Field = {
@@ -461,7 +450,6 @@ export const collections: Collection[] = [
     omit: {
       bookingbar: ['image', 'heading', 'text', 'trigger', 'button'],
     },
-    opens: { standard: { label: 'Pop-up' } },
     upgrade: (data, files) => fromContactBar(data, standardPaths(files.find((f) => f.path === config.standardPages)?.text).contact ?? ''),
     fields: [
       {
@@ -650,7 +638,6 @@ export const collections: Collection[] = [
           },
           { ...barButtonLabel, only: { field: 'type', is: ['button'] } },
           { ...barButtonTo, only: { field: 'type', is: ['button'] } },
-          barButtonOpen,
           barButtonHref,
         ],
       },

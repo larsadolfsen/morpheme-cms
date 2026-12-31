@@ -1,3 +1,4 @@
+import Buttons from '@theme/blocks/Buttons';
 import ListButton from '@theme/blocks/ListButton';
 import { type ExpandView, cutAt, type AccordionRow, type PageRowView } from '@morphemecms/cms/src/standard/expand/view';
 import { useInText } from '@morphemecms/cms/src/standard/view';
@@ -74,19 +75,14 @@ function Accordion({
           {'html' in row ? (
             <>
               {row.html && <div className="mo-block-accordion__answer" dangerouslySetInnerHTML={{ __html: row.html }} />}
-              {(row.href && row.link) || ('buttons' in row && row.buttons) ? (
+              {(row.href && row.link) || ('buttons' in row && row.buttons?.length) ? (
                 <div className="mo-block-accordion__row-links">
                   {row.href && row.link && (
                     <Button kind="text" href={row.href}>
                       {row.link}
                     </Button>
                   )}
-                  {'buttons' in row &&
-                    row.buttons?.map((b, n) => (
-                      <Button key={n} kind="text" href={b.href}>
-                        {b.label}
-                      </Button>
-                    ))}
+                  {'buttons' in row && row.buttons && <Buttons buttons={row.buttons.map((b) => ({ ...b, kind: 'text' }))} />}
                 </div>
               ) : null}
             </>

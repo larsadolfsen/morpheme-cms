@@ -1,6 +1,6 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { BlockData } from './blocks';
-import type { Field, FolderCollection, KindPart, Opens, PreviewVariant } from './schema';
+import type { Field, FolderCollection, KindPart, PreviewVariant } from './schema';
 import type { LegacyCategory, Role } from '../lib/storeCategories.mjs';
 import type { AppCategory, AppCookie, AppNeeds, AppShot, StoreRecord } from './store';
 import type { ThirdParty } from './editor/data/store/licenseData';
@@ -31,7 +31,6 @@ export type AppKind = {
   draw?: (props: Record<string, any>, data: BlockData) => ReactNode;
   part?: KindPart;
   variants?: PreviewVariant[];
-  opens?: Opens;
 };
 
 export function scopedKinds<K extends Record<string, AppKind> | undefined>(id: string, kinds: K): K {

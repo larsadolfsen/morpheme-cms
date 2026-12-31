@@ -87,6 +87,7 @@ export default function InlineButtons({ items, data, active, focus, onChange, on
         <ButtonMenu
           anchor={menu.at}
           button={own[menu.row] ?? {}}
+          promotions={data.relations.promotions}
           onChange={(patch) => change(menu.row, patch)}
           onRemove={() => onChange({ items: items.filter((_, j) => j !== menu.row), active: Math.max(0, menu.row - 1), focus: null })}
           onPick={onPick}

@@ -11,6 +11,7 @@ import { columnSpanOf } from './standard/columnSpan';
 import { listRowFields } from './standard/rows/listParts';
 import type { Field } from './schema';
 import InlineItems, { foldOf, InlineField, InlineIcon, InlineSlot, type Change, type Focus, type Item } from './InlineItems';
+import type { Button } from './buttons';
 import { Icon } from './icon';
 
 export type { Change, Focus };
@@ -25,7 +26,7 @@ export type Row = {
   image?: string;
   alt?: string;
   tags?: string[];
-  buttons?: { label?: string; href?: string }[];
+  buttons?: Button[];
 };
 
 export default function InlineList({

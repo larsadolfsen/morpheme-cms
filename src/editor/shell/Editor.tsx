@@ -22,6 +22,7 @@ import {
   loadBytes,
   ConflictError,
   login,
+  promotionLinks,
   menuList,
   type MenuLinks,
 } from '../data/save/github';
@@ -106,6 +107,7 @@ import { MainMenu } from './MainMenu';
 import { SiteCard } from '../../themeUi';
 import { Page } from './Page';
 import Screen from './Screen';
+import { openedOptions } from '../screens/promotions/promotionTexts';
 import { StartStatus } from '../screens/home/StartStatus';
 import ListLoading, { FilesLoading } from '../../ListLoading';
 import { LoadAnnounce } from '../hooks/useAnnounce';
@@ -294,7 +296,17 @@ export function Editor() {
     );
   }, [user?.login, onGlobals]);
 
-  const relations = useMemo<Record<Relation, Option[]>>(() => {
+  const [promotions, setPromotions] = useState<Option[]>([]);
+  const onPromotions = route.startsWith('promotions');
+  useEffect(() => {
+    if (!user) return;
+    promotionLinks().then(
+      (list) => setPromotions(openedOptions(list.promotions)),
+      (e) => notify({ text: (e as Error).message, error: true }),
+    );
+  }, [user?.login, onPromotions]);
+
+  const siteRelations = useMemo(() => {
     setOwnRowLists(files ?? []);
     return {
       ...relationsOf(files ?? [], menus.mainMenu),
@@ -303,6 +315,7 @@ export function Editor() {
       menus: Object.entries(menus.menus).map(([value, { name }]) => ({ value, label: name ?? value })),
     };
   }, [files, menus]);
+  const relations = useMemo<Record<Relation, Option[]>>(() => ({ ...siteRelations, promotions }), [siteRelations, promotions]);
   const linkGroups = useMemo(() => {
     const fixed = relations.fixed.filter((f) => !relations.pages.some((o) => o.value === f.value));
     return [

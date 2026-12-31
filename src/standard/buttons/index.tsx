@@ -13,7 +13,7 @@ export default defineBlock({
     item: 'items',
     fields: ['label'],
     icon: 'icon',
-    onItem: ['to', 'open', 'copyText', 'href', 'kind'],
+    onItem: ['to', 'promotion', 'copyText', 'href', 'kind'],
     texts: {
       addAbove: t.blocks.buttons.addAbove,
       addBelow: t.blocks.buttons.addBelow,

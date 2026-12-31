@@ -38,9 +38,6 @@ import { addressOf } from '../../data/lists/addresses';
 import { PhoneField } from '../../components/PhoneField';
 import { FormField } from '../../components/FormField';
 
-export const onThePage = (options: Option[], page?: string) =>
-  options.filter((o) => !o.on || o.on.everywhere || (!!page && o.on.pages.includes(page)));
-
 const manyChoices = 10;
 
 export function FieldControl({ field, value, onChange }: Props) {
@@ -167,11 +164,7 @@ export function FieldControl({ field, value, onChange }: Props) {
           <ToolSelect field={{ ...field, optionsFrom: field.optionsFrom }} id={id} inField={inField} value={text} onChange={onChange} />
         );
       const colored = field.iconColor ? iconColorOptions(field, context.site.lowIconColors, text) : undefined;
-      const offered = (colored?.options ?? field.options!).filter(
-        (o) =>
-          (!o.stored || o.value === text) &&
-          (!o.onPage || o.value === text || onThePage(context.relations[o.onPage] ?? [], context.page).length > 0),
-      );
+      const offered = (colored?.options ?? field.options!).filter((o) => !o.stored || o.value === text);
       if (field.locked) {
         const chosen = field.options!.find((o) => o.value === text) ?? (text ? undefined : field.options![0]);
         control = (
@@ -250,7 +243,7 @@ export function FieldControl({ field, value, onChange }: Props) {
       break;
     }
     case 'relation': {
-      const options = field.onPage ? onThePage(context.relations[field.to!] ?? [], context.page) : context.relations[field.to!];
+      const options = context.relations[field.to!];
       if (field.multiple) {
         const all =
           field.to === 'pages' && field.fixed

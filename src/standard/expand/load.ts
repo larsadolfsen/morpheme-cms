@@ -5,7 +5,8 @@ import type { Load } from '../view';
 import { loadRows } from '../rows/load';
 import { withRows } from '../rows/rows.mjs';
 import shared from '../list/shared';
-import { expandOf, type ExpandView, type FoldRow } from './view';
+import { loadButtons } from '../../buttonsLoad';
+import { expandOf, rowButtons, type ExpandView, type FoldRow } from './view';
 
 export const load: Load<ExpandView> = async (all, { index, texts, preview }) => {
   const found = await loadRows(all);
@@ -13,7 +14,8 @@ export const load: Load<ExpandView> = async (all, { index, texts, preview }) => 
   const view = expandOf(withRows(all, found), texts.showMore ?? shared.values.showMore, imageOf);
   const rows = (
     await Promise.all(
-      view.rows.map(async (row, i): Promise<FoldRow | null> => {
+      view.rows.map(async (drawn, i): Promise<FoldRow | null> => {
+        const row = { ...drawn, buttons: await loadButtons(rowButtons(view.items[i])) };
         const text = view.items[i]?.text?.trim();
         if (text) return { ...row, html: await markdownHtml(text) };
         if (row.html || !row.href) return row;

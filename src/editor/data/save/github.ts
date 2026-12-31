@@ -92,6 +92,9 @@ export type PromotionList = { id?: string; timed: boolean; pages: PromotionPage[
 export const changePromotions = (action: string, input: object): Promise<Omit<PromotionList, 'pages'>> =>
   content('documents', { type: 'WebPageElement', action, ...input });
 
+export const promotionLinks = (): Promise<{ promotions?: Record<string, any>[] }> =>
+  content('documents', { type: 'WebPageElement', action: 'links' });
+
 export async function loadPromotions(): Promise<PromotionList> {
   const {
     timed = false,

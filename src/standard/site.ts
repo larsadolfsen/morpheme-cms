@@ -1,7 +1,7 @@
 import type { CookieCategory } from '../../lib/cookieCategories.mjs';
 import type { NavItem } from '../../site/header.mjs';
 
-export type ButtonTargetName = { value: string; label: string; note?: string; pick?: string; pickLabel?: string };
+export type ButtonTargetName = { value: string; label: string; note?: string };
 
 export type ButtonText = { text: string; after?: string; open?: string };
 
@@ -80,7 +80,6 @@ export type StandardSite = {
   pageName(href: string): Promise<string>;
   pageTitle(href: string): Promise<string | undefined>;
   buttons: Record<string, ButtonText & { href: string }>;
-  picked(target: string, value: string): (ButtonText & { href: string }) | undefined;
   promotion(href?: string): Promise<{ id: string; name: string } | null | undefined>;
   cookies: () => Promise<CookieItem[]>;
   cookiesSource: (built?: boolean) => string | undefined;

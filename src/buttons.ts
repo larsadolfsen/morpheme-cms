@@ -2,6 +2,7 @@ import { config } from '@site/config';
 import { siteText, t } from './i18n';
 import { iconOptions } from './icon';
 import type { Field } from './schema';
+import type { Option } from './editor/blocks/fields/context';
 import type { BlockData } from './blocks';
 import type { ButtonTargetName } from './standard/site';
 import { blockButtonKinds, type BlockButtonKind, type ButtonKind } from './standard/view';
@@ -10,7 +11,7 @@ export type Button = {
   label?: string;
   to?: string;
   href?: string;
-  open?: string;
+  promotion?: string;
   copyText?: string;
   kind?: string;
   icon?: string;
@@ -42,7 +43,7 @@ export const buttonList: Field = {
       type: 'string',
       max: 30,
       hint: [
-        t.blocks.buttons.textHint(targets.filter((o) => !o.pick).map((o) => siteText(o.label))),
+        t.blocks.buttons.textHint(targets.map((o) => siteText(o.label))),
         ...targets.flatMap((o) => (o.note ? [siteText(o.note)] : [])),
       ].join(' '),
     },
@@ -53,26 +54,20 @@ export const buttonList: Field = {
       required: true,
       default: targets[0]?.value ?? 'page',
       options: [
-        ...targets.map((o) => ({ label: siteText(o.label), value: o.value, onPage: o.pick })),
+        ...targets.map((o) => ({ label: siteText(o.label), value: o.value })),
         { label: t.blocks.buttons.page, value: 'page' },
+        { label: t.blocks.buttons.promotion, value: 'promotion' },
         { label: t.blocks.buttons.copy, value: 'copy' },
       ],
     },
-    ...targets.flatMap((o): Field[] =>
-      o.pick
-        ? [
-            {
-              name: 'open',
-              label: siteText(o.pickLabel ?? o.label),
-              type: 'relation',
-              to: o.pick,
-              onPage: true,
-              required: true,
-              only: { field: 'to', is: [o.value] },
-            },
-          ]
-        : [],
-    ),
+    {
+      name: 'promotion',
+      label: t.blocks.buttons.promotionLabel,
+      type: 'relation',
+      to: 'promotions',
+      required: true,
+      only: { field: 'to', is: ['promotion'] },
+    },
     {
       name: 'copyText',
       label: t.blocks.buttons.copyText,
@@ -88,7 +83,7 @@ export const buttonList: Field = {
       to: 'pages',
       fixed: true,
       hint: t.blocks.buttons.hrefHint,
-      only: { field: 'to', is: ['copy'], not: true },
+      only: { field: 'to', is: ['copy', 'promotion'], not: true },
     },
     {
       name: 'kind',
@@ -142,27 +137,22 @@ export const actionList: Field = {
       hint: t.text.linkAddressHint,
       only: { field: 'to', is: ['address'] },
     },
-    {
-      name: 'promotion',
-      label: t.blocks.buttons.promotionLabel,
-      type: 'relation',
-      to: 'promotions',
-      required: true,
-      only: { field: 'to', is: ['promotion'] },
-    },
+    fieldOf('promotion'),
     fieldOf('copyText'),
   ],
+};
+
+export const promotionOf = ({ to = 'page', href, promotion }: Button, promotions: Option[] = []) => {
+  if (to === 'promotion') return promotion;
+  return to === 'page' ? promotions.find((o) => `#${o.value}` === href)?.value : undefined;
 };
 
 export const textOf = (b: Button, data: BlockData) => {
   const own = b.label?.trim();
   if (b.to === 'copy') return copyViewOf(b).text;
+  const opens = promotionOf(b, data.relations.promotions);
+  if (opens) return own || data.relations.promotions?.find((o) => o.value === opens)?.label || '';
   if (b.to === 'page') return own || data.site.pages.find((p) => p.path === b.href)?.title || b.href || '';
-  const pick = targets.find((o) => o.value === b.to)?.pick;
-  if (pick) {
-    const picked = data.relations[pick]?.find((o) => o.value === b.open);
-    return own || picked?.text || data.site.buttons[picked?.as ?? '']?.text || '';
-  }
   const target = data.site.buttons[b.to ?? ''];
   return [own || target?.text, target?.after].filter(Boolean).join(' ');
 };
@@ -177,5 +167,9 @@ export const copyViewOf = ({ label, copyText = '', ...b }: Button): ButtonView =
   icon: b.icon,
 });
 
-export const buttonViewOf = (b: Button, data: BlockData): ButtonView =>
-  b.to === 'copy' ? copyViewOf(b) : { href: b.href ?? '', text: textOf(b, data), kind: kindOf(b), icon: b.icon };
+export const buttonViewOf = (b: Button, data: BlockData): ButtonView => {
+  if (b.to === 'copy') return copyViewOf(b);
+  const opens = promotionOf(b, data.relations.promotions);
+  const leads = opens ? { opens } : { href: b.href ?? '' };
+  return { ...leads, text: textOf(b, data), kind: kindOf(b), icon: b.icon };
+};

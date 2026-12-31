@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { entryName, slugify, slugOf, type DataFile, type FilesCollection, type FolderCollection } from './schema';
-import { config, header, keptBy, sharing, siteName, usesOf } from '@site/editor';
+import { config, header, sharing, siteName, usesOf } from '@site/editor';
 import { apps, asWritten, collections } from './editor/data/settings/site';
 import { kindDraw } from './apps';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
@@ -139,8 +139,6 @@ function Form({
     }
     const text = `${JSON.stringify(data, null, 2)}\n`;
     if (text === base.text) return notify({ text: t.forms.nothingToSave });
-    const kept = !isNew && !dataFile ? keptBy(collection, path, data as Record<string, unknown>, env.files) : null;
-    if (kept) return notify(kept);
     const what = dataFile ? asWritten(dataFile).label.toLowerCase() : `"${slugOf(path, (collection as FolderCollection).folder)}"`;
     const used = images.usedIn(text);
     const message = isNew

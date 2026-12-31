@@ -5,6 +5,7 @@ import { sharedIn } from '../../shared';
 import listShared from '../list/shared';
 
 export { cutAt, maxRowsOf } from '../rows/maxRows.mjs';
+import { buttonViewOf, type Button, type ButtonView } from '../../buttons';
 import type { ViewOf } from '../view';
 import { editorRows } from '../rows/view';
 import { withRows } from '../rows/rows.mjs';
@@ -24,7 +25,7 @@ export type FoldRow = {
   letter?: string;
   href?: string;
   link?: string;
-  buttons?: { label: string; href: string }[];
+  buttons?: ButtonView[];
 };
 
 export type PageRowView = { label: string; text: string; href: string; link: string; more?: { label: string; href: string }[] };
@@ -48,13 +49,7 @@ export const paragraphs = (text: string) =>
     .map((p) => `<p>${oneLine(escape(p))}</p>`)
     .join('');
 
-const buttonsOf = (buttons: unknown): FoldRow['buttons'] => {
-  const list = (Array.isArray(buttons) ? buttons : []).filter(
-    (b): b is { label: string; href: string } =>
-      typeof b?.label === 'string' && b.label.trim() !== '' && typeof b?.href === 'string' && b.href !== '',
-  );
-  return list.length ? list : undefined;
-};
+export const rowButtons = (row?: { buttons?: Button[] }) => (row?.buttons ?? []).filter((b) => b.label?.trim() && (b.href || b.copyText));
 
 const isKind = (leading: unknown) => leading === 'avatar' || leading === 'square' || leading === 'landscape';
 
@@ -78,7 +73,6 @@ export const expandOf = (
       iconColor: !isKind(r.leading) && r.icon ? iconColorOf(r.iconColor) : undefined,
       href: r.href || undefined,
       link: r.href ? siteT.blocks.expand.readMore : undefined,
-      buttons: buttonsOf(r.buttons),
     })),
     showMore,
   };
@@ -94,5 +88,12 @@ export const viewOf: ViewOf<ExpandView> = (props, data) => {
     }),
     markdownNow,
   );
-  return { ...view, rows: view.rows.map((r) => (!r.html && r.href ? { ...r, html: `<p>${siteT.blocks.expand.opening}</p>` } : r)) };
+  return {
+    ...view,
+    rows: view.rows.map((r, i) => ({
+      ...r,
+      html: !r.html && r.href ? `<p>${siteT.blocks.expand.opening}</p>` : r.html,
+      buttons: rowButtons(view.items[i]).map((b) => buttonViewOf(b, data)),
+    })),
+  };
 };

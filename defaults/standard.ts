@@ -27,8 +27,6 @@ import { testimonials, testimonialsPath } from '../site/testimonials';
 import { PREVIEW } from '../site/noindex.mjs';
 import { once } from '../lib/requestOnce.mjs';
 import { blockTexts, site } from '../site/site';
-import { popups } from '../site/popups';
-import { opensOf } from '@site/opens';
 
 const listedPost = (p: Post): ListedPost => ({
   href: postPath(p),
@@ -92,13 +90,6 @@ export const standard: StandardSite = {
   buttons: {
     booking: { href: site.bookingPath, text: site.labels.book, open: 'booking' },
     phone: { href: site.phoneHref, text: site.labels.call, after: site.phone },
-  },
-  picked(target, value) {
-    const promotion = target === 'promotion' ? popups.find((p) => p.slug === value) : undefined;
-    const opens = promotion && opensOf(promotion.type);
-    if (!opens) return undefined;
-    if (opens.as) return this.buttons[opens.as];
-    return { href: `#${value}`, text: promotion.heading, open: `promotion:${value}` };
   },
   promotion: promotionOpened,
   cookies: cookieItems,
