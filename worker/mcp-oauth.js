@@ -10,7 +10,7 @@ import {
 } from '../lib/mcpOAuth.mjs';
 import { json } from './not-found.js';
 import { langOf, say } from './say.js';
-import { accessOf } from './session.js';
+import { accessOf, hasExampleRepository } from './session.js';
 import { ready, store } from './mcp-store.js';
 
 const t = (text, values) => say(config.locale, text, values);
@@ -151,6 +151,8 @@ async function register(request, env) {
 }
 
 async function authorize(url, env, ask) {
+  if (hasExampleRepository())
+    return problemPage(t('Nobody can sign in yet. In src/site/config.ts, change repo to the site’s own GitHub repository.'), 503);
   const q = url.searchParams;
   const db = await store(env);
   const client = await clientOf(db, q.get('client_id'), ask);

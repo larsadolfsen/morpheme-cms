@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { workerModules } from './worker-modules.mjs';
+import { CHECK_REPOSITORY, workerModules } from './worker-modules.mjs';
 import { config } from '../site/siteConfig.mjs';
 import { blobId, treeId } from '../lib/git.mjs';
 import { writtenId } from '../lib/storage/markdownImport.mjs';
@@ -31,7 +31,8 @@ const { bucketOf, jurisdictionOf, r2CachingOn, withJurisdiction, withR2Caching }
   pathToFileURL(join(WORK, 'r2Caching.mjs')).href
 );
 const REPO = join(WORK, 'repo');
-const { owner, name, branch } = config.repo;
+const { owner, name } = CHECK_REPOSITORY;
+const { branch } = config.repo;
 const problems = [];
 const expect = (ok, what) => ok || problems.push(what);
 

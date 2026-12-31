@@ -7,6 +7,8 @@ import { build } from 'esbuild';
 
 const ROOT = `${process.cwd()}/`;
 
+export const CHECK_REPOSITORY = { owner: 'owner', name: 'site' };
+
 /** The modules named (files in packages/editor/worker/), in that order. @param {...string} names */
 export async function workerModules(...names) {
   const { experimental_readRawConfig } = await import('wrangler');
@@ -14,11 +16,13 @@ export async function workerModules(...names) {
   const dir = mkdtempSync(join(tmpdir(), 'worker-modules-'));
   const outfile = join(dir, 'worker.mjs');
   const config = join(dir, 'config.mjs');
+  const own = alias['@site/config'] && existsSync(join(ROOT, alias['@site/config']));
   writeFileSync(
     config,
-    "export const config = { locale: 'en', repo: { owner: 'owner', name: 'site', branch: 'main' }, colors: 'src/data/colors.json', reserved: [], redirects: 'src/data/redirects.json', siteRedirects: { rules: 'public/_redirects', map: 'src/data/old-addresses.json' }, cookieList: 'src/data/cookie-list', fileRecords: 'src/data/files', deploy: { provider: 'cloudflare' } };",
+    own
+      ? `import { config as own } from ${JSON.stringify(join(ROOT, alias['@site/config']))}; export const config = { ...own, repo: { ...own.repo, ...${JSON.stringify(CHECK_REPOSITORY)} } };`
+      : `export const config = { locale: 'en', repo: { ...${JSON.stringify(CHECK_REPOSITORY)}, branch: 'main' }, colors: 'src/data/colors.json', reserved: [], redirects: 'src/data/redirects.json', siteRedirects: { rules: 'public/_redirects', map: 'src/data/old-addresses.json' }, cookieList: 'src/data/cookie-list', fileRecords: 'src/data/files', deploy: { provider: 'cloudflare' } };`,
   );
-  const own = alias['@site/config'] && existsSync(join(ROOT, alias['@site/config']));
   const data = existsSync(join(ROOT, 'src/data/colors.json'))
     ? join(ROOT, 'src/data')
     : fileURLToPath(new URL('../demo/src/data', import.meta.url));
@@ -37,7 +41,7 @@ export async function workerModules(...names) {
     banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
     alias: {
       ...Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])),
-      ...(own ? {} : { '@site/config': config }),
+      '@site/config': config,
       '@data': data,
     },
     plugins: [
