@@ -9,7 +9,7 @@ export const config = defineSite({
   locale: 'en-US',
   domain: 'my-site.com',
   siteDescription: 'My site.',
-  storage: { content: 'd1', fallback: 'github' },
+  storage: { content: 'd1', fallback: 'github', media: 'r2' },
   deploy: { provider: 'cloudflare', pages: 'cached' },
   repo: { owner: 'me', name: 'my-site', branch: 'main' },
 });
