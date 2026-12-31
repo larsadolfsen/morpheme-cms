@@ -147,6 +147,8 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/appScope`
 - `@morphemecms/cms/src/blocks`
 - `@morphemecms/cms/src/inline`
+- `@morphemecms/cms/src/standard/actionbar/view`
+- `@morphemecms/cms/src/standard/actionbar/load`
 - `@morphemecms/cms/src/standard/buttons/view`
 - `@morphemecms/cms/src/standard/buttons/load`
 - `@morphemecms/cms/src/standard/cardItems/view`
@@ -165,6 +167,8 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/list/view`
 - `@morphemecms/cms/src/standard/list/load`
 - `@morphemecms/cms/src/standard/list/leading`
+- `@morphemecms/cms/src/standard/popup/view`
+- `@morphemecms/cms/src/standard/popup/load`
 - `@morphemecms/cms/src/standard/posts/view`
 - `@morphemecms/cms/src/standard/posts/load`
 - `@morphemecms/cms/src/standard/steps/view`
