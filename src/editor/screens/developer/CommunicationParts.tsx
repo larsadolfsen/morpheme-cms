@@ -50,7 +50,15 @@ function SkeletonExample() {
           </SkeletonRegion>
         </Example>
         <Example shown label={say.block}>
-          <SkeletonRegion loading={loading} skeleton={<SkeletonLoader shape="rectangle" height="var(--mo-ref-space-800)" />}>
+          <SkeletonRegion
+            loading={loading}
+            skeleton={
+              <SkeletonLoader
+                shape="rectangle"
+                height="calc(var(--mo-sys-typescale-title-large-line-height) + 2 * (var(--mo-ref-space-200) + var(--mo-comp-outlined-card-outline-width, 1px)))"
+              />
+            }
+          >
             <SiteCard kind="filled" headline={say.loadedContent} />
           </SkeletonRegion>
         </Example>

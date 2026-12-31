@@ -29,15 +29,15 @@
     pointer-events: none;
     text-align: start;
     &:not([popover]) {
-      position: static;
-      width: fit-content;
       visibility: hidden;
     }
-    &.mo-is-plain:not([popover]) {
-      order: -1;
-    }
     [data-tooltip-open] > & {
+      position: static;
+      width: fit-content;
       visibility: visible;
+    }
+    [data-tooltip-open] > &.mo-is-plain {
+      order: -1;
     }
     transition:
       opacity var(--mo-sys-motion-spring-fast-effects),
