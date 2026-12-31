@@ -74,7 +74,7 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **On the page its button opens:** a promotion doesn't show on a page that one of its own actions has as its `target`, so a `Book a table` button isn't on `/book/`. With `showOnTarget` set to `true`, it shows there too
 - **Closed for the site:** a popup and a notification have a close button. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit
 - **Always there:** an action bar and an action button can't be closed. A bottom sheet closes when the visitor is done with it, and its button opens it again as often as they want
-- **After closing:** a promotion with a `reopenLabel` leaves an [extended FAB](../components/extended-fab/overview.md) in the corner when a visitor closes it. The button opens the promotion again, with what they typed in its form still there, until they send the form or close the tab. It takes the place of the page's action button while it shows
+- **After closing:** a promotion with a `reopenLabel` leaves an [extended FAB](../components/extended-fab/overview.md) in the corner when a visitor closes it. The button opens the promotion again, with what they typed in its form still there, until they send the form or close the tab. The button stays on later visits too, until they've sent the form or the promotion ends. It takes the place of the page's action button while it shows
 - **While scrolling:** a promotion that stays on the page, like a bar along the bottom, moves out of sight as the visitor scrolls down and comes back as they scroll up. It stays while they're using one of its fields or buttons
 - **Themes:** a [theme](../develop/themes.md) adds no promotions, and changes how all of them look through its design tokens
 - **Not an ad:** schema.org's `WPAdBlock` isn't used, because a promotion can be a booking
@@ -181,7 +181,6 @@ None.
 
 ## Open questions
 
-- Does the button that opens a closed promotion again also show on the visitor's next visit?
 - How does a visitor copy a discount code from a promotion?
 - Do the blocks inside a promotion keep their own design settings, like a card's color?
 - Does a promotion chosen for a page also show on that page's [translations](../develop/languages.md)?
