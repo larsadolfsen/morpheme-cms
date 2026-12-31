@@ -43,7 +43,6 @@
   .mo-editor-placeholder {
     color: var(--mo-sys-color-on-surface-variant);
   }
-  /* The small title of a part (Fields, Tags): medium weight, the space before what it names. */
   .mo-editor-shortcut-key {
     color: var(--mo-sys-color-on-surface-variant);
     font-family: var(--mo-ref-typeface-plain);
