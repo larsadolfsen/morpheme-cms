@@ -60,6 +60,8 @@ export const mediaUses = (env, storage, fallback = config.storage?.fallback) => 
   },
 });
 
+const promotionBlock = async (promotion) => (await import('../src/standard/promotionBlock')).promotionBlock(promotion);
+
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
@@ -77,6 +79,7 @@ const openedOn = (env, onLiveChange) => {
       failures: gatewayFailures(connection),
       gateway: {
         ...gatewayStorage(storage, {
+          promotionBlock,
           onLiveChange: onLiveChange ?? update,
           onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
         }),
@@ -210,7 +213,7 @@ export function appStorage(env, ctx, reader, app) {
       const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
       return { ok: false, error: { code: 'failed', message } };
     }
-    const answer = await gatewayStorage(storage, { unsavable: unsavableOn(env, repository) })[operation](reader, ...args);
+    const answer = await gatewayStorage(storage, { promotionBlock, unsavable: unsavableOn(env, repository) })[operation](reader, ...args);
     if (!saving || !repository || !answer.ok) return answer;
     reading = undefined;
     try {
@@ -487,7 +490,7 @@ async function pageStatus(route, { path, oid, publishTime, unpublishTime, redire
   return json({ file: await pages.unpublish({ path, oid, redirect }) });
 }
 
-const withTimes = (storage) => ({ ...gatewayStorage(storage), schedule: gatewaySchedule(storage) });
+const withTimes = (storage) => ({ ...gatewayStorage(storage, { promotionBlock }), schedule: gatewaySchedule(storage) });
 
 async function documents({ type, action, ...input }, gateway, options) {
   const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
