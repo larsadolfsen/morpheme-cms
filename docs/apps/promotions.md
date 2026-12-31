@@ -37,7 +37,12 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
 ## What Morpheme does
 
 - **The surface:** Morpheme draws the dialog or the bottom sheet around your view, and opens and closes it. Your block makes no dialog of its own
-- **The shared settings:** every promotion has the pages it shows on, its background color, and, when it opens, `openOn` and `openAt`. Don't add fields for them
+- **The common rules:** every promotion block, Morpheme's and yours, follows the same rules. Morpheme's code for them draws nothing, so don't build them again or add fields for them:
+  - **Pages:** it shows only on the pages the person chose
+  - **Start and end:** before its publish time and after its unpublish time, it isn't in the page a visitor gets
+  - **Opening:** a promotion that opens has `openOn` and `openAt`. It waits while the cookie banner or another dialog is open, and doesn't open by itself again for a visitor who closed it
+  - **After closing:** a promotion that opens has `reopenLabel`, the text of a button that opens it again. It's off until the person turns it on
+  - **Scrolling:** a promotion that stays on the page moves out of sight as the visitor scrolls down, and comes back as they scroll up
 - **The checks:** a save refuses a block that isn't in `allowedBlocks`
 
 ## What your block decides

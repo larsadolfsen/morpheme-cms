@@ -18,6 +18,7 @@ A [promotion](../../data/globals.md#promotions) is a ready-made block, stored as
 | `potentialAction` | List of actions | When the block asks for buttons | The buttons, each with `name`, `target`, and a button `componentType`, which the block sets |
 | `openOn` | Text | With `BasicDialog` or `ModalBottomSheet` | When it opens: `time`, `scroll`, `exit` as the visitor is about to leave, or `button` only when a button opens it |
 | `openAt` | Number | With `time` or `scroll` | With `time`, the seconds after the page opens. With `scroll`, how far down the page is scrolled, in percent |
+| `reopenLabel` | Text | No | The text of the button that opens it again after a visitor closes it. Without it, no button shows. See [Promotions](../../data/globals.md#promotions) |
 
 See [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg) and [WebPageElement](https://schema.org/WebPageElement).
 
@@ -61,7 +62,7 @@ A promotion is a `WebPageElement` global. [Content types](../../data/globals.md)
 | `image` | `WebPageElement` | An image above the headline |
 | `potentialAction` | `WebPageElement` | The buttons |
 
-- **Opening:** a visitor who closes a promotion doesn't see it again by itself, but a button that opens it still does. It never opens while the cookie banner or another dialog is open, and a scroll made with the keyboard doesn't count
+- **Opening:** a visitor who closes a promotion doesn't see it again by itself, but a button that opens it still does, like the one `reopenLabel` adds. It never opens while the cookie banner or another dialog is open, and a scroll made with the keyboard doesn't count
 - **What it needs:** the promotion's block says which fields it has and which it requires. A sign-up needs its form and no button, and a standard bottom sheet can have only its buttons
 
 ## Read more

@@ -91,6 +91,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `scrollBehavior` | On an app bar: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
 | `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
+| `reopenLabel` | On a promotion that opens: the text of the button that opens it again after a visitor closes it | schema.org has no field for how an element opens again |
 
 ### Fields on a page, a post, an item, or a layout
 

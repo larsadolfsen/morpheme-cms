@@ -385,7 +385,8 @@ A [promotion](../data/globals.md#promotions) is a block too, but nobody places i
 - **Locked:** a promotion without `allowedBlocks`, like a booking sheet, takes no blocks. Only its own settings change
 - **Checked:** the editor offers only the allowed blocks, and a save refuses any other. The editor never removes a required one
 - **One level:** a block inside a promotion places no blocks of its own, as in an [app bar](../components/app-bar/data.md#app-bar)
-- **Settings are content:** give the block fields for its content, like a headline, and none for type, spacing, or layout. The background color is the one design setting, and every promotion has it
+- **Few settings:** the design follows the theme, so give the block fields for what a person needs to change, like the headline, the form fields that show, or the background color. The rest of the look comes from the components and their tokens
+- **Common rules:** Morpheme handles which pages a promotion shows on, its start and end, when it opens, and hiding while the visitor scrolls, the same for every promotion block. See [What Morpheme does](../apps/promotions.md#what-morpheme-does)
 
 See [Promotions from an app](../apps/promotions.md) for a whole example.
 
@@ -412,6 +413,7 @@ A block's code runs without a sandbox, so the Appstore takes blocks only from fi
 - What `shared.ts` exports, and how `check-page.md` places a block
 - How a block's settings name the layouts it may go on or is required on
 - The names `allowedBlocks` uses for Morpheme's own blocks
+- How a promotion block's `fields` offer the background color
 - Which field a dynamic block sorts by. `itemListOrder` says only ascending or descending
 
 ## Open questions

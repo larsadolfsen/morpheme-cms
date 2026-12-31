@@ -2309,6 +2309,7 @@
     "docs/components/card/data.md: mediaPlacement",
     "docs/components/card/data.md: supportingTextLines",
     "docs/components/dialog/data.md: openAt",
+    "docs/components/dialog/data.md: reopenLabel",
     "docs/components/expandable-list/data.md: singleOpen",
     "docs/components/form/data.md: dateSent",
     "docs/components/form/data.md: one-time-code",
