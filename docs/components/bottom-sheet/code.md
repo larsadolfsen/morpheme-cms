@@ -26,7 +26,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
-For a promotion, make a promotion block that names `StandardBottomSheet` or `ModalBottomSheet`, and Morpheme draws and opens the sheet. See [Promotions from an app](../../apps/promotions.md). For any other bottom sheet:
+For a promotion, make a promotion block that names `StandardBottomSheet` or `ModalBottomSheet`. Morpheme opens and closes it, and your block draws the sheet. See [Promotions from an app](../../apps/promotions.md). For any other bottom sheet:
 
 1. Render a `div` named with `aria-label` and `mo-sheet`, `mo-sheet--bottom`, `mo-sheet--standard`, or a `dialog` with `mo-sheet--modal` for a modal bottom sheet
 2. Add a drag handle as a `button` with a name, and let Space or Enter change the sheet's height
