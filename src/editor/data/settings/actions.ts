@@ -1,3 +1,4 @@
+import type { SiteBlock } from '../../../blocks';
 import {
   contextGroupsOf,
   iconProblems,
@@ -206,7 +207,9 @@ export function goActions(
   return [...out.values()];
 }
 
-type BlockInfo = { type: string; label: string; group?: string; written?: boolean; former?: boolean; headerOnly?: boolean };
+type BlockInfo = Pick<SiteBlock, 'type' | 'label' | 'group' | 'written' | 'former' | 'headerOnly' | 'promotion'>;
+
+export const isInsertable = ({ written, former, headerOnly, promotion }: BlockInfo) => !(written || former || headerOnly || promotion);
 
 export function insertActions(
   blocks: BlockInfo[],
@@ -214,17 +217,15 @@ export function insertActions(
   labelOf: (block: BlockInfo) => string,
   groupLabel: (group: string | undefined) => string | undefined = () => undefined,
 ): EditorAction[] {
-  return blocks
-    .filter((b) => !b.written && !b.former && !b.headerOnly)
-    .map((b) => ({
-      id: `insert.${b.type}`,
-      label: labelOf(b),
-      words: [b.label],
-      group: 'insert' as const,
-      path: groupLabel(b.group),
-      where: {},
-      run: () => insert(b.type),
-    }));
+  return blocks.filter(isInsertable).map((b) => ({
+    id: `insert.${b.type}`,
+    label: labelOf(b),
+    words: [b.label],
+    group: 'insert' as const,
+    path: groupLabel(b.group),
+    where: {},
+    run: () => insert(b.type),
+  }));
 }
 
 export function changeToActions(

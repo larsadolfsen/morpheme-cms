@@ -106,6 +106,7 @@ test('one Insert action per block that can be put in', () => {
     { type: 'table', label: 'Table', group: 'content' },
     { type: 'page-text', label: 'Text', written: true },
     { type: 'banner', label: 'Banner', former: true },
+    { type: 'signup', label: 'Sign-up', promotion: true },
   ];
   const put = [];
   const list = insertActions(

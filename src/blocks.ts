@@ -18,7 +18,15 @@ export type DrawBlock = (type: string, props: BlockProps) => ReactNode;
 export type BlockGroup = 'cards' | 'lists' | 'buttons' | 'media' | 'content' | 'developer';
 export const blockGroups: BlockGroup[] = ['cards', 'lists', 'buttons', 'media', 'content', 'developer'];
 
-export type SiteBlock = {
+export type PromotionSettings = {
+  promotion?: boolean;
+  allowedBlocks?: string[];
+  requiredBlocks?: string[];
+  allowedFormFields?: string[];
+  requiredFormFields?: string[];
+};
+
+export type SiteBlock = PromotionSettings & {
   type: string;
   label: string;
   hint?: string;

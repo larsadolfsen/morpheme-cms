@@ -60,6 +60,13 @@ export const mediaUses = (env, storage, fallback = config.storage?.fallback) => 
   },
 });
 
+const promotionBlock = async (promotion) => (await import('../src/standard/promotionBlock')).promotionBlock(promotion);
+
+const withTimes = (storage, host) => ({
+  ...gatewayStorage(storage, { promotionBlock, ...host }),
+  schedule: gatewaySchedule(storage, { promotionBlock }),
+});
+
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
@@ -75,13 +82,10 @@ const openedOn = (env, onLiveChange) => {
       deploy,
       tasks: gatewayTasks(connection),
       failures: gatewayFailures(connection),
-      gateway: {
-        ...gatewayStorage(storage, {
-          onLiveChange: onLiveChange ?? update,
-          onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
-        }),
-        schedule: gatewaySchedule(storage),
-      },
+      gateway: withTimes(storage, {
+        onLiveChange: onLiveChange ?? update,
+        onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
+      }),
     });
   }
   return opened.get(env.CONTENT);
@@ -210,7 +214,7 @@ export function appStorage(env, ctx, reader, app) {
       const message = 'The Worker has no database, and no GITHUB_PUBLISH_TOKEN secret to read the repository with.';
       return { ok: false, error: { code: 'failed', message } };
     }
-    const answer = await gatewayStorage(storage, { unsavable: unsavableOn(env, repository) })[operation](reader, ...args);
+    const answer = await gatewayStorage(storage, { promotionBlock, unsavable: unsavableOn(env, repository) })[operation](reader, ...args);
     if (!saving || !repository || !answer.ok) return answer;
     reading = undefined;
     try {
@@ -486,8 +490,6 @@ async function pageStatus(route, { path, oid, publishTime, unpublishTime, redire
   if (route === 'schedule') return json({ times: await pages.schedule({ path, publishTime, unpublishTime, redirect }) });
   return json({ file: await pages.unpublish({ path, oid, redirect }) });
 }
-
-const withTimes = (storage) => ({ ...gatewayStorage(storage), schedule: gatewaySchedule(storage) });
 
 async function documents({ type, action, ...input }, gateway, options) {
   const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
