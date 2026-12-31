@@ -1,0 +1,6 @@
+{
+  "id": "app-json-kinds",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "app.json no longer takes kinds, a field for an app's own kinds of a list"
+}

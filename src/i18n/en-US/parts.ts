@@ -117,7 +117,6 @@ export const parts = {
     newest: 'Newest first',
     oldest: 'Oldest first',
     aSheet: 'A sheet',
-    newPopup: 'New pop-up',
     standardKind: 'Standard',
     standardKindHint: 'With an image, text, and a button.',
     appKind: 'From an app',

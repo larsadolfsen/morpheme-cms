@@ -54,7 +54,6 @@ import Button from '@theme/ui/Button';
 import { subListClass } from '../../components/subListClass';
 import { CheckList } from '../../components/CheckList';
 import ScoreRing from '../../components/ScoreRing';
-import { NewChoice } from '../../components/NewChoice';
 import { ChoiceListItem } from '../../components/ChoiceListItem';
 import { BottomSheet } from '../../components/BottomSheet';
 import { SheetTitle } from '../../components/SheetTitle';
@@ -491,7 +490,7 @@ export default function Parts({ env }: { env: Env }) {
 
         <PartGroup group="sheets">
           <Part
-            name="sheet, SheetTitle, SheetList, Option, SheetBody, SheetActions, Choice, ChoiceListItem, PickListItem, Filters, NewChoice"
+            name="sheet, SheetTitle, SheetList, Option, SheetBody, SheetActions, Choice, ChoiceListItem, PickListItem, Filters"
             use={`${use.sheet} ${use.sheetBody}`}
           >
             <div className={row}>
@@ -501,14 +500,6 @@ export default function Parts({ env }: { env: Env }) {
               <Button kind="outlined" onClick={() => fieldsDialog.current?.showModal()}>
                 {sample.openFields}
               </Button>
-              <NewChoice
-                title={sample.newPopup}
-                options={[
-                  { value: 'standard', label: sample.standardKind, hint: sample.standardKindHint, icon: materialIcon('web_asset') },
-                  { value: 'app', label: sample.appKind, hint: sample.appKindHint, icon: materialIcon('mail') },
-                ]}
-                onChange={() => {}}
-              />
               <Choice
                 title={sample.sort}
                 icon={materialIcon('swap_vert')}
