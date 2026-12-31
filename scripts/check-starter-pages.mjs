@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { openSiteStorage } from '../lib/storage/site.mjs';
@@ -33,13 +33,48 @@ const documents = [
   },
 ];
 
+const IMAGE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+/** The Worker's settings with GitHub answered on this computer: it says that whoever asks may write. @param {string} config @returns {string} */
+function withLocalGitHub(config) {
+  const settings = JSON.parse(readFileSync(config, 'utf8'));
+  const main = 'local-github.mjs';
+  writeFileSync(
+    join(dirname(config), main),
+    `import worker from './${settings.main}';
+export * from './${settings.main}';
+const ask = globalThis.fetch;
+globalThis.fetch = (input, init) =>
+  new URL(input.url ?? input).hostname === 'api.github.com'
+    ? Promise.resolve(Response.json({ login: 'anna', permissions: { pull: true, push: true } }))
+    : ask(input, init);
+export default worker;
+`,
+  );
+  const file = join(dirname(config), 'local-github.json');
+  writeFileSync(file, JSON.stringify({ ...settings, main }));
+  return file;
+}
+
+/** What goes wrong when a picture is uploaded to the site's file storage and opened. @param {string} base the site's address */
+async function uploadProblems(base) {
+  const form = new FormData();
+  form.append('file', new File([IMAGE], 'harbor.png', { type: 'image/png' }));
+  const saved = await fetch(`${base}/api/content/upload`, { method: 'POST', headers: { cookie: 'editor_session=token' }, body: form });
+  const { file, error } = await saved.json();
+  if (!file) return [`the upload of a picture answered ${saved.status}: ${error}`];
+  const opened = await fetch(new URL(file.contentUrl, base));
+  const isImage = opened.status === 200 && opened.headers.get('content-type') === 'image/png';
+  return isImage ? [] : [`the uploaded picture at ${file.contentUrl} answered ${opened.status} (${opened.headers.get('content-type')})`];
+}
+
 /**
  * Runs the built site's Worker with a local database and checks which address is answered by what: a file page, the editor and the
  * CMS's own routes keep winning, and only a published page of the database is drawn at an address that has no file.
  * @param {string} site the installed starter, built; @param {string} directory a folder for the seed
  */
 export async function checkStarterPages(site, directory) {
-  const config = join(site, 'dist-server', 'wrangler.json');
+  const config = withLocalGitHub(join(site, 'dist-server', 'wrangler.json'));
   const worker = await startWorker(site, config, await seedSql(documents, directory));
   const get = (path) => fetch(`${worker.base}${path}`, { redirect: 'manual' }).catch(() => null);
   try {
@@ -89,6 +124,7 @@ export async function checkStarterPages(site, directory) {
       .join('');
     if (built.includes(':lang(ae)'))
       problems.push('the built CSS turned :dir(rtl) into :lang(), which a page without a lang attribute never matches');
+    problems.push(...(await uploadProblems(worker.base)));
     if (problems.length) throw new Error(`The built site's Worker answered wrongly:\n${problems.join('\n')}`);
   } finally {
     await worker.stop();

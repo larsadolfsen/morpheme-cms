@@ -12,6 +12,8 @@ apps (`src/apps/`).
 A new site starts from the starter (`starter/`, also in the npm package, since the demo is built from it): a site with only its own settings, the
 standard pages and the standard theme, ready for Cloudflare.
 
+Before you deploy, add [R2](https://developers.cloudflare.com/r2/get-started/), Cloudflare's file storage, to your Cloudflare account. Cloudflare asks for a payment card or PayPal, also when your site stays within the free monthly usage. The first deploy then creates the place where the site keeps its images and videos.
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
 Database sites on Cloudflare need [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/), at least $5 a month.
