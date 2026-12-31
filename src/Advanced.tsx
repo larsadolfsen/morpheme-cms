@@ -219,7 +219,7 @@ export default function Advanced({ env }: { env: Env }) {
                 <Switch
                   key={key}
                   label={label}
-                  supporting={paid && paid !== 'yes' && paidLocked(key, settings[key]) ? `${hint} ${t.advanced.plan[paid]}` : hint}
+                  supporting={paid && paid !== 'yes' && paidLocked(key, settings[key]) ? t.advanced.plan[paid] : hint}
                   icons="both"
                   checked={settings[key]}
                   disabled={saving || build === undefined || paidLocked(key, settings[key])}
