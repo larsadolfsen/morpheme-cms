@@ -160,13 +160,13 @@ test('the pages of a large site are read from R2 at once, not one by one', async
     const bucket = slowBucket(0);
     let calls = 0;
     const counted = Object.fromEntries(['get', 'head', 'put'].map((name) => [name, (...sent) => (calls++, bucket[name](...sent))]));
-    const readAll = async () => {
+    const readAll = async (wanted = byOid, together = 'pages') => {
       calls = 0;
       asked = 0;
       const files = filesOf({ FILES: counted }, 'token');
-      const read = await files.texts([...byOid.keys()]);
+      const read = await files.texts([...wanted.keys()], { together });
       await files.finish('test');
-      assert.deepEqual([...read], [...byOid]);
+      assert.deepEqual([...read], [...wanted]);
       return { calls, asked };
     };
     const first = await readAll();
@@ -177,8 +177,18 @@ test('the pages of a large site are read from R2 at once, not one by one', async
     const second = await readAll();
     assert.ok(second.calls < 10, `the second read made ${second.calls} calls to R2`);
     assert.equal(second.asked, 1, 'more than the new page was read from GitHub');
+
+    const old = new Map(
+      await Promise.all(Array.from(byOid.values(), async (text) => [await blobId(new TextEncoder().encode(`Old ${text}`)), `Old ${text}`])),
+    );
+    const now = new Map(byOid);
+    for (const [oid, text] of old) byOid.set(oid, text);
+    await readAll(old, 'an old commit');
+    assert.equal((await readAll(now)).asked, 0, 'the old versions took the place of the pages');
+    assert.equal((await readAll(old, 'an old commit')).asked, 0, 'the pages took the place of the old versions');
+
     for (const key of bucket.puts.keys()) await bucket.put(key, 'damaged');
-    await readAll();
+    await readAll(now);
   } finally {
     globalThis.fetch = realFetch;
   }
