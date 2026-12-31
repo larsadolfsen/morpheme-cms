@@ -90,7 +90,7 @@ export default function InlineCards({
       });
     const made = () => ({ label: '', to: 'page', kind: 'filled' });
     return (
-      <span className="mo-block-cards__card-actions mo-editor-inline-card-buttons">
+      <span className={`mo-block-cards__card-actions mo-${type}-card__actions mo-editor-inline-card-buttons`}>
         {list.map((b, n) => (
           <span
             key={n}
