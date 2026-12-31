@@ -3,7 +3,7 @@ import { slugify, slugOf, type Field, type MarkdownCollection } from './schema';
 import { livePathOf } from '../lib/storage/pagePaths.mjs';
 import { config, frontLeads, headingLooks, sectionLooks, sharing, standardPages, standardPaths } from '@site/editor';
 import { apps, asWritten, placeOf, standardPageAt } from './editor/data/settings/site';
-import { ConflictError, type Change, type RepoFile } from './editor/data/save/github';
+import { ConflictError, isLocal, type Change, type RepoFile } from './editor/data/save/github';
 import { addressOf, moveRedirects, REDIRECTS, retarget } from './editor/data/lists/addresses';
 import { changesOf, flatten, readAll, REDIRECT_FILES, setRedirect } from './editor/data/lists/redirectData';
 import { TAB_ROUTES } from './Redirects';
@@ -538,7 +538,7 @@ function Form({
     : addressOf(String(values.path ?? ''), post ? 'post' : 'page') || (isNew ? `/${slugify(String(values.title ?? ''))}/` : url);
 
   const tagged = collection.fields.some((f) => f.name === 'categories' && f.type === 'relation' && f.to === 'categories');
-  const images = useUploads(env);
+  const images = useUploads(env, { inGit: !inDatabase && isLocal() });
   const [pickImage, picker, askImages] = useMediaPicker(env.media, images, env.files);
   pickMany.current = askImages;
 

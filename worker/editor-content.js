@@ -314,7 +314,8 @@ export async function handleContent(
     return { files: [...files, ...held, ...list.files, ...uploads.files], token: [token, ...times].join('-') };
   };
   try {
-    if (route === 'head' && request.method === 'GET') return json({ token: (await listed()).token, uploads: !!files });
+    if (route === 'head' && request.method === 'GET')
+      return json({ token: (await listed()).token, uploads: !!files, local: !!env.SITE_FILES });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     const body = await request.json().catch(() => ({}));
     if (route === 'list') {

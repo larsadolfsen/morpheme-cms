@@ -18,8 +18,8 @@ const ctx = { waitUntil: (promise) => void promise.catch(console.error) };
 
 /**
  * The part of the site's Worker the editor needs under `morpheme dev`: it opens without sign-in, and saves in the database in
- * `.morpheme/` and in the files of the site's folder. Uploaded files are kept in `.morpheme/media/` and open at `/media/`. Only the
- * site itself, open on this computer, gets an answer. An address that is neither the editor's nor a file's gets `null`.
+ * `.morpheme/` and in the files of the site's folder. Uploaded files are kept in `.morpheme/media/` and open at `/media/`. Only this
+ * computer gets an answer, and only the site itself may use the editor. An address that is neither the editor's nor a file's gets `null`.
  * @param {string} root the site's folder @param {Record<string, any>} [bindings] the site's database
  * @returns {{ answer: (request: Request) => Promise<Response | null>, publishScheduled: () => Promise<void> }}
  */

@@ -64,6 +64,10 @@ let uploads = false;
 
 export const takesUploads = () => uploads;
 
+let local = false;
+
+export const isLocal = () => local;
+
 export const headerList = (action: string, input: object = {}): Promise<{ headers?: HeaderEntry[] }> =>
   content('documents', { type: 'WPHeader', action, ...input });
 
@@ -171,10 +175,11 @@ type Files = Head & { folders: Listed[][]; paths: (Listed | null)[] };
 const listFiles = (ask: { tree?: string; folders?: string[]; depth?: number; paths?: string[] }) => api<Files>('files', ask);
 
 export async function head(): Promise<Head> {
-  const [git, held] = await Promise.all([api<Head>('head'), content<{ token: string; uploads?: boolean }>('head')]);
+  const [git, held] = await Promise.all([api<Head>('head'), content<{ token: string; uploads?: boolean; local?: boolean }>('head')]);
   const { token } = held;
   database = token !== '';
   uploads = !!held.uploads;
+  local = !!held.local;
   return token ? { ...git, commit: `${git.commit}+${token}` } : git;
 }
 

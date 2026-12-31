@@ -187,6 +187,18 @@ describe('uploads', () => {
     assert.deepEqual(addresses.map(fileAt).filter(existsSync), []);
   });
 
+  test('a picture saved with a page of the repository stays in the repository', async () => {
+    assert.equal(client.isLocal(), true);
+    const path = 'public/images/uploads/2026/12/pier-ab1c.webp';
+    const page = await openAbout();
+    await client.commit('Edit', [
+      { ...page, content: page.text.replace('Our text', '![Pier](/images/uploads/2026/12/pier-ab1c.webp)') },
+      { path, content: new Uint8Array([1, 2, 3]), oid: null },
+    ]);
+    assert.deepEqual([...readFileSync(join(root, path))], [1, 2, 3]);
+    assert.equal(existsSync(join(root, '.morpheme/media')), false);
+  });
+
   test('an address outside the media folder opens nothing, and another host name gets no file', async () => {
     const [{ path }] = await picture();
     const address = path.replace('public', '');
