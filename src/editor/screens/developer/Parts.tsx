@@ -66,6 +66,7 @@ import Checkbox from '@theme/ui/Checkbox';
 import { PageFrame } from '../../components/PageFrame';
 import { FormColumns } from '../../components/FormColumns';
 import { ListDetail } from '../../components/ListDetail';
+import { WidgetFrame, WidgetGrid, WidgetTile } from '../../components/WidgetGrid';
 import { useAtLeast } from '../../hooks/useAtLeast';
 import { MainDrawerSample } from '../../shell/MainDrawerParts';
 import { NavigationSidebarSample } from './NavigationSidebarSample';
@@ -673,6 +674,23 @@ export default function Parts({ env }: { env: Env }) {
             >
               <SupportingText medium>{sample.status}</SupportingText>
             </ListDetail>
+          </Part>
+
+          <Part name="WidgetGrid, WidgetTile, WidgetFrame" use={use.widgetGrid}>
+            <WidgetGrid>
+              <WidgetTile size="small" label={sample.status}>
+                <h2 className="mo-typescale-title-medium">{sample.status}</h2>
+              </WidgetTile>
+              <WidgetTile size="small" label={sample.name}>
+                <h2 className="mo-typescale-title-medium">{sample.name}</h2>
+              </WidgetTile>
+              <WidgetFrame id="parts-widget" label={sample.status}>
+                <h2 className="mo-typescale-title-medium">{sample.status}</h2>
+              </WidgetFrame>
+              <WidgetFrame id="parts-widget-target" label={sample.name} dropTarget>
+                <h2 className="mo-typescale-title-medium">{sample.name}</h2>
+              </WidgetFrame>
+            </WidgetGrid>
           </Part>
 
           <Part name="MainDrawer, MainDrawerSection, MainDrawerItem, MenuButton" use={use.mainDrawer}>
