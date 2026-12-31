@@ -144,17 +144,6 @@
       aspect-ratio: 2;
     }
   }
-  .mo-editor-updates-notice[data-tone] {
-    --mo-comp-filled-card-container-color: var(--mo-editor-tone-container);
-    --mo-comp-card-headline-color: var(--mo-editor-tone-on-container);
-    --mo-comp-card-subhead-color: var(--mo-editor-tone-on-container);
-    --mo-comp-card-supporting-color: var(--mo-editor-tone-on-container);
-    color: var(--mo-editor-tone-on-container);
-  }
-  .mo-editor-updates-notice[data-tone='primary'] {
-    --mo-editor-tone-container: var(--mo-sys-color-primary-container);
-    --mo-editor-tone-on-container: var(--mo-sys-color-on-primary-container);
-  }
   /* The start screen's cards (the notices, the first-run card and the dashboard's grid): one gap between all of them, the cards' own
      (M3 Cards, Specs: "Padding between cards 8dp max"); the grid keeps the same gap inside. */
   .mo-editor-start-cards {
