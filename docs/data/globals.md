@@ -93,6 +93,7 @@ Morpheme has five promotion blocks, and apps add more:
 
 - **Opens:** a popup and a bottom sheet open over the page. A popup has `openOn`, where the person who makes it chooses whether it opens by itself or from a button. A bottom sheet opens only from a button, so it has no `openOn` and no `reopenLabel`
 - **Any button opens it:** every button on the site can open a popup or a bottom sheet, like one in a page's text, an action bar, or an action button. Its address is `#` and the promotion's `@id`, like `#g1h2`, stored in the button's `target`, or in `url` in a [button group](../components/button-group/data.md). It works on every page the button is on, because the promotion's own pages decide only where it opens by itself. While the promotion isn't live, the button isn't on the page, and it's back when the promotion is
+- **Opens in place:** the promotion is already in the page when a button can open it, so it opens right away. The page doesn't reload or scroll, and its address stays the same
 - **Stays:** a notification, an action bar, and an action button are on the page from the start, so they have no `openOn` and no `reopenLabel`
 - **Acts by itself:** an action button does its action as soon as a visitor selects it, with no popup in between. A `Call me` button whose `target` is `tel:+4512345678` opens the phone, and a `Book a table` button whose `target` is `/book/` opens that page
 
