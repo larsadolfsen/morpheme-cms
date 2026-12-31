@@ -34,6 +34,7 @@ A block or a copy belongs to the page that places it:
 - **Every type:** a post and an app's content type, like a recipe, keep their text in `text` too
 - **Header, footer, and supporting pane:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
 - **App bars:** the header's blocks are [app bars](../components/app-bar/data.md#app-bar) and a navigation rail or sidebar block. Each app bar keeps its own blocks in `leading`, `center`, and `trailing`, written the same way. There's only one level: those blocks place no blocks of their own
+- **Promotions:** a [promotion](globals.md#promotions) keeps the blocks inside it in `text`, also with one level, and takes only the blocks it lists
 
 ## Blocks
 

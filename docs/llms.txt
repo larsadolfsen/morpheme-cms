@@ -159,6 +159,7 @@
 - [Content types from apps](apps/content-types.md): Your app adds a type of content, like events or recipes, and each item can have its own page
 - [Components and styles from an app](apps/components.md): Your app's blocks use Morpheme's components, its own, and the theme's design tokens
 - [Templates from an app](apps/templates.md): Your app adds templates, blocks saved to reuse, like opening hours or a call to action
+- [Promotions from an app](apps/promotions.md): Your app adds promotions, ready-made blocks that ask visitors to act, like a newsletter sign-up
 - [Side sheets from an app](apps/side-sheets.md): Your app opens a side sheet of its own, like a shop's cart
 - [Widgets from an app](apps/widgets.md): Your app adds widgets to the editor's start screen
 - [Blog](apps/preinstalled/blog.md): The Blog app adds posts, the blog page, the post layout, and the feed, and every new site has it installed, though you can remove it
@@ -184,7 +185,7 @@
 - [Badge: Accessibility](components/badge/accessibility.md): What a badge's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Large badge](components/badge/large.md): A large badge holds a count or a short label of up to four characters, like 999+
 - [Small badge](components/badge/small.md): A small badge is a dot that says there's something new, without a count
-- [Banner](components/banner/overview.md): A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday
+- [Banner](components/banner/overview.md): A banner shows a short message along the top of the page, like a day you're closed
 - [Banner: Data](components/banner/data.md): What a banner stores and reads: its names, values, and fields
 - [Banner: Code](components/banner/code.md): The markup, classes, and tokens of a banner, and how to use and extend them in an app or a theme
 - [Banner: Accessibility](components/banner/accessibility.md): What a banner's markup and keys do for people who use a screen reader, a keyboard, or larger text
@@ -203,7 +204,7 @@
 - [Outlined button](components/button/outlined.md): An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action
 - [Text button](components/button/text.md): A text button, with `componentType: TextButton`, is a button with only its label, for the least important action
 - [Tonal button](components/button/tonal.md): A tonal button, with `componentType: FilledTonalButton`, is a button on a container in the secondary container color
-- [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
+- [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that opens a page or a promotion, in one of two variants: standard or connected
 - [Button group: Data](components/button-group/data.md): What a button group stores and reads: its names, values, and fields
 - [Button group: Code](components/button-group/code.md): The markup, classes, and tokens of a button group, and how to use and extend them in an app or a theme
 - [Button group: Accessibility](components/button-group/accessibility.md): What a button group's markup and keys do for people who use a screen reader, a keyboard, or larger text

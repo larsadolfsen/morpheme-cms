@@ -40,7 +40,7 @@ snackbar.showPopover();
 document.ariaNotify('Page published. Actions available');
 ```
 
-A snackbar doesn't show while a modal dialog is open, and shows when the dialog closes. Its action repeats one that is always available elsewhere.
+A snackbar without an action, like "Copied", shows above an open modal dialog. One with an action waits until the dialog closes, because nobody can select it before that. Its action repeats one that is always available elsewhere.
 
 ## Tokens
 

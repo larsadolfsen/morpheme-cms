@@ -5,8 +5,8 @@ What a button's markup and keys do for people who use a screen reader, a keyboar
 ## Guarantees
 
 - **Name:** a button's name is its label. An icon in a button is decorative and has no name of its own
-- **Link:** a button with a `target` is a native link. It's one tab stop, Enter follows it, and Space scrolls the page
-- **Action:** a button that acts on the page is a `button` element. It's one tab stop, and Space or Enter activates it
+- **Link:** a button whose `target` is an address is a native link. It's one tab stop, Enter follows it, and Space scrolls the page
+- **Action:** a button that acts on the page, like one that opens a promotion, is a `button` element. It's one tab stop, and Space or Enter activates it
 - **Target size:** a button's target is at least 48 by 48 CSS pixels where there's room, and never overlaps the next button's target
 - **Forced colors:** under `forced-colors: active`, every button keeps an edge in `ButtonBorder` and its label and icon in `ButtonText`, a disabled button uses `GrayText`, and the focus ring is `Highlight`
 
@@ -16,7 +16,7 @@ A block built on the button keeps these guarantees when it follows these rules:
 
 1. Use the button's classes and elements, so the roles and tab stops come with them
 2. Give every button a visible label, or use an [icon button](../icon-button/accessibility.md) with a name
-3. Use an `a` element for a `target` and a `button` element for an action, never a `div`
+3. Use an `a` element for an address, and a `button` element to open a promotion or do something on the page, never a `div`
 4. Keep the gap between buttons, so their targets don't overlap
 
 ```html

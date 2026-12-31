@@ -12,7 +12,8 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- | :--- |
 | `@id` | ID | Yes | A short ID from the editor, like `a1k3`. It never changes |
 | `name` | Text | Yes | The label, as plain text, like `Buy Pro` |
-| `target` | Path or URL | No | A path, like `/buy/pro/`, or a full address. With it, the button is a link |
+| `target` | Path or URL | No | A path, like `/buy/pro/`, a full address, or a `tel:` or `mailto:` address, which makes the button a link. Or `#` and the `@id` of a popup or bottom sheet, like `#g1h2`, to open it |
+| `copyText` | Text | No | Text the button copies, like `WINTER10`. A button has this or a `target`, never both |
 | `componentType` | Text | Yes | `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` |
 
 The action sits in the `potentialAction` list of an `item`. See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).
@@ -49,10 +50,22 @@ A button reads these fields of its action:
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `name` | An action in `potentialAction` | The label |
-| `target` | An action in `potentialAction` | The button is a link to it |
+| `target` | An action in `potentialAction` | The button is a link to it, or opens the promotion |
+| `copyText` | An action in `potentialAction` | The button copies it, and a [snackbar](../snackbar/overview.md) says "Copied" |
 | `componentType` | An action in `potentialAction` | The variant |
 
 A button with only one entry is a block of its own. See [Button group](../button-group/data.md).
+
+A button that copies a discount code:
+
+```json
+{
+  "@id": "a5c2",
+  "name": "Copy WINTER10",
+  "copyText": "WINTER10",
+  "componentType": "FilledButton"
+}
+```
 
 ## Read more
 
