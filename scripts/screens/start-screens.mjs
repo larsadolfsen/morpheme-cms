@@ -136,7 +136,8 @@ async function checkUpdatesCard(width, height) {
     return {
       card: r(card),
       img: r(card.querySelector('img')),
-      buttons: [...card.querySelectorAll('.mo-editor-updates-notice-actions a, .mo-editor-updates-notice-actions button')].map(r),
+      buttons: [...card.querySelectorAll('.mo-filled-card__actions a, .mo-filled-card__actions button')].map(r),
+      credit: r(card.querySelector('.mo-filled-card__supporting a')),
       cells,
     };
   });
@@ -145,20 +146,7 @@ async function checkUpdatesCard(width, height) {
   if (box.img && !inside(box.img)) problems.push(`${label} start: the edition photo is painted outside its card`);
   if (box.buttons.some((b) => !inside(b))) problems.push(`${label} start: a button of the "New in" card is outside the card`);
   if (box.cells.some((c) => c.top < box.card.bottom - 1)) problems.push(`${label} start: the "New in" card overlaps the widgets under it`);
-  await page.click('.mo-editor-photo-credit button');
-  await page.waitForSelector('.mo-editor-photo-credit .mo-tooltip', { state: 'visible' });
-  const covered = await page.evaluate(() => {
-    const tip = document.querySelector('.mo-editor-photo-credit .mo-tooltip');
-    const b = tip.getBoundingClientRect();
-    const inset = 12;
-    return [
-      [b.left + inset, b.top + inset],
-      [b.right - inset, b.top + inset],
-      [b.left + inset, b.bottom - inset],
-      [b.right - inset, b.bottom - inset],
-    ].filter(([x, y]) => !document.elementFromPoint(x, y)?.closest('.mo-tooltip')).length;
-  });
-  if (covered) problems.push(`${label} start: a button of the "New in" card covers the photo credit`);
+  if (box.img && (!box.credit || !inside(box.credit))) problems.push(`${label} start: the edition photo's credit is not on the card`);
   await page.close();
 }
 

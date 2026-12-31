@@ -54,7 +54,6 @@
       .mo-editor-library-empty,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
       .mo-editor-post-head,
@@ -68,8 +67,7 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-swatches-title,
-      .mo-editor-updates-notice
+      .mo-editor-swatches-title
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-200);
   }
@@ -93,7 +91,6 @@
       .mo-editor-library-empty,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
       .mo-editor-post-head,
@@ -107,8 +104,7 @@
       .mo-editor-sheet-chips,
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
-      .mo-editor-swatches-title,
-      .mo-editor-updates-notice
+      .mo-editor-swatches-title
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
