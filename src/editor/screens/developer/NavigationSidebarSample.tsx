@@ -24,7 +24,7 @@ export function NavigationSidebarSample() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => navigationRail(root.current!), []);
   return (
-    <div className="mo-editor-nav-demo-row" ref={root}>
+    <div className="mo-row mo-row-wrap mo-row-start" ref={root}>
       {[{}, { side: 'Trailing' }, { foldOutFrom: 'compact' }].map((props, i) => (
         <Example key={i} label={t.parts.screens.example(i + 1)} flat>
           <NavigationSidebar view={navigationSidebarViewOf(props, { items }, undefined)!} />

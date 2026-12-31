@@ -17,11 +17,4 @@
     flex-direction: column;
     gap: var(--mo-comp-editor-rhythm-500);
   }
-
-  .mo-editor-settings-parts-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--mo-ref-space-150);
-  }
 }

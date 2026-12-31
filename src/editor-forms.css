@@ -14,12 +14,6 @@
     margin-inline: auto;
     max-inline-size: 24rem;
   }
-  .mo-editor-nav-demo-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--mo-ref-space-200);
-  }
   .mo-editor-nav-rail-frame {
     display: flex;
     transform: translateZ(0);
