@@ -1,8 +1,6 @@
 {
   "screen": [
     "src/Advanced.tsx: mo-editor-supporting",
-    "src/AppAdds.tsx: mo-editor-app-add-actions",
-    "src/AppConnection.tsx: mo-editor-inset",
     "src/BlockDialog.tsx: mo-editor-block-dialog-bar",
     "src/BlockDialog.tsx: mo-editor-block-dialog-fields",
     "src/BlockDialog.tsx: mo-editor-block-dialog-filters",
