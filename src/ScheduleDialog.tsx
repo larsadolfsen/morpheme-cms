@@ -37,7 +37,7 @@ export function ScheduleDialog({
   times,
   typed,
   live,
-  post,
+  text,
   standard,
   groups,
   onSave,
@@ -46,7 +46,7 @@ export function ScheduleDialog({
   times: Times;
   typed?: Draft;
   live: boolean;
-  post: boolean;
+  text: (zone: string) => string;
   standard: boolean;
   groups?: Group[];
   onSave: (changed: ChangedTimes, draft: Draft) => void;
@@ -106,7 +106,7 @@ export function ScheduleDialog({
           onChange={(unpublish) => set({ unpublish })}
         />
       )}
-      {groups && draft.unpublish && (
+      {!!groups?.length && draft.unpublish && (
         <PagePicker
           id={`${id}-redirect`}
           title={v.redirectTo}
@@ -139,7 +139,7 @@ export function ScheduleDialog({
         kind="full-screen"
         headline={v.schedule}
         headlineId={`${id}-headline`}
-        supportingText={<p>{groups ? v.scheduleText(post, zoneName) : v.scheduleFileText(post, zoneName)}</p>}
+        supportingText={<p>{text(zoneName)}</p>}
         closeLabel={t.common.cancel}
         dismiss={
           <Button kind="text" data-dialog-close>

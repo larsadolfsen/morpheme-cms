@@ -81,6 +81,19 @@ export type MenuEntry = {
 export const menuList = <T = { menus?: MenuEntry[]; id?: string }>(action: string, input: object = {}): Promise<T> =>
   content<T>('documents', { type: 'SiteNavigationElement', action, ...input });
 
+export type PromotionPage = { id: string; name: string; url: string; tags: string[] };
+export type PromotionEntry = {
+  promotion: Record<string, any>;
+  state: MenuState;
+  archived: boolean;
+  publishTime?: string;
+  unpublishTime?: string;
+};
+export type PromotionList = { id?: string; timed: boolean; pages: PromotionPage[]; promotions: PromotionEntry[] };
+
+export const promotionList = (action: string, input: object = {}): Promise<PromotionList> =>
+  content('documents', { type: 'WebPageElement', action, ...input });
+
 export type OpenedPage = {
   page: Record<string, any> | null;
   rows?: Record<string, any>[];

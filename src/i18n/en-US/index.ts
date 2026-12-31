@@ -22,6 +22,7 @@ import { library } from './library';
 import { media } from './media';
 import { parts } from './parts';
 import { preview } from './preview';
+import { promotions } from './promotions';
 import { redirects } from './redirects';
 import { seo } from './seo';
 import { text } from './text';
@@ -54,6 +55,7 @@ export const enUS = {
   parts,
   history,
   preview,
+  promotions,
   advanced,
   theme,
 };

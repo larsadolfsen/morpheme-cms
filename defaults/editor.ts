@@ -40,6 +40,7 @@ export const icons: Record<string, Icon> = {
   menu: materialIcon('list'),
   tags: materialIcon('sell'),
   popups: materialIcon('campaign'),
+  promotions: materialIcon('campaign'),
   company: materialIcon('apartment'),
   content: materialIcon('article'),
   global: materialIcon('language'),
@@ -97,7 +98,7 @@ export const groups: { id: string; title: string; href?: string; flat?: boolean;
   {
     id: 'content',
     title: 'Content',
-    ids: ['pages', 'blog', 'lists', 'popups', 'tags', 'files', internalLinks.id, 'redirects'],
+    ids: ['pages', 'blog', 'lists', 'promotions', 'tags', 'files', internalLinks.id, 'redirects'],
   },
   { id: 'company', title: 'Business', ids: ['logo', 'company'] },
   {

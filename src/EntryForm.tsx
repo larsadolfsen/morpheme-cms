@@ -1378,7 +1378,7 @@ function Form({
           <ScheduleDialog
             times={live.times ?? { publishTime: scheduledAt }}
             live={livePublished}
-            post={post}
+            text={(zone) => (inDatabase ? t.forms.versions.scheduleText(post, zone) : t.forms.versions.scheduleFileText(post, zone))}
             standard={!!standard}
             groups={inDatabase ? redirectPages : undefined}
             typed={typedTimes}
