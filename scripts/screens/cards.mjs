@@ -1019,6 +1019,22 @@ async function checkImageAndText(width, height) {
     .click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(shots, `image-and-text-${width}.png`) });
+  await page.locator('button', { hasText: /^Add item$/ }).click();
+  await page.locator('.mo-editor-inline-list-slot[aria-label="Video"]').last().click();
+  await page.waitForTimeout(500);
+  await chooseKind(page, 'Video');
+  await page.waitForTimeout(500);
+  const asked = await page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last().innerText();
+  if (!asked.includes('Video link')) problems.push(`${label}: Video on an empty entry asks for ${JSON.stringify(asked)}, not a video`);
+  await page
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
+    .first()
+    .click();
+  await page.locator('.ProseMirror p', { hasText: 'Hello' }).click();
+  await page.waitForTimeout(500);
+  const left = await page.locator('.mo-block-cards__card').count();
+  if (left !== 1) problems.push(`${label}: an entry with Video pressed and nothing chosen is kept (${left} entries)`);
+  await page.locator('.mo-card--plain [data-field="title"]').first().click();
   const drawn = () =>
     page.locator('.mo-block-cards__card').evaluate((card) => {
       const box = (e) => e.getBoundingClientRect();
@@ -1042,6 +1058,9 @@ async function checkImageAndText(width, height) {
   await settings.getByText('Items per row').first().waitFor();
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(shots, `image-and-text-settings-${width}.png`) });
+  const chosen = await settings.locator('input:checked').evaluateAll((all) => all.map((one) => one.value));
+  if (!chosen.includes('Leading') || !chosen.includes('12'))
+    problems.push(`${label}: its settings show ${chosen.join(', ')} as chosen, not Leading and 12`);
   const text = await settings.innerText();
   for (const absent of ['Container color', 'Outlined', 'Elevated', 'Ratio'])
     if (text.includes(absent)) problems.push(`${label}: its settings offer ${absent}`);

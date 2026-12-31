@@ -87,13 +87,14 @@ export default defineBlock({
       only: whenStatic,
       keep: true,
       fields: [
-        { ...iconColorField, only: { field: 'media', is: ['icon'] } },
+        { ...iconColorField, keep: true, only: { field: 'media', is: ['icon'] } },
         {
           name: 'icon',
           label: t.blocks.cards.icon,
           type: 'select',
           icons: true,
           options: iconOptions(t.blocks.icons),
+          keep: true,
           only: { field: 'media', is: ['icon'] },
         },
         ...entryMediaFields(imageInUse),

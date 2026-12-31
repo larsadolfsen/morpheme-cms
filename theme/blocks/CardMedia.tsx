@@ -10,9 +10,14 @@ const sizes = `(min-width: ${BREAKPOINTS.medium}px) 352px, 100vw`;
 const SIDE_MEDIA = 7 / 12;
 
 const plainSizes = ({ columnSpan = 12, mediaPlacement = 'Top', mediaPlacementFrom }: Partial<CardsView>) => {
-  const media = mediaPlacement === 'Top' || mediaPlacementFrom ? 1 : SIDE_MEDIA;
-  const wide = (from: number, columns: number) => `(min-width: ${from}px) ${Math.ceil(Math.min(columnSpan / columns, 1) * media * 100)}vw`;
-  return [wide(BREAKPOINTS.large, 12), wide(BREAKPOINTS.expanded, 8), '100vw'].join(', ');
+  const side = mediaPlacement === 'Top' || mediaPlacementFrom ? 1 : SIDE_MEDIA;
+  const wide = (columns: number, media = 1) => `${Math.ceil(Math.min(columnSpan / columns, 1) * media * 100)}vw`;
+  return [
+    `(min-width: ${BREAKPOINTS.large}px) ${wide(12, side)}`,
+    `(min-width: ${BREAKPOINTS.expanded}px) ${wide(8, side)}`,
+    `(min-width: ${BREAKPOINTS.medium}px) ${wide(8)}`,
+    wide(4),
+  ].join(', ');
 };
 
 export function mediaOf(card: LinkCard, kind: CardKind | 'plain', view: Partial<CardsView> = {}) {

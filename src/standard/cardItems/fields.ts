@@ -25,32 +25,34 @@ const cardTypeFields = itemTypeFields.map((field) =>
 
 const videoInUse = { field: 'media', is: ['video'] };
 
-export const entryMediaFields = (imageInUse: Field['only']): Field[] => [
-  { name: 'image', label: t.blocks.cards.image, type: 'image', only: imageInUse },
-  {
-    name: 'alt',
-    label: t.blocks.picture.alt,
-    type: 'string',
-    hint: t.blocks.picture.altHint,
-    libraryText: 'image',
-    only: imageInUse,
-  },
-  {
-    name: 'video',
-    label: t.blocks.cards.video,
-    type: 'string',
-    pattern: ['(youtube(-nocookie)?\\.com|youtu\\.be|vimeo\\.com)/', t.blocks.video.urlProblem],
-    only: videoInUse,
-  },
-];
+const kept = (fields: Field[]): Field[] => fields.map((field) => ({ ...field, keep: true }));
 
-export const entryFields: Field[] = [
+export const entryMediaFields = (imageInUse: Field['only']): Field[] =>
+  kept([
+    { name: 'image', label: t.blocks.cards.image, type: 'image', only: imageInUse },
+    {
+      name: 'alt',
+      label: t.blocks.picture.alt,
+      type: 'string',
+      hint: t.blocks.picture.altHint,
+      libraryText: 'image',
+      only: imageInUse,
+    },
+    {
+      name: 'video',
+      label: t.blocks.cards.video,
+      type: 'string',
+      pattern: ['(youtube(-nocookie)?\\.com|youtu\\.be|vimeo\\.com)/', t.blocks.video.urlProblem],
+      only: videoInUse,
+    },
+  ]);
+
+export const entryFields: Field[] = kept([
   {
     name: 'title',
     label: t.blocks.cards.title,
     type: 'string',
     required: true,
-    keep: true,
     only: { field: 'itemType', is: ['ImageObject'], not: true },
   },
   { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
@@ -80,4 +82,4 @@ export const entryFields: Field[] = [
     hint: t.blocks.cards.dividerHint,
     only: { field: 'buttons', is: [''], not: true },
   },
-];
+]);

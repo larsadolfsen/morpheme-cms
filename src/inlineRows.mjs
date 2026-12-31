@@ -29,8 +29,8 @@ const withField = (row, path, value) => {
 /** What an app block's stored entry holds that nobody typed. */
 const FILLED_IN = ['@type', 'position'];
 
-/** A row with nothing in it (no icon, link, heading or text: an icon or a link counts as content; any field with text does, and a list with something in it, a card's buttons). @param {Row | undefined} row */
-export const isEmptyRow = (row) => !has({ ...row, '@id': '' });
+/** A row with nothing in it (no icon, link, heading or text, whatever kind of media it is set to: an icon or a link counts as content; any field with text does, and a list with something in it, a card's buttons). @param {Row | undefined} row */
+export const isEmptyRow = (row) => !has({ ...row, '@id': '', media: '' });
 
 /** The rows without the completely empty ones. @param {Row[]} rows */
 export function withoutEmpty(rows) {

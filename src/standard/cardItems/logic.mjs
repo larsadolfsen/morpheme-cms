@@ -51,7 +51,7 @@ export const blockMediaOf = (media) => MEDIA.find((kind) => kind === media) ?? '
 export const entryMediaOf = (entry, blockMedia) => {
   /** @param {unknown} kind @returns {kind is 'image' | 'video'} */
   const holds = (kind) => (kind === 'image' || kind === 'video') && Boolean(entry[kind]);
-  return [entry.media, blockMedia, 'image', 'video'].find(holds) ?? 'none';
+  return (entry.media ? [entry.media] : [blockMedia, 'image', 'video']).find(holds) ?? 'none';
 };
 
 /** @typedef {'Top' | 'Leading' | 'Trailing'} MediaPlacement */

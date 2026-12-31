@@ -14,7 +14,7 @@ writeFileSync(stub, 'export default {}; export const config = {}; export const t
 await build({
   stdin: {
     contents:
-      "export { clean, newValue } from './src/editor/data/save/check.ts'; export { default as block } from './src/standard/imageandtext/index.tsx'; export { viewOf } from './src/standard/imageandtext/view.ts'; export { viewOf as cardsView } from './src/standard/cards/view.ts';",
+      "export { check, clean, newValue } from './src/editor/data/save/check.ts'; export { default as block } from './src/standard/imageandtext/index.tsx'; export { default as cards } from './src/standard/cards/index.tsx'; export { viewOf } from './src/standard/imageandtext/view.ts'; export { viewOf as cardsView } from './src/standard/cards/view.ts';",
     resolveDir: fileURLToPath(new URL('..', import.meta.url)),
   },
   bundle: true,
@@ -37,7 +37,7 @@ await build({
     },
   ],
 });
-const { block, cardsView, clean, newValue, viewOf } = await import(pathToFileURL(out).href);
+const { block, cards, cardsView, check, clean, newValue, viewOf } = await import(pathToFileURL(out).href);
 
 const data = { site: { posts: [], blocks: {} }, relations: {}, lists: {} };
 const bread = { title: 'Bread', subhead: 'Daily', text: 'Warm.', image: '/bread.webp', alt: 'Loaves', icon: 'favorite', href: '/bread/' };
@@ -57,6 +57,7 @@ test('each entry shows its own image or video, never an icon, and the whole entr
   const kinds = (props) => viewOf(props, data).items.map((card) => card.media);
   assert.deepEqual(kinds({ items: [bread, film, { title: 'Text' }] }), ['image', 'video', 'none']);
   assert.deepEqual(kinds({ items: [{ ...film, ...bread, media: 'video' }] }), ['video']);
+  assert.deepEqual(kinds({ items: [{ ...film, media: 'image' }] }), ['none'], 'a removed image leaves no video in its place');
   assert.equal(viewOf({ items: [bread] }, data).more, '');
   assert.equal(viewOf({ items: [bread], moreText: 'See our bread' }, data).more, 'See our bread');
 });
@@ -71,6 +72,29 @@ test('it changes to regular cards with the image in place, and back with every f
   assert.deepEqual(back.items, [bread]);
   assert.deepEqual(viewOf(back, data), viewOf(made, data));
   assert.deepEqual(clean(block.fields, back).items, [bread], 'its settings keep what they do not show');
+});
+
+test('a change of the settings while it is Cards keeps every field of its entries', () => {
+  const film = { title: 'Film', media: 'video', video: 'https://youtu.be/dQw4w9WgXcQ', text: 'Short.' };
+  const items = [bread, film];
+  const saved = clean(cards.fields, { ...changeTo('imageandtext', 'cards', { items }), design: 'filled' });
+  assert.deepEqual(changeTo('cards', 'imageandtext', saved).items, items);
+});
+
+test('a full-width list can be saved as Image and text', () => {
+  const props = changeTo('list', 'imageandtext', { columnSpan: '12', items: [{ title: 'Bread' }] });
+  assert.equal(check(block.fields, props), null);
+  assert.equal(check(cards.fields, changeTo('imageandtext', 'cards', props)), null);
+});
+
+test('a change to Cards and back shows the media each entry had, and Cards keep the kind of media they had', () => {
+  const kinds = (props) => viewOf(props, data).items.map((card) => card.media);
+  const film = { title: 'Film', video: 'https://youtu.be/dQw4w9WgXcQ' };
+  const made = { items: [film, { ...bread, video: film.video }] };
+  assert.deepEqual(kinds(changeTo('cards', 'imageandtext', changeTo('imageandtext', 'cards', made))), kinds(made));
+  const icons = { media: 'icon', items: [bread] };
+  assert.deepEqual(changeTo('imageandtext', 'cards', changeTo('cards', 'imageandtext', icons)), icons);
+  assert.equal(changeTo('imageandtext', 'cards', { media: 'icon', items: [{ ...bread, media: 'image' }] }).media, 'image');
 });
 
 test('filled cards with a color show neither as Image and text, and a video stays the media shown', () => {

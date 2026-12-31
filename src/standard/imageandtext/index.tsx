@@ -36,7 +36,7 @@ export default defineBlock({
   },
   fields: [
     { ...mediaPlacementField, default: 'Leading', missing: 'Top' },
-    columnSpanField(undefined, { ...fullWidth, value: '' }),
+    { ...columnSpanField(undefined, fullWidth), missing: fullWidth.value },
     {
       name: 'moreText',
       label: t.blocks.cards.more,
@@ -65,7 +65,8 @@ export default defineBlock({
             { label: t.blocks.cards.mediaVideo, value: 'video', icon: materialIcon('videocam') },
           ],
         },
-        ...[...entryMediaFields(imageInUse), ...entryFields].map((field) => ({ ...field, keep: true })),
+        ...entryMediaFields(imageInUse),
+        ...entryFields,
       ],
     },
   ],
