@@ -726,26 +726,23 @@ export function useBlockDialog(
                 <Chip kind="input" removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')} label={shownGroup} />
               </div>
             )}
-            <SheetList>
-              {headings.map((h) => [
-                h.key && (
-                  <li key={`heading-${h.key}`}>
-                    <h3 className="mo-typescale-label-large mo-editor-sheet-group-title">{h.key}</h3>
-                  </li>
-                ),
-                ...h.items.map((b) => (
-                  <ListItem
-                    key={b.type}
-                    leadingIcon={<b.icon />}
-                    headline={b.label}
-                    supporting={b.hint}
-                    onClick={() => (b.type === IMAGE ? done({ type: IMAGE, props: {} }) : pick(b.type))}
-                  />
-                )),
-              ])}
-              {!offered.length && <EmptyNote item>{t.blocks.noneHere}</EmptyNote>}
+            <SheetList div>
+              {headings.map((h) => (
+                <SheetList key={h.key} title={h.key ?? ''}>
+                  {h.items.map((b) => (
+                    <ListItem
+                      key={b.type}
+                      leadingIcon={<b.icon />}
+                      headline={b.label}
+                      supporting={b.hint}
+                      onClick={() => (b.type === IMAGE ? done({ type: IMAGE, props: {} }) : pick(b.type))}
+                    />
+                  ))}
+                </SheetList>
+              ))}
+              {!offered.length && <EmptyNote>{t.blocks.noneHere}</EmptyNote>}
               {offered.length > 0 && !found.length && (
-                <EmptyNote item>{query.trim() ? t.blocks.noneNamed(query.trim()) : t.common.noMatch}</EmptyNote>
+                <EmptyNote>{query.trim() ? t.blocks.noneNamed(query.trim()) : t.common.noMatch}</EmptyNote>
               )}
             </SheetList>
           </>
