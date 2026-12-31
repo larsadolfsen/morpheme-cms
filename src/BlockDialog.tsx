@@ -728,7 +728,7 @@ export function useBlockDialog(
             )}
             <SheetList div>
               {headings.map((h) => (
-                <SheetList key={h.key} title={h.key ?? ''}>
+                <SheetList key={h.items[0].type} title={h.key ?? ''}>
                   {h.items.map((b) => (
                     <ListItem
                       key={b.type}
