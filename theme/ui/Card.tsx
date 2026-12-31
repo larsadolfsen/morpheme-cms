@@ -78,8 +78,8 @@ export default function Card({
   ...rest
 }: CardProps) {
   const slotMedia = media !== undefined && media !== null && media !== false && media !== true;
-  const parts = slotMedia || icon || headline || subhead || supporting || actions;
   const plain = kind === 'plain';
+  const parts = plain || slotMedia || icon || headline || subhead || supporting || actions;
   const look = plain ? 'mo-card mo-card--plain' : cardClass(kind, { dragged, media: media === true || slotMedia, selected });
   const part = plain ? 'mo-card' : `mo-${kind}-card`;
   const Headline = headingLevel ? (`h${headingLevel}` as const) : 'div';
