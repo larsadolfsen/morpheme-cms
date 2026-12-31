@@ -9,7 +9,7 @@
   },
   "scripts": {
     "predev": "morpheme images",
-    "dev": "astro dev",
+    "dev": "morpheme dev",
     "prebuild": "morpheme check:content && morpheme images",
     "build": "astro build && morpheme after-build",
     "preview": "astro preview",
