@@ -19,7 +19,10 @@ const targetOf = ({ to, href = '', address = '', promotion = '' }, addressOf) =>
 };
 
 const buttonsOf = (actions = [], kindOf) =>
-  buttonsOfActions(actions).map(({ href, kind: _kind, ...button }) => ({ ...button, ...linkOf(href, kindOf) }));
+  buttonsOfActions(actions).map(({ promotion, href = promotion && `#${promotion}`, kind: _kind, ...button }) => ({
+    ...button,
+    ...linkOf(href, kindOf),
+  }));
 
 const formValue = (/** @type {{ name: string, type: string }} */ { name, type }, value, kindOf) => {
   if (name === 'potentialAction') return buttonsOf(value, kindOf);

@@ -55,7 +55,7 @@ export function usePartForm({ part, env, files }: Props) {
     Object.assign(target, cleaned);
     const text = `${JSON.stringify(data, null, 2)}\n`;
     if (text === base.text) return notify({ text: t.company.noChanges });
-    const kept = keptBy(null, path, data, files);
+    const kept = keptBy(path, data, files);
     if (kept) return notify(kept);
     const message = siteT.company.commit.edit(part.commit ?? asWritten(part).label.toLowerCase());
     const changes = [{ path, content: text, oid: base.oid || null }];

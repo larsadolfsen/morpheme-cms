@@ -22,6 +22,7 @@ import {
   loadBytes,
   ConflictError,
   login,
+  loadPromotions,
   menuList,
   type MenuLinks,
 } from '../data/save/github';
@@ -106,6 +107,7 @@ import { MainMenu } from './MainMenu';
 import { SiteCard } from '../../themeUi';
 import { Page } from './Page';
 import Screen from './Screen';
+import { openedOptions } from '../screens/promotions/promotionTexts';
 import { StartStatus } from '../screens/home/StartStatus';
 import ListLoading, { FilesLoading } from '../../ListLoading';
 import { LoadAnnounce } from '../hooks/useAnnounce';
@@ -294,6 +296,16 @@ export function Editor() {
     );
   }, [user?.login, onGlobals]);
 
+  const [promotions, setPromotions] = useState<Option[]>([]);
+  const onPromotions = route.startsWith('promotions');
+  useEffect(() => {
+    if (!user) return;
+    loadPromotions().then(
+      (list) => setPromotions(openedOptions(list.promotions)),
+      (e) => notify({ text: (e as Error).message, error: true }),
+    );
+  }, [user?.login, onPromotions]);
+
   const relations = useMemo<Record<Relation, Option[]>>(() => {
     setOwnRowLists(files ?? []);
     return {
@@ -301,8 +313,9 @@ export function Editor() {
       rowSources: rowSources(t.blocks.rows),
       contentTypes: [{ value: '/blog/', label: t.blocks.dynamicBlock.blog }],
       menus: Object.entries(menus.menus).map(([value, { name }]) => ({ value, label: name ?? value })),
+      promotions,
     };
-  }, [files, menus]);
+  }, [files, menus, promotions]);
   const linkGroups = useMemo(() => {
     const fixed = relations.fixed.filter((f) => !relations.pages.some((o) => o.value === f.value));
     return [

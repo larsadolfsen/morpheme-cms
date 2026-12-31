@@ -1,6 +1,6 @@
 import { storageProblems } from '../lib/storage/providers.mjs';
 
-/** @typedef {{ value: string; label: string; note?: string; pick?: string; pickLabel?: string }} ButtonTarget */
+/** @typedef {{ value: string; label: string; note?: string }} ButtonTarget */
 
 /**
  * What a site says of itself in its config.ts.
@@ -105,20 +105,12 @@ const STANDARD = {
   reserved: ['/editor/', '/admin/', '/oauth/', '/images/', '/media/', '/new/', '/404/'],
   lists: { testimonials: 'testimonials', tags: 'tags', cookies: 'cookies' },
   cookieList: 'src/data/cookie-list',
-  /** Where a button of the standard block "Buttons" can go besides a page: the booking sheet, the phone (their
-   * addresses and texts: `buttons` in defaults/standard.ts and defaults/sitedata.ts), and a promotion on the page that a
-   * button can open (`picked` in defaults/standard.ts, the choices `promotions` in defaults/rules.ts).
+  /** Where a button of the standard block "Buttons" can go besides a page: the booking sheet and the phone (their
+   * addresses and texts: `buttons` in defaults/standard.ts and defaults/sitedata.ts).
    * @type {ButtonTarget[]} */
   buttonTargets: [
     { value: 'booking', label: 'Book an appointment' },
     { value: 'phone', label: 'Call', note: 'With Call, the phone number is shown after the text.' },
-    {
-      value: 'promotion',
-      label: 'Open promotion',
-      note: "With Open promotion, the promotion's text is used.",
-      pick: 'promotions',
-      pickLabel: 'Promotion',
-    },
   ],
   standardPages: 'src/data/standard-pages.json',
   fileRecords: 'src/data/files',

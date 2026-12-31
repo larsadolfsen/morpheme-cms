@@ -1,6 +1,6 @@
 import { config } from '@site/config';
 import { useEffect, useMemo, useState } from 'react';
-import { hasMoment, isOpened, showsByItself, type PromotionEntry } from '../../../../lib/promotions.mjs';
+import { hasMoment, showsByItself, type PromotionEntry } from '../../../../lib/promotions.mjs';
 import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { ask } from '../../../ask';
 import type { SiteBlock } from '../../../blocks';
@@ -22,7 +22,7 @@ import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import Screen from '../../shell/Screen';
 import { useMediaPicker } from '../files/useMediaPicker';
 import { stateLine } from '../menus/Menu';
-import { blockOf, conflictTexts, nameOf, promotionBlocks, timesText } from './promotionTexts';
+import { blockOf, conflictTexts, nameOf, openedOptions, promotionBlocks, timesText } from './promotionTexts';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
 import { shownFields } from './shownFields';
 
@@ -95,9 +95,7 @@ function Form({ block, opened, first, env }: FormProps) {
   const context: FieldContext = {
     relations: {
       ...env.relations,
-      promotions: list.promotions
-        .filter((other) => isOpened(other.promotion) && !other.archived && other.promotion['@id'] !== id)
-        .map((other) => ({ value: other.promotion['@id'], label: nameOf(other.promotion) })),
+      promotions: openedOptions(list.promotions).filter((other) => other.value !== id),
     },
     lists: env.lists,
     testimonials: env.testimonials,

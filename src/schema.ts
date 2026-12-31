@@ -52,7 +52,6 @@ export type Field = {
     icon?: Icon;
     swatch?: string;
     hint?: string;
-    onPage?: Relation;
     disabled?: boolean;
     stored?: boolean;
     only?: Only;
@@ -74,7 +73,6 @@ export type Field = {
   multiple?: boolean;
   add?: string;
   fixed?: boolean;
-  onPage?: boolean;
   maxItems?: number;
   fields?: Field[];
   field?: Field;
@@ -112,8 +110,6 @@ export type Template = {
   locked?: string[];
   start?: string[];
 };
-
-export type Opens = { label: string; as?: string };
 
 export type Edit = {
   to: string;
@@ -160,7 +156,6 @@ export type FolderCollection = Base & {
   detail?: (data: Record<string, unknown>) => string;
   filters?: { field: string; all: string }[];
   shownOn?: { pages: string; tags?: string; everywhere?: { field: string; is: string } };
-  opens?: Record<string, Opens>;
   onOff?: string;
   omit?: Record<string, string[]>;
   draws?: Record<string, (values: Record<string, any>, data: BlockData) => ReactNode>;

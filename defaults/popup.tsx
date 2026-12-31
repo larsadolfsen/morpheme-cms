@@ -48,7 +48,7 @@ export function drawActionBar(p: Record<string, any>, data: BlockData) {
   const pageName = (href: string) =>
     [...(data.relations.fixed ?? []), ...(data.relations.pages ?? [])].find((o) => o.value === href)?.label;
   const buttons = (
-    (p.buttons ?? []) as { type?: string; heading?: string; text?: string; label?: string; to?: string; href?: string; open?: string }[]
+    (p.buttons ?? []) as { type?: string; heading?: string; text?: string; label?: string; to?: string; href?: string }[]
   ).slice(0, 2);
   if (!buttons.length) return null;
   const first = buttons.findIndex((b) => b.type !== 'text');
@@ -70,23 +70,19 @@ export function drawActionBar(p: Record<string, any>, data: BlockData) {
               </List>
             );
           const own = String(b.label ?? '').trim();
-          const opens = b.to === 'promotion' ? data.relations.promotions?.find((o) => o.value === b.open) : undefined;
-          const to = opens?.as ?? b.to;
           const text =
-            to === 'phone'
+            b.to === 'phone'
               ? own || data.site.labels.call
-              : to === 'page'
+              : b.to === 'page'
                 ? own || pageName(b.href ?? '') || ''
-                : to === 'promotion'
-                  ? own || opens?.text || ''
-                  : own || data.site.labels.book;
-          const arrow = to === 'page' || to === 'promotion';
+                : own || data.site.labels.book;
+          const arrow = b.to === 'page';
           return (
             <Button
               key={i}
               href=""
               kind={i === first ? 'filled' : 'outlined'}
-              icon={arrow ? undefined : to === 'phone' ? 'call' : 'calendar_today'}
+              icon={arrow ? undefined : b.to === 'phone' ? 'call' : 'calendar_today'}
               trailingIcon={arrow ? 'arrow_forward' : undefined}
             >
               {text}

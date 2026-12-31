@@ -39,11 +39,9 @@ const shown = await Promise.all(
       ? { heading: b.heading?.trim() ?? '', text: b.text?.trim() || undefined }
       : {
           button: (
-            await loadButtons(
-              [{ label: b.label, to: b.to, href: b.href, open: b.open, kind: i === first ? 'filled' : 'outlined' }],
-              undefined,
-              { bar: true },
-            )
+            await loadButtons([{ label: b.label, to: b.to, href: b.href, kind: i === first ? 'filled' : 'outlined' }], undefined, {
+              bar: true,
+            })
           )[0],
         },
   ),

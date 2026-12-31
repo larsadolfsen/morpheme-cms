@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { test } from 'node:test';
+import { build } from 'esbuild';
+import { blockHtml, parseBlock } from '../lib/blocks.mjs';
+
+const dir = mkdtempSync(join(tmpdir(), 'buttons-'));
+const out = join(dir, 'buttons.mjs');
+const stub = join(dir, 'stub.mjs');
+writeFileSync(
+  stub,
+  `export const config = { buttonTargets: [{ value: 'booking', label: 'Book' }] };
+export const texts = {};
+export const appTexts = {};
+export const standard = {
+  buttons: { booking: { href: '/book/', text: 'Book' } },
+  promotion: async (href) => (href === '#g1h2' ? { id: 'g1h2', name: 'Summer sale' } : href === '#off' ? null : undefined),
+};`,
+);
+await build({
+  stdin: {
+    contents: `export { buttonList, buttonViewOf } from './src/buttons.ts';
+export { loadButtons } from './src/buttonsLoad.ts';
+export { check, clean } from './src/editor/data/save/check.ts';`,
+    resolveDir: fileURLToPath(new URL('..', import.meta.url)),
+  },
+  bundle: true,
+  format: 'esm',
+  platform: 'node',
+  outfile: out,
+  logLevel: 'silent',
+  define: { 'import.meta.env': '{"SSR":true}' },
+  alias: { '@site/config': stub, '@site/standard': stub, '@site/texts': stub },
+  plugins: [
+    {
+      name: 'virtual',
+      setup(b) {
+        b.onResolve({ filter: /^virtual:|\?raw$/ }, (a) => ({ path: a.path, namespace: 'virtual' }));
+        b.onLoad({ filter: /.*/, namespace: 'virtual' }, () => ({
+          contents: 'export default {}; export const themeIcons = {}; export const iconReplacements = {};',
+          loader: 'js',
+        }));
+      },
+    },
+  ],
+});
+const { buttonList, buttonViewOf, check, clean, loadButtons } = await import(pathToFileURL(out).href);
+const { fields } = buttonList;
+
+test('a button on a page opens the promotion a person picks for it, with the promotion’s name when it has no text', async () => {
+  const typed = { label: '', to: 'promotion', promotion: 'g1h2', href: '/menu/', kind: 'tonal' };
+  assert.equal(check(fields, typed), null);
+  const items = [clean(fields, typed)];
+  for (const [type, props] of [
+    ['buttons', { items }],
+    ['cards', { items: [{ title: 'A', buttons: items }] }],
+  ]) {
+    const html = blockHtml(type, props);
+    assert.match(html, /&quot;(url|target)&quot;:&quot;#g1h2&quot;/);
+    assert.doesNotMatch(html, /menu|&quot;promotion&quot;/);
+    const [first] = parseBlock(html).props.items;
+    const read = first.buttons ?? [first];
+    assert.deepEqual(JSON.parse(JSON.stringify(read)), items);
+    assert.deepEqual(await loadButtons(read), [{ opens: 'g1h2', text: 'Summer sale', kind: 'tonal', icon: undefined }]);
+  }
+  const relations = { promotions: [{ value: 'g1h2', label: 'Summer sale' }] };
+  assert.equal(buttonViewOf(items[0], { relations }).text, 'Summer sale');
+});
+
+test('a button that opens a promotion needs one, and is not on the site while the promotion is off', async () => {
+  assert.notEqual(check(fields, { to: 'promotion', kind: 'filled' }), null);
+  assert.deepEqual(await loadButtons([{ to: 'promotion' }, { to: 'promotion', promotion: 'off' }]), []);
+});

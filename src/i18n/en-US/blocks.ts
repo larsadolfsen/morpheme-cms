@@ -246,7 +246,7 @@ export const blocks = {
     sharedHint: 'Used when the block has no buttons of its own.',
     shared: 'Default buttons',
     text: 'Text',
-    textHint: (targets: string[]) => `If empty, ${targets.map((t) => `"${t}"`).join(', ')} or the page title is used.`,
+    textHint: (targets: string[]) => `If empty, ${targets.map((t) => `"${t}"`).join(', ')} or the title of the page or promotion is used.`,
     to: 'Leads to',
     page: 'A page',
     address: 'Another URL, an email or a phone number',

@@ -29,8 +29,7 @@ A pop-up that opens as you scroll down, one that only a button opens, a bottom s
         "@type": "Thing",
         "name": "Opening hours",
         "url": "#pw8rt"
-      },
-      "to": "page"
+      }
     },
     {
       "@type": "ListItem",
@@ -41,8 +40,7 @@ A pop-up that opens as you scroll down, one that only a button opens, a bottom s
         "@type": "Thing",
         "name": "10% off",
         "url": "#pw3kz"
-      },
-      "to": "page"
+      }
     }
   ]
 }
@@ -64,8 +62,7 @@ A pop-up that opens as you scroll down, one that only a button opens, a bottom s
         "@type": "Thing",
         "name": "Pick up",
         "url": "#ps6dk"
-      },
-      "to": "page"
+      }
     }
   ]
 }
@@ -87,8 +84,7 @@ A pop-up that opens as you scroll down, one that only a button opens, a bottom s
         "@type": "Thing",
         "name": "Open house",
         "url": "#pn7vt"
-      },
-      "to": "page"
+      }
     }
   ]
 }

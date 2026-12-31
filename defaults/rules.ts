@@ -12,7 +12,6 @@ import type { TagFolders } from '../src/editor/data/files/tagUses.mjs';
 import { byText, fixedName, slugOf, type Collection, type Relation } from '../src/schema';
 import { collections } from '@site/collections';
 import { config } from '@site/config';
-import { opensOf } from '@site/opens';
 import { differentPages, standardPages, standardPaths } from '@site/standardPages';
 import { twiceIn, upgradeSocial } from '../site/social.mjs';
 import { settings } from '../site/settings';
@@ -75,22 +74,6 @@ export function relationsOf(files: RepoFile[], mainMenu: NavItem[] = []): Record
     testimonials: inFolder('src/data/testimonials', '.json')
       .map((f) => ({ value: slugOf(f.path, 'src/data/testimonials'), label: String(json(f).name) }))
       .sort(byLabel),
-    promotions: inFolder('src/data/popups', '.json')
-      .flatMap((f) => {
-        const d = json(f);
-        const opens = opensOf(d.type ? String(d.type) : undefined);
-        if (!opens || d.enabled === false) return [];
-        const name = String(d.heading ?? d.name ?? '');
-        return [
-          {
-            value: slugOf(f.path, 'src/data/popups'),
-            label: siteText('{what} ({name})', { what: siteText(opens.label), name }),
-            on: { everywhere: d.where === 'all', pages: d.where !== 'tags' && Array.isArray(d.pages) ? d.pages.map(String) : [] },
-            ...(opens.as ? { as: opens.as } : { text: String(d.heading ?? '') }),
-          },
-        ];
-      })
-      .sort(byLabel),
     files: inFolder(settings.filesFolder, '.pdf')
       .map((f) => ({ value: f.path.replace(/^public/, ''), label: f.path.split('/').pop()! }))
       .sort(byLabel),
@@ -102,73 +85,8 @@ const frontPage = (files: RepoFile[]) => ({
   text: siteText('Edit the home page'),
 });
 
-type Opener = { file: string; title: string; path?: string; bar?: { pages?: string[] } };
-
-function openersOf(slug: string, files: { path: string; text: string }[]): Opener[] {
-  const opens = (items: unknown) =>
-    Array.isArray(items) &&
-    items.some(
-      (b) =>
-        (b as Record<string, unknown>)?.type !== 'text' &&
-        (b as Record<string, unknown>)?.to === 'promotion' &&
-        (b as Record<string, unknown>).open === slug,
-    );
-  const found: Opener[] = [];
-  for (const f of files) {
-    if (f.path.startsWith(`${config.folders.pages}/`) && f.path.endsWith('.md')) {
-      if (!/data-block=(?:"|\\&quot;)buttons/.test(f.text)) continue;
-      const d = fm(f as RepoFile);
-      if (
-        blocksIn(f.text, true).some((b: { type: string; props: Record<string, unknown> }) => b.type === 'buttons' && opens(b.props.items))
-      )
-        found.push({ file: f.path, title: String(d.title ?? ''), path: shownAt(pagePath(f as RepoFile), files) });
-    } else if (f.path.startsWith('src/data/popups/') && f.path.endsWith('.json')) {
-      const d = json(f as RepoFile);
-      if (d.type === 'bookingbar' && d.enabled !== false && opens(d.buttons))
-        found.push({
-          file: f.path,
-          title: siteText('Action bar'),
-          bar: { pages: d.where === 'all' || d.where === 'tags' ? undefined : Array.isArray(d.pages) ? d.pages.map(String) : [] },
-        });
-    } else if (f.path === config.blockTexts) {
-      if (opens((json(f as RepoFile).buttons as Record<string, unknown> | undefined)?.items))
-        found.push({ file: 'blocks/buttons', title: siteText('Default buttons') });
-    }
-  }
-  return found;
-}
-
-function shownFor(d: Record<string, unknown>, at: Opener) {
-  if (d.enabled === false || !opensOf(d.type ? String(d.type) : undefined)) return false;
-  if (d.where === 'all') return true;
-  const pages = d.where !== 'tags' && Array.isArray(d.pages) ? d.pages.map(String) : [];
-  if (at.bar) return !!at.bar.pages && at.bar.pages.every((p) => pages.includes(p));
-  return !!at.path && pages.includes(at.path);
-}
-
-const openerText = (at: Opener) =>
-  at.bar
-    ? siteText(
-        'A button in the action bar opens the promotion, so it must be turned on and shown everywhere the bar is shown. Change the button first.',
-      )
-    : at.path
-      ? siteText('A button on the page "{page}" opens the promotion, so it must be on and shown there. Change the button first.', {
-          page: at.title,
-        })
-      : siteText('The default buttons open the promotion, so it must be on and shown on every page. Change them first.');
-const openerEdit = (at: Opener) => ({
-  to: at.file,
-  text: siteText(at.bar ? 'Edit the action bar' : at.path ? 'Edit the page' : 'Edit the default buttons'),
-});
-
-export function keptBy(collection: Collection | null, path: string, data: Record<string, unknown>, files: RepoFile[]): Status {
-  if (path === config.standardPages) return standardKept(data, files);
-  if (collection?.kind !== 'folder' || collection.id !== 'popups') return null;
-  const at = openersOf(slugOf(path, collection.folder), files).find((o) => !shownFor(data, o));
-  return at ? { text: openerText(at), error: true, edit: openerEdit(at) } : null;
-}
-
-function standardKept(data: Record<string, unknown>, files: RepoFile[]): Status {
+export function keptBy(path: string, data: Record<string, unknown>, files: RepoFile[]): Status {
+  if (path !== config.standardPages) return null;
   const chosen = standardPages.map((p) => ({ ...p, path: String(data[p.key] ?? '') })).filter((p) => p.path);
   if (!differentPages(Object.fromEntries(chosen.map((p) => [p.key, p.path]))))
     return { text: siteText('The default pages must be different pages.'), error: true };
@@ -207,20 +125,6 @@ export function siteProblems(files: { path: string; text: string }[]): string[] 
         problems.push(`${social.path}: ${siteText('The URL {url} is in the list of profiles more than once.', { url })}`);
     } catch {}
   }
-  const promotions = files.filter((f) => f.path.startsWith('src/data/popups/') && f.path.endsWith('.json'));
-  const slugs = new Set<string>();
-  for (const f of files) for (const m of f.text.matchAll(/(?:&quot;|")open(?:&quot;|"):\s*(?:&quot;|")([^"&]+)/g)) slugs.add(m[1]);
-  for (const slug of slugs) {
-    const file = promotions.find((f) => slugOf(f.path, 'src/data/popups') === slug);
-    for (const at of openersOf(slug, files)) {
-      if (file && shownFor(json(file as RepoFile), at)) continue;
-      problems.push(
-        `${at.file.startsWith('blocks/') ? config.blockTexts : at.file}: ${
-          file ? openerText(at) : siteText('A button opens the promotion "{name}", which does not exist.', { name: slug })
-        }`,
-      );
-    }
-  }
   return problems;
 }
 
@@ -235,19 +139,6 @@ const TAG_FOLDERS: TagFolders = {
 export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]): Status {
   if (collection.kind === 'files') return null;
   const slug = slugOf(file.path, collection.folder);
-  if (collection.id === 'popups') {
-    const [at] = openersOf(slug, files);
-    if (at)
-      return {
-        text: at.bar
-          ? siteText('A button in the action bar opens the promotion. Change the button first.')
-          : at.path
-            ? siteText('A button on the page "{page}" opens the promotion. Change the button first.', { page: at.title })
-            : siteText('The default buttons open the promotion. Change them first.'),
-        error: true,
-        edit: openerEdit(at),
-      };
-  }
   if (collection.id === 'pages') {
     const used = standardPages.find((p) => standardFile(files, p.key)?.path === file.path);
     if (used)

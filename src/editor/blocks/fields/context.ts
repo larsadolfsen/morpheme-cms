@@ -4,7 +4,7 @@ import type { SiteData } from '@site/editor';
 import { createContext } from 'react';
 import type { Around } from '../../data/save/check';
 
-export type Option = Pickable & { on?: { everywhere: boolean; pages: string[] }; text?: string; as?: string };
+export type Option = Pickable;
 
 export type ListRows = Record<string, Record<string, unknown>[]>;
 
