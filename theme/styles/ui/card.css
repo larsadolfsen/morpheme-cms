@@ -117,7 +117,7 @@
   }
   /* With text under it the media is its own rounded rectangle: its bottom corners are the card's radius (deviation CM1, owner 16 Nov 2026). */
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot):has(
-    + :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body)
+    + :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
   ) {
     border-end-start-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
     border-end-end-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
@@ -147,7 +147,7 @@
     flex-direction: column;
   }
   :where(:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)).mo-has-media
-    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body) {
+    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
     padding: var(--mo-comp-card-media-gap, var(--mo-ref-space-200)) var(--mo-comp-card-padding, var(--mo-ref-space-200))
       var(--mo-comp-card-padding, var(--mo-ref-space-200));
   }
