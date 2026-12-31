@@ -28,12 +28,7 @@ const { Card, createElement, renderToStaticMarkup } = (await import(pathToFileUR
 
 test('a plain card without an image keeps its text together in its body', () => {
   const html = renderToStaticMarkup(
-    createElement(
-      Card,
-      { kind: 'plain', href: '/post/', mediaPlacement: 'Leading' },
-      createElement('p', null, '1 May'),
-      createElement('h2', null, 'Title'),
-    ),
+    createElement(Card, { kind: 'plain', href: '/post/' }, createElement('p', null, '1 May'), createElement('h2', null, 'Title')),
   );
   assert.match(html, /^<a [^>]*><div class="mo-card__body">.*1 May.*Title.*<\/div><\/a>$/);
 });
