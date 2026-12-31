@@ -22,8 +22,15 @@
     border: var(--mo-comp-outlined-card-outline-width, 1px) solid transparent;
     padding: var(--mo-comp-card-padding, var(--mo-ref-space-200));
   }
-  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):has(
-    > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+  .mo-card--plain {
+    display: block;
+    gap: var(--mo-comp-card-media-gap, var(--mo-ref-space-200)) var(--mo-sys-grid-gutter);
+    border-radius: var(--mo-sys-shape-corner-small);
+    color: inherit;
+    text-decoration: none;
+  }
+  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card, .mo-card--plain):where(
+    :has(> :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body))
   ) {
     display: flex;
     flex-direction: column;
@@ -114,7 +121,9 @@
   }
   /* The card clips the slot to its corners (overflow: hidden); the slot's top corners are the card's too, its bottom ones below. */
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) {
-    display: block;
+    grid-area: media;
+    display: flex;
+    justify-content: center;
     width: 100%;
     overflow: hidden;
     border-start-start-radius: inherit;
@@ -126,6 +135,18 @@
   ) {
     border-end-start-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
     border-end-end-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
+  }
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)
+    :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) {
+    contain: inline-size;
+    flex: none;
+    inline-size: auto;
+    min-inline-size: 100%;
+    block-size: 100%;
+  }
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) .mo-video {
+    inline-size: 100%;
+    block-size: 100%;
   }
   :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) > picture,
   :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media) > picture {
@@ -157,9 +178,11 @@
   /* What is on a card, in M3's order (Guidelines, Anatomy). Under media the text has the card's padding (the media is the card's edge to edge);
      without it the card's own padding is the text's. Each part after the first has its gap above it. */
   :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body) {
+    grid-area: body;
     display: flex;
     flex: 1;
     flex-direction: column;
+    overflow-wrap: anywhere;
   }
   :where(:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)).mo-has-media
     > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
@@ -263,18 +286,14 @@
     background: var(--mo-sys-color-primary);
     color: var(--mo-sys-color-on-primary);
   }
-  .mo-card--plain {
-    display: block;
-    border-radius: var(--mo-sys-shape-corner-small);
-    color: inherit;
-    text-decoration: none;
-  }
   .mo-card__media {
+    grid-area: media;
     overflow: hidden;
     border-radius: var(--mo-comp-plain-card-media-shape, var(--mo-sys-shape-corner-extra-large));
   }
+  .mo-card__media,
   .mo-card__media + .mo-card__body {
-    margin-block-start: var(--mo-comp-card-media-gap, var(--mo-ref-space-200));
+    margin-block: auto;
   }
   a.mo-card--plain .mo-card__headline {
     transition: color var(--mo-sys-motion-spring-default-effects);
@@ -290,6 +309,42 @@
     }
     a.mo-card--plain:hover .mo-card__media img {
       scale: 1.03;
+    }
+  }
+  @media (width >= 52.5rem) {
+    .mo-card--media-leading {
+      display: grid;
+      grid-template: 'media body' / minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .mo-card--media-trailing {
+      display: grid;
+      grid-template: 'body media' / minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+  @media (width >= 75rem) {
+    .mo-card--media-top-from-large {
+      display: flex;
+    }
+    .mo-card--media-leading-from-large {
+      display: grid;
+      grid-template: 'media body' / minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .mo-card--media-trailing-from-large {
+      display: grid;
+      grid-template: 'body media' / minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+  @media (width >= 100rem) {
+    .mo-card--media-top-from-extra-large {
+      display: flex;
+    }
+    .mo-card--media-leading-from-extra-large {
+      display: grid;
+      grid-template: 'media body' / minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .mo-card--media-trailing-from-extra-large {
+      display: grid;
+      grid-template: 'body media' / minmax(0, 5fr) minmax(0, 7fr);
     }
   }
 }

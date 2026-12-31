@@ -48,7 +48,7 @@ Each row sits on a surface of its own, and the `ul` has `mo-list--segmented`. Th
 </ul>
 ```
 
-The `svg` content is the icon's paths, left out here. An item without a `url` is a `<div class="mo-list__item-container">` in the `<li>`, with no trailing arrow. A list with a row limit sits in a `mo-block-more` wrapper with its Show more button.
+The `svg` content is the icon's paths, left out here. An item without a `url` is a `<div class="mo-list__item-container">` in the `<li>`, with no trailing arrow. A list with a row limit sits in a `mo-list__more` wrapper with its Show more button.
 
 ## Tokens
 

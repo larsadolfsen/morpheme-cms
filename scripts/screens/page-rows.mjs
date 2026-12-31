@@ -1216,7 +1216,7 @@ async function checkChangeTo(width, height) {
   await opener.click();
   await page.waitForTimeout(300);
   const level = await submenuRows();
-  const want = 'Expandable list,Steps,Cards,Table';
+  const want = 'Expandable list,Steps,Cards,Image and text,Table';
   if (level.join() !== want) problems.push(`${label}: Change type's submenu is ${level.join(', ')}, not ${want}`);
   if (!(await menuRows()).includes('Select')) problems.push(`${label}: the menu's own rows are gone while Change type's submenu is open`);
   await page.keyboard.press('Escape');

@@ -445,6 +445,7 @@ export const inlineBlocks = [
   { name: 'steps', hint: 'Show the steps in order.', add: 'Add step', noEdit: true },
   { name: 'expand', hint: 'Show list items that expand and collapse.', add: 'Add list row', noRowLink: true, surface: true },
   { name: 'cards', hint: 'Show content and actions in cards.', add: 'Add card', surface: true, start: 3 },
+  { name: 'imageandtext', hint: 'Show an image beside its text.', add: 'Add item' },
   { name: 'buttons', hint: 'Prompt actions with buttons.', add: 'Add button', surface: true, field: 'label', noEdit: true },
   {
     name: 'inline-example/tickets',

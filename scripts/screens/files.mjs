@@ -327,7 +327,7 @@ async function checkLibraryAlt() {
   if (!(await onTestPage(page, label))) return page.close();
   const card = await page
     .locator(
-      '.mo-block-cards__card-picture img[src$="andromeda.webp"], .mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img[src$="andromeda.webp"]',
+      '.mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img[src$="andromeda.webp"]',
     )
     .first()
     .getAttribute('alt');

@@ -52,6 +52,7 @@ import { IMAGE, reachField, type BlockAsk, type EditFocus, type LiveBlock, type 
 import { cropView } from './editor/blocks/fields/CropView';
 import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
+import { entryMediaOf } from './standard/cardItems/logic.mjs';
 import { askLink } from './editor/blocks/fields/LinkSheet';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import Toolbar from '@theme/ui/Toolbar';
@@ -2270,9 +2271,13 @@ function blockCard(
         sheet.row(specOf(active), open || !compact());
     };
     const kindField = spec!.itemMedia ? rowFieldsOf([spec!.itemMedia])[0] : blockFields[0];
+    const imageByDefault = !!kindField?.options?.some((o) => o.value === '');
     const kindOf = (i = 0) =>
       spec!.itemMedia
-        ? String(rows()[i]?.[spec!.itemMedia] || 'image')
+        ? String(
+            rows()[i]?.[spec!.itemMedia] ||
+              (!imageByDefault && entryMediaOf(rows()[i] ?? {}, node.attrs.props.media) === 'video' ? 'video' : 'image'),
+          )
         : String(node.attrs.props[kindField?.name ?? ''] ?? kindField?.default ?? '');
     const isImageKind = (k: string) => ['image', 'avatar', 'square', 'landscape'].includes(k);
     mediaIsSet = (i) => {
@@ -2305,13 +2310,14 @@ function blockCard(
           .map((o) => ({ label: o.label, value: spec!.itemMedia && o.value === '' ? 'image' : o.value }))
           .filter((o) => !spec!.itemMedia || r.card === true || (o.value !== 'icon' && o.value !== 'none')),
         onChange: (value: string) => {
-          if (spec!.itemMedia) setItems(setFields(rows(), i, [spec!.itemMedia], { [spec!.itemMedia]: value === 'image' ? '' : value }));
+          if (spec!.itemMedia)
+            setItems(setFields(rows(), i, [spec!.itemMedia], { [spec!.itemMedia]: imageByDefault && value === 'image' ? '' : value }));
           else setItems(rows(), { [kindField.name]: value });
           mediaMode = value === 'none' ? 'panel' : 'pick';
           again();
         },
       };
-      const value = { ...valueOf(r, slotNames), ...blockValue() };
+      const value = { ...valueOf(r, slotNames), ...blockValue(), ...(imageByDefault ? {} : { [kindField.name]: k }) };
       const base = { headline: spec!.texts.icon ?? '', value };
       if (mediaMode === 'kinds') return { ...base, fields: [], onChange: () => {}, media: { kinds } };
       if (mediaMode === 'pick' || !mediaIsSet(i))

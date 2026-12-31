@@ -15,7 +15,7 @@
   --mo-comp-theme-scrim-colour: var(--mo-sys-color-on-surface);
   /* What is drawn on that shade (a lightbox's controls and caption): the opposite of it. */
   --mo-comp-theme-on-scrim-colour: var(--mo-sys-color-surface);
-  /* The large image at the top of a page or a blog post, and the newest post's on the blog. */
+  /* The large image at the top of a page or a blog post. */
   --mo-comp-theme-picture-radius: var(--mo-sys-shape-corner-medium);
   /* How far a page slides when a link goes to a deeper page or Back returns (transitions.css; M3 prints no distance for Forward and backward, only "a horizontal
      sliding motion", and that Android's "screens don't have to slide the full width"): 30 dp. The direction is 1, and -1 for right-to-left text, so a page

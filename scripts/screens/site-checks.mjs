@@ -403,8 +403,8 @@ async function checkCardLinks() {
     await opens('the text button', more);
   }
   await page.goto(new URL('/blocks/blog-posts/', site).href);
-  const featured = page.locator('main a.mo-blog-featured').first();
-  if (!(await featured.count())) problems.push('Card links: the newest post is not a link');
+  const featured = page.locator('main a.mo-card--plain.mo-blog-featured').first();
+  if (!(await featured.count())) problems.push('Card links: the newest post is not a plain card that is a link');
   else await opens('the newest post', featured);
   await page.close();
 }
@@ -416,9 +416,15 @@ async function checkCardImages() {
     await page.goto(new URL(path, site).href);
     const fits = await page
       .locator('main :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) .mo-image-frame img')
-      .evaluateAll((images) => images.map((image) => getComputedStyle(image).objectFit));
+      .evaluateAll((images) =>
+        images.map((image) => {
+          const { width, height } = image.getBoundingClientRect();
+          const ownRatio = image.naturalWidth / image.naturalHeight;
+          return getComputedStyle(image).objectFit === 'cover' || Math.abs(width / height / ownRatio - 1) < 0.02;
+        }),
+      );
     if (!fits.length) problems.push(`Card images: ${path} shows no card with an image`);
-    const stretched = fits.filter((fit) => fit !== 'cover').length;
+    const stretched = fits.filter((fit) => !fit).length;
     if (stretched) problems.push(`Card images: ${path} stretches ${stretched} of ${fits.length} images instead of cropping them`);
   }
   await page.close();
