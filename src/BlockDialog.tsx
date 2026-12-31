@@ -12,6 +12,7 @@ import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { ScreenAppBar } from './editor/shell/ScreenAppBar';
 import Chip from '@theme/ui/Chip';
+import ChipSet from '@theme/ui/ChipSet';
 import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './editor/data/save/check';
@@ -720,12 +721,11 @@ export function useBlockDialog(
                   />
                 )
               }
-              className="mo-keep mo-editor-block-dialog-search"
             />
             {shownGroup && (
-              <div className="mo-keep mo-editor-block-dialog-filters">
+              <ChipSet label={t.library.filter}>
                 <Chip kind="input" removeLabel={t.library.removeFilter(shownGroup)} onRemove={() => setGroup('')} label={shownGroup} />
-              </div>
+              </ChipSet>
             )}
             <SheetList div>
               {headings.map((h) => (

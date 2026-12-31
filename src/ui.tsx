@@ -85,7 +85,6 @@ export function SearchRow({
   seo,
   view,
   collapse = true,
-  className = '',
   ...search
 }: Omit<Parameters<typeof SearchBar>[0], 'className' | 'leading'> & {
   sort?: ReactNode;
@@ -94,7 +93,6 @@ export function SearchRow({
   seo?: ReactNode;
   view?: ReactNode;
   collapse?: boolean;
-  className?: string;
 }) {
   const compact = !useAtLeast('medium');
   const [open, setOpen] = useState(false);
@@ -116,7 +114,7 @@ export function SearchRow({
     );
   if (icon)
     return (
-      <div className={`mo-editor-search-row ${className}`}>
+      <div className="mo-editor-search-row">
         <SiteTooltip text={search.label}>
           <SiteIconButton
             icon="search"
@@ -131,7 +129,7 @@ export function SearchRow({
       </div>
     );
   return (
-    <div className={`mo-editor-search-row ${className}`}>
+    <div className="mo-editor-search-row">
       <SearchBar
         {...search}
         inputRef={(node) => {

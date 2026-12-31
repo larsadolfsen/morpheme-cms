@@ -418,17 +418,6 @@
   .mo-editor-block-dialog-fields > :not(:last-child, :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
   }
-  .mo-editor-block-dialog-search {
-    margin-inline: var(--mo-ref-space-250);
-    margin-block-end: var(--mo-ref-space-100);
-  }
-  .mo-editor-block-dialog-filters {
-    margin-inline: var(--mo-ref-space-250);
-    margin-block-end: var(--mo-ref-space-100);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
-  }
   .mo-editor-block-dialog-image {
     margin-inline: auto;
     max-block-size: 6rem;

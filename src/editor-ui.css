@@ -405,18 +405,14 @@
     flex-wrap: wrap;
     gap: var(--mo-ref-space-100);
   }
-  .mo-editor-sheet-chips,
   .mo-editor-chip-row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--mo-ref-space-100);
   }
-  .mo-editor-sheet-chips {
-    margin-inline: var(--mo-ref-space-200);
-    margin-block-end: var(--mo-ref-space-100);
-  }
-  .mo-editor-sheet-search {
-    margin-inline: var(--mo-ref-space-200);
+  .mo-editor-sheet > .mo-sheet__container > :is(.mo-editor-supporting-text, .mo-editor-search-row, .mo-search-bar, .mo-chip__set) {
+    flex-shrink: 0;
+    margin-inline: var(--mo-sys-grid-margin);
     margin-block-end: var(--mo-ref-space-100);
   }
 
@@ -905,8 +901,6 @@
     .mo-editor-field-label,
     .mo-editor-field-hint,
     .mo-editor-swatches-title,
-    .mo-editor-sheet-chips,
-    .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-sheet-phone,
@@ -921,8 +915,6 @@
     .mo-editor-field-label,
     .mo-editor-field-hint,
     .mo-editor-swatches-title,
-    .mo-editor-sheet-chips,
-    .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-sheet-phone,
@@ -937,8 +929,6 @@
     .mo-editor-field-label,
     .mo-editor-field-hint,
     .mo-editor-swatches-title,
-    .mo-editor-sheet-chips,
-    .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-sheet-phone,
@@ -953,8 +943,6 @@
     .mo-editor-field-label,
     .mo-editor-field-hint,
     .mo-editor-swatches-title,
-    .mo-editor-sheet-chips,
-    .mo-editor-sheet-search,
     .mo-editor-section,
     .mo-editor-score,
     .mo-editor-sheet-phone,

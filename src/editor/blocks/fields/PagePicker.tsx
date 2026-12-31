@@ -61,7 +61,7 @@ function usePageSheet({ value, groups, required, title, hint, onChange, onClosed
       onClick={(e) => e.target === dialog.current && dialog.current.close()}
     >
       <SheetTitle title={title ?? t.forms.pickPage} onClose={() => dialog.current?.close()} />
-      {hint && <SupportingText className="mo-editor-picker-hint">{hint}</SupportingText>}
+      {hint && <SupportingText>{hint}</SupportingText>}
       <SearchRow
         collapse={false}
         inputRef={search}
@@ -70,7 +70,6 @@ function usePageSheet({ value, groups, required, title, hint, onChange, onClosed
         label={t.forms.searchPages}
         sort={tools.sort}
         filter={tools.filter}
-        className="mo-editor-picker-search"
       />
       {tools.chips}
       <SheetList div>
