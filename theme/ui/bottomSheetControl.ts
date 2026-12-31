@@ -65,8 +65,11 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
   }
 
   function shown() {
-    document.documentElement.style.overflow = 'hidden';
+    const onHandle = handle && handle === document.activeElement;
     size.open();
+    if (!onHandle || !handle.inert) return;
+    sheet.tabIndex = -1;
+    sheet.focus();
   }
 
   function close() {
@@ -74,7 +77,6 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
   }
 
   sheet.addEventListener('close', () => {
-    document.documentElement.style.overflow = '';
     void left(sheet).then(() => {
       if (!sheet.open) settle();
     });

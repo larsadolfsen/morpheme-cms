@@ -25,11 +25,15 @@ export default function promotions() {
       event.preventDefault();
       open(dialog);
     });
-    if (dialog.open) opened(dialog);
     if (dialog.querySelector('[data-bottom-sheet-container]'))
-      void import('@theme/ui/bottomSheetControl').then(({ bottomSheet }) => sheets.set(dialog, bottomSheet(dialog)));
-    else if (dialog.hasAttribute('closedby'))
+      dialog.addEventListener(
+        'promotion:open',
+        async () => sheets.set(dialog, (await import('@theme/ui/bottomSheetControl')).bottomSheet(dialog)),
+        { once: true },
+      );
+    else if (dialog.hasAttribute('closedby') && !('closedBy' in HTMLDialogElement.prototype))
       void import('@theme/ui/lightDismiss').then(({ lightDismiss }) => lightDismiss(dialog, () => dialog.close()));
+    if (dialog.open) queueMicrotask(() => dialog.open && opened(dialog));
     const { promotion, openAt } = dialog.dataset;
     if (promotion !== 'button' && !closed.has(dialog.id))
       openItself(dialog, promotion, Number(openAt ?? 0), () => closed.has(dialog.id) || open(dialog));

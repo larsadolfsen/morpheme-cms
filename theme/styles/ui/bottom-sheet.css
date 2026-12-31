@@ -43,7 +43,7 @@
   /* With the on-screen keyboard up (followKeyboard() in bottomSheetControl.ts) the sheet ends at the keyboard's top
      (--mo-comp-bottom-sheet-keyboard-inset), is at most as high as what is visible (--mo-comp-bottom-sheet-visual-height, the content scrolls inside) and has no
      safe-area space under it: the keyboard covers it. */
-  :where(.mo-sheet).mo-is-bottom[data-keyboard] > :where(.mo-sheet__container).mo-is-bottom {
+  :where(.mo-sheet).mo-is-bottom[data-keyboard] :where(.mo-sheet__container).mo-is-bottom {
     padding-bottom: 0;
   }
   /* Starts at --mo-comp-bottom-sheet-start-max-height, dragged up to as high as the screen allows (bottomSheetFullClass: a whole
@@ -55,7 +55,13 @@
   :where(dialog.mo-sheet).mo-is-bottom:focus {
     outline: 2px solid transparent;
   }
+  :where(.mo-sheet).mo-is-bottom,
+  :where(.mo-sheet.mo-is-bottom) .mo-sheet__container {
+    overscroll-behavior: contain;
+  }
   :where(.mo-sheet).mo-is-bottom::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background: var(--mo-comp-sheet-bottom-scrim, color-mix(in srgb, var(--mo-comp-block-text) 50%, transparent));
   }
   :where(.mo-sheet__container).mo-is-bottom {
@@ -228,14 +234,14 @@
      the screen: the rules below, which the other two values keep out of with :where(:not(:has(...))) so their
      specificity stays what it was. 'side-sheet' and 'sheet' follow after the standard sheet's rules. */
   @media (width >= 37.5rem) {
-    :where(.mo-sheet).mo-is-bottom:where(:not(:has(> [data-wide='side-sheet'], [data-wide='sheet']))) {
+    :where(.mo-sheet).mo-is-bottom:where(:not([data-promotion], :has(> [data-wide='side-sheet'], > [data-wide='sheet']))) {
       inset: 0;
       height: min(88dvh, 52rem);
       margin: auto;
     }
     /* A modal one only: a standard one stays at the bottom. */
     :where(.mo-sheet__container).mo-is-bottom:where(
-        :not(:where(.mo-sheet__standard).mo-is-bottom, [data-wide='side-sheet'], [data-wide='sheet'])
+        :not(:where(.mo-sheet__standard).mo-is-bottom, [data-promotion] *, [data-wide='side-sheet'], [data-wide='sheet'])
       ) {
       border-radius: var(--mo-comp-sheet-bottom-docked-container-shape, var(--mo-comp-block-radius));
       box-shadow: var(--mo-comp-bottom-sheet-shadow-large, var(--mo-sys-elevation-level1-shadow));
@@ -244,6 +250,7 @@
     :where(
         :where(.mo-sheet__container).mo-is-bottom:not(
             :where(.mo-sheet__standard).mo-is-bottom,
+            [data-promotion] *,
             [data-wide='side-sheet'],
             [data-wide='sheet']
           )
@@ -261,6 +268,7 @@
     :where(
         :where(.mo-sheet__container).mo-is-bottom:not(
             :where(.mo-sheet__standard).mo-is-bottom,
+            [data-promotion] *,
             [data-wide='side-sheet'],
             [data-wide='sheet']
           )
@@ -425,11 +433,15 @@
       padding: 1rem var(--mo-comp-side-sheet-padding, 1.5rem) max(var(--mo-comp-side-sheet-padding, 1.5rem), env(safe-area-inset-bottom));
       text-align: start;
     }
-    :where(.mo-sheet).mo-is-bottom:has([data-wide='sheet']) {
+    :where(.mo-sheet).mo-is-bottom:is([data-promotion], :has(> [data-wide='sheet'])) {
       width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
       max-width: var(--mo-comp-bottom-sheet-max-width, 40rem);
       max-height: calc(100dvh - var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
     }
+  }
+  .mo-sheet[data-promotion]:not(:has(.mo-sheet__container)) {
+    max-height: 100%;
+    overflow: auto;
   }
 
   /* Enter and exit (M3, Transition patterns, Enter and exit: "A bottom sheet and the keyboard enters from the bottom of the screen"; "They can also enter and exit by
@@ -500,24 +512,24 @@
      These rules are more specific than the ones above on purpose (no :where around :not(:has(...))). A side-sheet form, modal or standard, travels the window's width, as the
      standard side sheet does: it starts and ends wholly off screen with its shadow, and the exit's overshoot never comes back into view. */
   @media (width >= 37.5rem) and (prefers-reduced-motion: no-preference) {
-    :where(.mo-sheet).mo-is-bottom:not(:has(> [data-wide='side-sheet'], [data-wide='sheet'])) {
+    :where(.mo-sheet).mo-is-bottom:not([data-promotion], :has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
       transition:
         opacity var(--mo-sys-motion-spring-fast-effects),
         transform var(--mo-sys-motion-spring-fast-spatial),
         overlay max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete,
         display max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete;
     }
-    :where(.mo-sheet).mo-is-bottom[open]:not(:has(> [data-wide='side-sheet'], [data-wide='sheet'])) {
+    :where(.mo-sheet).mo-is-bottom[open]:not([data-promotion], :has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
       transition:
         opacity var(--mo-sys-motion-spring-fast-effects),
         transform var(--mo-sys-motion-spring-default-spatial);
     }
-    :where(.mo-sheet).mo-is-bottom:not([open]):not(:has(> [data-wide='side-sheet'], [data-wide='sheet'])) {
+    :where(.mo-sheet).mo-is-bottom:not([open]):not([data-promotion], :has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
       opacity: 0;
       transform: translateY(1rem);
     }
     @starting-style {
-      :where(.mo-sheet).mo-is-bottom[open]:not(:has(> [data-wide='side-sheet'], [data-wide='sheet'])) {
+      :where(.mo-sheet).mo-is-bottom[open]:not([data-promotion], :has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
         opacity: 0;
         transform: translateY(1rem);
       }

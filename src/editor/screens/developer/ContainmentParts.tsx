@@ -24,6 +24,12 @@ import { exampleImage } from './examples';
 import { t } from '../../../i18n';
 
 const say = t.parts.screens.containment;
+const actions = (
+  <>
+    <SiteButton kind="text">{say.cancel}</SiteButton>
+    <SiteButton>{say.accept}</SiteButton>
+  </>
+);
 const numbers = [1, 2, 3, 4, 5, 6];
 
 function Image({ n }: { n: number }) {
@@ -31,12 +37,6 @@ function Image({ n }: { n: number }) {
 }
 
 function Dialogs() {
-  const actions = (
-    <>
-      <SiteButton kind="text">{say.cancel}</SiteButton>
-      <SiteButton>{say.accept}</SiteButton>
-    </>
-  );
   return (
     <div className="mo-grid mo-grid-2">
       <Example shown label={say.dialogKinds.basic}>
@@ -132,18 +132,7 @@ function BottomSheets() {
         )}
         {frame(
           say.sheetKinds.actions,
-          <SiteBottomSheet
-            kind="standard"
-            state="expanded"
-            label={say.sheetLabel}
-            dragHandleLabel={say.dragHandle}
-            actions={
-              <>
-                <SiteButton kind="text">{say.cancel}</SiteButton>
-                <SiteButton>{say.accept}</SiteButton>
-              </>
-            }
-          >
+          <SiteBottomSheet kind="standard" state="expanded" label={say.sheetLabel} dragHandleLabel={say.dragHandle} actions={actions}>
             <SiteImage image={{ src: exampleImage }} ratio="16 / 9" sizes="40rem" />
             <SiteBottomSheetHeading headline={say.heading} supportingText={say.text} />
           </SiteBottomSheet>,

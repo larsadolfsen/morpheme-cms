@@ -113,8 +113,8 @@ function Form({ block, opened, first, env }: FormProps) {
   const row = rowOf(promotion, block.fields, clean(block.fields, own), clean(fields, shown), hrefOf);
   const conflicts = conflictTexts(
     { ...entry, promotion: row, ...(entry.state === 'published' && dirty ? { state: 'waiting', live: promotion } : {}) },
-    list.promotions,
-    list.pages,
+    list,
+    env.files,
   );
 
   const show = (answer: Omit<PromotionList, 'pages'>) => {

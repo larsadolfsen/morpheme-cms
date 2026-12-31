@@ -43,9 +43,9 @@ export default function Promotions({ env }: { env: Env }) {
   const tagName = (tag: string) => env.relations.categories.find((option) => option.value === tag)?.label ?? tag;
 
   const conflicts = useMemo(() => {
-    const { promotions = [], pages = [] } = list ?? {};
-    return new Map(promotions.filter(({ archived }) => !archived).map((entry) => [entry, conflictTexts(entry, promotions, pages)]));
-  }, [list]);
+    const active = list?.promotions.filter(({ archived }) => !archived) ?? [];
+    return new Map(active.map((entry) => [entry, conflictTexts(entry, list!, env.files)]));
+  }, [list, env.files]);
 
   const row = (entry: PromotionEntry) => {
     const { promotion, archived } = entry;

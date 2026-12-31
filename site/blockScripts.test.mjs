@@ -113,7 +113,7 @@ test('a snackbar shows over an open modal dialog, and one with an action waits u
   assert.deepEqual(snackbars(document), ['Copied', 'RemovedUndo']);
 });
 
-async function visitWithPopups(t, stored = {}, cookies = '', setUp = () => {}) {
+async function visitWithPopups(t, stored = {}, cookies = '', setUp = () => {}, appScript = () => {}) {
   const document = visit(
     t,
     `${cookies}<button command="show-modal" commandfor="hours"></button>
@@ -134,6 +134,7 @@ async function visitWithPopups(t, stored = {}, cookies = '', setUp = () => {}) {
   setUp(document);
   const { default: promotions } = await import('../theme/components/promotions.script.ts');
   promotions();
+  appScript(document);
   return { document, stored, open: () => [...document.querySelectorAll('dialog[open]')].map((dialog) => dialog.id) };
 }
 
@@ -168,10 +169,9 @@ test('a popup waits until the visitor has answered the cookie banner', async (t)
 
 test('what is in a popup hears each time it opens, also when a button opened it before the page was ready', async (t) => {
   const heard = [];
-  const { document, open } = await visitWithPopups(t, {}, '', (page) => {
-    page.addEventListener('promotion:open', ({ target }) => heard.push(target.id), true);
-    page.getElementById('hours').showModal();
-  });
+  const openHours = (page) => page.getElementById('hours').showModal();
+  const listen = (page) => page.addEventListener('promotion:open', ({ target }) => heard.push(target.id), true);
+  const { document, open } = await visitWithPopups(t, {}, '', openHours, listen);
   assert.deepEqual([open(), heard], [['hours'], ['hours']]);
   document.querySelector('#hours button').click();
   document.querySelector('button').click();

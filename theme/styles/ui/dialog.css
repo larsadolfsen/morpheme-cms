@@ -31,6 +31,19 @@
     color: inherit;
     overscroll-behavior: contain;
   }
+  :where(dialog[data-promotion]:has(> [data-mo-app])).mo-is-modal {
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  :where(dialog[data-promotion] > .mo-dialog[data-mo-app], dialog[data-promotion] > [data-mo-app] > .mo-dialog) {
+    width: calc(100vw - 2rem);
+    min-width: var(--mo-comp-dialog-min-width, 17.5rem);
+    max-width: var(--mo-comp-dialog-max-width, 35rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
   /* The dialog itself has the focus when it opens (dialogFocus.ts), so no control looks chosen: no ring on the container. */
   :where(dialog).mo-is-modal:focus {
     outline: none;
@@ -244,7 +257,7 @@
       column-gap: 0.5rem;
       padding: var(--mo-comp-dialog-padding, 1.5rem);
     }
-    :where(dialog).mo-is-modal > :where(.mo-dialog).mo-is-full-screen {
+    :where(dialog.mo-is-modal) :where(.mo-dialog).mo-is-full-screen {
       max-height: calc(100dvh - 3rem);
     }
     .mo-dialog.mo-is-full-screen .mo-dialog__header {
@@ -283,10 +296,15 @@
     }
   }
   @media (width < 37.5rem) {
-    :where(dialog).mo-is-modal:has(> .mo-dialog.mo-is-full-screen) {
+    :where(dialog).mo-is-modal:has(> .mo-dialog.mo-is-full-screen, > [data-mo-app] > .mo-dialog.mo-is-full-screen) {
       width: 100%;
       max-width: none;
       height: 100dvh;
+      max-height: none;
+    }
+    :where(dialog[data-promotion] > .mo-dialog[data-mo-app], dialog[data-promotion] > [data-mo-app] > .mo-dialog).mo-is-full-screen {
+      width: 100%;
+      max-width: none;
       max-height: none;
     }
     .mo-dialog.mo-is-full-screen {
