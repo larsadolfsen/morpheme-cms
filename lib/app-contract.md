@@ -313,7 +313,7 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 ### `reads` without `cookies`
 
-An `app.json` with `"reads": ["cookies"]` is refused. The app's server code reads the published list with `gateway.storage.get({ id: 'cookieList' })` instead, always the current one, without a permission.
+An `app.json` with `"reads": ["cookies"]` is refused. The app's server code reads the published list with `gateway.storage.get({ id: 'cookieList' })` instead, always the current one, without a permission. An after-build step no longer gets the list, or whether the cookie banner is on.
 
 ### The app's server code
 
