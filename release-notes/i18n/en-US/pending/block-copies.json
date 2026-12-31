@@ -1,0 +1,6 @@
+{
+  "id": "block-copies",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A page that you save, restore, or import with a block from another page gets its own copy of the block, and the other page stays as it is"
+}

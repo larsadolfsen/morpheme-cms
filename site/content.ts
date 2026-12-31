@@ -62,7 +62,7 @@ export const footerText = (): Promise<string> =>
     if (found && !found.ok) throw new Error(found.error.message);
     const held = found?.value;
     if (held?.text === undefined) return footer.text ?? '';
-    return bodyOf(held, await blockRows(lookupBy(database, VISITOR), [held]));
+    return bodyOf(held, await blockRows(database!, [held]));
   });
 
 export const cookieItems = (): Promise<CookieItem[]> =>

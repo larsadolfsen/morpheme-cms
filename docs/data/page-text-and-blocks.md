@@ -27,6 +27,8 @@ A block or a copy belongs to the page that places it:
 
 - **Archived with the page:** when the page is archived, so are its blocks and copies
 - **Archived when you remove it:** when a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back
+- **From another page:** a page never shares a block with another page. When a save, a restore, or an import places a block that belongs to another page, the page gets a copy with a new ID, and the original stays as it is. To change several pages at once, use a [template](../develop/templates.md)
+- **No block with that ID:** the line stays in the text and shows as plain text, so a page can explain the syntax. To take it off the page, delete the line
 - **On every page:** anything that shows on every page is a [global](globals.md), not a page's block
 
 ### Where else text works this way
