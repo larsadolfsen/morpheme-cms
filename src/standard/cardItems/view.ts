@@ -10,9 +10,8 @@ import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../../video';
 import type { ColumnSpanView } from '../columnSpan';
 import { chosenFrom, listOfAddress } from '../rows/rows.mjs';
-import { cutOf, DEFAULT_RATIO, keywordList, keywordsOf, mediaPlacementOf } from './logic.mjs';
+import { cutOf, keywordList, keywordsOf, mediaPlacementOf, type CardMedia } from './logic.mjs';
 
-export type CardMedia = 'none' | 'icon' | 'image' | 'video';
 export type LinkCard = {
   media: CardMedia;
   icon?: string;
@@ -48,6 +47,7 @@ export type LinkCardProps = {
   image?: string;
   alt?: string;
   video?: string;
+  media?: string;
   title: string;
   subhead?: string;
   text?: string;
@@ -75,8 +75,6 @@ export type LinkCardProps = {
   itemData?: Record<string, unknown>;
 };
 
-const MEDIA: CardMedia[] = ['none', 'icon', 'image', 'video'];
-
 function imageOfCard(card: LinkCardProps, ratio: string, image: (src: string) => Image) {
   const { src, crop } = cutOf(card.image!, ratio);
   return { ...image(src), ...(card.alt?.trim() ? { alt: card.alt.trim() } : {}), ...(crop ? { crop } : {}) };
@@ -84,7 +82,7 @@ function imageOfCard(card: LinkCardProps, ratio: string, image: (src: string) =>
 
 export const cardsOf = (
   items: LinkCardProps[],
-  blockMedia: unknown,
+  mediaFor: (card: LinkCardProps) => CardMedia,
   blockRatio: string,
   how: {
     image: (src: string) => Image;
@@ -108,7 +106,7 @@ export const cardsOf = (
         buttons: [],
       };
     }
-    const media = MEDIA.find((m) => m === blockMedia) ?? 'icon';
+    const media = mediaFor(card);
     const video = media === 'video' && card.video ? how.video(card.video, card.title) : null;
     const buttons = card.href && media !== 'video' ? [] : how.buttons(card, i);
     return {
@@ -126,8 +124,8 @@ export const cardsOf = (
     };
   });
 
-export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unknown, ratio: string = DEFAULT_RATIO) =>
-  cardsOf(items, media, ratio, {
+export const shownCards = (items: LinkCardProps[], data: BlockData, mediaFor: (card: LinkCardProps) => CardMedia, ratio: string) =>
+  cardsOf(items, mediaFor, ratio, {
     image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
     video: (url, title) => videoViewOf({ url, title }, data),
     buttons: (card) =>

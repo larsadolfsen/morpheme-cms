@@ -1,11 +1,11 @@
-import { itemTypeFields, itemTypeNames } from '../itemTypeFields';
+import { itemTypeNames } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
 import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
-import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
+import { entryFields, entryMediaFields, mediaPlacementField } from '../cardItems/fields';
 import { columnSpanField } from '../columnSpan';
 import { dynamicFields, whenStatic } from '../dynamicFields';
 import { fromLine } from '../rows/fields';
@@ -13,11 +13,6 @@ import { listOfAddress } from '../rows/rows.mjs';
 import { example } from './shared';
 
 const imageInUse = { field: 'media', is: ['image'], or: { field: 'itemType', is: ['ImageObject'] } };
-const cardTypeFields = itemTypeFields.map((field) =>
-  field.name === 'itemType'
-    ? { ...field, options: [...field.options!, { label: t.blocks.itemType.imageObject, value: 'ImageObject' }] }
-    : field,
-);
 
 export default defineBlock({
   group: 'cards',
@@ -80,20 +75,7 @@ export default defineBlock({
       only: { field: 'media', is: ['image'] },
       options: FORMATS.map((f) => ({ label: f, value: f })),
     },
-    {
-      name: 'mediaPlacement',
-      label: t.blocks.cards.mediaPlacement,
-      type: 'select',
-      segments: true,
-      default: 'Top',
-      hint: t.blocks.cards.mediaPlacementHint,
-      only: { field: 'media', is: ['image', 'video'] },
-      options: [
-        { label: t.blocks.cards.mediaTop, value: 'Top' },
-        { label: t.blocks.cards.mediaLeading, value: 'Leading' },
-        { label: t.blocks.cards.mediaTrailing, value: 'Trailing' },
-      ],
-    },
+    { ...mediaPlacementField, only: { field: 'media', is: ['image', 'video'] } },
     ...dynamicFields,
     {
       name: 'items',
@@ -114,57 +96,8 @@ export default defineBlock({
           options: iconOptions(t.blocks.icons),
           only: { field: 'media', is: ['icon'] },
         },
-        { name: 'image', label: t.blocks.cards.image, type: 'image', only: imageInUse },
-        {
-          name: 'alt',
-          label: t.blocks.picture.alt,
-          type: 'string',
-          hint: t.blocks.picture.altHint,
-          libraryText: 'image',
-          only: imageInUse,
-        },
-        {
-          name: 'video',
-          label: t.blocks.cards.video,
-          type: 'string',
-          pattern: ['(youtube(-nocookie)?\\.com|youtu\\.be|vimeo\\.com)/', t.blocks.video.urlProblem],
-          only: { field: 'media', is: ['video'] },
-        },
-        {
-          name: 'title',
-          label: t.blocks.cards.title,
-          type: 'string',
-          required: true,
-          keep: true,
-          only: { field: 'itemType', is: ['ImageObject'], not: true },
-        },
-        { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
-        { name: 'text', label: t.blocks.cards.text, type: 'text' },
-        ...cardTypeFields,
-        {
-          name: 'href',
-          label: t.blocks.cards.href,
-          type: 'relation',
-          to: 'pages',
-          hint: t.blocks.cards.hrefHint,
-          only: { field: 'media', is: ['video'], not: true, and: { field: 'buttons', is: [''] } },
-        },
-        {
-          ...buttonList,
-          name: 'buttons',
-          label: t.blocks.cards.buttons,
-          singular: t.blocks.cards.button,
-          hint: t.blocks.cards.buttonsHint,
-          only: { field: 'href', is: [''], loose: true },
-        },
-        {
-          name: 'divider',
-          label: t.blocks.cards.divider,
-          type: 'boolean',
-          toggle: t.blocks.cards.dividerToggle,
-          hint: t.blocks.cards.dividerHint,
-          only: { field: 'buttons', is: [''], not: true },
-        },
+        ...entryMediaFields(imageInUse),
+        ...entryFields,
       ],
     },
   ],

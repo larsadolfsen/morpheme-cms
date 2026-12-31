@@ -965,15 +965,104 @@ async function checkCardMediaPlacement() {
       if (card.empty > 1) problems.push(`${label}: ${what} leaves ${card.empty}px of its own box empty`);
     }
   };
-  await page.goto(new URL('/blocks/cards/', site).href);
-  for (const width of [839, 840, 1280]) await check('on the site', width);
+  for (const name of ['cards', 'image-and-text']) {
+    await page.goto(new URL(`/blocks/${name}/`, site).href);
+    for (const width of [839, 840, 1280]) await check(`on the site's ${name} page`, width);
+  }
   await openEditor(page, site);
   await page.evaluate(() => (location.hash = '#developer/parts/ui'));
   await page.waitForSelector('[data-part="Card"] .mo-card--plain');
   for (const width of [839, 840, 1280]) await check('in the Card part', width);
-  await page.evaluate(() => (location.hash = '#src/content/pages/blocks-cards.md'));
-  await page.waitForSelector('ul.mo-editor-inline-cards');
-  for (const width of [839, 840, 1280]) await check('in the editor', width);
+  for (const name of ['cards', 'image-and-text']) {
+    await page.evaluate((file) => (location.hash = file), `#src/content/pages/blocks-${name}.md`);
+    await page.waitForSelector(
+      name === 'cards' ? 'ul.mo-editor-inline-cards .mo-outlined-card' : 'ul.mo-editor-inline-cards .mo-card--plain',
+    );
+    for (const width of [839, 840, 1280]) await check(`in the editor's ${name} page`, width);
+  }
+  await page.close();
+}
+
+async function checkImageAndText(width, height) {
+  const label = `${width}px Image and text`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.waitForSelector('.ProseMirror');
+  await page.click('.ProseMirror');
+  await page.keyboard.type('Hello');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await pressInsert(page, 'click');
+  await page.locator('dialog[open] button', { hasText: 'Show an image beside its text.' }).first().click();
+  await page.waitForSelector('.mo-card--plain [data-field="title"]');
+  await page.locator('.mo-card--plain [data-field="title"]').first().click();
+  await page.keyboard.type('Baked every morning');
+  const entries = await page.locator('.mo-block-cards__card').count();
+  if (entries !== 1) problems.push(`${label}: a new block has ${entries} entries, not 1`);
+  const slots = await page.locator('.mo-editor-inline-list-slot').evaluateAll((all) => all.map((slot) => slot.getAttribute('aria-label')));
+  if (slots.includes('Icon') || !slots.includes('Image') || !slots.includes('Video'))
+    problems.push(`${label}: an entry offers ${slots.join(', ')}, not Image and Video`);
+  await page.locator('.mo-editor-inline-list-slot[aria-label="Image"]').click();
+  await page.waitForTimeout(800);
+  await chooseKind(page, 'Image');
+  await page
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
+    .first()
+    .click();
+  await page.locator('dialog[open] [data-media-tile]').first().click();
+  await page.waitForSelector('.mo-card__media img');
+  await page
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
+    .first()
+    .click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(shots, `image-and-text-${width}.png`) });
+  const drawn = () =>
+    page.locator('.mo-block-cards__card').evaluate((card) => {
+      const box = (e) => e.getBoundingClientRect();
+      const list = card.closest('ul');
+      const { backgroundColor, borderTopWidth, boxShadow } = getComputedStyle(card);
+      return {
+        look: [...card.classList].find((name) => /^mo-(card--plain|\w+-card)$/.test(name)),
+        full: Math.abs(box(list).width - box(card).width) < 1,
+        left: box(card.querySelector('img')).right <= box(card.querySelector('[data-field="title"]')).left,
+        bare: backgroundColor === 'rgba(0, 0, 0, 0)' && borderTopWidth === '0px' && boxShadow === 'none',
+        image: card.querySelector('img').currentSrc || card.querySelector('img').src,
+        title: card.querySelector('[data-field="title"]').value,
+      };
+    });
+  const made = await drawn();
+  if (made.look !== 'mo-card--plain' || !made.full || !made.left || !made.bare)
+    problems.push(`${label}: a new block is not plain, as wide as the page and with its image on the left (${JSON.stringify(made)})`);
+  await toBlock(page);
+  await page.getByRole('button', { name: 'Block settings' }).first().click();
+  const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
+  await settings.getByText('Items per row').first().waitFor();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(shots, `image-and-text-settings-${width}.png`) });
+  const text = await settings.innerText();
+  for (const absent of ['Container color', 'Outlined', 'Elevated', 'Ratio'])
+    if (text.includes(absent)) problems.push(`${label}: its settings offer ${absent}`);
+  const changeTo = async (name) => {
+    await page.locator('.mo-editor-tools [aria-label="More"]:visible').first().click();
+    for (const row of ['Change type', name])
+      await page
+        .locator('[role=menu] [role^=menuitem]', { hasText: new RegExp(`^${row}$`) })
+        .filter({ visible: true })
+        .first()
+        .click();
+    await page.waitForTimeout(500);
+  };
+  await changeTo('Cards');
+  const framed = await drawn();
+  if (framed.look !== 'mo-outlined-card' || framed.title !== made.title || framed.image !== made.image)
+    problems.push(`${label}: changed to Cards it is not an outlined card with the same image and title (${JSON.stringify(framed)})`);
+  await changeTo('Image and text');
+  const back = await drawn();
+  if (JSON.stringify(back) !== JSON.stringify(made))
+    problems.push(`${label}: changed to Cards and back, it is ${JSON.stringify(back)}, not ${JSON.stringify(made)}`);
   await page.close();
 }
 
@@ -1423,6 +1512,7 @@ export function register(unit) {
   unit('checkPlainCard 1280', () => checkPlainCard(1280, 900));
   for (const scheme of ['light', 'dark']) unit(`checkPlainCardThemed ${scheme}`, () => checkPlainCardThemed(scheme));
   unit('checkCardMediaPlacement', checkCardMediaPlacement);
+  unit('checkImageAndText 1280', () => checkImageAndText(1280, 900));
   unit('checkCardDesigns 1280', () => checkCardDesigns(1280, 900));
   unit('checkCardsElevation 768', () => checkCardsElevation(768, 1024));
   for (const [width, height] of [

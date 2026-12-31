@@ -30,6 +30,30 @@ export function opensOf(setting) {
   return way === 'gallery' ? 'lightbox' : way;
 }
 
+/**
+ * @typedef {'none' | 'icon' | 'image' | 'video'} CardMedia
+ * @typedef {{ media?: unknown, image?: unknown, video?: unknown }} MediaEntry
+ */
+
+const MEDIA = /** @type {const} */ (['none', 'icon', 'image', 'video']);
+
+/**
+ * @param {unknown} media
+ * @returns {CardMedia}
+ */
+export const blockMediaOf = (media) => MEDIA.find((kind) => kind === media) ?? 'icon';
+
+/**
+ * @param {MediaEntry} entry
+ * @param {unknown} [blockMedia]
+ * @returns {'none' | 'image' | 'video'}
+ */
+export const entryMediaOf = (entry, blockMedia) => {
+  /** @param {unknown} kind @returns {kind is 'image' | 'video'} */
+  const holds = (kind) => (kind === 'image' || kind === 'video') && Boolean(entry[kind]);
+  return [entry.media, blockMedia, 'image', 'video'].find(holds) ?? 'none';
+};
+
 /** @typedef {'Top' | 'Leading' | 'Trailing'} MediaPlacement */
 
 const PLACEMENTS = /** @type {const} */ (['Top', 'Leading', 'Trailing']);

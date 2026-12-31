@@ -398,7 +398,8 @@
   min-inline-size: 0;
 }
 
-.mo-editor-text .mo-block-cards__card:not(:has(> :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body))),
+.mo-editor-text
+  .mo-block-cards__card:not(:has(> :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body))),
 .mo-editor-text .mo-block-cards__card :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content) {
   display: flex;
   flex: 1;
@@ -436,11 +437,13 @@
   position: relative;
 }
 .mo-editor-text
-  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot):has(.mo-editor-inline-card-media) {
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media):has(
+    .mo-editor-inline-card-media
+  ) {
   position: relative;
 }
 .mo-editor-text
-  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot)
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media)
   :is(.mo-editor-inline-card-media-box, .mo-editor-inline-card-media-view) {
   display: contents;
 }

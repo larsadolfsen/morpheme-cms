@@ -11,7 +11,7 @@ import { columnSpanStyle } from '@theme/blocks/columnSpan';
 import { Svg } from '@morphemecms/cms/src/icon';
 import Buttons from '@theme/blocks/Buttons';
 
-export default function CardList({ view, kind, headingId }: { view: CardsView; kind: CardKind; headingId?: string }) {
+export default function CardList({ view, kind, headingId }: { view: CardsView; kind: CardKind | 'plain'; headingId?: string }) {
   const say = siteT.blocks.cards;
   const inText = useInText() || undefined;
   const lightbox = view.opens === 'lightbox' && view.items.some((card) => card.imageOnly && card.image && !card.href);
@@ -56,7 +56,17 @@ export default function CardList({ view, kind, headingId }: { view: CardsView; k
   );
 }
 
-function LinkCards({ view, kind, className, headingId }: { view: CardsView; kind: CardKind; className?: string; headingId?: string }) {
+function LinkCards({
+  view,
+  kind,
+  className,
+  headingId,
+}: {
+  view: CardsView;
+  kind: CardKind | 'plain';
+  className?: string;
+  headingId?: string;
+}) {
   const { items, more, opens, color, columnSpan, mediaPlacement, mediaPlacementFrom, filter } = view;
   const say = siteT.blocks.cards;
   const colored = color ? `mo-block-cards__${color} mo-is-colored` : undefined;
@@ -64,7 +74,7 @@ function LinkCards({ view, kind, className, headingId }: { view: CardsView; kind
     const parts = {
       kind,
       className: 'mo-block-cards__card',
-      media: mediaOf(card, kind),
+      media: mediaOf(card, kind, view),
       mediaPlacement,
       mediaPlacementFrom,
       icon:

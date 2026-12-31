@@ -3,7 +3,7 @@ import InlineList from './InlineList';
 import type { BlockData, BlockProps } from './blocks';
 import type { Field } from './schema';
 import type { RowSpec } from './BlockDialog';
-import InlineCards from './InlineCards';
+import InlineCards, { InlineImageAndText } from './InlineCards';
 import InlineCarousel from './InlineCarousel';
 import InlineTable from './InlineTable';
 import InlineVideo from './InlineVideo';
@@ -34,6 +34,7 @@ export type InlineViewProps = {
 export const inlineViews: Record<string, ComponentType<InlineViewProps>> = {
   list: InlineList as ComponentType<InlineViewProps>,
   cards: InlineCards,
+  imageandtext: InlineImageAndText,
   carousel: InlineCarousel,
   table: InlineTable,
   video: InlineVideo,

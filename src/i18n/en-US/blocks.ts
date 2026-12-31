@@ -545,6 +545,12 @@ export const blocks = {
     text: 'Text',
     example: ['An answer within one working day', 'No commitment', 'Free access to the material', 'Help when you need it'],
   },
+  imageAndText: {
+    label: 'Image and text',
+    hint: 'Show an image beside its text.',
+    moreTextHint: 'With a link text, only the link opens the page. Without one, the whole item does.',
+    example: [{ title: 'Baked every morning', text: 'The oven is on from four, so the bread is warm when the doors open.' }],
+  },
   carousel: {
     label: 'Carousel',
     hint: 'Images, videos or cards swiped sideways.',

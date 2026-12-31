@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import type { Field } from '../schema';
 
-export const columnSpanField = (defaultToken: string, ...wider: NonNullable<Field['options']>): Field => ({
+export const columnSpanField = (defaultToken?: string, ...wider: NonNullable<Field['options']>): Field => ({
   name: 'columnSpan',
   label: t.blocks.columnSpan.label,
   type: 'select',
