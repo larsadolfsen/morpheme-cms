@@ -12,7 +12,7 @@
   (.mo-date-picker__years, each a .mo-date-picker__year) or a docked picker's list of months or years (.mo-date-picker__menu, each a
   .mo-date-picker__menu-item with .mo-date-picker__menu-check), or the input mode (.mo-date-picker__input, the theme's text fields);
   and .mo-date-picker__actions.
-    --mo-comp-date-picker-width   how wide it is
+    --mo-comp-date-picker-docked-container-width, --mo-comp-date-picker-modal-container-width, --mo-comp-date-input-modal-container-width   how wide it is
     --mo-comp-date-picker-docked-container-shape, --mo-comp-date-picker-docked-shadow   a docked picker's corners and shadow (else the dialog's)
     --mo-comp-date-picker-supporting-color, --mo-comp-date-picker-modal-header-headline-*, -modal-range-selection-header-headline-*
                      a modal picker's header: the line over the headline, the headline, and the line under the header
@@ -79,7 +79,7 @@
     position: absolute;
     inset: calc(var(--mo-comp-text-field-box, var(--mo-comp-filled-text-field-container-height, 3rem)) + 0.25rem) auto auto 0;
     z-index: 35;
-    width: min(var(--mo-comp-date-picker-width, 22.5rem), calc(100vw - 2rem));
+    width: min(var(--mo-comp-date-picker-docked-container-width, 22.5rem), calc(100vw - 2rem));
     margin: 0;
     padding: 0;
     border: 0;
@@ -87,7 +87,10 @@
     color: inherit;
   }
   :where([data-date-picker-dialog]).mo-is-dialog {
-    max-width: var(--mo-comp-date-picker-width, 22.5rem);
+    max-width: var(--mo-comp-date-picker-modal-container-width, 22.5rem);
+  }
+  :where([data-date-picker-dialog]).mo-is-dialog:has(:where(.mo-date-picker)[data-view='input']) {
+    max-width: var(--mo-comp-date-input-modal-container-width, 20.5rem);
   }
   :where([data-time-picker-dialog]).mo-is-dialog {
     max-width: var(--mo-comp-time-picker-width, 20.5rem);
@@ -108,13 +111,17 @@
   .mo-date-picker {
     display: flex;
     flex-direction: column;
-    width: var(--mo-comp-date-picker-width, 22.5rem);
+    width: var(--mo-comp-date-picker-modal-container-width, 22.5rem);
     max-width: 100%;
     max-height: calc(100dvh - 2rem);
     overflow: hidden;
     color: var(--mo-comp-block-text);
   }
+  .mo-date-picker__modal[data-view='input'] {
+    width: var(--mo-comp-date-input-modal-container-width, 20.5rem);
+  }
   :where(.mo-date-picker).mo-is-docked {
+    width: var(--mo-comp-date-picker-docked-container-width, 22.5rem);
     border-radius: var(--mo-comp-date-picker-docked-container-shape, var(--mo-comp-dialog-container-shape, var(--mo-comp-block-radius)));
     box-shadow:
       0 0 0 1px var(--mo-comp-dialog-line, var(--mo-comp-block-line)),
@@ -379,6 +386,8 @@
   .mo-time-picker {
     display: grid;
     justify-items: center;
+    width: var(--mo-comp-time-picker-width, 20.5rem);
+    max-width: 100%;
     padding: 1.5rem 1.5rem 0;
     color: var(--mo-comp-block-text);
   }
@@ -678,6 +687,7 @@
   }
   /* In the page: no dialog around it, so no padding of its own, and the toggle under the fields. */
   .mo-time-picker.mo-is-inline {
+    width: auto;
     padding: 0;
   }
   .mo-time-picker.mo-is-inline .mo-time-picker__actions {
@@ -693,6 +703,7 @@
   }
   :where(.mo-time-picker).mo-is-horizontal[data-view='dial'] {
     grid-template-columns: auto auto;
+    width: var(--mo-comp-time-picker-horizontal-width, 36rem);
     column-gap: var(--mo-comp-time-picker-horizontal-gap, 2.5rem);
     align-items: start;
     justify-content: safe center;

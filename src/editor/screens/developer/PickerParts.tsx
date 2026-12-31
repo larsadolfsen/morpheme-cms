@@ -66,7 +66,6 @@ export default function PickerParts() {
   const month = today.slice(0, 7);
   const picked = `${month}-${now.getDate() === 12 ? '14' : '12'}`;
   const [start, end] = [`${month}-08`, `${month}-15`];
-  const drawn = 'mo-row mo-row-wrap mo-row-start';
   return (
     <>
       <Part name="DatePicker" m3="md.comp.date-picker" use={say.datePicker}>
@@ -181,7 +180,7 @@ export default function PickerParts() {
           </div>
         </Preview>
         <Preview>
-          <div className={drawn}>
+          <div className="mo-stack">
             <Drawn label={say.hours}>
               <SiteTimePickerContainer view="dial" selecting="hour" hour={14} minute={30} texts={times} />
             </Drawn>
@@ -211,7 +210,7 @@ export default function PickerParts() {
           </div>
         </Preview>
         <Preview>
-          <div className={drawn} data-scroll-time-pickers="">
+          <div className="mo-stack" data-scroll-time-pickers="">
             <Drawn label={say.scrollPicker}>
               <SiteTimePickerContainer view="scroll" kind="scroll" selecting="hour" hour={14} minute={30} texts={times} />
             </Drawn>

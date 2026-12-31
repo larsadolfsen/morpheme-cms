@@ -26,7 +26,6 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
 
-  /* Room for a menu drawn open, which stands above or below its button. */
   .mo-site-block-preview [data-room] {
     display: flex;
     justify-content: flex-end;
