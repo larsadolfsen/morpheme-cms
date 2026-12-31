@@ -311,6 +311,10 @@ The migration, class by class, is `docs/tailwind-migration.md` and `docs/tailwin
 
 **The names in `app.json`.** `name`, `description` and `morpheme` replace `label`, `hint` and `api`, and the longer optional `description` is gone. An `app.json` that still has `api` is written to an older contract, and the check says which names to use. The store's catalog keeps its own `api`, `label` and `hint`. What else contract 9 changes is below.
 
+### `reads` without `cookies`
+
+An `app.json` with `"reads": ["cookies"]` is refused. The app's server code reads the published list with `gateway.storage.get({ id: 'cookieList' })` instead, always the current one, without a permission.
+
 ### The app's server code
 
 - **Signature.** `worker.js` exports up to three functions. None gets `env`, `ctx`, or tools:
