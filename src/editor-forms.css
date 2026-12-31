@@ -340,67 +340,6 @@
   .mo-editor-search-keyword {
     font-weight: 700;
   }
-  /* ContainmentParts.tsx */
-  :where(.mo-editor-contain-example > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-100);
-  }
-  /* The name above a sample in the parts gallery: one class, in the body-medium role (mo-typescale-body-medium). */
-  .mo-editor-parts-label {
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  .mo-editor-contain-dialogs {
-    display: grid;
-    gap: var(--mo-ref-space-300);
-    padding: var(--mo-ref-space-200);
-  }
-  @media (width >= 52.5rem) {
-    .mo-editor-contain-dialogs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  :where(.mo-editor-contain-choices > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-150);
-  }
-  .mo-editor-contain-choices > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-150);
-  }
-  .mo-editor-contain-frame {
-    container-type: size;
-    position: relative;
-    block-size: 40rem;
-    overflow: hidden;
-    border-radius: var(--mo-sys-shape-corner-medium);
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--mo-sys-color-outline-variant);
-    contain: layout;
-  }
-  .mo-editor-contain-page {
-    padding: var(--mo-ref-space-200);
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  .mo-editor-contain-sheet-text {
-    margin-block-end: var(--mo-comp-editor-rhythm-150);
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  .mo-editor-contain-text {
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  :where(.mo-editor-contain-layouts > :not(:last-child)) {
-    margin-block-end: var(--mo-ref-space-400);
-  }
-  .mo-editor-contain-layouts {
-    padding: var(--mo-ref-space-200);
-  }
-  .mo-editor-contain-layouts > :not(:last-child, :has(+ [data-fold-section])) {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
-  }
-  .mo-editor-contain-panel {
-    inline-size: 100%;
-  }
-  .mo-editor-contain-carousel {
-    max-inline-size: 20rem;
-  }
   /* NavigationParts.tsx */
   :where(.mo-editor-nav-bars > :not(:last-child)) {
     margin-block-end: var(--mo-ref-space-200);
@@ -561,7 +500,6 @@
 @layer base {
   .mo-editor-parts-cards > *,
   .mo-editor-parts-lists > *,
-  .mo-editor-contain-dialogs > *,
   .mo-editor-nav-field-pair > *,
   .mo-editor-parts-field-grid > *,
   /* An example's own group (Example in PartsShown.tsx) takes no box: what is in it is the grid's child. */

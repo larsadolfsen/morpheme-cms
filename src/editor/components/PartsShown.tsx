@@ -183,7 +183,7 @@ export function Example({
 }) {
   if (shown)
     return (
-      <div>
+      <div {...named(label)}>
         <div>{children}</div>
         <SupportingText medium>{label}</SupportingText>
       </div>
