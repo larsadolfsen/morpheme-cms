@@ -62,7 +62,7 @@ A promotion is a `WebPageElement` global. [Content types](../../data/globals.md)
 | `image` | `WebPageElement` | An image above the headline |
 | `potentialAction` | `WebPageElement` | The buttons |
 
-- **Opening:** a visitor who closes a promotion doesn't see it again by itself, but a button that opens it still does, like the one `reopenLabel` adds. It never opens while the cookie banner or another dialog is open, and a scroll made with the keyboard doesn't count
+- **Opening:** a visitor who closes a promotion doesn't see it again by itself, but a button that opens it still does, like the one `reopenLabel` adds. It never opens by itself while the cookie banner or another dialog is open, and a scroll made with the keyboard doesn't count
 - **What it needs:** the promotion's block says which fields it has and which it requires. A sign-up needs its form and no button, and a standard bottom sheet can have only its buttons
 
 ## Read more

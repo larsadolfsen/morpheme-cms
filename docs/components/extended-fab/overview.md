@@ -4,7 +4,7 @@ An extended FAB is a floating button with an icon and a label, like an app's boo
 
 - Use an extended FAB for the main action of a page when the action needs a label
 - Three sizes: small, medium, large
-- While the page scrolls down, only its icon shows
+- It moves out of sight while the page scrolls down, and comes back while it scrolls up
 - With two to six actions, the site shows a FAB menu instead
 
 ## Variants
@@ -35,7 +35,7 @@ An extended FAB has a container, an icon, and a label.
 | Container | `componentType` | The extended FAB's surface and size |
 | Icon | `icon` on the action | A Material Symbols icon |
 | Label | `name` on the action | The text beside the icon. It is also the accessible name |
-| Target | `target` on the action | The address it opens |
+| Target | `target` on the action | The address or the promotion it opens |
 
 ## Example
 

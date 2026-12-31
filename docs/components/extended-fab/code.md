@@ -25,10 +25,10 @@ Its names in the markup and the theme:
 
 ## Markup
 
-An extended FAB is an `a` element when it opens a page, and a `button` element when it opens something on the page, like a booking sheet. Its label is its name:
+An extended FAB is an `a` element when it opens an address, and a `button` element when it opens a [promotion](../../data/globals.md#morphemes-promotions), like a booking sheet. Its label is its name:
 
 ```html
-<button type="button" class="mo-extended-fab mo-extended-fab--small mo-extended-fab--primary-container" data-open="booking">
+<button type="button" class="mo-extended-fab mo-extended-fab--small mo-extended-fab--primary-container" command="show-modal" commandfor="g1h2">
   <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </button>
@@ -41,9 +41,9 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the action button and its first action's `name`, `target`, and `icon`. See [Data](data.md)
-2. Render an `a` element for a `target`, or a `button` element for something on the page, like a booking sheet
+2. Render an `a` element for an address, or a `button` element for a promotion, as a [button](../button/code.md#markup) does
 3. Add `mo-extended-fab`, a size class, and a color class such as `mo-extended-fab--primary-container`
-4. Put the label in a `span` with `mo-extended-fab__label`, so it can collapse to the icon on scroll
+4. Put the label in a `span` with `mo-extended-fab__label`
 5. Put the element after the page's content and before the footer
 
 ## Use an extended FAB in a theme

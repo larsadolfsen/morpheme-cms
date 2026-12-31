@@ -7,7 +7,7 @@ What a dialog's markup and keys do for people who use a screen reader, a keyboar
 - **Role:** a basic dialog has the `alertdialog` role and is described by its supporting text, so assistive technology can treat it as an alert. A full-screen dialog has the `dialog` role
 - **Name and focus:** a modal dialog is named by its headline. The focus moves to its first control when it opens and back where it was when it closes
 - **Keys:** Tab and Shift+Tab stay inside a modal dialog. Escape closes it. Space or Enter uses the button that has focus
-- **Promotions:** a promotion opens only once the page has loaded and never while the cookie banner asks or another dialog is open. A closed promotion doesn't open again by itself
+- **Promotions:** a promotion opens by itself only once the page has loaded, and never while the cookie banner asks or another dialog is open. A closed promotion doesn't open again by itself. A button in one promotion that opens another closes the first one
 - **Cookie banner:** its two answers are equally easy to reach and to read
 
 ## Keep it when you extend it

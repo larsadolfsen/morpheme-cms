@@ -43,7 +43,6 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
   "@id": "g6p1",
   "blockType": "newsletter/signup-sheet",
   "componentType": "ModalBottomSheet",
-  "isPartOf": { "@id": "site" },
   "name": "10% off your first order",
   "description": "Sign up and save on your first order.",
   "potentialAction": [

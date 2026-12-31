@@ -113,7 +113,7 @@ A theme draws one thing without a block: the page frame, which is the [scaffold]
 | The header | App bars, and in their areas the blocks that name the header, like Site title, Tabs, Buttons, and Search. See [Where a block may go](blocks.md#where-a-block-may-go) |
 | The footer | Blocks in the footer's `text` |
 | The supporting pane | Blocks |
-| Anything else a site shows, like a floating action button, a banner, or a dialog | A block, placed by an editor, a layout, a template, or an app |
+| Anything else a site shows, like an action button, a banner, or a dialog | A [promotion block](blocks.md#promotion-blocks), which a person adds and chooses the pages for |
 
 The frame isn't a block. A theme can arrange its areas differently at each breakpoint, and it adds no component to them that a block doesn't hold.
 
@@ -177,7 +177,6 @@ If a block needs a value of its own, like the space between its parts, define a 
 ## What's missing
 
 - A docs page for each behavior, and which behaviors Material 3 already defines, like the ripple and the focus ring
-- A floating action button block, with the layouts it may go on and the component it uses
 - The name of the backend folder and of the backend marker, and the page budget for a screen's first load
 - The settings layout: its panes, and which field types a settings schema may use
 - Which blocks an editor screen uses for lists, forms, and tables, and how a block's data reaches it from a screen's code

@@ -36,13 +36,13 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
 
 ## What Morpheme does
 
-- **The hook:** Morpheme gives your view an empty place to draw in, and opens and closes it. A `BasicDialog` or a `ModalBottomSheet` opens over the page, which Morpheme dims. Your block makes no `dialog` element of its own
+- **The hook:** Morpheme gives your view an empty place to draw in, with the promotion's `@id` as its `id`, and opens and closes it. For a `BasicDialog` or a `ModalBottomSheet`, that place is a `dialog` element over the page, which Morpheme dims. The promotion's `name` names the `dialog`, so give your block that field
 - **The common rules:** every promotion block, Morpheme's and yours, follows the same rules. Morpheme's code for them draws nothing, so don't build them again or add fields for them:
   - **Pages:** it shows by itself only on the pages the person chose
-  - **Same place:** when two promotions want the same place, the one chosen for the page wins, then the one chosen by tag, then the one for every page. Between two chosen the same way, the one published last wins.
+  - **Same place:** when two promotions want the same place, the one chosen for the page wins, then the one chosen by tag, then the one for every page. Between two chosen the same way, the one published last wins. The place follows from `componentType`
   - **The page its button opens:** it isn't there, unless the person turns on `showOnTarget`
   - **Start and end:** before its publish time and after its unpublish time, it isn't in the page a visitor gets, and neither is a button that opens it
-  - **Opening:** a `BasicDialog` has `openOn` and `openAt`, where the person chooses whether it opens by itself or from a button. It waits while the cookie banner or another dialog is open, and doesn't open by itself again for a visitor who closed it. A `ModalBottomSheet` opens only from a button. Any button on the site can open either one, with `#` and the promotion's `@id` as its `target`, like `#g1h2`. It opens in place, without a reload
+  - **Opening:** a `BasicDialog` has `openOn` and `openAt`, where the person chooses whether it opens by itself or from a button. It never opens by itself while the cookie banner or another dialog is open, or again for a visitor who closed it. A `ModalBottomSheet` opens only from a button. Any button on the site can open either one, with `#` and the promotion's `@id` as its `target`, like `#g1h2`. It opens in place, without a reload. When the button is inside another promotion that's open, that one closes first
   - **Closing:** a `BasicDialog` or a `Banner` that a visitor closes on one page is closed on every page of the site. A `StandardBottomSheet` and an action button can't be closed. A `ModalBottomSheet` closes when the visitor is done, and its button opens it again
   - **After closing:** a `BasicDialog` has `reopenLabel`, the text of a button that opens it again. It's off until the person turns it on
   - **Scrolling:** a promotion that stays on the page moves out of sight as the visitor scrolls down, and comes back as they scroll up
@@ -50,17 +50,34 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
 
 ## What your block decides
 
-- **The box:** its size, its shape, and everything in it, up to the whole screen. For the standard look, draw it with the [dialog](../components/dialog/overview.md) or [bottom sheet](../components/bottom-sheet/overview.md) component
+- **The box:** its size, its shape, and everything in it, up to the whole screen. For the standard look, give your box the classes of the [dialog](../components/dialog/code.md) or the [bottom sheet](../components/bottom-sheet/code.md), on a `div` inside Morpheme's `dialog`. See [What the visitor gets](#what-the-visitor-gets)
 - **The look and the place:** your block sets how the promotion looks and where it sits, and the person doesn't choose. Take every design value from the theme's [design tokens](../foundations/design-tokens.md)
 - **A special look:** make it a block of its own, like a Black Friday sign-up next to the ordinary one
 - **A block from another app:** name it in full, like `events/signup`. When you require it, name its app in [`requires`](app-json.md#optional-fields)
-- **A button that closes it:** a [button](../components/button/overview.md) in your box, like **No thanks**, has `command="close"`, and `commandfor` with the promotion's `@id`. The browser closes the promotion, and Morpheme remembers it, so you need no script
-- **When the visitor is done:** a [form](../components/form/overview.md) that's sent tells Morpheme itself. A component of yours that does the job instead, like a booking calendar, sends the event `promotion:done` from its element, and the promotion doesn't open by itself again. Morpheme sends `promotion:open` to the `dialog` around your box each time it opens, so the component can wait with loading until then
+- **A button that closes it:** a [button](../components/button/overview.md) in your box, like **No thanks**, has `type="button"`, `command="close"`, and `commandfor` with the promotion's `@id`. In a `Banner`, which isn't a `dialog`, the command is `--close`. Morpheme remembers that the visitor closed it, so you need no script
+- **When the visitor is done:** a [form](../components/form/overview.md) that's sent tells Morpheme itself. A component of yours that does the job instead, like a booking calendar, sends the event `promotion:done` from its element, with `bubbles` set to `true`. The promotion then doesn't open by itself again, and its `reopenLabel` button goes away. Morpheme sends `promotion:open` to the `dialog` around your box each time it opens, so the component can wait with loading until then
 - **A script:** what acts in the browser, like an outside booking calendar, is a [component](components.md#components-from-an-app) of your app, never the block
+
+## What the visitor gets
+
+The sign-up at the top of this page, as HTML. Morpheme makes the `dialog`, and your view makes what's inside it:
+
+```html
+<dialog id="g1h2" role="alertdialog" aria-label="10% off your first order">
+  <div class="mo-dialog">
+    <h2 class="mo-dialog__headline">10% off your first order</h2>
+    <p class="mo-dialog__supporting-text">Sign up and save on your first order.</p>
+    <!-- The form inside the promotion -->
+    <div class="mo-dialog__actions">
+      <button type="button" class="mo-button mo-button--text" command="close" commandfor="g1h2">No thanks</button>
+    </div>
+  </div>
+</dialog>
+```
 
 ## When the app is turned off
 
-Its promotions stop showing, and leave no empty dialog or sheet. What a person filled in stays, and shows again when the app is back.
+Its promotions stop showing, and so do the buttons that open them. They leave no empty dialog or sheet. What a person filled in stays, and shows again when the app is back.
 
 ## Read more
 

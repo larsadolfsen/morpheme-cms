@@ -14,12 +14,20 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A button with a `target` is an `a` element. A button that does something on the page, like a cookie banner's answer, is a `button` element:
+A button whose `target` is an address is an `a` element. A button that does something on the page, like a cookie banner's answer, is a `button` element:
 
 ```html
 <a class="mo-button mo-button--filled" href="/buy/pro/">Buy Pro</a>
 <button type="button" class="mo-button mo-button--outlined">No, thanks</button>
 ```
+
+A button whose `target` is a [promotion](../../data/globals.md#morphemes-promotions), like `#g1h2`, is a `button` element that opens it, with no script of yours. A `target` that is a block on the page, like `#b4m9`, is still a link:
+
+```html
+<button type="button" class="mo-button mo-button--filled" command="show-modal" commandfor="g1h2">Get 10% off</button>
+```
+
+The button component, `Button` from `@theme/ui/Button`, draws the right one from the `target`.
 
 A button with a `copyText` is a `button` element too. Morpheme copies the text and shows the message, so your block needs no script. When the browser refuses to copy, the message says so.
 
@@ -30,7 +38,7 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
 1. Read the action's `name`, `target`, `copyText`, and `componentType` from the entry. See [Data](data.md)
-2. Render an `a` element when there's a `target`, and a `button` element when there isn't
+2. Draw it with `Button` from `@theme/ui/Button`, which makes it a link or a `button` element, as [Markup](#markup) shows
 3. Add `mo-button` and the variant class that matches `componentType`
 
 ## Use a button in a theme

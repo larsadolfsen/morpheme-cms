@@ -14,7 +14,7 @@ Its names in the markup and the theme:
 
 ## Markup
 
-The group is a `div` with the `group` role, named by the heading right above the block. Each button is an `a`:
+The group is a `div` with the `group` role, named by the heading right above the block. Each button is an `a`, or a `button` when it opens a promotion or copies a text, as a [button](../button/code.md#markup) does:
 
 ```html
 <h2 id="next-steps">Next steps</h2>

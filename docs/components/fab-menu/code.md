@@ -101,7 +101,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the action button's actions. See [Extended FAB data](../extended-fab/data.md)
 2. Render a [FAB](../fab/code.md) with `aria-expanded` and `aria-controls` that names the list
-3. Render the list with one item for each action, as a link when it has a `target`
+3. Render the list with one item for each action, as a link for an address, or as a `button` for a promotion, as a [button](../button/code.md#markup) does
 4. Keep the list hidden until the FAB opens it, and make the FAB the close button while it is open
 
 ## Use a FAB menu in a theme

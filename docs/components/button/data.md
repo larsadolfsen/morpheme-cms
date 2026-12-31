@@ -12,7 +12,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- | :--- |
 | `@id` | ID | Yes | A short ID from the editor, like `a1k3`. It never changes |
 | `name` | Text | Yes | The label, as plain text, like `Buy Pro` |
-| `target` | Path or URL | No | A path, like `/buy/pro/`, or a full address, which makes the button a link. Or `#` and the `@id` of a popup or bottom sheet, like `#g1h2`, to open it |
+| `target` | Path or URL | No | A path, like `/buy/pro/`, a full address, or a `tel:` or `mailto:` address, which makes the button a link. Or `#` and the `@id` of a popup or bottom sheet, like `#g1h2`, to open it |
 | `copyText` | Text | No | Text the button copies, like `WINTER10`. A button has this or a `target`, never both |
 | `componentType` | Text | Yes | `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` |
 

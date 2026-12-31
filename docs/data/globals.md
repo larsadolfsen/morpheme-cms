@@ -45,7 +45,6 @@ Morpheme and [apps](../apps/promotions.md) provide the blocks. A sign-up from an
   "isPartOf": [{ "@id": "p3k9w" }, { "@id": "p8x2k" }],
   "openOn": "time",
   "openAt": 5,
-  "containerColor": "tertiary-container",
   "name": "10% off your first order",
   "description": "Sign up and save on your first order.",
   "text": "::block{#f6k2}"
@@ -71,12 +70,12 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **The theme's look inside:** a block inside a promotion has no design settings there, like a card's color or its layout, so a person fills in only its content
 - **Owner:** the blocks inside belong to the promotion. They are saved, published, and archived with it
 - **Start and end:** optional, with a publish time and an unpublish time, like a page. See [Schedule](status-and-history.md#schedule). A promotion kept as a file on GitHub has neither, because what a [data file](../gateway/storage-providers.md) holds can't be scheduled
-- **Translations:** a promotion chosen for a page shows on the page's translations too, in the translation's language when the promotion has a copy in it. See [Globals](../develop/languages.md#globals)
-- **Two in the same place:** only one shows. A promotion chosen for the page itself wins over one chosen by tag, and one chosen by tag wins over one for every page. When both are chosen the same way, the one [published](status-and-history.md#publish-history) last wins, and a scheduled one counts from the time it goes live
+- **Translations:** a promotion chosen for a page shows on the page's translations too, in the translation's language when the promotion has a copy in it. A button there opens that copy, and closing the promotion in one language closes it in all of them. See [Globals](../develop/languages.md#globals)
+- **Two in the same place:** only one shows. A promotion chosen for the page itself wins over one chosen by tag, and one chosen by tag wins over one for every page. When both are chosen the same way, the one [published](status-and-history.md#publish-history) last wins, and a scheduled one counts from the time it goes live. The place follows from `componentType`, as the table of [Morpheme's promotions](#morphemes-promotions) shows. For popups it's about which one opens by itself: a button still opens the other one
 - **On the page its button opens:** a promotion doesn't show on a page that one of its own actions has as its `target`, so a `Book a table` button isn't on `/book/`. With `showOnTarget` set to `true`, it shows there too
-- **Closed for the site:** a popup and a notification have a close button. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit
+- **Closed for the site:** a popup and a notification have a close button. One that a visitor closes on a page is closed on every page, and doesn't come back by itself on a later visit. The visitor's browser remembers it by the promotion's `@id`, so a promotion you change stays closed, and a new one shows
 - **Always there:** an action bar and an action button can't be closed. A bottom sheet closes when the visitor is done with it, and its button opens it again as often as they want
-- **After closing:** a promotion with a `reopenLabel` leaves an [extended FAB](../components/extended-fab/overview.md) in the corner when a visitor closes it. The button opens the promotion again, with what they typed in its form still there, until they send the form or close the tab. The button stays on later visits too, until they've sent the form or the promotion ends. It takes the place of the page's action button while it shows
+- **After closing:** a promotion with a `reopenLabel` leaves an [extended FAB](../components/extended-fab/overview.md) in the corner when a visitor closes it. The button opens the promotion again, with what they typed in its form still there, until they send the form or close the tab. The text stays in the visitor's browser, and a password or a one-time code isn't kept. The button stays on later visits too, until they've sent the form or the promotion ends. It wants the same place as the page's action button, so the rule for two in the same place decides which one shows
 - **While scrolling:** a promotion that stays on the page, like a bar along the bottom, moves out of sight as the visitor scrolls down and comes back as they scroll up. It stays while they're using one of its fields or buttons
 - **Themes:** a [theme](../develop/themes.md) adds no promotions, and changes how all of them look through its design tokens
 - **Not an ad:** schema.org's `WPAdBlock` isn't used, because a promotion can be a booking
@@ -94,8 +93,8 @@ Morpheme has five promotion blocks, and apps add more:
 | Action button | In the bottom corner | With one action, `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`, an [extended FAB](../components/extended-fab/overview.md). With 2 to 6, `FabMenu`, a [FAB menu](../components/fab-menu/overview.md) |
 
 - **Opens:** a popup and a bottom sheet open over the page. A popup has `openOn`, where the person who makes it chooses whether it opens by itself or from a button. A bottom sheet opens only from a button, so it has no `openOn` and no `reopenLabel`
-- **Any button opens it:** every button on the site can open a popup or a bottom sheet, like one in a page's text, an action bar, or an action button. Its address is `#` and the promotion's `@id`, like `#g1h2`, stored in the button's `target`, or in `url` in a [button group](../components/button-group/data.md). It works on every page the button is on, because the promotion's own pages decide only where it opens by itself. While the promotion isn't live, the button isn't on the page, and it's back when the promotion is
-- **Opens in place:** the promotion is already in the page when a button can open it, so it opens right away. The page doesn't reload or scroll, and its address stays the same
+- **Any button opens it:** every button on the site can open a popup or a bottom sheet, like one in a page's text, an action bar, or an action button. Its address is `#` and the promotion's `@id`, like `#g1h2`, stored in the button's `target`, or in `url` in a [button group](../components/button-group/data.md). It works on every page the button is on, because the promotion's own pages decide only where it opens by itself. While the promotion isn't live, the button isn't on the page, and it's back when the promotion is. An action bar or an action button with no buttons left isn't there either, and a FAB menu with one action left shows as a small extended FAB
+- **Opens in place:** the promotion is already in the page when a button can open it, so it opens right away. The page doesn't reload or scroll, and its address stays the same. A popup never opens on top of another: a button in one closes it and opens the other
 - **Stays:** a notification, an action bar, and an action button are on the page from the start, so they have no `openOn` and no `reopenLabel`
 - **Acts by itself:** an action button does its action as soon as a visitor selects it, with no popup in between. A `Call me` button whose `target` is `tel:+4512345678` opens the phone, and a `Book a table` button whose `target` is `/book/` opens that page
 
@@ -180,7 +179,7 @@ The site writes `/manifest.webmanifest`, so a browser offers to install it. It h
 
 ## What's missing
 
-None.
+- Which of Morpheme's own promotions have a background color to choose
 
 ## Open questions
 

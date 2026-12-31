@@ -10,7 +10,7 @@ A snackbar confirms an action with a short message near the lower edge of the sc
 ## When to use a snackbar
 
 1. Use a snackbar to confirm an action, such as copying a link
-2. Use a [banner](../banner/overview.md) for a notice that stays at the top of every page
+2. Use a [banner](../banner/overview.md) for a notice that stays at the top of the page
 3. Use a [dialog](../dialog/overview.md) when the message needs an answer
 4. Use text in the page when people need the message to stay
 

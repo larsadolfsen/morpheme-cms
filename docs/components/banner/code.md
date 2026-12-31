@@ -18,9 +18,11 @@ The banner is a `section` named "Notice":
 <section class="mo-banner" aria-label="Notice">
   <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">We're closed on 24 December.</p>
-  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close"><svg aria-hidden="true">…</svg></button>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close" command="--close" commandfor="n4c8"><svg aria-hidden="true">…</svg></button>
 </section>
 ```
+
+The close button's `commandfor` is the promotion's `@id`. Morpheme closes the banner on `--close`, so your block needs no script.
 
 The banner is built from Material 3 parts: a surface in the secondary container color, its text in on-secondary-container, body-medium type, and an icon.
 
@@ -31,7 +33,7 @@ With a button, a [text button](../button/text.md) comes after the text. Its labe
   <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">20% off everything until Sunday.</p>
   <a class="mo-button mo-button--text" href="/shop/">Shop now</a>
-  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close"><svg aria-hidden="true">…</svg></button>
+  <button type="button" class="mo-icon-button mo-icon-button--standard" aria-label="Close" command="--close" commandfor="n7d3"><svg aria-hidden="true">…</svg></button>
 </section>
 ```
 
