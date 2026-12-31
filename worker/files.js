@@ -8,6 +8,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const BATCH = 100;
 const MOST_BATCHES = 25;
+const TOGETHER = ['texts', 'together'];
 const FILE_MODE = 0o100644;
 const TREE = '... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } }';
 
@@ -244,11 +245,33 @@ export function filesOf(env, token, ctx) {
     return read.get(oid);
   }
 
+  async function readTogether(oids) {
+    const found = await stored(...TOGETHER);
+    try {
+      const held = new Map(found ? JSON.parse(textOf(found)) : []);
+      for (const oid of oids) if (held.has(oid)) read.set(oid, held.get(oid));
+    } catch {}
+  }
+
+  function keepTogether(oids) {
+    if (!bucket) return;
+    const own = async (oid) => typeof read.get(oid) === 'string' && (await blobId(encoder.encode(read.get(oid)))) === oid;
+    later(
+      Promise.all(oids.map(async (oid) => ((await own(oid)) ? [[oid, read.get(oid)]] : [])))
+        .then((found) => keep(...TOGETHER, JSON.stringify(found.flat())))
+        .catch(() => {}),
+    );
+  }
+
   async function texts(oids, { leaveLong = false } = {}) {
-    const wanted = [...new Set(oids)].filter((oid) => !read.has(oid));
-    const found = await Promise.all(wanted.map((oid) => stored('blob', oid)));
+    const isNew = (oid) => !read.has(oid);
+    const wanted = [...new Set(oids)].filter(isNew);
+    if (wanted.length > BATCH) await readTogether(wanted);
+    const single = wanted.filter(isNew);
+    const isMany = single.length > BATCH;
+    const found = isMany ? [] : await Promise.all(single.map((oid) => stored('blob', oid)));
     const missing = [];
-    wanted.forEach((oid, i) => {
+    single.forEach((oid, i) => {
       const text = found[i] && textOf(found[i]);
       if (text === null || text === undefined) missing.push(oid);
       else read.set(oid, text);
@@ -269,6 +292,7 @@ export function filesOf(env, token, ctx) {
           if (blob.isBinary || blob.text == null) return read.set(oid, null);
           if (blob.isTruncated) return leaveLong ? undefined : wholeText(oid);
           read.set(oid, blob.text);
+          if (isMany) return;
           const encoded = encoder.encode(blob.text);
           if ((await blobId(encoded)) === oid) keep('blob', oid, encoded);
         }),
@@ -276,6 +300,7 @@ export function filesOf(env, token, ctx) {
     };
     const now = batches.slice(0, limit.requests - count.github);
     await Promise.all(now.map(readBatch));
+    if (isMany) keepTogether(wanted);
     if (now.length < batches.length) throw limit.error;
     return new Map(oids.map((oid) => [oid, read.get(oid)]));
   }
