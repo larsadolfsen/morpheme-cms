@@ -40,7 +40,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../apps/overview.md#what-an-app-adds).
 
-1. Read the `fab` global and its first action's `name`, `target`, and `icon`. See [Data](data.md)
+1. Read the action button and its first action's `name`, `target`, and `icon`. See [Data](data.md)
 2. Render an `a` element for a `target`, or a `button` element for something on the page, like a booking sheet
 3. Add `mo-extended-fab`, a size class, and a color class such as `mo-extended-fab--primary-container`
 4. Put the label in a `span` with `mo-extended-fab__label`, so it can collapse to the icon on scroll

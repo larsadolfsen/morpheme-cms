@@ -39,13 +39,14 @@ An extended FAB has a container, an icon, and a label.
 
 ## Example
 
-The `fab` global of a booking app, with one action:
+An action button on every page, with one action:
 
 ```json
 {
   "@type": "WebPageElement",
-  "@id": "fab",
+  "@id": "b2k8",
   "componentType": "SmallExtendedFab",
+  "isPartOf": { "@id": "site" },
   "potentialAction": [
     { "@id": "a9f3", "name": "Book an appointment", "target": "/book/", "icon": "calendar_today" }
   ]

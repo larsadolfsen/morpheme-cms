@@ -5,7 +5,7 @@ A FAB menu lists the related actions of a FAB, like making a page or a post
 - Use a FAB menu when the main action has two to six related choices
 - A FAB menu opens from a FAB, never from an extended FAB
 - In the editor, the editor builds it from the actions of the screen
-- On the site, the `fab` global with two to six actions shows as a FAB menu
+- On the site, an [action button](../../data/globals.md#morphemes-promotions) with two to six actions shows as a FAB menu
 
 ## When to use a FAB menu
 
@@ -43,7 +43,7 @@ A FAB menu that makes a page or a post:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Extended FAB data](../extended-fab/data.md), for the `fab` global that the site shows as a FAB menu
+- [Extended FAB data](../extended-fab/data.md), for the action button that the site shows as a FAB menu
 - [Overview](https://m3.material.io/components/fab-menu/overview), [Specs](https://m3.material.io/components/fab-menu/specs), [Guidelines](https://m3.material.io/components/fab-menu/guidelines), and [Accessibility](https://m3.material.io/components/fab-menu/accessibility) of FAB menus in Material 3
 
 ## What's missing
