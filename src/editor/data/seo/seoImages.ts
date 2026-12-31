@@ -2,6 +2,7 @@ import { decorativeOf } from '../../../../lib/crop.mjs';
 import { resolveAlt } from '../../../imageAlt.mjs';
 import { blocksIn } from '../../../../lib/blocks.mjs';
 import { MARKER_TAG, parseMarker } from '../../../../lib/section-marker.mjs';
+import { entryMediaOf } from '../../../standard/cardItems/logic.mjs';
 
 export const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
@@ -90,8 +91,11 @@ export function images(body: string): ImageUse[] {
     for (const block of blocksIn(p, true)) {
       const props = block.props.entryMode === 'dynamic' ? { ...block.props, items: undefined } : block.props;
       found.push(...stringsIn(props).flatMap(textImages));
-      if (block.type === 'cards' && props.media === 'image' && Array.isArray(props.items))
-        for (const card of props.items) if (card?.image) found.push({ alt: '', decorative: false });
+      if (['cards', 'imageandtext'].includes(block.type) && Array.isArray(props.items))
+        for (const card of props.items) {
+          const media = block.type === 'cards' ? props.media : entryMediaOf(card ?? {}, props.media);
+          if (media === 'image' && card?.image) found.push({ alt: card.alt ?? '', decorative: false });
+        }
     }
   }
   return found;

@@ -145,7 +145,7 @@ export const TRANSITION_TYPE_SCRIPT = `(function (hrefs) {
     return document.getElementById(${JSON.stringify(HERO_ID)});
   };
   var cardOf = function (image) {
-    return image.closest('a') || image.closest('.mo-elevated-card, .mo-filled-card, .mo-outlined-card') || image;
+    return image.closest('a') || image.closest('.mo-elevated-card, .mo-filled-card, .mo-outlined-card, .mo-card--plain') || image;
   };
   var linkOf = function (image) {
     return image.closest('a') || cardOf(image).querySelector('a[href]');
