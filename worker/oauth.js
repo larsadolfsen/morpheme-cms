@@ -1,7 +1,7 @@
 import { config } from '@site/config';
 import { langOf, say } from './say.js';
 import { handleMcpCallback, STATE_PREFIX } from './mcp-oauth.js';
-import { sessionCookie } from './session.js';
+import { hasExampleRepository, sessionCookie } from './session.js';
 
 const t = (text, values) => say(config.locale, text, values);
 
@@ -16,6 +16,8 @@ export async function handleOAuth(request, env) {
 }
 
 function authorize(url, env) {
+  if (hasExampleRepository())
+    return finish({ error: t('Nobody can sign in yet. In src/site/config.ts, change repo to the site’s own GitHub repository.') });
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
     return finish({ error: t('GitHub login is not set up yet (GITHUB_CLIENT_ID/SECRET are missing).') });
   }
