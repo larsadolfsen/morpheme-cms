@@ -132,7 +132,7 @@ async function checkUpdatesCard(width, height) {
   const box = await page.evaluate(() => {
     const card = document.querySelector('#updates-title').closest('section');
     const r = (e) => e && e.getBoundingClientRect().toJSON();
-    const cells = [...document.querySelectorAll('.mo-editor-dashboard-grid > *')].map(r).filter((b) => b.height > 0);
+    const cells = [...document.querySelectorAll('.mo-editor-widgets > *')].map(r).filter((b) => b.height > 0);
     return {
       card: r(card),
       img: r(card.querySelector('img')),
@@ -159,14 +159,12 @@ async function checkStartGaps(width, height) {
   await page.waitForTimeout(500);
   const gaps = await page.evaluate(() => {
     const boxes = [
-      ...document.querySelectorAll(
-        '.mo-editor-start-cards > *:not(.mo-editor-stack-200, .mo-editor-start-cards), .mo-editor-dashboard-grid > *',
-      ),
+      ...document.querySelectorAll('.mo-editor-start-cards > *:not(.mo-editor-stack-200, .mo-editor-start-cards), .mo-editor-widgets > *'),
     ]
       .filter(
         (e) =>
           !e.parentElement.parentElement?.classList.contains('mo-editor-start-cards') ||
-          e.parentElement.classList.contains('mo-editor-dashboard-grid'),
+          e.parentElement.classList.contains('mo-editor-widgets'),
       )
       .map((e) => e.getBoundingClientRect())
       .filter((b) => b.height > 0)
@@ -405,7 +403,7 @@ async function checkBlockedNotice(width, height) {
       const card = [...document.querySelectorAll('main [role=status]')].find((e) => e.textContent.includes(title));
       if (!card) return null;
       const r = card.getBoundingClientRect();
-      const next = [...document.querySelectorAll('main .mo-editor-dashboard-grid > *')]
+      const next = [...document.querySelectorAll('main .mo-editor-widgets > *')]
         .map((e) => e.getBoundingClientRect())
         .filter((b) => b.height > 0)
         .map((b) => b.top);
@@ -901,6 +899,27 @@ async function checkDashboardEdit(width, height) {
   await shown(page.getByRole('heading', { name: enLibrary.statusTitle, exact: true }), `the card "${enLibrary.statusTitle}"`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(shots, `dashboard-${width}.png`) });
+  const checkSizes = async (mode, frame) => {
+    const sizes = await page.evaluate(
+      ({ names, frame }) =>
+        names.map((name) => {
+          const tile = document.querySelector(`main section[aria-label="${CSS.escape(name)}"]`);
+          const cell = frame ? tile?.closest('[role="group"]') : tile;
+          if (!cell) return null;
+          const box = tile.getBoundingClientRect();
+          return { part: cell.getBoundingClientRect().width / cell.parentElement.clientWidth, ratio: box.width / box.height };
+        }),
+      { names: [enLibrary.continueWidgetLabel, enLibrary.statusWidgetLabel, enLibrary.blogRhythmWidgetLabel], frame },
+    );
+    const [full, ...small] = sizes;
+    if (!full || full.part < 0.99) problems.push(`${label}: a full widget does not take the whole width ${mode}`);
+    for (const one of small) {
+      if (!one || one.part > 0.5 || one.part < 0.45) problems.push(`${label}: a small widget does not take half the width ${mode}`);
+      else if (!frame && Math.abs(one.ratio - (width < 600 ? 1 : 2)) > 0.02)
+        problems.push(`${label}: a small widget is ${one.ratio.toFixed(2)} times as wide as it is high ${mode}`);
+    }
+  };
+  await checkSizes('on the normal page', false);
   if (await done.count()) problems.push(`${label}: "${enDashboard.done}" is shown before the edit mode`);
   const editBox = await edit.first().boundingBox();
   const lastWidgetBottom = await page.evaluate(() => {
@@ -927,6 +946,7 @@ async function checkDashboardEdit(width, height) {
     if ((await page.getByRole('group', { name: enLibrary[key], exact: true }).count()) !== 1)
       problems.push(`${label}: no card named "${enLibrary[key]}" in the edit mode`);
   await page.waitForTimeout(600);
+  await checkSizes('in edit mode', true);
   await page.screenshot({ path: join(shots, `edit-mode-${width}.png`) });
 
   await menuButton.first().click();

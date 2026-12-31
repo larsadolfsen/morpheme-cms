@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { defaultDashboard } from './editor/data/dashboard/dashboard.mjs';
 import type { StoredDashboard } from './editor/data/dashboard/dashboard.mjs';
 import { cmsWidgets } from './editor/screens/home/cmsWidgets';
-import { sizeClass } from './editor/data/dashboard/widgets';
+import { WidgetGrid, WidgetSlot } from './editor/components/WidgetGrid';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { useSkeletonLeave } from './editor/hooks/useSkeletonLeave';
 
@@ -17,7 +17,7 @@ export default function StartLoading({ dashboard }: { dashboard?: StoredDashboar
     .filter((w) => sizeOf(w) === 'small' || w in FULL_HEIGHT);
   const [count, setCount] = useState(widgets.length);
   useLayoutEffect(() => {
-    const slots = [...(root.current?.querySelectorAll('.mo-editor-widget-slot') ?? [])];
+    const slots = [...(root.current?.querySelectorAll('[data-widget]') ?? [])];
     setCount(slots.filter((e) => e.getBoundingClientRect().top < innerHeight).length);
   }, []);
   useSkeletonLeave(root);
@@ -26,13 +26,13 @@ export default function StartLoading({ dashboard }: { dashboard?: StoredDashboar
       <SkeletonRegion
         loading
         skeleton={
-          <div className="mo-editor-widgets mo-editor-dashboard-grid">
+          <WidgetGrid>
             {widgets.slice(0, count).map((widget, i) => (
-              <div key={i} className={`${sizeClass(sizeOf(widget))} mo-editor-widget-slot`}>
+              <WidgetSlot key={i} size={sizeOf(widget)}>
                 <SkeletonLoader shape="rectangle" height={FULL_HEIGHT[widget] ?? '100%'} data-widget={widget} />
-              </div>
+              </WidgetSlot>
             ))}
-          </div>
+          </WidgetGrid>
         }
       />
     </div>

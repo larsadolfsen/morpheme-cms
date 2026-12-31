@@ -59,6 +59,8 @@ export const parts = {
     listDetail:
       'A list with the details of the chosen item beside it, from an expanded window. The details side is always there, with a short text when nothing is chosen. In a smaller window only the list shows, and the screen opens the details itself.',
     listDetailEmpty: 'Choose an item to see its details',
+    widgetGrid:
+      'The dashboard’s widgets on outlined cards. A small widget takes one square cell on a phone and is twice as wide from a medium window, and a full widget takes the whole width. While the dashboard is edited, each widget stands in a frame with a drag handle and a menu, and the one under a dragged widget is marked.',
     mainDrawer:
       'The editor’s navigation drawer: the website’s parts in sections, the open one marked. On a wide screen it stands beside the content, and the menu button at the start of the app bar shows and hides it; on a smaller screen it opens over the page and closes on a choice, a tap beside it, Escape or a swipe. Shown here opening over the page.',
     navigationSidebar:
