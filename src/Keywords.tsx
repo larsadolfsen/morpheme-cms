@@ -160,7 +160,7 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
 
   return (
     <>
-      <h2 className="mo-typescale-title-large mo-editor-form-heading">{t.keywords.title}</h2>
+      <h2 className="mo-typescale-title-large">{t.keywords.title}</h2>
       <SearchRow
         value={query}
         onChange={setQuery}

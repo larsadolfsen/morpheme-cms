@@ -25,8 +25,6 @@
     "src/ComponentGallery.tsx: mo-editor-parts-list-row",
     "src/ComponentGallery.tsx: mo-editor-parts-lists",
     "src/ComponentGallery.tsx: mo-editor-parts-row",
-    "src/DataForm.tsx: mo-editor-form-heading",
-    "src/DataForm.tsx: mo-editor-form-heading-first",
     "src/EntryForm.tsx: mo-editor-author-name",
     "src/EntryForm.tsx: mo-editor-author-role",
     "src/EntryForm.tsx: mo-editor-field-title",
@@ -101,7 +99,6 @@
     "src/InlineVideo.tsx: mo-editor-inline-video",
     "src/InlineVideo.tsx: mo-editor-inline-video-frame",
     "src/InlineVideo.tsx: mo-editor-inline-video-title",
-    "src/Keywords.tsx: mo-editor-form-heading",
     "src/Licenses.tsx: mo-editor-license-photo",
     "src/ListLoading.tsx: mo-editor-group-title",
     "src/ListLoading.tsx: mo-editor-list-loading",
@@ -239,8 +236,6 @@
     "src/editor/screens/developer/NavigationSidebarSample.tsx: mo-editor-nav-demo-row",
     "src/editor/screens/developer/Parts.tsx: has a style of its own",
     "src/editor/screens/developer/Parts.tsx: mo-editor-below",
-    "src/editor/screens/developer/Parts.tsx: mo-editor-form-heading",
-    "src/editor/screens/developer/Parts.tsx: mo-editor-form-heading-first",
     "src/editor/screens/developer/Parts.tsx: mo-editor-narrow-xs",
     "src/editor/screens/developer/Parts.tsx: mo-editor-pair-grid",
     "src/editor/screens/developer/Parts.tsx: mo-editor-settings-parts-row",
@@ -298,7 +293,6 @@
     "src/editor/screens/lists/TreeRows.tsx: mo-editor-library-row-trail",
     "src/editor/screens/lists/TreeRows.tsx: mo-editor-library-row-unfold",
     "src/editor/screens/lists/TreeRows.tsx: mo-editor-library-under-status",
-    "src/editor/screens/menus/ItemEditor.tsx: mo-editor-field-item-fields",
     "src/pagePreview.tsx: mo-editor-preview-page",
     "src/sectionFrame.ts: mo-editor-section-picture"
   ]
