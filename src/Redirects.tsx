@@ -375,7 +375,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
             : undefined
       }
     >
-      <p className="mo-typescale-body-medium mo-editor-intro">{tab === 'redirects' ? t.redirects.intro : t.redirects.missing.intro}</p>
+      <SupportingText medium>{tab === 'redirects' ? t.redirects.intro : t.redirects.missing.intro}</SupportingText>
       <SearchRow
         value={query}
         onChange={setQuery}

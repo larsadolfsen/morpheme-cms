@@ -147,16 +147,14 @@ export function useOnOff(id: string, count: number, texts: SwitchTexts, env: Env
 function OnOffSwitch({ id, count, texts, env, files }: { id: string; count: number; texts: SwitchTexts; env: Env; files: RepoFile[] }) {
   const { on, stuck, saving, turn } = useOnOff(id, count, texts, env, files);
   return (
-    <div>
-      <Switch
-        label={texts.label}
-        icons="both"
-        checked={on}
-        disabled={stuck || saving}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
-      />
-      <SupportingText className="mo-editor-hint-space">{stuck ? texts.stuck : on ? texts.onHint : texts.offHint}</SupportingText>
-    </div>
+    <Switch
+      label={texts.label}
+      supporting={stuck ? texts.stuck : on ? texts.onHint : texts.offHint}
+      icons="both"
+      checked={on}
+      disabled={stuck || saving}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
+    />
   );
 }
 
