@@ -39,6 +39,7 @@ An app is never a promotion itself. It provides one or more promotion blocks, ne
 - **The hook:** Morpheme gives your view an empty place to draw in, and opens and closes it. A `BasicDialog` or a `ModalBottomSheet` opens over the page, which Morpheme dims. Your block makes no `dialog` element of its own
 - **The common rules:** every promotion block, Morpheme's and yours, follows the same rules. Morpheme's code for them draws nothing, so don't build them again or add fields for them:
   - **Pages:** it shows only on the pages the person chose
+  - **Same place:** when two promotions want the same place, the one chosen for the page wins, then the one chosen by tag, then the one for every page
   - **Start and end:** before its publish time and after its unpublish time, it isn't in the page a visitor gets
   - **Opening:** a promotion that opens has `openOn` and `openAt`. It waits while the cookie banner or another dialog is open, and doesn't open by itself again for a visitor who closed it
   - **After closing:** a promotion that opens has `reopenLabel`, the text of a button that opens it again. It's off until the person turns it on

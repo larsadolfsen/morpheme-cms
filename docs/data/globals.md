@@ -72,6 +72,7 @@ The rest is content the block asks for, like `name`, `description`, `image`, and
 - **Blocks inside:** a promotion takes only the blocks its own block lists, or none, and a save refuses any other. There's only one level: those blocks place no blocks of their own. See [Promotion blocks](../develop/blocks.md#promotion-blocks)
 - **Owner:** the blocks inside belong to the promotion. They are saved, published, and archived with it
 - **Start and end:** optional, with a publish time and an unpublish time, like a page. See [Schedule](status-and-history.md#schedule). A promotion kept as a file on GitHub has neither, because what a [data file](../gateway/storage-providers.md) holds can't be scheduled
+- **Two in the same place:** only one shows. A promotion chosen for the page itself wins over one chosen by tag, and one chosen by tag wins over one for every page
 - **After closing:** a promotion with a `reopenLabel` leaves an [extended FAB](../components/extended-fab/overview.md) in the corner when a visitor closes it. The button opens the promotion again, with what they typed in its form still there. That text stays in their browser tab until they send the form or close the tab. The button goes away once they've sent the form, and it takes the place of the page's action button while it shows
 - **While scrolling:** a promotion that stays on the page, like a bar along the bottom, moves out of sight as the visitor scrolls down and comes back as they scroll up. It stays while they're using one of its fields or buttons
 - **A special look:** it's a block of its own, like a Black Friday promotion from an app. A [theme](../develop/themes.md) adds no promotions, and changes how all of them look through its design tokens
@@ -178,7 +179,7 @@ None.
 
 ## Open questions
 
-- Which promotion shows when two of them want the same place on a page?
+- Which promotion shows when two of them want the same place and are chosen the same way, like two for every page?
 - Does the notice stay a global of its own beside promotions?
 - How often may a promotion interrupt a visitor?
 - Does the button that opens a closed promotion again also show on the visitor's next visit?
