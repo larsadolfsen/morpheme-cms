@@ -123,18 +123,18 @@
     border-end-end-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
   }
   :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) > picture,
-  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) > picture {
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media) > picture {
     display: contents;
   }
   /* An image in the media sits in its frame (image.css), which fills the media. */
   :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) > .mo-image-frame,
-  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) > .mo-image-frame {
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media) > .mo-image-frame {
     inline-size: 100%;
     block-size: 100%;
   }
   :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img,
-  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) img,
-  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot) > video {
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media) img,
+  :is(.mo-elevated-card__media-slot, .mo-filled-card__media-slot, .mo-outlined-card__media-slot, .mo-card__media) > video {
     display: block;
     width: 100%;
     height: 100%;
@@ -142,7 +142,7 @@
   }
   /* What is on a card, in M3's order (Guidelines, Anatomy). Under media the text has the card's padding (the media is the card's edge to edge);
      without it the card's own padding is the text's. Each part after the first has its gap above it. */
-  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) {
+  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body) {
     display: flex;
     flex-direction: column;
   }
@@ -151,21 +151,21 @@
     padding: var(--mo-comp-card-media-gap, var(--mo-ref-space-200)) var(--mo-comp-card-padding, var(--mo-ref-space-200))
       var(--mo-comp-card-padding, var(--mo-ref-space-200));
   }
-  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) > :not(:first-child) {
+  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body) > :not(:first-child) {
     margin-top: var(--mo-comp-card-text-gap, var(--mo-ref-space-100));
   }
-  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon) {
+  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon, .mo-card__icon) {
     display: flex;
     color: var(--mo-comp-card-icon-color, var(--mo-sys-color-primary));
   }
-  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon) > svg {
+  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon, .mo-card__icon) > svg {
     width: var(--mo-comp-card-icon-size, 1.5rem);
     height: var(--mo-comp-card-icon-size, 1.5rem);
   }
-  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon) + * {
+  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon, .mo-card__icon) + * {
     margin-top: var(--mo-comp-card-media-gap, var(--mo-ref-space-200));
   }
-  :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline) {
+  :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline, .mo-card__headline) {
     margin: 0;
     font-family: var(--mo-sys-typescale-title-large-font);
     font-size: var(--mo-sys-typescale-title-large-size);
@@ -174,16 +174,16 @@
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);
     color: var(--mo-comp-card-headline-color, inherit);
   }
-  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
-    > :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline):not(:first-child) {
+  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body)
+    > :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline, .mo-card__headline):not(:first-child) {
     margin-top: var(--mo-comp-card-media-gap, var(--mo-ref-space-200));
   }
-  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon)
-    + :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline) {
+  :is(.mo-elevated-card__icon, .mo-filled-card__icon, .mo-outlined-card__icon, .mo-card__icon)
+    + :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline, .mo-card__headline) {
     margin-top: var(--mo-comp-card-media-gap, var(--mo-ref-space-200));
   }
-  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
-    > :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead) {
+  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body)
+    > :is(.mo-elevated-card__subhead, .mo-filled-card__subhead, .mo-outlined-card__subhead, .mo-card__subhead) {
     margin-top: var(--mo-comp-card-subhead-gap, var(--mo-ref-space-50));
     font-family: var(--mo-sys-typescale-label-small-font);
     font-size: var(--mo-sys-typescale-label-small-size);
@@ -192,7 +192,7 @@
     letter-spacing: var(--mo-sys-typescale-label-small-tracking);
     color: var(--mo-comp-card-subhead-color, var(--mo-comp-block-muted));
   }
-  :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting) {
+  :is(.mo-elevated-card__supporting, .mo-filled-card__supporting, .mo-outlined-card__supporting, .mo-card__supporting) {
     font-family: var(--mo-sys-typescale-body-medium-font);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
@@ -201,8 +201,8 @@
     color: var(--mo-comp-card-supporting-color, var(--mo-comp-block-muted));
   }
   /* The action area (M3: buttons, icon buttons, selection controls): in a row at the bottom of the card, the card's height taken up above it. */
-  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
-    > :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions) {
+  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body)
+    > :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions, .mo-card__actions) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--mo-ref-space-100);
@@ -211,23 +211,24 @@
   }
   /* A text button has no container, so its label stands in from its edge by the button's own side padding (M3, Cards, Specs: label text start-aligned): the first one moves out
      by that much and its label lines up with the card's text. */
-  :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions) > :where(.mo-button).mo-is-text:first-child {
+  :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions, .mo-card__actions)
+    > :where(.mo-button).mo-is-text:first-child {
     margin-inline-start: calc(-1 * var(--mo-comp-button-inline));
   }
   /* The divider above the action area (Card `divider`): full width, edge to edge of the card (M3, Divider, Guidelines: "Use full-width divider lines to
      separate interactive and non-interactive areas of a container such as a card"), so it takes back the card's padding on both sides. */
-  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
-    > :is(.mo-elevated-card__divider, .mo-filled-card__divider, .mo-outlined-card__divider).mo-divider {
+  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body)
+    > :is(.mo-elevated-card__divider, .mo-filled-card__divider, .mo-outlined-card__divider, .mo-card__divider).mo-divider {
     margin-block: auto 0;
     margin-inline: calc(-1 * var(--mo-comp-card-padding, var(--mo-ref-space-200)));
   }
   /* The text above the line keeps the action area's gap, so the line sits between the text and the buttons. */
-  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
-    > :has(+ :is(.mo-elevated-card__divider, .mo-filled-card__divider, .mo-outlined-card__divider)) {
+  :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body, .mo-card__body)
+    > :has(+ :is(.mo-elevated-card__divider, .mo-filled-card__divider, .mo-outlined-card__divider, .mo-card__divider)) {
     margin-bottom: var(--mo-comp-card-action-gap, var(--mo-ref-space-200));
   }
-  :is(.mo-elevated-card__divider, .mo-filled-card__divider, .mo-outlined-card__divider)
-    + :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions) {
+  :is(.mo-elevated-card__divider, .mo-filled-card__divider, .mo-outlined-card__divider, .mo-card__divider)
+    + :is(.mo-elevated-card__actions, .mo-filled-card__actions, .mo-outlined-card__actions, .mo-card__actions) {
     margin-top: 0;
   }
   /* Selected (Material 3's Selection page: "a check mark icon, a checkbox component, a change in surface color, or a
@@ -246,5 +247,34 @@
     border-radius: 50%;
     background: var(--mo-sys-color-primary);
     color: var(--mo-sys-color-on-primary);
+  }
+  .mo-card--plain {
+    display: block;
+    border-radius: var(--mo-sys-shape-corner-small);
+    color: inherit;
+    text-decoration: none;
+  }
+  .mo-card__media {
+    overflow: hidden;
+    border-radius: var(--mo-comp-plain-card-media-shape, var(--mo-sys-shape-corner-extra-large));
+  }
+  .mo-card__media + .mo-card__body {
+    margin-block-start: var(--mo-comp-card-media-gap, var(--mo-ref-space-200));
+  }
+  a.mo-card--plain .mo-card__headline {
+    transition: color var(--mo-sys-motion-spring-default-effects);
+  }
+  a.mo-card--plain:focus-visible {
+    outline: var(--mo-comp-plain-card-focus-indicator-thickness, var(--mo-sys-state-focus-indicator-thickness)) solid
+      var(--mo-comp-plain-card-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
+    outline-offset: var(--mo-comp-plain-card-focus-indicator-outline-offset, var(--mo-sys-state-focus-indicator-outer-offset));
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    a.mo-card--plain .mo-card__media img {
+      transition: scale var(--mo-sys-motion-spring-slow-spatial);
+    }
+    a.mo-card--plain:hover .mo-card__media img {
+      scale: 1.03;
+    }
   }
 }

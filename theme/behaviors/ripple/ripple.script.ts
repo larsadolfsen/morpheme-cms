@@ -17,6 +17,7 @@ const PARTS = [
   ':is(a, button, label, [role="button"]).mo-list__item-container',
   '.mo-list__item-with-control',
   ':is(a, button):is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)',
+  'a.mo-card--plain',
   '.mo-date-picker__day',
   '.mo-date-picker__year',
   '.mo-date-picker__menu-item',
