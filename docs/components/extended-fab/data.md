@@ -20,7 +20,7 @@ The site's FAB is a global. Store these names and values exactly. The site, them
 | :--- | :--- | :--- | :--- |
 | `@id` | ID | Yes | A short ID, like `a9f3` |
 | `name` | Text | Yes | The label |
-| `target` | Path or URL | Yes | Where the action goes |
+| `target` | Path or URL | Yes | A path, like `/book/`, a full address, or a `tel:` or `mailto:` address |
 | `icon` | Text | Yes | The name of a Material Symbols icon, like `calendar_today` |
 
 See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../data/schema-org-differences.md#deviations-from-schemaorg).

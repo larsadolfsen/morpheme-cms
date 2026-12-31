@@ -92,6 +92,7 @@ Morpheme has five promotion blocks, and apps add more:
 
 - **Opens:** a popup and a bottom sheet open over the page, so they have `openOn`
 - **Stays:** a top bar, a bottom bar, and an action button are on the page from the start, so they have no `openOn` and no `reopenLabel`
+- **Acts by itself:** an action button does its action as soon as a visitor selects it, with no popup in between. A `Call me` button whose `target` is `tel:+4512345678` opens the phone
 
 ## The site and the business
 
