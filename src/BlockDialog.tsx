@@ -23,6 +23,7 @@ import { useWrongField, WrongField } from './editor/blocks/fields/wrongField';
 import { HTML } from './markdown.mjs';
 import { byText, type Field, type Template } from './schema';
 import { preview, siteBlocks } from './editor/data/blocks/registry';
+import { isInsertable } from './editor/data/settings/actions';
 import { apps } from './editor/data/settings/site';
 import { headed, letterOf } from './Sheet';
 import { cropView, type Cut } from './editor/blocks/fields/CropView';
@@ -539,8 +540,8 @@ export function useBlockDialog(
   };
   const offered =
     open?.step === 'choose'
-      ? [...(open.image && room(image) ? [image] : []), ...list.filter((b) => !b.written && !b.former && !b.headerOnly && room(b))].sort(
-          (a, b) => byText(a.label, b.label),
+      ? [...(open.image && room(image) ? [image] : []), ...list.filter((b) => isInsertable(b) && room(b))].sort((a, b) =>
+          byText(a.label, b.label),
         )
       : [];
   const rank = (g: string) => (standardGroups.includes(g) ? standardGroups.indexOf(g) : standardGroups.length);
