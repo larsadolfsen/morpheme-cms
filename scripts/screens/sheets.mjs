@@ -57,6 +57,62 @@ async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, cus
   await page.close();
 }
 
+async function checkSheetPull(width = 375, height = 500) {
+  const label = `${width}px pulled sheet`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/editor'));
+  await page.getByRole('button', { name: 'Open a sheet', exact: true }).click();
+  const sheet = page.locator('dialog.mo-editor-sheet[open][aria-label="A sheet"]');
+  await sheet.waitFor();
+  await animationsSettled(page);
+  const touch = await page.context().newCDPSession(page);
+  const handle = sheet.locator('[data-bottom-sheet-handle]');
+  const pull = async (part, by) => {
+    const box = await part.boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const send = (type, at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
+    await send('touchStart', y);
+    for (let i = 1; i <= 10; i++) {
+      await send('touchMove', y + (by * i) / 10);
+      await page.waitForTimeout(16);
+    }
+    await send('touchEnd');
+    await page.waitForTimeout(100);
+    await animationsSettled(page);
+  };
+  const size = () => sheet.evaluate((d) => d.offsetHeight);
+  const expect = async (what, full) => {
+    await page.waitForTimeout(600);
+    const [now, expanded] = [await size(), await handle.getAttribute('aria-expanded')];
+    if (full ? now <= start + 40 : Math.abs(now - start) > 1)
+      problems.push(`${label}: ${what} leaves the sheet ${now}px high, from ${start}px`);
+    if (expanded !== String(full)) problems.push(`${label}: after ${what} the handle's aria-expanded is ${expanded}, not ${full}`);
+  };
+  const start = await size();
+  const content = sheet.locator('.mo-editor-sheet-list');
+  await expect('opening', false);
+  await pull(content, -120);
+  await expect('pulling the content up', true);
+  await pull(content, 130);
+  await expect('pulling the content down', false);
+  await handle.tap();
+  await expect('a tap on the handle', true);
+  await handle.press('Enter');
+  await expect('Enter on the handle', false);
+  await pull(handle, 220);
+  await sheet
+    .waitFor({ state: 'detached', timeout: 3000 })
+    .catch(() => problems.push(`${label}: pulling further down does not close the sheet`));
+  await page.setViewportSize({ width, height: 900 });
+  await page.getByRole('button', { name: 'Open a sheet', exact: true }).click();
+  await page.waitForTimeout(600);
+  if ((await handle.getAttribute('aria-expanded')) !== 'true')
+    problems.push(`${label}: a sheet that shows all of its content is not expanded`);
+  await page.close();
+}
+
 async function checkCustomColors(width, height) {
   const label = `${width}px custom colors`;
   const phone = width < 600;
@@ -1729,6 +1785,7 @@ export function register(unit) {
   for (const width of [390, 1280])
     for (const scheme of ['light', 'dark'])
       unit(`checkCarouselMultiAspect ${width} ${scheme}`, () => checkCarouselMultiAspect(width, width < 600 ? 800 : 900, scheme));
+  unit('checkSheetPull 375', () => checkSheetPull(375));
   unit('checkSheetKeyboard 375', () => checkSheetKeyboard(375));
   unit('checkSheetKeyboard 375 Custom', () => checkSheetKeyboard(375, 740, 300, true));
   for (const [width, height] of [

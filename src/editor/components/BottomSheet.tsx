@@ -1,5 +1,24 @@
 import { type DialogHTMLAttributes, type Ref, useCallback } from 'react';
-import { siteBottomSheetFullClass, siteBottomSheetFitClass, siteFollowKeyboard, siteBottomSheetContainerClass } from '../../themeUi';
+import {
+  siteBottomSheetFullClass,
+  siteBottomSheetFitClass,
+  siteFollowKeyboard,
+  siteBottomSheetContainerClass,
+  siteModalSheetSize,
+  siteSheetLeft,
+} from '../../themeUi';
+
+function sized(sheet: HTMLDialogElement) {
+  const size = siteModalSheetSize(sheet, sheet.firstElementChild as HTMLElement, () =>
+    sheet.querySelector<HTMLElement>('[data-bottom-sheet-close]')?.click(),
+  );
+  const openChanged = new MutationObserver(() => {
+    if (sheet.open) return size.open();
+    void siteSheetLeft(sheet).then(() => !sheet.open && size.reset());
+  });
+  openChanged.observe(sheet, { attributeFilter: ['open'] });
+  return () => openChanged.disconnect();
+}
 
 export function BottomSheet({
   ref,
@@ -14,9 +33,9 @@ export function BottomSheet({
     (el: HTMLDialogElement | null) => {
       if (typeof ref === 'function') ref(el);
       else if (ref) ref.current = el;
-      const stop = el ? siteFollowKeyboard(el) : undefined;
+      const stops = el ? [siteFollowKeyboard(el), sized(el)] : [];
       return () => {
-        stop?.();
+        for (const stop of stops) stop();
         if (typeof ref === 'function') ref(null);
         else if (ref) ref.current = null;
       };

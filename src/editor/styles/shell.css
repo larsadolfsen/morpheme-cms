@@ -1,16 +1,3 @@
-/* A sheet that is dragged up by its top on a phone (SheetTitle in ui.tsx) is as tall as the screen allows
-   (--mo-comp-bottom-sheet-top-gap from the top, and below the clock), or as tall as what is in it, if that is less. A sheet
-   starts at --mo-comp-bottom-sheet-start-max-height at most (ui.css). */
-@media (width < 37.5rem) {
-  .mo-editor-sheet[data-tall] {
-    --mo-comp-editor-sheet-tall: calc(100dvh - max(var(--mo-comp-bottom-sheet-top-gap, 4.5rem), env(safe-area-inset-top)));
-    max-height: var(--mo-comp-editor-sheet-tall);
-  }
-  .mo-editor-sheet.mo-sheet__full[data-tall] {
-    height: var(--mo-comp-editor-sheet-tall);
-  }
-}
-
 /* A little motion, so the editor feels like an app (a sheet, a question and the main drawer, ask.tsx, enter and exit as the theme's bottom sheet, dialog and navigation drawer do, in CSS: bottom-sheet.css,
    dialog.css, navigation-drawer.css); a new screen fades in; a message rises up; an item of a
    list that is opened shows its fields softly; an image in Files fades in when it has loaded and

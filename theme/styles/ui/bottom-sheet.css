@@ -51,6 +51,18 @@
     max-width: none;
     height: min(var(--mo-comp-bottom-sheet-start-max-height, 50dvh), var(--mo-comp-bottom-sheet-visual-height, 100dvh));
   }
+  /* Pulled up to full height: --mo-comp-bottom-sheet-top-gap from the top, or as high as what is in it, if that is less. */
+  @media (width < 37.5rem) {
+    :where(.mo-sheet__fit, .mo-sheet__full):has(> [data-full]) {
+      max-height: min(
+        100dvh - max(var(--mo-comp-bottom-sheet-top-gap, 4.5rem), env(safe-area-inset-top)),
+        var(--mo-comp-bottom-sheet-visual-height, 100dvh)
+      );
+    }
+    .mo-sheet__full:has(> [data-full]) {
+      height: 100dvh;
+    }
+  }
   :where(dialog.mo-sheet).mo-is-bottom:focus {
     outline: 2px solid transparent;
   }
@@ -157,8 +169,8 @@
     border: 0;
     background: transparent;
   }
-  /* A modal sheet that bottomSheet() sizes (on a phone): the content scrolls only at full height; below it a touch on the
-     content, also over a frame, pulls the sheet. */
+  /* A modal sheet that modalSheetSize() sizes (on a phone): below full height a touch on the content, also over a frame,
+     pulls the sheet instead of scrolling it, unless the on-screen keyboard is up. A wheel scrolls it at any height. */
   :where(.mo-sheet__container).mo-is-bottom[data-sized] > :is(.mo-sheet__drag-handle, .mo-sheet__header) {
     touch-action: none;
   }
@@ -166,8 +178,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  :where(.mo-sheet__container).mo-is-bottom[data-sized]:not([data-full]) > .mo-sheet__content {
-    overflow: hidden;
+  :where(.mo-sheet:not([data-keyboard]) > .mo-sheet__container).mo-is-bottom[data-sized]:not([data-full]) > .mo-sheet__content {
     touch-action: none;
   }
   :where(.mo-sheet__container).mo-is-bottom[data-sized]:not([data-full]) > .mo-sheet__content > iframe {

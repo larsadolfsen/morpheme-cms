@@ -8,6 +8,6 @@ export function SheetList({ div, title, children }: { div?: boolean; title?: str
         <ul>{children}</ul>
       </section>
     );
-  const className = 'mo-editor-sheet-list';
+  const className = 'mo-sheet__content mo-editor-sheet-list';
   return div ? <div className={className}>{children}</div> : <ul className={className}>{children}</ul>;
 }

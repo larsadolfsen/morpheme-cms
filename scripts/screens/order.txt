@@ -90,6 +90,7 @@ checkBlockRow 375 keyboard
 checkBlockRowNarrow
 checkBlockVisibility 375
 checkBlockVisibility 1280
+checkSheetPull 375
 checkSheetKeyboard 375
 checkSheetKeyboard 375 Custom
 checkCustomColors 375
