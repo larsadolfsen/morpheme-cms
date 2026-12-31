@@ -62,6 +62,11 @@ export const mediaUses = (env, storage, fallback = config.storage?.fallback) => 
 
 const promotionBlock = async (promotion) => (await import('../src/standard/promotionBlock')).promotionBlock(promotion);
 
+const withTimes = (storage, host) => ({
+  ...gatewayStorage(storage, { promotionBlock, ...host }),
+  schedule: gatewaySchedule(storage, { promotionBlock }),
+});
+
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = d1Connection(env.CONTENT);
@@ -77,14 +82,10 @@ const openedOn = (env, onLiveChange) => {
       deploy,
       tasks: gatewayTasks(connection),
       failures: gatewayFailures(connection),
-      gateway: {
-        ...gatewayStorage(storage, {
-          promotionBlock,
-          onLiveChange: onLiveChange ?? update,
-          onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
-        }),
-        schedule: gatewaySchedule(storage, { promotionBlock }),
-      },
+      gateway: withTimes(storage, {
+        onLiveChange: onLiveChange ?? update,
+        onDelete: files ? removesFiles(files, mediaUses(env, storage)) : undefined,
+      }),
     });
   }
   return opened.get(env.CONTENT);
@@ -489,8 +490,6 @@ async function pageStatus(route, { path, oid, publishTime, unpublishTime, redire
   if (route === 'schedule') return json({ times: await pages.schedule({ path, publishTime, unpublishTime, redirect }) });
   return json({ file: await pages.unpublish({ path, oid, redirect }) });
 }
-
-const withTimes = (storage) => ({ ...gatewayStorage(storage, { promotionBlock }), schedule: gatewaySchedule(storage, { promotionBlock }) });
 
 async function documents({ type, action, ...input }, gateway, options) {
   const list = Object.hasOwn(LISTS, type) ? LISTS[type](gateway, options) : null;
