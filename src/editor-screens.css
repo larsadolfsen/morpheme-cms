@@ -461,10 +461,6 @@
     align-items: center;
     padding-inline-end: var(--mo-ref-space-200);
   }
-  .mo-editor-app-add-actions {
-    display: flex;
-    padding-inline-end: var(--mo-ref-space-200);
-  }
   /* The slot of the drop-down, empty on a row without subpages, so the eyes line up. */
   .mo-editor-library-row-unfold {
     display: flex;

@@ -285,6 +285,9 @@
     min-width: 0;
     border-radius: inherit;
   }
+  .mo-list__item-multi-action > .mo-switch {
+    margin-inline-end: var(--mo-ref-space-200);
+  }
   .mo-list__item-multi-action > :is(a, button:enabled).mo-list__item-container:is(:hover, :active, :focus-visible) {
     background: transparent;
   }
