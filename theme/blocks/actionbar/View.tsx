@@ -7,7 +7,7 @@ import type { ActionBarView } from '@morphemecms/cms/src/standard/actionbar/view
 export default function ActionBar({ view }: { view: ActionBarView }) {
   const label = view.label || siteT.theme.actions;
   return (
-    <BottomSheet kind="standard" wide="sheet" dragHandle={false} states={['expanded']} label={label} className="mo-action-bar">
+    <BottomSheet kind="standard" wide="sheet" dragHandle={false} states={['expanded']} label={label} className="mo-action-bar__sheet">
       <Toolbar label={label} className="mo-action-bar__row">
         <Buttons buttons={view.buttons} />
       </Toolbar>

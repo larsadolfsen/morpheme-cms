@@ -26,6 +26,8 @@ const frameOf = ({ componentType }: Record<string, any>) =>
       <Block type={block} props={promotion} />
     </ModalDialog>
   ) : (
-    <Block type={block} props={promotion} />
+    <div id={promotion['@id']} class="mo-action-bar">
+      <Block type={block} props={promotion} />
+    </div>
   ),
 )}

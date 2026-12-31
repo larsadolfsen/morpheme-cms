@@ -42,6 +42,7 @@
     min-width: var(--mo-comp-dialog-min-width, 17.5rem);
     max-width: var(--mo-comp-dialog-max-width, 35rem);
     max-height: calc(100dvh - 2rem);
+    padding: var(--mo-comp-dialog-padding, 1.5rem);
     overflow-y: auto;
   }
   /* The dialog itself has the focus when it opens (dialogFocus.ts), so no control looks chosen: no ring on the container. */
@@ -306,6 +307,7 @@
       width: 100%;
       max-width: none;
       max-height: none;
+      padding: 0;
     }
     .mo-dialog.mo-is-full-screen {
       height: 100%;
