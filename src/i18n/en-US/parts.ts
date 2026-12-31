@@ -785,7 +785,9 @@ export const parts = {
     },
     cardsAndLists: {
       title: 'Cards and lists',
-      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. A plain card has no surface. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
+      card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. A plain card has no surface. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons. In the editor, a card that is a button can have a checkbox for selecting several. It shows on the card you point at, and on every card once one is selected.",
+      unchecked: 'With a checkbox',
+      checked: 'Selected with a checkbox',
       anatomy: {
         headline: 'Headline',
         subhead: 'Subhead',

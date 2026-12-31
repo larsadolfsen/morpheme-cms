@@ -725,7 +725,7 @@ async function checkListLoading(width, height) {
     if (drawn.headings !== 1) problems.push(`${label}: the skeleton has ${drawn.headings} group headings, not 1`);
     g.open();
     await opening;
-    await page.waitForSelector(tiles ? 'main#main-content .mo-editor-media-tile' : 'main#main-content a.mo-list__item-container', {
+    await page.waitForSelector(tiles ? 'main#main-content [data-media-tile]' : 'main#main-content a.mo-list__item-container', {
       timeout: 30_000,
     });
     await page.waitForTimeout(700);

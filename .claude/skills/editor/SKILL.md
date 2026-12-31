@@ -24,6 +24,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 - **App bar:** it hides when you scroll down and comes back when you scroll up. In the page editor it stays in place, because the text toolbar sits right under it
 - **Group headings:** the heading above a group comes from the shared `Group` component, which draws a heading element with the class `mo-typescale-label-large` and the color role `on-surface-variant`. A form's heading is a plain heading element with `mo-type-title-large`, not a component
 - **List and details:** a list with the details of the chosen item uses the shared `ListDetail` layout. From an expanded window they stand side by side: the list marks the chosen item, and the details side is always there, with a short text when nothing is chosen. Below a large window the main menu folds to its rail while both show. On compact and medium only the list shows, and the screen opens the details itself
+- **Selecting cards:** a card that can be selected with others, like a file on the Files screen, has a checkbox in its top start corner. With a mouse it shows on the card you point at or focus, and on touch on none, until one is selected and every card shows it. The checkbox is an option of the `Card` component, for a card that starts with an image or an icon, and the card block on a site doesn't offer it
 
 ## Sign in
 

@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Link } from '@morphemecms/cms/src/standard/view';
 import { Svg } from '@morphemecms/cms/src/icon';
+import Checkbox from './Checkbox';
 import Divider from './Divider';
 
 export const cardKinds = ['elevated', 'filled', 'outlined'] as const;
@@ -30,6 +31,8 @@ export function CardMedia({
   );
 }
 
+export type CardSelection = { label: string; checked: boolean; selecting: boolean; onChange: () => void };
+
 export type MediaPlacement = 'Top' | 'Leading' | 'Trailing';
 
 type Element = 'div' | 'section' | 'article' | 'aside' | 'figure' | 'li';
@@ -53,8 +56,9 @@ type Look = { kind?: CardKind; dragged?: boolean; selected?: boolean } | { kind:
 export type CardProps = Common &
   Look &
   (
-    | { href?: string; as?: Element | 'button'; actions?: never; divider?: never }
-    | { href?: undefined; as?: Element; actions?: ReactNode; divider?: boolean }
+    | { href?: string; as?: Element | 'button'; actions?: never; divider?: never; selection?: never }
+    | { href?: undefined; as?: Element | 'button'; actions?: never; divider?: never; selection?: CardSelection }
+    | { href?: undefined; as?: Element; actions?: ReactNode; divider?: boolean; selection?: never }
   );
 
 export default function Card({
@@ -71,6 +75,7 @@ export default function Card({
   actions,
   divider,
   selected,
+  selection,
   as: Box = 'div',
   href,
   className,
@@ -112,14 +117,29 @@ export default function Card({
   ) : (
     children
   );
-  return href === undefined ? (
-    <Box className={classes} {...(Box === 'button' ? { type: 'button' as const } : {})} {...rest}>
+  if (href !== undefined)
+    return (
+      <Link href={href} className={classes} {...rest}>
+        {content}
+      </Link>
+    );
+  const card = (
+    <Box
+      className={classes}
+      {...(Box === 'button' ? { type: 'button' as const } : {})}
+      {...rest}
+      {...(selection?.selecting ? { role: 'checkbox', 'aria-checked': selection.checked } : {})}
+    >
       {content}
       {selected && <Svg name="check" size={18} className={`${part}__check`} />}
     </Box>
+  );
+  return selection ? (
+    <div className="mo-card mo-card--selectable">
+      {card}
+      <Checkbox label={selection.label} hideLabel tabIndex={-1} checked={selection.checked} onChange={selection.onChange} />
+    </div>
   ) : (
-    <Link href={href} className={classes} {...rest}>
-      {content}
-    </Link>
+    card
   );
 }

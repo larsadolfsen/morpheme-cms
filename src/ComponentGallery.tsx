@@ -8,6 +8,7 @@ import {
   SiteCheckbox,
   SiteChip,
   SiteIconButton,
+  SiteImageTile,
   SiteList,
   SiteListItem,
   SiteTextField,
@@ -480,6 +481,17 @@ function CardParts() {
             />
             <SiteCard href="" kind="filled" headline={say.anatomy.headline} subhead={say.link} supporting={say.anatomy.supporting} />
             <SiteCard kind="outlined" selected headline={say.anatomy.headline} supporting={say.anatomy.supporting} />
+            {[say.unchecked, say.checked].map((label) => (
+              <Example key={label} label={label} flat>
+                <SiteImageTile
+                  label={label}
+                  ratio={1.5}
+                  selection={{ label, checked: label === say.checked, selecting: true, onChange: () => {} }}
+                >
+                  <img src={exampleImage} alt="" />
+                </SiteImageTile>
+              </Example>
+            ))}
             {cardKinds.map((k) => (
               <SiteCard key={k} kind={k} dragged headline={`${say.kinds[k]} · ${screens.dragged}`} supporting={say.text} />
             ))}

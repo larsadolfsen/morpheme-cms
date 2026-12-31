@@ -292,6 +292,32 @@
     background: var(--mo-sys-color-primary);
     color: var(--mo-sys-color-on-primary);
   }
+  button:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .mo-card--selectable {
+    position: relative;
+  }
+  .mo-card.mo-card--selectable > label.mo-checkbox {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding-block: var(--mo-ref-space-50);
+  }
+  .mo-card--selectable > :where(:not([role='checkbox'])) + .mo-checkbox {
+    pointer-events: none;
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .mo-card--selectable:is(:hover, :focus-within) > .mo-checkbox {
+      opacity: 1;
+    }
+    .mo-card--selectable:hover > .mo-checkbox {
+      pointer-events: auto;
+    }
+  }
   .mo-card__media {
     grid-area: media;
     overflow: hidden;
