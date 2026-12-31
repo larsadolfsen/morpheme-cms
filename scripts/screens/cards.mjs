@@ -848,7 +848,16 @@ async function checkPlainCard(width, height) {
   const hovered = await read();
   if (hovered.color === rest.color) problems.push(`${label}: the headline keeps its color when the link is pointed at`);
   if (!(parseFloat(hovered.scale) > 1)) problems.push(`${label}: the image does not grow when the link is pointed at (${hovered.scale})`);
+  await page.mouse.down();
+  const inside = await link.evaluate((card) => {
+    const [ripple, box] = [card.querySelector('.mo-ripple'), card].map((el) => el?.getBoundingClientRect());
+    return (
+      Boolean(ripple) && ripple.top === box.top && ripple.left === box.left && ripple.width === box.width && ripple.height === box.height
+    );
+  });
+  if (!inside) problems.push(`${label}: a press on the link draws no ripple over the card`);
   await page.mouse.move(0, 0);
+  await page.mouse.up();
   await page.keyboard.press('Shift');
   await link.focus();
   if (!(await read()).ring) problems.push(`${label}: a link with keyboard focus has no focus ring`);
