@@ -47,19 +47,6 @@
     border-block-start: 0;
   }
 
-  .mo-editor-two-columns {
-    display: grid;
-    gap: var(--mo-ref-space-300);
-    & > * {
-      min-inline-size: 0;
-    }
-  }
-  @media (width >= 37.5rem) {
-    .mo-editor-two-columns {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   /* A widget's frame in edit mode is the theme's elevated Card (Cards, Specs: 16 dp left/right padding, 8 dp between cards): its controls stand at the top
      start and top end, and the content is inside the card's padding. */
   .mo-editor-widget-bar {

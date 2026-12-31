@@ -26,6 +26,18 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
 
+  /* Room for a menu drawn open, which stands above or below its button. */
+  .mo-site-block-preview [data-room] {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .mo-site-block-preview [data-room='above'] {
+    padding-block-start: calc(4 * var(--mo-comp-fab-size, 3.5rem));
+  }
+  .mo-site-block-preview [data-room='below'] {
+    padding-block-end: calc(3 * var(--mo-comp-fab-size, 3.5rem));
+  }
+
   .mo-editor-parts-group {
     &:not(:has([data-part])) {
       display: none;
@@ -63,37 +75,6 @@
       .mo-editor-swatches-title
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-500);
-  }
-
-  .mo-editor-picker-box {
-    inline-size: 22.5rem;
-    max-inline-size: 100%;
-  }
-
-  .mo-editor-picker-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--mo-ref-space-300);
-    padding: var(--mo-ref-space-200);
-  }
-
-  .mo-editor-picker-inert {
-    display: contents;
-  }
-
-  .mo-editor-picker-sample {
-    inline-size: 20.5rem;
-    max-inline-size: 100%;
-  }
-
-  .mo-editor-picker-scroll {
-    overflow-x: auto;
-  }
-
-  .mo-editor-picker-wide {
-    inline-size: 36rem;
-    flex-shrink: 0;
   }
 
   .mo-editor-post-head {

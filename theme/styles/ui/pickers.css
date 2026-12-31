@@ -108,6 +108,8 @@
   .mo-date-picker {
     display: flex;
     flex-direction: column;
+    width: var(--mo-comp-date-picker-width, 22.5rem);
+    max-width: 100%;
     max-height: calc(100dvh - 2rem);
     overflow: hidden;
     color: var(--mo-comp-block-text);

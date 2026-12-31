@@ -38,22 +38,6 @@
     border-radius: var(--mo-sys-shape-corner-medium);
   }
 
-  .mo-editor-menu-sample {
-    display: flex;
-    justify-content: flex-end;
-    padding-block-end: 11rem;
-  }
-
-  .mo-editor-menu-sample-top {
-    display: flex;
-    justify-content: flex-end;
-    padding-block-start: 13rem;
-  }
-
-  .mo-editor-narrow-sample {
-    max-inline-size: 20rem;
-  }
-
   .mo-editor-narrow-xs {
     max-inline-size: 20rem;
   }
