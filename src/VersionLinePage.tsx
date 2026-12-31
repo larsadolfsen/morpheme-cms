@@ -1,16 +1,12 @@
 import Screen from './editor/shell/Screen';
 import { CMS_ROUTE } from './CmsPage';
 import { ReleaseNotes } from './editor/components/ReleaseNotes';
-import { ArrowLink } from './editor/components/ArrowLink';
+import Button from '@theme/ui/Button';
 import { EmptyNote, Group } from './ui';
 import { runningLine, runningNotes } from './editor/data/save/bundledNotes';
 import { versionLines } from '../lib/releaseNotes.mjs';
 import { t } from './i18n';
-import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
-
-const ArrowBack = materialIcon('arrow_back');
-const ArrowForward = materialIcon('arrow_forward');
 
 const lines = () => versionLines(runningNotes);
 const earlier = () => lines().filter(({ line }) => line !== runningLine);
@@ -24,20 +20,18 @@ export function LineNav({ line }: { line: string }) {
   const older = all[at + 1];
   if (!newer && !older) return null;
   return (
-    <nav aria-label={t.cms.otherVersions} className="mo-editor-version-nav">
+    <nav aria-label={t.cms.otherVersions} className="mo-row mo-row-wrap mo-row-between">
       {newer ? (
-        <ArrowLink href={lineHref(newer.line)} aria-label={t.library.cmsVersion(newer.line)} className="mo-editor-arrow-link">
-          <ArrowBack aria-hidden="true" />
+        <Button kind="text" icon="arrow_back" href={lineHref(newer.line)} aria-label={t.library.cmsVersion(newer.line)}>
           {newer.line}
-        </ArrowLink>
+        </Button>
       ) : (
         <span />
       )}
       {older && (
-        <ArrowLink href={lineHref(older.line)} aria-label={t.library.cmsVersion(older.line)} className="mo-editor-arrow-link">
+        <Button kind="text" icon="arrow_forward" href={lineHref(older.line)} aria-label={t.library.cmsVersion(older.line)}>
           {older.line}
-          <ArrowForward aria-hidden="true" />
-        </ArrowLink>
+        </Button>
       )}
     </nav>
   );

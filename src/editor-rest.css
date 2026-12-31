@@ -282,13 +282,6 @@
     gap: var(--mo-ref-space-100);
     padding-inline-end: var(--mo-ref-space-200);
   }
-  .mo-editor-version-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--mo-ref-space-100);
-    padding-inline: var(--mo-ref-space-200);
-  }
   .mo-editor-sample-text {
     margin-block-end: var(--mo-comp-editor-rhythm-150);
     padding-inline: var(--mo-sys-grid-margin);
@@ -310,17 +303,5 @@
   .mo-editor-release-list {
     padding-inline-start: var(--mo-ref-space-300);
     list-style-type: disc;
-  }
-  /* An error line of the CMS page: its icon in the error role, its text stays on-surface (M3 colour roles). */
-  .mo-editor-status-line[data-error] .mo-list__item-leading-icon {
-    color: var(--mo-sys-color-error);
-  }
-  /* A link with an arrow at its start or end (the arrows to the newer and older line). */
-  .mo-editor-arrow-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--mo-ref-space-100);
-    /* A 48 dp target (m3.material.io/components/icon-buttons/specs, Target sizes: "48x48dp or larger"). */
-    min-block-size: 3rem;
   }
 }

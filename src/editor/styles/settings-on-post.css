@@ -48,7 +48,6 @@
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-notes,
       .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
@@ -64,8 +63,7 @@
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
       .mo-editor-swatches-title,
-      .mo-editor-updates-notice,
-      .mo-editor-version-nav
+      .mo-editor-updates-notice
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-500);
   }
@@ -121,7 +119,6 @@
       .mo-editor-license-paragraph,
       .mo-editor-license-photo,
       .mo-editor-note-article,
-      .mo-editor-notes,
       .mo-editor-photo-credit,
       .mo-editor-picker-hint,
       .mo-editor-picker-search,
@@ -137,8 +134,7 @@
       .mo-editor-sheet-phone,
       .mo-editor-sheet-search,
       .mo-editor-swatches-title,
-      .mo-editor-updates-notice,
-      .mo-editor-version-nav
+      .mo-editor-updates-notice
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
   }
