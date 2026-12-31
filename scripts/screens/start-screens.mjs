@@ -320,6 +320,7 @@ async function checkSurfaceRoles(width, height) {
     await page.waitForSelector('.mo-app-bar', { state: 'attached' });
     for (const hash of [...new Set(SURFACE_ROLES.map((r) => r[3]))]) {
       await page.evaluate((h) => (location.hash = h), hash);
+      await page.waitForSelector('[data-part]', { state: hash === 'developer/parts/ui' ? 'attached' : 'detached' });
       await page.waitForTimeout(900);
       const rows = SURFACE_ROLES.filter((r) => r[3] === hash).map(([name, selector, role]) => ({ name, selector, role }));
       const out = await page.evaluate((rows) => {
@@ -351,6 +352,19 @@ async function checkSurfaceRoles(width, height) {
               );
           }
       }
+      if (hash !== 'developer/parts/ui') continue;
+      const misplaced = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-tooltip-open]')]
+          .filter((anchor) => {
+            const [button, tip] = [...anchor.children].map((e) => e.getBoundingClientRect());
+            return anchor.querySelector('.mo-is-rich') ? tip.top < button.bottom : tip.bottom > button.top;
+          })
+          .map((anchor) => anchor.textContent),
+      );
+      if (misplaced.length)
+        problems.push(
+          `${label} ${scheme}: open tooltips on the wrong side of their button (rich under, plain above): ${misplaced.join(', ')}`,
+        );
     }
     await page.close();
   }
