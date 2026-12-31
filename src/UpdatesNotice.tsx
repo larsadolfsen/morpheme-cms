@@ -6,7 +6,6 @@ import { apps } from './editor/data/settings/site';
 import { changesSince, versioned, type Versions } from './editor/data/dashboard/startView.mjs';
 import { keepStored, SEEN, storedSeen } from './editor/data/dashboard/startStorage';
 import type { RepoFile } from './editor/data/save/github';
-import { segmentedListClass } from './ui';
 import Button from '@theme/ui/Button';
 import Card, { CardMedia } from '@theme/ui/Card';
 import { CMS_ROUTE } from './CmsPage';
@@ -15,7 +14,7 @@ import { appHref } from './AppList';
 import { runningEdition, runningNotes } from './editor/data/save/bundledNotes';
 import { markCounts, notesOfVersion } from '../lib/releaseNotes.mjs';
 import { INFO_KEY } from '../lib/appRoute.mjs';
-import { ListItem } from '@theme/ui/List';
+import List, { ListItem } from '@theme/ui/List';
 import { ArrowLink } from './editor/components/ArrowLink';
 
 function versionsNow(files: RepoFile[]): Versions {
@@ -96,7 +95,7 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
       }
     >
       {updatedApps.length > 0 && (
-        <ul className={segmentedListClass}>
+        <List kind="segmented">
           {updatedApps.map(({ app, version }) => (
             <ListItem
               key={app.id}
@@ -107,7 +106,7 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
               trailingIcon="keyboard_arrow_right"
             />
           ))}
-        </ul>
+        </List>
       )}
     </Card>
   );
