@@ -12,9 +12,7 @@ import { prepareFile, prepareImage, uploadFile, uploadImage } from '../../data/f
 import { t, siteT } from '../../../i18n';
 import { tagIndex } from '../../blocks/filter-search/fileTagFilter.mjs';
 import { recordsIn, deleteRecord, renameRecord } from '../../../fileRecords.mjs';
-import { useAtLeast } from '../../hooks/useAtLeast';
-import { up, replace } from '../../shell/nav';
-import { useStandardSideSheet } from '../../hooks/useStandardSideSheet';
+import { replace, screenOf, setAddress, up } from '../../shell/nav';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import { useScrollClearance } from '../../hooks/useScrollClearance';
 import { capital, kindAndName, savedText } from '../../data/save/deploy';
@@ -35,10 +33,9 @@ import Button from '@theme/ui/Button';
 import Screen from '../../shell/Screen';
 import SelectionBar from '../../../SelectionBar';
 import { Gallery } from './Gallery';
-import { SiteSideSheet, SiteToolbar } from '../../../themeUi';
+import { SiteToolbar } from '../../../themeUi';
 import { CreateFab } from '../../components/CreateFab';
-import { SheetBody } from '../../components/SheetBody';
-import { ListDetail } from '../../components/ListDetail';
+import { ListDetail, useTwoPanes } from '../../components/ListDetail';
 
 let keptListScroll = 0;
 
@@ -88,24 +85,24 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
   const tags = useMemo(() => tagIndex(recordsIn(files, config.fileRecords)), [files]);
   const opened = open && images.some((p) => publicPath(p.path) === open) ? open : null;
   const [src, setSrc] = useState<string | null>(opened);
-  const wide = useAtLeast('medium');
-  const detail = !wide && !!opened;
+  const twoPanes = useTwoPanes();
+  const detail = !twoPanes && !!src;
   const closeFile = () => {
-    if (!wide && opened) up('#files');
+    if (detail) up('#files');
     else setSrc(null);
   };
-  const filePane = useStandardSideSheet(src, closeFile, wide);
   function show(next: string) {
     setSrc(next);
     setName(stemOf(next));
     setEditing(false);
   }
   useEffect(() => {
-    if (wide) return;
-    if (opened) {
-      if (opened !== src) show(opened);
-    } else setSrc(null);
-  }, [opened, wide]);
+    const address = `files${src ?? ''}`;
+    if (twoPanes || screenOf(location.hash) === address) return;
+    setAddress(`#${address}`);
+    scrollTo(0, 0);
+    document.activeElement?.scrollIntoView({ block: 'nearest' });
+  }, [twoPanes]);
   useLayoutEffect(() => {
     if (detail) return;
     scrollTo(0, keptListScroll);
@@ -122,8 +119,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     const next = order[at + delta];
     if (!next) return;
     (document.activeElement as HTMLElement | null)?.blur();
-    if (wide) show(next);
-    else replace(`#files${next}`);
+    replace(`#files${next}`);
   };
   const [deletingMany, setDeletingMany] = useState(false);
   const [name, setName] = useState(opened ? stemOf(opened) : '');
@@ -295,8 +291,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
 
   const details = (src: string, fileFirst = false) => (
     <>
-      {fileFirst && <FileView src={shownAt(src)} name={fileName(src)} />}
+      {fileFirst && <FileView key="file" src={shownAt(src)} name={fileName(src)} />}
       <form
+        key="name"
         onSubmit={(e) => {
           e.preventDefault();
           rename(src);
@@ -345,11 +342,11 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           <SupportingText>{t.media.savedAs(`${slugify(name)}${endingOf(src)}`)}</SupportingText>
         )}
       </form>
-      {!fileFirst && <FileView src={shownAt(src)} name={fileName(src)} />}
+      {!fileFirst && <FileView key="file" src={shownAt(src)} name={fileName(src)} />}
       {usedBy.length || code?.includes(src) ? (
         <Group title={t.media.usedOn}>
           {usedBy.map((f) => (
-            <ListItem key={f.path} href={`#${f.path}`} onClick={wide ? closeFile : undefined} headline={f.name} />
+            <ListItem key={f.path} href={`#${f.path}`} onClick={twoPanes ? closeFile : undefined} headline={f.name} />
           ))}
           {code?.includes(src) && <ListItem disabled headline={t.media.siteDesign} />}
         </Group>
@@ -400,48 +397,42 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
       }
     >
       <ListDetail
-        hidden={detail}
+        page={detail}
         list={
           <Gallery
             srcs={filerAddresses(files)}
             used={used}
             tags={tags}
             tagOptions={env.relations.categories}
-            picked={wide ? src : undefined}
+            picked={twoPanes ? src : undefined}
             selection={selection}
             onShown={setOrder}
             onPick={(src) => {
-              if (wide) return show(src);
+              if (twoPanes) return show(src);
               keptListScroll = scrollY;
               location.hash = `files${src}`;
             }}
           />
         }
-        detail={
-          wide && (
-            <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
-              {filePane.shown && <SheetBody inPane>{details(filePane.shown)}</SheetBody>}
-            </SiteSideSheet>
-          )
-        }
-      />
-      {detail && src && (
-        <>
-          <SheetBody inPane>{details(src, true)}</SheetBody>
-          {total > 1 && (
-            <SiteToolbar label={t.media.fileTools} kind="docked" page hideOnScroll={false}>
-              <Tooltip text={t.media.previous}>
-                <IconButton icon="keyboard_arrow_left" label={t.media.previous} disabled={at <= 0} onClick={() => step(-1)} />
-              </Tooltip>
-              <span aria-live="polite">
-                <SupportingText medium>{t.media.position(at + 1, total)}</SupportingText>
-              </span>
-              <Tooltip text={t.media.next}>
-                <IconButton icon="keyboard_arrow_right" label={t.media.next} disabled={at >= total - 1} onClick={() => step(1)} />
-              </Tooltip>
-            </SiteToolbar>
-          )}
-        </>
+        twoPanes={twoPanes}
+        headline={src ? fileName(src) : undefined}
+        empty={t.media.choose}
+        onClose={closeFile}
+      >
+        {src && details(src, detail)}
+      </ListDetail>
+      {detail && total > 1 && (
+        <SiteToolbar label={t.media.fileTools} kind="docked" page hideOnScroll={false}>
+          <Tooltip text={t.media.previous}>
+            <IconButton icon="keyboard_arrow_left" label={t.media.previous} disabled={at <= 0} onClick={() => step(-1)} />
+          </Tooltip>
+          <span aria-live="polite">
+            <SupportingText medium>{t.media.position(at + 1, total)}</SupportingText>
+          </span>
+          <Tooltip text={t.media.next}>
+            <IconButton icon="keyboard_arrow_right" label={t.media.next} disabled={at >= total - 1} onClick={() => step(1)} />
+          </Tooltip>
+        </SiteToolbar>
       )}
       {!detail && <CreateFab label={t.media.add} busy={adding} onClick={add} />}
     </Screen>

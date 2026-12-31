@@ -672,11 +672,30 @@
   }
 
   .mo-editor-split {
-    @media (width >= 37.5rem) {
+    @media (width >= 52.5rem) {
       display: flex;
       align-items: flex-start;
       gap: var(--mo-ref-space-300);
     }
+  }
+  .mo-editor-split > .mo-fill {
+    @media (width >= 52.5rem) {
+      container-type: inline-size;
+    }
+  }
+  .mo-editor-split[data-page] > .mo-editor-selection-pane {
+    position: static;
+    inline-size: auto;
+    max-block-size: none;
+    overflow: visible;
+    border: 0;
+  }
+  .mo-editor-split[data-page] > .mo-editor-selection-pane > .mo-sheet__header {
+    display: none;
+  }
+  .mo-editor-split[data-page] > .mo-editor-selection-pane > .mo-sheet__content {
+    overflow: visible;
+    padding: 0;
   }
   /* The screen (Screen.tsx's columns), the side sheet beside it and the section list. */
   .mo-editor-screen-layout {

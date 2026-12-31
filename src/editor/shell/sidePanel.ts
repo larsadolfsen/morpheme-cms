@@ -1,35 +1,25 @@
 import { useSyncExternalStore } from 'react';
 
-let panelOpen = false;
-let reopened = false;
+let panels = 0;
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((l) => l());
 const subscribe = (changed: () => void) => {
   listeners.add(changed);
   return () => listeners.delete(changed);
 };
 
-export function setPanelOpen(next: boolean) {
-  panelOpen = next;
-  if (!next) reopened = false;
-  notify();
+function hold(by: 1 | -1) {
+  panels += by;
+  listeners.forEach((l) => l());
 }
 
-export function setDrawerReopened(next: boolean) {
-  reopened = next;
-  notify();
+export function holdPanelOpen() {
+  hold(1);
+  return () => hold(-1);
 }
 
 export const usePanelOpen = () =>
   useSyncExternalStore(
     subscribe,
-    () => panelOpen,
-    () => false,
-  );
-
-export const useDrawerReopened = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => reopened,
+    () => panels > 0,
     () => false,
   );

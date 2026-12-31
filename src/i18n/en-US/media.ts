@@ -3,6 +3,7 @@ export const media = {
   sort: 'Sort',
   searchLabel: 'Search the images',
   searchAll: 'Search the files',
+  choose: 'Choose a file to see its details',
   date: 'Date',
   allDates: 'All dates',
   wholeYear: (year: string) => `All of ${year}`,
