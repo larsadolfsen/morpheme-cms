@@ -139,6 +139,8 @@ async function savingProblems(site, base) {
     if (status !== 403) problems.push(`another website could save: ${status}`);
   }
   if (readFileSync(join(site, file), 'utf8') !== text) problems.push('another website changed a page');
+  const code = await fetch(`${base}/src/site/config.ts`, { headers: { origin: 'http://localhost:3000' } });
+  if (code.headers.has('access-control-allow-origin')) problems.push('another website could read the files of the site');
   const kept = await ask('content/save', { changes: [change] });
   if (!readFileSync(join(site, file), 'utf8').includes('Text saved in the file'))
     problems.push(`a page that is a file was not saved in it: ${JSON.stringify(kept)}`);

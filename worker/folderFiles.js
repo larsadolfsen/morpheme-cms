@@ -1,15 +1,16 @@
 import { lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { blobId, sortTree, TREE_MODE, treeId } from '../lib/git.mjs';
+import { blobId, FILE_MODE, sortTree, TREE_MODE, treeId } from '../lib/git.mjs';
 import { fromBase64, GitHubError, walkTrees } from './files.js';
 
-const FILE_MODE = 0o100644;
 const HIDDEN = /^(\.|(node_modules|dist|dist-server)$)/i;
 const DELETED = '.morpheme/deleted';
 const NEW_FILE = '.morpheme/saving';
-const HISTORY = /(\w+): history\(first: \d+, path: ("(?:[^"\\]|\\.)*")/g;
+const LATEST = /(\w+): history\(first: (\d+), path: ("(?:[^"\\]|\\.)*")/g;
 const LAST_PAGE = { hasNextPage: false, endCursor: null };
 const CHANGED = 'The files on your computer have changed. Load the editor again.';
+
+const isHidden = (path) => path.split('/').some((name) => !name || HIDDEN.test(name));
 
 /** What `read` answers, or `null` when another program removed the file or folder first. @template T @param {() => T} read */
 function ifThere(read) {
@@ -65,7 +66,7 @@ export function folderFiles(root, person) {
       }
     }
     const oid = await treeId(entries);
-    trees.set(oid, sortTree(entries));
+    if (!trees.has(oid)) trees.set(oid, sortTree(entries));
     return oid;
   }
 
@@ -94,7 +95,7 @@ export function folderFiles(root, person) {
     return new Map(oids.map((oid) => [oid, trees.get(oid)]));
   }
 
-  const { foldersAt, entriesAt, filesIn, filesUnder } = walkTrees(treesOf);
+  const { foldersAt, entriesAt, filesIn } = walkTrees(treesOf);
 
   async function deletedIn(path) {
     const all = await deletions();
@@ -107,20 +108,20 @@ export function folderFiles(root, person) {
         committedDate: new Date(time).toISOString(),
         author: { name: person, user: null },
         messageHeadline: '',
-        parents: { nodes: [{ oid: was, tree: { oid: was } }] },
+        parents: { nodes: [{ tree: { oid: was } }] },
       }));
   }
 
-  /** Answers the questions the editor and `pageRepository` ask GitHub: who you are, when a file was saved, and what was deleted. A
-   * folder has no history besides that. */
   async function graphql(query, { path } = {}) {
-    await head();
     const savedAt = (file) => {
-      const blob = !query.includes('object(oid: $from)') && seen.get(join(root, file));
-      return blob ? [{ committedDate: new Date(blob.mtimeMs).toISOString() }] : [];
+      const now = isHidden(file) ? null : isThere(file);
+      return now ? [{ committedDate: now.mtime.toISOString() }] : [];
     };
     const target = Object.fromEntries(
-      [...query.matchAll(HISTORY)].map(([, name, file]) => [name, { nodes: savedAt(JSON.parse(file)), pageInfo: LAST_PAGE }]),
+      [...query.matchAll(LATEST)].map(([, name, count, file]) => [
+        name,
+        { nodes: count === '1' ? savedAt(JSON.parse(file)) : [], pageInfo: LAST_PAGE },
+      ]),
     );
     if (path) target.history = { nodes: await deletedIn(path), pageInfo: LAST_PAGE };
     return { viewer: { login: '', name: person }, repository: { viewerPermission: 'WRITE', ref: { target }, object: target } };
@@ -133,16 +134,16 @@ export function folderFiles(root, person) {
     return now && (await blobId(now)) === oid ? now : null;
   }
 
-  async function bytes(oid) {
-    const found = await bytesNow(oid);
-    if (found) return found;
+  async function allBytes(oids) {
+    const found = await Promise.all(oids.map(bytesNow));
+    if (found.every(Boolean)) return found;
     await readAgain();
-    return bytesNow(oid);
+    return Promise.all(oids.map(bytesNow));
   }
 
-  async function wholeText(oid) {
-    const found = await bytes(oid);
-    return found && new TextDecoder().decode(found);
+  async function texts(oids) {
+    const found = await allBytes(oids);
+    return new Map(oids.map((oid, i) => [oid, found[i] && new TextDecoder().decode(found[i])]));
   }
 
   const isThere = (path) => ifThere(() => lstatSync(join(root, path)));
@@ -155,19 +156,15 @@ export function folderFiles(root, person) {
     if (isThere(path)) throw new GitHubError(CHANGED, 409);
   }
 
-  function write(path, contents, isNew) {
-    if (isNew) {
-      mkdirSync(join(root, dirname(path)), { recursive: true });
-      return writeFileSync(join(root, path), contents, { flag: 'wx' });
-    }
-    mkdirSync(join(root, dirname(NEW_FILE)), { recursive: true });
+  function write(path, contents) {
+    for (const file of [path, NEW_FILE]) mkdirSync(join(root, dirname(file)), { recursive: true });
     writeFileSync(join(root, NEW_FILE), contents);
     renameSync(join(root, NEW_FILE), join(root, path));
   }
 
   async function saveNow(at, changes) {
     const paths = changes.map(({ path }) => path);
-    const hidden = paths.find((path) => /[\\:]/.test(path) || path.split('/').some((name) => !name || HIDDEN.test(name)));
+    const hidden = paths.find((path) => /[\\:]/.test(path) || isHidden(path));
     if (hidden) throw new GitHubError(`The editor can’t save ${hidden} on your computer.`, 403);
     const before = await entriesAt(at.tree, paths);
     const now = await entriesAt((await head()).tree, paths);
@@ -177,7 +174,7 @@ export function folderFiles(root, person) {
     );
     const gone = changes.filter((change, i) => change.contents === null && now[i]);
     for (const { path, isNew } of kept) if (isNew) mustFit(path);
-    for (const { path, contents, isNew } of kept) write(path, contents, isNew);
+    for (const { path, contents } of kept) write(path, contents);
     if (gone.length) {
       const record = join(root, DELETED, String(Date.now()));
       const copyOf = (side, path) => {
@@ -185,7 +182,6 @@ export function folderFiles(root, person) {
         mkdirSync(dirname(file), { recursive: true });
         return file;
       };
-      copyOf('now', '-');
       for (const { path, isNew } of kept) if (isNew) writeFileSync(copyOf('now', path), '');
       for (const { path } of gone) renameSync(join(root, path), copyOf('was', path));
     }
@@ -201,15 +197,13 @@ export function folderFiles(root, person) {
     },
     graphql,
     head,
-    rootOf: async (commit) => commit,
     treesOf,
     foldersAt,
     entriesAt,
     filesIn,
-    filesUnder,
-    texts: async (oids) => new Map(await Promise.all(oids.map(async (oid) => [oid, await wholeText(oid)]))),
-    wholeText,
-    bytes: (oid) => bytes(oid),
+    texts,
+    wholeText: async (oid) => (await texts([oid])).get(oid),
+    bytes: async (oid) => (await allBytes([oid]))[0],
     /** @param {{ tree: string }} at @param {string} message @param {{ path: string, contents: string | null }[]} changes */
     save(at, message, changes) {
       const saved = saving.then(() => saveNow(at, changes));

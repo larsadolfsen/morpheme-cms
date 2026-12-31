@@ -26,12 +26,12 @@ export function localEditor(root) {
     const [, area] = /^\/api\/(github|content|autosave)(?:\/|$)/.exec(pathname) ?? [];
     if (!area && !NOT_KEPT.includes(pathname)) return null;
     if (!THIS_COMPUTER.test(request.headers.get('host') ?? '') || !isOwnRequest(request)) return json({ error: 'forbidden' }, 403);
-    if (area === 'github') return handleGitHub(request, env, ctx, { token: 'local', files, may });
+    if (area === 'github') return handleGitHub(request, env, ctx, { files, may });
     if (area === 'content')
       return handleContent(request, env, ctx, {
         mayEdit: async () => may,
         files: null,
-        repository: pageRepository(env, ctx, 'local', files),
+        repository: pageRepository(env, ctx, null, files),
         writer: { kind: 'account', id: PERSON },
       });
     return area === 'autosave' ? json({ error: 'off' }, 409) : json({ error: 'no-storage' }, 503);
@@ -40,5 +40,4 @@ export function localEditor(root) {
 
 export const answer = localEditor(process.cwd());
 
-/** Publishes and unpublishes the pages whose time has come, as the site's Worker does each minute. */
 export const publishScheduled = () => runPageTasks(env);

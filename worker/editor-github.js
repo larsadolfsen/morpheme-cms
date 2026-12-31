@@ -15,16 +15,18 @@ const isPath = (s) => typeof s === 'string' && s.length > 0 && s.length <= 1000 
 export const githubFailure = (e) => json({ error: e.message || undefined, status: e.status }, e.status === 401 ? 401 : 502);
 
 /**
- * `/api/github/*`: the editor's way to the files of the site's repository, for the person signed in, or for the token, files and
+ * `/api/github/*`: the editor's way to the files of the site's repository, for the person signed in, or for the files and
  * permissions it is given.
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil: Function }} ctx
- * @param {{ token?: string | null, files?: Record<string, any>, may?: { read: boolean, push: boolean } }} [options]
+ * @param {{ files?: Record<string, any>, may?: { read: boolean, push: boolean } }} [options]
  */
-export async function handleGitHub(request, env, ctx, { token = sessionToken(request), files = filesOf(env, token, ctx), may } = {}) {
+export async function handleGitHub(request, env, ctx, { files, may } = {}) {
   const route = new URL(request.url).pathname.slice('/api/github/'.length);
   const method = request.method;
   if (route === 'logout' && method === 'POST') return logout(request, env, ctx);
-  if (!token) return json({ error: 'signed out' }, 401);
+  const token = sessionToken(request);
+  if (!may && !token) return json({ error: 'signed out' }, 401);
+  files ??= filesOf(env, token, ctx);
   try {
     if (route === 'graphql' && method === 'POST') return await question(request, files);
     may ??= await access(request, files.ask);

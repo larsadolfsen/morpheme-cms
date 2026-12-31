@@ -1,5 +1,5 @@
 import { config } from '@site/config';
-import { blobId, sortTree, TREE_MODE, treeId } from '../lib/git.mjs';
+import { blobId, FILE_MODE, sortTree, TREE_MODE, treeId } from '../lib/git.mjs';
 
 const { owner, name, branch } = config.repo;
 const KEY = `${owner}/${name}`;
@@ -8,7 +8,6 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const BATCH = 100;
 const MOST_BATCHES = 25;
-const FILE_MODE = 0o100644;
 const TREE = '... on Tree { entries { name oid mode type object { ... on Blob { isBinary } } } }';
 
 export class GitHubError extends Error {

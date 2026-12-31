@@ -17,7 +17,9 @@ const answerEditor = (server) => () => {
   const publishScheduled = async () => {
     if (Date.now() < nextRun) return;
     nextRun = Date.now() + 60_000;
-    await (await load()).publishScheduled();
+    await load()
+      .then((editor) => editor.publishScheduled())
+      .catch(console.error);
   };
   server.middlewares.stack.unshift({
     route: '',
@@ -44,6 +46,7 @@ export default {
   ],
   vite: {
     ...site.vite,
+    server: { ...site.vite.server, cors: false },
     plugins: [
       { name: 'morpheme-local-env', enforce: 'pre', resolveId: (id) => (id === 'cloudflare:workers' ? localEnv : null) },
       { name: 'morpheme-local-editor', enforce: 'post', configureServer: answerEditor },
