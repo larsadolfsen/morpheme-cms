@@ -2,7 +2,7 @@ import { videoOf } from '../../../lib/video-id.mjs';
 import { containerColorOf } from '../../containerColor';
 import { imageOf } from '../load';
 import type { Load } from '../view';
-import { loadButtons } from '../buttons/load';
+import { loadButtons } from '../../buttonsLoad';
 import { facadeWithThumbnail } from '../../videoLoad';
 import shared from './shared';
 import { headerOf, isTop, itemsOf, layoutOf, ratioProp, type CarouselItemProps, type CarouselLayout, type CarouselView } from './view';

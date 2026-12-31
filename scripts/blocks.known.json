@@ -1,9 +1,5 @@
 {
-  "script": [
-    "theme/blocks/carousel/script.ts: has a script",
-    "theme/blocks/carousel/script.ts: listens for click",
-    "theme/blocks/carousel/script.ts: listens for keydown"
-  ],
+  "script": [],
   "control": [
     "src/editor/blocks/fields/CropView.tsx: <dialog>",
     "src/editor/blocks/fields/HeadImage.tsx: <button>",
@@ -15,43 +11,6 @@
   ],
   "hands-off": [
     "theme/styles/base.css: .mo-block-panels :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline))",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel .mo-carousel__item-mask",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel .mo-carousel__item-mask > *",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel.mo-is-full-screen .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel.mo-is-multi-aspect .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel:where(.mo-is-contained:not(.mo-is-full-screen)) .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__item",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel > .mo-carousel:where(:not(.mo-is-full-screen)) .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel.mo-has-cards > .mo-carousel .mo-carousel__item",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel.mo-has-cards > .mo-carousel .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel.mo-has-cards[data-view] > .mo-carousel .mo-carousel__item",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel:not(.mo-has-cards):not([data-view]) .mo-carousel:not(.mo-is-contained):not(.mo-is-multi-aspect) .mo-carousel__item:not(:has([data-mo-hero]))",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel:not([data-view]) > .mo-app-bar.mo-block-carousel__bar",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__item",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__item-mask",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel[data-view] > .mo-carousel .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel[data-view] > .mo-carousel > .mo-carousel__nav",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel__bar .mo-app-bar__headline:focus",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel__card > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body) > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel__card:where(.mo-outlined-card)",
-    "theme/styles/blocks/carousel.css: .mo-block-carousel__item-media > .mo-image-frame",
-    "theme/styles/blocks/carousel.css: .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item",
-    "theme/styles/blocks/carousel.css: .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item-ring",
-    "theme/styles/blocks/carousel.css: .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item:focus-visible",
-    "theme/styles/blocks/carousel.css: .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item:focus-visible > .mo-carousel__item-ring",
-    "theme/styles/blocks/carousel.css: .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) .mo-carousel__item",
-    "theme/styles/blocks/carousel.css: .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) .mo-carousel__item > *",
-    "theme/styles/blocks/carousel.css: .mo-carousel:where([data-carousel-layout='multi-browse'], [data-carousel-layout='hero']):not([data-carousel-ready]) .mo-carousel__items",
-    "theme/styles/blocks/carousel.css: .mo-carousel__item-ring",
     "theme/styles/blocks/panel.css: .mo-block-checklist .mo-list__item-container",
     "theme/styles/blocks/panel.css: .mo-block-checklist .mo-list__item-leading",
     "theme/styles/blocks/panel.css: :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) a",
@@ -60,15 +19,9 @@
     "theme/styles/lists.css: :is(.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-is-segmented)) a.mo-list__item-container:focus-visible"
   ],
   "direction": [
-    "src/editor/components/ButtonMenu.tsx: imports ../../standard/buttons/fields",
-    "src/standard/carousel/index.tsx: imports ../buttons/fields",
-    "src/standard/carousel/load.ts: imports ../buttons/load",
-    "src/standard/carousel/view.ts: imports ../buttons/fields",
-    "src/standard/carousel/view.ts: imports ../buttons/view",
     "src/standard/expand/load.ts: imports ../list/shared",
     "src/standard/expand/view.ts: imports ../list/shared",
     "src/standard/expand/view.ts: imports ../list/view",
-    "theme/blocks/expand/View.tsx: imports @morphemecms/cms/src/standard/list/leading",
-    "theme/ui/carousel.script.ts: names data-carousel-block"
+    "theme/blocks/expand/View.tsx: imports @morphemecms/cms/src/standard/list/leading"
   ]
 }

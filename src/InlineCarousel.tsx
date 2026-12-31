@@ -8,8 +8,7 @@ import InlineItems, { InlineField, InlineSlot, type Item } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import { sharedIn } from './shared';
 import ButtonMenu, { type ButtonPatch } from './editor/components/ButtonMenu';
-import { buttonList, type Button } from './standard/buttons/fields';
-import { buttonsOf as resolveButtons } from './standard/buttons/view';
+import { buttonList, kindOf, type Button } from './buttons';
 import shared from './standard/carousel/shared';
 import { cardLayouts, layoutOf, ratioProp, shownItems, type CarouselItem, type CarouselItemProps } from './standard/carousel/view';
 import { CardMedia, cardKinds, type CardKind } from '@theme/ui/Card';
@@ -40,7 +39,7 @@ function widen(img: HTMLImageElement) {
 function Media({ item, own }: { item: CarouselItem; own?: boolean }) {
   if (item.media === 'image' && item.image)
     return (
-      <span className="mo-block-carousel__item-media">
+      <span className="mo-carousel-item__media">
         <img
           src={item.image.src}
           srcSet={item.image.srcset}
@@ -53,7 +52,7 @@ function Media({ item, own }: { item: CarouselItem; own?: boolean }) {
     );
   if (item.media === 'video' && item.video)
     return (
-      <span className="mo-block-carousel__item-media">
+      <span className="mo-carousel-item__media">
         <Video {...item.video} titleHidden={!!(item.title || item.subhead || item.text || item.href)} />
       </span>
     );
@@ -167,9 +166,7 @@ export default function InlineCarousel({
             key={n}
             role="group"
             aria-label={t.blocks.buttons.buttonOf(n + 1, list.length)}
-            className={[buttonClass(resolveButtons([b], data)[0]?.kind), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(
-              ' ',
-            )}
+            className={[buttonClass(kindOf(b)), 'mo-editor-inline-button', 'mo-editor-inline-card-button'].join(' ')}
           >
             <InlineField
               name={`button-${n}`}
@@ -232,8 +229,8 @@ export default function InlineCarousel({
   return (
     <>
       <span className="mo-editor-inline-cards-chip">{t.blocks.carousel.label}</span>
-      <div className="mo-block-carousel__header mo-editor-inline-cards-header">
-        <span className="mo-block-carousel__heading">
+      <div className="mo-carousel__header mo-editor-inline-cards-header">
+        <span className="mo-carousel__heading">
           <InlineField
             name="header"
             value={typeof props.header === 'string' ? props.header : ''}
@@ -369,7 +366,7 @@ export default function InlineCarousel({
                   {(here || next || String(item.text ?? '').trim() !== '') && (
                     <span className="mo-block-carousel__card-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
                   )}
-                  {one?.href && <span className="mo-block-carousel__card-more">{more}</span>}
+                  {one?.href && more && <span className="mo-block-carousel__card-more">{more}</span>}
                   {!one?.href &&
                     item.divider === true &&
                     ((one?.buttons.length ?? 0) > 0 || (here && Array.isArray(item.buttons) && item.buttons.length > 0)) && (
@@ -391,21 +388,19 @@ export default function InlineCarousel({
                 role="group"
                 aria-current={here ? 'true' : undefined}
                 aria-label={label}
-                className={['mo-block-carousel__item', !(one && hasMedia(one)) && 'mo-has-no-media', ...rowClass].filter(Boolean).join(' ')}
+                className={['mo-carousel-item', !(one && hasMedia(one)) && 'mo-has-no-media', ...rowClass].filter(Boolean).join(' ')}
               >
                 {slots}
                 {mediaOf}
-                <span className="mo-block-carousel__item-label">
-                  <span className="mo-block-carousel__item-title">
+                <span className="mo-carousel-item__label">
+                  <span className="mo-carousel-item__title">
                     {field('title', t.blocks.cards.title, next ? t.blocks.carousel.newItem : t.blocks.cards.title)}
                   </span>
                   {(here || next || String(item.subhead ?? '').trim() !== '') && (
-                    <span className="mo-block-carousel__item-subhead">
-                      {field('subhead', t.blocks.cards.subhead, t.blocks.cards.subhead)}
-                    </span>
+                    <span className="mo-carousel-item__subhead">{field('subhead', t.blocks.cards.subhead, t.blocks.cards.subhead)}</span>
                   )}
                   {(here || next || String(item.text ?? '').trim() !== '') && (
-                    <span className="mo-block-carousel__item-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
+                    <span className="mo-carousel-item__text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
                   )}
                 </span>
                 {here && (

@@ -4,9 +4,8 @@ import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
 import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
-import { buttonList } from '../buttons/fields';
-import { FORMATS } from '../../../lib/crop.mjs';
-import { ASPECTS } from '../cardItems/logic.mjs';
+import { buttonList } from '../../buttons';
+import { ASPECTS, FORMATS } from '../../../lib/crop.mjs';
 import { example } from './shared';
 
 const PLAIN_LAYOUTS = ['multi-browse', 'hero', 'full-screen'];

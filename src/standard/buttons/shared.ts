@@ -1,6 +1,6 @@
 import { t } from '../../i18n';
 import { defineShared } from '../../shared';
-import { buttonList } from './fields';
+import { buttonList } from '../../buttons';
 
 export default defineShared({
   fields: [{ ...buttonList, hint: t.blocks.buttons.sharedHint }],

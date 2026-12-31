@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { t } from '../../i18n';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
-import { buttonList, type Button } from '../../standard/buttons/fields';
+import { buttonList, type Button } from '../../buttons';
 import type { Field } from '../../schema';
 
 const field = (name: string) => buttonList.fields!.find((f) => f.name === name)!;

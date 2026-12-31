@@ -21,17 +21,17 @@ The carousel is a region with a name. Its items are a `ul`, each item a slide, a
   <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 2">
       <div class="mo-carousel__item-mask">
-        <a class="mo-block-carousel__item" href="/speed/">
-          <span class="mo-block-carousel__item-label">
-            <span class="mo-block-carousel__item-title">Fast</span>
-            <span class="mo-block-carousel__item-text">Pages are served from the edge.</span>
+        <a class="mo-carousel-item" href="/speed/">
+          <span class="mo-carousel-item__label">
+            <span class="mo-carousel-item__title">Fast</span>
+            <span class="mo-carousel-item__text">Pages are served from the edge.</span>
           </span>
         </a>
       </div>
     </li>
   </ul>
 </div>
-<div class="mo-block-carousel__show-all">…</div>
+<div class="mo-carousel__show-all">…</div>
 ```
 
 The track scrolls natively and snaps to its slides with CSS scroll snap on its scrolling axis, with `overscroll-behavior-x: contain`, so a swipe at an end stays on the carousel. The previous and next controls and one marker for each slide are `button` elements, named by their destination, and they scroll the track. After the scrolling settles, a polite status region says which slide is shown, whether it came from a control, a marker, or a swipe. When a control that has focus is disabled at an end, the focus moves to the other control.

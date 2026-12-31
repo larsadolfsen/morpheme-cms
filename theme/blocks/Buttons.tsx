@@ -1,5 +1,5 @@
 import Button from '@theme/ui/Button';
-import type { ButtonView } from '@morphemecms/cms/src/standard/buttons/view';
+import type { ButtonView } from '@morphemecms/cms/src/buttons';
 
 export default function Buttons({ buttons, className }: { buttons: ButtonView[]; className?: string }) {
   return (

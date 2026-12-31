@@ -1,7 +1,7 @@
 import type { BlockDefinition } from '../../blocks';
 import { t } from '../../i18n';
 import type { Field } from '../../schema';
-import { buttonList } from '../buttons/fields';
+import { buttonList } from '../../buttons';
 import { itemTypeFields } from '../itemTypeFields';
 import { fromLine } from '../rows/fields';
 import { listOfAddress } from '../rows/rows.mjs';

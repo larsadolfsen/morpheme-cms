@@ -2,7 +2,8 @@ import { containerColorOf } from '../../containerColor';
 import { sharedIn } from '../../shared';
 import type { ViewOf } from '../view';
 import { columnSpanOf } from '../columnSpan';
-import { blockMediaOf, mediaPlacementOf, opensOf, ratioProp } from '../cardItems/logic.mjs';
+import { ratioProp } from '../../../lib/crop.mjs';
+import { blockMediaOf, mediaPlacementOf, opensOf } from '../cardItems/logic.mjs';
 import { filterOf, postCards, shownCards, type CardsView } from '../cardItems/view';
 import shared from './shared';
 

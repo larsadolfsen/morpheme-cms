@@ -150,7 +150,6 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/inline`
 - `@morphemecms/cms/src/standard/buttons/view`
 - `@morphemecms/cms/src/standard/buttons/load`
-- `@morphemecms/cms/src/standard/buttons/fields`
 - `@morphemecms/cms/src/standard/cardItems/view`
 - `@morphemecms/cms/src/standard/cardItems/load`
 - `@morphemecms/cms/src/standard/cardItems/logic.mjs`
@@ -176,6 +175,8 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/video/view`
 - `@morphemecms/cms/src/standard/video/load`
 - `@morphemecms/cms/src/video`
+- `@morphemecms/cms/src/buttons`
+- `@morphemecms/cms/src/buttonsLoad`
 
 **The gateway, for an app's server code.**
 

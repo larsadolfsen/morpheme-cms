@@ -13,8 +13,8 @@ function bodies(css, name, prefix = '') {
 
 export function cardDesignProblems(css) {
   const problems = [];
-  if (!bodies(css, 'mo-block-carousel').some((b) => /overflow-x\s*:\s*(auto|scroll)/.test(b)))
-    problems.push('the Carousel block (.mo-block-carousel) does not scroll sideways (no overflow-x: auto)');
+  if (!bodies(css, 'mo-carousel__items').some((b) => /overflow-x\s*:\s*(auto|scroll)/.test(b)))
+    problems.push('the Carousel component (.mo-carousel__items) does not scroll sideways (no overflow-x: auto)');
   for (const design of CARD_DESIGNS) {
     if (!bodies(css, `mo-${design}-card`, '(?::where\\()?').some((b) => /(^|[;\s])background(-color)?\s*:/.test(b)))
       problems.push(`the card design "${design}" (.mo-${design}-card) has no background`);

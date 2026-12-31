@@ -5,12 +5,12 @@ import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
 import type { Image } from '../view';
-import { textOf, type Button } from '../buttons/fields';
-import { kindOf, type ButtonView } from '../buttons/view';
+import { buttonViewOf, type Button, type ButtonView } from '../../buttons';
 import { viewOf as videoViewOf, type VideoView } from '../../video';
 import type { ColumnSpanView } from '../columnSpan';
 import { chosenFrom, listOfAddress } from '../rows/rows.mjs';
-import { cutOf, keywordList, keywordsOf, mediaPlacementOf, type CardMedia } from './logic.mjs';
+import { cutOf } from '../../../lib/crop.mjs';
+import { keywordList, keywordsOf, mediaPlacementOf, type CardMedia } from './logic.mjs';
 
 export type LinkCard = {
   media: CardMedia;
@@ -128,8 +128,7 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, mediaFor: (c
   cardsOf(items, mediaFor, ratio, {
     image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
     video: (url, title) => videoViewOf({ url, title }, data),
-    buttons: (card) =>
-      (card.buttons ?? []).map((b) => ({ href: b.href ?? '', text: textOf(b, data), kind: kindOf(b), icon: b.icon })).filter((b) => b.text),
+    buttons: (card) => (card.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
   });
 
 export const filterOf = (props: Record<string, any>, items: LinkCard[]) => {

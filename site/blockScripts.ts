@@ -4,7 +4,6 @@ type Script = () => void;
 type Load = () => Promise<Script>;
 
 const USED_BY: Record<string, string> = {
-  carousel: '[data-carousel-block]',
   'filterable/filterable': '[data-filterable]',
   'components/popup': 'dialog[data-popup]',
   'ui/bottomSheet': '[data-bottom-sheet-standard]',

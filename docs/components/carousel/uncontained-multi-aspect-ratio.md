@@ -26,10 +26,10 @@ The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
   <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 3">
       <div class="mo-carousel__item-mask">
-        <a class="mo-block-carousel__item" href="/speed/">
-          <span class="mo-block-carousel__item-label">
-            <span class="mo-block-carousel__item-title">Fast</span>
-            <span class="mo-block-carousel__item-text">Pages are served from the edge.</span>
+        <a class="mo-carousel-item" href="/speed/">
+          <span class="mo-carousel-item__label">
+            <span class="mo-carousel-item__title">Fast</span>
+            <span class="mo-carousel-item__text">Pages are served from the edge.</span>
           </span>
         </a>
       </div>
@@ -37,10 +37,10 @@ The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
     </li>
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="2 of 3">
       <div class="mo-carousel__item-mask">
-        <a class="mo-block-carousel__item" href="/security/">
-          <span class="mo-block-carousel__item-label">
-            <span class="mo-block-carousel__item-title">Safe</span>
-            <span class="mo-block-carousel__item-text">There's no plugin to attack.</span>
+        <a class="mo-carousel-item" href="/security/">
+          <span class="mo-carousel-item__label">
+            <span class="mo-carousel-item__title">Safe</span>
+            <span class="mo-carousel-item__text">There's no plugin to attack.</span>
           </span>
         </a>
       </div>
@@ -48,10 +48,10 @@ The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
     </li>
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="3 of 3">
       <div class="mo-carousel__item-mask">
-        <a class="mo-block-carousel__item" href="/simple/">
-          <span class="mo-block-carousel__item-label">
-            <span class="mo-block-carousel__item-title">Simple</span>
-            <span class="mo-block-carousel__item-text">One block, any theme.</span>
+        <a class="mo-carousel-item" href="/simple/">
+          <span class="mo-carousel-item__label">
+            <span class="mo-carousel-item__title">Simple</span>
+            <span class="mo-carousel-item__text">One block, any theme.</span>
           </span>
         </a>
       </div>

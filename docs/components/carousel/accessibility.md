@@ -24,17 +24,17 @@ A block or part built on the carousel keeps these guarantees when it follows the
   <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 2">
       <div class="mo-carousel__item-mask">
-        <a class="mo-block-carousel__item" href="/speed/">
-          <span class="mo-block-carousel__item-label">
-            <span class="mo-block-carousel__item-title">Fast</span>
-            <span class="mo-block-carousel__item-text">Pages are served from the edge.</span>
+        <a class="mo-carousel-item" href="/speed/">
+          <span class="mo-carousel-item__label">
+            <span class="mo-carousel-item__title">Fast</span>
+            <span class="mo-carousel-item__text">Pages are served from the edge.</span>
           </span>
         </a>
       </div>
     </li>
   </ul>
 </div>
-<div class="mo-block-carousel__show-all">…</div>
+<div class="mo-carousel__show-all">…</div>
 ```
 
 Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).

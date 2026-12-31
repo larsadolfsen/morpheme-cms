@@ -1,16 +1,13 @@
 import { Svg } from '@morphemecms/cms/src/icon';
 import { siteT } from '@morphemecms/cms/src/i18n';
-import type { CarouselItem, CarouselView } from '@morphemecms/cms/src/standard/carousel/view';
-import { Link, useInText } from '@morphemecms/cms/src/standard/view';
+import type { CarouselItem as Item, CarouselView } from '@morphemecms/cms/src/standard/carousel/view';
+import { useInText } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/Buttons';
 import { loadingOf, sizesOf } from '@theme/blocks/carousel/logic.mjs';
 import Video from '@theme/ui/Video';
-import Button from '@theme/ui/Button';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
-import Carousel from '@theme/ui/Carousel';
+import Carousel, { CarouselFrame, CarouselItem } from '@theme/ui/Carousel';
 import { aspectOf } from '@theme/ui/carouselLayout';
-import IconButton from '@theme/ui/IconButton';
-import AppBar from '@theme/ui/AppBar';
 import Lightbox from '@theme/ui/Lightbox';
 import Image from '@theme/ui/Image';
 
@@ -40,7 +37,7 @@ function Picture({
   rank,
   onSize,
 }: {
-  item: CarouselItem;
+  item: Item;
   cut: boolean;
   layout: CarouselView['layout'];
   rank: number;
@@ -64,15 +61,14 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
   const rankOf = (i: number) => (top ? items.slice(0, i).filter((item) => item.media === 'image' && item.image).length : -1);
   const type: CardKind = cardKinds.find((k) => k === view.design) ?? 'outlined';
   const colored = type === 'filled' && view.color ? `mo-block-carousel__${view.color} mo-is-colored` : undefined;
-  const hasCards = items.some((item) => item.card);
   const viewable = items.some(
     (item) => !item.card && !item.href && ((item.media === 'image' && item.image?.src) || (item.media === 'video' && item.video?.player)),
   );
 
-  const cardOf = (item: CarouselItem, i: number) => {
+  const cardOf = (item: Item, i: number) => {
     const media =
       item.media === 'image' && item.image ? (
-        <MediaBox ratio={ratioOf(item.ratio)}>
+        <MediaBox kind={type} ratio={ratioOf(item.ratio)}>
           <Picture item={item} cut layout={layout} rank={rankOf(i)} />
         </MediaBox>
       ) : item.media === 'video' && item.video ? (
@@ -92,24 +88,32 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
     };
     return item.href ? (
       <Card {...parts} href={item.href}>
-        <span className="mo-block-carousel__card-more">
-          {more}
-          <Svg name="arrow_forward" size={18} />
-        </span>
+        {more && (
+          <span className="mo-block-carousel__card-more">
+            {more}
+            <Svg name="arrow_forward" size={18} />
+          </span>
+        )}
       </Card>
     ) : (
-      <Card {...parts} actions={item.buttons.length > 0 ? <Buttons buttons={item.buttons} /> : undefined} divider={item.divider} />
+      <Card {...parts} actions={item.buttons.length > 0 && <Buttons buttons={item.buttons} />} divider={item.divider} />
     );
   };
 
-  const plainOf = (item: CarouselItem, i: number) => {
+  const plainOf = (item: Item, i: number) => {
     const image = item.media === 'image' && item.image;
     const video = item.media === 'video' && item.video;
-    const labelled = !!(item.title || item.subhead || item.text || item.href);
-    const body = (
-      <>
-        {image && (
-          <span className="mo-block-carousel__item-media">
+    const tap =
+      !item.href && image && image.src
+        ? { 'data-lightbox-image': '', 'data-caption': item.title || undefined }
+        : !item.href && video && video.player
+          ? { 'data-lightbox-video': video.player, 'data-title': video.title, 'data-aspect': item.aspect }
+          : {};
+    return (
+      <CarouselItem
+        href={item.href}
+        media={
+          image ? (
             <Picture
               item={item}
               cut={false}
@@ -117,74 +121,28 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
               rank={rankOf(i)}
               onSize={layout === 'multi-aspect-ratio' && item.aspect === undefined ? widen : undefined}
             />
-          </span>
-        )}
-        {video && (
-          <span className="mo-block-carousel__item-media">
-            <Video {...video} titleHidden={labelled} />
-          </span>
-        )}
-        {item.media === 'icon' && item.icon && (
-          <Svg name={item.icon} size={28} className="mo-block-carousel__item-icon" iconColor={item.iconColor} />
-        )}
-        {labelled && (
-          <span className="mo-block-carousel__item-label" data-carousel-fade="0.5 8" data-carousel-inset="1rem">
-            <span className="mo-block-carousel__item-title" data-carousel-fade="0.1 10">
-              {item.title}
-            </span>
-            {item.subhead && <span className="mo-block-carousel__item-subhead">{item.subhead}</span>}
-            {item.text && <span className="mo-block-carousel__item-text">{item.text}</span>}
-            {item.href && <span className="mo-visually-hidden">{more}</span>}
-          </span>
-        )}
-      </>
-    );
-    const own = ['mo-block-carousel__item', !image && !video && 'mo-has-no-media'].filter(Boolean).join(' ');
-    if (item.href)
-      return (
-        <Link href={item.href} className={own}>
-          {body}
-        </Link>
-      );
-    const tap =
-      image && image.src
-        ? { 'data-lightbox-image': '', 'data-caption': item.title || undefined }
-        : video && video.player
-          ? { 'data-lightbox-video': video.player, 'data-title': video.title, 'data-aspect': item.aspect }
-          : {};
-    return (
-      <div className={own} {...tap}>
-        {body}
-      </div>
+          ) : (
+            video && <Video {...video} titleHidden={Boolean(item.title || item.subhead || item.text || item.href)} />
+          )
+        }
+        icon={item.media === 'icon' && item.icon && <Svg name={item.icon} size={28} iconColor={item.iconColor} />}
+        title={item.title}
+        subhead={item.subhead}
+        text={item.text}
+        more={more}
+        {...tap}
+      />
     );
   };
 
   return (
-    <div
-      className={['mo-block-carousel', header && 'mo-has-header', hasCards && 'mo-has-cards', colored, useInText()]
-        .filter(Boolean)
-        .join(' ')}
-      data-carousel-block=""
+    <CarouselFrame
+      header={header}
+      showAllLabel={header ? say.showAllOf(header) : say.showAll}
+      backLabel={siteT.common.back}
+      cards={items.some((item) => item.card)}
+      className={['mo-block-carousel', colored, useInText()].filter(Boolean).join(' ')}
     >
-      <AppBar
-        kind="small"
-        className="mo-block-carousel__bar"
-        leading={<IconButton icon="arrow_back" label={siteT.common.back} data-carousel-back="" />}
-        headline={header || say.showAll}
-        data-carousel-bar=""
-      />
-      {header && (
-        <div className="mo-block-carousel__header">
-          <span className="mo-block-carousel__heading">{header}</span>
-          <IconButton
-            icon="arrow_forward"
-            label={say.showAllOf(header)}
-            className="mo-block-carousel__arrow"
-            data-carousel-show-all=""
-            data-carousel-arrow=""
-          />
-        </div>
-      )}
       <Carousel
         layout={layout === 'hero-center' ? 'hero' : layout}
         alignment={layout === 'hero-center' ? 'center' : 'start'}
@@ -214,14 +172,7 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
           data-position={say.position}
         />
       )}
-      {!header && (
-        <div className="mo-block-carousel__show-all">
-          <Button kind="text" data-carousel-show-all="">
-            {say.showAll}
-          </Button>
-        </div>
-      )}
-    </div>
+    </CarouselFrame>
   );
 }
 

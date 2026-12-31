@@ -1,7 +1,8 @@
 import type { Load } from '../view';
 import { columnSpanOf } from '../columnSpan';
 import { loadCards } from '../cardItems/load';
-import { blockMediaOf, mediaPlacementOf, opensOf, ratioProp } from '../cardItems/logic.mjs';
+import { ratioProp } from '../../../lib/crop.mjs';
+import { blockMediaOf, mediaPlacementOf, opensOf } from '../cardItems/logic.mjs';
 import { filterOf, type CardsView } from '../cardItems/view';
 import shared from './shared';
 

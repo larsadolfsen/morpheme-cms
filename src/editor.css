@@ -585,7 +585,7 @@ main[tabindex='-1']:focus {
 }
 
 /* The Carousel block typed in place (InlineCarousel.tsx): its items stacked in rows, each in the frame the site draws it in (theme/styles/cards.css and
-   blocks/carousel.css; one drawing): as high as the row (--mo-comp-carousel-height) and as wide as its layout makes it (85% of the block below 35.5rem, a half
+   ui/carousel.css; one drawing): as high as the row (--mo-comp-carousel-height) and as wide as its layout makes it (85% of the block below 35.5rem, a half
    and a third as it widens, a large item in Multi-browse and Hero) or, in Multi-aspect ratio, as wide as its own aspect (--mo-comp-carousel-item-aspect, set
    by InlineCarousel.tsx from the item's aspect or its image), so the editor shows what the site shows. */
 .mo-editor-text .mo-editor-inline-carousel {
@@ -616,22 +616,22 @@ main[tabindex='-1']:focus {
   height: auto;
   aspect-ratio: var(--mo-comp-carousel-item-aspect, 1);
 }
-.mo-editor-text .mo-editor-inline-carousel > li > .mo-block-carousel__item {
+.mo-editor-text .mo-editor-inline-carousel > li > .mo-carousel-item {
   height: 100%;
   min-height: 0;
   aspect-ratio: auto;
 }
-.mo-editor-text .mo-editor-inline-carousel > li:not(:has(> .mo-block-carousel__item)) {
+.mo-editor-text .mo-editor-inline-carousel > li:not(:has(> .mo-carousel-item)) {
   aspect-ratio: auto;
 }
-.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-box {
+.mo-editor-text .mo-editor-inline-carousel .mo-carousel-item .mo-editor-inline-card-media-box {
   position: absolute;
   inset: 0;
 }
-.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-view {
+.mo-editor-text .mo-editor-inline-carousel .mo-carousel-item .mo-editor-inline-card-media-view {
   height: 100%;
 }
-.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-slots {
+.mo-editor-text .mo-editor-inline-carousel .mo-carousel-item .mo-editor-inline-card-slots {
   position: relative;
   z-index: 1;
   margin: 0.5rem;

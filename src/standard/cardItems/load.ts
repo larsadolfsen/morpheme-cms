@@ -1,7 +1,7 @@
 import { facadeOf } from '../../../lib/video.mjs';
 import { videoOf } from '../../../lib/video-id.mjs';
 import { imageOf } from '../load';
-import { loadButtons } from '../buttons/load';
+import { loadButtons } from '../../buttonsLoad';
 import type { CardMedia } from './logic.mjs';
 import { cardsOf, type LinkCardProps } from './view';
 

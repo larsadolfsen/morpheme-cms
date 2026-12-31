@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { useOnSite } from '@morphemecms/cms/src/standard/view';
+import { Link, useOnSite } from '@morphemecms/cms/src/standard/view';
+import AppBar from '@theme/ui/AppBar';
+import Button from '@theme/ui/Button';
 import IconButton from '@theme/ui/IconButton';
 import {
   aspectOf,
@@ -13,7 +15,7 @@ import {
 } from '@theme/ui/carouselLayout';
 
 export type { CarouselAlignment, CarouselLayout };
-export type CarouselItem = { key: string; label: string; content: ReactNode; focusable?: boolean; aspect?: number };
+export type CarouselSlide = { key: string; label: string; content: ReactNode; focusable?: boolean; aspect?: number };
 
 export const carouselLayouts: CarouselLayout[] = ['multi-browse', 'uncontained', 'multi-aspect-ratio', 'hero', 'full-screen'];
 
@@ -41,7 +43,7 @@ export default function Carousel({
   itemsFocusable,
   className,
 }: {
-  items: CarouselItem[];
+  items: CarouselSlide[];
   layout?: CarouselLayout;
   alignment?: CarouselAlignment;
   label?: string;
@@ -159,6 +161,104 @@ export default function Carousel({
               <span />
             </button>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function CarouselItem({
+  href,
+  media,
+  icon,
+  title,
+  subhead,
+  text,
+  more,
+  ...rest
+}: {
+  href?: string;
+  media?: ReactNode;
+  icon?: ReactNode;
+  title?: string;
+  subhead?: string;
+  text?: string;
+  more?: string;
+  [data: `data-${string}`]: string | number | undefined;
+}) {
+  const content = (
+    <>
+      {media && <span className="mo-carousel-item__media">{media}</span>}
+      {icon && <span className="mo-carousel-item__icon">{icon}</span>}
+      {(title || subhead || text || href) && (
+        <span className="mo-carousel-item__label" data-carousel-fade="0.5 8" data-carousel-inset="1rem">
+          <span className="mo-carousel-item__title" data-carousel-fade="0.1 10">
+            {title}
+          </span>
+          {subhead && <span className="mo-carousel-item__subhead">{subhead}</span>}
+          {text && <span className="mo-carousel-item__text">{text}</span>}
+          {href && more && <span className="mo-visually-hidden">{more}</span>}
+        </span>
+      )}
+    </>
+  );
+  const className = ['mo-carousel-item', !media && 'mo-has-no-media'].filter(Boolean).join(' ');
+  return href ? (
+    <Link href={href} className={className} {...rest}>
+      {content}
+    </Link>
+  ) : (
+    <div className={className} {...rest}>
+      {content}
+    </div>
+  );
+}
+
+export function CarouselFrame({
+  header,
+  showAllLabel,
+  backLabel,
+  cards,
+  className,
+  children,
+}: {
+  header?: string;
+  showAllLabel: string;
+  backLabel: string;
+  cards?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={['mo-carousel__frame', header && 'mo-has-header', cards && 'mo-has-cards', className].filter(Boolean).join(' ')}
+      data-carousel-frame=""
+    >
+      <AppBar
+        kind="small"
+        className="mo-carousel__bar"
+        leading={<IconButton icon="arrow_back" label={backLabel} data-carousel-back="" />}
+        headline={header || showAllLabel}
+        data-carousel-bar=""
+      />
+      {header && (
+        <div className="mo-carousel__header">
+          <span className="mo-carousel__heading">{header}</span>
+          <IconButton
+            icon="arrow_forward"
+            label={showAllLabel}
+            className="mo-carousel__arrow"
+            data-carousel-show-all=""
+            data-carousel-arrow=""
+          />
+        </div>
+      )}
+      {children}
+      {!header && (
+        <div className="mo-carousel__show-all">
+          <Button kind="text" data-carousel-show-all="">
+            {showAllLabel}
+          </Button>
         </div>
       )}
     </div>
