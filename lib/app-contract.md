@@ -98,7 +98,6 @@ An app gets only the scopes it lists in `reads`.
 |---|---|
 | `pages` | `{ address, title, blocks: string[] }[]` of the published pages and posts |
 | `pages.text` | the same, and `text` (Markdown) for each entry |
-| `cookies` | `{ banner: boolean, list: { name, provider, category, file }[] }` |
 | `apps` | `{ id, version, settings, cookies, csp }[]` of the active apps |
 | `csp.allowed` | `string[]`: the hosts the site owner allowed |
 
