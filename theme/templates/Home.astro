@@ -10,6 +10,7 @@ import Text from '@theme/components/home/Text.astro';
 import PageBlock from '@theme/components/home/PageBlock.astro';
 import Markdown from '@theme/components/Markdown.astro';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
+import { blockSites } from '@morphemecms/cms/src/standard/sites';
 import { splitTrailingEyebrow } from '@morphemecms/cms/lib/eyebrow.mjs';
 import { sectionClass } from '@morphemecms/cms/lib/text-sections.mjs';
 import { blockTexts } from '@morphemecms/cms/site/site';
@@ -18,7 +19,11 @@ import { picturesOf } from '@morphemecms/cms/site/images.mjs';
 import type { FrontPage } from '@morphemecms/cms/site/home';
 
 type Props = FrontPage;
-const { page, heading, headingHtml, sections } = Astro.props;
+const { page, heading, headingHtml } = Astro.props;
+const isDrawn = (type: string) => type === 'text' || type === 'top' || Object.hasOwn(blockSites, type);
+const sections = Astro.props.sections
+  .filter((s) => isDrawn(s.type))
+  .map((s) => (s.type === 'top' ? { ...s, items: s.items.filter((item) => !item.block || isDrawn(item.block.type)) } : s));
 // The sections before the H1's panel stay above it; the panel takes the place of the heading.
 const panel = sections.find((s) => s.type === 'top');
 // A label that ends a text belongs to the section after it (a block or a text with a heading), not to a section of its own:
