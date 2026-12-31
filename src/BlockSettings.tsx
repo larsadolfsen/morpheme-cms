@@ -5,6 +5,7 @@ import { Preview } from './editor/components/Preview';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { SheetTitle } from './editor/components/SheetTitle';
 import { SheetBody } from './editor/components/SheetBody';
+import { ListDetail } from './editor/components/ListDetail';
 import { useAtLeast } from './editor/hooks/useAtLeast';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
@@ -437,9 +438,9 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           ))}
         </ChipSet>
       )}
-      <div className="mo-editor-split">
-        <div className="mo-fill">
-          {!found.length && !(sort === 'group' && inGroups.some((g) => g.empty)) ? (
+      <ListDetail
+        list={
+          !found.length && !(sort === 'group' && inGroups.some((g) => g.empty)) ? (
             <EmptyNote>{t.common.noMatch}</EmptyNote>
           ) : sort === 'group' ? (
             inGroups
@@ -456,14 +457,16 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
                 {g.items.map((r) => r.node)}
               </Group>
             ))
-          )}
-        </div>
-        {pane && (
-          <SiteSideSheet {...sidePane.sheetProps} headline={sidePane.shown?.label ?? ''}>
-            {sidePane.shown && sheetBody(sidePane.shown)}
-          </SiteSideSheet>
-        )}
-      </div>
+          )
+        }
+        detail={
+          pane && (
+            <SiteSideSheet {...sidePane.sheetProps} headline={sidePane.shown?.label ?? ''}>
+              {sidePane.shown && sheetBody(sidePane.shown)}
+            </SiteSideSheet>
+          )
+        }
+      />
       <BottomSheet
         ref={dialog}
         aria-label={sheet?.label}

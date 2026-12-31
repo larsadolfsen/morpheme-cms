@@ -672,6 +672,13 @@
   }
 
   /* The screen (Screen.tsx's columns), the side sheet beside it and the section list. */
+  .mo-editor-split {
+    @media (width >= 37.5rem) {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--mo-ref-space-300);
+    }
+  }
   .mo-editor-screen-layout {
     --mo-comp-stack-gap: var(--mo-ref-space-300);
     row-gap: var(--mo-comp-editor-rhythm-300);
