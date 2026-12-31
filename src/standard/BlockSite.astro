@@ -12,7 +12,10 @@ type Props = SiteProps & { type: string } & Pick<LoadContext, 'area'> & { headin
 const { type, props, index, path, preview, texts, html, area, headingId } = Astro.props;
 const contract = blockLoads[type];
 const View = blockViews[type];
-const view = contract && View ? await contract.load(props ?? {}, { texts: texts ?? {}, index, path, preview, html, reading, area }) : null;
+const view =
+  contract && View
+    ? await contract.load(props ?? {}, { texts: texts ?? {}, index, path, preview, html, built: Astro.isPrerendered, reading, area })
+    : null;
 const after = view === null ? undefined : contract.after?.(view);
 ---
 

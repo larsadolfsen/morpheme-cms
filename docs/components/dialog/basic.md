@@ -27,7 +27,7 @@ The HTML of a basic dialog:
 </dialog>
 ```
 
-- **Promotion:** its `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons
+- **Promotion:** its `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons. Morpheme makes the `dialog`, and `mo-dialog` is on a `div` inside it. See [What the visitor gets](../../apps/promotions.md#what-the-visitor-gets)
 - **Role:** a basic dialog has the `alertdialog` role, is named by its headline, and is described by its supporting text
 - **Opening:** the dialog opens with `showModal()`, so the page behind it is inert
 

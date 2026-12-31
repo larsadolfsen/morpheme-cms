@@ -12,6 +12,7 @@ Its names in the markup and the theme:
 | Class | `mo-data-table` |
 | Element classes | `mo-data-table__header-cell`, `mo-data-table__row`, `mo-data-table__cell` |
 | Variant classes | `mo-data-table--striped` |
+| Attributes | `data-table-source`: the address of a JSON list to draw the rows from when the page opens. Each entry fills a copy of the row in the table's `<template data-table-template>`, where `data-table-value` names the value an element shows |
 | Tokens | None of its own: `--mo-comp-divider-*`, `--mo-comp-list-list-item-*`, `--mo-comp-list-focus-indicator-color`, and `--mo-sys-shape-corner-extra-small` for its corners |
 
 ## Markup

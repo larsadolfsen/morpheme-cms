@@ -21,14 +21,6 @@
     box-shadow: var(--mo-sys-elevation-level1-shadow);
   }
 
-  @media (width >= 37.5rem) {
-    .mo-editor-split {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--mo-ref-space-300);
-    }
-  }
-
   .mo-editor-text-anchor {
     scroll-margin-block-start: calc(1rem + env(safe-area-inset-top));
   }

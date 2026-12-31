@@ -38,6 +38,7 @@ import { Gallery } from './Gallery';
 import { SiteSideSheet, SiteToolbar } from '../../../themeUi';
 import { CreateFab } from '../../components/CreateFab';
 import { SheetBody } from '../../components/SheetBody';
+import { ListDetail } from '../../components/ListDetail';
 
 let keptListScroll = 0;
 
@@ -398,8 +399,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         )
       }
     >
-      <div hidden={detail} className="mo-editor-media-files">
-        <div className="mo-fill">
+      <ListDetail
+        hidden={detail}
+        list={
           <Gallery
             srcs={filerAddresses(files)}
             used={used}
@@ -414,13 +416,15 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
               location.hash = `files${src}`;
             }}
           />
-        </div>
-        {wide && (
-          <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
-            {filePane.shown && <SheetBody inPane>{details(filePane.shown)}</SheetBody>}
-          </SiteSideSheet>
-        )}
-      </div>
+        }
+        detail={
+          wide && (
+            <SiteSideSheet {...filePane.sheetProps} headline={filePane.shown ? fileName(filePane.shown) : ''}>
+              {filePane.shown && <SheetBody inPane>{details(filePane.shown)}</SheetBody>}
+            </SiteSideSheet>
+          )
+        }
+      />
       {detail && src && (
         <>
           <SheetBody inPane>{details(src, true)}</SheetBody>

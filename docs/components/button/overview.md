@@ -5,7 +5,7 @@ A button starts an action, like opening a page or answering the cookie banner
 - Use a button for an action that has a label, such as Buy or Get started
 - Five variants: elevated, filled, tonal, outlined, text
 - A button is stored as an entry's `potentialAction`, with the variant in `componentType`
-- A button with a `target` is a link, and a button without one acts on the page
+- A button with a `target` is a link or opens a [promotion](../../data/globals.md#promotions), and a button without one acts on the page, like copying a discount code
 
 ## Variants
 
@@ -37,7 +37,8 @@ A button has a container and a label. The icon is optional.
 | Container | `componentType` | The variant's surface: filled, tonal, elevated, outlined, or none |
 | Label | `name` | The text inside the button |
 | Icon | `icon` | An icon before the label |
-| Target | `target` | The address the button opens |
+| Target | `target` | The address or the promotion the button opens |
+| Copied text | `copyText` | Not shown. The button copies it |
 
 ## Example
 

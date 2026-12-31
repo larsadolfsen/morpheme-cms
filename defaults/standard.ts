@@ -5,6 +5,7 @@ import { asRowsOf, isEntryPath, parseDefinition } from '../lib/ownList.mjs';
 import {
   categoryName,
   cookieItems,
+  cookieListSource,
   displayTitle,
   getCategories,
   getPosts,
@@ -99,6 +100,7 @@ export const standard: StandardSite = {
     return { href: `#${value}`, text: promotion.heading, open: `promotion:${value}` };
   },
   cookies: cookieItems,
+  cookiesSource: cookieListSource,
   testimonials: {
     list: testimonials,
     page: testimonialsPath,
