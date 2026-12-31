@@ -2,17 +2,22 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { before, beforeEach, test } from 'node:test';
+import { before, beforeEach, describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import sharp from 'sharp';
+import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { siteFile } from '../lib/storage/site.mjs';
 import { workerModules } from '../scripts/worker-modules.mjs';
 
 const PAGES = 'src/content/pages';
 const ABOUT = `${PAGES}/about.md`;
 const about = '---\nid: abpge\ntitle: About\n---\n\nOur text\n\n::block{#ablok}\n\n```block ablok\ncomponentType: FilledCard\n```\n';
+const EDITOR = { kind: 'account', id: 'anna' };
 const SITE = 'http://127.0.0.1:4321';
 
 let localEditor;
+let contentGateway;
 let client;
 let root;
 let editor;
@@ -26,7 +31,7 @@ const ask = (path, headers, init) =>
   editor(new Request(`${SITE}${path}`, { ...init, headers: { host: '127.0.0.1:4321', 'sec-fetch-site': 'same-origin', ...headers } }));
 
 before(async () => {
-  [{ localEditor }] = await workerModules('localEditor.js');
+  [{ localEditor }, { contentGateway }] = await workerModules('localEditor.js', 'editor-content.js');
   const dir = mkdtempSync(join(tmpdir(), 'local-editor-client-'));
   const site = {
     repo: { owner: 'me', name: 'site', branch: 'main' },
@@ -65,7 +70,7 @@ beforeEach(() => {
   put(ABOUT, about);
   put('.dev.vars', 'SECRET=example\n');
   put('node_modules/theme/readme.md', 'Theme\n');
-  editor = localEditor(root);
+  editor = localEditor(root).answer;
 });
 
 const openAbout = async () => {
@@ -94,7 +99,7 @@ test('a page deleted in the editor can be put back as it was', async () => {
   const page = await openAbout();
   await client.commit('Delete', [{ ...page, content: null }]);
   assert.equal(existsSync(join(root, ABOUT)), false);
-  editor = localEditor(root);
+  editor = localEditor(root).answer;
   const [deleted, ...others] = await client.deletedFiles(PAGES);
   assert.deepEqual([deleted.path, others], [ABOUT, []]);
   await client.commit('Put back', [{ path: ABOUT, content: deleted.text, oid: null }]);
@@ -148,6 +153,49 @@ test('files that another program adds or removes don’t stop the editor', async
   put('.morpheme/deleted/.DS_Store', 'x');
   put('.morpheme/deleted/123/note.txt', 'x');
   assert.equal((await client.deletedFiles(PAGES)).length, 1);
+});
+
+describe('uploads', () => {
+  const picture = async () => {
+    const drawn = sharp({ create: { width: 600, height: 400, channels: 3, background: '#246' } });
+    const size = await drawn.clone().resize(480, 320).webp().toBuffer();
+    return client.upload('harbor.png', new Blob([await drawn.png().toBuffer()]), [new Blob([size])]);
+  };
+  const fileAt = (address) => join(root, '.morpheme', address);
+  let site;
+
+  beforeEach(async () => {
+    site = { CONTENT: sqliteConnection(siteFile(root)) };
+    editor = localEditor(root, site).answer;
+    await client.head();
+  });
+
+  test('an uploaded picture is kept in .morpheme/media and opens at its address with its smaller sizes', async () => {
+    assert.equal(client.takesUploads(), true);
+    assert.equal(client.isLocal(), true);
+    await picture();
+    const gateway = contentGateway(site);
+    const [record] = (await gateway.list(EDITOR, { type: 'ImageObject' })).value;
+    const addresses = [record, ...record.encoding].map(({ contentUrl }) => contentUrl);
+    assert.equal(addresses.length, 2);
+    for (const address of addresses) {
+      const answer = await ask(address, { 'sec-fetch-site': 'none' });
+      assert.equal(answer.status, 200);
+      assert.deepEqual(Buffer.from(await answer.arrayBuffer()), readFileSync(fileAt(address)));
+    }
+
+    await gateway.archive(EDITOR, record['@id']);
+    assert.equal((await gateway.delete(EDITOR, record['@id'])).ok, true);
+    assert.deepEqual(addresses.map(fileAt).filter(existsSync), []);
+  });
+
+  test('an address outside the media folder opens nothing, and another host name gets no file', async () => {
+    const [{ path }] = await picture();
+    const address = path.replace('public', '');
+    for (const outside of ['/media/../site.sqlite', '/media/2026/12/..%2F..%2F..%2Fsite.sqlite', '/media/2026/12/none-a1b2c.png'])
+      assert.equal(await ask(outside), null, outside);
+    assert.equal((await ask(address, { host: 'other.example' })).status, 403);
+  });
 });
 
 test('an address of the site’s own is left to the site', async () => {

@@ -51,7 +51,7 @@ const databaseOf = (env) => (config.storage?.content === 'github' ? undefined : 
 export const mediaUses = (env, storage, fallback = config.storage?.fallback) => ({
   async versions(needles) {
     if (fallback !== 'github') return storage.versions(needles);
-    if (!env.GITHUB_PUBLISH_TOKEN)
+    if (!env.SITE_FILES && !env.GITHUB_PUBLISH_TOKEN)
       throw new PageFileError(
         'refused',
         'A file is deleted only when the Worker has the GITHUB_PUBLISH_TOKEN secret, to check the files of the repository.',
@@ -311,7 +311,8 @@ export async function handleContent(
     return { files: [...files, ...held, ...list.files, ...uploads.files], token: [token, ...times].join('-') };
   };
   try {
-    if (route === 'head' && request.method === 'GET') return json({ token: (await listed()).token, uploads: !!files });
+    if (route === 'head' && request.method === 'GET')
+      return json({ token: (await listed()).token, uploads: !!files, local: !!env.SITE_FILES });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     const body = await request.json().catch(() => ({}));
     if (route === 'list') {
