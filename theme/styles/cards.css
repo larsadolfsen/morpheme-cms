@@ -290,24 +290,12 @@
   .mo-block-cards__card-icon {
     color: var(--mo-comp-block-text);
   }
-  /* A video at the top fills it as an image does, with its play button. The media is its own rounded rectangle, flush with the card's top and sides:
-     its top corners are the card's (clipped by it) and its bottom corners are the card's radius too, so the card's surface shows behind them (the
-     media in M3's Cards page, Container example; no radius is printed for it, so the card's 12dp, --mo-comp-elevated-card-container-shape). */
-  .mo-block-cards__card-video {
-    display: block;
-    margin: calc(-1 * var(--mo-comp-card-padding, 1rem)) calc(-1 * var(--mo-comp-card-padding, 1rem)) 0;
-    overflow: hidden;
-    border-radius: calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) - 1px)
-      calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) - 1px)
-      var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius))
-      var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
-  }
   /* The divider above the action area, in the editor's drawing of a card (Card `divider` on the site): full width, the card's padding taken back. */
   .mo-block-cards__card-divider.mo-divider {
     margin-block: auto 0;
     margin-inline: calc(-1 * var(--mo-comp-card-padding, 1rem));
   }
-  .mo-block-cards__card > :has(+ .mo-block-cards__card-divider) {
+  .mo-block-cards__card :has(+ .mo-block-cards__card-divider) {
     margin-bottom: var(--mo-comp-card-action-gap, 1rem);
   }
   .mo-block-cards__card-divider + .mo-block-cards__card-actions {
@@ -320,24 +308,6 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     padding-top: var(--mo-comp-card-action-gap, 1rem);
-  }
-  /* The image fills the top of the card, out to its edges. */
-  .mo-block-cards__card-picture {
-    display: block;
-    margin: calc(-1 * var(--mo-comp-card-padding, 1rem)) calc(-1 * var(--mo-comp-card-padding, 1rem)) 0;
-    overflow: hidden;
-    border-radius: calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) - 1px)
-      calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) - 1px)
-      var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius))
-      var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
-    background: var(--mo-comp-block-tint);
-    aspect-ratio: 3 / 2;
-  }
-  .mo-block-cards__card-picture img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   .mo-block-cards__card-title {
     margin-top: var(--mo-comp-card-media-gap, 1rem);

@@ -30,10 +30,14 @@ export function CardMedia({
   );
 }
 
+export type MediaPlacement = 'Top' | 'Leading' | 'Trailing';
+
 type Element = 'div' | 'section' | 'article' | 'aside' | 'figure' | 'li';
 
 type Common = Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> & {
   media?: ReactNode;
+  mediaPlacement?: MediaPlacement;
+  mediaPlacementFrom?: { large?: MediaPlacement; extraLarge?: MediaPlacement };
   icon?: ReactNode;
   headline?: ReactNode;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
@@ -57,6 +61,8 @@ export default function Card({
   kind = 'outlined',
   dragged,
   media,
+  mediaPlacement = 'Top',
+  mediaPlacementFrom,
   icon,
   headline,
   headingLevel,
@@ -75,10 +81,19 @@ export default function Card({
   const parts = slotMedia || icon || headline || subhead || supporting || actions;
   const plain = kind === 'plain';
   const look = plain ? 'mo-card mo-card--plain' : cardClass(kind, { dragged, media: media === true || slotMedia, selected });
-  const classes = [look, className].filter(Boolean).join(' ');
   const part = plain ? 'mo-card' : `mo-${kind}-card`;
   const Headline = headingLevel ? (`h${headingLevel}` as const) : 'div';
   const body = icon || headline || subhead || supporting || children || actions;
+  const sided = slotMedia && body;
+  const { large, extraLarge } = mediaPlacementFrom ?? {};
+  const placements = sided
+    ? [
+        mediaPlacement !== 'Top' && `mo-card--media-${mediaPlacement.toLowerCase()}`,
+        large && `mo-card--media-${large.toLowerCase()}-from-large`,
+        extraLarge && `mo-card--media-${extraLarge.toLowerCase()}-from-extra-large`,
+      ]
+    : [];
+  const classes = [look, ...placements, className].filter(Boolean).join(' ');
   const content = parts ? (
     <>
       {slotMedia && <div className={plain ? 'mo-card__media' : `${part}__media-slot`}>{media}</div>}

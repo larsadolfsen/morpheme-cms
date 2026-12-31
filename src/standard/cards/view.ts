@@ -13,10 +13,10 @@ import { viewOf as videoViewOf, type VideoView } from '../../video';
 import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import { chosenFrom, listOfAddress } from '../rows/rows.mjs';
 import shared from './shared';
-import { cutOf, DEFAULT_RATIO, opensOf, ratioProp } from './logic.mjs';
+import { cutOf, DEFAULT_RATIO, mediaPlacementOf, opensOf, ratioProp } from './logic.mjs';
 import { keywordList, keywordsOf } from './logic.mjs';
 
-export { DEFAULT_RATIO, ratioProp } from './logic.mjs';
+export { DEFAULT_RATIO, mediaPlacementOf, ratioProp } from './logic.mjs';
 
 export type CardMedia = 'none' | 'icon' | 'image' | 'video';
 export type LinkCard = {
@@ -36,14 +36,15 @@ export type LinkCard = {
   caption?: string;
   keywords?: string[];
 };
-export type CardsView = ColumnSpanView & {
-  design?: string;
-  color?: string;
-  more: string;
-  opens: 'none' | 'lightbox' | 'link';
-  filter?: string[];
-  items: LinkCard[];
-};
+export type CardsView = ColumnSpanView &
+  ReturnType<typeof mediaPlacementOf> & {
+    design?: string;
+    color?: string;
+    more: string;
+    opens: 'none' | 'lightbox' | 'link';
+    filter?: string[];
+    items: LinkCard[];
+  };
 
 const secondaryLine = (card: LinkCardProps) => [card.subhead, ...factsOf(card.itemType, card, siteLocale)].filter(Boolean).join(' · ');
 
@@ -171,6 +172,7 @@ export const viewOf: ViewOf<CardsView> = (props, data) => {
     color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
     more: sharedIn(data.site, 'cards', shared.values).more,
     ...columnSpanOf(props),
+    ...mediaPlacementOf(props),
     opens: opensOf(props.imageOpensIn),
     ...filterOf(props, items),
     items,

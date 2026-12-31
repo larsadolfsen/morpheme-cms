@@ -4,7 +4,7 @@ import { imageOf } from '../load';
 import type { Load } from '../view';
 import { loadButtons } from '../buttons/load';
 import { columnSpanOf } from '../columnSpan';
-import { opensOf } from './logic.mjs';
+import { mediaPlacementOf, opensOf } from './logic.mjs';
 import shared from './shared';
 import { cardsOf, DEFAULT_RATIO, filterOf, ratioProp, type CardsView, type LinkCardProps } from './view';
 
@@ -27,6 +27,7 @@ export const load: Load<CardsView> = async (props, { texts }) => {
     color: props.design === 'filled' ? props.color || undefined : undefined,
     more: texts.more ?? shared.values.more,
     ...columnSpanOf(props),
+    ...mediaPlacementOf(props),
     opens: opensOf(props.imageOpensIn),
     ...filterOf(props, items),
     items,

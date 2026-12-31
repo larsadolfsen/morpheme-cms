@@ -796,6 +796,10 @@ export const parts = {
       link: 'Outlined, a link',
       plain: 'Plain',
       plainLink: 'Plain, a link',
+      mediaAtSide: {
+        Leading: { plain: 'Plain, media at the left', outlined: 'Outlined, media at the left' },
+        Trailing: { plain: 'Plain, media at the right', outlined: 'Outlined, media at the right' },
+      },
       text: 'What is on the card.',
       items: ['An item', 'An item that is a link', 'An item with an icon'],
       supporting: 'Text under the item',
