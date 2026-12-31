@@ -52,7 +52,6 @@
       .mo-editor-first-run,
       .mo-editor-group-title,
       .mo-editor-library-empty,
-      .mo-editor-license-paragraph,
       .mo-editor-license-photo,
       .mo-editor-note-article,
       .mo-editor-photo-credit,
@@ -92,7 +91,6 @@
       .mo-editor-first-run,
       .mo-editor-group-title,
       .mo-editor-library-empty,
-      .mo-editor-license-paragraph,
       .mo-editor-license-photo,
       .mo-editor-note-article,
       .mo-editor-photo-credit,
@@ -113,10 +111,6 @@
       .mo-editor-updates-notice
     ) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
-  }
-
-  .mo-editor-settings-block {
-    display: block;
   }
 
   .mo-editor-settings-chips {
