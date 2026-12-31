@@ -13,6 +13,11 @@
     display: inline-flex;
     vertical-align: middle;
   }
+  .mo-tooltip__anchor[data-tooltip-open] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mo-comp-tooltip-gap, 0.25rem);
+  }
   .mo-tooltip {
     position: fixed;
     inset: auto;
@@ -24,8 +29,12 @@
     pointer-events: none;
     text-align: start;
     &:not([popover]) {
+      position: static;
+      width: fit-content;
       visibility: hidden;
-      z-index: 1;
+    }
+    &.mo-is-plain:not([popover]) {
+      order: -1;
     }
     [data-tooltip-open] > & {
       visibility: visible;

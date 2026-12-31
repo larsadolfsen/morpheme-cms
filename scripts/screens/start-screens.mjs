@@ -351,6 +351,19 @@ async function checkSurfaceRoles(width, height) {
               );
           }
       }
+      if (hash !== 'developer/parts/ui') continue;
+      const misplaced = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-tooltip-open]')]
+          .filter((anchor) => {
+            const [button, tip] = [...anchor.children].map((e) => e.getBoundingClientRect());
+            return anchor.querySelector('.mo-is-rich') ? tip.top < button.bottom : tip.bottom > button.top;
+          })
+          .map((anchor) => anchor.textContent),
+      );
+      if (misplaced.length)
+        problems.push(
+          `${label} ${scheme}: open tooltips on the wrong side of their button (rich under, plain above): ${misplaced.join(', ')}`,
+        );
     }
     await page.close();
   }

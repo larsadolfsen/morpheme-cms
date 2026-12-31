@@ -166,7 +166,26 @@ export function PartGroup({ group, title, children }: { group: string; title?: s
 
 export const named = (label: string) => ({ role: 'group' as const, 'aria-label': label });
 
-export function Example({ label, className, flat, children }: { label: string; className?: string; flat?: boolean; children: ReactNode }) {
+export function Example({
+  label,
+  className,
+  flat,
+  shown,
+  children,
+}: {
+  label: string;
+  className?: string;
+  flat?: boolean;
+  shown?: boolean;
+  children: ReactNode;
+}) {
+  if (shown)
+    return (
+      <div>
+        <div>{children}</div>
+        <SupportingText medium>{label}</SupportingText>
+      </div>
+    );
   return (
     <div className={className} style={flat ? { display: 'contents' } : undefined} {...named(label)}>
       {children}
