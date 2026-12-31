@@ -10,6 +10,9 @@ export async function loadButtons(items: Button[] | undefined, shared?: Button[]
       const target = b.to && b.to !== 'page' ? (picks ? standard.picked(b.to, b.open ?? '') : standard.buttons[b.to]) : undefined;
       if (picks && !target) return null;
       const own = b.label?.trim();
+      const promotion = target ? undefined : await standard.promotion(b.href);
+      if (promotion === null) return null;
+      if (promotion) return { opens: promotion.id, text: own || promotion.name, kind: kindOf(b), icon: b.icon };
       const full = target && [own || target.text, target.after].filter(Boolean).join(' ');
       const [href, text] = target
         ? [target.href, bar ? own || target.text : full!]

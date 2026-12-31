@@ -19,6 +19,7 @@ export type Button = {
 export type ButtonView = {
   href?: string;
   copyText?: string;
+  opens?: string;
   text: string;
   label?: string;
   open?: string;

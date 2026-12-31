@@ -1,19 +1,8 @@
 import { lightDismiss } from '@theme/ui/lightDismiss';
 import { bottomSheet } from '@theme/ui/bottomSheetControl';
+import { closedIn, openItself } from './openItself';
 
-const KEY = 'popups-closed';
-const closed = (): string[] => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]');
-  } catch {
-    return [];
-  }
-};
-const remember = (slug: string) => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify([...new Set([...closed(), slug])]));
-  } catch {}
-};
+const { has: isClosed, add: remember } = closedIn('popups-closed');
 
 export default function popups() {
   // Those that can be shown (an app's that cannot, without its settings, says so with data-popup-off).
@@ -60,71 +49,9 @@ export default function popups() {
   });
 
   // The one that opens by itself: the first the visitor has not closed.
-  const popup = all.find((d) => !controls.has(d) && !closed().includes(d.dataset.popup!));
+  const popup = all.find((d) => !controls.has(d) && !isClosed(d.dataset.popup!));
   if (popup) {
-    // Not over the cookie banner (CookieConsent.astro), an app's dialog (a booking sheet) or another pop-up
-    // (an app's, src/apps/): it waits until they are answered and closed.
-    const busy = () =>
-      document.getElementById('cookie-consent')?.hidden === false ||
-      [...document.querySelectorAll('dialog')].some((d) => d !== popup && d.open);
-    const show = () => {
-      if (popup.open) return;
-      if (!busy()) return openIt(popup);
-      setTimeout(show, 1000);
-    };
-
-    // How far down the page is scrolled, 0 to 1 (1 for a page too short to scroll).
-    const down = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      return max > 0 ? scrollY / max : 1;
-    };
-    const trigger = popup.dataset.trigger;
-    if (trigger === 'scroll') {
-      const at = Math.min(Number(popup.dataset.scroll) / 100, 0.98);
-      // A scroll the keyboard makes (Tab moves the focus to a control further down, and the browser scrolls it into view; the arrow keys, Page Down, Space,
-      // Home and End) never opens it: tabbing through a page must not cover it. The wheel, a touch and the scrollbar do.
-      let keyboardAt = -Infinity;
-      const byKeyboard = () => (keyboardAt = performance.now());
-      addEventListener('keydown', byKeyboard, true);
-      addEventListener('focusin', (e) => (e.target as Element | null)?.matches?.(':focus-visible') && byKeyboard(), true);
-      const check = () => {
-        // A smooth scroll to a focused control runs on for a while after the key.
-        if (performance.now() - keyboardAt < 1000) return;
-        if (down() < at) return;
-        removeEventListener('scroll', check);
-        removeEventListener('keydown', byKeyboard, true);
-        show();
-      };
-      addEventListener('scroll', check, { passive: true });
-      // A page too short to scroll (or opened further down) gets it without a scroll.
-      setTimeout(check, 1000);
-    } else if (trigger === 'exit') {
-      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        // The mouse leaves the window at the top: towards the tabs, the address bar or the back button.
-        const leave = (e: MouseEvent) => {
-          if (e.relatedTarget || e.clientY > 0) return;
-          document.removeEventListener('mouseout', leave);
-          show();
-        };
-        document.addEventListener('mouseout', leave);
-      } else {
-        // A phone has no mouse: a quick scroll back up, once the visitor has scrolled a screen down.
-        let mark = { y: scrollY, t: performance.now() };
-        let deepest = scrollY;
-        const flick = () => {
-          const now = performance.now();
-          deepest = Math.max(deepest, scrollY);
-          if (now - mark.t < 150) return;
-          const speed = (mark.y - scrollY) / (now - mark.t);
-          mark = { y: scrollY, t: now };
-          if (deepest < innerHeight || speed < 1.5) return;
-          removeEventListener('scroll', flick);
-          show();
-        };
-        addEventListener('scroll', flick, { passive: true });
-      }
-    } else {
-      setTimeout(show, Number(popup.dataset.delay) * 1000);
-    }
+    const { trigger, scroll, delay } = popup.dataset;
+    openItself(popup, trigger, Number(trigger === 'scroll' ? scroll : delay), () => openIt(popup));
   }
 }

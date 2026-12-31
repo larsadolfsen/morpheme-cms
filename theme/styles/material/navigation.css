@@ -20,10 +20,10 @@
     margin: 0.25rem 0 0.75rem 0.5rem;
     align-self: flex-start;
   }
-  /* On a phone with a bar at the bottom of the screen (a docked toolbar, site-action.css), the page's FAB is not shown; the
+  /* Below the expanded width, with a bar at the bottom of the screen (a docked toolbar, site-action.css), the page's FAB is not shown; the
    bar's buttons are the common buttons, round and as everywhere else (only pressed a little squarer), the filled one to
    the right, after the outlined one or the text. */
-  @media (width < 37.5rem) {
+  @media (width < 52.5rem) {
     body:has(.mo-action-bar) [data-fab] {
       display: none;
     }

@@ -58,10 +58,8 @@
   .mo-footer__legal:has(.mo-button.mo-is-text) {
     margin-inline-start: -1rem;
   }
-  /* Room under the footer's last line for the bar at the bottom of the screen on a phone (site-action.css): the footer's own bottom padding is as tall as the bar's one row, so the page gets no more. */
-  @media (width < 37.5rem) {
-    body:has(.mo-action-bar):has(.mo-footer) {
-      padding-bottom: 0;
-    }
+  /* Room under the footer's last line for the bar at the bottom of the screen (site-action.css): the footer's own bottom padding is as tall as the bar's one row, so the page gets no more. */
+  body:has(.mo-action-bar):has(.mo-footer) {
+    padding-bottom: 0;
   }
 }

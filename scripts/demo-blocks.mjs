@@ -17,7 +17,9 @@ export function editorBlocks(dir = join(root, 'src/standard')) {
   for (const d of readdirSync(dir, { withFileTypes: true })) {
     const file = join(dir, d.name, 'index.tsx');
     if (!d.isDirectory() || !existsSync(file)) continue;
-    (/^\s*former:\s*true/m.test(readFileSync(file, 'utf8')) ? former : offered).push(d.name);
+    const source = readFileSync(file, 'utf8');
+    if (/^\s*promotion:\s*true/m.test(source)) continue;
+    (/^\s*former:\s*true/m.test(source) ? former : offered).push(d.name);
   }
   return { offered: offered.sort(), former: former.sort() };
 }
@@ -118,6 +120,7 @@ export const blockPages = {
   menu: { title: 'Menu', kind: 'special', types: ['navigationsidebar'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
   'item-types': { title: 'Item types', kind: 'sections', types: [] },
+  promotions: { title: 'Promotions', kind: 'sections', types: [] },
 };
 
 const pagesDir = join(root, 'demo/src/content/pages');

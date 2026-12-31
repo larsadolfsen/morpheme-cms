@@ -14,7 +14,7 @@
 */
 @layer components {
   /* Snackbars: where they stand (lib/snackbar.ts puts them there), above an app's bar at the bottom of a phone's screen
-     (data-action-bar), the page's docked toolbar (data-page-toolbar) and the save bar in the editor (editor.css). */
+     (.mo-action-bar), the page's docked toolbar (data-page-toolbar) and the save bar in the editor (editor.css). */
   .mo-snackbar__stack {
     pointer-events: none;
     position: fixed;
@@ -42,9 +42,9 @@
     body:has([data-page-toolbar]) .mo-snackbar__stack {
       bottom: calc(var(--mo-ref-space-800) + var(--mo-ref-space-200) + env(safe-area-inset-bottom));
     }
-    body:has([data-action-bar]) .mo-snackbar__stack {
-      bottom: calc(6.5rem + env(safe-area-inset-bottom));
-    }
+  }
+  body:has(.mo-action-bar) .mo-snackbar__stack {
+    bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
   /* A snackbar (m3.material.io/components/snackbar): the standard look a dark surface seen through, the same in light
      and dark mode (as a shadow's colour, the one written here), in the middle of the screen. */

@@ -1,0 +1,20 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pw8rt",
+      "componentType": "BasicDialog",
+      "openOn": "button",
+      "name": "Opening hours",
+      "description": "Monday to Friday, 9 to 17. Closed on Saturday and Sunday.",
+      "potentialAction": [
+        {
+          "@id": "pa3mv",
+          "name": "Copy the address",
+          "copyText": "1 Harbor Street",
+          "componentType": "FilledTonalButton"
+        }
+      ]
+    }
+  ]
+}

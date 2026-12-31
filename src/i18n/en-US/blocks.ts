@@ -518,6 +518,17 @@ export const blocks = {
     code: 'Code',
     data_object: 'Braces',
   },
+  popup: {
+    label: 'Pop-up',
+    hint: 'Tell visitors something over the page.',
+    name: 'Headline',
+    description: 'Text',
+    image: 'Image',
+  },
+  actionBar: {
+    label: 'Action bar',
+    hint: 'Buttons along the bottom of the page.',
+  },
   search: {
     label: 'Search',
     hint: 'Let visitors find pages and posts.',

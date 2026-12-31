@@ -21,6 +21,15 @@ import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
 import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
 import type { GatewayResult } from '@morphemecms/cms/lib/gateway/storage.mjs';
+import {
+  isOpened,
+  LAST_PUBLISHED,
+  promotionBlockName,
+  PROMOTIONS,
+  promotionsFor,
+  promotionsIn,
+  withoutDeadButtons,
+} from '@morphemecms/cms/lib/promotions.mjs';
 import { config } from './siteConfig.mjs';
 
 export { displayTitle, openingText } from './text';
@@ -77,10 +86,16 @@ export const cookieItems = (): Promise<CookieItem[]> =>
 export const cookieListSource = (built?: boolean) => (built && database ? '/cookie-list.json' : undefined);
 
 const dataFiles = bundledGateway(
-  import.meta.glob<string>(['/src/data/site.json', '/src/data/headers/*.json', '/src/data/menus/*.json'], {
-    query: '?raw',
-    import: 'default',
-  }),
+  import.meta.glob<string>(
+    [
+      '/src/data/site.json',
+      '/src/data/headers/*.json',
+      '/src/data/menus/*.json',
+      '/src/data/promotions/*.json',
+      '/src/drafts/data/promotions/*.json',
+    ],
+    { query: '?raw', import: 'default' },
+  ),
 );
 const headerFile = Object.values(import.meta.glob<Record<string, unknown>>('/src/data/header.json', { eager: true, import: 'default' }))[0];
 type Held = NonNullable<Awaited<ReturnType<typeof headerRows>>>;
@@ -119,6 +134,8 @@ const fileIds = () =>
     return new Map(files.map(({ path, ids }) => [path, pageIdOf(path, ids, owners)]));
   });
 
+const idOf = async (entry: { rowIds?: string[]; filePath?: string }) => entry.rowIds?.[0] ?? (await fileIds()).get(entry.filePath!)!;
+
 /** A published menu's name and its items as they are drawn, from the database, else the data files; no items when neither has it. */
 export const siteMenu = (id: string) =>
   once(`menu:${id}`, async (): Promise<SiteMenu> => {
@@ -127,9 +144,6 @@ export const siteMenu = (id: string) =>
     if (!menu) return { items: [] };
     const wanted = [...referencesIn(menu.hasPart)];
     readTags(...wanted);
-    let ids: ReturnType<typeof fileIds> | undefined;
-    const idOf = async (entry: { rowIds?: string[]; filePath?: string }) =>
-      entry.rowIds?.[0] ?? (await (ids ??= fileIds())).get(entry.filePath!)!;
     const targets = new Map<string, { name: string; url: string }>();
     for (const page of await allPages()) targets.set(await idOf(page), { name: displayTitle(page.data.title), url: page.data.path });
     if (wanted.some((ref) => !targets.has(ref)))
@@ -225,6 +239,92 @@ export async function getPages({ previews = true } = {}): Promise<Page[]> {
   readTags(LISTS_TAG);
   return (await allPages()).filter((p) => previews || !isPreview(p.data.path));
 }
+
+type Promotion = Record<string, any>;
+
+const EDITOR = { kind: 'account' } as const;
+const listed = async (source: typeof dataFiles, reader: { kind: string }, sort?: object): Promise<Promotion[]> => {
+  const found = (await source.list(reader, { type: 'WebPageElement', filter: PROMOTIONS, sort })) as GatewayResult;
+  if (!found.ok) throw new Error(found.error.message);
+  return found.value;
+};
+const idsOf = (promotions: Promotion[]) => new Set<string>(promotions.map((promotion) => promotion['@id']));
+
+let fromFiles: Promise<{ live: Promotion[]; ids: Set<string> }> | undefined;
+const filePromotions = () =>
+  (fromFiles ??= Promise.all([listed(dataFiles, VISITOR), listed(dataFiles, EDITOR)]).then(([live, all]) => ({ live, ids: idsOf(all) })));
+const rowPromotionIds = () => once('promotionIds', async () => (database ? idsOf(await listed(database, EDITOR)) : new Set<string>()));
+
+/** The promotions a visitor may see that a block of Morpheme's own draws, the one published last first. */
+export const livePromotions = () =>
+  once('promotions', async (): Promise<Promotion[]> => {
+    const [{ live: files }, rows] = await Promise.all([filePromotions(), database ? listed(database, VISITOR, LAST_PUBLISHED) : []]);
+    const held = files.length ? await rowPromotionIds() : new Set<string>();
+    return [...rows, ...files.filter((file) => !held.has(file['@id']))].filter(
+      (promotion) => !promotion.blockType && promotionBlockName(promotion),
+    );
+  });
+
+const withImages = async (promotions: Promotion[]): Promise<Promotion[]> => {
+  const ids = promotions.flatMap(({ image }) => image?.['@id'] ?? []);
+  if (!ids.length) return promotions;
+  readTags(...ids);
+  const [files, rows] = await Promise.all([dataFiles, database].map((source) => source && lookupBy(source, VISITOR)(ids)));
+  return promotions.map((promotion) => {
+    const id = promotion.image?.['@id'];
+    return id ? { ...promotion, image: rows?.get(id) ?? files?.get(id) ?? promotion.image } : promotion;
+  });
+};
+
+const linkedIds = () => once('linkedIds', async () => new Set<string>());
+
+const goneFrom = async (html: string, body = '', ids: string[]) => {
+  const missing = ids.filter((id) => id !== 'top' && !html.includes(` id="${id}"`) && !body.includes(`{#${id}`));
+  if (!missing.length) return new Set<string>();
+  const [files, rows] = await Promise.all([dataFiles, database].map((source) => source && lookupBy(source, VISITOR)(missing)));
+  return new Set(missing.filter((id) => !files?.has(id) && !rows?.has(id)));
+};
+
+/**
+ * A page's HTML without the buttons that lead nowhere, and the promotions it holds: those it shows by itself, and those a button in its HTML
+ * opens, each with whether it shows by itself.
+ */
+export const withPromotions = async (url: URL, drawn: string) => {
+  const live = await livePromotions();
+  const linked = [...(await linkedIds())];
+  if (!live.length && !linked.length) return { html: drawn, promotions: [] };
+  const path = decodeURI(url.pathname).replace(/\/?$/, '/');
+  const page = (await pagesByPath()).get(path);
+  const post = page ? undefined : (await allPosts()).find((p) => postPath(p) === path);
+  const entry = page ?? post;
+  const targets = live.flatMap(({ potentialAction = [] }) => potentialAction.map((action: Promotion) => action.target ?? ''));
+  const gone = await goneFrom(drawn, entry?.body, [
+    ...linked,
+    ...targets.filter((target: string) => /^#./.test(target)).map((target: string) => target.slice(1)),
+  ]);
+  const html = withoutDeadButtons(drawn, gone);
+  const shown = promotionsFor(live, { id: entry && (await idOf(entry)), url, tags: post?.data.categories ?? [] });
+  const byThemselves = idsOf(shown);
+  const promotions = (await withImages(promotionsIn(live, shown, html, gone))).map((promotion) => ({
+    promotion,
+    block: promotionBlockName(promotion)!,
+    opens: isOpened(promotion),
+    byItself: byThemselves.has(promotion['@id']),
+  }));
+  return { html, promotions };
+};
+
+/** The promotion an address like `#g1h2` opens, `null` when it can't open now, or nothing when the address isn't a promotion's. */
+export const promotionOpened = async (href = ''): Promise<{ id: string; name: string } | null | undefined> => {
+  if (!/^#./.test(href)) return undefined;
+  const id = href.slice(1);
+  const live = (await livePromotions()).find((promotion) => promotion['@id'] === id);
+  if (live) return isOpened(live) ? { id, name: live.name } : null;
+  const [files, rows] = await Promise.all([filePromotions(), rowPromotionIds()]);
+  if (files.ids.has(id) || rows.has(id)) return null;
+  (await linkedIds()).add(id);
+  return undefined;
+};
 
 const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
 export const categoryName = (slug: string) => categoryNames.get(slug) ?? slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());

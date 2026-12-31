@@ -29,12 +29,15 @@
     border: 0;
     background: transparent;
     color: inherit;
+    overscroll-behavior: contain;
   }
   /* The dialog itself has the focus when it opens (dialogFocus.ts), so no control looks chosen: no ring on the container. */
   :where(dialog).mo-is-modal:focus {
     outline: none;
   }
   :where(dialog).mo-is-modal::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background: var(
       --mo-comp-dialog-scrim,
       color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 50%, transparent)
@@ -130,6 +133,30 @@
   }
   :where(dialog).mo-is-modal :where(.mo-dialog).mo-is-basic {
     max-height: calc(100dvh - 3rem);
+  }
+  :where(.mo-dialog).mo-is-basic > .mo-dialog__close {
+    position: absolute;
+    inset-block-start: var(--mo-ref-space-150);
+    inset-inline-end: var(--mo-ref-space-150);
+    z-index: 1;
+  }
+  :where(.mo-dialog).mo-is-basic > .mo-dialog__close:has(+ .mo-image-frame) {
+    background: inherit;
+  }
+  :where(.mo-dialog).mo-is-basic:has(> .mo-dialog__close) {
+    position: relative;
+  }
+  .mo-dialog__close + .mo-dialog__headline {
+    padding-inline-end: var(--mo-ref-space-400);
+  }
+  :where(.mo-dialog).mo-is-basic > .mo-image-frame {
+    flex-shrink: 1000;
+    min-height: 0;
+    margin: calc(-1 * var(--mo-comp-dialog-padding, 1.5rem)) calc(-1 * var(--mo-comp-dialog-padding, 1.5rem))
+      var(--mo-comp-dialog-padding, 1.5rem);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    overflow: hidden;
   }
   .mo-dialog__icon {
     flex-shrink: 0;
