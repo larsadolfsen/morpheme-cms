@@ -294,28 +294,6 @@
       border-width: 0;
     }
   }
-  /* The start screen's status line in three lengths: from expanded, from medium, and on a phone. */
-  .mo-editor-status-wide {
-    display: none;
-    @media (width >= 52.5rem) {
-      display: inline;
-    }
-  }
-  .mo-editor-status-medium {
-    display: none;
-    @media (width >= 37.5rem) {
-      display: inline;
-    }
-    @media (width >= 52.5rem) {
-      display: none;
-    }
-  }
-  .mo-editor-status-phone {
-    @media (width >= 37.5rem) {
-      display: none;
-    }
-  }
-
   /* ---- Pickers, sheets and lists ---- */
 
   .mo-editor-picker-hint {
