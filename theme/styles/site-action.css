@@ -31,12 +31,12 @@
     box-shadow: var(--mo-comp-bottom-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
   }
   .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-state='half-expanded'] {
-    max-height: 50dvh;
+    max-height: var(--mo-comp-bottom-sheet-start-max-height, 50dvh);
   }
   @media (width >= 37.5rem) {
     .mo-action-bar :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'] {
       width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
-      max-height: 50dvh;
+      max-height: var(--mo-comp-bottom-sheet-start-max-height, 50dvh);
     }
   }
   .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
