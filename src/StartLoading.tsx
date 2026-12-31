@@ -4,7 +4,6 @@ import type { StoredDashboard } from './editor/data/dashboard/dashboard.mjs';
 import { cmsWidgets } from './editor/screens/home/cmsWidgets';
 import { WidgetGrid, WidgetSlot } from './editor/components/WidgetGrid';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
-import { useSkeletonLeave } from './editor/hooks/useSkeletonLeave';
 
 const FULL_HEIGHT: Record<string, string> = { 'cms:continue': 'calc(8.75rem + 2 * var(--mo-comp-outlined-card-outline-width, 1px))' };
 
@@ -20,12 +19,12 @@ export default function StartLoading({ dashboard }: { dashboard?: StoredDashboar
     const slots = [...(root.current?.querySelectorAll('[data-widget]') ?? [])];
     setCount(slots.filter((e) => e.getBoundingClientRect().top < innerHeight).length);
   }, []);
-  useSkeletonLeave(root);
   return (
-    <div ref={root} className="mo-editor-start-loading">
-      <SkeletonRegion
-        loading
-        skeleton={
+    <SkeletonRegion
+      loading
+      delayed
+      skeleton={
+        <div ref={root}>
           <WidgetGrid>
             {widgets.slice(0, count).map((widget, i) => (
               <WidgetSlot key={i} size={sizeOf(widget)}>
@@ -33,8 +32,8 @@ export default function StartLoading({ dashboard }: { dashboard?: StoredDashboar
               </WidgetSlot>
             ))}
           </WidgetGrid>
-        }
-      />
-    </div>
+        </div>
+      }
+    />
   );
 }
