@@ -8,6 +8,7 @@ export const common = {
   cancel: 'Cancel',
   ok: 'OK',
   close: 'Close',
+  details: 'Details',
   sheetTaller: 'Make the sheet taller',
   sheetSmaller: 'Make the sheet shorter',
   preview: 'Preview',

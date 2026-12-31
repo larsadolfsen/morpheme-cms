@@ -1,7 +1,17 @@
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { BUILT_PAGE, browser, has, problems, shots, site } from './support/context.mjs';
-import { animationsSettled, barTools, cancelOf, pressInsert, pressTool, leaveBlock } from './support/shared.mjs';
+import {
+  MIN_LIST,
+  animationsSettled,
+  barTools,
+  cancelOf,
+  panesOf,
+  menuOverPanes,
+  pressInsert,
+  pressTool,
+  leaveBlock,
+} from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 
 async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, custom = false) {
@@ -1225,12 +1235,16 @@ async function checkAltSheet(width, height = 800) {
 async function checkBlockSettingsPane(width) {
   const label = `${width}px block settings`;
   const phone = width < 600;
+  const single = width < 840;
   const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   await page.evaluate(() => (location.hash = '#block-settings'));
   const row = page.getByRole('button', { name: /^Buttons/ }).first();
   await row.waitFor({ timeout: 10_000 });
+  const before = await panesOf(page);
+  if (single !== !before.pane) problems.push(`${label}: before a block is chosen, ${before.pane ? 2 : 1} panes show`);
+  if (!single && !/^Choose a block/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
   await row.click();
   await page.waitForTimeout(500);
   const got = await page.evaluate(() => {
@@ -1246,13 +1260,35 @@ async function checkBlockSettingsPane(width) {
       clear: !!box && !!first && first.right <= box.left + 1,
     };
   });
-  if (phone) {
-    if (got.aside || got.dialogs !== 1) problems.push(`${label}: on a phone the details are not the sheet from the bottom`);
+  if (single) {
+    if (got.aside || got.dialogs !== 1) problems.push(`${label}: in a single pane the details are not a sheet over the list`);
   } else {
     if (!got.aside) problems.push(`${label}: the block's details are not a standard side sheet (pane)`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over the page while the details are in the pane`);
     if (!got.close) problems.push(`${label}: the pane has no close button`);
     if (!got.clear) problems.push(`${label}: the list is covered by the pane`);
+    const both = await panesOf(page);
+    if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
+    if (both.marked !== 1) problems.push(`${label}: ${both.marked} rows are marked as the chosen block`);
+    if (!(await page.evaluate(() => document.activeElement?.matches('.mo-editor-split > aside'))))
+      problems.push(`${label}: choosing a block does not move the focus to its details`);
+    await menuOverPanes(page, label);
+    await page.setViewportSize({ width: 700, height: 900 });
+    await page
+      .locator('dialog[open]')
+      .getByRole('heading', { name: 'Buttons' })
+      .waitFor({ timeout: 5000 })
+      .catch(() => problems.push(`${label}: a narrower window does not keep the chosen block's details`));
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(500);
+    await page.locator('.mo-editor-split > aside').focus();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const closed = await panesOf(page);
+    if (!closed.pane || closed.marked || !/^Choose a block/.test(closed.text))
+      problems.push(`${label}: closing the details does not leave an empty side (${JSON.stringify(closed)})`);
+    if (!(await row.evaluate((e) => e === document.activeElement)))
+      problems.push(`${label}: after the details closed, the focus did not go back to the row`);
   }
   await page.close();
 }
@@ -1704,7 +1740,7 @@ export function register(unit) {
   unit('checkTopBarActions 1280', () => checkTopBarActions(1280, 900));
   for (const width of [375, 768, 1280]) unit(`checkListAndRedirectPanes ${width}`, () => checkListAndRedirectPanes(width));
   for (const width of [375, 768, 1280]) unit(`checkLinkAndItemPanes ${width}`, () => checkLinkAndItemPanes(width));
-  for (const width of [375, 768, 1280]) unit(`checkBlockSettingsPane ${width}`, () => checkBlockSettingsPane(width));
+  for (const width of [375, 768, 840, 1280]) unit(`checkBlockSettingsPane ${width}`, () => checkBlockSettingsPane(width));
 }
 
 function hostOf(address) {

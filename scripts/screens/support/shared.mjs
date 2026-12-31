@@ -526,3 +526,31 @@ export async function chooseKind(page, name) {
   )
     await radio.click();
 }
+
+export const MIN_LIST = 240;
+
+export async function menuOverPanes(page, label) {
+  const menu = page.locator('.mo-editor-main-rail-frame button').first();
+  if (!(await menu.isVisible())) return;
+  const before = (await panesOf(page)).list;
+  await menu.click();
+  await page.waitForTimeout(500);
+  if (!(await page.locator('dialog[open]').count())) problems.push(`${label}: the main menu does not open over the two panes`);
+  const after = (await panesOf(page)).list;
+  if (after !== before) problems.push(`${label}: the open main menu changes the list from ${before} to ${after} px`);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+}
+
+export const panesOf = (page) =>
+  page.evaluate(() => {
+    const pane = document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + aside.mo-sheet__container.mo-is-side');
+    const list = document.querySelector('.mo-editor-split > :first-child');
+    return {
+      pane: !!pane,
+      text: pane?.querySelector('.mo-sheet__content').textContent ?? '',
+      list: Math.round(list?.getBoundingClientRect().width ?? 0),
+      marked: list?.querySelectorAll('[data-media-tile][aria-pressed=true], li > .mo-list__item-selected[aria-haspopup]').length ?? 0,
+    };
+  });

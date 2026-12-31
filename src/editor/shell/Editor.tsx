@@ -107,7 +107,7 @@ import { SiteCard } from '../../themeUi';
 import { Page } from './Page';
 import Screen from './Screen';
 import { StartStatus } from '../screens/home/StartStatus';
-import ListLoading from '../../ListLoading';
+import ListLoading, { FilesLoading } from '../../ListLoading';
 import { LoadAnnounce } from '../hooks/useAnnounce';
 import { LinkAsk } from '../blocks/fields/LinkSheet';
 import CropViewHost from '../blocks/fields/CropView';
@@ -152,11 +152,11 @@ export function Editor() {
         : null;
   const [visit, setVisit] = useState(0);
   const [move, setMove] = useState<Move | null>(null);
-  const { open: menuOpen } = useMenuOpen();
+  const { beside: menuBeside } = useMenuOpen();
   const focus = useFocus();
   useEffect(() => {
-    document.documentElement.dataset.sidebar = menuOpen && !focus ? 'open' : 'closed';
-  }, [menuOpen, focus]);
+    document.documentElement.dataset.sidebar = menuBeside && !focus ? 'open' : 'closed';
+  }, [menuBeside, focus]);
   const stopWaiting = useRef<() => void>(undefined);
   const waitingFor = useRef<string[]>([]);
 
@@ -576,7 +576,11 @@ export function Editor() {
                 {error ? (
                   <EmptyNote>{error}</EmptyNote>
                 ) : loadingTitle ? (
-                  <ListLoading tiles={route === 'files'} />
+                  route === 'files' ? (
+                    <FilesLoading />
+                  ) : (
+                    <ListLoading />
+                  )
                 ) : route === '' ? (
                   <LoadAnnounce text={t.app.loading} />
                 ) : (

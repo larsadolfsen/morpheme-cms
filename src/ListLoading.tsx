@@ -2,9 +2,15 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useAtLeast } from './editor/hooks/useAtLeast';
 import SkeletonLoader, { SkeletonRegion } from '@theme/ui/SkeletonLoader';
 import { useSkeletonLeave } from './editor/hooks/useSkeletonLeave';
+import { ListDetail, useTwoPanes } from './editor/components/ListDetail';
+import { t } from './i18n';
 
 const PROBE_ROWS = 2;
 const PROBE_TILES = 8;
+
+export function FilesLoading() {
+  return <ListDetail list={<ListLoading tiles />} twoPanes={useTwoPanes()} empty={t.media.choose} />;
+}
 
 export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
