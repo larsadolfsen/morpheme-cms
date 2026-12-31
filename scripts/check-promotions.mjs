@@ -10,6 +10,7 @@ if (!existsSync(DIST)) {
 }
 const PAGE = '/blocks/promotions/';
 const APP = { id: 'pn7vt', app: 'event-notes' };
+const SHEET = 'ps6dk';
 const COPY = { id: 'pw8rt', text: '1 Harbor Street' };
 const problems = [];
 const { server, site } = await serveBuilt(DIST);
@@ -86,6 +87,7 @@ for (const [width, height] of [
   await at("an app's promotion", async (page, label) => {
     if (await openByButton(page, label, APP.id)) await checkScope(page, label, APP);
   });
+  await at('a bottom sheet', (page, label) => openByButton(page, label, SHEET));
   await at('a button in a promotion', async (page, label) => {
     if (await openByButton(page, label, COPY.id)) await checkCopy(page, label, `dialog#${COPY.id}`, COPY.text);
   });

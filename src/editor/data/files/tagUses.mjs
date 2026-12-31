@@ -33,11 +33,21 @@ const inFolder = (path, folder, ext) => path.startsWith(`${folder}/`) && path.en
 const recordOf = (f, folders) =>
   folders.fileRecords !== undefined && isRecordPath(f.path, folders.fileRecords) ? parseRecord(f.text) : null;
 
-/** The tags of the pages a promotion is shown on. @param {Record<string, any>} promotion @returns {string[]} */
-export const promotionTags = ({ filter }) =>
-  (filter?.rules ?? [])
-    .filter((/** @type {{ field: string }} */ { field }) => field === 'keywords')
-    .map((/** @type {{ value: string }} */ { value }) => value);
+/** @param {Record<string, any> | undefined} promotion @param {string} tag */
+const showsOn = (promotion, tag) =>
+  promotion?.filter?.rules.some(
+    (/** @type {{ field: string; value: string }} */ { field, value }) => field === 'keywords' && value === tag,
+  );
+
+/**
+ * The first promotion that is shown on the posts with a tag, as it is saved or as it is live.
+ * @template {{ promotion: Record<string, any>; live?: Record<string, any>; archived: boolean }} P
+ * @param {P[]} promotions
+ * @param {string} tag
+ * @returns {P | undefined}
+ */
+export const promotionWithTag = (promotions, tag) =>
+  promotions.find(({ promotion, live, archived }) => !archived && (showsOn(promotion, tag) || showsOn(live, tag)));
 
 /** The tags a block picks: a "Blog posts" or "Testimonials" block's categories, and its link.
  * @param {string} type

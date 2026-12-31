@@ -1,7 +1,7 @@
 import Button from '@theme/ui/Button';
 import Dialog from '@theme/ui/Dialog';
 import type { NoteView } from './viewOf';
-import './note.css';
+import '../../styles.css';
 
 export default function View({ view }: { view: NoteView }) {
   return (

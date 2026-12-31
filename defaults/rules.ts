@@ -7,7 +7,8 @@ import { blocksIn } from '../lib/blocks.mjs';
 import { inPreview } from '../lib/previewAddress.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { siteText } from '../src/i18n';
-import { promotionTags, recordUse, tagUses, taggedWith } from '../src/editor/data/files/tagUses.mjs';
+import { promotionWithTag, recordUse, tagUses, taggedWith } from '../src/editor/data/files/tagUses.mjs';
+import type { PromotionEntry } from '../lib/promotions.mjs';
 import type { TagFolders } from '../src/editor/data/files/tagUses.mjs';
 import { byText, fixedName, slugOf, type Collection, type Relation } from '../src/schema';
 import { collections } from '@site/collections';
@@ -135,7 +136,7 @@ const TAG_FOLDERS: TagFolders = {
   fileRecords: config.fileRecords,
 };
 
-export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[], promotions: Record<string, any>[]): Status {
+export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[], promotions: PromotionEntry[]): Status {
   if (collection.kind === 'files') return null;
   const slug = slugOf(file.path, collection.folder);
   if (collection.id === 'pages') {
@@ -189,7 +190,7 @@ export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]
         error: true,
         ...(records.length === 1 ? { edit: { to: recordUse(records[0], config.fileRecords)!.path, text: siteText('Open the file') } } : {}),
       };
-    const promotion = promotions.find((each) => promotionTags(each).includes(slug));
+    const promotion = promotionWithTag(promotions, slug)?.promotion;
     if (promotion)
       return {
         text: siteText('The tag is used in the promotion "{name}". Remove it from the promotion first.', { name: promotion.name ?? '' }),

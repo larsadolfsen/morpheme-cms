@@ -22,6 +22,7 @@ import {
   loadBytes,
   ConflictError,
   login,
+  loadPromotions,
   promotionLinks,
   menuList,
   type MenuLinks,
@@ -67,7 +68,7 @@ import { leaveTo, inForm, type Status } from './FormFrame';
 import { useAtLeast } from '../hooks/useAtLeast';
 import { openNotifications } from './notificationsOpen';
 import { readCache, writeCache } from '../data/save/cache';
-import { type Relation, collectionOf, slugOf } from '../../schema';
+import { type Collection, type Relation, collectionOf, slugOf } from '../../schema';
 import type { Option } from '../blocks/fields/context';
 import { rowSources } from '../../standard/rows/view';
 import { applyColors, applyMotion } from '../../theme';
@@ -296,12 +297,12 @@ export function Editor() {
     );
   }, [user?.login, onGlobals]);
 
-  const [promotions, setPromotions] = useState<Record<string, any>[]>([]);
+  const [promotions, setPromotions] = useState<Option[]>([]);
   const onPromotions = route.startsWith('promotions');
   useEffect(() => {
     if (!user) return;
     promotionLinks().then(
-      (list) => setPromotions(list.promotions ?? []),
+      (list) => setPromotions(openedOptions(list.promotions)),
       (e) => notify({ text: (e as Error).message, error: true }),
     );
   }, [user?.login, onPromotions]);
@@ -315,10 +316,7 @@ export function Editor() {
       menus: Object.entries(menus.menus).map(([value, { name }]) => ({ value, label: name ?? value })),
     };
   }, [files, menus]);
-  const relations = useMemo<Record<Relation, Option[]>>(
-    () => ({ ...siteRelations, promotions: openedOptions(promotions) }),
-    [siteRelations, promotions],
-  );
+  const relations = useMemo<Record<Relation, Option[]>>(() => ({ ...siteRelations, promotions }), [siteRelations, promotions]);
   const linkGroups = useMemo(() => {
     const fixed = relations.fixed.filter((f) => !relations.pages.some((o) => o.value === f.value));
     return [
@@ -398,6 +396,16 @@ export function Editor() {
     setFiles((all) => withSaved(all ?? [], saved, removed));
   };
 
+  const promotionsFor = async (collection: Collection) => {
+    if (collection.id !== 'tags') return [];
+    try {
+      return (await loadPromotions()).promotions;
+    } catch (e) {
+      notify({ text: t.app.notDeleted((e as Error).message), error: true, kind: 'failed' });
+      return null;
+    }
+  };
+
   const env: Env = {
     relations,
     lists: listRows,
@@ -439,6 +447,8 @@ export function Editor() {
       }
     },
     async remove(collection, file, deleting) {
+      const promotions = await promotionsFor(collection);
+      if (!promotions) return;
       const reason = usedBy(collection, file, files ?? [], promotions);
       if (reason) return notify(reason);
       if (!(await ask(t.app.deleteEntry(collection.singular), t.common.delete, true))) return;
@@ -461,6 +471,8 @@ export function Editor() {
       }
     },
     async removeMany(collection, picked) {
+      const promotions = await promotionsFor(collection);
+      if (!promotions) return false;
       const { changes, kept } = bulkDeletion(picked, (f: RepoFile) => usedBy(collection, f, files ?? [], promotions)?.text);
       const what = lower(collection.label);
       if (kept.length) notify({ text: t.app.notDeletedSome(kept.length, what, kept[0].reason), error: true, kind: 'failed' });

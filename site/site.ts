@@ -27,7 +27,6 @@ export const site = {
   cvr,
   mapsUrl: `https://www.google.com/maps/search/?api=1&query=${`${contact.street}, ${contact.city}`.replace(/ /g, '+')}`,
   bookingPath: config.booking.path,
-  thanks: config.booking.thanks,
   aboutPath: config.aboutPath,
   postEnd: config.postEnd,
   contactPath: standardPages.contact,
