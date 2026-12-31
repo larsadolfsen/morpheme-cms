@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { blobId, sortTree, TREE_MODE, treeId } from '../lib/git.mjs';
 import { fromBase64, GitHubError, walkTrees } from './files.js';
@@ -10,6 +10,16 @@ const NEW_FILE = '.morpheme/saving';
 const HISTORY = /(\w+): history\(first: \d+, path: ("(?:[^"\\]|\\.)*")/g;
 const LAST_PAGE = { hasNextPage: false, endCursor: null };
 const CHANGED = 'The files on your computer have changed. Load the editor again.';
+
+/** What `read` answers, or `null` when another program removed the file or folder first. @template T @param {() => T} read */
+function ifThere(read) {
+  try {
+    return read();
+  } catch (e) {
+    if (e.code !== 'ENOENT' && e.code !== 'ENOTDIR') throw e;
+    return null;
+  }
+}
 
 /**
  * The files of a site in its folder on your computer, as `filesOf` reads and saves those of its repository. A file or folder has the
@@ -25,19 +35,24 @@ export function folderFiles(root, person) {
   let saving = Promise.resolve();
 
   async function blobAt(file) {
-    const { mtimeMs, ctimeMs, size } = statSync(file);
-    const was = seen.get(file);
-    if (was?.mtimeMs === mtimeMs && was.ctimeMs === ctimeMs && was.size === size) return was;
-    const bytes = readFileSync(file);
-    const blob = { oid: await blobId(bytes), binary: bytes.subarray(0, 8000).includes(0), mtimeMs, ctimeMs, size };
-    seen.set(file, blob);
-    blobs.set(blob.oid, { file, bytes: blob.binary ? null : bytes });
+    const now = ifThere(() => statSync(file));
+    if (!now) return null;
+    const { mtimeMs, ctimeMs, size } = now;
+    let blob = seen.get(file);
+    if (blob?.mtimeMs !== mtimeMs || blob.ctimeMs !== ctimeMs || blob.size !== size) {
+      const bytes = ifThere(() => readFileSync(file));
+      if (!bytes) return null;
+      const binary = bytes.subarray(0, 8000).includes(0);
+      blob = { file, oid: await blobId(bytes), binary, bytes: binary ? null : bytes, mtimeMs, ctimeMs, size };
+      seen.set(file, blob);
+    }
+    blobs.set(blob.oid, blob);
     return blob;
   }
 
   async function treeAt(folder) {
     const entries = [];
-    for (const item of readdirSync(folder, { withFileTypes: true })) {
+    for (const item of ifThere(() => readdirSync(folder, { withFileTypes: true })) ?? []) {
       const { name } = item;
       const path = join(folder, name);
       if (HIDDEN.test(name)) continue;
@@ -45,8 +60,8 @@ export function folderFiles(root, person) {
         const oid = await treeAt(path);
         if (trees.get(oid).length) entries.push({ name, oid, mode: TREE_MODE, type: 'tree' });
       } else if (item.isFile()) {
-        const { oid, binary } = await blobAt(path);
-        entries.push({ name, oid, mode: FILE_MODE, type: 'blob', binary });
+        const blob = await blobAt(path);
+        if (blob) entries.push({ name, oid: blob.oid, mode: FILE_MODE, type: 'blob', binary: blob.binary });
       }
     }
     const oid = await treeId(entries);
@@ -60,9 +75,9 @@ export function folderFiles(root, person) {
   }
 
   async function deletions() {
-    mkdirSync(join(root, DELETED), { recursive: true });
+    const times = (ifThere(() => readdirSync(join(root, DELETED))) ?? []).filter((name) => /^\d+$/.test(name));
     const found = [];
-    for (const time of readdirSync(join(root, DELETED)).sort().reverse())
+    for (const time of times.sort().reverse())
       found.push({
         time: Number(time),
         was: await treeAt(join(root, DELETED, time, 'was')),
@@ -111,12 +126,18 @@ export function folderFiles(root, person) {
     return { viewer: { login: '', name: person }, repository: { viewerPermission: 'WRITE', ref: { target }, object: target } };
   }
 
-  async function bytes(oid) {
-    if (!blobs.has(oid)) await readAgain();
+  async function bytesNow(oid) {
     const blob = blobs.get(oid);
     if (!blob || blob.bytes) return blob?.bytes ?? null;
-    const now = readFileSync(blob.file);
-    return (await blobId(now)) === oid ? now : null;
+    const now = ifThere(() => readFileSync(blob.file));
+    return now && (await blobId(now)) === oid ? now : null;
+  }
+
+  async function bytes(oid) {
+    const found = await bytesNow(oid);
+    if (found) return found;
+    await readAgain();
+    return bytesNow(oid);
   }
 
   async function wholeText(oid) {
@@ -124,12 +145,21 @@ export function folderFiles(root, person) {
     return found && new TextDecoder().decode(found);
   }
 
-  function write(path, contents, isNew) {
-    const folder = join(root, dirname(path));
-    mkdirSync(folder, { recursive: true });
-    if (realpathSync(folder) !== join(realpathSync(root), dirname(path)))
+  const isThere = (path) => ifThere(() => lstatSync(join(root, path)));
+
+  function mustFit(path) {
+    const names = path.split('/');
+    const folders = names.slice(1).map((_, i) => isThere(names.slice(0, i + 1).join('/')));
+    if (folders.some((folder) => folder && !folder.isDirectory()))
       throw new GitHubError(`${path} is in a linked folder, so the editor can’t save it.`, 403);
-    if (isNew) return writeFileSync(join(root, path), contents, { flag: 'wx' });
+    if (isThere(path)) throw new GitHubError(CHANGED, 409);
+  }
+
+  function write(path, contents, isNew) {
+    if (isNew) {
+      mkdirSync(join(root, dirname(path)), { recursive: true });
+      return writeFileSync(join(root, path), contents, { flag: 'wx' });
+    }
     mkdirSync(join(root, dirname(NEW_FILE)), { recursive: true });
     writeFileSync(join(root, NEW_FILE), contents);
     renameSync(join(root, NEW_FILE), join(root, path));
@@ -146,6 +176,7 @@ export function folderFiles(root, person) {
       change.contents === null ? [] : [{ path: change.path, contents: fromBase64(change.contents), isNew: !now[i] }],
     );
     const gone = changes.filter((change, i) => change.contents === null && now[i]);
+    for (const { path, isNew } of kept) if (isNew) mustFit(path);
     for (const { path, contents, isNew } of kept) write(path, contents, isNew);
     if (gone.length) {
       const record = join(root, DELETED, String(Date.now()));

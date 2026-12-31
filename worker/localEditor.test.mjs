@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { before, beforeEach, test } from 'node:test';
@@ -121,6 +121,37 @@ test('secrets, installed packages and files outside the folder can be neither re
     await assert.rejects(client.commit('Add', [{ path, content: 'x', oid: null }]), path);
   assert.equal(read('.dev.vars'), 'SECRET=example\n');
   assert.equal(existsSync(join(outside, 'new.md')), false);
+});
+
+test('a save that can’t keep one of its files keeps none of them', async () => {
+  symlinkSync(mkdtempSync(join(tmpdir(), 'local-editor-outside-')), join(root, 'src/linked'));
+  put('src/data/list.json', '{}');
+  const [list] = await client.loadFiles(['src/data/list.json']);
+  for (const path of ['src/linked/new.json', 'src/data/list.json/new.json'])
+    await assert.rejects(
+      client.commit('Edit', [
+        { ...list, content: '{"half":"done"}' },
+        { path, content: 'x', oid: null },
+      ]),
+    );
+  assert.equal(read('src/data/list.json'), '{}');
+});
+
+test('files that another program adds or removes don’t stop the editor', async () => {
+  put('public/a.png', '\0picture');
+  put('public/b.png', '\0picture');
+  const page = await openAbout();
+  const { folders } = await client.loadFolders({ all: 'public' }, 1);
+  rmSync(join(root, 'public/b.png'));
+  assert.equal((await ask(`/api/github/blob/${folders.all[0].oid}`)).status, 200);
+  await client.commit('Delete', [{ ...page, content: null }]);
+  put('.morpheme/deleted/.DS_Store', 'x');
+  put('.morpheme/deleted/123/note.txt', 'x');
+  assert.equal((await client.deletedFiles(PAGES)).length, 1);
+});
+
+test('an address of the site’s own is left to the site', async () => {
+  assert.equal(await ask('/api/events.json', { 'sec-fetch-site': 'none' }), null);
 });
 
 test('another website and another host name get no answer', async () => {

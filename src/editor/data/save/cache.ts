@@ -6,6 +6,7 @@ const STORE = 'cache';
 const KEY = 'files';
 
 function open(): Promise<IDBDatabase> {
+  if (import.meta.env.DEV) return Promise.reject(new Error('Every site on your own computer has the same address'));
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('editor', 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
