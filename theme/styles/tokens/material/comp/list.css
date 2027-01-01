@@ -57,10 +57,6 @@
   --mo-comp-list-segmented-pressed-radius: var(--mo-sys-shape-corner-large);
   --mo-comp-list-segmented-selected-radius: var(--mo-sys-shape-corner-large);
   --mo-comp-list-segmented-padding-inline: 1rem;
-  --mo-comp-list-list-item-segmented-container-color: var(--mo-sys-color-surface-container);
-  --mo-comp-list-segmented-hover-surface: var(--mo-sys-state-hover-state-layer-color);
-  --mo-comp-list-segmented-pressed-surface: var(--mo-sys-state-pressed-state-layer-color);
-  --mo-comp-list-segmented-disabled-surface: color-mix(in srgb, var(--mo-sys-color-on-surface) 10%, transparent);
 }
 :is(:where(.mo-text-section).mo-is-primary, :where(.mo-text-section).mo-is-secondary, :where(.mo-text-section).mo-is-tertiary, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
@@ -68,39 +64,25 @@
   --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-surface-container-high);
   --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-primary);
 }
-/* Segmented rows in a section on a colour keep the page's surface pair, like the cards there (sys.css): their container is the page's, so their text,
-   icons, state layers and focus ring are too. A section with an image has the inverse set on both, so it keeps that. */
+/* A segmented row's own container and state layers are the page's roles, also in a section on a colour; a section with an image has the inverse set. */
+:root,
+:where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface) > *,
+.mo-editor-text .ProseMirror > [data-section-picture]:not([data-section-color='surface']) {
+  --mo-comp-list-list-item-segmented-container-color: var(--mo-sys-color-surface-container);
+  --mo-comp-list-segmented-hover-surface: var(--mo-sys-state-hover-state-layer-color);
+  --mo-comp-list-segmented-pressed-surface: var(--mo-sys-state-pressed-state-layer-color);
+  --mo-comp-list-segmented-disabled-surface: color-mix(in srgb, var(--mo-sys-color-on-surface) 10%, transparent);
+}
+/* A section that is surface-container itself: its rows take the page's surface, so each is still seen. */
+:where(.mo-text-section).mo-is-surface-container,
+.mo-editor-text .ProseMirror > [data-section-color='surface-container'] {
+  --mo-comp-list-list-item-segmented-container-color: var(--mo-comp-block-page-surface);
+}
+/* The row's text and icons take the page's roles with the cards' (sys.css), and its focus layer and ring go with them. */
 :where(.mo-text-section).mo-is-colored:not(.mo-has-image) .mo-is-segmented,
 .mo-editor-text .ProseMirror > [data-section-color]:not([data-section-color='surface'], [data-section-picture]) .mo-is-segmented {
-  color: var(--mo-comp-block-page-on-surface);
-  --mo-comp-block-text: var(--mo-comp-block-page-on-surface);
-  --mo-comp-block-muted: var(--mo-comp-block-page-on-surface-variant);
-  --mo-comp-block-accent: var(--mo-comp-block-page-primary);
-  --mo-comp-block-on-accent: var(--mo-comp-block-page-on-primary);
-  --mo-comp-button-text-label-text-color: var(--mo-comp-block-page-primary);
-  --mo-comp-list-list-item-label-text-color: var(--mo-comp-block-page-on-surface);
-  --mo-comp-list-list-item-supporting-text-color: var(--mo-comp-block-page-on-surface-variant);
-  --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-primary-container);
-  --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-on-primary-container);
-  --mo-comp-list-item-leading-icon-selected-color: var(--mo-comp-block-page-primary);
   --mo-comp-list-item-focus-indicator-color: var(--mo-sys-color-secondary);
-  --mo-comp-list-segmented-hover-surface: color-mix(
-    in srgb,
-    var(--mo-comp-block-page-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-    transparent
-  );
-  --mo-comp-list-segmented-pressed-surface: color-mix(
-    in srgb,
-    var(--mo-comp-block-page-on-surface) calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%),
-    transparent
-  );
   --mo-comp-list-item-focus-surface: var(--mo-comp-list-segmented-pressed-surface);
-}
-/* On an area that is surface-container itself (the footer, a section on that colour) the rows take the page's surface, so each is still seen. */
-.mo-footer .mo-is-segmented,
-:where(.mo-text-section).mo-is-surface-container:not(.mo-has-image) .mo-is-segmented,
-.mo-editor-text .ProseMirror > [data-section-color='surface-container']:not([data-section-picture]) .mo-is-segmented {
-  --mo-comp-list-list-item-segmented-container-color: var(--mo-comp-block-page-surface);
 }
 /* The List "expand" kind (ui.css) of "List - Expand" and "FAQ list". Its plain design is the rows on the page with a line between them; its
      card design has each item on its own surface container, 2px apart, 16px outer and 4px inner corners, and a state layer on the item pointed at. */
@@ -114,15 +96,9 @@
 @layer components {
   .mo-is-segmented {
     --mo-comp-list-expand-gap: 0.125rem;
-    --mo-comp-list-expand-item-surface: var(--mo-sys-color-surface-container);
     --mo-comp-list-expand-item-radius: var(--mo-sys-shape-corner-extra-small);
     --mo-comp-list-expand-padding-inline: 1rem;
     --mo-comp-list-expand-open-radius: var(--mo-sys-shape-corner-large);
     --mo-comp-list-expand-icon-open-surface: var(--mo-sys-color-surface-container-high);
-  }
-}
-@layer components {
-  .mo-is-expand.mo-is-segmented {
-    --mo-comp-list-list-item-segmented-container-color: var(--mo-comp-list-expand-item-surface);
   }
 }

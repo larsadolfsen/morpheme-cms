@@ -11,6 +11,7 @@
   }
   .mo-footer {
     --mo-comp-list-list-item-container-height: 2.5rem;
+    --mo-comp-list-list-item-segmented-container-color: var(--mo-sys-color-surface);
   }
   .mo-footer .mo-is-in-text {
     margin-block: 0;
