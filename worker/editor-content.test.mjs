@@ -860,6 +860,41 @@ describe('/api/content', () => {
     assert.ok(news.includes(`Hello there\n\n<div data-block="posts"></div>\n\n${NEWS_BLOCK}\n\n:::block`), news);
   });
 
+  test('what someone else saves while a page is saved, published, scheduled or unpublished is never written over', async () => {
+    const files = repository({ 'src/content/pages/about.md': '---\nid: n1\ntitle: About\npath: /about/\n---\n\nHello\n' });
+    const times = { publishTime: '2099-01-01T08:00:00.000Z' };
+    for (const gateway of [(await site()).gateway, gatewayStorage(githubProvider(files))]) {
+      const schedule = gateway.schedule ?? gatewaySchedule(githubProvider(files));
+      let others = 0;
+      const thenSomeoneSaves =
+        (operation) =>
+        async (...input) => {
+          const answer = await operation(...input);
+          const { value } = await gateway.get(writer, { url: '/about/' });
+          const document = { ...value, text: `${value.text}\n\nFrom someone else ${++others}` };
+          assert.ok((await gateway.save(writer, [{ document, openedAt: value.dateModified }])).ok);
+          return answer;
+        };
+      const meanwhile = {
+        save: { save: thenSomeoneSaves(gateway.save) },
+        publish: { publish: thenSomeoneSaves(gateway.publish) },
+        schedule: { schedule: { ...schedule, save: thenSomeoneSaves(schedule.save) } },
+        unpublish: { unpublish: thenSomeoneSaves(gateway.unpublish) },
+      };
+      for (const [action, slow] of Object.entries(meanwhile)) {
+        const list = pageList({ ...gateway, schedule });
+        const { page } = await list.open({ url: '/about/' });
+        const own = { ...page, name: `About ${action}` };
+        const version = { page: own, id: page['@id'], openedAt: page.dateModified, times };
+        const answer = await pageList({ ...gateway, schedule, ...slow })[action](version);
+        assert.equal(answer.page.text, page.text, `${action} answers with the page it was asked about`);
+        await assert.rejects(list.save({ page: answer.page, openedAt: answer.page.dateModified }), /Someone else saved/, action);
+        const { page: kept } = await list.open({ url: '/about/' });
+        assert.match(kept.text, new RegExp(`From someone else ${others}$`));
+      }
+    }
+  });
+
   test('a page is scheduled and unpublished as it was saved: both times and a redirect in the database, a publish time on GitHub', async () => {
     const { gateway, storage } = await site();
     await gateway.save(writer, [

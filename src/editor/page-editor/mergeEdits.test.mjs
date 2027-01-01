@@ -65,6 +65,13 @@ test('a part both changed is asked about, and a no to the question merges nothin
   });
 });
 
+test('a marker or a label on a section the other one deleted is asked about, and never moves to the next section', async () => {
+  const both = ['a\n\n## B\n\n## C', 'a\n\n## C', 'a\n\n<!-- s -->\n\n## B\n\n## C'];
+  const asked = [[[], ['<!-- s -->', '## B']]];
+  assert.deepEqual(await mergeText(...both, 'mine'), { text: 'a\n\n## C', asked });
+  assert.deepEqual(await mergeText(...both, 'theirs'), { text: both[2], asked });
+});
+
 test('a paragraph one of them split or joined is asked about whole, so no piece of it comes twice', async () => {
   const split = ['a b c d e f', 'a b c d\n\ne f', 'a b c d e g'];
   const asked = [[['a b c d', 'e f'], ['a b c d e g']]];

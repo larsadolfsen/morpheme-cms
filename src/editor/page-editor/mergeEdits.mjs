@@ -12,11 +12,8 @@ const sourcesOf = (parts) => parts.map(({ source }) => source);
 const wordsOf = ({ source }) => new Set(source.toLowerCase().match(/[\p{L}\p{N}]+/gu));
 const isSame = (a, b) => a.source === b.source;
 const isBlock = ({ source }) => source.startsWith('::block{');
-/** Whether a part belongs to the one after it: a section's marker or its label. */
 const isLead = ({ marker, label }) => Boolean(marker || label);
-/** Whether more than half of the words are in both. */
 const isMostly = (a, b) => [...a].filter((word) => b.has(word)).length * 4 > a.size + b.size;
-/** Whether one part is likely the other, changed: both the title, or more than half of their words in common. */
 const isLike = (a, b) => {
   if (isBlock(a) || isBlock(b)) return false;
   if (a.level === 1 && b.level === 1) return true;
@@ -51,7 +48,6 @@ function placesIn(from, to, fits) {
   });
 }
 
-/** As many texts as before are the same ones, changed. A block, and what leads a section, is never paired with another kind of part. */
 const inTurn = (/** @type {Part[]} */ was, /** @type {Part[]} */ now) => {
   const texts = was.filter((part) => !isBlock(part));
   const places = now.map((_, i) => i).filter((i) => !isBlock(now[i]));
@@ -140,7 +136,6 @@ function changesIn(from, to) {
   return { now, moved, joined, added, leads };
 }
 
-/** What stands before the first new section, and the rest. */
 const cutAtSection = (placed) => {
   const at = placed.findIndex(({ part }) => part.level || part.marker || part.label);
   return at < 0 ? [placed, []] : [placed.slice(0, at), placed.slice(at)];
@@ -170,7 +165,12 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
   for (let at = 0; at < was.length; at++) {
     let end = at + 1;
     while (own.joined.has(end) || other.joined.has(end)) end++;
-    const versions = [was, own.now, other.now].map((parts) => parts.slice(at, end).flat());
+    const withLeads = ({ now, leads }) => now.slice(at, end).flatMap((parts, i) => [...leads[at + i].splice(0), ...parts]);
+    const isGone = [own, other].some(({ now }) => !now.slice(at, end).flat().length);
+    const versions = [
+      was.slice(at, end),
+      ...[own, other].map((version) => (isGone ? withLeads(version) : version.now.slice(at, end).flat())),
+    ];
     const sources = versions.map(sourcesOf);
     const side = await sideOf('text', ...sources);
     if (!side) return null;

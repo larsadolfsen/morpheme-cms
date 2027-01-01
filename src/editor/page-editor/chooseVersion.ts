@@ -1,5 +1,6 @@
 import { BLOCK_LINE } from '../../../lib/blocks.mjs';
 import { plainOf } from '../../../lib/changeTo.mjs';
+import { MARKER_TAG } from '../../../lib/section-marker.mjs';
 import { choose, type Picture } from '../../ask';
 import { t } from '../../i18n';
 import { shortDate } from '../../when';
@@ -10,8 +11,10 @@ const say = t.forms.merge;
 type Choose = Parameters<typeof mergeEdits>[2];
 type Shown = { text: string; image?: Picture };
 
-const sourceOf = (parts: string[]) => parts.join('\n\n').replace(BLOCK_LINE, t.app.block);
-const plain = (source: string) => plainOf(source.replace(/^#+ /gm, ''));
+const inParagraphs = (text: string) => text.replace(/\n+/g, '\n\n');
+const sourceOf = (parts: string[]) => inParagraphs(parts.join('\n').replace(BLOCK_LINE, t.app.block));
+const HIDDEN = new RegExp(`${MARKER_TAG}|^#+ |&#x20;`, 'gm');
+const plain = (source: string) => inParagraphs(plainOf(source.replace(HIDDEN, '')));
 
 /** Shows both versions of what two people changed on the same page, and asks which one to keep. `imageOf` gives what to show for an
  * image a page uses. */
