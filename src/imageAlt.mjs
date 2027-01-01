@@ -21,6 +21,28 @@ export function resolveAlt(use, base) {
 }
 
 /**
+ * The alt text and the decorative mark of an image a page uses: its own, else its media record's.
+ * @param {Record<string, any>} use
+ * @param {Record<string, any>} [record]
+ * @returns {{ alt: string, decorative: boolean }}
+ */
+export const altInUse = (use, record) => ({
+  alt: use.description ?? record?.description ?? '',
+  decorative: use.decorative ?? record?.decorative ?? false,
+});
+
+/**
+ * An image a page uses with everything it shows, so a save stores all of it, also what came from its media record.
+ * @param {Record<string, any>} use
+ * @param {Record<string, any>} [record]
+ * @returns {Record<string, any>}
+ */
+export const wholeImage = (use, record) => {
+  const { alt, decorative } = altInUse(use, record);
+  return { ...use, contentUrl: use.contentUrl ?? record?.contentUrl, description: alt, decorative };
+};
+
+/**
  * What the Library's records hold for an image address: the record whose `src` is the address, without its format, crop and mark
  * (`#…`, lib/crop.mjs). Undefined when there is no record or it has no text.
  * @param {{ record: { src: string; alt?: string; decorative?: boolean } }[]} records

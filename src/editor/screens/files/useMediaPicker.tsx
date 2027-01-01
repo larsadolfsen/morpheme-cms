@@ -1,7 +1,7 @@
 import type { RepoFile } from '../../data/save/github';
 import { publicPath } from '../../../images';
 import type { Uploads } from '../../data/files/uploads';
-import { type ReactElement, useRef, useState } from 'react';
+import { type ReactElement, useMemo, useRef, useState } from 'react';
 import { mediaOf } from './files';
 import { mediaProvidersOf, activeApps } from '../../../apps';
 import { apps } from '../../data/settings/site';
@@ -27,6 +27,7 @@ export function useMediaPicker(
   const dialog = useRef<HTMLDialogElement>(null);
   const answer = useRef<(src: string | null) => void>(() => {});
   const answerMany = useRef<(srcs: string[] | null) => void>(() => {});
+  const [asked, setAsked] = useState(false);
   const [many, setMany] = useState(false);
   const srcs = [...new Set([...images.added, ...mediaOf(media)].map((f) => publicPath(f.path)))];
   const providers = mediaProvidersOf(apps, activeApps(files));
@@ -43,6 +44,7 @@ export function useMediaPicker(
     answerMany.current = () => {};
     dialog.current?.close();
   };
+  const gallery = useMemo(() => asked && <Gallery srcs={srcs} onPick={done} />, [asked, srcs.join('\n')]);
   const answerer = () => {
     const asked = answer.current;
     return (src: string) => asked === answer.current && done(src);
@@ -55,6 +57,7 @@ export function useMediaPicker(
   const ask = () =>
     new Promise<string | null>((resolve) => {
       answer.current = resolve;
+      setAsked(true);
       setMany(false);
       setProblem(null);
       dialog.current?.showModal();
@@ -145,7 +148,7 @@ export function useMediaPicker(
             >
               {t.media.uploadNew}
             </Button>
-            <Gallery srcs={srcs} onPick={done} />
+            {gallery}
           </>
         )}
       </SheetBody>

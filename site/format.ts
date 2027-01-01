@@ -1,6 +1,6 @@
 import { config } from '@site/config';
 
-const dateFmt = new Intl.DateTimeFormat(config.locale, { day: 'numeric', month: 'long', year: 'numeric' });
+const dateFmt = new Intl.DateTimeFormat(config.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export const formatDate = (d: Date) => dateFmt.format(d);
 
