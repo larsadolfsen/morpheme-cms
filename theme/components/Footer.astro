@@ -9,7 +9,6 @@
 import { markdownHtml } from '@morphemecms/cms/lib/inline';
 import { footerParts } from '@morphemecms/cms/lib/text-sections.mjs';
 import Container from '@theme/components/Container.astro';
-import LogoMark from '@theme/components/LogoMark.astro';
 import RichText from '@theme/components/RichText.astro';
 import Button from '@theme/ui/Button';
 import ButtonGroup from '@theme/ui/ButtonGroup';
@@ -32,7 +31,7 @@ const { lead, columns, bottom } = footerParts(await markdownHtml(await footerTex
   <Container as="div" class="mo-footer__content">
     <div class="mo-footer__grid">
       <div class="mo-footer__about">
-        <LogoMark class="mo-footer__mark" />
+        <img class="mo-footer__mark" src={site.logo} alt="" width={44} height={48} loading="lazy" />
         <p class="mo-footer__name">{site.name}</p>
         {lead && (
           <div class="mo-footer__text" data-editor="footer-text">

@@ -78,12 +78,41 @@ async function checkNotification(page, label) {
       .catch(() => problems.push(`${label}: ${wanted ? 'not back after scrolling up' : 'still on the screen after scrolling down'}`));
   await page.goto(`${site}${PAGE}`);
   if (!(await page.locator(`.mo-header ~ #${NOTIFICATION} ~ main`).count())) problems.push(`${label}: not between the header and the text`);
+  const colors = await page.locator(`#${NOTIFICATION} .mo-banner`).evaluate((banner) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    const role = (name) => ((probe.style.color = `var(--mo-sys-color-${name})`), getComputedStyle(probe).color);
+    const wanted = { background: role('primary'), text: role('on-primary') };
+    probe.remove();
+    const parts = ['.mo-banner > svg', '.mo-banner__text', 'button[command="--close"]', '.mo-button:not([command="--close"])'];
+    return {
+      wanted,
+      background: getComputedStyle(banner).backgroundColor,
+      parts: parts.map((part) => [part, getComputedStyle(banner.parentElement.querySelector(part)).color]),
+    };
+  });
+  if (colors.background !== colors.wanted.background)
+    problems.push(`${label}: its background is ${colors.background}, not its containerColor`);
+  for (const [part, color] of colors.parts)
+    if (color !== colors.wanted.text) problems.push(`${label}: ${part} is ${color}, not the color that goes with its background`);
+  const close = page.locator(`#${NOTIFICATION} button[command="--close"]`);
+  const layer = (el) => {
+    el.style.transition = 'none';
+    const probe = el.appendChild(document.createElement('i'));
+    probe.style.color = 'color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)';
+    const wanted = getComputedStyle(probe).color;
+    probe.remove();
+    return { wanted, background: getComputedStyle(el).backgroundColor };
+  };
+  await close.hover();
+  const hovered = await close.evaluate(layer);
+  if (hovered.background !== hovered.wanted)
+    problems.push(`${label}: the close button under the pointer is ${hovered.background}, not ${hovered.wanted}`);
   await page.mouse.move(100, 400);
   await page.mouse.wheel(0, 400);
   await onScreen(false);
   await page.mouse.wheel(0, -100);
   await onScreen(true);
-  await page.locator(`#${NOTIFICATION} button[command="--close"]`).click();
+  await close.click();
   if (await shown()) problems.push(`${label}: the close button did not close it`);
   await page.goto(`${site}${PAGE}`, { waitUntil: 'commit' });
   await page.locator('main').waitFor();

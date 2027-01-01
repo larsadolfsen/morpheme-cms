@@ -3,10 +3,9 @@ import { ConflictError, type RepoFile } from './editor/data/save/github';
 import FormFrame from './editor/shell/FormFrame';
 import { Group, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
-import ButtonGroup from '@theme/ui/ButtonGroup';
 import { SiteCard, SiteLoadingIndicator } from './themeUi';
 import { pickImage } from './images';
-import { BRAND_FILES, FAVICON, iconFiles, LOGO, logoFile, openImage, solid, type Image } from './editor/data/files/brand';
+import { BRAND_FILES, FAVICON, iconFiles, LOGO, logoFile, openImage, type Image } from './editor/data/files/brand';
 import type { Env } from './editor/shell/App';
 import { colorsOf } from './Colors';
 import { savedText } from './editor/data/save/deploy';
@@ -19,7 +18,7 @@ export default function BrandForm({ env }: { env: Env }) {
   const notify = env.notify;
   const [loaded, setLoaded] = useState<Record<string, RepoFile> | null>(null);
   const [changes, setChanges] = useState<Record<string, string | Uint8Array>>({});
-  const [logo, setLogo] = useState<{ url: string; image: Image | null }>({ url: '/logo.svg', image: null });
+  const [logo, setLogo] = useState('/logo.svg');
   const [icon, setIcon] = useState('/editor/icon-192.png');
   const [saving, setSaving] = useState(false);
   const [drawing, setDrawing] = useState(false);
@@ -48,18 +47,17 @@ export default function BrandForm({ env }: { env: Env }) {
   async function newLogo() {
     const image = await pick();
     if (!image) return;
-    if (solid(image)) return notify({ text: t.company.brand.solid, error: true });
     const text = logoFile(image);
-    setLogo({ url: svgUrl(text), image });
+    setLogo(svgUrl(text));
     setChanges((c) => ({ ...c, [LOGO]: text }));
   }
 
-  async function newIcon(image: Image | null, fromLogo: boolean) {
+  async function newIcon() {
+    const image = await pick();
     if (!image) return;
     setDrawing(true);
     try {
-      const { bg, accent } = colorsOf(env.files).light;
-      const { files, preview } = await iconFiles(image, fromLogo, { bg, accent });
+      const { files, preview } = await iconFiles(image, colorsOf(env.files).light.bg);
       setIcon(preview);
       setChanges((c) => ({ ...c, ...files }));
     } catch (e) {
@@ -67,16 +65,6 @@ export default function BrandForm({ env }: { env: Env }) {
     } finally {
       setDrawing(false);
     }
-  }
-
-  async function iconFromLogo() {
-    const image =
-      logo.image ??
-      (await openImage(new Blob([loaded![LOGO].text], { type: 'image/svg+xml' })).catch((e) => {
-        notify({ text: (e as Error).message, error: true });
-        return null;
-      }));
-    await newIcon(image, true);
   }
 
   async function save() {
@@ -110,7 +98,6 @@ export default function BrandForm({ env }: { env: Env }) {
     }
   }
 
-  const mask = { maskImage: `url(${logo.url})`, WebkitMaskImage: `url(${logo.url})` };
   return (
     <FormFrame
       title={t.common.parts.brand}
@@ -124,7 +111,7 @@ export default function BrandForm({ env }: { env: Env }) {
         <div className="mo-row">
           <SiteCard kind="outlined" data-logo-preview="">
             <div className="mo-row">
-              <span aria-hidden="true" className="mo-logo-mark mo-logo-mark-primary mo-editor-brand-logo-mark" style={mask} />
+              <img className="mo-keep" src={logo} alt="" width={36} height={40} />
               <span className="mo-typescale-title-medium">{siteName}</span>
             </div>
           </SiteCard>
@@ -144,14 +131,11 @@ export default function BrandForm({ env }: { env: Env }) {
             <img data-icon-preview src={icon} alt="" className="mo-keep mo-editor-brand-icon" />
           )}
         </span>
-        <ButtonGroup label={t.company.brand.icon}>
-          <Button kind="outlined" disabled={saving || drawing} onClick={async () => newIcon(await pick(), false)}>
+        <div className="mo-row">
+          <Button kind="outlined" disabled={saving || drawing} onClick={newIcon}>
             {t.company.brand.newIcon}
           </Button>
-          <Button kind="outlined" disabled={saving || drawing || !loaded} onClick={iconFromLogo}>
-            {t.company.brand.iconFromLogo}
-          </Button>
-        </ButtonGroup>
+        </div>
       </Group>
     </FormFrame>
   );

@@ -1,18 +1,18 @@
 @layer components {
   .mo-banner {
-    --mo-comp-button-text-label-text-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-button-text-label-text-color: var(--mo-sys-color-primary);
     --mo-comp-button-text-hover: color-mix(
       in srgb,
-      var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-sys-color-primary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
       transparent
     );
-    --mo-comp-icon-button-standard-icon-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-standard-icon-color: var(--mo-sys-color-on-surface-variant);
+    --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-surface);
     display: flex;
     align-items: center;
     column-gap: var(--mo-ref-space-200);
     padding: var(--mo-ref-space-50) var(--mo-sys-grid-margin);
-    background: var(--mo-sys-color-secondary-container);
-    color: var(--mo-sys-color-on-secondary-container);
+    background: var(--mo-sys-color-surface);
   }
   .mo-banner__text {
     flex: 1;

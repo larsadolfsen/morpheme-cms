@@ -18,7 +18,7 @@ A banner shows a short message along the top of the page, like a day you're clos
 
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
-| Container | None | A surface in the secondary container color |
+| Container | `containerColor` | A surface in the secondary container color, or in the color chosen for it |
 | Icon | None | A decorative icon |
 | Text | `description` | The message |
 | Button | `potentialAction` | Optional: one text button, after the text |

@@ -21,7 +21,7 @@ export const colorFields: { name: string; label: string; hint: string }[] = [
   { name: 'inverse-surface', label: 'Inverse surface', hint: 'Messages at the bottom and short tooltips.' },
   { name: 'inverse-on-surface', label: 'Inverse on surface', hint: 'The text and icons on Inverse surface.' },
   { name: 'inverse-primary', label: 'Inverse primary', hint: 'The buttons on the messages at the bottom.' },
-  { name: 'primary', label: 'Primary', hint: 'Buttons, links, icons, and the logo.' },
+  { name: 'primary', label: 'Primary', hint: 'Buttons, links, and icons.' },
   { name: 'on-primary', label: 'On primary', hint: 'The text and icons on Primary.' },
   { name: 'primary-container', label: 'Primary container', hint: 'Buttons and surfaces in a light version of Primary.' },
   { name: 'on-primary-container', label: 'On primary container', hint: 'The text and icons on Primary container.' },

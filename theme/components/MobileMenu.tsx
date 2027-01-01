@@ -26,6 +26,7 @@ export default function MobileMenu({
   side = 'start',
   idPrefix = '',
   children,
+  logo,
   name,
   role,
   texts,
@@ -35,6 +36,7 @@ export default function MobileMenu({
   side?: 'start' | 'end';
   idPrefix?: string;
   children?: ReactNode;
+  logo: string;
   name: string;
   role: string;
   texts: { open: string; close: string; menu: string; drawer: string; subpages: string[] };
@@ -113,7 +115,7 @@ export default function MobileMenu({
         >
           <NavigationDrawer variant="modal" className={side === 'end' ? navigationDrawerEndClass : undefined}>
             <div className="mo-navigation-drawer__head">
-              <span aria-hidden="true" className="mo-logo-mark mo-drawer__mark" />
+              <img className="mo-keep mo-drawer__mark" src={logo} alt="" width={36} height={40} />
               <div className="mo-drawer__title">
                 <p className="mo-navigation-drawer__name">{name}</p>
                 <p className="mo-navigation-drawer__role">{role}</p>

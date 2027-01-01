@@ -154,10 +154,6 @@
     margin-block-start: var(--mo-ref-space-50);
   }
   /* BrandForm.tsx */
-  .mo-editor-brand-logo-mark {
-    block-size: var(--mo-ref-space-500);
-    inline-size: var(--mo-ref-space-450);
-  }
   .mo-editor-brand-icon-box {
     display: grid;
     place-items: center;
