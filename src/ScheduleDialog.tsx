@@ -10,7 +10,7 @@ import { PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { published } from '../lib/versions.mjs';
 import { t } from './i18n';
 import { draftOf, timesFrom, type ChangedTimes, type Draft, type Times } from './scheduleTimes.mjs';
-import { SiteDialog, siteDialogModalClass } from './themeUi';
+import { SiteDialog, siteDialogModalClass, SiteRadioButton, SiteRadioGroup } from './themeUi';
 import { timeZone } from './when';
 
 /** The live pages and posts of the database that `path` can send its visitors to. */
@@ -27,9 +27,12 @@ export const redirectGroups = (files: RepoFile[], path: string): Group[] =>
     }))
     .filter((group) => group.options.length);
 
+export type PublishWay = 'publish' | 'schedule' | 'unpublish';
+
 /**
  * When a page is published and unpublished. With `publishOnly`, it has only a time to publish, like a page that is a file.
  * `groups` are the pages its visitors can be sent to afterwards. `typed` is what was filled in before and could not be saved.
+ * With `ways`, it also asks whether to publish now, schedule or unpublish.
  */
 export function ScheduleDialog({
   times,
@@ -39,7 +42,11 @@ export function ScheduleDialog({
   standard,
   publishOnly,
   groups,
+  ways,
+  unpublishText,
   onSave,
+  onPublish,
+  onUnpublish,
   onClose,
 }: {
   times: Times;
@@ -49,7 +56,11 @@ export function ScheduleDialog({
   standard?: boolean;
   publishOnly?: boolean;
   groups?: Group[];
+  ways?: PublishWay[];
+  unpublishText?: string;
   onSave: (changed: ChangedTimes, draft: Draft) => void;
+  onPublish?: () => void;
+  onUnpublish?: (redirect: string) => void;
   onClose: () => void;
 }) {
   const v = t.forms.versions;
@@ -57,6 +68,8 @@ export function ScheduleDialog({
   const id = useId();
   const [before] = useState(() => draftOf(times, timeZone));
   const [draft, setDraft] = useState(typed ?? before);
+  const [way, setWay] = useState<PublishWay>((!times.publishTime && ways?.[0]) || 'schedule');
+  const wayLabels = { publish: v.publishNow, schedule: v.schedule, unpublish: v.unpublish };
   const [problems, setProblems] = useState<{ publish?: string; unpublish?: string }>({});
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -67,6 +80,10 @@ export function ScheduleDialog({
     setDraft({ ...draft, ...change });
   };
   function apply() {
+    if (way !== 'schedule') {
+      onClose();
+      return way === 'publish' ? onPublish?.() : onUnpublish?.(draft.redirect);
+    }
     const wrong = dialog.current?.querySelector<HTMLElement>('input[aria-invalid="true"]');
     if (wrong) return wrong.focus();
     if (standard && draft.unpublish) return setProblems({ unpublish: v.standardPage });
@@ -90,14 +107,26 @@ export function ScheduleDialog({
 
   const fields = (
     <SheetBody inPane>
-      <DateTimeField
-        id={`${id}-publish`}
-        label={v.publishDate}
-        value={draft.publish}
-        problem={problems.publish}
-        onChange={(publish) => set({ publish })}
-      />
-      {!publishOnly && (
+      {ways && (
+        <>
+          <SiteRadioGroup label={v.publishWay}>
+            {ways.map((each) => (
+              <SiteRadioButton key={each} name={`${id}-way`} label={wayLabels[each]} checked={each === way} onChange={() => setWay(each)} />
+            ))}
+          </SiteRadioGroup>
+          {way !== 'publish' && <p>{way === 'schedule' ? text : unpublishText}</p>}
+        </>
+      )}
+      {way === 'schedule' && (
+        <DateTimeField
+          id={`${id}-publish`}
+          label={v.publishDate}
+          value={draft.publish}
+          problem={problems.publish}
+          onChange={(publish) => set({ publish })}
+        />
+      )}
+      {way === 'schedule' && !publishOnly && (
         <DateTimeField
           id={`${id}-unpublish`}
           label={v.unpublishDate}
@@ -106,7 +135,7 @@ export function ScheduleDialog({
           onChange={(unpublish) => set({ unpublish })}
         />
       )}
-      {!!groups?.length && draft.unpublish && (
+      {!!groups?.length && (way === 'unpublish' || (way === 'schedule' && draft.unpublish)) && (
         <PagePicker
           id={`${id}-redirect`}
           title={v.redirectTo}
@@ -137,9 +166,9 @@ export function ScheduleDialog({
     >
       <SiteDialog
         kind="full-screen"
-        headline={v.schedule}
+        headline={ways ? v.publish : v.schedule}
         headlineId={`${id}-headline`}
-        supportingText={<p>{text}</p>}
+        supportingText={!ways && <p>{text}</p>}
         closeLabel={t.common.cancel}
         dismiss={
           <Button kind="text" data-dialog-close>
@@ -148,7 +177,7 @@ export function ScheduleDialog({
         }
         action={
           <Button kind="text" onClick={apply}>
-            {v.schedule}
+            {v[way]}
           </Button>
         }
       >
