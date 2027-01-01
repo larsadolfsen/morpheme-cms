@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { scriptHashes } from '../lib/csp.mjs';
-import { cloudflareBuilds, LAST_CHANGE } from '../lib/deploy/cloudflareBuilds.mjs';
+import { LAST_CHANGE } from '../lib/deploy/cloudflareBuilds.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { openSiteStorage } from '../lib/storage/site.mjs';
@@ -184,9 +184,6 @@ export async function checkHtmlBuild(site, directory) {
   mkdirSync(join(site, '.morpheme'), { recursive: true });
   cpSync(join(seed, 'seed.sqlite'), join(site, '.morpheme', 'site.sqlite'));
   const database = sqliteConnection(join(site, '.morpheme', 'site.sqlite'));
-  await cloudflareBuilds(database, {})
-    .start()
-    .catch(() => {});
   const [{ id: change }] = await database.run(LAST_CHANGE);
   database.close?.();
   const build = [binOf('astro', 'astro', site), 'build'];

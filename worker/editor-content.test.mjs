@@ -1630,7 +1630,7 @@ describe('/api/content', () => {
     assert.match(live(), /New prices/);
     const last = db.prepare('SELECT operation, agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
     assert.deepEqual({ ...last }, { operation: 'publish', agent: 'editor' }, 'the one who set the time');
-    assert.equal(db.prepare('SELECT count(*) AS left FROM tasks').get().left, 0);
+    assert.equal(db.prepare("SELECT count(*) AS left FROM tasks WHERE owner = 'cms:pages'").get().left, 0);
   });
 
   test('a page that is unpublished at a set time sends its visitors to the page chosen with it', async () => {

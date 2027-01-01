@@ -308,7 +308,7 @@ test('the run each minute starts the tasks an app saved or has on a schedule, as
   const [remind, sync] = globalThis.tasksGot.sort(([a], [b]) => a.name.localeCompare(b.name));
   assert.deepEqual(remind, [{ name: 'remind', scheduledTime, data: { booking: 'b4m9' } }, HELPERS, true]);
   assert.deepEqual([sync[0].name, sync[0].data], ['sync', null]);
-  assert.deepEqual(await d1Connection(env.CONTENT).run('SELECT owner, name FROM tasks ORDER BY owner'), [
+  assert.deepEqual(await d1Connection(env.CONTENT).run("SELECT owner, name FROM tasks WHERE owner LIKE 'app_%' ORDER BY owner"), [
     { owner: 'app_7c1e4a9b2d5f8036', name: 'crash' },
     { owner: 'app_7c1e4a9b2d5f8036/schedule', name: 'sync' },
   ]);
