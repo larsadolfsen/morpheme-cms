@@ -4,6 +4,7 @@ export const app = {
   loading: 'Loading the website’s content…',
   cannotSave: (login: string) => `The account ${login} doesn’t have access to save. Log in with another GitHub account under Account.`,
   notFound: 'Not found',
+  screenNotLoaded: 'This page couldn’t be loaded. Check your connection and reload the page.',
   nothingAt: (route: string) => `There’s nothing at the URL ${route}`,
   siteUpdated: (changes: string) => `The website has been updated: ${changes}.`,
   siteNotUpdated: (changes: string) => `The website wasn’t updated (${changes}). Restore the previous version under History.`,

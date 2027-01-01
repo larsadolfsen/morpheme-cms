@@ -1974,7 +1974,30 @@ async function checkEditorPageBlocks(width) {
   await page.close();
 }
 
+async function checkScreenNotLoaded() {
+  const label = 'a screen that could not be loaded';
+  const page = await browser.newPage({ locale: 'en-US' });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/PageEditor.*.js', (r) => r.abort());
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#page-editor/blocks/cards/'));
+  await page
+    .getByText('This page couldn’t be loaded')
+    .waitFor({ timeout: 5000 })
+    .catch(() => problems.push(`${label}: no message`));
+  if (errors.length !== 1) problems.push(`${label}: reported ${errors.length} errors`);
+  await page.evaluate(() => (location.hash = '#settings'));
+  await page
+    .getByRole('heading', { level: 1, name: 'Settings' })
+    .first()
+    .waitFor({ timeout: 5000 })
+    .catch(() => problems.push(`${label}: the next screen does not open`));
+  await page.close();
+}
+
 export function register(unit) {
+  unit('checkScreenNotLoaded', checkScreenNotLoaded);
   for (const width of [375, 1280]) unit(`checkEditorPageBlocks ${width}`, () => checkEditorPageBlocks(width));
   for (const [width, height] of [
     [375, 740],
