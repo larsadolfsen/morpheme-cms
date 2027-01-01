@@ -5,7 +5,7 @@ The footer closes every page with the business's name, how to reach it, the site
 - Use the footer for what every page ends with: who the business is, how to reach it, and practical links
 - The site has one footer, stored once as the `footer` global, with its content in `text`, like a page
 - The footer is made of blocks: a list block for each link column and a buttons block for the bottom row
-- The footer reads the business's name and contact details from the `organization` row
+- The footer reads the business's logo, name, and contact details from the `organization` row
 - The bottom row leaves room at its end for a floating action button
 
 ## When to use a footer

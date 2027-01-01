@@ -31,7 +31,7 @@ const { lead, columns, bottom } = footerParts(await markdownHtml(await footerTex
   <Container as="div" class="mo-footer__content">
     <div class="mo-footer__grid">
       <div class="mo-footer__about">
-        <img class="mo-footer__mark" src={site.logo} alt="" width={44} height={48} />
+        <img class="mo-footer__mark" src={site.logo} alt="" width={44} height={48} loading="lazy" />
         <p class="mo-footer__name">{site.name}</p>
         {lead && (
           <div class="mo-footer__text" data-editor="footer-text">
