@@ -107,8 +107,9 @@ With `pages: 'html'`, the build writes the same pages and files as HTML, so a vi
 - **An address that can't be built:** a page or a tag page is left out, and the build's log names it, when it can't be a file of its own. The other pages are built, and the sitemap lists only those. These can't be built:
   - an address that doesn't end with `/`
   - an address over 1,024 bytes, or with a part over 255 bytes
-  - an address with `..`, an empty part, a `%`, `?`, `#`, `\`, or a control character
+  - an address with `..`, an empty part, a `%`, `?`, `#`, `\`, a line separator, or a control character
   - an address with a part that ends with `.html`, or that is the address of a file in `public/`, like `/favicon.svg/`
+  - an address where the site has files of its own: one whose first part is `editor` or `404`, starts with `.` or `_`, or ends with `.xml`, `.json`, or `.txt`
   - an address with an accent stored apart from its letter, instead of as one character
   - a tag with a `/`
 - **The cookie list:** the build writes `/cookie-list.json` too, so a change to the list shows after the next build

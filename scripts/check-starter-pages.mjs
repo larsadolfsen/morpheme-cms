@@ -29,7 +29,17 @@ const documents = [
     itemListElement: [{ '@type': 'ListItem', '@id': 'e1', item: { '@type': 'Thing', name: 'Card of Live page' } }],
     creativeWorkStatus: 'Published',
   },
-  ...['/50%/', '/about.html/', '/index.html/', '/favicon.svg/', '/cafe\u0301/', '/no-slash'].map((url, index) => ({
+  ...[
+    '/50%/',
+    '/about.html/',
+    '/index.html/',
+    '/favicon.svg/',
+    '/cafe\u0301/',
+    '/no-slash',
+    '/rss.xml/x/',
+    '/sitemap-0.xml/',
+    '/a\u2028b/',
+  ].map((url, index) => ({
     '@type': 'WebPage',
     '@id': `unbuilt${index}`,
     url,
@@ -209,7 +219,7 @@ export async function checkHtmlBuild(site, directory) {
     if (!built(path).includes(text)) problems.push(`the build's ${path} lacks "${text}"`);
   if (built('sitemap-0.xml').includes('/from-database/')) problems.push('a page of the database is in two sitemaps');
   const listed = built('sitemap-content.xml');
-  for (const path of ['50%', 'about.html', 'index.html', 'favicon.svg', 'cafe', 'no-slash', 'AC/DC', 'main.html'])
+  for (const path of ['50%', 'about.html', 'index.html', 'favicon.svg', 'cafe', 'no-slash', 'rss.xml', 'sitemap-0', 'AC/DC', 'main.html'])
     if (listed.includes(`/${path}`)) problems.push(`the sitemap lists ${path}, which can't be built`);
   for (const path of readdirSync(dist, { recursive: true, encoding: 'utf8' }))
     if (/\.(html|json|xml)$/.test(path) && /Draft page|draft-in-database/.test(built(path)))
