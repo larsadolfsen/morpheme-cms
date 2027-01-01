@@ -9,17 +9,21 @@ import { isLabelLine, MARKER_TAG, parseMarker } from '../../../lib/section-marke
 import { alignOf } from '../../../lib/text-align.mjs';
 import { sectionClass } from '../../../lib/text-sections.mjs';
 import { makeEditor } from '../../markdown.mjs';
+import { groupMove } from './blockActionRules.mjs';
 import { titleFromH1 } from './titleH1.mjs';
 
 /**
  * @typedef {import('@milkdown/kit/prose/model').Node} Node
  * @typedef {{ source: string, gap: string, nodes: import('mdast').Node[], marker: boolean, label: boolean, level: number, isList: boolean, key: string, node: Node | null }} Unit
  * @typedef {'heading' | 'lead' | 'intro' | 'text' | 'end'} Mark
- * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node) => boolean, topLevel: number }} Region
+ * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node, before: Node) => boolean, topLevel: number }} Region
+ * @typedef {{ mark: Mark, from: number, to: number, id?: string, gap: boolean }} Place
+ * @typedef {{ ok: true, cuts: { mark: Mark, from: number, to: number }[], into: Mark, at: number, place: number, of: number }} Move
  */
 
 const MARKDOWN = unified().use(remarkParse).use(remarkGfm);
 const BLOCKS_UNDER = /\n(?=(?:::block\{#[^}]+\}\s*)+$)/;
+const BLOCK_ONLY = new RegExp(`^${BLOCK_LINE.source}\\s*$`);
 const MARKER_LINE = new RegExp(`^${MARKER_TAG}$`);
 const TYPED_MARKDOWN = new Set([
   ...['paragraph', 'heading', 'blockquote', 'list', 'listItem', 'text', 'break', 'html'],
@@ -75,11 +79,13 @@ function apart(text, node, isPlaced) {
   const source = text.slice(start.offset, end.offset);
   const under = node.type === 'paragraph' ? placing(source, isPlaced).search(BLOCKS_UNDER) : -1;
   if (under < 0) return [node];
-  const cut = start.offset + under;
-  return [
-    { ...node, position: { start, end: { offset: cut } } },
-    { ...node, position: { start: { offset: cut + 1 }, end } },
-  ];
+  let cut = start.offset + under;
+  const parts = [{ ...node, position: { start, end: { offset: cut } } }];
+  for (const line of source.slice(under + 1).split('\n')) {
+    parts.push({ ...node, position: { start: { offset: cut + 1 }, end: { offset: cut + 1 + line.length } } });
+    cut += 1 + line.length;
+  }
+  return parts;
 }
 
 /** The top-level parts of a text, each with its Markdown and what stands between it and the one before. @param {string} text @param {(id: string) => boolean} isPlaced
@@ -157,7 +163,16 @@ const has = (doc, test) => {
   doc.descendants((node) => void (found ||= test(node)));
   return found;
 };
+const isEmpty = (node) => node.isTextblock && node.content.size === 0 && !isHeading(node.attrs);
 const isBreak = (node) => node.type.name === 'hardbreak' && !node.attrs.isInline;
+
+/** Makes a move in these transactions, one for each text it changes.
+ * @param {Move} move @param {Partial<Record<Mark, import('@milkdown/kit/prose/state').Transaction>>} changes */
+export function makeMove({ cuts, into, at }, changes) {
+  const parts = cuts.flatMap(({ mark, from, to }) => changes[mark].doc.slice(from, to).content.content);
+  for (const { mark, from, to } of cuts) changes[mark].delete(from, to);
+  changes[into].insert(changes[into].mapping.map(at), parts);
+}
 
 /**
  * A page's text as the documents a person types in, one for each place the site's layout has for it, and the text again from
@@ -223,21 +238,20 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
   const title = h1 < 0 ? schema.nodes.heading.create({ level: 1 }, page.name ? schema.text(page.name) : null) : units[h1].node;
   const isPlain = (doc) => children(doc).every((node) => node.isText && !node.marks.length);
   const isOwn = ({ type }) => TYPED_NODES.has(type.name) || type === schema.nodes.fixed || type === schema.nodes.section;
-  const keeps = (first) => (doc) => String(keptIn(doc)) === String(keptIn(first)) && !has(doc, (node) => !isOwn(node)) && sectionsHold(doc);
+  const keeps = (doc, before) => String(keptIn(doc)) === String(keptIn(before)) && !has(doc, (node) => !isOwn(node)) && sectionsHold(doc);
   const region = (mark, doc, allows, topLevel = 1) => (places.has(mark) && doc ? [{ mark, doc, allows, topLevel }] : []);
   const texts = { intro: block(intro), text: block(rest) };
   /** @type {Region[]} */
   const regions = [
     ...region('heading', title, h1 < 0 ? isPlain : (doc) => !has(doc, isBreak)),
     ...region('lead', lead.at(-1)?.node, () => true),
-    ...region('intro', texts.intro, (doc) => keeps(texts.intro)(doc) && !children(doc).some(({ attrs }) => isHeading(attrs)), 3),
-    ...region('text', texts.text, keeps(texts.text), has(texts.text, (node) => node.attrs.level === 1) ? 1 : 2),
+    ...region('intro', texts.intro, (doc, before) => keeps(doc, before) && !children(doc).some(({ attrs }) => isHeading(attrs)), 3),
+    ...region('text', texts.text, keeps, has(texts.text, (node) => node.attrs.level === 1) ? 1 : 2),
   ];
 
   const pieces = (/** @type {Partial<Record<Mark, Node>>} */ docs) => {
     const unit = ({ key, source, isList }) => ({ key, text: source, isList });
     const piece = (node) => ({ key: keyOf(node), text: keyOf(node), isList: node.type.name.endsWith('_list') });
-    const isEmpty = (node) => node.isTextblock && node.content.size === 0 && !isHeading(node.attrs);
     const pieceOf = (node) =>
       node.type.name === 'section'
         ? [{ key: node.attrs.source, text: node.attrs.source, isList: false }, ...children(node).flatMap(pieceOf)]
@@ -248,10 +262,10 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     const one = (mark, list) => [...list.slice(0, -1).map(unit), ...(docs[mark] ? pieceOf(docs[mark]) : list.slice(-1).map(unit))];
     const list = [...one('lead', lead), ...all('intro', intro), ...all('text', rest), ...end.map(unit)];
     if (h1 < 0) return list;
-    const above = units.slice(0, h1).filter((_, at) => at !== marker);
-    const last = above.at(-1)?.key;
-    const sames = list.flatMap(({ key }, at) => (key === last ? [at] : []));
-    const at = last === undefined ? 0 : sames[above.filter(({ key }) => key === last).length - 1] + 1;
+    const above = units.slice(0, h1).flatMap(({ key }, at) => (at === marker ? [] : [key]));
+    const isLabelled = units[h1 - 1]?.label;
+    let at = isLabelled ? list.findIndex(({ key }) => key === above.at(-1)) + 1 : 0;
+    while (!isLabelled && above.includes(list[at]?.key)) above.splice(above.indexOf(list[at++].key), 1);
     list.splice(at, 0, ...(docs.heading?.textContent.trim() ? pieceOf(docs.heading) : [unit(units[h1])]));
     if (marker >= 0) list.splice(at - (h1 - marker - 1), 0, unit(units[marker]));
     return list;
@@ -272,9 +286,13 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     const now = pieces(docs);
     if (named(now) === first) return page.text;
     let at = -1;
+    const used = new Set();
     const parts = now.map(({ key, text: own, isList }) => {
-      const found = units.findIndex((unit, i) => i > at && unit.key === key);
-      at = Math.max(at, found);
+      const isIt = (/** @type {Unit} */ unit, /** @type {number} */ i) => unit.key === key && !used.has(i);
+      const next = units.findIndex((unit, i) => i > at && isIt(unit, i));
+      const found = next < 0 ? units.findIndex(isIt) : next;
+      if (found >= 0) at = found;
+      used.add(found);
       return { text: found < 0 ? own : units[found].source, isList, found };
     });
     let out = '';
@@ -288,8 +306,52 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     return out && out + text.slice(tail.length);
   };
 
+  const placesOf = (/** @type {Partial<Record<Mark, Node>>} */ docs) =>
+    /** @type {const} */ (['intro', 'text']).flatMap((mark) => {
+      /** @type {Place[]} */
+      const places = [];
+      let before = { marker: false, label: false };
+      docs[mark]?.descendants((node, pos) => {
+        if (node.type.name === 'section') return true;
+        const part = partOf(node);
+        const [, id] = node.attrs.source?.match(BLOCK_ONLY) ?? [];
+        const from = before.marker || (before.label && isHeading(part)) ? places.pop().from : pos;
+        places.push({ mark, from, to: pos + node.nodeSize, id: isPlaced(id) ? id : undefined, gap: part.marker || isEmpty(node) });
+        before = part;
+        return false;
+      });
+      return places;
+    });
+
   return {
     regions,
+    /** The blocks in these documents, in order. @param {Partial<Record<Mark, Node>>} docs */
+    blocks: (docs) => placesOf(docs).filter(({ id }) => id),
+    /** Where the blocks with these IDs go when they move past the part above (-1) or below (1) them, or why they can't.
+     * @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @param {-1 | 1} by @returns {Move | { ok: false, why: 'apart' | 'edge' | 'locked' }} */
+    move: (docs, ids, by) => {
+      const places = placesOf(docs);
+      const plan = groupMove(
+        places,
+        places.flatMap(({ id }, at) => (ids.includes(id) ? [at] : [])),
+        by,
+      );
+      if (!plan.ok) return plan;
+      const span = places.slice(plan.first, plan.last + 1);
+      const after = places[by < 0 ? plan.past - 1 : plan.past];
+      const isPart = ({ gap }) => !gap;
+      return {
+        ok: true,
+        cuts: /** @type {const} */ (['intro', 'text']).flatMap((mark) => {
+          const own = span.filter((place) => place.mark === mark);
+          return own.length ? [{ mark, from: own[0].from, to: own.at(-1).to }] : [];
+        }),
+        into: after?.mark ?? places[0].mark,
+        at: after?.to ?? 0,
+        place: places.slice(0, plan.first).filter(isPart).length + 1 + by,
+        of: places.filter(isPart).length,
+      };
+    },
     definitions: units.filter(({ nodes }) => nodes[0].type === 'definition').map(({ source }) => source),
     /** The page with the text and the title of these documents. @param {Partial<Record<Mark, Node>>} docs @returns {Record<string, any>} */
     page: (docs) => ({ ...page, name: nameFrom(docs.heading?.textContent.trim() ?? ''), text: written(docs) }),
