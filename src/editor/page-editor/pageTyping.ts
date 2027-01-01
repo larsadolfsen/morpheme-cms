@@ -312,7 +312,12 @@ export async function startTyping(
   const sizes = new ResizeObserver(moved);
   for (const mark of picks) sizes.observe(placeOf(mark)!);
   const onKey = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || doc.body.inert || !doc.defaultView!.frameElement!.checkVisibility() || (e.target as Element).closest('input, textarea, dialog'))
+    if (
+      e.defaultPrevented ||
+      doc.body.inert ||
+      !doc.defaultView!.frameElement!.checkVisibility() ||
+      (e.target as Element).closest('input, textarea, dialog')
+    )
       return;
     if (e.key === 'Escape') pick(null);
     else undoes(e);

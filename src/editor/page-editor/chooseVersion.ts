@@ -1,15 +1,14 @@
 import { BLOCK_LINE } from '../../../lib/blocks.mjs';
 import { plainOf } from '../../../lib/changeTo.mjs';
-import { choose } from '../../ask';
+import { choose, type Picture } from '../../ask';
 import { t } from '../../i18n';
 import { shortDate } from '../../when';
-import type { Crop } from '../../../lib/crop.mjs';
 import type { mergeEdits } from './mergeEdits.mjs';
 
 const say = t.forms.merge;
 
 type Choose = Parameters<typeof mergeEdits>[2];
-type Shown = { text: string; image?: { src: string; crop?: Crop } };
+type Shown = { text: string; image?: Picture };
 
 const sourceOf = (parts: string[]) => parts.join('\n\n').replace(BLOCK_LINE, t.app.block);
 const plain = (source: string) => plainOf(source.replace(/^#+ /gm, ''));

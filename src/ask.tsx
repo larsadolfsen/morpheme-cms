@@ -11,10 +11,10 @@ import { Group, SupportingText } from './ui';
 import { t } from './i18n';
 
 type Choice = { value: string; label: string };
-type Shown = { src: string; crop?: Crop };
+export type Picture = { src: string; crop?: Crop };
 type Question = {
   title?: string;
-  notes?: { title: string; text?: string; image?: Shown; rows?: ReactNode }[];
+  notes?: { title: string; text?: string; image?: Picture; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
   input?: { label: string; value: string; hint?: string; pages?: PageGroup[]; options?: Choice[] };
@@ -56,7 +56,7 @@ export const closeChanged = () =>
     confirmLast: true,
   }).then((a) => (a?.choice ?? null) as 'keep' | 'discard' | null);
 
-function Picture({ src, crop }: Shown) {
+function NotePicture({ src, crop }: Picture) {
   const [size, setSize] = useState<{ width: number; height: number }>();
   return (
     <SiteImage
@@ -158,7 +158,7 @@ export function Ask() {
                   </Group>
                 ) : (
                   <Group key={n.title} title={n.title} text>
-                    {n.image && <Picture {...n.image} />}
+                    {n.image && <NotePicture {...n.image} />}
                     {n.text?.split(/\n\s*\n/).map((p, i) => (
                       <SupportingText key={i} medium>
                         {p}

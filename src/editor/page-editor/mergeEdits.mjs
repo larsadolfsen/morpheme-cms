@@ -2,7 +2,7 @@ import { apartFrom } from './pageText.mjs';
 
 /**
  * @typedef {{ source: string, gap: string, level: number, isList?: boolean, marker?: boolean, label?: boolean }} Part a top-level part of a text, what stands before it, its heading level or 0, and whether it is a list, a section's marker or its label
- * @typedef {Part & { after?: string }} Placed a part, and the one it followed
+ * @typedef {Part & { words: Set<string>, after?: string }} Placed a part, its words, and the part it followed
  * @typedef {{ name?: string, text?: string, image?: Record<string, any>, datePublished?: string }} Edits
  * @typedef {'mine' | 'theirs'} Side
  */
@@ -16,12 +16,11 @@ const isBlock = ({ source }) => source.startsWith('::block{');
 const isLike = (a, b) => {
   if (isBlock(a) || isBlock(b)) return false;
   if (a.level === 1 && b.level === 1) return true;
-  const [words, others] = [wordsOf(a), wordsOf(b)];
-  return [...words].filter((word) => others.has(word)).length * 4 > words.size + others.size;
+  return [...a.words].filter((word) => b.words.has(word)).length * 4 > a.words.size + b.words.size;
 };
 
 /** Where each part of `from` stands in `to`, in order, or -1.
- * @param {Part[]} from @param {Part[]} to @param {(a: Part, b: Part) => boolean} fits @returns {number[]} */
+ * @param {Placed[]} from @param {Placed[]} to @param {(a: Placed, b: Placed) => boolean} fits @returns {number[]} */
 function placesIn(from, to, fits) {
   const longest = Array.from({ length: from.length + 1 }, () => Array(to.length + 1).fill(0));
   for (let i = from.length - 1; i >= 0; i--)
@@ -109,7 +108,7 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
   const sideOf = async (field, was, own, other) => changedBy(was, own, other) ?? (await choose(field, own, other));
   const placed = [before, mine, theirs].map(({ text = '' }) => {
     const parts = partsOf(text);
-    return parts.map((part, at) => ({ ...part, after: parts[at - 1]?.source }));
+    return parts.map((part, at) => ({ ...part, words: wordsOf(part), after: parts[at - 1]?.source }));
   });
   const [was, own, other] = [placed[0], changesIn(placed[0], placed[1]), changesIn(placed[0], placed[2])];
   let title;

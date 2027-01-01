@@ -11,7 +11,6 @@ import { draftPath, pageOf } from '../../../lib/versions.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
 import { t } from '../../i18n';
 import { altInUse, libraryAltOf, resolveAlt, wholeImage } from '../../imageAlt.mjs';
-import { shownAt } from '../../images';
 import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNodes, postDateOf, siteShell } from '../../pagePreview';
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
@@ -43,7 +42,6 @@ import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
-import { chooseVersion } from './chooseVersion';
 import { PostTopPopover } from './PostTopPopover';
 import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
@@ -226,27 +224,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     try {
       const mine = editsOf(nowTyped.current!);
       await keepImages(mine);
-      const found = await openPage({ id: before['@id'] });
+      const [found, { mergeSaves }] = await Promise.all([openPage({ id: before['@id'] }), import('./mergeSaves')]);
       if (!found.page) throw new Error(t.preview.notHere);
-      const theirs = found.page!;
-      const rows = new Map([...byId, ...rowsById(found)]);
-      const lookOf = (use: Record<string, any> | undefined) => {
-        const record = rows.get(use?.['@id']);
-        return use && { src: use.contentUrl ?? record?.contentUrl, ...altInUse(use, record), crop: cropOf(use.crop) };
-      };
-      const asStored = ({ image, ...edits }: Record<string, any>) => {
-        const look = JSON.stringify(lookOf(image));
-        return { ...edits, image: [theirs.image, before.image].find((each) => JSON.stringify(lookOf(each)) === look) ?? image };
-      };
-      const [{ mergeEdits }, { unitsOf }] = await Promise.all([import('./mergeEdits.mjs'), import('./pageText.mjs')]);
-      const merged = await mergeEdits(
-        { before: asStored(before), mine: asStored(mine), theirs },
-        (text) => unitsOf(text, (id) => isHeldRow(rows.get(id))),
-        chooseVersion(post, (use) => {
-          const { src, alt, crop } = lookOf(use) ?? {};
-          return src ? { image: { src: shownAt(src), crop }, text: alt || merging.noAlt } : { text: '' };
-        }),
-      );
+      const theirs = found.page;
+      const merged = await mergeSaves(before, mine, theirs, new Map([...byId, ...rowsById(found)]));
       if (!merged) throw new ConflictError();
       if (!sameEdits(merged, theirs)) await saveEdits(theirs, editsOf(merged));
     } catch (e) {
@@ -289,19 +270,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       if (done) env.notify({ text: capital(done) });
       return true;
     } catch (e) {
-      return (e instanceof ConflictError ? merge(current) : Promise.reject(e)).then(
-        () => {
-          setWork({ is: 'ready', close: close && !next });
-          env.notify({ text: next ? merging.changed : merging.saved });
-          return !next;
-        },
-        (reason: Error) => {
-          const error = reason instanceof ConflictError ? merging.notSaved : t.common.notSaved(reason.message);
-          setWork({ is: 'failed', text: error, again: () => void latest.current(next, done, close) });
-          env.notify({ text: error, error: true, kind: 'failed' });
-          return false;
-        },
-      );
+      const failed = (reason: Error) => {
+        const error = reason instanceof ConflictError ? merging.notSaved : t.common.notSaved(reason.message);
+        setWork({ is: 'failed', text: error, again: () => void latest.current(next, done, close) });
+        env.notify({ text: error, error: true, kind: 'failed' });
+        return false;
+      };
+      if (!(e instanceof ConflictError)) return failed(e as Error);
+      return merge(current).then(() => {
+        setWork({ is: 'ready', close: close && !next });
+        env.notify({ text: next ? merging.changed : merging.saved });
+        return !next;
+      }, failed);
     }
   };
   useEffect(
