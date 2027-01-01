@@ -95,8 +95,12 @@ export const changePromotions = (action: string, input: object): Promise<Omit<Pr
 export const promotionLinks = (): Promise<{ promotions?: Record<string, any>[] }> =>
   content('documents', { type: 'WebPageElement', action: 'links' });
 
-export const promotionUses = (): Promise<{ promotions: { promotion: Record<string, any>; blocks: string[] }[] }> =>
-  content('documents', { type: 'WebPageElement', action: 'uses' });
+export type PromotionUses = { promotion: Record<string, any>; blocks: string[] }[];
+
+export async function promotionUses(): Promise<PromotionUses> {
+  const { promotions = [] } = await content<{ promotions?: PromotionUses }>('documents', { type: 'WebPageElement', action: 'uses' });
+  return promotions;
+}
 
 export async function loadPromotions(): Promise<PromotionList> {
   const {

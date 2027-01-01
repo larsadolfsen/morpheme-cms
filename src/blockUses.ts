@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { splitFrontmatter, readFields } from '../lib/frontmatter.mjs';
 import { siteBlocks } from './editor/data/blocks/registry';
-import { promotionUses, type RepoFile } from './editor/data/save/github';
+import { promotionUses, type PromotionUses, type RepoFile } from './editor/data/save/github';
 import { nameOf } from './editor/screens/promotions/promotionTexts';
 import { t } from './i18n';
 import { HTML } from './markdown.mjs';
 import { byText } from './schema';
-
-type PromotionUses = Awaited<ReturnType<typeof promotionUses>>['promotions'];
 
 /** A page or a promotion that uses a block. `path` is the page's file. */
 export type BlockUse = { href: string; title: string; path?: string };
@@ -51,7 +49,7 @@ export function useBlockUses(files: RepoFile[]) {
 
   const readPromotions = async () => {
     try {
-      const read = (await promotionUses()).promotions;
+      const read = await promotionUses();
       setPromotions(read);
       setProblem('');
       return read;
