@@ -19,11 +19,23 @@ const STYLE = `
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  margin: calc(-1 * var(--mo-ref-space-175));
+  margin-block-start: calc(-1 * var(--mo-ref-space-300));
+  margin-inline-start: calc(-1 * var(--mo-ref-space-150));
   opacity: 0;
   pointer-events: none;
 }
-.mo-editor-block-select .mo-checkbox__input:not(:checked) { background: var(--mo-sys-color-surface); }
+.mo-editor-block-select .mo-checkbox__input {
+  box-sizing: border-box;
+  width: var(--mo-ref-space-300);
+  height: var(--mo-ref-space-300);
+  border-color: var(--mo-sys-color-surface-container-highest);
+  border-radius: var(--mo-sys-shape-corner-full);
+}
+.mo-editor-block-select .mo-checkbox__input:not(:checked) { background: var(--mo-sys-color-surface-container-lowest); }
+.mo-editor-block-select .mo-checkbox__icon {
+  width: var(--mo-comp-checkbox-container-size);
+  height: var(--mo-comp-checkbox-container-size);
+}
 [data-editor='blocks']:has(:checked) .mo-checkbox, .mo-editor-block-select:focus-within > .mo-checkbox { opacity: 1; pointer-events: auto; }
 @media (hover: hover) {
   .mo-editor-block-select:not(:has(:checked)):hover::before { opacity: var(--mo-sys-state-hover-state-layer-opacity); }
