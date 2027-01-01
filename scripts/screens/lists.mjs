@@ -907,7 +907,9 @@ async function checkOwnList(width, height) {
   const list = 'src/data/services';
   virtualFile(`${list}/_list.json`, JSON.stringify({ version: 1, label: 'Services', fields: ['title', 'text', 'href', 'image', 'tags'] }));
   virtualFile(`${list}/web-design.json`, JSON.stringify({ order: 1, title: 'Web design', text: 'Sites that last' }));
-  virtualFile(`${list}/hosting.json`, JSON.stringify({ order: 2, title: 'Hosting' }));
+  const picture = '/images/uploads/2026/10/zz-hosting.webp';
+  virtualFile(`public${picture}`, '');
+  virtualFile(`${list}/hosting.json`, JSON.stringify({ order: 2, title: 'Hosting', image: picture }));
   virtualFile(
     'src/content/pages/zz-reads-services.md',
     '---\ntitle: "Reads services"\n---\n\n# Reads services\n\n<div data-block="list" data-props="{&quot;from&quot;:&quot;services&quot;}"></div>\n',
@@ -957,6 +959,15 @@ async function checkOwnList(width, height) {
       .first()
       .evaluate((el) => el.closest('label, div')?.className ?? '');
     if (!own || own !== theirs) problems.push(`${label}: a list's text field is not the testimonials' (${own} / ${theirs})`);
+    const codeImages = page.waitForResponse('**/editor/code-images.json');
+    await page.evaluate((src) => (location.hash = `#files${src}`), picture);
+    await page
+      .locator('main a', { hasText: 'Hosting' })
+      .waitFor({ timeout: 15000 })
+      .catch(() => problems.push(`${label}: a picture's details do not say that the list's row uses it`));
+    await codeImages;
+    if (await page.getByRole('button', { name: 'Delete image', exact: true }).count())
+      problems.push(`${label}: a picture that the list's row uses can be deleted`);
     await page.evaluate(() => (location.hash = '#list/services'));
     await page.getByText('Hosting', { exact: true }).first().waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'List menu' }).first().click();

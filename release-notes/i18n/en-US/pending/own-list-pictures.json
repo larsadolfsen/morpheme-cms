@@ -1,0 +1,6 @@
+{
+  "id": "own-list-pictures",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A picture used only in a list you made yourself can't be deleted by mistake, and its page shows where it's used"
+}
