@@ -1357,7 +1357,7 @@ describe('/api/content', () => {
       const featured = card('featured', 'Featured');
       featured.itemListElement[0].item.image = shown('/images/c.png');
       const { page: before } = await list.open({ url: '/about/' });
-      const both = { ...before, image: shown('/images/c.png'), text: `${first}\n\n::block{#featured}` };
+      const both = { ...before, image: { contentUrl: '/images/c.png', description: 'A cat' }, text: `${first}\n\n::block{#featured}` };
       await list.save({ page: both, rows: [featured], openedAt: before.dateModified });
       const { page: saved3, rows: kept3 } = await list.open({ url: '/about/' });
       const { image, ...imageless } = saved3;
