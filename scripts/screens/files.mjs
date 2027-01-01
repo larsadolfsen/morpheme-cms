@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { openEditor } from '../built-site.mjs';
 import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
 import { MIN_LIST, equalPanes, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
@@ -560,12 +561,32 @@ async function checkBrandImages() {
 
   was = await source();
   await change('Change logo');
+  const photo = async (format) => {
+    const bytes = await sharp({ create: { width: 20, height: 10, channels: 4, background: '#0c08' } })
+      .withExif({ IFD0: { Artist: 'SECRETMARK' }, IFD3: { GPSLatitude: '55/1 40/1 0/1' } })
+      .toFormat(format)
+      .toBuffer();
+    if (!bytes.includes('SECRETMARK')) problems.push(`${label}: the ${format} test photo has no personal information`);
+    return `<image width="10" href="DATA:image/jpeg;base64,${bytes.toString('base64')}"/>`;
+  };
   const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><path fill="#c00" d="M0 0h10v10z"/></svg>';
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><path fill="#c00" d="M0 0h10v10z"/>' +
+    `${await photo('jpeg')}${await photo('png')}${await photo('webp')}</svg>`;
   await upload({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
   await changed(was);
   const text = await logoText();
   if (!text.includes('<path') || text.includes('script')) problems.push(`${label}: an uploaded SVG became "${text.slice(0, 200)}"`);
+  const inside = [...text.matchAll(/href="data:image\/(\w+);base64,([^"]+)"/g)].map(([, type, data]) => [
+    type,
+    Buffer.from(data, 'base64'),
+  ]);
+  if (inside.map(([type]) => type).join() !== 'jpeg,png,webp')
+    problems.push(`${label}: the photos in an SVG became ${inside.map(([type]) => type)}`);
+  for (const [type, bytes] of inside) {
+    const { width, height, hasAlpha } = await sharp(bytes).metadata();
+    if (width !== 20 || height !== 10 || hasAlpha !== (type !== 'jpeg')) problems.push(`${label}: the ${type} in an SVG looks different`);
+    if (bytes.includes('SECRETMARK')) problems.push(`${label}: the ${type} in an SVG kept personal information`);
+  }
   if (sent.length) problems.push(`${label}: an SVG was sent to the files`);
 
   const png = await page.evaluate(() => {
