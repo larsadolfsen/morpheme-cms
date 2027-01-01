@@ -63,6 +63,22 @@ async function checkNotification(page, label) {
       .catch(() => problems.push(`${label}: ${wanted ? 'not back after scrolling up' : 'still on the screen after scrolling down'}`));
   await page.goto(`${site}${PAGE}`);
   if (!(await page.locator(`.mo-header ~ #${NOTIFICATION} ~ main`).count())) problems.push(`${label}: not between the header and the text`);
+  const colors = await page.locator(`#${NOTIFICATION} .mo-banner`).evaluate((banner) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    const role = (name) => ((probe.style.color = `var(--mo-sys-color-${name})`), getComputedStyle(probe).color);
+    const wanted = { background: role('primary'), text: role('on-primary') };
+    probe.remove();
+    const parts = ['.mo-banner > svg', '.mo-banner__text', 'button[command="--close"]', '.mo-button:not([command="--close"])'];
+    return {
+      wanted,
+      background: getComputedStyle(banner).backgroundColor,
+      parts: parts.map((part) => [part, getComputedStyle(banner.parentElement.querySelector(part)).color]),
+    };
+  });
+  if (colors.background !== colors.wanted.background)
+    problems.push(`${label}: its background is ${colors.background}, not its containerColor`);
+  for (const [part, color] of colors.parts)
+    if (color !== colors.wanted.text) problems.push(`${label}: ${part} is ${color}, not the color that goes with its background`);
   await page.mouse.move(100, 400);
   await page.mouse.wheel(0, 400);
   await onScreen(false);

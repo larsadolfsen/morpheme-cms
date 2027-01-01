@@ -179,7 +179,7 @@ The site writes `/manifest.webmanifest`, so a browser offers to install it. It h
 
 ## What's missing
 
-- Which of Morpheme's own promotions have a background color to choose
+- Which of Morpheme's own promotions, other than the notification, have a background color to choose
 - Whether another promotion takes the place of one a visitor closed
 - Whether a popup whose button opened another one counts as closed
 
