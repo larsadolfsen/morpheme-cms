@@ -1335,6 +1335,12 @@ describe('/api/content', () => {
       const back = await change(`Hello\n\n${first}`, opened.rows);
       assert.deepEqual([back.ids, names(back)], [['first'], ['First']]);
       assert.equal(back.photos, 1, 'with its picture');
+
+      await change('Hello');
+      const other = { ...document, '@id': 'other', url: '/other/', text: first };
+      await list.save({ page: other, rows: opened.rows, openedAt: null });
+      const [taken] = blockIdsOf((await gateway.get(writer, { id: 'other' })).value);
+      assert.equal(taken === 'first', inFiles, "a block another page removed is still not this one's");
     }
   });
 
