@@ -156,6 +156,9 @@
   .mo-editor-screen-status {
     color: var(--mo-sys-color-on-surface-variant);
   }
+  .mo-editor-screen-status:has(.mo-button) {
+    margin-block: calc((1lh - var(--mo-comp-button-xsmall-container-height, 2rem)) / 2);
+  }
   .mo-editor-screen-bar-gap {
     display: none;
     min-inline-size: 0;

@@ -1,0 +1,6 @@
+{
+  "id": "editor-title-status",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "In the page editor, the line under the page's name says when you last saved, and Unpublish is in the Publish menu"
+}
