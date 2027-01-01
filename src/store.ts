@@ -88,7 +88,7 @@ export type StoreApp = {
   consent?: boolean;
   screenshots?: AppScreenshot[];
   licenses?: StoreLicenses;
-  adds: { blocks: StoreAdd[]; lists: StoreAdd[]; kinds: (StoreAdd & { list: string })[] };
+  adds: { blocks: StoreAdd[]; lists: StoreAdd[] };
   texts?: Partial<Record<string, Record<string, string>>>;
   files: StoreFile[];
 };
@@ -216,7 +216,7 @@ export function catalogApps(text: string): ShownApp[] {
       screenshots: (Array.isArray(a.screenshots) ? a.screenshots : [])
         .filter((x) => isText(x?.file) && isText(x?.label) && a.files.some((f) => f.path === `${SCREENSHOTS}/${x.file}`))
         .map((x) => ({ ...x, label: say(x.label) })),
-      adds: { blocks: a.adds.blocks.map(add), lists: a.adds.lists.map(add), kinds: a.adds.kinds.map(add) },
+      adds: { blocks: a.adds.blocks.map(add), lists: a.adds.lists.map(add) },
       written: a.label,
       words: [a.label, a.hint, a.publisher, ...keywords, ...[a.label, a.hint, ...keywords].map(say)].join(' ').toLowerCase(),
     };

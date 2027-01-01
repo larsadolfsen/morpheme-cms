@@ -110,7 +110,7 @@ const STORE_CATALOG = {
       publisher: 'Example Studio',
       icon: 'star',
       hint: 'A made-up app for the checks.',
-      adds: { blocks: [], lists: [], kinds: [] },
+      adds: { blocks: [], lists: [] },
       files: [{ path: 'index.ts', oid: '0'.repeat(40) }],
     },
   ],

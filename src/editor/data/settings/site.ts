@@ -1,7 +1,7 @@
 import * as site from '@site/editor';
 import type { ColorPair } from '../../../../lib/colors';
 import { backTarget, placeOf as menuPlaceOf } from '../../../../lib/menu.mjs';
-import { appFromManifest, appIdOf, scopedKinds, withKinds, type AppDefinition, type SiteApp } from '../../../apps';
+import { appFromManifest, appIdOf, type AppDefinition, type SiteApp } from '../../../apps';
 import {
   appBlocks,
   appEditors,
@@ -102,20 +102,6 @@ function build(say: (text: string) => string, link: boolean) {
       screenshots: a.screenshots?.map((x) => ({ ...x, label: say(x.label) })),
       cookieList: a.cookieList?.map((c) => ({ ...c, purpose: say(c.purpose), duration: maybe(c.duration) })),
       settings: a.settings && { ...a.settings, fields: a.settings.fields.map(field) },
-      kinds:
-        a.kinds &&
-        Object.fromEntries(
-          Object.entries(a.kinds).map(([list, k]) => [
-            list,
-            {
-              ...k,
-              label: say(k.label),
-              hint: maybe(k.hint),
-              fields: k.fields?.map(field),
-              variants: k.variants?.map((v) => ({ ...v, label: say(v.label) })),
-            },
-          ]),
-        ),
     }) as A;
   return { block, collection, part, group, color, pair, app };
 }
@@ -225,7 +211,6 @@ export const writtenApps: SiteApp[] = [...fromManifests, ...fromIndexes]
     const store = Object.entries(appStores).find(([p]) => appIdOf(p) === id)?.[1].default;
     return {
       ...definition,
-      ...(definition.kinds ? { kinds: scopedKinds(id, definition.kinds) } : {}),
       id,
       identifier: identifierOf(id, manifest),
       blocks: appBlockPaths.filter((p) => appIdOf(p) === id).map(blockNameOf),
@@ -265,12 +250,8 @@ const standardLists = Object.values(
   return shown;
 });
 
-export const writtenCollections = [...site.collections, ...standardLists.map(asWritten)].map((c) => withKinds(c, writtenApps));
-export const collections = [...each(site.collections, local.collection), ...standardLists].map((c) => {
-  const merged = withKinds(c, apps);
-  if (merged !== c) written.set(merged, withKinds(asWritten(c), writtenApps));
-  return merged;
-});
+export const writtenCollections = [...site.collections, ...standardLists.map(asWritten)];
+export const collections = [...each(site.collections, local.collection), ...standardLists];
 
 export const setOwnRowLists = (files: { path: string; text: string }[]) => setRowLists(ownListsOf(files));
 

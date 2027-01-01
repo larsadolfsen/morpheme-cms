@@ -48,19 +48,10 @@ try {
     settings[id] = { ...app.settings?.values };
     shots[id] = [];
     for (const [i, shot] of (app.screenshots ?? []).entries()) {
-      const [what, key, n] = canonicalShot(shot.shows).split(':');
+      const [what, key] = canonicalShot(shot.shows).split(':');
       const name = shotFile(i, shot.shows);
-      if (what === 'block')
-        shots[id].push({
-          name,
-          parts: 'blocks',
-          part: (await load(`/src/apps/${id}/blocks/${key}/index.tsx`)).default.label,
-        });
-      else if (what === 'kind') {
-        const kind = app.kinds[key];
-        const variant = kind.variants?.[Number(n)];
-        shots[id].push({ name, parts: `list/${key}`, part: variant ? `${kind.label} · ${variant.label}` : kind.label });
-      } else if (what === 'settings') {
+      if (what === 'block') shots[id].push({ name, part: (await load(`/src/apps/${id}/blocks/${key}/index.tsx`)).default.label });
+      else if (what === 'settings') {
         const kind = categoryOf(app.category).category;
         const inKind = (x) => x.apps?.some((k) => categoryOf(k).category === kind);
         const home = kind && partScreens.find(inKind);
@@ -123,7 +114,7 @@ try {
     for (const [i, shot] of shots[id].entries()) {
       const options = { path: join(folder, shot.name), type: 'jpeg', quality: 80 };
       if (shot.part) {
-        await go(`developer/parts/${shot.parts}`);
+        await go('developer/parts/blocks');
         await editor.setViewportSize({ width: phone.width, height: 1600 });
         const drawing = editor.locator(`section[data-part="${shot.part}"] > :last-child`).first();
         await drawing.evaluate((el) => el.scrollIntoView({ block: 'center' }));

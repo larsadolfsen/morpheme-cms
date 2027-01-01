@@ -40,7 +40,7 @@ import {
   type StoreRecord,
 } from './store';
 import { apps, siteBlocks } from './editor/data/blocks/registry';
-import { asWritten, backFrom, collections, companyParts, partScreens } from './editor/data/settings/site';
+import { asWritten, backFrom, companyParts, partScreens } from './editor/data/settings/site';
 import { byText, slugify, type Part } from './schema';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
@@ -115,49 +115,12 @@ export function appPartsIn(screen: { apps?: AppCategory[] }, files: RepoFile[]):
     .sort((a, b) => byText(a.label, b.label));
 }
 
-export function entriesOf(app: SiteApp, list: string, files: RepoFile[]): { href: string; title: string }[] {
-  const c = collections.find((x) => x.id === list);
-  if (c?.kind !== 'folder' || !c.kinds) return [];
-  return files
-    .filter((f) => f.path.startsWith(`${c.folder}/`) && f.path.endsWith('.json'))
-    .flatMap((f) => {
-      try {
-        const data = JSON.parse(f.text) as Record<string, unknown>;
-        return data[c.kinds!] === app.id ? [{ href: `#${f.path}`, title: c.summary(data) || f.path }] : [];
-      } catch {
-        return [];
-      }
-    });
-}
-
 export function usesOf(app: SiteApp, files: RepoFile[]): { href: string; title: string; icon: Icon }[] {
-  const pages = new Map<string, { title: string; icon: Icon }>();
+  const pages = new Map<string, { href: string; title: string; icon: Icon }>();
   for (const b of siteBlocks.filter((x) => x.app === app.id))
-    for (const p of pagesWith(b.type, files)) if (!pages.has(p.path)) pages.set(p.path, { title: p.title, icon: b.icon });
-  const entries = Object.entries(app.kinds ?? {}).flatMap(([list, kind]) =>
-    entriesOf(app, list, files).map((e) => ({ ...e, icon: kind.icon })),
-  );
-  return [...[...pages].map(([path, p]) => ({ href: `#${path}`, ...p })), ...entries];
-}
-
-export function kindsOf(app: SiteApp) {
-  return Object.entries(app.kinds ?? {}).flatMap(([list, kind]) => {
-    const c = collections.find((x) => x.id === list);
-    return c
-      ? [
-          {
-            key: list,
-            icon: kind.icon,
-            label: kind.label,
-            hint: kind.hint,
-            href: `#list/${c.id}`,
-            one: c.singular,
-            more: c.label,
-            create: c.create,
-          },
-        ]
-      : [];
-  });
+    for (const p of pagesWith(b.type, files))
+      if (!pages.has(p.path)) pages.set(p.path, { href: `#${p.path}`, title: p.title, icon: b.icon });
+  return [...pages.values()];
 }
 
 const isInstalled = (files: { path: string; text: string }[], id: string) =>
@@ -878,8 +841,6 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const data = here ? undefined : savedSettings(id, files);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leadingIcon={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
-  const kinds = app?.adds.kinds ?? [];
-  const listName = (list: string) => collections.find((c) => c.id === list)?.label ?? list;
 
   return (
     <Screen title={app?.label ?? (pending ? id : t.apps.find)} wide back={pending ? backToApps : backToStore}>
@@ -907,11 +868,6 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
           >
             {app.adds.blocks.length > 0 && <Group title={t.apps.blocks}>{app.adds.blocks.map((a, i) => row(a, `${i}`))}</Group>}
             {app.adds.lists.length > 0 && <Group title={t.apps.lists}>{app.adds.lists.map((a, i) => row(a, `${i}`))}</Group>}
-            {[...new Set(kinds.map((k) => k.list))].map((list) => (
-              <Group key={list} title={listName(list)}>
-                {kinds.filter((k) => k.list === list).map((k, i) => row(k, `${i}`))}
-              </Group>
-            ))}
           </AppInfoTab>
         </>
       )}

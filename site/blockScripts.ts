@@ -47,7 +47,7 @@ const standard = byName(
 );
 const theme = byName(import.meta.glob<Script>(['@theme/blocks/*/script.ts', '@theme/{ui,components}/*.script.ts'], { import: 'default' }));
 
-const appScripts = import.meta.glob<Script>(['/src/apps/*/blocks/*/script.ts', '/src/apps/*/*/script.ts'], { import: 'default' });
+const appScripts = import.meta.glob<Script>('/src/apps/*/blocks/*/script.ts', { import: 'default' });
 
 const scripts: [string, Load][] = [
   ...Object.entries({ ...standard, ...theme }).map(([name, { file, load }]): [string, Load] => [

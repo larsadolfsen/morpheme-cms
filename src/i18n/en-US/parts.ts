@@ -37,7 +37,7 @@ export const parts = {
     unfold:
       'At the right of a row: how many rows are under it, and the expand icon that shows them. The rows under it are indented along a line.',
     sheet:
-      'The bottom sheet (a dialog on a computer) with choices or fields. An icon or a row, for example, Language, opens it with the choices, and + opens it with the kinds something new can be, for example, a pop-up. The choices can stand under small headings.',
+      'The bottom sheet (a dialog on a computer) with choices or fields. An icon or a row, for example, Language, opens it with the choices. The choices can stand under small headings.',
     preview:
       'The preview of a block in a dashed frame. It can be used as on the site, for example, expanded, but a link in it goes nowhere.',
     colorSwatches: 'A set of colors in circles side by side, for example, 4 of the website’s colors.',
@@ -117,7 +117,6 @@ export const parts = {
     newest: 'Newest first',
     oldest: 'Oldest first',
     aSheet: 'A sheet',
-    newPopup: 'New pop-up',
     standardKind: 'Standard',
     standardKindHint: 'With an image, text, and a button.',
     appKind: 'From an app',
@@ -254,7 +253,6 @@ export const parts = {
     payment: { bank: 'The Bank', reg: '1234', account: '1234567890' },
     booking: { heading: 'Book a time', text: 'A short text about how to book.' },
     labels: { book: 'Book a time', call: 'Call' },
-    entry: { name: 'An example', heading: 'A heading', text: 'A short text that tells a little more.' },
   },
   tokens: {
     intro: 'The values the theme sets now. They change with the theme.',
@@ -382,7 +380,6 @@ export const parts = {
       logo: 'The logo: its mark, name and role.',
     },
     blocksIntro: "The standard blocks and the apps' blocks in all their versions. The theme gives them their look.",
-    kindsIntro: (one: string) => `Every kind of ${one}, the apps' too, in all its states. The theme gives them their look.`,
     search: 'Search the components',
     none: 'No components match the search',
     ui: 'Buttons',

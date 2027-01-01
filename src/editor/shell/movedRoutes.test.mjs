@@ -62,7 +62,6 @@ test('data inside an address is not renamed', () => {
 test('old prefixes are renamed, the data after them stays', () => {
   assert.equal(movedRoute('filer/filer/doc.pdf'), 'files/filer/doc.pdf');
   assert.equal(movedRoute('liste/temaer'), 'list/temaer');
-  assert.equal(movedRoute('udseende/dele/liste/kontakt'), 'developer/parts/list/kontakt');
   assert.equal(movedRoute('indstillinger/appstore'), 'settings/appstore');
   assert.equal(movedRoute('udseende/farver'), 'style/color');
 });
@@ -90,7 +89,6 @@ test('every old route prefix opens the screen where it is now', () => {
     'udseende/dele/blokke': 'developer/parts/blocks',
     'udseende/dele/vaerdier': 'style/color',
     'appearance/parts': 'developer/parts',
-    'appearance/parts/list/x': 'developer/parts/list/x',
     advanced: 'developer/caching',
     'udseende/standardsider': 'appearance/default-pages',
     'udseende/logo': 'company/logo',
@@ -152,10 +150,6 @@ test('an old route to the app store opens it at its English route', () => {
 
 test('the old colours route opens the colours screen under Business', () => {
   assert.equal(movedRoute('farver'), 'style/color');
-});
-
-test('an old parts route keeps a list id and opens at its English route', () => {
-  assert.equal(movedRoute('udseende/dele/liste/kontakt'), 'developer/parts/list/kontakt');
 });
 
 test('the old theme routes open the screens under Appearance', () => {

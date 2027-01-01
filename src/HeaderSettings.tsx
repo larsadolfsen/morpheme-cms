@@ -4,7 +4,7 @@ import { FieldList } from './editor/blocks/fields/FieldList';
 import { Fields, type FieldContext } from './editor/blocks/fields/context';
 import { ObjectFields } from './editor/blocks/fields/ObjectFields';
 import { WrongField } from './editor/blocks/fields/wrongField';
-import { useDataFiles, type DataFilePart } from './editor/data/files/useDataFiles';
+import { useDataFiles } from './editor/data/files/useDataFiles';
 import { SettingsSections, useSettingsSections, type SettingsSection } from './SettingsSections';
 import { PartPreview } from './partPreview';
 import { headerDraft, swapHeader } from './editor/data/settings/headerPreview.mjs';
@@ -14,17 +14,15 @@ import type { FilesCollection } from './schema';
 import type { Env } from './editor/shell/App';
 import { t } from './i18n';
 
-const parts: DataFilePart[] = collections
-  .filter((c): c is FilesCollection => c.id === 'header-button' && c.kind === 'files')
-  .map((collection) => ({ collection, dataFile: collection.files[0] }));
+const dataFiles = collections.filter((c): c is FilesCollection => c.id === 'header-button' && c.kind === 'files').map((c) => c.files[0]);
 
 type Place = { id: string; label: string; file: number; field?: string };
-const places: Place[] = parts.flatMap(({ collection, dataFile }, file): Place[] => {
+const places: Place[] = dataFiles.flatMap((dataFile, file): Place[] => {
   const groups = dataFile.fields
     .filter((f) => f.type === 'object' || f.type === 'markdown')
     .map((f) => ({ id: f.name, label: f.label, file, field: f.name }));
   const rest = dataFile.fields.some((f) => f.type !== 'object' && f.type !== 'markdown')
-    ? [{ id: `${collection.id}-rest`, label: t.library.headerMenuButton, file }]
+    ? [{ id: 'header-button-rest', label: t.library.headerMenuButton, file }]
     : [];
   return [...groups, ...rest];
 });
@@ -37,7 +35,7 @@ const back = backFrom('header');
 
 export default function HeaderSettings({ env, from = back }: { env: Env; from?: typeof back }) {
   const layout = useSettingsSections(places);
-  const form = useDataFiles(env, parts, (file, path) => {
+  const form = useDataFiles(env, dataFiles, (file, path) => {
     const { id } = placeOf(file, path);
     layout.unfold(id);
     layout.steer(id);
@@ -50,7 +48,7 @@ export default function HeaderSettings({ env, from = back }: { env: Env; from?: 
   }, [form.initial, form.values]);
 
   const fieldsOf = ({ file, field }: Place): ReactNode => {
-    const { dataFile } = parts[file];
+    const dataFile = dataFiles[file];
     const value = form.values[file];
     const set = (v: unknown) => form.set(file, v as Record<string, unknown>);
     const own = dataFile.fields.find((f) => f.name === field);

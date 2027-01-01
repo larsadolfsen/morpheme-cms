@@ -39,7 +39,6 @@ Each app folder has one `app.json`.
 | `releaseNotes` | `Record<version, string>` | no | The release notes per version. |
 | `screenshot` | `{ contentUrl, caption, shows, values? }[]` | no | Screenshots of the app; `shows` is a keyword, see "Screenshot keywords". |
 | `settings` | `{ fields, values, example? }` | no | The settings fields and their values. |
-| `kinds` | `Record<list, AppKind>` | no | The kinds of the lists, without `draw`. |
 | `cookies` | `AppCookieDecl[]` | no | The cookies the app sets. |
 | `csp` | `Record<directive, address[]>` | no | The addresses the app needs, per directive (`script`, `style`, `img`, `connect`, `frame`, `form`), each like `https://example.com` or `https://*.example.com`. The build refuses any other value. |
 | `reads` | `ReadScope[]` | no | The site data the app may read. |
@@ -63,13 +62,12 @@ Each entry of `screenshot` in an app's `app.json` says what its image shows, in 
 | Keyword | Shows | Image file |
 | :--- | :--- | :--- |
 | `block:<type>` | one of the app's blocks | `<n>-block-<type>.jpg` |
-| `kind:<list>:<n>` | variant `<n>` of its kind of a list (`0` without variants) | `<n>-kind-<list>-<n>.jpg` |
 | `settings` | its settings, with made-up `values` | `<n>-settings.jpg` |
 | `page` | its own page | `<n>-page.jpg` |
 
 In the file name, `<n>` is the entry's place in the list, counting from 1. An unknown keyword is a build problem.
 
-The old keywords `blok:<type>`, `slags:<list>:<n>`, `indstillinger` and `side` still work for one release <!-- language-ok: the deprecated words -->
+The old keywords `blok:<type>`, `indstillinger` and `side` still work for one release <!-- language-ok: the deprecated words -->
 (`DEPRECATED_SHOT_WORDS` in `lib/appShots.mjs`): they give the same image as the new ones. An image is found under
 its new file name and, until the app's images are taken again with `npx morpheme app-screenshots`, under the old one
 (`1-blok-<type>.jpg`). Change the keywords in the app, take the images again and delete the old files. The old <!-- language-ok: the deprecated words -->
@@ -81,7 +79,7 @@ An app has four places, and the editor gives each place one access level.
 
 | Place | `sandboxed` when | `full` when | `none` when |
 |---|---|---|---|
-| `build` | only `hooks/` and `after-build.ts` | `slots/`, `blocks/`, a folder of a kind, or `build.mjs` | no build code |
+| `build` | only `hooks/` and `after-build.ts` | `slots/`, `blocks/`, or `build.mjs` | no build code |
 | `editor` | not used yet | `editor.ts` | no `editor.ts` |
 | `worker` | not used yet | `worker.js` | no `worker.js` |
 | `pages` | not used yet | a `script.ts` or a slot script | no such file |

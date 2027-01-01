@@ -4,7 +4,7 @@ import { isOver, timeOfMoment } from '../../../../lib/notice.mjs';
 import { isUnlisted, hiddenFromSearch } from '../../../../lib/status.mjs';
 import { timeZone, when } from '../../../when';
 import { t, locale } from '../../../i18n';
-import { type Collection, byText, entryData } from '../../../schema';
+import { type Collection, byText } from '../../../schema';
 import { isEntryPath } from '../../../../lib/ownList.mjs';
 import { waitingOf } from '../../data/save/pageVersions.mjs';
 import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
@@ -26,9 +26,6 @@ export type Item = {
   file?: RepoFile;
   path?: string;
   count?: number | null;
-  kind?: string;
-  shownOn?: { everywhere: boolean; pages: string[]; tags: string[] };
-  on?: boolean;
   picks?: Record<string, string[]>;
 };
 
@@ -120,24 +117,19 @@ export function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
   }
   const items = own
     .filter((f) => f.path.endsWith('.json'))
-    .map((file) => ({ file, data: entryData(collection, file.text, files) }))
+    .map((file) => ({ file, data: JSON.parse(file.text) as Record<string, unknown> }))
     .sort(
       (a, b) =>
         (collection.orderable ? Number(a.data.order) - Number(b.data.order) : 0) ||
         byText(collection.summary(a.data), collection.summary(b.data)),
     );
   const count = countsOf(collection, files);
-  const kinds = collection.fields.find((f) => f.name === collection.kinds)?.options ?? [];
-  const kindLabel = (data: Record<string, unknown>) =>
-    kinds.find((o) => o.value === (data[collection.kinds!] ?? kinds[0]?.value))?.label ?? '';
-  const on = collection.shownOn;
-  const onOff = collection.fields.find((f) => f.name === collection.onOff);
   const fresh = collection.fresh;
   return items.map(({ file, data }) => ({
     href: `#${file.path}`,
     ...(fresh && data[fresh.field] === true ? { fresh: true, status: fresh.label(data) } : {}),
-    title: collection.summary(data) || kindLabel(data),
-    detail: collection.kinds ? kindLabel(data) : (collection.detail?.(data) ?? ''),
+    title: collection.summary(data),
+    detail: collection.detail?.(data) ?? '',
     picks: Object.fromEntries(
       (collection.filters ?? []).map(({ field: name }) => {
         const value = data[name] ?? collection.fields.find((f) => f.name === name)?.default;
@@ -146,13 +138,6 @@ export function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
     ),
     count: count(file),
     file,
-    kind: collection.kinds ? kindLabel(data) : undefined,
-    shownOn: on && {
-      everywhere: !!on.everywhere && data[on.everywhere.field] === on.everywhere.is,
-      pages: Array.isArray(data[on.pages]) ? (data[on.pages] as unknown[]).map(String) : [],
-      tags: on.tags && Array.isArray(data[on.tags]) ? (data[on.tags] as unknown[]).map(String) : [],
-    },
-    on: onOff && (data[onOff.name] ?? onOff.default) !== false,
   }));
 }
 
@@ -173,7 +158,7 @@ export function menuOf(items: Item[], entries: NavItem[]): { menu: Branch[]; res
   return { menu, rest: items.filter((i) => !used.has(i)).sort((a, b) => byText(a.title, b.title)) };
 }
 
-export type Sort = 'newest' | 'oldest' | 'az' | 'za' | 'type';
+export type Sort = 'newest' | 'oldest' | 'az' | 'za';
 
 export const sortLabel = (c: Collection, s: Sort) => {
   const { sorts } = t.library;
@@ -187,5 +172,4 @@ export const compare: Record<Sort, (a: Item, b: Item) => number> = {
   oldest: (a, b) => (a.date ?? '').localeCompare(b.date ?? '') || byTitle(a, b),
   az: byTitle,
   za: (a, b) => byTitle(b, a),
-  type: (a, b) => byText(a.kind ?? '', b.kind ?? '') || byTitle(a, b),
 };

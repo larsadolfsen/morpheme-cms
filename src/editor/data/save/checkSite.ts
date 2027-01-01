@@ -68,9 +68,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
   for (const c of writtenCollections) {
     if (c.kind === 'files') for (const f of c.files) data(f.file, f.root ? [...f.fields, f.root] : withPageBlocks(f.fields));
     if (c.kind === 'folder')
-      for (const f of files)
-        if (f.path.startsWith(`${c.folder}/`) && f.path.endsWith('.json'))
-          data(f.path, c.fields, undefined, undefined, undefined, c.upgrade && ((v) => c.upgrade!(v, files)));
+      for (const f of files) if (f.path.startsWith(`${c.folder}/`) && f.path.endsWith('.json')) data(f.path, c.fields);
   }
   for (const part of [
     ...companyParts.flatMap((p) => [p, ...(p.parts ?? [])]),
