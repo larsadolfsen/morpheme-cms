@@ -25,6 +25,7 @@ import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
   openPage,
+  publishedPage,
   publishPage,
   redirectsFor,
   savePage,
@@ -43,6 +44,7 @@ import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
 import { PostTopPopover } from './PostTopPopover';
+import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
 import type { PostTop, Typed, Typing } from './pageTyping';
 
@@ -136,6 +138,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const toggleMenu = (e: MouseEvent<HTMLElement>) => setMenu(menu ? null : e.currentTarget);
   const publishMenu = useId();
   const [publishing, setPublishing] = useState<{ ways: PublishWay[]; groups?: Group[] } | null>(null);
+  const [view, setView] = useState<'draft' | 'live'>('draft');
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
   useEffect(() => setMenu(null), [wide]);
@@ -271,9 +274,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     };
   }, [frame]);
 
+  const reading = view === 'live' && opened?.status === 'changed';
   const live = opened?.status === 'published' || opened?.status === 'changed';
   const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
-  const busy = !typed || saving;
+  const busy = !typed || saving || reading;
   const publishes = dirty || opened?.status !== 'published';
   const laterWays: PublishWay[] = live ? ['schedule', 'unpublish'] : ['schedule'];
   const publish = () => void change(publishPage, say.published(named));
@@ -285,13 +289,20 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       (e: Error) => env.notify({ text: e.message, error: true, kind: 'failed' }),
     );
   };
+  const loadPublished = async () => {
+    const { page: shown, rows } = await publishedPage(page!);
+    if (!shown) throw new Error(t.preview.notHere);
+    return frontendHtml(shown, { ...opened!, rows }, env);
+  };
   const line = saving
     ? t.app.busy.saving
     : work.is === 'failed'
       ? work.text
-      : dirty
-        ? t.app.notSavedYet
-        : opened && <SavedAgo at={savedAt} />;
+      : reading
+        ? say.liveShown
+        : dirty
+          ? t.app.notSavedYet
+          : opened && <SavedAgo at={savedAt} />;
   const again = work.is === 'failed' && work.again;
   const status = line && (
     <span className="mo-row">
@@ -309,12 +320,25 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       appBar="Static"
       title={typed?.name || page?.name || url}
       status={status}
+      tabs={
+        opened?.status === 'changed'
+          ? {
+              label: say.tabs,
+              value: view,
+              options: [
+                { value: 'draft', label: say.draft },
+                { value: 'live', label: say.live },
+              ],
+              onChange: setView,
+            }
+          : undefined
+      }
       progress={saving ? { label: t.app.busy.saving } : undefined}
       back={{ href: back, label: collection.label, guard: leaveTo }}
       actions={
         <>
           {wide ? (
-            <SiteButton kind="text" disabled={!dirty || saving} onClick={() => void change()}>
+            <SiteButton kind="text" disabled={!dirty || saving || reading} onClick={() => void change()}>
               {t.common.save}
             </SiteButton>
           ) : (
@@ -324,7 +348,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 label={t.common.save}
                 aria-haspopup="menu"
                 aria-expanded={!!menu}
-                disabled={!dirty || saving}
+                disabled={!dirty || saving || reading}
                 onClick={toggleMenu}
               />
               <Menu anchor={menu} label={t.common.save} onClose={() => setMenu(null)}>
@@ -366,7 +390,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       }
     >
       {drawing.times ? (
-        <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} onReady={setFrame}>
+        <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} hidden={reading} onReady={setFrame}>
           {typing && typed && <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />}
           {typing && typed?.picked && (
             <PostTopPopover
@@ -384,14 +408,15 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       ) : (
         <EmptyNote busy={!problem}>{problem || t.app.loading}</EmptyNote>
       )}
+      {reading && <PublishedPage load={loadPublished} width={width} title={page!.name} />}
       <SiteToolbar
         label={t.common.pageTools}
         kind="docked"
         primary={<SiteIconButton icon="add" label={t.blocks.insert} kind="filled" shape="square" disabled />}
       >
         <SiteIconButton icon="format_list_bulleted" label={t.apps.blocks} disabled />
-        <SiteIconButton icon="undo" label={t.text.undo} disabled={!typed?.canUndo} onClick={typing?.undo} />
-        <SiteIconButton icon="redo" label={t.text.redo} disabled={!typed?.canRedo} onClick={typing?.redo} />
+        <SiteIconButton icon="undo" label={t.text.undo} disabled={reading || !typed?.canUndo} onClick={typing?.undo} />
+        <SiteIconButton icon="redo" label={t.text.redo} disabled={reading || !typed?.canRedo} onClick={typing?.redo} />
         <SiteIconButton icon="tune" label={t.common.parts.settings} disabled />
       </SiteToolbar>
       {picker}

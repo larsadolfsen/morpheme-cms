@@ -271,7 +271,12 @@ export default function Screen<T extends string>({
       <div data-full-page className="mo-editor-screen-full-page">
         {slot ? createPortal(bar, slot) : bar}
         <main id="main-content" className="mo-editor-screen-full mo-editor-screen-full-main">
-          {children}
+          <div
+            {...(tabs && { role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-tab-${tabs.value}` })}
+            className="mo-editor-screen-full-main"
+          >
+            {children}
+          </div>
         </main>
       </div>
     );

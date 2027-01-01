@@ -121,6 +121,9 @@ export type OpenedPage = {
 
 export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });
 
+export const publishedPage = ({ '@id': id }: Record<string, any>): Promise<Pick<OpenedPage, 'page' | 'rows'>> =>
+  content('documents', { type: 'WebPage', action: 'published', id });
+
 export type SavedPage = Omit<OpenedPage, 'page'> & { page: Record<string, any> };
 
 export const savePage = (page: Record<string, any>): Promise<SavedPage> =>

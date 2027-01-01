@@ -5,6 +5,7 @@ export function PageFrame({
   width,
   title,
   part,
+  hidden,
   onReady,
   children,
 }: {
@@ -12,6 +13,7 @@ export function PageFrame({
   width: number;
   title: string;
   part?: string;
+  hidden?: boolean;
   onReady?: (frame: HTMLIFrameElement) => void;
   children?: ReactNode;
 }) {
@@ -21,7 +23,9 @@ export function PageFrame({
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const watch = new ResizeObserver(([e]) => setSize({ width: e.contentRect.width, height: e.contentRect.height }));
+    const watch = new ResizeObserver(([{ contentRect: now }]) => {
+      if (now.width) setSize({ width: now.width, height: now.height });
+    });
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
@@ -38,7 +42,12 @@ export function PageFrame({
   };
   const height = part ? (cut ? cut.top + cut.height : width) : size.height / scale;
   return (
-    <div ref={box} className="mo-editor-block-preview-frame" style={part ? { height: (cut?.height ?? 0) * scale } : undefined}>
+    <div
+      ref={box}
+      hidden={hidden}
+      className="mo-editor-block-preview-frame"
+      style={part ? { height: (cut?.height ?? 0) * scale } : undefined}
+    >
       {size.width > 0 && (
         <iframe
           title={title}
