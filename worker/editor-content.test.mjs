@@ -979,16 +979,19 @@ describe('/api/content', () => {
       const act = async (action, input) => (await asking('documents', { type: 'WebPage', action, ...input })).json();
       const before = await act('open', { url: '/about/' });
       const { page } = await act('open', { url: '/team/' });
-      const save = (text) => act('save', { page: { ...page, text }, openedAt: page.dateModified });
-      if (asking !== ask) assert.match((await save('Hello\n\n::block{#b2abc}')).error, /b2abc/, 'only the website has this block');
-      await save('Hello\n\n::block{#b1abc}\n\n::block{#none}');
+      const save = (text, openedAt) => act('save', { page: { ...page, text }, openedAt });
+      await save('Hello\n\n::block{#b1abc}\n\n::block{#none}', page.dateModified);
       const { page: saved, rows } = await act('open', { url: '/team/' });
       const [, copy] = saved.text.match(/^Hello\n\n::block\{#([^}]+)\}\n\n::block\{#none\}$/);
       assert.notEqual(copy, 'b1abc');
       assert.deepEqual([rows[0]['@id'], rows[0].name, rows[0].itemListElement[0].name], [copy, 'Hours', 'Mon']);
       assert.deepEqual(await act('open', { url: '/about/' }), before);
-      const { status } = await act('publish', { id: saved['@id'], openedAt: saved.dateModified });
+      const { status, page: published } = await act('publish', { id: saved['@id'], openedAt: saved.dateModified });
       assert.equal(status, 'published', 'the website shows the copy too');
+      if (asking === ask) continue;
+      const [fromLive] = blockIdsOf((await save('::block{#b2abc}', published.dateModified)).page);
+      assert.notEqual(fromLive, 'b2abc', 'a block that only the website has is copied too');
+      assert.deepEqual(await act('open', { url: '/about/' }), before);
     }
   });
 
@@ -1262,6 +1265,136 @@ describe('/api/content', () => {
         assert.deepEqual(undone.page.image, { '@id': 'u9abc', ...own });
       }
     }
+  });
+
+  test('a page is saved with the blocks made for it, a repeated block as a copy, and a removed block when it is put back', async () => {
+    const card = (id, name) => ({
+      '@type': 'ItemList',
+      '@id': id,
+      componentType: 'FilledCard',
+      itemListElement: [
+        { '@type': 'ListItem', '@id': `${id}-1`, position: 1, item: { '@type': 'Thing', name, image: { '@id': 'photo' } } },
+      ],
+    });
+    const photo = { '@type': 'ImageObject', '@id': 'photo', contentUrl: '/images/a.png' };
+    const document = { '@type': 'WebPage', '@id': 'about', name: 'About', url: '/about/', text: 'Hello\n\n::block{#first}' };
+    const database = async () => {
+      const storage = openStorage(sqliteConnection(':memory:'));
+      await storage.setup();
+      return storage;
+    };
+    const [rows, files, filesOfBoth] = [await database(), githubProvider(repository({})), githubProvider(repository({}))];
+    for (const [provider, home, inFiles] of [
+      [rows, rows, false],
+      [files, files, true],
+      [withFallback(await database(), filesOfBoth), filesOfBoth, true],
+    ]) {
+      const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
+      const made = await gatewayStorage(home).save(
+        writer,
+        [document, card('first', 'First'), photo].map((each) => ({ document: each, openedAt: null })),
+      );
+      assert.ok(made.ok, made.error?.message);
+      const list = pageList(gateway, { writer });
+      const opened = await list.open({ url: '/about/' });
+      const change = async (text, made) => {
+        const { page } = await list.open({ url: '/about/' });
+        await list.save({ page: { ...page, text }, rows: made, openedAt: page.dateModified });
+        const { page: saved, rows } = await list.open({ url: '/about/' });
+        const row = (id) => rows.find((each) => each['@id'] === id);
+        const ids = blockIdsOf(saved);
+        return { ids, entries: ids.map((id) => row(id)?.itemListElement?.[0]), photos: rows.filter(({ contentUrl }) => contentUrl).length };
+      };
+      const names = ({ entries }) => entries.map((entry) => entry?.item.name);
+      const first = '::block{#first}';
+      const twice = await change(`Hello\n\n${first}\n\n${first}`);
+      assert.deepEqual(names(twice), ['First', 'First']);
+      assert.equal(twice.ids[0], 'first');
+      assert.notEqual(twice.ids[1], 'first');
+      assert.notEqual(twice.entries[0]['@id'], twice.entries[1]['@id']);
+
+      const added = await change(`${first}\n\n::block{#second}`, [card('second', 'Second')]);
+      assert.deepEqual(
+        [added.ids, names(added)],
+        [
+          ['first', 'second'],
+          ['First', 'Second'],
+        ],
+      );
+      const kept = await change(first, [card('first', 'Not its text'), card('unused', 'Unused')]);
+      assert.deepEqual([kept.ids, names(kept)], [['first'], ['First']]);
+      assert.equal((await gateway.get(writer, { id: 'unused' })).value, null);
+
+      const panel = { '@type': 'WebPageElement', '@id': 'panel', text: '::block{#inner}' };
+      const nest = () => change(`${first}\n\n::block{#panel}`, [panel, card('inner', 'Inner')]);
+      if (inFiles) await assert.rejects(nest, /inner is not on a page/);
+      else assert.deepEqual((await nest()).ids, ['first', 'panel']);
+      assert.equal(!(await gateway.get(writer, { id: 'inner' })).value, inFiles);
+
+      const person = { '@type': 'Person', '@id': 'someone', blockType: 'a', role: 'admin' };
+      await assert.rejects(change(`${first}\n\n::block{#someone}`, [person]), /not a block/);
+
+      await change('Hello');
+      const back = await change(`Hello\n\n${first}`, opened.rows);
+      assert.deepEqual([back.ids, names(back)], [['first'], ['First']]);
+      assert.equal(back.photos, 1, 'with its picture');
+
+      await change('Hello');
+      const other = { ...document, '@id': 'other', url: '/other/', text: first };
+      await list.save({ page: other, rows: opened.rows, openedAt: null });
+      const [taken] = blockIdsOf((await gateway.get(writer, { id: 'other' })).value);
+      assert.equal(taken === 'first', inFiles, "a block another page removed is still not this one's");
+      if (inFiles) continue;
+
+      await list.save({ page: { ...document, text: first }, openedAt: (await list.open({ url: '/about/' })).page.dateModified });
+      await change('Hello');
+      const third = { ...document, '@id': 'third', url: '/third/', text: first };
+      await gateway.save(writer, [{ document: third, openedAt: null }]);
+      await gateway.publish(writer, 'third');
+      const { dateModified } = (await gateway.get(writer, { id: 'third' })).value;
+      await gateway.save(writer, [{ document: { ...third, text: 'Hello' }, openedAt: dateModified }]);
+      await gateway.archive(writer, 'third');
+      const copied = await change(first);
+      assert.deepEqual(names(copied), ['First']);
+      assert.notEqual(copied.ids[0], 'first', 'a block an archived page still has stays there');
+      assert.notEqual((await gateway.get(writer, { id: copied.ids[0] })).value.creativeWorkStatus, 'Archived');
+
+      const lost = { ...gateway, history: async () => ({ ok: true, value: [{ data: null }] }) };
+      const about = (await list.open({ url: '/about/' })).page;
+      await pageList(lost, { writer }).save({ page: { ...about, text: first }, openedAt: about.dateModified });
+    }
+  });
+
+  test('a block that only the live version of a page file has stays its own, and another page gets a copy', async () => {
+    const database = openStorage(sqliteConnection(':memory:'));
+    await database.setup();
+    const files = githubProvider(repository({}));
+    const provider = withFallback(database, files);
+    const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
+    const list = pageList(gateway, { writer });
+    const page = (id, text) => ({ '@type': 'WebPage', '@id': id, name: id, url: `/${id}/`, text });
+    const offer = { '@type': 'ItemList', '@id': 'offer', componentType: 'FilledCard', itemListElement: [] };
+    const store = (storage, documents) =>
+      storage.save(
+        writer,
+        documents.map((document) => ({ document, openedAt: null })),
+      );
+    await store(files, [page('about', '::block{#offer}'), offer]);
+    await store(database, [page('team', 'Team')]);
+    await gateway.publish(writer, 'about');
+    const { rows } = await list.open({ id: 'about' });
+    const change = async (id, text) => {
+      const { dateModified } = (await list.open({ id })).page;
+      const saved = await list.save({ page: { ...page(id, text), dateModified }, rows, openedAt: dateModified });
+      return blockIdsOf(saved.page);
+    };
+    await change('about', 'Hello');
+    const [copy] = await change('team', '::block{#offer}');
+    assert.notEqual(copy, 'offer');
+    assert.ok((await gateway.get(writer, { id: copy })).value);
+    assert.ok((await gateway.get({ kind: 'visitor' }, { id: 'offer' })).value);
+    assert.deepEqual(await change('about', '::block{#offer}'), ['offer']);
+    assert.ok((await gateway.get(writer, { id: 'offer' })).value);
   });
 
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
