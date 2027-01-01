@@ -1,4 +1,4 @@
-import { useEffect, useId, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Tooltip from '@theme/ui/Tooltip';
 import { t } from '../../i18n';
 import { SiteDialog, SiteIconButton } from '../../themeUi';
@@ -22,8 +22,9 @@ export function PagePopover({
 }) {
   const headline = useId();
   const { part, shown } = useBeside(place, frame, 'below');
+  const [focusVisible] = useState(() => !!document.activeElement?.matches(':focus-visible'));
   useEffect(() => {
-    part.current?.querySelector('button')?.focus({ preventScroll: true, focusVisible: false });
+    part.current?.querySelector('button')?.focus({ preventScroll: true, focusVisible });
     const onDown = ({ target }: PointerEvent) => {
       if (!part.current?.contains(target as Node) && !inDialog(target)) onClose();
     };
