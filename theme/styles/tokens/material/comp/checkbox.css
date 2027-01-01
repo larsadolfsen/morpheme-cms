@@ -8,7 +8,10 @@
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   --mo-comp-checkbox-container-size: 1.125rem;
+  --mo-comp-checkbox-gap: 1rem;
+}
+
+:root {
   --mo-comp-checkbox-container-shape: 2px;
   --mo-comp-checkbox-icon-size: 1.125rem;
-  --mo-comp-checkbox-gap: 1rem;
 }
