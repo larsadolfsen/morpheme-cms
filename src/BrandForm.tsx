@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { config } from '@site/config';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
 import FormFrame from './editor/shell/FormFrame';
 import { Group, SupportingText } from './ui';
 import Button from '@theme/ui/Button';
 import { SiteCard, SiteLoadingIndicator } from './themeUi';
-import { pickImage } from './images';
+import { shownAt } from './images';
+import { creditedIn, type Original, useUploads } from './editor/data/files/uploads';
+import { useMediaPicker } from './editor/screens/files/useMediaPicker';
+import { creditChanges, recordsIn } from './fileRecords.mjs';
+import List, { ListItem } from '@theme/ui/List';
 import { BRAND_FILES, FAVICON, iconFiles, LOGO, logoFile, openImage, type Image } from './editor/data/files/brand';
 import type { Env } from './editor/shell/App';
 import { colorsOf } from './Colors';
@@ -22,6 +27,10 @@ export default function BrandForm({ env }: { env: Env }) {
   const [icon, setIcon] = useState('/editor/icon-192.png');
   const [saving, setSaving] = useState(false);
   const [drawing, setDrawing] = useState(false);
+  const [sources, setSources] = useState<Record<string, string>>({});
+  const original = useRef<Original | null>(null);
+  const images = useUploads(env, { original });
+  const [pickImage, picker] = useMediaPicker(env.media, images, env.files);
   const dirty = Object.keys(changes).length > 0;
 
   useEffect(() => {
@@ -31,11 +40,14 @@ export default function BrandForm({ env }: { env: Env }) {
       .catch((e) => notify({ text: t.company.brand.notLoaded((e as Error).message), error: true }));
   }, []);
 
-  async function pick(): Promise<Image | null> {
-    const file = await pickImage();
-    if (!file) return null;
+  async function pick(path: string): Promise<Image | null> {
+    const src = await pickImage();
+    if (!src) return null;
     try {
-      const image = await openImage(file);
+      const image = await openImage(
+        original.current?.src === src ? original.current.file : await fetch(shownAt(src)).then((res) => res.blob()),
+      );
+      setSources((all) => ({ ...all, [path]: src }));
       notify(null);
       return image;
     } catch (e) {
@@ -45,7 +57,7 @@ export default function BrandForm({ env }: { env: Env }) {
   }
 
   async function newLogo() {
-    const image = await pick();
+    const image = await pick(LOGO);
     if (!image) return;
     const text = logoFile(image);
     setLogo(svgUrl(text));
@@ -53,7 +65,7 @@ export default function BrandForm({ env }: { env: Env }) {
   }
 
   async function newIcon() {
-    const image = await pick();
+    const image = await pick(FAVICON);
     if (!image) return;
     setDrawing(true);
     try {
@@ -71,7 +83,13 @@ export default function BrandForm({ env }: { env: Env }) {
     if (!loaded) return notify({ text: t.company.brand.notLoadedYet, error: true });
     const paths = Object.keys(changes);
     const message = siteT.company.commit.brand(LOGO in changes, FAVICON in changes);
-    const files = paths.map((path) => ({ path, content: changes[path], oid: loaded[path]?.oid ?? null }));
+    const used = images.usedIn(Object.values(sources).join('\n'));
+    const records = creditChanges([], recordsIn(env.files, config.fileRecords), config.fileRecords, creditedIn(used));
+    const files = [
+      ...paths.map((path) => ({ path, content: changes[path], oid: loaded[path]?.oid ?? null })),
+      ...used.map(({ path, bytes }) => ({ path, content: bytes, oid: null })),
+      ...records,
+    ];
     const change = t.app.changes.edited(
       new Intl.ListFormat(locale, { type: 'conjunction' }).format([
         ...(LOGO in changes ? [t.app.changes.logo] : []),
@@ -82,6 +100,8 @@ export default function BrandForm({ env }: { env: Env }) {
     notify({ text: t.common.saving });
     try {
       const oids = await env.commit(message, files, change);
+      for (const { path, content } of records) if (typeof content === 'string') env.onSaved({ path, oid: oids[path], text: content });
+      images.markSaved(used);
       setLoaded((all) => ({
         ...all,
         ...Object.fromEntries(
@@ -124,19 +144,20 @@ export default function BrandForm({ env }: { env: Env }) {
       </Group>
       <Group title={t.company.brand.icon} text>
         <SupportingText medium>{t.company.brand.iconHint}</SupportingText>
-        <span className="mo-editor-brand-icon-box">
-          {drawing ? (
-            <SiteLoadingIndicator label="" aria-hidden />
-          ) : (
-            <img data-icon-preview src={icon} alt="" className="mo-keep mo-editor-brand-icon" />
-          )}
-        </span>
+        <List kind="segmented">
+          <ListItem
+            leadingImage={drawing ? undefined : { src: icon, alt: '' }}
+            leadingMedia={drawing && <SiteLoadingIndicator label="" aria-hidden />}
+            headline={siteName}
+          />
+        </List>
         <div className="mo-row">
           <Button kind="outlined" disabled={saving || drawing} onClick={newIcon}>
             {t.company.brand.newIcon}
           </Button>
         </div>
       </Group>
+      {picker}
     </FormFrame>
   );
 }

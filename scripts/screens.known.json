@@ -8,8 +8,6 @@
     "src/BlockDialog.tsx: mo-editor-block-page",
     "src/BlockDialog.tsx: mo-editor-block-page-main",
     "src/BlockDialog.tsx: mo-editor-side-sheet",
-    "src/BrandForm.tsx: mo-editor-brand-icon",
-    "src/BrandForm.tsx: mo-editor-brand-icon-box",
     "src/EntryForm.tsx: mo-editor-author-name",
     "src/EntryForm.tsx: mo-editor-author-role",
     "src/EntryForm.tsx: mo-editor-field-title",

@@ -1,4 +1,5 @@
 import { t } from '../../../i18n';
+import { isSvg } from '../../../images';
 import { cleanSvg } from '../../../../lib/svg.mjs';
 
 export const LOGO = 'public/logo.svg';
@@ -18,7 +19,7 @@ export type Image = { image: HTMLImageElement; svg: string | null };
 export async function openImage(file: Blob): Promise<Image> {
   let svg: string | null = null;
   let blob = file;
-  if (file.type === 'image/svg+xml' || (file instanceof File && /\.svg$/i.test(file.name))) {
+  if (isSvg(file)) {
     svg = cleanSvg(await file.text(), { style: true })?.svg ?? null;
     if (!svg) throw new Error(t.company.brand.svgUnreadable);
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
