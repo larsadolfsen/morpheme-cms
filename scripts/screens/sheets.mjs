@@ -1907,6 +1907,11 @@ async function checkEditorPageBlocks(width) {
     shell
       .querySelector('footer')
       .append(shell.querySelector('[data-carousel-layout="multi-browse"]').closest('[data-carousel-frame]').cloneNode(true));
+    shell.querySelectorAll('.mo-is-multi-aspect .mo-carousel-item__media > .mo-image-frame > img').forEach((img) => {
+      img.removeAttribute('width');
+      img.parentElement.replaceWith(img);
+    });
+    shell.querySelectorAll('.mo-is-multi-aspect [style]').forEach((el) => el.removeAttribute('style'));
     return `<!doctype html>${shell.documentElement.outerHTML}`;
   });
   await page.route(`${site}/blocks/carousel/`, (r) => r.fulfill({ contentType: 'text/html', body: footerCarousel }));
@@ -1932,6 +1937,14 @@ async function checkEditorPageBlocks(width) {
   await website.locator('[data-carousel-show-all]').first().waitFor();
   const published = await website.locator('[data-carousel-mask]').first().boundingBox();
   if (!(published?.width > 40)) problems.push(`${label}: under Published, the first photo of a carousel is ${published?.width} px wide`);
+  await page.goto(`${site}/blocks/carousel/`);
+  const photo = page.locator('.mo-is-multi-aspect [data-carousel-item]:has(img)').first();
+  await photo.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const onSite = await photo.boundingBox();
+  const ratio = await photo.locator('img').evaluate((img) => img.naturalWidth / img.naturalHeight);
+  if (Math.abs(onSite.width / onSite.height - Math.min(16 / 9, Math.max(9 / 16, ratio))) > 0.02)
+    problems.push(`${label}: on the site, a photo without a size is ${onSite.width} by ${onSite.height} px in a multi-aspect carousel`);
   await page.close();
 }
 

@@ -4,6 +4,7 @@ export function startBlocks(root: HTMLElement) {
   const found = (selector: string) => [root, ...root.querySelectorAll<HTMLElement>(selector)].filter((el) => el.matches(selector));
   const carousels = found('[data-carousel]');
   const filters = found('[data-filterable]');
-  if (carousels.length) void import('@theme/ui/carousel.script').then(({ startCarousel }) => carousels.forEach(startCarousel));
-  if (filters.length) void import('@theme/behaviors/filterable/filterable.script').then(({ startFilter }) => filters.forEach(startFilter));
+  const start = (blocks: HTMLElement[], run: (block: HTMLElement) => void) => root.ownerDocument.defaultView && blocks.forEach(run);
+  if (carousels.length) void import('@theme/ui/carousel.script').then(({ startCarousel }) => start(carousels, startCarousel));
+  if (filters.length) void import('@theme/behaviors/filterable/filterable.script').then(({ startFilter }) => start(filters, startFilter));
 }

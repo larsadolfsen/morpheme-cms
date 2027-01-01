@@ -1,4 +1,4 @@
-import { carouselLayout, scrollFor, shownItem, trackSteps } from '@theme/ui/carouselLayout';
+import { carouselLayout, scrollFor, shownItem, trackSteps, widen } from '@theme/ui/carouselLayout';
 import { closePageView, openPageView } from '@theme/ui/pageView';
 
 /** Lays out one carousel, and shows its dots and arrows. */
@@ -11,6 +11,11 @@ export function startCarousel(carousel: HTMLElement) {
   if (indicator) indicator.hidden = false;
   let stop: (() => void) | undefined = carouselLayout(carousel);
   trackSteps(carousel);
+  if (carousel.dataset.carouselLayout === 'multi-aspect-ratio')
+    for (const img of carousel.querySelectorAll<HTMLImageElement>('.mo-carousel-item__media > img:not([width])')) {
+      if (img.complete) widen(img);
+      else img.addEventListener('load', () => widen(img), { once: true });
+    }
   const frame = carousel.closest<HTMLElement>('[data-carousel-frame]');
   if (frame)
     new MutationObserver(() => {
