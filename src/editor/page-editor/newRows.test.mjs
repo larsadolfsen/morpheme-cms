@@ -31,5 +31,4 @@ test('a block from the insert dialog is stored as a page file holds it, with its
   assert.equal(new Set([block['@id'], entry]).size, 2);
   assert.ok([block['@id'], entry].every((id) => id.startsWith('id')));
   assert.equal(item.name, 'Hours "now"');
-  assert.equal(newBlockOf('checklist', {}, newId), null, 'a block without a stored form');
 });

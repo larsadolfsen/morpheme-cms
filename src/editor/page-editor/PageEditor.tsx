@@ -91,10 +91,10 @@ const rowsById = ({ rows = [] }: OpenedPage) => new Map(rows.map((row) => [row['
 const editsOf = ({ name, text, image, datePublished }: Record<string, any>) => ({ name, text, image, datePublished });
 const sameEdits = (a: Record<string, any>, b: Record<string, any>) => JSON.stringify(editsOf(a)) === JSON.stringify(editsOf(b));
 
-function blockData({ url }: Record<string, any>, env: Env) {
+function blockData(path: string, env: Env) {
   const records = recordsIn(env.files, config.fileRecords);
   const { lists, testimonials, site, relations } = env;
-  return { lists, testimonials, site, relations, path: url, libraryAlt: (src: string) => libraryAltOf(records, src) };
+  return { lists, testimonials, site, relations, path, libraryAlt: (src: string) => libraryAltOf(records, src) };
 }
 
 function standardAt(url: string, env: Env) {
@@ -131,7 +131,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
     date: post ? date : undefined,
     image: image ? { src: image, alt: imageDecorative ? '' : (imageAlt ?? ''), decorative: imageDecorative === true, crop } : null,
     body,
-    data: blockData(page, env),
+    data: blockData(page.url, env),
   });
 }
 
@@ -175,7 +175,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     open().catch((e: Error) => setProblem(e.message));
   }, [url]);
   const { byId } = drawing;
-  const data = useMemo(() => blockData(page ?? { url }, env), [page, env]);
+  const address = page?.url ?? url;
+  const data = useMemo(() => blockData(address, env), [address, env]);
   const off = useMemo(() => notOffered(env.files), [env.files]);
   useEffect(() => {
     if (!frame || !page) return;
@@ -337,9 +338,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!hasBoth) setView('draft');
   }, [hasBoth]);
   const live = opened?.status === 'published' || opened?.status === 'changed';
-  const standardPage = () => standardAt(live ? opened!.shells![0] : (page?.url ?? url), env);
+  const liveAddress = live ? opened!.shells![0] : address;
+  const standard = useMemo(() => standardAt(liveAddress, env), [liveAddress, env]);
   const busy = !typed || saving || reading;
-  const template = asStandardTemplate(collection.template, standardPage());
+  const template = asStandardTemplate(collection.template, standard);
   const kept = [...off, ...(template?.locked ?? [])];
   const offered = siteBlocks.filter(({ type, inline }) => hasStoredForm(type) && !inline?.grid && !kept.includes(type));
   const [blockAsk, blockDialog] = useBlockDialog(offered, { ...data, pickImages }, template, {
@@ -521,7 +523,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           times={opened!.times ?? {}}
           live={live}
           text={(isFile(page!) ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
-          standard={!!standardPage()}
+          standard={!!standard}
           publishOnly={isFile(page!)}
           groups={publishing.groups}
           now={{

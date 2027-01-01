@@ -234,7 +234,7 @@ export async function startTyping(
       return [{ id: id!, name: nameOf(id!), selected: chosen.includes(id!), ...place }];
     });
   };
-  const allBlocks = () => blockIdsOf(text.page(docs())).map((id) => ({ id, ...kindOf(id) }));
+  const allBlocks = () => blockIdsOf(text.page(docs())).map((id) => ({ id, ...(kinds.get(id) ?? kindOf(id)) }));
   const onPage = () => text.blocks(docs()).map(({ id }) => ({ id: id!, ...kinds.get(id!)! }));
   const whyNot = (by: -1 | 1) => {
     const plan = text.move(docs(), chosen, by);
