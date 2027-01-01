@@ -33,7 +33,7 @@ export type PublishWay = 'publish' | 'schedule' | 'unpublish';
 /**
  * When a page is published and unpublished. With `publishOnly`, it has only a time to publish, like a page that is a file.
  * `groups` are the pages its visitors can be sent to afterwards. `typed` is what was filled in before and could not be saved.
- * With `ways`, it also asks whether to publish now, schedule or unpublish, and it waits for `groups` before it unpublishes.
+ * With `now`, it can also publish now or unpublish, and asks which when there is more than one of `ways`. It waits for `groups` before it unpublishes.
  */
 export function ScheduleDialog({
   times,
@@ -43,11 +43,8 @@ export function ScheduleDialog({
   standard,
   publishOnly,
   groups,
-  ways,
-  unpublishText,
+  now,
   onSave,
-  onPublish,
-  onUnpublish,
   onClose,
 }: {
   times: Times;
@@ -57,11 +54,8 @@ export function ScheduleDialog({
   standard?: boolean;
   publishOnly?: boolean;
   groups?: Group[];
-  ways?: PublishWay[];
-  unpublishText?: string;
+  now?: { ways: PublishWay[]; unpublishText: string; onPublish: () => void; onUnpublish: (redirect: string) => void };
   onSave: (changed: ChangedTimes, draft: Draft) => void;
-  onPublish?: () => void;
-  onUnpublish?: (redirect: string) => void;
   onClose: () => void;
 }) {
   const v = t.forms.versions;
@@ -69,8 +63,9 @@ export function ScheduleDialog({
   const id = useId();
   const [before] = useState(() => draftOf(times, timeZone));
   const [draft, setDraft] = useState(typed ?? before);
-  const [way, setWay] = useState<PublishWay>((!times.publishTime && ways?.[0]) || 'schedule');
-  const wayText = { publish: v.publishText, schedule: text, unpublish: unpublishText };
+  const asksWay = !!now && now.ways.length > 1;
+  const [way, setWay] = useState<PublishWay>(!now || (asksWay && times.publishTime) ? 'schedule' : now.ways[0]);
+  const wayText = { publish: v.publishText, schedule: text, unpublish: standard ? v.standardPage : now?.unpublishText };
   const [problems, setProblems] = useState<{ publish?: string; unpublish?: string }>({});
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -78,17 +73,18 @@ export function ScheduleDialog({
 
   const discards = () => choose({ title: v.discardTitle, text: v.switchText, choices: [{ value: 'discard', label: t.app.discard }] });
   const unpublishes = way === 'unpublish' || (way === 'schedule' && !!draft.unpublish);
+  const waits = unpublishes && !publishOnly && !groups;
 
   const set = (change: Partial<typeof draft>) => {
     setProblems({});
     setDraft({ ...draft, ...change });
   };
   async function apply() {
-    if (way !== 'schedule') {
+    if (now && way !== 'schedule') {
       const isTimed = draft.publish !== before.publish || draft.unpublish !== before.unpublish;
       if (isTimed && !(await discards())) return setWay('schedule');
       onClose();
-      return way === 'publish' ? onPublish?.() : onUnpublish?.(draft.redirect);
+      return way === 'publish' ? now.onPublish() : now.onUnpublish(draft.redirect);
     }
     const wrong = dialog.current?.querySelector<HTMLElement>('input[aria-invalid="true"]');
     if (wrong) return wrong.focus();
@@ -109,26 +105,29 @@ export function ScheduleDialog({
     if (JSON.stringify(draft) === JSON.stringify(before) || (await discards())) onClose();
   }
 
+  const cancel = (
+    <Button kind="text" data-dialog-close>
+      {t.common.cancel}
+    </Button>
+  );
   const fields = (
     <SheetBody inPane>
-      {ways && (
-        <>
-          <ButtonGroup
-            kind="connected"
-            label={v.publishWay}
-            selection="required"
-            value={[way]}
-            onChange={([next]) => setWay(next as PublishWay)}
-          >
-            {ways.map((each) => (
-              <Button key={each} kind="tonal" value={each}>
-                {v[each]}
-              </Button>
-            ))}
-          </ButtonGroup>
-          <p>{wayText[way]}</p>
-        </>
+      {asksWay && (
+        <ButtonGroup
+          kind="connected"
+          label={v.publishWay}
+          selection="required"
+          value={[way]}
+          onChange={([next]) => setWay(next as PublishWay)}
+        >
+          {now.ways.map((each) => (
+            <Button key={each} kind="tonal" value={each}>
+              {v[each]}
+            </Button>
+          ))}
+        </ButtonGroup>
       )}
+      {now && <p>{wayText[way]}</p>}
       {way === 'schedule' && (
         <DateTimeField
           id={`${id}-publish`}
@@ -147,7 +146,7 @@ export function ScheduleDialog({
           onChange={(unpublish) => set({ unpublish })}
         />
       )}
-      {!!groups?.length && unpublishes && (
+      {!!groups?.length && unpublishes && !(way === 'unpublish' && standard) && (
         <PagePicker
           id={`${id}-redirect`}
           title={v.redirectTo}
@@ -178,21 +177,29 @@ export function ScheduleDialog({
     >
       <SiteDialog
         kind="full-screen"
-        headline={ways ? v.publish : v.schedule}
+        headline={v[asksWay ? 'publish' : way]}
         headlineId={`${id}-headline`}
-        supportingText={!ways && <p>{text}</p>}
+        supportingText={!now && <p>{text}</p>}
         closeLabel={t.common.cancel}
-        actionBar={!!ways}
-        dismiss={
-          <Button kind="text" data-dialog-close>
-            {t.common.cancel}
-          </Button>
-        }
-        action={
-          <Button kind={ways ? 'filled' : 'text'} disabled={!!ways && unpublishes && !publishOnly && !groups} onClick={() => void apply()}>
-            {v[way]}
-          </Button>
-        }
+        {...(now
+          ? {
+              actions: (
+                <>
+                  {cancel}
+                  <Button kind="filled" disabled={waits || (way === 'unpublish' && standard)} onClick={() => void apply()}>
+                    {v[way]}
+                  </Button>
+                </>
+              ),
+            }
+          : {
+              dismiss: cancel,
+              action: (
+                <Button kind="text" onClick={() => void apply()}>
+                  {v.schedule}
+                </Button>
+              ),
+            })}
       >
         {fields}
       </SiteDialog>

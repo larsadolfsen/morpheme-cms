@@ -72,7 +72,7 @@ export const forms = {
   writeAddress: 'Write the URL with letters or digits.',
   versions: {
     publish: 'Publish',
-    publishText: 'Your latest changes go on the website now.',
+    publishText: 'Your latest changes go on the website.',
     publishWay: 'Ways to publish',
     switchLabel: 'Version to edit',
     noticeLiveTitle: 'You are editing the published version',

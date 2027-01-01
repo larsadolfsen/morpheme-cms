@@ -502,6 +502,7 @@ export const parts = {
       cancel: 'Cancel',
       accept: 'Accept',
       openFullScreen: 'Open the full-screen dialog',
+      openButtonsAtBottom: 'Open it with buttons at the bottom',
       save: 'Save',
       fullScreenHeading: 'New event',
       page: 'The page behind the sheet can still be used.',

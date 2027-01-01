@@ -22,7 +22,6 @@ export default function Dialog({
   closeLabel,
   action,
   dismiss,
-  actionBar,
   close,
   image,
   icon,
@@ -39,7 +38,6 @@ export default function Dialog({
   closeLabel?: string;
   action?: ReactNode;
   dismiss?: ReactNode;
-  actionBar?: boolean;
   close?: ReactNode;
   image?: ReactNode;
   icon?: string;
@@ -61,12 +59,7 @@ export default function Dialog({
   );
   const supporting = supportingText && <div className="mo-dialog__supporting-text">{supportingText}</div>;
 
-  const buttons = (
-    <>
-      {dismiss && <div className="mo-dialog__dismiss">{dismiss}</div>}
-      {action && <div className="mo-dialog__action">{action}</div>}
-    </>
-  );
+  const buttons = actions && <div className="mo-dialog__actions">{actions}</div>;
 
   if (full)
     return (
@@ -74,14 +67,15 @@ export default function Dialog({
         <div className="mo-dialog__header">
           <IconButton icon="close" label={closeLabel ?? 'Close'} className="mo-dialog__close" data-dialog-close />
           {title}
-          {!actionBar && buttons}
+          {dismiss && <div className="mo-dialog__dismiss">{dismiss}</div>}
+          {action && <div className="mo-dialog__action">{action}</div>}
         </div>
         {divider && <Divider className="mo-dialog__divider" />}
         <div className="mo-dialog__content">
           {supporting}
           {children}
         </div>
-        {actionBar && <div className="mo-dialog__action-bar">{buttons}</div>}
+        {buttons}
       </div>
     );
 
@@ -101,7 +95,7 @@ export default function Dialog({
       {supporting}
       {children && <div className="mo-dialog__content">{children}</div>}
       {divider && <Divider className="mo-dialog__divider" />}
-      {actions && <div className="mo-dialog__actions">{actions}</div>}
+      {buttons}
     </div>
   );
 }

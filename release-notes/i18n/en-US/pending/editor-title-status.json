@@ -2,5 +2,5 @@
   "id": "editor-title-status",
   "kind": "line",
   "mark": "improvement",
-  "text": "In the page editor, the line under the page's name says when you last saved, and Publish opens one dialog where you publish now, schedule or unpublish"
+  "text": "In the page editor, the line under the page's name says when you last saved, and Publish can also schedule or unpublish: from its menu on a large screen, and in one dialog on a phone"
 }
