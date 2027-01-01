@@ -1,14 +1,16 @@
 ---
 import { bottomSheetFitClass } from '@theme/ui/BottomSheet';
 import { dialogModalClass, ModalDialog } from '@theme/ui/Dialog';
+import { ExtendedFab } from '@theme/ui/Fab';
 
 interface Props {
   promotion: Record<string, any>;
   opens: boolean;
   place?: string;
   byItself: boolean;
+  reopens: boolean;
 }
-const { promotion, opens, place, byItself } = Astro.props;
+const { promotion, opens, place, byItself, reopens } = Astro.props;
 const html = (await Astro.slots.render('default')).trim();
 const frame =
   promotion.componentType === 'ModalBottomSheet'
@@ -25,6 +27,7 @@ const frame =
       aria-description={promotion.description}
       data-promotion={byItself ? promotion.openOn : 'button'}
       data-open-at={byItself ? promotion.openAt : undefined}
+      data-keeps-typed={promotion.reopenLabel ? '' : undefined}
     >
       <Fragment set:html={html} />
     </ModalDialog>
@@ -38,3 +41,8 @@ const frame =
       <Fragment set:html={html} />
     </div>
   ))}
+{html && reopens && (
+  <div data-place="corner" data-fab="" data-reopens={promotion['@id']} hidden>
+    <ExtendedFab label={promotion.reopenLabel} kind="primary-container" command="show-modal" commandfor={promotion['@id']} />
+  </div>
+)}

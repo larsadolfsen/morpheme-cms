@@ -262,6 +262,9 @@
     max-width: 20rem;
     padding-inline-start: var(--mo-comp-fab-large-gap, 1rem);
   }
+  .mo-extended-fab > .mo-extended-fab__label:first-child {
+    padding-inline-start: 0;
+  }
   [data-place] > .mo-extended-fab {
     max-width: 100%;
   }
@@ -307,6 +310,18 @@
         padding var(--mo-sys-motion-spring-default-spatial),
         scale var(--mo-sys-motion-spring-fast-spatial),
         opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+  }
+  @starting-style {
+    [data-reopens] {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      [data-reopens] {
+        scale: 0;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {

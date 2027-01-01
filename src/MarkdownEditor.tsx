@@ -30,7 +30,7 @@ import { closeHistory, undo as undoHistory } from '@milkdown/kit/prose/history';
 import { clipboard } from '@milkdown/kit/plugin/clipboard';
 import { $prose, $view, callCommand } from '@milkdown/kit/utils';
 import { Fragment } from '@milkdown/kit/prose/model';
-import type { Mark, Node } from '@milkdown/kit/prose/model';
+import type { Node } from '@milkdown/kit/prose/model';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
 import { NodeSelection, Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@milkdown/kit/prose/state';
 import { liftListItem } from '@milkdown/kit/prose/schema-list';
@@ -53,7 +53,7 @@ import { cropView } from './editor/blocks/fields/CropView';
 import { Icon } from './icon';
 import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { entryMediaOf } from './standard/cardItems/logic.mjs';
-import { askLink } from './editor/blocks/fields/LinkSheet';
+import { editLink, hasMark } from './editor/page-editor/textLink';
 import { Menu, MenuDivider, MenuItem } from '@theme/ui/Menu';
 import Toolbar from '@theme/ui/Toolbar';
 import Button from '@theme/ui/Button';
@@ -1285,54 +1285,9 @@ function dividerCard(node: Node, view: EditorView, getPos: () => number | undefi
   return { dom, update: () => false, stopEvent: () => true, ignoreMutation: () => true, destroy: close };
 }
 
-function linkAt(state: EditorView['state']) {
-  const type = state.schema.marks.link;
-  const { from, to, empty, $from } = state.selection;
-  if (!empty) {
-    let href = '';
-    state.doc.nodesBetween(from, to, (n) => void (href ||= type.isInSet(n.marks)?.attrs.href ?? ''));
-    return href ? { from, to, href } : null;
-  }
-  type Run = { from: number; to: number; mark: Mark };
-  const start = $from.start();
-  let run: Run | null = null;
-  let found = null as Run | null;
-  $from.parent.forEach((child, offset) => {
-    const mark = type.isInSet(child.marks);
-    const a = start + offset;
-    const b = a + child.nodeSize;
-    if (mark && run && run.mark.eq(mark) && run.to === a) run.to = b;
-    else run = mark ? { from: a, to: b, mark } : null;
-    if (run && run.from < from && from < run.to) found = { ...run };
-  });
-  return found && { from: found.from, to: found.to, href: String(found.mark.attrs.href) };
-}
-
-async function editLink(view: EditorView) {
-  const link = linkAt(view.state);
-  const answer = await askLink(link?.href ?? '');
-  view.focus();
-  if (!answer) return;
-  const { state } = view;
-  const type = state.schema.marks.link;
-  const { from, to } = link ?? state.selection;
-  if (from === to) {
-    if (answer.href)
-      view.dispatch(state.tr.insertText(answer.text, from).addMark(from, from + answer.text.length, type.create({ href: answer.href })));
-    return;
-  }
-  const tr = state.tr.removeMark(from, to, type);
-  view.dispatch(answer.href ? tr.addMark(from, to, type.create({ href: answer.href })) : tr);
-}
-
 export function activeOf(state: EditorView['state']): Set<string> {
-  const { selection, storedMarks, schema } = state;
-  const { $from, from, to, empty } = selection;
-  const on = new Set<string>();
-  for (const name of ['strong', 'emphasis', 'link', 'textColor']) {
-    const mark = schema.marks[name];
-    if (empty ? mark.isInSet(storedMarks ?? $from.marks()) : state.doc.rangeHasMark(from, to, mark)) on.add(name);
-  }
+  const { $from } = state.selection;
+  const on = new Set(['strong', 'emphasis', 'link', 'textColor'].filter((name) => hasMark(state, name)));
   const color = colorAt(state);
   if (color) on.add(colorClass(color));
   const ancestors = Array.from({ length: $from.depth }, (_, i) => $from.node(i + 1).type.name);

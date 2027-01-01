@@ -55,7 +55,7 @@ export function ExtendedFab({
   className,
   ...rest
 }: {
-  icon: IconRef;
+  icon?: IconRef;
   label: string;
   kind?: FabKind;
   size?: ExtendedFabSize;
@@ -69,7 +69,7 @@ export function ExtendedFab({
       data-collapsed={collapsed || undefined}
       {...rest}
     >
-      <Glyph icon={icon} size={24} />
+      {icon && <Glyph icon={icon} size={24} />}
       <span className="mo-extended-fab__label">{label}</span>
     </Action>
   );

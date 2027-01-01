@@ -1,6 +1,7 @@
 export const common = {
   save: 'Save',
   saveChanges: 'Save changes',
+  saveAndClose: 'Save and close',
   saving: 'Saving…',
   deleting: 'Deleting…',
   loaded: 'Loaded',
