@@ -97,11 +97,11 @@
     justify-content: flex-end;
   }
   /* The place of the FAB that opened it, while that is the smaller close button (its bottom end stays where it was). */
-  .mo-fab-menu:has(> :where(.mo-fab).mo-is-medium) {
+  .mo-fab-menu:has(:where(.mo-fab).mo-is-medium) {
     min-width: var(--mo-comp-fab-medium-size, 5rem);
     min-height: var(--mo-comp-fab-medium-size, 5rem);
   }
-  .mo-fab-menu:has(> :where(.mo-fab).mo-is-large) {
+  .mo-fab-menu:has(:where(.mo-fab).mo-is-large) {
     min-width: var(--mo-comp-fab-large-size, 6rem);
     min-height: var(--mo-comp-fab-large-size, 6rem);
   }
@@ -128,6 +128,33 @@
   .mo-fab-menu__list[hidden] {
     display: none;
     pointer-events: none;
+  }
+  .mo-fab-menu__button[aria-expanded='true'] + .mo-tooltip {
+    position-area: inline-start;
+    inset-block: var(--mo-ref-space-100);
+    inset-inline: var(--mo-ref-space-100) var(--mo-comp-tooltip-gap, 0.25rem);
+  }
+  .mo-fab-menu__item {
+    max-width: calc(100vw - 2 * var(--mo-ref-space-200));
+  }
+  .mo-fab-menu__item > .mo-extended-fab__label {
+    max-width: none;
+    text-overflow: ellipsis;
+  }
+  @media (height < 36rem) {
+    [data-fab] .mo-fab-menu__list {
+      bottom: 0;
+      max-height: calc(100dvh - var(--mo-comp-fab-size, 3.5rem) - 2 * var(--mo-ref-space-300));
+      margin-inline: calc(-1 * var(--mo-ref-space-100));
+      padding: var(--mo-ref-space-100) var(--mo-ref-space-100)
+        calc(var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem)) + var(--mo-comp-fab-menu-gap, 0.5rem));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    [data-fab] .mo-fab-menu > .mo-tooltip__anchor {
+      position: relative;
+      z-index: 21;
+    }
   }
   .mo-fab-menu__list > li {
     transition:
@@ -189,27 +216,30 @@
   .mo-fab-menu__button[aria-expanded='true'] {
     height: var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem));
     min-width: var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem));
-    border-radius: var(--mo-comp-fab-menu-close-radius, calc(var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem)) / 2));
+    border-radius: min(
+      var(--mo-comp-fab-menu-close-radius, var(--mo-sys-shape-corner-full)),
+      calc(var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem)) / 2)
+    );
   }
   .mo-fab-menu__button[aria-expanded='true'] > svg {
     width: var(--mo-comp-fab-menu-close-icon-size, var(--mo-comp-fab-icon-size, 1.5rem));
     height: var(--mo-comp-fab-menu-close-icon-size, var(--mo-comp-fab-icon-size, 1.5rem));
   }
-  :where(.mo-fab-menu).mo-is-primary > .mo-fab-menu__button[aria-expanded='true'] {
+  :where(.mo-fab-menu).mo-is-primary .mo-fab-menu__button[aria-expanded='true'] {
     background: var(--mo-comp-fab-primary-surface, var(--mo-comp-block-accent));
     color: var(--mo-comp-fab-primary-text, var(--mo-comp-block-on-accent));
   }
-  :where(.mo-fab-menu).mo-is-primary > .mo-fab-menu__button[aria-expanded='true']:hover {
+  :where(.mo-fab-menu).mo-is-primary .mo-fab-menu__button[aria-expanded='true']:hover {
     background: var(--mo-comp-fab-primary-hover, var(--mo-comp-block-accent-hover));
   }
-  :where(.mo-fab-menu).mo-is-primary > .mo-fab-menu__button[aria-expanded='true']:active {
+  :where(.mo-fab-menu).mo-is-primary .mo-fab-menu__button[aria-expanded='true']:active {
     background: var(--mo-comp-fab-primary-pressed, var(--mo-comp-fab-primary-hover, var(--mo-comp-block-accent-hover)));
   }
-  :where(.mo-fab-menu).mo-is-secondary > .mo-fab-menu__button[aria-expanded='true'] {
+  :where(.mo-fab-menu).mo-is-secondary .mo-fab-menu__button[aria-expanded='true'] {
     background: var(--mo-comp-fab-secondary-surface, var(--mo-sys-color-secondary));
     color: var(--mo-comp-fab-secondary-text, var(--mo-sys-color-on-secondary));
   }
-  :where(.mo-fab-menu).mo-is-secondary > .mo-fab-menu__button[aria-expanded='true']:hover {
+  :where(.mo-fab-menu).mo-is-secondary .mo-fab-menu__button[aria-expanded='true']:hover {
     background: var(
       --mo-comp-fab-secondary-hover,
       color-mix(
@@ -219,7 +249,7 @@
       )
     );
   }
-  :where(.mo-fab-menu).mo-is-secondary > .mo-fab-menu__button[aria-expanded='true']:active {
+  :where(.mo-fab-menu).mo-is-secondary .mo-fab-menu__button[aria-expanded='true']:active {
     background: var(
       --mo-comp-fab-secondary-pressed,
       var(
@@ -232,11 +262,11 @@
       )
     );
   }
-  :where(.mo-fab-menu).mo-is-tertiary > .mo-fab-menu__button[aria-expanded='true'] {
+  :where(.mo-fab-menu).mo-is-tertiary .mo-fab-menu__button[aria-expanded='true'] {
     background: var(--mo-comp-fab-tertiary-surface, var(--mo-sys-color-tertiary));
     color: var(--mo-comp-fab-tertiary-text, var(--mo-sys-color-on-tertiary));
   }
-  :where(.mo-fab-menu).mo-is-tertiary > .mo-fab-menu__button[aria-expanded='true']:hover {
+  :where(.mo-fab-menu).mo-is-tertiary .mo-fab-menu__button[aria-expanded='true']:hover {
     background: var(
       --mo-comp-fab-tertiary-hover,
       color-mix(
@@ -246,7 +276,7 @@
       )
     );
   }
-  :where(.mo-fab-menu).mo-is-tertiary > .mo-fab-menu__button[aria-expanded='true']:active {
+  :where(.mo-fab-menu).mo-is-tertiary .mo-fab-menu__button[aria-expanded='true']:active {
     background: var(
       --mo-comp-fab-tertiary-pressed,
       var(

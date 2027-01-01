@@ -127,5 +127,6 @@ export const media = {
     zoom: 'Zoom',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
+    done: 'Done',
   },
 };

@@ -62,8 +62,8 @@ export function transitionHero(
   let named: HTMLElement | null = null;
   const name = (element: HTMLElement | null) => {
     if (named) named.style.viewTransitionName = '';
-    named = element;
-    if (element) element.style.viewTransitionName = HERO_NAME;
+    named = element?.closest<HTMLElement>('.mo-image-frame') ?? element;
+    if (named) named.style.viewTransitionName = HERO_NAME;
   };
   const moves = !transitionsReduced() && heroShown(from);
   const radiusFrom = moves ? shownRadius(from) : '0px';
@@ -137,8 +137,8 @@ export const TRANSITION_TYPE_SCRIPT = `(function (hrefs) {
   var named = null;
   var name = function (element) {
     if (named) named.style.viewTransitionName = '';
-    named = element;
-    if (element) element.style.viewTransitionName = HERO;
+    named = element && (element.closest('.mo-image-frame') || element);
+    if (named) named.style.viewTransitionName = HERO;
   };
   var cards = function () {
     return Array.prototype.slice.call(document.querySelectorAll('img[data-mo-hero]'));

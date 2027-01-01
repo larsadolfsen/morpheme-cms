@@ -27,13 +27,14 @@ import { useFormPages } from './editor/shell/FormFrame';
 import { useKeepScroll } from './editor/hooks/useKeepScroll';
 import { replace } from './editor/shell/nav';
 import { t } from './i18n';
-import { frameHtml, frameOf } from '../lib/imageLoading.mjs';
+import { cropFill, type Crop } from '../lib/crop.mjs';
+import { FRAME, frameHtml, frameOf } from '../lib/imageLoading.mjs';
 
 export type PageDraft = {
   shell: string | string[];
   heading?: string;
   headingHtml?: string;
-  image?: { src: string; alt: string; decorative?: boolean } | null;
+  image?: { src: string; alt: string; decorative?: boolean; crop?: Crop } | null;
   date?: string;
   post?: boolean;
   body?: string;
@@ -133,7 +134,15 @@ async function frameImages(root: Document | DocumentFragment) {
     box.append(outer);
   });
   await Promise.all(
-    [...root.querySelectorAll('img')].map(async (img) => img.setAttribute('src', await inline(img.getAttribute('src') ?? ''))),
+    [...root.querySelectorAll('img')].map(async (img) => {
+      img.setAttribute('src', await inline(img.getAttribute('src') ?? ''));
+      const { crop } = img.dataset;
+      if (!crop) return;
+      const shown = new Image();
+      shown.src = img.src;
+      await shown.decode().catch(() => {});
+      if (shown.naturalWidth) drawCrop(img, crop.split(',').map(Number) as Crop, shown);
+    }),
   );
 }
 
@@ -187,14 +196,32 @@ export async function partNodes(markdown: string, data: BlockData): Promise<Docu
   return box.content;
 }
 
-/** Shows another alt text on a drawn post's featured image, and another image when there is a `src`. */
-export function drawPostImage(doc: Document, src: string | undefined, alt: string) {
+/** A drawn post's featured image, and the frame it shows in. */
+export function postImageOf(doc: Document) {
   const img = doc.querySelector<HTMLImageElement>('[data-editor="image"] img');
-  if (!img) return;
+  const picture = img?.closest<HTMLElement>(`.${FRAME}`);
+  return img && picture ? { img, picture } : null;
+}
+
+/** Shows `crop` of a drawn image, now and when the image has loaded, or its middle part without one. The last argument has the image's size. */
+export function drawCrop(img: HTMLImageElement, crop?: Crop, { naturalWidth, naturalHeight } = img) {
+  const picture = img.closest<HTMLElement>(`.${FRAME}`)!;
+  img.onload = () => drawCrop(img, crop);
+  picture.style.containerType = crop ? 'size' : '';
+  img.removeAttribute('style');
+  if (!crop || !naturalWidth) return;
+  Object.assign(img.style, cropFill(crop, naturalWidth / naturalHeight));
+}
+
+/** Shows another alt text and crop on a drawn post's featured image, and another image when there is a `src`. */
+export function drawPostImage(doc: Document, src: string | undefined, alt: string, crop?: Crop) {
+  const { img, picture } = postImageOf(doc) ?? {};
+  if (!img || !picture) return;
   img.alt = alt;
+  drawCrop(img, crop);
   if (src === undefined) return;
   img.parentElement!.querySelectorAll('source').forEach((source) => source.remove());
-  img.closest<HTMLElement>('.mo-image-frame')?.style.removeProperty('aspect-ratio');
+  picture.style.removeProperty('aspect-ratio');
   for (const name of ['srcset', 'sizes', 'width', 'height']) img.removeAttribute(name);
   img.src = src;
 }
@@ -223,6 +250,7 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
     if (!src || (draft.body ?? '').includes(src)) top.remove();
     else {
       drawPostImage(doc, src, resolveAlt({ alt: draft.image!.alt, decorative: draft.image!.decorative }, draft.data.libraryAlt?.(src)).alt);
+      if (draft.image!.crop) postImageOf(doc)?.img.setAttribute('data-crop', `${draft.image!.crop}`);
     }
   }
   if (draft.date) drawPostDate(doc, draft.date);

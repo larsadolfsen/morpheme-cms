@@ -12,6 +12,7 @@ On the site, an extended FAB shows an [action button](../../data/globals.md#morp
 | `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | A short ID, like `b2k8`. It's also the `id` column |
 | `componentType` | Text | Yes | With one action: `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`. With 2 to 6: `FabMenu` |
+| `name` and `icon` | Text | With 2 to 6 actions | The name and the icon of the FAB that opens the menu. See [FAB menu data](../fab-menu/data.md) |
 | `potentialAction` | List of actions | Yes | The actions, in order |
 
 A promotion also has the names every promotion shares, like `isPartOf` for its pages. See [Promotions](../../data/globals.md#promotions).

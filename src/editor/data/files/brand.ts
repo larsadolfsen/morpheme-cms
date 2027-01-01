@@ -1,5 +1,11 @@
 import { t } from '../../../i18n';
+import { isSvg } from '../../../images';
+import { cleanGif } from '../../../../lib/cleanCopy/gif.mjs';
+import { cleanJpeg } from '../../../../lib/cleanCopy/jpeg.mjs';
+import { cleanWebp } from '../../../../lib/cleanCopy/webp.mjs';
+import { encodingFormatOf, mediaFile } from '../../../../lib/mediaFile.mjs';
 import { cleanSvg } from '../../../../lib/svg.mjs';
+import { base64 } from '../save/github';
 
 export const LOGO = 'public/logo.svg';
 export const FAVICON = 'public/favicon.svg';
@@ -15,13 +21,41 @@ export const BRAND_FILES = [LOGO, FAVICON, FAVICON_ICO, ...APP_ICONS.map(([path]
 
 export type Image = { image: HTMLImageElement; svg: string | null };
 
+const CLEANERS: Record<string, (bytes: Uint8Array) => Uint8Array> = { jpg: cleanJpeg, webp: cleanWebp, gif: cleanGif };
+
+async function decoded(src: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+}
+
+async function cleanImage(href: string): Promise<string> {
+  const bytes = Uint8Array.from(atob(href.slice(href.indexOf(',') + 1)), (letter) => letter.charCodeAt(0));
+  const extension = mediaFile(bytes)?.extension ?? '';
+  if (extension in CLEANERS) return `data:${encodingFormatOf(extension)};base64,${base64(CLEANERS[extension](bytes))}`;
+  const image = await decoded(href);
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+  canvas.getContext('2d')!.drawImage(image, 0, 0);
+  const png = dataUrl(canvas);
+  if (png === 'data:,') throw new Error('The image is too large to draw');
+  return png;
+}
+
 export async function openImage(file: Blob): Promise<Image> {
+  const cannotOpen = () => {
+    throw new Error(t.company.brand.cannotOpen);
+  };
   let svg: string | null = null;
   let blob = file;
-  if (file.type === 'image/svg+xml' || (file instanceof File && /\.svg$/i.test(file.name))) {
+  if (isSvg(file)) {
     svg = cleanSvg(await file.text(), { style: true })?.svg ?? null;
     if (!svg) throw new Error(t.company.brand.svgUnreadable);
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    for (const element of root.querySelectorAll('image[href^="data:" i]'))
+      element.setAttribute('href', await cleanImage(element.getAttribute('href')!).catch(cannotOpen));
+    svg = `${new XMLSerializer().serializeToString(root)}\n`;
     const box = root
       .getAttribute('viewBox')
       ?.split(/[\s,]+/)
@@ -33,12 +67,7 @@ export async function openImage(file: Blob): Promise<Image> {
     }
     blob = new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' });
   }
-  const image = new Image();
-  image.src = URL.createObjectURL(blob);
-  await image.decode().catch(() => {
-    throw new Error(t.company.brand.cannotOpen);
-  });
-  return { image, svg };
+  return { image: await decoded(URL.createObjectURL(blob)).catch(cannotOpen), svg };
 }
 
 function draw({ image }: Image, px: number, share: number, bg?: string): HTMLCanvasElement {
