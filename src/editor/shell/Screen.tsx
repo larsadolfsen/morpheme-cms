@@ -246,7 +246,7 @@ export default function Screen<T extends string>({
       {tabs && (
         <div className="mo-editor-bar-tabs">
           <div className={`mo-editor-screen-tabs ${width}`}>
-            <Tabs kind={kind} scrollable={false} label={tabs.label} onKeyDown={tabKeys(values, tabs.value, changeTab)}>
+            <Tabs kind={kind} scrollable={false} label={tabs.label} onKeyDown={tabKeys(values, tabs.value, changeTab, tabs.slow)}>
               {tabs.options.map(({ value, label, icon: Glyph }) => (
                 <Tab
                   key={value}
@@ -271,12 +271,9 @@ export default function Screen<T extends string>({
       <div data-full-page className="mo-editor-screen-full-page">
         {slot ? createPortal(bar, slot) : bar}
         <main id="main-content" className="mo-editor-screen-full mo-editor-screen-full-main">
-          <div
-            {...(tabs && { role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-tab-${tabs.value}` })}
-            className="mo-editor-screen-full-main"
-          >
+          <TabPanel id={id} value={tabs?.value} className="mo-editor-screen-full-main">
             {children}
-          </div>
+          </TabPanel>
         </main>
       </div>
     );

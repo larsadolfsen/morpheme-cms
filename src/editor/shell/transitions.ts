@@ -52,14 +52,15 @@ export function moveTab<T extends string>(values: T[], from: T, to: T, change: (
   transitionDocument(b > a ? 'tab-next' : 'tab-previous', update)?.finished.catch(() => {});
 }
 
-export function tabKeys<T extends string>(values: T[], value: T, change: (to: T) => void) {
+export function tabKeys<T extends string>(values: T[], value: T, change: (to: T) => void, slow?: boolean) {
   return (e: KeyboardEvent<HTMLElement>) => {
-    const at = values.indexOf(value);
+    const focused = (e.target as HTMLElement).dataset.tab as T;
+    const at = values.indexOf(slow ? focused : value);
     const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: values.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     const next = values[(to + values.length) % values.length];
-    change(next);
+    if (!slow) change(next);
     e.currentTarget.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
   };
 }

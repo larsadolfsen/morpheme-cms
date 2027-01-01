@@ -1809,7 +1809,13 @@ async function checkPublishing(width, height) {
   if (canChange || (await website.locator('[contenteditable="true"]').count()) || asked.includes('save'))
     problems.push(`${label}: the published version can be changed`);
   if ((await website.innerText()).includes('Draft only.')) problems.push(`${label}: Published shows the draft`);
-  await page.getByRole('tab', { name: 'Draft', exact: true }).click();
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(400);
+  const draft = page.getByRole('tab', { name: 'Draft', exact: true });
+  if ((await draft.getAttribute('aria-selected')) === 'true' || !(await draft.evaluate((tab) => tab === document.activeElement)))
+    problems.push(`${label}: an arrow key opens a version that has to load`);
+  if (!(await page.locator('[role="tabpanel"][tabindex="0"]').count())) problems.push(`${label}: the keyboard can't reach Published`);
+  await page.keyboard.press('Enter');
   if (!(await typed.innerText()).includes('Draft only.')) problems.push(`${label}: the draft lost its text beside Published`);
   if (phone) {
     const way = (name) => dialog.first().locator('.mo-button-group').getByRole('button', { name, exact: true });

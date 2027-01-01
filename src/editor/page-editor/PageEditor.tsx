@@ -284,6 +284,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const live = opened?.status === 'published' || opened?.status === 'changed';
   const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
   const busy = !typed || saving || reading;
+  const canSave = dirty && !saving && !reading;
   const publishes = dirty || opened?.status !== 'published';
   const laterWays: PublishWay[] = live ? ['schedule', 'unpublish'] : ['schedule'];
   const publish = () => void change(publishPage, say.published(named));
@@ -330,6 +331,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 { value: 'draft', label: say.draft },
                 { value: 'live', label: say.live },
               ],
+              slow: true,
               onChange: setView,
             }
           : undefined
@@ -339,7 +341,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       actions={
         <>
           {wide ? (
-            <SiteButton kind="text" disabled={!dirty || saving || reading} onClick={() => void change()}>
+            <SiteButton kind="text" disabled={!canSave} onClick={() => void change()}>
               {t.common.save}
             </SiteButton>
           ) : (
@@ -349,7 +351,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 label={t.common.save}
                 aria-haspopup="menu"
                 aria-expanded={!!menu}
-                disabled={!dirty || saving || reading}
+                disabled={!canSave}
                 onClick={toggleMenu}
               />
               <Menu anchor={menu} label={t.common.save} onClose={() => setMenu(null)}>
