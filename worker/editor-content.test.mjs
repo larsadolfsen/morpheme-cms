@@ -1264,6 +1264,63 @@ describe('/api/content', () => {
     }
   });
 
+  test('a page is saved with the blocks made for it, a repeated block as a copy, and a removed block when it is put back', async () => {
+    const card = (id, name) => ({
+      '@type': 'ItemList',
+      '@id': id,
+      componentType: 'FilledCard',
+      itemListElement: [
+        { '@type': 'ListItem', '@id': `${id}-1`, position: 1, item: { '@type': 'Thing', name, image: { '@id': 'photo' } } },
+      ],
+    });
+    const photo = { '@type': 'ImageObject', '@id': 'photo', contentUrl: '/images/a.png' };
+    const document = { '@type': 'WebPage', '@id': 'about', name: 'About', url: '/about/', text: 'Hello\n\n::block{#first}' };
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    for (const provider of [storage, githubProvider(repository({}))]) {
+      const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
+      const made = await gateway.save(
+        writer,
+        [document, card('first', 'First'), photo].map((each) => ({ document: each, openedAt: null })),
+      );
+      assert.ok(made.ok, made.error?.message);
+      const list = pageList(gateway, { writer });
+      const opened = await list.open({ url: '/about/' });
+      const change = async (text, made) => {
+        const { page } = await list.open({ url: '/about/' });
+        await list.save({ page: { ...page, text }, rows: made, openedAt: page.dateModified });
+        const { page: saved, rows } = await list.open({ url: '/about/' });
+        const row = (id) => rows.find((each) => each['@id'] === id);
+        const ids = blockIdsOf(saved);
+        return { ids, entries: ids.map((id) => row(id)?.itemListElement[0]), photos: rows.filter(({ contentUrl }) => contentUrl).length };
+      };
+      const names = ({ entries }) => entries.map((entry) => entry?.item.name);
+      const first = '::block{#first}';
+      const twice = await change(`Hello\n\n${first}\n\n${first}`);
+      assert.deepEqual(names(twice), ['First', 'First']);
+      assert.equal(twice.ids[0], 'first');
+      assert.notEqual(twice.ids[1], 'first');
+      assert.notEqual(twice.entries[0]['@id'], twice.entries[1]['@id']);
+
+      const added = await change(`${first}\n\n::block{#second}`, [card('second', 'Second')]);
+      assert.deepEqual(
+        [added.ids, names(added)],
+        [
+          ['first', 'second'],
+          ['First', 'Second'],
+        ],
+      );
+      const kept = await change(first, [card('first', 'Not its text'), card('unused', 'Unused')]);
+      assert.deepEqual([kept.ids, names(kept)], [['first'], ['First']]);
+      assert.equal((await gateway.get(writer, { id: 'unused' })).value, null);
+
+      await change('Hello');
+      const back = await change(`Hello\n\n${first}`, opened.rows);
+      assert.deepEqual(names(back), ['First']);
+      assert.equal(back.photos, 1, 'with its picture');
+    }
+  });
+
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
     const files = repository({
       'src/content/pages/about.md': '---\nid: about\ntitle: About\n---\n\nHello\n',
