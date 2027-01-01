@@ -12,10 +12,21 @@ const PAGE = '/blocks/promotions/';
 const APP = { id: 'pn7vt', app: 'event-notes' };
 const SHEET = 'ps6dk';
 const NOTIFICATION = 'pn2bf';
+const BUTTON = 'pf4bm';
+const TO_TOP = { id: 'pf7tp', page: '/blocks/section-colours/' };
 const COPY = { id: 'pw8rt', text: '1 Harbor Street' };
 const problems = [];
 const { server, site } = await serveBuilt(DIST);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+
+const CORNER = '[data-place="corner"]';
+
+const isAbove = (page, upper, lower) =>
+  page.evaluate(
+    ([upper, lower]) =>
+      document.querySelector(upper).getBoundingClientRect().bottom <= document.querySelector(lower).getBoundingClientRect().top,
+    [upper, lower],
+  );
 
 async function checkCopy(page, label, inside, copied) {
   const button = page.locator(`${inside} button[data-copy-text="${copied}"]`);
@@ -26,6 +37,8 @@ async function checkCopy(page, label, inside, copied) {
       () => false,
     );
     if (!shown) problems.push(`${label}: no message on top that says "${text}"`);
+    const covers = (await page.locator(CORNER).count()) && !(await isAbove(page, '.mo-snackbar', CORNER));
+    if (covers) problems.push(`${label}: the message covers the action button`);
   };
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await button.click();
@@ -104,6 +117,51 @@ async function checkNotification(page, label) {
   if (await shown()) problems.push(`${label}: closed, but back on the next visit`);
 }
 
+async function checkActionButton(page, label) {
+  const seen = (id, wanted, when) =>
+    page
+      .waitForFunction(
+        ([id, wanted]) => {
+          const { opacity, visibility, scale } = getComputedStyle(document.getElementById(id));
+          return (opacity === '1' && visibility === 'visible' && scale !== '0') === wanted;
+        },
+        [id, wanted],
+        { timeout: 5000 },
+      )
+      .catch(() => problems.push(`${label}: ${wanted ? 'not shown' : 'still shown'} ${when}`));
+  const wheel = (by) => page.mouse.wheel(0, by);
+  await page.goto(`${site}${PAGE}`);
+  await page.mouse.move(100, 400);
+  if (!(await page.locator(`main ~ .mo-action-bar ~ #${BUTTON} ~ .mo-footer`).count()))
+    problems.push(`${label}: not between the text and the footer, after the action bar`);
+  if (!(await isAbove(page, `#${BUTTON}`, '.mo-action-bar'))) problems.push(`${label}: it covers the action bar`);
+  await wheel(400);
+  await seen(BUTTON, false, 'after scrolling down');
+  await page.locator('.mo-action-bar .mo-button').last().focus();
+  await page.keyboard.press('Tab');
+  await seen(BUTTON, true, 'with the keyboard focus on it');
+  await page.evaluate(() => document.activeElement.blur());
+  await seen(BUTTON, false, 'without the keyboard focus');
+  await wheel(-100);
+  await seen(BUTTON, true, 'after scrolling up');
+
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await seen(BUTTON, true, 'at the end of the page');
+  if (!(await isAbove(page, '.mo-footer__bottom', `#${BUTTON}`))) problems.push(`${label}: it covers the footer's last row`);
+
+  await page.goto(`${site}${TO_TOP.page}`);
+  await seen(TO_TOP.id, false, 'at the top of the page');
+  await wheel(page.viewportSize().height + 400);
+  await wheel(-100);
+  await seen(TO_TOP.id, true, 'after one window');
+  await page.locator(`#${TO_TOP.id} > a`).click();
+  await page
+    .waitForFunction(() => scrollY === 0 && document.activeElement === document.body, null, { timeout: 5000 })
+    .catch(() => problems.push(`${label}: the page or its focus is not at the top`));
+  await page.setViewportSize({ width: page.viewportSize().width, height: 12000 });
+  await seen(TO_TOP.id, false, 'on a page with nothing to scroll');
+}
+
 async function checkScope(page, label, { id, app }) {
   const found = await page.evaluate(
     ([id, app]) => {
@@ -142,6 +200,7 @@ for (const [width, height] of [
     if (await openByButton(page, label, APP.id)) await checkScope(page, label, APP);
   });
   await at('a notification', checkNotification);
+  await at('an action button', checkActionButton);
   await at('a bottom sheet', (page, label) => openByButton(page, label, SHEET));
   await at('a button in a promotion', async (page, label) => {
     if (await openByButton(page, label, COPY.id)) await checkCopy(page, label, `dialog#${COPY.id}`, COPY.text);
@@ -159,5 +218,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  "check-promotions: buttons open the promotions, an app's CSS stays in its promotion, a notification stays closed, and a copy button says what it did.",
+  "check-promotions: buttons open the promotions, an app's CSS stays in its promotion, a notification stays closed, an action button makes room for the action bar, and a copy button says what it did.",
 );

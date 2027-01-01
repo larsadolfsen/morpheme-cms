@@ -52,6 +52,12 @@
   body:has([data-fab]) .mo-footer__bottom {
     padding-inline-end: calc(var(--mo-comp-fab-container-width, 3.5rem) + var(--mo-sys-grid-gutter));
   }
+  body:has([data-place='corner']) .mo-footer {
+    padding-block-end: var(--mo-comp-fab-size, 3.5rem);
+  }
+  body:has([data-place='corner']):has(.mo-action-bar) .mo-footer {
+    padding-block-end: calc(var(--mo-comp-fab-large-size, 6rem) + var(--mo-ref-space-300));
+  }
   .mo-footer__settings > div > [data-cookie-settings] {
     margin-inline-start: -0.75rem;
   }

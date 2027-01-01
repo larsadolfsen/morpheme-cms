@@ -247,7 +247,7 @@
   .mo-extended-fab__label {
     max-width: 14rem;
     overflow: hidden;
-    padding-inline-start: var(--mo-comp-fab-gap, 0.75rem);
+    padding-inline-start: var(--mo-comp-fab-gap, var(--mo-ref-space-100));
     white-space: nowrap;
     transition:
       max-width var(--mo-sys-motion-spring-default-spatial),
@@ -261,6 +261,13 @@
   :where(.mo-extended-fab).mo-is-large > .mo-extended-fab__label {
     max-width: 20rem;
     padding-inline-start: var(--mo-comp-fab-large-gap, 1rem);
+  }
+  [data-place] > .mo-extended-fab {
+    max-width: 100%;
+  }
+  [data-place] > .mo-extended-fab > .mo-extended-fab__label {
+    max-width: none;
+    text-overflow: ellipsis;
   }
   .mo-extended-fab[data-collapsed] > .mo-extended-fab__label {
     max-width: 0;
@@ -292,43 +299,47 @@
   [data-fab]:dir(rtl) {
     --mo-comp-fab-safe-end: env(safe-area-inset-left);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-fab] {
+      transition:
+        box-shadow var(--mo-sys-motion-spring-default-effects),
+        background-color var(--mo-sys-motion-spring-default-effects),
+        padding var(--mo-sys-motion-spring-default-spatial),
+        scale var(--mo-sys-motion-spring-fast-spatial),
+        opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-fab] {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+  }
   /* Out of the way while the page scrolls down, back when it scrolls up (Modern Web Guidance,
      "Maximize content and reduce noise"). Where the scroll-state query is not known the FAB stays. */
   @supports (container-type: scroll-state) {
     :root {
       container-type: scroll-state;
     }
-    @media (prefers-reduced-motion: no-preference) {
-      [data-fab] {
-        transition:
-          box-shadow var(--mo-sys-motion-spring-default-effects),
-          background-color var(--mo-sys-motion-spring-default-effects),
-          padding var(--mo-sys-motion-spring-default-spatial),
-          scale var(--mo-sys-motion-spring-fast-spatial),
-          opacity var(--mo-sys-motion-spring-fast-effects),
-          visibility var(--mo-sys-motion-spring-fast-effects);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      [data-fab] {
-        transition:
-          opacity var(--mo-sys-motion-spring-fast-effects),
-          visibility var(--mo-sys-motion-spring-fast-effects);
-      }
-    }
     @container scroll-state((scrolled: block-end) and (scrollable: block-start) and (scrollable: block-end)) {
-      [data-fab] {
+      [data-fab]:not(:focus-visible, :has(:focus-visible)) {
         opacity: 0;
-        visibility: hidden;
+        pointer-events: none;
       }
       @media (prefers-reduced-motion: no-preference) {
-        [data-fab] {
+        [data-fab]:not(:focus-visible, :has(:focus-visible)) {
           scale: 0;
-          transition-property: scale, opacity, visibility;
+          transition-property: scale, opacity;
           transition-duration: var(--mo-sys-motion-duration-short4);
           transition-timing-function: var(--mo-sys-motion-easing-standard-accelerate);
         }
       }
+    }
+  }
+  [data-fab][data-hidden]:not(:focus-visible, :has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0;
     }
   }
   /* From the expanded window the page's FAB stands at the top of the navigation rail, or of the standard drawer, over the destinations

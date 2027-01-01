@@ -1,0 +1,22 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pf7tp",
+      "componentType": "SmallExtendedFab",
+      "isPartOf": [
+        {
+          "@id": "wsxge"
+        }
+      ],
+      "potentialAction": [
+        {
+          "@id": "pb1mv",
+          "name": "Back to top",
+          "target": "#top",
+          "icon": "arrow_upward"
+        }
+      ]
+    }
+  ]
+}
