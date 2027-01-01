@@ -1341,6 +1341,24 @@ describe('/api/content', () => {
       await list.save({ page: other, rows: opened.rows, openedAt: null });
       const [taken] = blockIdsOf((await gateway.get(writer, { id: 'other' })).value);
       assert.equal(taken === 'first', inFiles, "a block another page removed is still not this one's");
+      if (inFiles) continue;
+
+      await list.save({ page: { ...document, text: first }, openedAt: (await list.open({ url: '/about/' })).page.dateModified });
+      await change('Hello');
+      const third = { ...document, '@id': 'third', url: '/third/', text: first };
+      await gateway.save(writer, [{ document: third, openedAt: null }]);
+      await gateway.publish(writer, 'third');
+      const { dateModified } = (await gateway.get(writer, { id: 'third' })).value;
+      await gateway.save(writer, [{ document: { ...third, text: 'Hello' }, openedAt: dateModified }]);
+      await gateway.archive(writer, 'third');
+      const copied = await change(first);
+      assert.deepEqual(names(copied), ['First']);
+      assert.notEqual(copied.ids[0], 'first', 'a block an archived page still has stays there');
+      assert.notEqual((await gateway.get(writer, { id: copied.ids[0] })).value.creativeWorkStatus, 'Archived');
+
+      const lost = { ...gateway, history: async () => ({ ok: true, value: [{ data: null }] }) };
+      const about = (await list.open({ url: '/about/' })).page;
+      await pageList(lost, { writer }).save({ page: { ...about, text: first }, openedAt: about.dateModified });
     }
   });
 
