@@ -11,6 +11,7 @@ What a card's markup and keys do for people who use a screen reader, a keyboard,
 - **Detail dialog:** the dialog is modal and named by its headline. Escape closes it, and focus returns to the card. The browser makes the page behind it inert
 - **Cut-off text:** the supporting text that a card cuts off is still in the page, so a screen reader reads all of it. Only what shows on the screen changes
 - **Action area:** in a block with `moreText`, the card has no role. Its text button is the tab stop, and it opens the `url` or the detail view
+- **Selectable card:** while its list is selecting, a card with a `selection` has the checkbox role and `aria-checked`. The checkbox drawn in its corner isn't a tab stop, so the card has to be a `button`, which makes it one tab stop. See [Let people select cards](code.md#let-people-select-cards)
 - **Images:** the alt text of an image is its `description`. A decorative image gets an empty `alt`, so screen readers skip it. See [Every image is an ImageObject](../../develop/media.md#every-image-is-an-imageobject)
 - **Forced colors:** under `forced-colors: active`, a card keeps its edge with `CanvasText`, because its container color is gone, and a card that's a link shows its focus ring in `Highlight`
 

@@ -103,6 +103,8 @@ export const forms = {
     overwriteText: (post: boolean) =>
       `The ${post ? 'post' : 'page'} on the website was changed after these changes were saved. Publishing replaces it with these changes.`,
     live: 'Published',
+    tabs: 'Version',
+    liveShown: 'The website shows this version',
     scheduled: 'Scheduled',
     draft: 'Draft',
     switchTitle: 'Switch version?',
