@@ -64,7 +64,8 @@ The same rules apply to every contract, so no provider, app, or part of the CMS 
   - **An entry holds:** the time, the app, what it tried to do, a host the app declared, and the result. Never the error's text, or anything the call sent
   - **The same failure again:** moves its entry to the new time, at most once a minute, so an app that fails all the time doesn't fill the database. Morpheme's choice
   - **Not kept:** a `conflict`, because it's part of normal saving. Morpheme's choice
-- **Rate limits:** each app has a limit per contract and per host. A call over the limit returns `rate-limited` without reaching the outside source, so one app can't use up a service's quota or a site's budget
+- **Rate limits:** each app has a limit per contract and per host, except for uploads. A call over the limit returns `rate-limited` without reaching the outside source, so one app can't use up a service's quota or a site's budget
+- **Uploads:** an app can upload any number of files. Each running copy of the server uploads four of an app's files at a time, and the rest wait their turn, so an import leaves room at the database for the visitors' pages. Four is Morpheme's choice. An app that imports many files sends them a few at a time, and splits them over several requests, because a request has [a time limit](incoming.md#what-the-code-gets) and the host limits its memory
 
 ## A fixed shape
 
