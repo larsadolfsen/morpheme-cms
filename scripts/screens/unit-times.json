@@ -118,6 +118,8 @@
     "checkFabAboveFooter 1280": 8,
     "checkFabAboveFooter 375": 8,
     "checkFilesDialog": 6,
+    "checkUsedOn 375": 4,
+    "checkUsedOn 1280": 4,
     "checkFilesPane 1280": 2,
     "checkFilesPane 375": 2,
     "checkFilesPane 768": 2,

@@ -134,6 +134,7 @@ async function frameImages(root: Document | DocumentFragment) {
   await Promise.all(
     [...root.querySelectorAll('img')].map(async (img) => {
       img.setAttribute('src', await inline(img.getAttribute('src') ?? ''));
+      img.loading = 'eager';
       const { crop } = img.dataset;
       if (!crop) return;
       const shown = new Image();

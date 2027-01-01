@@ -1768,6 +1768,16 @@ async function checkFullScreenDialog(width, height) {
   await page.close();
 }
 
+async function openPageEditor(page, opened, answerTo = () => undefined) {
+  await page.route(`${site}/api/content/documents`, (r) => {
+    const { action, page: sent } = JSON.parse(r.request().postData());
+    const answer = answerTo(action, sent) ?? (action === 'redirects' ? { pages: [] } : opened);
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) });
+  });
+  await page.evaluate((at) => (location.hash = `#page-editor${at}`), opened.page.url);
+  await page.frameLocator('iframe').locator('[contenteditable="true"]').first().waitFor();
+}
+
 async function checkPublishing(width, height) {
   const label = `${width}px publishing a page`;
   const phone = width < 600;
@@ -1789,14 +1799,10 @@ async function checkPublishing(width, height) {
     shells: ['/about/'],
   };
   const asked = [];
-  await page.route(`${site}/api/content/documents`, (r) => {
-    const { action } = JSON.parse(r.request().postData());
+  await openPageEditor(page, opened, (action) => {
     asked.push(action);
-    const answer = action === 'redirects' ? { pages: [] } : action === 'publish' ? { ...opened, status: 'published' } : opened;
-    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) });
+    return action === 'publish' ? { ...opened, status: 'published' } : undefined;
   });
-  await page.evaluate((at) => (location.hash = `#page-editor${at}`), url);
-  await page.frameLocator('iframe').locator('[contenteditable="true"]').first().waitFor();
   const publish = page.locator('.mo-app-bar').getByRole('button', { name: 'Publish', exact: true });
   const dialog = page.locator('dialog[open]');
   const typed = page.locator('iframe').first().contentFrame().locator('[contenteditable="true"]').last();
@@ -1804,6 +1810,7 @@ async function checkPublishing(width, height) {
   await page.keyboard.press('End');
   await page.keyboard.type(' Draft only.');
   await page.getByRole('tab', { name: 'Published', exact: true }).click();
+  await page.locator('[role="tab"][aria-selected="true"]', { hasText: 'Published' }).waitFor();
   const website = page.locator('iframe').last().contentFrame().locator('main');
   await website.waitFor();
   for (const key of ['Control+z', 'Control+s']) await page.keyboard.press(key);
@@ -1867,7 +1874,131 @@ async function checkPublishing(width, height) {
   await page.close();
 }
 
+async function checkEditorPageBlocks(width) {
+  const label = `${width}px blocks in the page editor`;
+  const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const photos = ['saturn', 'earth-from-space', 'andromeda'].map((name, i) => ({
+    '@type': 'ListItem',
+    '@id': name,
+    position: i + 1,
+    item: { '@type': 'ImageObject', contentUrl: `/images/uploads/2026/10/${name}.webp`, description: name, keywords: [name] },
+  }));
+  const opened = {
+    page: {
+      '@type': 'WebPage',
+      '@id': 'photos',
+      url: '/photos/',
+      name: 'Photos',
+      text: 'Our photos.\n\n::block{#browse}\n\n::block{#shapes}\n\n::block{#cards}',
+      dateModified: '2026-12-01T09:00:00.000Z',
+    },
+    rows: [
+      { '@type': 'ItemList', '@id': 'browse', componentType: 'MultiBrowseCarousel', itemListElement: photos },
+      { '@type': 'ItemList', '@id': 'shapes', componentType: 'UncontainedMultiAspectRatioCarousel', itemListElement: photos },
+      { '@type': 'ItemList', '@id': 'cards', componentType: 'FilledCard', filterBy: 'keywords', itemListElement: photos },
+    ],
+    status: 'changed',
+    shells: ['/blocks/carousel/'],
+  };
+  const footerCarousel = await page.evaluate(async () => {
+    const shell = new DOMParser().parseFromString(await (await fetch('/blocks/carousel/')).text(), 'text/html');
+    shell
+      .querySelector('footer')
+      .append(shell.querySelector('[data-carousel-layout="multi-browse"]').closest('[data-carousel-frame]').cloneNode(true));
+    shell.querySelectorAll('.mo-is-multi-aspect .mo-carousel-item__media > .mo-image-frame > img').forEach((img) => {
+      img.removeAttribute('width');
+      img.parentElement.replaceWith(img);
+    });
+    shell.querySelectorAll('.mo-is-multi-aspect [style]').forEach((el) => el.removeAttribute('style'));
+    return `<!doctype html>${shell.documentElement.outerHTML}`;
+  });
+  await page.route(`${site}/blocks/carousel/`, (r) => r.fulfill({ contentType: 'text/html', body: footerCarousel }));
+  await openPageEditor(page, opened, (action, sent) => (action === 'save' ? { ...opened, page: sent } : undefined));
+  const frame = page.frameLocator('iframe');
+  await frame.locator('[contenteditable="true"] [data-carousel]').first().waitFor();
+  await page.waitForTimeout(400);
+  const laidOut = await frame.locator('footer [data-carousel-item]').first().getAttribute('style');
+  if (!laidOut?.includes('--mo-comp-carousel-mask')) problems.push(`${label}: a carousel in the footer has no layout`);
+  const shape = frame.locator('.mo-is-multi-aspect [data-carousel-item]').first();
+  await shape.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const own = await shape.boundingBox();
+  if (!(own.width > own.height * 1.2))
+    problems.push(`${label}: a wide photo is ${own.width} by ${own.height} px in a multi-aspect carousel`);
+  const mask = await frame.locator('[data-carousel-mask]').first().boundingBox();
+  if (!(mask?.width > 40)) problems.push(`${label}: the first photo of a carousel is ${mask?.width} px wide`);
+  if (!(await frame.locator('[data-carousel-show-all]').first().isVisible()))
+    problems.push(`${label}: Show all is missing under the carousel`);
+  if (!(await frame.locator('[data-filter-chips]').isVisible())) problems.push(`${label}: the filter above the cards is missing`);
+  const blocks = frame.locator('.mo-editor-block-select');
+  const choose = async (action) => {
+    await blocks.first().click({ position: { x: 100, y: 20 } });
+    await page.getByRole('toolbar', { name: '1 block selected' }).getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menuitem', { name: action }).click();
+  };
+  const expectBlocks = async (count, after) => {
+    await page.waitForTimeout(200);
+    const found = await blocks.count();
+    if (found !== count) problems.push(`${label}: ${found} blocks after ${after}, not ${count}`);
+  };
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  await choose('Remove');
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
+  await expectBlocks(2, 'Remove');
+  await undo.click();
+  await expectBlocks(3, 'Undo brings the removed block back');
+  await choose('Duplicate');
+  await expectBlocks(4, 'Duplicate');
+  const copied = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save');
+  await page.keyboard.press('ControlOrMeta+s');
+  const { page: saved, rows } = (await copied).postDataJSON();
+  const sent = rows.filter((row) => row['@type'] === 'ItemList').map((row) => row['@id']);
+  if (sent.length !== 1 || !saved.text.includes(`::block{#browse}\n\n::block{#${sent[0]}}`))
+    problems.push(`${label}: a save sends the blocks ${sent.join(', ') || '(none)'} for a duplicated one`);
+  await undo.click();
+  await page.getByRole('tab', { name: 'Published', exact: true }).click();
+  const website = page.locator('iframe').last().contentFrame();
+  await website.locator('[data-carousel-show-all]').first().waitFor();
+  const published = await website.locator('[data-carousel-mask]').first().boundingBox();
+  if (!(published?.width > 40)) problems.push(`${label}: under Published, the first photo of a carousel is ${published?.width} px wide`);
+  await page.goto(`${site}/blocks/carousel/`);
+  const photo = page.locator('.mo-is-multi-aspect [data-carousel-item]:has(img)').first();
+  await photo.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const onSite = await photo.boundingBox();
+  const ratio = await photo.locator('img').evaluate((img) => img.naturalWidth / img.naturalHeight);
+  if (Math.abs(onSite.width / onSite.height - Math.min(16 / 9, Math.max(9 / 16, ratio))) > 0.02)
+    problems.push(`${label}: on the site, a photo without a size is ${onSite.width} by ${onSite.height} px in a multi-aspect carousel`);
+  await page.close();
+}
+
+async function checkScreenNotLoaded() {
+  const label = 'a screen that could not be loaded';
+  const page = await browser.newPage({ locale: 'en-US' });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/PageEditor.*.js', (r) => r.abort());
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#page-editor/blocks/cards/'));
+  await page
+    .getByText('This page couldn’t be loaded')
+    .waitFor({ timeout: 5000 })
+    .catch(() => problems.push(`${label}: no message`));
+  if (errors.length !== 1) problems.push(`${label}: reported ${errors.length} errors`);
+  await page.evaluate(() => (location.hash = '#settings'));
+  await page
+    .getByRole('heading', { level: 1, name: 'Settings' })
+    .first()
+    .waitFor({ timeout: 5000 })
+    .catch(() => problems.push(`${label}: the next screen does not open`));
+  await page.close();
+}
+
 export function register(unit) {
+  unit('checkScreenNotLoaded', checkScreenNotLoaded);
+  for (const width of [375, 1280]) unit(`checkEditorPageBlocks ${width}`, () => checkEditorPageBlocks(width));
   for (const [width, height] of [
     [375, 740],
     [1280, 900],

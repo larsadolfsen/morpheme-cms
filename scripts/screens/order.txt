@@ -121,6 +121,8 @@ checkSelection
 checkSelectionBox
 checkFilesSelection
 checkFilesDialog
+checkUsedOn 375
+checkUsedOn 1280
 checkRedirectsSelection
 checkDragSelect
 checkTwoFinger

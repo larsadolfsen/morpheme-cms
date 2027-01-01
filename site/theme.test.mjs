@@ -16,13 +16,16 @@ for (const [file, text] of [
   ['src/data/theme.json', '{"theme":"venus"}'],
   [
     'src/themes/venus/theme.json',
-    '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","iconReplacements":{"home":"apps","body_a1":"apps","menu":"venus:bars","star":"venus:sun","delete":"venus:broken","link":"venus:bin","close":"../../out","search":5}}',
+    '{"name":"Venus","version":"1.0.0","author":"a","icon":"a","imageOpensIn":"gallery","iconReplacements":{"home":"apps","body_a1":"apps","menu":"venus:bars","star":"venus:sun","delete":"venus:broken","link":"venus:bin","close":"../../out","search":5}}',
   ],
   ['src/themes/venus/styles/global.css', "@import '@morphemecms/cms/theme/styles/global.css';"],
   ['src/themes/venus/blocks/Buttons.tsx', ''],
   ['src/themes/venus/blocks/cards/View.tsx', ''],
   ['src/themes/venus/blocks/cards/script.ts', ''],
-  ['src/themes/mars/theme.json', '{"iconReplacements":{"menu":"add_block","add_block":"apps","nope":"home","home":"mars:hut"}}'],
+  [
+    'src/themes/mars/theme.json',
+    '{"imageOpensIn":"popup","iconReplacements":{"menu":"add_block","add_block":"apps","nope":"home","home":"mars:hut"}}',
+  ],
   ['node_modules/@material-symbols/svg-400/outlined/menu.svg', ''],
   ['node_modules/@material-symbols/svg-400/outlined/apps.svg', ''],
   ['src/themes/venus/icons/bars.svg', '<svg viewBox="0 0 1 1"><path d="theme-menu"/></svg>'],
@@ -57,6 +60,14 @@ test('a theme cannot replace how a block is drawn', async () => {
   ]);
   const found = await themePlugin().resolveId('@theme/blocks/Buttons');
   assert.ok(found.endsWith('theme/blocks/Buttons.tsx') && !found.includes('src/themes/'), found);
+});
+
+test('a theme cannot open images in a way nothing provides, and gallery is accepted', () => {
+  const found = (theme) => themeProblems(theme).filter((p) => p.includes('imageOpensIn'));
+  assert.deepEqual(found('mars'), [
+    'src/themes/mars/theme.json: "imageOpensIn" is how an image opens when the block doesn\'t say: "none", "lightbox", "gallery", "link".',
+  ]);
+  assert.deepEqual(found('venus'), []);
 });
 
 const A = '<svg viewBox="0 0 10 10"><path d="M0 0"/></svg>';

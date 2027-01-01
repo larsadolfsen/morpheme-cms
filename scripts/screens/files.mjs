@@ -383,6 +383,59 @@ async function checkMessageOverToolbar() {
   await page.close();
 }
 
+async function checkUsedOn(width) {
+  const label = `${width}px used on`;
+  const post = 'src/content/blog/switch-themes-without-losing-anything.md';
+  const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  const below = '---\ntitle: "Below the carousel"\n---\n\nText.\n';
+  await openEditor(page, site, {
+    'src/content/pages/blocks-carousel/below.md': below,
+    'src/drafts/pages/blocks-carousel/below.md': below,
+  });
+  await page.evaluate(() => (location.hash = '#files/images/uploads/2026/10/saturn.webp'));
+  const row = page.locator(`a.mo-list__item-container[href="#${post}"]`);
+  await row.waitFor({ timeout: 8000 }).catch(() => problems.push(`${label}: the file does not list the post that uses it`));
+  const got = await row.evaluate((link) => {
+    const section = link.closest('.mo-stack');
+    return {
+      types: [...section.querySelectorAll('ul')].map((list) => [
+        list.previousElementSibling?.textContent,
+        [...list.querySelectorAll('.mo-list__item-headline')].map((e) => e.textContent),
+      ]),
+      whole: [...section.querySelectorAll('a.mo-list__item-container')].every(
+        (a) =>
+          a.querySelector('.mo-list__item-leading') &&
+          a.querySelector('.mo-list__item-supporting') &&
+          a.querySelector('.mo-list__item-trailing'),
+      ),
+      statuses: [...section.querySelectorAll('.mo-list__item-supporting')].map((e) => e.textContent),
+      arrows: [...section.querySelectorAll('a.mo-list__item-container')].map((a) => {
+        const middle = (e) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2;
+        return middle(a.querySelector('.mo-list__item-trailing svg')) - middle(a);
+      }),
+      last: !section.nextElementSibling && !section.querySelector('input, textarea'),
+      edges: [...new Set([...section.querySelectorAll('h2, ul')].map((e) => Math.round(e.getBoundingClientRect().left)))],
+    };
+  });
+  const expected = [
+    ['Blog posts', ['Switch themes without losing anything']],
+    ['Pages', ['Carousel', 'Saturn']],
+  ];
+  if (JSON.stringify(got.types) !== JSON.stringify(expected))
+    problems.push(`${label}: the uses are listed as ${JSON.stringify(got.types)}`);
+  if (!got.whole) problems.push(`${label}: a row has no picture, no status or no arrow`);
+  if (got.statuses.some((status) => status !== 'Published')) problems.push(`${label}: the statuses are ${got.statuses.join(', ')}`);
+  if (got.arrows.some((off) => Math.abs(off) > 1)) problems.push(`${label}: the arrows are ${got.arrows.join(', ')} px from the middle`);
+  if (!got.last) problems.push(`${label}: the list is not the last thing on the file`);
+  if (got.edges.length !== 1) problems.push(`${label}: the headings and the lists start at ${got.edges.join(', ')} px`);
+  await row.click();
+  await page
+    .waitForFunction((path) => location.hash === `#${path}`, post, { timeout: 5000 })
+    .catch(() => problems.push(`${label}: a click on a row does not open it`));
+  await page.close();
+}
+
 async function checkLibraryAlt() {
   const label = 'standard alt text';
   const standard = 'The Andromeda galaxy among thousands of stars';
@@ -644,6 +697,7 @@ export function register(unit) {
   for (const width of [375, 768, 840, 1280]) unit(`checkFilesPane ${width}`, () => checkFilesPane(width));
   unit('checkFilesSelection', () => checkFilesSelection());
   unit('checkFilesDialog', () => checkFilesDialog());
+  for (const width of [375, 1280]) unit(`checkUsedOn ${width}`, () => checkUsedOn(width));
   unit('checkRedirectsSelection', () => checkRedirectsSelection());
   unit('checkUpload', () => checkUpload());
   unit('checkBrandImages', () => checkBrandImages());

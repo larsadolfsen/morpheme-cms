@@ -1,10 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
-import { blockIdsOf } from '../../../lib/blocks.mjs';
+import { blockIdsOf, parseBlock } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
 import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
-import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
+import { blockDivOf, bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { timeOfMoment } from '../../../lib/notice.mjs';
 import { isPageFilePath, livePathOf } from '../../../lib/storage/pagePaths.mjs';
 import { draftPath, pageOf } from '../../../lib/versions.mjs';
@@ -15,12 +15,16 @@ import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNo
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
 import { ScheduleDialog, type PublishWay } from '../../ScheduleDialog';
+import type { MarkdownCollection } from '../../schema';
 import { SiteButton, SiteIconButton, SiteSplitButton, SiteToolbar } from '../../themeUi';
 import { EmptyNote } from '../../ui';
 import { zoneName } from '../../when';
 import type { Group } from '../blocks/fields/PagePicker';
+import { BlockChecks } from '../components/BlockChecks';
+import { BlockToolbar } from '../components/BlockToolbar';
 import { PageFrame } from '../components/PageFrame';
 import { TextToolbar } from '../components/TextToolbar';
+import { asStandardTemplate, siteBlocks } from '../data/blocks/registry';
 import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
@@ -37,17 +41,20 @@ import {
 import { collectionsFor } from '../data/settings/site';
 import { useFocusWhile } from '../hooks/focus';
 import { useAtLeast } from '../hooks/useAtLeast';
+import { usePageEvent } from '../hooks/usePageEvent';
 import type { Env } from '../shell/App';
 import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
+import { newRowsOf } from './newRows.mjs';
 import { PostTopPopover } from './PostTopPopover';
 import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
 import type { PostTop, Typed, Typing } from './pageTyping';
 
 const say = t.forms.versions;
+const merging = t.forms.merge;
 
 const newest = (times: (Date | undefined)[]) => times.filter((time) => !!time).sort((a, b) => b.getTime() - a.getTime())[0];
 const isFile = ({ dateModified }: Record<string, any>) => timeOfMoment(dateModified) === null;
@@ -150,8 +157,9 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     setTyped(now);
   };
   const { pickImage, picker, keepPicked } = useImagePick(env);
+  const page = opened?.page;
   const open = async (from: Typed | null = null) => {
-    const found = await openPage(url);
+    const found = await openPage(page ? { id: page['@id'] } : { url });
     if (!found.page) throw new Error(t.preview.notHere);
     const html = await frontendHtml(found.page, found, env);
     if (from && !sameEdits(from, nowTyped.current!)) return;
@@ -162,13 +170,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useEffect(() => {
     open().catch((e: Error) => setProblem(e.message));
   }, [url]);
-  const page = opened?.page;
   const { byId } = drawing;
   const data = useMemo(() => page && blockData(page, env), [page, env]);
   useEffect(() => {
     if (!frame || !page || !data) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
-    const isPlaced = (id: string) => isHeldRow(byId.get(id));
+    const kindOf = (id: string) => {
+      const block = parseBlock(blockDivOf(id, byId) ?? '');
+      const made = siteBlocks.find(({ type }) => type === block?.type);
+      const name = made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+      return { type: block?.type, name, hidden: block?.props.hidden === true };
+    };
+    const template = asStandardTemplate(collection.template, standardPage());
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
     let shown: PostTop;
     let drawn = byId.get(page.image?.['@id'])?.contentUrl;
@@ -187,7 +200,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
-      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, isPlaced, draw, showTop, keepTyped))
+      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, byId, kindOf, template, draw, showTop, keepTyped))
       .then((it) => {
         if (left) return it.destroy();
         started = it;
@@ -207,15 +220,51 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
-  const collection = collectionsFor(env.files).find((c) => c.id === list)!;
+  const keepImages = (edits: ReturnType<typeof editsOf>) =>
+    keepPicked(edits).catch((e: Error) => {
+      throw new Error(e.message);
+    });
+  const saveEdits = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) => {
+    const { image } = edits;
+    const isNew = image && JSON.stringify(image) !== JSON.stringify(from.image);
+    const page = { ...from, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image };
+    return savePage(page, newRowsOf(page, from, byId));
+  };
+  const merge = async (before: Record<string, any>) => {
+    const { body } = frame!.contentDocument!;
+    body.inert = true;
+    setTyping(null);
+    try {
+      const mine = editsOf(nowTyped.current!);
+      await keepImages(mine);
+      const [found, { mergeSaves }] = await Promise.all([openPage({ id: before['@id'] }), import('./mergeSaves')]);
+      if (!found.page) throw new Error(t.preview.notHere);
+      const theirs = found.page;
+      const merged = await mergeSaves(before, mine, theirs, new Map([...byId, ...rowsById(found)]));
+      if (!merged) throw new ConflictError();
+      if (!sameEdits(merged, theirs)) await saveEdits(theirs, editsOf(merged));
+    } catch (e) {
+      body.inert = false;
+      setTyping(typing);
+      throw e;
+    }
+    changed.current = true;
+    nowTyped.current = null;
+    setTyped(null);
+    await open().catch((e: Error) => {
+      setDrawing({ html: '', times: 0, byId });
+      setProblem(e.message);
+    });
+  };
+  const collection = collectionsFor(env.files).find((c) => c.id === list) as MarkdownCollection;
   const named = kindAndName(collection.singular, typed?.name || page?.name);
   const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, done?: string, close = false) => {
     const now = nowTyped.current;
     if (saving || !page || !now) return false;
     const edits = editsOf(now);
     setWork({ is: 'saving' });
+    let current = page;
     try {
-      let current = page;
       let copied = false;
       const keep = (saved: SavedPage) => {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
@@ -225,10 +274,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         changed.current = true;
       };
       if (isDirty(now)) {
-        await keepPicked(edits);
-        const { image } = edits;
-        const isNew = image && JSON.stringify(image) !== JSON.stringify(page.image);
-        keep(await savePage({ ...page, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image }));
+        await keepImages(edits);
+        keep(await saveEdits(page, edits));
       }
       if (next) keep(await next(current));
       if (copied && !close) await open(now).catch(() => {});
@@ -236,11 +283,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       if (done) env.notify({ text: capital(done) });
       return true;
     } catch (e) {
-      const conflict = e instanceof ConflictError;
-      const error = conflict ? e.message : t.common.notSaved((e as Error).message);
-      setWork({ is: 'failed', text: error, again: conflict ? undefined : () => void latest.current(next, done, close) });
-      env.notify({ text: error, error: true, kind: 'failed' });
-      return false;
+      const failed = (reason: Error) => {
+        const error = reason instanceof ConflictError ? merging.notSaved : t.common.notSaved(reason.message);
+        setWork({ is: 'failed', text: error, again: () => void latest.current(next, done, close) });
+        env.notify({ text: error, error: true, kind: 'failed' });
+        return false;
+      };
+      if (!(e instanceof ConflictError)) return failed(e as Error);
+      return merge(current).then(() => {
+        setWork({ is: 'ready', close: close && !next });
+        env.notify({ text: next ? merging.changed : merging.saved });
+        return !next;
+      }, failed);
     }
   };
   useEffect(
@@ -268,13 +322,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     };
     const places = [document, frame?.contentDocument];
     places.forEach((place) => place?.addEventListener('keydown', onKey));
-    const closeMenu = () => setMenu(null);
-    frame?.contentDocument?.addEventListener('pointerdown', closeMenu);
-    return () => {
-      places.forEach((place) => place?.removeEventListener('keydown', onKey));
-      frame?.contentDocument?.removeEventListener('pointerdown', closeMenu);
-    };
+    return () => places.forEach((place) => place?.removeEventListener('keydown', onKey));
   }, [frame]);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  usePageEvent(frame, 'pointerdown', closeMenu);
 
   const hasBoth = opened?.status === 'changed';
   const reading = hasBoth && view === 'live';
@@ -282,7 +333,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!hasBoth) setView('draft');
   }, [hasBoth]);
   const live = opened?.status === 'published' || opened?.status === 'changed';
-  const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
+  const standardPage = () => standardAt(live ? opened!.shells![0] : page!.url, env);
   const busy = !typed || saving || reading;
   const canSave = dirty && !saving && !reading;
   const publishes = dirty || opened?.status !== 'published';
@@ -354,7 +405,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 disabled={!canSave}
                 onClick={toggleMenu}
               />
-              <Menu anchor={menu} label={t.common.save} onClose={() => setMenu(null)}>
+              <Menu anchor={menu} label={t.common.save} onClose={closeMenu}>
                 <MenuItem onClick={() => void change()}>{t.common.save}</MenuItem>
                 <MenuItem onClick={() => void change(undefined, undefined, true)}>{t.common.saveAndClose}</MenuItem>
               </Menu>
@@ -372,7 +423,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 onMenu={toggleMenu}
                 onClick={publish}
               />
-              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={() => setMenu(null)}>
+              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={closeMenu}>
                 {laterWays.map((way) => (
                   <MenuItem key={way} onClick={() => askPublish([way])}>
                     {say[way]}
@@ -394,7 +445,13 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     >
       {drawing.times ? (
         <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} hidden={reading} onReady={setFrame}>
-          {typing && typed && <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />}
+          {typing && typed && (
+            <>
+              <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />
+              <BlockChecks blocks={typed.blocks} typing={typing} />
+              <BlockToolbar typed={typed} frame={frame!} typing={typing} />
+            </>
+          )}
           {typing && typed?.picked && (
             <PostTopPopover
               key={typed.picked.mark}
@@ -428,7 +485,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           times={opened!.times ?? {}}
           live={live}
           text={(isFile(page!) ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
-          standard={isStandard()}
+          standard={!!standardPage()}
           publishOnly={isFile(page!)}
           groups={publishing.groups}
           now={{

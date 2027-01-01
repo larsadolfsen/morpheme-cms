@@ -99,7 +99,7 @@ export const text = {
   blockSelected: (name: string, place: number, of: number) => `${name}, block ${place} of ${of}, selected`,
   selected: (name: string) => `${name}, selected`,
   blockAdded: (name: string, place: number, of: number) => `${name} added, block ${place} of ${of}`,
-  blockMoved: (name: string, place: number, of: number) => `${name} moved to block ${place} of ${of}`,
+  blockMoved: (name: string, place: number, of: number) => `${name} moved to place ${place} of ${of}`,
   blocksMoved: (count: number, up: boolean) => `${count} blocks moved ${up ? 'up' : 'down'}`,
   blockRemoved: (name: string) => `${name} removed`,
   blocksRemoved: (count: number) => `${count} blocks removed`,
@@ -112,7 +112,7 @@ export const text = {
   selectAllBlocks: 'Select all',
   duplicateBlock: 'Duplicate',
   removeBlocks: (count: number, names: string[], kept: string[]) =>
-    `Remove ${count} ${count === 1 ? 'block' : 'blocks'}${names.length > 0 && names.length <= 5 ? ` (${names.join(', ')})` : ''}?${kept.length ? ` ${kept.join(', ')} ${kept.length === 1 ? 'stays' : 'stay'}, as the page needs ${kept.length === 1 ? 'it' : 'them'}.` : ''} Undo brings ${count === 1 ? 'it' : 'them'} back.`,
+    `Remove ${count} ${count === 1 ? 'block' : 'blocks'} (${names.join(', ')})?${kept.length ? ` ${kept.join(', ')} ${kept.length === 1 ? 'stays' : 'stay'}, as the page needs ${kept.length === 1 ? 'it' : 'them'}.` : ''} Undo brings ${count === 1 ? 'it' : 'them'} back.`,
   blockOf: (name: string, place: number, of: number) => `${name} ${place} of ${of}`,
   dragBlock: (name: string) => `Drag ${name} to move it`,
   typeHere: 'Write text here…',

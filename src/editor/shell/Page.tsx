@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, type ComponentType } from 'react';
 import type { RepoFile, Viewer } from '../data/save/github';
 import { type Part, collectionOf } from '../../schema';
 import { companyParts, blockParts, seoParts, appearance, partScreens, collectionsFor, isOwnList } from '../data/settings/site';
@@ -52,8 +52,6 @@ import { apps, notOffered } from '../data/blocks/registry';
 import { appRouteOf } from '../../../lib/appRoute.mjs';
 import { installedApps, activeApps } from '../../apps';
 import { PartsHome } from '../screens/settings/PartsHome';
-import Parts from '../screens/developer/Parts';
-import { ComponentParts, BlocksParts } from '../../BlockParts';
 import Deleted from '../../Deleted';
 import CompanyForm from '../../CompanyForm';
 import { withListDrafts, listDraftOf, pendingOf } from '../data/lists/listDraft';
@@ -65,7 +63,24 @@ import Screen from './Screen';
 import { t } from '../../i18n';
 import { EmptyNote } from '../../ui';
 
-const PageEditor = lazy(() => import('../page-editor/PageEditor'));
+const NotLoaded = () => (
+  <Screen title={siteName} back={{ href: '#', label: siteName }}>
+    <EmptyNote>{t.app.screenNotLoaded}</EmptyNote>
+  </Screen>
+);
+
+const onDemand = <P,>(load: () => Promise<{ default: ComponentType<P> }>) =>
+  lazy<ComponentType<P>>(() =>
+    load().catch((error): { default: ComponentType<P> } => {
+      reportError(error);
+      return { default: NotLoaded };
+    }),
+  );
+
+const PageEditor = onDemand(() => import('../page-editor/PageEditor'));
+const Parts = onDemand(() => import('../screens/developer/Parts'));
+const ComponentParts = onDemand<object>(() => import('../../BlockParts').then((parts) => ({ default: parts.ComponentParts })));
+const BlocksParts = onDemand<object>(() => import('../../BlockParts').then((parts) => ({ default: parts.BlocksParts })));
 
 function partAt(route: string, files: RepoFile[]): Part | null {
   const [, companyId, ownId, ...more] = route.split('/');
@@ -94,12 +109,7 @@ type PageProps = { route: string; files: RepoFile[]; env: Env; user: Viewer | nu
 
 export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) {
   if (!route) return <Start builtAt={builtAt} files={files} env={env} />;
-  if (route.startsWith('page-editor/'))
-    return (
-      <Suspense fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
-        <PageEditor key={route} url={route.slice('page-editor'.length)} env={env} />
-      </Suspense>
-    );
+  if (route.startsWith('page-editor/')) return <PageEditor key={route} url={route.slice('page-editor'.length)} env={env} />;
   if (route === 'shortcuts') return <ShortcutsPage />;
   if (route === 'account') return <Account user={user} files={files} onLogout={onLogout} />;
   if (route === 'notifications')

@@ -24,8 +24,7 @@ import { REDIRECT_FILES, readAll, flatten, changesOf } from '../../data/lists/re
 import TextField from '@theme/ui/TextField';
 import Tooltip from '@theme/ui/Tooltip';
 import IconButton from '@theme/ui/IconButton';
-import { SupportingText, Group } from '../../../ui';
-import { ListItem } from '@theme/ui/List';
+import { SupportingText } from '../../../ui';
 import MediaAlt from '../../blocks/fields/MediaAlt';
 import MediaTags from '../../../MediaTags';
 import { useFileRecord } from './useFileRecord';
@@ -33,6 +32,7 @@ import Button from '@theme/ui/Button';
 import Screen from '../../shell/Screen';
 import SelectionBar from '../../../SelectionBar';
 import { Gallery } from './Gallery';
+import { UsedOn } from './UsedOn';
 import { SiteToolbar } from '../../../themeUi';
 import { CreateFab } from '../../components/CreateFab';
 import { ListDetail, useTwoPanes } from '../../components/ListDetail';
@@ -290,7 +290,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  const usedBy = src ? pages.filter((page) => page.text.includes(src)) : [];
+  const usedBy = useMemo(() => (src ? pages.filter((page) => page.text.includes(src)) : []), [pages, src]);
 
   const details = (src: string, fileFirst = false) => (
     <>
@@ -346,24 +346,13 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
         )}
       </form>
       {!fileFirst && <FileView key="file" src={shownAt(src)} name={fileName(src)} />}
-      {usedBy.length || code?.includes(src) ? (
-        <Group title={t.media.usedOn}>
-          {usedBy.map((f) => (
-            <ListItem key={f.path} href={`#${f.path}`} onClick={twoPanes ? closeFile : undefined} headline={f.name} />
-          ))}
-          {code?.includes(src) && <ListItem disabled headline={t.media.siteDesign} />}
-        </Group>
-      ) : (
-        <Group title={t.media.usedOn} text>
-          <SupportingText medium>{t.media.noPages}</SupportingText>
-        </Group>
-      )}
       <RecordFields key={src} src={src} files={files} env={env} />
       {code && !used.has(src) && (
         <Button kind="outlined" icon="delete" busy={deleting} disabled={deleting} onClick={() => remove(src)}>
           {t.media.kinds[kindOf(src)].delete}
         </Button>
       )}
+      <UsedOn usedBy={usedBy} design={!!code?.includes(src)} files={files} onOpen={twoPanes ? closeFile : undefined} />
     </>
   );
 

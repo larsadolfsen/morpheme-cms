@@ -2,7 +2,10 @@ import { chosenFrom, disabledKeywords, fragmentOf, isOtherFragment, matching, to
 
 const MAX_LINES = 2;
 
-function filter(root: HTMLElement) {
+/** Shows the chips of one list and filters it by them. */
+export function startFilter(root: HTMLElement) {
+  const view = root.ownerDocument.defaultView!;
+  const { history, location } = view;
   const box = root.querySelector<HTMLElement>('[data-filter-chips]')!;
   const items = [...root.querySelector<HTMLElement>('[data-filter-items]')!.children] as HTMLElement[];
   const entries = items.map((item) => ({ item, keywords: JSON.parse(item.dataset.keywords ?? '[]') as string[] }));
@@ -45,7 +48,7 @@ function filter(root: HTMLElement) {
     choose([]);
     chips[0]?.focus();
   });
-  window.addEventListener('hashchange', () => {
+  view.addEventListener('hashchange', () => {
     if (isOtherFragment(location.hash)) return;
     chosen = chosenFrom(location.hash, known);
     apply(true);
@@ -54,5 +57,5 @@ function filter(root: HTMLElement) {
 }
 
 export default function filterable() {
-  document.querySelectorAll<HTMLElement>('[data-filterable]').forEach(filter);
+  document.querySelectorAll<HTMLElement>('[data-filterable]').forEach(startFilter);
 }

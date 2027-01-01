@@ -163,6 +163,31 @@ async function checkListLeftEdge(width) {
   await page.waitForSelector('.ProseMirror ul.mo-block-list', { timeout: 30_000 });
   await animationsSettled(page);
   verify('in the editor', await page.evaluate(measure, '.ProseMirror'));
+  for (const route of ['style/color', 'block-settings']) {
+    await page.goto(`${site}/editor/#${route}`);
+    await page.waitForSelector('main h2 + ul.mo-is-segmented > li', { timeout: 30_000 });
+    await animationsSettled(page);
+    const groups = await page.evaluate(() =>
+      [...document.querySelectorAll('main h2 + ul.mo-is-segmented')].map((ul) => {
+        const title = ul.previousElementSibling;
+        const text = document.createRange();
+        text.selectNodeContents(title);
+        const row = ul.querySelector('li');
+        return {
+          name: title.textContent,
+          title: text.getBoundingClientRect().left,
+          row: row.getBoundingClientRect().left,
+          fill: getComputedStyle(row).backgroundColor,
+          page: getComputedStyle(document.body).backgroundColor,
+        };
+      }),
+    );
+    for (const g of groups) {
+      if (Math.abs(g.title - g.row) > 0.5)
+        problems.push(`${label}: #${route} the heading "${g.name}" starts at ${g.title}, not at its list's edge ${g.row}`);
+      if (g.fill === g.page) problems.push(`${label}: #${route} the rows under "${g.name}" have the page's color ${g.page}`);
+    }
+  }
   await page.close();
 }
 
@@ -1327,6 +1352,46 @@ async function checkListRowColors() {
         }
         return out;
       });
+      const segmented = await page.evaluate(() => {
+        const out = {};
+        for (const look of [
+          'mo-text-section mo-is-surface',
+          'mo-text-section mo-is-primary mo-is-colored',
+          'mo-text-section mo-is-inverse-surface mo-is-colored',
+          'mo-text-section mo-is-surface-container mo-is-colored',
+          'mo-footer',
+        ]) {
+          const area = document.createElement('section');
+          area.className = look;
+          area.innerHTML =
+            '<div class="mo-prose"><ul class="mo-list mo-is-segmented mo-block-list"><li><div class="mo-list__item-container"><span class="mo-list__item-leading mo-list__item-leading-icon"></span><span class="mo-list__item-content"><span class="mo-list__item-headline">Heading</span><span class="mo-list__item-supporting">Text</span><span class="mo-skeleton"></span></span><span class="mo-list__item-leading mo-list__item-leading-icon" data-icon-color="primary"></span><span class="mo-block-accordion__lead" data-icon-color="primary"></span></div></li></ul></div>';
+          document.querySelector('main').append(area);
+          const style = (sel) => getComputedStyle(area.querySelector(sel));
+          out[look] = {
+            area: getComputedStyle(area).backgroundColor,
+            row: style('li').backgroundColor,
+            skeleton: style('.mo-skeleton').backgroundColor,
+            text: [
+              '.mo-list__item-headline',
+              '.mo-list__item-supporting',
+              '.mo-list__item-leading',
+              '.mo-list__item-leading[data-icon-color]',
+              '.mo-block-accordion__lead',
+            ]
+              .map((sel) => style(sel).color)
+              .join(' '),
+          };
+          area.remove();
+        }
+        return out;
+      });
+      const { text } = Object.values(segmented)[0];
+      for (const [look, c] of Object.entries(segmented)) {
+        if (c.text !== text)
+          problems.push(`${width}px ${scheme} segmented row in ${look}: the text and icons are ${c.text}, not the page's ${text}`);
+        if ([c.area, c.skeleton].includes(c.row))
+          problems.push(`${width}px ${scheme} segmented row in ${look}: the row ${c.row} has the color of its area or of its loading part`);
+      }
       for (const [color, c] of Object.entries(got)) {
         if (c.heading !== c.h1 || c.heading !== c.text)
           problems.push(

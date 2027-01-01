@@ -9,17 +9,22 @@ import { isLabelLine, MARKER_TAG, parseMarker } from '../../../lib/section-marke
 import { alignOf } from '../../../lib/text-align.mjs';
 import { sectionClass } from '../../../lib/text-sections.mjs';
 import { makeEditor } from '../../markdown.mjs';
+import { groupMove } from './blockActionRules.mjs';
 import { titleFromH1 } from './titleH1.mjs';
 
 /**
  * @typedef {import('@milkdown/kit/prose/model').Node} Node
- * @typedef {{ source: string, gap: string, nodes: import('mdast').Node[], marker: boolean, label: boolean, level: number, key: string, node: Node | null }} Unit
+ * @typedef {{ source: string, gap: string, nodes: import('mdast').Node[], marker: boolean, label: boolean, level: number, isList: boolean, key: string, node: Node | null }} Unit
  * @typedef {'heading' | 'lead' | 'intro' | 'text' | 'end'} Mark
- * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node) => boolean, topLevel: number }} Region
+ * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node, before: Node) => boolean, topLevel: number }} Region
+ * @typedef {{ mark: Mark, from: number, to: number, id?: string, gap: boolean }} Place
+ * @typedef {{ cuts: { mark: Mark, from: number, to: number }[], into?: Mark, at?: number, parts?: Node[] }} Change what is taken out, and where it or these `parts` go in
+ * @typedef {Change & { ok: true, into: Mark, at: number, place: number, of: number }} Move
  */
 
 const MARKDOWN = unified().use(remarkParse).use(remarkGfm);
 const BLOCKS_UNDER = /\n(?=(?:::block\{#[^}]+\}\s*)+$)/;
+const BLOCK_ONLY = new RegExp(`^${BLOCK_LINE.source}\\s*$`);
 const MARKER_LINE = new RegExp(`^${MARKER_TAG}$`);
 const TYPED_MARKDOWN = new Set([
   ...['paragraph', 'heading', 'blockquote', 'list', 'listItem', 'text', 'break', 'html'],
@@ -75,16 +80,18 @@ function apart(text, node, isPlaced) {
   const source = text.slice(start.offset, end.offset);
   const under = node.type === 'paragraph' ? placing(source, isPlaced).search(BLOCKS_UNDER) : -1;
   if (under < 0) return [node];
-  const cut = start.offset + under;
-  return [
-    { ...node, position: { start, end: { offset: cut } } },
-    { ...node, position: { start: { offset: cut + 1 }, end } },
-  ];
+  let cut = start.offset + under;
+  const parts = [{ ...node, position: { start, end: { offset: cut } } }];
+  for (const line of source.slice(under + 1).split('\n')) {
+    parts.push({ ...node, position: { start: { offset: cut + 1 }, end: { offset: cut + 1 + line.length } } });
+    cut += 1 + line.length;
+  }
+  return parts;
 }
 
 /** The top-level parts of a text, each with its Markdown and what stands between it and the one before. @param {string} text @param {(id: string) => boolean} isPlaced
  * @returns {Unit[]} */
-function unitsOf(text, isPlaced) {
+export function unitsOf(text, isPlaced) {
   const units = [];
   let end = 0;
   let joins = false;
@@ -98,7 +105,7 @@ function unitsOf(text, isPlaced) {
       const html = node.type === 'html' ? source : '';
       units.push({ source, gap, nodes: [node], marker: MARKER_LINE.test(html), label: isLabelLine(html) });
     }
-    units.at(-1).level = node.type === 'heading' ? node.depth : 0;
+    Object.assign(units.at(-1), { level: node.type === 'heading' ? node.depth : 0, isList: node.type === 'list' });
     joins = node.type === 'html' && alignOf(source) !== null;
   }
   return units;
@@ -111,16 +118,44 @@ const startsSection = (parts, at = 0) => {
 };
 const isHeading = (part) => part?.level === 1 || part?.level === 2;
 
-const BULLETS = /^( {0,3})([-*+])(?=\s|$)/gm;
-const NUMBERS = /^( {0,3}\d+)([.)])(?=\s|$)/gm;
-const signOf = (list) => list.match(/^ {0,3}(?:\d+(?=[.)]))?([-*+.)])/)[1];
+const signsIn = (list) =>
+  MARKDOWN.parse(list)
+    .children.find(({ type }) => type === 'list')
+    .children.map(({ position: { start } }) => start.offset + list.slice(start.offset).search(/\D/));
+const signOf = (list) => list[signsIn(list)[0]];
 /** A list with another sign than the lists beside it, which Markdown would read as one list with it. */
-function apartFrom(beside, list) {
+export function apartFrom(beside, list) {
+  if (!beside.length) return list;
   const signs = beside.map(signOf);
-  const [lines, all] = '.)'.includes(signOf(list)) ? [NUMBERS, '.)'] : [BULLETS, '-*+'];
-  const sign = [signOf(list), ...all].find((each) => !signs.includes(each));
-  return sign ? list.replace(lines, `$1${sign}`) : list;
+  const own = signOf(list);
+  const places = signsIn(list);
+  return (
+    [own, ...('.)'.includes(own) ? '.)' : '-*+')]
+      .filter((sign) => !signs.includes(sign))
+      .map((sign) => places.reduce((text, at) => text.slice(0, at) + sign + text.slice(at + 1), list))
+      .find((text) => MARKDOWN.parse(text).children[0].type === 'list') ?? list
+  );
 }
+
+/** The spaces a part's first line starts with. @param {{ gap: string }} part */
+export const indentOf = ({ gap }) => / *$/.exec(gap)[0];
+/** A part's Markdown without the spaces its lines start with, which would put it in a list or a footnote above it.
+ * @param {{ source: string, gap: string }} part */
+export const fromTheEdge = ({ source, gap }) => {
+  const [first, ...lines] = source.replace(/^ {1,3}(?=<)/, '').split('\n');
+  const indent = indentOf({ gap });
+  return [
+    first,
+    ...(lines.every((line) => !line || line.startsWith(indent)) ? lines.map((line) => line.slice(indent.length)) : lines),
+  ].join('\n');
+};
+
+/** Indented code as fenced code, which a list or a footnote above it can't take in. */
+const fenced = ({ value }) => {
+  const fence = '`'.repeat(Math.max(2, ...(value.match(/`+/g) ?? []).map(({ length }) => length)) + 1);
+  return `${fence}\n${value}\n${fence}`;
+};
+const isIndented = ({ nodes: [{ type }], source }) => type === 'code' && !/^[`~]/.test(source);
 
 const plainOf = (node) => node.value ?? (node.children ?? []).map(plainOf).join('');
 
@@ -157,7 +192,30 @@ const has = (doc, test) => {
   doc.descendants((node) => void (found ||= test(node)));
   return found;
 };
+const isEmpty = (node) => node.isTextblock && node.content.size === 0 && !isHeading(node.attrs);
 const isBreak = (node) => node.type.name === 'hardbreak' && !node.attrs.isInline;
+
+const strayMarkers = (doc) => {
+  const places = [];
+  doc.descendants((node, pos, parent, at) => {
+    if (node.type.name === 'fixed' && partOf(node).marker && parent.maybeChild(at + 1) && partOf(parent.child(at + 1)).label)
+      places.push({ from: pos, to: pos + node.nodeSize });
+  });
+  return places;
+};
+
+/** Makes a change in these transactions, one for each text it changes. When something leaves its place, a marker with a label but no
+ * heading goes too, so that no heading that comes to stand under it gets its color.
+ * @param {Change} change @param {Partial<Record<Mark, import('@milkdown/kit/prose/state').Transaction>>} changes */
+export function makeChange({ cuts, into, at, parts }, changes) {
+  const moved = parts ?? cuts.flatMap(({ mark, from, to }) => changes[mark].doc.slice(from, to).content.content);
+  const strays = cuts.length
+    ? Object.keys(changes).flatMap((mark) => strayMarkers(changes[mark].doc).map((place) => ({ mark, ...place })))
+    : [];
+  for (const { mark, from, to } of [...strays, ...cuts])
+    changes[mark].delete(changes[mark].mapping.map(from), changes[mark].mapping.map(to));
+  if (into) changes[into].insert(changes[into].mapping.map(at), moved);
+}
 
 /**
  * A page's text as the documents a person types in, one for each place the site's layout has for it, and the text again from
@@ -223,21 +281,20 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
   const title = h1 < 0 ? schema.nodes.heading.create({ level: 1 }, page.name ? schema.text(page.name) : null) : units[h1].node;
   const isPlain = (doc) => children(doc).every((node) => node.isText && !node.marks.length);
   const isOwn = ({ type }) => TYPED_NODES.has(type.name) || type === schema.nodes.fixed || type === schema.nodes.section;
-  const keeps = (first) => (doc) => String(keptIn(doc)) === String(keptIn(first)) && !has(doc, (node) => !isOwn(node)) && sectionsHold(doc);
+  const keeps = (doc, before) => String(keptIn(doc)) === String(keptIn(before)) && !has(doc, (node) => !isOwn(node)) && sectionsHold(doc);
   const region = (mark, doc, allows, topLevel = 1) => (places.has(mark) && doc ? [{ mark, doc, allows, topLevel }] : []);
   const texts = { intro: block(intro), text: block(rest) };
   /** @type {Region[]} */
   const regions = [
     ...region('heading', title, h1 < 0 ? isPlain : (doc) => !has(doc, isBreak)),
     ...region('lead', lead.at(-1)?.node, () => true),
-    ...region('intro', texts.intro, (doc) => keeps(texts.intro)(doc) && !children(doc).some(({ attrs }) => isHeading(attrs)), 3),
-    ...region('text', texts.text, keeps(texts.text), has(texts.text, (node) => node.attrs.level === 1) ? 1 : 2),
+    ...region('intro', texts.intro, (doc, before) => keeps(doc, before) && !children(doc).some(({ attrs }) => isHeading(attrs)), 3),
+    ...region('text', texts.text, keeps, has(texts.text, (node) => node.attrs.level === 1) ? 1 : 2),
   ];
 
   const pieces = (/** @type {Partial<Record<Mark, Node>>} */ docs) => {
-    const unit = ({ key, source, nodes }) => ({ key, text: source, isList: nodes[0].type === 'list' });
+    const unit = ({ key, source, isList }) => ({ key, text: source, isList });
     const piece = (node) => ({ key: keyOf(node), text: keyOf(node), isList: node.type.name.endsWith('_list') });
-    const isEmpty = (node) => node.isTextblock && node.content.size === 0 && !isHeading(node.attrs);
     const pieceOf = (node) =>
       node.type.name === 'section'
         ? [{ key: node.attrs.source, text: node.attrs.source, isList: false }, ...children(node).flatMap(pieceOf)]
@@ -248,10 +305,11 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     const one = (mark, list) => [...list.slice(0, -1).map(unit), ...(docs[mark] ? pieceOf(docs[mark]) : list.slice(-1).map(unit))];
     const list = [...one('lead', lead), ...all('intro', intro), ...all('text', rest), ...end.map(unit)];
     if (h1 < 0) return list;
-    const above = units.slice(0, h1).filter((_, at) => at !== marker);
-    const last = above.at(-1)?.key;
-    const sames = list.flatMap(({ key }, at) => (key === last ? [at] : []));
-    const at = last === undefined ? 0 : sames[above.filter(({ key }) => key === last).length - 1] + 1;
+    const above = units.slice(0, h1).flatMap(({ key }, at) => (at === marker ? [] : [key]));
+    const isLabelled = units[h1 - 1]?.label;
+    const labels = list.flatMap(({ key }, i) => (isLabelled && key === above.at(-1) ? [i] : []));
+    let at = isLabelled ? labels[above.filter((key) => key === above.at(-1)).length - 1] + 1 : 0;
+    while (!isLabelled && above.includes(list[at]?.key)) above.splice(above.indexOf(list[at++].key), 1);
     list.splice(at, 0, ...(docs.heading?.textContent.trim() ? pieceOf(docs.heading) : [unit(units[h1])]));
     if (marker >= 0) list.splice(at - (h1 - marker - 1), 0, unit(units[marker]));
     return list;
@@ -272,24 +330,84 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     const now = pieces(docs);
     if (named(now) === first) return page.text;
     let at = -1;
+    const used = new Set();
     const parts = now.map(({ key, text: own, isList }) => {
-      const found = units.findIndex((unit, i) => i > at && unit.key === key);
-      at = Math.max(at, found);
-      return { text: found < 0 ? own : units[found].source, isList, found };
+      const isIt = (/** @type {Unit} */ unit, /** @type {number} */ i) => unit.key === key && !used.has(i);
+      const next = units.findIndex((unit, i) => i > at && isIt(unit, i));
+      const found = next < 0 ? units.findIndex(isIt) : next;
+      if (found >= 0) at = found;
+      used.add(found);
+      return found < 0 ? { text: own, isList, found } : { text: units[found].source, isList: units[found].isList, found };
     });
     let out = '';
     parts.forEach((part, i) => {
       const [before, after] = [parts[i - 1], parts[i + 1]];
-      const lists = [before, part.found < 0 && after?.found >= 0 && after].flatMap((each) => (each && each.isList ? [each.text] : []));
-      if (part.isList) part.text = apartFrom(lists, part.text);
       const follows = before?.found >= 0 && part.found === before.found + 1;
-      out += `${before ? (follows ? units[part.found].gap : '\n\n') : ''}${part.text}`;
+      const isCode = (/** @type {typeof part | undefined} */ each) => each?.found >= 0 && isIndented(units[each.found]);
+      const takesIn = before && !follows && (before.isList || before.text.startsWith('[^') || isCode(before));
+      if (takesIn && part.found >= 0) part.text = isCode(part) ? fenced(units[part.found].nodes[0]) : fromTheEdge(units[part.found]);
+      const isAsItWas = follows && before.text === units[before.found].source;
+      const lists = [before, part.found < 0 && after?.found >= 0 && after].flatMap((each) => (each && each.isList ? [each.text] : []));
+      if (part.isList && !isAsItWas) part.text = apartFrom(lists, part.text);
+      const indent = part.found >= 0 && !takesIn ? indentOf(units[part.found]) : '';
+      out += `${follows ? units[part.found].gap : `${before ? '\n\n' : ''}${indent}`}${part.text}`;
     });
     return out && out + text.slice(tail.length);
   };
 
+  const placesOf = (/** @type {Partial<Record<Mark, Node>>} */ docs) =>
+    /** @type {const} */ (['intro', 'text']).flatMap((mark) => {
+      /** @type {Place[]} */
+      const places = [];
+      let before = { marker: false, label: false };
+      docs[mark]?.descendants((node, pos) => {
+        if (node.type.name === 'section') return true;
+        const part = partOf(node);
+        const [, id] = node.attrs.source?.match(BLOCK_ONLY) ?? [];
+        const from = before.marker || (before.label && isHeading(part)) ? places.pop().from : pos;
+        places.push({ mark, from, to: pos + node.nodeSize, id: isPlaced(id) ? id : undefined, gap: part.marker || isEmpty(node) });
+        before = part;
+        return false;
+      });
+      return places;
+    });
+
   return {
     regions,
+    /** The blocks in these documents, in order. @param {Partial<Record<Mark, Node>>} docs */
+    blocks: (docs) => placesOf(docs).filter(({ id }) => id),
+    /** Where the blocks with these IDs go when they move past the part above (-1) or below (1) them, or why they can't.
+     * @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @param {-1 | 1} by @returns {Move | { ok: false, why: 'apart' | 'edge' | 'locked' }} */
+    move: (docs, ids, by) => {
+      const places = placesOf(docs);
+      const plan = groupMove(
+        places,
+        places.flatMap(({ id }, at) => (ids.includes(id) ? [at] : [])),
+        by,
+      );
+      if (!plan.ok) return plan;
+      const span = places.slice(plan.first, plan.last + 1);
+      const after = places[by < 0 ? plan.past - 1 : plan.past];
+      const isPart = ({ gap }) => !gap;
+      return {
+        ok: true,
+        cuts: /** @type {const} */ (['intro', 'text']).flatMap((mark) => {
+          const own = span.filter((place) => place.mark === mark);
+          return own.length ? [{ mark, from: own[0].from, to: own.at(-1).to }] : [];
+        }),
+        into: after?.mark ?? places[0].mark,
+        at: after?.to ?? 0,
+        place: places.slice(0, plan.first).filter(isPart).length + 1 + by,
+        of: places.filter(isPart).length,
+      };
+    },
+    /** Takes out the blocks with these IDs. @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @returns {Change} */
+    remove: (docs, ids) => ({ cuts: placesOf(docs).filter(({ id }) => ids.includes(id)) }),
+    /** Puts a block right after the one with this ID. @param {Partial<Record<Mark, Node>>} docs @param {string} id @param {string} copyId @returns {Change} */
+    duplicate: (docs, id, copyId) => {
+      const { mark, to } = placesOf(docs).find((place) => place.id === id);
+      return { cuts: [], into: mark, at: to, parts: [schema.nodes.fixed.create({ source: `::block{#${copyId}}` })] };
+    },
     definitions: units.filter(({ nodes }) => nodes[0].type === 'definition').map(({ source }) => source),
     /** The page with the text and the title of these documents. @param {Partial<Record<Mark, Node>>} docs @returns {Record<string, any>} */
     page: (docs) => ({ ...page, name: nameFrom(docs.heading?.textContent.trim() ?? ''), text: written(docs) }),

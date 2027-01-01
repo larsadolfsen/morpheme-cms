@@ -112,6 +112,10 @@
   :is(.mo-list__item-leading-image, .mo-list__item-leading-video) {
     max-height: none;
   }
+  .mo-list__item-container:not(.mo-list__item-three-line):has(> .mo-list__item-leading-image)
+    > :is(.mo-list__item-trailing, .mo-list__item-trailing-supporting, .mo-list__item-control) {
+    max-height: max(var(--mo-comp-list-item-first-lines, 2lh), var(--mo-comp-list-item-image-size, 3.5rem));
+  }
   .mo-list__item-content {
     flex: 1;
     min-width: 0;
@@ -382,7 +386,7 @@
      used (the List's own item, state layers and 3dp focus ring; the theme's motion). The list: the card (the default: one container
      with a line between the items) or, with --mo-comp-list-expand-gap, an item on each surface (Material's segmented). Tokens:
        --mo-comp-list-expand-container-shape, --mo-comp-list-expand-surface, --mo-comp-list-expand-shadow   the list's container
-       --mo-comp-list-expand-gap, --mo-comp-list-expand-item-surface, --mo-comp-list-expand-item-radius   items on surfaces of their own (segmented)
+       --mo-comp-list-expand-gap, --mo-comp-list-expand-item-radius   items on surfaces of their own (segmented)
        --mo-comp-list-expand-padding-inline, --mo-comp-list-expand-padding-block, --mo-comp-list-expand-gap-inline   the item's padding and gap
        --mo-comp-list-expand-icon-size, --mo-comp-list-expand-icon-radius, --mo-comp-list-expand-icon-open-surface   the trailing icon
        --mo-comp-list-expand-body-padding-bottom   the room under what folds out (the item's own padding-block unless set)
@@ -397,7 +401,6 @@
   }
   .mo-is-expand > li {
     border-radius: var(--mo-comp-list-expand-item-radius, 0);
-    background: var(--mo-comp-list-expand-item-surface, transparent);
     overflow: clip;
   }
   .mo-is-expand > li + li {

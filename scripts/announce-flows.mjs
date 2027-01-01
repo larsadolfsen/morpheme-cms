@@ -10,8 +10,8 @@ export const PHONE_FLOWS = ['A', 'B', 'F', 'J'];
 export const EXPECT = {
   'A: after Save': { urgent: false },
   'B: after inserting a block': { urgent: false, text: /added, block \d+ of \d+/ },
-  'B: after Move down': { urgent: false, text: /moved to block \d+ of \d+/ },
-  'B: after Move up': { urgent: false, text: /moved to block \d+ of \d+/ },
+  'B: after Move down': { urgent: false, text: /moved to place \d+ of \d+/ },
+  'B: after Move up': { urgent: false, text: /moved to place \d+ of \d+/ },
   'B: after Remove': { urgent: false, text: /removed/ },
   'I: after Move down': { urgent: false },
   'J: after typing': { urgent: false },

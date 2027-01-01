@@ -3,15 +3,18 @@ import PagePicker, { type Group as PageGroup } from './editor/blocks/fields/Page
 import Button from '@theme/ui/Button';
 import ChoiceGroup from '@theme/ui/ChoiceGroup';
 import TextField from '@theme/ui/TextField';
+import type { Crop } from '../lib/crop.mjs';
+import { safeImageSrc } from '../lib/safe-url.mjs';
 import type { Warning } from './blocks';
-import { SiteDialog, siteDialogModalClass } from './themeUi';
+import { SiteDialog, SiteImage, siteDialogModalClass } from './themeUi';
 import { Group, SupportingText } from './ui';
 import { t } from './i18n';
 
 type Choice = { value: string; label: string };
+export type Picture = { src: string; crop?: Crop };
 type Question = {
   title?: string;
-  notes?: { title: string; text?: string; rows?: ReactNode }[];
+  notes?: { title: string; text?: string; image?: Picture; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
   input?: { label: string; value: string; hint?: string; pages?: PageGroup[]; options?: Choice[] };
@@ -52,6 +55,20 @@ export const closeChanged = () =>
     ],
     confirmLast: true,
   }).then((a) => (a?.choice ?? null) as 'keep' | 'discard' | null);
+
+function NotePicture({ src, crop }: Picture) {
+  const [size, setSize] = useState<{ width: number; height: number }>();
+  return (
+    <SiteImage
+      image={{ src: safeImageSrc(src) ?? '', ...size }}
+      crop={crop}
+      alt=""
+      ratio="16 / 9"
+      loading="eager"
+      onLoad={({ currentTarget: { naturalWidth: width, naturalHeight: height } }) => setSize({ width, height })}
+    />
+  );
+}
 
 export function Ask() {
   const [question, setQuestion] = useState<Question | null>(null);
@@ -141,6 +158,7 @@ export function Ask() {
                   </Group>
                 ) : (
                   <Group key={n.title} title={n.title} text>
+                    {n.image && <NotePicture {...n.image} />}
                     {n.text?.split(/\n\s*\n/).map((p, i) => (
                       <SupportingText key={i} medium>
                         {p}

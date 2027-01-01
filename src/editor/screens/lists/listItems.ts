@@ -10,6 +10,7 @@ import { waitingOf } from '../../data/save/pageVersions.mjs';
 import { readFields, splitFrontmatter } from '../../../../lib/frontmatter.mjs';
 import { firstImage } from '../../data/seo/seo';
 import { countsOf } from '@site/editor';
+import { fileName } from '../files/files';
 
 export type Item = {
   href: string;
@@ -128,7 +129,7 @@ export function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
   return items.map(({ file, data }) => ({
     href: `#${file.path}`,
     ...(fresh && data[fresh.field] === true ? { fresh: true, status: fresh.label(data) } : {}),
-    title: collection.summary(data),
+    title: collection.summary(data) || fileName(file.path),
     detail: collection.detail?.(data) ?? '',
     picks: Object.fromEntries(
       (collection.filters ?? []).map(({ field: name }) => {
