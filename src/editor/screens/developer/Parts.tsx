@@ -12,6 +12,7 @@ import {
 } from '../../../../lib/dynamic-colors';
 import { examples, use, sample } from './texts';
 import { useAllIconNames, materialIcon, iconOptions, Icon } from '../../../icon';
+import { containerColorField } from '../../../containerColor';
 import { exampleImage, exampleData } from './examples';
 import Screen from '../../shell/Screen';
 import {
@@ -77,6 +78,7 @@ import { SearchPreview } from '../../components/SearchPreview';
 import { SharePreview } from '../../components/SharePreview';
 import { ColorsPreview } from '../../components/color-picker/ColorsPreview';
 import { ColorTiles } from '../../components/color-picker/ColorTiles';
+import { ThemeColorField } from '../../components/color-picker/ThemeColorField';
 import { ColorWheel } from '../../components/color-picker/ColorWheel';
 import { iconPacks } from '../../data/store/iconPacks';
 import { IconSwatches } from '../../components/IconSwatches';
@@ -99,6 +101,7 @@ export default function Parts({ env }: { env: Env }) {
   const [seo, setSeo] = useState(false);
   const [asMenu, setAsMenu] = useState(false);
   const [color, setColor] = useState('#3f6db3');
+  const [themeColor, setThemeColor] = useState('primary-container');
   const [wheel, setWheel] = useState<Dynamic>({ source: '#3f6db3', harmony: 'triadic', contrast: 'standard', sourceLocked: true });
   const [phone, setPhone] = useState({ code: '+45', number: examples.contact.phone });
   const [placement, setPlacement] = useState('top');
@@ -758,6 +761,16 @@ export default function Parts({ env }: { env: Env }) {
                 defaultColors.light['on-surface'],
               ]}
               label={t.colors.light}
+            />
+          </Part>
+
+          <Part name="ThemeColorField" use={use.themeColors}>
+            <ThemeColorField
+              title={containerColorField.label}
+              value={themeColor}
+              options={containerColorField.options!}
+              defaultColor={containerColorField.defaultColor!}
+              onChange={setThemeColor}
             />
           </Part>
 

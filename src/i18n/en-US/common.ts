@@ -49,6 +49,12 @@ export const common = {
     use: 'Use color',
     useAndLock: 'Use and lock',
   },
+  themeColors: {
+    strong: 'Strong',
+    soft: 'Soft',
+    neutral: 'Neutral',
+    fixed: 'Same in light and dark',
+  },
   datePicker: {
     select: 'Select date',
     selectRange: 'Select dates',
