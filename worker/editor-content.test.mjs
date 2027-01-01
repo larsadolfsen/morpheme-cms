@@ -979,16 +979,19 @@ describe('/api/content', () => {
       const act = async (action, input) => (await asking('documents', { type: 'WebPage', action, ...input })).json();
       const before = await act('open', { url: '/about/' });
       const { page } = await act('open', { url: '/team/' });
-      const save = (text) => act('save', { page: { ...page, text }, openedAt: page.dateModified });
-      if (asking !== ask) assert.match((await save('Hello\n\n::block{#b2abc}')).error, /b2abc/, 'only the website has this block');
-      await save('Hello\n\n::block{#b1abc}\n\n::block{#none}');
+      const save = (text, openedAt) => act('save', { page: { ...page, text }, openedAt });
+      await save('Hello\n\n::block{#b1abc}\n\n::block{#none}', page.dateModified);
       const { page: saved, rows } = await act('open', { url: '/team/' });
       const [, copy] = saved.text.match(/^Hello\n\n::block\{#([^}]+)\}\n\n::block\{#none\}$/);
       assert.notEqual(copy, 'b1abc');
       assert.deepEqual([rows[0]['@id'], rows[0].name, rows[0].itemListElement[0].name], [copy, 'Hours', 'Mon']);
       assert.deepEqual(await act('open', { url: '/about/' }), before);
-      const { status } = await act('publish', { id: saved['@id'], openedAt: saved.dateModified });
+      const { status, page: published } = await act('publish', { id: saved['@id'], openedAt: saved.dateModified });
       assert.equal(status, 'published', 'the website shows the copy too');
+      if (asking === ask) continue;
+      const [fromLive] = blockIdsOf((await save('::block{#b2abc}', published.dateModified)).page);
+      assert.notEqual(fromLive, 'b2abc', 'a block that only the website has is copied too');
+      assert.deepEqual(await act('open', { url: '/about/' }), before);
     }
   });
 
@@ -1360,6 +1363,38 @@ describe('/api/content', () => {
       const about = (await list.open({ url: '/about/' })).page;
       await pageList(lost, { writer }).save({ page: { ...about, text: first }, openedAt: about.dateModified });
     }
+  });
+
+  test('a block that only the live version of a page file has stays its own, and another page gets a copy', async () => {
+    const database = openStorage(sqliteConnection(':memory:'));
+    await database.setup();
+    const files = githubProvider(repository({}));
+    const provider = withFallback(database, files);
+    const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
+    const list = pageList(gateway, { writer });
+    const page = (id, text) => ({ '@type': 'WebPage', '@id': id, name: id, url: `/${id}/`, text });
+    const offer = { '@type': 'ItemList', '@id': 'offer', componentType: 'FilledCard', itemListElement: [] };
+    const store = (storage, documents) =>
+      storage.save(
+        writer,
+        documents.map((document) => ({ document, openedAt: null })),
+      );
+    await store(files, [page('about', '::block{#offer}'), offer]);
+    await store(database, [page('team', 'Team')]);
+    await gateway.publish(writer, 'about');
+    const { rows } = await list.open({ id: 'about' });
+    const change = async (id, text) => {
+      const { dateModified } = (await list.open({ id })).page;
+      const saved = await list.save({ page: { ...page(id, text), dateModified }, rows, openedAt: dateModified });
+      return blockIdsOf(saved.page);
+    };
+    await change('about', 'Hello');
+    const [copy] = await change('team', '::block{#offer}');
+    assert.notEqual(copy, 'offer');
+    assert.ok((await gateway.get(writer, { id: copy })).value);
+    assert.ok((await gateway.get({ kind: 'visitor' }, { id: 'offer' })).value);
+    assert.deepEqual(await change('about', '::block{#offer}'), ['offer']);
+    assert.ok((await gateway.get(writer, { id: 'offer' })).value);
   });
 
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
