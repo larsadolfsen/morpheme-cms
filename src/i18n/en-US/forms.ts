@@ -90,6 +90,7 @@ export const forms = {
   versions: {
     publish: 'Publish',
     publishText: 'Your latest changes go on the website.',
+    isLatest: 'The website already shows your latest changes.',
     publishWay: 'Ways to publish',
     publishMenu: 'More ways to publish',
     switchLabel: 'Version to edit',

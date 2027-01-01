@@ -399,7 +399,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
               label={say.publish}
               kind="filled"
               disabled={busy}
-              onClick={() => askPublish(publishes ? ['publish', ...laterWays] : laterWays)}
+              onClick={() => askPublish(['publish', ...laterWays])}
             />
           )}
         </>
@@ -445,6 +445,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           groups={publishing.groups}
           now={{
             ways: publishing.ways,
+            isLatest: !publishes,
             unpublishText: say.unpublishText(post),
             onPublish: publish,
             onUnpublish: (redirect) => void change((saved) => unpublishVersion(saved, redirect || undefined), say.unpublished(named)),

@@ -33,7 +33,8 @@ export type PublishWay = 'publish' | 'schedule' | 'unpublish';
 /**
  * When a page is published and unpublished. With `publishOnly`, it has only a time to publish, like a page that is a file.
  * `groups` are the pages its visitors can be sent to afterwards. `typed` is what was filled in before and could not be saved.
- * With `now`, it can also publish now or unpublish, and asks which when there is more than one of `ways`. It waits for `groups` before it unpublishes.
+ * With `now`, it can also publish now, unless `isLatest` is on the site, or unpublish, and asks which when there is more than one of `ways`.
+ * It waits for `groups` before it unpublishes.
  */
 export function ScheduleDialog({
   times,
@@ -54,7 +55,7 @@ export function ScheduleDialog({
   standard?: boolean;
   publishOnly?: boolean;
   groups?: Group[];
-  now?: { ways: PublishWay[]; unpublishText: string; onPublish: () => void; onUnpublish: (redirect: string) => void };
+  now?: { ways: PublishWay[]; isLatest: boolean; unpublishText: string; onPublish: () => void; onUnpublish: (redirect: string) => void };
   onSave: (changed: ChangedTimes, draft: Draft) => void;
   onClose: () => void;
 }) {
@@ -65,7 +66,11 @@ export function ScheduleDialog({
   const [draft, setDraft] = useState(typed ?? before);
   const asksWay = !!now && now.ways.length > 1;
   const [way, setWay] = useState<PublishWay>(!now || (asksWay && times.publishTime) ? 'schedule' : now.ways[0]);
-  const wayText = { publish: v.publishText, schedule: text, unpublish: standard ? v.standardPage : now?.unpublishText };
+  const wayText = {
+    publish: now?.isLatest ? v.isLatest : v.publishText,
+    schedule: text,
+    unpublish: standard ? v.standardPage : now?.unpublishText,
+  };
   const [problems, setProblems] = useState<{ publish?: string; unpublish?: string }>({});
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -74,6 +79,7 @@ export function ScheduleDialog({
   const discards = () => choose({ title: v.discardTitle, text: v.switchText, choices: [{ value: 'discard', label: t.app.discard }] });
   const unpublishes = way === 'unpublish' || (way === 'schedule' && !!draft.unpublish);
   const waits = unpublishes && !publishOnly && !groups;
+  const isOff = waits || (way === 'unpublish' && standard) || (way === 'publish' && now?.isLatest);
 
   const set = (change: Partial<typeof draft>) => {
     setProblems({});
@@ -196,7 +202,7 @@ export function ScheduleDialog({
               actions: (
                 <>
                   {cancel}
-                  <Button kind="filled" disabled={waits || (way === 'unpublish' && standard)} onClick={() => void apply()}>
+                  <Button kind="filled" disabled={isOff} onClick={() => void apply()}>
                     {v[way]}
                   </Button>
                 </>
