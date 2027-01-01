@@ -1,7 +1,7 @@
 import { ListItem } from '@theme/ui/List';
 import { Group, SupportingText } from '../../../ui';
 import { t } from '../../../i18n';
-import { collections } from '../../data/settings/site';
+import { collectionsFor } from '../../data/settings/site';
 import type { RepoFile } from '../../data/save/github';
 import { itemsOf, type Item } from '../lists/listItems';
 import { hiddenIcon, pictureOf, versionLine } from '../lists/TreeRows';
@@ -17,6 +17,7 @@ export function UsedOn({
   files: RepoFile[];
   onOpen?: () => void;
 }) {
+  const collections = collectionsFor(files);
   const names = new Map(usedBy.map((f) => [`#${f.path}`, f.name]));
   const uses = (kinds: typeof collections) => kinds.flatMap((c) => itemsOf(c, files).filter((item) => names.has(item.href)));
   const row = (item: Item) => (

@@ -298,7 +298,7 @@ export function Group({
   if (groups)
     return (
       <section className="mo-stack">
-        <h2 className="mo-typescale-title-large mo-editor-inset">{title}</h2>
+        <h2 className="mo-typescale-title-large">{title}</h2>
         {children}
       </section>
     );

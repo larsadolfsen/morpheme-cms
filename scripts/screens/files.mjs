@@ -380,8 +380,8 @@ async function checkUsedOn(width) {
       last: !section.nextElementSibling && !section.querySelector('input, textarea'),
       edges: [
         ...new Set(
-          [...section.querySelectorAll('h2, .mo-list__item-leading')].map((e) =>
-            Math.round(e.getBoundingClientRect().left + parseFloat(getComputedStyle(e).paddingInlineStart)),
+          [...section.querySelectorAll('h2, ul')].map((e) =>
+            Math.round(e.getBoundingClientRect().left + (e.matches('h2') ? parseFloat(getComputedStyle(e).paddingInlineStart) : 0)),
           ),
         ),
       ],
@@ -395,7 +395,7 @@ async function checkUsedOn(width) {
     problems.push(`${label}: the uses are listed as ${JSON.stringify(got.types)}`);
   if (!got.whole) problems.push(`${label}: a row has no picture, no status or no arrow`);
   if (!got.last) problems.push(`${label}: the list is not the last thing on the file`);
-  if (got.edges.length !== 1) problems.push(`${label}: the headings and the pictures start at ${got.edges.join(', ')} px`);
+  if (got.edges.length !== 1) problems.push(`${label}: the headings and the lists start at ${got.edges.join(', ')} px`);
   await row.click();
   await page
     .waitForFunction((path) => location.hash === `#${path}`, post, { timeout: 5000 })
