@@ -166,7 +166,7 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 
 ## Let people select cards
 
-A card can show a checkbox, so a person can pick several cards and act on all of them at once. It's an option of the `Card` component for an app's own block or screen. The [Cards block](../../develop/blocks/cards/overview.md) doesn't offer it, so a writer never sets it.
+A card can show a checkbox, so a person can pick several cards and act on all of them at once. It's an option of the `Card` component for a screen with its own code, like an app's page in the editor. A [block](../../develop/blocks.md) has no script, so it can't use it, and the [Cards block](../../develop/blocks/cards/overview.md) doesn't offer it.
 
 The card takes a `selection`, and draws the checkbox in its top start corner:
 
@@ -180,9 +180,10 @@ The card takes a `selection`, and draws the checkbox in its top start corner:
 The [Selectable](../../develop/behaviors/selectable.md) behavior keeps track of what is selected, and [Long press](../../develop/behaviors/long-press.md) starts a selection on touch:
 
 1. Call `useSelection` once for the list, with the keys in display order. Set `spaceStarts`, so Space on a card starts a selection, because the checkbox isn't a tab stop
-2. Give each card its `selection`, from what `row(key)` returns
-3. Add the two `data-selection` attributes to the card, so keys and ranges find it
+2. Give each card `as="button"`, so it's a tab stop, and its `selection`, from what `row(key)` returns
+3. Spread the rest of what `row(key)` returns on the card. It's the two attributes that let keys and ranges find it
 4. Spread the long press on the card. Until something is selected, touch shows no checkbox, so a long press is the way to start
+5. Show how many cards are selected, with a way to clear them and the action. See [Selectable](../../develop/behaviors/selectable.md#code)
 
 ```tsx
 import { useLongPress } from '@theme/behaviors/long-press/longPress';
@@ -190,7 +191,8 @@ import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import Card from '@theme/ui/Card';
 
 function Member({ member, row, onOpen }) {
-  const press = useLongPress(row.onSelectedChange, row.selecting, row.onSelectDrag);
+  const { selectable, selected, selecting, onSelectedChange, onSelectDrag, ...attributes } = row;
+  const press = useLongPress(onSelectedChange, selecting, onSelectDrag);
   return (
     <li>
       <Card
@@ -198,14 +200,8 @@ function Member({ member, row, onOpen }) {
         kind="filled"
         media={<img src={member.image} alt="" />}
         headline={member.name}
-        selection={{
-          label: member.name,
-          checked: row.selected,
-          selecting: row.selecting,
-          onChange: row.onSelectedChange,
-        }}
-        data-selection={row['data-selection']}
-        data-selection-key={row['data-selection-key']}
+        selection={{ label: member.name, checked: selected, selecting, onChange: onSelectedChange }}
+        {...attributes}
         onClick={() => onOpen(member)}
         {...press}
       />
