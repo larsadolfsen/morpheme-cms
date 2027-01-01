@@ -1,5 +1,5 @@
 import type { RepoFile } from '../../data/save/github';
-import { useKept, SearchRow, Choice, Filters } from '../../../ui';
+import { useKept, SearchRow, Choice, Filters, SupportingText } from '../../../ui';
 import { useState, useMemo } from 'react';
 import { blockParts, blockGroups } from '../../data/settings/site';
 import { useBlockUses } from '../../../blockUses';
@@ -32,9 +32,9 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   });
   const [group, setGroup] = useKept('blocks-group', '');
   const [use, setUse] = useKept<Use>('blocks-use', '');
-  const { uses } = useBlockUses(files);
+  const { uses, known, problem } = useBlockUses(files);
   const used = useMemo(() => new Set(blockParts.filter((p) => uses.get(p.id)?.length).map((p) => p.id)), [uses]);
-  const bothUses = blockParts.some((p) => used.has(p.id)) && blockParts.some((p) => !used.has(p.id));
+  const bothUses = known && blockParts.some((p) => used.has(p.id)) && blockParts.some((p) => !used.has(p.id));
   const shownUse = bothUses ? use : '';
   const shownGroup = blockGroups.some((g) => g.title === group) ? group : '';
 
@@ -107,6 +107,7 @@ export function Blocks({ files }: { files: RepoFile[] }) {
           ))}
         </ChipSet>
       )}
+      {problem && <SupportingText medium>{problem}</SupportingText>}
       {!inGroups.length ? (
         <p className="mo-editor-library-empty">{t.common.noMatch}</p>
       ) : sort === 'group' ? (

@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { BlockSwitch, useOnOff } from './BlockSettings';
-import type { useBlockUses } from './blockUses';
+import type { BlockUses } from './blockUses';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { Group, listClass, SupportingText } from './ui';
 import { SheetBody } from './editor/components/SheetBody';
@@ -16,8 +16,6 @@ import { siteBlocks } from './editor/data/blocks/registry';
 import { t } from './i18n';
 import { ListItem } from '@theme/ui/List';
 
-type Uses = ReturnType<typeof useBlockUses>;
-
 function SwitchedRow({
   block,
   uses,
@@ -28,14 +26,14 @@ function SwitchedRow({
   onOpen,
 }: {
   block: SiteBlock;
-  uses: Uses;
+  uses: BlockUses;
   env: Env;
   files: RepoFile[];
   busy: boolean;
   onBusy: (busy: boolean) => void;
   onOpen: () => void;
 }) {
-  const { on, saving, turn } = useOnOff(block, uses.uses.get(block.type)?.length ?? 0, env, files);
+  const { on, saving, turn } = useOnOff(block, uses, env, files);
   return (
     <ListItem
       aria-haspopup="dialog"
@@ -49,7 +47,7 @@ function SwitchedRow({
           hideLabel
           icons="both"
           checked={on}
-          disabled={busy || saving || !uses.known}
+          disabled={busy || saving}
           onChange={async (e: ChangeEvent<HTMLInputElement>) => {
             onBusy(true);
             try {
@@ -64,7 +62,19 @@ function SwitchedRow({
   );
 }
 
-export default function AppAdds({ app, uses, env, files, on }: { app: SiteApp; uses: Uses; env: Env; files: RepoFile[]; on: boolean }) {
+export default function AppAdds({
+  app,
+  uses,
+  env,
+  files,
+  on,
+}: {
+  app: SiteApp;
+  uses: BlockUses;
+  env: Env;
+  files: RepoFile[];
+  on: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [inPane, setInPane] = useState(false);
@@ -87,7 +97,7 @@ export default function AppAdds({ app, uses, env, files, on }: { app: SiteApp; u
       <ul className={listClass}>
         <ListItem leadingIcon={<open.icon />} headline={open.label} supporting={open.hint} />
       </ul>
-      <BlockSwitch block={open} count={openUses.length} known={uses.known} env={env} files={files} />
+      <BlockSwitch block={open} uses={uses} env={env} files={files} />
       <div>
         <p className="mo-typescale-title-small">{t.apps.used}</p>
         {openUses.length ? (

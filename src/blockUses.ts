@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { splitFrontmatter, readFields } from '../lib/frontmatter.mjs';
-import { promotionsWith, type PromotionEntry } from '../lib/promotions.mjs';
 import { siteBlocks } from './editor/data/blocks/registry';
-import { loadPromotions, type RepoFile } from './editor/data/save/github';
+import { promotionUses, type RepoFile } from './editor/data/save/github';
 import { nameOf } from './editor/screens/promotions/promotionTexts';
 import { t } from './i18n';
 import { HTML } from './markdown.mjs';
 import { byText } from './schema';
 
+type PromotionUses = Awaited<ReturnType<typeof promotionUses>>['promotions'];
+
 export type BlockUse = { href: string; title: string };
 
 const HTML_LINE = /^<(?!div data-block)(iframe|table|div|figure|script|section|details|video|audio|form|style|center|blockquote)\b/m;
 
-export function pagesWith(type: string, files: RepoFile[]): { path: string; title: string }[] {
+function pagesWith(type: string, files: RepoFile[]): { path: string; title: string }[] {
   return files
     .filter(
       (f) =>
@@ -22,34 +23,41 @@ export function pagesWith(type: string, files: RepoFile[]): { path: string; titl
     .sort((a, b) => byText(a.title, b.title));
 }
 
-/** The pages and promotions that use each block, of one app or of the site. `known` is false until the promotions are read. */
-export function useBlockUses(files: RepoFile[], app?: string) {
-  const blocks = useMemo(() => siteBlocks.filter((block) => !app || block.app === app), [app]);
-  const makesPromotions = blocks.some((block) => block.promotion);
-  const [promotions, setPromotions] = useState<PromotionEntry[]>();
-  const [problem, setProblem] = useState('');
-  useEffect(() => {
-    if (makesPromotions)
-      loadPromotions().then(
-        (list) => setPromotions(list.promotions),
-        (e: Error) => setProblem(t.promotions.notRead(e.message)),
-      );
-  }, [makesPromotions]);
-  const uses = useMemo(
-    () =>
-      new Map<string, BlockUse[]>(
-        blocks.map(({ type }) => [
-          type,
-          [
-            ...pagesWith(type, files).map(({ path, title }) => ({ href: `#${path}`, title })),
-            ...promotionsWith(type, promotions ?? []).map(({ promotion }) => ({
-              href: `#promotions/${promotion['@id']}`,
-              title: nameOf(promotion),
-            })),
-          ],
-        ]),
-      ),
-    [blocks, files, promotions],
+const usesIn = (files: RepoFile[], promotions: PromotionUses = []) =>
+  new Map<string, BlockUse[]>(
+    siteBlocks.map(({ type }) => [
+      type,
+      [
+        ...pagesWith(type, files).map(({ path, title }) => ({ href: `#${path}`, title })),
+        ...promotions
+          .filter(({ blocks }) => blocks.includes(type))
+          .map(({ promotion }) => ({ href: `#promotions/${promotion['@id']}`, title: nameOf(promotion) })),
+      ],
+    ]),
   );
-  return { uses, known: !makesPromotions || !!promotions, problem };
+
+export type BlockUses = ReturnType<typeof useBlockUses>;
+
+export function useBlockUses(files: RepoFile[]) {
+  const [promotions, setPromotions] = useState<PromotionUses>();
+  const [problem, setProblem] = useState('');
+
+  const readPromotions = async () => {
+    try {
+      const read = (await promotionUses()).promotions;
+      setPromotions(read);
+      setProblem('');
+      return read;
+    } catch (e) {
+      const text = t.promotions.notRead((e as Error).message);
+      setProblem(text);
+      throw new Error(text);
+    }
+  };
+  useEffect(() => {
+    readPromotions().catch(() => {});
+  }, []);
+
+  const uses = useMemo(() => usesIn(files, promotions), [files, promotions]);
+  return { uses, known: !!promotions, problem, usesNow: async () => usesIn(files, await readPromotions()) };
 }

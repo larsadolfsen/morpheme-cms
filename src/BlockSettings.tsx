@@ -12,7 +12,7 @@ import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import { kindAndName, savedText } from './editor/data/save/deploy';
-import { useBlockUses, type BlockUse } from './blockUses';
+import { useBlockUses, type BlockUse, type BlockUses } from './blockUses';
 import { byText } from './schema';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { blocksIn } from '../lib/blocks.mjs';
@@ -57,16 +57,15 @@ function Looks({ children, note }: { children: ReactNode; note: (blank: boolean)
   );
 }
 
-export function useOnOff(block: SiteBlock, count: number, env: Env, files: RepoFile[]) {
+export function useOnOff(block: SiteBlock, { uses, usesNow }: BlockUses, env: Env, files: RepoFile[]) {
   const id = block.type;
   const notify = env.notify;
   const [saving, setSaving] = useState(false);
   const off = offBlocks(files);
   const on = !off.includes(id);
-  const stuck = on && count > 0;
+  const stuck = on && !!uses.get(id)?.length;
 
   async function turn(on: boolean) {
-    if (!on && count) return notify({ text: t.blockSettings.stillOn(count), error: true });
     const file = files.find((f) => f.path === config.blockSettings);
     const next = off.filter((t) => t !== id).concat(on ? [] : [id]);
     const text = `${JSON.stringify({ off: siteBlocks.map((b) => b.type).filter((t) => next.includes(t)) }, null, 2)}\n`;
@@ -75,6 +74,8 @@ export function useOnOff(block: SiteBlock, count: number, env: Env, files: RepoF
     setSaving(true);
     notify({ text: t.common.saving });
     try {
+      const count = on ? 0 : ((await usesNow()).get(id)?.length ?? 0);
+      if (count) return notify({ text: t.blockSettings.stillOn(count), error: true, kind: 'failed' });
       const path = config.blockSettings;
       const oids = await env.commit(
         siteT.blockSettings.commit[on ? 'on' : 'off'](siteLabel(block)),
@@ -93,27 +94,15 @@ export function useOnOff(block: SiteBlock, count: number, env: Env, files: RepoF
   return { on, stuck, saving, turn };
 }
 
-export function BlockSwitch({
-  block,
-  count,
-  known,
-  env,
-  files,
-}: {
-  block: SiteBlock;
-  count: number;
-  known: boolean;
-  env: Env;
-  files: RepoFile[];
-}) {
-  const { on, stuck, saving, turn } = useOnOff(block, count, env, files);
+export function BlockSwitch({ block, uses, env, files }: { block: SiteBlock; uses: BlockUses; env: Env; files: RepoFile[] }) {
+  const { on, stuck, saving, turn } = useOnOff(block, uses, env, files);
   return (
     <Switch
       label={t.blockSettings.active}
       supporting={stuck ? t.blockSettings.stuck : on ? t.blockSettings.onHint : t.blockSettings.offHint}
       icons="both"
       checked={on}
-      disabled={stuck || saving || !known}
+      disabled={stuck || saving}
       onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
     />
   );
@@ -135,8 +124,9 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     if (!twoPanes && open) dialog.current?.showModal();
   }, [twoPanes]);
   const off = offBlocks(files);
-  const { uses, known, problem } = useBlockUses(files);
-  const usesOf = (b: SiteBlock) => uses.get(b.type) ?? [];
+  const blockUses = useBlockUses(files);
+  const { known, problem } = blockUses;
+  const usesOf = (b: SiteBlock) => blockUses.uses.get(b.type) ?? [];
 
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>(() => {
@@ -174,7 +164,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
         }}
         leadingIcon={<b.icon />}
         headline={b.label}
-        trailingSupporting={off.includes(b.type) ? t.blockSettings.inactive : usesOf(b).length}
+        trailingSupporting={off.includes(b.type) ? t.blockSettings.inactive : known ? usesOf(b).length : undefined}
         trailingIcon="keyboard_arrow_right"
       />
     ),
@@ -193,7 +183,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
   ];
   const all = groups.flatMap((g) => g.rows);
   const bothOnOff = all.some((r) => r.on === true) && all.some((r) => r.on === false);
-  const bothUses = all.some((r) => r.used) && all.some((r) => !r.used);
+  const bothUses = known && all.some((r) => r.used) && all.some((r) => !r.used);
   const shownGroup = groups.some((g) => g.title === group) ? group : '';
   const shownOnOff = bothOnOff ? onOff : '';
   const shownUse = bothUses ? use : '';
@@ -266,7 +256,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
             {preview(b.type, shown.props, data)}
           </Looks>
         )}
-        <BlockSwitch block={b} count={used.length} known={known} env={env} files={files} />
+        <BlockSwitch block={b} uses={blockUses} env={env} files={files} />
         <Group title={t.blockSettings.pages} text={!used.length}>
           {used.length ? (
             used.map(({ href, title }) => <ListItem key={href} href={href} onClick={() => dialog.current?.close()} headline={title} />)
@@ -302,6 +292,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
           ))}
         </ChipSet>
       )}
+      {problem && <SupportingText medium>{problem}</SupportingText>}
       <ListDetail
         list={
           !found.length && !(sort === 'group' && inGroups.some((g) => g.empty)) ? (

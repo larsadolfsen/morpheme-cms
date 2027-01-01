@@ -3,7 +3,7 @@ import AppConnection from './AppConnection';
 import AppKeys from './AppKeys';
 import { isMcpToken, secretFields } from '../lib/appDefinition.mjs';
 import AppNotificationSwitches from './AppNotificationSwitches';
-import type { useBlockUses } from './blockUses';
+import type { BlockUses } from './blockUses';
 import type { RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import type { SiteApp } from './apps';
@@ -18,7 +18,7 @@ export default function AppSettingsTab({
   enabled,
 }: {
   app: SiteApp;
-  uses: ReturnType<typeof useBlockUses>;
+  uses: BlockUses;
   env: Env;
   files: RepoFile[];
   enabled: boolean;

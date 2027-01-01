@@ -3,7 +3,7 @@ import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass } from './ui';
 import type { TabChoice } from './editor/components/TabChoice';
 import Button from '@theme/ui/Button';
-import { useBlockUses, type BlockUse } from './blockUses';
+import { useBlockUses, type BlockUse, type BlockUses } from './blockUses';
 import { ConflictError, type Change, type RepoFile, inCookieList } from './editor/data/save/github';
 import { cookieChanges } from './editor/data/lists/cookieList';
 import { cookiesInFiles } from '../lib/appCookies.mjs';
@@ -115,9 +115,9 @@ export function appPartsIn(screen: { apps?: AppCategory[] }, files: RepoFile[]):
     .sort((a, b) => byText(a.label, b.label));
 }
 
-function distinctUses(uses: Map<string, BlockUse[]>): (BlockUse & { icon: Icon })[] {
+function usesOf(app: SiteApp, uses: BlockUses['uses']): (BlockUse & { icon: Icon })[] {
   const found = new Map<string, BlockUse & { icon: Icon }>();
-  for (const { type, icon } of siteBlocks)
+  for (const { type, icon } of siteBlocks.filter((block) => block.app === app.id))
     for (const use of uses.get(type) ?? []) if (!found.has(use.href)) found.set(use.href, { ...use, icon });
   return [...found.values()];
 }
@@ -977,14 +977,20 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   const installed = installedApps(files);
   const on = installed.includes(app.id);
   const off = on && appsState(files).off.includes(app.id);
-  const blockUses = useBlockUses(files, app.id);
-  const uses = on ? distinctUses(blockUses.uses) : [];
+  const blockUses = useBlockUses(files);
+  const uses = on ? usesOf(app, blockUses.uses) : [];
   const stuck = uses.length > 0;
   const keys = useAppKeys(on ? undefined : app.identifier, app.label, () => installedNow(env, app.id));
   const data = savedSettings(app.identifier, files);
 
   async function install(yes: boolean) {
-    if (!yes && stuck) return notify({ text: t.apps.stuck, error: true });
+    if (!yes) {
+      try {
+        if (usesOf(app, await blockUses.usesNow()).length) return notify({ text: t.apps.stuck, error: true });
+      } catch (e) {
+        return notify({ text: (e as Error).message, error: true });
+      }
+    }
     if (!yes && !(await ask(t.apps.askUninstall(app.label), t.apps.uninstall))) return;
     if (!yes && app.store) return store.uninstall(app.id, app.label, asWritten(app).label);
     const file = files.find((f) => f.path === config.apps.installed);
@@ -1085,7 +1091,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           )}
           <Button
             kind="outlined"
-            disabled={saving || stuck || !blockUses.known}
+            disabled={saving || stuck}
             busy={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
             onClick={() => install(false)}
           >

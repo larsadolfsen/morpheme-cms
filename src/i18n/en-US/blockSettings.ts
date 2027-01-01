@@ -20,8 +20,8 @@ export const blockSettings = {
   active: 'On',
   looks: 'Example',
   asOn: (page: string) => `As shown on ${page}`,
-  empty: 'An example. The block isn’t used yet.',
-  nothing: 'The block isn’t used yet, so there’s nothing to show',
+  empty: 'An example.',
+  nothing: 'There’s no example to show',
   pages: 'Used on',
   commit: {
     on: (block: string) => `Editor: turn on the block: ${block}`,

@@ -48,7 +48,7 @@ describe('/api/content', () => {
     await storage.setup();
     const gateway = {
       ...gatewayStorage(storage, {
-        promotionBlock: async ({ blockType }) => ({ promotion: blockType === 'sheet' }),
+        promotionBlock: async ({ blockType }) => ({ promotion: blockType === 'sheet', allowedBlocks: ['events/list'] }),
         onLiveChange: async (ids) => void published.push(...ids),
       }),
       schedule: gatewaySchedule(storage, { promotionBlock: async ({ blockType }) => ({ promotion: blockType === 'sheet' }) }),
@@ -505,6 +505,28 @@ describe('/api/content', () => {
       (await act('save', { promotion: { componentType: 'ModalBottomSheet', blockType: 'sheet', name: 'Sign up' }, openedAt: null })).status,
       200,
     );
+  });
+
+  test('a promotion uses its own block and the blocks inside it, as it is on the site and as it was last saved, until it is deleted', async () => {
+    const { gateway, ask } = await site();
+    const uses = async () => {
+      const answer = await ask('documents', { type: 'WebPageElement', action: 'uses' });
+      return (await answer.json()).promotions.map(({ promotion, blocks }) => [promotion['@id'], blocks.sort()]);
+    };
+    const save = async (document, openedAt = null) => assert.ok((await gateway.save(writer, [{ document, openedAt }])).ok);
+    const offer = {
+      ...{ '@type': 'WebPageElement', '@id': 'p1', componentType: 'BasicDialog', blockType: 'sheet' },
+      ...{ name: 'Offer', openOn: 'button' },
+    };
+    await save({ '@type': 'ItemList', '@id': 'b1', blockType: 'events/list', itemListElement: [] });
+    await save({ ...offer, text: '::block{#b1}' });
+    assert.deepEqual(await uses(), [['p1', ['events/list', 'sheet']]]);
+    await gateway.publish(writer, 'p1');
+    const { dateModified } = (await gateway.get(writer, { id: 'p1' })).value;
+    await save(offer, dateModified);
+    assert.deepEqual(await uses(), [['p1', ['events/list', 'sheet']]]);
+    await gateway.archive(writer, 'p1');
+    assert.deepEqual(await uses(), []);
   });
 
   test('the header list creates, copies, picks and archives headers, goes back to the files, and never archives the default', async () => {
