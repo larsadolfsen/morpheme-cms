@@ -6,7 +6,7 @@ import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/mar
 import { recordsIn } from '../../fileRecords.mjs';
 import { choose } from '../../ask';
 import { t } from '../../i18n';
-import { altInUse, libraryAltOf, resolveAlt } from '../../imageAlt.mjs';
+import { altInUse, libraryAltOf, resolveAlt, wholeImage } from '../../imageAlt.mjs';
 import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNodes, postDateOf, siteShell } from '../../pagePreview';
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
@@ -107,7 +107,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
 export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useFocusWhile(true);
   const [opened, setOpened] = useState<OpenedPage | null>(null);
-  const [drawing, setDrawing] = useState({ html: '', times: 0 });
+  const [drawing, setDrawing] = useState({ html: '', times: 0, byId: new Map<string, Record<string, any>>() });
   const [problem, setProblem] = useState('');
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const [typing, setTyping] = useState<Typing | null>(null);
@@ -129,16 +129,16 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const html = await frontendHtml(found.page, found, env);
     if (from && !sameEdits(from, nowTyped.current!)) return;
     setOpened(found);
-    setDrawing(({ times }) => ({ html, times: times + 1 }));
+    setDrawing(({ times }) => ({ html, times: times + 1, byId: rowsById(found) }));
   };
   useEffect(() => {
     open().catch((e: Error) => setProblem(e.message));
   }, [url]);
   const page = opened?.page;
-  const byId = useMemo(() => opened && rowsById(opened), [opened]);
+  const { byId } = drawing;
   const data = useMemo(() => page && blockData(page, env), [page, env]);
   useEffect(() => {
-    if (!frame || !page || !byId || !data) return;
+    if (!frame || !page || !data) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const isPlaced = (id: string) => isHeldRow(byId.get(id));
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
@@ -197,7 +197,9 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       };
       if (isDirty(now)) {
         await keepPicked(edits);
-        keep(await savePage({ ...page, ...edits }));
+        const { image } = edits;
+        const isNew = image && JSON.stringify(image) !== JSON.stringify(page.image);
+        keep(await savePage({ ...page, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image }));
       }
       if (next) keep(await next(current));
       if (copied && !close) await open(now).catch(() => {});
@@ -362,7 +364,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
               key={typed.picked.mark}
               typed={typed}
               picked={typed.picked}
-              record={byId!.get(typed.image?.['@id'])}
+              record={byId.get(typed.image?.['@id'])}
               library={data!.libraryAlt}
               frame={frame!}
               typing={typing}

@@ -14,6 +14,7 @@ import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { entriesWithRows, headerRows } from '../lib/storage/pageBody.mjs';
+import { wholeImage } from '../src/imageAlt.mjs';
 import { mainMenuId } from '../site/header.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
@@ -1112,6 +1113,29 @@ describe('/api/content', () => {
     await list.save({ page: { ...first.page, name: 'New' }, openedAt: first.page.dateModified });
     assert.match(files.store.get('src/drafts/blog/first.md'), /^imageAlt: Mine$/m);
     assert.match(files.store.get('src/drafts/blog/last.md'), /^imageAlt: Theirs$/m);
+  });
+
+  test('on GitHub, an undo after a save brings back a post’s image and its alt text', async () => {
+    const source = '---\nid: first\ntitle: First\ndate: "2026-12-01"\nimage: /images/a.png\nimageAlt: Mine\n---\n\nHello\n';
+    const alt = { description: 'Mine', decorative: false };
+    for (const change of [
+      { description: 'Other' },
+      { decorative: true },
+      { '@id': undefined, contentUrl: '/images/b.png', description: 'B' },
+    ]) {
+      const files = repository({ 'src/content/blog/first.md': source });
+      const provider = githubProvider(files);
+      const list = pageList({ ...gatewayStorage(provider), schedule: gatewaySchedule(provider) }, { writer });
+      const { page, rows } = await list.open({ url: '/first/' });
+      const changed = await list.save({ page: { ...page, image: { ...page.image, ...alt, ...change } }, openedAt: page.dateModified });
+      const image = wholeImage(
+        page.image,
+        rows.find((row) => row['@id'] === page.image['@id']),
+      );
+      await list.save({ page: { ...changed.page, image }, openedAt: changed.page.dateModified });
+      const saved = files.store.get('src/drafts/blog/first.md') ?? files.store.get('src/content/blog/first.md');
+      assert.deepEqual(saved.match(/^image.*$/gm), ['image: /images/a.png', 'imageAlt: Mine']);
+    }
   });
 
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {

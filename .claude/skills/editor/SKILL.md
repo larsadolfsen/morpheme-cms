@@ -35,7 +35,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 
 ## Write
 
-- **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. On a card, the headline, subhead, supporting text, and button labels are edited right on the card, and its long `text` is edited in its detail view, which opens like it does for a visitor. The header, footer, and supporting pane are edited the same way, on the page
+- **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click a post's featured image for a toolbar with its actions, click another image to replace it, and click a link or a date to change it. On a card, the headline, subhead, supporting text, and button labels are edited right on the card, and its long `text` is edited in its detail view, which opens like it does for a visitor. The header, footer, and supporting pane are edited the same way, on the page
 - **Focus:** while a page is open for editing, the main navigation rail is hidden at every window size, so the page has the whole window. A back button in the top app bar returns to the content list, where the menu is
 - **Insert menu:** adds a block. Each [component](../../../docs/develop/blocks.md#components) is its own choice, such as Filled card or Data table
 - **No blocks in cards:** a card can't hold other blocks for now
