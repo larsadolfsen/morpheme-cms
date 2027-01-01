@@ -22,7 +22,6 @@
        Progress indicators guidelines); a shorter load shows no skeleton. */
     --mo-comp-skeleton-delay: 200ms;
   }
-  /* A segmented list's rows are surface-container themselves. */
   .mo-is-segmented .mo-skeleton {
     --mo-comp-skeleton-container-color: var(--mo-sys-color-surface-container-high);
   }

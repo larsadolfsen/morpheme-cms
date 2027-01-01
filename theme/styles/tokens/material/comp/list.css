@@ -64,7 +64,6 @@
   --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-surface-container-high);
   --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-primary);
 }
-/* A segmented row's own container and state layers are the page's roles, also in a section on a colour; a section with an image has the inverse set. */
 :root,
 :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface) > *,
 .mo-editor-text .ProseMirror > [data-section-picture]:not([data-section-color='surface']) {
@@ -73,12 +72,10 @@
   --mo-comp-list-segmented-pressed-surface: var(--mo-sys-state-pressed-state-layer-color);
   --mo-comp-list-segmented-disabled-surface: color-mix(in srgb, var(--mo-sys-color-on-surface) 10%, transparent);
 }
-/* A section that is surface-container itself: its rows take the page's surface, so each is still seen. */
 :where(.mo-text-section).mo-is-surface-container,
 .mo-editor-text .ProseMirror > [data-section-color='surface-container'] {
   --mo-comp-list-list-item-segmented-container-color: var(--mo-comp-block-page-surface);
 }
-/* The row's text and icons take the page's roles with the cards' (sys.css), and its focus layer and ring go with them. */
 :where(.mo-text-section).mo-is-colored:not(.mo-has-image) .mo-is-segmented,
 .mo-editor-text .ProseMirror > [data-section-color]:not([data-section-color='surface'], [data-section-picture]) .mo-is-segmented {
   --mo-comp-list-item-focus-indicator-color: var(--mo-sys-color-secondary);
