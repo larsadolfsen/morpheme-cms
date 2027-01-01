@@ -36,7 +36,7 @@
     display: block;
     inline-size: 2.75rem;
     block-size: 3rem;
-    background-color: var(--mo-sys-color-primary);
+    object-fit: contain;
   }
   .mo-footer__bottom {
     display: grid;

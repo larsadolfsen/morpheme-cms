@@ -473,11 +473,13 @@ async function checkMenuDrawerWidth(width) {
     const phone = [...drawer.querySelectorAll('.mo-drawer__call .mo-button, .mo-button')].map(rect).find((r) => r.width > 0);
     const close = drawer.querySelector('.mo-navigation-drawer__head button');
     const title = drawer.querySelector('.mo-drawer__title');
+    const logos = [...document.querySelectorAll('.mo-drawer__mark, .mo-footer__mark')];
     return {
       left: box.left,
       right: box.right,
       width: box.width,
       inner,
+      logos: logos.filter((el) => el.matches('img[src]')).length,
       items,
       phone,
       padLeft: parseFloat(style.paddingLeft),
@@ -489,6 +491,7 @@ async function checkMenuDrawerWidth(width) {
       title: title && rect(title),
     };
   });
+  if (got.logos !== 2) problems.push(`${label}: ${got.logos} of 2 logos, in the drawer and the footer, are the logo's own image`);
   const visible = got.right - Math.max(0, got.left);
   if (visible < least - 1 || visible > most + 1)
     problems.push(

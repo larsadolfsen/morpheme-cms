@@ -42,7 +42,7 @@
   .mo-drawer__mark {
     inline-size: 2.25rem;
     block-size: 2.5rem;
-    background-color: var(--mo-sys-color-primary);
+    object-fit: contain;
   }
   .mo-drawer__title {
     flex: 1;

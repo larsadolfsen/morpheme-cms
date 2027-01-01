@@ -59,7 +59,6 @@ export const THEME_PARTS = [
   { id: 'FabMenu', group: 'frame', prefixes: ['mo-fab-menu'] },
   { id: 'Footer', group: 'frame', prefixes: ['mo-footer'] },
   { id: 'ActionBar', group: 'frame', prefixes: ['mo-action-bar'] },
-  { id: 'Logo', group: 'frame', prefixes: ['mo-logo'] },
 ];
 
 /** Classes of theme/styles/ui.css that belong to no part. A kind or a state (`mo-is-*`) and what a part holds (`mo-has-*`) are styled with the root of the part they sit on, so the root's part covers them. @type {string[]} */
