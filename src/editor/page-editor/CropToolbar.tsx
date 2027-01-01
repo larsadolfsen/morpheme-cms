@@ -41,6 +41,7 @@ export function CropToolbar({
   now.current = { crop, onCrop };
   const whole = (img: HTMLImageElement) => cropIn(ratio.current, img.naturalWidth / img.naturalHeight);
   const shown = (img: HTMLImageElement) => cropIn(ratio.current, img.naturalWidth / img.naturalHeight, now.current.crop);
+  const keep = (from: Crop | undefined, to: Crop) => `${from}` !== `${to}` && now.current.onCrop(to);
   const widthIn = (img: HTMLImageElement, width: number) => {
     const [, , most] = whole(img);
     return Math.min(most, Math.max(most / MAX_ZOOM, width));
@@ -93,7 +94,7 @@ export function CropToolbar({
       restart();
       if (gesture) return;
       picture.style.cursor = 'grab';
-      if (next) now.current.onCrop(next);
+      if (next) keep(now.current.crop, next);
       next = null;
     };
     picture.addEventListener('pointerdown', down);
@@ -107,6 +108,7 @@ export function CropToolbar({
       picture.style.cursor = '';
       picture.style.touchAction = '';
       img.draggable = true;
+      if (next) drawCrop(img, now.current.crop);
     };
   }, [frame]);
 
@@ -114,7 +116,7 @@ export function CropToolbar({
     const { img } = postImageOf(frame.contentDocument!)!;
     if (!img.naturalWidth) return;
     const from = shown(img);
-    onCrop(movedCrop(from, 0, 0, widthIn(img, from[2] / by)));
+    keep(from, movedCrop(from, 0, 0, widthIn(img, from[2] / by)));
   };
   return (
     <PageToolbar place={place} frame={frame} label={t.media.crop.title}>
