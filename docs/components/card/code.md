@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-card mo-card--elevated`<br>Filled card: `mo-card mo-card--filled`<br>Outlined card: `mo-card mo-card--outlined`<br>Plain card: `mo-card mo-card--plain` |
-| Variant classes | `mo-card--media-leading` and `mo-card--media-trailing`, for [media at the side](data.md#media-at-the-side) |
+| Variant classes | `mo-card--media-leading` and `mo-card--media-trailing`, for [media at the side](data.md#media-at-the-side)<br>`mo-card--selectable`, on the element around a [card that can be selected](#let-people-select-cards) |
 | Tokens | `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*`, `--mo-comp-plain-card-*`<br>Default width in grid columns: `--mo-comp-card-column-span` |
 
 ## Markup
@@ -163,6 +163,72 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 ```
 
 4. Name the layouts the block may go on in the block's folder. See [Where a block may go](../../develop/blocks.md#where-a-block-may-go)
+
+## Let people select cards
+
+A card can show a checkbox, so a person can pick several cards and act on all of them at once. It's an option of the `Card` component for an app's own block or screen. The [Cards block](../../develop/blocks/cards/overview.md) doesn't offer it, so a writer never sets it.
+
+The card takes a `selection`, and draws the checkbox in its top start corner:
+
+| Field | Type | Required | What it does |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | yes | The checkbox's name for a screen reader, like the card's headline |
+| `checked` | `boolean` | yes | Whether the card is selected |
+| `selecting` | `boolean` | yes | Whether anything in the list is selected. Every card then shows its checkbox |
+| `onChange` | `() => void` | yes | Runs when a person checks or unchecks the checkbox |
+
+The [Selectable](../../develop/behaviors/selectable.md) behavior keeps track of what is selected, and [Long press](../../develop/behaviors/long-press.md) starts a selection on touch:
+
+1. Call `useSelection` once for the list, with the keys in display order. Set `spaceStarts`, so Space on a card starts a selection, because the checkbox isn't a tab stop
+2. Give each card its `selection`, from what `row(key)` returns
+3. Add the two `data-selection` attributes to the card, so keys and ranges find it
+4. Spread the long press on the card. Until something is selected, touch shows no checkbox, so a long press is the way to start
+
+```tsx
+import { useLongPress } from '@theme/behaviors/long-press/longPress';
+import { useSelection } from '@theme/behaviors/selectable/useSelection';
+import Card from '@theme/ui/Card';
+
+function Member({ member, row, onOpen }) {
+  const press = useLongPress(row.onSelectedChange, row.selecting, row.onSelectDrag);
+  return (
+    <li>
+      <Card
+        as="button"
+        kind="filled"
+        media={<img src={member.image} alt="" />}
+        headline={member.name}
+        selection={{
+          label: member.name,
+          checked: row.selected,
+          selecting: row.selecting,
+          onChange: row.onSelectedChange,
+        }}
+        data-selection={row['data-selection']}
+        data-selection-key={row['data-selection-key']}
+        onClick={() => onOpen(member)}
+        {...press}
+      />
+    </li>
+  );
+}
+
+function Members({ members, onOpen }) {
+  const selection = useSelection({ order: members.map((member) => member.id), spaceStarts: true });
+  return (
+    <ul className="mo-block-cards">
+      {members.map((member) => (
+        <Member key={member.id} member={member} row={selection.row(member.id)} onOpen={onOpen} />
+      ))}
+    </ul>
+  );
+}
+```
+
+- **Which cards:** use it on a card that starts with an image or an icon, because the checkbox sits on top of that corner
+- **Not with a link or buttons:** a card with an `href`, `actions`, or a `divider` can't take a `selection`
+- **Open and select:** a click or Enter opens the card until something is selected. After that, it selects or unselects the card
+- **Without `selected`:** leave that option out, because it draws a check mark of its own
 
 ## Override a token for your block
 
