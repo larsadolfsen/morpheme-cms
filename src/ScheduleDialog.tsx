@@ -81,15 +81,20 @@ export function ScheduleDialog({
   };
   const withoutDate = (field: 'publish' | 'unpublish') =>
     !draft[field] && !before[field] && !!dialog.current?.querySelector<HTMLInputElement>(`[id="${id}-${field}-time"]`)?.value;
+  const wrongInput = () => dialog.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+  const isTimed = () =>
+    draft.publish !== before.publish ||
+    draft.unpublish !== before.unpublish ||
+    withoutDate('publish') ||
+    withoutDate('unpublish') ||
+    !!wrongInput()?.value;
   async function apply() {
     if (now && way !== 'schedule') {
-      const isTimed =
-        draft.publish !== before.publish || draft.unpublish !== before.unpublish || withoutDate('publish') || withoutDate('unpublish');
-      if (isTimed && !(await discards())) return setWay('schedule');
+      if (isTimed() && !(await discards())) return setWay('schedule');
       onClose();
       return way === 'publish' ? now.onPublish() : now.onUnpublish(draft.redirect);
     }
-    const wrong = dialog.current?.querySelector<HTMLElement>('input[aria-invalid="true"]');
+    const wrong = wrongInput();
     if (wrong) return wrong.focus();
     if (standard && draft.unpublish) return setProblems({ unpublish: v.standardPage });
     if (withoutDate('publish')) return setProblems({ publish: v.needsDate });
@@ -103,7 +108,7 @@ export function ScheduleDialog({
     onSave(answer.changed, draft);
   }
   async function leave() {
-    if (JSON.stringify(draft) === JSON.stringify(before) || (await discards())) onClose();
+    if ((!isTimed() && draft.redirect === before.redirect) || (await discards())) onClose();
   }
 
   const cancel = (

@@ -1805,6 +1805,14 @@ async function checkPublishing(width, height) {
     await time.fill('09:30');
     await time.blur();
     const typed = await time.inputValue();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    if (await dialog.last().getByRole('button', { name: 'Discard', exact: true }).count())
+      await dialog.last().getByRole('button', { name: 'Cancel', exact: true }).click();
+    else {
+      problems.push(`${label}: closing dropped a time without a date without a question`);
+      return page.close();
+    }
     await way('Publish').click();
     await dialog.first().locator('.mo-dialog__actions button').last().click();
     await page.waitForTimeout(400);
