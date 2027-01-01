@@ -3,7 +3,8 @@ import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf } from '../../../lib/blocks.mjs';
 import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
-import { draftOf, livePathOf } from '../../../lib/storage/pagePaths.mjs';
+import { livePathOf } from '../../../lib/storage/pagePaths.mjs';
+import { draftPath } from '../../../lib/versions.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
 import { choose } from '../../ask';
 import { t } from '../../i18n';
@@ -44,10 +45,13 @@ import type { PostTop, Typed, Typing } from './pageTyping';
 
 const say = t.forms.versions;
 
+const savedTimeOf = ({ dateModified }: Record<string, any>) =>
+  /^\d{4}-\d{2}-\d{2}T/.test(dateModified) ? new Date(dateModified) : undefined;
 const savedTime = async (page: Record<string, any>, env: Env) => {
-  if (/^\d{4}-\d{2}-\d{2}T/.test(page.dateModified)) return new Date(page.dateModified);
+  const known = savedTimeOf(page);
+  if (known) return known;
   const path = livePathOf(page);
-  const times = Object.values(await env.savedAt([path, draftOf(path)]));
+  const times = Object.values(await env.savedAt([path, draftPath(path)]));
   return times.sort((a, b) => b.getTime() - a.getTime())[0];
 };
 
@@ -133,7 +137,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const html = await frontendHtml(found.page, found, env);
     if (from && !sameEdits(from, nowTyped.current!)) return;
     setOpened(found);
-    savedTime(found.page, env).then(setSavedAt, () => {});
+    savedTime(found.page, env).then(
+      (at) => setSavedAt((known) => (!known || at > known ? at : known)),
+      () => {},
+    );
     setDrawing(({ times }) => ({ html, times: times + 1, byId: rowsById(found) }));
   };
   useEffect(() => {
@@ -200,7 +207,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
         current = { ...saved.page, ...edits };
         setOpened({ ...opened, ...saved, page: current });
-        setSavedAt(new Date());
+        setSavedAt(savedTimeOf(saved.page) ?? new Date());
         changed.current = true;
       };
       if (isDirty(now)) {
@@ -259,6 +266,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const live = opened?.status === 'published' || opened?.status === 'changed';
   const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
   const busy = !typed || saving;
+  const allPublished = !dirty && opened?.status === 'published';
   const menuProps = (of: MenuOf, label: string) => ({ anchor: menu?.of === of ? menu.at : null, label, onClose: () => setMenu(null) });
   const toggleMenu = (of: MenuOf) => (e: MouseEvent<HTMLElement>) => setMenu(menu?.of === of ? null : { of, at: e.currentTarget });
   const withGroups = (use: (groups?: Group[]) => void) =>
@@ -333,17 +341,34 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
               </Menu>
             </>
           )}
-          <SiteSplitButton
-            label={say.publish}
-            menuLabel={say.publishMenu}
-            menuId={publishMenu}
-            open={menu?.of === 'publish'}
-            disabled={busy || (!dirty && opened?.status === 'published')}
-            menuDisabled={busy}
-            onMenu={toggleMenu('publish')}
-            onClick={publish}
-          />
-          <Menu id={publishMenu} {...menuProps('publish', say.publishMenu)}>
+          {wide ? (
+            <SiteSplitButton
+              label={say.publish}
+              menuLabel={say.publishMenu}
+              menuId={publishMenu}
+              open={menu?.of === 'publish'}
+              disabled={busy || allPublished}
+              menuDisabled={busy}
+              onMenu={toggleMenu('publish')}
+              onClick={publish}
+            />
+          ) : (
+            <SiteIconButton
+              icon="publish"
+              label={say.publish}
+              kind="filled"
+              aria-haspopup="menu"
+              aria-expanded={menu?.of === 'publish'}
+              disabled={busy}
+              onClick={toggleMenu('publish')}
+            />
+          )}
+          <Menu id={publishMenu} {...menuProps('publish', wide ? say.publishMenu : say.publish)}>
+            {!wide && (
+              <MenuItem disabled={allPublished} onClick={publish}>
+                {say.publish}
+              </MenuItem>
+            )}
             <MenuItem onClick={askTimes}>{say.schedule}</MenuItem>
             {live && <MenuItem onClick={askUnpublish}>{say.unpublish}</MenuItem>}
           </Menu>
@@ -388,7 +413,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           standard={isStandard()}
           publishOnly={!scheduling.groups}
           groups={scheduling.groups}
-          onSave={(times: ChangedTimes) => void change((saved) => scheduleVersion(saved, times), false, say.savedTimes(named))}
+          onSave={(times: ChangedTimes) => {
+            const { publishTime, unpublishTime } = { ...opened!.times, ...times };
+            const done = publishTime || unpublishTime ? say.savedTimes(named) : say.scheduledCancelled(named);
+            void change((saved) => scheduleVersion(saved, times), false, done);
+          }}
           onClose={() => setScheduling(null)}
         />
       )}
