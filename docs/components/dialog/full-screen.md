@@ -1,6 +1,6 @@
 # Full-screen dialog
 
-A full-screen dialog covers the screen for a longer form, with a close button and a confirming action at the top
+A full-screen dialog covers the screen for a longer form, with a close button and a confirming action
 
 ## Names and values
 
@@ -24,6 +24,17 @@ The HTML of a full-screen dialog:
   </header>
   <form method="dialog">…</form>
 </dialog>
+```
+
+## Buttons at the bottom
+
+A dialog can have its buttons in an action bar at the bottom, within reach of the thumb. They go in `mo-dialog__actions`, after the content, and the header keeps the close button and the headline. The confirming button is filled, so it stands out, and the one that closes the dialog is a text button:
+
+```html
+<div class="mo-dialog__actions">
+  <button type="button" class="mo-button mo-button--text">Cancel</button>
+  <button type="button" class="mo-button mo-button--filled">Publish</button>
+</div>
 ```
 
 ## Tokens
