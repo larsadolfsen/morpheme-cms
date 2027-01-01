@@ -24,6 +24,7 @@ import { strayStoreId } from '@morphemecms/cms/lib/storeEntries.mjs';
 import { storeImportProblems } from './storeTheme.mjs';
 import { coverageModule } from './themeCoverageFiles.mjs';
 import { detectFacts } from '@morphemecms/cms/lib/siteFacts.mjs';
+import { OPENS } from '@morphemecms/cms/src/standard/cardItems/logic.mjs';
 import { reduceFacts } from '@morphemecms/cms/lib/siteSettings.mjs';
 
 const ICONS_FILE = 'src/data/icons.json';
@@ -404,6 +405,10 @@ export function themeProblems(theme) {
     if (manifest.motion !== undefined && !MOTION_SCHEMES.includes(manifest.motion))
       problems.push(
         `${themeFolder(theme)}/theme.json: "motion" is the motion scheme the theme uses when none is chosen: ${MOTION_SCHEMES.map((s) => `"${s}"`).join(', ')}.`,
+      );
+    if (manifest.imageOpensIn !== undefined && !OPENS.includes(manifest.imageOpensIn))
+      problems.push(
+        `${themeFolder(theme)}/theme.json: "imageOpensIn" is how an image opens when the block doesn't say: ${OPENS.map((o) => `"${o}"`).join(', ')}.`,
       );
     problems.push(...replacementProblems(theme, manifest.iconReplacements), ...iconProblems(theme));
     for (const p of templateProblems(manifest.templates)) problems.push(`${themeFolder(theme)}/theme.json: ${p}`);
