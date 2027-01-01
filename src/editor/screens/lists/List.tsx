@@ -19,8 +19,7 @@ import { savedText } from '../../data/save/deploy';
 import { headed, letterOf, dateName } from '../../../Sheet';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import { ListItem } from '@theme/ui/List';
-import { pictureOf, versionLine, under, savedTime, hiddenIcon, TreeRows } from './TreeRows';
-import { shortDate } from '../../../when';
+import { pictureOf, versionLine, hiddenIcon, TreeRows } from './TreeRows';
 import Tooltip from '@theme/ui/Tooltip';
 import IconButton from '@theme/ui/IconButton';
 import Screen from '../../shell/Screen';
@@ -238,16 +237,9 @@ export function List({
         {...(path ? selection.row(path) : {})}
         href={item.href}
         leading={ring(item)}
-        {...(!scores && item.versions ? pictureOf(item) : {})}
+        {...(scores ? {} : pictureOf(item))}
         headline={item.title}
-        supporting={
-          item.versions
-            ? versionLine(item, markdown && wide)
-            : under(item, {
-                address: markdown && wide,
-                text: pages ? savedTime(item) : collection.id === 'blog' ? shortDate(item.detail) : item.detail,
-              })
-        }
+        supporting={versionLine(item, markdown && wide)}
         truncate
         trailingSupporting={item.count}
         trailingIcon={!orderable && !item.versions ? 'keyboard_arrow_right' : undefined}
