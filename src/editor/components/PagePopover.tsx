@@ -1,4 +1,5 @@
 import { useEffect, useId, type KeyboardEvent, type ReactNode } from 'react';
+import Tooltip from '@theme/ui/Tooltip';
 import { t } from '../../i18n';
 import { SiteDialog, SiteIconButton } from '../../themeUi';
 import { useBeside, type Place } from '../hooks/useBeside';
@@ -37,7 +38,11 @@ export function PagePopover({
       aria-labelledby={headline}
       headline={title}
       headlineId={headline}
-      close={<SiteIconButton icon="close" label={t.common.close} className="mo-dialog__close" onClick={onClose} />}
+      close={
+        <Tooltip text={t.common.close} className="mo-dialog__close">
+          <SiteIconButton icon="close" label={t.common.close} onClick={onClose} />
+        </Tooltip>
+      }
       style={{
         position: 'absolute',
         margin: 'var(--mo-ref-space-200)',

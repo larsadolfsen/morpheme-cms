@@ -1,3 +1,4 @@
+import Tooltip from '@theme/ui/Tooltip';
 import { t } from '../../i18n';
 import { SiteIconButton } from '../../themeUi';
 import type { Typed, Typing } from '../page-editor/pageTyping';
@@ -7,9 +8,15 @@ export function TextToolbar({ selected, frame, typing }: { selected: Typed['sele
   const has = (mark: string) => !!selected?.marks.includes(mark);
   return (
     <PageToolbar place={selected} frame={frame} label={t.text.textTools}>
-      <SiteIconButton icon="format_bold" label={t.text.bold} selected={has('strong')} onClick={() => typing.toggle('strong')} />
-      <SiteIconButton icon="format_italic" label={t.text.italic} selected={has('emphasis')} onClick={() => typing.toggle('emphasis')} />
-      <SiteIconButton icon="link" label={t.text.link} selected={has('link')} onClick={typing.link} />
+      <Tooltip text={t.text.bold}>
+        <SiteIconButton icon="format_bold" label={t.text.bold} selected={has('strong')} onClick={() => typing.toggle('strong')} />
+      </Tooltip>
+      <Tooltip text={t.text.italic}>
+        <SiteIconButton icon="format_italic" label={t.text.italic} selected={has('emphasis')} onClick={() => typing.toggle('emphasis')} />
+      </Tooltip>
+      <Tooltip text={t.text.link}>
+        <SiteIconButton icon="link" label={t.text.link} selected={has('link')} onClick={typing.link} />
+      </Tooltip>
     </PageToolbar>
   );
 }
