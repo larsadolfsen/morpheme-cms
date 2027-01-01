@@ -8,11 +8,9 @@ import { apps } from '../../data/settings/site';
 import { useSelection } from '@theme/behaviors/selectable/useSelection';
 import { type MediaItem, providerFile, trackProviderDownload } from '../../data/files/mediaProviders';
 import { t } from '../../../i18n';
-import { BottomSheet } from '../../components/BottomSheet';
-import { SheetTitle } from '../../components/SheetTitle';
 import { SheetBody } from '../../components/SheetBody';
 import { Gallery } from './Gallery';
-import { SheetActions } from '../../components/SheetActions';
+import { SiteDialog, siteDialogModalClass } from '../../../themeUi';
 import Button from '@theme/ui/Button';
 import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
@@ -34,6 +32,7 @@ export function useMediaPicker(
   const [adding, setAdding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const provider = providers.find((p) => `${p.app}/${p.id}` === source);
+  const title = many ? t.media.pickMany : t.media.pick;
 
   const selection = useSelection({ order: srcs, enabled: many, spaceStarts: true, root: dialog });
   const done = (src: string | null) => {
@@ -85,72 +84,89 @@ export function useMediaPicker(
   }
 
   const element = (
-    <BottomSheet
+    <dialog
       ref={dialog}
-      aria-label={many ? t.media.pickMany : t.media.pick}
+      className={siteDialogModalClass}
+      aria-label={title}
       onClose={(e) => e.target === e.currentTarget && done(null)}
-      onClick={(e) => e.target === dialog.current && done(null)}
+      onClick={(e) => (e.target as Element).closest('[data-dialog-close]') && done(null)}
     >
-      <SheetTitle title={many ? t.media.pickMany : t.media.pick} onClose={() => done(null)} />
-      <SheetBody>
-        {many ? (
-          <Gallery
-            srcs={srcs}
-            selection={selection}
-            onPick={(src) => {
-              const made = selection.row(src);
-              if (made && 'selectable' in made) made.onSelectedChange?.();
-            }}
-          />
-        ) : null}
-        {many ? null : providers.length ? (
-          <ChipSet label={t.media.pick}>
-            <Chip kind="filter" selected={!provider} onClick={() => setSource(null)} label={t.media.providers.own} />
-            {providers.map((p) => (
-              <Chip
-                kind="filter"
-                key={`${p.app}/${p.id}`}
-                selected={provider === p}
-                onClick={() => setSource(`${p.app}/${p.id}`)}
-                label={p.label}
-              />
-            ))}
-          </ChipSet>
-        ) : null}
-        {many ? null : provider ? (
-          <>
-            {problem ? (
-              <Notice role="alert" title={problem}>
-                {null}
-              </Notice>
-            ) : null}
-            <MediaProviderPicker
-              key={`${provider.app}/${provider.id}`}
-              provider={provider}
-              busy={adding || images.uploading}
-              onPick={(item) => void pickFrom(item)}
-            />
-          </>
-        ) : (
-          <>
-            <Button
-              kind="outlined"
-              icon="upload"
-              busy={images.uploading}
-              onClick={async () => {
-                const reply = answerer();
-                const added = await images.upload();
-                if (added) reply(publicPath(added.path));
-              }}
-            >
-              {t.media.uploadNew}
+      <SiteDialog
+        kind="full-screen"
+        headline={title}
+        closeLabel={t.common.close}
+        dismiss={
+          <Button kind="text" data-dialog-close>
+            {t.common.cancel}
+          </Button>
+        }
+        action={
+          selection.count > 0 && (
+            <Button kind="text" onClick={finish}>
+              {t.media.addPicked(selection.count)}
             </Button>
-            <Gallery srcs={srcs} onPick={done} />
-          </>
-        )}
-      </SheetBody>
-      {selection.count > 0 && <SheetActions onCancel={() => done(null)} onDone={finish} done={t.media.addPicked(selection.count)} />}
-    </BottomSheet>
+          )
+        }
+      >
+        <SheetBody inPane>
+          {many ? (
+            <Gallery
+              srcs={srcs}
+              selection={selection}
+              onPick={(src) => {
+                const made = selection.row(src);
+                if (made && 'selectable' in made) made.onSelectedChange?.();
+              }}
+            />
+          ) : null}
+          {many ? null : providers.length ? (
+            <ChipSet label={t.media.pick}>
+              <Chip kind="filter" selected={!provider} onClick={() => setSource(null)} label={t.media.providers.own} />
+              {providers.map((p) => (
+                <Chip
+                  kind="filter"
+                  key={`${p.app}/${p.id}`}
+                  selected={provider === p}
+                  onClick={() => setSource(`${p.app}/${p.id}`)}
+                  label={p.label}
+                />
+              ))}
+            </ChipSet>
+          ) : null}
+          {many ? null : provider ? (
+            <>
+              {problem ? (
+                <Notice role="alert" title={problem}>
+                  {null}
+                </Notice>
+              ) : null}
+              <MediaProviderPicker
+                key={`${provider.app}/${provider.id}`}
+                provider={provider}
+                busy={adding || images.uploading}
+                onPick={(item) => void pickFrom(item)}
+              />
+            </>
+          ) : (
+            <>
+              <Button
+                kind="outlined"
+                icon="upload"
+                busy={images.uploading}
+                onClick={async () => {
+                  const reply = answerer();
+                  const added = await images.upload();
+                  if (added) reply(publicPath(added.path));
+                }}
+              >
+                {t.media.uploadNew}
+              </Button>
+              <Gallery srcs={srcs} onPick={done} />
+            </>
+          )}
+        </SheetBody>
+      </SiteDialog>
+    </dialog>
   );
   return [ask, element, askMany];
 }
