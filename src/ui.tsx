@@ -299,7 +299,7 @@ export function Group({
     return (
       <section className="mo-stack">
         <h2 className="mo-typescale-title-large">{title}</h2>
-        {children}
+        <div>{children}</div>
       </section>
     );
   return (
