@@ -8,6 +8,27 @@ export const aspectRange = { min: 9 / 16, max: 16 / 9 } as const;
 export const aspectOf = (aspect?: number) =>
   typeof aspect === 'number' && Number.isFinite(aspect) && aspect > 0 ? Math.min(aspectRange.max, Math.max(aspectRange.min, aspect)) : 1;
 
+/** Gives a photo's item the shape of the photo. */
+export const widen = (img: HTMLImageElement) => {
+  const { naturalWidth, naturalHeight } = img;
+  if (!naturalWidth || !naturalHeight) return;
+  const item = img.closest<HTMLElement>('[data-carousel-item]');
+  item?.style.setProperty('--mo-comp-carousel-item-aspect', String(aspectOf(naturalWidth / naturalHeight)));
+  const row = item?.closest<HTMLElement>('[data-carousel-items]');
+  if (row)
+    row.style.setProperty(
+      '--mo-comp-carousel-widest',
+      String(
+        Math.max(
+          1,
+          ...[...row.querySelectorAll<HTMLElement>('[data-carousel-item]')].map(
+            (li) => Number(li.style.getPropertyValue('--mo-comp-carousel-item-aspect')) || 1,
+          ),
+        ),
+      ),
+    );
+};
+
 export const keylineLayouts: CarouselLayout[] = ['multi-browse', 'hero'];
 
 export const scriptedLayouts: CarouselLayout[] = [...keylineLayouts, 'full-screen'];
@@ -25,7 +46,7 @@ export function lengthOf(el: HTMLElement, name: string, fallback: number) {
   const value = getComputedStyle(el).getPropertyValue(name).trim();
   const n = parseFloat(value);
   if (Number.isNaN(n)) return fallback;
-  if (value.endsWith('rem')) return n * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  if (value.endsWith('rem')) return n * parseFloat(getComputedStyle(el.ownerDocument.documentElement).fontSize);
   return n;
 }
 
@@ -104,7 +125,7 @@ const mix = (a: State, b: State, t: number): State => ({
 export function carouselLayout(root: HTMLElement): () => void {
   const declared = (root.dataset.carouselLayout ?? 'uncontained') as CarouselLayout;
   if (declared !== 'full-screen') return runLayout(root, declared);
-  const query = matchMedia(FULL_SCREEN_AS_HERO);
+  const query = root.ownerDocument.defaultView!.matchMedia(FULL_SCREEN_AS_HERO);
   let stop = () => {};
   const sync = () => {
     stop();
@@ -128,7 +149,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   const alignment = (root.dataset.carouselAlignment ?? 'start') as CarouselAlignment;
   const row = root.querySelector<HTMLElement>('[data-carousel-items]');
   if (!row || !keylineLayouts.includes(layout)) return () => {};
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduce = root.ownerDocument.defaultView!.matchMedia('(prefers-reduced-motion: reduce)');
   const scrollDriven = typeof ScrollTimeline === 'function';
   const items = [...row.querySelectorAll<HTMLElement>('[data-carousel-item]')];
   const masks = items.map((item) => item.querySelector<HTMLElement>('[data-carousel-mask]'));

@@ -16,6 +16,7 @@ import { withOwnBlocks } from '../../../lib/storage/ownBlocks.mjs';
 import { checkMarks } from '../../checkMarks.mjs';
 import { markdownNow } from '../../../lib/markdown';
 import { parseMarker } from '../../../lib/section-marker.mjs';
+import { startBlocks } from '../components/startBlocks';
 import type { Place } from '../hooks/useBeside';
 import { pressed } from '../shell/shortcuts';
 import { keptIn, makeChange, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
@@ -125,6 +126,7 @@ export async function startTyping(
   showTop: (top: PostTop) => void,
   onChange: (typed: Typed) => void,
 ): Promise<Typing> {
+  startBlocks(doc.body);
   const editor = textEditor().use(checkMarks(checkIcon));
   await editor.remove([createCodeBlockInputRule, insertHrInputRule, insertImageInputRule, insertTableInputRule].flat());
   await editor.create();
@@ -152,6 +154,7 @@ export async function startTyping(
       dom.append(nodes);
     }
     dom.inert = true;
+    startBlocks(dom);
     return { dom, ignoreMutation: () => true };
   };
   const sectionImages = new Plugin({
