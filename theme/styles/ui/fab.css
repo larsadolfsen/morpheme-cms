@@ -247,7 +247,7 @@
   .mo-extended-fab__label {
     max-width: 14rem;
     overflow: hidden;
-    padding-inline-start: var(--mo-comp-fab-gap, 0.75rem);
+    padding-inline-start: var(--mo-comp-fab-gap, var(--mo-ref-space-100));
     white-space: nowrap;
     transition:
       max-width var(--mo-sys-motion-spring-default-spatial),
@@ -262,7 +262,6 @@
     max-width: 20rem;
     padding-inline-start: var(--mo-comp-fab-large-gap, 1rem);
   }
-  /* An action button never collapses, so its label is as wide as its text. "Avoid wrapping or truncating text" (M3, Extended FAB): only a label wider than the window is cut, with an ellipsis. */
   [data-place] > .mo-extended-fab {
     max-width: 100%;
   }
@@ -336,7 +335,6 @@
       }
     }
   }
-  /* The same, set by a script where the browser can't tell the scroll direction (theme/components/actionBar.script.ts). */
   [data-fab][data-hidden]:not(:focus-visible, :has(:focus-visible)) {
     opacity: 0;
     pointer-events: none;

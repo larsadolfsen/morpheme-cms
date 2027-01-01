@@ -84,13 +84,11 @@
   body:has(.mo-action-bar) {
     padding-bottom: 6rem;
   }
-  /* An action button (a promotion): an extended FAB where the base theme places the page's FAB (ui/fab.css), over the action bar on a page that has both. */
   [data-place='corner'] {
     anchor-name: --mo-action-button;
     bottom: anchor(--mo-action-bar top, env(safe-area-inset-bottom));
     max-width: calc(100% - 2 * var(--mo-ref-space-200));
   }
-  /* "Snackbars should appear above FABs" (M3, Snackbar). */
   body:has([data-place='corner']) .mo-snackbar__stack {
     bottom: calc(anchor(--mo-action-button top) + var(--mo-ref-space-200));
   }
@@ -107,7 +105,6 @@
       scroll-behavior: smooth;
     }
   }
-  /* A button to the top of the page waits until a visitor has scrolled the height of the window. */
   @supports (animation-timeline: scroll()) {
     [data-place='corner']:has(> [href='#top']) {
       visibility: hidden;
