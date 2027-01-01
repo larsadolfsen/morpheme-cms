@@ -4,7 +4,7 @@ import { Group, SupportingText } from '../../../ui';
 import { t } from '../../../i18n';
 import { collectionsFor } from '../../data/settings/site';
 import type { RepoFile } from '../../data/save/github';
-import { DRAFTS } from '../../../../lib/versions.mjs';
+import { pageOf } from '../../../../lib/versions.mjs';
 import { itemsOf } from '../lists/listItems';
 import { hiddenIcon, pictureOf, versionLine } from '../lists/TreeRows';
 
@@ -21,7 +21,8 @@ export function UsedOn({
 }) {
   const { types, website } = useMemo(() => {
     const paths = new Set(usedBy.map((f) => f.path));
-    const own = files.filter((f) => paths.has(f.path) || f.path.startsWith(`${DRAFTS}/`));
+    const all = files.map((f) => f.path);
+    const own = files.filter((f) => paths.has(pageOf(f.path, all)?.path ?? f.path));
     const types = collectionsFor(files)
       .filter((c) => c.kind !== 'files' && usedBy.some((f) => f.path.startsWith(`${c.folder}/`)))
       .map((c) => ({ id: c.id, label: c.label, items: itemsOf(c, own) }))
