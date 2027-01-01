@@ -42,7 +42,7 @@ const blog = defineCollection({
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     imageDecorative: z.boolean().optional(),
-    imageCrop: z.any().transform(cropOf),
+    imageCrop: z.any().optional().transform(cropOf),
     ...status,
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
