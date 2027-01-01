@@ -28,6 +28,8 @@ A reference points to another document by its `@id`. Each layer has one job, so 
 
 The host's [`pages` setting](../gateway/deploy.md#cached-or-html) decides. With `'cached'`, the default, a page is rendered on its first visit and cached at the edge. Publishing clears the cached pages that show the change, so it shows within seconds. The host's adapter renders the pages. See [Rendering pages on a host](../gateway/deploy.md#rendering-pages-on-a-host).
 
+With `'html'`, every publish builds every page as HTML, and the change shows when the build is done.
+
 ## Saving
 
 The editor, the MCP server, and apps save through the gateway's storage contract. Astro only reads, so saving is the gateway's own operation. An app saves its own content types this way too, and nothing writes content any other way.
@@ -49,7 +51,7 @@ When a change needs a build:
 | Site | A save | A publish |
 | :--- | :--- | :--- |
 | Database provider, `pages: 'cached'` | No build | No build |
-| Database provider, `pages: 'html'` | No build | Builds the pages it changes |
+| Database provider, `pages: 'html'` | No build | Builds every page |
 
 With the GitHub provider, a save is a commit, and the host's build makes the change visible.
 
