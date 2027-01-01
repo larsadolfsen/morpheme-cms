@@ -56,7 +56,7 @@ Each row is a native `details` with a `summary`, in a `ul`. When `singleOpen` is
 
 ## Tokens
 
-An expandable list has no tokens of its own. It takes the List - Expand tokens:
+An expandable list has no tokens of its own. It takes the List - Expand tokens, and the rows of the segmented variant take their color from `--mo-comp-list-list-item-segmented-container-color`:
 
 ```css
 .mo-block-accordion {
